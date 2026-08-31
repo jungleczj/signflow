@@ -1,6 +1,6 @@
 # Task 1 report — Reproducible workspace and CI
 
-**Status: BLOCKED — implementation and six non-database command gates are green; the required local Supabase database-reset gate is blocked by a project-local CLI startup stall before Docker resource creation.**
+**Status: BLOCKED / 75% — implementation and six non-database command gates are green; the required local database gate is blocked by TLS handshake timeouts reaching every official image registry attempted by the CLI.**
 
 ## Result
 
@@ -34,36 +34,34 @@ Workspace verification passed.
 
 ## Command results
 
-| Command                          | Exit | Evidence                                                     |
-| -------------------------------- | ---: | ------------------------------------------------------------ |
-| `pnpm install --frozen-lockfile` |    0 | Frozen lock install succeeds.                                |
-| `pnpm lint`                      |    0 | Turbo lint completed one configured web task successfully.   |
-| `pnpm format:check`              |    0 | All Task 1 workspace files have Prettier formatting.         |
-| `pnpm typecheck`                 |    0 | TypeScript `--noEmit` completed successfully.                |
-| `pnpm test`                      |    0 | Reproducible-workspace contract passed.                      |
-| `pnpm build`                     |    0 | Next.js 15.5.2 compiled and generated 4 static pages.        |
-| `pnpm test:e2e`                  |    0 | Playwright workspace-contract smoke: 1 passed.               |
-| `pnpm db:reset`                  |    1 | `LegacyResetLocalDbNotRunningError` after CLI startup stall. |
+| Command                          | Exit | Evidence                                                       |
+| -------------------------------- | ---: | -------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile` |    0 | Frozen lock install succeeds.                                  |
+| `pnpm lint`                      |    0 | Turbo lint completed one configured web task successfully.     |
+| `pnpm format:check`              |    0 | All Task 1 workspace files have Prettier formatting.           |
+| `pnpm typecheck`                 |    0 | TypeScript `--noEmit` completed successfully.                  |
+| `pnpm test`                      |    0 | Reproducible-workspace contract passed.                        |
+| `pnpm build`                     |    0 | Next.js 15.5.2 compiled and generated 4 static pages.          |
+| `pnpm test:e2e`                  |    0 | Playwright workspace-contract smoke: 1 passed.                 |
+| `pnpm db:reset`                  |    — | No GREEN evidence: start cannot complete official image pulls. |
 
-Docker was confirmed ready, but project-local start did not create any `totti` Docker resource:
+After isolated ports were configured, the controller observed the project-local CLI enter image-pull work. The actual failure was host network TLS timeouts, not a project-local CLI stall:
 
 ```text
 $ pnpm exec supabase --agent no start --debug
-NotFound: FileSystem.readFile (/Users/chenzhijiang/.supabase/profile)
-# no further output after a bounded 60-second wait
+# pulls attempted from public.ecr.aws, ghcr.io, and registry-1.docker.io
+# each failed with TLS handshake timeout
 
-$ docker ps -a --format '{{.Names}} {{.Status}}' | rg 'totti|supabase_'
-supabase_*_pet ...
-# no supabase_*_totti container and no supabase_network_totti resource
+$ curl https://ghcr.io/
+SSL connection timeout
 
-$ pnpm db:reset
-$ supabase db reset
-LegacyResetLocalDbNotRunningError: supabase start is not running.
+$ curl https://public.ecr.aws/
+SSL connection timeout
 ```
 
-Compatibility RED: the initially pinned official CLI `2.116.0` stalled identically before Docker resource creation. Under an explicit one-time compatibility ruling, the project was then exactly pinned to the adjacent official stable CLI `2.115.0`; `pnpm exec supabase --version` returned `2.115.0`, and its bounded start repeated the same stall. No additional downgrade was attempted.
+The previous `pre-Docker stall` diagnosis is invalidated by this observed image-pull activity. The project remains exactly pinned to the authorized official stable CLI `2.115.0`; no additional downgrade is authorized. The existing `pet` stack was not stopped or changed. Its images are older than the versions required by CLI 2.115.0, so they cannot be reused without retagging; retagging was not performed.
 
-No no-op wrapper or false-success behavior was used. To complete the outstanding gate, resolve the project-local CLI startup stall, then run:
+No no-op wrapper or false-success behavior was used. The blocker is released only when the host can access at least one official registry and both of these commands exit 0:
 
 ```sh
 pnpm exec supabase start
@@ -87,7 +85,7 @@ The prior report's claim that ports had been moved was inaccurate: the committed
 | Edge Runtime inspector   |           55328 |
 | DB pooler                |           55329 |
 
-The project identifier is now `signflow`; Studio points to `http://127.0.0.1:55321`; and SMTP/POP3 remain disabled/commented but will use 55325/55326 if enabled. The host-side controller must verify `pnpm exec supabase start` and `pnpm db:reset`; this report makes no claim that either command has passed after the isolation correction.
+The project identifier is now `signflow`; Studio points to `http://127.0.0.1:55321`; and SMTP/POP3 remain disabled/commented but will use 55325/55326 if enabled. The host-side controller must verify `pnpm exec supabase start` and `pnpm db:reset` after registry access is restored; this report makes no claim that either command has passed after the isolation correction.
 
 ## Versions
 
@@ -115,4 +113,4 @@ Full command transcripts, exact file list, and self-review are in [`.scratch/pha
 
 ## Delivery status
 
-WBS 1.1 remains `IN_PROGRESS` at 25% rather than being marked `IN_REVIEW` or `DONE`: the database reset must be green before evidence review. Docker is running; the sole unblocker is the project-local Supabase CLI startup stall before Docker resource creation.
+WBS 1.1 is `BLOCKED` at 75%, rather than being marked `IN_REVIEW` or `DONE`: the database reset must be green before evidence review. The sole unblocker is host network access to at least one official container registry, followed by a full start and reset with exit code 0.

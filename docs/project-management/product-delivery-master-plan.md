@@ -108,7 +108,7 @@
 
 | WBS | 具体任务 | 交付物 | 完成标准/证据 | 依赖 | 状态 | % |
 |---|---|---|---|---|---|---:|
-| 1.1 | 初始化 pnpm/Turborepo、Next.js、Supabase local 与 CI | runnable repo | 新环境 README 一次成功；lint/format/typecheck/unit/build/db-reset 全绿；实际 2026-08-31 开始 | G0 | IN_PROGRESS | 25 |
+| 1.1 | 初始化 pnpm/Turborepo、Next.js、Supabase local 与 CI | runnable repo | 非 DB 门均有 GREEN 证据；`supabase start` 在官方镜像拉取时遇 registry TLS handshake timeout，待网络解除后完成 start + db-reset；实际 2026-08-31 开始 | G0 | BLOCKED | 75 |
 | 1.2 | 实现 Auth、Organization/Membership/Role、PostGIS、grant 与 RLS | tenant foundation | 跨租户 CRUD 成功 0；disabled member 访问成功 0 | 1.1 | NOT_STARTED | 0 |
 | 1.3 | 实现 Source Registry 与四个批准 Public Domain 连接器 | source adapters | 每源 >=20 条；缺 license 来源保持 disabled；cursor/重试合同通过 | 1.2,0.4 | NOT_STARTED | 0 |
 | 1.4 | 实现 immutable raw snapshot、provenance/hash、normalize 与 geo fields | signal pipeline | 证据完整率 100%；同版本重采重复逻辑信号 0 | 1.3 | NOT_STARTED | 0 |
