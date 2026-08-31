@@ -39,7 +39,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 
 ---
 
-### 任务 1：可复现的工作区与 CI
+### Task 1 / 任务 1：可复现的工作区与 CI
 
 **文件：**
 - 新建：`package.json`、`pnpm-workspace.yaml`、`turbo.json`、`.node-version`、`.npmrc`
@@ -56,7 +56,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 运行 `pnpm install --frozen-lockfile`、`pnpm lint`、`pnpm format:check`、`pnpm typecheck`、`pnpm test`、`pnpm build`、`pnpm db:reset`；每条命令都必须以状态码 `0` 退出。
 - [ ] 将准确的 CLI 版本和输出记录到 `.scratch/phase-1-opportunity-discovery/1.1-workspace.md`；证据审核完成前，将 WBS 1.1 设为 `IN_REVIEW`，不得设为 `DONE`。
 
-### 任务 2：租户身份、授权与 RLS
+### Task 2 / 任务 2：租户身份、授权与 RLS
 
 **文件：**
 - 新建：`supabase/schemas/01_extensions.sql`、`02_identity.sql`、`03_authorization.sql`、`90_grants.sql`
@@ -72,7 +72,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 增加仅暴露获批准 publishable key 的 SSR/浏览器客户端；测试仅服务端可用的 secret 无法从客户端模块导入。
 - [ ] 运行数据库测试和 secret 扫描；要求跨租户成功次数为 `0`、已禁用成员成功次数为 `0`、缺少授权的 RLS 表为 `0`、未启用 RLS 的暴露表为 `0`。
 
-### 任务 3：机会领域契约
+### Task 3 / 任务 3：机会领域契约
 
 **文件：**
 - 新建：`packages/opportunity-core/src/types.ts`、`signal.ts`、`opportunity.ts`、`review-command.ts`、`ports.ts`、`index.ts`
@@ -90,7 +90,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 实现最小化不可变类型、确定性状态转换表及声明式数据表/约束；原始 JSON 保存在私有 schema 中，仅暴露最小化证据投影。
 - [ ] 运行单元/数据库测试；要求被接受的非法状态转换为 `0`、重复逻辑事实为 `0`、缺少 actor/idempotency 的写入被接受次数为 `0`。
 
-### 任务 4：获批准的数据源注册表与连接器
+### Task 4 / 任务 4：获批准的数据源注册表与连接器
 
 **文件：**
 - 新建：`packages/source-connectors/src/contract.ts`、`registry.ts`、`socrata.ts`、`cursor.ts`
@@ -106,7 +106,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 离线运行契约测试；随后在获得明确授权后运行在线健康检查，对比 schema hash，但不得覆盖冻结证据。
 - [ ] 要求每个获批准的连接器返回 `>=20` 条记录、provenance 完整率 `100%`、页面重叠数 `0`、未批准数据源请求数 `0`。
 
-### 任务 5：不可变摄取与标准化
+### Task 5 / 任务 5：不可变摄取与标准化
 
 **文件：**
 - 新建：`apps/ingest-worker/src/run-source.ts`、`ingest-page.ts`、`normalize.ts`、`main.ts`
@@ -120,7 +120,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 实现最小摄取事务和招牌信号映射；绝不将原始 payload、PII、secret 或模型 prompt 放入队列。
 - [ ] 运行 100 次崩溃/重放测试；要求每个来源版本仅产生一个逻辑信号和一个 outbox 结果，原始数据覆盖次数为 `0`，provenance 完整率为 `100%`。
 
-### 任务 6：人工实体审核与确定性评分
+### Task 6 / 任务 6：人工实体审核与确定性评分
 
 **文件：**
 - 新建：`packages/opportunity-core/src/entity-candidate.ts`、`score-policy.ts`、`score-breakdown.ts`
@@ -135,7 +135,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 实现确定性候选特征和版本化评分策略；所有不确定的候选对都进入人工审核。
 - [ ] 运行单元/属性测试；要求评分重放一致率 `100%`、LLM 调用数 `0`、自动合并数 `0`、候选数据被声明为人工标签的次数 `0`。
 
-### 任务 7：审核应用服务与合规门禁
+### Task 7 / 任务 7：审核应用服务与合规门禁
 
 **文件：**
 - 新建：`packages/opportunity-core/src/review-service.ts`、`assignment-service.ts`、`suppression-service.ts`、`queries.ts`
@@ -148,7 +148,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 实现事务型服务和路由处理器；不得存在自主外联或创建 Project 的端点。
 - [ ] 运行并发/重放测试；要求重复副作用数 `0`、审计完整率 `100%`、未确认机会的自动操作成功数 `0`、绕过禁止处理的成功数 `0`。
 
-### 任务 8：与 Vuely 对齐的地图/列表/详情 UI
+### Task 8 / 任务 8：与 Vuely 对齐的地图/列表/详情 UI
 
 **文件：**
 - 新建：`apps/web/src/app/(app)/opportunities/page.tsx`、`[opportunityId]/page.tsx`、`loading.tsx`、`error.tsx`
@@ -165,7 +165,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 增加 Reduced Motion 行为和符合 WCAG 2.2 AA 的键盘/焦点标签；地图始终必须提供等价的键盘可操作列表。
 - [ ] 在五种视口下运行视觉测试；要求溢出数 `0`、控制台错误数 `0`、关键键盘路径通过率 `100%`、12 条工作流 E2E 通过率 `100%`。用户审核截图/运行效果前，产品验收保持 `PENDING`。
 
-### 任务 9：幂等性、Outbox、健康状态与可观测性
+### Task 9 / 任务 9：幂等性、Outbox、健康状态与可观测性
 
 **文件：**
 - 新建：`supabase/schemas/20_idempotency_outbox.sql`、`21_source_health.sql`
@@ -179,7 +179,7 @@ docs/ui-evidence/                 Vuely 证据映射及 G1 截图
 - [ ] 实现事务型幂等/outbox 和有界队列处理；瞬时故障最多重试三次，随后进入 dead letter/告警流程。
 - [ ] 运行 100 轮重放/崩溃序列；要求业务结果数为 `1`、outbox 结果数为 `1`、无界重试数为 `0`、不含 trace ID 的错误数为 `0`。
 
-### 任务 10：G1 量化阶段门与验收包
+### Task 10 / 任务 10：G1 量化阶段门与验收包
 
 **文件：**
 - 新建：`.scratch/phase-1-opportunity-discovery/g1-evidence.json`、`g1-readiness.cjs`、`g1-readiness.test.cjs`、`g1-gate-audit.md`
