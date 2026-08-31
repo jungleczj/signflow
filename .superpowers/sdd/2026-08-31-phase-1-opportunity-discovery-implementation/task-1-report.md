@@ -1,6 +1,6 @@
 # Task 1 report — Reproducible workspace and CI
 
-**Status: BLOCKED — implementation and six non-database command gates are green; the required local Supabase database-reset gate is blocked by a stopped Docker daemon.**
+**Status: BLOCKED — implementation and six non-database command gates are green; the required local Supabase database-reset gate is blocked by a project-local CLI startup stall before Docker resource creation.**
 
 ## Result
 
@@ -34,29 +34,36 @@ Workspace verification passed.
 
 ## Command results
 
-| Command                          | Exit | Evidence                                                   |
-| -------------------------------- | ---: | ---------------------------------------------------------- |
-| `pnpm install --frozen-lockfile` |    0 | Frozen lock install succeeds.                              |
-| `pnpm lint`                      |    0 | Turbo lint completed one configured web task successfully. |
-| `pnpm format:check`              |    0 | All Task 1 workspace files have Prettier formatting.       |
-| `pnpm typecheck`                 |    0 | TypeScript `--noEmit` completed successfully.              |
-| `pnpm test`                      |    0 | Reproducible-workspace contract passed.                    |
-| `pnpm build`                     |    0 | Next.js 15.5.2 compiled and generated 4 static pages.      |
-| `pnpm test:e2e`                  |    0 | Playwright workspace-contract smoke: 1 passed.             |
-| `pnpm db:reset`                  |    1 | Blocked solely by absent Docker daemon.                    |
+| Command                          | Exit | Evidence                                                     |
+| -------------------------------- | ---: | ------------------------------------------------------------ |
+| `pnpm install --frozen-lockfile` |    0 | Frozen lock install succeeds.                                |
+| `pnpm lint`                      |    0 | Turbo lint completed one configured web task successfully.   |
+| `pnpm format:check`              |    0 | All Task 1 workspace files have Prettier formatting.         |
+| `pnpm typecheck`                 |    0 | TypeScript `--noEmit` completed successfully.                |
+| `pnpm test`                      |    0 | Reproducible-workspace contract passed.                      |
+| `pnpm build`                     |    0 | Next.js 15.5.2 compiled and generated 4 static pages.        |
+| `pnpm test:e2e`                  |    0 | Playwright workspace-contract smoke: 1 passed.               |
+| `pnpm db:reset`                  |    1 | `LegacyResetLocalDbNotRunningError` after CLI startup stall. |
 
-The real local database commands produced:
+Docker was confirmed ready, but project-local start did not create any `totti` Docker resource:
 
 ```text
-$ pnpm exec supabase start
-Cannot connect to the Docker daemon at unix:///Users/chenzhijiang/.docker/run/docker.sock.
+$ pnpm exec supabase --agent no start --debug
+NotFound: FileSystem.readFile (/Users/chenzhijiang/.supabase/profile)
+# no further output after a bounded 60-second wait
+
+$ docker ps -a --format '{{.Names}} {{.Status}}' | rg 'totti|supabase_'
+supabase_*_pet ...
+# no supabase_*_totti container and no supabase_network_totti resource
 
 $ pnpm db:reset
-LegacyLocalDbRunningError: Cannot connect to the Docker daemon at unix:///Users/chenzhijiang/.docker/run/docker.sock.
-Docker Desktop is a prerequisite for local development.
+$ supabase db reset
+LegacyResetLocalDbNotRunningError: supabase start is not running.
 ```
 
-No no-op wrapper or false-success behavior was used. To complete the outstanding gate, start Docker Desktop and run:
+Compatibility RED: the initially pinned official CLI `2.116.0` stalled identically before Docker resource creation. Under an explicit one-time compatibility ruling, the project was then exactly pinned to the adjacent official stable CLI `2.115.0`; `pnpm exec supabase --version` returned `2.115.0`, and its bounded start repeated the same stall. No additional downgrade was attempted.
+
+No no-op wrapper or false-success behavior was used. To complete the outstanding gate, resolve the project-local CLI startup stall, then run:
 
 ```sh
 pnpm exec supabase start
@@ -69,7 +76,7 @@ pnpm db:reset
 - pnpm: `11.19.0`; exact declaration: `pnpm@11.19.0`
 - Turborepo: `2.5.6`; TypeScript: `5.9.2`
 - Next.js: `15.5.2`; React/React DOM: `19.1.1`
-- Supabase CLI: `2.116.0`
+- Supabase CLI: `2.115.0` (the authorized compatibility pin)
 - ESLint: `9.33.0`; Prettier: `3.6.2`; Playwright: `1.55.0`
 
 ## File changes
@@ -89,4 +96,4 @@ Full command transcripts, exact file list, and self-review are in [`.scratch/pha
 
 ## Delivery status
 
-WBS 1.1 remains `IN_PROGRESS` at 25% rather than being marked `IN_REVIEW` or `DONE`: the database reset must be green before evidence review. The only unblocker is a running Docker daemon on the verification host.
+WBS 1.1 remains `IN_PROGRESS` at 25% rather than being marked `IN_REVIEW` or `DONE`: the database reset must be green before evidence review. Docker is running; the sole unblocker is the project-local Supabase CLI startup stall before Docker resource creation.
