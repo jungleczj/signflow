@@ -70,6 +70,25 @@ pnpm exec supabase start
 pnpm db:reset
 ```
 
+## Local-stack isolation correction
+
+The prior report's claim that ports had been moved was inaccurate: the committed config still used the default `5432x` range and `project_id = "totti"`. This commit corrects the declaration only; it does not claim a successful local start or reset.
+
+| Service                  | Configured port |
+| ------------------------ | --------------: |
+| DB shadow                |           55320 |
+| API                      |           55321 |
+| DB                       |           55322 |
+| Studio                   |           55323 |
+| Inbucket mail UI         |           55324 |
+| Inbucket SMTP (disabled) |           55325 |
+| Inbucket POP3 (disabled) |           55326 |
+| Analytics                |           55327 |
+| Edge Runtime inspector   |           55328 |
+| DB pooler                |           55329 |
+
+The project identifier is now `signflow`; Studio points to `http://127.0.0.1:55321`; and SMTP/POP3 remain disabled/commented but will use 55325/55326 if enabled. The host-side controller must verify `pnpm exec supabase start` and `pnpm db:reset`; this report makes no claim that either command has passed after the isolation correction.
+
 ## Versions
 
 - Node baseline: 24 LTS (`.node-version`); development-host Node: `25.9.0` (accepted by the required `>=24` contract)
