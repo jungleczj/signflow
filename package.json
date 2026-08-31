@@ -1,0 +1,35 @@
+{
+  "name": "signflow",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @signflow/web dev",
+    "lint": "turbo run lint --filter=./apps/* --filter=./packages/*",
+    "format:check": "prettier --check README.md package.json pnpm-workspace.yaml turbo.json .github apps packages scripts supabase eslint.config.mjs playwright.config.ts tests",
+    "typecheck": "turbo run typecheck --filter=./apps/* --filter=./packages/*",
+    "test": "node scripts/verify-workspace.mjs",
+    "build": "turbo run build --filter=./apps/* --filter=./packages/*",
+    "db:reset": "supabase db reset",
+    "test:e2e": "playwright test",
+    "verify:workspace": "node scripts/verify-workspace.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.33.0",
+    "@eslint/eslintrc": "3.3.1",
+    "@types/node": "24.3.0",
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "eslint": "9.33.0",
+    "eslint-config-next": "15.5.2",
+    "playwright": "1.55.0",
+    "prettier": "3.6.2",
+    "supabase": "2.116.0",
+    "turbo": "2.5.6",
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
+  }
+}
