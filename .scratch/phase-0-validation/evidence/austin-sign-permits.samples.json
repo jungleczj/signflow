@@ -1,0 +1,22 @@
+[
+  {"sourceRecordId":"13710077","observed":{"permitNumber":"2026-066206 SB","inDate":"2026-05-26T12:29:35","status":"Internet Pending","workType":"Awning","zip":"78744"}},
+  {"sourceRecordId":"13710051","observed":{"permitNumber":"2026-066184 SB","inDate":"2026-05-26T12:09:20","status":"Internet Pending","workType":"Projecting","zip":"78751"}},
+  {"sourceRecordId":"13709936","observed":{"permitNumber":"2026-066090 SB","inDate":"2026-05-26T10:57:08","status":"Internet Pending","workType":"Wall","zip":"78717"}},
+  {"sourceRecordId":"13709898","observed":{"permitNumber":"2026-066052 SB","inDate":"2026-05-26T10:28:31","status":"Internet Pending","workType":"Awning","zip":"78744"}},
+  {"sourceRecordId":"13709832","observed":{"permitNumber":"2026-065989 SB","inDate":"2026-05-26T09:31:25","status":"Internet Pending","workType":"Wall","zip":"78747"}},
+  {"sourceRecordId":"13709732","observed":{"permitNumber":"2026-065898 SB","inDate":"2026-05-26T07:47:27","status":"Internet Pending","workType":"Wall","zip":"78735"}},
+  {"sourceRecordId":"13709731","observed":{"permitNumber":"2026-065897 SB","inDate":"2026-05-26T07:43:50","status":"Internet Pending","workType":"Wall","zip":"78735"}},
+  {"sourceRecordId":"13709103","observed":{"permitNumber":"2026-065296 SB","inDate":"2026-05-22T11:54:41","status":"Internet Pending","workType":"Wall","zip":"78701"}},
+  {"sourceRecordId":"13708573","observed":{"permitNumber":"2026-064820 SB","inDate":"2026-05-21T15:13:24","status":"Internet Pending","workType":"Freestanding","zip":"78724"}},
+  {"sourceRecordId":"13708562","observed":{"permitNumber":"2026-064816 SB","inDate":"2026-05-21T15:08:31","status":"Internet Pending","workType":"Freestanding","zip":"78724"}},
+  {"sourceRecordId":"13708555","observed":{"permitNumber":"2026-064812 SB","inDate":"2026-05-21T15:03:06","status":"Internet Pending","workType":"Wall","zip":"78724"}},
+  {"sourceRecordId":"13708543","observed":{"permitNumber":"2026-064803 SB","inDate":"2026-05-21T14:57:56","status":"Internet Pending","workType":"Wall","zip":"78724"}},
+  {"sourceRecordId":"13708343","observed":{"permitNumber":"2026-064646 SB","inDate":"2026-05-21T12:19:29","status":"Application Incomplete","workType":"Wall","zip":"78756"}},
+  {"sourceRecordId":"13708340","observed":{"permitNumber":"2026-064643 SB","inDate":"2026-05-21T12:13:26","status":"Application Incomplete","workType":"Wall","zip":"78756"}},
+  {"sourceRecordId":"13708313","observed":{"permitNumber":"2026-064616 SB","inDate":"2026-05-21T11:47:46","status":"Application Incomplete","workType":"Freestanding","zip":"78723"}},
+  {"sourceRecordId":"13708293","observed":{"permitNumber":"2026-064596 SB","inDate":"2026-05-21T11:34:50","status":"Application Incomplete","workType":"Freestanding","zip":"78756"}},
+  {"sourceRecordId":"13708201","observed":{"permitNumber":"2026-064506 SB","inDate":"2026-05-21T10:34:52","status":"Application Incomplete","workType":"Freestanding","zip":"78756"}},
+  {"sourceRecordId":"13708153","observed":{"permitNumber":"2026-064461 SB","inDate":"2026-05-21T09:46:13","status":"Active","workType":"Wall","zip":"78704"}},
+  {"sourceRecordId":"13707736","observed":{"permitNumber":"2026-064131 SB","inDate":"2026-05-20T14:40:28","status":"Pending","workType":"Wall","zip":"78745"}},
+  {"sourceRecordId":"13706963","observed":{"permitNumber":"2026-063477 SB","inDate":"2026-05-19T16:37:17","status":"Pending","workType":"Roof","zip":"78745"}}
+]

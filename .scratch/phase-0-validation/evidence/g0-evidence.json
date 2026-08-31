@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-08-31T06:41:27Z",
+  "baseline": "1.2",
+  "competitorEvidence": {"videosObserved":19,"videosRequired":19,"opportunityUiEvidenceCoverage":100},
+  "sources": {"healthy":4,"required":4,"samplesPerSource":20,"provenanceCompleteness":100},
+  "modelEval": {"candidateTasks":2,"candidateSamplesPerTask":100,"entityPairCandidates":300,"humanLabelClaims":0,"readyTasks":0,"requiredTasks":5,"entityPairsLabeled":0,"note":"Public Domain candidate queues are frozen and hash-verified; all labels require human confirmation. Human-labeled production evaluation remains a G3 requirement."},
+  "imageSpike": {"qualifiedFieldPhotos":0,"prototypeImages":4,"required":30,"redFindings":0,"note":"Marketing images are generated prototype assets and do not qualify as measured field-spike photos."},
+  "customerInterviews": {"completed":0,"required":3},
+  "ui": {"viewportPasses":5,"requiredViewports":5,"consoleErrors":0,"reducedMotion":true,"keyboard":true,"productAccepted":true},
+  "economics": {"margins":[76.3,70.9,64.8],"requiredMargins":[76.3,70.9,64.8],"floor":60},
+  "scope": {"cities":1,"signTypes":1,"unclassifiedP0":0,"productAccepted":true,"approvals":3,"requiredApprovals":3,"acceptedBy":"current-session-user","acceptedRole":"PRODUCT_OWNER","acceptedAt":"2026-08-31T06:41:27Z","note":"Opportunity-first direction is approved in CR-003; explicit G0 Product acceptance was recorded for baseline 1.2."},
+  "portability": {"coreToVerticalEdges":0,"fixturePassRate":100,"techAccepted":true,"unresolvedP0":0,"acceptedBy":"current-session-user","acceptedRole":"TECH_LEAD","acceptedAt":"2026-08-31T06:41:27Z","note":"Phase 0 executable reference contract passes; explicit G0 Tech Lead acceptance was recorded for baseline 1.2."},
+  "riskRouting": {"allDeferredExperimentsAssigned":true,"syntheticImagesCountedAsField":0,"assignments":{"fieldAndWeakNetwork":"G4","geometryAndCleanup":"G5","historicalQuoteProposalAndBilateralSignature":"G6"}},
+  "experiments": {"passed":1,"required":6,"passedNames":["bilateral-signature-reference-contract"],"pendingNames":["geometry-field-spike","cleanup-field-spike","quote-history-golden","proposal-10-project-matrix","weak-network-device-matrix"]}
+}

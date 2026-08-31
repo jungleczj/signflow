@@ -1,0 +1,2102 @@
+[
+  {
+    "sampleId": "classify-001",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "ONE NEW SET OF ILLUMINATED CHANNEL LETTERS TO BE INSTALED AT 5001 NUCKOLS RD. SUITE 100 AUSTIN TX 78744.",
+      "permitNumber": "2026-066206 SB",
+      "workType": "Awning",
+      "status": "Internet Pending",
+      "zip": "78744"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13710077",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-002",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "ELECTRIC AVE TATTOO",
+      "permitNumber": "2026-066184 SB",
+      "workType": "Projecting",
+      "status": "Internet Pending",
+      "zip": "78751"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13710051",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-003",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "28699 - Pulte Group Exterior Sign",
+      "permitNumber": "2026-066090 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78717"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13709936",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-004",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Langford ES Canopy Sign",
+      "permitNumber": "2026-066052 SB",
+      "workType": "Awning",
+      "status": "Internet Pending",
+      "zip": "78744"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13709898",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-005",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install front-lit channel letters with backer panel, \"TheLittleGym\", on East elevation",
+      "permitNumber": "2026-065989 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78747"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13709832",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-006",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "MyEyeDr #190060 - install unlit FCO letters on SW elevation",
+      "permitNumber": "2026-065898 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78735"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13709732",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-007",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "MyEyeDr #190060 - install halo-lit channel letters on NE elevation",
+      "permitNumber": "2026-065897 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78735"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13709731",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-008",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "MyEyeDr #190064 - Install non-lit blade sign to replace existing, reading \"myeyedr.\", on East elevation",
+      "permitNumber": "2026-065296 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13709103",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-009",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Amazon - Sign D - install one (1) non-lit post and panel sign on south elevation",
+      "permitNumber": "2026-064820 SB",
+      "workType": "Freestanding",
+      "status": "Internet Pending",
+      "zip": "78724"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708573",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-010",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Amazon - Sign C - install one (1) non-lit post and panel sign on west elevation",
+      "permitNumber": "2026-064816 SB",
+      "workType": "Freestanding",
+      "status": "Internet Pending",
+      "zip": "78724"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708562",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-011",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Amazon - Sign B - install one (1) set of front lit channel letters on wall",
+      "permitNumber": "2026-064812 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78724"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708555",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-012",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Amazon - Sign A - install one (1) front lit channel letter logo on wall",
+      "permitNumber": "2026-064803 SB",
+      "workType": "Wall",
+      "status": "Internet Pending",
+      "zip": "78724"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708543",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-013",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install (1) D/F 15\" x 15\" projecting parking sign",
+      "permitNumber": "2026-064646 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708343",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-014",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install (1) 15\" x 15\" projecting parking sign.",
+      "permitNumber": "2026-064643 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708340",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-015",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install new freestanding sign with reader board.",
+      "permitNumber": "2026-064616 SB",
+      "workType": "Freestanding",
+      "status": "Application Incomplete",
+      "zip": "78723"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708313",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-016",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install (1) d/F 14' 10\" x 5' 10 1/2\" non-lit multi tenant pylon",
+      "permitNumber": "2026-064596 SB",
+      "workType": "Freestanding",
+      "status": "Application Incomplete",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708293",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-017",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install (1) D/F 5' x 15' 6\" non-lit multi tenant monument.",
+      "permitNumber": "2026-064506 SB",
+      "workType": "Freestanding",
+      "status": "Application Incomplete",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708201",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-018",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "2794-GeminiHospitality-CasaFina: Neon Wall Sign",
+      "permitNumber": "2026-064461 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13708153",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-019",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "INSTALL (2) TENANT PANELS AND (1) WALL SIGN",
+      "permitNumber": "2026-064131 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78745"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13707736",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-020",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Fabricate and install neon roof sign for Still Austin",
+      "permitNumber": "2026-063477 SB",
+      "workType": "Roof",
+      "status": "Pending",
+      "zip": "78745"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706963",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-021",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "28729 HACA - E.7 Post & Panel Sign",
+      "permitNumber": "2026-063424 SB",
+      "workType": "Freestanding",
+      "status": "Internet Pending",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706909",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-022",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "28729 HACA - E.5 Main Entrance Letters",
+      "permitNumber": "2026-063415 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706900",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-023",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "28729 HACA - E.2 Illuminated Badge Logo",
+      "permitNumber": "2026-063409 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706893",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-024",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "28729 HACA - E.1 Wall Sign Replacement",
+      "permitNumber": "2026-063403 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706887",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-025",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "INSTALL NEW ILLUMINATED REVERSED LIT CHANNEL LETTER WALL SIGN READING \"WELCOME TO AUSTIN'S GATHERING PLACE\" ON NORTH ELEVATION",
+      "permitNumber": "2026-063259 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78731"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706707",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-026",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "INSTALL NEON FACE CHANNEL LETTERS READING \"HOPDODDY BURGER BAR\" ON SOUTHWEST ELEVATION",
+      "permitNumber": "2026-063193 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78723"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706634",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-027",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "INSTALL NEON FACE CHANNEL LETTERS READING \"HOPDODDY BURGER BAR\" ON WEST ELEVATION",
+      "permitNumber": "2026-063188 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78723"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706629",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-028",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "INSTALL FACE-LIT CHANNEL LETTERS ON BACKER READING TACODELI ON SOUTH ELEVATION",
+      "permitNumber": "2026-063026 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78753"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706454",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-029",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "INSTALL FACE-LIT CHANNEL LETTERS ON BACKER READING TACODELI ON EAST ELEVATION",
+      "permitNumber": "2026-063013 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78753"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706441",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-030",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "FACE LIT SINGLE TENANT PYLON SIGN",
+      "permitNumber": "2026-062949 SB",
+      "workType": "Freestanding",
+      "status": "Pending",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706370",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-031",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "New Wall Sign Install - Daddy Shack Golf Club",
+      "permitNumber": "2026-062813 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78660"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706217",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-032",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "MAVIS SIGN C",
+      "permitNumber": "2026-062611 SB",
+      "workType": "Freestanding",
+      "status": "Application Incomplete",
+      "zip": "78750"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13706000",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-033",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "MAVIS SIGN B",
+      "permitNumber": "2026-062609 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78750"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705998",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-034",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "MAVIS - SIGN A",
+      "permitNumber": "2026-062601 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78750"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705990",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-035",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Front lit channel letter sign reading ( the exercise coach) on South elevation",
+      "permitNumber": "2026-062023 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78660"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705366",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-036",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Mona - Wall Sign B South",
+      "permitNumber": "2026-061748 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705063",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-037",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Mona - Wall Sign A East",
+      "permitNumber": "2026-061745 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705060",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-038",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "S/F Monument ATX Tower 5'-10\" x 2'-3\"",
+      "permitNumber": "2026-061743 SB",
+      "workType": "Freestanding",
+      "status": "Pending",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705058",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-039",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install illuminated channel letters, \"GROUP 1\", east/front elevation",
+      "permitNumber": "2026-061729 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78745"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13705041",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-040",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "install face lit channel letters",
+      "permitNumber": "2026-061501 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78724"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704766",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-041",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Sign 002 - New illuminated channel letters - South elevation",
+      "permitNumber": "2026-061488 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78759"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704753",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-042",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Sign 001 - New illuminated channel letters - West elevation",
+      "permitNumber": "2026-061481 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78759"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704746",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-043",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "South Elevation Signage",
+      "permitNumber": "2026-061405 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78748"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704654",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-044",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "North Elevation signage",
+      "permitNumber": "2026-061403 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78748"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704652",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-045",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "CorePower Yoga, channel letter with raceway, facing West.",
+      "permitNumber": "2026-061358 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704603",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-046",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Sign E channel Letters",
+      "permitNumber": "2026-061243 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704487",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-047",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install 3'-9\" X 37'4\" reverse lit channel letters",
+      "permitNumber": "2026-061235 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78748"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704475",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-048",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Trinity Hotel & Logo Blade Sign",
+      "permitNumber": "2026-061228 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704468",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-049",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install (1) set of 3'9\" X 37'-4\" reverse lit channel letters",
+      "permitNumber": "2026-061224 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78748"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704464",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-050",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "install 10\" internally illuminated channel letters wire way mount",
+      "permitNumber": "2026-061220 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704460",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-051",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install 3' internally illuminated flush mount channe letters",
+      "permitNumber": "2026-061208 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704448",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-052",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Jared Wall Sign West Elevation",
+      "permitNumber": "2026-061207 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78749"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704447",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-053",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Jared Wall Sign East Elevation",
+      "permitNumber": "2026-061202 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78749"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704439",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-054",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Jared Wall Sign South Elevation",
+      "permitNumber": "2026-061195 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78749"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704432",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-055",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Jared North Elevation Wall Sign",
+      "permitNumber": "2026-061181 SB",
+      "workType": "Wall",
+      "status": "Pending",
+      "zip": "78749"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704414",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-056",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "ProCare Injury Specialists install LED lit raceway mounted channel letters with tag line on building front",
+      "permitNumber": "2026-061116 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78745"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704331",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-057",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Fidelity Domain South Elevation Signage",
+      "permitNumber": "2026-061062 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78758"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704262",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-058",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Mi Casa Family Dentistry",
+      "permitNumber": "2026-061052 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78617"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704252",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-059",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Mo Bamba Cards & Collectibles - Wall Sign",
+      "permitNumber": "2026-060904 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78705"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704090",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-060",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Corepower Yoga, channel letter sign on raceway. Main Entrance.",
+      "permitNumber": "2026-060889 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13704065",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-061",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install one monument sign for WOODLAND PLACE",
+      "permitNumber": "2026-060611 SB",
+      "workType": "Freestanding",
+      "status": "Active",
+      "zip": "78750"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13703756",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-062",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Blade sign reading Pure green on West elevation",
+      "permitNumber": "2026-059706 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78702"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702748",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-063",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "FVF Law Firm Sign C",
+      "permitNumber": "2026-059673 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702707",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-064",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "FVF Law Firm Sign B",
+      "permitNumber": "2026-059651 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702675",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-065",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "FVF Law Firm Pylon Sign A",
+      "permitNumber": "2026-059633 SB",
+      "workType": "Freestanding",
+      "status": "Final",
+      "zip": "78756"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702647",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-066",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "New wall sign for UFCU (E03)",
+      "permitNumber": "2026-059560 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78757"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702563",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-067",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install new wall sign for UFCU (E02)",
+      "permitNumber": "2026-059552 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78757"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702554",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-068",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install new wall sign for UFCU (E01)",
+      "permitNumber": "2026-059522 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78757"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702521",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-069",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Install one channel letter sign for HOLY PICKLE",
+      "permitNumber": "2026-059506 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78757"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702500",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-070",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Shabuyaki Wall Sign West",
+      "permitNumber": "2026-059332 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78752"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702319",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-071",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Wall sign for Shabuyaki East",
+      "permitNumber": "2026-059326 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78752"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702313",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-072",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "HWS 45746 - Sign B - Install front-lit channel letters on South elevation, \"HOMEWOOD SUITES by Hilton\"",
+      "permitNumber": "2026-059318 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78753"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702305",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-073",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "HWS 45746 Sign A - Install front-lit channel letters on East elevation, \"HOMEWOOD SUITES by Hilton\"",
+      "permitNumber": "2026-059308 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78753"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702295",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-074",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Remove existing wall sign, Install new face lit channel letters, reading P Pilates Addiction on storefront elevation",
+      "permitNumber": "2026-059209 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78732"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702179",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-075",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Tech Ridge 60102 Wall Mounted 5 x 35 banner",
+      "permitNumber": "2026-059161 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78753"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13702131",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-076",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "'FRESH MADE PIZZA'",
+      "permitNumber": "2026-058782 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78723"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13701720",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-077",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "\"Celebrate Dental & Braces\" - Installation of (2) sets of Reverse-lit channel letters with LEDs individually mounted",
+      "permitNumber": "2026-058214 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78754"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13701094",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-078",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "\"Mi Tradition\" - Installation of (1) set of front-lit channel letters with logo capsule and LED's wireway mounted.",
+      "permitNumber": "2026-058157 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78723"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13701028",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-079",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "REI illuminated pan sign",
+      "permitNumber": "2026-058061 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78703"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700916",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-080",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "ILLUMINATED CHANNEL LETTERS READING RECOVER + PERFORM",
+      "permitNumber": "2026-057955 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700777",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-081",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "ILLUMINATED CHANNEL LETTERS READING BONE DRS ORTHOPEDIC CARE",
+      "permitNumber": "2026-057941 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78704"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700763",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-082",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Bank of America TX9-325 - Install front-lit channel letters on raceway on SW elevation (front)",
+      "permitNumber": "2026-057921 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78758"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700740",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-083",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Sign 1: Front lit Building sign channel letter reading Pure green On West elevation",
+      "permitNumber": "2026-057877 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78702"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700684",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-084",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "The Park at Wells Branch Monument",
+      "permitNumber": "2026-057823 SB",
+      "workType": "Freestanding",
+      "status": "Final",
+      "zip": "78728"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700621",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-085",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Finley's Barber Shop - Wall Sign",
+      "permitNumber": "2026-057552 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78702"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13700300",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-086",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Primary Sign Cabinet: East Elevation 9'8\" x 6'3\" x 4.25\" Corten Sign Cabinet with 11.5\" Reverse Channel Lit Letters reading 'The Overlook', 2.7\" Reverse Channel Lit Letters reading 'AT WESTLAKE' and 26\" Reverse Channel Lit Logo. All Letters and Logo to be painted with a brushed Aluminum finish and have 2\" returns.",
+      "permitNumber": "2026-057120 SB",
+      "workType": "Freestanding",
+      "status": "Active",
+      "zip": "78746"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13699781",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-087",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Front lit channel letters reading \"Palm Beach Tan & Wellness\" on west elevation",
+      "permitNumber": "2026-056869 SB",
+      "workType": "Wall",
+      "status": "In Review",
+      "zip": "78751"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13699506",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-088",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Evelyn - Main Entry",
+      "permitNumber": "2026-056707 SB",
+      "workType": "Freestanding",
+      "status": "Application Incomplete",
+      "zip": "78754"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13699299",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-089",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "28617 KPMG Non Illuminated Freestanding sign",
+      "permitNumber": "2026-056643 SB",
+      "workType": "Freestanding",
+      "status": "Final",
+      "zip": "78701"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13699229",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-090",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "New wall sign for UFCU E03",
+      "permitNumber": "2026-056524 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78705"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13699094",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-091",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "New wall sign for UFCU E01",
+      "permitNumber": "2026-056498 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78705"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13699066",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-092",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Sign 001 - New illuminated channel letters",
+      "permitNumber": "2026-056006 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78746"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13698521",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-093",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Remove existing reader board cabinet and replace with new D/F EMC cabinet for Desano Pizzeria",
+      "permitNumber": "2026-055770 SB",
+      "workType": "Freestanding",
+      "status": "Application Incomplete",
+      "zip": "78757"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13698262",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-094",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Paragon Jiu Jitsu",
+      "permitNumber": "2026-055712 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78745"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13698191",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-095",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "front lit channel letter sign reading AGELESS WOMEN'S HEALTH ON SOUTH ELEVATION",
+      "permitNumber": "2026-055507 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78750"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13697952",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-096",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "FOX HOUSE",
+      "permitNumber": "2026-055480 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78749"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13697925",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-097",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Wing Stop Sign B",
+      "permitNumber": "2026-055404 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78741"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13697830",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-098",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Wing Stop Sign A",
+      "permitNumber": "2026-055367 SB",
+      "workType": "Wall",
+      "status": "Application Incomplete",
+      "zip": "78741"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13697789",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-099",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Mark Kinzler",
+      "permitNumber": "2026-055333 SB",
+      "workType": "Wall",
+      "status": "Active",
+      "zip": "78745"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13697749",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  },
+  {
+    "sampleId": "classify-100",
+    "taskKey": "lead.classify_signal",
+    "input": {
+      "description": "Orion - Wall Sign",
+      "permitNumber": "2026-055253 SB",
+      "workType": "Wall",
+      "status": "Final",
+      "zip": "78703"
+    },
+    "proposedLabel": "SIGN_PERMIT",
+    "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+    "source": {
+      "sourceKey": "austin.sign_banner_permits",
+      "sourceRecordId": "13697654",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "license": "PUBLIC_DOMAIN_US_GOVERNMENT"
+    }
+  }
+]

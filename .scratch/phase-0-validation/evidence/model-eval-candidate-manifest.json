@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "status": "CANDIDATE_ONLY",
+  "observedAt": "2026-08-31T03:29:44Z",
+  "generatedFrom": "Approved Public Domain Austin Socrata datasets; minimized fields only.",
+  "warning": "Proposed labels are deterministic review aids, not human labels and not production evaluation evidence.",
+  "datasets": [
+    {
+      "taskKey": "lead.normalize_description",
+      "fixture": "lead-normalize-description.candidates.json",
+      "sampleCount": 100,
+      "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+      "sha256": "sha256:9e26f64cb3285f9a78d419143c596eed8568eab0ab373172d0e95182c089a56c"
+    },
+    {
+      "taskKey": "lead.classify_signal",
+      "fixture": "lead-classify-signal.candidates.json",
+      "sampleCount": 100,
+      "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+      "sha256": "sha256:2407b16190272cac0e5da77aee2e16d06d68cc1b339fd169bd1ebd552865b3df"
+    },
+    {
+      "taskKey": "entity.review_candidate",
+      "fixture": "entity-review-candidates.json",
+      "sampleCount": 300,
+      "labelStatus": "REQUIRES_HUMAN_CONFIRMATION",
+      "sha256": "sha256:35390d0058e36168f57671da7801b550a7d31b8af55e091aef645a8d1d1862a4"
+    }
+  ]
+}

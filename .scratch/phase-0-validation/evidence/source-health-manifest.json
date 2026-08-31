@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "observedAt": "2026-08-31T03:29:44Z",
+  "jurisdiction": "Austin, Texas",
+  "samplePolicy": "Twenty public records per source, minimized to business-signal fields; contact names, phone numbers and applicant/contractor details are excluded.",
+  "sources": [
+    {
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "displayName": "Texas permitted sales tax locations — Austin",
+      "priority": "P0",
+      "healthStatus": "HEALTHY",
+      "endpoint": "https://data.texas.gov/resource/3kx8-uryv.json",
+      "datasetPage": "https://data.texas.gov/d/3kx8-uryv",
+      "licenseUrl": "https://data.texas.gov/d/3kx8-uryv/about_data",
+      "allowedUses": "Public Domain metadata; production retention and redistribution policy still requires counsel review before enablement.",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "cursorStrategy": "permit_date/first_sale_date plus tp_number and loc_number; keyset preferred in production",
+      "schemaHash": "sha256:5d6288fd1b5f850e9c62b99c5f112511d89bfcdd4668cdc1e594df2ecdf95b7a",
+      "sampleHash": "sha256:86ca86008ad788750dc35322b56fd509b3630be2a722c83036ba3f42ad470448",
+      "fixture": "texas-sales-tax-austin.samples.json",
+      "healthChecks": {"accessible":true,"pagination":true,"deterministicOrder":true,"sourceRecordKey":true,"schemaCaptured":true,"termsRecorded":true,"piiMinimized":true}
+    },
+    {
+      "sourceKey": "austin.sign_banner_permits",
+      "displayName": "Austin issued sign/banner permits",
+      "priority": "P0",
+      "healthStatus": "HEALTHY",
+      "endpoint": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "datasetPage": "https://data.austintexas.gov/d/8wgz-z8nv",
+      "licenseUrl": "https://www.usa.gov/government-copyright",
+      "allowedUses": "Socrata metadata labels the dataset Public Domain U.S. Government; attribution and source URL retained.",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "cursorStrategy": "permit_in_date plus permit_id",
+      "schemaHash": "sha256:60d7b264c600f6eb0a3399a3c1ec3a30f797972f8822d3f722689abb9022aff0",
+      "sampleHash": "sha256:fdb8f1f67e7699438af1ebef35684513a2d8771427b306fa80740c0a5e5b9d39",
+      "fixture": "austin-sign-permits.samples.json",
+      "healthChecks": {"accessible":true,"pagination":true,"deterministicOrder":true,"sourceRecordKey":true,"schemaCaptured":true,"termsRecorded":true,"piiMinimized":true}
+    },
+    {
+      "sourceKey": "austin.construction_permits.commercial",
+      "displayName": "Austin issued commercial construction permits",
+      "priority": "P0",
+      "healthStatus": "HEALTHY",
+      "endpoint": "https://data.austintexas.gov/resource/3syk-w9eu.json",
+      "datasetPage": "https://data.austintexas.gov/d/3syk-w9eu",
+      "licenseUrl": "https://www.usa.gov/government-copyright",
+      "allowedUses": "Socrata metadata labels the dataset Public Domain U.S. Government; only business-signal fields are frozen.",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "cursorStrategy": "issue_date plus project_id",
+      "schemaHash": "sha256:1dc3ffdb42abf42ab786874a195342391a2221a2ac082b669dd4094447938033",
+      "sampleHash": "sha256:6d94da290ae2af39790eff448b13cc23337e603059a2563104911203ec2d1589",
+      "fixture": "austin-construction-permits.samples.json",
+      "healthChecks": {"accessible":true,"pagination":true,"deterministicOrder":true,"sourceRecordKey":true,"schemaCaptured":true,"termsRecorded":true,"piiMinimized":true}
+    },
+    {
+      "sourceKey": "austin.certificates_of_occupancy",
+      "displayName": "Austin certificates of occupancy",
+      "priority": "P0",
+      "healthStatus": "HEALTHY",
+      "endpoint": "https://data.austintexas.gov/resource/f9mz-m6dy.json",
+      "datasetPage": "https://data.austintexas.gov/d/f9mz-m6dy",
+      "licenseUrl": "https://www.usa.gov/government-copyright",
+      "allowedUses": "Socrata metadata labels the dataset Public Domain U.S. Government; only business-signal fields are frozen.",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "cursorStrategy": "issue_date plus project_id",
+      "schemaHash": "sha256:a9c4058c97094d40f6ac978567ff148678d5e70a9a2e63e6b8f95a5e7c1bd0ae",
+      "sampleHash": "sha256:738df1201c7f00526f7bf3f1dc8cc89860236a75bbb1477bbbb379534f14a211",
+      "fixture": "austin-certificates-of-occupancy.samples.json",
+      "healthChecks": {"accessible":true,"pagination":true,"deterministicOrder":true,"sourceRecordKey":true,"schemaCaptured":true,"termsRecorded":true,"piiMinimized":true}
+    },
+    {
+      "sourceKey": "texas.tabc.pending_original_applications",
+      "displayName": "Texas TABC pending original applications",
+      "priority": "P0",
+      "healthStatus": "LEGAL_REVIEW_REQUIRED",
+      "endpoint": "https://data.texas.gov/resource/mxm5-tdpj.json",
+      "datasetPage": "https://data.texas.gov/d/mxm5-tdpj",
+      "termsUrl": "https://data.texas.gov/d/mxm5-tdpj/about_data",
+      "allowedUses": "UNRESOLVED: metadata reports an unspecified license; do not enable production retention or redistribution until counsel records an allowed-use decision.",
+      "observedAt": "2026-08-31T03:29:44Z",
+      "cursorStrategy": "submission_date plus applicationid",
+      "schemaHash": "sha256:c73e28395dc698dc4f455385aac6c2276203f6cba681bd272dc90a537c9f4d24"
+    }
+  ],
+  "externalDependencies": [
+    {"sourceKey":"google.places","status":"CREDENTIAL_AND_TERMS_REVIEW_REQUIRED","reason":"No approved API key or billing authority was provided for Phase 0; no request was fabricated."},
+    {"sourceKey":"user.csv","status":"CONTRACT_ONLY","reason":"Schema and provenance rules exist, but no customer-owned sample was supplied."}
+  ]
+}
