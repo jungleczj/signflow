@@ -32,9 +32,7 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
-      - name: Start local Supabase
-        run: pnpm supabase start
-      - name: Reset local database
-        run: pnpm db:reset
+      - name: Validate database changes
+        run: pnpm db:validate
       - name: E2E smoke test
         run: pnpm test:e2e

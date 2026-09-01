@@ -55,7 +55,7 @@ tests/e2e/                        云端 E2E 生命周期、UI、a11y、visual
 
 **接口：**
 
-- 产出根命令 `lint | format:check | typecheck | test | build | db:validate | db:plan:remote | test:e2e`。
+- 产出七个无 secret 根命令 `lint | format:check | typecheck | test | build | db:validate | test:e2e`，以及必须具备批准凭据的独立命令 `db:plan:remote`。
 - `validateMigrationSql(path, sql): ValidationFinding[]`，finding 含 `code/file/line/message`。
 - `assertProjectRef(value): 'cqgahycxekkmjgowwldo'`，缺失或不匹配必须抛错。
 
@@ -100,7 +100,7 @@ git add package.json README.md scripts/db scripts/verify-workspace.mjs .github/w
 git commit -m "chore(phase-1): adopt cloud-only Supabase gates"
 ```
 
-**完成标准：** 本地/CI Docker 调用 `0`；reset 命令 `0`；静态门检测植入的六类危险 SQL `6/6`；项目引用误配阻断率 `100%`；无 secret 根命令通过率 `8/8`。
+**完成标准：** 本地/CI Docker 调用 `0`；reset 命令 `0`；静态门检测植入的六类危险 SQL `6/6`；项目引用误配阻断率 `100%`；无 secret 根命令通过率 `7/7`。
 
 ---
 

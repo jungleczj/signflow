@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+async function loadSubject() {
+  try {
+    return await import("./verify-workspace.mjs");
+  } catch (error) {
+    assert.fail(`workspace verifier is not importable: ${error.message}`);
+  }
+}
+
+async function makeWorkspace(overrides = {}) {
+  const root = await mkdtemp(join(tmpdir(), "signflow-workspace-"));
+  const scripts = {
+    lint: "lint",
+    "format:check": "format",
+    typecheck: "typecheck",
+    test: "test",
+    build: "build",
+    "db:validate": "validate",
+    "test:e2e": "e2e",
+    ...overrides,
+  };
+  const rootPackage = {
+    private: true,
+    packageManager: "pnpm@11.19.0",
+    scripts,
+  };
+  const packages = [
+    "apps/web",
+    "apps/ingest-worker",
+    "packages/opportunity-core",
+    "packages/source-connectors",
+    "packages/vertical-signage",
+    "packages/test-fixtures",
+  ];
+
+  await writeFile(join(root, "package.json"), JSON.stringify(rootPackage));
+  await writeFile(join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+  for (const directory of packages) {
+    await mkdir(join(root, directory), { recursive: true });
+    await writeFile(
+      join(root, directory, "package.json"),
+      JSON.stringify({ name: directory, private: true }),
+    );
+  }
+  return root;
+}
+
+test("accepts a workspace with the seven cloud-safe root commands", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace();
+
+  assert.doesNotThrow(() => verifyWorkspace({ root, nodeVersion: "24.5.0" }));
+});
+
+test("rejects reset commands even when all required commands exist", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace({ "db:reset": "supabase db reset" });
+
+  assert.throws(
+    () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
+    /FORBIDDEN_RESET_SCRIPT/,
+  );
+});

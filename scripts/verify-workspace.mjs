@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const root = process.cwd();
 const requiredScripts = [
   "lint",
   "format:check",
   "typecheck",
   "test",
   "build",
-  "db:reset",
+  "db:validate",
   "test:e2e",
 ];
 const workspacePackages = [
@@ -24,7 +24,7 @@ function fail(message) {
   throw new Error(`Workspace verification failed: ${message}`);
 }
 
-function readJson(relativePath) {
+function readJson(root, relativePath) {
   const path = resolve(root, relativePath);
   if (!existsSync(path)) {
     fail(`missing ${relativePath}`);
@@ -33,34 +33,55 @@ function readJson(relativePath) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-const nodeMajor = Number.parseInt(process.versions.node.split(".")[0], 10);
-if (!Number.isInteger(nodeMajor) || nodeMajor < 24) {
-  fail(`Node.js 24+ is required; found ${process.versions.node}`);
-}
+export function verifyWorkspace({
+  root = process.cwd(),
+  nodeVersion = process.versions.node,
+} = {}) {
+  const nodeMajor = Number.parseInt(nodeVersion.split(".")[0], 10);
+  if (!Number.isInteger(nodeMajor) || nodeMajor < 24) {
+    fail(`Node.js 24+ is required; found ${nodeVersion}`);
+  }
 
-const rootPackage = readJson("package.json");
-if (rootPackage.packageManager !== "pnpm@11.19.0") {
-  fail("packageManager must be exactly pnpm@11.19.0");
-}
+  const rootPackage = readJson(root, "package.json");
+  if (rootPackage.packageManager !== "pnpm@11.19.0") {
+    fail("packageManager must be exactly pnpm@11.19.0");
+  }
 
-for (const script of requiredScripts) {
-  if (
-    typeof rootPackage.scripts?.[script] !== "string" ||
-    rootPackage.scripts[script].length === 0
-  ) {
-    fail(`missing required root script: ${script}`);
+  for (const script of requiredScripts) {
+    if (
+      typeof rootPackage.scripts?.[script] !== "string" ||
+      rootPackage.scripts[script].length === 0
+    ) {
+      fail(`missing required root script: ${script}`);
+    }
+  }
+
+  for (const [name, command] of Object.entries(rootPackage.scripts ?? {})) {
+    if (/reset/i.test(name) || /\bsupabase\s+db\s+reset\b/i.test(command)) {
+      fail(`FORBIDDEN_RESET_SCRIPT: ${name}`);
+    }
+  }
+
+  for (const workspacePackagePath of workspacePackages) {
+    const workspacePackage = readJson(root, workspacePackagePath);
+    if (workspacePackage.private !== true) {
+      fail(`${workspacePackagePath} must set private to true`);
+    }
+  }
+
+  if (!existsSync(resolve(root, "pnpm-lock.yaml"))) {
+    fail("missing pnpm-lock.yaml");
   }
 }
 
-for (const workspacePackagePath of workspacePackages) {
-  const workspacePackage = readJson(workspacePackagePath);
-  if (workspacePackage.private !== true) {
-    fail(`${workspacePackagePath} must set private to true`);
-  }
+function isMainModule() {
+  return (
+    Boolean(process.argv[1]) &&
+    import.meta.url === pathToFileURL(process.argv[1]).href
+  );
 }
 
-if (!existsSync(resolve(root, "pnpm-lock.yaml"))) {
-  fail("missing pnpm-lock.yaml");
+if (isMainModule()) {
+  verifyWorkspace();
+  console.log("Workspace verification passed.");
 }
-
-console.log("Workspace verification passed.");

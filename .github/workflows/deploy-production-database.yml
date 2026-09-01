@@ -1,0 +1,53 @@
+name: Deploy production database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signflow-production-database
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate repository database contract
+        run: pnpm db:validate
+      - name: Verify fixed production project
+        run: node scripts/db/assert-project-ref.mjs
+      - name: Require the cloud smoke gate before any push
+        run: test -f scripts/db/cloud-smoke.mjs
+      - name: Plan pending migrations
+        run: pnpm db:plan:remote | tee migration-plan.txt
+      - name: Capture pre-deploy schema evidence
+        run: pnpm exec supabase db dump --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --file pre-deploy-schema.sql
+      - name: Upload pre-deploy evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-database-pre-deploy-${{ github.run_id }}
+          path: |
+            migration-plan.txt
+            pre-deploy-schema.sql
+          if-no-files-found: error
+          retention-days: 30
+      - name: Apply forward-only migrations
+        run: pnpm exec supabase db push --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Run cloud smoke and exact cleanup
+        run: pnpm test:cloud:smoke
