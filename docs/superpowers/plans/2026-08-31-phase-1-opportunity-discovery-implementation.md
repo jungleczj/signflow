@@ -4,7 +4,7 @@
 
 **目标：** 在唯一 Supabase 云项目 `cqgahycxekkmjgowwldo` 上交付 SignFlow 首个可用纵向切片：从四个获批准的公开来源摄取可追溯 Signal，形成可解释 Opportunity，并在 Vuely 同构的 Map/List/Detail UI 中完成人工审核。
 
-**架构：** Next.js Web 只通过 `packages/opportunity-core` 的公开应用服务读写业务能力；来源适配器位于 `packages/source-connectors`，招牌专用映射位于 `packages/vertical-signage`。`supabase/schemas/` 是声明式事实源，migration 只允许前向部署到固定云项目。生产即测试通过两个系统 E2E 租户、运行登记、精确主键清理和外部副作用硬拦截实现，永远不使用 Docker、本地 Supabase 或数据库 reset。
+**架构：** Next.js Web 只通过 `packages/opportunity-core` 的公开应用服务读写业务能力；来源适配器位于 `packages/source-connectors`，招牌专用映射位于 `packages/vertical-signage`。`supabase/schemas/` 是声明式事实源，migration 只允许前向部署到固定云项目。该项目按普通生产数据库使用，可同时接入测试、演示和真实业务数据；不建设环境隔离模块，永远不使用 Docker、本地 Supabase 或数据库 reset。
 
 **技术栈：** Node.js 24 LTS、pnpm、Turborepo、Next.js App Router、TypeScript strict、React、Tailwind CSS、Supabase Auth/PostgreSQL 17/PostGIS、Vitest、Playwright、SQL contract tests、OpenTelemetry。
 
@@ -16,11 +16,11 @@
 - Docker、本地 `supabase start`、Supabase Branching、dev/staging 项目和任何形式的 `db reset` 均不属于开发或验收路径。
 - 永久禁止 `drop database/schema/table`、`truncate`、无条件 `delete/update`、破坏性 rollback、修改已部署 migration、伪造 migration history和手工生产 schema 修改。
 - 所有 schema 变更均为 `supabase/schemas/` → 审查后的 `supabase/migrations/` → remote dry-run → 人工批准 → forward push；失败只允许新 migration 前滚。
-- 普通 PR 不读取生产 secret、不连接生产、不写云端；远程 plan/deploy 只在 GitHub `production` Environment 或本机批准的 secret store 中运行。
+- 数据库凭据只来自批准的 secret store；远程 plan/deploy 明确指向固定 Project Ref。
 - 浏览器只使用 Supabase URL 和 publishable key；`service_role`、secret key、数据库密码、个人令牌不得进入源码、日志、fixture、prompt 或 `NEXT_PUBLIC_*`。
 - 暴露租户表必须有 `organization_id`、显式 `GRANT`、RLS、`TO authenticated`、active membership 条件；UPDATE 同时包含 SELECT、`USING` 和 `WITH CHECK`。
 - 所有写操作携带 organization、actor、idempotency key 和 trace ID；评分、权限、阈值、状态转换只使用确定性代码。
-- E2E 只使用 `E2E_ORG_A`、`E2E_ORG_B` 和 `example.invalid` 身份；资源按 `test_run_id`/精确主键登记和清理，外部通知、Paddle、Places 写入和付费模型调用为 0。
+- 不创建系统测试租户、测试运行登记或测试专用副作用开关；测试只按自己创建的唯一主键清理，真实用户和真实外部服务可按产品流程接入。
 - 每项 UI 变更必须回查 `docs/ui-evidence/phase-1-opportunity-discovery.md`；Opportunity 功能标为 `OUR DESIGN`，不得伪装为 Vuely 已观察事实。
 - 当前 Supabase 规则要求显式决定 Data API 暴露；RLS 与 GRANT 是两个独立门。不得修改已被平台锁定的 `realtime` schema，也不得在 `CREATE EXTENSION` 中固定扩展版本。
 
@@ -32,7 +32,7 @@ apps/ingest-worker/               有界摄取、游标、重试、outbox consum
 packages/opportunity-core/        Signal/Opportunity 领域规则和应用服务
 packages/source-connectors/       获批公共来源 adapters；不含业务状态机
 packages/vertical-signage/        来源事实到招牌 Signal 的垂直映射
-packages/test-fixtures/           冻结来源样例、E2E actor 和 portability fixture
+packages/test-fixtures/           冻结来源样例和 portability fixture
 scripts/db/                       无 secret 静态门、remote plan/deploy guard
 supabase/schemas/                 目标 schema、GRANT、RLS、index、private functions
 supabase/migrations/              已审查且只追加的远程部署历史
@@ -104,61 +104,30 @@ git commit -m "chore(phase-1): adopt cloud-only Supabase gates"
 
 ---
 
-### Task 2：生产测试隔离内核与首次前向 migration（WBS 1.2 基础）
+### Task 2：普通租户数据库基线与首次前向 migration（WBS 1.2 基础）
 
 **文件：**
 
-- 新建：`supabase/schemas/00_platform.sql`、`01_identity.sql`、`02_test_isolation.sql`、`90_grants.sql`
-- 新建：`supabase/tests/test_isolation.contract.sql`
-- 新建：`packages/test-fixtures/src/cloud-test-run.ts`、`cloud-test-run.test.ts`
+- 新建：`supabase/schemas/00_platform.sql`、`01_identity.sql`、`02_authorization.sql`、`90_grants.sql`
+- 新建：`supabase/tests/identity.contract.sql`
 - 新建：`scripts/db/cloud-smoke.mjs`、`cloud-smoke.test.mjs`
-- 生成：由 Supabase CLI `db diff` 在 `supabase/migrations/` 中创建名为 `phase1_platform` 的只追加 migration；生成后把 CLI 返回的准确路径写入 WBS 证据，不预造时间戳。
+- 生成：`supabase/migrations/*_phase1_platform.sql`，按固定顺序从已审查 schema 文件机械组合；不运行需要 Docker shadow database 的 `db diff`。
 
 **接口：**
 
-- `beginCloudTestRun(input: { runId; actorId }): Promise<TestRunLease>`。
-- `registerTestResource(lease, input: { schema; table; primaryKey }): Promise<void>`。
-- `cleanupCloudTestRun(lease): Promise<{ registered; deleted; remaining }>`。
+- `TenantContext { organizationId; actorUserId; traceId }`。
+- `requireActiveMembership(context): Promise<ActiveMembership>`。
 
-- [ ] **Step 1：写失败的隔离合同。**
+- [ ] **Step 1：写失败的身份、授权和 schema 合同。**
+- [ ] **Step 2：运行红灯。** Run: `pnpm test -- schema-contract`；Expected: identity schema、RLS 或授权合同尚不存在。
+- [ ] **Step 3：实现声明式 schema。** 创建 `app.profiles`、`app.organizations`、`app.organization_members`、PostGIS、索引、显式 GRANT 与 RLS；不创建任何系统测试专用字段或表。
+- [ ] **Step 4：实现 active membership 授权与 A↔B 全 CRUD 拒绝合同。** UPDATE 同时具备 SELECT、`USING` 与 `WITH CHECK`；disabled membership 无访问权。
+- [ ] **Step 5：机械生成并审查 bootstrap migration。** 固定拼接 `supabase/schemas/*.sql`，输出 hash；migration 内容必须和 schema 组合逐字一致，不运行 Docker/db diff，不直接在 Dashboard 改表。
+- [ ] **Step 6：运行静态门。** Run: `pnpm db:validate && pnpm test`；Expected: 危险 SQL findings `0`；未批准 schema Data API 暴露 `0`。
+- [ ] **Step 7：运行 remote dry-run、schema evidence 和 forward push。** 凭据来自 secret store；不得在聊天、日志或文件中传递 secret。
+- [ ] **Step 8：部署后运行 identity/RLS smoke。** Run: `pnpm db:plan:remote && pnpm test:cloud:smoke`；Expected: fixed project ref、migration history drift `0`，identity 表、GRANT、RLS 与 PostGIS 合同全部通过。
 
-```ts
-await expect(
-  beginCloudTestRun({ runId: crypto.randomUUID(), actorId }),
-).resolves.toMatchObject({ status: "RUNNING" });
-await expect(registerTestResource(nonSystemLease, resource)).rejects.toThrow(
-  "SYSTEM_TEST_ORG_REQUIRED",
-);
-expect(await cleanupCloudTestRun(lease)).toEqual({
-  registered: 3,
-  deleted: 3,
-  remaining: 0,
-});
-```
-
-- [ ] **Step 2：运行红灯。**
-
-Run: `pnpm --filter @signflow/test-fixtures test -- cloud-test-run.test.ts`
-
-Expected: FAIL，模块和 `private.test_runs` 尚不存在。
-
-- [ ] **Step 3：实现声明式 schema。** 创建 `app.organizations`、`app.memberships`、`private.test_runs`、`private.test_run_resources`；`is_system_test` 创建后不可从 false 改为 true；测试资源必须属于系统测试组织；private schema 不对 Data API 暴露。
-- [ ] **Step 4：实现精确资源登记/逆拓扑清理。** 清理只接受已登记 schema/table/主键；标识符使用固定 allowlist；不存在模糊条件、时间范围或全表删除路径；任何残留使运行状态为 `CLEANUP_FAILED`。
-- [ ] **Step 5：通过 Supabase CLI 从声明式 schema 生成并审查 migration。** 先运行 `supabase --version` 和相关 `--help`，再使用仓库确认的 declarative diff 命令；不得手写时间戳或直接改生产。
-- [ ] **Step 6：运行静态门。**
-
-Run: `pnpm db:validate && pnpm --filter @signflow/test-fixtures test`
-
-Expected: PASS；危险 SQL findings `0`；private 表 Data API grant `0`。
-
-- [ ] **Step 7：到达远程变更前停止点。** 仅在 Product Owner / Tech Lead 明确批准本次 migration 且凭据存在于批准 secret store 后运行 remote dry-run、schema evidence 和 forward push；不得在聊天、日志或文件中传递 secret。
-- [ ] **Step 8：部署后运行 smoke 并精确清理。**
-
-Run: `pnpm db:plan:remote && pnpm db:deploy:remote && pnpm test:cloud:smoke`
-
-Expected: fixed project ref；migration history drift `0`；两系统测试组织存在；本次残留 `0`；非测试租户新增记录 `0`。
-
-**完成标准：** reset/truncate 次数 `0`；migration history 差异 `0`；E2E 登记覆盖率 `100%`；精确清理残留 `0`；外部副作用调用 `0`。
+**完成标准：** reset 次数 `0`；migration history 差异 `0`；identity/RLS 合同通过率 `100%`；跨租户 CRUD 成功数 `0`；系统测试专用表/字段 `0`。
 
 ---
 
@@ -286,7 +255,7 @@ expect(result.unboundedRetries).toBe(0);
 
 - [ ] **Step 2：运行红灯。** Run: `pnpm --filter @signflow/ingest-worker test`；Expected: FAIL，摄取服务缺失。
 - [ ] **Step 3：实现事务型 cursor/idempotency/outbox、隔离坏记录和最多三次重试。** 队列不得含 raw payload、PII、secret 或 prompt。
-- [ ] **Step 4：部署前向 migration，在 E2E_ORG_A 内运行云端摄取，再按 run registry 精确清理。**
+- [ ] **Step 4：部署前向 migration，使用本次运行的唯一 ID 摄取云端样例，并只按本次创建的精确主键清理。**
 
 **完成标准：** 100 轮每轮 logical signal `1`、outbox `1`；raw overwrite `0`；provenance `100%`；无 trace ID 错误 `0`；清理残留 `0`。
 
@@ -319,7 +288,7 @@ expect(await concurrentSubmit(command, 10)).toMatchObject({
 
 - [ ] **Step 2：运行红灯。** Run: `pnpm --filter @signflow/opportunity-core test -- score review`；Expected: FAIL。
 - [ ] **Step 3：实现确定性评分、人工候选、事务命令和审计。** 不存在 LLM、自动项目创建、群发、短信、拨号或绕过 suppression 的路径。
-- [ ] **Step 4：在两 E2E 租户运行权限/并发/重放矩阵并精确清理。**
+- [ ] **Step 4：使用两个普通组织运行权限/并发/重放矩阵，并只清理测试本次创建的记录。**
 
 **完成标准：** 评分重放一致 `100%`；LLM 调用 `0`；自动合并 `0`；重复副作用 `0`；审计完整 `100%`；未经确认自动操作成功 `0`；suppression 绕过 `0`。
 
@@ -367,12 +336,12 @@ await expect(
 
 **接口：** health 返回不含 secret 的 build/schema/source 状态与 traceId；remote-history verifier 输出 `{ local, remote, drift }`。
 
-- [ ] **Step 1：写远程漂移、secret redact、E2E 污染和外部副作用红灯测试。**
-- [ ] **Step 2：实现脱敏 evidence capture 和 fail-closed verifier。** migration drift、清理残留、非 E2E 污染或 provider 调用任一非零即失败。
+- [ ] **Step 1：写远程漂移、secret redact、授权和可观察性红灯测试。**
+- [ ] **Step 2：实现脱敏 evidence capture 和 fail-closed verifier。** migration drift、RLS 或关键 health check 任一失败即停止。
 - [ ] **Step 3：对 500 条 fixture 运行 API 性能测试和 100 轮恢复测试。**
 - [ ] **Step 4：运行 Supabase advisor/安全检查。** 检查 RLS、函数 search_path、PUBLIC execute、索引、暴露 schema 和生产日志；不把 advisory 忽略为通过。
 
-**完成标准：** migration drift `0`；生产 secret 泄漏 `0`；非 E2E 污染 `0`；外部副作用 `0`；API p95 `<800ms`；错误 trace 覆盖 `100%`；开放 P0/P1 安全项 `0`。
+**完成标准：** migration drift `0`；secret 泄漏 `0`；跨租户访问成功 `0`；API p95 `<800ms`；错误 trace 覆盖 `100%`；开放 P0/P1 安全项 `0`。
 
 ---
 
@@ -397,7 +366,7 @@ assert.equal(
 );
 ```
 
-- [ ] **Step 2：实现完整门。** 门必须逐项验证：无 Docker/reset、远程 history 一致、RLS、跨租户 CRUD、4×20 来源、provenance、自动合并/自动操作、评分重放、E2E 12/12、五视口、console、API p95、LCP p75、P0/P1、测试污染、清理、外部副作用和 Product Owner UI 验收。
+- [ ] **Step 2：实现完整门。** 门必须逐项验证：无 Docker/reset、远程 history 一致、RLS、跨租户 CRUD、4×20 来源、provenance、自动合并/自动操作、评分重放、E2E 12/12、五视口、console、API p95、LCP p75、P0/P1 和 Product Owner UI 验收。
 - [ ] **Step 3：在最终 commit 候选上运行所有验证命令并保存版本、UTC 时间、分子/分母、输出 hash 和 evidence path。**
 - [ ] **Step 4：回写 WBS 实际时间、完成率、成本、证据和 next action。** 无证据任务不得为 100%；研发状态只用规范枚举。
 - [ ] **Step 5：自动门全部绿色后停止。** 提交可点击 UI、五视口截图、G1 audit、测试报告和已知限制给 Product Owner / Tech Lead；只有明确验收后记录 G1=`GO`，不得自动进入 Phase 2。

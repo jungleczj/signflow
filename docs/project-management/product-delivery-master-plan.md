@@ -54,7 +54,7 @@
 
 | 指标           |  当前值 | 说明                                                                                                                  |
 | -------------- | ------: | --------------------------------------------------------------------------------------------------------------------- |
-| Overall RAG    |   GREEN | G0 已签核并启动 Phase 1；2026-09-01 已批准 CR-004，WBS 1.1 按单项目云端 Supabase、生产即测试、禁止 reset 的新基线继续 |
+| Overall RAG    |   GREEN | G0 已签核并启动 Phase 1；2026-09-01 已批准 CR-004，唯一 Supabase 按普通生产数据库使用，不建设环境隔离模块 |
 | 计划阶段       | Phase 1 | Opportunity Discovery Alpha 与必要基础                                                                                |
 | 里程碑完成     |     1/9 | M0/G0 已完成；M1 尚未开始验收                                                                                         |
 | 文档/竞品证据  |    100% | 视频、模块、模板、PRD、Supabase 技术规范、定价/成本基线和 G0 审计均已完成并签核                                       |
@@ -109,7 +109,7 @@
 | WBS  | 具体任务                                                              | 交付物                | 完成标准/证据                                                                                                                                                                       | 依赖    | 状态        |   % |
 | ---- | --------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------- | --: |
 | 1.1  | 初始化 pnpm/Turborepo、Next.js、单项目云端 Supabase 验证与 CI         | runnable repo         | 七个无 secret 根门 7/7 退出 0；Docker/local/reset 运行依赖 0；六类危险 SQL 检测 6/6；远程凭据未设置，dry-run/history/cloud smoke/RLS 尚无证据；实际 2026-08-31 开始，2026-09-01 按 CR-004 恢复 | G0      | IN_PROGRESS |  85 |
-| 1.2  | 实现 Auth、Organization/Membership/Role、PostGIS、grant 与 RLS        | tenant foundation     | 跨租户 CRUD 成功 0；disabled member 访问成功 0                                                                                                                                      | 1.1     | NOT_STARTED |   0 |
+| 1.2  | 实现 Auth、Organization/Membership/Role、PostGIS、grant 与 RLS        | tenant foundation     | 跨租户 CRUD 成功 0；disabled member 访问成功 0                                                                                                                                      | 1.1     | IN_PROGRESS |  40 |
 | 1.3  | 实现 Source Registry 与四个批准 Public Domain 连接器                  | source adapters       | 每源 >=20 条；缺 license 来源保持 disabled；cursor/重试合同通过                                                                                                                     | 1.2,0.4 | NOT_STARTED |   0 |
 | 1.4  | 实现 immutable raw snapshot、provenance/hash、normalize 与 geo fields | signal pipeline       | 证据完整率 100%；同版本重采重复逻辑信号 0                                                                                                                                           | 1.3     | NOT_STARTED |   0 |
 | 1.5  | 实现 manual-first 实体候选与 review queue                             | entity review         | 自动 merge 0；候选可审阅/拆分/合并且有审计                                                                                                                                          | 1.4     | NOT_STARTED |   0 |
@@ -296,7 +296,7 @@
 | DEC-010  | 2026-08-31 | 采用 Workflow Core + Vertical Pack，用匹克球场 fixture 做移植契约                               | 保证后续可移植到匹克球场等同类设计流程                               | 全阶段增加依赖方向和双 fixture gate；见 ADR-0004/CR-002                                                   | Product/Tech              |
 | DEC-011  | 2026-08-31 | Phase 1 改为 Opportunity Discovery Alpha；平台基础只按纵向切片建设                              | 先验证 SignFlow 的线索发现差异化                                     | 原 Phase 3 功能前移；质量/商业/平台加固进入 Phase 3；见 CR-003                                            | Product Owner             |
 | GATE-000 | 2026-08-31 | Baseline 1.2 的 `OPPORTUNITY_BASELINE_READY` 与 `DELIVERY_BASELINE_READY` 均通过，G0=`GO`       | 20/20 自动测试、两套浏览器合同和责任人签核完成                       | M0 完成；允许启动 Phase 1，G1 验收前不得进入 Phase 2                                                      | Product Owner / Tech Lead |
-| DEC-012  | 2026-09-01 | 单一 Supabase 云项目 `cqgahycxekkmjgowwldo` 承担 MVP 开发、测试、演示和未来生产；永久禁止 reset | Product Owner/Tech Lead 选择最小环境复杂度，同时保留未来真实数据安全 | Docker/local/staging/Branching 依赖为 0；只允许前向 migration、E2E 隔离租户和精确清理；见 ADR-0005/CR-004 | Product Owner / Tech Lead |
+| DEC-012  | 2026-09-01 | 单一 Supabase 云项目 `cqgahycxekkmjgowwldo` 按普通生产数据库使用，可承载验证、演示、真实用户和真实数据；禁止 reset | Product Owner/Tech Lead 选择最小环境复杂度 | Docker/local/staging/Branching 与系统测试隔离模块均为 0；保留正常 migration、RLS 和租户边界；见 ADR-0005/CR-004 | Product Owner / Tech Lead |
 
 变更请求必须记录：`CR ID、提出人、日期、需求、商业价值、范围/工期/成本/风险影响、替代方案、决策、批准人、基线版本`。未批准的变更不得进入 Sprint。
 

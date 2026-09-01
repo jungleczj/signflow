@@ -63,7 +63,7 @@
 ## Supabase 后台
 
 - 后台基线为 Supabase Auth、PostgreSQL 17/PostGIS、private Storage、Realtime、Cron 和 Queues/`pgmq`；生产不得使用会休眠的 Free project。
-- `supabase/schemas/` 是数据库事实源；由 `supabase db diff` 生成并审查 migration。禁止在 Studio/生产 SQL Editor 手工改表作为正式变更。
+- `supabase/schemas/` 是数据库事实源；migration 必须由事实源机械生成并审查。默认可用 `supabase db diff`；本项目明确禁止 Docker，因此首个 bootstrap migration 可按固定文件顺序组合 schema 文件，不得另行手写一份不同逻辑。禁止在 Studio/生产 SQL Editor 手工改表作为正式变更。
 - Data API 只暴露批准的 schema/table，并使用显式 `GRANT`；RLS 不能替代 grant，grant 也不能替代 RLS。
 - 所有暴露租户表启用 RLS；策略必须 `TO authenticated` 并校验 active membership + `organization_id`。UPDATE 同时定义 SELECT、USING 和 WITH CHECK。
 - 授权不得读取可由用户修改的 `user_metadata`。`service_role`/secret key 只存在服务端 secret store，永不进入浏览器或 `NEXT_PUBLIC_*`。
@@ -71,6 +71,7 @@
 - Supabase Edge Functions 只用于 webhook 和短 I/O；OpenCV、libvips、PDF 和图像模型编排必须在独立 worker。队列消息只传 organization/job/trace ID。
 - Storage 默认 private；对象路径不得含客户 PII，使用内容 hash 新版本。公开 Survey/Proposal 由可撤销应用 token 授权，再签发短时 asset URL。
 - 依赖版本固定并提交 lockfile；Node.js 最低 24 LTS。不得修改 Supabase 管理的 `auth`、`storage`、`realtime` 内部 schema。
+- 唯一云端 Supabase 项目按普通生产数据库使用，可同时承载功能验证、演示、真实用户和真实数据；不得为环境区分新增系统测试租户、测试运行登记、测试专用副作用开关、dev/staging 或 Branching。
 
 ## 开发流程
 

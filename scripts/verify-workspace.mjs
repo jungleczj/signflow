@@ -33,6 +33,33 @@ function readJson(root, relativePath) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+function readText(root, relativePath) {
+  const path = resolve(root, relativePath);
+  if (!existsSync(path)) {
+    fail(`missing ${relativePath}`);
+  }
+  return readFileSync(path, "utf8");
+}
+
+function verifyDataApiSchemas(config) {
+  const match = /^\s*schemas\s*=\s*\[([^\]]*)\]/m.exec(config);
+  if (!match) {
+    fail("missing [api] schemas allowlist in supabase/config.toml");
+  }
+  const schemas = [...match[1].matchAll(/["']([^"']+)["']/g)].map(
+    (entry) => entry[1],
+  );
+  const forbidden = schemas.find(
+    (schema) =>
+      schema === "private" ||
+      schema.endsWith("_private") ||
+      ["auth", "storage", "realtime"].includes(schema),
+  );
+  if (forbidden) {
+    fail(`FORBIDDEN_DATA_API_SCHEMA: ${forbidden}`);
+  }
+}
+
 export function verifyWorkspace({
   root = process.cwd(),
   nodeVersion = process.versions.node,
@@ -72,6 +99,8 @@ export function verifyWorkspace({
   if (!existsSync(resolve(root, "pnpm-lock.yaml"))) {
     fail("missing pnpm-lock.yaml");
   }
+
+  verifyDataApiSchemas(readText(root, "supabase/config.toml"));
 }
 
 function isMainModule() {

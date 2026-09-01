@@ -40,6 +40,11 @@ async function makeWorkspace(overrides = {}) {
 
   await writeFile(join(root, "package.json"), JSON.stringify(rootPackage));
   await writeFile(join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+  await mkdir(join(root, "supabase"), { recursive: true });
+  await writeFile(
+    join(root, "supabase/config.toml"),
+    `[api]\nschemas = ["app"]\nextra_search_path = ["app", "extensions"]\n`,
+  );
   for (const directory of packages) {
     await mkdir(join(root, directory), { recursive: true });
     await writeFile(
@@ -64,5 +69,19 @@ test("rejects reset commands even when all required commands exist", async () =>
   assert.throws(
     () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
     /FORBIDDEN_RESET_SCRIPT/,
+  );
+});
+
+test("rejects private or Supabase-managed schemas exposed through the Data API", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace();
+  await writeFile(
+    join(root, "supabase/config.toml"),
+    `[api]\nschemas = ["app", "private"]\nextra_search_path = ["app", "extensions"]\n`,
+  );
+
+  assert.throws(
+    () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
+    /FORBIDDEN_DATA_API_SCHEMA: private/,
   );
 });
