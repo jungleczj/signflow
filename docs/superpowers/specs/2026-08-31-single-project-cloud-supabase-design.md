@@ -1,11 +1,12 @@
 # SignFlow 单项目云端 Supabase 设计规范
 
-- 状态：`IN_REVIEW`
+- 状态：`APPROVED`
 - 日期：2026-08-31
 - 决策人：Product Owner / Tech Lead
 - Supabase Project Ref：`cqgahycxekkmjgowwldo`
 - GitHub：`https://github.com/jungleczj/signflow.git`
 - 关联：ADR-0001、ADR-0005、CR-004、Phase 1 WBS 1.1–1.2
+- 批准记录：2026-09-01，Product Owner / Tech Lead 明确确认“单项目、生产即测试、禁止 reset”。
 
 ## 1. 决策摘要
 

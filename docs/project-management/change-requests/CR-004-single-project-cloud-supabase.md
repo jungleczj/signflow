@@ -1,7 +1,7 @@
 # CR-004：单项目云端 Supabase，生产即测试
 
-- 状态：`APPROVED / DESIGN_IN_REVIEW`
-- 请求/批准日期：2026-08-31
+- 状态：`APPROVED`
+- 请求日期：2026-08-31；书面规范批准日期：2026-09-01
 - 请求人/批准人：Product Owner / Tech Lead
 - 基线：Phase 1 WBS 1.1–1.2
 - Supabase Project Ref：`cqgahycxekkmjgowwldo`

@@ -1,9 +1,10 @@
 # ADR-0005：单项目云端 Supabase，生产即测试
 
-- 状态：Proposed（书面规范待复核）
+- 状态：Accepted
 - 日期：2026-08-31
 - 决策人：Product Owner / Tech Lead
 - 关联：ADR-0001、CR-004、WBS 1.1–1.2
+- 批准记录：2026-09-01，Product Owner / Tech Lead 明确确认“单项目、生产即测试、禁止 reset”。
 
 ## 背景
 

@@ -36,7 +36,7 @@ SignFlow 需要多租户身份、PostgreSQL/PostGIS、私有文件、实时任�
 
 ## 验证门
 
-- 本地 `supabase db reset` 可从零重建。
+- 数据库环境验证门由 [ADR-0005](./0005-single-project-cloud-supabase.md) 替代：唯一云端项目采用前向 migration、远程 dry-run、受控部署与云端行为测试，永久禁止 `db reset`。
 - RLS 跨租户拒绝测试覆盖每张暴露表的读写。
 - worker 重启后队列消息可恢复，幂等任务不重复产生业务结果。
 - Storage 越权、过期和撤销场景通过。
@@ -47,4 +47,3 @@ SignFlow 需要多租户身份、PostgreSQL/PostGIS、私有文件、实时任�
 - [Supabase Queues](https://supabase.com/docs/guides/queues)
 - [Edge Functions limits](https://supabase.com/docs/guides/functions/limits)
 - [Supabase pricing](https://supabase.com/pricing)
-
