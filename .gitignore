@@ -1,6 +1,7 @@
 node_modules/
 .pnpm-store/
 .next/
+packages/*/dist/
 .turbo/
 *.tsbuildinfo
 playwright-report/

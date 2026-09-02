@@ -58,8 +58,8 @@
 | 计划阶段       | Phase 1 | Opportunity Discovery Alpha 与必要基础                                                                                |
 | 里程碑完成     |     1/9 | M0/G0 已完成；M1 尚未开始验收                                                                                         |
 | 文档/竞品证据  |    100% | 视频、模块、模板、PRD、Supabase 技术规范、定价/成本基线和 G0 审计均已完成并签核                                       |
-| 整体加权完成率 |      8% | Phase 0 十项均为 DONE；按 Phase 0 权重计入 8%，不得用文档进度替代 Phase 1 工程进度                                    |
-| 工程实现完成率 |      0% | 当前仓库尚无产品代码，不得用文档进度代替工程进度                                                                      |
+| 整体加权完成率 |     12% | Phase 0 权重 8% 已完成；Phase 1 按 WBS 当前完成率折算约 3.5 个百分点，四舍五入展示                                     |
+| 工程实现完成率 |     18% | Phase 1 十项等权暂算：1.1=85%、1.2=40%、1.3=25%、1.4=25%，其余 0%；云端验证缺口不计完成                               |
 
 ### 4.2 阶段 RACI
 
@@ -110,8 +110,8 @@
 | ---- | --------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------- | --: |
 | 1.1  | 初始化 pnpm/Turborepo、Next.js、单项目云端 Supabase 验证与 CI         | runnable repo         | 七个无 secret 根门 7/7 退出 0；Docker/local/reset 运行依赖 0；六类危险 SQL 检测 6/6；远程凭据未设置，dry-run/history/cloud smoke/RLS 尚无证据；实际 2026-08-31 开始，2026-09-01 按 CR-004 恢复 | G0      | IN_PROGRESS |  85 |
 | 1.2  | 实现 Auth、Organization/Membership/Role、PostGIS、grant 与 RLS        | tenant foundation     | 跨租户 CRUD 成功 0；disabled member 访问成功 0                                                                                                                                      | 1.1     | IN_PROGRESS |  40 |
-| 1.3  | 实现 Source Registry 与四个批准 Public Domain 连接器                  | source adapters       | 每源 >=20 条；缺 license 来源保持 disabled；cursor/重试合同通过                                                                                                                     | 1.2,0.4 | NOT_STARTED |   0 |
-| 1.4  | 实现 immutable raw snapshot、provenance/hash、normalize 与 geo fields | signal pipeline       | 证据完整率 100%；同版本重采重复逻辑信号 0                                                                                                                                           | 1.3     | NOT_STARTED |   0 |
+| 1.3  | 实现 Source Registry 与四个批准 Public Domain 连接器                  | source adapters       | Source Registry、许可状态和领域接口已完成；四 adapter/每源 20 条/cursor/retry 待完成；证据 `.scratch/phase-1-opportunity-discovery/1.3-opportunity-domain-foundation.md`                  | 1.2,0.4 | IN_PROGRESS |  25 |
+| 1.4  | 实现 immutable raw snapshot、provenance/hash、normalize 与 geo fields | signal pipeline       | immutable raw/provenance/geo schema 与复合租户 FK 已完成；normalize/事务摄取/重采验证待完成；证据同 1.3                                                                              | 1.3     | IN_PROGRESS |  25 |
 | 1.5  | 实现 manual-first 实体候选与 review queue                             | entity review         | 自动 merge 0；候选可审阅/拆分/合并且有审计                                                                                                                                          | 1.4     | NOT_STARTED |   0 |
 | 1.6  | 实现确定性 score、version、breakdown 与 timeline                      | scoring service       | 同输入重算一致 100%；LLM 最终求和 0                                                                                                                                                 | 1.4     | NOT_STARTED |   0 |
 | 1.7  | 实现 Signal Inbox、Map/List、Opportunity Detail 与原始证据            | opportunity UI        | Vuely evidence map 完整；五视口和关键状态通过                                                                                                                                       | 1.5,1.6 | NOT_STARTED |   0 |

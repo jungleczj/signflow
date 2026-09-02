@@ -7,12 +7,32 @@ grant select, insert, update, delete
 on app.profiles, app.organizations, app.organization_members
 to service_role;
 
+grant select, insert, update, delete
+on app.source_definitions,
+  app.signals,
+  app.opportunities,
+  app.opportunity_signals,
+  app.opportunity_review_events
+to service_role;
+
+grant select, insert
+on private.raw_source_snapshots
+to service_role;
+
 grant select, update
 on app.profiles, app.organizations
 to authenticated;
 
 grant select, insert, update, delete
 on app.organization_members
+to authenticated;
+
+grant select
+on app.source_definitions,
+  app.signals,
+  app.opportunities,
+  app.opportunity_signals,
+  app.opportunity_review_events
 to authenticated;
 
 grant usage, select

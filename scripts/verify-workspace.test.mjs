@@ -18,7 +18,7 @@ async function makeWorkspace(overrides = {}) {
     lint: "lint",
     "format:check": "format",
     typecheck: "typecheck",
-    test: "test",
+    test: "node --test && turbo run test",
     build: "build",
     "db:validate": "validate",
     "test:e2e": "e2e",
@@ -69,6 +69,28 @@ test("rejects reset commands even when all required commands exist", async () =>
   assert.throws(
     () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
     /FORBIDDEN_RESET_SCRIPT/,
+  );
+});
+
+test("rejects a root test gate that omits workspace package tests", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace({ test: "node --test" });
+
+  assert.throws(
+    () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
+    /PACKAGE_TEST_GATE_REQUIRED/,
+  );
+});
+
+test("rejects unquoted wildcard filters that zsh expands before Turbo", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace({
+    lint: "turbo run lint --filter=./apps/*",
+  });
+
+  assert.throws(
+    () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
+    /UNQUOTED_TURBO_FILTER/,
   );
 });
 

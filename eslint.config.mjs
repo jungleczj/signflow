@@ -8,6 +8,15 @@ const compat = new FlatCompat({ baseDirectory });
 export default [
   ...compat.extends("next/core-web-vitals"),
   {
+    files: ["packages/**/*.ts", "apps/ingest-worker/**/*.ts"],
+    settings: {
+      react: { version: "19.1.1" },
+    },
+    rules: {
+      "@next/next/no-html-link-for-pages": "off",
+    },
+  },
+  {
     ignores: ["**/.next/**", "**/node_modules/**"],
   },
 ];

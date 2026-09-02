@@ -83,9 +83,16 @@ export function verifyWorkspace({
     }
   }
 
+  if (!/\bturbo\s+run\s+test\b/.test(rootPackage.scripts.test)) {
+    fail("PACKAGE_TEST_GATE_REQUIRED: root test must run turbo package tests");
+  }
+
   for (const [name, command] of Object.entries(rootPackage.scripts ?? {})) {
     if (/reset/i.test(name) || /\bsupabase\s+db\s+reset\b/i.test(command)) {
       fail(`FORBIDDEN_RESET_SCRIPT: ${name}`);
+    }
+    if (/--filter=(?!["'])\S*\*/.test(command)) {
+      fail(`UNQUOTED_TURBO_FILTER: ${name}`);
     }
   }
 
