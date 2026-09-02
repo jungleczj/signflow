@@ -2,36 +2,39 @@ begin;
 
 select extensions.plan(34);
 
-select extensions.has_table('app', 'source_definitions');
-select extensions.has_table('private', 'raw_source_snapshots');
-select extensions.has_table('app', 'signals');
-select extensions.has_table('app', 'opportunities');
-select extensions.has_table('app', 'opportunity_signals');
-select extensions.has_table('app', 'opportunity_review_events');
+select extensions.has_table('app', 'source_definitions', 'OPPORTUNITY_SOURCE_DEFINITIONS_TABLE_EXISTS');
+select extensions.has_table('private', 'raw_source_snapshots', 'OPPORTUNITY_RAW_SNAPSHOTS_TABLE_EXISTS');
+select extensions.has_table('app', 'signals', 'OPPORTUNITY_SIGNALS_TABLE_EXISTS');
+select extensions.has_table('app', 'opportunities', 'OPPORTUNITY_TABLE_EXISTS');
+select extensions.has_table('app', 'opportunity_signals', 'OPPORTUNITY_SIGNAL_LINKS_TABLE_EXISTS');
+select extensions.has_table('app', 'opportunity_review_events', 'OPPORTUNITY_REVIEW_EVENTS_TABLE_EXISTS');
 
-select extensions.col_not_null('app', 'signals', 'organization_id');
-select extensions.col_not_null('app', 'signals', 'source_key');
-select extensions.col_not_null('app', 'signals', 'source_record_id');
-select extensions.col_not_null('app', 'signals', 'source_url');
-select extensions.col_not_null('app', 'signals', 'observed_at');
-select extensions.col_not_null('app', 'signals', 'raw_hash');
-select extensions.col_not_null('app', 'signals', 'license_decision');
+select extensions.col_not_null('app', 'signals', 'organization_id', 'SIGNALS_ORGANIZATION_REQUIRED');
+select extensions.col_not_null('app', 'signals', 'source_key', 'SIGNALS_SOURCE_KEY_REQUIRED');
+select extensions.col_not_null('app', 'signals', 'source_record_id', 'SIGNALS_SOURCE_RECORD_REQUIRED');
+select extensions.col_not_null('app', 'signals', 'source_url', 'SIGNALS_SOURCE_URL_REQUIRED');
+select extensions.col_not_null('app', 'signals', 'observed_at', 'SIGNALS_OBSERVED_AT_REQUIRED');
+select extensions.col_not_null('app', 'signals', 'raw_hash', 'SIGNALS_RAW_HASH_REQUIRED');
+select extensions.col_not_null('app', 'signals', 'license_decision', 'SIGNALS_LICENSE_DECISION_REQUIRED');
 
-select extensions.has_index('app', 'signals', 'signals_source_fact_unique');
+select extensions.has_index('app', 'signals', 'signals_source_fact_unique', 'SIGNALS_SOURCE_FACT_INDEX_EXISTS');
 select extensions.has_index(
   'app',
   'opportunity_review_events',
-  'opportunity_review_events_idempotency_unique'
+  'opportunity_review_events_idempotency_unique',
+  'OPPORTUNITY_REVIEW_IDEMPOTENCY_INDEX_EXISTS'
 );
 select extensions.has_trigger(
   'private',
   'raw_source_snapshots',
-  'raw_source_snapshots_immutable'
+  'raw_source_snapshots_immutable',
+  'RAW_SNAPSHOT_IMMUTABILITY_TRIGGER_EXISTS'
 );
 select extensions.has_function(
   'private',
   'reject_raw_snapshot_mutation',
-  array[]::text[]
+  array[]::text[],
+  'RAW_SNAPSHOT_REJECTION_FUNCTION_EXISTS'
 );
 
 insert into auth.users (
@@ -194,7 +197,7 @@ select extensions.throws_like(
       (select id from private.raw_source_snapshots where raw_hash = 'sha256:pgtap-record-1'),
       'pgtap.sign_permits', 'record-1',
       'https://example.test/sign-permits/record-1', '2026-08-31T03:29:44Z',
-      'sha256:pgtap-record-1', 'APPROVED', 'SIGN_PERMIT'
+      'sha256:pgtap-record-1-tampered', 'PUBLIC_DOMAIN', 'SIGN_PERMIT'
     )
   $$,
   '%signals_raw_snapshot_fk%', 'PROVENANCE_MISMATCH_REJECTED'
@@ -298,7 +301,10 @@ select extensions.is(
       )
     )
     select concat(
-      replay.resulting_version, ':', replay.replayed, ':',
+      replay.resulting_version,
+      ':',
+      case when replay.replayed then 'true' else 'false' end,
+      ':',
       (
         select count(*)
         from app.opportunity_review_events

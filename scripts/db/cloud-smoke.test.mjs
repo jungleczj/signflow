@@ -45,6 +45,17 @@ test("runs only approved SQL contracts against the fixed production project", as
         "supabase/tests/opportunity_invariants.contract.sql",
       ],
     },
+    {
+      command: "supabase",
+      args: [
+        "db",
+        "query",
+        "--project-ref",
+        "cqgahycxekkmjgowwldo",
+        "--file",
+        "supabase/tests/ingestion_idempotency.contract.sql",
+      ],
+    },
   ]);
 });
 

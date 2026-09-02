@@ -7,6 +7,7 @@ import { assertProjectRef } from "./assert-project-ref.mjs";
 const approvedContracts = [
   "supabase/tests/identity.contract.sql",
   "supabase/tests/opportunity_invariants.contract.sql",
+  "supabase/tests/ingestion_idempotency.contract.sql",
 ];
 
 export async function executeCommand(command, args) {

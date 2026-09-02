@@ -48,7 +48,14 @@ importers:
         specifier: 3.2.4
         version: 3.2.4(@types/node@24.3.0)(supports-color@7.2.0)
 
-  apps/ingest-worker: {}
+  apps/ingest-worker:
+    dependencies:
+      '@signflow/opportunity-core':
+        specifier: workspace:*
+        version: link:../../packages/opportunity-core
+      '@signflow/source-connectors':
+        specifier: workspace:*
+        version: link:../../packages/source-connectors
 
   apps/web:
     dependencies:
@@ -68,7 +75,11 @@ importers:
 
   packages/test-fixtures: {}
 
-  packages/vertical-signage: {}
+  packages/vertical-signage:
+    dependencies:
+      '@signflow/opportunity-core':
+        specifier: workspace:*
+        version: link:../opportunity-core
 
 packages:
 

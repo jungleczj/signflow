@@ -298,7 +298,12 @@ describe("Socrata resilience and registry policy", () => {
 
     expect(page.records).toHaveLength(19);
     expect(page.quarantined).toEqual([
-      expect.objectContaining({ reason: "SCHEMA_DRIFT" }),
+      expect.objectContaining({
+        reason: "SCHEMA_DRIFT",
+        sourceKey: "austin.sign_banner_permits",
+        rawHash: expect.stringMatching(/^sha256:/),
+        rawEnvelope: drifted[0],
+      }),
     ]);
   });
 

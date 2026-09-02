@@ -67,3 +67,23 @@ test("committed opportunity migration is an exact ordered schema composition", a
 
   assert.equal(actual, expected);
 });
+
+test("committed ingestion migration is an exact ordered schema composition", async () => {
+  const files = [
+    "20_idempotency_outbox.sql",
+    "21_source_health.sql",
+    "91_ingestion_grants.sql",
+  ];
+  const expected = await composeSchemaMigration(process.cwd(), files);
+  const actual = await readFile(
+    join(
+      process.cwd(),
+      "supabase",
+      "migrations",
+      "20260902110000_ingestion_foundation.sql",
+    ),
+    "utf8",
+  );
+
+  assert.equal(actual, expected);
+});

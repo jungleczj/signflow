@@ -42,8 +42,7 @@ export function createSocrataConnector(
       }
 
       const records: SourceRecord[] = [];
-      const quarantined: { sourceRecordId?: string; reason: "SCHEMA_DRIFT" }[] =
-        [];
+      const quarantined: SourcePage["quarantined"][number][] = [];
       for (const raw of response.body) {
         const normalized = normalizeRawRecord(
           definition,
@@ -54,8 +53,21 @@ export function createSocrataConnector(
         if (normalized) {
           records.push(normalized);
         } else {
+          const sourceRecordId = readSourceRecordId(raw);
+          const rawEnvelope = deepFreeze(structuredClone(raw));
           quarantined.push({
-            sourceRecordId: readSourceRecordId(raw),
+            sourceKey: definition.sourceKey,
+            ...(sourceRecordId ? { sourceRecordId } : {}),
+            sourceUrl: sourceRecordId
+              ? `${definition.datasetPage}/${encodeURIComponent(sourceRecordId)}`
+              : definition.datasetPage,
+            observedAt: dependencies.observedAt,
+            rawHash: `sha256:${createHash("sha256").update(stableJson(rawEnvelope)).digest("hex")}`,
+            rawEnvelope,
+            responseHeaders: deepFreeze(
+              structuredClone(response.headers ?? {}),
+            ),
+            licenseDecision: "PUBLIC_DOMAIN",
             reason: "SCHEMA_DRIFT",
           });
         }

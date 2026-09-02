@@ -13,7 +13,14 @@ export type SourceRecord = Readonly<{
 }>;
 
 export type QuarantinedRecord = Readonly<{
+  sourceKey: string;
   sourceRecordId?: string;
+  sourceUrl: string;
+  observedAt: string;
+  rawHash: string;
+  rawEnvelope: unknown;
+  responseHeaders: Readonly<Record<string, string>>;
+  licenseDecision: LicenseDecision;
   reason: "SCHEMA_DRIFT";
 }>;
 
