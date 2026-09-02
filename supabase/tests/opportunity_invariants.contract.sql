@@ -1,6 +1,6 @@
 begin;
 
-select extensions.plan(17);
+select extensions.plan(26);
 
 select extensions.has_table('app', 'source_definitions');
 select extensions.has_table('private', 'raw_source_snapshots');
@@ -17,11 +17,7 @@ select extensions.col_not_null('app', 'signals', 'observed_at');
 select extensions.col_not_null('app', 'signals', 'raw_hash');
 select extensions.col_not_null('app', 'signals', 'license_decision');
 
-select extensions.has_index(
-  'app',
-  'signals',
-  'signals_source_fact_unique'
-);
+select extensions.has_index('app', 'signals', 'signals_source_fact_unique');
 select extensions.has_index(
   'app',
   'opportunity_review_events',
@@ -37,6 +33,220 @@ select extensions.has_function(
   'reject_raw_snapshot_mutation',
   array[]::text[]
 );
+
+insert into auth.users (
+  id, instance_id, aud, role, email, encrypted_password,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+)
+values
+  (
+    '10000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'alpha@example.test', '',
+    '{}'::jsonb, '{}'::jsonb, now(), now()
+  ),
+  (
+    '20000000-0000-0000-0000-000000000002',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'beta@example.test', '',
+    '{}'::jsonb, '{}'::jsonb, now(), now()
+  ),
+  (
+    '30000000-0000-0000-0000-000000000003',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'disabled@example.test', '',
+    '{}'::jsonb, '{}'::jsonb, now(), now()
+  );
+
+insert into app.organizations (name, slug)
+values ('Alpha Signs', 'pgtap-alpha'), ('Beta Signs', 'pgtap-beta');
+
+insert into app.organization_members (organization_id, user_id, role, status)
+values
+  (
+    (select id from app.organizations where slug = 'pgtap-alpha'),
+    '10000000-0000-0000-0000-000000000001', 'owner', 'active'
+  ),
+  (
+    (select id from app.organizations where slug = 'pgtap-beta'),
+    '20000000-0000-0000-0000-000000000002', 'owner', 'active'
+  ),
+  (
+    (select id from app.organizations where slug = 'pgtap-alpha'),
+    '30000000-0000-0000-0000-000000000003', 'viewer', 'disabled'
+  );
+
+insert into app.source_definitions (
+  organization_id, source_key, provider, endpoint_url, license_decision, status
+)
+values (
+  (select id from app.organizations where slug = 'pgtap-alpha'),
+  'pgtap.sign_permits', 'pgtap', 'https://example.test/sign-permits',
+  'PUBLIC_DOMAIN', 'enabled'
+);
+
+insert into private.raw_source_snapshots (
+  organization_id, source_definition_id, source_key, source_record_id,
+  source_url, observed_at, raw_hash, license_decision, raw_payload
+)
+values (
+  (select id from app.organizations where slug = 'pgtap-alpha'),
+  (select id from app.source_definitions where source_key = 'pgtap.sign_permits'),
+  'pgtap.sign_permits', 'record-1',
+  'https://example.test/sign-permits/record-1', '2026-08-31T03:29:44Z',
+  'sha256:pgtap-record-1', 'PUBLIC_DOMAIN', '{"record":"one"}'::jsonb
+);
+
+insert into app.signals (
+  organization_id, raw_snapshot_id, source_key, source_record_id,
+  source_url, observed_at, raw_hash, license_decision, signal_type
+)
+values (
+  (select id from app.organizations where slug = 'pgtap-alpha'),
+  (select id from private.raw_source_snapshots where raw_hash = 'sha256:pgtap-record-1'),
+  'pgtap.sign_permits', 'record-1',
+  'https://example.test/sign-permits/record-1', '2026-08-31T03:29:44Z',
+  'sha256:pgtap-record-1', 'PUBLIC_DOMAIN', 'SIGN_PERMIT'
+);
+
+insert into app.opportunities (organization_id, business_name, stage, assignee_user_id)
+values
+  (
+    (select id from app.organizations where slug = 'pgtap-alpha'),
+    'Alpha Opportunity', 'REVIEW',
+    '10000000-0000-0000-0000-000000000001'
+  ),
+  (
+    (select id from app.organizations where slug = 'pgtap-beta'),
+    'Beta Opportunity', 'REVIEW',
+    '20000000-0000-0000-0000-000000000002'
+  );
+
+select extensions.throws_ok(
+  $$update private.raw_source_snapshots set raw_payload = '{}'::jsonb$$,
+  '55000', 'RAW_SOURCE_SNAPSHOT_IMMUTABLE', 'RAW_UPDATE_REJECTED'
+);
+
+select extensions.throws_ok(
+  $$delete from private.raw_source_snapshots$$,
+  '55000', 'RAW_SOURCE_SNAPSHOT_IMMUTABLE', 'RAW_DELETE_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.signals (
+      organization_id, raw_snapshot_id, source_key, source_record_id,
+      source_url, observed_at, raw_hash, license_decision, signal_type
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from private.raw_source_snapshots where raw_hash = 'sha256:pgtap-record-1'),
+      'pgtap.sign_permits', 'record-1',
+      'https://example.test/sign-permits/record-1', '2026-08-31T03:29:44Z',
+      'sha256:pgtap-record-1', 'APPROVED', 'SIGN_PERMIT'
+    )
+  $$,
+  '%signals_raw_snapshot_fk%', 'PROVENANCE_MISMATCH_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunity_signals (
+      organization_id, opportunity_id, signal_id, linked_by_user_id
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-beta'),
+      (select id from app.opportunities where business_name = 'Beta Opportunity'),
+      (select id from app.signals where raw_hash = 'sha256:pgtap-record-1'),
+      '20000000-0000-0000-0000-000000000002'
+    )
+  $$,
+  '%opportunity_signals_signal_fk%', 'CROSS_TENANT_LINK_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunity_review_events (
+      organization_id, opportunity_id, actor_user_id, action, from_stage,
+      to_stage, expected_version, resulting_version, idempotency_key,
+      command_hash, trace_id
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'Alpha Opportunity'),
+      '20000000-0000-0000-0000-000000000002',
+      'CONFIRM', 'REVIEW', 'CONFIRMED', 1, 2,
+      'cross-tenant-actor', 'sha256:cross-tenant-actor', 'trace-cross-actor'
+    )
+  $$,
+  '%opportunity_review_events_actor_membership_fk%',
+  'CROSS_TENANT_ACTOR_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunities (organization_id, business_name, stage)
+    values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      'Invalid Lifecycle', 'AUTO_CONTACTED'
+    )
+  $$,
+  '%opportunities_stage_check%', 'ILLEGAL_STAGE_REJECTED'
+);
+
+insert into app.opportunity_review_events (
+  organization_id, opportunity_id, actor_user_id, action, from_stage,
+  to_stage, expected_version, resulting_version, idempotency_key,
+  command_hash, trace_id
+)
+values (
+  (select id from app.organizations where slug = 'pgtap-alpha'),
+  (select id from app.opportunities where business_name = 'Alpha Opportunity'),
+  '10000000-0000-0000-0000-000000000001',
+  'CONFIRM', 'REVIEW', 'CONFIRMED', 1, 2,
+  'review-idempotency-1', 'sha256:confirm-alpha', 'trace-confirm-alpha'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunity_review_events (
+      organization_id, opportunity_id, actor_user_id, action, from_stage,
+      to_stage, expected_version, resulting_version, idempotency_key,
+      command_hash, trace_id
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'Alpha Opportunity'),
+      '10000000-0000-0000-0000-000000000001',
+      'REJECT', 'REVIEW', 'REJECTED', 1, 2,
+      'review-idempotency-1', 'sha256:reject-alpha', 'trace-reject-alpha'
+    )
+  $$,
+  '%opportunity_review_events_idempotency_unique%',
+  'IDEMPOTENCY_CONFLICT_REJECTED'
+);
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  '30000000-0000-0000-0000-000000000003',
+  true
+);
+
+select extensions.is(
+  (select count(*) from app.signals),
+  0::bigint,
+  'DISABLED_MEMBER_SIGNAL_COUNT_ZERO'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.signals (
+      organization_id, raw_snapshot_id, source_key, source_record_id,
+      source_url, observed_at, raw_hash, license_decision, signal_type
+    ) values (1, 1, 'x', 'x', 'https://example.test/x', now(), 'x', 'APPROVED', 'x')
+  $$,
+  '%permission denied for table signals%',
+  'AUTHENTICATED_SIGNAL_WRITE_DENIED'
+);
+
+reset role;
 
 select * from extensions.finish();
 rollback;

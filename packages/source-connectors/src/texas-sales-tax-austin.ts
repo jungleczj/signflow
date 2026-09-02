@@ -1,0 +1,75 @@
+import type { ConnectorDependencies } from "./contract";
+import { createSocrataConnector } from "./socrata";
+
+export function createTexasSalesTaxAustinConnector(
+  dependencies: ConnectorDependencies,
+) {
+  return createSocrataConnector(
+    {
+      sourceKey: "texas.sales_tax_locations.austin",
+      endpoint: "https://data.texas.gov/resource/3kx8-uryv.json",
+      datasetPage: "https://data.texas.gov/d/3kx8-uryv",
+      baseWhere:
+        "loc_city='AUSTIN' AND tp_number is not null AND loc_number is not null",
+      select: [
+        "tp_number",
+        "loc_number",
+        "loc_name",
+        "first_sale_date",
+        "loc_zip",
+        "naics",
+      ],
+      orderField: "first_sale_date",
+      tieBreakerFields: ["tp_number", "loc_number"],
+      businessFieldMap: {
+        name: "loc_name",
+        firstSaleDate: "first_sale_date",
+        zip: "loc_zip",
+        naics: "naics",
+      },
+      requiredBusinessFields: ["name", "firstSaleDate", "zip", "naics"],
+      sourceRecordId: (raw) => {
+        const taxpayer = directString(raw, "tp_number");
+        const location = directString(raw, "loc_number");
+        return taxpayer && location ? `${taxpayer}:${location}` : undefined;
+      },
+      cursorValue: (raw) =>
+        observedString(raw, "firstSaleDate", "first_sale_date"),
+      cursorTieBreakers: (raw) => {
+        const fixtureId = directString(raw, "sourceRecordId");
+        if (fixtureId) {
+          const separator = fixtureId.lastIndexOf(":");
+          return separator > 0
+            ? [fixtureId.slice(0, separator), fixtureId.slice(separator + 1)]
+            : undefined;
+        }
+        const taxpayer = directString(raw, "tp_number");
+        const location = directString(raw, "loc_number");
+        return taxpayer && location ? [taxpayer, location] : undefined;
+      },
+    },
+    dependencies,
+  );
+}
+
+function directString(
+  raw: Record<string, unknown>,
+  field: string,
+): string | undefined {
+  return typeof raw[field] === "string" ? raw[field] : undefined;
+}
+
+function observedString(
+  raw: Record<string, unknown>,
+  fixtureField: string,
+  sourceField: string,
+): string | undefined {
+  const observed = raw.observed;
+  const value =
+    typeof observed === "object" &&
+    observed !== null &&
+    !Array.isArray(observed)
+      ? (observed as Record<string, unknown>)[fixtureField]
+      : raw[sourceField];
+  return typeof value === "string" ? value : undefined;
+}

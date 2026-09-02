@@ -1,0 +1,67 @@
+import type { ConnectorDependencies } from "./contract";
+import { createSocrataConnector } from "./socrata";
+
+export function createAustinCertificatesOfOccupancyConnector(
+  dependencies: ConnectorDependencies,
+) {
+  return createSocrataConnector(
+    {
+      sourceKey: "austin.certificates_of_occupancy",
+      endpoint: "https://data.austintexas.gov/resource/f9mz-m6dy.json",
+      datasetPage: "https://data.austintexas.gov/d/f9mz-m6dy",
+      baseWhere: "project_id is not null AND permit_class_mapped='Commercial'",
+      select: [
+        "project_id",
+        "permit_number",
+        "issue_date",
+        "permit_class",
+        "work_class",
+      ],
+      orderField: "issue_date",
+      tieBreakerFields: ["project_id"],
+      businessFieldMap: {
+        permitNumber: "permit_number",
+        issueDate: "issue_date",
+        permitClass: "permit_class",
+        workClass: "work_class",
+      },
+      requiredBusinessFields: [
+        "permitNumber",
+        "issueDate",
+        "permitClass",
+        "workClass",
+      ],
+      sourceRecordId: (raw) => directString(raw, "project_id"),
+      cursorValue: (raw) => observedString(raw, "issueDate", "issue_date"),
+      cursorTieBreakers: (raw) => {
+        const value =
+          directString(raw, "sourceRecordId") ??
+          directString(raw, "project_id");
+        return value ? [value] : undefined;
+      },
+    },
+    dependencies,
+  );
+}
+
+function directString(
+  raw: Record<string, unknown>,
+  field: string,
+): string | undefined {
+  return typeof raw[field] === "string" ? raw[field] : undefined;
+}
+
+function observedString(
+  raw: Record<string, unknown>,
+  fixtureField: string,
+  sourceField: string,
+): string | undefined {
+  const observed = raw.observed;
+  const value =
+    typeof observed === "object" &&
+    observed !== null &&
+    !Array.isArray(observed)
+      ? (observed as Record<string, unknown>)[fixtureField]
+      : raw[sourceField];
+  return typeof value === "string" ? value : undefined;
+}

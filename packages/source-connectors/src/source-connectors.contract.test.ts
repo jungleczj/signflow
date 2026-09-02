@@ -1,0 +1,314 @@
+import { readFile } from "node:fs/promises";
+
+import { describe, expect, it, vi } from "vitest";
+
+import { createAustinCertificatesOfOccupancyConnector } from "./austin-certificates-of-occupancy";
+import { createAustinConstructionPermitsConnector } from "./austin-construction-permits";
+import { createAustinSignPermitsConnector } from "./austin-sign-permits";
+import type { HttpClient, SourceConnector, SourceRecord } from "./contract";
+import { createSourceConnectorRegistry } from "./registry";
+import { createTexasSalesTaxAustinConnector } from "./texas-sales-tax-austin";
+
+const evidenceRoot = new URL(
+  "../../../.scratch/phase-0-validation/evidence/",
+  import.meta.url,
+);
+
+const cases = [
+  {
+    key: "austin.sign_banner_permits",
+    fixture: "austin-sign-permits.samples.json",
+    create: createAustinSignPermitsConnector,
+    raw: {
+      permit_id: "13710077",
+      permit_number: "2026-066206 SB",
+      permit_in_date: "2026-05-26T12:29:35",
+      permit_status: "Internet Pending",
+      permit_work_type: "Awning",
+      zip_code: "78744",
+    },
+    expectedData: {
+      permitNumber: "2026-066206 SB",
+      inDate: "2026-05-26T12:29:35",
+      status: "Internet Pending",
+      workType: "Awning",
+      zip: "78744",
+    },
+    expectedId: "13710077",
+    expectedOrder: "permit_in_date asc,permit_id asc",
+    expectedWhere: "permit_id is not null",
+  },
+  {
+    key: "austin.construction_permits.commercial",
+    fixture: "austin-construction-permits.samples.json",
+    create: createAustinConstructionPermitsConnector,
+    raw: {
+      project_id: "13730818",
+      permit_number: "2026-084655 MP",
+      issue_date: "2026-08-28",
+      permit_class: "C-1001 Commercial Finish Out",
+      work_class: "Remodel",
+    },
+    expectedData: {
+      permitNumber: "2026-084655 MP",
+      issueDate: "2026-08-28",
+      permitClass: "C-1001 Commercial Finish Out",
+      workClass: "Remodel",
+    },
+    expectedId: "13730818",
+    expectedOrder: "issue_date asc,project_id asc",
+    expectedWhere:
+      "project_id is not null AND permit_class_mapped='Commercial'",
+  },
+  {
+    key: "austin.certificates_of_occupancy",
+    fixture: "austin-certificates-of-occupancy.samples.json",
+    create: createAustinCertificatesOfOccupancyConnector,
+    raw: {
+      project_id: "13757840",
+      permit_number: "2026-108035 BP",
+      issue_date: "2026-08-28",
+      permit_class: "C-1001 Commercial Finish Out",
+      work_class: "Remodel",
+    },
+    expectedData: {
+      permitNumber: "2026-108035 BP",
+      issueDate: "2026-08-28",
+      permitClass: "C-1001 Commercial Finish Out",
+      workClass: "Remodel",
+    },
+    expectedId: "13757840",
+    expectedOrder: "issue_date asc,project_id asc",
+    expectedWhere:
+      "project_id is not null AND permit_class_mapped='Commercial'",
+  },
+  {
+    key: "texas.sales_tax_locations.austin",
+    fixture: "texas-sales-tax-austin.samples.json",
+    create: createTexasSalesTaxAustinConnector,
+    raw: {
+      tp_number: "32103696269",
+      loc_number: "2",
+      loc_name: "X ROLLING RUBBER LLC",
+      first_sale_date: "2026-06-01",
+      loc_zip: "78728",
+      naics: "441320",
+    },
+    expectedData: {
+      name: "X ROLLING RUBBER LLC",
+      firstSaleDate: "2026-06-01",
+      zip: "78728",
+      naics: "441320",
+    },
+    expectedId: "32103696269:2",
+    expectedOrder: "first_sale_date asc,tp_number asc,loc_number asc",
+    expectedWhere:
+      "loc_city='AUSTIN' AND tp_number is not null AND loc_number is not null",
+  },
+] as const;
+
+describe.each(cases)("$key frozen source contract", (sourceCase) => {
+  it("returns exactly 20 unique, minimized records with complete provenance", async () => {
+    const fixture = await readFixture(sourceCase.fixture);
+    const http = createFakeHttp([{ status: 200, body: fixture }]);
+    const connector = sourceCase.create({
+      http,
+      observedAt: "2026-08-31T03:29:44.000Z",
+      sleep: noSleep,
+      random: () => 0,
+    });
+
+    const page = await connector.fetchPage({
+      limit: 20,
+      signal: new AbortController().signal,
+    });
+
+    expect(page.records).toHaveLength(20);
+    expect(
+      new Set(page.records.map(({ sourceRecordId }) => sourceRecordId)).size,
+    ).toBe(20);
+    expect(page.records.every(hasCompleteProvenance)).toBe(true);
+    expect(page.records.every(hasOnlyApprovedBusinessFields)).toBe(true);
+    expect(http.calls).toHaveLength(1);
+    expect(http.calls[0]).toContain("%24select=");
+  });
+
+  it("uses a stable cursor and produces zero overlap between adjacent pages", async () => {
+    const fixture = await readFixture(sourceCase.fixture);
+    const http = createFakeHttp([
+      { status: 200, body: fixture.slice(0, 10) },
+      { status: 200, body: fixture.slice(10, 20) },
+    ]);
+    const connector = sourceCase.create({
+      http,
+      observedAt: "2026-08-31T03:29:44.000Z",
+      sleep: noSleep,
+      random: () => 0,
+    });
+
+    const first = await fetch(connector, undefined, 10);
+    const second = await fetch(connector, first.nextCursor, 10);
+    const firstIds = new Set(
+      first.records.map(({ sourceRecordId }) => sourceRecordId),
+    );
+
+    expect(first.nextCursor).toBeTruthy();
+    expect(
+      second.records.some(({ sourceRecordId }) => firstIds.has(sourceRecordId)),
+    ).toBe(false);
+    expect(http.calls[1]).toContain("%24where=");
+  });
+
+  it("maps the minimized live Socrata field shape and deterministic order", async () => {
+    const http = createFakeHttp([{ status: 200, body: [sourceCase.raw] }]);
+    const connector = sourceCase.create({
+      http,
+      observedAt: "2026-08-31T03:29:44.000Z",
+      sleep: noSleep,
+      random: () => 0,
+    });
+
+    const page = await fetch(connector, undefined, 1);
+    const requestUrl = new URL(http.calls[0]!);
+
+    expect(page.quarantined).toHaveLength(0);
+    expect(page.records[0]).toMatchObject({
+      sourceRecordId: sourceCase.expectedId,
+      data: sourceCase.expectedData,
+    });
+    expect(requestUrl.searchParams.get("$order")).toBe(
+      sourceCase.expectedOrder,
+    );
+    expect(requestUrl.searchParams.get("$where")).toBe(
+      sourceCase.expectedWhere,
+    );
+  });
+});
+
+describe("Socrata resilience and registry policy", () => {
+  it.each([429, 500, 503])(
+    "bounds retries for HTTP %i at three retries",
+    async (status) => {
+      const http = createFakeHttp([
+        { status, body: {} },
+        { status, body: {} },
+        { status, body: {} },
+        { status, body: {} },
+      ]);
+      const connector = createAustinSignPermitsConnector({
+        http,
+        observedAt: "2026-08-31T03:29:44.000Z",
+        sleep: noSleep,
+        random: () => 0,
+      });
+
+      await expect(fetch(connector, undefined, 20)).rejects.toThrow(
+        "SOURCE_RETRY_EXHAUSTED",
+      );
+      expect(http.calls).toHaveLength(4);
+    },
+  );
+
+  it("quarantines schema drift instead of silently accepting the page", async () => {
+    const fixture = await readFixture("austin-sign-permits.samples.json");
+    const drifted = fixture.map((record, index) => {
+      const observed = record.observed as Record<string, unknown>;
+      return index === 0
+        ? { ...record, observed: { zip: observed.zip } }
+        : record;
+    });
+    const connector = createAustinSignPermitsConnector({
+      http: createFakeHttp([{ status: 200, body: drifted }]),
+      observedAt: "2026-08-31T03:29:44.000Z",
+      sleep: noSleep,
+      random: () => 0,
+    });
+
+    const page = await fetch(connector, undefined, 20);
+
+    expect(page.records).toHaveLength(19);
+    expect(page.quarantined).toEqual([
+      expect.objectContaining({ reason: "SCHEMA_DRIFT" }),
+    ]);
+  });
+
+  it.each(["texas.tabc.pending_original_applications", "google.places"])(
+    "makes zero HTTP requests for disabled source %s",
+    async (sourceKey) => {
+      const http = createFakeHttp([]);
+      const registry = createSourceConnectorRegistry({
+        http,
+        observedAt: "2026-08-31T03:29:44.000Z",
+        sleep: noSleep,
+        random: () => 0,
+      });
+
+      expect(() => registry.requireEnabled(sourceKey)).toThrow(
+        "SOURCE_DISABLED",
+      );
+      expect(http.calls).toHaveLength(0);
+    },
+  );
+});
+
+async function fetch(
+  connector: SourceConnector,
+  cursor: string | undefined,
+  limit: number,
+) {
+  return connector.fetchPage({
+    cursor,
+    limit,
+    signal: new AbortController().signal,
+  });
+}
+
+async function readFixture(name: string): Promise<Record<string, unknown>[]> {
+  return JSON.parse(
+    await readFile(new URL(name, evidenceRoot), "utf8"),
+  ) as Record<string, unknown>[];
+}
+
+function hasCompleteProvenance(record: SourceRecord): boolean {
+  return Boolean(
+    record.sourceKey &&
+      record.sourceRecordId &&
+      record.sourceUrl &&
+      record.observedAt &&
+      record.rawHash &&
+      record.licenseDecision,
+  );
+}
+
+function hasOnlyApprovedBusinessFields(record: SourceRecord): boolean {
+  const forbidden = new Set([
+    "applicant",
+    "applicantName",
+    "contractor",
+    "contractorName",
+    "email",
+    "phone",
+    "owner",
+    "ownerName",
+  ]);
+  return Object.keys(record.data).every((field) => !forbidden.has(field));
+}
+
+function createFakeHttp(
+  responses: { status: number; body: unknown }[],
+): HttpClient & {
+  calls: string[];
+} {
+  const calls: string[] = [];
+  const request = vi.fn(async (url: string) => {
+    calls.push(url);
+    const response = responses.shift();
+    if (!response) {
+      throw new Error("UNEXPECTED_HTTP_CALL");
+    }
+    return response;
+  });
+  return { calls, request };
+}
+
+async function noSleep(): Promise<void> {}

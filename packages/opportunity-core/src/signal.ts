@@ -26,7 +26,7 @@ export function createSourceFact(input: SourceFactInput): SourceFact {
     throw new Error("SOURCE_URL_INVALID");
   }
 
-  if (sourceUrl.protocol !== "https:" && sourceUrl.protocol !== "http:") {
+  if (sourceUrl.protocol !== "https:") {
     throw new Error("SOURCE_URL_INVALID");
   }
 
@@ -34,12 +34,12 @@ export function createSourceFact(input: SourceFactInput): SourceFact {
 }
 
 export function sourceFactIdentity(fact: SourceFact): string {
-  return [
+  return JSON.stringify([
     fact.organizationId,
     fact.sourceKey,
     fact.sourceRecordId,
     fact.rawHash,
-  ].join(":");
+  ]);
 }
 
 function isCanonicalUtcInstant(value: string): boolean {

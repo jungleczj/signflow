@@ -20,6 +20,16 @@ create table private.raw_source_snapshots (
     license_decision in ('PUBLIC_DOMAIN', 'APPROVED', 'DISABLED')
   ),
   constraint raw_source_snapshots_org_id_unique unique (organization_id, id),
+  constraint raw_source_snapshots_projection_unique unique (
+    organization_id,
+    id,
+    source_key,
+    source_record_id,
+    source_url,
+    observed_at,
+    raw_hash,
+    license_decision
+  ),
   constraint raw_source_snapshots_source_fact_unique unique (
     organization_id,
     source_key,
@@ -105,8 +115,23 @@ create table app.signals (
   ),
   constraint signals_raw_snapshot_fk foreign key (
     organization_id,
-    raw_snapshot_id
-  ) references private.raw_source_snapshots (organization_id, id) on delete restrict
+    raw_snapshot_id,
+    source_key,
+    source_record_id,
+    source_url,
+    observed_at,
+    raw_hash,
+    license_decision
+  ) references private.raw_source_snapshots (
+    organization_id,
+    id,
+    source_key,
+    source_record_id,
+    source_url,
+    observed_at,
+    raw_hash,
+    license_decision
+  ) on delete restrict
 );
 
 create index signals_org_observed_idx

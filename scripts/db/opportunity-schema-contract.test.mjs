@@ -9,6 +9,13 @@ async function schema(name) {
   );
 }
 
+async function contract(name) {
+  return readFile(
+    new URL(`../../supabase/tests/${name}`, import.meta.url),
+    "utf8",
+  );
+}
+
 test("source registry and evidence preserve tenant-scoped provenance", async () => {
   const [registry, evidence] = await Promise.all([
     schema("10_source_registry.sql"),
@@ -35,6 +42,19 @@ test("source registry and evidence preserve tenant-scoped provenance", async () 
   assert.match(
     evidence,
     /unique \(\s*organization_id,\s*source_key,\s*source_record_id,\s*raw_hash\s*\)/i,
+  );
+});
+
+test("signal provenance is constrained to the exact immutable raw snapshot", async () => {
+  const evidence = await schema("11_signal_evidence.sql");
+
+  assert.match(
+    evidence,
+    /unique\s*\(\s*organization_id,\s*id,\s*source_key,\s*source_record_id,\s*source_url,\s*observed_at,\s*raw_hash,\s*license_decision\s*\)/is,
+  );
+  assert.match(
+    evidence,
+    /foreign key\s*\(\s*organization_id,\s*raw_snapshot_id,\s*source_key,\s*source_record_id,\s*source_url,\s*observed_at,\s*raw_hash,\s*license_decision\s*\)\s*references private\.raw_source_snapshots\s*\(\s*organization_id,\s*id,\s*source_key,\s*source_record_id,\s*source_url,\s*observed_at,\s*raw_hash,\s*license_decision\s*\)/is,
   );
 });
 
@@ -74,6 +94,7 @@ test("opportunity and review schemas enforce deterministic human-only lifecycle"
   assert.match(review, /create table app\.opportunity_review_events/i);
   assert.match(review, /actor_user_id uuid not null/i);
   assert.match(review, /idempotency_key text not null/i);
+  assert.match(review, /command_hash text not null/i);
   assert.match(review, /trace_id text not null/i);
   assert.match(review, /unique \(\s*organization_id,\s*idempotency_key\s*\)/i);
   assert.doesNotMatch(review, /create_project|send_email|send_sms/i);
@@ -94,7 +115,7 @@ test("cross-table opportunity links require the same organization", async () => 
   );
   assert.match(
     evidence,
-    /foreign key \(\s*organization_id,\s*raw_snapshot_id\s*\)[\s\S]*references private\.raw_source_snapshots \(organization_id, id\)/i,
+    /foreign key \(\s*organization_id,\s*raw_snapshot_id,[\s\S]*references private\.raw_source_snapshots \(\s*organization_id,\s*id,/i,
   );
   assert.match(
     opportunity,
@@ -108,6 +129,44 @@ test("cross-table opportunity links require the same organization", async () => 
     review,
     /foreign key \(\s*organization_id,\s*opportunity_id\s*\)[\s\S]*references app\.opportunities \(organization_id, id\)/i,
   );
+});
+
+test("every opportunity actor and assignee must be a member of the same organization", async () => {
+  const [opportunity, review] = await Promise.all([
+    schema("12_opportunity.sql"),
+    schema("13_review.sql"),
+  ]);
+
+  assert.match(
+    opportunity,
+    /foreign key\s*\(\s*organization_id,\s*assignee_user_id\s*\)\s*references app\.organization_members\s*\(\s*organization_id,\s*user_id\s*\)/is,
+  );
+  assert.match(
+    opportunity,
+    /foreign key\s*\(\s*organization_id,\s*linked_by_user_id\s*\)\s*references app\.organization_members\s*\(\s*organization_id,\s*user_id\s*\)/is,
+  );
+  assert.match(
+    review,
+    /foreign key\s*\(\s*organization_id,\s*actor_user_id\s*\)\s*references app\.organization_members\s*\(\s*organization_id,\s*user_id\s*\)/is,
+  );
+});
+
+test("cloud contract exercises immutable, tenant, RLS, grant, lifecycle, and idempotency behavior", async () => {
+  const sql = await contract("opportunity_invariants.contract.sql");
+
+  for (const marker of [
+    "RAW_UPDATE_REJECTED",
+    "RAW_DELETE_REJECTED",
+    "PROVENANCE_MISMATCH_REJECTED",
+    "CROSS_TENANT_LINK_REJECTED",
+    "CROSS_TENANT_ACTOR_REJECTED",
+    "DISABLED_MEMBER_SIGNAL_COUNT_ZERO",
+    "AUTHENTICATED_SIGNAL_WRITE_DENIED",
+    "ILLEGAL_STAGE_REJECTED",
+    "IDEMPOTENCY_CONFLICT_REJECTED",
+  ]) {
+    assert.match(sql, new RegExp(marker));
+  }
 });
 
 test("every exposed opportunity table forces tenant RLS and uses explicit grants", async () => {
@@ -136,9 +195,17 @@ test("every exposed opportunity table forces tenant RLS and uses explicit grants
       sql,
       new RegExp(`alter table app\\.${table} force row level security`, "i"),
     );
-    assert.match(
-      sql,
-      new RegExp(`on app\\.${table}[\\s\\S]*to authenticated`, "i"),
+    const statements = sql
+      .split(";")
+      .filter((statement) =>
+        new RegExp(`create policy[\\s\\S]*on app\\.${table}\\b`, "i").test(
+          statement,
+        ),
+      );
+    assert.ok(statements.length > 0, `missing policy for app.${table}`);
+    assert.ok(
+      statements.every((statement) => /to authenticated/i.test(statement)),
+      `policy for app.${table} must target authenticated`,
     );
   }
 });

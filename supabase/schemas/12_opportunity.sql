@@ -3,7 +3,7 @@ create table app.opportunities (
   organization_id bigint not null references app.organizations (id) on delete restrict,
   business_name text not null,
   stage text not null default 'NEW',
-  assignee_user_id uuid references auth.users (id) on delete restrict,
+  assignee_user_id uuid,
   next_action text,
   next_action_due_at timestamptz,
   merged_into_opportunity_id bigint,
@@ -21,6 +21,10 @@ create table app.opportunities (
     or (stage <> 'MERGED' and merged_into_opportunity_id is null)
   ),
   constraint opportunities_no_self_merge check (merged_into_opportunity_id is distinct from id),
+  constraint opportunities_assignee_membership_fk foreign key (
+    organization_id,
+    assignee_user_id
+  ) references app.organization_members (organization_id, user_id) on delete restrict,
   constraint opportunities_merged_into_fk foreign key (
     organization_id,
     merged_into_opportunity_id
@@ -43,7 +47,7 @@ create table app.opportunity_signals (
   organization_id bigint not null references app.organizations (id) on delete restrict,
   opportunity_id bigint not null,
   signal_id bigint not null,
-  linked_by_user_id uuid not null references auth.users (id) on delete restrict,
+  linked_by_user_id uuid not null,
   linked_at timestamptz not null default now(),
   constraint opportunity_signals_unique unique (organization_id, opportunity_id, signal_id),
   constraint opportunity_signals_opportunity_fk foreign key (
@@ -53,7 +57,11 @@ create table app.opportunity_signals (
   constraint opportunity_signals_signal_fk foreign key (
     organization_id,
     signal_id
-  ) references app.signals (organization_id, id) on delete restrict
+  ) references app.signals (organization_id, id) on delete restrict,
+  constraint opportunity_signals_linked_by_membership_fk foreign key (
+    organization_id,
+    linked_by_user_id
+  ) references app.organization_members (organization_id, user_id) on delete restrict
 );
 
 create index opportunity_signals_org_opportunity_idx

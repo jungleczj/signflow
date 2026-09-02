@@ -51,8 +51,11 @@ export type ReviewAudit = Readonly<{
   actorUserId: string;
   traceId: string;
   idempotencyKey: string;
+  action: ReviewAction;
   fromStage: OpportunityStage;
   toStage: OpportunityStage;
+  expectedVersion: number;
+  resultingVersion: number;
   occurredAt: string;
 }>;
 
@@ -69,6 +72,7 @@ export type RejectedReviewResult = Readonly<{
   reason:
     | "NOT_FOUND"
     | "VERSION_CONFLICT"
+    | "IDEMPOTENCY_CONFLICT"
     | "SUPPRESSED"
     | "ILLEGAL_TRANSITION";
 }>;
@@ -77,20 +81,34 @@ export type ReviewResult = AppliedReviewResult | RejectedReviewResult;
 
 export type CommitReviewInput = Readonly<{
   command: ReviewCommand;
+  commandFingerprint: string;
   previousOpportunity: Opportunity;
   nextOpportunity: Opportunity;
   audit: ReviewAudit;
 }>;
+
+export type StoredReviewResult = Readonly<{
+  commandFingerprint: string;
+  result: AppliedReviewResult;
+}>;
+
+export type AtomicCommitReviewResult =
+  | Readonly<{ status: "COMMITTED"; result: AppliedReviewResult }>
+  | Readonly<{ status: "IDEMPOTENCY_REPLAY"; stored: StoredReviewResult }>
+  | Readonly<{ status: "IDEMPOTENCY_CONFLICT" }>
+  | Readonly<{ status: "VERSION_CONFLICT" }>;
 
 export interface ReviewPorts {
   loadOpportunity(
     organizationId: string,
     opportunityId: string,
   ): Promise<Opportunity | null>;
-  findReviewResult(
+  findStoredReviewResult(
     organizationId: string,
     idempotencyKey: string,
-  ): Promise<ReviewResult | null>;
+  ): Promise<StoredReviewResult | null>;
   isSuppressed(organizationId: string, opportunityId: string): Promise<boolean>;
-  commitReview(input: CommitReviewInput): Promise<ReviewResult>;
+  commitReviewAtomically(
+    input: CommitReviewInput,
+  ): Promise<AtomicCommitReviewResult>;
 }

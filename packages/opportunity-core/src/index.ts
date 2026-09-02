@@ -1,7 +1,8 @@
-export { reviewOpportunity } from "./review-command";
+export { reviewCommandFingerprint, reviewOpportunity } from "./review-command";
 export { createSourceFact, sourceFactIdentity } from "./signal";
 export { transition } from "./state-machine";
 export type {
+  AtomicCommitReviewResult,
   CommitReviewInput,
   LicenseDecision,
   Opportunity,
@@ -13,4 +14,5 @@ export type {
   ReviewResult,
   SourceFact,
   SourceFactInput,
+  StoredReviewResult,
 } from "./types";

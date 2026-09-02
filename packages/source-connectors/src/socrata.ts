@@ -1,0 +1,238 @@
+import { createHash } from "node:crypto";
+
+import type {
+  ConnectorDependencies,
+  FetchPageInput,
+  SourceConnector,
+  SourcePage,
+  SourceRecord,
+} from "./contract";
+import { decodeCursor, encodeCursor } from "./cursor";
+
+export type SocrataDefinition = Readonly<{
+  sourceKey: string;
+  endpoint: string;
+  datasetPage: string;
+  baseWhere: string;
+  select: readonly string[];
+  orderField: string;
+  tieBreakerFields: readonly string[];
+  businessFieldMap: Readonly<Record<string, string>>;
+  requiredBusinessFields: readonly string[];
+  sourceRecordId(record: Record<string, unknown>): string | undefined;
+  cursorValue(record: Record<string, unknown>): string | undefined;
+  cursorTieBreakers(
+    record: Record<string, unknown>,
+  ): readonly string[] | undefined;
+}>;
+
+export function createSocrataConnector(
+  definition: SocrataDefinition,
+  dependencies: ConnectorDependencies,
+): SourceConnector {
+  return {
+    sourceKey: definition.sourceKey,
+    async fetchPage(input): Promise<SourcePage> {
+      assertFetchInput(input);
+      const url = buildUrl(definition, input);
+      const response = await requestWithRetry(url, input, dependencies);
+      if (!Array.isArray(response)) {
+        throw new Error("SOURCE_RESPONSE_INVALID");
+      }
+
+      const records: SourceRecord[] = [];
+      const quarantined: { sourceRecordId?: string; reason: "SCHEMA_DRIFT" }[] =
+        [];
+      for (const raw of response) {
+        const normalized = normalizeRawRecord(
+          definition,
+          raw,
+          dependencies.observedAt,
+        );
+        if (normalized) {
+          records.push(normalized);
+        } else {
+          quarantined.push({
+            sourceRecordId: readSourceRecordId(raw),
+            reason: "SCHEMA_DRIFT",
+          });
+        }
+      }
+
+      const last = response.at(-1);
+      const sourceRecordId =
+        readSourceRecordId(last) ??
+        (isRecord(last) ? definition.sourceRecordId(last) : undefined);
+      const cursorValue = isRecord(last)
+        ? definition.cursorValue(last)
+        : undefined;
+      const tieBreakers = isRecord(last)
+        ? definition.cursorTieBreakers(last)
+        : undefined;
+      return {
+        records,
+        quarantined,
+        ...(sourceRecordId && cursorValue && tieBreakers
+          ? { nextCursor: encodeCursor({ value: cursorValue, tieBreakers }) }
+          : {}),
+      };
+    },
+  };
+}
+
+function buildUrl(
+  definition: SocrataDefinition,
+  input: FetchPageInput,
+): string {
+  const url = new URL(definition.endpoint);
+  url.searchParams.set("$select", definition.select.join(","));
+  url.searchParams.set(
+    "$order",
+    [definition.orderField, ...definition.tieBreakerFields]
+      .map((field) => `${field} asc`)
+      .join(","),
+  );
+  url.searchParams.set("$limit", String(input.limit));
+  url.searchParams.set("$where", definition.baseWhere);
+  if (input.cursor) {
+    const cursor = decodeCursor(input.cursor);
+    if (cursor.tieBreakers.length !== definition.tieBreakerFields.length) {
+      throw new Error("SOURCE_CURSOR_INVALID");
+    }
+    url.searchParams.set(
+      "$where",
+      `(${definition.baseWhere}) and (${buildKeysetWhere(definition, cursor)})`,
+    );
+  }
+  return url.toString();
+}
+
+async function requestWithRetry(
+  url: string,
+  input: FetchPageInput,
+  dependencies: ConnectorDependencies,
+): Promise<unknown> {
+  const timeoutSignal = AbortSignal.timeout(10_000);
+  const signal = AbortSignal.any([input.signal, timeoutSignal]);
+
+  for (let attempt = 0; attempt <= 3; attempt += 1) {
+    const response = await dependencies.http.request(url, { signal });
+    if (response.status >= 200 && response.status < 300) {
+      return response.body;
+    }
+    if (response.status !== 429 && response.status < 500) {
+      throw new Error(`SOURCE_HTTP_ERROR:${response.status}`);
+    }
+    if (attempt === 3) {
+      throw new Error("SOURCE_RETRY_EXHAUSTED");
+    }
+    const delay = 100 * 2 ** attempt + Math.floor(dependencies.random() * 50);
+    await dependencies.sleep(delay, signal);
+  }
+  throw new Error("SOURCE_RETRY_EXHAUSTED");
+}
+
+function normalizeRawRecord(
+  definition: SocrataDefinition,
+  raw: unknown,
+  observedAt: string,
+): SourceRecord | null {
+  if (!isRecord(raw)) {
+    return null;
+  }
+  const sourceRecordId =
+    readSourceRecordId(raw) ?? definition.sourceRecordId(raw);
+  const data = isRecord(raw.observed)
+    ? raw.observed
+    : Object.fromEntries(
+        Object.entries(definition.businessFieldMap).map(([output, input]) => [
+          output,
+          raw[input],
+        ]),
+      );
+  if (
+    !sourceRecordId ||
+    !definition.requiredBusinessFields.every(
+      (field) => field in data && data[field] !== null && data[field] !== "",
+    )
+  ) {
+    return null;
+  }
+  const minimized = Object.fromEntries(
+    definition.requiredBusinessFields.map((field) => [field, data[field]]),
+  );
+  return Object.freeze({
+    sourceKey: definition.sourceKey,
+    sourceRecordId,
+    sourceUrl: `${definition.datasetPage}/${encodeURIComponent(sourceRecordId)}`,
+    observedAt,
+    rawHash: `sha256:${createHash("sha256").update(stableJson(raw)).digest("hex")}`,
+    licenseDecision: "PUBLIC_DOMAIN",
+    data: Object.freeze(minimized),
+  });
+}
+
+function readSourceRecordId(raw: unknown): string | undefined {
+  if (!isRecord(raw)) {
+    return undefined;
+  }
+  const value = raw.sourceRecordId ?? raw.source_record_id;
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function assertFetchInput(input: FetchPageInput): void {
+  if (
+    !Number.isSafeInteger(input.limit) ||
+    input.limit < 1 ||
+    input.limit > 1000
+  ) {
+    throw new Error("SOURCE_LIMIT_INVALID");
+  }
+  if (input.signal.aborted) {
+    throw input.signal.reason;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableJson).join(",")}]`;
+  }
+  if (isRecord(value)) {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableJson(value[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function escapeLiteral(value: string): string {
+  return value.replaceAll("'", "''");
+}
+
+function buildKeysetWhere(
+  definition: SocrataDefinition,
+  cursor: ReturnType<typeof decodeCursor>,
+): string {
+  const equals: string[] = [
+    `${definition.orderField} = '${escapeLiteral(cursor.value)}'`,
+  ];
+  const conditions = [
+    `${definition.orderField} > '${escapeLiteral(cursor.value)}'`,
+  ];
+  definition.tieBreakerFields.forEach((field, index) => {
+    const tieBreaker = cursor.tieBreakers[index];
+    if (!tieBreaker) {
+      throw new Error("SOURCE_CURSOR_INVALID");
+    }
+    conditions.push(
+      `(${equals.join(" and ")} and ${field} > '${escapeLiteral(tieBreaker)}')`,
+    );
+    equals.push(`${field} = '${escapeLiteral(tieBreaker)}'`);
+  });
+  return conditions.join(" or ");
+}

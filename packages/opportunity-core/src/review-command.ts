@@ -21,15 +21,16 @@ export async function reviewOpportunity(
   ports: ReviewPorts,
 ): Promise<ReviewResult> {
   validateReviewCommand(command);
+  const fingerprint = reviewCommandFingerprint(command);
 
-  const previousResult = await ports.findReviewResult(
+  const previousResult = await ports.findStoredReviewResult(
     command.organizationId,
     command.idempotencyKey,
   );
   if (previousResult) {
-    return previousResult.status === "APPLIED"
-      ? { ...previousResult, replayed: true }
-      : previousResult;
+    return previousResult.commandFingerprint === fingerprint
+      ? { ...previousResult.result, replayed: true }
+      : rejected("IDEMPOTENCY_CONFLICT");
   }
 
   const current = await ports.loadOpportunity(
@@ -68,17 +69,34 @@ export async function reviewOpportunity(
     actorUserId: command.actorUserId,
     traceId: command.traceId,
     idempotencyKey: command.idempotencyKey,
+    action: command.action,
     fromStage: current.stage,
     toStage: transitionResult.stage,
+    expectedVersion: current.version,
+    resultingVersion: nextOpportunity.version,
     occurredAt: new Date().toISOString(),
   });
 
-  return ports.commitReview({
+  const commitResult = await ports.commitReviewAtomically({
     command,
+    commandFingerprint: fingerprint,
     previousOpportunity: current,
     nextOpportunity,
     audit,
   });
+
+  switch (commitResult.status) {
+    case "COMMITTED":
+      return commitResult.result;
+    case "IDEMPOTENCY_REPLAY":
+      return commitResult.stored.commandFingerprint === fingerprint
+        ? { ...commitResult.stored.result, replayed: true }
+        : rejected("IDEMPOTENCY_CONFLICT");
+    case "IDEMPOTENCY_CONFLICT":
+      return rejected("IDEMPOTENCY_CONFLICT");
+    case "VERSION_CONFLICT":
+      return rejected("VERSION_CONFLICT");
+  }
 }
 
 function validateReviewCommand(command: ReviewCommand): void {
@@ -98,7 +116,7 @@ function validateReviewCommand(command: ReviewCommand): void {
 
   if (
     !Number.isSafeInteger(command.expectedVersion) ||
-    command.expectedVersion < 0
+    command.expectedVersion <= 0
   ) {
     throw new Error("EXPECTED_VERSION_INVALID");
   }
@@ -106,6 +124,17 @@ function validateReviewCommand(command: ReviewCommand): void {
   if (command.action === "MERGE" && !command.mergeTargetOpportunityId?.trim()) {
     throw new Error("MERGE_TARGET_REQUIRED");
   }
+}
+
+export function reviewCommandFingerprint(command: ReviewCommand): string {
+  return JSON.stringify([
+    command.organizationId,
+    command.opportunityId,
+    command.actorUserId,
+    command.action,
+    command.expectedVersion,
+    command.mergeTargetOpportunityId ?? null,
+  ]);
 }
 
 function rejected(

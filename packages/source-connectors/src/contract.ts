@@ -1,0 +1,46 @@
+export type LicenseDecision = "PUBLIC_DOMAIN" | "APPROVED";
+
+export type SourceRecord = Readonly<{
+  sourceKey: string;
+  sourceRecordId: string;
+  sourceUrl: string;
+  observedAt: string;
+  rawHash: string;
+  licenseDecision: LicenseDecision;
+  data: Readonly<Record<string, unknown>>;
+}>;
+
+export type QuarantinedRecord = Readonly<{
+  sourceRecordId?: string;
+  reason: "SCHEMA_DRIFT";
+}>;
+
+export type SourcePage = Readonly<{
+  records: readonly SourceRecord[];
+  quarantined: readonly QuarantinedRecord[];
+  nextCursor?: string;
+}>;
+
+export type FetchPageInput = Readonly<{
+  cursor?: string;
+  limit: number;
+  signal: AbortSignal;
+}>;
+
+export interface SourceConnector {
+  readonly sourceKey: string;
+  fetchPage(input: FetchPageInput): Promise<SourcePage>;
+}
+
+export type HttpResponse = Readonly<{ status: number; body: unknown }>;
+
+export interface HttpClient {
+  request(url: string, init: { signal: AbortSignal }): Promise<HttpResponse>;
+}
+
+export type ConnectorDependencies = Readonly<{
+  http: HttpClient;
+  observedAt: string;
+  sleep: (milliseconds: number, signal: AbortSignal) => Promise<void>;
+  random: () => number;
+}>;
