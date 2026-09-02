@@ -1,5 +1,9 @@
 import type { ConnectorDependencies } from "./contract";
-import { createSocrataConnector } from "./socrata";
+import {
+  createSocrataConnector,
+  isIsoDateString,
+  isNonBlankString,
+} from "./socrata";
 
 export function createAustinConstructionPermitsConnector(
   dependencies: ConnectorDependencies,
@@ -31,6 +35,12 @@ export function createAustinConstructionPermitsConnector(
         "permitClass",
         "workClass",
       ],
+      fieldValidators: {
+        permitNumber: isNonBlankString,
+        issueDate: isIsoDateString,
+        permitClass: isNonBlankString,
+        workClass: isNonBlankString,
+      },
       sourceRecordId: (raw) => directString(raw, "project_id"),
       cursorValue: (raw) => observedString(raw, "issueDate", "issue_date"),
       cursorTieBreakers: (raw) => {

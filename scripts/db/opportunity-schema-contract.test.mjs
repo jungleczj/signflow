@@ -131,7 +131,7 @@ test("cross-table opportunity links require the same organization", async () => 
   );
 });
 
-test("every opportunity actor and assignee must be a member of the same organization", async () => {
+test("every opportunity actor and assignee must be an active member of the same organization", async () => {
   const [opportunity, review] = await Promise.all([
     schema("12_opportunity.sql"),
     schema("13_review.sql"),
@@ -149,6 +149,32 @@ test("every opportunity actor and assignee must be a member of the same organiza
     review,
     /foreign key\s*\(\s*organization_id,\s*actor_user_id\s*\)\s*references app\.organization_members\s*\(\s*organization_id,\s*user_id\s*\)/is,
   );
+  assert.match(
+    opportunity,
+    /function private\.enforce_active_membership_reference/i,
+  );
+  assert.match(opportunity, /opportunities_active_assignee/i);
+  assert.match(opportunity, /opportunity_signals_active_linker/i);
+  assert.match(review, /opportunity_review_events_active_actor/i);
+});
+
+test("review mutation is implemented as a private atomic CAS function", async () => {
+  const review = await schema("13_review.sql");
+
+  assert.match(review, /function private\.apply_opportunity_review/i);
+  assert.match(review, /security definer/i);
+  assert.match(review, /set search_path = ''/i);
+  assert.match(review, /for update/i);
+  assert.match(review, /IDEMPOTENCY_CONFLICT/i);
+  assert.match(review, /VERSION_CONFLICT/i);
+  assert.match(
+    review,
+    /revoke all on function private\.apply_opportunity_review[\s\S]*from public, anon, authenticated/i,
+  );
+  assert.match(
+    review,
+    /grant execute on function private\.apply_opportunity_review[\s\S]*to service_role/i,
+  );
 });
 
 test("cloud contract exercises immutable, tenant, RLS, grant, lifecycle, and idempotency behavior", async () => {
@@ -164,6 +190,13 @@ test("cloud contract exercises immutable, tenant, RLS, grant, lifecycle, and ide
     "AUTHENTICATED_SIGNAL_WRITE_DENIED",
     "ILLEGAL_STAGE_REJECTED",
     "IDEMPOTENCY_CONFLICT_REJECTED",
+    "DISABLED_ASSIGNEE_REJECTED",
+    "DISABLED_LINKER_REJECTED",
+    "DISABLED_REVIEWER_REJECTED",
+    "CAS_REPLAY_NO_DOUBLE_APPLY",
+    "CAS_STALE_VERSION_REJECTED",
+    "CAS_HASH_CONFLICT_REJECTED",
+    "CAS_ILLEGAL_TRANSITION_REJECTED",
   ]) {
     assert.match(sql, new RegExp(marker));
   }

@@ -45,7 +45,7 @@ export async function runCloudSmoke({ projectRef, execute = executeCommand }) {
       "--file",
       contract,
     ]);
-    if (result.exitCode !== 0) {
+    if (result.exitCode !== 0 || hasTapFailure(result.stdout)) {
       throw new Error(`CLOUD_SMOKE_FAILED:${basename(contract)}`, {
         cause: new Error(result.stderr || result.stdout),
       });
@@ -54,6 +54,13 @@ export async function runCloudSmoke({ projectRef, execute = executeCommand }) {
   }
 
   return results;
+}
+
+function hasTapFailure(stdout) {
+  return (
+    /\bnot ok(?:\s+\d+)?\b/i.test(stdout) ||
+    /Looks like you failed\b/i.test(stdout)
+  );
 }
 
 function isMainModule() {

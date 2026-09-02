@@ -1,6 +1,6 @@
 begin;
 
-select extensions.plan(26);
+select extensions.plan(33);
 
 select extensions.has_table('app', 'source_definitions');
 select extensions.has_table('private', 'raw_source_snapshots');
@@ -120,7 +120,59 @@ values
     (select id from app.organizations where slug = 'pgtap-beta'),
     'Beta Opportunity', 'REVIEW',
     '20000000-0000-0000-0000-000000000002'
+  ),
+  (
+    (select id from app.organizations where slug = 'pgtap-alpha'),
+    'CAS Opportunity', 'NEW',
+    '10000000-0000-0000-0000-000000000001'
   );
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunities (
+      organization_id, business_name, assignee_user_id
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      'Disabled Assignment',
+      '30000000-0000-0000-0000-000000000003'
+    )
+  $$,
+  '%ACTIVE_MEMBERSHIP_REQUIRED%',
+  'DISABLED_ASSIGNEE_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunity_signals (
+      organization_id, opportunity_id, signal_id, linked_by_user_id
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'Alpha Opportunity'),
+      (select id from app.signals where raw_hash = 'sha256:pgtap-record-1'),
+      '30000000-0000-0000-0000-000000000003'
+    )
+  $$,
+  '%ACTIVE_MEMBERSHIP_REQUIRED%',
+  'DISABLED_LINKER_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    insert into app.opportunity_review_events (
+      organization_id, opportunity_id, actor_user_id, action, from_stage,
+      to_stage, expected_version, resulting_version, idempotency_key,
+      command_hash, trace_id
+    ) values (
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'Alpha Opportunity'),
+      '30000000-0000-0000-0000-000000000003',
+      'CONFIRM', 'REVIEW', 'CONFIRMED', 1, 2,
+      'disabled-reviewer', 'sha256:disabled-reviewer', 'trace-disabled-reviewer'
+    )
+  $$,
+  '%ACTIVE_MEMBERSHIP_REQUIRED%',
+  'DISABLED_REVIEWER_REJECTED'
+);
 
 select extensions.throws_ok(
   $$update private.raw_source_snapshots set raw_payload = '{}'::jsonb$$,
@@ -176,7 +228,7 @@ select extensions.throws_like(
       'cross-tenant-actor', 'sha256:cross-tenant-actor', 'trace-cross-actor'
     )
   $$,
-  '%opportunity_review_events_actor_membership_fk%',
+  '%ACTIVE_MEMBERSHIP_REQUIRED%',
   'CROSS_TENANT_ACTOR_REJECTED'
 );
 
@@ -220,6 +272,85 @@ select extensions.throws_like(
   $$,
   '%opportunity_review_events_idempotency_unique%',
   'IDEMPOTENCY_CONFLICT_REJECTED'
+);
+
+do $$
+begin
+  perform * from private.apply_opportunity_review(
+    (select id from app.organizations where slug = 'pgtap-alpha'),
+    (select id from app.opportunities where business_name = 'CAS Opportunity'),
+    '10000000-0000-0000-0000-000000000001',
+    'START_REVIEW', 1, null, null,
+    'cas-review-1', 'sha256:cas-review-1', 'trace-cas-review-1'
+  );
+end;
+$$;
+
+select extensions.is(
+  (
+    with replay as (
+      select * from private.apply_opportunity_review(
+        (select id from app.organizations where slug = 'pgtap-alpha'),
+        (select id from app.opportunities where business_name = 'CAS Opportunity'),
+        '10000000-0000-0000-0000-000000000001',
+        'START_REVIEW', 1, null, null,
+        'cas-review-1', 'sha256:cas-review-1', 'trace-cas-review-1'
+      )
+    )
+    select concat(
+      replay.resulting_version, ':', replay.replayed, ':',
+      (
+        select count(*)
+        from app.opportunity_review_events
+        where idempotency_key = 'cas-review-1'
+      )
+    )
+    from replay
+  ),
+  '2:true:1',
+  'CAS_REPLAY_NO_DOUBLE_APPLY'
+);
+
+select extensions.throws_like(
+  $$
+    select * from private.apply_opportunity_review(
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'CAS Opportunity'),
+      '10000000-0000-0000-0000-000000000001',
+      'CONFIRM', 1, null, null,
+      'cas-review-stale', 'sha256:cas-review-stale', 'trace-cas-review-stale'
+    )
+  $$,
+  '%VERSION_CONFLICT%',
+  'CAS_STALE_VERSION_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    select * from private.apply_opportunity_review(
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'CAS Opportunity'),
+      '10000000-0000-0000-0000-000000000001',
+      'START_REVIEW', 1, null, null,
+      'cas-review-1', 'sha256:different-command', 'trace-cas-review-conflict'
+    )
+  $$,
+  '%IDEMPOTENCY_CONFLICT%',
+  'CAS_HASH_CONFLICT_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    select * from private.apply_opportunity_review(
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'CAS Opportunity'),
+      '10000000-0000-0000-0000-000000000001',
+      'START_REVIEW', 2, null, null,
+      'cas-review-illegal', 'sha256:cas-review-illegal', 'trace-cas-review-illegal'
+    )
+  $$,
+  '%ILLEGAL_TRANSITION%',
+  'CAS_ILLEGAL_TRANSITION_REJECTED'
 );
 
 set local role authenticated;

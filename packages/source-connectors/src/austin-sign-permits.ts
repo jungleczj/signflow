@@ -1,5 +1,10 @@
 import type { ConnectorDependencies } from "./contract";
-import { createSocrataConnector } from "./socrata";
+import {
+  createSocrataConnector,
+  isIsoDateString,
+  isNonBlankString,
+  isUsZipString,
+} from "./socrata";
 
 export function createAustinSignPermitsConnector(
   dependencies: ConnectorDependencies,
@@ -34,6 +39,13 @@ export function createAustinSignPermitsConnector(
         "workType",
         "zip",
       ],
+      fieldValidators: {
+        permitNumber: isNonBlankString,
+        inDate: isIsoDateString,
+        status: isNonBlankString,
+        workType: isNonBlankString,
+        zip: isUsZipString,
+      },
       sourceRecordId: (raw) => directString(raw, "permit_id"),
       cursorValue: (raw) => observedString(raw, "inDate", "permit_in_date"),
       cursorTieBreakers: (raw) => {

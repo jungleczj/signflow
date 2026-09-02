@@ -64,6 +64,43 @@ create table app.opportunity_signals (
   ) references app.organization_members (organization_id, user_id) on delete restrict
 );
 
+create function private.enforce_active_membership_reference()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid;
+begin
+  v_user_id := nullif(to_jsonb(new) ->> tg_argv[0], '')::uuid;
+  if v_user_id is null then
+    return new;
+  end if;
+  if not exists (
+    select 1
+    from app.organization_members as membership
+    where membership.organization_id = new.organization_id
+      and membership.user_id = v_user_id
+      and membership.status = 'active'
+  ) then
+    raise exception using errcode = '42501', message = 'ACTIVE_MEMBERSHIP_REQUIRED';
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function private.enforce_active_membership_reference()
+from public, anon, authenticated;
+
+create trigger opportunities_active_assignee
+before insert or update of organization_id, assignee_user_id on app.opportunities
+for each row execute function private.enforce_active_membership_reference('assignee_user_id');
+
+create trigger opportunity_signals_active_linker
+before insert or update of organization_id, linked_by_user_id on app.opportunity_signals
+for each row execute function private.enforce_active_membership_reference('linked_by_user_id');
+
 create index opportunity_signals_org_opportunity_idx
 on app.opportunity_signals (organization_id, opportunity_id);
 

@@ -80,3 +80,20 @@ test("fails the deployment gate when a SQL contract exits non-zero", async () =>
     /CLOUD_SMOKE_FAILED:identity\.contract\.sql/,
   );
 });
+
+test("fails the deployment gate when pgTAP reports a failed assertion with exit zero", async () => {
+  const { runCloudSmoke } = await loadSubject();
+
+  await assert.rejects(
+    runCloudSmoke({
+      projectRef: "cqgahycxekkmjgowwldo",
+      execute: async () => ({
+        exitCode: 0,
+        stdout:
+          " result | not ok 2 - tenant boundary\nLooks like you failed 1 test of 2",
+        stderr: "",
+      }),
+    }),
+    /CLOUD_SMOKE_FAILED:identity\.contract\.sql/,
+  );
+});

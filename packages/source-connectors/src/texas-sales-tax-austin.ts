@@ -1,5 +1,10 @@
 import type { ConnectorDependencies } from "./contract";
-import { createSocrataConnector } from "./socrata";
+import {
+  createSocrataConnector,
+  isIsoDateString,
+  isNonBlankString,
+  isUsZipString,
+} from "./socrata";
 
 export function createTexasSalesTaxAustinConnector(
   dependencies: ConnectorDependencies,
@@ -28,6 +33,12 @@ export function createTexasSalesTaxAustinConnector(
         naics: "naics",
       },
       requiredBusinessFields: ["name", "firstSaleDate", "zip", "naics"],
+      fieldValidators: {
+        name: isNonBlankString,
+        firstSaleDate: isIsoDateString,
+        zip: isUsZipString,
+        naics: (value) => typeof value === "string" && /^\d{2,6}$/.test(value),
+      },
       sourceRecordId: (raw) => {
         const taxpayer = directString(raw, "tp_number");
         const location = directString(raw, "loc_number");

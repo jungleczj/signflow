@@ -19,6 +19,7 @@ export type SocrataDefinition = Readonly<{
   tieBreakerFields: readonly string[];
   businessFieldMap: Readonly<Record<string, string>>;
   requiredBusinessFields: readonly string[];
+  fieldValidators: Readonly<Record<string, (value: unknown) => boolean>>;
   sourceRecordId(record: Record<string, unknown>): string | undefined;
   cursorValue(record: Record<string, unknown>): string | undefined;
   cursorTieBreakers(
@@ -36,18 +37,19 @@ export function createSocrataConnector(
       assertFetchInput(input);
       const url = buildUrl(definition, input);
       const response = await requestWithRetry(url, input, dependencies);
-      if (!Array.isArray(response)) {
+      if (!Array.isArray(response.body)) {
         throw new Error("SOURCE_RESPONSE_INVALID");
       }
 
       const records: SourceRecord[] = [];
       const quarantined: { sourceRecordId?: string; reason: "SCHEMA_DRIFT" }[] =
         [];
-      for (const raw of response) {
+      for (const raw of response.body) {
         const normalized = normalizeRawRecord(
           definition,
           raw,
           dependencies.observedAt,
+          response.headers ?? {},
         );
         if (normalized) {
           records.push(normalized);
@@ -59,7 +61,7 @@ export function createSocrataConnector(
         }
       }
 
-      const last = response.at(-1);
+      const last = response.body.at(-1);
       const sourceRecordId =
         readSourceRecordId(last) ??
         (isRecord(last) ? definition.sourceRecordId(last) : undefined);
@@ -111,14 +113,14 @@ async function requestWithRetry(
   url: string,
   input: FetchPageInput,
   dependencies: ConnectorDependencies,
-): Promise<unknown> {
+): Promise<{ body: unknown; headers?: Readonly<Record<string, string>> }> {
   const timeoutSignal = AbortSignal.timeout(10_000);
   const signal = AbortSignal.any([input.signal, timeoutSignal]);
 
   for (let attempt = 0; attempt <= 3; attempt += 1) {
     const response = await dependencies.http.request(url, { signal });
     if (response.status >= 200 && response.status < 300) {
-      return response.body;
+      return { body: response.body, headers: response.headers };
     }
     if (response.status !== 429 && response.status < 500) {
       throw new Error(`SOURCE_HTTP_ERROR:${response.status}`);
@@ -136,6 +138,7 @@ function normalizeRawRecord(
   definition: SocrataDefinition,
   raw: unknown,
   observedAt: string,
+  responseHeaders: Readonly<Record<string, string>>,
 ): SourceRecord | null {
   if (!isRecord(raw)) {
     return null;
@@ -152,21 +155,25 @@ function normalizeRawRecord(
       );
   if (
     !sourceRecordId ||
-    !definition.requiredBusinessFields.every(
-      (field) => field in data && data[field] !== null && data[field] !== "",
-    )
+    !definition.requiredBusinessFields.every((field) => {
+      const validator = definition.fieldValidators[field];
+      return validator !== undefined && validator(data[field]);
+    })
   ) {
     return null;
   }
   const minimized = Object.fromEntries(
     definition.requiredBusinessFields.map((field) => [field, data[field]]),
   );
+  const rawEnvelope = deepFreeze(structuredClone(raw));
   return Object.freeze({
     sourceKey: definition.sourceKey,
     sourceRecordId,
     sourceUrl: `${definition.datasetPage}/${encodeURIComponent(sourceRecordId)}`,
     observedAt,
-    rawHash: `sha256:${createHash("sha256").update(stableJson(raw)).digest("hex")}`,
+    rawHash: `sha256:${createHash("sha256").update(stableJson(rawEnvelope)).digest("hex")}`,
+    rawEnvelope,
+    responseHeaders: deepFreeze(structuredClone(responseHeaders)),
     licenseDecision: "PUBLIC_DOMAIN",
     data: Object.freeze(minimized),
   });
@@ -207,7 +214,35 @@ function stableJson(value: unknown): string {
       .map((key) => `${JSON.stringify(key)}:${stableJson(value[key])}`)
       .join(",")}}`;
   }
-  return JSON.stringify(value);
+  return JSON.stringify(value) ?? "null";
+}
+
+function deepFreeze<T>(value: T): T {
+  if (typeof value !== "object" || value === null || Object.isFrozen(value)) {
+    return value;
+  }
+  for (const child of Object.values(value)) {
+    deepFreeze(child);
+  }
+  return Object.freeze(value);
+}
+
+export function isNonBlankString(value: unknown): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+export function isIsoDateString(value: unknown): boolean {
+  return (
+    isNonBlankString(value) &&
+    /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(
+      value as string,
+    ) &&
+    !Number.isNaN(Date.parse(value as string))
+  );
+}
+
+export function isUsZipString(value: unknown): boolean {
+  return typeof value === "string" && /^\d{5}(?:-\d{4})?$/.test(value);
 }
 
 function escapeLiteral(value: string): string {

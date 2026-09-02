@@ -6,6 +6,8 @@ export type SourceRecord = Readonly<{
   sourceUrl: string;
   observedAt: string;
   rawHash: string;
+  rawEnvelope: Readonly<Record<string, unknown>>;
+  responseHeaders: Readonly<Record<string, string>>;
   licenseDecision: LicenseDecision;
   data: Readonly<Record<string, unknown>>;
 }>;
@@ -32,7 +34,11 @@ export interface SourceConnector {
   fetchPage(input: FetchPageInput): Promise<SourcePage>;
 }
 
-export type HttpResponse = Readonly<{ status: number; body: unknown }>;
+export type HttpResponse = Readonly<{
+  status: number;
+  body: unknown;
+  headers?: Readonly<Record<string, string>>;
+}>;
 
 export interface HttpClient {
   request(url: string, init: { signal: AbortSignal }): Promise<HttpResponse>;

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -37,6 +38,8 @@ const cases = [
     expectedId: "13710077",
     expectedOrder: "permit_in_date asc,permit_id asc",
     expectedWhere: "permit_id is not null",
+    expectedCursorWhere:
+      "permit_in_date > '2026-05-21T15:08:31' or (permit_in_date = '2026-05-21T15:08:31' and permit_id > '13708562')",
   },
   {
     key: "austin.construction_permits.commercial",
@@ -59,6 +62,8 @@ const cases = [
     expectedOrder: "issue_date asc,project_id asc",
     expectedWhere:
       "project_id is not null AND permit_class_mapped='Commercial'",
+    expectedCursorWhere:
+      "issue_date > '2026-08-28' or (issue_date = '2026-08-28' and project_id > '13749433')",
   },
   {
     key: "austin.certificates_of_occupancy",
@@ -81,6 +86,8 @@ const cases = [
     expectedOrder: "issue_date asc,project_id asc",
     expectedWhere:
       "project_id is not null AND permit_class_mapped='Commercial'",
+    expectedCursorWhere:
+      "issue_date > '2026-08-28' or (issue_date = '2026-08-28' and project_id > '13727984')",
   },
   {
     key: "texas.sales_tax_locations.austin",
@@ -104,6 +111,8 @@ const cases = [
     expectedOrder: "first_sale_date asc,tp_number asc,loc_number asc",
     expectedWhere:
       "loc_city='AUSTIN' AND tp_number is not null AND loc_number is not null",
+    expectedCursorWhere:
+      "first_sale_date > '2023-12-31' or (first_sale_date = '2023-12-31' and tp_number > '32099330105') or (first_sale_date = '2023-12-31' and tp_number = '32099330105' and loc_number > '1')",
   },
 ] as const;
 
@@ -129,6 +138,14 @@ describe.each(cases)("$key frozen source contract", (sourceCase) => {
     ).toBe(20);
     expect(page.records.every(hasCompleteProvenance)).toBe(true);
     expect(page.records.every(hasOnlyApprovedBusinessFields)).toBe(true);
+    const firstRecord = page.records[0]!;
+    expect(firstRecord.rawEnvelope).toEqual(fixture[0]);
+    expect(firstRecord.responseHeaders).toEqual({ etag: '"fixture-v1"' });
+    expect(firstRecord.rawHash).toBe(
+      `sha256:${createHash("sha256").update(stableJson(firstRecord.rawEnvelope)).digest("hex")}`,
+    );
+    expect(Object.isFrozen(firstRecord.rawEnvelope)).toBe(true);
+    expect(Object.isFrozen(firstRecord.rawEnvelope.observed)).toBe(true);
     expect(http.calls).toHaveLength(1);
     expect(http.calls[0]).toContain("%24select=");
   });
@@ -156,7 +173,10 @@ describe.each(cases)("$key frozen source contract", (sourceCase) => {
     expect(
       second.records.some(({ sourceRecordId }) => firstIds.has(sourceRecordId)),
     ).toBe(false);
-    expect(http.calls[1]).toContain("%24where=");
+    const secondRequest = new URL(http.calls[1]!);
+    expect(secondRequest.searchParams.get("$where")).toBe(
+      `(${sourceCase.expectedWhere}) and (${sourceCase.expectedCursorWhere})`,
+    );
   });
 
   it("maps the minimized live Socrata field shape and deterministic order", async () => {
@@ -230,6 +250,41 @@ describe("Socrata resilience and registry policy", () => {
     expect(page.quarantined).toEqual([
       expect.objectContaining({ reason: "SCHEMA_DRIFT" }),
     ]);
+  });
+
+  it.each([
+    { permitNumber: { nested: true } },
+    { permitNumber: ["wrong"] },
+    { permitNumber: 12345 },
+    { inDate: "not-a-date" },
+    { zip: "not-a-zip" },
+  ])("quarantines wrong field types and formats: %j", async (override) => {
+    const fixture = await readFixture("austin-sign-permits.samples.json");
+    const first = fixture[0]!;
+    const connector = createAustinSignPermitsConnector({
+      http: createFakeHttp([
+        {
+          status: 200,
+          body: [
+            {
+              ...first,
+              observed: {
+                ...(first.observed as Record<string, unknown>),
+                ...override,
+              },
+            },
+          ],
+        },
+      ]),
+      observedAt: "2026-08-31T03:29:44.000Z",
+      sleep: noSleep,
+      random: () => 0,
+    });
+
+    const page = await fetch(connector, undefined, 1);
+
+    expect(page.records).toHaveLength(0);
+    expect(page.quarantined).toHaveLength(1);
   });
 
   it.each(["texas.tabc.pending_original_applications", "google.places"])(
@@ -306,9 +361,23 @@ function createFakeHttp(
     if (!response) {
       throw new Error("UNEXPECTED_HTTP_CALL");
     }
-    return response;
+    return { ...response, headers: { etag: '"fixture-v1"' } };
   });
   return { calls, request };
 }
 
 async function noSleep(): Promise<void> {}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableJson).join(",")}]`;
+  }
+  if (typeof value === "object" && value !== null) {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
