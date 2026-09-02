@@ -206,6 +206,56 @@ describe.each(cases)("$key frozen source contract", (sourceCase) => {
 });
 
 describe("Socrata resilience and registry policy", () => {
+  it.each([1, 2, 3])(
+    "recovers after %i retryable failures without exceeding the retry bound",
+    async (failureCount) => {
+      const fixture = await readFixture("austin-sign-permits.samples.json");
+      const http = createFakeHttp([
+        ...Array.from({ length: failureCount }, () => ({
+          status: 503,
+          body: {},
+        })),
+        { status: 200, body: [fixture[0]!] },
+      ]);
+      const connector = createAustinSignPermitsConnector({
+        http,
+        observedAt: "2026-08-31T03:29:44.000Z",
+        sleep: noSleep,
+        random: () => 0,
+      });
+
+      const page = await fetch(connector, undefined, 1);
+
+      expect(page.records).toHaveLength(1);
+      expect(http.calls).toHaveLength(failureCount + 1);
+    },
+  );
+
+  it("aborts a request at the configured timeout boundary", async () => {
+    const request = vi.fn(
+      async (_url: string, init: { signal: AbortSignal }) =>
+        new Promise<never>((_resolve, reject) => {
+          init.signal.addEventListener(
+            "abort",
+            () => reject(init.signal.reason),
+            { once: true },
+          );
+        }),
+    );
+    const connector = createAustinSignPermitsConnector({
+      http: { request },
+      observedAt: "2026-08-31T03:29:44.000Z",
+      sleep: noSleep,
+      random: () => 0,
+      requestTimeoutMilliseconds: 5,
+    });
+
+    await expect(fetch(connector, undefined, 1)).rejects.toMatchObject({
+      name: "TimeoutError",
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it.each([429, 500, 503])(
     "bounds retries for HTTP %i at three retries",
     async (status) => {
@@ -257,6 +307,7 @@ describe("Socrata resilience and registry policy", () => {
     { permitNumber: ["wrong"] },
     { permitNumber: 12345 },
     { inDate: "not-a-date" },
+    { inDate: "2026-02-30" },
     { zip: "not-a-zip" },
   ])("quarantines wrong field types and formats: %j", async (override) => {
     const fixture = await readFixture("austin-sign-permits.samples.json");

@@ -49,4 +49,5 @@ export type ConnectorDependencies = Readonly<{
   observedAt: string;
   sleep: (milliseconds: number, signal: AbortSignal) => Promise<void>;
   random: () => number;
+  requestTimeoutMilliseconds?: number;
 }>;

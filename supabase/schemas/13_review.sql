@@ -96,7 +96,6 @@ returns table (
   replayed boolean
 )
 language plpgsql
-security definer
 set search_path = ''
 as $$
 declare
@@ -106,6 +105,11 @@ declare
   v_stored_hash text;
   v_stored_stage text;
   v_stored_version bigint;
+  v_stored_opportunity_id bigint;
+  v_stored_actor_user_id uuid;
+  v_stored_action text;
+  v_stored_expected_version bigint;
+  v_stored_merge_target_opportunity_id bigint;
 begin
   if p_expected_version < 1 then
     raise exception using errcode = '22023', message = 'EXPECTED_VERSION_INVALID';
@@ -136,14 +140,35 @@ begin
     raise exception using errcode = 'P0002', message = 'OPPORTUNITY_NOT_FOUND';
   end if;
 
-  select event.command_hash, event.to_stage, event.resulting_version
-  into v_stored_hash, v_stored_stage, v_stored_version
+  select
+    event.command_hash,
+    event.to_stage,
+    event.resulting_version,
+    event.opportunity_id,
+    event.actor_user_id,
+    event.action,
+    event.expected_version,
+    event.merge_target_opportunity_id
+  into
+    v_stored_hash,
+    v_stored_stage,
+    v_stored_version,
+    v_stored_opportunity_id,
+    v_stored_actor_user_id,
+    v_stored_action,
+    v_stored_expected_version,
+    v_stored_merge_target_opportunity_id
   from app.opportunity_review_events as event
   where event.organization_id = p_organization_id
     and event.idempotency_key = p_idempotency_key;
 
   if found then
-    if v_stored_hash <> p_command_hash then
+    if v_stored_hash <> p_command_hash
+       or v_stored_opportunity_id <> p_opportunity_id
+       or v_stored_actor_user_id <> p_actor_user_id
+       or v_stored_action <> p_action
+       or v_stored_expected_version <> p_expected_version
+       or v_stored_merge_target_opportunity_id is distinct from p_merge_target_opportunity_id then
       raise exception using errcode = '23505', message = 'IDEMPOTENCY_CONFLICT';
     end if;
     return query select v_stored_stage, v_stored_version, true;

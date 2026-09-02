@@ -156,13 +156,13 @@ test("every opportunity actor and assignee must be an active member of the same 
   assert.match(opportunity, /opportunities_active_assignee/i);
   assert.match(opportunity, /opportunity_signals_active_linker/i);
   assert.match(review, /opportunity_review_events_active_actor/i);
+  assert.doesNotMatch(opportunity, /security definer/i);
 });
 
 test("review mutation is implemented as a private atomic CAS function", async () => {
   const review = await schema("13_review.sql");
 
   assert.match(review, /function private\.apply_opportunity_review/i);
-  assert.match(review, /security definer/i);
   assert.match(review, /set search_path = ''/i);
   assert.match(review, /for update/i);
   assert.match(review, /IDEMPOTENCY_CONFLICT/i);
@@ -171,6 +171,7 @@ test("review mutation is implemented as a private atomic CAS function", async ()
     review,
     /revoke all on function private\.apply_opportunity_review[\s\S]*from public, anon, authenticated/i,
   );
+  assert.doesNotMatch(review, /security definer/i);
   assert.match(
     review,
     /grant execute on function private\.apply_opportunity_review[\s\S]*to service_role/i,
@@ -196,6 +197,7 @@ test("cloud contract exercises immutable, tenant, RLS, grant, lifecycle, and ide
     "CAS_REPLAY_NO_DOUBLE_APPLY",
     "CAS_STALE_VERSION_REJECTED",
     "CAS_HASH_CONFLICT_REJECTED",
+    "CAS_OLD_HASH_CHANGED_COMMAND_REJECTED",
     "CAS_ILLEGAL_TRANSITION_REJECTED",
   ]) {
     assert.match(sql, new RegExp(marker));

@@ -1,6 +1,6 @@
 begin;
 
-select extensions.plan(33);
+select extensions.plan(34);
 
 select extensions.has_table('app', 'source_definitions');
 select extensions.has_table('private', 'raw_source_snapshots');
@@ -337,6 +337,20 @@ select extensions.throws_like(
   $$,
   '%IDEMPOTENCY_CONFLICT%',
   'CAS_HASH_CONFLICT_REJECTED'
+);
+
+select extensions.throws_like(
+  $$
+    select * from private.apply_opportunity_review(
+      (select id from app.organizations where slug = 'pgtap-alpha'),
+      (select id from app.opportunities where business_name = 'CAS Opportunity'),
+      '10000000-0000-0000-0000-000000000001',
+      'CONFIRM', 1, null, null,
+      'cas-review-1', 'sha256:cas-review-1', 'trace-cas-review-old-hash'
+    )
+  $$,
+  '%IDEMPOTENCY_CONFLICT%',
+  'CAS_OLD_HASH_CHANGED_COMMAND_REJECTED'
 );
 
 select extensions.throws_like(

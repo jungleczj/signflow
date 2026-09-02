@@ -67,7 +67,6 @@ create table app.opportunity_signals (
 create function private.enforce_active_membership_reference()
 returns trigger
 language plpgsql
-security definer
 set search_path = ''
 as $$
 declare

@@ -114,7 +114,9 @@ async function requestWithRetry(
   input: FetchPageInput,
   dependencies: ConnectorDependencies,
 ): Promise<{ body: unknown; headers?: Readonly<Record<string, string>> }> {
-  const timeoutSignal = AbortSignal.timeout(10_000);
+  const timeoutSignal = AbortSignal.timeout(
+    dependencies.requestTimeoutMilliseconds ?? 10_000,
+  );
   const signal = AbortSignal.any([input.signal, timeoutSignal]);
 
   for (let attempt = 0; attempt <= 3; attempt += 1) {
@@ -232,12 +234,26 @@ export function isNonBlankString(value: unknown): boolean {
 }
 
 export function isIsoDateString(value: unknown): boolean {
+  if (!isNonBlankString(value)) {
+    return false;
+  }
+  const text = value as string;
+  const calendar = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (!calendar) {
+    return false;
+  }
+  const year = Number(calendar[1]);
+  const month = Number(calendar[2]);
+  const day = Number(calendar[3]);
+  const exactDate = new Date(Date.UTC(year, month - 1, day));
   return (
-    isNonBlankString(value) &&
     /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(
-      value as string,
+      text,
     ) &&
-    !Number.isNaN(Date.parse(value as string))
+    exactDate.getUTCFullYear() === year &&
+    exactDate.getUTCMonth() === month - 1 &&
+    exactDate.getUTCDate() === day &&
+    !Number.isNaN(Date.parse(text))
   );
 }
 
