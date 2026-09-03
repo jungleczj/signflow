@@ -43,6 +43,7 @@ export type ReviewCommand = Readonly<{
   idempotencyKey: string;
   traceId: string;
   mergeTargetOpportunityId?: string;
+  reason?: string;
 }>;
 
 export type ReviewAudit = Readonly<{

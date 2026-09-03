@@ -52,14 +52,14 @@
 
 ### 4.1 当前基线快照
 
-| 指标           |  当前值 | 说明                                                                                                      |
-| -------------- | ------: | --------------------------------------------------------------------------------------------------------- |
-| Overall RAG    |   GREEN | G0 已签核并启动 Phase 1；2026-09-01 已批准 CR-004，唯一 Supabase 按普通生产数据库使用，不建设环境隔离模块 |
-| 计划阶段       | Phase 1 | Opportunity Discovery Alpha 与必要基础                                                                    |
-| 里程碑完成     |     1/9 | M0/G0 已完成；M1 尚未开始验收                                                                             |
-| 文档/竞品证据  |    100% | 视频、模块、模板、PRD、Supabase 技术规范、定价/成本基线和 G0 审计均已完成并签核                           |
-| 整体加权完成率 |     17% | Phase 0 权重 8% 已完成；Phase 1 按十项等权当前完成率 43% 折算约 8.6 个百分点，四舍五入展示                |
-| 工程实现完成率 |     43% | Phase 1 十项等权暂算：1.1=85%、1.2=75%、1.3=85%、1.4=100%、1.8=25%、1.9=60%，其余 0%                     |
+| 指标           |  当前值 | 说明                                                                                                             |
+| -------------- | ------: | ---------------------------------------------------------------------------------------------------------------- |
+| Overall RAG    |   GREEN | G0 已签核并启动 Phase 1；2026-09-01 已批准 CR-004，唯一 Supabase 按普通生产数据库使用，不建设环境隔离模块        |
+| 计划阶段       | Phase 1 | Opportunity Discovery Alpha 与必要基础                                                                           |
+| 里程碑完成     |     1/9 | M0/G0 已完成；M1 尚未开始验收                                                                                    |
+| 文档/竞品证据  |    100% | 视频、模块、模板、PRD、Supabase 技术规范、定价/成本基线和 G0 审计均已完成并签核                                  |
+| 整体加权完成率 |     23% | Phase 0 权重 8% 已完成；Phase 1 按十项等权当前完成率 73% 折算约 14.6 个百分点，四舍五入展示                      |
+| 工程实现完成率 |     73% | Phase 1 十项等权暂算：1.1=85%、1.2=75%、1.3=85%、1.4=100%、1.5=70%、1.6=100%、1.7=75%、1.8=65%、1.9=70%、1.10=0% |
 
 ### 4.2 阶段 RACI
 
@@ -106,18 +106,18 @@
 
 施工级红—绿—重构步骤见 [Phase 1 Opportunity Discovery Implementation Plan](../superpowers/plans/2026-08-31-phase-1-opportunity-discovery-implementation.md)，视觉证据与有意差异见 [Phase 1 UI Evidence Map](../ui-evidence/phase-1-opportunity-discovery.md)。G0 未 `GO` 前两份文件只用于准备，不代表 Phase 1 已启动。
 
-| WBS  | 具体任务                                                              | 交付物                | 完成标准/证据                                                                                                                                                                                                   | 依赖    | 状态        |   % |
-| ---- | --------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------- | --: |
-| 1.1  | 初始化 pnpm/Turborepo、Next.js、单项目云端 Supabase 验证与 CI         | runnable repo         | 七个无 secret 根门 7/7 退出 0；Docker/local/reset 运行依赖 0；云端合同 61/61；远程 migration history 和正式部署工作流仍待对齐；实际 2026-08-31 开始，2026-09-01 按 CR-004 恢复                                        | G0      | IN_PROGRESS |  85 |
-| 1.2  | 实现 Auth、Organization/Membership/Role、PostGIS、grant 与 RLS        | tenant foundation     | 云端 identity 12/12、opportunity 34/34；disabled member 和已覆盖跨租户访问成功 0；完整 CRUD 矩阵留待 G1 安全回归                                                                                                | 1.1     | IN_REVIEW   |  75 |
+| WBS  | 具体任务                                                              | 交付物                | 完成标准/证据                                                                                                                                                                                                                     | 依赖    | 状态        |   % |
+| ---- | --------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------- | --: |
+| 1.1  | 初始化 pnpm/Turborepo、Next.js、单项目云端 Supabase 验证与 CI         | runnable repo         | 七个无 secret 根门 7/7 退出 0；Docker/local/reset 运行依赖 0；云端合同 61/61；远程 migration history 和正式部署工作流仍待对齐；实际 2026-08-31 开始，2026-09-01 按 CR-004 恢复                                                    | G0      | IN_PROGRESS |  85 |
+| 1.2  | 实现 Auth、Organization/Membership/Role、PostGIS、grant 与 RLS        | tenant foundation     | 云端 identity 12/12、opportunity 34/34；disabled member 和已覆盖跨租户访问成功 0；完整 CRUD 矩阵留待 G1 安全回归                                                                                                                  | 1.1     | IN_REVIEW   |  75 |
 | 1.3  | 实现 Source Registry 与四个批准 Public Domain 连接器                  | source adapters       | 四 adapter、4×20 fixture、field mask、Austin filter、精确 keyset、retry、类型/格式 drift quarantine、原始响应 hash 与在线字段检查通过；云端 schema 已部署；证据 `.scratch/phase-1-opportunity-discovery/1.3-source-connectors.md` | 1.2,0.4 | IN_REVIEW   |  85 |
-| 1.4  | 实现 immutable raw snapshot、provenance/hash、normalize 与 geo fields | signal pipeline       | 100 轮故障注入通过；raw overwrite 0；云端 ingestion 合同 15/15；provenance/geo/毒记录隔离和重放通过；证据 `.scratch/phase-1-opportunity-discovery/1.4-ingestion-pipeline.md`                                           | 1.3     | DONE        | 100 |
-| 1.5  | 实现 manual-first 实体候选与 review queue                             | entity review         | 自动 merge 0；候选可审阅/拆分/合并且有审计                                                                                                                                                                      | 1.4     | NOT_STARTED |   0 |
-| 1.6  | 实现确定性 score、version、breakdown 与 timeline                      | scoring service       | 同输入重算一致 100%；LLM 最终求和 0                                                                                                                                                                             | 1.4     | NOT_STARTED |   0 |
-| 1.7  | 实现 Signal Inbox、Map/List、Opportunity Detail 与原始证据            | opportunity UI        | Vuely evidence map 完整；五视口和关键状态通过                                                                                                                                                                   | 1.5,1.6 | NOT_STARTED |   0 |
-| 1.8  | 实现 confirm/reject/merge、assign、next action 与 suppression         | review workflow       | 领域状态机与 DB 原子 review CAS 已实现；UI、assign/next action/suppression E2E 未完成；未确认自动建项目/外联 0；证据 `.scratch/phase-1-opportunity-discovery/1.3-opportunity-domain-foundation.md`                       | 1.7     | IN_PROGRESS |  25 |
-| 1.9  | 实现 audit/idempotency/outbox、最小队列、trace 与 source health       | operations foundation | review/ingestion 幂等、Outbox 最小 payload、trace、source health 和三次重试已实现；pgmq/恢复/告警/性能证据待 Task 9；证据 `.scratch/phase-1-opportunity-discovery/1.4-ingestion-pipeline.md`                            | 1.2–1.8 | IN_PROGRESS |  60 |
-| 1.10 | Phase 1 E2E、security、performance、visual/a11y 与 Product Owner 验收 | G1 evidence pack      | 12 条关键 E2E 100%；500 fixture API p95 <800ms；P0/P1 0                                                                                                                                                         | 1.1–1.9 | NOT_STARTED |   0 |
+| 1.4  | 实现 immutable raw snapshot、provenance/hash、normalize 与 geo fields | signal pipeline       | 100 轮故障注入通过；raw overwrite 0；云端 ingestion 合同 15/15；provenance/geo/毒记录隔离和重放通过；证据 `.scratch/phase-1-opportunity-discovery/1.4-ingestion-pipeline.md`                                                      | 1.3     | DONE        | 100 |
+| 1.5  | 实现 manual-first 实体候选与 review queue                             | entity review         | 自动 merge 0；候选/人工决策/审计与云端合同已完成，专用审核 UI 待完成；证据 `.scratch/phase-1-opportunity-discovery/1.5-1.6-entity-review-and-scoring.md`                                                                          | 1.4     | IN_PROGRESS |  70 |
+| 1.6  | 实现确定性 score、version、breakdown 与 timeline                      | scoring service       | 同输入重算一致 100%；LLM 最终求和 0；Core 43/43、云端 review/scoring 28/28；证据 `.scratch/phase-1-opportunity-discovery/1.5-1.6-entity-review-and-scoring.md`                                                                    | 1.4     | DONE        | 100 |
+| 1.7  | 实现 Signal Inbox、Map/List、Opportunity Detail 与原始证据            | opportunity UI        | Map/List/Detail、URL 状态、证据对话框、E2E 4/4 和五视口 overflow=0 已完成；命令适配器、完整 12 E2E 与正式视觉签核待完成；证据 `.scratch/phase-1-opportunity-discovery/1.7-opportunity-ui.md`                        | 1.5,1.6 | IN_REVIEW   |  75 |
+| 1.8  | 实现 confirm/reject/merge、assign、next action 与 suppression         | review workflow       | 领域与 DB 原子命令、六个人工操作入口完成；真实 Supabase 会话适配器和 E2E 待完成；未确认自动建项目/外联 0；证据 `.scratch/phase-1-opportunity-discovery/1.5-1.6-entity-review-and-scoring.md`                                      | 1.7     | IN_PROGRESS |  65 |
+| 1.9  | 实现 audit/idempotency/outbox、最小队列、trace 与 source health       | operations foundation | review/ingestion 幂等、不可变审计、Outbox 最小 payload、trace、source health 和三次重试已实现；云端相关合同 43/43；pgmq/恢复/告警/性能证据待 Task 9                                                                               | 1.2–1.8 | IN_PROGRESS |  70 |
+| 1.10 | Phase 1 E2E、security、performance、visual/a11y 与 Product Owner 验收 | G1 evidence pack      | 12 条关键 E2E 100%；500 fixture API p95 <800ms；P0/P1 0                                                                                                                                                                           | 1.1–1.9 | NOT_STARTED |   0 |
 
 **G1 完成门：** 1.1–1.10 DONE；用户可从批准来源在 Map/List/Detail 发现并人工处理 Opportunity；来源证据、租户隔离、确定性评分、人工门和 Vuely UI 验收全部通过。通过后停止并通知 Product Owner 验收。
 

@@ -87,3 +87,19 @@ test("committed ingestion migration is an exact ordered schema composition", asy
 
   assert.equal(actual, expected);
 });
+
+test("committed review scoring migration is an exact ordered schema composition", async () => {
+  const files = ["22_review_scoring.sql", "92_review_scoring_grants.sql"];
+  const expected = await composeSchemaMigration(process.cwd(), files);
+  const actual = await readFile(
+    join(
+      process.cwd(),
+      "supabase",
+      "migrations",
+      "20260903090000_review_scoring.sql",
+    ),
+    "utf8",
+  );
+
+  assert.equal(actual, expected);
+});

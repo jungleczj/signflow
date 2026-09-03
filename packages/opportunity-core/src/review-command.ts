@@ -124,6 +124,12 @@ function validateReviewCommand(command: ReviewCommand): void {
   if (command.action === "MERGE" && !command.mergeTargetOpportunityId?.trim()) {
     throw new Error("MERGE_TARGET_REQUIRED");
   }
+  if (
+    ["REJECT", "MERGE", "SUPPRESS"].includes(command.action) &&
+    !command.reason?.trim()
+  ) {
+    throw new Error("REVIEW_REASON_REQUIRED");
+  }
 }
 
 export function reviewCommandFingerprint(command: ReviewCommand): string {
@@ -134,6 +140,7 @@ export function reviewCommandFingerprint(command: ReviewCommand): string {
     command.action,
     command.expectedVersion,
     command.mergeTargetOpportunityId ?? null,
+    command.reason ?? null,
   ]);
 }
 

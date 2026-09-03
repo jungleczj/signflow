@@ -8,6 +8,7 @@ const approvedContracts = [
   "supabase/tests/identity.contract.sql",
   "supabase/tests/opportunity_invariants.contract.sql",
   "supabase/tests/ingestion_idempotency.contract.sql",
+  "supabase/tests/review_audit.contract.sql",
 ];
 
 export async function executeCommand(command, args) {

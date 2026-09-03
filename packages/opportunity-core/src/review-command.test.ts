@@ -124,6 +124,7 @@ describe("reviewOpportunity", () => {
           ...command,
           opportunityId: "opp_02",
           action: "REJECT",
+          reason: "Not a fit",
         },
         ports,
       ),
@@ -177,7 +178,12 @@ describe("reviewOpportunity", () => {
         ports,
       ),
       reviewOpportunity(
-        { ...command, action: "REJECT", idempotencyKey: "review-reject" },
+        {
+          ...command,
+          action: "REJECT",
+          reason: "Not a fit",
+          idempotencyKey: "review-reject",
+        },
         ports,
       ),
     ]);
