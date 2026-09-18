@@ -4,6 +4,7 @@ import {
 } from "@signflow/workflow-core";
 
 export type SignageProjectPayload = Readonly<{
+  surveyorUserIds: readonly string[];
   signs: readonly Readonly<{
     clientSignId: string;
     name: string;
@@ -21,6 +22,8 @@ export type SignageProjectPayload = Readonly<{
 
 export type SignageProjectIssueCode =
   | "INVALID_STRUCTURE"
+  | "INVALID_SURVEYOR_ID"
+  | "DUPLICATE_SURVEYOR"
   | "INVALID_SIGN_ID"
   | "DUPLICATE_SIGN"
   | "INVALID_NAME"
@@ -39,6 +42,7 @@ export type SignageProjectValidationIssue = Readonly<{
 }>;
 
 export type NormalizedSignageProjectRows = Readonly<{
+  surveyors: readonly Readonly<{ userId: string }>[];
   signs: readonly Readonly<{
     clientSignId: string;
     name: string;
@@ -112,8 +116,15 @@ export function validateSignageProjectPayload(
       issues: [{ code: "INVALID_STRUCTURE", path: "signs" }],
     };
   }
+  if (!Array.isArray(value.surveyorUserIds)) {
+    return {
+      ok: false,
+      issues: [{ code: "INVALID_STRUCTURE", path: "surveyorUserIds" }],
+    };
+  }
 
   const issues: SignageProjectValidationIssue[] = [];
+  const surveyors: Array<NormalizedSignageProjectRows["surveyors"][number]> = [];
   const signs: Array<NormalizedSignageProjectRows["signs"][number]> = [];
   const placements: Array<
     NormalizedSignageProjectRows["placements"][number]
@@ -122,6 +133,20 @@ export function validateSignageProjectPayload(
     inputMaps.map((map) => map.clientMapId.trim()).filter(Boolean),
   );
   const knownSignIds = new Set<string>();
+  const knownSurveyorIds = new Set<string>();
+
+  value.surveyorUserIds.forEach((candidate, surveyorIndex) => {
+    const userId = normalizedText(candidate);
+    const path = `surveyorUserIds[${surveyorIndex}]`;
+    if (!userId) {
+      issues.push({ code: "INVALID_SURVEYOR_ID", path });
+    } else if (knownSurveyorIds.has(userId)) {
+      issues.push({ code: "DUPLICATE_SURVEYOR", path });
+    } else {
+      knownSurveyorIds.add(userId);
+      surveyors.push({ userId });
+    }
+  });
 
   value.signs.forEach((candidate, signIndex) => {
     const signPath = `signs[${signIndex}]`;
@@ -231,6 +256,7 @@ export function validateSignageProjectPayload(
   }
 
   const normalizedPayload: SignageProjectPayload = {
+    surveyorUserIds: surveyors.map((surveyor) => surveyor.userId),
     signs: signs.map((sign) => ({
       ...sign,
       placements: placements
@@ -242,7 +268,7 @@ export function validateSignageProjectPayload(
   return {
     ok: true,
     payload: normalizedPayload,
-    rows: { signs, placements },
+    rows: { surveyors, signs, placements },
   };
 }
 

@@ -12,6 +12,7 @@ const maps = [
 ] as const;
 
 const payload = {
+  surveyorUserIds: [" surveyor-01 ", "surveyor-02"],
   signs: [
     {
       clientSignId: " entrance-sign ",
@@ -33,6 +34,7 @@ describe("validateSignageProjectPayload", () => {
     expect(validateSignageProjectPayload(payload, maps)).toEqual({
       ok: true,
       payload: {
+        surveyorUserIds: ["surveyor-01", "surveyor-02"],
         signs: [
           {
             clientSignId: "entrance-sign",
@@ -49,6 +51,7 @@ describe("validateSignageProjectPayload", () => {
         ],
       },
       rows: {
+        surveyors: [{ userId: "surveyor-01" }, { userId: "surveyor-02" }],
         signs: [
           {
             clientSignId: "entrance-sign",
@@ -143,6 +146,7 @@ describe("validateSignageProjectPayload", () => {
   it("rejects duplicate Sign identities after trimming", () => {
     const result = validateSignageProjectPayload(
       {
+        ...payload,
         signs: [
           payload.signs[0],
           { ...payload.signs[0], clientSignId: "entrance-sign", placements: [] },
@@ -154,6 +158,23 @@ describe("validateSignageProjectPayload", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.issues.map((issue) => issue.code)).toContain("DUPLICATE_SIGN");
+    }
+  });
+
+  it("rejects duplicate or blank Surveyor identities after trimming", () => {
+    const result = validateSignageProjectPayload(
+      { ...payload, surveyorUserIds: ["surveyor-01", " surveyor-01 ", " "] },
+      maps,
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.map((issue) => issue.code)).toContain(
+        "DUPLICATE_SURVEYOR",
+      );
+      expect(result.issues.map((issue) => issue.code)).toContain(
+        "INVALID_SURVEYOR_ID",
+      );
     }
   });
 

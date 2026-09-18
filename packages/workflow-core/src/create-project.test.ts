@@ -62,6 +62,21 @@ describe("createProject", () => {
     expect(port.commands).toEqual([command]);
   });
 
+  it("accepts blank Project notes because the approved New Project field is optional", async () => {
+    const port = new RecordingProjectCreationPort({
+      status: "CREATED",
+      projectId: "project_01",
+    });
+
+    await expect(
+      createProject(
+        { ...command, project: { ...command.project, notes: "" } },
+        port,
+      ),
+    ).resolves.toEqual({ status: "CREATED", projectId: "project_01" });
+    expect(port.commands).toHaveLength(1);
+  });
+
   it("rejects an Opportunity conversion without an Opportunity before delegation", async () => {
     const port = new RecordingProjectCreationPort({
       status: "CREATED",

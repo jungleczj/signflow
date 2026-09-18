@@ -48,7 +48,6 @@ function hasRequiredText(command: CreateProjectCommand): boolean {
   return [
     command.client.name,
     command.project.name,
-    command.project.notes,
     command.site.addressLine1,
     command.site.city,
     command.site.region,
