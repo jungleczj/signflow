@@ -35,6 +35,8 @@
 10. 阶段串接采用共享 Project/active Sign 上下文、产物驱动状态和结果页语义动作；不得添加通用 `Next`、`Continue` 或阶段级 `Confirm` 按钮。Survey 产物可直接生成 Mockup，Mockup 产物可直接计算价格或打开 Proposal，Handoff 只由 executed agreement 解锁。
 11. 所有阶段严格复用同一应用壳层：canonical A-06 SignFlow Logo、48px top bar、桌面 256px sidebar、tablet compact rail、移动端 Home/Opportunities/Projects/More 底部导航，以及同一色彩、圆角、排版、焦点与 Reduced Motion token。阶段只能替换主工作区，不能创建独立壳层或重排主导航。
 12. 所有 Phase 2 页面和函数必须从已完成的 Phase 1 Opportunities 与共享应用壳层扩展并保持可用链接；不得作为孤立 demo、独立导航或替代壳层实现。
+13. New Project 与 Project Workspace 共用响应式内容宽度合同：桌面占满应用壳层剩余画布并保留 `32px` gutter、ultra-wide 最大 `1600px`；tablet gutter `24px`；mobile gutter `16px` 且单列。不得重新收窄为居中的 `680px/980px` 孤岛。
+14. 所有页面的 desktop/tablet 左侧应用菜单必须固定于视口，只有主内容随页面滚动；侧栏过高时只允许自身内部滚动。mobile 隐藏左侧栏并保持底部等价导航固定。共享 Shell 的滚动前后位置偏移失败必须为 `0/5`。
 
 ## 依赖、关键路径与文件所有权
 
@@ -79,3 +81,5 @@ pnpm exec playwright test tests/e2e/g2-project-workflows.spec.ts tests/e2e/g2-pr
 - Phase 1 canonical Logo、top bar、sidebar/token 与移动端等价导航已统一到方案 B。五视口 overflow、4→5 导航、canonical Logo 数、Reduced Motion 与 console/page/runtime error 已自动检查；系统 file chooser 的自动接管仍需人工选图验证。
 - Product Owner 于 2026-09-18 接受渲染后的 Option B：可见第五项导航为 `Handoff`，页面标题为 `Production handoff`，内部事件为 `handoff_released`；并接受 blocker、内联 activity、refresh error 与 view-only 合同。
 - 本验收授权本地 Tasks 1–9 开始真实实现，但不授权云端 Supabase mutation、远端生产副作用或由研发代理执行 migration。
+- Product Owner 于 2026-09-18 确认并随后书面通过方案 B 的铺满式宽度修订；预览已按 `32/24/16px` gutter 与 `1600px` cap 更新。五视口宽度利用率均为 `1.00`，overflow 与 console/page/runtime error 均为 `0/5`。
+- Product Owner 于 2026-09-18 书面通过修改后的视觉结果，并要求所有页面固定左侧菜单；方案 B 与真实应用共享 CSS 已改为 viewport-fixed sidebar，五视口长页面滚动位置偏移失败为 `0/5`。

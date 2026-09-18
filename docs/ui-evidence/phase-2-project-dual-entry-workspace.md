@@ -1,7 +1,7 @@
 # Phase 2 UI Evidence Map — Project 双入口与核心工作台
 
 状态：`EVIDENCE_COMPLETE — OPTION_B_SELECTED; NEW_PROJECT_UI_CONTRACT_ACCEPTED; WORKSPACE_DETAILED_CONTRACT_ACCEPTED`
-产品负责人验收：`总体结构与页面架构 ACCEPTED；2026-09-17 Product Owner 在 A/B/C 对比后选择方案 B，接受全页 New Project、结构化地址、地图左上 Sign 浮层/行内编辑、普通页面底部 actions、多地图独立 placement，以及顶部横向 workflow + details/map 双列 Workspace；随后接受 CR-008 的 4+1 动态导航：Details → Survey → Mockups → Proposal，ExecutedAgreement 后出现 Handoff，八个检查点仅保留为内部 milestone；并明确采用“共享 Project 上下文 + 产物驱动 + 结果页直接衔接”，不增加通用 Next/Confirm。所有阶段必须严格复用同一 Logo、top bar、sidebar、导航密度、色彩、圆角、焦点样式与移动端等价导航，只有主工作区内容可随阶段变化。方案 B 取代此前三栏/八项顶栏设想；manual、Opportunity conversion 与未来 CRM import 仍汇入同一工作台。2026-09-18 Product Owner 接受渲染后的方案 B 工作台详细合同：可见导航为 Details → Survey → Mockups → Proposal → Handoff；执行后的页面标题为 Production handoff；内部事件为 handoff_released。该验收授权本地 Tasks 1–9 实现，不授权云端 Supabase mutation。`
+产品负责人验收：`总体结构与页面架构 ACCEPTED；2026-09-17 Product Owner 在 A/B/C 对比后选择方案 B，接受全页 New Project、结构化地址、地图左上 Sign 浮层/行内编辑、普通页面底部 actions、多地图独立 placement，以及顶部横向 workflow + details/map 双列 Workspace；随后接受 CR-008 的 4+1 动态导航：Details → Survey → Mockups → Proposal，ExecutedAgreement 后出现 Handoff，八个检查点仅保留为内部 milestone；并明确采用“共享 Project 上下文 + 产物驱动 + 结果页直接衔接”，不增加通用 Next/Confirm。所有阶段必须严格复用同一 Logo、top bar、sidebar、导航密度、色彩、圆角、焦点样式与移动端等价导航，只有主工作区内容可随阶段变化。方案 B 取代此前三栏/八项顶栏设想；manual、Opportunity conversion 与未来 CRM import 仍汇入同一工作台。2026-09-18 Product Owner 接受渲染后的方案 B 工作台详细合同：可见导航为 Details → Survey → Mockups → Proposal → Handoff；执行后的页面标题为 Production handoff；内部事件为 handoff_released。同日 Product Owner 书面通过铺满主画布后的方案 B，并新增全局应用壳层硬约束：desktop/tablet 左侧菜单固定于视口，只滚动主内容；mobile 使用固定底部导航。该验收授权本地 Tasks 1–9 实现，不授权云端 Supabase mutation。`
 证据复核日期：`2026-09-18`
 
 ## 阶段边界
@@ -74,6 +74,8 @@
 - `DECISION — 2026-09-17`：Product Owner 接受 [CR-008](../project-management/change-requests/CR-008-four-plus-one-project-navigation.md)。用户可见顶栏从八项收敛为四个常驻阶段，Handoff 在 `agreement_executed` 后动态出现；八个领域检查点继续保留在状态机与审计事件中。
 - `DECISION — 2026-09-17`：Product Owner 要求按 Vuely 的核心串接逻辑实现：页面持续共享 Project 与当前 Sign 上下文；Survey、Mockup、Price、Proposal 与 Executed agreement 产物决定阶段状态和可用动作；结果卡直接提供语义明确的后续动作（例如 `Generate mockup`、`Calculate price`、`Open proposal`），不增加笼统的 `Next`、`Continue` 或阶段级 `Confirm`。
 - `DECISION — 2026-09-17`：Product Owner 将跨阶段视觉一致性设为硬约束。全工作流只允许一个 canonical A-06 SignFlow Logo 和一套 Phase 1 应用壳层；桌面保持同一 256px sidebar/48px top bar，tablet 使用同一紧凑 rail，mobile 使用同一 Home/Opportunities/Projects/More 底部导航。阶段状态不得改变主导航信息架构。
+- `OUR DESIGN — APPROVED FOR REVISION 2026-09-18`：Product Owner 指出方案 B 的 New Project 主工作区过窄、两侧空白过多，并确认改为占满应用壳层剩余画布的响应式内容区。桌面使用 `32px` gutter 与 `1600px` ultra-wide cap，tablet 使用 `24px` gutter，mobile 使用 `16px` gutter 并保持单列；New Project 与 Project Workspace 使用同一宽度规则。该确认授权修改并验证，修改后的视觉结果仍需 Product Owner 回看。
+- `OUR DESIGN — ACCEPTED 2026-09-18`：Product Owner 书面通过铺满主画布后的方案 B；同时要求所有页面的 desktop/tablet 左侧应用菜单在主页面滚动时保持固定，mobile 使用固定底部导航。该规则属于共享应用壳层约束，不允许由单个阶段或路由覆盖。
 - `OUR DESIGN — ACCEPTED 2026-09-18`：Handoff 不重复编辑 Proposal，而是核对 executed proposal/quote、双方签名 hash、选定 Concept、Survey evidence 与各地图 Sign placement，并执行一次 `Release to production`。它明确标记为 production input，不伪装成 fabrication/permit drawing；发布后只能用 superseding version 变更。可见第五项导航固定为 `Handoff`，执行后的页面标题固定为 `Production handoff`，后台事件固定为 `handoff_released`。
 - `OUR DESIGN — ACCEPTED 2026-09-18`：Workspace 的四个常驻阶段均有独立内容状态，不允许点击 Survey/Mockups/Proposal 后继续显示 Details 造成假导航。Survey 展示 readiness checklist 与唯一下一动作；Mockups 展示 survey/reference measurement blocker 与解除条件；Proposal 在一个任务面内展示 Pricing、Publish、Agreement 三个子里程碑；Recent changes 只以内联卡片出现，不增加 Vuely 视频中未观察到的右侧 Activity rail。可恢复刷新错误保留最后成功数据并提供 Retry；只读权限保留浏览能力、禁用 edit/release，并明确指向组织管理员。预览顶部的 state/scenario selectors 仅为 Product Owner 审核工具，不进入正式产品信息架构。
 
@@ -122,9 +124,13 @@
 - [x] 方案 B 键盘抽查前十个焦点依次覆盖 Back、项目字段、地址搜索/结构化字段、Satellite 与 Add Map 文件输入；每个焦点均有可见 `solid` outline。预览包含 `prefers-reduced-motion: reduce` 位移/transition 禁用合同；完整键盘任务流与 Reduced Motion 浏览器仿真仍留在最终验收门。
 - [x] Survey、Mockups、Proposal 导航均验证只显示对应内容视图；Details 不再残留。Refresh failed 显示保留最后数据的 Retry alert；View only 禁用 Edit/Release 且不隐藏项目内容；两种场景 console warning/error 均为 `0`。Recent changes 位于内容区内联卡片，右侧 Activity rail 数为 `0`。
 - [x] 更新后的方案 B 使用 canonical A-06 Logo 与 Phase 1 壳层；五视口检查均只有 `1` 个 canonical Logo，desktop sidebar/mobile bottom nav 按断点互斥，横向 overflow 与 runtime/console error 均为 `0/5`。Survey 结果直达 Mockups，Mockup 产物直达 Pricing/Proposal，执行协议后才显示 Handoff。
+- [x] 方案 B 宽度修订已实现：`1440×900` / `1280×720` 主画布两侧 gutter 为 `32px`，`768×1024` 为 `24px`，`390×844` / `360×800` 为 `16px`；New Project 的 `formWidth / mainWidth` 五视口均为 `1.00`，Workspace 复用同一 `1600px` cap，横向 overflow、console/page/runtime error 均为 `0/5`。
+- [x] 固定导航合同已在可滚动 New Project 页面验证：`1440×900`、`1280×720`、`768×1024` 的 sidebar 在滚动 `650/830/526px` 后 `top` 仍为 `0` 且 computed position 为 `fixed`；`390×844`、`360×800` 的 mobile nav 在滚动 `1534/1578px` 后 `bottom` 仍分别为 `844/800`，五视口位置偏移失败为 `0/5`。
+- [x] 本地预览 canonical Logo 已从 `href="#"` 改为 `http://127.0.0.1:4173/`，并使用 `target="_top"` + `allow-top-navigation-by-user-activation` 保证受限预览 iframe 只在用户点击时执行顶层跳转；Playwright 实际点击后顶层 URL 为 `http://127.0.0.1:4173/`。真实应用继续使用共享 `NEXT_PUBLIC_SIGNFLOW_LANDING_PAGE_URL` 合同及相同本地 fallback，Task 5 必须用 Opportunities + Projects 集成测试证明两处一致。
 - [x] Product Owner 接受 New Project 表单/地图 UI 合同与方案 B 的有意差异。
 - [x] Product Owner 于 2026-09-18 接受渲染后的方案 B Workspace 详细状态、blocker、activity 与 error/testing 合同；可见标签为 `Handoff`、页面标题为 `Production handoff`、内部事件为 `handoff_released`。
-- [ ] 可操作 preview 完成，真实 Project mutation、云端写入、通知和文件上传请求均为 `0`。
-- [ ] 1440×900、1280×720、768×1024、390×844、360×800 五视口截图完成；横向溢出 `0/5`，console/page error `0/5`。
+- [x] 可操作 preview 完成，真实 Project mutation、云端写入、通知和文件上传请求均为 `0`。
+- [x] 1440×900、1280×720、768×1024、390×844、360×800 五视口截图完成；横向溢出 `0/5`，console/page error `0/5`。
 - [ ] keyboard、focus、Reduced Motion、WCAG 2.2 AA 关键路径通过率 `100%`。
+- [x] Product Owner 于 2026-09-18 书面接受铺满主画布后的方案 B 视觉结果，并将固定侧栏/移动底栏提升为所有页面的共享壳层硬约束。
 - [x] Product Owner 于 2026-09-18 的书面验收授权本地 Tasks 1–9 进入真实实现；任何云端 Supabase mutation 仍须负责人手动执行。
