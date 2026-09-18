@@ -83,4 +83,4 @@ unset SUPABASE_DB_PASSWORD
 5. 非成员与跨租户 SELECT/INSERT/UPDATE/DELETE/RPC 成功数均为 `0`。
 6. 错误响应均带 trace ID；不得打印 session 或联系人字段。
 
-将去敏结果回传到 Phase 2 G2 报告。收到结果前，云 schema、真实并发、跨租户和 p95 均保持 `UNVERIFIED / NO_GO`。
+按 `g2-cloud-evidence-return-template.md` 回传去敏结果。收到结果前，云 schema、真实并发、跨租户和 p95 均保持 `UNVERIFIED / NO_GO`。
