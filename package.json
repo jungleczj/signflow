@@ -14,6 +14,7 @@
     "test": "node --test scripts/db/*.test.mjs scripts/verify-workspace.test.mjs && node scripts/verify-workspace.mjs && turbo run test --filter='./apps/*' --filter='./packages/*'",
     "build": "turbo run build --filter='./apps/*' --filter='./packages/*'",
     "db:validate": "node scripts/db/validate-migrations.mjs",
+    "test:db:project": "node --test scripts/db/project-schema-contract.test.mjs",
     "db:plan:remote": "node scripts/db/assert-project-ref.mjs && supabase db push --dry-run --project-ref cqgahycxekkmjgowwldo --password \"$SUPABASE_DB_PASSWORD\"",
     "test:cloud:smoke": "node scripts/db/cloud-smoke.mjs",
     "test:e2e": "playwright test",
