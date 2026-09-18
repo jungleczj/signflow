@@ -313,7 +313,7 @@ function workspaceFromApi(value: unknown): WorkspaceScreenData {
   const project = workspace.project as Record<string, unknown>;
   const sites = (workspace.sites as readonly Record<string, unknown>[]) ?? [];
   const location = sites[0] ?? {};
-  const maps = ((workspace.maps as readonly Record<string, unknown>[]) ?? []).map((map) => ({ id: String(map.id), label: String(map.label), type: String(map.type) }));
+  const maps = ((workspace.maps as readonly Record<string, unknown>[]) ?? []).map((map) => ({ id: String(map.id), label: String(map.label), type: String(map.map_type ?? map.type) }));
   const signs = ((workspace.signs as readonly Record<string, unknown>[]) ?? []).map((sign) => ({
     id: String(sign.id),
     name: String(sign.name),

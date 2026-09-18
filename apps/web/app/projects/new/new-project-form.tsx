@@ -47,12 +47,22 @@ export function NewProjectForm({ preview }: Readonly<{ preview: boolean }>) {
   const [signs, setSigns] = useState(initialSigns);
   const [addressFound, setAddressFound] = useState(true);
   const [additionalContacts, setAdditionalContacts] = useState<readonly ContactDraft[]>([]);
-  const [state, setState] = useState<"IDLE" | "SUBMITTING" | "ERROR" | "PREVIEW">("IDLE");
+  const [state, setState] = useState<
+    "IDLE" | "SUBMITTING" | "ERROR" | "PREVIEW" | "VALIDATION"
+  >("IDLE");
   const [traceId, setTraceId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const invalid = event.currentTarget.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      ":invalid",
+    );
+    if (invalid) {
+      setState("VALIDATION");
+      invalid.focus();
+      return;
+    }
     if (preview) {
       setState("PREVIEW");
       return;
@@ -153,7 +163,7 @@ export function NewProjectForm({ preview }: Readonly<{ preview: boolean }>) {
           <h1>New project</h1>
           <p>Set up the Project, then mark each Sign directly in its site context.</p>
         </header>
-        <form className="new-project-form" onSubmit={(event) => void submit(event)}>
+        <form className="new-project-form" noValidate onSubmit={(event) => void submit(event)}>
           <section className="project-card" aria-labelledby="project-details-title">
             <div className="project-card-heading"><div><h2 id="project-details-title">Project details</h2><p>Required fields marked *</p></div></div>
             <div className="project-form-grid">
@@ -206,6 +216,7 @@ export function NewProjectForm({ preview }: Readonly<{ preview: boolean }>) {
           </section>
 
           {state === "PREVIEW" ? <p className="form-message" role="status">Preview only — not saved.</p> : null}
+          {state === "VALIDATION" ? <p className="form-message error" role="alert">Complete the required Project fields. Focus moved to the first field that needs attention.</p> : null}
           {state === "ERROR" ? <p className="form-message error" role="alert">{errorMessage ?? `Project was not created. Your entries are still here. Trace ${traceId ?? "unavailable"}.`}</p> : null}
           <div className="project-form-actions">
             <Link className="button secondary" href="/projects">Cancel</Link>

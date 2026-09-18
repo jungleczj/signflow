@@ -1,32 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { ApplicationShell } from "../application-shell";
+import {
+  filterAndSortProjects,
+  normalizeProjectListControls,
+  type ProjectListItem,
+} from "./project-list-model";
 import { previewProjects } from "./project-preview-data";
 
-type ProjectListItem = Readonly<{
-  id: string;
-  clientName: string;
-  name: string;
-  currentMilestone: string;
-  address: string;
-  signCount: number;
-  mapCount: number;
-  updatedAt: string;
-}>;
-
 export function ProjectList({ initialPreview }: Readonly<{ initialPreview: boolean }>) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<readonly ProjectListItem[]>(
     initialPreview ? previewProjects : [],
   );
   const [state, setState] = useState<"LOADING" | "READY" | "EMPTY" | "PREVIEW" | "ERROR">(
     initialPreview ? "PREVIEW" : "LOADING",
   );
-  const [query, setQuery] = useState("");
-  const [stage, setStage] = useState("ALL");
   const [traceId, setTraceId] = useState<string | null>(null);
+  const controls = normalizeProjectListControls({
+    view: searchParams.get("view"),
+    stage: searchParams.get("stage"),
+    sort: searchParams.get("sort"),
+    query: searchParams.get("query"),
+  });
 
   useEffect(() => {
     if (initialPreview) return;
@@ -55,17 +57,27 @@ export function ProjectList({ initialPreview }: Readonly<{ initialPreview: boole
     return () => controller.abort();
   }, [initialPreview]);
 
-  const results = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("en-US");
-    return items.filter((item) => {
-      const matchesQuery =
-        !needle ||
-        `${item.name} ${item.clientName} ${item.address}`
-          .toLocaleLowerCase("en-US")
-          .includes(needle);
-      return matchesQuery && (stage === "ALL" || item.currentMilestone === stage);
-    });
-  }, [items, query, stage]);
+  const results = filterAndSortProjects(items, controls);
+
+  function updateControls(
+    key: "view" | "stage" | "sort" | "query",
+    value: string,
+  ) {
+    const next = new URLSearchParams(searchParams.toString());
+    const defaults = { view: "list", stage: "ALL", sort: "newest", query: "" };
+    if (value === defaults[key]) next.delete(key);
+    else next.set(key, value);
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function clearFilters() {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("query");
+    next.delete("stage");
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   return (
     <ApplicationShell
@@ -104,14 +116,14 @@ export function ProjectList({ initialPreview }: Readonly<{ initialPreview: boole
               <span className="sr-only">Search projects</span>
               <input
                 type="search"
-                value={query}
+                value={controls.query}
                 placeholder="Search client, project, address…"
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => updateControls("query", event.target.value)}
               />
             </label>
             <label className="select-control">
               <span className="sr-only">Filter by stage</span>
-              <select value={stage} onChange={(event) => setStage(event.target.value)}>
+              <select value={controls.stage} onChange={(event) => updateControls("stage", event.target.value)}>
                 <option value="ALL">All stages</option>
                 <option value="details_complete">Details</option>
                 <option value="survey_complete">Survey</option>
@@ -120,13 +132,24 @@ export function ProjectList({ initialPreview }: Readonly<{ initialPreview: boole
                 <option value="handoff_released">Handoff</option>
               </select>
             </label>
+            <label className="select-control">
+              <span className="sr-only">Sort projects</span>
+              <select value={controls.sort} onChange={(event) => updateControls("sort", event.target.value)}>
+                <option value="newest">Newest updated</option>
+                <option value="oldest">Oldest updated</option>
+              </select>
+            </label>
+            <div className="project-view-switcher" role="group" aria-label="Project view">
+              <button type="button" aria-pressed={controls.view === "grid"} onClick={() => updateControls("view", "grid")}>Grid</button>
+              <button type="button" aria-pressed={controls.view === "list"} onClick={() => updateControls("view", "list")}>List</button>
+            </div>
           </div>
           {state === "LOADING" ? (
             <div className="project-list-loading" aria-busy="true" aria-label="Loading projects">
               <span /><span /><span />
             </div>
           ) : results.length ? (
-            <div className="project-table" role="list">
+            <div className={`project-table ${controls.view === "grid" ? "project-grid" : ""}`} role="list">
               {results.map((project) => (
                 <Link key={project.id} href={`/projects/${project.id}`} role="listitem" className="project-row">
                   <span className="project-row-primary"><strong>{project.name}</strong><small>{project.clientName}</small></span>
@@ -141,7 +164,10 @@ export function ProjectList({ initialPreview }: Readonly<{ initialPreview: boole
             <div className="empty-state project-empty" role="status">
               <h2>{items.length ? "No projects match these filters" : "No projects yet"}</h2>
               <p>{items.length ? "Clear a filter or search another client." : "Create a Project manually or convert a confirmed Opportunity."}</p>
-              <Link className="button secondary" href="/projects/new">New Project</Link>
+              <div className="empty-state-actions">
+                {items.length ? <button className="button secondary" type="button" onClick={clearFilters}>Clear filters</button> : null}
+                <Link className="button secondary" href="/projects/new">New Project</Link>
+              </div>
             </div>
           )}
         </section>

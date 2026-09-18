@@ -85,6 +85,7 @@ export function SignMapEditor({
             className="sr-only"
             type="file"
             accept="image/*"
+            aria-label="Import floor plan or interior map"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) importMap(file);
