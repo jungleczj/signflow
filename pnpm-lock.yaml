@@ -80,6 +80,9 @@ importers:
       '@signflow/opportunity-core':
         specifier: workspace:*
         version: link:../opportunity-core
+      '@signflow/workflow-core':
+        specifier: workspace:*
+        version: link:../workflow-core
 
   packages/workflow-core: {}
 

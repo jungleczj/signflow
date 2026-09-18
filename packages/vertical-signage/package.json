@@ -16,6 +16,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@signflow/opportunity-core": "workspace:*"
+    "@signflow/opportunity-core": "workspace:*",
+    "@signflow/workflow-core": "workspace:*"
   }
 }
