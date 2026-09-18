@@ -104,4 +104,44 @@ describe("Supabase Project port", () => {
       "project_workspace",
     ]);
   });
+
+  it("returns the persisted audit envelope for Opportunity link replays", async () => {
+    const occurredAt = "2026-09-18T08:30:00.000Z";
+    const rpc = vi.fn(async () => ({
+      data: [{
+        project_id: 41,
+        opportunity_id: 9,
+        resulting_version: 4,
+        replayed: true,
+        actor_user_id: "user-a",
+        occurred_at: occurredAt,
+        before_state: { opportunityId: "9", linked: false },
+        after_state: { opportunityId: "9", linked: true },
+      }],
+      error: null,
+    }));
+    const port = createSupabaseProjectPort({ rpc });
+
+    await expect(port.linkOpportunity({
+      organizationId: "7",
+      actorUserId: "user-a",
+      projectId: "41",
+      opportunityId: "9",
+      expectedVersion: 3,
+      idempotencyKey: "link-01",
+      commandHash: "hash-01",
+      traceId: "trace-01",
+    })).resolves.toEqual({
+      projectId: "41",
+      opportunityId: "9",
+      resultingVersion: 4,
+      replayed: true,
+      audit: {
+        actorUserId: "user-a",
+        occurredAt,
+        before: { opportunityId: "9", linked: false },
+        after: { opportunityId: "9", linked: true },
+      },
+    });
+  });
 });

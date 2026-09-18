@@ -2,6 +2,7 @@ import type {
   CreateProjectCommand,
   CreateProjectResult,
   ProjectCreationPort,
+  ProjectOpportunityLinkResult,
 } from "@signflow/workflow-core";
 import { describe, expect, it } from "vitest";
 
@@ -86,6 +87,21 @@ function dependencies(
     }),
     projectCreationPort,
     traceId: () => "trace-project-create",
+  };
+}
+
+function linkResult(linked = true): ProjectOpportunityLinkResult {
+  return {
+    projectId: "41",
+    opportunityId: "9",
+    resultingVersion: 2,
+    replayed: false,
+    audit: {
+      actorUserId: "user-a",
+      occurredAt: "2026-09-18T08:30:00.000Z",
+      before: { opportunityId: "9", linked: !linked },
+      after: { opportunityId: "9", linked },
+    },
   };
 }
 
@@ -252,8 +268,8 @@ describe("Project read and link boundaries", () => {
     deps.projectProjectionPort = {
       listProjects: async () => ({ projects: [], next_cursor: null }),
       loadProject: async () => null,
-      linkOpportunity: async () => ({ projectId: "41", resultingVersion: 2, replayed: false }),
-      unlinkOpportunity: async () => ({ projectId: "41", resultingVersion: 2, replayed: false }),
+      linkOpportunity: async () => linkResult(),
+      unlinkOpportunity: async () => linkResult(false),
     };
 
     const response = await handleProjectList(
@@ -279,8 +295,8 @@ describe("Project read and link boundaries", () => {
         opportunity_links: [],
         stage_events: [],
       }),
-      linkOpportunity: async () => ({ projectId: "41", resultingVersion: 2, replayed: false }),
-      unlinkOpportunity: async () => ({ projectId: "41", resultingVersion: 2, replayed: false }),
+      linkOpportunity: async () => linkResult(),
+      unlinkOpportunity: async () => linkResult(false),
     };
 
     const response = await handleProjectDetail(
@@ -302,9 +318,9 @@ describe("Project read and link boundaries", () => {
       loadProject: async () => null,
       linkOpportunity: async (input) => {
         calls.push(input);
-        return { projectId: "41", resultingVersion: 2, replayed: false };
+        return linkResult();
       },
-      unlinkOpportunity: async () => ({ projectId: "41", resultingVersion: 2, replayed: false }),
+      unlinkOpportunity: async () => linkResult(false),
     };
     const response = await handleProjectOpportunityLink(
       new Request("https://signflow.test/api/projects/41/opportunities", {
@@ -326,6 +342,8 @@ describe("Project read and link boundaries", () => {
         projectId: "41",
         opportunityId: "9",
         expectedVersion: 1,
+        organizationId: "7",
+        actorUserId: "user-a",
         idempotencyKey: "link-01",
         commandHash: "link-hash",
         traceId: "trace-project-create",

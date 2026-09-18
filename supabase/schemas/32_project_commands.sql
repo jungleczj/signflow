@@ -468,7 +468,16 @@ create function private.authenticated_link_project_opportunity(
   p_command_hash text,
   p_trace_id text
 )
-returns table (project_id bigint, resulting_version bigint, replayed boolean)
+returns table (
+  project_id bigint,
+  opportunity_id bigint,
+  resulting_version bigint,
+  replayed boolean,
+  actor_user_id uuid,
+  occurred_at timestamptz,
+  before_state jsonb,
+  after_state jsonb
+)
 language plpgsql
 security definer
 set search_path = ''
@@ -478,6 +487,7 @@ declare
   v_organization_id bigint;
   v_current_version bigint;
   v_resulting_version bigint;
+  v_occurred_at timestamptz;
   v_stored private.idempotency_keys%rowtype;
 begin
   select active.organization_id into v_organization_id
@@ -514,8 +524,13 @@ begin
     end if;
     return query select
       v_stored.result_project_id,
+      (v_stored.result_payload ->> 'opportunityId')::bigint,
       (v_stored.result_payload ->> 'version')::bigint,
-      true;
+      true,
+      v_stored.actor_user_id,
+      (v_stored.result_payload ->> 'occurredAt')::timestamptz,
+      v_stored.result_payload -> 'before',
+      v_stored.result_payload -> 'after';
     return;
   end if;
 
@@ -567,7 +582,8 @@ begin
     jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', false),
     jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', true),
     p_trace_id
-  );
+  )
+  returning occurred_at into v_occurred_at;
 
   insert into private.idempotency_keys (
     organization_id, command_scope, idempotency_key, command_hash,
@@ -575,11 +591,26 @@ begin
   ) values (
     v_organization_id, 'LINK_PROJECT_OPPORTUNITY', p_idempotency_key,
     p_command_hash, v_actor_user_id, p_project_id,
-    jsonb_build_object('projectId', p_project_id::text, 'version', v_resulting_version),
+    jsonb_build_object(
+      'projectId', p_project_id::text,
+      'opportunityId', p_opportunity_id::text,
+      'version', v_resulting_version,
+      'occurredAt', v_occurred_at,
+      'before', jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', false),
+      'after', jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', true)
+    ),
     p_trace_id
   );
 
-  return query select p_project_id, v_resulting_version, false;
+  return query select
+    p_project_id,
+    p_opportunity_id,
+    v_resulting_version,
+    false,
+    v_actor_user_id,
+    v_occurred_at,
+    jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', false),
+    jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', true);
 end;
 $$;
 
@@ -591,7 +622,16 @@ create function private.authenticated_unlink_project_opportunity(
   p_command_hash text,
   p_trace_id text
 )
-returns table (project_id bigint, resulting_version bigint, replayed boolean)
+returns table (
+  project_id bigint,
+  opportunity_id bigint,
+  resulting_version bigint,
+  replayed boolean,
+  actor_user_id uuid,
+  occurred_at timestamptz,
+  before_state jsonb,
+  after_state jsonb
+)
 language plpgsql
 security definer
 set search_path = ''
@@ -601,6 +641,7 @@ declare
   v_organization_id bigint;
   v_current_version bigint;
   v_resulting_version bigint;
+  v_occurred_at timestamptz;
   v_link_id bigint;
   v_stored private.idempotency_keys%rowtype;
 begin
@@ -638,8 +679,13 @@ begin
     end if;
     return query select
       v_stored.result_project_id,
+      (v_stored.result_payload ->> 'opportunityId')::bigint,
       (v_stored.result_payload ->> 'version')::bigint,
-      true;
+      true,
+      v_stored.actor_user_id,
+      (v_stored.result_payload ->> 'occurredAt')::timestamptz,
+      v_stored.result_payload -> 'before',
+      v_stored.result_payload -> 'after';
     return;
   end if;
 
@@ -685,7 +731,8 @@ begin
     jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', true),
     jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', false),
     p_trace_id
-  );
+  )
+  returning occurred_at into v_occurred_at;
 
   insert into private.idempotency_keys (
     organization_id, command_scope, idempotency_key, command_hash,
@@ -693,11 +740,26 @@ begin
   ) values (
     v_organization_id, 'UNLINK_PROJECT_OPPORTUNITY', p_idempotency_key,
     p_command_hash, v_actor_user_id, p_project_id,
-    jsonb_build_object('projectId', p_project_id::text, 'version', v_resulting_version),
+    jsonb_build_object(
+      'projectId', p_project_id::text,
+      'opportunityId', p_opportunity_id::text,
+      'version', v_resulting_version,
+      'occurredAt', v_occurred_at,
+      'before', jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', true),
+      'after', jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', false)
+    ),
     p_trace_id
   );
 
-  return query select p_project_id, v_resulting_version, false;
+  return query select
+    p_project_id,
+    p_opportunity_id,
+    v_resulting_version,
+    false,
+    v_actor_user_id,
+    v_occurred_at,
+    jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', true),
+    jsonb_build_object('opportunityId', p_opportunity_id::text, 'linked', false);
 end;
 $$;
 
@@ -717,7 +779,16 @@ create function api.link_project_opportunity(
   p_command_hash text,
   p_trace_id text
 )
-returns table (project_id bigint, resulting_version bigint, replayed boolean)
+returns table (
+  project_id bigint,
+  opportunity_id bigint,
+  resulting_version bigint,
+  replayed boolean,
+  actor_user_id uuid,
+  occurred_at timestamptz,
+  before_state jsonb,
+  after_state jsonb
+)
 language sql
 set search_path = ''
 as $$
@@ -739,7 +810,16 @@ create function api.unlink_project_opportunity(
   p_command_hash text,
   p_trace_id text
 )
-returns table (project_id bigint, resulting_version bigint, replayed boolean)
+returns table (
+  project_id bigint,
+  opportunity_id bigint,
+  resulting_version bigint,
+  replayed boolean,
+  actor_user_id uuid,
+  occurred_at timestamptz,
+  before_state jsonb,
+  after_state jsonb
+)
 language sql
 set search_path = ''
 as $$

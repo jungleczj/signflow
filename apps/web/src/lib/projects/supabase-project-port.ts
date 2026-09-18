@@ -2,6 +2,8 @@ import type {
   CreateProjectCommand,
   CreateProjectResult,
   ProjectCreationPort,
+  ProjectOpportunityLinkCommand,
+  ProjectOpportunityLinkResult,
 } from "@signflow/workflow-core";
 
 type ApiError = Readonly<{ message: string; code?: string }>;
@@ -30,23 +32,12 @@ export type ProjectProjectionPort = Readonly<{
     cursor: Readonly<{ updatedAt: string; id: string }> | null,
   ) => Promise<unknown>;
   loadProject: (actorUserId: string, projectId: string) => Promise<unknown>;
-  linkOpportunity: (input: ProjectLinkCommand) => Promise<ProjectLinkResult>;
-  unlinkOpportunity: (input: ProjectLinkCommand) => Promise<ProjectLinkResult>;
-}>;
-
-export type ProjectLinkCommand = Readonly<{
-  projectId: string;
-  opportunityId: string;
-  expectedVersion: number;
-  idempotencyKey: string;
-  commandHash: string;
-  traceId: string;
-}>;
-
-export type ProjectLinkResult = Readonly<{
-  projectId: string;
-  resultingVersion: number;
-  replayed: boolean;
+  linkOpportunity: (
+    input: ProjectOpportunityLinkCommand,
+  ) => Promise<ProjectOpportunityLinkResult>;
+  unlinkOpportunity: (
+    input: ProjectOpportunityLinkCommand,
+  ) => Promise<ProjectOpportunityLinkResult>;
 }>;
 
 export function createSupabaseProjectPort(
@@ -111,8 +102,8 @@ export function createSupabaseProjectPort(
 async function executeLink(
   client: SupabaseProjectClientLike,
   functionName: "link_project_opportunity" | "unlink_project_opportunity",
-  input: ProjectLinkCommand,
-): Promise<ProjectLinkResult> {
+  input: ProjectOpportunityLinkCommand,
+): Promise<ProjectOpportunityLinkResult> {
   const row = firstRow(
     await client.rpc(functionName, {
       p_project_id: input.projectId,
@@ -125,16 +116,38 @@ async function executeLink(
     functionName,
   );
   const projectId = id(row.project_id);
+  const opportunityId = id(row.opportunity_id);
   const resultingVersion = Number(row.resulting_version);
+  const actorUserId = id(row.actor_user_id);
+  const occurredAt = string(row.occurred_at);
+  const before = linkState(row.before_state);
+  const after = linkState(row.after_state);
   if (
     !projectId ||
+    !opportunityId ||
     !Number.isSafeInteger(resultingVersion) ||
     resultingVersion < 1 ||
-    typeof row.replayed !== "boolean"
+    typeof row.replayed !== "boolean" ||
+    !actorUserId ||
+    !occurredAt ||
+    Number.isNaN(Date.parse(occurredAt)) ||
+    !before ||
+    !after
   ) {
     throw new ProjectDatabaseError(functionName);
   }
-  return { projectId, resultingVersion, replayed: row.replayed };
+  return {
+    projectId,
+    opportunityId,
+    resultingVersion,
+    replayed: row.replayed,
+    audit: {
+      actorUserId,
+      occurredAt: new Date(occurredAt).toISOString(),
+      before,
+      after,
+    },
+  };
 }
 
 function knownCreateRejection(
@@ -170,6 +183,19 @@ function id(value: unknown): string | null {
   return typeof value === "string" || typeof value === "number"
     ? String(value)
     : null;
+}
+
+function string(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function linkState(
+  value: unknown,
+): Readonly<{ opportunityId: string; linked: boolean }> | null {
+  if (!isRecord(value)) return null;
+  const opportunityId = id(value.opportunityId);
+  if (!opportunityId || typeof value.linked !== "boolean") return null;
+  return { opportunityId, linked: value.linked };
 }
 
 async function sha256(value: string): Promise<string> {

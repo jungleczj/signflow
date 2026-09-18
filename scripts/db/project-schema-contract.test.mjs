@@ -173,6 +173,26 @@ test("Opportunity conversion is idempotent across different request keys", async
   );
 });
 
+test("Project Opportunity link replay returns its original audit envelope", async () => {
+  const commands = await schema("32_project_commands.sql");
+
+  for (const scope of ["LINK_PROJECT_OPPORTUNITY", "UNLINK_PROJECT_OPPORTUNITY"]) {
+    assert.match(commands, new RegExp(scope, "i"));
+  }
+  assert.match(
+    commands,
+    /result_payload\s*->>\s*'occurredAt'[\s\S]*?result_payload\s*->\s*'before'[\s\S]*?result_payload\s*->\s*'after'/i,
+  );
+  assert.match(
+    commands,
+    /returning occurred_at into v_occurred_at/i,
+  );
+  assert.match(
+    commands,
+    /jsonb_build_object\([\s\S]*?'opportunityId'[\s\S]*?'occurredAt'[\s\S]*?'before'[\s\S]*?'after'/i,
+  );
+});
+
 test("PROJECT_RLS_REQUIRED and PROJECT_ACTIVE_MEMBERSHIP_REQUIRED cover every exposed table", async () => {
   const domain = await schema("31_project_domain.sql");
   for (const table of [

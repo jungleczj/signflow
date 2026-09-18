@@ -1,6 +1,8 @@
 import { validateSignageProjectPayload } from "@signflow/vertical-signage";
 import {
   createProject,
+  linkOpportunity,
+  unlinkOpportunity,
   type CreateProjectCommand,
   type CreateProjectResult,
   type ProjectCreationPort,
@@ -176,16 +178,24 @@ export async function handleProjectOpportunityLink(
     });
     const commandHash = await (dependencies.hashCommand ?? sha256)(canonical);
     const port = requireProjectionPort(dependencies);
-    const execute =
-      action === "link" ? port.linkOpportunity : port.unlinkOpportunity;
-    const result = await execute({
+    const command = {
+      organizationId: context.organizationId,
+      actorUserId: context.actorUserId,
       projectId,
       opportunityId,
       expectedVersion,
       idempotencyKey,
       commandHash,
       traceId,
-    });
+    };
+    const linkPort = {
+      linkAtomically: port.linkOpportunity,
+      unlinkAtomically: port.unlinkOpportunity,
+    };
+    const result =
+      action === "link"
+        ? await linkOpportunity(command, linkPort)
+        : await unlinkOpportunity(command, linkPort);
     return Response.json({ result, traceId }, { status: 200, headers });
   } catch {
     return json("PROJECT_LINK_CONFLICT", 409, traceId, headers);
