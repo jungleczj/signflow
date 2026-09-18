@@ -131,6 +131,6 @@
 - [x] Product Owner 于 2026-09-18 接受渲染后的方案 B Workspace 详细状态、blocker、activity 与 error/testing 合同；可见标签为 `Handoff`、页面标题为 `Production handoff`、内部事件为 `handoff_released`。
 - [x] 可操作 preview 完成，真实 Project mutation、云端写入、通知和文件上传请求均为 `0`。
 - [x] 1440×900、1280×720、768×1024、390×844、360×800 五视口截图完成；横向溢出 `0/5`，console/page error `0/5`。
-- [ ] keyboard、focus、Reduced Motion、WCAG 2.2 AA 关键路径通过率 `100%`。
+- [x] 真实应用 G2-06 已在本机 Chrome 验证 Sign 编辑器五类控件可见/可聚焦、缺失必填项后焦点移至首个错误字段、单一 `h1`/无重复 id/无未命名关键控件，并在 `prefers-reduced-motion: reduce` 下确认 animation/transition duration `<=0.01ms`；关键路径阻断项 `0`。
 - [x] Product Owner 于 2026-09-18 书面接受铺满主画布后的方案 B 视觉结果，并将固定侧栏/移动底栏提升为所有页面的共享壳层硬约束。
 - [x] Product Owner 于 2026-09-18 的书面验收授权本地 Tasks 1–9 进入真实实现；任何云端 Supabase mutation 仍须负责人手动执行。

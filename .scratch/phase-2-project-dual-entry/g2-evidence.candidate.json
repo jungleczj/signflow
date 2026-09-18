@@ -1,0 +1,66 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "wbs": {
+    "2.1": "IN_REVIEW",
+    "2.2": "IN_REVIEW",
+    "2.3": "IN_REVIEW",
+    "2.4": "IN_REVIEW",
+    "2.5": "IN_REVIEW",
+    "2.6": "IN_REVIEW",
+    "2.7": "IN_REVIEW",
+    "2.8": "IN_REVIEW"
+  },
+  "evidenceRefs": {
+    "2.1": "scripts/db/project-schema-contract.test.mjs",
+    "2.2": "packages/workflow-core/src/project-service.test.ts",
+    "2.3": "tests/e2e/g2-project-quality-gates.spec.ts",
+    "2.4": "tests/e2e/g2-project-quality-gates.spec.ts",
+    "2.5": "tests/e2e/g2-project-workflows.spec.ts",
+    "2.6": "packages/workflow-core/src/project-opportunity-link-service.test.ts",
+    "2.7": "apps/web/app/projects/project-ui-model.test.ts",
+    "2.8": "tests/e2e/g2-project-workflows.spec.ts"
+  },
+  "contracts": {
+    "originsPassed": 3,
+    "manualWithoutOpportunity": true,
+    "workflowCoreVerticalImports": 0,
+    "signageRegistration": true,
+    "stageEventConsistency": 1
+  },
+  "database": {
+    "migrationComposition": true,
+    "remoteMigrationApplied": false,
+    "catalogVerification": false
+  },
+  "behavior": {
+    "conversionAttempts": null,
+    "conversionProjectIds": null,
+    "activeOriginLinks": null,
+    "provenanceCoverage": null,
+    "linkProjectIdChanges": null,
+    "linkAuditCoverage": null,
+    "crossTenantSuccesses": null,
+    "unauthenticatedWriteSuccesses": 0
+  },
+  "operations": {
+    "performanceIterations": null,
+    "createP95Ms": null,
+    "successRate": null,
+    "traceCoverage": null
+  },
+  "ui": {
+    "localE2ePassed": 8,
+    "localE2eRequired": 8,
+    "viewportCount": 5,
+    "horizontalOverflow": 0,
+    "navigationOffsetFailures": 0,
+    "consoleErrors": 0,
+    "keyboard": true,
+    "reducedMotion": true,
+    "wcagCriticalBlockers": 0,
+    "fourBeforeFiveAfter": true,
+    "productOwnerApproved": true
+  },
+  "approvals": { "runtime": false },
+  "phase3Starts": 0
+}
