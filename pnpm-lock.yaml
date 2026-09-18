@@ -81,6 +81,8 @@ importers:
         specifier: workspace:*
         version: link:../opportunity-core
 
+  packages/workflow-core: {}
+
 packages:
 
   '@ecies/ciphers@0.2.6':
