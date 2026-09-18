@@ -294,13 +294,15 @@ function parseContact(value: unknown): CreateProjectCommand["contacts"][number] 
 function parseMap(value: unknown): CreateProjectCommand["maps"][number] | null {
   const candidate = record(value);
   if (!candidate || !MAP_TYPES.has(candidate.type as "SATELLITE")) return null;
+  const type = candidate.type as "SATELLITE" | "FLOOR_PLAN" | "INTERIOR";
   const clientMapId = text(candidate.clientMapId);
   const label = text(candidate.label);
   const assetHash = nullableText(candidate.assetHash);
   if (!clientMapId || !label || assetHash === undefined) return null;
+  if (type !== "SATELLITE" && assetHash === null) return null;
   return {
     clientMapId,
-    type: candidate.type as "SATELLITE" | "FLOOR_PLAN" | "INTERIOR",
+    type,
     label,
     assetHash,
   };

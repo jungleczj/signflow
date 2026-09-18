@@ -151,6 +151,28 @@ describe("handleCreateProject", () => {
     expect(deps.commands).toEqual([]);
   });
 
+  it("rejects an imported map until a private asset hash exists", async () => {
+    const deps = dependencies();
+    const response = await handleCreateProject(
+      request({
+        ...userInput,
+        maps: [
+          ...userInput.maps,
+          {
+            clientMapId: "floor-plan",
+            type: "FLOOR_PLAN",
+            label: "Lobby floor plan",
+            assetHash: null,
+          },
+        ],
+      }),
+      deps,
+    );
+
+    expect(response.status).toBe(400);
+    expect(deps.commands).toEqual([]);
+  });
+
   it("derives tenant, actor, trace and vertical fields on the server", async () => {
     const deps = dependencies();
     const response = await handleCreateProject(request(), deps);
