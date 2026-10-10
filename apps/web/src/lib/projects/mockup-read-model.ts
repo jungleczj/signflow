@@ -1,0 +1,345 @@
+export type MockupAsset = Readonly<{
+  id: string;
+  originalPhotoVersionId?: string;
+  hash: string;
+  contentType: string;
+  widthPixels: number | null;
+  heightPixels: number | null;
+  createdAt: string;
+  assetUrl: string;
+}>;
+
+export type MockupMeasurement = Readonly<{
+  id: string;
+  photoVersionId: string;
+  accuracy:
+    | "VISUAL_ONLY"
+    | "FIELD_CALIBRATED"
+    | "CALIBRATION_REVIEW_REQUIRED"
+    | "CALIBRATION_BLOCKED";
+  pixelsPerInch: number;
+  realLengthInches: number;
+  verificationErrorPercent: number | null;
+  dimensionKind: "WIDTH" | "HEIGHT" | null;
+  coreMeasurement: boolean;
+  createdAt: string;
+}>;
+
+export type MockupRenderAsset = MockupAsset &
+  Readonly<{
+    kind: "BEFORE" | "DAY" | "NIGHT" | "DIMENSIONS";
+  }>;
+
+export type MockupConcept = Readonly<{
+  id: string;
+  photoVersionId: string;
+  artworkVersionId: string;
+  measurementVersionId: string | null;
+  cleanupVersionId: string | null;
+  artworkHash: string;
+  accuracy: MockupMeasurement["accuracy"];
+  adjustments: Readonly<{ brightness: number; shadow: number; bloom: number }>;
+  spec: Readonly<{ signType: string; raceway: boolean; faceColor: string }>;
+  placement: Readonly<{
+    anchorX: number;
+    anchorY: number;
+    widthRatio: number;
+    widthInches: number | null;
+    rotationDegrees: number;
+  }>;
+  renderJobs: readonly Readonly<{
+    id: string;
+    status: string;
+    assets: readonly MockupRenderAsset[];
+  }>[];
+  decision: "ACCEPTED" | "REVISE" | null;
+  createdAt: string;
+}>;
+
+export type MockupSign = Readonly<{
+  id: string;
+  name: string;
+  photos: readonly MockupAsset[];
+  measurements: readonly MockupMeasurement[];
+  artworks: readonly MockupAsset[];
+  cleanups: readonly Readonly<{
+    id: string;
+    status: string;
+    cleanPlateHash: string | null;
+    assetUrl: string | null;
+    createdAt: string;
+  }>[];
+  concepts: readonly MockupConcept[];
+}>;
+
+export type SurveyPhotoCounts = Readonly<{
+  activePhotos: number;
+  measuredPhotos: number;
+  coreMeasuredPhotos: number;
+}>;
+
+export type MockupWorkspace = Readonly<{
+  projectId: string;
+  organizationId: string;
+  signs: readonly MockupSign[];
+  surveyPhotoCounts: SurveyPhotoCounts | null;
+  imageCleanup: Readonly<{
+    available: boolean;
+    code: string;
+    primary: string;
+    fallback: string;
+  }> | null;
+}>;
+
+export function mockupWorkspaceFromApi(value: unknown): MockupWorkspace {
+  try {
+    const root = object(value);
+    const projectId = positiveId(root.projectId);
+    const organizationId = positiveId(root.organizationId);
+    const signs = array(root.signs).map((entry) =>
+      signFromApi(entry, projectId),
+    );
+    const surveyPhotoCounts =
+      root.surveyPhotoCounts === undefined
+        ? null
+        : surveyPhotoCountsFromApi(root.surveyPhotoCounts);
+    return {
+      projectId,
+      organizationId,
+      signs,
+      surveyPhotoCounts,
+      imageCleanup: null,
+    };
+  } catch {
+    throw new Error("MOCKUP_WORKSPACE_INVALID");
+  }
+}
+
+function surveyPhotoCountsFromApi(value: unknown): SurveyPhotoCounts {
+  const counts = object(value);
+  return {
+    activePhotos: nonNegativeInteger(counts.activePhotos),
+    measuredPhotos: nonNegativeInteger(counts.measuredPhotos),
+    coreMeasuredPhotos: nonNegativeInteger(counts.coreMeasuredPhotos),
+  };
+}
+
+function signFromApi(value: unknown, projectId: string): MockupSign {
+  const sign = object(value);
+  return {
+    id: positiveId(sign.id),
+    name: requiredText(sign.name),
+    photos: array(sign.photos).map((asset) => assetFromApi(asset, projectId)),
+    measurements: array(sign.measurements).map(measurementFromApi),
+    artworks: array(sign.artworks).map((asset) =>
+      assetFromApi(asset, projectId),
+    ),
+    cleanups: array(sign.cleanups).map((entry) => {
+      const cleanup = object(entry);
+      const cleanPlateHash = nullableHash(cleanup.clean_plate_hash);
+      return {
+        id: positiveId(cleanup.id),
+        status: requiredText(cleanup.status),
+        cleanPlateHash,
+        assetUrl: cleanPlateHash
+          ? `/api/projects/${encodeURIComponent(projectId)}/assets/${cleanPlateHash}`
+          : null,
+        createdAt: iso(cleanup.created_at),
+      };
+    }),
+    concepts: array(sign.concepts).map((concept) =>
+      conceptFromApi(concept, projectId),
+    ),
+  };
+}
+
+function assetFromApi(value: unknown, projectId: string): MockupAsset {
+  const asset = object(value);
+  const hash = sha256(asset.content_hash);
+  return {
+    id: positiveId(asset.id),
+    ...(asset.originalPhotoVersionId !== undefined
+      ? { originalPhotoVersionId: positiveId(asset.originalPhotoVersionId) }
+      : {}),
+    hash,
+    contentType: requiredText(asset.mime_type),
+    widthPixels: nullablePositiveNumber(asset.width_pixels),
+    heightPixels: nullablePositiveNumber(asset.height_pixels),
+    createdAt: iso(asset.created_at),
+    assetUrl: `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
+  };
+}
+
+function measurementFromApi(value: unknown): MockupMeasurement {
+  const measurement = object(value);
+  const accuracy = requiredText(measurement.accuracy);
+  if (!ACCURACY.has(accuracy)) throw new Error();
+  const hasDimensionKind = Object.hasOwn(measurement, "dimensionKind");
+  const hasCoreMeasurement = Object.hasOwn(measurement, "coreMeasurement");
+  if (hasDimensionKind !== hasCoreMeasurement) throw new Error();
+  let dimensionKind: MockupMeasurement["dimensionKind"] = null;
+  let coreMeasurement = false;
+  if (hasDimensionKind) {
+    if (
+      measurement.dimensionKind !== "WIDTH" &&
+      measurement.dimensionKind !== "HEIGHT"
+    )
+      throw new Error();
+    if (typeof measurement.coreMeasurement !== "boolean") throw new Error();
+    dimensionKind = measurement.dimensionKind;
+    coreMeasurement = measurement.coreMeasurement;
+  }
+  return {
+    id: positiveId(measurement.id),
+    photoVersionId: positiveId(measurement.photo_version_id),
+    accuracy: accuracy as MockupMeasurement["accuracy"],
+    pixelsPerInch: positiveNumber(measurement.pixels_per_inch),
+    realLengthInches: positiveNumber(measurement.real_length_inches),
+    verificationErrorPercent:
+      measurement.verification_error_percent === null
+        ? null
+        : nonNegativeNumber(measurement.verification_error_percent),
+    dimensionKind,
+    coreMeasurement,
+    createdAt: iso(measurement.created_at),
+  };
+}
+
+function conceptFromApi(value: unknown, projectId: string): MockupConcept {
+  const concept = object(value);
+  const spec = object(concept.signSpec);
+  const placement = object(concept.placement);
+  const adjustments = object(concept.visual_adjustments);
+  const accuracy = requiredText(concept.accuracy);
+  if (!ACCURACY.has(accuracy)) throw new Error();
+  const decisionValue =
+    concept.decision === null
+      ? null
+      : requiredText(object(concept.decision).decision);
+  if (
+    decisionValue !== null &&
+    decisionValue !== "ACCEPTED" &&
+    decisionValue !== "REVISE"
+  )
+    throw new Error();
+  return {
+    id: positiveId(concept.id),
+    photoVersionId: positiveId(concept.photo_version_id),
+    artworkVersionId: positiveId(concept.artwork_version_id),
+    measurementVersionId: nullableId(concept.measurement_version_id),
+    cleanupVersionId:
+      concept.cleanup_version_id === null ||
+      concept.cleanup_version_id === undefined
+        ? null
+        : positiveId(concept.cleanup_version_id),
+    artworkHash: sha256(concept.artwork_hash),
+    accuracy: accuracy as MockupMeasurement["accuracy"],
+    adjustments: {
+      brightness: finiteNumber(adjustments.brightness),
+      shadow: finiteNumber(adjustments.shadow),
+      bloom: finiteNumber(adjustments.bloom),
+    },
+    spec: {
+      signType: requiredText(spec.sign_type),
+      raceway: boolean(spec.raceway),
+      faceColor: requiredText(spec.face_color),
+    },
+    placement: {
+      anchorX: normalizedNumber(placement.anchor_x),
+      anchorY: normalizedNumber(placement.anchor_y),
+      widthRatio: positiveNumber(placement.width_ratio),
+      widthInches: nullablePositiveNumber(placement.width_inches),
+      rotationDegrees: finiteNumber(placement.rotation_degrees),
+    },
+    renderJobs: array(concept.renderJobs).map((entry) => {
+      const job = object(entry);
+      return {
+        id: positiveId(job.id),
+        status: requiredText(job.status),
+        assets: array(job.assets).map((asset) => {
+          const row = object(asset);
+          const normalized = assetFromApi(row, projectId);
+          const kind = requiredText(row.asset_kind);
+          if (!RENDER_KINDS.has(kind)) throw new Error();
+          return { ...normalized, kind: kind as MockupRenderAsset["kind"] };
+        }),
+      };
+    }),
+    decision: decisionValue,
+    createdAt: iso(concept.created_at),
+  };
+}
+
+const ACCURACY = new Set([
+  "VISUAL_ONLY",
+  "FIELD_CALIBRATED",
+  "CALIBRATION_REVIEW_REQUIRED",
+  "CALIBRATION_BLOCKED",
+]);
+const RENDER_KINDS = new Set(["BEFORE", "DAY", "NIGHT", "DIMENSIONS"]);
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error();
+  return value as Record<string, unknown>;
+}
+function array(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error();
+  return value;
+}
+function requiredText(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) throw new Error();
+  return value;
+}
+function positiveId(value: unknown): string {
+  const result = String(value);
+  if (!/^[1-9]\d*$/.test(result)) throw new Error();
+  return result;
+}
+function nullableId(value: unknown): string | null {
+  return value === null ? null : positiveId(value);
+}
+function sha256(value: unknown): string {
+  const result = requiredText(value);
+  if (!/^[0-9a-f]{64}$/.test(result)) throw new Error();
+  return result;
+}
+function nullableHash(value: unknown): string | null {
+  return value === null ? null : sha256(value);
+}
+function finiteNumber(value: unknown): number {
+  const result = typeof value === "string" ? Number(value) : value;
+  if (typeof result !== "number" || !Number.isFinite(result)) throw new Error();
+  return result;
+}
+function positiveNumber(value: unknown): number {
+  const result = finiteNumber(value);
+  if (result <= 0) throw new Error();
+  return result;
+}
+function nonNegativeNumber(value: unknown): number {
+  const result = finiteNumber(value);
+  if (result < 0) throw new Error();
+  return result;
+}
+function nonNegativeInteger(value: unknown): number {
+  const result = finiteNumber(value);
+  if (!Number.isSafeInteger(result) || result < 0) throw new Error();
+  return result;
+}
+function normalizedNumber(value: unknown): number {
+  const result = finiteNumber(value);
+  if (result < 0 || result > 1) throw new Error();
+  return result;
+}
+function nullablePositiveNumber(value: unknown): number | null {
+  return value === null ? null : positiveNumber(value);
+}
+function boolean(value: unknown): boolean {
+  if (typeof value !== "boolean") throw new Error();
+  return value;
+}
+function iso(value: unknown): string {
+  const result = requiredText(value);
+  if (Number.isNaN(Date.parse(result))) throw new Error();
+  return result;
+}
