@@ -35,9 +35,7 @@ export type NormalizedSignal = Readonly<{
   evidence: Readonly<Record<string, unknown>>;
 }>;
 
-export type SignalMapper = (
-  record: RawEvidenceRecord,
-) => NormalizedSignal;
+export type SignalMapper = (record: RawEvidenceRecord) => NormalizedSignal;
 
 export function normalizeWhitespace(value: string): string {
   return value.trim().replaceAll(/\s+/g, " ");

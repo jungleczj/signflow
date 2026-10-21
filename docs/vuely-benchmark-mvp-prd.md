@@ -48,27 +48,27 @@ Video Library 共识别到 19 个视频，现已完成 **19/19** 核验。18 个
 
 登录态还逐项核验了 Pricing Settings 全部分类和默认值、Proposal Templates 的 Brand Templates/Client Pages、页面方向/背景/字段类型、Organization 与其他 Settings。未公开的源码级实现（模型、prompt、精确报价顺序、任意 PDF 解析、完整 client approval）不伪装成 Vuely 事实；已经用行业标准和可验收技术合同补全，见 [Industry Gap Resolution](./research/gap-resolution-industry-design.md)。
 
-| # | Video | Loom ID | 核验状态 |
-|---:|---|---|---|
-| 1 | How to Navigate Vuely | `11be260be8354368aef2fbb4588b73f9` | 深度完成 |
-| 2 | How to Install Mobile App | `f3c630bf13224448825c1e7c817e8a7e` | 完成；无字幕，20/20 分段画面 |
-| 3 | Navigating Projects | `954dd62d4d0641e4abdd2acdf0e04d99` | 深度完成 |
-| 4 | Starting First Project | `76adf575f9b14d29a5892f119688b5ff` | 完成；4:25 完整 transcript/画面 |
-| 5 | Artwork Library | `c4f1702a798f449d929b4594966a5fa3` | 深度完成 |
-| 6 | Site Survey | `426e3032df24436da3b0200175651c36` | 深度完成 |
-| 7 | Cleanup | `56e7f08a2e5a41888b63f99d19442e41` | 深度完成 |
-| 8 | Full Walkthrough | `c50f5d6c768c424c9208a361ba043ccf` | 深度完成 |
-| 9 | Change Measurements | `44aaab2eb5da43c1bf8a1c15e3f8bc17` | 深度完成 |
-| 10 | Channel Letter | `aa3482bbab6e42ff8ab37c37177c1e8f` | 深度完成 |
-| 11 | Text + Raceway | `80b33604d31d4c8db73af9fa889708f0` | 深度完成 |
-| 12 | Cabinet | `2fe41fb853784fd7935604f79ca1f434` | 深度完成 |
-| 13 | Dimensional | `aceffb3823024ba3af9f9623ae8b887f` | 深度完成 |
-| 14 | Vinyl | `6b99b87d202c453a91143eb54e9f4923` | 深度完成 |
-| 15 | Channel Shape | `339314edc5c9485ba44fe4c1c990040b` | 深度完成 |
-| 16 | Edit Mockup | `91a1f07713814bfcb42b203d7b6cd1eb` | 深度完成 |
-| 17 | Pricing | `8c4aa4ef6c574863a3a50267fb0a6e22` | 深度完成 |
-| 18 | Quick Proposal | `de77eb256dd145ef9f69cfc1c437d714` | 深度完成 |
-| 19 | Feedback Ticket | `4326f909b1104ee9885a0ceddd47b25f` | 深度完成 |
+|   # | Video                     | Loom ID                            | 核验状态                        |
+| --: | ------------------------- | ---------------------------------- | ------------------------------- |
+|   1 | How to Navigate Vuely     | `11be260be8354368aef2fbb4588b73f9` | 深度完成                        |
+|   2 | How to Install Mobile App | `f3c630bf13224448825c1e7c817e8a7e` | 完成；无字幕，20/20 分段画面    |
+|   3 | Navigating Projects       | `954dd62d4d0641e4abdd2acdf0e04d99` | 深度完成                        |
+|   4 | Starting First Project    | `76adf575f9b14d29a5892f119688b5ff` | 完成；4:25 完整 transcript/画面 |
+|   5 | Artwork Library           | `c4f1702a798f449d929b4594966a5fa3` | 深度完成                        |
+|   6 | Site Survey               | `426e3032df24436da3b0200175651c36` | 深度完成                        |
+|   7 | Cleanup                   | `56e7f08a2e5a41888b63f99d19442e41` | 深度完成                        |
+|   8 | Full Walkthrough          | `c50f5d6c768c424c9208a361ba043ccf` | 深度完成                        |
+|   9 | Change Measurements       | `44aaab2eb5da43c1bf8a1c15e3f8bc17` | 深度完成                        |
+|  10 | Channel Letter            | `aa3482bbab6e42ff8ab37c37177c1e8f` | 深度完成                        |
+|  11 | Text + Raceway            | `80b33604d31d4c8db73af9fa889708f0` | 深度完成                        |
+|  12 | Cabinet                   | `2fe41fb853784fd7935604f79ca1f434` | 深度完成                        |
+|  13 | Dimensional               | `aceffb3823024ba3af9f9623ae8b887f` | 深度完成                        |
+|  14 | Vinyl                     | `6b99b87d202c453a91143eb54e9f4923` | 深度完成                        |
+|  15 | Channel Shape             | `339314edc5c9485ba44fe4c1c990040b` | 深度完成                        |
+|  16 | Edit Mockup               | `91a1f07713814bfcb42b203d7b6cd1eb` | 深度完成                        |
+|  17 | Pricing                   | `8c4aa4ef6c574863a3a50267fb0a6e22` | 深度完成                        |
+|  18 | Quick Proposal            | `de77eb256dd145ef9f69cfc1c437d714` | 深度完成                        |
+|  19 | Feedback Ticket           | `4326f909b1104ee9885a0ceddd47b25f` | 深度完成                        |
 
 ### 1.3 已保存关键帧
 
@@ -117,15 +117,15 @@ Video Library 共识别到 19 个视频，现已完成 **19/19** 核验。18 个
 
 ### 3.2 为什么不是简单抄 Vuely
 
-| 维度 | Vuely 的已观察重心 | 我们的差异化 |
-|---|---|---|
-| 工作流起点 | 已存在的 Project | 尚未联系的 Opportunity |
-| 获客 | 未观察到主动线索发现 | 城市许可、新店/装修/迁址、Places 等公开信号 |
-| 价值证明 | 项目数、Mockup、收入、Win Rate | Signal→Contact→Proposal→Won 的来源归因 |
-| Mockup | 视觉+尺寸+类型参数 | 保留可制造几何层；AI 只做清理/材质辅助 |
-| 报价 | 组织价格设置→Calculate | 地区、材料、安装条件、置信度和实际成本反馈 |
-| Proposal | PDF 为主 | Web client page + PDF + 查看/选择/批注/批准事件 |
-| 学习闭环 | 未观察到来源/价格学习 | 输赢原因、实际工时/成本反哺机会与报价模型 |
+| 维度       | Vuely 的已观察重心             | 我们的差异化                                    |
+| ---------- | ------------------------------ | ----------------------------------------------- |
+| 工作流起点 | 已存在的 Project               | 尚未联系的 Opportunity                          |
+| 获客       | 未观察到主动线索发现           | 城市许可、新店/装修/迁址、Places 等公开信号     |
+| 价值证明   | 项目数、Mockup、收入、Win Rate | Signal→Contact→Proposal→Won 的来源归因          |
+| Mockup     | 视觉+尺寸+类型参数             | 保留可制造几何层；AI 只做清理/材质辅助          |
+| 报价       | 组织价格设置→Calculate         | 地区、材料、安装条件、置信度和实际成本反馈      |
+| Proposal   | PDF 为主                       | Web client page + PDF + 查看/选择/批注/批准事件 |
+| 学习闭环   | 未观察到来源/价格学习          | 输赢原因、实际工时/成本反哺机会与报价模型       |
 
 ### 3.3 防御性
 
@@ -188,16 +188,27 @@ Socrata SODA3 支持用 SoQL 对城市开放数据集做字段筛选、过滤、
 
 Google Places 可返回 `displayName`、地址、经纬度、`businessStatus`、电话和 `websiteUri`；生产请求必须使用 field mask 控制字段和成本。[Places API reference](https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places) [Place Details fields/SKUs](https://developers.google.com/maps/documentation/places/web-service/place-details)
 
-#### 6.2.2 统一 Opportunity 字段
+#### 6.2.2 来源资格与同店聚合
+
+**[我们的设计 / OUR DESIGN]** `Raw source record → immutable snapshot → Signal` 是事实摄取链；`Signal → qualified Opportunity` 是独立的招牌场景判定。原始来源记录不等于 Opportunity，Map/List 只展示通过资格规则的结果，未通过记录仍保留 provenance 与原始证据供审计和规则重算。
+
+- Austin Sign/Banner permit 是直接主信号；有效记录可形成候选 Opportunity，晚期/竞争申请人用 penalty 降级。
+- Austin commercial construction permit 只有明确涉及 tenant improvement、finish-out、remodel、new commercial、storefront/façade、change of use 或目标门店行业开店/改造时才是主信号；纯住宅和单项维护不得单独成机会。
+- Austin Certificate of Occupancy 仅是佐证信号，必须附着到同地点/实体的主信号；CO-only Opportunity 必须为 `0`。
+- Texas Sales Tax Austin location 仅在新增/重启地点属于版本化目标行业 allowlist 时是主信号；初始覆盖零售、餐饮/住宿、临街医疗、健身/娱乐、汽车服务和个人服务。
+
+同一门店的多源事实按 Place ID/稳定实体 ID，或“含 suite/unit 的规范化地址 + 兼容 DBA/法定名/品牌”聚合为一个 Opportunity；无名称 CO 可附着但不能促成不同租户合并。精确高置信键可确定性折叠；歧义匹配只生成实体候选，自动治理 merge 保持 `0`。聚合不得丢失任何来源 Evidence。
+
+#### 6.2.3 统一 Opportunity 字段
 
 - Identity：`opportunity_id`、business name、DBA、address、lat/lng、website、phone。
 - Signal：source、source_record_id、signal_type、observed_at、effective_at、raw_url、raw_payload_hash。
 - Evidence：description、permit/license number、work type、status、applicant、project value、sign-specific attributes。
 - Match：Google Place ID、normalized address、entity/brand ID、duplicate cluster ID。
-- Ownership：territory、assignee、stage、next action、due date。
+- Opportunity ownership：territory、stage。Assign、next action 与 due date 属于 Project 域，不出现在 MVP Opportunity UI。
 - Compliance：source license, contact provenance, suppression status, lawful channel flags。
 
-#### 6.2.3 评分规则（0–100）
+#### 6.2.4 评分规则（0–100）
 
 `score = intent(0–40) + timing(0–20) + fit(0–20) + reachability(0–10) + uniqueness(0–10) − penalties`
 
@@ -210,7 +221,7 @@ Google Places 可返回 `displayName`、地址、经纬度、`businessStatus`、
 
 阈值：75+ Hot、55–74 Review、35–54 Nurture、<35 Archive。分数必须显示可解释 breakdown。
 
-#### 6.2.4 合规
+#### 6.2.5 合规
 
 - 系统只生成联系人建议和草稿；MVP 不自动群发、不自动短信、不自动拨号。
 - 商业邮件也适用 CAN-SPAM；需真实发件信息、非欺骗主题、广告识别、实体地址、退订入口，并在 10 个工作日内处理退订。[FTC CAN-SPAM guide](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
@@ -225,9 +236,9 @@ Google Places 可返回 `displayName`、地址、经纬度、`businessStatus`、
 **[我们的设计]** Project 有两个平等入口，线索不是强制前置条件：
 
 1. Projects 页面直接 `New Project`，用户手工填写客户、地址、联系人和备注。
-2. Opportunity 页面 `Convert to Project`，预填业务名称、地址、Place ID、联系人和信号证据。
+2. Opportunity 详情页显示唯一主操作 `Create project`。机会数据预填 Project；点击本身即为人工确认，不弹 modal、也不要求填写字段。本轮仅交付该交互的 UI 预览；Product Owner 书面验收后才接入真实创建。
 
-两条路径调用同一个 `createProject(command)` 应用服务。`ProjectOrigin = MANUAL | OPPORTUNITY_CONVERSION | CRM_IMPORT`，`origin_opportunity_id` 可空；来源只用于归因，不影响 Project 后续能力。手工项目以后可以关联 Opportunity；转换操作必须幂等，重复点击默认返回已创建项目而不是产生副本。详细合同见 [Product & Lead Intelligence Design](./superpowers/specs/2026-08-29-product-and-lead-intelligence-design.md)。
+两条路径最终调用同一个 `createProject(command)` 应用服务。真实 Opportunity 转换使用 `origin=OPPORTUNITY_CONVERSION`、`originOpportunityId` 和稳定 idempotency key；`origin_opportunity_id` 可空，来源只用于归因，不影响 Project 后续能力。手工项目以后可以关联 Opportunity；20 次同键重放必须只得到 1 个 Project 和 1 条 Opportunity link，成功后原按钮位置显示 `Open project`。这些是后续真实接入门，不能由本轮 UI 预览证明。详细合同见 [Product & Lead Intelligence Design](./superpowers/specs/2026-08-29-product-and-lead-intelligence-design.md)。
 
 工作区顶部 Stepper：Details → Codes → Survey → Concepts → Pricing → Proposal → Bilateral Signatures/Handoff；每步有完成条件和阻塞原因。
 
@@ -352,8 +363,7 @@ Proposal 必须显示 `Conceptual rendering — final colors and dimensions subj
 ## 9. 关键 API / 事件合同
 
 - `POST /api/opportunities/ingest/:source`：接收/拉取 source records，幂等键 `source + source_record_id + version_hash`。
-- `POST /api/opportunities/:id/qualify`：人工确认、分配、转换项目。
-- `POST /api/projects`：统一创建合同；支持 manual/opportunity/import origin 和 request idempotency key。
+- `POST /api/projects`：统一创建合同；支持 manual/opportunity/import origin 和 request idempotency key。Opportunity UI 的 `Create project` 在 Product Owner UI 书面验收后才可调用它。
 - `POST /api/projects/:id/opportunity-links`：为已有手工项目关联 Opportunity，不重建 Project。
 - `POST /api/surveys/:id/measurements`：保存真实长度和图像端点；返回 calibration confidence。
 - `POST /api/concepts`：创建 sign spec + placement 草稿。
@@ -417,15 +427,17 @@ AI 额度按“成功保存且通过系统 QA 的生成式图片结果”扣减�
 ### Phase 1 — Opportunity Discovery Alpha + 必要基础（4 周）
 
 - 只建设机会发现必需的 repo/CI、Auth/RLS、审计、来源采集、不可变证据、标准化、人工实体审核、确定性评分和可观测能力。
-- 首先交付 Signal Inbox、Map/List、Opportunity Detail、证据、confirm/reject/merge、assignee、next action 与 suppression。
-- 自动实体合并保持关闭；未经人工确认不得自动建项目或自动外联。
-- 成功标准：四个批准来源可用、provenance 完整率 100%、评分可复现率 100%、跨租户成功数 0、五视口/Vuely UI 证据与 Product Owner 验收通过。
+- 四源所有合法原始记录进入不可变事实链，但 UI 只展示 qualified Opportunity：sign permit 直接、相关 construction permit 和目标行业 sales-tax location 可作主信号，CO 只能佐证；同店多源证据聚合到一个 Opportunity。
+- 首先交付 Signal Inbox、Map/List、Opportunity Detail、证据与唯一 `Create project` 主操作的可操作 UI 预览。详情可见转换操作数必须为 `1`，创建前必填字段数为 `0`，一次点击即代表人工确认；本轮真实 Project 创建为 `0`。
+- Assign/Next action 归 Project 域；Reject/Merge/Suppress 不出现在 MVP Opportunity UI。其底层数据治理/合规能力保留给未来后台，不作为此阶段可见操作。
+- 歧义实体的自动治理合并保持关闭；精确高置信键只做同店 Evidence 读取投影聚合。未经人工确认不得自动建项目或自动外联。
+- 成功标准：四个批准来源可用、provenance 完整率 `100%`、角色/资格冻结合同 `80/80`、UI 非 qualified 记录 `0`、CO-only Opportunity `0`；source-realistic 同址四源夹具保守形成 `2` 个强意图组（Construction+CO、Sign+Tax）并保留 `4` Evidence/丢失 `0`，仅地址折叠为 `1` 必须失败；精确实体重复率 `<2%`（不同 Opportunity 重复消费相同 Evidence）、高置信聚合 precision `>=98%`，display collision 只记录不触发合并；人工分层抽样 `min(100, 全部展示数)` 的 qualified precision `>=70%`、误报率 `<=30%`。此外评分可复现率 `100%`、跨租户成功数 `0`、可见转换操作 `1`、创建前字段 `0`、未点击自动建项目 `0`，并有五视口/Vuely UI 预览与 Product Owner 书面验收。Phase 1/G1 保持 `IN_REVIEW`，直到全部运行门闭合并由 Product Owner / Tech Lead 签核。
 
 ### Phase 2 — Project 双入口与工作台（2 周）
 
-- 实现统一 `createProject(command)`，支持独立 `New Project`、人工确认 Opportunity 转换、CRM 导入和事后关联/解除。
+- 在 Product Owner 接受 Phase 1 单按钮 UI 后实现统一 `createProject(command)`，支持独立 `New Project`、单击 `Create project` 的 Opportunity 转换、CRM 导入和事后关联/解除。
 - `origin_opportunity_id` 可空，线索不影响 Survey/Mockup/Quote/Proposal 能力；转换必须幂等。
-- 成功标准：三种 origin 合同 100% 通过，同一 Opportunity 重试后 Project 数恒为 1，两条主要入口能力一致。
+- 成功标准：三种 origin 合同 `100%` 通过；同一 Opportunity 以稳定 idempotency key 重放 `20` 次后 Project 数恒为 `1`、Opportunity link 数恒为 `1`、provenance 继承率 `100%`，并在成功后显示 `Open project`；两条主要入口能力一致。
 
 ### Phase 3 — Opportunity Quality、商业与平台加固（2 周）
 
@@ -478,10 +490,10 @@ North Star：每组织每月 `Qualified opportunities that reach an executed bil
 1. As an owner, I want to define service territory, so that irrelevant leads are excluded.
 2. As a sales rep, I want new local business signals ranked daily, so that I know whom to contact first.
 3. As a sales rep, I want every score explained, so that I can trust or correct it.
-4. As an admin, I want duplicate signals merged, so that reps do not contact the same business twice.
+4. As a future back-office admin, I want duplicate signals merged, so that reps do not contact the same business twice without exposing merge controls in the MVP Opportunity UI.
 5. As a sales rep, I want a source link and evidence, so that I can verify a lead before outreach.
-6. As an admin, I want suppression rules, so that opted-out contacts never re-enter outreach.
-7. As a sales rep, I want to convert an opportunity into a prefilled project, so that I do not retype data.
+6. As a future back-office admin, I want suppression rules, so that opted-out contacts never re-enter outreach without exposing suppression controls in the MVP Opportunity UI.
+7. As a sales rep, I want one `Create project` action to create a prefilled project without a form, so that I do not retype data.
 8. As a sales rep, I want to create a project directly without a lead, so that referrals and existing customers are never blocked by lead ingestion.
 9. As a PM, I want a visible project stepper, so that I know what blocks a Proposal.
 10. As a surveyor, I want a secure mobile link without an account, so that I can complete only my assigned survey.

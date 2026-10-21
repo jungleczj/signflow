@@ -10,20 +10,24 @@ const targetViewports = [
   { name: "mobile-small", width: 360, height: 800 },
 ] as const;
 
-const fakeSession =
-  "sb-cqgahycxekkmjgowwldo-auth-token.0=g2-quality-fixture";
+const fakeSession = "sb-cqgahycxekkmjgowwldo-auth-token.0=g2-quality-fixture";
 
 test("G2-05: every target viewport keeps navigation fixed and Project pages error-free", async ({
   browser,
 }) => {
+  test.setTimeout(60_000);
   for (const viewport of targetViewports) {
     const context = await browser.newContext({ viewport });
+    await addCookieHeader(context, fakeSession);
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
     });
     page.on("pageerror", (error) => errors.push(error.message));
+    await routeProjectList(page, [projectListFixture()]);
+    await routeWorkspace(page, "preview-riverside", "details_complete");
+    await routeProjectSupportReads(page);
 
     for (const path of [
       "/projects",
@@ -36,15 +40,22 @@ test("G2-05: every target viewport keeps navigation fixed and Project pages erro
     }
 
     await page.goto(`${baseUrl}/projects/new`);
-    await expect(page.getByRole("heading", { name: "New project" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "New project" }),
+    ).toBeVisible();
+    await revealMapEditor(page);
     const fixedNavigation =
-      viewport.width >= 768 ? page.locator(".sidebar") : page.locator(".mobile-nav");
+      viewport.width >= 768
+        ? page.locator(".sidebar")
+        : page.locator(".mobile-nav");
     const edgeBefore = await fixedNavigation.evaluate((element) => {
       const box = element.getBoundingClientRect();
       return { top: box.top, bottom: box.bottom };
     });
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0);
     const edgeAfter = await fixedNavigation.evaluate((element) => {
       const box = element.getBoundingClientRect();
       return { top: box.top, bottom: box.bottom };
@@ -68,9 +79,11 @@ test("G2-05: every target viewport keeps navigation fixed and Project pages erro
     expect(editorBox?.x ?? Infinity).toBeLessThan(
       (canvasBox?.x ?? 0) + (canvasBox?.width ?? 0) / 2,
     );
-    expect(await page.locator(".project-form-actions").evaluate((element) =>
-      getComputedStyle(element).position,
-    )).toBe("static");
+    expect(
+      await page
+        .locator(".project-form-actions")
+        .evaluate((element) => getComputedStyle(element).position),
+    ).toBe("static");
 
     await page.screenshot({
       path: `.scratch/phase-2-project-dual-entry/visuals/production-ui/new-project-${viewport.width}x${viewport.height}.png`,
@@ -85,10 +98,14 @@ test("G2-06: Sign editing, validation, focus, semantics and reduced motion remai
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await addCookieHeader(page.context(), fakeSession);
+  await routeProjectSupportReads(page);
   await page.goto(`${baseUrl}/projects/new`);
+  await revealMapEditor(page);
+  await page.getByRole("button", { name: "Add Sign" }).click();
 
   const sign = page.locator(".sign-editor-summary", {
-    hasText: "Monument sign",
+    hasText: "Sign 1",
   });
   await expect(sign).toHaveAttribute("aria-expanded", "true");
   const signEditor = page.locator(".sign-editor-overlay");
@@ -104,12 +121,14 @@ test("G2-06: Sign editing, validation, focus, semantics and reduced motion remai
     await expect(control).toBeFocused();
   }
 
-  await page.getByRole("textbox", { name: "Client name" }).fill("");
+  await page.getByLabel("Client Name", { exact: false }).fill("");
   await page.getByRole("button", { name: "Create Project" }).click();
   await expect(page.locator(".form-message.error")).toContainText(
     "Complete the required Project fields",
   );
-  await expect(page.getByRole("textbox", { name: "Client name" })).toBeFocused();
+  await expect(
+    page.getByLabel("Client Name", { exact: false }),
+  ).toBeFocused();
 
   const semanticFailures = await page.evaluate(() => {
     const failures: string[] = [];
@@ -139,13 +158,16 @@ test("G2-06: Sign editing, validation, focus, semantics and reduced motion remai
   });
   expect(semanticFailures).toEqual([]);
 
-  const motion = await page.locator(".workspace-skeleton, .project-card").first().evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      animationDuration: style.animationDuration,
-      transitionDuration: style.transitionDuration,
-    };
-  });
+  const motion = await page
+    .locator(".workspace-skeleton, .project-card")
+    .first()
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        animationDuration: style.animationDuration,
+        transitionDuration: style.transitionDuration,
+      };
+    });
   expect(durationMs(motion.animationDuration)).toBeLessThanOrEqual(0.01);
   expect(durationMs(motion.transitionDuration)).toBeLessThanOrEqual(0.01);
 });
@@ -158,16 +180,24 @@ test("G2-07: Project list exposes loading, empty, filter-empty, error, view and 
   await verifyProjectListState(browser, "error");
 
   const context = await browser.newContext();
+  await addCookieHeader(context, fakeSession);
   const page = await context.newPage();
+  await routeProjectList(page, [projectListFixture()]);
   await page.goto(`${baseUrl}/projects`);
-  await expect(page.getByText("Preview workspace.")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search projects" }).fill("no match");
-  await expect(page.getByRole("heading", { name: "No projects match these filters" })).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await page
+    .getByRole("searchbox", { name: "Search projects" })
+    .fill("no match");
+  await expect(
+    page.getByRole("heading", { name: "No projects match these filters" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.getByRole("listitem")).toHaveCount(1);
   await page.getByRole("button", { name: "Grid" }).click();
-  await expect(page.locator(".project-table")).toHaveClass(/project-grid/);
-  await page.getByRole("combobox", { name: "Sort projects" }).selectOption("oldest");
+  await expect(page.locator(".project-card-grid")).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Sort projects" })
+    .selectOption("oldest");
   await expect(page).toHaveURL(/sort=oldest/);
   await context.close();
 });
@@ -175,27 +205,26 @@ test("G2-07: Project list exposes loading, empty, filter-empty, error, view and 
 test("G2-08: navigation is four stages before execution and reveals Handoff after agreement", async ({
   page,
 }) => {
+  await addCookieHeader(page.context(), fakeSession);
+  await routeWorkspace(page, "preview-riverside", "details_complete");
+  await routeProjectSupportReads(page);
   await page.goto(`${baseUrl}/projects/preview-riverside`);
-  await expect(page.locator(".project-stage-nav button")).toHaveCount(4);
+  await expect(page.locator(".project-stage-item > button")).toHaveCount(4);
   await expect(page.locator(".project-stage-mobile button")).toHaveCount(4);
   await expect(page.getByText("Activity", { exact: true })).toHaveCount(0);
   await expect(page.locator("aside:not(.sidebar)")).toHaveCount(0);
 
-  await addCookieHeader(page.context(), fakeSession);
-  await page.route("**/api/projects/executed", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        workspace: workspaceFixture("executed", "agreement_executed"),
-      }),
-    });
-  });
+  await routeWorkspace(page, "executed", "agreement_executed");
   await page.goto(`${baseUrl}/projects/executed`);
-  await expect(page.locator(".project-stage-nav button")).toHaveCount(5);
+  await expect(page.locator(".project-stage-item > button")).toHaveCount(5);
   await expect(page.locator(".project-stage-mobile button")).toHaveCount(5);
-  await page.locator(".project-stage-nav button").filter({ hasText: "Handoff" }).click();
-  await expect(page.getByRole("heading", { name: "Production handoff" })).toBeVisible();
+  await page
+    .locator(".project-stage-item > button")
+    .filter({ hasText: "Handoff" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Production handoff" }),
+  ).toBeVisible();
 });
 
 async function expectNoHorizontalOverflow(
@@ -211,9 +240,82 @@ async function expectNoHorizontalOverflow(
       })),
     )
     .toEqual({ scrollWidth: width, clientWidth: width });
-  expect(await page.locator("body").evaluate((body) => body.scrollWidth), path).toBe(
-    width,
-  );
+  expect(
+    await page.locator("body").evaluate((body) => body.scrollWidth),
+    path,
+  ).toBe(width);
+}
+
+async function revealMapEditor(page: Page) {
+  await page
+    .getByLabel("Project Address", { exact: false })
+    .fill("1840 Riverside Drive, Austin, TX 78741");
+  await expect(page.locator(".sign-editor-overlay")).toBeVisible();
+}
+
+async function routeProjectList(
+  page: Page,
+  projects: readonly Record<string, unknown>[],
+) {
+  await page.route("**/api/projects?**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ projects, nextCursor: null }),
+    });
+  });
+}
+
+async function routeWorkspace(
+  page: Page,
+  projectId: string,
+  milestone: string,
+) {
+  await page.route(`**/api/projects/${projectId}`, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        workspace: workspaceFixture(projectId, milestone),
+      }),
+    });
+  });
+}
+
+async function routeProjectSupportReads(page: Page) {
+  await page.route("**/api/organization/surveyors", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ surveyors: [], traceId: "g2-surveyor-roster" }),
+    });
+  });
+  await page.route("**/api/projects/*/mockup", async (route) => {
+    const projectId = new URL(route.request().url()).pathname.split("/").at(-2) ?? "1";
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        workspace: { projectId, organizationId: "7", signs: [] },
+      }),
+    });
+  });
+}
+
+function projectListFixture() {
+  return {
+    id: "preview-riverside",
+    client_name: "Northstar Dental Group",
+    name: "Riverside monument & channel letters",
+    current_milestone: "details_complete",
+    address_line_1: "1840 Riverside Drive",
+    city: "Austin",
+    region: "TX",
+    postal_code: "78741",
+    sign_count: 1,
+    map_count: 1,
+    updated_at: "2026-09-18T00:00:00.000Z",
+  };
 }
 
 async function verifyProjectListState(
@@ -242,12 +344,14 @@ async function verifyProjectListState(
   });
   const navigation = page.goto(`${baseUrl}/projects`);
   if (state === "loading") {
-    await expect(page.getByLabel("Loading projects")).toBeVisible();
+    await expect(page.getByLabel("Loading project list")).toBeVisible();
     release?.();
     await navigation;
   } else if (state === "empty") {
     await navigation;
-    await expect(page.getByRole("heading", { name: "No projects yet" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "No projects yet" }),
+    ).toBeVisible();
   } else {
     await navigation;
     await expect(page.locator(".operational-state.error")).toContainText(

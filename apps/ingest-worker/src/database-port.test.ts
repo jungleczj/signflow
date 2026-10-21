@@ -7,7 +7,12 @@ import { createDatabaseIngestPorts } from "./database-port";
 describe("database ingestion port", () => {
   it("calls the single transactional function with command identity and serialized records", async () => {
     const execute = vi.fn(async () => [
-      { logical_signals: 1, quarantined_count: 0, replayed: false },
+      {
+        logical_signals: 1,
+        opportunities_created: 1,
+        quarantined_count: 0,
+        replayed: false,
+      },
     ]);
     const ports = createDatabaseIngestPorts(execute);
     const prepared = {
@@ -26,20 +31,24 @@ describe("database ingestion port", () => {
 
     await expect(ports.commitAtomically(prepared)).resolves.toEqual({
       logicalSignals: 1,
+      opportunitiesCreated: 1,
       quarantined: 0,
       replayed: false,
     });
-    expect(execute).toHaveBeenCalledWith("private.ingest_source_page", {
-      p_organization_id: "42",
-      p_actor_user_id: "40000000-0000-0000-0000-000000000004",
-      p_source_definition_id: "7",
-      p_source_key: "texas.sales_tax_locations.austin",
-      p_records: [],
-      p_next_cursor: "cursor-2",
-      p_idempotency_key: "run-1",
-      p_command_hash: "sha256:command",
-      p_trace_id: "trace-1",
-    });
+    expect(execute).toHaveBeenCalledWith(
+      "private.ingest_and_materialize_source_page",
+      {
+        p_organization_id: "42",
+        p_actor_user_id: "40000000-0000-0000-0000-000000000004",
+        p_source_definition_id: "7",
+        p_source_key: "texas.sales_tax_locations.austin",
+        p_records: [],
+        p_next_cursor: "cursor-2",
+        p_idempotency_key: "run-1",
+        p_command_hash: "sha256:command",
+        p_trace_id: "trace-1",
+      },
+    );
   });
 
   it("rejects a malformed database response", async () => {

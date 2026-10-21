@@ -19,7 +19,11 @@ export type SupabaseProjectClientLike = Readonly<{
 export class ProjectDatabaseError extends Error {
   readonly code = "PROJECT_DATABASE_ERROR";
 
-  constructor(readonly resource: string) {
+  constructor(
+    readonly resource: string,
+    readonly databaseCode: string | null = null,
+    readonly databaseMessage: string | null = null,
+  ) {
     super(`Project database operation failed: ${resource}.`);
     this.name = "ProjectDatabaseError";
   }
@@ -38,6 +42,170 @@ export type ProjectProjectionPort = Readonly<{
   unlinkOpportunity: (
     input: ProjectOpportunityLinkCommand,
   ) => Promise<ProjectOpportunityLinkResult>;
+  advanceWorkflow?: (
+    input: ProjectWorkflowCommand,
+  ) => Promise<ProjectWorkflowResult>;
+  addSign?: (input: AddProjectSignCommand) => Promise<AddProjectSignResult>;
+  upsertSignPlacement?: (
+    input: UpsertProjectSignPlacementCommand,
+  ) => Promise<UpsertProjectSignPlacementResult>;
+  updateSign?: (
+    input: UpdateProjectSignCommand,
+  ) => Promise<UpdateProjectSignResult>;
+  deleteSign?: (
+    input: DeleteProjectSignCommand,
+  ) => Promise<DeleteProjectSignResult>;
+  updateDetails?: (
+    input: UpdateProjectDetailsCommand,
+  ) => Promise<UpdateProjectDetailsResult>;
+}>;
+
+export type UpdateProjectDetailsCommand = Readonly<{
+  organizationId: string;
+  actorUserId: string;
+  projectId: string;
+  expectedVersion: number;
+  clientName: string;
+  site: Readonly<{
+    addressLine1: string;
+    city: string;
+    region: string;
+    postalCode: string;
+    countryCode: "US";
+    latitude: number | null;
+    longitude: number | null;
+  }>;
+  contacts: readonly Readonly<{
+    id: string | null;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    role: "PRIMARY" | "ADDITIONAL";
+  }>[];
+  surveyorRosterIds: readonly string[];
+  notes: string;
+  idempotencyKey: string;
+  commandHash: string;
+  traceId: string;
+}>;
+
+export type UpdateProjectDetailsResult = Readonly<{
+  projectId: string;
+  resultingVersion: number;
+  replayed: boolean;
+}>;
+
+export type ProjectSignShape = "MONUMENT" | "WALL" | "PYLON" | "DIAMOND";
+
+export type AddProjectSignCommand = Readonly<{
+  organizationId: string;
+  actorUserId: string;
+  projectId: string;
+  expectedVersion: number;
+  name: string;
+  color: string;
+  pinShape: ProjectSignShape;
+  border: boolean;
+  pinLabel: string;
+  placement?: Readonly<{
+    mapId: string;
+    x: number;
+    y: number;
+  }>;
+  idempotencyKey: string;
+  commandHash: string;
+  traceId: string;
+}>;
+
+export type AddProjectSignResult = Readonly<{
+  projectId: string;
+  signId: string;
+  resultingVersion: number;
+  replayed: boolean;
+}>;
+
+export type UpsertProjectSignPlacementCommand = Readonly<{
+  organizationId: string;
+  actorUserId: string;
+  projectId: string;
+  signId: string;
+  mapId: string;
+  expectedVersion: number;
+  x: number;
+  y: number;
+  idempotencyKey: string;
+  commandHash: string;
+  traceId: string;
+}>;
+
+export type UpsertProjectSignPlacementResult = Readonly<{
+  projectId: string;
+  signId: string;
+  mapId: string;
+  resultingVersion: number;
+  replayed: boolean;
+}>;
+
+export type UpdateProjectSignCommand = Readonly<{
+  organizationId: string;
+  actorUserId: string;
+  projectId: string;
+  signId: string;
+  expectedVersion: number;
+  name: string;
+  color: string;
+  pinShape: ProjectSignShape;
+  border: boolean;
+  pinLabel: string;
+  idempotencyKey: string;
+  commandHash: string;
+  traceId: string;
+}>;
+
+export type UpdateProjectSignResult = Readonly<{
+  projectId: string;
+  signId: string;
+  resultingVersion: number;
+  replayed: boolean;
+}>;
+
+export type DeleteProjectSignCommand = Readonly<{
+  organizationId: string;
+  actorUserId: string;
+  projectId: string;
+  signId: string;
+  expectedVersion: number;
+  idempotencyKey: string;
+  commandHash: string;
+  traceId: string;
+}>;
+
+export type DeleteProjectSignResult = UpdateProjectSignResult;
+
+export type ProjectWorkflowAction =
+  | "SAVE_SURVEY"
+  | "SELECT_CONCEPT"
+  | "PUBLISH_PROPOSAL"
+  | "RELEASE_HANDOFF";
+
+export type ProjectWorkflowCommand = Readonly<{
+  organizationId: string;
+  actorUserId: string;
+  projectId: string;
+  expectedVersion: number;
+  action: ProjectWorkflowAction;
+  payload: Readonly<Record<string, unknown>>;
+  idempotencyKey: string;
+  commandHash: string;
+  traceId: string;
+}>;
+
+export type ProjectWorkflowResult = Readonly<{
+  projectId: string;
+  resultingVersion: number;
+  milestone: string;
+  eventId: string;
+  replayed: boolean;
 }>;
 
 export function createSupabaseProjectPort(
@@ -49,7 +217,7 @@ export function createSupabaseProjectPort(
   return {
     async createAtomically(command) {
       const commandHash = await (options.hashCommand ?? sha256)(
-        JSON.stringify(command),
+        JSON.stringify(idempotentProjectCommand(command)),
       );
       const result = await client.rpc("create_project", {
         p_command: { ...command, commandHash },
@@ -96,7 +264,226 @@ export function createSupabaseProjectPort(
     unlinkOpportunity(input) {
       return executeLink(client, "unlink_project_opportunity", input);
     },
+
+    async advanceWorkflow(input) {
+      const row = firstRow(
+        await client.rpc("advance_project_workflow", {
+          p_project_id: input.projectId,
+          p_expected_version: input.expectedVersion,
+          p_action: input.action,
+          p_payload: input.payload,
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+          p_trace_id: input.traceId,
+        }),
+        "advance_project_workflow",
+      );
+      const projectId = id(row.project_id);
+      const resultingVersion = Number(row.resulting_version);
+      const milestone = string(row.milestone);
+      const eventId = id(row.event_id);
+      if (
+        !projectId ||
+        !Number.isSafeInteger(resultingVersion) ||
+        resultingVersion < 1 ||
+        !milestone ||
+        !eventId ||
+        typeof row.replayed !== "boolean"
+      ) {
+        throw new ProjectDatabaseError("advance_project_workflow");
+      }
+      return {
+        projectId,
+        resultingVersion,
+        milestone,
+        eventId,
+        replayed: row.replayed,
+      };
+    },
+
+    async addSign(input) {
+      const functionName = input.placement
+        ? input.pinShape === "DIAMOND"
+          ? "add_diamond_project_sign"
+          : "add_project_sign_with_placement"
+        : "add_project_sign";
+      const row = firstRow(
+        await client.rpc(functionName, {
+          p_project_id: input.projectId,
+          p_expected_version: input.expectedVersion,
+          p_name: input.name,
+          p_color: input.color,
+          p_border: input.border,
+          p_pin_label: input.pinLabel,
+          ...(functionName === "add_diamond_project_sign" ? {} : {
+            p_pin_shape: input.pinShape,
+          }),
+          ...(input.placement ? {
+            p_map_id: input.placement.mapId,
+            p_x: input.placement.x,
+            p_y: input.placement.y,
+          } : {}),
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+          p_trace_id: input.traceId,
+        }),
+        functionName,
+      );
+      const projectId = id(row.project_id);
+      const signId = id(row.sign_id);
+      const resultingVersion = Number(row.resulting_version);
+      if (
+        !projectId ||
+        !signId ||
+        !Number.isSafeInteger(resultingVersion) ||
+        resultingVersion < 1 ||
+        typeof row.replayed !== "boolean"
+      ) {
+        throw new ProjectDatabaseError(functionName);
+      }
+      return {
+        projectId,
+        signId,
+        resultingVersion,
+        replayed: row.replayed,
+      };
+    },
+
+    async upsertSignPlacement(input) {
+      const row = firstRow(
+        await client.rpc("upsert_project_sign_placement", {
+          p_project_id: input.projectId,
+          p_sign_id: input.signId,
+          p_map_id: input.mapId,
+          p_expected_version: input.expectedVersion,
+          p_x: input.x,
+          p_y: input.y,
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+          p_trace_id: input.traceId,
+        }),
+        "upsert_project_sign_placement",
+      );
+      const projectId = id(row.project_id);
+      const signId = id(row.sign_id);
+      const mapId = id(row.map_id);
+      const resultingVersion = Number(row.resulting_version);
+      if (
+        !projectId ||
+        !signId ||
+        !mapId ||
+        !Number.isSafeInteger(resultingVersion) ||
+        resultingVersion < 1 ||
+        typeof row.replayed !== "boolean"
+      ) {
+        throw new ProjectDatabaseError("upsert_project_sign_placement");
+      }
+      return {
+        projectId,
+        signId,
+        mapId,
+        resultingVersion,
+        replayed: row.replayed,
+      };
+    },
+
+    async updateSign(input) {
+      return signMutationResult(
+        await client.rpc("update_project_sign", {
+          p_project_id: input.projectId,
+          p_sign_id: input.signId,
+          p_expected_version: input.expectedVersion,
+          p_name: input.name,
+          p_color: input.color,
+          p_pin_shape: input.pinShape,
+          p_border: input.border,
+          p_pin_label: input.pinLabel,
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+          p_trace_id: input.traceId,
+        }),
+        "update_project_sign",
+      );
+    },
+
+    async deleteSign(input) {
+      return signMutationResult(
+        await client.rpc("delete_project_sign", {
+          p_project_id: input.projectId,
+          p_sign_id: input.signId,
+          p_expected_version: input.expectedVersion,
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+          p_trace_id: input.traceId,
+        }),
+        "delete_project_sign",
+      );
+    },
+
+    async updateDetails(input) {
+      const payload = {
+        clientName: input.clientName,
+        site: input.site,
+        contacts: input.contacts,
+        surveyorRosterIds: input.surveyorRosterIds,
+        notes: input.notes,
+      };
+      const row = firstRow(
+        await client.rpc("update_project_details", {
+          p_project_id: input.projectId,
+          p_expected_version: input.expectedVersion,
+          p_payload: payload,
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+          p_trace_id: input.traceId,
+        }),
+        "update_project_details",
+      );
+      const projectId = id(row.project_id);
+      const resultingVersion = Number(row.resulting_version);
+      if (
+        !projectId ||
+        !Number.isSafeInteger(resultingVersion) ||
+        resultingVersion < 1 ||
+        typeof row.replayed !== "boolean"
+      ) {
+        throw new ProjectDatabaseError("update_project_details");
+      }
+      return { projectId, resultingVersion, replayed: row.replayed };
+    },
   };
+}
+
+function signMutationResult(
+  result: ApiResult,
+  resource: "update_project_sign" | "delete_project_sign",
+): UpdateProjectSignResult {
+  const row = firstRow(result, resource);
+  const projectId = id(row.project_id);
+  const signId = id(row.sign_id);
+  const resultingVersion = Number(row.resulting_version);
+  if (
+    !projectId ||
+    !signId ||
+    !Number.isSafeInteger(resultingVersion) ||
+    resultingVersion < 1 ||
+    typeof row.replayed !== "boolean"
+  ) {
+    throw new ProjectDatabaseError(resource);
+  }
+  return {
+    projectId,
+    signId,
+    resultingVersion,
+    replayed: row.replayed,
+  };
+}
+
+function idempotentProjectCommand(
+  command: CreateProjectCommand,
+): Omit<CreateProjectCommand, "traceId"> {
+  const { traceId: _requestTrace, ...businessCommand } = command;
+  return businessCommand;
 }
 
 async function executeLink(
@@ -160,7 +547,7 @@ function knownCreateRejection(
   ] as const) {
     if (error.message.includes(reason)) return { status: "REJECTED", reason };
   }
-  throw new ProjectDatabaseError("create_project");
+  throw new ProjectDatabaseError("create_project", error.code ?? null);
 }
 
 function firstRow(result: ApiResult, resource: string): Record<string, unknown> {
@@ -172,7 +559,13 @@ function firstRow(result: ApiResult, resource: string): Record<string, unknown> 
 }
 
 function throwOnError(error: ApiError | null, resource: string): void {
-  if (error) throw new ProjectDatabaseError(resource);
+  if (error) {
+    throw new ProjectDatabaseError(
+      resource,
+      error.code ?? null,
+      error.message ?? null,
+    );
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1,8 +1,12 @@
 node_modules/
 .pnpm-store/
 .next/
+.next-dev/
+.next-*/
 packages/*/dist/
 .turbo/
 *.tsbuildinfo
 playwright-report/
 test-results/
+.env*.local
+.scratch/cleanup-sign-removal/*.local.sql

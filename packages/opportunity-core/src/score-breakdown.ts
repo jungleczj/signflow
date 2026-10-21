@@ -120,9 +120,14 @@ function timingPoints(value: string | undefined, asOf: number): number {
   if (!value) return 0;
   const effectiveAt = parseInstant(value, "SIGNAL_EFFECTIVE_AT_INVALID");
   const days = Math.floor((effectiveAt - asOf) / 86_400_000);
-  if (days >= 7 && days <= 45) return 20;
+  if (days >= 0 && days <= 45) return 20;
   if (days >= 46 && days <= 90) return 12;
-  if (days < -90) return 2;
+  if (days > 90) return 4;
+
+  const age = Math.abs(days);
+  if (age <= 14) return 20;
+  if (age <= 90) return Math.max(4, 20 - Math.floor((age - 14) / 5));
+  if (age <= 365) return Math.max(1, 4 - Math.floor((age - 90) / 92));
   return 0;
 }
 

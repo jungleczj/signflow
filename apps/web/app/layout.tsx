@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "SignFlow",
-  description: "Opportunity Discovery Alpha",
+  description: "Lead-to-install workflow for sign companies",
 };
 
 export default function RootLayout({

@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "es2022"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "es2022"
+    ],
     "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
@@ -13,8 +17,28 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": false,
-    "plugins": [{ "name": "next" }]
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-dev-3019/types/**/*.ts",
+    ".next-dev/types/**/*.ts",
+    ".next-e2e/types/**/*.ts",
+    ".next-height-core/types/**/*.ts",
+    ".next-login-agent/types/**/*.ts",
+    ".next-photo-dialog-test/types/**/*.ts",
+    ".next-survey-checklist-build/types/**/*.ts",
+    ".next-survey-editor/types/**/*.ts",
+    ".next-survey-qa/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

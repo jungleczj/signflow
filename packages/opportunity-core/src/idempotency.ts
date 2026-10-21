@@ -22,10 +22,7 @@ export function ingestionCommandHash(command: IngestCommandIdentity): string {
     command.sourceDefinitionId,
     command.sourceKey,
     command.nextCursor ?? null,
-    command.records.map((record) => [
-      record.sourceRecordId,
-      record.rawHash,
-    ]),
+    command.records.map((record) => [record.sourceRecordId, record.rawHash]),
     (command.quarantinedRecords ?? []).map((record) => [
       record.sourceRecordId ?? null,
       record.rawHash,

@@ -1,9 +1,7 @@
-import { cookies } from "next/headers";
-
-import { shouldStartOpportunityPreview } from "../../opportunities/preview-session";
+import { readServerWorkspaceSession } from "../../../src/lib/auth/server-workspace-access";
 import { NewProjectForm } from "./new-project-form";
 
 export default async function NewProjectPage() {
-  const cookieStore = await cookies();
-  return <NewProjectForm preview={shouldStartOpportunityPreview(cookieStore.getAll())} />;
+  const session = await readServerWorkspaceSession();
+  return <NewProjectForm access={session.access} accountIdentity={session.account} />;
 }

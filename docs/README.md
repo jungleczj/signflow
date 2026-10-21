@@ -1,5 +1,20 @@
 # Vuely 对标研究与 SignFlow MVP 文档索引
 
+## Agent-first 入口地图
+
+- [产品与领域不变量](./PRODUCT_SENSE.md)
+- [架构地图](../ARCHITECTURE.md)
+- [设计入口](./DESIGN.md) 与 [设计文档索引](./design-docs/index.md)
+- [前端与 Vuely-first UI](./FRONTEND.md)
+- [安全、数据与云端权限](./SECURITY.md)
+- [可靠性与 AI 确定性](./RELIABILITY.md)
+- [质量与完成门](./QUALITY_SCORE.md)
+- [计划、交付与变更控制](./PLANS.md) 与 [执行计划索引](./exec-plans/index.md)
+- [产品规格索引](./product-specs/index.md)
+- [Harness engineering](./agents/harness-engineering.md) 与 [约束迁移审计](./agents/constraint-migration-map.md)
+
+根目录 [AGENTS.md](../AGENTS.md) 只保存必须注入上下文的硬约束和以上地图。深层规则以专题文档为事实源；本页后续列表保留既有研究、规格和计划的直接入口。
+
 ## 建议阅读顺序
 
 1. [最终 MVP PRD](./vuely-benchmark-mvp-prd.md) — 问题、美国 SMB 定位、差异化、范围、数据模型、架构、阶段和指标。
@@ -13,14 +28,15 @@
 9. [MVP 阶段目标与量化验收计划](./superpowers/plans/2026-08-30-signflow-mvp-phase-delivery-plan.md) — Phase 0–8 的目标、任务、统一指标、量化阶段门和证据要求。
 10. [19/19 视频证据矩阵](./research/vuely-video-evidence-matrix.md) — 每条视频的观察、可复制细节和未知边界。
 11. [模块/路径/菜单清单](./research/vuely-module-route-inventory.md) — 全局 IA、页面、子流程和只读研究边界。
-12. [Pricing Settings 精确参考](./research/vuely-pricing-settings-reference.md) — 登录态全部默认值、sign-type 规则和 calculation trace。
-13. [报价与 Proposal 字段规格](./templates/quote-and-proposal-spec.md) — Quote Editor 字段、布局、API、guardrails、Seller/Client 双方签署记录。
-14. [Proposal PDF 页级模板](./templates/proposal-pdf-page-spec.md) — 10 页结构、Letter 栅格、tokens、条件分页、schema、render/QA。
-15. [Mockup Pipeline](./templates/mockup-pipeline-spec.md) — 透视、尺度、cleanup、scene graph、day/night、drawings、Refine lock、QA。
-16. [未公开环节的行业补全](./research/gap-resolution-industry-design.md) — 标准/论文依据、替代设计、失败回退和 Phase 0 实验。
-17. [分阶段代码实施计划](./superpowers/plans/2026-08-28-signflow-mvp.md) — 文件结构、接口、测试、任务步骤、rollout gates。
-18. [完成度审计](./completion-audit.md) — 用户每项要求与当前证据的映射。
-19. [Paddle 计费 ADR](./adr/0003-adopt-paddle-billing.md)、[可移植 Workflow Core ADR](./adr/0004-portable-workflow-core-and-vertical-packs.md) 与 [CR-002](./project-management/change-requests/CR-002-paddle-bilateral-signature-portable-core.md) — Paddle、Seller/Client 双签、Shop Location 语义与匹克球场 fixture 硬约束。
+12. [Vuely 功能流差距审计](./research/2026-09-19-vuely-functional-flow-gap-audit.md) — 从 Project setup 到 Survey、Mockup、Pricing、Proposal、双签和 Handoff 的当前实现差距及解除条件。
+13. [Pricing Settings 精确参考](./research/vuely-pricing-settings-reference.md) — 登录态全部默认值、sign-type 规则和 calculation trace。
+14. [报价与 Proposal 字段规格](./templates/quote-and-proposal-spec.md) — Quote Editor 字段、布局、API、guardrails、Seller/Client 双方签署记录。
+15. [Proposal PDF 页级模板](./templates/proposal-pdf-page-spec.md) — 10 页结构、Letter 栅格、tokens、条件分页、schema、render/QA。
+16. [Mockup Pipeline](./templates/mockup-pipeline-spec.md) — 透视、尺度、cleanup、scene graph、day/night、drawings、Refine lock、QA。
+17. [未公开环节的行业补全](./research/gap-resolution-industry-design.md) — 标准/论文依据、替代设计、失败回退和 Phase 0 实验。
+18. [分阶段代码实施计划](./superpowers/plans/2026-08-28-signflow-mvp.md) — 文件结构、接口、测试、任务步骤、rollout gates。
+19. [完成度审计](./completion-audit.md) — 用户每项要求与当前证据的映射。
+20. [Paddle 计费 ADR](./adr/0003-adopt-paddle-billing.md)、[可移植 Workflow Core ADR](./adr/0004-portable-workflow-core-and-vertical-packs.md) 与 [CR-002](./project-management/change-requests/CR-002-paddle-bilateral-signature-portable-core.md) — Paddle、Seller/Client 双签、Shop Location 语义与匹克球场 fixture 硬约束。
 
 仓库根目录 [AGENTS.md](../AGENTS.md) 约束所有研发代理；[CONTEXT.md](../CONTEXT.md) 定义领域语言。研发进度只管理本 SaaS 的建设，不与产品中的招牌 Project 状态混用。
 

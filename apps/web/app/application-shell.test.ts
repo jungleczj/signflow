@@ -10,33 +10,92 @@ describe("shared application shell", () => {
     );
 
     expect(source).toContain('src="/brand/signflow-mark.svg"');
-    expect(source).toContain('href={landingPageUrl}');
-    expect(source).toContain('href="/opportunities"');
-    expect(source).toContain('href="/projects"');
+    expect(source).toContain('href="/"');
+    expect(source).toContain('href: "/opportunities"');
+    expect(source).toContain('href: "/projects"');
+    expect(source).toContain('href: "/dashboard"');
+    expect(source).toContain('href: "/artwork"');
+    expect(source).toContain('href: "/proposal-templates"');
+    expect(source).toContain('href: "/settings"');
     expect(source).toContain('className="sidebar"');
     expect(source).toContain('className="mobile-nav"');
   });
 
+  it("uses one navigation model for desktop and mobile product sections", async () => {
+    const source = await readFile(
+      new URL("./application-shell.tsx", import.meta.url),
+      "utf8",
+    );
+
+    expect(source).toContain("PRIMARY_NAVIGATION");
+    expect(source).toContain("MOBILE_NAVIGATION");
+    expect(source).toContain('active: ApplicationSection');
+    expect(source).toContain("<FeedbackDialog />");
+  });
+
+  it("uses a real local-session sign-out command in the replicated sidebar", async () => {
+    const [shell, route] = await Promise.all([
+      readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./auth/sign-out/route.ts", import.meta.url), "utf8"),
+    ]);
+
+    expect(shell).toContain('action="/auth/sign-out"');
+    expect(shell).toContain('method="post"');
+    expect(route).toContain('signOut({ scope: "local" })');
+    expect(route).toContain('new URL("/login"');
+  });
+
   it("is reused by both Opportunity and Project surfaces", async () => {
-    const [opportunities, projects] = await Promise.all([
+    const [opportunities, projects, newProject] = await Promise.all([
       readFile(
         new URL("./opportunities/opportunity-workspace.tsx", import.meta.url),
         "utf8",
       ),
       readFile(new URL("./projects/project-list.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL("./projects/new/new-project-form.tsx", import.meta.url),
+        "utf8",
+      ),
     ]);
 
     expect(opportunities).toContain("<ApplicationShell");
     expect(projects).toContain("<ApplicationShell");
+    expect(newProject).toContain("<ApplicationShell");
   });
 
-  it("connects an Opportunity preview to the shared Project workspace", async () => {
+  it("keeps one public workspace identity and reconnects every surface to login", async () => {
+    const [shell, opportunities, projects, newProject] = await Promise.all([
+      readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL("./opportunities/opportunity-workspace.tsx", import.meta.url),
+        "utf8",
+      ),
+      readFile(new URL("./projects/project-list.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL("./projects/new/new-project-form.tsx", import.meta.url),
+        "utf8",
+      ),
+    ]);
+
+    expect(shell).toContain("signInNext");
+    expect(shell).toContain('href={account.action.href}');
+    expect(shell).toContain('action: { href: "/onboarding", label: "Create workspace" }');
+    expect(opportunities).toContain('organizationName="SignFlow"');
+    expect(opportunities).toContain('signInNext="/opportunities"');
+    expect(projects).toContain('organizationName="SignFlow"');
+    expect(projects).toContain('signInNext="/projects"');
+    expect(newProject).toContain('organizationName="SignFlow"');
+    expect(newProject).toContain('signInNext="/projects/new"');
+  });
+
+  it("never creates a sample Project from the public Opportunity feed", async () => {
     const opportunities = await readFile(
       new URL("./opportunities/opportunity-workspace.tsx", import.meta.url),
       "utf8",
     );
 
-    expect(opportunities).toContain('setProjectId("preview-riverside")');
+    expect(opportunities).not.toContain('setProjectId("preview-riverside")');
+    expect(opportunities).toContain("No sample Project was created");
     expect(opportunities).toContain("`/projects/${projectId}");
     expect(opportunities).not.toContain(
       "The project workspace will open here after this UI is approved.",

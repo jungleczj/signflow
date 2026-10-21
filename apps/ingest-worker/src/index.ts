@@ -8,5 +8,9 @@ export type { OutboxDeliveryPorts, OutboxMessage } from "./outbox-consumer";
 export { createIngestWorker } from "./main";
 export type { SignalMapperRegistry, SourceRegistry } from "./main";
 export { runSource } from "./run-source";
-export type { RunSourceCommand, RunSourceDependencies } from "./run-source";
+export type {
+  RunSourceCommand,
+  RunSourceDependencies,
+  RunSourceResult,
+} from "./run-source";
 export type { SourceRunTelemetry, SourceRunTelemetryEvent } from "./telemetry";

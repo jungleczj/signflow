@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 
+import { readServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
+
 import { OpportunityWorkspace } from "./opportunity-workspace";
 
-export default function OpportunitiesPage() {
+export default async function OpportunitiesPage() {
+  const session = await readServerWorkspaceSession();
+
   return (
     <Suspense fallback={<WorkspaceSkeleton />}>
-      <OpportunityWorkspace />
+      <OpportunityWorkspace access={session.access} accountIdentity={session.account} />
     </Suspense>
   );
 }

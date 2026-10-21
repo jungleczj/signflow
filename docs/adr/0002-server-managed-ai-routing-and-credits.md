@@ -39,3 +39,10 @@
 
 该决策让用户无需理解模型市场，也防止模型价格变化破坏产品体验。代价是团队必须维护评测集、供应商适配器和费率注册表。
 
+## 2026-10-11：PO 授权的 Cleanup 本人效果评测例外
+
+2026-10-12 `OUR DESIGN / PO变更确认`：取消该例外的24小时到期，改为同一账号/组织/startsAt的BUDGET_BOUNDED评测；expiresAt必须显式null，保留累计US$5和原消耗，不允许转换重置额度。未评测模型仍不得进入生产primary/fallback。模型/许可/费率复审门保留，当前priceReviewAt为2027-01-01T00:00:00.000Z；SQL与环境由负责人手动执行后才启用。以下24h内容仅为原决策历史，当前执行合同见`.scratch/cleanup-sign-removal/no-expiry-contract.md`。
+
+`OUR DESIGN`：用户明确批准仅本人主动点击的效果评测可调用 pending 模型，要求接通并启动 worker；不是批准 primary/fallback 或固定评测通过。组织、账号、最长 24h 窗口与起始后新任务由私有 Registry 和服务端共同限定，不创建测试租户或测试登记表，不扫描历史队列。批准模型在 evaluation mode 也必须满足身份/时间范围。
+
+生产路径仍只允许 APPROVED 且有真实 evaluated_at。评测模式保持 PENDING_EVALUATION/evaluated_at=null，独立 scoped discovery/claim；云端配置仅负责人手动执行。每 route 最多 5 次开始，失败占数；Google 单次保守成本预留 $0.90（本例外允许超过通用 $0.22），BFL 两路各 $0.05，总预留上限 $5，费用记录标注 upper bound，不冒充实际 usage/账单。额度耗尽的已启动超时任务只能进入人工检查，不重试付费提交。窗口、模型、许可和价格变化需重新审批。详细 SQL、私有配置和未验证门见 `.scratch/cleanup-sign-removal/cloud-runbook.md`。

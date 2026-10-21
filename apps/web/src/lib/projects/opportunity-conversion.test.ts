@@ -38,6 +38,12 @@ const opportunity: OpportunityRecord = {
 };
 
 describe("Opportunity conversion", () => {
+  it("uses the v2 intent namespace that can recover legacy v1 conversions", () => {
+    expect(opportunityConversionKey(opportunity)).toBe(
+      "project-opportunity:v2:organization-7:opportunity-41",
+    );
+  });
+
   it("reuses one stable conversion intent across 20 invocations", async () => {
     const createProject = vi.fn<ProjectCreationClient>(async () => ({
       projectId: "project-91",

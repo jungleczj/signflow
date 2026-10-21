@@ -5,21 +5,22 @@ import { toDatabaseRecords } from "./normalize";
 
 type DatabaseIngestRow = Readonly<{
   logical_signals: number;
+  opportunities_created: number;
   quarantined_count: number;
   replayed: boolean;
 }>;
 
 export type DatabaseFunctionExecutor = (
-  functionName: "private.ingest_source_page",
+  functionName: "private.ingest_and_materialize_source_page",
   arguments_: Readonly<Record<string, unknown>>,
-) => Promise<readonly DatabaseIngestRow[]>;
+) => Promise<readonly unknown[]>;
 
 export function createDatabaseIngestPorts(
   execute: DatabaseFunctionExecutor,
 ): IngestPorts {
   return {
     async commitAtomically(input) {
-      const rows = await execute("private.ingest_source_page", {
+      const rows = await execute("private.ingest_and_materialize_source_page", {
         p_organization_id: input.organizationId,
         p_actor_user_id: input.actorUserId,
         p_source_definition_id: input.sourceDefinitionId,
@@ -36,6 +37,7 @@ export function createDatabaseIngestPorts(
       }
       return Object.freeze({
         logicalSignals: row.logical_signals,
+        opportunitiesCreated: row.opportunities_created,
         quarantined: row.quarantined_count,
         replayed: row.replayed,
       });
@@ -51,6 +53,8 @@ function isDatabaseIngestRow(value: unknown): value is DatabaseIngestRow {
   return (
     Number.isSafeInteger(row.logical_signals) &&
     (row.logical_signals ?? -1) >= 0 &&
+    Number.isSafeInteger(row.opportunities_created) &&
+    (row.opportunities_created ?? -1) >= 0 &&
     Number.isSafeInteger(row.quarantined_count) &&
     (row.quarantined_count ?? -1) >= 0 &&
     typeof row.replayed === "boolean"

@@ -40,17 +40,17 @@
 
 本计划以研发主台账的 Phase 0–8 为唯一排期口径。PRD 中的 Phase 1 同时包含 Foundation 与 Project 双入口，在本计划中拆为 Phase 1 和 Phase 2；PRD 的 Handoff/Learning 与 Pilot 分别映射为 Phase 7 和 Phase 8。
 
-| Phase | 周期 | 权重 | 里程碑 | Accountable | 当前状态 |
-|---|---:|---:|---|---|---|
-| 0 证据/范围/可行性 | W1–W2 | 8% | M0 / G0 | Product Owner | IN_PROGRESS |
-| 1 机会发现 Alpha 与必要基础 | W3–W6 | 20% | M1 / G1 | Product Owner | NOT_STARTED |
-| 2 项目双入口与工作台 | W7–W8 | 10% | M2 / G2 | Product Owner | NOT_STARTED |
-| 3 线索质量、商业与平台加固 | W9–W10 | 7% | M3 / G3 | Tech Lead | NOT_STARTED |
-| 4 Site Survey | W11–W13 | 10% | M4 / G4 | Product Owner | NOT_STARTED |
-| 5 Artwork/Cleanup/Mockup | W14–W17 | 18% | M5 / G5 | Tech Lead | NOT_STARTED |
-| 6 Pricing/Proposal/Bilateral Signature | W18–W20 | 15% | M6 / G6 | Product Owner | NOT_STARTED |
-| 7 Handoff/Hardening/RC | W21–W22 | 7% | M7 / G7 | Tech Lead | NOT_STARTED |
-| 8 Pilot/Go-No-Go | W23–W24 | 5% | M8 / G8 | Product Owner | NOT_STARTED |
+| Phase                                  |    周期 | 权重 | 里程碑  | Accountable   | 当前状态    |
+| -------------------------------------- | ------: | ---: | ------- | ------------- | ----------- |
+| 0 证据/范围/可行性                     |   W1–W2 |   8% | M0 / G0 | Product Owner | IN_PROGRESS |
+| 1 机会发现 Alpha 与必要基础            |   W3–W6 |  20% | M1 / G1 | Product Owner | NOT_STARTED |
+| 2 项目双入口与工作台                   |   W7–W8 |  10% | M2 / G2 | Product Owner | NOT_STARTED |
+| 3 线索质量、商业与平台加固             |  W9–W10 |   7% | M3 / G3 | Tech Lead     | NOT_STARTED |
+| 4 Site Survey                          | W11–W13 |  10% | M4 / G4 | Product Owner | NOT_STARTED |
+| 5 Artwork/Cleanup/Mockup               | W14–W17 |  18% | M5 / G5 | Tech Lead     | NOT_STARTED |
+| 6 Pricing/Proposal/Bilateral Signature | W18–W20 |  15% | M6 / G6 | Product Owner | NOT_STARTED |
+| 7 Handoff/Hardening/RC                 | W21–W22 |   7% | M7 / G7 | Tech Lead     | NOT_STARTED |
+| 8 Pilot/Go-No-Go                       | W23–W24 |   5% | M8 / G8 | Product Owner | NOT_STARTED |
 
 ### 1.2 `DONE` 与阶段门
 
@@ -66,19 +66,19 @@
 
 ### 1.3 全局量化指标定义
 
-| 指标 | 计算方式 | MVP 门槛 |
-|---|---|---:|
-| Duplicate rate | 被判为重复的逻辑信号 / 全部标准化信号 | `<2%` |
-| Entity auto-merge precision | 自动合并且人工确认正确 / 人工抽检自动合并 | `>=98%`，标注集 `>=300` 对 |
-| Hot/Review precision | 抽检后确认为可行动机会 / 抽检 Hot+Review | `>=70%`，样本 `>=200` |
-| Top-10 recall | 已知正例中进入 Top 10 的数量 / 已知正例数 | `>=80%` |
-| Geometry error | `abs(rendered size - reference size) / reference size` | `FIELD_CALIBRATED <=2%`；`>5%` 禁止 firm quote |
-| Core workflow success | 无人工技术干预完成关键路径的尝试 / 全部有效尝试 | 试点 `>=95%` |
-| Cost per accepted image | 所有生成尝试成本 / 通过系统 QA 且保存的图片数 | `<= $0.22` 路由目标；套餐压力模型按 `$0.24` 预留 |
-| Full-quota contribution margin | `(plan revenue - full-quota COGS) / revenue` | 每套餐 `>=60%` |
-| Proposal cycle time | Survey 达到门槛至 Proposal 成功发布 | 中位数 `<15 分钟` |
-| Tenant isolation | 跨组织拒绝场景通过数 / P0 场景总数 | `100%`，已知越权 `0` |
-| AI cost capture | 有完整 cost/status ledger 的 attempt / 全部 attempt | `100%` |
+| 指标                           | 计算方式                                               |                                         MVP 门槛 |
+| ------------------------------ | ------------------------------------------------------ | -----------------------------------------------: |
+| Duplicate rate                 | 被判为重复的逻辑信号 / 全部标准化信号                  |                                            `<2%` |
+| Entity auto-merge precision    | 自动合并且人工确认正确 / 人工抽检自动合并              |                       `>=98%`，标注集 `>=300` 对 |
+| Hot/Review precision           | 抽检后确认为可行动机会 / 抽检 Hot+Review               |                            `>=70%`，样本 `>=200` |
+| Top-10 recall                  | 已知正例中进入 Top 10 的数量 / 已知正例数              |                                          `>=80%` |
+| Geometry error                 | `abs(rendered size - reference size) / reference size` |   `FIELD_CALIBRATED <=2%`；`>5%` 禁止 firm quote |
+| Core workflow success          | 无人工技术干预完成关键路径的尝试 / 全部有效尝试        |                                     试点 `>=95%` |
+| Cost per accepted image        | 所有生成尝试成本 / 通过系统 QA 且保存的图片数          | `<= $0.22` 路由目标；套餐压力模型按 `$0.24` 预留 |
+| Full-quota contribution margin | `(plan revenue - full-quota COGS) / revenue`           |                                   每套餐 `>=60%` |
+| Proposal cycle time            | Survey 达到门槛至 Proposal 成功发布                    |                                中位数 `<15 分钟` |
+| Tenant isolation               | 跨组织拒绝场景通过数 / P0 场景总数                     |                             `100%`，已知越权 `0` |
+| AI cost capture                | 有完整 cost/status ledger 的 attempt / 全部 attempt    |                                           `100%` |
 
 ---
 
@@ -101,10 +101,10 @@
 
 ### G0 量化验收（两个复合门）
 
-| 复合门 | P0 子检查（全部通过，禁止平均） | 证据 |
-|---|---|---|
-| `OPPORTUNITY_BASELINE_READY` | Vuely 视频 `19/19`；Opportunity 路由/字段/UI 证据标签完整率 `100%`；`>=4` 个批准来源且每源 `>=20` 条真实样本；endpoint/schema hash/license/observed time 完整率 `100%`；两个线索文本候选集各 `>=100` 条、实体审阅候选 `300` 对且人工标签冒充数 `0`；Austin + 人工审核 + 禁止自动外联范围由 Product Owner 接受 | Evidence Matrix、Source Health、candidate manifest/hash、signed scope、UI Evidence Map |
-| `DELIVERY_BASELINE_READY` | Supabase/Paddle/双方签署/Workflow Core ADR 无未决 P0；Signage/Pickleball 参考契约通过率 `100%` 且 Core→vertical edge `0`；五视口 overflow `0`、console error `0`、键盘和 Reduced Motion 通过；Starter/Growth/Scale 压力毛利不低于 `76.3%/70.9%/64.8%` 且均 `>=60%`；图像/弱网/报价/Proposal 实验均已明确归属 G4/G5/G6 | ADR、contract tests、browser tests、cost sheet、CR-003、risk-routing record |
+| 复合门                       | P0 子检查（全部通过，禁止平均）                                                                                                                                                                                                                                                                                       | 证据                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `OPPORTUNITY_BASELINE_READY` | Vuely 视频 `19/19`；Opportunity 路由/字段/UI 证据标签完整率 `100%`；`>=4` 个批准来源且每源 `>=20` 条真实样本；endpoint/schema hash/license/observed time 完整率 `100%`；两个线索文本候选集各 `>=100` 条、实体审阅候选 `300` 对且人工标签冒充数 `0`；Austin + 人工审核 + 禁止自动外联范围由 Product Owner 接受         | Evidence Matrix、Source Health、candidate manifest/hash、signed scope、UI Evidence Map |
+| `DELIVERY_BASELINE_READY`    | Supabase/Paddle/双方签署/Workflow Core ADR 无未决 P0；Signage/Pickleball 参考契约通过率 `100%` 且 Core→vertical edge `0`；五视口 overflow `0`、console error `0`、键盘和 Reduced Motion 通过；Starter/Growth/Scale 压力毛利不低于 `76.3%/70.9%/64.8%` 且均 `>=60%`；图像/弱网/报价/Proposal 实验均已明确归属 G4/G5/G6 | ADR、contract tests、browser tests、cost sheet、CR-003、risk-routing record            |
 
 **退出条件：** 两个复合门的全部 P0 子检查通过，Accountable 签署 `GO`，未解决项均有所属阶段、owner 和量化解除条件。真实现场图片、历史报价和弱网设备不再是 G0 条件，但必须在 G4/G5/G6 对应门前完成。
 
@@ -129,16 +129,16 @@
 
 ### G1 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 可重复搭建 | 全新环境一次执行 README 成功；lint、format、typecheck、unit、build、`supabase db reset` 六类检查 `100%` 通过 | CI run + setup log |
-| 租户隔离 | 暴露租户表 `100%` 含 `organization_id`、显式 grant 和 RLS；跨租户 SELECT/INSERT/UPDATE/DELETE 成功数 `0` | DB/security tests |
-| 来源与证据 | 四个批准来源各成功采集 `>=20` 条；raw hash/source record/url/observed time/license 完整率 `100%`；同版本重采重复逻辑信号 `0` | Connector/integration report |
-| 人工优先 | 自动 merge 数 `0`；未确认信号自动建项目、自动导出、短信或拨号数均为 `0`；suppression 绕过成功数 `0` | Policy/E2E tests |
-| 可解释评分 | Opportunity score 的 rule version、分项、penalty、证据显示率 `100%`；同输入重算一致率 `100%`；LLM 最终求和数 `0` | Domain/UI tests |
-| 核心体验 | reviewer 在 Map/List/Detail 完成 confirm/reject/merge/assign/next-action 的 12 条关键 E2E 通过率 `100%`；系统错误均含 trace ID | E2E + observability report |
-| UI 对标 | Phase 1 页面 UI Evidence Map 覆盖 `100%`；五视口 overflow `0`、console error `0`；键盘、Reduced Motion、WCAG 关键路径和 Product Owner 视觉验收通过 | Evidence Map + visual/a11y tests |
-| 性能 | 500 条本地 fixture 下 Map/List 首屏 API p95 `<800ms`，页面 p75 LCP `<2.5s`；P0/P1 缺陷 `0` | Load/Lighthouse report |
+| 检查项     | 量化标准                                                                                                                                           | 证据                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 可重复搭建 | 全新环境一次执行 README 成功；lint、format、typecheck、unit、build、`supabase db reset` 六类检查 `100%` 通过                                       | CI run + setup log               |
+| 租户隔离   | 暴露租户表 `100%` 含 `organization_id`、显式 grant 和 RLS；跨租户 SELECT/INSERT/UPDATE/DELETE 成功数 `0`                                           | DB/security tests                |
+| 来源与证据 | 四个批准来源各成功采集 `>=20` 条；raw hash/source record/url/observed time/license 完整率 `100%`；同版本重采重复逻辑信号 `0`                       | Connector/integration report     |
+| 人工优先   | 自动 merge 数 `0`；未确认信号自动建项目、自动导出、短信或拨号数均为 `0`；suppression 绕过成功数 `0`                                                | Policy/E2E tests                 |
+| 可解释评分 | Opportunity score 的 rule version、分项、penalty、证据显示率 `100%`；同输入重算一致率 `100%`；LLM 最终求和数 `0`                                   | Domain/UI tests                  |
+| 核心体验   | reviewer 在 Map/List/Detail 完成 confirm/reject/merge/assign/next-action 的 12 条关键 E2E 通过率 `100%`；系统错误均含 trace ID                     | E2E + observability report       |
+| UI 对标    | Phase 1 页面 UI Evidence Map 覆盖 `100%`；五视口 overflow `0`、console error `0`；键盘、Reduced Motion、WCAG 关键路径和 Product Owner 视觉验收通过 | Evidence Map + visual/a11y tests |
+| 性能       | 500 条本地 fixture 下 Map/List 首屏 API p95 `<800ms`，页面 p75 LCP `<2.5s`；P0/P1 缺陷 `0`                                                         | Load/Lighthouse report           |
 
 **退出条件：** WBS 1.1–1.10 全部 `DONE`；用户能从真实批准来源发现、理解并人工处理 Opportunity；所有 G1 指标通过后停止并通知 Product Owner 验收。
 
@@ -153,21 +153,21 @@
 - [ ] WBS 2.1–2.2：实现 Client、Contact、ClientLocation、ProjectSite、Project、ProjectOpportunityLink 与统一 `createProject(command)`；命令含后台固定的 `verticalKey=SIGNAGE`，UI 不向 MVP 用户暴露场景选择。
 - [ ] WBS 2.3–2.4：实现 Projects 列表、`New Project`、地址/地图/联系人表单。
 - [ ] WBS 2.5–2.6：实现 Opportunity 转换幂等和手工项目事后关联/解除。
-- [ ] WBS 2.7：由垂直包注册 Details→Codes→Survey→Concepts→Pricing→Proposal→Bilateral Signatures→Handoff Stepper 和事件流。
+- [ ] WBS 2.7：由垂直包注册八个内部 milestone/event；用户可见 Workspace 按 [CR-008](../../project-management/change-requests/CR-008-four-plus-one-project-navigation.md) 映射为 `Details → Survey → Mockups → Proposal` 四个常驻阶段，并在 `agreement_executed` 后动态加入 `Handoff`。
 - [ ] WBS 2.8：完成 manual、conversion、import、duplicate 和 unauthorized E2E。
 
 ### G2 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 来源合同 | `MANUAL/OPPORTUNITY_CONVERSION/CRM_IMPORT` 三种 origin contract test `100%` 通过；`origin_opportunity_id` 对 Manual 可空 | Domain/API tests |
-| 独立创建 | 没有 Opportunity 的账号从 Projects 到工作台完成率 `100%`；创建后 Survey/Mockup/Quote/Proposal 权限与转换项目一致 | E2E |
-| 转换幂等 | 同一 Opportunity 连点、重试和 webhook 重放后 Project 数恒为 `1`；返回相同 Project ID | Concurrency/idempotency test |
-| 事后关联 | 关联/解除后 Project ID 变化 `0`；每次操作都有 actor、time、before/after 审计 | Integration test |
-| 性能 | `POST /api/projects` p95 `<500ms`，不含第三方地图；错误响应均含 trace ID | Load/API report |
-| 可用性 | desktop/mobile、键盘、校验、loading/empty/error/permission 状态关键路径 `100%` 通过；WCAG 2.2 AA 无阻断 | E2E + accessibility audit |
-| 事件一致性 | 状态变化只覆盖 status 而无事件的情况 `0`；ProjectCreated 与事务不一致 `0` | DB integration tests |
-| 场景注册 | MVP 新建 Project 的 `verticalKey=SIGNAGE` 正确率 `100%`；UI 暴露垂直选择器数 `0`；替换测试 pack 时 Core 源码改动数 `0` | Project + architecture contract tests |
+| 检查项     | 量化标准                                                                                                                 | 证据                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| 来源合同   | `MANUAL/OPPORTUNITY_CONVERSION/CRM_IMPORT` 三种 origin contract test `100%` 通过；`origin_opportunity_id` 对 Manual 可空 | Domain/API tests                      |
+| 独立创建   | 没有 Opportunity 的账号从 Projects 到工作台完成率 `100%`；创建后 Survey/Mockup/Quote/Proposal 权限与转换项目一致         | E2E                                   |
+| 转换幂等   | 同一 Opportunity 连点、重试和 webhook 重放后 Project 数恒为 `1`；返回相同 Project ID                                     | Concurrency/idempotency test          |
+| 事后关联   | 关联/解除后 Project ID 变化 `0`；每次操作都有 actor、time、before/after 审计                                             | Integration test                      |
+| 性能       | `POST /api/projects` p95 `<500ms`，不含第三方地图；错误响应均含 trace ID                                                 | Load/API report                       |
+| 可用性     | desktop/mobile、键盘、校验、loading/empty/error/permission 状态关键路径 `100%` 通过；WCAG 2.2 AA 无阻断                  | E2E + accessibility audit             |
+| 事件一致性 | 状态变化只覆盖 status 而无事件的情况 `0`；ProjectCreated 与事务不一致 `0`                                                | DB integration tests                  |
+| 场景注册   | MVP 新建 Project 的 `verticalKey=SIGNAGE` 正确率 `100%`；UI 暴露垂直选择器数 `0`；替换测试 pack 时 Core 源码改动数 `0`   | Project + architecture contract tests |
 
 **退出条件：** 两条入口功能等价、转换幂等、无来源不降级、五类 E2E 全绿、跨租户越权 `0`。
 
@@ -192,19 +192,19 @@
 
 ### G3 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 稳定采集 | P0 来源连续运行 `7天`；原始快照 provenance/hash/license 完整率 `100%`；cursor 可恢复 | Source run dashboard |
-| 幂等与重复 | 同 source record/version 重采不产生第二逻辑信号；全管道 duplicate rate `<2%` | Contract/property tests |
-| 实体匹配 | `>=300` 对人工标注集；`>=0.92` 自动合并 precision `>=98%`；`0.72–0.9199` 全部进入人工审核 | Eval report |
-| 机会质量 | Hot/Review 人工抽样 `>=200` 条，precision `>=70%`；已知正例 Top-10 recall `>=80%` | Frozen eval report |
-| 可解释性 | Opportunity `100%` 显示 score version、分项、penalty 和来源证据；LLM 直接写最终分数量为 `0` | Domain/UI tests |
-| 合规 | Google Places 请求 `100%` 使用批准 field mask 并展示 attribution；缺 license/terms 的源不得启用 | Connector audit |
-| 人工门 | 未确认信号自动建 Project、群发、短信、拨号数量均为 `0`；suppressed contact 导出成功数为 `0` | Policy/E2E tests |
-| 成本 | 每个来源报告 cost/ingested signal、cost/reviewed opportunity；实际值不超过 G0 批准预算 | Cost dashboard |
-| 领域边界 | Core 中 lead source/signal/sign type 专用类型数 `0`；Opportunity 转换调用统一 `createProject` 的比例 `100%` | Dependency graph + conversion contracts |
-| Billing | Paddle 非法签名接受 `0`；同一 event 重放 `100` 次业务结果 `1`；乱序对账一致率 `100%`；失败/QA 拒绝误扣 credit `0` | Paddle sandbox E2E |
-| 平台恢复 | worker 终止后恢复率 `100%`；最多 `3` 次失败进入 dead letter；重复业务结果和重复费用扣减均为 `0` | Failure injection report |
+| 检查项     | 量化标准                                                                                                          | 证据                                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 稳定采集   | P0 来源连续运行 `7天`；原始快照 provenance/hash/license 完整率 `100%`；cursor 可恢复                              | Source run dashboard                    |
+| 幂等与重复 | 同 source record/version 重采不产生第二逻辑信号；全管道 duplicate rate `<2%`                                      | Contract/property tests                 |
+| 实体匹配   | `>=300` 对人工标注集；`>=0.92` 自动合并 precision `>=98%`；`0.72–0.9199` 全部进入人工审核                         | Eval report                             |
+| 机会质量   | Hot/Review 人工抽样 `>=200` 条，precision `>=70%`；已知正例 Top-10 recall `>=80%`                                 | Frozen eval report                      |
+| 可解释性   | Opportunity `100%` 显示 score version、分项、penalty 和来源证据；LLM 直接写最终分数量为 `0`                       | Domain/UI tests                         |
+| 合规       | Google Places 请求 `100%` 使用批准 field mask 并展示 attribution；缺 license/terms 的源不得启用                   | Connector audit                         |
+| 人工门     | 未确认信号自动建 Project、群发、短信、拨号数量均为 `0`；suppressed contact 导出成功数为 `0`                       | Policy/E2E tests                        |
+| 成本       | 每个来源报告 cost/ingested signal、cost/reviewed opportunity；实际值不超过 G0 批准预算                            | Cost dashboard                          |
+| 领域边界   | Core 中 lead source/signal/sign type 专用类型数 `0`；Opportunity 转换调用统一 `createProject` 的比例 `100%`       | Dependency graph + conversion contracts |
+| Billing    | Paddle 非法签名接受 `0`；同一 event 重放 `100` 次业务结果 `1`；乱序对账一致率 `100%`；失败/QA 拒绝误扣 credit `0` | Paddle sandbox E2E                      |
+| 平台恢复   | worker 终止后恢复率 `100%`；最多 `3` 次失败进入 dead letter；重复业务结果和重复费用扣减均为 `0`                   | Failure injection report                |
 
 **退出条件：** 数据源、质量、合规、成本四门全部通过；转换动作只对人工确认 Opportunity 开放；开放数据完整性 P0/P1 为 `0`。
 
@@ -226,15 +226,15 @@
 
 ### G4 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 完成效率 | 真实手机从打开链接到提交完整首批模板的中位时间 `<=10分钟` | Instrumented field trial |
-| 设备覆盖 | `>=10` 个设备/浏览器组合；P0 组合通过率 `100%`；200% browser zoom 无阻断 | Device matrix |
-| 弱网可靠性 | 离线、刷新、断网续传、重复上传场景数据丢失 `0`；重复文件/response `0` | Failure-injection E2E |
-| 权限 | 外链只能访问指定 Survey；跨项目/过期/撤销访问成功数 `0` | Security tests |
-| 证据完整性 | 原图保留率 `100%`；内容 hash 覆盖率 `100%`；派生图覆盖原图次数 `0` | Storage/DB audit |
-| 尺寸门 | 缺“参考尺寸+参考线端点”的精确尺寸/firm quote 成功数 `0`；此类 Concept `VISUAL_ONLY` 标记率 `100%` | Domain/E2E tests |
-| 可恢复错误 | 上传失败、权限失效、必填缺失均显示可操作恢复提示；无 trace ID 的系统错误 `0` | UX/observability audit |
+| 检查项          | 量化标准                                                                                                              | 证据                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 完成效率        | 真实手机从打开链接到提交完整首批模板的中位时间 `<=10分钟`                                                             | Instrumented field trial             |
+| 设备覆盖        | `>=10` 个设备/浏览器组合；P0 组合通过率 `100%`；200% browser zoom 无阻断                                              | Device matrix                        |
+| 弱网可靠性      | 离线、刷新、断网续传、重复上传场景数据丢失 `0`；重复文件/response `0`                                                 | Failure-injection E2E                |
+| 权限            | 外链只能访问指定 Survey；跨项目/过期/撤销访问成功数 `0`                                                               | Security tests                       |
+| 证据完整性      | 原图保留率 `100%`；内容 hash 覆盖率 `100%`；派生图覆盖原图次数 `0`                                                    | Storage/DB audit                     |
+| 尺寸门          | 缺“参考尺寸+参考线端点”的精确尺寸/firm quote 成功数 `0`；此类 Concept `VISUAL_ONLY` 标记率 `100%`                     | Domain/E2E tests                     |
+| 可恢复错误      | 上传失败、权限失效、必填缺失均显示可操作恢复提示；无 trace ID 的系统错误 `0`                                          | UX/observability audit               |
 | Survey 可移植性 | Signage/Pickleball fixture 共用上传、离线、完整性、schema version 契约通过率 `100%`；Core 内招牌 checklist key 数 `0` | Cross-vertical survey contract suite |
 
 **退出条件：** 至少一次真实现场试采通过；权限、弱网、数据完整性和尺寸门全部通过；现场数据丢失事故 `0`。
@@ -257,17 +257,17 @@
 
 ### G5 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 几何精度 | `FIELD_CALIBRATED` reference round-trip error `<=2%`；验证集 median `<=2%`、p95 `<=5%`；`>5%` firm quote 成功数 `0` | Property tests + field eval |
-| Scene graph 一致性 | measurement/cross-section 输出宽高与 SignSpec snapshot 误差 `<0.1%`；单位换算 property tests `100%` 通过 | Geometry golden tests |
-| 保护线 | 100 图 accepted set 中建筑线、门窗、Logo/文字几何 P0 违规 `0` | Visual QA report |
-| Cleanup 效率 | 至少 `80%` 样本的人工修正时间 `<=3分钟`；mask 外结构变化 P0 `0` | Timed rubric + diff |
-| 日夜一致 | 日景与夜景使用同一 scene graph/placement hash 的比例 `100%`；发光越界 P0 `0` | Render manifest + golden |
-| 版本与恢复 | 每次 refine 产生新版本 `100%`；旧版本可比较/回滚；取消/失败不覆盖成功资产 | Workflow integration tests |
-| AI 质量/成本 | 每个图像任务固定集 `>=100` 张；accepted image 几何/Logo违规 `0`；cost per accepted image `<= $0.22` | Model eval + cost ledger |
-| 用户体验 | Canvas 目标 `60fps`；drag frame p95 `<20ms`；首个操作反馈 `<100ms` | Performance trace |
-| 渲染解耦 | Core 中 `SignType/ChannelLetter/Raceway/SignLocation` 类型数 `0`；注册两个 vertical renderer 时通用 job/version/QA 契约通过率 `100%` | Static scan + adapter contract suite |
+| 检查项             | 量化标准                                                                                                                             | 证据                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| 几何精度           | `FIELD_CALIBRATED` reference round-trip error `<=2%`；验证集 median `<=2%`、p95 `<=5%`；`>5%` firm quote 成功数 `0`                  | Property tests + field eval          |
+| Scene graph 一致性 | measurement/cross-section 输出宽高与 SignSpec snapshot 误差 `<0.1%`；单位换算 property tests `100%` 通过                             | Geometry golden tests                |
+| 保护线             | 100 图 accepted set 中建筑线、门窗、Logo/文字几何 P0 违规 `0`                                                                        | Visual QA report                     |
+| Cleanup 效率       | 至少 `80%` 样本的人工修正时间 `<=3分钟`；mask 外结构变化 P0 `0`                                                                      | Timed rubric + diff                  |
+| 日夜一致           | 日景与夜景使用同一 scene graph/placement hash 的比例 `100%`；发光越界 P0 `0`                                                         | Render manifest + golden             |
+| 版本与恢复         | 每次 refine 产生新版本 `100%`；旧版本可比较/回滚；取消/失败不覆盖成功资产                                                            | Workflow integration tests           |
+| AI 质量/成本       | 每个图像任务固定集 `>=100` 张；accepted image 几何/Logo违规 `0`；cost per accepted image `<= $0.22`                                  | Model eval + cost ledger             |
+| 用户体验           | Canvas 目标 `60fps`；drag frame p95 `<20ms`；首个操作反馈 `<100ms`                                                                   | Performance trace                    |
+| 渲染解耦           | Core 中 `SignType/ChannelLetter/Raceway/SignLocation` 类型数 `0`；注册两个 vertical renderer 时通用 job/version/QA 契约通过率 `100%` | Static scan + adapter contract suite |
 
 **退出条件：** 100 图回归、几何、保护线、版本、失败回退和 accepted-result 成本全部通过；人工 QA 未批准的生成结果不能进入 Proposal。
 
@@ -287,19 +287,19 @@
 
 ### G6 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 金额正确性 | markup、minimum、rush、tax、contingency、override、rounding golden tests `100%` 通过；浮点金额持久化 `0` | Domain/property tests |
-| Quote 不可变 | 修改 Pricing Book 后历史 QuoteVersion 金额/hash 变化 `0`；发送后原版本被原地修改次数 `0` | Snapshot tests |
-| Firm gate | 未达到 `FIRM_READY` 的 firm quote 成功数 `0`；budget proposal 的假设/有效期展示率 `100%` | E2E/visual tests |
-| Proposal 效率 | 从已完成 Survey 到 Proposal 发布的中位时间 `<15分钟` | Product analytics |
-| Web/PDF 一致 | Web 与 PDF 引用相同 ProposalVersion/QuoteVersion/ConceptVersion 的比例 `100%`；内容 hash 可核对 | Render manifest |
-| PDF 质量 | Letter portrait/landscape、10 页模板、分页、字体和 overflow 回归 `100%` 通过；稳定区域 visual diff `<=0.2%` | PDF golden suite |
-| 公开链接 | revoked/expired/cross-org token 非法访问成功数 `0`；重复 client event 不重复计数 | Security/idempotency tests |
-| 双方签署状态机 | Seller 未签时 Client 签署成功数 `0`；两方都完成前进入 `EXECUTED` 数 `0`；价格/条款/Concept/content hash 变化后旧签名仍有效数 `0` | State-machine/property tests |
-| 签署证据 | 每个已执行提案的 Seller 和 Client 均有 name、email、role、UTC time、IP/UA hash、consent version、proposal/quote/concept version、price/terms/content hash，完整率 `100%` | Signature ceremony audit query |
-| 执行文档 | 已执行 PDF 两个签名块、时间戳与 manifest hash 一致率 `100%`；重放签署请求不重复事件 | PDF golden + idempotency E2E |
-| 性能/可访问性 | Client Page p75 LCP `<2.5s`；移动/键盘/WCAG 2.2 AA 关键路径阻断 `0` | Lighthouse + accessibility E2E |
+| 检查项         | 量化标准                                                                                                                                                                 | 证据                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| 金额正确性     | markup、minimum、rush、tax、contingency、override、rounding golden tests `100%` 通过；浮点金额持久化 `0`                                                                 | Domain/property tests          |
+| Quote 不可变   | 修改 Pricing Book 后历史 QuoteVersion 金额/hash 变化 `0`；发送后原版本被原地修改次数 `0`                                                                                 | Snapshot tests                 |
+| Firm gate      | 未达到 `FIRM_READY` 的 firm quote 成功数 `0`；budget proposal 的假设/有效期展示率 `100%`                                                                                 | E2E/visual tests               |
+| Proposal 效率  | 从已完成 Survey 到 Proposal 发布的中位时间 `<15分钟`                                                                                                                     | Product analytics              |
+| Web/PDF 一致   | Web 与 PDF 引用相同 ProposalVersion/QuoteVersion/ConceptVersion 的比例 `100%`；内容 hash 可核对                                                                          | Render manifest                |
+| PDF 质量       | Letter portrait/landscape、10 页模板、分页、字体和 overflow 回归 `100%` 通过；稳定区域 visual diff `<=0.2%`                                                              | PDF golden suite               |
+| 公开链接       | revoked/expired/cross-org token 非法访问成功数 `0`；重复 client event 不重复计数                                                                                         | Security/idempotency tests     |
+| 双方签署状态机 | Seller 未签时 Client 签署成功数 `0`；两方都完成前进入 `EXECUTED` 数 `0`；价格/条款/Concept/content hash 变化后旧签名仍有效数 `0`                                         | State-machine/property tests   |
+| 签署证据       | 每个已执行提案的 Seller 和 Client 均有 name、email、role、UTC time、IP/UA hash、consent version、proposal/quote/concept version、price/terms/content hash，完整率 `100%` | Signature ceremony audit query |
+| 执行文档       | 已执行 PDF 两个签名块、时间戳与 manifest hash 一致率 `100%`；重放签署请求不重复事件                                                                                      | PDF golden + idempotency E2E   |
+| 性能/可访问性  | Client Page p75 LCP `<2.5s`；移动/键盘/WCAG 2.2 AA 关键路径阻断 `0`                                                                                                      | Lighthouse + accessibility E2E |
 
 **退出条件：** 金额、版本、公开链接、PDF、双方签署、执行文档和场景可移植七门全绿；关键金额与签署状态机自动化测试 `100%` 通过；E2E 全链路通过。
 
@@ -321,17 +321,17 @@
 
 ### G7 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| Handoff 完整性 | Handoff `100%` 引用 executed agreement、proposal/quote/concept 和双方签名 hash；发布后静默变化 `0`；superseded 版本仍可审计 | Manifest/integration tests |
-| Handoff 可移植性 | Signage/Pickleball fixture 的 executed→handoff 合同通过率 `100%`；Core handoff 内招牌专用字段数 `0` | Cross-vertical manifest tests |
-| 安全 | 开放 P0/P1 安全项 `0`；跨租户已知越权 `0`；secret 泄漏 `0` | Security report |
-| 可靠性 | Web/API 月度 availability 试点目标 `>=99.5%`；关键流程任务成功率预演 `>=95%` | SLO dashboard |
-| 性能 | Project create p95 `<500ms`；普通页面 p75 LCP `<2.5s`；容量测试达到 5 家试点峰值的 `3倍` 负载 | Load report |
-| 灾备 | 采用 Supabase 每日备份、保留 `7天`；本 MVP 试点基线 RPO `<=24小时`、RTO `<=4小时`，恢复后关键 hash 核对 `100%` | Signed DR drill |
-| 降级 | AI、Places、worker 单点故障各演练一次；确定性 Project/权限/报价仍可用；无限重试 `0` | Chaos/failure report |
-| 运维 | 随机选择 `>=3` 个告警，由非作者按 runbook 定位并执行恢复，成功率 `100%` | Tabletop exercise |
-| 成本安全 | 任何套餐满额贡献毛利 `>=60%`；日预算 70% 告警、90% 限制、100% 熔断规则均验证 | Cost/budget drill |
+| 检查项           | 量化标准                                                                                                                    | 证据                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Handoff 完整性   | Handoff `100%` 引用 executed agreement、proposal/quote/concept 和双方签名 hash；发布后静默变化 `0`；superseded 版本仍可审计 | Manifest/integration tests    |
+| Handoff 可移植性 | Signage/Pickleball fixture 的 executed→handoff 合同通过率 `100%`；Core handoff 内招牌专用字段数 `0`                         | Cross-vertical manifest tests |
+| 安全             | 开放 P0/P1 安全项 `0`；跨租户已知越权 `0`；secret 泄漏 `0`                                                                  | Security report               |
+| 可靠性           | Web/API 月度 availability 试点目标 `>=99.5%`；关键流程任务成功率预演 `>=95%`                                                | SLO dashboard                 |
+| 性能             | Project create p95 `<500ms`；普通页面 p75 LCP `<2.5s`；容量测试达到 5 家试点峰值的 `3倍` 负载                               | Load report                   |
+| 灾备             | 采用 Supabase 每日备份、保留 `7天`；本 MVP 试点基线 RPO `<=24小时`、RTO `<=4小时`，恢复后关键 hash 核对 `100%`              | Signed DR drill               |
+| 降级             | AI、Places、worker 单点故障各演练一次；确定性 Project/权限/报价仍可用；无限重试 `0`                                         | Chaos/failure report          |
+| 运维             | 随机选择 `>=3` 个告警，由非作者按 runbook 定位并执行恢复，成功率 `100%`                                                     | Tabletop exercise             |
+| 成本安全         | 任何套餐满额贡献毛利 `>=60%`；日预算 70% 告警、90% 限制、100% 熔断规则均验证                                                | Cost/budget drill             |
 
 **退出条件：** 发布候选无 P0/P1；安全、性能、成本、灾备和运维签核；所有生产变更具有 rollback 或 roll-forward 路径。
 
@@ -353,19 +353,19 @@
 
 ### G8 量化验收
 
-| 检查项 | 量化标准 | 证据 |
-|---|---|---|
-| 试点规模 | `3–5` 家组织；每家 `>=5` 个真实招牌项目；总样本 `>=15` 项目 | Pilot roster + project report |
-| 双入口激活 | 每家至少完成 `1` 个 Manual Project 和 `1` 个 Opportunity Conversion；重复转换项目 `0` | E2E analytics |
-| 运行时长 | 连续真实试点 `>=14天`；P0 未处理项 `0`；P1 数据丢失事故 `0` | Pilot/incident log |
-| 核心可靠性 | signal→qualify→project→survey→concept→quote→proposal→seller-sign→client-sign→executed 有效尝试成功率 `>=95%` | Funnel event audit |
-| 线索质量 | 试点 Hot/Review precision `>=70%`、duplicate `<2%`、证据可追溯率 `100%` | KPI report |
-| 售前效率 | 已完成 Survey→Proposal 中位数 `<15分钟`；相对各组织试点前基线的中位缩短 `>=30%` | Pre/post cohort report |
-| 图像/尺寸 | accepted Mockup P0 几何/Logo 违规 `0`；FIELD_CALIBRATED 误差 `<=2%`；误导性 firm quote `0` | QA + incident audit |
-| 商业结果 | 每家至少 `1` 个 Qualified Opportunity 到达 Published Proposal；North Star 总计 `>=3` | Funnel report |
-| 单位经济 | AI attempt 记账 `100%`；p90 COGS/收入 `<35%`；每套餐满额压力毛利 `>=60%` | Cost dashboard |
-| 用户证据 | 每家 `>=2` 名角色参与复盘；每个路线建议注明频次、角色、证据和反例 | Interview synthesis |
-| 架构回归 | Core→vertical edge `0`；两 vertical fixture 全链路通过率 `100%`；试点期临时 Core 内招牌分支数 `0` | Release architecture report |
+| 检查项     | 量化标准                                                                                                     | 证据                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| 试点规模   | `3–5` 家组织；每家 `>=5` 个真实招牌项目；总样本 `>=15` 项目                                                  | Pilot roster + project report |
+| 双入口激活 | 每家至少完成 `1` 个 Manual Project 和 `1` 个 Opportunity Conversion；重复转换项目 `0`                        | E2E analytics                 |
+| 运行时长   | 连续真实试点 `>=14天`；P0 未处理项 `0`；P1 数据丢失事故 `0`                                                  | Pilot/incident log            |
+| 核心可靠性 | signal→qualify→project→survey→concept→quote→proposal→seller-sign→client-sign→executed 有效尝试成功率 `>=95%` | Funnel event audit            |
+| 线索质量   | 试点 Hot/Review precision `>=70%`、duplicate `<2%`、证据可追溯率 `100%`                                      | KPI report                    |
+| 售前效率   | 已完成 Survey→Proposal 中位数 `<15分钟`；相对各组织试点前基线的中位缩短 `>=30%`                              | Pre/post cohort report        |
+| 图像/尺寸  | accepted Mockup P0 几何/Logo 违规 `0`；FIELD_CALIBRATED 误差 `<=2%`；误导性 firm quote `0`                   | QA + incident audit           |
+| 商业结果   | 每家至少 `1` 个 Qualified Opportunity 到达 Published Proposal；North Star 总计 `>=3`                         | Funnel report                 |
+| 单位经济   | AI attempt 记账 `100%`；p90 COGS/收入 `<35%`；每套餐满额压力毛利 `>=60%`                                     | Cost dashboard                |
+| 用户证据   | 每家 `>=2` 名角色参与复盘；每个路线建议注明频次、角色、证据和反例                                            | Interview synthesis           |
+| 架构回归   | Core→vertical edge `0`；两 vertical fixture 全链路通过率 `100%`；试点期临时 Core 内招牌分支数 `0`            | Release architecture report   |
 
 G8 的 P0 项为：双入口幂等、P1 数据丢失为 0、核心可靠性、线索证据可追溯、图像/尺寸安全、双方签署完整、AI 成本完整记账与架构回归；G7 已通过的租户隔离、金额、版本和合规门在试点中持续生效。
 
@@ -379,15 +379,15 @@ G8 的 P0 项为：双入口幂等、P1 数据丢失为 0、核心可靠性、�
 
 每个阶段都必须登记以下七条证据链，不能等到 Phase 7 再补：
 
-| Workstream | 每阶段量化要求 |
-|---|---|
-| Product | 每个 P0 story 至少 1 条 acceptance scenario；未分类 P0 需求 `0` |
-| UX | 关键路径 WCAG 2.2 AA 阻断 `0`；正文/控件对比 `>=4.5:1`，大文本/非文字 `>=3:1` |
-| Security | 租户/权限 P0 matrix `100%`；开放 P0/P1 `0` |
-| Data | migration、provenance、retention、backfill/replay 证据完整率 `100%` |
-| AI | 每 task 固定评测 `>=100`；attempt 记账 `100%`；只有已评测模型可 production/fallback |
-| QA | 当前阶段要求的 unit/integration/contract/E2E/visual/security 全绿率 `100%` |
-| Docs/Ops | ADR、runbook、release note、主台账状态与 EvidenceLinks 同步率 `100%` |
+| Workstream      | 每阶段量化要求                                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product         | 每个 P0 story 至少 1 条 acceptance scenario；未分类 P0 需求 `0`                                                                                      |
+| UX              | 关键路径 WCAG 2.2 AA 阻断 `0`；正文/控件对比 `>=4.5:1`，大文本/非文字 `>=3:1`                                                                        |
+| Security        | 租户/权限 P0 matrix `100%`；开放 P0/P1 `0`                                                                                                           |
+| Data            | migration、provenance、retention、backfill/replay 证据完整率 `100%`                                                                                  |
+| AI              | 每 task 固定评测 `>=100`；attempt 记账 `100%`；只有已评测模型可 production/fallback                                                                  |
+| QA              | 当前阶段要求的 unit/integration/contract/E2E/visual/security 全绿率 `100%`                                                                           |
+| Docs/Ops        | ADR、runbook、release note、主台账状态与 EvidenceLinks 同步率 `100%`                                                                                 |
 | Vuely UI parity | 每个阶段涉及的 UI 页面 `100%` 进入 UI Evidence Map；对应视频/关键帧/路由证据完整率 `100%`；未说明的视觉偏离 `0`；视觉/动效疑问先回看视频并记录新证据 |
 
 ## 3. 每周管理台账最小字段
@@ -405,7 +405,7 @@ G8 的 P0 项为：双入口幂等、P1 数据丢失为 0、核心可靠性、�
 ## 4. 执行顺序与变更控制
 
 1. Phase 0 未 `GO`，不得启动 Opportunity Discovery 生产实现；图像质量不再是 G0 假设。
-2. Phase 1 是第一个用户可见阶段，必须交付 Opportunity Discovery Alpha；Phase 2 在 G1 后实现统一 Project 双入口，Phase 3 只能在统一 `createProject` 合同存在后启用转换与生产加固。
+2. Phase 1 是第一个用户可见阶段，必须交付 Opportunity Discovery Alpha。按 CR-007，核心切片已在当前 diff 上验证、未闭合项完整登记且 Product Owner 书面确认后，下一阶段可先行；这不改变上一阶段状态或原 G 门。Phase 2 的真实 `createProject` 接入仍须等待其 UI-first 门和所有会使 Project 写入依赖不可信的 G1 阻断解除；Phase 3 只能在统一 `createProject` 合同存在后启用转换与生产加固。
 3. Phase 4 的 `FIRM_READY` 合同必须先于 Phase 5/6 的精确尺寸和 firm quote UI。
 4. Phase 5 的 Concept/scene graph snapshot 必须先于 Phase 6 Proposal version 绑定。
 5. Phase 6 `EXECUTED` Signature Ceremony 与双方签名 hash 必须先于 Phase 7 Handoff manifest。

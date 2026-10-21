@@ -69,7 +69,8 @@ export function prepareIngestion(
       quarantinedRecords.push(
         Object.freeze({
           raw,
-          reason: error instanceof Error ? error.message : "NORMALIZATION_FAILED",
+          reason:
+            error instanceof Error ? error.message : "NORMALIZATION_FAILED",
         }),
       );
     }

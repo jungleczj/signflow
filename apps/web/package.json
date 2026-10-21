@@ -4,14 +4,24 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "lint": "eslint app --max-warnings=0",
+    "lint": "eslint app src --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "build": "next build"
+    "test": "vitest run",
+    "build": "next build",
+    "g1:cloud:read": "RUN_G1_REAL=1 G1_REAL_PERF_ITERATIONS=100 vitest run src/lib/sources/live-source-pipeline.cloud.test.ts --reporter=verbose",
+    "g1:cloud:isolation": "RUN_G1_MANUAL_CLOUD_ISOLATION=I_AM_THE_PRODUCT_OWNER vitest run src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts --reporter=verbose"
   },
   "dependencies": {
+    "@signflow/ingest-worker": "workspace:*",
+    "@signflow/opportunity-core": "workspace:*",
+    "@signflow/source-connectors": "workspace:*",
+    "@signflow/vertical-signage": "workspace:*",
     "@signflow/workflow-core": "workspace:*",
+    "@supabase/ssr": "0.12.5",
+    "@supabase/supabase-js": "2.114.0",
     "next": "15.5.2",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "sharp": "0.34.5"
   }
 }

@@ -11,3 +11,4 @@
 - [ADR-0003：采用 Paddle Billing](./0003-adopt-paddle-billing.md) — Accepted
 - [ADR-0004：可移植 Workflow Core 与 Vertical Pack](./0004-portable-workflow-core-and-vertical-packs.md) — Accepted
 - [ADR-0005：单项目云端 Supabase，生产即测试](./0005-single-project-cloud-supabase.md) — Accepted
+- [ADR-0006：服务端受保护区域图像 QA](./0006-server-side-protected-region-image-qa.md) — Accepted

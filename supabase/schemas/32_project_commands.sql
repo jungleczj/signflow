@@ -59,6 +59,7 @@ declare
   v_map_id bigint;
   v_sign_id bigint;
   v_surveyor_user_id uuid;
+  v_surveyor_roster_id bigint;
   v_contact jsonb;
   v_map jsonb;
   v_sign jsonb;
@@ -127,6 +128,7 @@ begin
      or jsonb_typeof(p_command -> 'maps') <> 'array'
      or jsonb_typeof(p_command -> 'verticalPayload') <> 'object'
      or jsonb_typeof(p_command -> 'verticalPayload' -> 'surveyorUserIds') <> 'array'
+     or jsonb_typeof(p_command -> 'verticalPayload' -> 'surveyorRosterIds') <> 'array'
      or jsonb_typeof(p_command -> 'verticalPayload' -> 'signs') <> 'array' then
     raise exception using errcode = '22023', message = 'PROJECT_COMMAND_INVALID';
   end if;
@@ -256,6 +258,36 @@ begin
       v_organization_id,
       v_project_id,
       v_surveyor_user_id,
+      v_actor_user_id
+    );
+  end loop;
+
+  for v_surveyor_roster_id in
+    select surveyor.value::bigint
+    from jsonb_array_elements_text(
+      p_command -> 'verticalPayload' -> 'surveyorRosterIds'
+    ) as surveyor(value)
+  loop
+    if not exists (
+      select 1
+      from signage.organization_surveyors as roster
+      where roster.organization_id = v_organization_id
+        and roster.id = v_surveyor_roster_id
+        and roster.status = 'active'
+    ) then
+      raise exception using errcode = '42501', message = 'PROJECT_SURVEYOR_ACCESS_DENIED';
+    end if;
+    insert into signage.project_surveyors (
+      organization_id,
+      project_id,
+      surveyor_user_id,
+      organization_surveyor_id,
+      assigned_by_user_id
+    ) values (
+      v_organization_id,
+      v_project_id,
+      null,
+      v_surveyor_roster_id,
       v_actor_user_id
     );
   end loop;

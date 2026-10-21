@@ -1,6 +1,6 @@
 begin;
 
-select extensions.plan(28);
+select extensions.plan(30);
 
 select extensions.has_table('app', 'entity_match_candidates', 'ENTITY_CANDIDATES_TABLE_EXISTS');
 select extensions.has_table('app', 'opportunity_score_versions', 'SCORE_VERSIONS_TABLE_EXISTS');
@@ -96,6 +96,8 @@ values
   ((select id from app.organizations where slug='pgtap-review-alpha'), 'Review Suppress'),
   ((select id from app.organizations where slug='pgtap-review-alpha'), 'Review Cycle A'),
   ((select id from app.organizations where slug='pgtap-review-alpha'), 'Review Cycle B'),
+  ((select id from app.organizations where slug='pgtap-review-alpha'), 'Review Rejected'),
+  ((select id from app.organizations where slug='pgtap-review-alpha'), 'Review Merged'),
   ((select id from app.organizations where slug='pgtap-review-beta'), 'Review Cross Tenant');
 
 select extensions.is(
@@ -236,6 +238,41 @@ select extensions.throws_like(
   )$$,
   '%SUPPRESSION_ACTIVE%',
   'SUPPRESSION_BLOCKS_FOLLOW_UP_OPERATION'
+);
+
+update app.opportunities
+set stage = 'REJECTED'
+where business_name = 'Review Rejected';
+
+select extensions.throws_like(
+  $$select * from private.apply_opportunity_operation(
+    (select id from app.organizations where slug='pgtap-review-alpha'),
+    (select id from app.opportunities where business_name='Review Rejected'),
+    '41000000-0000-0000-0000-000000000001', 'ASSIGN', 1,
+    '41000000-0000-0000-0000-000000000001', null, null,
+    'review-terminal-assign', 'sha256:review-terminal-assign', 'trace-review-terminal-assign'
+  )$$,
+  '%OPPORTUNITY_TERMINAL%',
+  'REJECTED_OPPORTUNITY_ASSIGNMENT_REJECTED'
+);
+
+update app.opportunities
+set stage = 'MERGED',
+    merged_into_opportunity_id = (
+      select id from app.opportunities where business_name = 'Review Cycle B'
+    )
+where business_name = 'Review Merged';
+
+select extensions.throws_like(
+  $$select * from private.apply_opportunity_operation(
+    (select id from app.organizations where slug='pgtap-review-alpha'),
+    (select id from app.opportunities where business_name='Review Merged'),
+    '41000000-0000-0000-0000-000000000001', 'SET_NEXT_ACTION', 1,
+    null, 'Should not run', '2026-09-04T15:00:00Z',
+    'review-terminal-next', 'sha256:review-terminal-next', 'trace-review-terminal-next'
+  )$$,
+  '%OPPORTUNITY_TERMINAL%',
+  'MERGED_OPPORTUNITY_NEXT_ACTION_REJECTED'
 );
 
 insert into app.opportunity_score_versions (

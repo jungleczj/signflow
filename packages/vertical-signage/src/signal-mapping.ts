@@ -38,30 +38,80 @@ export function mapSignageSourceRecord(
   if (!effectiveValue) {
     throw new Error("EFFECTIVE_AT_REQUIRED");
   }
-  const postalCode = readString(record.data, "zip");
+  const postalCode = normalizePostalCode(readString(record.data, "zip"));
   if (!postalCode || !/^\d{5}(?:-\d{4})?$/.test(postalCode)) {
     throw new Error("POSTAL_CODE_INVALID");
   }
-  const latitude = record.data.latitude;
-  const longitude = record.data.longitude;
+  const latitude = readCoordinate(record.data.latitude);
+  const longitude = readCoordinate(record.data.longitude);
   assertCoordinatePair(latitude, longitude);
-  const businessName =
-    record.sourceKey === "texas.sales_tax_locations.austin"
-      ? readString(record.data, "name")
-      : undefined;
+  const addressLine1 = readAddress(record.data);
+  const businessName = readBusinessName(
+    record.sourceKey,
+    record.data,
+    addressLine1,
+  );
+  const city = readString(record.data, "city");
+  const state = readString(record.data, "state");
 
   return Object.freeze({
     signalType,
     effectiveAt: normalizeEffectiveAt(effectiveValue),
-    ...(businessName
-      ? { businessName: normalizeWhitespace(businessName) }
-      : {}),
+    ...(businessName ? { businessName } : {}),
+    ...(addressLine1 ? { addressLine1 } : {}),
+    ...(city ? { city: normalizeWhitespace(city) } : {}),
+    ...(state ? { state: normalizeWhitespace(state).toUpperCase() } : {}),
     postalCode,
     ...(typeof latitude === "number" && typeof longitude === "number"
       ? { latitude, longitude }
       : {}),
     evidence: Object.freeze({ ...record.data }),
   });
+}
+
+function readBusinessName(
+  sourceKey: string,
+  data: Readonly<Record<string, unknown>>,
+  addressLine1: string | undefined,
+): string | undefined {
+  if (sourceKey === "texas.sales_tax_locations.austin") {
+    const name = readString(data, "name");
+    return name ? normalizeWhitespace(name) : undefined;
+  }
+  if (!addressLine1) return undefined;
+  const prefix =
+    sourceKey === "austin.sign_banner_permits"
+      ? "Sign opportunity"
+      : sourceKey === "austin.certificates_of_occupancy"
+        ? "Occupancy opportunity"
+        : "Commercial project";
+  return `${prefix} at ${addressLine1}`;
+}
+
+function readAddress(
+  data: Readonly<Record<string, unknown>>,
+): string | undefined {
+  const direct = readString(data, "addressLine1");
+  if (direct) return normalizeWhitespace(direct);
+  const combined = [
+    readString(data, "addressNumber"),
+    readString(data, "addressText"),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .join(" ");
+  return combined ? normalizeWhitespace(combined) : undefined;
+}
+
+function readCoordinate(value: unknown): number | undefined {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string" || value.trim() === "") return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function normalizePostalCode(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  return value.endsWith("-____") ? value.slice(0, 5) : value;
 }
 
 function readString(

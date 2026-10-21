@@ -2,10 +2,35 @@ export {
   createSignageSignalMapperRegistry,
   mapSignageSourceRecord,
 } from "./signal-mapping";
+export { signageDefaultPmChecklist } from "./default-pm-checklist";
+export { qualifySignageLead } from "./opportunity-qualification";
+export type {
+  SignageLeadQualification,
+  SignageLeadQualificationReason,
+  SignageLeadRole,
+} from "./opportunity-qualification";
 export {
   signageProjectRegistration,
   validateSignageProjectPayload,
 } from "./project-adapter";
+export {
+  acceptConcept,
+  advanceRenderJob,
+  calibrateMeasurement,
+  createConceptVersion,
+  refineConceptVersion,
+} from "./mockup-domain";
+export type {
+  ConceptDecision,
+  MeasurementVersion,
+  MockupAccuracy,
+  PlacementVersion,
+  PricingReadiness,
+  RenderJob,
+  RenderStatus,
+  SignConceptVersion,
+  SignSpecVersion,
+} from "./mockup-domain";
 export type {
   NormalizedSignageProjectRows,
   SignageProjectIssueCode,

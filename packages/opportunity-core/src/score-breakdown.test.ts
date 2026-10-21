@@ -34,7 +34,7 @@ describe("calculateOpportunityScore", () => {
     const score = calculateOpportunityScore(baseInput, phase1ScorePolicy);
 
     expect(score).toMatchObject({
-      policyVersion: "phase1-v1",
+      policyVersion: "phase1-v2",
       intent: 25,
       timing: 20,
       fit: 17,
@@ -91,5 +91,46 @@ describe("calculateOpportunityScore", () => {
         phase1ScorePolicy,
       ),
     ).toThrow("SCORE_AS_OF_INVALID");
+  });
+
+  it("awards no fit or reachability points when those facts are absent", () => {
+    const score = calculateOpportunityScore(
+      {
+        ...baseInput,
+        industryFit: false,
+        multiLocation: false,
+        inServiceRadius: false,
+        hasWebsite: false,
+        hasPhone: false,
+        hasPublicBusinessEmail: false,
+      },
+      phase1ScorePolicy,
+    );
+
+    expect(score.fit).toBe(0);
+    expect(score.reachability).toBe(0);
+  });
+
+  it("separates recent evidence by age instead of collapsing it into one score", () => {
+    const totals = Array.from({ length: 90 }, (_, age) =>
+      calculateOpportunityScore(
+        {
+          ...baseInput,
+          signals: [
+            {
+              sourceKey: "austin.permits",
+              signalType: "TENANT_IMPROVEMENT",
+              effectiveAt: new Date(
+                Date.parse(baseInput.asOf) - age * 86_400_000,
+              ).toISOString(),
+            },
+          ],
+        },
+        phase1ScorePolicy,
+      ).total,
+    );
+
+    expect(new Set(totals).size).toBeGreaterThanOrEqual(12);
+    expect(totals[5]!).toBeGreaterThan(totals[80]!);
   });
 });

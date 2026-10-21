@@ -1,4 +1,16 @@
 export { createProject } from "./create-project";
+export {
+  unansweredChecks,
+  checkProgress,
+  mergeCheckResponse,
+} from "./survey-checklist";
+export type {
+  CheckItemDefinition,
+  CheckTemplate,
+  CheckResponse,
+  ChecklistSnapshot,
+  CheckUpdate,
+} from "./survey-checklist";
 export { PROJECT_MILESTONES } from "./project-milestones";
 export {
   linkOpportunity,

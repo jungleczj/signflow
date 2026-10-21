@@ -1,118 +1,105 @@
 # AGENTS.md
 
-本文件约束所有在 SignFlow 仓库中工作的人工和自动化研发代理。若任务说明与本文件冲突，先停止并请求产品/技术负责人明确决定；不得静默改变产品不变量。
+本文件是所有 SignFlow 人工与自动化研发代理的入口地图，只保留必须注入上下文的最高优先级规则。完整细则位于版本化 `docs/` 记录系统；任务说明与硬约束冲突时先停止并请求 Product Owner / Tech Lead 决定，不得静默改变不变量。
 
-## 必读顺序
+## 必读地图
 
-1. `AGENTS.md`
-2. `CONTEXT.md`
-3. `docs/vuely-benchmark-mvp-prd.md`
-4. `docs/superpowers/specs/2026-08-29-product-and-lead-intelligence-design.md`
-5. `docs/project-management/product-delivery-master-plan.md`
-6. 与当前任务直接相关的 `docs/templates/`、`docs/research/` 和 `docs/adr/`
+1. `AGENTS.md` 与根目录 `CONTEXT.md`。
+2. `docs/PRODUCT_SENSE.md` 与根目录 `ARCHITECTURE.md`。
+3. 当前任务对应的 `docs/FRONTEND.md`、`docs/SECURITY.md`、`docs/RELIABILITY.md`、`docs/QUALITY_SCORE.md`。
+4. `docs/product-specs/index.md` 与 `docs/design-docs/index.md` 指向的相关 PRD/spec/ADR。
+5. `docs/PLANS.md`、`docs/exec-plans/index.md`、研发主台账和当前阶段计划。
+6. 与任务直接相关的 `docs/ui-evidence/`、`docs/templates/`、`docs/research/` 与 `.scratch/<feature>/`。
 
-证据标签必须保持含义：`OBSERVED/已观察`、`INFERRED/实现推断`、`OUR DESIGN/我们的设计`。不得把推断写成 Vuely 已观察事实。
+只按任务相关性渐进加载深层文档，不递归吞入整个 `docs/`。证据标签必须保持含义：`OBSERVED/已观察`、`INFERRED/实现推断`、`OUR DESIGN/我们的设计`；不得把推断写成 Vuely 已观察事实。
 
-## 产品不变量
+## 最高优先级产品不变量
 
-- 招牌项目必须支持手工创建、Opportunity 转换和 CRM 导入。
-- Projects 页面必须保留独立的 `New Project` 入口；线索不是强制前置条件。
-- 所有入口必须调用统一 `createProject(command)`；来源只做归因，不影响项目能力。
-- `origin_opportunity_id` 可空；手工项目以后可以关联 Opportunity。
-- Opportunity 转 Project 必须幂等，重复请求不得静默产生多个项目。
-- 未经人工确认的公开信号不得自动建项目、自动群发、自动短信或自动拨号。
-- 没有参考尺寸和参考线时，Mockup 必须标记 `VISUAL_ONLY`，不得显示为精确尺寸或 firm quote。
-- 发送后的 Quote/Proposal/Signature Ceremony/Executed Agreement/Production Handoff 使用不可变版本；修改产生新版本。
-- SaaS 订阅、税务、收据、退款和交易事实源使用 Paddle；Supabase 只保存经验证 webhook 派生的 entitlement、usage 和对账投影，不保存卡数据。
-- 客户可接受的 Proposal 必须由招牌公司授权签署人和客户签署人双方电子签名；价格、条款、Concept 或内容 hash 变化后原签名失效并必须新建版本。
-- `Shop Location` 表示订阅招牌公司自身的营业分店/网点，不是客户门店、项目地址或招牌安装点。
-- 通用工作流内核不得依赖招牌专用模块。招牌类型、测量表、场景参数、渲染器、计价规则和 Proposal 片段必须放在 `vertical-signage` 场景包；用匹克球场场景包契约测试证明内核可移植。
+- 招牌项目必须支持手工创建、Opportunity 转换和 CRM 导入；Projects 页面保留独立 `New Project`，线索不是前置条件。
+- 所有入口调用统一 `createProject(command)`；`origin_opportunity_id` 可空，来源只做归因，手工项目以后可关联 Opportunity。
+- Opportunity 转 Project 必须幂等；未经人工确认的公开信号不得自动建项目、群发、短信或拨号。
+- 无参考尺寸和参考线的 Mockup 必须标记 `VISUAL_ONLY`，不得显示为精确尺寸或 firm quote。
+- 发送后的 Quote/Proposal/Signature Ceremony/Executed Agreement/Production Handoff 不可变；修改产生新版本。
+- SaaS 订阅、税务、收据、退款和交易事实源使用 Paddle；Supabase 只保存已验证 webhook 的派生投影，不保存卡数据。
+- 客户可接受的 Proposal 必须有 Seller 与 Client 两个授权签名；价格、条款、Concept 或内容 hash 改变后原签名失效并新建版本。
+- `Shop Location` 只表示订阅招牌公司的营业分店/网点，不是客户门店、Project Site 或 Sign Location。
+- Workflow Core 不得依赖招牌专用模块；招牌能力属于 `vertical-signage`，并以匹克球场 fixture 的同一契约证明可移植。
+- 研发任务与 Sign Project 彻底分离；研发状态只用 `NOT_STARTED/IN_PROGRESS/BLOCKED/IN_REVIEW/DONE/DEFERRED`，不得写入产品业务模型。
 
-## 领域分离
+完整产品与领域约束见 `docs/PRODUCT_SENSE.md`，依赖边界见 `ARCHITECTURE.md`。
 
-- “研发任务”属于当前 SaaS 建设台账；“招牌项目/Sign Project”属于产品业务领域。
-- 研发状态只使用 `NOT_STARTED/IN_PROGRESS/BLOCKED/IN_REVIEW/DONE/DEFERRED`。
-- 招牌项目状态不得用于研发进度，研发完成率也不得写入产品数据模型。
-- 命名不明确时写全称：`DeliveryTaskStatus` 与 `SignProjectStatus`，禁止笼统的 `ProjectStatus`。
+## Vuely-first UI 与人工阶段门
 
-## 数据与合规
+- 登录态产品以 Vuely 登录态应用为第一视觉/交互基准；Linear/Stripe 只能补充未展示的可用性和无障碍细节，不得改变可见风格。
+- 实现 UI 前必须读对应 `docs/ui-evidence/` 并回看引用证据；Opportunity Discovery 是 `OUR DESIGN`，但必须复用 Vuely-first 应用壳层和组件语言。
+- `/` 必须显示已验收的 SignFlow 落地页；`/opportunities` 是公开机会入口。内部 Demo 页面不得以独立登录页/弹窗阻塞浏览，免登录不授权真实租户数据、同步、持久写、通知、计费或付费 AI。
+- 已由 Product Owner 验收的落地页终稿必须冻结复用，不得在后续阶段重新设计、重排、改写或另做替代版本；只允许把同一终稿接入真实应用服务器并修复入口、品牌、安全、兼容性或无障碍问题。commit `94f92da` 中的 Phase 0 可见构图是恢复基线，只保留 Product Owner 后续确认的 canonical A-06 Logo；登录只能复用原页脚既有 `Sign in`，不得新增顶栏入口、改写 hero CTA 或增加 closing CTA。任何视觉或内容变更必须先获得 Product Owner 新的书面确认。当前唯一运行时事实源为 `prototypes/signflow-landing-page/index.html`。
+- UI 严格执行 `证据补齐 → UI 合同/预览 → 自动验证 → Product Owner 书面验收 → 真实数据/写命令/副作用 → 阶段门`；未验收最高为 `IN_REVIEW`。
+- 每个 UI 阶段必须有五视口、零横向溢出、零 console error、键盘/焦点/Reduced Motion 证据；不得复制 Vuely 的品牌、素材、文案、模板或源码。唯一经 Product Owner 于 2026-09-20 明确批准的例外是：登录页可以直接引用 Vuely `/sign-in` 当前使用的两张云层背景资源及其渐变、定位和裁切方式；该例外不扩展到 Vuely Logo、品牌名称、文案、模板、源码或其他素材。
 
-- 每条线索事实必须保留 source key、source record id、URL、observed time、raw hash 和许可/条款信息。
-- 原始快照不可变；标准化和人工修正不得覆盖原始证据。
-- 不绕过登录、robots、验证码、速率限制、付费墙或技术访问控制。
-- Google Places 使用 field mask，并遵守缓存、attribution 和再分发限制。
-- 联系方式保留 provenance、permission 和 suppression；组织级退订/禁止联系是硬拦截。
-- 所有租户数据表必须含 `organization_id`，并有跨租户拒绝测试。
+完整规则、canonical Logo 与响应式要求见 `docs/FRONTEND.md` 和 `docs/QUALITY_SCORE.md`。
+
+## 数据、安全与云端权限
+
+- 研发代理不得直接对云端 Supabase 执行 DDL、DML、migration、数据修正或 Auth 写操作；只生成可审查 SQL/步骤并通知负责人手动执行，收到结果后再验证。
+- 唯一云端 Supabase 项目是同时承载验证、演示、真实用户和真实数据的普通生产数据库；不得新增测试租户/运行登记/副作用开关、dev/staging、Branching 或任何 reset 路径。
+- 永久禁止数据库 reset、drop、truncate、无条件批量 delete/update、破坏性 rollback、伪造 migration history、修改已部署 migration 或手工生产 schema 修改。
+- `supabase/schemas/` 是事实源；migration 从其机械生成、审查、remote dry-run，并只由负责人手动 forward push。失败使用新 migration 前滚。
+- 所有租户表含 `organization_id`；Data API 使用显式 GRANT，暴露表强制 RLS 与 active membership，且有跨租户拒绝测试。
+- 线索事实保留 source key/record id/URL/observed time/raw hash/许可；原始快照不可变，人工修正不得覆盖证据。
+- 不绕过登录、robots、验证码、速率限制、付费墙或技术控制；联系方式保留 provenance/permission/suppression，组织级禁止联系为硬拦截。
+- secret、token、PII 不进入源码、fixture、日志或 prompt；云端只读检查也不得输出这些内容。
+
+完整 RLS、Storage、Edge/worker 和单项目生产即测试规则见 `docs/SECURITY.md`。
+
+## 架构、AI 与可靠性
+
 - 金额使用整数 cents；持久化时间使用 UTC；文件保存内容 hash。
-- secrets、token、PII 不写入源码、fixture、日志或 prompt；只使用批准的 secret store。
+- 计价、税费、尺寸、几何、评分求和、权限、签名有效性和状态机由确定性代码实现，不交给 LLM。
+- 模型 ID、费率、prompt/schema/token 限制只进 Model Registry；AI 输出经结构化 schema，并保存输入 hash、模型、usage、费用、延迟和人工覆盖。
+- 未通过固定评测集的模型不得成为 primary/fallback；有限重试后只切已评测 fallback，再失败进入人工队列，禁止无限重试或假成功。
+- 图像生成不得改变受保护建筑线、门窗、Logo 几何或测量基准；同门店变体必须来自冻结 hash 母版，结构漂移结果拒收。
+- AI Image Credit 仅在结果保存且通过系统 QA 后扣减；模型比较使用含重试、worker 和失败率的 `cost_per_accepted_result`。
+- 通用模块只依赖公开契约；跨模块写操作只用公开应用服务/事件，不直接改其他模块的表。
+- 任一阶段的真实产物、归属或有效性发生变化时，必须沿公开契约重算所有受影响的上游摘要与下游可用状态（包括 Project Details、Survey、Mockup 的计数、进度和阻断原因）；不得只更新当前页面、把照片数误作 Sign location 数，或追改已发布的不可变 Proposal/Handoff。
 
-## AI 与算法
+完整架构见 `ARCHITECTURE.md`，AI/失败/观测规则见 `docs/RELIABILITY.md`。
 
-- 计价、税费、尺寸、几何、评分求和、权限和状态机必须用确定性代码实现，不得交给 LLM。
-- 模型 ID、费率、prompt version、schema 和 token 限制只在 Model Registry 配置，禁止散落在业务代码。
-- AI 输出必须通过结构化 schema；保存输入 hash、模型、usage、费用、延迟和人工覆盖结果。
-- 未通过固定评测集的模型不得进入生产候选或 fallback。
-- 成本优化必须同时报告质量变化；不得为了降价绕过质量门。
-- API 失败按“有限重试→已评测 fallback→人工队列”降级，禁止无限重试。
-- 图像生成不得修改受保护的建筑线、门窗、Logo 几何或测量基准；几何和尺寸由 scene graph 决定。
-- 同一门店的测试、演示和评测图片必须使用带内容 hash 的冻结母版派生；白天/夜晚、左右视角、遮挡和画质变体必须保持建筑体量、屋顶线、招牌基准面、门窗数量与相对位置、立面材料、路缘及可见周边环境一致。任何无法证明同源或出现结构漂移的生成结果必须拒收，不得进入评测集或作为产品能力证据。
-- 用户不得选择或看到具体模型/API；UI 只表达业务动作，后台只能在已通过任务评测和区域/许可门的候选中路由。
-- AI Image Credit 仅在成功结果保存且通过系统 QA 后扣减；供应商失败、内部重试和 QA 拒绝不得扣用户额度。
-- 模型比较使用 `cost_per_accepted_result`，必须包含输入、重试、worker 和失败率，不能只比较供应商标价。
+## 交付与 harness
 
-## Supabase 后台
+- **所有交付必须先对标、后实现、再逐条验收。** 开始任务前读取与当前范围直接相关的 `docs/product-specs/`、`docs/design-docs/`、`docs/ui-evidence/`、`docs/research/` 和阶段计划；交付前必须完成 `Vuely 对标证据 → 仓库既有验收条目 → 当前 diff 实测证据` 三方核对。每项结论保持 `OBSERVED/INFERRED/OUR DESIGN` 标签；未满足项必须记录 owner、影响、解除条件和下一验证动作。不得脱离仓库事实源自行补需求，也不得用页面、文案、单个状态字段或 mock 冒充核心业务能力完成。
+- **最高执行目标：先纵向测通完整核心业务流程。** 主执行流必须持续推动 `Opportunity（或手工入口）→ Project → Survey → Mockup → Pricing → Proposal → Seller + Client Signatures → Handoff` 的最薄真实闭环；该闭环尚未可运行、可验证前，不得把主要时间转向局部深度完善。
+- **所有任务与阶段都要短平快，先交付核心功能，禁止过度工程化。** 每轮先明确该任务或阶段最核心的用户动作、真实输入和可验证输出；优先用最薄、最短的可运行实现把它做出来并验证，再处理外围优化。对边界明确的简单功能，只实现核心验收必需的代码、数据和测试；不得用额外抽象、配置、治理、文档或反复讨论代替用户可见结果，也不得让非阻断的周边完善拖慢实际交付。必要的权限、租户隔离、预算、数据保护与可恢复性不因简化而取消。
+- **一条路径反复失败时主动换方案，不得死磕。** 同一核心链路连续两次真实验证失败，或修复只把失败推到下一环节、仍没有用户可见结果时，先定位失败边界，再比较可用的成熟方案，优先切换到更短且可验证的路径；不得无界微调、重复付费重试或用周边工程拖延核心交付。简要记录旧路径停止原因、新路径的成本、风险和验收条件；预算、权限、租户隔离和数据保护仍是硬约束。
+- 每个阶段优先打通服务于上述全流程的真实、可运行、可验证核心纵向切片；外围工作不得争用、阻塞或替代核心实现与核心验收。
+- 上一阶段核心输入、转换和下游可消费输出已在当前 diff 上验证，且 Product Owner 书面确认后，即使该阶段仍为 `IN_REVIEW/NO_GO`，也可启动下一阶段；阶段重叠不等于上一阶段 `DONE/GO/PASS`，未闭合项必须保留 owner、影响、解除条件和下一验证动作。
+- 会使下游依赖不可信或触及跨租户、权限、金额、幂等、不可变版本、数据丢失等 P0 完整性/安全问题时，受影响的下游真实功能不得启动；不依赖该阻断的证据研究、UI 合同和无副作用预览可继续。UI-first、云端 Supabase 人工执行和各阶段独立量化门不因重叠而放宽。
+- 非阻断视觉微调、文档润色、migration history 整理、扩展性预留、后台治理增强、低优先级边界场景和其他优化统一进入后续待办；只能在不影响核心关键路径时并行，或在完整核心流程测通后逐步优化。
+- 每个新阶段必须在新的 Codex 会话中执行；当前阶段达到量化验收门后立即停止并通知 Product Owner 验收，不得在同一会话提前启动下一阶段。
+- **每轮并行预检（任务启动钩子）**：收到每轮新任务后、开始实现前，先把工作拆成核心关键路径与独立任务包，检查依赖、共享文件/状态、云端副作用、文件所有权和汇合门；这一步每轮必做，不等用户重复提醒。
+- **可并行就必须并行**：任务包无依赖且写入范围不冲突时，尽量启用多个子智能体同时推进；主智能体也同步推进独立关键路径，不被动等待。每轮对话派发的任务同样适用；不得把本可并行的工作无故排队串行。
+- 有共享文件、状态、数据库、付费调用或其他副作用的任务必须先协调所有权或按依赖串行；并行不得绕过核心验收、预算、安全门或覆盖其他代理/用户改动。汇合后由主智能体统一做集成与回归检查。
+- 实现前建立任务合同；执行 `当前状态 → failing check → 最小实现 → 定向验证 → diff 审查 → 风险门 → 文档/台账回写`。
+- 重复审查意见、缺陷模式和边界优先编码为 constraint/contract/test/lint/verifier；错误必须含规则、位置和修复方向。
+- 所有写操作携带 organization、actor 和 idempotency key；migration forward 可测并有 roll-forward 策略。
+- 不新增依赖/供应商，除非记录动机、许可、安全、成本、替代方案和 ADR。
+- 不执行 destructive git/file 操作，不覆盖用户未提交修改，不 push、发布或迁移生产，除非用户明确授权；数据库云端写入仍必须由负责人手动执行。
+- 计划、决策、进度和验证必须进入仓库；聊天、个人笔记和代理记忆不是事实源。
 
-- 后台基线为 Supabase Auth、PostgreSQL 17/PostGIS、private Storage、Realtime、Cron 和 Queues/`pgmq`；生产不得使用会休眠的 Free project。
-- `supabase/schemas/` 是数据库事实源；migration 必须由事实源机械生成并审查。默认可用 `supabase db diff`；本项目明确禁止 Docker，因此首个 bootstrap migration 可按固定文件顺序组合 schema 文件，不得另行手写一份不同逻辑。禁止在 Studio/生产 SQL Editor 手工改表作为正式变更。
-- Data API 只暴露批准的 schema/table，并使用显式 `GRANT`；RLS 不能替代 grant，grant 也不能替代 RLS。
-- 所有暴露租户表启用 RLS；策略必须 `TO authenticated` 并校验 active membership + `organization_id`。UPDATE 同时定义 SELECT、USING 和 WITH CHECK。
-- 授权不得读取可由用户修改的 `user_metadata`。`service_role`/secret key 只存在服务端 secret store，永不进入浏览器或 `NEXT_PUBLIC_*`。
-- View 使用 `security_invoker=true`。确需 `security definer` 的函数只能放非暴露 schema，固定安全 `search_path`、显式校验 `auth.uid()` 并撤销 `PUBLIC` 执行权。
-- Supabase Edge Functions 只用于 webhook 和短 I/O；OpenCV、libvips、PDF 和图像模型编排必须在独立 worker。队列消息只传 organization/job/trace ID。
-- Storage 默认 private；对象路径不得含客户 PII，使用内容 hash 新版本。公开 Survey/Proposal 由可撤销应用 token 授权，再签发短时 asset URL。
-- 依赖版本固定并提交 lockfile；Node.js 最低 24 LTS。不得修改 Supabase 管理的 `auth`、`storage`、`realtime` 内部 schema。
-- 唯一云端 Supabase 项目按普通生产数据库使用，可同时承载功能验证、演示、真实用户和真实数据；不得为环境区分新增系统测试租户、测试运行登记、测试专用副作用开关、dev/staging 或 Branching。
+完整任务合同、并行汇合与自动门规则见 `docs/agents/harness-engineering.md`；计划与状态规则见 `docs/PLANS.md`。
 
-## 开发流程
+## 测试与完成
 
-- 新功能和缺陷遵循 failing test → minimal implementation → passing test → refactor。
-- 先写/更新领域合同和验收场景，再改实现。
-- 每个模块保持单一职责；跨模块只能使用公开应用服务或事件，不直接修改其他模块的表。
-- 通用包只能依赖通用契约；垂直场景包可依赖内核并注册 adapter，内核反向 import 任何场景包为 CI 硬失败。
-- 新增工作流能力必须同时通过 `SIGNAGE` 与匹克球场 fixture 的架构契约测试；匹克球场 fixture 只用于可移植性验收，不扩大 SignFlow MVP 面向客户的范围。
-- 所有写操作携带 organization、actor 和 idempotency key。
-- migration 必须 forward 可测、rollback/roll-forward 策略明确；禁止手工改生产数据作为正式修复。
-- 禁止占位实现、假成功、吞异常和无界重试。错误必须可操作并含 trace id。
-- 不新增依赖或外部供应商，除非记录动机、许可、安全、成本、替代方案和 ADR。
-- 不执行 destructive git/file 操作，不覆盖用户未提交修改，不 push/发布/迁移生产，除非用户明确授权。
+- 单元覆盖领域规则，integration 覆盖 DB/queue/storage，contract 覆盖连接器，E2E 覆盖关键旅程，视觉功能使用 golden/visual regression。
+- 权限、金额、幂等、版本和租户隔离是 P0，不得以 mock 掩盖。
+- `DONE` 必须同时具备实现、相关测试通过、验收通过、证据链接和文档/台账更新。
+- 未在当前 diff 上运行并记录命令/退出状态/产物路径，不得声称完成、通过或修复；无权限运行只能标记未验证/阻塞。
+- 无关失败保留现场并登记 issue，不得删除、跳过或放宽测试制造通过。
 
-## 测试与完成门
+风险匹配的验证矩阵见 `docs/QUALITY_SCORE.md`。
 
-- 单元测试覆盖纯领域规则；integration 覆盖 DB/queue/storage；contract 覆盖连接器；E2E 覆盖关键用户路径；视觉功能有 golden/visual regression。
-- 权限、金额、幂等、版本和租户隔离是 P0 测试，不得通过 mock 掩盖。
-- `DONE` 必须同时具备：实现、相关测试通过、验收标准通过、证据链接、文档/台账更新。
-- 不得声称“完成/通过/修复”而没有在当前变更上运行验证命令并记录结果。
-- 发现与任务无关的失败时保留现场，登记 issue；不得删除或改写测试来制造通过。
+## Agent 文档入口
 
-## 当前研发项目进度管理
-
-- 主台账：`docs/project-management/product-delivery-master-plan.md`。
-- 开始任务时更新实际开始时间和状态；结束时更新实际完成、完成率、证据、成本和下一步。
-- 阻塞超过 2 个工作日必须登记 RAID/issue、owner、解除条件和预计日期。
-- 需求、架构、模型、数据源、阶段门或工期变化必须写 Change Request 或 ADR 后才能执行。
-- 阶段进度按权重计算；没有证据不得设为 100%。
-- 软件台账不进入客户可见的招牌项目 UI，也不与招牌项目业务状态共用表。
-
-## Agent skills
-
-### Issue tracker
-
-当前使用本地 Markdown：细粒度 issue 放在 `.scratch/<feature>/`，完成状态和证据回写研发主台账。见 `docs/agents/issue-tracker.md`。
-
-### Triage labels
-
-使用五个规范状态标签：`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。见 `docs/agents/triage-labels.md`。
-
-### Domain docs
-
-仓库采用 single-context：根目录 `CONTEXT.md` 和 `docs/adr/`。见 `docs/agents/domain.md`。
+- 文档地图：`docs/README.md`；设计：`docs/DESIGN.md`；计划：`docs/exec-plans/index.md`。
+- Issue：`docs/agents/issue-tracker.md`；triage：`docs/agents/triage-labels.md`；领域：`docs/agents/domain.md`。
+- 约束迁移审计：`docs/agents/constraint-migration-map.md`；生成文档规则：`docs/generated/README.md`。

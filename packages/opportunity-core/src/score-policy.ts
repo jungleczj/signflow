@@ -25,7 +25,7 @@ export type OpportunityScorePolicy = Readonly<{
 }>;
 
 export const phase1ScorePolicy: OpportunityScorePolicy = Object.freeze({
-  version: "phase1-v1",
+  version: "phase1-v2",
   intent: Object.freeze({
     SIGN_PERMIT: 40,
     TENANT_IMPROVEMENT: 25,

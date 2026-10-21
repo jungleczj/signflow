@@ -13,6 +13,7 @@ const maps = [
 
 const payload = {
   surveyorUserIds: [" surveyor-01 ", "surveyor-02"],
+  surveyorRosterIds: [" 8 ", "9"],
   signs: [
     {
       clientSignId: " entrance-sign ",
@@ -30,11 +31,23 @@ const payload = {
 } as const;
 
 describe("validateSignageProjectPayload", () => {
+  it("accepts the observed diamond map-pin shape", () => {
+    const result = validateSignageProjectPayload(
+      {
+        ...payload,
+        signs: [{ ...payload.signs[0], pinShape: "DIAMOND" }],
+      },
+      maps,
+    );
+
+    expect(result.ok).toBe(true);
+  });
   it("returns deterministic normalized Sign and map-placement rows", () => {
     expect(validateSignageProjectPayload(payload, maps)).toEqual({
       ok: true,
       payload: {
         surveyorUserIds: ["surveyor-01", "surveyor-02"],
+        surveyorRosterIds: ["8", "9"],
         signs: [
           {
             clientSignId: "entrance-sign",
@@ -52,6 +65,7 @@ describe("validateSignageProjectPayload", () => {
       },
       rows: {
         surveyors: [{ userId: "surveyor-01" }, { userId: "surveyor-02" }],
+        rosterSurveyors: [{ rosterId: "8" }, { rosterId: "9" }],
         signs: [
           {
             clientSignId: "entrance-sign",
@@ -175,6 +189,19 @@ describe("validateSignageProjectPayload", () => {
       expect(result.issues.map((issue) => issue.code)).toContain(
         "INVALID_SURVEYOR_ID",
       );
+    }
+  });
+
+  it("rejects duplicate or non-numeric roster Surveyor identities", () => {
+    const result = validateSignageProjectPayload(
+      { ...payload, surveyorRosterIds: ["8", "08", "8"] },
+      maps,
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.map((issue) => issue.code)).toContain("INVALID_SURVEYOR_ID");
+      expect(result.issues.map((issue) => issue.code)).toContain("DUPLICATE_SURVEYOR");
     }
   });
 

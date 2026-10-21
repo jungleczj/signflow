@@ -32,6 +32,8 @@ export type SourcePage = Readonly<{
 
 export type FetchPageInput = Readonly<{
   cursor?: string;
+  direction?: "asc" | "desc";
+  since?: string;
   limit: number;
   signal: AbortSignal;
 }>;

@@ -7,14 +7,13 @@ import {
 
 export type IngestCommitResult = Readonly<{
   logicalSignals: number;
+  opportunitiesCreated: number;
   quarantined: number;
   replayed: boolean;
 }>;
 
 export interface IngestPorts {
-  commitAtomically(
-    input: PreparedIngestion,
-  ): Promise<IngestCommitResult>;
+  commitAtomically(input: PreparedIngestion): Promise<IngestCommitResult>;
 }
 
 export async function ingestPage(

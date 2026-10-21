@@ -7,6 +7,31 @@ export type ProjectStageKey =
   | "proposal"
   | "handoff";
 
+export function projectDisplayName(project: Readonly<{
+  clientName: string | null | undefined;
+  name: string;
+}>): string {
+  return project.clientName?.trim() || project.name;
+}
+
+const PROJECT_STAGE_KEYS: readonly ProjectStageKey[] = [
+  "details",
+  "survey",
+  "mockups",
+  "proposal",
+  "handoff",
+];
+
+export function projectStageFromValue(value: string | null | undefined): ProjectStageKey {
+  return PROJECT_STAGE_KEYS.includes(value as ProjectStageKey)
+    ? (value as ProjectStageKey)
+    : "details";
+}
+
+export function projectStageHref(projectId: string, stage: ProjectStageKey): string {
+  return `/projects/${encodeURIComponent(projectId)}?stage=${stage}`;
+}
+
 export type ProjectWorkspaceView = Readonly<{
   project: Readonly<{
     id: string;
@@ -26,11 +51,39 @@ export type ProjectWorkspaceView = Readonly<{
   }>[];
 }>;
 
+export type ProjectMapView = Readonly<{
+  id: string;
+  label: string;
+  type: string;
+  assetHash: string | null;
+}>;
+
+export type ProjectMapSurface =
+  | Readonly<{ kind: "GOOGLE" }>
+  | Readonly<{ kind: "IMAGE"; src: string; alt: string }>
+  | Readonly<{ kind: "UNAVAILABLE"; reason: string }>;
+
 export type ProjectVisibleStage = Readonly<{
   key: ProjectStageKey;
   label: string;
-  status: "COMPLETE" | "CURRENT" | "UPCOMING";
+  status: "COMPLETE" | "CURRENT" | "UPCOMING" | "NEEDS_ATTENTION";
 }>;
+
+export type ProjectArtifactStatus = Readonly<{
+  surveyReady: boolean;
+  mockupReady: boolean;
+}>;
+
+export function projectArtifactStatus(input: Readonly<{
+  hasSurveyPhoto: boolean;
+  hasSiteConditions: boolean;
+  hasAcceptedRenderedConcept: boolean;
+}>): ProjectArtifactStatus {
+  return {
+    surveyReady: input.hasSurveyPhoto && input.hasSiteConditions,
+    mockupReady: input.hasAcceptedRenderedConcept,
+  };
+}
 
 const MILESTONE_ORDER: readonly ProjectMilestone[] = [
   "details_complete",
@@ -52,6 +105,7 @@ const BASE_STAGES = [
 
 export function projectVisibleStages(
   workspace: ProjectWorkspaceView,
+  artifacts: ProjectArtifactStatus | null = null,
 ): readonly ProjectVisibleStage[] {
   const currentIndex = MILESTONE_ORDER.indexOf(
     workspace.project.currentMilestone,
@@ -60,12 +114,51 @@ export function projectVisibleStages(
     currentIndex >= MILESTONE_ORDER.indexOf("agreement_executed")
       ? [
           ...BASE_STAGES,
-          { key: "handoff", label: "Handoff", completion: "handoff_released" } as const,
+          {
+            key: "handoff",
+            label: "Handoff",
+            completion: "handoff_released",
+          } as const,
         ]
       : BASE_STAGES;
 
   return visible.map((stage) => {
     const completionIndex = MILESTONE_ORDER.indexOf(stage.completion);
+    if (stage.key === "survey" && artifacts) {
+      if (artifacts.surveyReady) {
+        return { key: stage.key, label: stage.label, status: "COMPLETE" };
+      }
+      return {
+        key: stage.key,
+        label: stage.label,
+        status:
+          currentIndex >= MILESTONE_ORDER.indexOf("survey_complete")
+            ? "NEEDS_ATTENTION"
+            : "CURRENT",
+      };
+    }
+    if (stage.key === "mockups" && artifacts) {
+      if (artifacts.mockupReady) {
+        return { key: stage.key, label: stage.label, status: "COMPLETE" };
+      }
+      return {
+        key: stage.key,
+        label: stage.label,
+        status:
+          currentIndex >= MILESTONE_ORDER.indexOf("concept_selected")
+            ? "NEEDS_ATTENTION"
+            : artifacts.surveyReady
+              ? "CURRENT"
+              : "UPCOMING",
+      };
+    }
+    if (
+      stage.key === "proposal" &&
+      currentIndex >= MILESTONE_ORDER.indexOf("concept_selected") &&
+      currentIndex < MILESTONE_ORDER.indexOf("agreement_executed")
+    ) {
+      return { key: stage.key, label: stage.label, status: "CURRENT" };
+    }
     return {
       key: stage.key,
       label: stage.label,
@@ -128,4 +221,19 @@ export function projectMapPlacements(
         y: placement.y,
       })),
   );
+}
+
+export function projectMapSurface(
+  projectId: string,
+  map: ProjectMapView,
+): ProjectMapSurface {
+  if (map.type === "SATELLITE") return { kind: "GOOGLE" };
+  if (!/^[0-9a-f]{64}$/.test(map.assetHash ?? "")) {
+    return { kind: "UNAVAILABLE", reason: "Map asset unavailable" };
+  }
+  return {
+    kind: "IMAGE",
+    src: `/api/projects/${encodeURIComponent(projectId)}/maps/${encodeURIComponent(map.id)}/asset`,
+    alt: map.label,
+  };
 }

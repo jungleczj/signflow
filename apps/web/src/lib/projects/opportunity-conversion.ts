@@ -5,7 +5,10 @@ import type {
   ProjectCreationInput,
 } from "./project-client";
 
-const CONVERSION_VERSION = "v1";
+// v2 excludes per-request trace metadata from the server-side command hash.
+// Changing the intent namespace lets conversions created under the legacy hash
+// reach the origin-link replay path instead of colliding with their v1 key.
+const CONVERSION_VERSION = "v2";
 
 export function opportunityConversionKey(
   opportunity: Pick<OpportunityRecord, "organizationId" | "id">,

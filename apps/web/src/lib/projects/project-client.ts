@@ -20,6 +20,12 @@ export type ProjectCreationClientResult = Readonly<{
   traceId: string | null;
 }>;
 
+export type ProjectMapAssetUploadResult = Readonly<{
+  assetHash: string;
+  replayed: boolean;
+  traceId: string | null;
+}>;
+
 export type ProjectCreationClient = (
   input: ProjectCreationInput,
   idempotencyKey: string,
@@ -65,9 +71,7 @@ export async function submitProjectCreation(
   fetcher: FetchProject = fetch,
 ): Promise<ProjectCreationClientResult> {
   if (
-    input.maps.some(
-      (map) => map.type !== "SATELLITE" && map.assetHash === null,
-    )
+    input.maps.some((map) => map.type !== "SATELLITE" && map.assetHash === null)
   ) {
     throw new ProjectCreationError("MAP_ASSET_UPLOAD_REQUIRED", null, 0);
   }
@@ -103,7 +107,55 @@ export async function submitProjectCreation(
   };
 }
 
+export async function uploadProjectMapAsset(
+  file: File,
+  fetcher: FetchProject = fetch,
+): Promise<ProjectMapAssetUploadResult> {
+  const form = new FormData();
+  form.set("file", file);
+  const response = await fetcher("/api/projects/map-assets", {
+    method: "POST",
+    credentials: "same-origin",
+    body: form,
+  });
+  const body = (await response.json()) as {
+    assetHash?: unknown;
+    replayed?: unknown;
+    traceId?: unknown;
+    code?: unknown;
+  };
+  const traceId =
+    response.headers.get("x-trace-id") ??
+    (typeof body.traceId === "string" ? body.traceId : null);
+  if (
+    !response.ok ||
+    typeof body.assetHash !== "string" ||
+    !/^[0-9a-f]{64}$/.test(body.assetHash)
+  ) {
+    throw new ProjectMapAssetUploadError(
+      typeof body.code === "string" ? body.code : "MAP_ASSET_UPLOAD_FAILED",
+      traceId,
+      response.status,
+    );
+  }
+  return {
+    assetHash: body.assetHash,
+    replayed: body.replayed === true,
+    traceId,
+  };
+}
+
 export class ProjectCreationError extends Error {
+  constructor(
+    readonly code: string,
+    readonly traceId: string | null,
+    readonly status: number,
+  ) {
+    super(code);
+  }
+}
+
+export class ProjectMapAssetUploadError extends Error {
   constructor(
     readonly code: string,
     readonly traceId: string | null,

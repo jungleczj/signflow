@@ -1,8 +1,21 @@
 # Project Details and Surveyor Roster Implementation Plan
 
+## 2026-10-01 correction — persistent Project Sign placements
+
+- Status: `IN_REVIEW` pending Product Owner acceptance and manual cloud migration execution.
+- `OBSERVED`: the current Project map interaction lets a user choose a map position and drag a Sign pin.
+- `INFERRED`: the previous workspace implementation persisted only `signage.signs`; map coordinates remained in React `createdDrafts`, so refresh removed the pin even though the Sign record survived.
+- `OUR DESIGN`: map-originated Sign creation now saves the Sign and `sign_map_pins` row atomically; moving or placing an existing Sign uses a tenant-scoped, versioned, idempotent upsert. No command deletes another Sign or placement.
+- Historical Signs without a persisted pin are not assigned fabricated coordinates. They remain visible in the map's `Unplaced` list and can be explicitly positioned by the user.
+- Cloud dependency: Product Owner manually reviews and executes `supabase/migrations/20261001101500_project_sign_placement_persistence.sql`; agents do not execute cloud DDL/DML.
+- Verification contract: focused client/HTTP/port tests, schema/migration composition tests, Project detail E2E for refresh persistence, multiple Sign visibility, keyboard/pointer move persistence, TypeScript, lint, database validation, and production build.
+- Current-diff evidence (2026-10-01): Web Vitest `328 passed / 2 skipped`; focused Sign unit tests `43 passed`; Project detail Playwright `16 passed`; Sign schema/migration and related database static tests `35 passed`; TypeScript, scoped ESLint, migration validation, workspace verification, and Next production build all exit `0`.
+- Real authenticated read evidence: Project `7` reopens with both previously created Signs (`monument`, `test`) visible in the map's `Unplaced` list. No cloud mutation was performed during this check.
+- Manual cloud gate: migration SHA-256 is `0c0c2d7ce9b2077cf03cbdcde62b855729d5bd8f740d9c060b1a2d15b1c5e0b3`; after forward apply, run `supabase/tests/project_sign_placement.contract.sql` and then obtain action-time approval before mutating a real Project for browser verification.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the local-only Project Details editor with the supplied long modal and a real tenant-safe database update, while adding the minimum owner/admin-managed Surveyor email roster used by Project assignment.
+**Goal:** Replace the local-only Project Details editor with the supplied long modal and a real tenant-safe database update, reuse the same field hierarchy in the light-mode embedded New Project page, and add the minimum owner/admin-managed Surveyor email roster used by Project assignment.
 
 **Architecture:** New additive Supabase schema files define the organization Surveyor roster, legacy-compatible Project Surveyor links, versioned/idempotent RPCs, audit records, outbox events, RLS, and explicit grants. Next.js handlers authenticate the actor and call typed Supabase ports; the Project UI and Settings consume those handlers and never use a service key or local success override.
 
@@ -21,6 +34,8 @@
 - `supabase/schemas/` remains the database fact source; the migration is generated mechanically from the new schema files.
 - Do not apply migrations or other writes to the cloud Supabase project. A responsible human performs the forward migration.
 - Use the exact supplied modal hierarchy and copy; do not introduce a different palette, typeface, or layout language.
+- Reuse one Project Details form surface for edit and create. Edit renders it in the long dialog; create renders it inline on `/projects/new` in light mode.
+- The Projects header `New Project` entry retains its route but has no leading plus glyph and no text underline.
 - Required UI viewports are `1440×900`, `1280×720`, `768×1024`, `390×844`, and `360×800`, with zero horizontal overflow and zero console errors.
 - Preserve unrelated uncommitted user changes and the frozen landing page.
 
@@ -28,6 +43,9 @@
 
 - `apps/web/app/projects/[projectId]/project-details-model.ts`: pure editor draft, US address parsing, validation, and payload construction.
 - `apps/web/app/projects/[projectId]/project-details-dialog.tsx`: supplied long dialog and its client-side interaction state.
+- `apps/web/app/projects/project-details-fields.tsx`: shared light Project Details field hierarchy for edit and create.
+- `apps/web/app/projects/new/new-project-form.tsx`: embedded New Project composition using the shared field surface.
+- `apps/web/app/projects/project-list.tsx`: plain `New Project` entry without a plus glyph or underline.
 - `apps/web/src/lib/surveyors/surveyor-roster-http.ts`: authenticated roster HTTP policy and parsing.
 - `apps/web/src/lib/surveyors/surveyor-roster-client.ts`: browser calls for roster list/add/status changes.
 - `apps/web/src/lib/surveyors/supabase-surveyor-roster-port.ts`: RPC adapter.
@@ -39,6 +57,7 @@
 - `supabase/schemas/44_project_details_commands.sql`: additive Project Surveyor link and Project detail update command.
 - `supabase/schemas/45_project_details_workspace_projection.sql`: Project Workspace projection replacement for roster-backed Surveyors.
 - `supabase/schemas/46_project_details_grants.sql`: explicit revokes and grants for the new tables/functions.
+- `supabase/schemas/47_project_create_roster_upgrade.sql`: forward replacement of the already-deployed create-Project RPC so New Project persists roster-backed Surveyors.
 - `supabase/tests/project_details_management.contract.sql`: database behavior contract for manual execution after migration.
 - `scripts/db/project-details-schema-contract.test.mjs`: local schema and migration composition contract.
 - `tests/e2e/project-detail-replication.spec.ts`: long modal and persistent interaction flow.
@@ -598,20 +617,23 @@ git add apps/web/src/lib/projects apps/web/app/api/projects/[projectId]/route.ts
 git commit -m "feat: expose project details update command"
 ```
 
-### Task 7: Reproduce the long Project Details dialog with real persistence
+### Task 7: Reproduce the shared Project Details surface for edit and create
 
 **Files:**
 
 - Create: `apps/web/app/projects/[projectId]/project-details-dialog.tsx`
+- Create: `apps/web/app/projects/project-details-fields.tsx`
 - Modify: `apps/web/app/projects/[projectId]/project-overview.tsx`
 - Modify: `apps/web/app/projects/[projectId]/project-workspace.tsx`
+- Modify: `apps/web/app/projects/new/new-project-form.tsx`
+- Modify: `apps/web/app/projects/project-list.tsx`
 - Modify: `apps/web/app/globals.css`
 - Modify: `tests/e2e/project-detail-replication.spec.ts`
 
 **Interfaces:**
 
 - Consumes: Task 1 editor model, Task 3 roster client, Task 6 Project update client, and `onProjectRefresh()`.
-- Produces: screenshot-matched modal, real contacts/Surveyor interactions, address location capture, save/error states, and focus restoration.
+- Produces: screenshot-matched modal, matching light-mode embedded New Project form, real contacts/Surveyor interactions, address location capture, save/create/error states, and focus restoration.
 
 - [ ] **Step 1: Replace the local-draft E2E assertion with a failing persisted-flow assertion**
 
@@ -626,6 +648,8 @@ The test must:
 7. assert the card renders the refreshed server values; and
 8. assert `Local draft` is absent and focus returns to Edit.
 
+Add a create-flow assertion that the Projects header entry reads only `New Project`, opens `/projects/new`, and the inline page exposes the same section order and interactions without dialog semantics.
+
 - [ ] **Step 2: Run the focused E2E test and verify RED**
 
 Run:
@@ -636,9 +660,11 @@ E2E_BASE_URL=http://localhost:3018 pnpm exec playwright test tests/e2e/project-d
 
 Expected: FAIL because the current dialog is local-only and has different fields/copy.
 
-- [ ] **Step 3: Extract and implement `ProjectDetailsDialog`**
+- [ ] **Step 3: Extract the shared fields and implement `ProjectDetailsDialog`**
 
 Keep `project-overview.tsx` responsible for the overview only. The dialog owns draft state, dirty comparison, roster loading, geolocation state, validation focus, idempotency-key rotation after payload changes, and submit state.
+
+`ProjectDetailsFields` owns only the visible field hierarchy and callbacks. It must not fetch, persist, or choose between create and edit commands.
 
 Render exact visible labels:
 
@@ -668,11 +694,15 @@ Add Contact appends a real card with Remove. The first card is Primary. Add Surv
 
 On success close the dialog and call `onProjectRefresh()`. On failure keep the dialog and all inputs open, show the stable failure message and trace ID, and focus the error summary without resetting the form.
 
-- [ ] **Step 6: Match the supplied responsive visual contract**
+- [ ] **Step 6: Recompose the existing New Project route**
+
+Keep the existing real `createProject(command)` boundary, map, and Sign workflow. Replace its separate Project/contact/Surveyor/notes markup with the shared field surface. Render the surface inline inside a light-mode page card (never a dialog), with `Back to Projects`, `New Project`, the supplied helper copy, and bottom `Cancel` / `Create Project` actions. The organization roster replaces the raw Surveyor user ID input.
+
+- [ ] **Step 7: Match the supplied responsive visual contract**
 
 Use the existing Inter font and semantic tokens. Set a viewport-bounded dialog with internal scrolling, the supplied rounded white surface, thin neutral borders, muted helper text, desktop email/phone columns, mobile stacking, and footer actions aligned to the lower right. Add only 100–150ms opacity/transform transitions and disable them under Reduced Motion.
 
-- [ ] **Step 7: Run the Project detail E2E suite and verify GREEN**
+- [ ] **Step 8: Run the Project detail and New Project E2E suites and verify GREEN**
 
 Run:
 
@@ -682,7 +712,7 @@ E2E_BASE_URL=http://localhost:3018 pnpm exec playwright test tests/e2e/project-d
 
 Expected: all Project detail replication tests pass, including existing map multiple-pin and drag behavior.
 
-- [ ] **Step 8: Commit the dialog**
+- [ ] **Step 9: Commit the shared surface**
 
 ```bash
 git add 'apps/web/app/projects/[projectId]' apps/web/app/globals.css tests/e2e/project-detail-replication.spec.ts
@@ -702,19 +732,19 @@ git commit -m "feat: persist project details from replicated dialog"
 
 **Interfaces:**
 
-- Consumes: schema files 43–46 and all preceding application/UI work.
+- Consumes: schema files 43–47 and all preceding application/UI work.
 - Produces: one additive migration, local verification record, five viewport artifacts, and an explicit manual cloud gate.
 
 - [ ] **Step 1: Add and run a failing migration-composition assertion**
 
-Extend `scripts/db/project-details-schema-contract.test.mjs` to call `composeSchemaMigration()` with files 43–46 and assert source markers occur in numeric order. Run it before generating the migration; it must fail while the expected migration file is absent.
+Extend `scripts/db/project-details-schema-contract.test.mjs` to call `composeSchemaMigration()` with files 43–47 and assert source markers occur in numeric order. Run it before generating the migration; it must fail while the expected migration file is absent.
 
 - [ ] **Step 2: Generate, never hand-write, the migration**
 
 Run with a timestamp obtained immediately before execution:
 
 ```bash
-node scripts/db/generate-schema-migration.mjs 20260930110335_project_details_and_surveyor_roster.sql 43_organization_surveyor_roster.sql 44_project_details_commands.sql 45_project_details_workspace_projection.sql 46_project_details_grants.sql
+node scripts/db/generate-schema-migration.mjs 20260930110335_project_details_and_surveyor_roster.sql 43_organization_surveyor_roster.sql 44_project_details_commands.sql 45_project_details_workspace_projection.sql 46_project_details_grants.sql 47_project_create_roster_upgrade.sql
 ```
 
 Review the generated file for exact source markers and absence of `drop`, `truncate`, unconditional bulk update/delete, and database reset commands.
@@ -766,3 +796,58 @@ git commit -m "test: verify project details surveyor workflow"
 ```
 
 Stop at `IN_REVIEW` and request Product Owner review. Do not run a cloud migration, notification, Auth mutation, or any other external write.
+
+## Execution record — 2026-09-30
+
+Status: `IN_REVIEW — LOCAL IMPLEMENTATION AND AUTOMATED EVIDENCE COMPLETE; CLOUD DATABASE GATE OPEN`
+
+### Delivered current-diff behavior
+
+- `OBSERVED`: the supplied long Edit Project hierarchy, copy, white rounded surface, neutral borders, section order, contact card, location action, Project Notes, and lower-right actions are implemented on the real Project route.
+- `OBSERVED`: `/projects/new` is a full embedded page rather than a modal and reuses the same visible Project Details hierarchy in forced light mode. The Projects header entry reads only `New Project`; it has no leading plus and no underline.
+- `INFERRED`: the long editor uses a viewport-bounded dialog, independently scrollable field surface, sticky action footer, Escape close, focus return, validation focus, and Reduced Motion equivalence.
+- `OUR DESIGN`: owner/admin-managed organization Surveyor emails are tenant roster records only. Adding one does not invite, notify, create an Auth user, or grant login. Project create/edit selects active roster records and preserves legacy member assignments as read-only.
+- `OUR DESIGN`: Project Details saves through a versioned/idempotent real PATCH boundary. The command atomically updates client name, US Project Site, contacts, notes, and roster assignments, then reloads the server projection; it never reports a local-only success.
+
+### Current verification evidence
+
+- `npx playwright test tests/e2e/project-detail-replication.spec.ts tests/e2e/project-list-replication.spec.ts tests/e2e/settings-surveyor-roster.spec.ts tests/e2e/g2-project-quality-gates.spec.ts tests/e2e/g2-project-workflows.spec.ts --grep-invert "G2-CLOUD" --workers=1` → exit `0`, `28/28` passed.
+- Direct local Web Vitest → exit `0`, `325` passed and `2` explicit cloud tests skipped.
+- Direct local Web TypeScript and ESLint → exit `0` with no diagnostics or warnings.
+- Direct local `vertical-signage` Vitest → exit `0`, `82/82` passed.
+- `node --test scripts/db/project-details-schema-contract.test.mjs scripts/db/project-schema-contract.test.mjs scripts/db/generate-schema-migration.test.mjs` → exit `0`, `39/39` passed.
+- `node scripts/db/validate-migrations.mjs` and `node scripts/verify-workspace.mjs` → exit `0`.
+- Local Next production build → exit `0`; compilation, type validation, page generation, trace collection, and route manifest completed. Next's internal legacy ESLint adapter logged a missing `eslint-plugin-react-hooks` root symlink from the interrupted offline pnpm repair, while the repository's direct ESLint command independently passed.
+- The pnpm wrappers were not used as passing evidence because their dependency-status hook attempted blocked npm-registry DNS access. The same scripts were run through the already-installed local binaries without downloading or changing dependencies.
+
+### Visual and accessibility artifacts
+
+- `.scratch/project-detail-reference/project-details-editor-1440x900.png`
+- `.scratch/project-detail-reference/project-details-editor-1280x720.png`
+- `.scratch/project-detail-reference/project-details-editor-768x1024.png`
+- `.scratch/project-detail-reference/project-details-editor-390x844.png`
+- `.scratch/project-detail-reference/project-details-editor-360x800.png`
+- Required viewport horizontal overflow: `0/5`; console/page errors: `0/5`.
+- The long field surface scrolls at all five viewports, footer actions remain visible, Escape closes, focus returns to Edit, and Reduced Motion animation duration is `<=0.01ms`.
+
+### Open manual gate
+
+- Owner: Product Owner / database operator.
+- Impact: cloud roster reads/writes and Project Details persistence are unavailable until the reviewed forward migration is applied.
+- Unblock condition: manually review and forward-apply `supabase/migrations/20260930110335_project_details_and_surveyor_roster.sql` to the fixed production project; no reset, rollback, or migration-history fabrication.
+- Next verification: manually run `supabase/tests/project_details_management.contract.sql`, then perform one authenticated owner/admin roster add and one authenticated Project edit while recording only redacted counts/IDs.
+- Local pgTAP status: not run because the local Supabase/Docker socket is unavailable. Static schema, migration composition, RLS/grant, idempotency, audit, and projection contracts passed; this does not replace the behavior contract.
+- Cloud writes performed by the implementation agent: `0`.
+
+## Execution addendum — 2026-10-01 address autocomplete and map placement repair
+
+Status: `IN_REVIEW — LOCAL IMPLEMENTATION VERIFIED; LIVE GOOGLE ACCOUNT GATE OPEN`
+
+- Added authenticated Google Places Autocomplete (New) and Place Details server boundaries with session tokens, minimal field masks, US structured-address validation, attribution, abort/debounce behavior, and manual-entry degradation.
+- Reused the same address combobox in `/projects/new` and the long Edit Project dialog. Selected results persist the existing site fields and latitude/longitude; initial stored values do not trigger provider requests.
+- Replaced the lower-left unplaced list with map-embedded `Position required` markers. Every Sign with a stored placement renders at its saved `mapId/x/y`; missing historical coordinates are not invented.
+- Corrected optimistic placement reconciliation: the new coordinate survives an immediate stale server read and is removed from optimistic state only after exact server confirmation.
+- Fresh verification: focused unit tests `15/15`; full Web Vitest `341` passed + `2` cloud-only skipped; full Project Detail E2E `19/19`; direct TypeScript and ESLint exit `0`. The E2E explicitly returns the old coordinate once after save, proves hover does not change geometry, proves a no-move pointer press performs no write, drags a refreshed historical Sign, and places/reopens a previously unplaced historical Sign.
+- No new database migration is needed. Existing site coordinate and Sign placement schema is reused. Agent cloud writes: `0`.
+- Owner: Product Owner / Google Cloud administrator. Unblock condition: enable Places API (New), apply server-key restrictions and budget/quota alerts, then run one authenticated live New/Edit selection without exposing the key. The provider's free monthly cap is limited and not an unlimited free API.
+- Live probe result: configured key present; Google returned `403 PERMISSION_DENIED` with Places API (New) disabled. This is the current reason every query has zero candidates. The app now reports the configuration fault explicitly; it does not mislabel it as zero matches.

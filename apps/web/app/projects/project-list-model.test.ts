@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   filterAndSortProjects,
+  formatProjectRecency,
+  projectStatusPresentation,
   normalizeProjectListControls,
+  type ProjectListControls,
   type ProjectListItem,
 } from "./project-list-model";
 
@@ -30,6 +33,237 @@ const projects: readonly ProjectListItem[] = [
 ];
 
 describe("Project list controls", () => {
+  it("normalizes every requested status and sort option", () => {
+    for (const stage of [
+      "ALL",
+      "NEEDS_SURVEY",
+      "SURVEY_IN_PROGRESS",
+      "SURVEY_COMPLETE",
+      "IN_DESIGN",
+      "COMPLETED",
+      "DEAL_WON",
+      "DEAL_LOST",
+    ]) {
+      expect(normalizeProjectListControls({ stage }).stage).toBe(stage);
+    }
+    for (const sort of [
+      "newest",
+      "oldest",
+      "recently-updated",
+      "most-stale",
+      "name-asc",
+      "name-desc",
+    ]) {
+      expect(normalizeProjectListControls({ sort }).sort).toBe(sort);
+    }
+  });
+
+  it("sorts creation, update and name orders independently", () => {
+    const sortable = [
+      {
+        ...projects[0],
+        id: "a",
+        name: "Zephyr",
+        createdAt: "2026-09-01T10:00:00.000Z",
+        updatedAt: "2026-09-20T10:00:00.000Z",
+      },
+      {
+        ...projects[1],
+        id: "b",
+        name: "Atlas",
+        createdAt: "2026-09-19T10:00:00.000Z",
+        updatedAt: "2026-09-02T10:00:00.000Z",
+      },
+    ] as const;
+    const ids = (sort: string) =>
+      filterAndSortProjects(sortable, {
+        view: "list",
+        stage: "ALL",
+        sort,
+        query: "",
+      } as ProjectListControls).map((project) => project.id);
+
+    expect(ids("newest")).toEqual(["b", "a"]);
+    expect(ids("oldest")).toEqual(["a", "b"]);
+    expect(ids("recently-updated")).toEqual(["a", "b"]);
+    expect(ids("most-stale")).toEqual(["b", "a"]);
+    expect(ids("name-asc")).toEqual(["b", "a"]);
+    expect(ids("name-desc")).toEqual(["a", "b"]);
+  });
+
+  it("filters the requested project statuses from milestone and deal state", () => {
+    const statusProjects = [
+      { ...projects[0], id: "needs", currentMilestone: "details_complete" },
+      { ...projects[0], id: "progress", currentMilestone: "codes_ready" },
+      { ...projects[0], id: "survey", currentMilestone: "survey_complete" },
+      { ...projects[0], id: "design", currentMilestone: "concept_selected" },
+      { ...projects[0], id: "won", currentMilestone: "agreement_executed" },
+      { ...projects[0], id: "complete", currentMilestone: "handoff_released" },
+      { ...projects[0], id: "lost", dealOutcome: "LOST" },
+    ] as const;
+    const ids = (stage: string) =>
+      filterAndSortProjects(statusProjects, {
+        view: "list",
+        stage,
+        sort: "newest",
+        query: "",
+      } as ProjectListControls).map((project) => project.id);
+
+    expect(ids("NEEDS_SURVEY")).toEqual(["needs"]);
+    expect(ids("SURVEY_IN_PROGRESS")).toEqual(["progress"]);
+    expect(ids("SURVEY_COMPLETE")).toEqual(["survey"]);
+    expect(ids("IN_DESIGN")).toEqual(["design"]);
+    expect(ids("DEAL_WON")).toEqual(["won"]);
+    expect(ids("COMPLETED")).toEqual(["complete"]);
+    expect(ids("DEAL_LOST")).toEqual(["lost"]);
+  });
+
+  it("uses current Survey evidence to update the badge and filter even when the milestone is stale", () => {
+    const fromCurrentEvidence: readonly ProjectListItem[] = [
+      {
+        ...projects[1],
+        id: "complete-from-evidence",
+        surveyStatus: "SURVEY_COMPLETE",
+      },
+      {
+        ...projects[0],
+        id: "reverted-after-measurement-removal",
+        surveyStatus: "SURVEY_IN_PROGRESS",
+      },
+    ];
+    const matching = (stage: string) =>
+      filterAndSortProjects(fromCurrentEvidence, {
+        view: "list",
+        stage,
+        sort: "newest",
+        query: "",
+      }).map((project) => project.id);
+
+    expect(matching("SURVEY_COMPLETE")).toEqual(["complete-from-evidence"]);
+    expect(matching("SURVEY_IN_PROGRESS")).toEqual([
+      "reverted-after-measurement-removal",
+    ]);
+    expect(matching("NEEDS_SURVEY")).toEqual([]);
+    expect(
+      projectStatusPresentation(
+        "details_complete",
+        undefined,
+        "SURVEY_COMPLETE",
+      ),
+    ).toEqual({
+      label: "Survey Complete",
+      tone: "complete",
+    });
+    expect(
+      projectStatusPresentation(
+        "survey_complete",
+        undefined,
+        "SURVEY_IN_PROGRESS",
+      ),
+    ).toEqual({
+      label: "Survey in Progress",
+      tone: "survey",
+    });
+  });
+
+  it("returns unpublished downstream milestones to Survey when current evidence is no longer complete", () => {
+    const changed: readonly ProjectListItem[] = [
+      {
+        ...projects[0],
+        id: "design-stale",
+        currentMilestone: "concept_selected",
+        surveyStatus: "SURVEY_IN_PROGRESS",
+      },
+      {
+        ...projects[0],
+        id: "pricing-stale",
+        currentMilestone: "pricing_frozen",
+        surveyStatus: "NEEDS_SURVEY",
+      },
+      {
+        ...projects[0],
+        id: "published",
+        currentMilestone: "proposal_published",
+        surveyStatus: "NEEDS_SURVEY",
+      },
+    ];
+    const matching = (stage: string) =>
+      filterAndSortProjects(changed, {
+        view: "list",
+        stage,
+        sort: "newest",
+        query: "",
+      }).map((project) => project.id);
+
+    expect(matching("SURVEY_IN_PROGRESS")).toEqual(["design-stale"]);
+    expect(matching("NEEDS_SURVEY")).toEqual(["pricing-stale"]);
+    expect(matching("IN_DESIGN")).toEqual(["published"]);
+    expect(
+      projectStatusPresentation(
+        "concept_selected",
+        undefined,
+        "SURVEY_IN_PROGRESS",
+      ),
+    ).toEqual({ label: "Survey in Progress", tone: "survey" });
+    expect(
+      projectStatusPresentation("pricing_frozen", undefined, "NEEDS_SURVEY"),
+    ).toEqual({ label: "Needs Survey", tone: "survey" });
+    expect(
+      projectStatusPresentation(
+        "proposal_published",
+        undefined,
+        "NEEDS_SURVEY",
+      ),
+    ).toEqual({ label: "Proposal Ready", tone: "proposal" });
+  });
+
+  it("maps milestones to the status language and tones used by both project views", () => {
+    expect(projectStatusPresentation("details_complete")).toEqual({
+      label: "Needs Survey",
+      tone: "survey",
+    });
+    expect(projectStatusPresentation("codes_ready")).toEqual({
+      label: "Survey in Progress",
+      tone: "survey",
+    });
+    expect(projectStatusPresentation("survey_complete")).toEqual({
+      label: "Survey Complete",
+      tone: "complete",
+    });
+    expect(projectStatusPresentation("concept_selected")).toEqual({
+      label: "In Design",
+      tone: "design",
+    });
+    expect(projectStatusPresentation("agreement_executed")).toEqual({
+      label: "Deal Won",
+      tone: "accepted",
+    });
+    expect(projectStatusPresentation("handoff_released")).toEqual({
+      label: "Completed",
+      tone: "handoff",
+    });
+    expect(projectStatusPresentation("concept_selected", "LOST")).toEqual({
+      label: "Deal Lost",
+      tone: "lost",
+    });
+  });
+
+  it("formats deterministic project recency for the card and list surfaces", () => {
+    const now = new Date("2026-09-28T12:00:00.000Z");
+    expect(formatProjectRecency("2026-09-28T11:57:00.000Z", now)).toEqual({
+      label: "3 minutes ago",
+      tone: "recent",
+    });
+    expect(formatProjectRecency("2026-09-23T12:00:00.000Z", now)).toEqual({
+      label: "5 days ago",
+      tone: "stale",
+    });
+    expect(formatProjectRecency("", now)).toEqual({
+      label: "Update time unavailable",
+      tone: "unknown",
+    });
+  });
+
   it("normalizes URL controls and rejects unknown values", () => {
     expect(
       normalizeProjectListControls({

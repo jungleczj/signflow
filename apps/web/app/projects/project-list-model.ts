@@ -3,38 +3,87 @@ export type ProjectListItem = Readonly<{
   clientName: string;
   name: string;
   currentMilestone: string;
+  surveyStatus?: "NEEDS_SURVEY" | "SURVEY_IN_PROGRESS" | "SURVEY_COMPLETE";
   address: string;
   signCount: number;
   mapCount: number;
+  createdAt?: string;
   updatedAt: string;
+  dealOutcome?: "WON" | "LOST" | null;
 }>;
 
 export type ProjectListControls = Readonly<{
   view: "grid" | "list";
   stage: string;
-  sort: "newest" | "oldest";
+  sort:
+    | "newest"
+    | "oldest"
+    | "recently-updated"
+    | "most-stale"
+    | "name-asc"
+    | "name-desc";
   query: string;
+}>;
+
+export type ProjectStatusPresentation = Readonly<{
+  label: string;
+  tone:
+    | "survey"
+    | "complete"
+    | "design"
+    | "proposal"
+    | "accepted"
+    | "handoff"
+    | "lost";
+}>;
+
+export type ProjectRecency = Readonly<{
+  label: string;
+  tone: "recent" | "stale" | "unknown";
 }>;
 
 const STAGES = new Set([
   "ALL",
+  "NEEDS_SURVEY",
+  "SURVEY_IN_PROGRESS",
+  "SURVEY_COMPLETE",
+  "IN_DESIGN",
+  "COMPLETED",
+  "DEAL_WON",
+  "DEAL_LOST",
+  // Preserve old shared URLs while the UI moves to user-facing statuses.
   "details_complete",
+  "codes_ready",
   "survey_complete",
   "concept_selected",
   "agreement_executed",
   "handoff_released",
 ]);
 
-export function normalizeProjectListControls(value: Readonly<{
-  view?: string | null;
-  stage?: string | null;
-  sort?: string | null;
-  query?: string | null;
-}>): ProjectListControls {
+const SORTS = new Set<ProjectListControls["sort"]>([
+  "newest",
+  "oldest",
+  "recently-updated",
+  "most-stale",
+  "name-asc",
+  "name-desc",
+]);
+
+export function normalizeProjectListControls(
+  value: Readonly<{
+    view?: string | null;
+    stage?: string | null;
+    sort?: string | null;
+    query?: string | null;
+  }>,
+): ProjectListControls {
   return {
     view: value.view === "grid" ? "grid" : "list",
     stage: value.stage && STAGES.has(value.stage) ? value.stage : "ALL",
-    sort: value.sort === "oldest" ? "oldest" : "newest",
+    sort:
+      value.sort && SORTS.has(value.sort as ProjectListControls["sort"])
+        ? (value.sort as ProjectListControls["sort"])
+        : "newest",
     query: value.query?.trim() ?? "",
   };
 }
@@ -51,15 +100,166 @@ export function filterAndSortProjects(
         `${item.name} ${item.clientName} ${item.address}`
           .toLocaleLowerCase("en-US")
           .includes(needle);
-      return (
-        matchesQuery &&
-        (controls.stage === "ALL" || item.currentMilestone === controls.stage)
-      );
+      return matchesQuery && matchesProjectStatus(item, controls.stage);
     })
     .sort((left, right) => {
-      const timestamp =
-        Date.parse(left.updatedAt) - Date.parse(right.updatedAt);
-      const direction = controls.sort === "oldest" ? timestamp : -timestamp;
-      return direction || left.id.localeCompare(right.id);
+      if (controls.sort === "name-asc" || controls.sort === "name-desc") {
+        const names = left.name.localeCompare(right.name, "en-US", {
+          sensitivity: "base",
+        });
+        return (
+          (controls.sort === "name-desc" ? -names : names) ||
+          left.id.localeCompare(right.id)
+        );
+      }
+      const useCreatedAt =
+        controls.sort === "newest" || controls.sort === "oldest";
+      const leftTime = safeTimestamp(
+        useCreatedAt ? (left.createdAt ?? left.updatedAt) : left.updatedAt,
+      );
+      const rightTime = safeTimestamp(
+        useCreatedAt ? (right.createdAt ?? right.updatedAt) : right.updatedAt,
+      );
+      const ascending =
+        controls.sort === "oldest" || controls.sort === "most-stale";
+      const timestamp = leftTime - rightTime;
+      return (
+        (ascending ? timestamp : -timestamp) || left.id.localeCompare(right.id)
+      );
     });
+}
+
+function matchesProjectStatus(item: ProjectListItem, status: string): boolean {
+  if (status === "ALL") return true;
+  if (status === "survey_complete") {
+    return projectFilterStatus(item) === "SURVEY_COMPLETE";
+  }
+  if (status === "codes_ready" && item.surveyStatus) {
+    return projectFilterStatus(item) === "SURVEY_IN_PROGRESS";
+  }
+  if (status === item.currentMilestone) return true;
+  return projectFilterStatus(item) === status;
+}
+
+export function projectFilterStatus(item: ProjectListItem): string {
+  if (item.dealOutcome === "LOST") return "DEAL_LOST";
+  if (item.currentMilestone === "handoff_released") return "COMPLETED";
+  if (
+    item.dealOutcome === "WON" ||
+    item.currentMilestone === "agreement_executed"
+  ) {
+    return "DEAL_WON";
+  }
+  if (
+    item.surveyStatus &&
+    item.surveyStatus !== "SURVEY_COMPLETE" &&
+    isUnpublishedDownstreamMilestone(item.currentMilestone)
+  ) {
+    return item.surveyStatus;
+  }
+  if (
+    item.currentMilestone === "concept_selected" ||
+    item.currentMilestone === "pricing_frozen" ||
+    item.currentMilestone === "proposal_published"
+  ) {
+    return "IN_DESIGN";
+  }
+  if (item.surveyStatus) return item.surveyStatus;
+  if (item.currentMilestone === "survey_complete") return "SURVEY_COMPLETE";
+  if (item.currentMilestone === "codes_ready") return "SURVEY_IN_PROGRESS";
+  return "NEEDS_SURVEY";
+}
+
+function safeTimestamp(value: string): number {
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+export function projectStatusPresentation(
+  milestone: string,
+  dealOutcome?: ProjectListItem["dealOutcome"],
+  surveyStatus?: ProjectListItem["surveyStatus"],
+): ProjectStatusPresentation {
+  if (dealOutcome === "LOST") {
+    return { label: "Deal Lost", tone: "lost" };
+  }
+  if (milestone === "handoff_released") {
+    return { label: "Completed", tone: "handoff" };
+  }
+  if (dealOutcome === "WON" || milestone === "agreement_executed") {
+    return { label: "Deal Won", tone: "accepted" };
+  }
+  if (
+    surveyStatus &&
+    surveyStatus !== "SURVEY_COMPLETE" &&
+    isUnpublishedDownstreamMilestone(milestone)
+  ) {
+    return surveyStatus === "NEEDS_SURVEY"
+      ? { label: "Needs Survey", tone: "survey" }
+      : { label: "Survey in Progress", tone: "survey" };
+  }
+  if (milestone === "proposal_published" || milestone === "pricing_frozen") {
+    return { label: "Proposal Ready", tone: "proposal" };
+  }
+  if (milestone === "concept_selected") {
+    return { label: "In Design", tone: "design" };
+  }
+  if (surveyStatus === "SURVEY_COMPLETE") {
+    return { label: "Survey Complete", tone: "complete" };
+  }
+  if (surveyStatus === "SURVEY_IN_PROGRESS") {
+    return { label: "Survey in Progress", tone: "survey" };
+  }
+  if (surveyStatus === "NEEDS_SURVEY") {
+    return { label: "Needs Survey", tone: "survey" };
+  }
+  if (milestone === "survey_complete") {
+    return { label: "Survey Complete", tone: "complete" };
+  }
+  if (milestone === "codes_ready") {
+    return { label: "Survey in Progress", tone: "survey" };
+  }
+  return { label: "Needs Survey", tone: "survey" };
+}
+
+function isUnpublishedDownstreamMilestone(milestone: string): boolean {
+  return milestone === "concept_selected" || milestone === "pricing_frozen";
+}
+
+export function formatProjectRecency(
+  updatedAt: string,
+  now = new Date(),
+): ProjectRecency {
+  const updated = Date.parse(updatedAt);
+  if (!Number.isFinite(updated)) {
+    return { label: "Update time unavailable", tone: "unknown" };
+  }
+  const elapsedMs = Math.max(0, now.getTime() - updated);
+  const minutes = Math.floor(elapsedMs / 60_000);
+  const hours = Math.floor(elapsedMs / 3_600_000);
+  const days = Math.floor(elapsedMs / 86_400_000);
+  const tone = elapsedMs < 4 * 86_400_000 ? "recent" : "stale";
+
+  if (minutes < 1) return { label: "Just now", tone };
+  if (minutes < 60) {
+    return { label: `${minutes} minute${minutes === 1 ? "" : "s"} ago`, tone };
+  }
+  if (hours < 24) {
+    return { label: `${hours} hour${hours === 1 ? "" : "s"} ago`, tone };
+  }
+  if (days < 30) {
+    return { label: `${days} day${days === 1 ? "" : "s"} ago`, tone };
+  }
+  return {
+    label: new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year:
+        now.getUTCFullYear() === new Date(updated).getUTCFullYear()
+          ? undefined
+          : "numeric",
+      timeZone: "UTC",
+    }).format(new Date(updated)),
+    tone: "stale",
+  };
 }

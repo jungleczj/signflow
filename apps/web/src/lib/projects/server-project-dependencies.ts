@@ -4,6 +4,60 @@ import {
   type SupabaseProjectClientLike,
 } from "./supabase-project-port";
 import { createServerSupabaseClient } from "../supabase/server";
+import {
+  PROJECT_MAP_ASSET_BUCKET,
+  projectMapAssetObjectPath,
+  type ProjectMapAssetHttpDependencies,
+} from "./project-map-assets";
+import {
+  PROJECT_ASSET_BUCKET,
+  type ProjectAssetHttpDependencies,
+} from "./project-assets";
+import {
+  createSupabaseMockupPort,
+  type SupabaseMockupClientLike,
+} from "./supabase-mockup-port";
+import type { MockupHttpDependencies } from "./mockup-http";
+import { projectAssetObjectPath } from "./project-assets";
+import type { ProjectAssetReadDependencies } from "./project-asset-read";
+import type { RenderAssetUploadDependencies } from "./render-asset-upload";
+import { imageCleanupCapability } from "./image-cleanup-provider";
+import { runFluxFillCleanup } from "./image-cleanup-provider";
+import type { CleanupJobDependencies } from "./cleanup-job";
+import { createServerSecretSupabaseClient } from "../supabase/server-secret";
+import { verifyProtectedPixels } from "./protected-region-qa";
+import { createCleanupSessionPort } from "./cleanup-session-port";
+import type { CleanupSessionHttpDependencies } from "./cleanup-session-http";
+import {
+  cleanupEvaluationScope,
+  cleanupEvaluationApplies,
+} from "./cleanup-evaluation";
+
+export async function createCleanupSessionServerDependencies(): Promise<CleanupSessionHttpDependencies> {
+  const supabase = await createServerSupabaseClient();
+  return {
+    ...createIdentityDependencies(supabase),
+    ...createCleanupSessionPort(
+      supabase as unknown as SupabaseMockupClientLike,
+    ),
+    writesApproved: (context) =>
+      process.env.CLEANUP_EDITOR_ACCEPTED === "1" ||
+      Boolean(
+        context &&
+          cleanupEvaluationApplies(
+            cleanupEvaluationScope(process.env),
+            context,
+          ),
+      ),
+    capability: (_operation) => {
+      if (!process.env.GEMINI_API_KEY)
+        return { available: false, code: "AI_CREDENTIAL_MISSING" };
+      if (process.env.CLEANUP_WORKER_ENABLED !== "1")
+        return { available: false, code: "CLEANUP_WORKER_UNAVAILABLE" };
+      return { available: true, code: "AVAILABLE" };
+    },
+  };
+}
 
 export async function createProjectServerDependencies(): Promise<ProjectHttpDependencies> {
   const supabase = await createServerSupabaseClient();
@@ -34,4 +88,269 @@ export async function createProjectServerDependencies(): Promise<ProjectHttpDepe
       };
     },
   };
+}
+
+export async function createProjectMapAssetServerDependencies(): Promise<ProjectMapAssetHttpDependencies> {
+  const supabase = await createServerSupabaseClient();
+  const projectPort = createSupabaseProjectPort(
+    supabase as unknown as SupabaseProjectClientLike,
+  );
+  const identity = {
+    async verifiedActorUserId() {
+      const { data, error } = await supabase.auth.getClaims();
+      if (error) return null;
+      return typeof data?.claims?.sub === "string" ? data.claims.sub : null;
+    },
+    async findActiveMembership(actorUserId: string) {
+      const { data, error } = await supabase
+        .from("active_memberships")
+        .select("organization_id, user_id, role, status")
+        .eq("user_id", actorUserId)
+        .eq("status", "active")
+        .limit(1)
+        .maybeSingle();
+      if (error || !data) return null;
+      return {
+        organizationId: String(data.organization_id),
+        actorUserId: String(data.user_id),
+        role: String(data.role),
+      };
+    },
+  };
+  return {
+    ...identity,
+    async storeMapAsset(input) {
+      const bucket = supabase.storage.from(PROJECT_MAP_ASSET_BUCKET);
+      const { error } = await bucket.upload(input.objectPath, input.bytes, {
+        cacheControl: "31536000",
+        contentType: input.contentType,
+        upsert: false,
+      });
+      if (!error) return "CREATED";
+      if (!isStorageConflict(error)) throw error;
+      const verification = await bucket.createSignedUrl(input.objectPath, 30);
+      if (verification.error || !verification.data?.signedUrl) throw error;
+      return "REPLAYED";
+    },
+    loadProjectWorkspace(actorUserId, projectId) {
+      return projectPort.loadProject(actorUserId, projectId);
+    },
+    async createSignedMapAssetUrl(input) {
+      const objectPath = projectMapAssetObjectPath(
+        input.organizationId,
+        input.assetHash,
+      );
+      const { data, error } = await supabase.storage
+        .from(PROJECT_MAP_ASSET_BUCKET)
+        .createSignedUrl(objectPath, input.expiresIn);
+      if (error || !data?.signedUrl) {
+        throw error ?? new Error("PROJECT_MAP_ASSET_SIGN_FAILED");
+      }
+      return data.signedUrl;
+    },
+  };
+}
+
+export async function createProjectAssetServerDependencies(): Promise<ProjectAssetHttpDependencies> {
+  const supabase = await createServerSupabaseClient();
+  const port = createSupabaseMockupPort(
+    supabase as unknown as SupabaseMockupClientLike,
+  );
+  const identity = createIdentityDependencies(supabase);
+  return {
+    ...identity,
+    recordAsset: port.recordAsset,
+    async storeAsset(input) {
+      const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
+      const { error } = await bucket.upload(input.objectPath, input.bytes, {
+        cacheControl: "31536000",
+        contentType: input.contentType,
+        upsert: false,
+      });
+      if (!error) return "CREATED";
+      if (!isStorageConflict(error)) throw error;
+      const verification = await bucket.createSignedUrl(input.objectPath, 30);
+      if (verification.error || !verification.data?.signedUrl) throw error;
+      return "REPLAYED";
+    },
+  };
+}
+
+export async function createMockupServerDependencies(): Promise<MockupHttpDependencies> {
+  const supabase = await createServerSupabaseClient();
+  return {
+    ...createIdentityDependencies(supabase),
+    imageCleanupCapability: () => imageCleanupCapability(process.env),
+    port: createSupabaseMockupPort(
+      supabase as unknown as SupabaseMockupClientLike,
+    ),
+  };
+}
+
+export async function createProjectAssetReadServerDependencies(): Promise<ProjectAssetReadDependencies> {
+  const supabase = await createServerSupabaseClient();
+  const port = createSupabaseMockupPort(
+    supabase as unknown as SupabaseMockupClientLike,
+  );
+  return {
+    ...createIdentityDependencies(supabase),
+    loadWorkspace: port.loadWorkspace,
+    async isSurveyPhotoAssetReadable(projectId, assetHash) {
+      const { data, error } = await supabase.rpc("project_asset_readable", {
+        p_project_id: projectId,
+        p_asset_hash: assetHash,
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async createSignedUrl(input) {
+      const objectPath = projectAssetObjectPath(
+        input.organizationId,
+        input.assetHash,
+      );
+      const { data, error } = await supabase.storage
+        .from(PROJECT_ASSET_BUCKET)
+        .createSignedUrl(objectPath, input.expiresIn);
+      if (error || !data?.signedUrl) {
+        throw error ?? new Error("PROJECT_ASSET_SIGN_FAILED");
+      }
+      return data.signedUrl;
+    },
+  };
+}
+
+export async function createRenderAssetServerDependencies(): Promise<RenderAssetUploadDependencies> {
+  const supabase = await createServerSupabaseClient();
+  const port = createSupabaseMockupPort(
+    supabase as unknown as SupabaseMockupClientLike,
+  );
+  return {
+    ...createIdentityDependencies(supabase),
+    applyCommand: port.applyCommand,
+    async storeAsset(input) {
+      const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
+      const { error } = await bucket.upload(input.objectPath, input.bytes, {
+        cacheControl: "31536000",
+        contentType: input.contentType,
+        upsert: false,
+      });
+      if (!error) return "CREATED";
+      if (!isStorageConflict(error)) throw error;
+      const verification = await bucket.createSignedUrl(input.objectPath, 30);
+      if (verification.error || !verification.data?.signedUrl) throw error;
+      return "REPLAYED";
+    },
+  };
+}
+
+export async function createCleanupJobServerDependencies(): Promise<CleanupJobDependencies> {
+  const supabase = await createServerSupabaseClient();
+  const secretSupabase = createServerSecretSupabaseClient();
+  const port = createSupabaseMockupPort(
+    supabase as unknown as SupabaseMockupClientLike,
+  );
+  return {
+    ...createIdentityDependencies(supabase),
+    capability: () => imageCleanupCapability(process.env),
+    loadWorkspace: port.loadWorkspace,
+    requestCleanup: port.applyCommand,
+    async loadPhotoBytes(input) {
+      const objectPath = projectAssetObjectPath(
+        input.organizationId,
+        input.assetHash,
+      );
+      const { data, error } = await supabase.storage
+        .from(PROJECT_ASSET_BUCKET)
+        .download(objectPath);
+      if (error || !data)
+        throw error ?? new Error("CLEANUP_PHOTO_DOWNLOAD_FAILED");
+      return new Uint8Array(await data.arrayBuffer());
+    },
+    async executeProvider(input) {
+      const apiKey = process.env.BFL_API_KEY?.trim();
+      if (!apiKey) throw new Error("AI_CREDENTIAL_MISSING");
+      return runFluxFillCleanup({
+        apiKey,
+        imageBytes: input.imageBytes,
+        maskBytes: input.maskBytes,
+      });
+    },
+    async verifyOutput(input) {
+      const result = await verifyProtectedPixels({
+        source: input.sourceBytes,
+        output: input.outputBytes,
+        removeMask: input.maskBytes,
+      });
+      return result.accepted;
+    },
+    async hashBytes(bytes) {
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        Uint8Array.from(bytes).buffer,
+      );
+      return Array.from(new Uint8Array(digest), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
+    },
+    async storeResult(input) {
+      const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
+      const { error } = await bucket.upload(input.objectPath, input.bytes, {
+        cacheControl: "31536000",
+        contentType: input.contentType,
+        upsert: false,
+      });
+      if (!error) return "CREATED";
+      if (!isStorageConflict(error)) throw error;
+      const verification = await bucket.createSignedUrl(input.objectPath, 30);
+      if (verification.error || !verification.data?.signedUrl) throw error;
+      return "REPLAYED";
+    },
+    async completeCleanup(input) {
+      const { error } = await secretSupabase.rpc("complete_mockup_cleanup", {
+        p_cleanup_version_id: input.cleanupVersionId,
+        p_status: input.status,
+        p_clean_plate_hash: input.cleanPlateHash,
+        p_clean_plate_object_name: input.objectPath,
+        p_trace_id: input.traceId,
+      });
+      if (error) throw error;
+    },
+  };
+}
+
+function createIdentityDependencies(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+) {
+  return {
+    async verifiedActorUserId() {
+      const { data, error } = await supabase.auth.getClaims();
+      if (error) return null;
+      return typeof data?.claims?.sub === "string" ? data.claims.sub : null;
+    },
+    async findActiveMembership(actorUserId: string) {
+      const { data, error } = await supabase
+        .from("active_memberships")
+        .select("organization_id, user_id, role, status")
+        .eq("user_id", actorUserId)
+        .eq("status", "active")
+        .limit(1)
+        .maybeSingle();
+      if (error || !data) return null;
+      return {
+        organizationId: String(data.organization_id),
+        actorUserId: String(data.user_id),
+        role: String(data.role),
+      };
+    },
+  };
+}
+
+function isStorageConflict(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const candidate = error as { statusCode?: unknown; message?: unknown };
+  return (
+    String(candidate.statusCode ?? "") === "409" ||
+    (typeof candidate.message === "string" &&
+      /already exists|duplicate/i.test(candidate.message))
+  );
 }

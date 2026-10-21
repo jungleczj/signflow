@@ -4,7 +4,7 @@
 **版本：** 1.2  
 **日期：** 2026-08-30  
 **适用：** SignFlow Web/PWA、客户 Proposal Page、外部 Survey  
-**方向：** Vuely 工作流视觉与轻动效 + Linear/Stripe Dashboard 的克制专业感
+**方向：** Vuely 登录态产品视觉与轻动效为第一基准；Linear/Stripe 仅补充 Vuely 未覆盖的可用性细节，不形成另一套可见风格
 
 ## 1. 证据边界
 
@@ -13,6 +13,13 @@
 - **OUR DESIGN / 我们的设计：** 本文件的精确 token、组件状态、断点、动画曲线、Opportunity/Client Page 扩展和验收阈值。它不是 Vuely 像素级复制。
 
 禁止复制 Vuely logo、名称、插画、缩略图、文案、专有模板和源代码。可借鉴的是工作流层级、信息密度、交互节奏和成熟 SaaS 模式。
+
+### SignFlow 品牌标记
+
+- 2026-09-07 产品负责人选定 `A-06`：圆角上横带、中央负空间与向右下方延伸的流线形标记。
+- 唯一几何事实源为 `apps/web/public/brand/signflow-mark.svg`；落地页发布副本和 Next.js app icon 必须与其字节一致。
+- 所有公开页与登录态页面继续使用小写 `signflow` wordmark；不得在单页重新描摹标记、改用近似字形或维护第二份几何。
+- 标记默认单色并继承所在界面的前景色；不得添加渐变、阴影、描边、3D 或大面积品牌色填充。
 
 ### 1.1 Public marketing landing page 决策
 
@@ -27,7 +34,7 @@
 
 1. **一眼可工作。** 首屏优先展示当前对象、下一动作、阻塞原因和关键业务数值，不用营销化装饰占空间。
 2. **图像是主角，参数是护栏。** Survey/Mockup/Proposal 让照片和结果占主要面积，结构化参数持续可见但不抢焦点。
-3. **专业而不冰冷。** 延续 Vuely 的暖灰、白卡、黑 CTA 和圆润控件，用 Linear 的精确层级与 Stripe 的表单清晰度提升可信感。
+3. **专业而不冰冷。** 延续 Vuely 的暖灰、白卡、黑 CTA 和圆润控件；仅在 Vuely 证据未覆盖处采用 Linear 的精确层级与 Stripe 的表单清晰度，任何补充都不得改变 Vuely 的整体观感。
 4. **运动解释状态。** 动效只表达出现、消失、层级、保存、进度和空间关系，不做装饰性漂浮或弹跳。
 5. **正确性可见。** `VISUAL_ONLY`、草稿已过期、计算需重跑、额度将尽、不可变版本、权限不足必须在动作附近展示。
 6. **桌面高密度，移动单任务。** 内部工作台以 1280px 桌面优先；外部 Survey 以手机单列、拇指可达和弱网恢复优先。
@@ -48,27 +55,27 @@
 
 ### 4.1 Color — Light
 
-| Token | Value | 用途 |
-|---|---|---|
-| `--canvas` | `#F5F5F4` | 应用主背景，接近 Vuely 暖灰 |
-| `--sidebar` | `#EDECEB` | 桌面 sidebar |
-| `--surface` | `#FFFFFF` | 卡片、表单、dialog |
-| `--surface-subtle` | `#FAFAF9` | 次级区、table header |
-| `--surface-selected` | `#DFDDD9` | sidebar/list 当前项 |
-| `--surface-hover` | `#E9E7E4` | 暖灰 hover |
-| `--text-primary` | `#0A0A0A` | 主文本 |
-| `--text-secondary` | `#6B6864` | 说明文本 |
-| `--text-tertiary` | `#8F8B86` | placeholder/metadata |
-| `--border` | `#D6D3D1` | 默认边界 |
-| `--border-subtle` | `#E7E5E4` | 卡片分隔 |
-| `--action-primary` | `#171717` | 主按钮 |
-| `--action-primary-hover` | `#292524` | 主按钮 hover |
-| `--focus` | `#6D5CE7` | 自有品牌 focus/selection；不可替代黑 CTA |
-| `--info` | `#5277E8` | 信息 |
-| `--success` | `#16845B` | 成功/批准 |
-| `--warning` | `#B76A00` | 警告/预算/视觉-only |
-| `--danger` | `#C83C3C` | 失败/危险操作 |
-| `--ai-accent` | `#7759E8` | AI 业务动作的小范围标识，不表示模型 |
+| Token                    | Value     | 用途                                     |
+| ------------------------ | --------- | ---------------------------------------- |
+| `--canvas`               | `#F5F5F4` | 应用主背景，接近 Vuely 暖灰              |
+| `--sidebar`              | `#EDECEB` | 桌面 sidebar                             |
+| `--surface`              | `#FFFFFF` | 卡片、表单、dialog                       |
+| `--surface-subtle`       | `#FAFAF9` | 次级区、table header                     |
+| `--surface-selected`     | `#DFDDD9` | sidebar/list 当前项                      |
+| `--surface-hover`        | `#E9E7E4` | 暖灰 hover                               |
+| `--text-primary`         | `#0A0A0A` | 主文本                                   |
+| `--text-secondary`       | `#6B6864` | 说明文本                                 |
+| `--text-tertiary`        | `#8F8B86` | placeholder/metadata                     |
+| `--border`               | `#D6D3D1` | 默认边界                                 |
+| `--border-subtle`        | `#E7E5E4` | 卡片分隔                                 |
+| `--action-primary`       | `#171717` | 主按钮                                   |
+| `--action-primary-hover` | `#292524` | 主按钮 hover                             |
+| `--focus`                | `#6D5CE7` | 自有品牌 focus/selection；不可替代黑 CTA |
+| `--info`                 | `#5277E8` | 信息                                     |
+| `--success`              | `#16845B` | 成功/批准                                |
+| `--warning`              | `#B76A00` | 警告/预算/视觉-only                      |
+| `--danger`               | `#C83C3C` | 失败/危险操作                            |
+| `--ai-accent`            | `#7759E8` | AI 业务动作的小范围标识，不表示模型      |
 
 深色模式不是简单反色：`canvas #111110`、`sidebar #181716`、`surface #1D1C1B`、`selected #2B2927`、`text-primary #FAFAF9`、`border #34312F`。客户 Proposal Page 默认使用组织模板的浅色主题；不继承内部用户 dark mode。
 
@@ -157,20 +164,20 @@
 
 - Dashboard/Library 使用 12-column grid；列表页可切 Card/Table。
 - 表单/Settings 使用 `page tabs → section cards → field groups`。
-- Workspace 使用 `local nav/stepper + central canvas/form + inspector`。
+- Workspace 使用 `4+1 dynamic stage nav + central canvas/form + contextual panels`；八个领域检查点只作为阶段内 milestone/blocker，不平铺为一级导航。
 - 客户页面去除内部 sidebar，只保留品牌 header、内容、sticky decision bar。
 
 ## 7. 核心组件规范
 
 ### 7.1 Button
 
-| Variant | 用途 | 高度 |
-|---|---|---:|
-| Primary | 页面唯一主动作 | 40；compact 36 |
-| Secondary | 同级低风险动作 | 40/36 |
-| Ghost | nav、toolbar、icon | 32/36 |
-| Destructive | 删除/撤销/作废 | 40 |
-| Link | 低层级跳转 | line-height 20 |
+| Variant     | 用途               |           高度 |
+| ----------- | ------------------ | -------------: |
+| Primary     | 页面唯一主动作     | 40；compact 36 |
+| Secondary   | 同级低风险动作     |          40/36 |
+| Ghost       | nav、toolbar、icon |          32/36 |
+| Destructive | 删除/撤销/作废     |             40 |
+| Link        | 低层级跳转         | line-height 20 |
 
 - label 使用动词+对象：`Create project`、`Generate mockup`、`Publish proposal`。
 - loading 保持按钮宽度，spinner 14px；禁止同时弹全页 loader。
@@ -243,8 +250,9 @@
 - Page header 右侧固定 `New Project`，任何筛选/空态都保留。
 - toolbar：search、stage、assignee、sort、grid/list；与 Vuely Projects 形态靠近。
 - skeleton 使用真实 card 轮廓；empty state 分 `No projects yet` 与 `No results for filters`。
-- Project workspace 顶部显示 project identity、stage、accuracy、proposal state；下方 stepper：Details → Codes → Survey → Concepts → Pricing → Proposal → Bilateral Signatures/Handoff。
-- stepper 每步有 `complete/current/blocked/available`，blocked 可点击查看 checklist；状态不靠圆点颜色独自表达。
+- Project workspace 顶部显示 project identity、stage、accuracy、proposal state；下方采用 `Details → Survey → Mockups → Proposal` 四个常驻阶段，双方签署形成 `ExecutedAgreement` 后动态加入 `Handoff`。
+- `Details` 内含 Codes，`Mockups` 内含 Concepts，`Proposal` 内含 Pricing/Quote/Proposal/Bilateral Signatures；领域层继续保留八个独立 milestone、版本和不可变量，见 [CR-008](../../project-management/change-requests/CR-008-four-plus-one-project-navigation.md)。
+- 阶段导航每项有 `complete/current/blocked/available`，blocked 可点击查看 checklist；状态不靠圆点颜色独自表达。Tablet/Mobile 改为当前阶段 + 可展开列表，不横向压缩四到五项。
 
 ### 8.4 New Project
 
@@ -318,15 +326,15 @@
 
 ### 9.2 Tokens
 
-| Token | Duration | Easing | 用途 |
-|---|---:|---|---|
-| `motion-instant` | 80ms | `linear` | pressed、checkbox |
-| `motion-fast` | 100ms | `cubic-bezier(.32,.72,0,1)` | nav hover、sidebar、tool buttons；贴近 Vuely |
-| `motion-standard` | 150ms | `cubic-bezier(.4,0,.2,1)` | controls、tabs、popover；贴近 Vuely |
-| `motion-enter` | 180ms | `cubic-bezier(.16,1,.3,1)` | dialog/sheet enter |
-| `motion-exit` | 120ms | `cubic-bezier(.4,0,1,1)` | overlay exit |
-| `motion-content` | 200ms | `cubic-bezier(.16,1,.3,1)` | candidate crossfade、panel swap |
-| `motion-layout` | 240ms | `cubic-bezier(.32,.72,0,1)` | inspector/step expansion，上限 |
+| Token             | Duration | Easing                      | 用途                                         |
+| ----------------- | -------: | --------------------------- | -------------------------------------------- |
+| `motion-instant`  |     80ms | `linear`                    | pressed、checkbox                            |
+| `motion-fast`     |    100ms | `cubic-bezier(.32,.72,0,1)` | nav hover、sidebar、tool buttons；贴近 Vuely |
+| `motion-standard` |    150ms | `cubic-bezier(.4,0,.2,1)`   | controls、tabs、popover；贴近 Vuely          |
+| `motion-enter`    |    180ms | `cubic-bezier(.16,1,.3,1)`  | dialog/sheet enter                           |
+| `motion-exit`     |    120ms | `cubic-bezier(.4,0,1,1)`    | overlay exit                                 |
+| `motion-content`  |    200ms | `cubic-bezier(.16,1,.3,1)`  | candidate crossfade、panel swap              |
+| `motion-layout`   |    240ms | `cubic-bezier(.32,.72,0,1)` | inspector/step expansion，上限               |
 
 ### 9.3 组件动效
 
@@ -403,16 +411,16 @@ apps/web/src/features/
 
 ## 14. Z-index 与 overlay
 
-| Layer | z-index |
-|---|---:|
-| base/content | 0 |
-| sticky header/stepper | 20 |
-| canvas controls | 30 |
-| dropdown/popover | 50 |
-| sheet/backdrop | 60 |
-| dialog/backdrop | 70 |
-| toast | 80 |
-| critical system banner | 90 |
+| Layer                  | z-index |
+| ---------------------- | ------: |
+| base/content           |       0 |
+| sticky header/stepper  |      20 |
+| canvas controls        |      30 |
+| dropdown/popover       |      50 |
+| sheet/backdrop         |      60 |
+| dialog/backdrop        |      70 |
+| toast                  |      80 |
+| critical system banner |      90 |
 
 禁止使用任意 `9999`。Feedback pill 为 40，不得覆盖 dialog、mobile CTA 或关键 canvas control。
 

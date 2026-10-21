@@ -2,134 +2,215 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   createManualProjectIntentKey,
   manualProjectInput,
   ProjectCreationError,
+  ProjectMapAssetUploadError,
   submitProjectCreation,
+  uploadProjectMapAsset,
   type ProjectCapabilityInput,
 } from "../../../src/lib/projects/project-client";
 import { ApplicationShell } from "../../application-shell";
 import {
+  ensureStartingSign,
   SignMapEditor,
   type DraftMap,
   type DraftSign,
-} from "./sign-map-editor";
-
-type ContactDraft = Readonly<{
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-}>;
+} from "../sign-map-editor";
+import type { ProjectMapLocation } from "../project-map-model";
+import type { WorkspaceAccess } from "../../../src/lib/auth/workspace-access";
+import type { AccountIdentity } from "../../../src/lib/auth/account-presentation";
+import { projectCreationFailureMessage } from "./project-creation-feedback";
+import { ProjectDetailsFields } from "../project-details-fields";
+import {
+  parseUsProjectAddress,
+  projectDetailsUpdateInput,
+  validateProjectDetailsDraft,
+  type ProjectDetailsDraft,
+  type ProjectDetailsValidationErrors,
+} from "../[projectId]/project-details-model";
+import { loadSurveyorRoster } from "../../../src/lib/surveyors/surveyor-roster-client";
+import type { SurveyorRosterEntry } from "../../../src/lib/surveyors/surveyor-roster-http";
 
 const initialMaps: readonly DraftMap[] = [
-  { id: "satellite", label: "Satellite map", type: "SATELLITE", imageUrl: null },
-];
-const initialSigns: readonly DraftSign[] = [
   {
-    id: "sign-a",
-    name: "Monument sign",
-    color: "#E8752B",
-    shape: "MONUMENT",
-    border: true,
-    pinLabel: "A",
-    placements: { satellite: { x: 0.42, y: 0.58 } },
+    id: "satellite",
+    label: "Satellite map",
+    type: "SATELLITE",
+    imageUrl: null,
+    file: null,
+    assetHash: null,
   },
 ];
+const initialSigns: readonly DraftSign[] = [];
 
-export function NewProjectForm({ preview }: Readonly<{ preview: boolean }>) {
+const initialDetails: ProjectDetailsDraft = {
+  clientName: "",
+  address: "",
+  latitude: null,
+  longitude: null,
+  contacts: [
+    {
+      key: "new-project-primary-contact",
+      id: null,
+      name: "",
+      email: "",
+      phone: "",
+    },
+  ],
+  surveyorRosterIds: [],
+  notes: "",
+};
+
+export function NewProjectForm({
+  access,
+  accountIdentity,
+}: Readonly<{
+  access: WorkspaceAccess;
+  accountIdentity: AccountIdentity | null;
+}>) {
+  const [resolvedAccess, setResolvedAccess] = useState(access);
+  const preview =
+    resolvedAccess === "PUBLIC" || resolvedAccess === "SIGNED_IN_NO_WORKSPACE";
   const router = useRouter();
   const idempotencyKey = useRef(createManualProjectIntentKey());
   const [maps, setMaps] = useState(initialMaps);
   const [signs, setSigns] = useState(initialSigns);
-  const [addressFound, setAddressFound] = useState(true);
-  const [additionalContacts, setAdditionalContacts] = useState<readonly ContactDraft[]>([]);
+  const [details, setDetails] = useState<ProjectDetailsDraft>(initialDetails);
+  const [detailsErrors, setDetailsErrors] =
+    useState<ProjectDetailsValidationErrors>({});
+  const [roster, setRoster] = useState<readonly SurveyorRosterEntry[]>([]);
+  const [rosterState, setRosterState] = useState<"LOADING" | "READY" | "ERROR">(
+    "LOADING",
+  );
   const [state, setState] = useState<
-    "IDLE" | "SUBMITTING" | "ERROR" | "PREVIEW" | "VALIDATION"
+    "IDLE" | "SUBMITTING" | "ERROR" | "VALIDATION"
   >("IDLE");
   const [traceId, setTraceId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const parsedAddress = useMemo(
+    () => parseUsProjectAddress(details.address),
+    [details.address],
+  );
+  const location = useMemo<ProjectMapLocation>(
+    () => ({
+      addressLine1: parsedAddress?.addressLine1 ?? "",
+      city: parsedAddress?.city ?? "",
+      region: parsedAddress?.region ?? "",
+      postalCode: parsedAddress?.postalCode ?? "",
+      countryCode: "US",
+      latitude: details.latitude,
+      longitude: details.longitude,
+    }),
+    [details.latitude, details.longitude, parsedAddress],
+  );
+
+  useEffect(() => {
+    if (preview) {
+      setRosterState("READY");
+      return;
+    }
+    setRosterState("LOADING");
+    void loadSurveyorRoster()
+      .then((entries) => {
+        setRoster(entries);
+        setRosterState("READY");
+      })
+      .catch(() => setRosterState("ERROR"));
+  }, [preview]);
+
+  useEffect(() => {
+    if (!parsedAddress) return;
+    setSigns((current) => {
+      const next = ensureStartingSign(
+        current,
+        "satellite",
+        () => `sign-${crypto.randomUUID()}`,
+      );
+      if (next !== current)
+        idempotencyKey.current = createManualProjectIntentKey();
+      return next;
+    });
+  }, [parsedAddress]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const invalid = event.currentTarget.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
-      ":invalid",
-    );
-    if (invalid) {
-      setState("VALIDATION");
-      invalid.focus();
+    const form = event.currentTarget;
+    if (preview) {
+      router.push(
+        resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
+          ? "/onboarding?next=%2Fprojects%2Fnew"
+          : "/login?next=%2Fprojects%2Fnew",
+      );
       return;
     }
-    if (preview) {
-      setState("PREVIEW");
+    const validation = validateProjectDetailsDraft(details);
+    if (Object.keys(validation).length > 0) {
+      setDetailsErrors(validation);
+      setState("VALIDATION");
+      requestAnimationFrame(() => {
+        form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+      });
       return;
     }
     setState("SUBMITTING");
     setErrorMessage(null);
-    const form = new FormData(event.currentTarget);
-    const primaryName = String(form.get("primaryName") ?? "").trim();
-    const contacts = [
-      ...(primaryName
-        ? [{
-            name: primaryName,
-            email: optional(String(form.get("primaryEmail") ?? "")),
-            phone: optional(String(form.get("primaryPhone") ?? "")),
-            role: "PRIMARY" as const,
-          }]
-        : []),
-      ...additionalContacts
-        .filter((contact) => contact.name.trim())
-        .map((contact) => ({
-          name: contact.name.trim(),
-          email: optional(contact.email),
-          phone: optional(contact.phone),
-          role: "ADDITIONAL" as const,
-        })),
-    ];
-    const surveyor = optional(String(form.get("surveyorUserId") ?? ""));
-    const capability: ProjectCapabilityInput = {
-      client: { name: String(form.get("clientName") ?? "") },
-      project: {
-        name: String(form.get("projectName") ?? ""),
-        notes: String(form.get("notes") ?? ""),
-      },
-      site: {
-        addressLine1: String(form.get("addressLine1") ?? ""),
-        city: String(form.get("city") ?? ""),
-        region: String(form.get("region") ?? ""),
-        postalCode: String(form.get("postalCode") ?? ""),
-        countryCode: "US",
-        latitude: addressFound ? 30.242 : null,
-        longitude: addressFound ? -97.727 : null,
-      },
-      contacts,
-      maps: maps.map((map) => ({
-        clientMapId: map.id,
-        type: map.type,
-        label: map.label,
-        assetHash: null,
-      })),
-      verticalPayload: {
-        surveyorUserIds: surveyor ? [surveyor] : [],
-        signs: signs.map((sign) => ({
-          clientSignId: sign.id,
-          name: sign.name,
-          color: sign.color,
-          pinShape: sign.shape,
-          border: sign.border,
-          pinLabel: sign.pinLabel,
-          placements: Object.entries(sign.placements).map(([clientMapId, point]) => ({
-            clientMapId,
-            x: point.x,
-            y: point.y,
-          })),
-        })),
-      },
-    };
     try {
+      const projectDetails = projectDetailsUpdateInput(details, 1);
+      const persistedMaps = await Promise.all(
+        maps.map(async (map): Promise<DraftMap> => {
+          if (map.type === "SATELLITE" || map.assetHash) return map;
+          if (!map.file) {
+            throw new ProjectMapAssetUploadError(
+              "MAP_ASSET_FILE_REQUIRED",
+              null,
+              0,
+            );
+          }
+          const uploaded = await uploadProjectMapAsset(map.file);
+          return { ...map, assetHash: uploaded.assetHash };
+        }),
+      );
+      setMaps(persistedMaps);
+      const capability: ProjectCapabilityInput = {
+        client: { name: projectDetails.clientName },
+        project: {
+          name: `${projectDetails.clientName}'s Project`,
+          notes: projectDetails.notes,
+        },
+        site: projectDetails.site,
+        contacts: projectDetails.contacts.map(
+          ({ id: _id, ...contact }) => contact,
+        ),
+        maps: persistedMaps.map((map) => ({
+          clientMapId: map.id,
+          type: map.type,
+          label: map.label,
+          assetHash: map.assetHash,
+        })),
+        verticalPayload: {
+          surveyorUserIds: [],
+          surveyorRosterIds: projectDetails.surveyorRosterIds,
+          signs: signs.map((sign) => ({
+            clientSignId: sign.id,
+            name: sign.name,
+            color: sign.color,
+            pinShape: sign.shape,
+            border: sign.border,
+            pinLabel: sign.pinLabel,
+            placements: Object.entries(sign.placements).map(
+              ([clientMapId, point]) => ({
+                clientMapId,
+                x: point.x,
+                y: point.y,
+              }),
+            ),
+          })),
+        },
+      };
       const result = await submitProjectCreation(
         manualProjectInput(capability),
         idempotencyKey.current,
@@ -139,11 +220,31 @@ export function NewProjectForm({ preview }: Readonly<{ preview: boolean }>) {
     } catch (error) {
       if (error instanceof ProjectCreationError) {
         setTraceId(error.traceId);
-        if (error.code === "MAP_ASSET_UPLOAD_REQUIRED") {
+        if (error.status === 401) {
+          setResolvedAccess("PUBLIC");
           setErrorMessage(
-            "Imported maps remain local until private asset upload is available. Remove the imported map to create this Project now.",
+            "Project was not saved. Sign in, then retry with the entries still shown here.",
+          );
+        } else if (error.status === 403) {
+          setResolvedAccess("SIGNED_IN_NO_WORKSPACE");
+          setErrorMessage(
+            "Project was not saved. Create or join a workspace, then retry with the entries still shown here.",
+          );
+        } else {
+          setErrorMessage(
+            projectCreationFailureMessage(error.code, error.traceId),
           );
         }
+      }
+      if (error instanceof ProjectMapAssetUploadError) {
+        setTraceId(error.traceId);
+        if (error.status === 401) setResolvedAccess("PUBLIC");
+        if (error.status === 403) setResolvedAccess("SIGNED_IN_NO_WORKSPACE");
+        setErrorMessage(
+          error.status === 403
+            ? "The imported map was not saved. Create or join a workspace, then retry with the form still shown here."
+            : `The imported map could not be saved (${error.code}). Your form and selected image are still here.`,
+        );
       }
       setState("ERROR");
     }
@@ -152,91 +253,112 @@ export function NewProjectForm({ preview }: Readonly<{ preview: boolean }>) {
   return (
     <ApplicationShell
       active="projects"
-      organizationName={preview ? "Northstar Signs" : "SignFlow"}
+      organizationName="SignFlow"
       organizationRole={preview ? "read only" : "member"}
       breadcrumb={["Projects", "New project"]}
-      preview={preview}
+      access={resolvedAccess}
+      accountIdentity={accountIdentity}
+      signInNext="/projects/new"
+      forceLight
     >
       <main className="project-page new-project-page">
-        <Link className="back-link" href="/projects">← Back to projects</Link>
+        <Link className="back-link" href="/projects">
+          ← Back to Projects
+        </Link>
         <header className="project-form-title">
-          <h1>New project</h1>
-          <p>Set up the Project, then mark each Sign directly in its site context.</p>
+          <h1>New Project</h1>
+          <p>
+            Create a new project to start capturing site surveys and generating
+            mockups.
+          </p>
         </header>
-        <form className="new-project-form" noValidate onSubmit={(event) => void submit(event)}>
-          <section className="project-card" aria-labelledby="project-details-title">
-            <div className="project-card-heading"><div><h2 id="project-details-title">Project details</h2><p>Required fields marked *</p></div></div>
-            <div className="project-form-grid">
-              <label>Client name *<input name="clientName" required defaultValue="Northstar Dental Group" /></label>
-              <label>Project name *<input name="projectName" required defaultValue="Riverside monument & channel letters" /></label>
-              <label className="full-field">Project address *<span className="address-control"><input name="addressLine1" required defaultValue="1840 Riverside Drive" /><button className="button secondary" type="button" onClick={() => setAddressFound(true)}>Find address</button></span><small>Search by street or business name, or enter the address manually.</small></label>
-              <label>City *<input name="city" required defaultValue="Austin" /></label>
-              <label>State *<select name="region" defaultValue="TX"><option value="TX">TX</option></select></label>
-              <label>ZIP *<input name="postalCode" required inputMode="numeric" defaultValue="78741" /></label>
-            </div>
-          </section>
-
-          {addressFound ? (
-            <SignMapEditor maps={maps} signs={signs} onMapsChange={setMaps} onSignsChange={setSigns} />
-          ) : null}
-
-          <section className="project-card" aria-labelledby="contacts-title">
-            <div className="project-card-heading"><div><h2 id="contacts-title">Primary contact</h2><p>Who should receive Project updates?</p></div></div>
-            <div className="project-form-grid three-fields">
-              <label>Name<input name="primaryName" defaultValue="Avery Morgan" /></label>
-              <label>Email<input name="primaryEmail" type="email" defaultValue="avery@example.com" /></label>
-              <label>Phone<input name="primaryPhone" type="tel" defaultValue="512-555-0184" /></label>
-            </div>
-          </section>
-
-          <section className="project-card" aria-labelledby="additional-contacts-title">
-            <div className="project-card-heading"><div><h2 id="additional-contacts-title">Additional contacts</h2><p>Optional collaborators and approvers.</p></div><button className="button secondary" type="button" onClick={() => setAdditionalContacts([...additionalContacts, { id: crypto.randomUUID(), name: "", email: "", phone: "" }])}>Add contact</button></div>
-            {additionalContacts.length ? (
-              <div className="repeat-list">
-                {additionalContacts.map((contact) => (
-                  <div className="project-form-grid contact-row" key={contact.id}>
-                    <label>Name<input value={contact.name} onChange={(event) => setAdditionalContacts(updateContact(additionalContacts, contact.id, "name", event.target.value))} /></label>
-                    <label>Email<input type="email" value={contact.email} onChange={(event) => setAdditionalContacts(updateContact(additionalContacts, contact.id, "email", event.target.value))} /></label>
-                    <label>Phone<input type="tel" value={contact.phone} onChange={(event) => setAdditionalContacts(updateContact(additionalContacts, contact.id, "phone", event.target.value))} /></label>
-                    <button className="text-button danger-text" type="button" onClick={() => setAdditionalContacts(additionalContacts.filter((item) => item.id !== contact.id))}>Remove</button>
-                  </div>
-                ))}
+        <form
+          className="new-project-form"
+          noValidate
+          onSubmit={(event) => void submit(event)}
+        >
+          <section
+            className="project-card new-project-details-card"
+            aria-labelledby="project-details-title"
+          >
+            <div className="project-card-heading">
+              <div>
+                <h2 id="project-details-title">Project Details</h2>
               </div>
-            ) : <p className="section-empty-copy">No additional contacts.</p>}
+            </div>
+            <ProjectDetailsFields
+              idPrefix="new-project"
+              draft={details}
+              errors={detailsErrors}
+              roster={roster}
+              rosterState={rosterState}
+              disabled={state === "SUBMITTING"}
+              afterAddress={
+                parsedAddress ? (
+                  <SignMapEditor
+                    maps={maps}
+                    signs={signs}
+                    onMapsChange={(next) => {
+                      setMaps(next);
+                      idempotencyKey.current = createManualProjectIntentKey();
+                    }}
+                    onSignsChange={(next) => {
+                      setSigns(next);
+                      idempotencyKey.current = createManualProjectIntentKey();
+                    }}
+                    satelliteLocation={location}
+                  />
+                ) : null
+              }
+              onChange={(next) => {
+                setDetails(next);
+                setDetailsErrors({});
+                idempotencyKey.current = createManualProjectIntentKey();
+              }}
+            />
           </section>
 
-          <section className="project-card" aria-labelledby="surveyor-title">
-            <div className="project-card-heading"><div><h2 id="surveyor-title">Surveyors</h2><p>Assign an active organization member now or later.</p></div></div>
-            <div className="project-form-grid"><label>Surveyor user ID<input name="surveyorUserId" placeholder="Optional UUID" /></label></div>
-          </section>
-
-          <section className="project-card" aria-labelledby="notes-title">
-            <div className="project-card-heading"><div><h2 id="notes-title">Project notes</h2><p>Optional internal context.</p></div></div>
-            <label className="textarea-field"><span className="sr-only">Project notes</span><textarea name="notes" rows={5} defaultValue="Replace the monument face and coordinate channel letters with the tenant opening." /></label>
-          </section>
-
-          {state === "PREVIEW" ? <p className="form-message" role="status">Preview only — not saved.</p> : null}
-          {state === "VALIDATION" ? <p className="form-message error" role="alert">Complete the required Project fields. Focus moved to the first field that needs attention.</p> : null}
-          {state === "ERROR" ? <p className="form-message error" role="alert">{errorMessage ?? `Project was not created. Your entries are still here. Trace ${traceId ?? "unavailable"}.`}</p> : null}
+          {state === "VALIDATION" ? (
+            <p className="form-message error" role="alert">
+              Complete the required Project fields. Focus moved to the first
+              field that needs attention.
+            </p>
+          ) : null}
+          {state === "ERROR" ? (
+            <p className="form-message error" role="alert">
+              {errorMessage ??
+                `Project was not created. Your entries are still here. Trace ${traceId ?? "unavailable"}.`}
+            </p>
+          ) : null}
           <div className="project-form-actions">
-            <Link className="button secondary" href="/projects">Cancel</Link>
-            <button className="button primary" type="submit" disabled={state === "SUBMITTING"}>{state === "SUBMITTING" ? "Creating…" : "Create Project"}</button>
+            <Link className="button secondary" href="/projects">
+              Cancel
+            </Link>
+            {preview ? (
+              <Link
+                className="button primary"
+                href={
+                  resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
+                    ? "/onboarding?next=%2Fprojects%2Fnew"
+                    : "/login?next=%2Fprojects%2Fnew"
+                }
+              >
+                {resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
+                  ? "Create workspace to save"
+                  : "Sign in to create"}
+              </Link>
+            ) : (
+              <button
+                className="button primary"
+                type="submit"
+                disabled={state === "SUBMITTING"}
+              >
+                {state === "SUBMITTING" ? "Creating…" : "Create Project"}
+              </button>
+            )}
           </div>
         </form>
       </main>
     </ApplicationShell>
   );
-}
-
-function optional(value: string): string | null {
-  return value.trim() || null;
-}
-
-function updateContact(
-  contacts: readonly ContactDraft[],
-  id: string,
-  field: "name" | "email" | "phone",
-  value: string,
-): readonly ContactDraft[] {
-  return contacts.map((contact) => contact.id === id ? { ...contact, [field]: value } : contact);
 }

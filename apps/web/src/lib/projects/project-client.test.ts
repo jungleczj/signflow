@@ -4,6 +4,7 @@ import {
   createManualProjectIntentKey,
   crmImportedProjectInput,
   manualProjectInput,
+  uploadProjectMapAsset,
   submitProjectCreation,
   type ProjectCapabilityInput,
 } from "./project-client";
@@ -107,13 +108,11 @@ describe("Project creation client", () => {
         "manual-intent-02",
         fetcher,
       ),
-    ).rejects.toMatchObject(
-      {
-        code: "OPPORTUNITY_NOT_CONFIRMED",
-        traceId: "trace-reject",
-        status: 409,
-      },
-    );
+    ).rejects.toMatchObject({
+      code: "OPPORTUNITY_NOT_CONFIRMED",
+      traceId: "trace-reject",
+      status: 409,
+    });
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
@@ -136,5 +135,32 @@ describe("Project creation client", () => {
       submitProjectCreation(input, "manual-intent-03", fetcher),
     ).rejects.toMatchObject({ code: "MAP_ASSET_UPLOAD_REQUIRED", status: 0 });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("uploads a selected real map file before Project creation", async () => {
+    const fetcher = vi.fn<
+      (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+    >(async () =>
+      Response.json(
+        { assetHash: "a".repeat(64), replayed: false, traceId: "trace-upload" },
+        { status: 201, headers: { "x-trace-id": "trace-upload" } },
+      ),
+    );
+    const file = new File(["actual image bytes"], "floor-plan.png", {
+      type: "image/png",
+    });
+
+    await expect(uploadProjectMapAsset(file, fetcher)).resolves.toEqual({
+      assetHash: "a".repeat(64),
+      replayed: false,
+      traceId: "trace-upload",
+    });
+    expect(fetcher).toHaveBeenCalledOnce();
+    const [url, init] = fetcher.mock.calls[0] ?? [];
+    expect(url).toBe("/api/projects/map-assets");
+    expect(init?.method).toBe("POST");
+    expect(init?.credentials).toBe("same-origin");
+    expect(init?.body).toBeInstanceOf(FormData);
+    expect((init?.body as FormData).get("file")).toBe(file);
   });
 });

@@ -5,11 +5,12 @@ import {
 
 export type SignageProjectPayload = Readonly<{
   surveyorUserIds: readonly string[];
+  surveyorRosterIds: readonly string[];
   signs: readonly Readonly<{
     clientSignId: string;
     name: string;
     color: string;
-    pinShape: "MONUMENT" | "WALL" | "PYLON";
+    pinShape: "MONUMENT" | "WALL" | "PYLON" | "DIAMOND";
     border: boolean;
     pinLabel: string;
     placements: readonly Readonly<{
@@ -43,11 +44,12 @@ export type SignageProjectValidationIssue = Readonly<{
 
 export type NormalizedSignageProjectRows = Readonly<{
   surveyors: readonly Readonly<{ userId: string }>[];
+  rosterSurveyors: readonly Readonly<{ rosterId: string }>[];
   signs: readonly Readonly<{
     clientSignId: string;
     name: string;
     color: string;
-    pinShape: "MONUMENT" | "WALL" | "PYLON";
+    pinShape: "MONUMENT" | "WALL" | "PYLON" | "DIAMOND";
     border: boolean;
     pinLabel: string;
   }>[];
@@ -73,7 +75,12 @@ export type SignageProjectValidationResult =
 type InputMap = Readonly<{ clientMapId: string }>;
 type PinShape = SignageProjectPayload["signs"][number]["pinShape"];
 
-const PIN_SHAPES = new Set<PinShape>(["MONUMENT", "WALL", "PYLON"]);
+const PIN_SHAPES = new Set<PinShape>([
+  "MONUMENT",
+  "WALL",
+  "PYLON",
+  "DIAMOND",
+]);
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 export const signageProjectRegistration = {
@@ -122,9 +129,16 @@ export function validateSignageProjectPayload(
       issues: [{ code: "INVALID_STRUCTURE", path: "surveyorUserIds" }],
     };
   }
+  if (value.surveyorRosterIds !== undefined && !Array.isArray(value.surveyorRosterIds)) {
+    return {
+      ok: false,
+      issues: [{ code: "INVALID_STRUCTURE", path: "surveyorRosterIds" }],
+    };
+  }
 
   const issues: SignageProjectValidationIssue[] = [];
   const surveyors: Array<NormalizedSignageProjectRows["surveyors"][number]> = [];
+  const rosterSurveyors: Array<NormalizedSignageProjectRows["rosterSurveyors"][number]> = [];
   const signs: Array<NormalizedSignageProjectRows["signs"][number]> = [];
   const placements: Array<
     NormalizedSignageProjectRows["placements"][number]
@@ -134,6 +148,7 @@ export function validateSignageProjectPayload(
   );
   const knownSignIds = new Set<string>();
   const knownSurveyorIds = new Set<string>();
+  const knownRosterSurveyorIds = new Set<string>();
 
   value.surveyorUserIds.forEach((candidate, surveyorIndex) => {
     const userId = normalizedText(candidate);
@@ -145,6 +160,19 @@ export function validateSignageProjectPayload(
     } else {
       knownSurveyorIds.add(userId);
       surveyors.push({ userId });
+    }
+  });
+
+  (value.surveyorRosterIds ?? []).forEach((candidate, surveyorIndex) => {
+    const rosterId = normalizedText(candidate);
+    const path = `surveyorRosterIds[${surveyorIndex}]`;
+    if (!/^[1-9]\d*$/.test(rosterId)) {
+      issues.push({ code: "INVALID_SURVEYOR_ID", path });
+    } else if (knownRosterSurveyorIds.has(rosterId)) {
+      issues.push({ code: "DUPLICATE_SURVEYOR", path });
+    } else {
+      knownRosterSurveyorIds.add(rosterId);
+      rosterSurveyors.push({ rosterId });
     }
   });
 
@@ -257,6 +285,7 @@ export function validateSignageProjectPayload(
 
   const normalizedPayload: SignageProjectPayload = {
     surveyorUserIds: surveyors.map((surveyor) => surveyor.userId),
+    surveyorRosterIds: rosterSurveyors.map((surveyor) => surveyor.rosterId),
     signs: signs.map((sign) => ({
       ...sign,
       placements: placements
@@ -268,7 +297,7 @@ export function validateSignageProjectPayload(
   return {
     ok: true,
     payload: normalizedPayload,
-    rows: { surveyors, signs, placements },
+    rows: { surveyors, rosterSurveyors, signs, placements },
   };
 }
 

@@ -1,27 +1,203 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { ApplicationShell } from "../application-shell";
+import type { WorkspaceAccess } from "../../src/lib/auth/workspace-access";
+import type { AccountIdentity } from "../../src/lib/auth/account-presentation";
 import {
-  filterAndSortOpportunities,
-  opportunities,
-  type OpportunityRecord,
-} from "./opportunity-data";
+  convertConfirmedOpportunity,
+  OpportunityConversionError,
+} from "../../src/lib/projects/opportunity-conversion";
+import {
+  ProjectCreationError,
+  submitProjectCreation,
+} from "../../src/lib/projects/project-client";
+import {
+  confirmOpportunityForProject,
+  OpportunityProjectReviewError,
+} from "../../src/lib/opportunities/opportunity-project-confirmation";
+
+import { filterAndSortOpportunities } from "./opportunity-data";
+import { opportunitiesToCsv } from "./opportunity-export";
+import { OpportunityMap } from "./google-opportunity-map";
+import type { OpportunityPage } from "./load-all-pages";
+import type { PublicOpportunityPage } from "./load-public-opportunities";
+import {
+  classifyOpportunityAccessResponse,
+} from "./preview-data";
+import {
+  completeSourceSync,
+  type SourceSyncBatch,
+} from "./complete-source-sync";
+import type {
+  OpportunityRecord,
+  SourceHealthApiRow,
+} from "../../src/lib/opportunities/read-model";
 import {
   opportunityUrl,
   readOpportunityUrlState,
   type OpportunityUrlState,
 } from "./url-state";
+import { opportunityApiErrorDetail } from "./opportunity-api-error";
 
-export function OpportunityWorkspace() {
+export function OpportunityWorkspace({
+  access,
+  accountIdentity,
+}: Readonly<{ access: WorkspaceAccess; accountIdentity: AccountIdentity | null }>) {
+  const [resolvedAccess, setResolvedAccess] = useState(access);
+  const preview =
+    resolvedAccess === "PUBLIC" ||
+    resolvedAccess === "SIGNED_IN_NO_WORKSPACE";
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlState = readOpportunityUrlState(searchParams);
   const stateRef = useRef(urlState);
   const pendingUrlRef = useRef<string | null>(null);
+  const publicPageCursors = useRef<Map<number, string | null>>(
+    new Map([[1, null]]),
+  );
+  const organizationPageCursors = useRef<
+    Map<number, OpportunityPage["nextCursor"]>
+  >(new Map([[1, null]]));
   const [state, setState] = useState(urlState);
+  const [opportunities, setOpportunities] = useState<
+    readonly OpportunityRecord[]
+  >([]);
+  const [sourceHealth, setSourceHealth] = useState<
+    readonly SourceHealthApiRow[]
+  >([]);
+  const [organizationRole, setOrganizationRole] = useState(
+    preview ? "read only" : "member",
+  );
+  const [loadState, setLoadState] = useState<
+    | "LOADING"
+    | "PUBLIC_LOADING"
+    | "PUBLIC_READY"
+    | "PUBLIC_DEGRADED"
+    | "READY"
+    | "EMPTY"
+    | "SOURCE_DISABLED"
+    | "SOURCE_DEGRADED"
+    | "PREVIEW"
+    | "PERMISSION_DENIED"
+    | "ERROR"
+  >(preview ? "PUBLIC_LOADING" : "LOADING");
+  const [traceId, setTraceId] = useState<string | null>(null);
+  const [apiErrorDetail, setApiErrorDetail] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [publicTotalCount, setPublicTotalCount] = useState(0);
+
+  const update = useCallback((patch: Partial<OpportunityUrlState>) => {
+    const next = { ...stateRef.current, ...patch };
+    const nextUrl = opportunityUrl(next);
+    stateRef.current = next;
+    pendingUrlRef.current = nextUrl;
+    setState(next);
+    router.replace(nextUrl, { scroll: false });
+  }, [router]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      if (preview) {
+        setLoadState("PUBLIC_LOADING");
+        try {
+          const cursor = publicPageCursors.current.get(state.page);
+          if (state.page > 1 && cursor === undefined) {
+            update({ page: 1, selected: undefined });
+            return;
+          }
+          const query = new URLSearchParams({ limit: "20" });
+          if (cursor) query.set("cursor", cursor);
+          const response = await fetch(
+            `/api/public-opportunities?${query}`,
+            { cache: "no-store", signal: controller.signal },
+          );
+          const body = (await response.json()) as PublicOpportunityPage;
+          setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
+          if (!response.ok || !Array.isArray(body.items)) {
+            throw new Error("PUBLIC_OPPORTUNITY_PAGE_REQUEST_FAILED");
+          }
+          if (controller.signal.aborted) return;
+          setOpportunities(body.items);
+          setPublicTotalCount(body.totalCount ?? body.items.length);
+          setHasNextPage(Boolean(body.nextCursor));
+          if (body.nextCursor) {
+            publicPageCursors.current.set(state.page + 1, body.nextCursor);
+          }
+          setOrganizationRole("read only");
+          setLoadState(
+            body.degradedSources.length ? "PUBLIC_DEGRADED" : "PUBLIC_READY",
+          );
+        } catch {
+          if (controller.signal.aborted) return;
+          setOpportunities([]);
+          setOrganizationRole("read only");
+          setLoadState("ERROR");
+        }
+        return;
+      }
+      setLoadState("LOADING");
+      try {
+        const cursor = organizationPageCursors.current.get(state.page);
+        if (state.page > 1 && cursor === undefined) {
+          update({ page: 1, selected: undefined });
+          return;
+        }
+        const query = new URLSearchParams({
+          limit: "50",
+          revision: String(refreshKey),
+        });
+        if (cursor) {
+          query.set("afterCreatedAt", cursor.createdAt);
+          query.set("afterId", cursor.id);
+        }
+        const response = await fetch(`/api/opportunities?${query}`, {
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        const body = (await response.json()) as OpportunityApiResponse;
+        setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
+        setApiErrorDetail(response.ok ? null : opportunityApiErrorDetail(body));
+        const accessState = classifyOpportunityAccessResponse(response.status, body.code);
+        if (accessState) throw new OpportunityPageAccessError(accessState);
+        if (!response.ok || !Array.isArray(body.items)) {
+          throw new Error("OPPORTUNITY_PAGE_REQUEST_FAILED");
+        }
+        if (controller.signal.aborted) return;
+        setOpportunities(body.items);
+        setHasNextPage(Boolean(body.nextCursor));
+        if (body.nextCursor) {
+          organizationPageCursors.current.set(state.page + 1, body.nextCursor);
+        }
+        setSourceHealth(body.sourceHealth ?? []);
+        setOrganizationRole(body.organization?.role ?? "member");
+        setResolvedAccess("MEMBER");
+        setLoadState(body.state ?? "READY");
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error instanceof OpportunityPageAccessError) {
+          setOpportunities([]);
+          setSourceHealth([]);
+          setOrganizationRole("read only");
+          setResolvedAccess(
+            error.state === "PREVIEW"
+              ? "PUBLIC"
+              : "SIGNED_IN_NO_WORKSPACE",
+          );
+          return;
+        }
+        setLoadState("ERROR");
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [preview, refreshKey, state.page, update]);
   useEffect(() => {
     const latestUrlState = readOpportunityUrlState(searchParams);
     const latestUrl = opportunityUrl(latestUrlState);
@@ -39,25 +215,57 @@ export function OpportunityWorkspace() {
         bucket: state.bucket,
         sort: state.sort,
       }),
-    [state.query, state.bucket, state.sort],
+    [opportunities, state.query, state.bucket, state.sort],
   );
+  const visibleResults = results;
   const selected = opportunities.find(({ id }) => id === state.selected);
 
-  function update(patch: Partial<OpportunityUrlState>) {
-    const next = { ...stateRef.current, ...patch };
-    const nextUrl = opportunityUrl(next);
-    stateRef.current = next;
-    pendingUrlRef.current = nextUrl;
-    setState(next);
-    router.replace(nextUrl, { scroll: false });
+  function exportCurrentResults() {
+    const blob = new Blob([opportunitiesToCsv(results)], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `signflow-opportunities-page-${state.page}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function syncSources() {
+    setIsSyncing(true);
+    try {
+      const result = await completeSourceSync(async () => {
+        const response = await fetch("/api/sources/sync", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        const body = (await response.json()) as SourceSyncBatch;
+        setTraceId(response.headers.get("x-trace-id") ?? body.traceId);
+        if (!response.ok) throw new Error("SOURCE_SYNC_REQUEST_FAILED");
+        return body;
+      });
+      setTraceId(result.traceId);
+      setRefreshKey((value) => value + 1);
+    } catch {
+      setLoadState("ERROR");
+    } finally {
+      setIsSyncing(false);
+    }
   }
 
   return (
-    <div className="app-shell">
-      <Sidebar />
-      <div className="app-column">
-        <Topbar />
-        <main className="opportunity-page" data-testid="opportunity-workspace">
+    <ApplicationShell
+      active="opportunities"
+      organizationName="SignFlow"
+      organizationRole={organizationRole}
+      opportunityCount={opportunities.length}
+      breadcrumb={["Opportunities"]}
+      access={resolvedAccess}
+      accountIdentity={accountIdentity}
+      signInNext="/opportunities"
+    >
+      <main className="opportunity-page" data-testid="opportunity-workspace">
           <header className="page-header">
             <div>
               <div className="eyebrow-row">
@@ -67,15 +275,55 @@ export function OpportunityWorkspace() {
               <h1>Opportunities</h1>
               <p>Review nearby business signals before the window closes.</p>
             </div>
-            <button className="button primary">Review next hot lead</button>
+            <button
+              className="button primary"
+              disabled={!results.length}
+              onClick={() => {
+                const next =
+                  results.find((record) => record.bucket === "HOT") ??
+                  results[0];
+                if (next) update({ selected: next.id });
+              }}
+            >
+              View top opportunity
+            </button>
           </header>
 
-          <section className="source-health" aria-label="Source health">
+          <OperationalState
+            state={loadState}
+            traceId={traceId}
+            apiErrorDetail={apiErrorDetail}
+          />
+
+          <section
+            className={`source-health ${preview ? "preview" : ""}`}
+            aria-label="Opportunity list status"
+          >
             <span className="status-dot" />
-            <strong>4 sources healthy</strong>
-            <span>Last checked 4 min ago</span>
+            <strong>
+              {preview
+                ? publicDataStatusLabel(loadState)
+                : opportunityDataStatusLabel(sourceHealth)}
+            </strong>
+            <span>
+              {preview
+                ? `${publicTotalCount.toLocaleString("en-US")} prioritized opportunities`
+                : sourceHealthTimestamp(sourceHealth)}
+            </span>
             <span className="source-health-spacer" />
-            <button className="text-button">Source details</button>
+            {preview ? (
+              <span className="preview-access-note">
+                Qualified and duplicate-checked before pagination
+              </span>
+            ) : (
+              <button
+                className="text-button"
+                disabled={isSyncing}
+                onClick={() => void syncSources()}
+              >
+                {isSyncing ? "Refreshing…" : "Refresh opportunities"}
+              </button>
+            )}
           </section>
 
           <div className="toolbar" aria-label="Opportunity controls">
@@ -87,7 +335,7 @@ export function OpportunityWorkspace() {
                 aria-label="Search opportunities"
                 value={state.query}
                 placeholder="Search business, address, signal…"
-                onChange={(event) => update({ query: event.target.value })}
+                onChange={(event) => update({ query: event.target.value, page: 1, selected: undefined })}
               />
             </label>
             <label className="select-control">
@@ -97,7 +345,7 @@ export function OpportunityWorkspace() {
                 value={state.bucket}
                 onChange={(event) =>
                   update({
-                    bucket: event.target.value as OpportunityUrlState["bucket"],
+                    bucket: event.target.value as OpportunityUrlState["bucket"], page: 1, selected: undefined,
                   })
                 }
               >
@@ -114,7 +362,7 @@ export function OpportunityWorkspace() {
                 value={state.sort}
                 onChange={(event) =>
                   update({
-                    sort: event.target.value as OpportunityUrlState["sort"],
+                    sort: event.target.value as OpportunityUrlState["sort"], page: 1, selected: undefined,
                   })
                 }
               >
@@ -139,173 +387,301 @@ export function OpportunityWorkspace() {
                 <ListIcon /> List
               </button>
             </div>
+            <button className="button secondary" type="button" disabled={!results.length} onClick={exportCurrentResults}>Export current page</button>
           </div>
 
           <section
             className={`workspace-grid ${state.view === "list" ? "list-view" : ""}`}
           >
             <OpportunityList
-              records={results}
-              selectedId={selected?.id}
+              records={visibleResults}
+              totalCount={opportunities.length}
+              page={state.page}
+              hasNextPage={hasNextPage}
+              selectedRecord={selected}
               onSelect={(id) => update({ selected: id })}
+              onClose={() => update({ selected: undefined })}
+              onPreviousPage={() => update({ page: Math.max(1, state.page - 1), selected: undefined })}
+              onNextPage={() => update({ page: state.page + 1, selected: undefined })}
+              preview={preview}
+              workspaceSetupRequired={resolvedAccess === "SIGNED_IN_NO_WORKSPACE"}
+              livePublic={
+                loadState === "PUBLIC_LOADING" ||
+                loadState === "PUBLIC_READY" ||
+                loadState === "PUBLIC_DEGRADED"
+              }
             />
             {state.view === "map" ? (
               <OpportunityMap
                 records={results}
                 selectedId={selected?.id}
-                onSelect={(id) => update({ selected: id })}
-              />
-            ) : null}
-            {selected ? (
-              <OpportunityDetail
-                record={selected}
-                onClose={() => update({ selected: undefined })}
+                preview={loadState === "PREVIEW"}
+                livePublic={
+                  loadState === "PUBLIC_LOADING" ||
+                  loadState === "PUBLIC_READY" ||
+                  loadState === "PUBLIC_DEGRADED"
+                }
               />
             ) : null}
           </section>
-        </main>
-      </div>
-      <MobileNav />
-      <button className="feedback-pill">Feedback</button>
-    </div>
+      </main>
+    </ApplicationShell>
   );
 }
 
-function Sidebar() {
-  return (
-    <aside className="sidebar" aria-label="Primary navigation">
-      <div className="brand">
-        <BrandMark />
-        <span>signflow</span>
-      </div>
-      <button className="org-switcher">
-        <span className="avatar">NS</span>
-        <span>
-          <strong>Northstar Signs</strong>
-          <small>Austin</small>
+type OpportunityApiResponse = Readonly<{
+  state?: "READY" | "EMPTY" | "SOURCE_DISABLED" | "SOURCE_DEGRADED";
+  organization?: Readonly<{ name: string; role: string }>;
+  items?: readonly OpportunityRecord[];
+  sourceHealth?: readonly SourceHealthApiRow[];
+  traceId?: string;
+  code?: string;
+  resource?: string;
+  nextCursor?: Readonly<{ createdAt: string; id: string }> | null;
+}>;
+
+class OpportunityPageAccessError extends Error {
+  constructor(readonly state: "PREVIEW" | "PERMISSION_DENIED") {
+    super(state);
+  }
+}
+
+function OperationalState({
+  state,
+  traceId,
+  apiErrorDetail,
+}: Readonly<{
+  state:
+    | "LOADING"
+    | "PUBLIC_LOADING"
+    | "PUBLIC_READY"
+    | "PUBLIC_DEGRADED"
+    | "READY"
+    | "EMPTY"
+    | "SOURCE_DISABLED"
+    | "SOURCE_DEGRADED"
+    | "PREVIEW"
+    | "PERMISSION_DENIED"
+    | "ERROR";
+  traceId: string | null;
+  apiErrorDetail: string | null;
+}>) {
+  if (state === "LOADING" || state === "PUBLIC_LOADING") {
+    return (
+      <section
+        className="operational-state"
+        role="status"
+        aria-label="Loading opportunities"
+      >
+        {state === "PUBLIC_LOADING"
+          ? "Loading a ranked page from live public sources…"
+          : "Loading verified opportunity data…"}
+      </section>
+    );
+  }
+  if (state === "PERMISSION_DENIED") {
+    return (
+      <section
+        className="operational-state error"
+        role="alert"
+        aria-label="Opportunity access denied"
+      >
+        <strong>Sign in to load your organization&apos;s opportunities.</strong>
+        <span>This workspace never falls back to shared demo data.</span>
+        <span className="operational-action preview-access-note">
+          Live access starts from the landing page
         </span>
-        <span>⌄</span>
-      </button>
-      <nav>
-        <a href="#">
-          <HomeIcon />
-          Home
-        </a>
-        <Link className="active" href="/opportunities" aria-current="page">
-          <SignalIcon />
-          Opportunities <span className="nav-count">12</span>
-        </Link>
-        <a href="#">
-          <FolderIcon />
-          Projects
-        </a>
-        <a href="#">
-          <ArtworkIcon />
-          Artwork
-        </a>
-        <a href="#">
-          <TemplateIcon />
-          Templates
-        </a>
-      </nav>
-      <div className="sidebar-bottom">
-        <a href="#">
-          <HelpIcon />
-          Help center
-        </a>
-        <a href="#">
-          <SettingsIcon />
-          Settings
-        </a>
-        <div className="user-row">
-          <span className="avatar dark">MC</span>
-          <span>
-            <strong>Maya Chen</strong>
-            <small>Owner</small>
-          </span>
-          <button aria-label="User menu">•••</button>
-        </div>
-      </div>
-    </aside>
-  );
-}
-
-function Topbar() {
-  return (
-    <header className="topbar">
-      <button className="icon-button" aria-label="Open navigation">
-        <MenuIcon />
-      </button>
-      <div className="breadcrumb">
-        <span>Northstar Signs</span>
-        <span>/</span>
-        <strong>Opportunities</strong>
-      </div>
-      <div className="topbar-actions">
-        <button className="icon-button" aria-label="Search">
-          <SearchIcon />
-        </button>
-        <button className="icon-button" aria-label="Notifications">
-          <BellIcon />
-          <span className="notification-dot" />
-        </button>
-      </div>
-    </header>
-  );
+      </section>
+    );
+  }
+  if (state === "PREVIEW") {
+    return (
+      <section
+        className="operational-state preview"
+        role="status"
+        aria-label="Public opportunity preview"
+      >
+        <strong>Sign in to load organization opportunities.</strong>
+        <span>No sample opportunities are substituted for unavailable tenant data.</span>
+        <span className="operational-action preview-access-note">
+          Live access starts from the landing page
+        </span>
+      </section>
+    );
+  }
+  if (state === "PUBLIC_DEGRADED") {
+    return (
+      <section
+        className="operational-state warning"
+        role="alert"
+        aria-label="Opportunity data partially available"
+      >
+        <strong>Some recent opportunities could not finish loading.</strong>
+        <span>Available opportunities remain searchable and reviewable.</span>
+      </section>
+    );
+  }
+  if (state === "ERROR") {
+    return (
+      <section
+        className="operational-state error"
+        role="alert"
+        aria-label="Opportunity query failed"
+      >
+        <strong>Opportunity data could not be loaded.</strong>
+        <span>
+          {apiErrorDetail ? `${apiErrorDetail}. ` : ""}
+          Retry the request. Trace {traceId ?? "unavailable"}.
+        </span>
+      </section>
+    );
+  }
+  if (state === "SOURCE_DISABLED") {
+    return (
+      <section
+        className="operational-state warning"
+        role="alert"
+        aria-label="Opportunity source unavailable"
+      >
+        <strong>All configured discovery sources are disabled.</strong>
+        <span>
+          Enable an approved source before expecting new opportunities.
+        </span>
+      </section>
+    );
+  }
+  if (state === "SOURCE_DEGRADED") {
+    return (
+      <section
+        className="operational-state warning"
+        role="alert"
+        aria-label="Opportunity source degraded"
+      >
+        <strong>Some opportunity sources need attention.</strong>
+        <span>Existing evidence remains available for human review.</span>
+      </section>
+    );
+  }
+  if (state === "EMPTY") {
+    return (
+      <section
+        className="operational-state"
+        role="status"
+        aria-label="No opportunities discovered"
+      >
+        <strong>No verified opportunities yet.</strong>
+        <span>New records will appear after an approved source run.</span>
+      </section>
+    );
+  }
+  return null;
 }
 
 function OpportunityList({
   records,
-  selectedId,
+  totalCount,
+  page,
+  hasNextPage,
+  selectedRecord,
   onSelect,
+  onClose,
+  onPreviousPage,
+  onNextPage,
+  preview,
+  workspaceSetupRequired,
+  livePublic,
 }: Readonly<{
   records: readonly OpportunityRecord[];
-  selectedId?: string;
+  totalCount: number;
+  page: number;
+  hasNextPage: boolean;
+  selectedRecord?: OpportunityRecord;
   onSelect: (id: string) => void;
+  onClose: () => void;
+  onPreviousPage: () => void;
+  onNextPage: () => void;
+  preview: boolean;
+  workspaceSetupRequired: boolean;
+  livePublic: boolean;
 }>) {
   return (
     <section className="opportunity-list" aria-label="Opportunity results">
       <div className="list-heading">
         <span>
-          <strong>{records.length} opportunities</strong>
-          <small>Within 10 miles</small>
+          <strong>{totalCount} opportunities on page {page}</strong>
+          <small>
+            {preview
+              ? livePublic
+                ? "Live public records · read only"
+                : "Offline public fallback"
+              : "Verified source records"}
+          </small>
         </span>
-        <button className="icon-button" aria-label="More list options">
-          •••
-        </button>
       </div>
       {records.length ? (
         <div className="list-scroll">
-          {records.map((record) => (
-            <button
-              key={record.id}
-              className={`opportunity-row ${selectedId === record.id ? "selected" : ""}`}
-              aria-label={`${record.businessName} opportunity`}
-              aria-pressed={selectedId === record.id}
-              onClick={() => onSelect(record.id)}
-            >
-              <span className={`score-badge ${record.bucket.toLowerCase()}`}>
-                <strong>{record.score}</strong>
-                <small>{record.bucket}</small>
-              </span>
-              <span className="row-copy">
-                <span className="row-title">
-                  <strong>{record.businessName}</strong>
-                  <span>{record.distance}</span>
-                </span>
-                <span className="row-address">{record.address}</span>
-                <span className="row-meta">
-                  <span className="signal-chip">{record.signal}</span>
-                  <span>{record.signalDate}</span>
-                  <span>
-                    {record.sourceCount}{" "}
-                    {record.sourceCount === 1 ? "source" : "sources"}
+          {records.map((record) => {
+            const isSelected = selectedRecord?.id === record.id;
+            const detailId = `opportunity-detail-${record.id}`;
+
+            return (
+              <div
+                key={record.id}
+                className={`opportunity-list-item ${isSelected ? "expanded" : ""}`}
+              >
+                <button
+                  className={`opportunity-row ${isSelected ? "selected" : ""}`}
+                  aria-label={`${record.businessName} opportunity`}
+                  aria-pressed={isSelected}
+                  aria-expanded={isSelected}
+                  aria-controls={detailId}
+                  onClick={() => onSelect(record.id)}
+                >
+                  <span
+                    className={`score-badge ${record.bucket.toLowerCase()}`}
+                  >
+                    <strong>{record.score ?? "—"}</strong>
+                    <small>{record.bucket}</small>
                   </span>
-                </span>
-              </span>
-              <ChevronIcon />
-            </button>
-          ))}
+                  <span className="row-copy">
+                    <span className="row-title">
+                      <strong>{record.businessName}</strong>
+                      <span>
+                        {record.distance === null
+                          ? "Distance unavailable"
+                          : `${record.distance.toFixed(1)} mi`}
+                      </span>
+                    </span>
+                    <span className="row-address">{record.address}</span>
+                    <span className="row-meta">
+                      <span className="signal-chip">{record.signal}</span>
+                      <span>{formatTimestamp(record.signalDate)}</span>
+                      <span>
+                        {record.sourceCount}{" "}
+                        {record.sourceCount === 1 ? "source" : "sources"}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronIcon />
+                </button>
+                {isSelected ? (
+                  <OpportunityDetail
+                    key={record.id}
+                    id={detailId}
+                    record={record}
+                    onClose={onClose}
+                    preview={preview}
+                    workspaceSetupRequired={workspaceSetupRequired}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+          <div className="opportunity-pagination" aria-label="Opportunity pages">
+            <button className="button secondary" type="button" disabled={page === 1} onClick={onPreviousPage}>← Previous</button>
+            <span>Page {page}</span>
+            <button className="button secondary" type="button" disabled={!hasNextPage} onClick={onNextPage}>Next →</button>
+          </div>
         </div>
       ) : (
         <div className="empty-state">
@@ -318,69 +694,27 @@ function OpportunityList({
   );
 }
 
-function OpportunityMap({
-  records,
-  selectedId,
-  onSelect,
-}: Readonly<{
-  records: readonly OpportunityRecord[];
-  selectedId?: string;
-  onSelect: (id: string) => void;
-}>) {
-  return (
-    <section className="map-panel" role="region" aria-label="Opportunity map">
-      <div className="map-canvas" aria-hidden="true">
-        <span className="river" />
-        <span className="road road-one" />
-        <span className="road road-two" />
-        <span className="road road-three" />
-        <span className="district downtown">DOWNTOWN</span>
-        <span className="district zilker">ZILKER</span>
-        <span className="district mueller">MUELLER</span>
-      </div>
-      <div className="map-tools">
-        <button aria-label="Locate me">⌖</button>
-        <button aria-label="Zoom in">+</button>
-        <button aria-label="Zoom out">−</button>
-      </div>
-      {records.map((record) => (
-        <button
-          key={record.id}
-          className={`map-pin ${record.bucket.toLowerCase()} ${selectedId === record.id ? "selected" : ""}`}
-          style={{
-            left: `${record.coordinates.x}%`,
-            top: `${record.coordinates.y}%`,
-          }}
-          aria-label={`Select ${record.businessName}, score ${record.score}`}
-          onClick={() => onSelect(record.id)}
-        >
-          {record.score}
-        </button>
-      ))}
-      <div className="map-legend">
-        <span>
-          <i className="legend-dot hot" />
-          Hot 75+
-        </span>
-        <span>
-          <i className="legend-dot review" />
-          Review 55–74
-        </span>
-        <span>
-          <i className="legend-dot nurture" />
-          Nurture
-        </span>
-      </div>
-    </section>
-  );
-}
-
 function OpportunityDetail({
+  id,
   record,
   onClose,
-}: Readonly<{ record: OpportunityRecord; onClose: () => void }>) {
-  const [scoreOpen, setScoreOpen] = useState(false);
-  const [action, setAction] = useState<string | null>(null);
+  preview,
+  workspaceSetupRequired,
+}: Readonly<{
+  id: string;
+  record: OpportunityRecord;
+  onClose: () => void;
+  preview: boolean;
+  workspaceSetupRequired: boolean;
+}>) {
+  const router = useRouter();
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [conversionState, setConversionState] = useState<
+    "IDLE" | "SUBMITTING" | "READY" | "ERROR"
+  >("IDLE");
+  const [conversionMessage, setConversionMessage] = useState<string | null>(
+    null,
+  );
   const evidenceDialog = useRef<HTMLDialogElement>(null);
   const evidenceTrigger = useRef<HTMLButtonElement>(null);
   const evidenceClose = useRef<HTMLButtonElement>(null);
@@ -390,16 +724,67 @@ function OpportunityDetail({
     requestAnimationFrame(() => evidenceClose.current?.focus());
   }
 
+  async function createOrOpenProject() {
+    if (projectId) {
+      router.push(
+        `/projects/${projectId}?originOpportunityId=${encodeURIComponent(record.id)}`,
+      );
+      return;
+    }
+    if (preview) {
+      setConversionState("ERROR");
+      setConversionMessage(
+        workspaceSetupRequired
+          ? "Create a workspace when you are ready to save this as a Project."
+          : "Sign in to create a real Project. No sample Project was created.",
+      );
+      return;
+    }
+    setConversionState("SUBMITTING");
+    setConversionMessage(null);
+    try {
+      const confirmedOpportunity = await confirmOpportunityForProject(record);
+      const result = await convertConfirmedOpportunity(
+        confirmedOpportunity,
+        submitProjectCreation,
+      );
+      setProjectId(result.projectId);
+      setConversionState("READY");
+      setConversionMessage(
+        result.replayed
+          ? "The existing Project is ready to open."
+          : "Project created. Open the shared workspace to continue.",
+      );
+    } catch (error) {
+      setConversionState("ERROR");
+      if (error instanceof OpportunityConversionError) {
+        setConversionMessage(
+          error.code === "OPPORTUNITY_NOT_CONFIRMED"
+            ? "Confirm this Opportunity before creating a Project."
+            : "Complete the Opportunity address before creating a Project.",
+        );
+      } else if (error instanceof ProjectCreationError) {
+        setConversionMessage(
+          `Project was not created (${error.code}). Trace ${error.traceId ?? "unavailable"}.`,
+        );
+      } else if (error instanceof OpportunityProjectReviewError) {
+        setConversionMessage(
+          `Opportunity was not confirmed. Trace ${error.traceId ?? "unavailable"}.`,
+        );
+      } else {
+        setConversionMessage("Project was not created. Retry from this Opportunity.");
+      }
+    }
+  }
+
   return (
-    <aside className="detail-panel" aria-label="Opportunity detail">
-      <div className="detail-header">
-        <div>
-          <span className={`bucket-label ${record.bucket.toLowerCase()}`}>
-            {record.bucket} · {record.score}
-          </span>
-          <h2>{record.businessName}</h2>
-          <p>{record.address}</p>
-        </div>
+    <aside
+      id={id}
+      className="detail-panel inline-detail"
+      aria-label="Opportunity detail"
+    >
+      <div className="detail-toolbar">
+        <span>Review details</span>
         <button
           className="icon-button"
           aria-label="Close opportunity detail"
@@ -412,7 +797,7 @@ function OpportunityDetail({
         <section className="detail-section signal-summary">
           <div className="section-title">
             <h3>Why now</h3>
-            <span>{record.signalDate}</span>
+            <span>{formatTimestamp(record.signalDate)}</span>
           </div>
           <div className="timeline-item">
             <span className="timeline-icon">
@@ -421,11 +806,12 @@ function OpportunityDetail({
             <div>
               <strong>{record.signal}</strong>
               <p>
-                A recent public record suggests a signage decision within the
-                next 45 days.
+                This opportunity is backed by the source record shown below.
+                Missing source fields are never inferred.
               </p>
             </div>
           </div>
+          <OpportunitySourceSummary record={record} />
           <button
             ref={evidenceTrigger}
             className="button secondary full"
@@ -439,116 +825,77 @@ function OpportunityDetail({
             <h3>Score</h3>
             <span>Deterministic</span>
           </div>
-          <button
-            className="score-summary"
-            aria-label="Show score breakdown"
-            aria-expanded={scoreOpen}
-            onClick={() => setScoreOpen(!scoreOpen)}
-          >
+          <div className="score-summary">
             <span className={`score-ring ${record.bucket.toLowerCase()}`}>
-              <strong>{record.score}</strong>
+              <strong>{record.score ?? "—"}</strong>
               <small>/100</small>
             </span>
             <span>
               <strong>
                 {record.bucket === "HOT" ? "High intent" : "Needs review"}
               </strong>
-              <small>Policy phase1-v1</small>
+              <small>Deterministic score</small>
             </span>
-            <ChevronIcon />
-          </button>
-          {scoreOpen ? (
-            <div className="score-breakdown">
-              <strong>40 + 20 + 15 + 6 + 10 − 3 = 88</strong>
-              <ScoreLine label="Intent" value={40} max={40} />
-              <ScoreLine label="Timing" value={20} max={20} />
-              <ScoreLine label="Business fit" value={15} max={20} />
-              <ScoreLine label="Reachability" value={6} max={10} />
-              <ScoreLine label="Corroboration" value={10} max={10} />
-              <ScoreLine label="Penalties" value={-3} max={10} />
-            </div>
+          </div>
+        </section>
+        <section className="detail-section project-conversion">
+          <div className="section-title">
+            <h3>Project</h3>
+            <span>One click</span>
+          </div>
+          <p className="project-conversion-copy">
+            Create a project with this business, location, and source evidence.
+            This click is the human confirmation.
+          </p>
+          <div className="project-conversion-actions">
+            <button
+              aria-label={
+                preview
+                  ? workspaceSetupRequired
+                    ? "Create a workspace to save this Project"
+                    : "Sign in to create a Project"
+                  : projectId
+                  ? "Open project"
+                  : record.stage === "CONFIRMED"
+                    ? "Create project"
+                    : "Confirm & create project"
+              }
+               className="button primary full"
+              disabled={
+                conversionState === "SUBMITTING" ||
+                preview ||
+                (!preview && !["NEW", "REVIEW", "CONFIRMED"].includes(record.stage))
+              }
+              onClick={() => void createOrOpenProject()}
+            >
+              {preview
+                ? workspaceSetupRequired
+                  ? "Create workspace to save"
+                  : "Sign in to create a Project"
+                : projectId
+                  ? "Open project"
+                : conversionState === "SUBMITTING"
+                  ? "Confirming & creating…"
+                  : record.stage === "CONFIRMED"
+                    ? "Create project"
+                    : "Confirm & create project"}
+            </button>
+          </div>
+          {!preview && !["NEW", "REVIEW", "CONFIRMED"].includes(record.stage) ? (
+            <p className="project-conversion-result" role="status">
+              This Opportunity cannot be converted from its current state.
+            </p>
+          ) : null}
+          {conversionMessage ? (
+            <p
+              className={`project-conversion-result ${conversionState === "ERROR" ? "error" : ""}`}
+              role={conversionState === "ERROR" ? "alert" : "status"}
+              aria-label="Project conversion preview"
+            >
+              {conversionMessage}
+            </p>
           ) : null}
         </section>
-        <section className="detail-section">
-          <div className="section-title">
-            <h3>Owner & next step</h3>
-            <button className="text-button">Edit</button>
-          </div>
-          <div className="detail-pair">
-            <span>Assigned to</span>
-            <strong>{record.assignee ?? "Unassigned"}</strong>
-          </div>
-          <div className="detail-pair">
-            <span>Next action</span>
-            <strong>Review storefront evidence</strong>
-          </div>
-        </section>
-        <section className="detail-section">
-          <div className="section-title">
-            <h3>Human review</h3>
-            <span>Required</span>
-          </div>
-          <div className="review-actions">
-            <button
-              aria-label="Confirm opportunity"
-              className="button primary"
-              onClick={() => setAction("Confirm")}
-            >
-              Confirm
-            </button>
-            <button
-              aria-label="Reject opportunity"
-              className="button secondary"
-              onClick={() => setAction("Reject")}
-            >
-              Reject
-            </button>
-            <button
-              aria-label="Merge opportunity"
-              className="button secondary"
-              onClick={() => setAction("Merge")}
-            >
-              Merge
-            </button>
-            <button
-              aria-label="Assign opportunity"
-              className="button secondary"
-              onClick={() => setAction("Assign")}
-            >
-              Assign
-            </button>
-            <button
-              aria-label="Set next action"
-              className="button secondary"
-              onClick={() => setAction("Next action")}
-            >
-              Next action
-            </button>
-            <button
-              aria-label="Suppress opportunity"
-              className="button danger-ghost"
-              onClick={() => setAction("Suppress")}
-            >
-              Suppress
-            </button>
-          </div>
-          <p className="review-note">
-            No project or customer contact is created until a person confirms
-            this opportunity.
-          </p>
-        </section>
-        {action ? (
-          <section className="action-draft" aria-live="polite">
-            <strong>{action} command</strong>
-            <p>
-              Review fields are ready. Submission stays disabled until the
-              authenticated database adapter is connected.
-            </p>
-            <button className="text-button" onClick={() => setAction(null)}>
-              Dismiss
-            </button>
-          </section>
-        ) : null}
       </div>
       <dialog
         ref={evidenceDialog}
@@ -586,10 +933,14 @@ function OpportunityDetail({
         <div className="evidence-list">
           {record.evidence.length ? (
             record.evidence.map((item) => (
-              <article key={item.recordId} className="evidence-card">
+              <article key={item.signalId} className="evidence-card">
                 <div>
                   <strong>{item.source}</strong>
-                  <span className="verified-badge">Verified</span>
+                  <span
+                    className={preview ? "preview-badge" : "verified-badge"}
+                  >
+                    {preview ? "Public source" : "Verified"}
+                  </span>
                 </div>
                 <dl>
                   <div>
@@ -612,7 +963,7 @@ function OpportunityDetail({
                   </div>
                 </dl>
                 <a href={item.url} target="_blank" rel="noreferrer">
-                  Open public source ↗
+                  Open source data table ↗
                 </a>
               </article>
             ))
@@ -631,56 +982,129 @@ function OpportunityDetail({
   );
 }
 
-function ScoreLine({
-  label,
-  value,
-  max,
-}: Readonly<{ label: string; value: number; max: number }>) {
-  const width = Math.min(100, (Math.abs(value) / max) * 100);
+function OpportunitySourceSummary({
+  record,
+}: Readonly<{ record: OpportunityRecord }>) {
+  const primary =
+    record.evidence.find(
+      (item) =>
+        item.applicationDecision &&
+        item.applicationDecision !== "Not applicable" &&
+        item.applicationDecision !== "Source data did not provide",
+    ) ?? record.evidence[0];
+  const missing = "Source data did not provide";
+
   return (
-    <div className="score-line">
-      <span>
-        {label}
-        <strong>{value > 0 ? `+${value}` : value}</strong>
-      </span>
-      <i>
-        <b style={{ width: `${width}%` }} />
-      </i>
+    <div className="opportunity-source-summary" aria-label="Source status summary">
+      <dl>
+        <div>
+          <dt>Published / effective</dt>
+          <dd>{primary?.publishedAt ? formatTimestamp(primary.publishedAt) : missing}</dd>
+        </div>
+        <div>
+          <dt>Application decision</dt>
+          <dd>{primary?.applicationDecision ?? missing}</dd>
+        </div>
+        <div>
+          <dt>Source record status</dt>
+          <dd>{primary?.recordStatus ?? missing}</dd>
+        </div>
+        <div>
+          <dt>Opportunity workflow</dt>
+          <dd>{formatEnumValue(record.stage)}</dd>
+        </div>
+        <div>
+          <dt>Permit / application no.</dt>
+          <dd>{primary?.permitNumber ?? primary?.recordId ?? missing}</dd>
+        </div>
+        <div>
+          <dt>Source agency</dt>
+          <dd>{primary?.source ?? missing}</dd>
+        </div>
+        <div>
+          <dt>Last observed</dt>
+          <dd>{primary?.observedAt ? formatTimestamp(primary.observedAt) : missing}</dd>
+        </div>
+      </dl>
+      {primary?.url ? (
+        <a href={primary.url} target="_blank" rel="noreferrer">
+          Open original source ↗
+        </a>
+      ) : null}
     </div>
   );
 }
 
-function MobileNav() {
-  return (
-    <nav className="mobile-nav" aria-label="Mobile navigation">
-      <a href="#">
-        <HomeIcon />
-        <span>Home</span>
-      </a>
-      <Link className="active" href="/opportunities">
-        <SignalIcon />
-        <span>Opportunities</span>
-      </Link>
-      <a href="#">
-        <FolderIcon />
-        <span>Projects</span>
-      </a>
-      <a href="#">
-        <MenuIcon />
-        <span>More</span>
-      </a>
-    </nav>
-  );
+function formatEnumValue(value: string): string {
+  return value
+    .split("_")
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`)
+    .join(" ");
 }
 
-function BrandMark() {
-  return (
-    <svg viewBox="0 0 32 24" aria-hidden="true">
-      <path d="M2 5.5A3.5 3.5 0 0 1 5.5 2H19l-4 7H2V5.5Z" />
-      <path d="M10 15h11l5-9h4l-8.5 16H7a4 4 0 0 1-4-4v-1h7Z" />
-    </svg>
+function opportunityDataStatusLabel(rows: readonly SourceHealthApiRow[]): string {
+  if (!rows.length) return "Opportunity status unavailable";
+  const active = rows.filter(
+    (row) =>
+      row.source_status === "enabled" && row.license_decision !== "DISABLED",
   );
+  const healthy = active.filter((row) => row.status === "HEALTHY").length;
+  if (!active.length) return "Opportunity updates paused";
+  if (healthy === active.length) {
+    return "Opportunities up to date";
+  }
+  return "Some opportunities may be delayed";
 }
+
+function publicDataStatusLabel(
+  state:
+    | "LOADING"
+    | "PUBLIC_LOADING"
+    | "PUBLIC_READY"
+    | "PUBLIC_DEGRADED"
+    | "READY"
+    | "EMPTY"
+    | "SOURCE_DISABLED"
+    | "SOURCE_DEGRADED"
+    | "PREVIEW"
+    | "PERMISSION_DENIED"
+    | "ERROR",
+): string {
+  if (state === "PUBLIC_LOADING") return "Updating opportunities";
+  if (state === "PUBLIC_READY") return "Live opportunities";
+  if (state === "PUBLIC_DEGRADED") return "Partial opportunity coverage";
+  return "Opportunity data unavailable";
+}
+
+function sourceHealthTimestamp(rows: readonly SourceHealthApiRow[]): string {
+  const latest = rows
+    .flatMap((row) => [
+      row.last_success_at,
+      row.last_attempt_at,
+      row.updated_at,
+    ])
+    .filter((value): value is string => Boolean(value))
+    .sort((left, right) => Date.parse(right) - Date.parse(left))[0];
+  return latest
+    ? `Updated ${formatTimestamp(latest)}`
+    : "No update recorded";
+}
+
+function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year:
+      date.getUTCFullYear() === new Date().getUTCFullYear()
+        ? undefined
+        : "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
 function Icon({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <svg
@@ -720,72 +1144,10 @@ function ListIcon() {
     </Icon>
   );
 }
-function HomeIcon() {
-  return (
-    <Icon>
-      <path d="m3 11 9-8 9 8" />
-      <path d="M5 10v10h14V10M9 20v-6h6v6" />
-    </Icon>
-  );
-}
 function SignalIcon() {
   return (
     <Icon>
       <path d="M12 18h.01M8.5 14.5a5 5 0 0 1 7 0M5 11a10 10 0 0 1 14 0" />
-    </Icon>
-  );
-}
-function FolderIcon() {
-  return (
-    <Icon>
-      <path d="M3 6h7l2 2h9v11H3Z" />
-    </Icon>
-  );
-}
-function ArtworkIcon() {
-  return (
-    <Icon>
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <circle cx="9" cy="9" r="2" />
-      <path d="m21 15-5-5L5 21" />
-    </Icon>
-  );
-}
-function TemplateIcon() {
-  return (
-    <Icon>
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M8 3v18M8 9h13" />
-    </Icon>
-  );
-}
-function HelpIcon() {
-  return (
-    <Icon>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9a2.5 2.5 0 1 1 3.2 2.4c-.7.3-.7.8-.7 1.6M12 17h.01" />
-    </Icon>
-  );
-}
-function SettingsIcon() {
-  return (
-    <Icon>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1A8 8 0 0 0 15 6l-.4-2.6h-4L10 6a8 8 0 0 0-1.5 1L6.1 6 4 9.5 6.1 11A7 7 0 0 0 6 12c0 .3 0 .7.1 1L4 14.5 6.1 18l2.4-1A8 8 0 0 0 10 18l.5 2.6h4L15 18a8 8 0 0 0 1.5-1l2.4 1 2.1-3.5-2.1-1.5c.1-.3.1-.7.1-1Z" />
-    </Icon>
-  );
-}
-function MenuIcon() {
-  return (
-    <Icon>
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </Icon>
-  );
-}
-function BellIcon() {
-  return (
-    <Icon>
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
     </Icon>
   );
 }

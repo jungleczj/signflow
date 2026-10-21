@@ -2,6 +2,7 @@ export type SourceRunTelemetryEvent = Readonly<{
   event: "SOURCE_PAGE_COMMITTED";
   sourceKey: string;
   logicalSignals: number;
+  opportunitiesCreated: number;
   quarantined: number;
   replayed: boolean;
   traceId: string;

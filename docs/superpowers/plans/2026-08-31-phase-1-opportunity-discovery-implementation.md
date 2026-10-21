@@ -2,7 +2,7 @@
 
 > **面向自动化研发代理：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans` 逐项执行。步骤使用复选框（`- [ ]`）跟踪。G1 自动门通过后必须停止，并请求 Product Owner / Tech Lead 验收；同一轮不得启动 Phase 2。
 
-**目标：** 在唯一 Supabase 云项目 `cqgahycxekkmjgowwldo` 上交付 SignFlow 首个可用纵向切片：从四个获批准的公开来源摄取可追溯 Signal，形成可解释 Opportunity，并在 Vuely 同构的 Map/List/Detail UI 中完成人工审核。
+**目标：** 在唯一 Supabase 云项目 `cqgahycxekkmjgowwldo` 上交付 SignFlow 首个可用纵向切片：从四个获批准的公开来源摄取可追溯 Signal，经招牌场景资格与同店聚合后形成可解释 Opportunity，并在 Vuely 同构的 Map/List/Detail UI 中完成人工审核。原始来源记录不等于 Opportunity，UI 只展示 qualified 结果。
 
 **架构：** Next.js Web 只通过 `packages/opportunity-core` 的公开应用服务读写业务能力；来源适配器位于 `packages/source-connectors`，招牌专用映射位于 `packages/vertical-signage`。`supabase/schemas/` 是声明式事实源，migration 只允许前向部署到固定云项目。该项目按普通生产数据库使用，可同时接入测试、演示和真实业务数据；不建设环境隔离模块，永远不使用 Docker、本地 Supabase 或数据库 reset。
 
@@ -23,6 +23,12 @@
 - 不创建系统测试租户、测试运行登记或测试专用副作用开关；测试只按自己创建的唯一主键清理，真实用户和真实外部服务可按产品流程接入。
 - 每项 UI 变更必须回查 `docs/ui-evidence/phase-1-opportunity-discovery.md`；Opportunity 功能标为 `OUR DESIGN`，不得伪装为 Vuely 已观察事实。
 - 当前 Supabase 规则要求显式决定 Data API 暴露；RLS 与 GRANT 是两个独立门。不得修改已被平台锁定的 `realtime` schema，也不得在 `CREATE EXTENSION` 中固定扩展版本。
+
+## 四源资格与同店聚合合同
+
+**[我们的设计 / OUR DESIGN]** 四个连接器都必须完整摄取合法原始记录，但只有主信号可以创建候选 Opportunity：Sign/Banner permit 为直接主信号；commercial construction permit 仅在明确涉及 tenant improvement、finish-out、remodel、new commercial、storefront/façade、change of use 或目标门店开店/改造时为主信号；Texas Sales Tax location 仅在新增/重启且命中版本化目标行业 allowlist 时为主信号；Certificate of Occupancy 只能佐证同地点/实体的主信号，不得单独创建 Opportunity。
+
+同店聚合使用 Place ID/稳定实体 ID，或“包含 suite/unit 的规范化地址 + 兼容 DBA/法定名/品牌”。精确高置信键只做确定性读取投影折叠并保留所有 Evidence，不等同于后台治理 merge；歧义地址/名称仍进入人工实体候选，自动治理 merge 保持 `0`。验收细则以 `docs/research/us-sign-lead-source-catalog.md#5-phase-1-四源角色与机会资格合同` 为准。
 
 ## 文件职责图
 
@@ -234,13 +240,13 @@ expect(fakeHttp.callsFor("disabled-source")).toBe(0);
 
 - 新建：`apps/ingest-worker/src/{run-source,ingest-page,normalize,main,telemetry}.ts`
 - 新建：`packages/opportunity-core/src/{ingest-service,normalization,hash,outbox,idempotency}.ts`
-- 新建：`packages/vertical-signage/src/signal-mapping.ts`
+- 新建：`packages/vertical-signage/src/{signal-mapping,opportunity-qualification}.ts`
 - 新建：`supabase/schemas/20_idempotency_outbox.sql`、`21_source_health.sql`
 - 新建：对应 `*.test.ts` 与 `supabase/tests/ingestion_idempotency.contract.sql`
 
-**接口：** `ingestSourcePage({ tenant, sourceKey, cursor, idempotencyKey, traceId })`；`SignalObserved` 队列消息只含 organization/signal/trace ID。
+**接口：** `ingestSourcePage({ tenant, sourceKey, cursor, idempotencyKey, traceId })`；`qualifySignageLead(record): PRIMARY | CORROBORATING | EXCLUDED`（`EXCLUDED` 仅表示不进入 Opportunity UI，合法原始事实仍保留）；`aggregateQualifiedSignals(signals): OpportunityProjection[]`；`SignalObserved` 队列消息只含 organization/signal/trace ID。
 
-- [ ] **Step 1：写 100 轮故障注入测试。** 覆盖 raw hash、append-only、重复页、游标提交前崩溃、outbox 前后崩溃、毒性记录、重试耗尽和地址/坐标校验。
+- [ ] **Step 1：写 100 轮故障注入与四源资格测试。** 覆盖 raw hash、append-only、重复页、游标提交前崩溃、outbox 前后崩溃、毒性记录、重试耗尽、地址/坐标校验，以及 sign 直接、相关 construction 主信号、CO-only 拒绝、目标行业 sales-tax 主信号和同店四源聚合。
 
 ```ts
 const result = await runCrashReplaySequence({
@@ -254,24 +260,24 @@ expect(result.unboundedRetries).toBe(0);
 ```
 
 - [ ] **Step 2：运行红灯。** Run: `pnpm --filter @signflow/ingest-worker test`；Expected: FAIL，摄取服务缺失。
-- [ ] **Step 3：实现事务型 cursor/idempotency/outbox、隔离坏记录和最多三次重试。** 队列不得含 raw payload、PII、secret 或 prompt。
+- [ ] **Step 3：实现事务型 cursor/idempotency/outbox、隔离坏记录和最多三次重试。** 资格判断必须是版本化确定性代码；UI 查询只能返回 qualified Opportunity，未通过资格的合法 Signal 仍保留。队列不得含 raw payload、PII、secret 或 prompt。
 - [ ] **Step 4：部署前向 migration，使用本次运行的唯一 ID 摄取云端样例，并只按本次创建的精确主键清理。**
 
-**完成标准：** 100 轮每轮 logical signal `1`、outbox `1`；raw overwrite `0`；provenance `100%`；无 trace ID 错误 `0`；清理残留 `0`。
+**完成标准：** 100 轮每轮 logical signal `1`、outbox `1`；raw overwrite `0`；provenance `100%`；四源角色/资格冻结合同 `80/80`；UI 非 qualified 记录 `0`、CO-only Opportunity `0`；source-realistic 同址四源夹具=`2` 个强意图组（Construction+CO、Sign+Tax）/`4` Evidence/证据去失 `0%`，仅地址折叠为 `1` 必须失败；冻结 cursor 重放新增逻辑 Opportunity/Evidence 均为 `0`；无 trace ID 错误 `0`；清理残留 `0`。
 
 ---
 
-### Task 7：人工实体审核、确定性评分与合规命令（WBS 1.6/1.7）
+### Task 7：后台实体治理、确定性评分与合规命令（WBS 1.6/1.7）
 
 **文件：**
 
-- 新建：`packages/opportunity-core/src/{entity-candidate,score-policy,score-breakdown,review-service,assignment-service,suppression-service,queries}.ts`
+- 新建：`packages/opportunity-core/src/{entity-candidate,score-policy,score-breakdown,review-service,suppression-service,queries}.ts`
 - 新建：对应 `*.test.ts`
 - 新建：`supabase/seed/phase1_score_policy.sql`
-- 新建：`apps/web/src/app/api/opportunities/[id]/{review,assign,suppress}/route.ts`
+- 新建：`apps/web/src/app/api/opportunities/[id]/{review,suppress}/route.ts`
 - 新建：`supabase/tests/review_audit.contract.sql`
 
-**接口：** `buildEntityCandidates`、`calculateOpportunityScore`、`confirmOpportunity`、`rejectOpportunity`、`mergeOpportunity`、`assignOpportunity`、`setNextAction`、`suppressEntity`；命令响应含 traceId/version/replayed。
+**接口：** `buildEntityCandidates`、`calculateOpportunityScore`、`confirmOpportunity`、`rejectOpportunity`、`mergeOpportunity`、`suppressEntity`；命令响应含 traceId/version/replayed。Assign/`setNextAction` 属于后续 Project 域，不是 Opportunity UI 接口；Reject/Merge/Suppress 只保留为未来后台治理/合规能力。
 
 - [ ] **Step 1：写评分属性和审核命令红灯测试。** 覆盖整数求和、分项上限、惩罚、排列不变性、策略版本、300 对人工候选、不自动合并、必填理由、旧版本、双击、循环合并和 suppression 优先级。
 
@@ -287,14 +293,14 @@ expect(await concurrentSubmit(command, 10)).toMatchObject({
 ```
 
 - [ ] **Step 2：运行红灯。** Run: `pnpm --filter @signflow/opportunity-core test -- score review`；Expected: FAIL。
-- [ ] **Step 3：实现确定性评分、人工候选、事务命令和审计。** 不存在 LLM、自动项目创建、群发、短信、拨号或绕过 suppression 的路径。
+- [ ] **Step 3：实现确定性评分、人工候选、后台治理事务命令和审计。** 精确高置信地址/实体键可将证据折叠为同一读取投影；歧义匹配自动治理 merge 为 `0`。不存在 LLM、自动项目创建、群发、短信、拨号或绕过 suppression 的路径；这些后台命令不渲染为 MVP Opportunity 的可见操作。
 - [ ] **Step 4：使用两个普通组织运行权限/并发/重放矩阵，并只清理测试本次创建的记录。**
 
-**完成标准：** 评分重放一致 `100%`；LLM 调用 `0`；自动合并 `0`；重复副作用 `0`；审计完整 `100%`；未经确认自动操作成功 `0`；suppression 绕过 `0`。
+**完成标准：** 评分重放一致 `100%`；LLM 调用 `0`；歧义实体自动治理合并 `0`；全量 UI 精确实体重复率 `<2%`（不同 Opportunity 重复消费相同 Evidence），display collision 单独报告且不得触发 address-only 合并，高置信聚合 precision `>=98%`；人工分层抽样 `min(100, 全部展示数)` 的 qualified precision `>=70%`、误报率 `<=30%`；重复副作用 `0`；审计完整 `100%`；未经确认自动操作成功 `0`；suppression 绕过 `0`。
 
 ---
 
-### Task 8：Vuely 同构的 Opportunity Map/List/Detail UI（WBS 1.8）
+### Task 8：Vuely 同构的 Opportunity Map/List/Detail 单按钮预览 UI（WBS 1.8）
 
 **文件：**
 
@@ -304,10 +310,10 @@ expect(await concurrentSubmit(command, 10)).toMatchObject({
 - 修改：`docs/ui-evidence/phase-1-opportunity-discovery.md`
 - 新建：`tests/e2e/opportunity-{discovery,accessibility,visual}.spec.ts`
 
-**接口：** URL 保存 `view/filter/sort/selected`；UI 只调用 Task 7 query/command adapters，不直写 Supabase。
+**接口：** URL 保存 `view/filter/sort/selected`；详情只显示一个 `Create project` 主操作。点击是人工确认，不弹 modal、不显示创建前字段，并在预览中只切换为 `Open project` 状态；本阶段不调用真实写命令、不直写 Supabase。Product Owner UI 书面验收后，后续接入只能调用统一 `createProject(command)`，并传入 `OPPORTUNITY_CONVERSION`、`originOpportunityId` 和稳定 idempotency key。
 
-- [ ] **Step 1：回看 Vuely 视频 #1/#2/#3/#4 及关键帧。** 在 Evidence Map 记录 shell 密度、列表行高、抽屉层级、入场时长和移动导航；机会行为继续标 `OUR DESIGN`。
-- [ ] **Step 2：写组件/E2E 红灯测试。** 覆盖 URL 同步、地图/键盘列表等价、筛选排序持久化、证据抽屉焦点恢复、评分求和、六种人工操作、空/加载/错误/权限/source-disabled 和 reduced motion。
+- [x] **Step 1：回看 Vuely 视频 #1/#2/#3/#4 及关键帧。** Evidence Map 已记录 shell 密度、列表行高、抽屉层级、入场时长和移动导航；机会行为保持 `OUR DESIGN`。
+- [x] **Step 2：写组件/E2E 红灯测试。** 已覆盖 URL 同步、地图/键盘列表等价、筛选排序持久化、证据抽屉焦点恢复、评分摘要、唯一 `Create project` 操作、无 modal、创建前字段 `0`、单击确认、预览 `Open project` 状态、空/加载/错误/权限/source-disabled 和 reduced motion。Reject/Merge/Suppress/Assign/Next action 不在 MVP Opportunity UI 中出现。
 
 ```ts
 await page.getByRole("button", { name: "List view" }).click();
@@ -318,10 +324,10 @@ await expect(
 ).toBeFocused();
 ```
 
-- [ ] **Step 3：实现 SignFlow token 下的 Vuely 同构层级和克制动效。** Opportunity signal 只使用暖橙语义强调；分数不只靠颜色；地图始终有等价列表。
-- [ ] **Step 4：五视口 visual/a11y/E2E。** 1440×900、1280×720、768×1024、390×844、360×800；测 normal/reduced motion；保存截图和 diff。
+- [x] **Step 3：实现 SignFlow token 下的 Vuely 同构层级和克制动效。** Opportunity signal 只使用暖橙语义强调；分数不只靠颜色；地图始终有等价列表。
+- [x] **Step 4：五视口 visual/a11y/E2E。** 1440×900、1280×720、768×1024、390×844、360×800 均已生成单按钮成功态候选；normal/reduced motion、overflow、console/page error、键盘焦点已复验。Product Owner 于 2026-09-09 书面回复“单按钮 UI 验收通过”，现可按已接受单按钮差异更新 golden。
 
-**完成标准：** 横向溢出 `0`；控制台错误 `0`；WCAG 2.2 AA 关键阻断 `0`；12 条工作流 `12/12`；五视口 `5/5`；未标记推断 `0`；Product Owner 视觉验收前状态保持 `IN_REVIEW`。
+**完成标准：** 横向溢出 `0`；控制台错误 `0`；WCAG 2.2 AA 关键阻断 `0`；12 条工作流 `12/12`；五视口 `5/5`；未标记推断 `0`；可见转换操作 `1`、创建前字段 `0`、点击数 `1`、未点击自动建项目 `0`。Product Owner 于 2026-09-09 已书面验收单按钮 UI，Task 8 的 UI 工作完成并可更新 golden；这仍只验证 UI 预览。Phase 2 与真实幂等转换接入必须等到 G1 全部完成后才可启动。
 
 ---
 
@@ -355,7 +361,7 @@ await expect(
 
 **接口：** `assessG1(evidence): { decision: 'GO' | 'NO_GO'; failures: GateFailure[]; metrics: GateMetrics }`；任一 P0 失败不得被平均值掩盖。
 
-- [ ] **Step 1：先写缺证据必为 NO_GO 的测试。**
+- [x] **Step 1：先写缺证据必为 NO_GO 的测试。** 2026-09-14 已补充招牌资格、CO-only、重复率、聚合 precision、人工抽样与可读 Evidence 链接的 fail-closed 红—绿合同，共 `6/6 PASS`。
 
 ```js
 assert.equal(assessG1({}).decision, "NO_GO");
@@ -366,12 +372,12 @@ assert.equal(
 );
 ```
 
-- [ ] **Step 2：实现完整门。** 门必须逐项验证：无 Docker/reset、远程 history 一致、RLS、跨租户 CRUD、4×20 来源、provenance、自动合并/自动操作、评分重放、E2E 12/12、五视口、console、API p95、LCP p75、P0/P1 和 Product Owner UI 验收。
+- [x] **Step 2：实现完整门。** 门必须逐项验证：无 Docker/reset、远程 history 一致、RLS、双真实租户下 Beta 对 Alpha 的读取与命令均被拒绝且 Alpha stage/version 前后不变、成功状态写入 `0`、4×20 来源、provenance、四源资格 `80/80`、UI 非 qualified `0`、CO-only `0`、source-realistic 四源夹具=`2` 个强意图组/`4` Evidence/丢失 `0` 且仅地址折叠为 `1` 必须失败、重复率 `<2%`、高置信聚合 precision `>=98%`、qualified 人工抽样 precision `>=70%`/误报率 `<=30%`、来源同步幂等重放、歧义实体自动治理 merge/自动操作、评分重放、G1-03 单按钮 UI 合同（可见转换操作 `1`、创建前字段 `0`、点击 `1`、未点击自动建项目 `0`）、E2E 12/12、五视口、console、API p95、LCP p75、P0/P1 和 Product Owner UI 书面验收。旧 Review 状态推进不再是 G1 成功写门；真实转换的 `20` 次重放=`1` Project/`1` link 与 provenance `100%` 是 Phase 2 接入门，不得用 Preview 代替。2026-09-14 已将上述新增资格与 Evidence 指标编码进 `assessG1`；未取得的人工/云端字段保留 `null` 并正确输出 `NO_GO`。
 - [ ] **Step 3：在最终 commit 候选上运行所有验证命令并保存版本、UTC 时间、分子/分母、输出 hash 和 evidence path。**
 - [ ] **Step 4：回写 WBS 实际时间、完成率、成本、证据和 next action。** 无证据任务不得为 100%；研发状态只用规范枚举。
 - [ ] **Step 5：自动门全部绿色后停止。** 提交可点击 UI、五视口截图、G1 audit、测试报告和已知限制给 Product Owner / Tech Lead；只有明确验收后记录 G1=`GO`，不得自动进入 Phase 2。
 
-**完成标准：** 1.1–1.10 自动证据齐全；G1 自动检查失败 `0`；P0/P1 缺陷 `0`；Product Owner UI/运行验收明确记录；本轮 Phase 2 启动次数 `0`。
+**完成标准：** 1.1–1.10 自动证据齐全；G1 自动检查失败 `0`；P0/P1 缺陷 `0`；Product Owner 单按钮 UI 验收已于 2026-09-09 记录；100 次认证 p95、双真实租户、migration drift 与其他运行门仍须完成。G1 完成前 Phase 1/G1 保持 `IN_REVIEW`，本轮 Phase 2 与真实转换接入次数 `0`。
 
 ## 最终验证命令
 

@@ -1,16 +1,18 @@
-import { cookies } from "next/headers";
-
-import { shouldStartOpportunityPreview } from "../../opportunities/preview-session";
+import { readServerWorkspaceSession } from "../../../src/lib/auth/server-workspace-access";
 import { ProjectWorkspaceScreen } from "./project-workspace";
 
 export default async function ProjectWorkspacePage({
   params,
 }: Readonly<{ params: Promise<{ projectId: string }> }>) {
-  const [{ projectId }, cookieStore] = await Promise.all([params, cookies()]);
+  const [{ projectId }, session] = await Promise.all([
+    params,
+    readServerWorkspaceSession(),
+  ]);
   return (
     <ProjectWorkspaceScreen
       projectId={projectId}
-      preview={shouldStartOpportunityPreview(cookieStore.getAll())}
+      access={session.access}
+      accountIdentity={session.account}
     />
   );
 }

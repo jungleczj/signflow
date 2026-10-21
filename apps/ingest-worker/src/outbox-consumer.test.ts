@@ -44,7 +44,10 @@ describe("outbox delivery", () => {
     await expect(deliverOutboxMessage(message, ports)).rejects.toThrow(
       "BROKER_UNAVAILABLE",
     );
-    expect(markFailed).toHaveBeenCalledWith("outbox-1", "OUTBOX_PUBLISH_FAILED");
+    expect(markFailed).toHaveBeenCalledWith(
+      "outbox-1",
+      "OUTBOX_PUBLISH_FAILED",
+    );
 
     await expect(
       deliverOutboxMessage({ ...message, attempts: 3 }, ports),

@@ -1,0 +1,557 @@
+import type {
+  MockupAsset,
+  MockupSign,
+} from "../../../src/lib/projects/mockup-read-model";
+import type { SurveyPhotoDetailRecord } from "../../../src/lib/projects/survey-photo-client";
+import type { SurveyPhotoMeasurement } from "./survey-photo-dialog";
+
+export type ProjectOverviewSummary = Readonly<{
+  details: string;
+  survey: string;
+  mockups: string;
+  proposal: string;
+}>;
+
+type ConceptInput = Readonly<{
+  photoVersionId: string;
+  measurementVersionId: string | null;
+  cleanupVersionId?: string | null;
+}>;
+
+type RenderedConceptArtifact = ConceptInput &
+  Readonly<{
+    renderJobs: readonly Readonly<{
+      status: string;
+      assets: readonly unknown[];
+    }>[];
+  }>;
+
+type CurrentConceptSign<Concept extends ConceptInput> = Readonly<{
+  photos: readonly Readonly<{ id: string;cleanupSessionId?:string|null;activeCleanupVersionId?:string|null }>[];
+  measurements: readonly Readonly<{ id: string; photoVersionId: string }>[];
+  concepts: readonly Concept[];
+}>;
+
+export type CurrentMockupEvidence = Readonly<{
+  photos: readonly Readonly<{
+    photo: Readonly<{ id: string }>;
+    measurements?: readonly Readonly<{ id: string; photoVersionId: string }>[];
+  }>[];
+}>;
+
+export function currentFieldCalibratedMeasurement<
+  Measurement extends Readonly<{
+    id: string;
+    photoVersionId: string;
+    accuracy: string;
+  }>,
+>(
+  sign: Readonly<{
+    photos: readonly Readonly<{ id: string }>[];
+    measurements: readonly Measurement[];
+  }>,
+  photoId: string,
+  evidence?: CurrentMockupEvidence,
+): Measurement | null {
+  if (!sign.photos.some((photo) => photo.id === photoId)) return null;
+  const currentPhoto = evidence?.photos.find(
+    (entry) => entry.photo.id === photoId,
+  );
+  if (evidence && !currentPhoto) return null;
+  // Survey event IDs and legacy calibration IDs belong to different tables.
+  // A loaded Survey detail supersedes the legacy projection even if IDs collide.
+  if (currentPhoto?.measurements !== undefined) return null;
+  return (
+    sign.measurements.find(
+      (measurement) =>
+        measurement.photoVersionId === photoId &&
+        measurement.accuracy === "FIELD_CALIBRATED",
+    ) ?? null
+  );
+}
+
+export function currentConcepts<Concept extends ConceptInput>(
+  sign: CurrentConceptSign<Concept>,
+  evidence?: CurrentMockupEvidence,
+): readonly Concept[] {
+  const currentPhotos = new Set(sign.photos.map((photo) => photo.id));
+  const evidenceByPhoto = evidence
+    ? new Map(evidence.photos.map((entry) => [entry.photo.id, entry]))
+    : null;
+  return sign.concepts.filter(
+    (concept) =>
+      currentPhotos.has(concept.photoVersionId) &&
+      (!sign.photos.find(photo=>photo.id===concept.photoVersionId)?.cleanupSessionId || (concept.cleanupVersionId??null)===(sign.photos.find(photo=>photo.id===concept.photoVersionId)?.activeCleanupVersionId??null)) &&
+      (!evidenceByPhoto || evidenceByPhoto.has(concept.photoVersionId)) &&
+      (concept.measurementVersionId === null ||
+        (evidenceByPhoto?.get(concept.photoVersionId)?.measurements ===
+          undefined &&
+          sign.measurements.some(
+            (measurement) =>
+              measurement.id === concept.measurementVersionId &&
+              measurement.photoVersionId === concept.photoVersionId,
+          ))),
+  );
+}
+
+export function currentRenderedConcepts<
+  Concept extends RenderedConceptArtifact,
+>(
+  sign: CurrentConceptSign<Concept>,
+  evidence?: CurrentMockupEvidence,
+): readonly Concept[] {
+  return currentConcepts(sign, evidence).filter((concept) =>
+    concept.renderJobs.some(
+      (job) => job.status === "SUCCEEDED" && job.assets.length > 0,
+    ),
+  );
+}
+
+export function currentPricingReadyConcepts<
+  Concept extends RenderedConceptArtifact &
+    Readonly<{
+      accuracy: string;
+      decision: string | null;
+    }>,
+>(
+  sign: CurrentConceptSign<Concept>,
+  evidence?: CurrentMockupEvidence,
+): readonly Concept[] {
+  return currentRenderedConcepts(sign, evidence).filter(
+    (concept) =>
+      concept.accuracy === "FIELD_CALIBRATED" &&
+      concept.decision === "ACCEPTED" &&
+      concept.measurementVersionId !== null,
+  );
+}
+
+export function currentRenderedConceptCount(
+  signs: readonly CurrentConceptSign<RenderedConceptArtifact>[],
+  evidence?: CurrentMockupEvidence,
+): number {
+  return signs.reduce(
+    (count, sign) => count + currentRenderedConcepts(sign, evidence).length,
+    0,
+  );
+}
+
+export type ProjectSurveyCardState = Readonly<{
+  progress: string;
+  projectProgress: string;
+  signProgress: string;
+  photoCount: number;
+  status: string;
+  complete: boolean;
+}>;
+
+export function activeSurveyPhotos<Photo>(
+  activeSigns: readonly Readonly<{ id: string }>[],
+  surveySigns: readonly Readonly<{ id: string; photos: readonly Photo[] }>[],
+): readonly Photo[] {
+  const activeSignIds = new Set(activeSigns.map((sign) => sign.id));
+  return surveySigns
+    .filter((sign) => activeSignIds.has(sign.id))
+    .flatMap((sign) => sign.photos);
+}
+
+export function currentMeasurementsForPhoto<
+  Measurement extends Readonly<{ photoVersionId: string }>,
+>(
+  photoVersionId: string,
+  detail: Readonly<{
+    currentPhotoVersionId: string;
+    measurements: readonly Measurement[];
+  }> | null,
+): readonly Measurement[] {
+  if (!detail || detail.currentPhotoVersionId !== photoVersionId) return [];
+  return detail.measurements.filter(
+    (measurement) => measurement.photoVersionId === photoVersionId,
+  );
+}
+
+export type CurrentSurveyOverviewEvidence = Readonly<{
+  photos: readonly Readonly<{
+    photo: MockupAsset;
+    measurements?: readonly SurveyPhotoMeasurement[];
+  }>[];
+  readySignCount: number;
+}>;
+
+export function currentSurveyOverviewEvidence(
+  activeSigns: readonly Readonly<{ id: string }>[],
+  surveySigns: readonly MockupSign[],
+  details: Readonly<Record<string, SurveyPhotoDetailRecord | null>>,
+): CurrentSurveyOverviewEvidence {
+  const activeIds = new Set(activeSigns.map((sign) => sign.id));
+  const readyIds = new Set<string>();
+  const photos: Array<{
+    photo: MockupAsset;
+    measurements?: readonly SurveyPhotoMeasurement[];
+  }> = [];
+  const seenRootIds = new Set<string>();
+
+  for (const sign of surveySigns) {
+    for (const photo of sign.photos) {
+      const rootId = photo.originalPhotoVersionId ?? photo.id;
+      if (seenRootIds.has(rootId)) continue;
+      seenRootIds.add(rootId);
+      const detail = details[rootId];
+      const useDetail =
+        detail !== null &&
+        detail !== undefined &&
+        BigInt(detail.currentPhotoVersionId) >= BigInt(photo.id);
+      const assignedSignId = useDetail ? detail.detail.assignedSignId : sign.id;
+      if (!activeIds.has(assignedSignId)) continue;
+
+      if (useDetail) {
+        const measurements = currentMeasurementsForPhoto(
+          detail.currentPhotoVersionId,
+          {
+            currentPhotoVersionId: detail.currentPhotoVersionId,
+            measurements: detail.detail.measurements,
+          },
+        );
+        photos.push({
+          photo: {
+            ...photo,
+            id: detail.currentPhotoVersionId,
+            originalPhotoVersionId: rootId,
+            assetUrl: detail.currentAssetUrl,
+          },
+          measurements,
+        });
+        if (
+          measurements.some(
+            (measurement) =>
+              (measurement.dimension === "WIDTH" ||
+                measurement.dimension === "HEIGHT") &&
+              measurement.core &&
+              Number.isFinite(measurement.length) &&
+              measurement.length > 0,
+          )
+        )
+          readyIds.add(assignedSignId);
+      } else {
+        photos.push({ photo });
+        if (
+          sign.measurements.some(
+            (measurement) =>
+              measurement.photoVersionId === photo.id &&
+              (measurement.dimensionKind === "WIDTH" ||
+                measurement.dimensionKind === "HEIGHT") &&
+              measurement.coreMeasurement &&
+              Number.isFinite(measurement.realLengthInches) &&
+              measurement.realLengthInches > 0,
+          )
+        )
+          readyIds.add(assignedSignId);
+      }
+    }
+  }
+  return { photos, readySignCount: readyIds.size };
+}
+
+export function projectSurveyCardWithCurrentEvidence(
+  card: ProjectSurveyCardState,
+  evidence: CurrentSurveyOverviewEvidence,
+  signCount: number,
+  surveySaved: boolean,
+): ProjectSurveyCardState {
+  const match = /^(\d+)\/(\d+)$/.exec(card.projectProgress);
+  const checklist = match
+    ? { completed: Number(match[1]), total: Number(match[2]) }
+    : null;
+  return projectSurveyCardState({
+    signCount,
+    readySignCount: evidence.readySignCount,
+    activePhotoCount: evidence.photos.length,
+    checklist,
+    surveySaved,
+  });
+}
+
+export function projectSurveyCardState(
+  input: Readonly<{
+    signCount: number;
+    readySignCount: number;
+    activePhotoCount: number;
+    checklist: Readonly<{ completed: number; total: number }> | null;
+    surveySaved: boolean;
+  }>,
+): ProjectSurveyCardState {
+  const {
+    signCount,
+    readySignCount,
+    activePhotoCount,
+    checklist,
+    surveySaved,
+  } = input;
+  if (
+    ![signCount, readySignCount, activePhotoCount].every(
+      Number.isSafeInteger,
+    ) ||
+    signCount < 0 ||
+    readySignCount < 0 ||
+    readySignCount > signCount ||
+    activePhotoCount < 0 ||
+    (checklist !== null &&
+      (!Number.isSafeInteger(checklist.completed) ||
+        !Number.isSafeInteger(checklist.total) ||
+        checklist.completed < 0 ||
+        checklist.total < checklist.completed))
+  )
+    throw new Error("SURVEY_CARD_COUNTS_INVALID");
+
+  const complete =
+    signCount > 0 &&
+    checklist !== null &&
+    checklist.completed === checklist.total &&
+    readySignCount === signCount;
+  const progress = checklist
+    ? `${checklist.completed + readySignCount}/${checklist.total + signCount}`
+    : "—";
+  const status = complete
+    ? "Survey complete"
+    : activePhotoCount > 0 || surveySaved || (checklist?.completed ?? 0) > 0
+      ? "Survey in progress"
+      : signCount > 0
+        ? "Ready for survey"
+        : "Not started";
+  return {
+    progress,
+    projectProgress: checklist
+      ? `${checklist.completed}/${checklist.total}`
+      : "—",
+    signProgress: `${readySignCount}/${signCount}`,
+    photoCount: activePhotoCount,
+    status,
+    complete,
+  };
+}
+
+export function signsWithProjectEvidence(
+  signs: readonly Readonly<{
+    id: string;
+    photos: readonly unknown[];
+    measurements: readonly unknown[];
+    artworks: readonly unknown[];
+    cleanups: readonly unknown[];
+    concepts: readonly unknown[];
+  }>[],
+): ReadonlySet<string> {
+  return new Set(
+    signs
+      .filter(
+        (sign) =>
+          sign.photos.length > 0 ||
+          sign.measurements.length > 0 ||
+          sign.artworks.length > 0 ||
+          sign.cleanups.length > 0 ||
+          sign.concepts.length > 0,
+      )
+      .map((sign) => sign.id),
+  );
+}
+
+export type OptimisticMapPlacement = Readonly<{
+  mapId: string;
+  signId: string;
+  signName: string;
+  x: number;
+  y: number;
+}>;
+
+export type SignMetadataIntent = Readonly<{
+  id: string;
+  name: string;
+  color: string;
+  shape: "MONUMENT" | "WALL" | "PYLON" | "DIAMOND";
+  border: boolean;
+  pinLabel: string;
+}>;
+
+export function recordSignMetadataIntent(
+  intents: readonly SignMetadataIntent[],
+  sign: SignMetadataIntent,
+): readonly SignMetadataIntent[] {
+  const { id, name, color, shape, border, pinLabel } = sign;
+  return [
+    ...intents.filter((intent) => intent.id !== id),
+    { id, name, color, shape, border, pinLabel },
+  ];
+}
+
+export function reconcileSignMetadataIntents(
+  intents: readonly SignMetadataIntent[],
+  serverSigns: readonly SignMetadataIntent[],
+): readonly SignMetadataIntent[] {
+  return intents.filter((intent) => {
+    const server = serverSigns.find((sign) => sign.id === intent.id);
+    return (
+      !server ||
+      server.name !== intent.name ||
+      server.color !== intent.color ||
+      server.shape !== intent.shape ||
+      server.border !== intent.border ||
+      server.pinLabel !== intent.pinLabel
+    );
+  });
+}
+
+export function applySignMetadataIntents<T extends SignMetadataIntent>(
+  signs: readonly T[],
+  intents: readonly SignMetadataIntent[],
+): readonly T[] {
+  return signs.map((sign) => {
+    const intent = intents.find((item) => item.id === sign.id);
+    return intent ? { ...sign, ...intent } : sign;
+  });
+}
+
+export function reconcilePersistedSignIds(
+  acknowledgedIds: ReadonlySet<string>,
+  serverIds: readonly string[],
+  deletedIds: ReadonlySet<string>,
+): ReadonlySet<string> {
+  return new Set(
+    [...acknowledgedIds, ...serverIds].filter((id) => !deletedIds.has(id)),
+  );
+}
+
+type DraftMapPlacements = Readonly<{
+  id: string;
+  name: string;
+  placements: Readonly<Record<string, Readonly<{ x: number; y: number }>>>;
+}>;
+
+export function recordDraftMapPlacementChanges(
+  optimistic: readonly OptimisticMapPlacement[],
+  before: readonly DraftMapPlacements[],
+  after: readonly DraftMapPlacements[],
+): readonly OptimisticMapPlacement[] {
+  let pending = optimistic;
+  for (const sign of after) {
+    const prior = before.find((item) => item.id === sign.id);
+    if (!prior) continue;
+    for (const [mapId, position] of Object.entries(sign.placements)) {
+      const previous = prior.placements[mapId];
+      if (
+        previous &&
+        sameCoordinate(previous.x, position.x) &&
+        sameCoordinate(previous.y, position.y)
+      )
+        continue;
+      pending = [
+        ...pending.filter(
+          (item) => item.signId !== sign.id || item.mapId !== mapId,
+        ),
+        { signId: sign.id, signName: sign.name, mapId, ...position },
+      ];
+    }
+  }
+  return pending;
+}
+
+type ServerSignPlacement = Readonly<{
+  id: string;
+  placements: readonly Readonly<{
+    mapId: string;
+    x: number;
+    y: number;
+  }>[];
+}>;
+
+export function reconcileOptimisticMapPlacements(
+  optimistic: readonly OptimisticMapPlacement[],
+  signs: readonly ServerSignPlacement[],
+): readonly OptimisticMapPlacement[] {
+  return optimistic.filter((pending) => {
+    const sign = signs.find((candidate) => candidate.id === pending.signId);
+    const confirmed = sign?.placements.find(
+      (placement) =>
+        placement.mapId === pending.mapId &&
+        sameCoordinate(placement.x, pending.x) &&
+        sameCoordinate(placement.y, pending.y),
+    );
+    return !confirmed;
+  });
+}
+
+export function applyOptimisticMapPlacements<
+  T extends Readonly<{
+    id: string;
+    placements: Readonly<Record<string, Readonly<{ x: number; y: number }>>>;
+  }>,
+>(
+  signs: readonly T[],
+  optimistic: readonly OptimisticMapPlacement[],
+): readonly T[] {
+  return signs.map((sign) => {
+    const placements = optimistic.filter(
+      (placement) => placement.signId === sign.id,
+    );
+    if (placements.length === 0) return sign;
+    return {
+      ...sign,
+      placements: {
+        ...sign.placements,
+        ...Object.fromEntries(
+          placements.map((placement) => [
+            placement.mapId,
+            { x: placement.x, y: placement.y },
+          ]),
+        ),
+      },
+    };
+  });
+}
+
+function sameCoordinate(left: number, right: number): boolean {
+  return Math.abs(left - right) <= 0.000001;
+}
+
+export function projectOverviewSummary(
+  input: Readonly<{
+    signCount: number;
+    surveyorCount: number;
+    surveySaved: boolean;
+    surveyComplete?: boolean;
+    surveyPhotoCount: number;
+    selectedConcept: string;
+    renderedConceptCount: number;
+    pricingReadyConceptCount?: number;
+    proposalPublished: boolean;
+    agreementExecuted: boolean;
+  }>,
+): ProjectOverviewSummary {
+  const surveyComplete = input.surveyComplete === true;
+  return {
+    details:
+      input.signCount > 0
+        ? `${input.signCount} active ${input.signCount === 1 ? "location" : "locations"}`
+        : "Add the first Sign",
+    survey: surveyComplete
+      ? "Survey complete"
+      : input.surveyPhotoCount > 0 || input.surveySaved
+        ? "Survey in progress"
+        : input.signCount > 0
+          ? "Ready for survey"
+          : "Not started",
+    mockups: !surveyComplete
+      ? "Complete survey first"
+      : input.renderedConceptCount > 0
+        ? `${input.renderedConceptCount} ready`
+        : input.selectedConcept
+          ? "Concept selected"
+          : "No concepts yet",
+    proposal: input.agreementExecuted
+      ? "Agreement executed"
+      : input.proposalPublished
+        ? "Awaiting signatures"
+        : surveyComplete &&
+            input.selectedConcept &&
+            (input.pricingReadyConceptCount ?? 0) > 0
+          ? "Ready to build"
+          : "Needs mockup",
+  };
+}

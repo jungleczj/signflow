@@ -85,6 +85,7 @@ describe("transactional page ingestion", () => {
       const replay = await ingestPage(command, ports, mapSignageSourceRecord);
 
       expect(replay.logicalSignals).toBe(1);
+      expect(replay.opportunitiesCreated).toBe(1);
       expect(ports.state.rawSnapshots).toHaveLength(1);
       expect(ports.state.signals).toHaveLength(1);
       expect(ports.state.outbox).toHaveLength(1);
@@ -185,6 +186,7 @@ function createTransactionalMemoryPorts(
       next.cursor = input.nextCursor;
       const result = {
         logicalSignals: next.signals.length,
+        opportunitiesCreated: next.signals.length,
         quarantined: next.quarantine.length,
         replayed: false,
       };

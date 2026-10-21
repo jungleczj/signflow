@@ -6,6 +6,12 @@
 
 ## 阶段边界
 
+### 2026-10-03 Continue Survey HTML 转换补充（IN_REVIEW）
+
+- OBSERVED：Product Owner 指定 `Downloads/stitch_ui_interface_replication (3)/code.html` 为 Continue Survey 钻取页面，要求转 React、不重新设计；同目录 `screen.png` 是图片获取失败的文本占位。HTML 含 PM checklist、Photos、三项统计、general photos 和逐 Sign 采集卡。
+- OUR DESIGN / 合同必要差异：保留已经验收的 SignFlow 应用壳层；示例客户/Sign/数字替换为授权 Project 数据；未存在的 checklist/exception 数据标记未知，不伪造完成状态。新字段命令不在本轮 HTML 转换中臆造。
+- 当前实现、失败复现、功能/视觉证据、待接业务范围与 owner 见 `.scratch/project-survey-reference/README.md`。页面经五视口实测；等待 Product Owner 视觉验收，不改变既有 G2/G4 云端阶段门结论。
+
 - 本文件覆盖 `/projects`、`/projects/new`、Opportunity 单按钮转换后的 Project 去向，以及 `/projects/:projectId` 工作台。
 - 本轮 2026-09-18 UI 验收授权本地 Tasks 1–9 的真实实现；云端 Supabase DDL、DML、migration、数据修正与 Auth 写入仍只可由负责人手动执行，研发代理不得执行。
 - 本阶段继续使用 canonical `apps/web/public/brand/signflow-mark.svg`、现有 Vuely-first 应用壳层与 Phase 1 semantic tokens；不得复制 Vuely 品牌、文案、客户素材、模板或源码。
@@ -92,16 +98,67 @@
 | `/projects/new` — address selected                  | 确认 Project location 并查看地理上下文            | 视频 #4 `0:18–1:17` 地址搜索/手输后展示卫星图                                              | `OBSERVED`                                                | 地址字段与地图相邻；地图失败时保留手工地址                                                                             | 明确命名为 `Project location`；不称 Shop Location                                         | 搜索/手填/无坐标/map error；地址与地图 label                                                  | `ACCEPTED — UI + LOCAL E2E`       |
 | `/projects/new` — Sign pins                         | 在一个 Project location 上标记多个 Sign locations | 视频 #4 `1:17–2:52` 多 pin、name/color/shape/border/label                                  | `OBSERVED`                                                | 卫星图为主；地图内紧凑 Sign 列表，编辑行原位展开；新增/选择/编辑状态清楚                                               | 采用方案 B；Preview pins 只存本地状态；精确位置不伪装成测量证据                           | pointer + keyboard placement、44px touch target、selected state 非纯颜色                      | `ACCEPTED — OPTION B`             |
 | `/projects/new` — Add Map                           | 为室内图/平面图补充额外 Sign locations            | 视频 #4 `2:52–3:09` 上传其他地图并复用 Signs                                               | `OBSERVED`                                                | Add Map 为次级动作，既有 Signs 可在每张地图保存独立 placement                                                          | 产品预览只在浏览器内读取本地示例文件，不远端上传；真实 Storage 接入须另行验收             | 无文件/错误文件/取消；preview upload request `0`                                              | `ACCEPTED — OPTION B CONTRACT`    |
-| `/projects/new` — Contacts/surveyor                 | 保存主要联系人、其他联系人和现场负责人            | 视频 #4 `3:09–3:45` primary contact、Add Contact、Add Surveyor/notify/instructions         | `OBSERVED`                                                | Primary Contact 优先；additional contacts 渐进披露；Surveyor 来自组织成员                                              | Preview 不发送通知；真实接入后通知仍需明确动作与审计                                      | email/phone validation、Add/Remove contact、无成员、preview notification `0`                  | `ACCEPTED — UI + LOCAL E2E`       |
-| `/projects/new` — Create preview                    | 验证完整表单并进入可操作工作台预览                | 视频 #4 `3:57–4:17` notes、页面底部 Cancel/Create Project、创建后可继续编辑                | `OBSERVED`；无持久化预览为 `OUR DESIGN`                   | 采用方案 B：普通页面底部提供 Cancel 与唯一 Create project，不使用 sticky footer                                        | 显示 `Preview only — not saved`；不发送 POST，不显示假成功 toast                          | submit focus summary、重复点击只产生一个本地 preview、mutation request `0`                    | `ACCEPTED — OPTION B`             |
+| `/projects/new` — Contacts/surveyor                 | 保存主要联系人、其他联系人和现场负责人            | 视频 #4 `3:09–3:45` primary contact、Add Contact、Add Surveyor/notify/instructions         | 联系人/选择形态 `OBSERVED`；email-only roster 为 `OUR DESIGN` | Primary Contact 优先；additional contacts 渐进披露；Surveyor 从组织 roster 选择                                          | Owner/admin 只手工添加邮箱；不邀请、不建 Auth 用户、不通知、不授予登录                    | email/phone validation、Add/Remove contact、active/disabled roster、notification `0`           | `IN_REVIEW — REAL COMMAND`        |
+| `/projects/new` — Create command                    | 验证完整表单并进入可重开的真实工作台              | 视频 #4 `3:57–4:17` notes、页面底部 Cancel/Create Project、创建后可继续编辑                | 可见结构 `OBSERVED`；真实持久化为 `OUR DESIGN`             | 普通页面底部提供 Cancel 与唯一 Create Project；复用统一 `createProject(command)`                                       | 保存失败保持输入并 fail closed；不显示假成功                                              | submit focus、稳定 idempotency、contacts/notes/roster payload、成功后真实 Project URL          | `IN_REVIEW — LOCAL E2E`           |
 | Opportunity → Project preview                       | 单击唯一按钮后进入相同能力的 Project 工作台       | Phase 1 已接受单按钮合同；视频 #3 `0:56+` 证明统一 Project 去向                            | 转换按钮为 `OUR DESIGN`；workspace 为 `OBSERVED`          | 成功后同一位置显示 `Open project`，目标工作台与 manual 一致                                                            | 无 modal、创建前字段 `0`；preview provenance 只读；真实转换未接入                         | 可见转换操作 `1`、同源 mutation `0`、manual/conversion workspace parity                       | `ACCEPTED — UI + LOCAL E2E`       |
-| `/projects/:projectId` — Details                    | 重新打开项目并查看/编辑聚合信息                   | 视频 #3 `0:56–1:44`；视频 #4 `4:17`                                                        | `OBSERVED`                                                | Project identity、address/map、contacts、surveyors、notes、updated、codes                                              | 增加只读 origin attribution；不用于授权或功能开关                                         | direct URL、refresh、edit preview、long address/contact extremes                              | `ACCEPTED — UI + LOCAL E2E`       |
+| `/projects/:projectId` — Details                    | 重新打开项目并查看/编辑聚合信息                   | 视频 #3 `0:56–1:44`；视频 #4 `4:17`                                                        | 字段/层级 `OBSERVED`；事务命令为 `OUR DESIGN`              | Project identity、address/map、contacts、surveyors、notes、updated、codes；长弹窗保存后重读 server projection         | 增加只读 origin attribution；更新不改变 workflow 或不可变 Proposal/Signature/Handoff      | direct URL、五视口长弹窗、PATCH/reopen、version conflict、Escape/focus return、Reduced Motion  | `IN_REVIEW — REAL COMMAND`        |
 | `/projects/:projectId` — workflow navigation        | 理解完成、当前、可用与阻塞阶段并直接进入          | 视频 #3 `1:04–2:36` green completion markers 与 Details/Survey/Mockups/Proposal navigation | 四阶段 `OBSERVED`；Handoff/内部 milestone 为 `OUR DESIGN` | 四个常驻阶段 Details → Survey → Mockups → Proposal；ExecutedAgreement 后动态加入 Handoff；阶段内保留八个内部 milestone | Pricing/双签归入 Proposal 用户任务面但领域边界不合并；blocked 展示 checklist              | keyboard navigation、执行前 `4`/执行后 `5`、blocked reason、非纯颜色、Reduced Motion          | `ACCEPTED — CR-008`               |
 | `/projects/:projectId` — artifact-driven continuity | 不靠 Next wizard 串接任务，而由已产生产物直接继续 | 视频 #3 `1:44–2:36` 同一 Project 内展示 Survey、Mockups、Sign placements 与 Proposal 入口  | 核心连续性 `OBSERVED`；具体状态推导为 `OUR DESIGN`        | 持续显示 Project/active Sign；产物决定 completed/current/blocked；结果页直接显示语义动作                               | 无通用 Next/Confirm；Phase 2 从 Phase 1 Opportunities 与共享应用壳层扩展，不得为孤立 demo | Survey→Mockup、Mockup→Price/Proposal、agreement→Handoff；错误目标 `0`                         | `ACCEPTED — 2026-09-18`           |
 | `/projects/:projectId` — production handoff         | 签约后核对并释放唯一正确的生产输入版本            | Vuely #3/#4 未展示签约后生产交接页面                                                       | `OUR DESIGN`                                              | `ExecutedAgreement` 后才出现第五项 `Handoff`；页面标题为 `Production handoff`；单页核对冻结输入并执行 release          | 明确排除 fabrication/permit drawing；release 后变更必须新建 superseding 版本              | 执行前 `4`/执行后 `5`、深链阻塞、manifest lineage、release 幂等、发布后静默变化 `0`           | `ACCEPTED — 2026-09-18`           |
 | loading/error/permission states                     | 区分加载、无数据、权限不足和故障                  | 视频 #3 有持久对象/状态；具体异常状态未展示                                                | `INFERRED` + `OUR DESIGN`                                 | 等形 skeleton；保留已知内容；错误提供 retry/trace ID                                                                   | 未认证可浏览冻结 demo；真实数据/命令 fail closed                                          | console/page error `0`、retry 有界、permission mutation `0`                                   | `ACCEPTED — UI + LOCAL E2E`       |
 
 ## 动效与响应式证据边界
+
+### 2026-10-03 Project 概览与共享 Sign 标识增量
+
+- `OBSERVED`：用户所附截图明确指定标题右侧状态/overflow 对齐、Details-only 的三个依赖备注、未完成/已完成 Survey 菜单和主按钮，以及地图 palette 中可编辑的 Sign 编号位置；不改变既有应用壳层和白天主题。
+- `OUR DESIGN / 用户明确要求`：Project 统一用当前 Client Name 作为可见标题（独立 Project name 保留为 fallback）；Sign 的数量、color/shape/border/pinLabel 由同一个 editor state 驱动，Mockups 概览和流程菜单复用地图 `SignPinIcon`，不再硬编码红色圆形 S1。四种形状同场景字号相同，水滴沿用用户提供的轮廓。
+- `OUR DESIGN`：未完成 Survey 显示 Continue Survey / Review Draft / Edit Survey Checklist，完成后显示 View Survey Results / Edit Survey / Edit Survey Checklist。节点备注根据已有真实产物推导，不把 UI 文案变化当作业务完成。
+- `OUR DESIGN`：双击 leading pin label（键盘 F2）原位编辑，Enter 经已有 metadata command 确认并收起，Escape 取消；New/Edit 继续共用组件，创建时编号进入现有 create payload。未放置草稿可计入当前规划数量但明确标记未保存，不允许对不存在的持久 Sign 生成 Mockup；旧投影刷新不得覆盖未确认的最新 metadata 意图。
+- 当前 diff 测试/截图、红绿记录、人工接受边界见 [sign-appearance-sync](../../.scratch/phase-2-project-dual-entry/sign-appearance-sync.md)。新视觉仍 `IN_REVIEW`，代理云端写入为 `0`，本轮不需要新增 migration。
+
+### 2026-10-01 Sign placement persistence correction
+
+- `OBSERVED`：Vuely Project 地图支持多个 Sign pin，并允许在地图中调整位置；Sign 是可重开的 Project 工作对象。
+- `INFERRED`：地图 pin 刷新后仍存在需要持久化 `Sign + map placement`，而不能依赖浏览器内存状态。
+- `OUR DESIGN`：地图入口原子保存 Sign 与 placement；拖动/键盘移动 upsert 同一 `(organization_id, sign_id, map_id)` 记录。没有 placement 的历史 Sign 在地图内显示为 `Unplaced`，不编造坐标，用户可显式放置。
+- 有意差异：当前阶段不自动删除或覆盖其他 Sign；删除仍需单独审核的 destructive command。
+- 自动验收：`map Signs survive refresh, keep every prior Sign visible, and persist moves` 覆盖刷新、多 Sign、历史未定位 Sign 和移动后的再次刷新。
+
+### 2026-10-01 Sign palette、Add Map 与内联编辑复刻
+
+- `OBSERVED`：用户提供的关键帧显示地图左上角默认是窄竖向 Sign palette；选中项使用红色水滴 pin 和居中的 `S1/S2`，未选中项显示紧凑编号，底部保留 `+`。悬停后横向展开 Sign 名称、编辑/删除入口与 `New Sign`；`Add Map` 使用较大的 `+` 和 `16px` 文案，悬停/聚焦后提供 `Add Sign`。
+- `OBSERVED`：双击 Sign 名称或点击铅笔图标后，当前行原位展开名称输入、颜色 swatches、形状和边框选项；编辑不会跳出地图上下文。地图 pin 的默认水滴轮廓与 palette 使用同一个图形，编号固定在水滴圆头视觉中心。
+- `OUR DESIGN`：New Project 与 Project Details 复用同一个 `SignMapEditor`、同一个拖动状态机和同一个 pin SVG。New Project 中名称/颜色/形状/边框写回 Project create payload；已持久化 Project 的位置变化走版本化 placement command。四种可见形状为 `WALL / MONUMENT / PYLON / DIAMOND`，分别映射为 pin / square / circle / diamond；数据库枚举通过前滚 migration 显式扩张。
+- `OUR DESIGN`：Project Details 在 mutation 成功后保留 optimistic placement，直到 server projection 返回相同坐标才解除，避免紧随写入的陈旧读模型让 pin 回弹。坐标 mutation 失败时保留明确错误和 trace，不伪造保存成功。
+- 有意差异：已持久化 Sign metadata update/delete 由 SignFlow 自有的版本化、tenant-scoped、幂等且可审计命令实现；有下游不可变 Survey/Mockup 产物时数据库外键继续 fail closed，不级联删除证据。
+- 当前 diff 自动证据：`G2-01A/G2-01B/G2-01C/G2-01D` 浏览器回归 `4/4`，覆盖创建坐标重开、拖动坐标刷新、草稿删除和持久化删除；Project Sign 定向 Vitest `69/69`；Sign placement/management DB contract `7/7`；Web TypeScript、migration validation 与 diff whitespace check 均 exit `0`。折叠 palette、左下缩放列均为 `38px` 宽，Satellite/Add Map/全屏均为 `38px` 高，全屏为正方形；E2E 用实际 `getBoundingClientRect()` 校验，误差上限 `1px`。云端执行 `20261001171000_project_sign_management_commands.sql` 前，真实 metadata update/delete/DIAMOND 仍标记 `UNVERIFIED / IN_REVIEW`。
+
+### 2026-10-01 地址联想与地图回跳修正
+
+- `OBSERVED`：视频 #4 `0:18–1:17` 显示 Project Address 可按地点/商户名搜索并从候选清单选择；选中后同一表单展示地图。地图上的多个 Sign pin 位于各自的实际地图坐标，而不是页面左下角的普通列表。
+- `INFERRED`：候选必须使用可取消的延迟请求与 session token；选中后需要解析结构化 US 地址和经纬度。已保存位置在刷新后的短暂陈旧投影中不得覆盖用户刚移动的新位置。
+- `OUR DESIGN`：New/Edit Project 复用一个 accessible combobox，经组织成员认证的同源 server route 调用 Google Places API (New)，仅请求所需字段；输入变化立即清除旧候选，选中后保存 address components + latitude/longitude。Provider 不可用时保留手工输入，不伪造候选或坐标。
+- `OUR DESIGN`：有真实 placement 的所有 Sign 直接渲染在其 `mapId/x/y` 位置。历史数据若从未保存 placement，只显示地图内 `Position required` 定位标记，用户显式放置后持久化；不在左下角堆叠，也不编造历史坐标。
+- Google 合同：Google 不提供无限、免 key 的 Places Autocomplete。需要 Google Cloud API key、启用 Places API (New) 和 billing。2026-09-10 官方价格表显示 Autocomplete Requests (New) 与 Place Details Essentials 均有每月 10,000 个免费 billable events 上限，超额按 SKU 计费；实现使用 session token、field mask 和 Google Maps attribution，并只在用户实际输入后调用以保护额度。
+- 本轮自动证据：地址/provider/乐观位置单测保持通过；Web Vitest `343` passed + `2` cloud-only skipped；TypeScript、定向 ESLint 与 Next production build 均 exit `0`。地图用例直接证明纯 hover 几何不变、按下松开未越过 `4px` 不写入、当前与刷新后的历史 Sign 都可拖动保存、无坐标历史 Sign 可落点并刷新恢复。真实运行页五视口横向溢出 `0/5`、console error `0`。
+- 实际 provider 诊断已更新：服务端私有 `GOOGLE_PLACES_API_KEY` 已写入 git-ignored `apps/web/.env.local`；在不输出 key、候选全文或用户数据的前提下，直接调用 Places API (New) Autocomplete 返回 HTTP `200` 和 `5` 条候选。New/Edit Project 复用同一 `ProjectDetailsFields → ProjectAddressAutocomplete` 路径；公开访客仍按安全合同得到 `401` 和手工输入回退，只有已验证 active member 才可通过同源 route 使用真实候选。
+- 数据库影响：本轮不新增 schema/migration；复用已经存在的 Project address/lat/lng 与 Sign placement 持久化合同。代理云端写入 `0`。
+
+### 2026-10-01 New Project 行内 Sign locations 实现证据
+
+- `OBSERVED`：附图与视频 #4 `0:52–1:17` 都显示地址选定后在同一表单内展开 `Sign locations`，默认从一枚 Sign 开始；标题区包含缩略图、说明与收起控制，地图工具条包含 Satellite / Add Map，地图左上是紧凑 Sign 控件。
+- `INFERRED`：默认 S1 必须使用确定性 map-relative placement，且进入 Create command 前与联系人、Surveyor、Notes 保持同一草稿生命周期；修改地图或 Sign 后需要刷新 idempotency intent key，避免旧意图重放覆盖新草稿。
+- `OUR DESIGN`：New Project 保持 Product Owner 指定的白天模式。输入或选择可解析地址后初始化居中 S1；用户可隐藏/展开地图、选择/编辑 Sign、点击或键盘移动 placement、增加 Sign / Map。创建请求继续复用统一 `createProject(command)`，携带 maps、signs 与每张地图的 placement；没有新增 schema、fixture 或云端副作用。
+- 实现截图：`.scratch/new-project-sign-location/new-project-sign-locations-final-1440x900.png`。桌面实测默认 pin 从 `left: 50%` 经 ArrowRight 变为 `51%`；编辑菜单、Hide/Show placement 均可用。`1440×900`、`1280×720`、`768×1024`、`390×844`、`360×800` 的横向溢出均为 `0`，pin 保持可见，console error 为 `0`。
+
+### 2026-09-30 当前实现增量
+
+- `OBSERVED`：附图中的 Edit Project 长弹窗字段、顺序、文案、白色表面、圆角、细边框、辅助文字及底部动作已落到真实 `/projects/:projectId`。
+- `INFERRED`：为保证长表单可用，字段区域独立滚动、footer 固定可见，Esc 关闭并把焦点还给 Edit；五视口横向溢出 `0/5`、console/page error `0/5`，Reduced Motion 入场时长 `<=0.01ms`。
+- `OUR DESIGN`：Project Details 使用 tenant-safe、versioned、idempotent PATCH；组织 Surveyor 是 owner/admin 手工维护的 email-only roster，不发送邀请/通知且不创建 Auth 用户。
+- 自动证据：Project 合并 E2E `28/28`、Web Vitest `325`、Vertical Vitest `82`、数据库静态/迁移合同 `39`、TypeScript/ESLint/workspace verification 均通过。
+- 仍开放人工门：负责人审核并 forward-apply `20260930110335_project_details_and_surveyor_roster.sql`，随后运行 `supabase/tests/project_details_management.contract.sql`。代理云端写入 `0`；阶段保持 `IN_REVIEW`。
 
 - Vuely 视频 #3/#4 的壳层和控件反馈克制，没有观察到大型页面动画或弹跳；精确 `100–150ms` 仍属于现有 SignFlow 设计 token，而不是本轮新测出的 Vuely 源码事实。
 - Desktop 保留 sidebar、top bar、toolbar 和高密度 card/list；tablet 收为 icon rail；mobile 使用 Home、Opportunities、Projects、More 底部导航，并把表单分区改为单列。

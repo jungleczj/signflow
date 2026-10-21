@@ -68,17 +68,17 @@ Workflow Core 拥有项目、证据、版本、报价、Proposal、双签、审�
 
 所有写命令带 `organizationId, actorId, idempotencyKey, traceId`；返回可操作错误与 trace ID。
 
-| Service | 核心命令 | 关键结果/错误 |
-|---|---|---|
-| Identity | invite/accept/changeRole/disableMember | seat entitlement、last owner guard |
-| Opportunities | ingest/normalize/review/qualify/archive | provenance、score breakdown、suppression |
-| Projects | create/linkOpportunity/transition | idempotent project ID、409 version conflict |
-| Survey | issueToken/saveDraft/submit/calibrate | token scope、VISUAL_ONLY/FIELD_CALIBRATED |
-| Artwork | upload/createVersion/approveVector | immutable hashes、SVG security result |
-| Mockup | createConcept/requestCleanup/render/refine | job ID、version、QA、credit delta |
-| Pricing | calculate/createQuoteVersion | deterministic trace、budget/firm gate |
-| Proposal | publish/view/comment/createCeremony/sign/decline | immutable version、revocable token、bilateral evidence/executed PDF |
-| Billing | checkout/webhook/getEntitlements/consume | ledger event、remaining quota、402 quota error |
+| Service       | 核心命令                                         | 关键结果/错误                                                       |
+| ------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| Identity      | invite/accept/changeRole/disableMember           | seat entitlement、last owner guard                                  |
+| Opportunities | ingest/normalize/review/qualify/archive          | provenance、score breakdown、suppression                            |
+| Projects      | create/linkOpportunity/transition                | idempotent project ID、409 version conflict                         |
+| Survey        | issueToken/saveDraft/submit/calibrate            | token scope、VISUAL_ONLY/FIELD_CALIBRATED                           |
+| Artwork       | upload/createVersion/approveVector               | immutable hashes、SVG security result                               |
+| Mockup        | createConcept/requestCleanup/render/refine       | job ID、version、QA、credit delta                                   |
+| Pricing       | calculate/createQuoteVersion                     | deterministic trace、budget/firm gate                               |
+| Proposal      | publish/view/comment/createCeremony/sign/decline | immutable version、revocable token、bilateral evidence/executed PDF |
+| Billing       | checkout/webhook/getEntitlements/consume         | ledger event、remaining quota、402 quota error                      |
 
 读取列表统一 keyset cursor。公共 survey/proposal endpoint 每个 token/IP 有速率限制；token 只保存 hash，支持过期和撤销。
 
@@ -142,16 +142,16 @@ Proposal 发布时创建绑定 Proposal/Quote/Concept/price/terms/content hash �
 
 ## 12. 可观测性与 SLO
 
-| 指标 | MVP 目标 |
-|---|---|
-| Web/API availability | 99.5% 月度 |
-| Project create p95 | <500 ms，不含第三方地图 |
-| 普通页面 p75 LCP | <2.5 s |
-| job status freshness | <5 s |
-| source run recovery | 从最后成功 cursor 恢复 |
-| tenant isolation | 0 已知越权，P0 matrix 100% 通过 |
-| AI cost capture | 100% attempt 有 cost/status |
-| accepted image geometry violations | 0 P0 |
+| 指标                               | MVP 目标                        |
+| ---------------------------------- | ------------------------------- |
+| Web/API availability               | 99.5% 月度                      |
+| Project create p95                 | <500 ms，不含第三方地图         |
+| 普通页面 p75 LCP                   | <2.5 s                          |
+| job status freshness               | <5 s                            |
+| source run recovery                | 从最后成功 cursor 恢复          |
+| tenant isolation                   | 0 已知越权，P0 matrix 100% 通过 |
+| AI cost capture                    | 100% attempt 有 cost/status     |
+| accepted image geometry violations | 0 P0                            |
 
 trace 串联 request → command → outbox → queue → worker → provider → asset/usage event。日志使用结构化错误码，禁止记录 secret/完整 PII/prompt 原文。
 
@@ -189,3 +189,14 @@ local → preview → staging → production。数据库 migration 先 staging �
 6. Phase 7–8：Handoff、hardening、3–5 家试点与正式定价复核。
 
 具体 WBS、owner、依赖、完成标准和进度只以 [研发主台账](../project-management/product-delivery-master-plan.md) 为准。
+
+# 运行时外部 API 配置
+
+## Google Maps（Opportunity Discovery）
+
+- 浏览器配置变量：`NEXT_PUBLIC_GOOGLE_MAPS_EMBED_API_KEY`；为兼容现有本地配置，原型阶段可回退读取 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`，新部署必须使用 Embed 专用变量名。
+- Opportunity 地图采用 Google Maps Embed API `place` 模式：由当前选中的真实机会经纬度生成地图 URL，列表/地图切换器驱动选中项，不依赖 Maps JavaScript API。免登录 Preview 使用冻结的 Austin 真实公共数据快照；登录后使用租户经 RLS 授权的实时 Opportunity 坐标。
+- 本机实际值存放在 Git 忽略的 `apps/web/.env.local`；禁止把实际 Key 写入源码、测试、日志或可提交文档。
+- 可提交的配置入口与说明位于 `apps/web/.env.example`。部署时在托管平台使用同名环境变量。
+- 用途仅限 Opportunity Discovery 根据真实 Opportunity 的经纬度加载 Google Maps Embed API；无有效坐标的记录不得虚构位置，地图失败时保留可操作的 List 视图。
+- 上线前必须在 Google Cloud 将 Key 限制到所需 Maps API，并限制为批准的生产域名与 localhost 开发来源；保留 Google attribution，不抓取或再分发 Google 地图数据。

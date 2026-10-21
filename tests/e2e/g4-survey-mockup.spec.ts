@@ -1,0 +1,165 @@
+import { expect, test, type Page } from "playwright/test";
+
+import { addCookieHeader, baseUrl } from "./helpers";
+
+const fakeSession = "sb-cqgahycxekkmjgowwldo-auth-token.0=g4-local-ui-fixture";
+
+test("G4-UI-00: a zero-Sign Survey creates a Sign in place and reveals photo upload", async ({ page }) => {
+  await addCookieHeader(page.context(), fakeSession);
+  await routeZeroSignProject(page);
+  await page.goto(`${baseUrl}/projects/41`);
+  await page.locator("#site-survey .button.primary").click();
+
+  await expect(page.getByRole("heading", { name: "Add a Sign to begin Survey" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Sign name" }).fill("Main storefront");
+  await page.getByRole("button", { name: "Add Sign" }).click();
+
+  await page.getByRole("button", { name: "Open Main storefront survey" }).click();
+  await expect(page.getByRole("heading", { name: "Survey & measurement" })).toBeVisible();
+  await expect(page.getByText("Upload photo", { exact: true })).toBeVisible();
+});
+
+test("G4-UI-00B: a zero-Sign Mockup creates a Sign in place and reveals artwork upload", async ({ page }) => {
+  await addCookieHeader(page.context(), fakeSession);
+  await routeZeroSignProject(page);
+  await page.goto(`${baseUrl}/projects/41`);
+  await page.getByRole("button", { name: "Select Mockups" }).click();
+
+  await expect(page.getByRole("heading", { name: "Add a Sign to begin Mockups" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Sign name" }).fill("Main storefront");
+  await page.getByRole("button", { name: "Add Sign" }).click();
+
+  await expect(page.getByRole("heading", { name: "Artwork & Mockup" })).toBeVisible();
+  await expect(page.getByText("Upload artwork", { exact: true })).toBeVisible();
+  await page.getByLabel("Upload artwork").setInputFiles({
+    name: "customer-artwork.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80"><path d="M0 0h200v80H0z"/></svg>'),
+  });
+  await expect(page.getByText("Upload the customer's real Logo or artwork. No placeholder is used.")).not.toBeVisible();
+  await expect(page.getByRole("button", { name: "Complete Survey", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Generate day / night review" })).toBeDisabled();
+});
+
+test("G4-UI-01: Survey and Mockups share the real Project context without sample assets", async ({ page }) => {
+  await addCookieHeader(page.context(), fakeSession);
+  await routeProject(page);
+  await page.goto(`${baseUrl}/projects/41`);
+  await page.locator("#site-survey .button.primary").click();
+  await expect(page.getByRole("heading", { name: "Edit Survey" })).toBeVisible();
+  await page.getByRole("button", { name: "Open Main storefront survey" }).click();
+  await expect(page.getByRole("heading", { name: "Survey & measurement" })).toBeVisible();
+  await expect(page.getByText("Upload the real storefront or building photo. No example image is shown.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to Survey", exact: true }).click();
+  await page.getByRole("button", { name: "Back to Project", exact: true }).click();
+  await page.getByRole("button", { name: "Select Mockups" }).click();
+  await expect(page.getByRole("heading", { name: "Artwork & Mockup" })).toBeVisible();
+  await expect(page.getByText(/AI_CREDENTIAL_MISSING/)).toBeVisible();
+  await expect(page.getByText("VISUAL_ONLY · no exact size or firm quote")).toBeVisible();
+});
+
+for (const viewport of [
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+]) {
+  test(`G4-UI-02: Project workspace has no horizontal overflow at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await addCookieHeader(page.context(), fakeSession);
+    await routeProject(page);
+    await page.goto(`${baseUrl}/projects/41`);
+    await page.locator("#site-survey .button.primary").click();
+    await expect(page.getByRole("heading", { name: "Edit Survey" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
+
+async function routeProject(page: Page) {
+  await page.route("**/api/projects/41", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ workspace: projectWorkspace() }) });
+  });
+  await page.route("**/api/projects/41/mockup", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ workspace: mockupWorkspace(), capabilities: { imageCleanup: { available: false, code: "AI_CREDENTIAL_MISSING", primary: "FLUX Fill", fallback: "Gemini Image" } } }) });
+  });
+}
+
+async function routeZeroSignProject(page: Page) {
+  let signCreated = false;
+  let artworkUploaded = false;
+  await page.route("**/api/projects/41", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        workspace: projectWorkspace(signCreated ? [{ id: "7", name: "Main storefront", placements: [] }] : []),
+      }),
+    });
+  });
+  await page.route("**/api/projects/41/mockup", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        workspace: mockupWorkspace(signCreated ? [{
+          id: "7",
+          name: "Main storefront",
+          photos: [],
+          measurements: [],
+          artworks: artworkUploaded ? [{
+            id: "12",
+            content_hash: "a".repeat(64),
+            mime_type: "image/svg+xml",
+            width_pixels: null,
+            height_pixels: null,
+            created_at: "2026-09-24T00:00:00.000Z",
+          }] : [],
+          cleanups: [],
+          concepts: [],
+        }] : []),
+        capabilities: { imageCleanup: { available: false, code: "AI_CREDENTIAL_MISSING", primary: "FLUX Fill", fallback: "Gemini Image" } },
+      }),
+    });
+  });
+  await page.route("**/api/projects/41/signs", async (route) => {
+    signCreated = true;
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        result: { projectId: "41", signId: "7", resultingVersion: 2, replayed: false },
+        traceId: "trace-add-sign",
+      }),
+    });
+  });
+  await page.route("**/api/projects/project-assets", async (route) => {
+    artworkUploaded = true;
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        assetVersionId: "12",
+        assetHash: "a".repeat(64),
+        kind: "ARTWORK",
+        widthPixels: null,
+        heightPixels: null,
+        replayed: false,
+        traceId: "trace-upload-artwork",
+      }),
+    });
+  });
+}
+
+function projectWorkspace(signs = [{ id: "7", name: "Main storefront", placements: [] }]) {
+  return {
+    project: { id: "41", organization_id: "7", client_name: "Northstar Dental Group", name: "Riverside channel letters", notes: "", origin: "MANUAL", current_milestone: "details_complete", version: 1 },
+    sites: [{ id: "1", address_line_1: "1840 Riverside Drive", city: "Austin", region: "TX", postal_code: "78741" }],
+    contacts: [], surveyors: [], maps: [{ id: "1", label: "Satellite map", map_type: "SATELLITE" }],
+    signs, opportunityLinks: [], stageEvents: [],
+  };
+}
+
+function mockupWorkspace(signs = [{ id: "7", name: "Main storefront", photos: [], measurements: [], artworks: [], cleanups: [], concepts: [] }]) {
+  return { projectId: "41", organizationId: "7", signs };
+}

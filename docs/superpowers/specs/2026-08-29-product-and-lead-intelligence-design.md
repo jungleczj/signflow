@@ -1,7 +1,7 @@
 # SignFlow 产品与线索情报技术设计
 
 **状态：** Approved design baseline  
-**版本：** 1.2  
+**版本：** 1.3
 **日期：** 2026-08-31  
 **适用范围：** 美国中小型招牌公司 SaaS MVP
 
@@ -12,15 +12,16 @@
 ## 2. 不可破坏的产品不变量
 
 1. `Project` 必须支持 `MANUAL`、`OPPORTUNITY_CONVERSION`、`CRM_IMPORT` 三种来源。
-2. Projects 页面始终提供 `New Project`；Opportunity 页面提供 `Convert to Project`。
+2. Projects 页面始终提供 `New Project`；MVP Opportunity 详情仅提供一个 `Create project` 主操作。点击即为人工确认，不显示 modal 或创建前字段；成功后同一位置显示 `Open project`。
 3. 三种入口必须调用同一个应用服务 `createProject(command)`，创建后拥有相同能力。
 4. `origin_opportunity_id` 可空；来源只影响归因，不影响权限、状态或功能。
 5. 手工项目以后可以关联 Opportunity；关联操作只增加 link/event，不重建项目。
-6. Opportunity 转换必须幂等。默认同组织内一个 Opportunity 只能生成一个 Project；显式复制需单独权限和审计原因。
-7. 软件研发进度与产品内部招牌项目状态是两个不同领域，不共用枚举、表或仪表盘。
-8. SaaS 商业计费事实源为 Paddle；本地 entitlement 只由已验签事件与对账派生。
-9. Proposal 必须 Seller 先签、Client 后签，两方都签署后才能 `EXECUTED`。
-10. Workflow Core 不得依赖招牌语义；招牌专用字段/测量/场景/渲染/计价/文档都属于 `vertical-signage`。
+6. Opportunity 转换必须幂等。真实调用使用 `OPPORTUNITY_CONVERSION`、`originOpportunityId` 和稳定 idempotency key；同组织内同一 Opportunity 的 20 次重放只返回 1 个 Project 和 1 条 link，显式复制需单独权限和审计原因。
+7. Phase 1 只批准上述单按钮 UI 预览，不接真实 Project 写命令；Product Owner 对该 UI 的书面验收是接入 `createProject(command)` 的前置门。Assign/Next action 属于 Project 域；Reject/Merge/Suppress 不在 MVP Opportunity UI 中展示，但保留后台治理/合规能力。
+8. 软件研发进度与产品内部招牌项目状态是两个不同领域，不共用枚举、表或仪表盘。
+9. SaaS 商业计费事实源为 Paddle；本地 entitlement 只由已验签事件与对账派生。
+10. Proposal 必须 Seller 先签、Client 后签，两方都签署后才能 `EXECUTED`。
+11. Workflow Core 不得依赖招牌语义；招牌专用字段/测量/场景/渲染/计价/文档都属于 `vertical-signage`。
 
 ## 3. 产品边界
 
@@ -89,7 +90,7 @@ type CreateProjectCommand = {
 
 - `OPPORTUNITY_CONVERSION` 必须提供属于同一组织的 `originOpportunityId`。
 - `MANUAL` 不得伪造来源 Opportunity；以后通过 `linkOpportunityToProject()` 关联。
-- 地址、名称和联系方式可以由 Opportunity 预填，但创建前允许编辑。
+- 地址、名称和联系方式由 Opportunity 预填；MVP Opportunity 的单按钮转换不在创建前显示编辑表单或要求字段。后续 Project 域可按自己的编辑合同修改项目。
 - 创建事务同时写 `ProjectCreated` 审计事件和来源快照。
 
 ## 5. 线索数据架构
@@ -221,7 +222,7 @@ vertical-signage/ signage survey/scene/render/pricing/document adapters
 ## 10. 验收场景
 
 1. 用户在 Projects 直接创建项目，来源显示 Manual，完整进入 Survey/Mockup/Quote/Proposal。
-2. 用户确认 Opportunity 后转成项目，字段预填、证据可追溯，重复点击不产生第二个项目。
+2. 用户在 Opportunity 详情单击唯一 `Create project`；UI 不显示 modal 或创建前字段，点击即代表人工确认。Product Owner 书面验收后，该操作经 `createProject(command)` 以 `OPPORTUNITY_CONVERSION`、`originOpportunityId` 和稳定 idempotency key 创建预填项目；20 次重放得到 1 个 Project/1 条 link、provenance 继承 `100%`，随后同一位置显示 `Open project`。Phase 1 的 UI 预览不宣称完成这项真实转换。
 3. 用户将已有手工项目关联到 Opportunity，项目 id 不变，归因事件可审计。
 4. 同一 Austin 记录抓取两次只产生一个 RawSignal/NormalizedSignal 逻辑记录。
 5. 两个来源指向同一门店时形成信号时间线；可查看匹配原因和分数分解。

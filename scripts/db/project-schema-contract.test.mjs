@@ -128,7 +128,9 @@ test("accepted New Project optional notes and Surveyor assignments survive creat
     /create unique index project_surveyors_active_unique[\s\S]*?where removed_at is null/i,
   );
   assert.match(commands, /verticalPayload' -> 'surveyorUserIds'/i);
+  assert.match(commands, /verticalPayload' -> 'surveyorRosterIds'/i);
   assert.match(commands, /insert into signage\.project_surveyors/i);
+  assert.match(commands, /organization_surveyor_id/i);
   assert.match(api, /'surveyors'[\s\S]*?from signage\.project_surveyors as surveyor/i);
 });
 
