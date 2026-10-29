@@ -32,6 +32,17 @@ export interface CleanupSessionHttpDependencies {
     code: string;
   };
   writesApproved: (context?: ActiveProjectMembership) => boolean;
+  localPreviewAvailable?: () => boolean;
+  executeJob?: (
+    jobId: string,
+    traceId: string,
+    correctionText: string | null,
+  ) => Promise<unknown>;
+  scheduleJob?: (
+    jobId: string,
+    traceId: string,
+    correctionText: string | null,
+  ) => void;
   traceId?: () => string;
 }
 const id = (value: unknown): value is string =>
@@ -90,6 +101,7 @@ export async function handleCleanupSessionRead(
             detect: operationCapability(raw, "DETECT", d),
             refine: operationCapability(raw, "REFINE", d),
           },
+          localPreviewAvailable: d.localPreviewAvailable?.() === true,
           writesApproved: d.writesApproved(context),
         },
         traceId: trace,
@@ -97,6 +109,10 @@ export async function handleCleanupSessionRead(
       { headers: headers() },
     );
   } catch {
+    logCleanupHttpEvent("warn", "cleanup.session.read_failed", {
+      traceId: trace,
+      errorCode: "CLEANUP_READ_FAILED",
+    });
     return error("CLEANUP_READ_FAILED", 500, trace);
   }
 }
@@ -107,6 +123,8 @@ export async function handleCleanupSessionCommand(
 ) {
   const trace = d.traceId?.() ?? crypto.randomUUID(),
     key = request.headers.get("idempotency-key")?.trim();
+  let operationForLog: CleanupOperation | null = null;
+  let jobIdForLog: string | null = null;
   if (!key || key.length > 200)
     return error("IDEMPOTENCY_KEY_REQUIRED", 400, trace);
   try {
@@ -128,6 +146,14 @@ export async function handleCleanupSessionCommand(
     try {
       operation = cleanupOperation(body.operation);
       payload = cleanupPayload(operation, body.payload);
+      // Cached clients from the retired two-step flow can still submit DETECT.
+      // The current product contract is one direct full-image edit, so keep
+      // those clients on the same persisted GENERATE/REFINE path instead of
+      // reviving a separate detection job and a second provider request.
+      if (operation === "DETECT") {
+        operation = payload.cleanupVersionId ? "REFINE" : "GENERATE";
+      }
+      operationForLog = operation;
     } catch {
       return error("CLEANUP_BODY_INVALID", 400, trace);
     }
@@ -147,11 +173,7 @@ export async function handleCleanupSessionCommand(
       return error("PROJECT_ACCESS_DENIED", 403, trace);
     if (!workspace.sourceCurrent)
       return error("CLEANUP_SOURCE_STALE", 409, trace);
-    if (
-      operation === "DETECT" ||
-      operation === "GENERATE" ||
-      operation === "REFINE"
-    ) {
+    if (operation === "GENERATE" || operation === "REFINE") {
       const cap = operationCapability(raw, operation, d);
       if (!cap.available) return error(cap.code, 503, trace);
     }
@@ -179,17 +201,80 @@ export async function handleCleanupSessionCommand(
         traceId: trace,
       }),
     );
+    jobIdForLog = result.jobId;
+    let executionDeferred = false;
+    if (result.jobId && d.scheduleJob) {
+      try {
+        d.scheduleJob(
+          result.jobId,
+          trace,
+          typeof payload.correctionText === "string"
+            ? payload.correctionText
+            : null,
+        );
+      } catch {
+        executionDeferred = true;
+        logCleanupHttpEvent("warn", "cleanup.session.execution_deferred", {
+          traceId: trace,
+          jobId: result.jobId,
+          operation,
+          errorCode: "CLEANUP_EXECUTION_DEFERRED",
+        });
+      }
+    } else if (result.jobId && d.executeJob) {
+      try {
+        await d.executeJob(
+          result.jobId,
+          trace,
+          typeof payload.correctionText === "string"
+            ? payload.correctionText
+            : null,
+        );
+      } catch {
+        executionDeferred = true;
+        console.warn("cleanup.session.execution_deferred", {
+          traceId: trace,
+          jobId: result.jobId,
+          operation,
+          errorCode: "CLEANUP_EXECUTION_DEFERRED",
+        });
+      }
+    }
     return Response.json(
       { result, traceId: trace },
       {
-        status: result.replayed ? 200 : result.jobId ? 202 : 201,
+        status: result.replayed
+          ? 200
+          : result.jobId &&
+              (Boolean(d.scheduleJob) || !d.executeJob || executionDeferred)
+            ? 202
+            : 201,
         headers: headers(),
       },
     );
   } catch {
+    logCleanupHttpEvent("warn", "cleanup.session.command_failed", {
+      traceId: trace,
+      errorCode: "CLEANUP_COMMAND_CONFLICT",
+      ...(operationForLog ? { operation: operationForLog } : {}),
+      ...(jobIdForLog ? { jobId: jobIdForLog } : {}),
+    });
     return error("CLEANUP_COMMAND_CONFLICT", 409, trace);
   }
 }
+
+function logCleanupHttpEvent(
+  level: "warn" | "error",
+  event: string,
+  fields: Readonly<Record<string, string>>,
+): void {
+  try {
+    console[level](event, fields);
+  } catch {
+    // Logging must not change the request result.
+  }
+}
+
 function operationCapability(
   raw: unknown,
   op: CleanupOperation,
@@ -197,11 +282,20 @@ function operationCapability(
 ) {
   const cap = d.capability(op);
   if (!cap.available) return cap;
-  const r = raw as { capabilities?: Record<string, { available?: boolean }> };
-  const key =
-    op === "DETECT" ? "detect" : op === "REFINE" ? "refine" : "generate";
-  if (r.capabilities?.[key]?.available !== true)
+  // Direct full-image generation and refinement are explicit user actions.
+  // Their page-load availability depends on the server executor and credential,
+  // not on a registry evaluation label. DETECT remains a legacy capability.
+  if (op === "GENERATE" || op === "REFINE") return cap;
+  if (op !== "DETECT") return cap;
+  const r = raw as {
+    capabilities?: Record<
+      string,
+      { available?: boolean; reason?: string | null }
+    >;
+  };
+  if (r.capabilities?.detect?.available !== true) {
     return { available: false, code: "CLEANUP_MODEL_NOT_APPROVED" };
+  }
   return cap;
 }
 async function identity(d: CleanupSessionHttpDependencies) {

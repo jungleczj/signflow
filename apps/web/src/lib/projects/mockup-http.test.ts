@@ -52,7 +52,7 @@ function commandRequest(command: string, payload: Record<string, unknown>) {
 describe("Mockup command boundary", () => {
   it("retires legacy cleanup writes even when credentials exist", async () => {
     const deps = dependencies();
-    deps.imageCleanupCapability = () => ({ available: true, code: "READY", primary: "FLUX Fill", fallback: "Gemini Image" });
+    deps.imageCleanupCapability = () => ({ available: true, code: "AVAILABLE" });
     const response = await handleMockupCommand(commandRequest("REQUEST_CLEANUP", { photoVersionId: "91", removeMask: { x: 0.1, y: 0.1, width: 0.3, height: 0.2 }, keepMask: { outside: true } }), "41", deps);
     expect(response.status).toBe(410);
     expect(deps.commands).toEqual([]);
@@ -185,7 +185,10 @@ describe("Mockup command boundary", () => {
 
   it("does not create a fake queued cleanup when the evaluated provider is unavailable", async () => {
     const deps = dependencies();
-    deps.imageCleanupCapability = () => ({ available: false, code: "AI_CREDENTIAL_MISSING", primary: "FLUX Fill", fallback: "Gemini Image" });
+    deps.imageCleanupCapability = () => ({
+      available: false,
+      code: "AI_CREDENTIAL_MISSING",
+    });
     const response = await handleMockupCommand(
       commandRequest("REQUEST_CLEANUP", { photoVersionId: "91", removeMask: { x: 0.1, y: 0.1, width: 0.3, height: 0.2 }, keepMask: { outside: true } }),
       "41",

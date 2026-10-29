@@ -1,0 +1,61 @@
+{
+  "measurementSource": "PIXEL_DIFF",
+  "inferredRegion": {
+    "polygons": [
+      [
+        {
+          "x": 0.035794183445190156,
+          "y": 0.2684563758389262
+        },
+        {
+          "x": 0.970917225950783,
+          "y": 0.2684563758389262
+        },
+        {
+          "x": 0.970917225950783,
+          "y": 0.7829977628635347
+        },
+        {
+          "x": 0.035794183445190156,
+          "y": 0.7829977628635347
+        }
+      ]
+    ],
+    "changedPixelRatio": 0.260624,
+    "bboxCoverage": 0.48116,
+    "pixelThreshold": 27
+  },
+  "baselineScore": {
+    "seamJump": 2.32,
+    "toneStep": 0.26,
+    "texture": 2.72
+  },
+  "resultScore": {
+    "seamJump": 0.52,
+    "toneStep": 0.29,
+    "texture": 0.96
+  },
+  "limits": {
+    "seamJump": 4,
+    "toneStep": 4,
+    "texture": 0.55
+  },
+  "directBlend": {
+    "accepted": true,
+    "issues": [],
+    "luminanceSeamP95": 2,
+    "rgbSeamP95": 2,
+    "chromaSeamP95": 0.66,
+    "meanAbsoluteToneStep": 0.49,
+    "localSeamMax": 1.34,
+    "outsideChangedPixelRatio": 0.000048,
+    "textureEnergyRatio": null,
+    "textureAssessment": "INCONCLUSIVE",
+    "textureAssessmentReason": "REFERENCE_ENERGY_BELOW_FLOOR",
+    "innerTextureEnergy": 0.38,
+    "outerTextureEnergy": 0.4,
+    "innerTextureSampleCount": 93564,
+    "outerTextureSampleCount": 13360
+  },
+  "accepted": true
+}

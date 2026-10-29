@@ -4,7 +4,6 @@ import type {
   MockupProjectionPort,
 } from "./supabase-mockup-port";
 import { MockupDatabaseError } from "./supabase-mockup-port";
-import type { ImageCleanupCapability } from "./image-cleanup-provider";
 
 export interface MockupHttpDependencies {
   verifiedActorUserId: () => Promise<string | null>;
@@ -12,7 +11,10 @@ export interface MockupHttpDependencies {
     actorUserId: string,
   ) => Promise<ActiveProjectMembership | null>;
   port: MockupProjectionPort;
-  imageCleanupCapability?: () => ImageCleanupCapability;
+  imageCleanupCapability?: () => Readonly<{
+    available: boolean;
+    code: string;
+  }>;
   traceId?: () => string;
 }
 

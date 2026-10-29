@@ -11,7 +11,10 @@ vi.mock("../supabase/server-secret", () => ({
   createServerSecretSupabaseClient: vi.fn(),
 }));
 
-import { createCleanupSessionServerDependencies } from "./server-project-dependencies";
+import {
+  createCleanupSessionServerDependencies,
+  createMockupServerDependencies,
+} from "./server-project-dependencies";
 
 describe("Cleanup session credential capability", () => {
   afterEach(() => {
@@ -28,6 +31,11 @@ describe("Cleanup session credential capability", () => {
       code: "AVAILABLE",
     });
     expect(dependencies.capability("REFINE")).toEqual({
+      available: true,
+      code: "AVAILABLE",
+    });
+    const mockupDependencies = await createMockupServerDependencies();
+    expect(mockupDependencies.imageCleanupCapability?.()).toEqual({
       available: true,
       code: "AVAILABLE",
     });

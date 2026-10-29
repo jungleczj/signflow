@@ -5,26 +5,116 @@ import type {
 
 export type CleanupPoint = Readonly<{ x: number; y: number }>;
 export type CleanupPolygon = readonly CleanupPoint[];
+
+export function cleanupPhotoCanvasKey(
+  projectId: string,
+  signId: string,
+  photoVersionId: string,
+): string {
+  return `${projectId}:${signId}:${photoVersionId}`;
+}
+
+export function cleanupStatusFallback(input: {
+  dimensionFeedback: string | null;
+}): string | null {
+  return input.dimensionFeedback;
+}
+
 export function cleanupControlAvailability(
   workspace: CleanupWorkspace | null,
 ): {
   generationAvailable: boolean;
   detectionAvailable: boolean;
   refinementAvailable: boolean;
+  localPreviewMode: boolean;
   writesApproved: boolean;
 } {
+  const detectionAvailable =
+    workspace?.operationCapabilities?.detect.available === true;
+  const generationAvailable = workspace?.capability.available === true;
+  const writesApproved =
+    workspace?.writesApproved === true &&
+    workspace.sourceCurrent &&
+    workspace.session?.sourceCurrent !== false;
   return {
-    generationAvailable: workspace?.capability.available === true,
-    detectionAvailable:
-      workspace?.operationCapabilities?.detect.available === true,
+    generationAvailable,
+    detectionAvailable,
     refinementAvailable:
       workspace?.operationCapabilities?.refine.available === true,
-    writesApproved:
-      workspace?.writesApproved === true &&
-      workspace.sourceCurrent &&
-      workspace.session?.sourceCurrent !== false,
+    // The primary Cleanup action must always create a persisted session
+    // version. A page-only Gemini preview cannot satisfy its auto-save
+    // contract, so leave the action unavailable until the session path is
+    // approved instead of silently switching to a non-persisted result.
+    localPreviewMode: false,
+    writesApproved,
   };
 }
+
+export function cleanupJobFailureFeedback(
+  workspace: CleanupWorkspace,
+  watchedJobIds: ReadonlySet<string>,
+): Readonly<{ jobId: string; message: string }> | null {
+  const failed = workspace.jobs.find(
+    (job) =>
+      job.sessionRevision === workspace.session?.revision &&
+      watchedJobIds.has(job.id) &&
+      ["FAILED", "REJECTED", "MANUAL_REVIEW", "STALE"].includes(job.status),
+  );
+  const errorCode = failed?.errorCode;
+  const safeErrorCode =
+    typeof errorCode === "string" && /^[A-Z][A-Z0-9_]{1,99}$/.test(errorCode)
+      ? errorCode
+      : null;
+  return failed
+    ? {
+        jobId: failed.id,
+        message: safeErrorCode
+          ? `Cleanup needs attention (${safeErrorCode}). Your current photo is unchanged.`
+          : "Cleanup could not finish. Your current photo is unchanged.",
+      }
+    : null;
+}
+
+export function cleanupStatusPanelVisible(input: {
+  busy: boolean;
+  dismissed: boolean;
+  applied?: boolean;
+  error?: boolean;
+}): boolean {
+  return (
+    !input.dismissed &&
+    (input.error === true || (!input.busy && !input.applied))
+  );
+}
+
+export function cleanupStatusIsError(message: string | null): boolean {
+  return /failed|failure|needs attention|could not|unable to|taking longer/i.test(
+    message ?? "",
+  );
+}
+
+export function cleanupToolbarRestoreControls(input: {
+  localPreviewMode: boolean;
+  localPreviewExists: boolean;
+  localPreviewApplied: boolean;
+  presentationCanRestore: boolean;
+  hasPersistedCandidate: boolean;
+}): { canRestore: boolean; action: "LOCAL_PREVIEW" | "SESSION" } {
+  const canRestore =
+    input.presentationCanRestore ||
+    (!input.localPreviewMode && input.hasPersistedCandidate) ||
+    (input.localPreviewMode &&
+      input.localPreviewExists &&
+      input.localPreviewApplied);
+  const action =
+    input.localPreviewMode &&
+    input.localPreviewExists &&
+    (input.localPreviewApplied || !input.presentationCanRestore)
+      ? "LOCAL_PREVIEW"
+      : "SESSION";
+  return { canRestore, action };
+}
+
 export function cleanupSessionView(
   workspace: CleanupWorkspace | null,
   sourceAssetUrl: string,
@@ -103,28 +193,6 @@ function clamp(value: number, maximum = 1): number {
   return Math.max(0, Math.min(maximum, Number.isFinite(value) ? value : 0));
 }
 
-export function comparisonPosition(
-  clientX: number,
-  frame: { left: number; width: number },
-): number {
-  return frame.width > 0
-    ? clamp(((clientX - frame.left) / frame.width) * 100, 100)
-    : 50;
-}
-
-export function comparisonKeyboardPosition(
-  position: number,
-  key: string,
-): number | null {
-  if (key === "Home") return 0;
-  if (key === "End") return 100;
-  if (key === "ArrowLeft" || key === "ArrowDown")
-    return clamp(position - 5, 100);
-  if (key === "ArrowRight" || key === "ArrowUp")
-    return clamp(position + 5, 100);
-  return null;
-}
-
 export function selectionRectangle(
   start: CleanupPoint,
   end: CleanupPoint,
@@ -153,33 +221,55 @@ export function cleanupPresentation(input: {
     width: number;
     height: number;
     qaPassed: boolean;
+    reviewed?: boolean;
   } | null;
 }): {
   baseUrl: string;
   candidateUrl: string | null;
   canApply: boolean;
+  dimensionsMatch: boolean;
   canRestore: boolean;
 } {
-  const canApply = Boolean(
-    input.candidate?.qaPassed &&
+  const baselineAssetUrl = cleanupProjectAssetUrl(input.baselineAssetUrl);
+  const activeAssetUrl = cleanupProjectAssetUrl(input.activeAssetUrl);
+  const activeAssetIdentity = cleanupProjectAssetUrl(input.activeAssetUrl);
+  const candidateAssetUrl = input.candidate
+    ? cleanupProjectAssetUrl(input.candidate.assetUrl)
+    : null;
+  const dimensionsMatch = Boolean(
+    input.candidate &&
       input.width &&
       input.height &&
       input.candidate.width === input.width &&
       input.candidate.height === input.height,
   );
-  const appliedComparison =
-    !input.candidate &&
-    input.width &&
-    input.height &&
-    input.activeAssetUrl !== input.baselineAssetUrl;
+  const canApply = Boolean(
+    dimensionsMatch &&
+      (input.candidate?.qaPassed || input.candidate?.reviewed === true),
+  );
+  const appliedComparison = Boolean(
+    input.width && input.height && activeAssetIdentity !== baselineAssetUrl,
+  );
   return {
-    baseUrl: appliedComparison ? input.baselineAssetUrl : input.activeAssetUrl,
-    candidateUrl: canApply
-      ? input.candidate!.assetUrl
+    baseUrl: baselineAssetUrl,
+    candidateUrl: dimensionsMatch
+      ? candidateAssetUrl
       : appliedComparison
-        ? input.activeAssetUrl
+        ? activeAssetUrl
         : null,
     canApply,
-    canRestore: input.activeAssetUrl !== input.baselineAssetUrl,
+    dimensionsMatch,
+    canRestore: activeAssetIdentity !== baselineAssetUrl,
   };
+}
+
+function cleanupProjectAssetUrl(assetUrl: string): string {
+  const url = new URL(assetUrl, "http://cleanup.local");
+  if (
+    url.origin !== "http://cleanup.local" ||
+    !/^\/api\/projects\/\d+\/assets\/[0-9a-f]{64}$/.test(url.pathname)
+  )
+    return assetUrl;
+  url.searchParams.delete("download");
+  return `${url.pathname}${url.search}${url.hash}`;
 }

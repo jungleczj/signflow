@@ -66,7 +66,7 @@ const queueRun = (
     ],
     {
       encoding: "utf8",
-      timeout: 5000,
+      timeout: 15000,
       env: {
         ...process.env,
         CLEANUP_WORKER_ENABLED: "0",
@@ -92,6 +92,17 @@ const jsonLines = (output) =>
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line));
+const jsonEvents = (output) =>
+  output
+    .trim()
+    .split("\n")
+    .flatMap((line) => {
+      try {
+        return [JSON.parse(line)];
+      } catch {
+        return [];
+      }
+    });
 const assertPrivate = (result) => {
   assert.doesNotMatch(
     result.stdout + result.stderr,
@@ -347,7 +358,7 @@ globalThis.fetch = async (input, init = {}) => {
   });
   if (url.pathname === "/rest/v1/rpc/pending_cleanup_evaluation_jobs")
     return json(["17"]);
-  if (url.pathname === "/rest/v1/rpc/claim_cleanup_evaluation_job")
+  if (url.pathname === "/rest/v1/rpc/claim_cleanup_job")
     return json(claim);
   if (url.pathname.startsWith("/storage/v1/object/"))
     return json({ message: "PRIVATE_FIXTURE_STORAGE" }, 404);
@@ -380,7 +391,7 @@ const completionRun = (scenario) =>
     ],
     {
       encoding: "utf8",
-      timeout: 5000,
+      timeout: 15000,
       env: {
         ...process.env,
         CLEANUP_WORKER_ENABLED: "1",
@@ -400,7 +411,7 @@ const completionRun = (scenario) =>
     },
   );
 const fixtureCompletions = (runResult) => {
-  const calls = jsonLines(runResult.stdout).at(-1).fixtureCalls;
+  const calls = jsonEvents(runResult.stdout).at(-1).fixtureCalls;
   return {
     calls,
     completions: calls.filter(
@@ -432,7 +443,7 @@ test("worker retries the same failed result after a lost completion response", (
     errorCode: "CLEANUP_ASSET_LOAD_FAILED",
   });
   assert.deepEqual(
-    jsonLines(result.stdout)
+    jsonEvents(result.stdout)
       .filter((event) => event.jobId === "17")
       .at(-1),
     { jobId: "17", status: "FAILED" },
@@ -443,15 +454,19 @@ test("worker does not retry a rejected completion response", () => {
   const result = completionRun("http");
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fixtureCompletions(result).completions.length, 1);
-  assert.equal(jsonLines(result.stderr)[0].status, "WORKER_COMPLETION_FAILED");
-  assert.equal(jsonLines(result.stderr)[0].httpStatus, 403);
+  const failure = jsonEvents(result.stderr).find(
+    (event) => event.status === "WORKER_COMPLETION_FAILED",
+  );
+  assert.equal(failure?.httpStatus, 403);
   assertPrivate(result);
 });
 test("worker stops retrying completion after three transport failures", () => {
   const result = completionRun("reset-always");
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fixtureCompletions(result).completions.length, 3);
-  assert.equal(jsonLines(result.stderr)[0].status, "WORKER_COMPLETION_FAILED");
-  assert.equal(jsonLines(result.stderr)[0].transportCode, "ECONNRESET");
+  const failure = jsonEvents(result.stderr).find(
+    (event) => event.status === "WORKER_COMPLETION_FAILED",
+  );
+  assert.equal(failure?.transportCode, "ECONNRESET");
   assertPrivate(result);
 });

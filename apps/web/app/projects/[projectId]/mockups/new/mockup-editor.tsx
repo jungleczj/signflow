@@ -8,11 +8,16 @@ import { ApplicationShell } from "../../../../application-shell";
 import type { AccountIdentity } from "../../../../../src/lib/auth/account-presentation";
 import type { WorkspaceAccess } from "../../../../../src/lib/auth/workspace-access";
 import { loadMockupWorkspace } from "../../../../../src/lib/projects/mockup-client";
+import { currentCleanupBackground } from "../../../../../src/lib/projects/cleanup-background";
 import {
   loadCleanupWorkspace,
   submitCleanupCommand,
 } from "../../../../../src/lib/projects/cleanup-session-client";
-import type { MockupWorkspace } from "../../../../../src/lib/projects/mockup-read-model";
+import { projectAssetVariantUrl } from "../../../../../src/lib/projects/project-asset-url";
+import type {
+  MockupAsset,
+  MockupWorkspace,
+} from "../../../../../src/lib/projects/mockup-read-model";
 import { SignPinIcon, type SignAppearance } from "../../../sign-map-editor";
 import { currentCoreMeasurementForPhoto } from "../../survey-status-model";
 
@@ -21,6 +26,7 @@ import {
   CleanupPhotoCanvas,
   type CleanupSessionAdapter,
 } from "./cleanup-controls-session";
+import { cleanupPhotoCanvasKey } from "./cleanup-ui-model";
 
 type Unit = "IN" | "FT" | "CM" | "M" | "PX";
 type EditorStatus = "LOADING" | "READY" | "ERROR";
@@ -30,6 +36,22 @@ const CLEANUP_ADAPTER: CleanupSessionAdapter = {
   load: loadCleanupWorkspace,
   submit: submitCleanupCommand,
 };
+
+const warmedCleanupAssetUrls = new Set<string>();
+
+function warmCleanupImage(assetUrl: string): void {
+  if (typeof window === "undefined" || warmedCleanupAssetUrls.has(assetUrl))
+    return;
+  warmedCleanupAssetUrls.add(assetUrl);
+  const image = new window.Image();
+  image.decoding = "async";
+  image.fetchPriority = "low";
+  image.onload = () => {
+    void image.decode().catch(() => undefined);
+  };
+  image.onerror = () => warmedCleanupAssetUrls.delete(assetUrl);
+  image.src = assetUrl;
+}
 
 function Icon({ name }: Readonly<{ name: "cleanup" | "group" | "chevron" }>) {
   if (name === "chevron")
@@ -53,6 +75,159 @@ function Icon({ name }: Readonly<{ name: "cleanup" | "group" | "chevron" }>) {
 
 export function gridLabel(hasCoreReference: boolean): string {
   return hasCoreReference ? "1ft grid" : "VISUAL_ONLY · No scale";
+}
+
+export function MockupCompositionPanel({
+  signName,
+  artworks,
+}: Readonly<{
+  signName: string;
+  artworks: readonly MockupAsset[];
+}>) {
+  const hasArtwork = artworks.length > 0;
+  return (
+    <section className={styles.compositionPanel} aria-label="Composition">
+      <h2>Composition</h2>
+      <div className={styles.compositionSectionLabel}>Artwork</div>
+      {hasArtwork ? (
+        <div className={styles.compositionActiveState}>
+          {artworks.map((artwork) => (
+            <article className={styles.artworkCard} key={artwork.id}>
+              <div className={styles.artworkTopRow}>
+                <div className={styles.artworkIdentity}>
+                  <span className={styles.artworkThumbnail}>
+                    <Image
+                      src={projectAssetVariantUrl(artwork.assetUrl, "thumbnail")}
+                      alt=""
+                      fill
+                      unoptimized
+                      sizes="48px"
+                    />
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.compositionSelect}
+                    disabled
+                    title="Sign type editing is not available in this editor"
+                  >
+                    Sign type not set <Icon name="chevron" />
+                  </button>
+                </div>
+                <div className={styles.artworkActions}>
+                  <button type="button" disabled aria-label="Crop artwork">
+                    Crop
+                  </button>
+                  <button type="button" disabled aria-label="Remove artwork">
+                    ×
+                  </button>
+                </div>
+              </div>
+              <p className={styles.artworkDimensions}>
+                {artwork.widthPixels && artwork.heightPixels
+                  ? `${artwork.widthPixels} × ${artwork.heightPixels} px`
+                  : `Artwork for ${signName}`}
+              </p>
+              <div className={styles.fabricationOptions}>
+                <div className={styles.subsectionLabel}>Fabrication</div>
+                <div className={styles.fabricationSelectors}>
+                  {["Lighting", "Mount", "Material"].map((label) => (
+                    <button
+                      type="button"
+                      className={styles.compositionSelect}
+                      disabled
+                      key={label}
+                    >
+                      {label} not set <Icon name="chevron" />
+                    </button>
+                  ))}
+                </div>
+                <div className={styles.fabricationGrid}>
+                  {[
+                    ["Face", "#000000"],
+                    ["Return", "#000000"],
+                    ["LED", "#FFFFFF"],
+                  ].map(([label, color]) => (
+                    <div className={styles.fabricationCard} key={label}>
+                      <span
+                        className={styles.fabricationToggle}
+                        aria-hidden="true"
+                      />
+                      <span className={styles.fabricationCopy}>
+                        <strong>{label}</strong>
+                        <span>Specification not set</span>
+                      </span>
+                      <span
+                        className={styles.fabricationColor}
+                        style={{ backgroundColor: color }}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+          <button type="button" className={styles.addArtwork} disabled>
+            + Add another artwork
+          </button>
+          <button type="button" className={styles.importArtwork} disabled>
+            Import from Library
+          </button>
+        </div>
+      ) : (
+        <div className={styles.compositionEmptyState}>
+          <p>Add artwork or text to start building your sign</p>
+          <div className={styles.emptyActions}>
+            <button type="button" disabled>
+              Upload Artwork
+            </button>
+            <button type="button" disabled>
+              From Library
+            </button>
+            <button type="button" disabled>
+              + Add Text
+            </button>
+          </div>
+          <span className={styles.artworkRequirement}>
+            <i aria-hidden="true" /> Enter text or upload logo
+          </span>
+        </div>
+      )}
+      <div className={styles.textLinesHeader}>
+        <strong>Text Lines</strong>
+        <button type="button" disabled>
+          + Add Line
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function MockupNightViewCard() {
+  return (
+    <section className={styles.nightViewCard} aria-label="Night View">
+      <span className={styles.nightIcon} aria-hidden="true">
+        ☾
+      </span>
+      <span className={styles.nightCopy}>
+        <strong>Night View</strong>
+        <span>Also generate an illuminated night version</span>
+      </span>
+      <button type="button" role="switch" aria-checked="false" disabled>
+        <i aria-hidden="true" />
+      </button>
+    </section>
+  );
+}
+
+function MockupGenerateActions() {
+  return (
+    <div className={styles.generateActions}>
+      <button type="button" className={styles.generateMockup} disabled>
+        Generate Mockup
+      </button>
+    </div>
+  );
 }
 
 function projectMetadataFromApi(value: unknown): {
@@ -147,20 +322,23 @@ export function MockupEditor({
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [unit, setUnit] = useState<Unit>("IN");
   const [openMenu, setOpenMenu] = useState<"group" | null>(null);
+  const [cleanupStatusTarget, setCleanupStatusTarget] =
+    useState<HTMLDivElement | null>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [naturalPhotoSize, setNaturalPhotoSize] = useState<{
     id: string;
     width: number;
     height: number;
   } | null>(null);
-  const stageRef = useRef<HTMLElement>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const groupTrigger = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!canRead) return;
     let active = true;
-    void loadMockupWorkspace(projectId)
+    const controller = new AbortController();
+    void loadMockupWorkspace(projectId, { signal: controller.signal })
       .then((next) => {
         if (!active) return;
         setWorkspace(next);
@@ -194,6 +372,7 @@ export function MockupEditor({
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, [canRead, projectId, retry]);
 
@@ -222,6 +401,14 @@ export function MockupEditor({
     selectedSign?.photos.find((photo) => photo.id === selectedPhotoId) ??
     selectedSign?.photos[0] ??
     null;
+  const initialCleanup =
+    selectedSign && selectedPhoto
+      ? currentCleanupBackground({
+          cleanupSessionId: selectedPhoto.cleanupSessionId,
+          activeCleanupVersionId: selectedPhoto.activeCleanupVersionId,
+          cleanups: selectedSign.cleanups,
+        })
+      : null;
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -313,7 +500,6 @@ export function MockupEditor({
             </>
           ) : null}
         </header>
-
         {status === "LOADING" ? (
           <div className={styles.message} role="status">
             Loading project photos…
@@ -373,11 +559,23 @@ export function MockupEditor({
           >
             <div className={styles.photoFrame} style={fittedPhotoSize}>
               <CleanupPhotoCanvas
-                key={`${selectedSign.id}:${selectedPhoto.id}`}
+                key={cleanupPhotoCanvasKey(
+                  projectId,
+                  selectedSign.id,
+                  selectedPhoto.id,
+                )}
                 projectId={projectId}
                 signId={selectedSign.id}
                 photoVersionId={selectedPhoto.id}
                 assetUrl={selectedPhoto.assetUrl}
+                initialCleanupKnown={
+                  selectedPhoto.cleanupSessionId !== undefined
+                }
+                initialCleanupAssetUrl={initialCleanup?.assetUrl ?? null}
+                initialCleanupCanStart={
+                  selectedPhoto.cleanupSessionId === null &&
+                  workspace?.imageCleanup?.available === true
+                }
                 width={photoWidth}
                 height={photoHeight}
                 signName={selectedSign.name}
@@ -386,6 +584,7 @@ export function MockupEditor({
                   setNaturalPhotoSize({ id: selectedPhoto.id, width, height })
                 }
                 onCommitted={() => setRetry((value) => value + 1)}
+                statusTarget={cleanupStatusTarget}
               />
               <div className={styles.topControls} ref={menuRoot}>
                 <div
@@ -454,6 +653,10 @@ export function MockupEditor({
 
         <div className={styles.footer}>
           <div
+            ref={setCleanupStatusTarget}
+            className={styles.cleanupStatusSlot}
+          />
+          <div
             className={styles.thumbnails}
             role="group"
             aria-label="Project site photos"
@@ -461,6 +664,17 @@ export function MockupEditor({
             {photoChoices.map(({ sign, photo, appearance, photoIndex }) => {
               const selected =
                 selectedSign?.id === sign.id && selectedPhoto?.id === photo.id;
+              const savedCleanup = currentCleanupBackground({
+                cleanupSessionId: photo.cleanupSessionId,
+                activeCleanupVersionId: photo.activeCleanupVersionId,
+                cleanups: sign.cleanups,
+              });
+              const warmSavedCleanup = () => {
+                if (savedCleanup?.assetUrl)
+                  warmCleanupImage(
+                    projectAssetVariantUrl(savedCleanup.assetUrl, "display"),
+                  );
+              };
               return (
                 <button
                   key={`${sign.id}:${photo.id}`}
@@ -468,6 +682,8 @@ export function MockupEditor({
                   className={`${styles.thumbnailButton} ${selected ? styles.thumbnailSelected : ""}`}
                   aria-pressed={selected}
                   aria-label={`View ${sign.name}, photo ${photoIndex + 1}`}
+                  onPointerEnter={warmSavedCleanup}
+                  onFocus={warmSavedCleanup}
                   onClick={() => {
                     setSelectedSignId(sign.id);
                     setSelectedPhotoId(photo.id);
@@ -483,11 +699,16 @@ export function MockupEditor({
                   />
                   <span className={styles.thumbnailImage}>
                     <Image
-                      src={photo.assetUrl}
+                      src={projectAssetVariantUrl(photo.assetUrl, "thumbnail")}
                       alt=""
                       fill
                       unoptimized
                       sizes="48px"
+                      loading="lazy"
+                      fetchPriority="low"
+                      onError={(event) => {
+                        event.currentTarget.src = photo.assetUrl;
+                      }}
                     />
                   </span>
                 </button>

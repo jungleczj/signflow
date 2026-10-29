@@ -18,14 +18,19 @@ export function createCleanupSessionPort(
         p_photo_version_id: photo,
       }),
     applyCommand: (i) =>
-      rpc("apply_cleanup_session_command", {
-        p_project_id: i.projectId,
-        p_sign_id: i.signId,
-        p_operation: i.operation,
-        p_payload: i.payload,
-        p_idempotency_key: i.idempotencyKey,
-        p_command_hash: i.commandHash,
-        p_trace_id: i.traceId,
-      }),
+      rpc(
+        i.operation === "GENERATE" || i.operation === "REFINE"
+          ? "apply_direct_cleanup_session_command"
+          : "apply_cleanup_session_command",
+        {
+          p_project_id: i.projectId,
+          p_sign_id: i.signId,
+          p_operation: i.operation,
+          p_payload: i.payload,
+          p_idempotency_key: i.idempotencyKey,
+          p_command_hash: i.commandHash,
+          p_trace_id: i.traceId,
+        },
+      ),
   };
 }

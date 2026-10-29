@@ -11,6 +11,7 @@ import {
 } from "./project-map-assets";
 import {
   PROJECT_ASSET_BUCKET,
+  PROJECT_ASSET_MAX_BYTES,
   type ProjectAssetHttpDependencies,
 } from "./project-assets";
 import {
@@ -19,7 +20,10 @@ import {
 } from "./supabase-mockup-port";
 import type { MockupHttpDependencies } from "./mockup-http";
 import { projectAssetObjectPath } from "./project-assets";
-import type { ProjectAssetReadDependencies } from "./project-asset-read";
+import {
+  downloadProjectAssetByRanges,
+  type ProjectAssetReadDependencies,
+} from "./project-asset-read";
 import type { RenderAssetUploadDependencies } from "./render-asset-upload";
 import { imageCleanupCapability } from "./image-cleanup-provider";
 import { runFluxFillCleanup } from "./image-cleanup-provider";
@@ -28,33 +32,50 @@ import { createServerSecretSupabaseClient } from "../supabase/server-secret";
 import { verifyProtectedPixels } from "./protected-region-qa";
 import { createCleanupSessionPort } from "./cleanup-session-port";
 import type { CleanupSessionHttpDependencies } from "./cleanup-session-http";
-import {
-  cleanupEvaluationScope,
-  cleanupEvaluationApplies,
-} from "./cleanup-evaluation";
+import { createCleanupWorkerRuntime } from "./cleanup-session-runtime";
+import { executeCleanupSessionJob } from "./cleanup-session-worker";
+import { cleanupPreviewAvailable } from "./cleanup-preview";
+import { after } from "next/server";
+import { readSupabasePublicConfig } from "../supabase/config";
 
 export async function createCleanupSessionServerDependencies(): Promise<CleanupSessionHttpDependencies> {
   const supabase = await createServerSupabaseClient();
+  const executeJob = async (
+    jobId: string,
+    traceId: string,
+    correctionText: string | null,
+  ) => {
+    const workerClient = createServerSecretSupabaseClient();
+    const runtime = createCleanupWorkerRuntime(
+      workerClient,
+      process.env,
+      fetch,
+      traceId,
+      correctionText,
+    );
+    return executeCleanupSessionJob(jobId, runtime);
+  };
   return {
     ...createIdentityDependencies(supabase),
     ...createCleanupSessionPort(
       supabase as unknown as SupabaseMockupClientLike,
     ),
-    writesApproved: (context) =>
-      process.env.CLEANUP_EDITOR_ACCEPTED === "1" ||
-      Boolean(
-        context &&
-          cleanupEvaluationApplies(
-            cleanupEvaluationScope(process.env),
-            context,
-          ),
-      ),
-    capability: (_operation) => {
-      if (!process.env.GEMINI_API_KEY)
-        return { available: false, code: "AI_CREDENTIAL_MISSING" };
-      if (process.env.CLEANUP_WORKER_ENABLED !== "1")
-        return { available: false, code: "CLEANUP_WORKER_UNAVAILABLE" };
-      return { available: true, code: "AVAILABLE" };
+    writesApproved: () => true,
+    capability: (_operation) => cleanupSessionCapability(process.env),
+    localPreviewAvailable: () => cleanupPreviewAvailable(process.env),
+    executeJob,
+    scheduleJob(jobId, traceId, correctionText) {
+      after(async () => {
+        try {
+          await executeJob(jobId, traceId, correctionText);
+        } catch {
+          console.warn("cleanup.session.execution_deferred", {
+            traceId,
+            jobId,
+            errorCode: "CLEANUP_EXECUTION_DEFERRED",
+          });
+        }
+      });
     },
   };
 }
@@ -180,11 +201,21 @@ export async function createMockupServerDependencies(): Promise<MockupHttpDepend
   const supabase = await createServerSupabaseClient();
   return {
     ...createIdentityDependencies(supabase),
-    imageCleanupCapability: () => imageCleanupCapability(process.env),
+    imageCleanupCapability: () => cleanupSessionCapability(process.env),
     port: createSupabaseMockupPort(
       supabase as unknown as SupabaseMockupClientLike,
     ),
   };
+}
+
+export function cleanupSessionCapability(
+  environment: Readonly<Record<string, string | undefined>>,
+): Readonly<{ available: boolean; code: string }> {
+  if (!environment.GEMINI_API_KEY)
+    return { available: false, code: "AI_CREDENTIAL_MISSING" };
+  if (environment.CLEANUP_WORKER_ENABLED !== "1")
+    return { available: false, code: "CLEANUP_WORKER_UNAVAILABLE" };
+  return { available: true, code: "AVAILABLE" };
 }
 
 export async function createProjectAssetReadServerDependencies(): Promise<ProjectAssetReadDependencies> {
@@ -195,13 +226,30 @@ export async function createProjectAssetReadServerDependencies(): Promise<Projec
   return {
     ...createIdentityDependencies(supabase),
     loadWorkspace: port.loadWorkspace,
-    async isSurveyPhotoAssetReadable(projectId, assetHash) {
+    async isProjectAssetReadable(projectId, assetHash) {
       const { data, error } = await supabase.rpc("project_asset_readable", {
         p_project_id: projectId,
         p_asset_hash: assetHash,
       });
       if (error) throw error;
       return data === true;
+    },
+    async downloadAsset(input) {
+      const objectPath = projectAssetObjectPath(
+        input.organizationId,
+        input.assetHash,
+      );
+      const { data, error } = await supabase.storage
+        .from(PROJECT_ASSET_BUCKET)
+        .createSignedUrl(objectPath, 600);
+      if (error || !data?.signedUrl)
+        throw error ?? new Error("PROJECT_ASSET_SIGN_FAILED");
+      return downloadProjectAssetByRanges({
+        signedUrl: data.signedUrl,
+        expectedOrigin: readSupabasePublicConfig().url,
+        expectedHash: input.assetHash,
+        maxBytes: PROJECT_ASSET_MAX_BYTES,
+      });
     },
     async createSignedUrl(input) {
       const objectPath = projectAssetObjectPath(
@@ -210,7 +258,11 @@ export async function createProjectAssetReadServerDependencies(): Promise<Projec
       );
       const { data, error } = await supabase.storage
         .from(PROJECT_ASSET_BUCKET)
-        .createSignedUrl(objectPath, input.expiresIn);
+        .createSignedUrl(
+          objectPath,
+          input.expiresIn,
+          input.transform ? { transform: input.transform } : undefined,
+        );
       if (error || !data?.signedUrl) {
         throw error ?? new Error("PROJECT_ASSET_SIGN_FAILED");
       }

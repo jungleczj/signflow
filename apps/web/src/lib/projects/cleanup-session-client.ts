@@ -19,7 +19,7 @@ export async function loadCleanupWorkspace(
     `/api/projects/${encodeURIComponent(projectId)}/mockup/cleanup-session?${query}`,
     { credentials: "same-origin", cache: "no-store", signal: options.signal },
   );
-  const body = await response.json();
+  const body = await responseBody(response);
   if (!response.ok) throw failure(body, "CLEANUP_READ_FAILED");
   return cleanupWorkspaceFromApi(body.workspace);
 }
@@ -46,7 +46,7 @@ export async function submitCleanupCommand(
       }),
     },
   );
-  const body = await response.json();
+  const body = await responseBody(response);
   if (!response.ok) throw failure(body, "CLEANUP_COMMAND_FAILED");
   const result = cleanupCommandResult(body.result);
   if (operation === "APPLY" || operation === "RESTORE")
@@ -66,4 +66,40 @@ function failure(body: unknown, fallback: string) {
       ? ` · Trace ${value.traceId}`
       : "";
   return new Error(code + trace);
+}
+
+async function responseBody(
+  response: Response,
+): Promise<Record<string, unknown>> {
+  const contentType = response.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    ?.trim()
+    .toLowerCase();
+  const isJson =
+    contentType === "application/json" || contentType?.endsWith("+json");
+  if (!isJson) {
+    if (response.redirected || isSignInUrl(response.url))
+      throw new Error("AUTHENTICATION_REQUIRED");
+    if (response.status === 404)
+      throw new Error("CLEANUP_ROUTE_NOT_FOUND (404)");
+    throw new Error(`CLEANUP_RESPONSE_INVALID (${response.status})`);
+  }
+  try {
+    const body: unknown = await response.json();
+    if (body && typeof body === "object" && !Array.isArray(body))
+      return body as Record<string, unknown>;
+  } catch {
+    // Replace parser details: a proxy or server page may contain private data.
+  }
+  throw new Error(`CLEANUP_RESPONSE_INVALID (${response.status})`);
+}
+
+function isSignInUrl(value: string): boolean {
+  if (!value) return false;
+  try {
+    return /^\/(?:sign-in|login)(?:\/|$)/.test(new URL(value).pathname);
+  } catch {
+    return false;
+  }
 }

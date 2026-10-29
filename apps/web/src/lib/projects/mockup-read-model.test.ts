@@ -52,6 +52,55 @@ describe("mockupWorkspaceFromApi", () => {
     expect(workspace.imageCleanup).toBeNull();
   });
 
+  it("keeps each Cleanup pointer attached to its own Survey photo", () => {
+    const hash = "e".repeat(64);
+    const workspace = mockupWorkspaceFromApi({
+      projectId: "12",
+      organizationId: "4",
+      signs: [
+        {
+          id: "7",
+          name: "Main storefront",
+          photos: [
+            {
+              id: "31",
+              cleanupSessionId: "101",
+              activeCleanupVersionId: "201",
+              content_hash: hash,
+              mime_type: "image/jpeg",
+              width_pixels: 800,
+              height_pixels: 600,
+              created_at: "2026-10-24T00:00:00Z",
+            },
+            {
+              id: "32",
+              cleanupSessionId: "102",
+              activeCleanupVersionId: null,
+              content_hash: hash,
+              mime_type: "image/jpeg",
+              width_pixels: 800,
+              height_pixels: 600,
+              created_at: "2026-10-24T00:01:00Z",
+            },
+          ],
+          measurements: [],
+          artworks: [],
+          cleanups: [],
+          concepts: [],
+        },
+      ],
+    });
+
+    expect(workspace.signs[0]?.photos.map((photo) => ({
+      id: photo.id,
+      cleanupSessionId: photo.cleanupSessionId,
+      activeCleanupVersionId: photo.activeCleanupVersionId,
+    }))).toEqual([
+      { id: "31", cleanupSessionId: "101", activeCleanupVersionId: "201" },
+      { id: "32", cleanupSessionId: "102", activeCleanupVersionId: null },
+    ]);
+  });
+
   it("rejects malformed or cross-project-shaped projections", () => {
     expect(() => mockupWorkspaceFromApi({ projectId: "x", signs: [] })).toThrow(
       "MOCKUP_WORKSPACE_INVALID",

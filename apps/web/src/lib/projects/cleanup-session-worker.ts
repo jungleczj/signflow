@@ -7,11 +7,13 @@ import {
   type CleanupPolygon,
 } from "./cleanup-processing";
 import { verifyProtectedPixels } from "./protected-region-qa";
+import { compositeMasked, maskMarginPx } from "./cleanup-v2-core/pixels";
+import { recordLocalCleanupEvent } from "./cleanup-local-diagnostics";
 import {
-  cleanupPendingProfileAllowed,
-  cleanupEvaluationApplies,
-  type CleanupEvaluationScope,
-} from "./cleanup-evaluation";
+  AMBIGUITY_CONFIDENCE_GAP,
+  MAX_MASK_COVERAGE,
+  MIN_ACCEPTED_CONFIDENCE,
+} from "./cleanup-v2-core/contract";
 
 type Polygons = readonly CleanupPolygon[];
 type Usage = Readonly<Record<string, number>>;
@@ -52,6 +54,7 @@ export type CleanupWorkerClaim = Readonly<{
   inheritedRemoveMask: unknown;
   inheritedKeepMask: unknown;
   correctionGoal: string | null;
+  correctionText?: string | null;
   leaseToken: string;
   profile: CleanupWorkerProfile;
 }>;
@@ -87,8 +90,11 @@ export type CleanupWorkerResult =
       heightPixels: number;
       qaReport: Readonly<{
         accepted: true;
-        outsideChangedPixels: 0;
+        mode: "MASKED_COMPOSITE" | "FULL_FRAME_MODEL_EDIT";
+        outsideChangedPixels: 0 | null;
         baselineHash: string;
+        maskMarginPx: number;
+        maskCoverage: number;
       }>;
       modelSnapshot: ModelSnapshot;
       usage: Usage;
@@ -103,7 +109,7 @@ export type CleanupWorkerCompletion = Readonly<{
   replayed: boolean;
 }>;
 export interface CleanupSessionWorkerDependencies {
-  evaluationScope?: CleanupEvaluationScope;
+  traceId?: string;
   claim: (jobId: string) => Promise<unknown>;
   loadBlob: (storageObjectName: string) => Promise<Uint8Array>;
   detect: (
@@ -113,7 +119,7 @@ export interface CleanupSessionWorkerDependencies {
   ) => Promise<unknown>;
   fill: (
     source: Uint8Array,
-    mask: Uint8Array,
+    mask: Uint8Array | null,
     claim: CleanupWorkerClaim,
   ) => Promise<unknown>;
   storeBlob: (
@@ -131,6 +137,13 @@ export interface CleanupSessionWorkerDependencies {
 const MAX_PIXELS = 40_000_000;
 const MAX_BYTES = 12 * 1024 * 1024;
 const HASH = /^[0-9a-f]{64}$/;
+
+function cleanupMargin(width: number, height: number): number {
+  return Math.min(
+    maskMarginPx(width, height),
+    Math.floor((Math.min(width, height) - 1) / 2),
+  );
+}
 // Fixed provider-domain diagnostics, never a regex accepting arbitrary messages.
 // Kept at the detect/fill boundary so other dependency failures stay sanitized.
 const providerErrorCodes = new Set(
@@ -149,9 +162,13 @@ const providerErrorCodes = new Set(
     "HTTP_BAD_REQUEST_GENERATION_CONFIG",
     "HTTP_BAD_REQUEST_REQUEST_CONTENT",
     "HTTP_UNAUTHORIZED",
+    "HTTP_PAYMENT_REQUIRED",
     "HTTP_FORBIDDEN",
     "HTTP_NOT_FOUND",
     "HTTP_TIMEOUT",
+    "HTTP_PAYLOAD_TOO_LARGE",
+    "HTTP_MEDIA_TYPE_UNSUPPORTED",
+    "HTTP_RANGE_INVALID",
     "HTTP_RATE_LIMITED",
     "HTTP_SERVER_ERROR",
     "HTTP_FAILED",
@@ -200,10 +217,25 @@ export async function executeCleanupSessionJob(
   dependencies: CleanupSessionWorkerDependencies,
 ): Promise<CleanupWorkerCompletion | null> {
   if (!validId(jobId)) throw new Error("CLEANUP_JOB_INVALID");
+  const startedAt = Date.now();
+  const traceId = safeTraceId(dependencies.traceId);
+  const logFields = (fields: Readonly<Record<string, string | number>>) => ({
+    ...(traceId ? { traceId } : {}),
+    jobId,
+    ...fields,
+  });
   let rawClaim: unknown;
   try {
     rawClaim = await dependencies.claim(jobId);
   } catch {
+    logCleanupEvent(
+      "warn",
+      "cleanup.job.claim_failed",
+      logFields({
+        errorCode: "CLEANUP_CLAIM_FAILED",
+        elapsedMs: elapsedSince(startedAt),
+      }),
+    );
     throw new Error("CLEANUP_CLAIM_FAILED");
   }
   if (rawClaim === null) return null;
@@ -211,8 +243,23 @@ export async function executeCleanupSessionJob(
   try {
     claim = claimFromApi(rawClaim, jobId);
   } catch {
+    logCleanupEvent(
+      "warn",
+      "cleanup.job.claim_failed",
+      logFields({
+        errorCode: "CLEANUP_CLAIM_INVALID",
+        elapsedMs: elapsedSince(startedAt),
+      }),
+    );
     throw new Error("CLEANUP_CLAIM_INVALID");
   }
+  logCleanupEvent(
+    "info",
+    "cleanup.job.started",
+    logFields({
+      operation: claim.operation,
+    }),
+  );
   let result: CleanupWorkerResult;
   try {
     result = await processClaim(claim, dependencies);
@@ -251,9 +298,75 @@ export async function executeCleanupSessionJob(
     ) {
       throw new Error();
     }
+    const terminalFields = logFields({
+      operation: claim.operation,
+      status: completion.status,
+      elapsedMs: elapsedSince(startedAt),
+      ...(completion.cleanupVersionId
+        ? { cleanupVersionId: completion.cleanupVersionId }
+        : {}),
+    });
+    if (completion.status === "DETECTED" || completion.status === "SUCCEEDED") {
+      logCleanupEvent("info", "cleanup.job.terminal_success", terminalFields);
+    } else if (
+      completion.status === "FAILED" ||
+      completion.status === "REJECTED"
+    ) {
+      logCleanupEvent("warn", "cleanup.job.terminal_failure", {
+        ...terminalFields,
+        errorCode: safeWorkerErrorCode(result),
+      });
+    } else {
+      logCleanupEvent("warn", "cleanup.job.terminal_non_success", {
+        ...terminalFields,
+        errorCode: safeWorkerErrorCode(result),
+      });
+    }
     return completion;
   } catch {
+    logCleanupEvent(
+      "warn",
+      "cleanup.job.completion_uncertain",
+      logFields({
+        operation: claim.operation,
+        errorCode: "CLEANUP_FINALIZATION_FAILED",
+        elapsedMs: elapsedSince(startedAt),
+      }),
+    );
     throw new Error("CLEANUP_FINALIZATION_FAILED");
+  }
+}
+
+function safeTraceId(value: string | undefined): string | null {
+  return typeof value === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(value)
+    ? value
+    : null;
+}
+
+function safeWorkerErrorCode(result: CleanupWorkerResult): string {
+  if (
+    (result.status === "FAILED" || result.status === "REJECTED") &&
+    /^CLEANUP_[A-Z0-9_]{1,80}$/.test(result.errorCode)
+  ) {
+    return result.errorCode;
+  }
+  return `CLEANUP_${result.status}`;
+}
+
+function elapsedSince(startedAt: number): number {
+  return Math.max(0, Date.now() - startedAt);
+}
+
+function logCleanupEvent(
+  level: "info" | "warn",
+  event: string,
+  fields: Readonly<Record<string, string | number>>,
+): void {
+  recordLocalCleanupEvent(event, fields);
+  try {
+    console[level](event, fields);
+  } catch {
+    // Logging must never change the job result or persistence outcome.
   }
 }
 
@@ -261,7 +374,7 @@ async function processClaim(
   claim: CleanupWorkerClaim,
   dependencies: CleanupSessionWorkerDependencies,
 ): Promise<CleanupWorkerResult> {
-  approvedProfile(claim, dependencies.evaluationScope);
+  approvedProfile(claim);
   const source = await loadVerifiedAsset(claim.source, dependencies);
   if (
     claim.source.widthPixels !== claim.baseline.widthPixels ||
@@ -298,6 +411,10 @@ async function processClaim(
               remove: claim.inheritedRemoveMask,
               keep: claim.inheritedKeepMask,
             }),
+            marginPx: cleanupMargin(
+              claim.source.widthPixels,
+              claim.source.heightPixels,
+            ),
           }),
         "CLEANUP_MASK_INVALID",
       );
@@ -319,7 +436,13 @@ async function processClaim(
       if (!Array.isArray(body.candidates) || body.candidates.length > 16)
         throw new Error();
       const ids = new Set<string>();
-      const candidates: CleanupWorkerCandidate[] = [];
+      const candidates: Array<
+        CleanupWorkerCandidate & Readonly<{ maskCoverage: number }>
+      > = [];
+      const marginPx = cleanupMargin(
+        claim.source.widthPixels,
+        claim.source.heightPixels,
+      );
       for (const value of body.candidates) {
         const candidate = record(value);
         exactKeys(candidate, [
@@ -349,21 +472,66 @@ async function processClaim(
           remove: candidate.removeMask,
           keep: candidate.keepMask,
         });
-        await rasterizeCleanupMask({
+        const maskBytes = await rasterizeCleanupMask({
           width: claim.source.widthPixels,
           height: claim.source.heightPixels,
           mask,
+          marginPx,
         });
+        const maskCoverage = await cleanupMaskCoverage(
+          maskBytes,
+          claim.source.widthPixels,
+          claim.source.heightPixels,
+        );
         candidates.push({
           id,
           label,
           confidence: candidate.confidence,
-          ambiguous: candidate.ambiguous,
+          ambiguous:
+            candidate.ambiguous ||
+            candidate.confidence < MIN_ACCEPTED_CONFIDENCE ||
+            maskCoverage > MAX_MASK_COVERAGE,
           removeMask: mask.remove,
           keepMask: mask.keep,
+          maskCoverage,
         });
       }
-      return { candidates, usage: usageFromApi(body.usage) };
+      const eligible = candidates
+        .filter(
+          (candidate) =>
+            candidate.confidence >= MIN_ACCEPTED_CONFIDENCE &&
+            candidate.maskCoverage <= MAX_MASK_COVERAGE,
+        )
+        .sort((left, right) => right.confidence - left.confidence);
+      if (
+        eligible.length > 1 &&
+        eligible[0].confidence - eligible[1].confidence <
+          AMBIGUITY_CONFIDENCE_GAP
+      ) {
+        const ambiguousIds = new Set([eligible[0].id, eligible[1].id]);
+        return {
+          candidates: candidates.map((candidate) => ({
+            id: candidate.id,
+            label: candidate.label,
+            confidence: candidate.confidence,
+            ambiguous: candidate.ambiguous || ambiguousIds.has(candidate.id),
+            removeMask: candidate.removeMask,
+            keepMask: candidate.keepMask,
+          })),
+          usage: usageFromApi(body.usage),
+        };
+      }
+      return {
+        candidates: candidates.map((candidate) => ({
+          id: candidate.id,
+          label: candidate.label,
+          confidence: candidate.confidence,
+          ambiguous: candidate.ambiguous,
+          removeMask: candidate.removeMask,
+          keepMask: candidate.keepMask,
+        })),
+        usage: usageFromApi(body.usage),
+      };
     }, "CLEANUP_DETECTION_INVALID");
     return {
       status: "DETECTED",
@@ -373,10 +541,79 @@ async function processClaim(
     };
   }
 
+  const directModelEdit =
+    Array.isArray(claim.removeMask) &&
+    claim.removeMask.length === 0 &&
+    Array.isArray(claim.keepMask) &&
+    claim.keepMask.length === 0;
+  if (directModelEdit) {
+    if (
+      claim.operation === "REFINE" &&
+      !["REMOVE_RESIDUAL", "REPAIR_TEXTURE", "REPAIR_SEAM"].includes(
+        claim.correctionGoal ?? "",
+      )
+    ) {
+      throw new WorkerError("CLEANUP_CORRECTION_INVALID");
+    }
+    const response = await safe(
+      () => dependencies.fill(source, null, claim),
+      "CLEANUP_PROVIDER_FAILED",
+      "FAILED",
+    );
+    const edited = await safe(async () => {
+      const body = record(response);
+      exactKeys(body, ["bytes", "usage"]);
+      if (!(body.bytes instanceof Uint8Array)) throw new Error();
+      await verifyImage(body.bytes, { ...claim.source, mimeType: "image/png" });
+      return { bytes: body.bytes, usage: usageFromApi(body.usage) };
+    }, "CLEANUP_OUTPUT_INVALID");
+    const contentHash = await safe(
+      async () => {
+        const value = await dependencies.hash(edited.bytes);
+        if (!HASH.test(value)) throw new Error();
+        return value;
+      },
+      "CLEANUP_HASH_FAILED",
+      "FAILED",
+    );
+    const stored = await safe(
+      () => dependencies.storeBlob(edited.bytes, contentHash, claim),
+      "CLEANUP_STORAGE_FAILED",
+      "FAILED",
+    );
+    if (
+      stored.storageObjectName !==
+      `${claim.organizationId}/project-assets/${contentHash}`
+    )
+      throw new WorkerError("CLEANUP_STORAGE_INVALID", "FAILED");
+    return {
+      status: "SUCCEEDED",
+      contentHash,
+      storageObjectName: stored.storageObjectName,
+      inputHash: claim.source.contentHash,
+      mimeType: "image/png",
+      widthPixels: claim.source.widthPixels,
+      heightPixels: claim.source.heightPixels,
+      qaReport: {
+        accepted: true,
+        mode: "FULL_FRAME_MODEL_EDIT",
+        outsideChangedPixels: null,
+        baselineHash: claim.baseline.contentHash,
+        maskMarginPx: 0,
+        maskCoverage: 0,
+      },
+      modelSnapshot,
+      usage: edited.usage,
+      cumulativeRemoveMask: [],
+      cumulativeKeepMask: [],
+    };
+  }
+
   const dimensions = {
     width: claim.source.widthPixels,
     height: claim.source.heightPixels,
   };
+  const marginPx = cleanupMargin(dimensions.width, dimensions.height);
   const masks = await safe(async () => {
     const current = validateCleanupMask({
       remove: claim.removeMask,
@@ -400,17 +637,48 @@ async function processClaim(
     const patchBytes = await rasterizeCleanupMask({
       ...dimensions,
       mask: patch,
+      marginPx,
     });
     const cumulativeBytes = await rasterizeCleanupMask({
       ...dimensions,
       mask: cumulative,
+      marginPx,
     });
     const inheritedBytes =
       claim.operation === "REFINE"
-        ? await rasterizeCleanupMask({ ...dimensions, mask: inherited })
+        ? await rasterizeCleanupMask({
+            ...dimensions,
+            mask: inherited,
+            marginPx,
+          })
         : null;
-    return { cumulative, patchBytes, cumulativeBytes, inheritedBytes };
+    const patchCoverage = await cleanupMaskCoverage(
+      patchBytes,
+      dimensions.width,
+      dimensions.height,
+    );
+    const cumulativeCoverage = await cleanupMaskCoverage(
+      cumulativeBytes,
+      dimensions.width,
+      dimensions.height,
+    );
+    return {
+      patch,
+      cumulative,
+      patchBytes,
+      cumulativeBytes,
+      inheritedBytes,
+      marginPx,
+      patchCoverage,
+      cumulativeCoverage,
+    };
   }, "CLEANUP_MASK_INVALID");
+  if (
+    masks.patchCoverage > MAX_MASK_COVERAGE ||
+    masks.cumulativeCoverage > MAX_MASK_COVERAGE
+  ) {
+    throw new WorkerError("CLEANUP_MASK_COVERAGE_EXCEEDED");
+  }
   if (
     claim.operation === "REFINE" &&
     !["REMOVE_RESIDUAL", "REPAIR_TEXTURE", "REPAIR_SEAM"].includes(
@@ -424,17 +692,12 @@ async function processClaim(
       ? source
       : await loadVerifiedAsset(claim.baseline, dependencies);
   if (masks.inheritedBytes) {
-    const inheritedQa = await verifyProtectedPixels({
-      source: baseline,
-      output: source,
-      removeMask: masks.inheritedBytes,
-    });
     const cumulativeQa = await verifyProtectedPixels({
       source: baseline,
       output: source,
       removeMask: masks.cumulativeBytes,
     });
-    if (!inheritedQa.accepted || !cumulativeQa.accepted)
+    if (!cumulativeQa.accepted)
       throw new WorkerError("CLEANUP_INHERITED_QA_REJECTED");
   }
   const response = await safe(
@@ -449,11 +712,22 @@ async function processClaim(
     await verifyImage(body.bytes, { ...claim.source, mimeType: "image/png" });
     return { bytes: body.bytes, usage: usageFromApi(body.usage) };
   }, "CLEANUP_OUTPUT_INVALID");
+  const reconstructed = await safe(
+    () =>
+      compositeMasked({
+        source,
+        fill: filled.bytes,
+        ...dimensions,
+        polygons: masks.patch.remove,
+        marginPx: masks.marginPx,
+      }),
+    "CLEANUP_OUTPUT_INVALID",
+  );
   const output = await safe(
     () =>
       compositeCleanupResult({
         sourceBytes: source,
-        outputBytes: filled.bytes,
+        outputBytes: reconstructed.png,
         maskBytes: masks.patchBytes,
       }),
     "CLEANUP_OUTPUT_INVALID",
@@ -499,8 +773,11 @@ async function processClaim(
     heightPixels: dimensions.height,
     qaReport: {
       accepted: true,
+      mode: "MASKED_COMPOSITE",
       outsideChangedPixels: 0,
       baselineHash: claim.baseline.contentHash,
+      maskMarginPx: masks.marginPx,
+      maskCoverage: masks.cumulativeCoverage,
     },
     modelSnapshot,
     usage: filled.usage,
@@ -559,25 +836,39 @@ async function verifyImage(
     throw new Error();
 }
 
-function approvedProfile(
-  claim: CleanupWorkerClaim,
-  evaluationScope?: CleanupEvaluationScope,
-): void {
+async function cleanupMaskCoverage(
+  bytes: Uint8Array,
+  width: number,
+  height: number,
+): Promise<number> {
+  const raster = await sharp(bytes, {
+    failOn: "error",
+    limitInputPixels: MAX_PIXELS,
+  })
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   if (
-    evaluationScope &&
-    (claim.createdAt === undefined ||
-      !cleanupEvaluationApplies(evaluationScope, claim, claim.createdAt))
-  )
-    throw new WorkerError("CLEANUP_EVALUATION_SCOPE_DENIED");
+    raster.info.width !== width ||
+    raster.info.height !== height ||
+    raster.data.length !== width * height
+  ) {
+    throw new Error("CLEANUP_MASK_INVALID");
+  }
+  let covered = 0;
+  for (const value of raster.data) if (value >= 128) covered += 1;
+  return covered / (width * height);
+}
+
+function approvedProfile(claim: CleanupWorkerClaim): void {
   const profile = claim.profile,
     required = operations[claim.operation];
   if (
-    (!(
-      profile.status === "APPROVED" &&
-      profile.evaluatedAt &&
-      Number.isFinite(Date.parse(profile.evaluatedAt))
-    ) &&
-      !cleanupPendingProfileAllowed(profile, claim, evaluationScope ?? null)) ||
+    !["APPROVED", "PENDING_EVALUATION"].includes(profile.status) ||
+    (profile.status === "APPROVED" &&
+      (!profile.evaluatedAt ||
+        !Number.isFinite(Date.parse(profile.evaluatedAt)))) ||
+    (profile.status === "PENDING_EVALUATION" && profile.evaluatedAt !== null) ||
     profile.routeKey !== required.routeKey ||
     profile.purpose !== required.purpose ||
     !profile.provider.trim() ||
@@ -652,6 +943,11 @@ function claimFromApi(value: unknown, jobId: string): CleanupWorkerClaim {
     inheritedKeepMask: input.inheritedKeepMask,
     correctionGoal:
       typeof input.correctionGoal === "string" ? input.correctionGoal : null,
+    correctionText:
+      typeof input.correctionText === "string" &&
+      input.correctionText.length <= 500
+        ? input.correctionText
+        : null,
     profile: {
       routeKey: profileText("routeKey"),
       provider: profileText("provider"),

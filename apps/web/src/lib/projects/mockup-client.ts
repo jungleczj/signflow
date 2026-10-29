@@ -4,28 +4,47 @@ import {
 } from "./mockup-read-model";
 import type { MockupCommand } from "./supabase-mockup-port";
 
+const MOCKUP_WORKSPACE_TIMEOUT_MS = 30_000;
+
 export async function loadMockupWorkspace(
   projectId: string,
+  options: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<MockupWorkspace> {
-  const response = await fetch(
-    `/api/projects/${encodeURIComponent(projectId)}/mockup`,
-    { cache: "no-store", credentials: "same-origin" },
+  const deadline = new AbortController();
+  const timeout = setTimeout(
+    () => deadline.abort(),
+    MOCKUP_WORKSPACE_TIMEOUT_MS,
   );
-  const body = (await response.json()) as {
-    workspace?: unknown;
-    capabilities?: { imageCleanup?: MockupWorkspace["imageCleanup"] };
-    code?: string;
-    databaseCode?: string;
-    traceId?: string;
-  };
-  if (!response.ok || !body.workspace)
-    throw new Error(
-      `${body.code ?? "MOCKUP_WORKSPACE_FAILED"}${body.databaseCode ? ` (${body.databaseCode})` : ""}${body.traceId ? ` · Trace ${body.traceId}` : ""}`,
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, deadline.signal])
+    : deadline.signal;
+  try {
+    const response = await fetch(
+      `/api/projects/${encodeURIComponent(projectId)}/mockup`,
+      { cache: "no-store", credentials: "same-origin", signal },
     );
-  return {
-    ...mockupWorkspaceFromApi(body.workspace),
-    imageCleanup: body.capabilities?.imageCleanup ?? null,
-  };
+    const body = (await response.json()) as {
+      workspace?: unknown;
+      capabilities?: { imageCleanup?: MockupWorkspace["imageCleanup"] };
+      code?: string;
+      databaseCode?: string;
+      traceId?: string;
+    };
+    if (!response.ok || !body.workspace)
+      throw new Error(
+        `${body.code ?? "MOCKUP_WORKSPACE_FAILED"}${body.databaseCode ? ` (${body.databaseCode})` : ""}${body.traceId ? ` · Trace ${body.traceId}` : ""}`,
+      );
+    return {
+      ...mockupWorkspaceFromApi(body.workspace),
+      imageCleanup: body.capabilities?.imageCleanup ?? null,
+    };
+  } catch (error) {
+    if (deadline.signal.aborted)
+      throw new Error("MOCKUP_WORKSPACE_TIMEOUT");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export async function uploadProjectAsset(

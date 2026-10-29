@@ -41,6 +41,10 @@ async function maskPng(values: readonly number[]): Promise<Uint8Array> {
   return png(values.flatMap((value) => [value, value, value, 255]));
 }
 
+async function grayscale(bytes: Uint8Array): Promise<Buffer> {
+  return sharp(bytes).greyscale().raw().toBuffer();
+}
+
 describe("Cleanup polygon validation", () => {
   it("accepts both polygon windings and returns an independent normalized mask", () => {
     const input = { remove: [leftHalf], keep: [[...leftHalf].reverse()] };
@@ -64,6 +68,43 @@ describe("Cleanup polygon validation", () => {
         keep: [],
       }).remove,
     ).toHaveLength(32);
+  });
+
+  it("expands only the removal region by the requested margin and keeps keep-mask priority", async () => {
+    const centerPixel: CleanupPolygon = [
+      { x: 4 / 9, y: 4 / 9 },
+      { x: 5 / 9, y: 4 / 9 },
+      { x: 5 / 9, y: 5 / 9 },
+      { x: 4 / 9, y: 5 / 9 },
+    ];
+    const protectedPixel: CleanupPolygon = [
+      { x: 3 / 9, y: 4 / 9 },
+      { x: 4 / 9, y: 4 / 9 },
+      { x: 4 / 9, y: 5 / 9 },
+      { x: 3 / 9, y: 5 / 9 },
+    ];
+    const bytes = await rasterizeCleanupMask({
+      width: 9,
+      height: 9,
+      mask: { remove: [centerPixel], keep: [protectedPixel] },
+      marginPx: 1,
+    });
+    const mask = await grayscale(bytes);
+    expect(mask[4 * 9 + 5]).toBe(255);
+    expect(mask[3 * 9 + 3]).toBe(255);
+    expect(mask[4 * 9 + 3]).toBe(0);
+    expect(mask[4 * 9 + 2]).toBe(0);
+  });
+
+  it("rejects cleanup margins above the bounded pixel limit", async () => {
+    await expect(
+      rasterizeCleanupMask({
+        width: 9,
+        height: 9,
+        mask: { remove: [leftHalf], keep: [] },
+        marginPx: 33,
+      }),
+    ).rejects.toThrow("CLEANUP_MASK_INVALID");
   });
 
   it.each([

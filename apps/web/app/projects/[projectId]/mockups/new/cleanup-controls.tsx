@@ -1,13 +1,23 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  comparisonKeyboardPosition,
-  comparisonPosition,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
+import {
   selectionRectangle,
   type CleanupPoint,
   type CleanupPolygon,
 } from "./cleanup-ui-model";
+import {
+  originalProjectAssetUrl,
+  projectAssetVariantUrl,
+} from "../../../../../src/lib/projects/project-asset-url";
 import styles from "./cleanup-controls.module.css";
 
 export type CleanupOptionsProps = {
@@ -29,16 +39,67 @@ export type CleanupOptionsProps = {
   needsInitialization?: boolean;
   canInitialize?: boolean;
   onInitialize?: () => void;
-  canApply: boolean;
   hasCandidate: boolean;
   unavailableReason: string | null;
   feedback: string | null;
   onGenerate: () => void;
-  onApply: () => void;
   onDiscard: () => void;
   candidates: readonly { id: string; label: string }[];
   onCandidateSelect: (id: string) => void;
 };
+
+export function CleanupProgressOverlay({
+  busy,
+  message,
+}: Readonly<{ busy: boolean; message: string }>) {
+  if (!busy) return null;
+  return (
+    <div
+      className={styles.progressOverlay}
+      role="status"
+      aria-label="Cleanup progress"
+      aria-busy="true"
+    >
+      <span className={styles.progressMessage}>
+        <span className={styles.progressSpinner} aria-hidden="true" />
+        {message}
+      </span>
+    </div>
+  );
+}
+
+export function CleanupStatusPanel({
+  message,
+  tone,
+  onDismiss,
+  children,
+}: Readonly<{
+  message: string;
+  tone: "error" | "info";
+  onDismiss: () => void;
+  children?: ReactNode;
+}>) {
+  const isError = tone === "error";
+  return (
+    <div
+      className={`${styles.sessionStatus} ${isError ? styles.sessionStatusError : ""}`}
+      role={isError ? "alert" : "status"}
+      aria-atomic="true"
+    >
+      <span className={styles.sessionStatusMessage}>{message}</span>
+      {children}
+      <button
+        type="button"
+        className={styles.sessionStatusDismiss}
+        aria-label="Dismiss Cleanup message"
+        onClick={onDismiss}
+      >
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
 export function CleanupOptions(props: CleanupOptionsProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -220,14 +281,6 @@ export function CleanupOptions(props: CleanupOptionsProps) {
             >
               Discard
             </button>
-            <button
-              type="button"
-              className={styles.primary}
-              onClick={props.onApply}
-              disabled={!props.canApply || props.busy}
-            >
-              Apply
-            </button>
           </>
         ) : (
           <>
@@ -341,78 +394,151 @@ export function CleanupComparison({
   beforeUrl,
   afterUrl,
   position,
+  animateReveal = false,
+  onBeforeLoad,
+  onAfterLoad,
+  onAfterError,
   onPositionChange,
 }: Readonly<{
   beforeUrl: string;
   afterUrl: string;
   position: number;
+  animateReveal?: boolean;
+  onBeforeLoad?: (width: number, height: number) => void;
+  onAfterLoad?: () => void;
+  onAfterError?: () => void;
   onPositionChange: (value: number) => void;
 }>) {
-  const frame = useRef<HTMLDivElement>(null);
-  function move(event: PointerEvent<HTMLDivElement>) {
-    if (
-      !event.currentTarget.hasPointerCapture(event.pointerId) ||
-      !frame.current
-    )
-      return;
-    onPositionChange(
-      comparisonPosition(event.clientX, frame.current.getBoundingClientRect()),
-    );
-  }
+  const afterImageRef = useRef<HTMLImageElement>(null);
+  const loadedAfterUrl = useRef<string | null>(null);
+  const onAfterLoadRef = useRef(onAfterLoad);
+  const onAfterErrorRef = useRef(onAfterError);
+  const [afterVariantFailed, setAfterVariantFailed] = useState(false);
+  const [beforeVariantFailed, setBeforeVariantFailed] = useState(false);
+  const renderedAfterUrl = afterVariantFailed
+    ? originalProjectAssetUrl(afterUrl)
+    : projectAssetVariantUrl(afterUrl, "display");
+  const renderedBeforeUrl = beforeVariantFailed
+    ? originalProjectAssetUrl(beforeUrl)
+    : projectAssetVariantUrl(beforeUrl, "display");
+
+  useLayoutEffect(() => {
+    onAfterLoadRef.current = onAfterLoad;
+    onAfterErrorRef.current = onAfterError;
+  }, [onAfterError, onAfterLoad]);
+
+  useLayoutEffect(() => {
+    loadedAfterUrl.current = null;
+    setAfterVariantFailed(false);
+  }, [afterUrl]);
+
+  useLayoutEffect(() => {
+    setBeforeVariantFailed(false);
+  }, [beforeUrl]);
+
+  const markAfterImageReady = useCallback(
+    (image: HTMLImageElement) => {
+      if (!image.complete || image.naturalWidth <= 0) return;
+      // A reused <img> can still report the previous bitmap as complete while
+      // the new src is being requested. Only publish readiness for the URL
+      // that the element has actually loaded.
+      const expectedSrc = new URL(
+        renderedAfterUrl,
+        image.ownerDocument.baseURI,
+      ).href;
+      if (image.currentSrc !== expectedSrc) return;
+      if (loadedAfterUrl.current === renderedAfterUrl) return;
+      // The browser's load event means this bitmap is available to paint. Do
+      // not gate visibility on decode(): Safari/Chromium can leave decode()
+      // pending after a source swap even when complete and naturalWidth prove
+      // that the requested image has loaded.
+      loadedAfterUrl.current = renderedAfterUrl;
+      onAfterLoadRef.current?.();
+    },
+    [renderedAfterUrl],
+  );
+
+  useEffect(() => {
+    const image = afterImageRef.current;
+    if (!image) return;
+    const onLoad = () => markAfterImageReady(image);
+    image.addEventListener("load", onLoad);
+    if (image.complete) onLoad();
+    return () => image.removeEventListener("load", onLoad);
+  }, [renderedAfterUrl, markAfterImageReady]);
+
   return (
-    <div className={styles.comparison} ref={frame}>
+    <div className={styles.comparison}>
       <Image
+        ref={afterImageRef}
         className={styles.comparisonPhoto}
-        src={beforeUrl}
-        alt="Before cleanup"
+        src={renderedAfterUrl}
+        alt="After cleanup"
         fill
         unoptimized
         sizes="100vw"
+        priority
+        fetchPriority="high"
+        decoding="async"
+        onLoad={(event) => markAfterImageReady(event.currentTarget)}
+        onError={() => {
+          if (renderedAfterUrl !== afterUrl) {
+            setAfterVariantFailed(true);
+            return;
+          }
+          onAfterErrorRef.current?.();
+        }}
       />
       <div
-        className={styles.after}
-        style={{ clipPath: `inset(0 0 0 ${position}%)` }}
+        className={`${styles.before} ${animateReveal ? styles.revealAnimated : ""}`}
+        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
         <Image
           className={styles.comparisonPhoto}
-          src={afterUrl}
-          alt="Cleanup candidate"
+          src={renderedBeforeUrl}
+          alt="Before cleanup"
           fill
           unoptimized
           sizes="100vw"
+          loading="eager"
+          fetchPriority={position > 0 ? "high" : "low"}
+          onLoad={(event) =>
+            onBeforeLoad?.(
+              event.currentTarget.naturalWidth,
+              event.currentTarget.naturalHeight,
+            )
+          }
+          onError={() => {
+            if (renderedBeforeUrl !== beforeUrl) setBeforeVariantFailed(true);
+          }}
         />
       </div>
       <span className={styles.beforeLabel}>Before</span>
-      <span className={styles.afterLabel}>Candidate</span>
-      <div
+      <span className={styles.afterLabel}>After</span>
+      <input
         className={styles.divider}
-        style={{ left: `${position}%` }}
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={position}
         role="slider"
-        tabIndex={0}
         aria-label="Before and after comparison"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={position}
         aria-valuetext={`${Math.round(position)}% before cleanup`}
         aria-orientation="horizontal"
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          move(event);
-        }}
-        onPointerMove={move}
-        onPointerUp={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId))
-            event.currentTarget.releasePointerCapture(event.pointerId);
-        }}
-        onKeyDown={(event) => {
-          const next = comparisonKeyboardPosition(position, event.key);
-          if (next !== null) {
-            event.preventDefault();
-            onPositionChange(next);
-          }
-        }}
+        onChange={(event) =>
+          onPositionChange(Number(event.currentTarget.value))
+        }
+      />
+      <div
+        className={`${styles.dividerVisual} ${animateReveal ? styles.revealAnimated : ""}`}
+        style={{ left: `${position}%` }}
+        aria-hidden="true"
       >
-        <span aria-hidden="true">‹ ›</span>
+        <span>‹ ›</span>
       </div>
     </div>
   );
@@ -420,22 +546,18 @@ export function CleanupComparison({
 
 export function CleanupToolbar({
   available,
-  unavailableReason,
   writesApproved,
   busy,
   canRestore,
-  candidateReady,
   menuOpen,
   onDetect,
   onRestore,
   onMenuChange,
 }: Readonly<{
   available: boolean;
-  unavailableReason: string;
   writesApproved: boolean;
   busy: boolean;
   canRestore: boolean;
-  candidateReady: boolean;
   menuOpen: boolean;
   onDetect: () => void;
   onRestore: () => void;
@@ -446,13 +568,11 @@ export function CleanupToolbar({
       <div className={styles.splitButton}>
         <button
           type="button"
-          disabled={!available || !writesApproved || busy || candidateReady}
+          disabled={!available || !writesApproved || busy}
           title={
-            !available
-              ? unavailableReason
-              : !writesApproved
-                ? "Cleanup is awaiting interface acceptance."
-                : "Automatically detect and remove the current Sign"
+            !available || !writesApproved
+              ? "Cleanup unavailable"
+              : "Automatically detect and remove the current Sign"
           }
           onClick={onDetect}
         >
@@ -463,6 +583,7 @@ export function CleanupToolbar({
           aria-label="Cleanup options"
           aria-expanded={menuOpen}
           aria-controls="mockup-cleanup-menu"
+          disabled={busy}
           onClick={() => onMenuChange(!menuOpen)}
         >
           ⌄
@@ -478,11 +599,6 @@ export function CleanupToolbar({
         >
           Original
         </button>
-      ) : null}
-      {!available ? (
-        <span className={styles.srOnly} role="status">
-          {unavailableReason}
-        </span>
       ) : null}
     </div>
   );

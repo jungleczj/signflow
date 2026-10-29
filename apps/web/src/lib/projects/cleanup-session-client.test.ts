@@ -62,3 +62,37 @@ it("does not display server secrets in a read failure", async () => {
     "CLEANUP_READ_FAILED · Trace safe-trace",
   );
 });
+
+it("reports an HTML status response as a Cleanup API error instead of a JSON parser error", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async () =>
+        new Response("<!DOCTYPE html><title>Not Found</title>", {
+          status: 404,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+    ),
+  );
+
+  await expect(loadCleanupWorkspace("41", "12", "91")).rejects.toThrow(
+    "CLEANUP_ROUTE_NOT_FOUND (404)",
+  );
+});
+
+it("reports an HTML response from a successful status route without exposing its markup", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      async () =>
+        new Response("<!DOCTYPE html><title>Unexpected page</title>", {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+    ),
+  );
+
+  await expect(loadCleanupWorkspace("41", "12", "91")).rejects.toThrow(
+    "CLEANUP_RESPONSE_INVALID (200)",
+  );
+});

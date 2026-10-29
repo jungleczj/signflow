@@ -10,3 +10,4 @@ playwright-report/
 test-results/
 .env*.local
 .scratch/cleanup-sign-removal/*.local.sql
+.scratch/cleanup-sign-removal/*.local.jsonl

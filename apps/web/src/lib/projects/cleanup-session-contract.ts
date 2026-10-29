@@ -73,6 +73,7 @@ export type CleanupWorkspace = Readonly<{
     detect: Readonly<{ available: boolean; code: string }>;
     refine: Readonly<{ available: boolean; code: string }>;
   }>;
+  localPreviewAvailable?: boolean;
   writesApproved: boolean;
 }>;
 
@@ -100,7 +101,10 @@ export function cleanupPayload(
   const expectedRevision = revision(input.expectedRevision);
   const sessionId = input.sessionId == null ? null : id(input.sessionId);
   if (
-    (!sessionId && operation !== "DETECT" && operation !== "INIT") ||
+    (!sessionId &&
+      operation !== "DETECT" &&
+      operation !== "GENERATE" &&
+      operation !== "INIT") ||
     (!sessionId && expectedRevision !== 0)
   )
     throw new Error("CLEANUP_BODY_INVALID");
@@ -117,29 +121,21 @@ export function cleanupPayload(
       ...base,
       cleanupVersionId: id(input.cleanupVersionId),
       correctionGoal: goal(input.correctionGoal),
+      ...(note !== undefined ? { correctionText: note } : {}),
     };
   }
   if (operation === "INIT" || operation === "RESTORE") return base;
   if (operation === "CANCEL") return { ...base, jobId: id(input.jobId) };
   if (operation === "APPLY")
     return { ...base, cleanupVersionId: id(input.cleanupVersionId) };
-  const detectionJobId = id(input.detectionJobId);
-  if (
-    typeof input.candidateId !== "string" ||
-    !/^[a-zA-Z0-9_.-]{1,80}$/.test(input.candidateId)
-  )
-    throw new Error("CLEANUP_BODY_INVALID");
-  const detection = { detectionJobId, candidateId: input.candidateId };
   if (operation === "GENERATE")
     return {
       ...base,
-      ...detection,
       ...(note !== undefined ? { correctionText: note } : {}),
     };
   return {
     ...base,
     cleanupVersionId: id(input.cleanupVersionId),
-    ...detection,
     correctionGoal: goal(input.correctionGoal),
     ...(note !== undefined ? { correctionText: note } : {}),
   };
@@ -270,6 +266,7 @@ export function cleanupWorkspaceFromApi(value: unknown): CleanupWorkspace {
             },
           }
         : {}),
+      localPreviewAvailable: root.localPreviewAvailable === true,
       writesApproved: root.writesApproved === true,
     };
   } catch {
@@ -358,5 +355,5 @@ function polygons(value: unknown): CleanupPolygons {
   });
 }
 function assetUrl(projectId: string, contentHash: string): string {
-  return `/api/projects/${encodeURIComponent(projectId)}/assets/${contentHash}`;
+  return `/api/projects/${encodeURIComponent(projectId)}/assets/${contentHash}?download=1`;
 }

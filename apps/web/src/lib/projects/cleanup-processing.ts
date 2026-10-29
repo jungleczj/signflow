@@ -33,10 +33,49 @@ export async function rasterizeCleanupMask(
     width: number;
     height: number;
     mask: CleanupMask;
+    marginPx?: number;
   }>,
 ): Promise<Uint8Array> {
   validateDimensions(input.width, input.height);
+  const marginPx = input.marginPx ?? 0;
+  if (!Number.isSafeInteger(marginPx) || marginPx < 0 || marginPx > 32) {
+    throw new Error("CLEANUP_MASK_INVALID");
+  }
   const mask = validateCleanupMask(input.mask);
+  if (marginPx > 0) {
+    const svg = Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${input.width}" height="${input.height}">` +
+        `<rect width="100%" height="100%" fill="black"/>` +
+        mask.remove
+          .map((polygon) => {
+            const points = polygon
+              .map(
+                (point) => `${point.x * input.width},${point.y * input.height}`,
+              )
+              .join(" ");
+            return `<polygon points="${points}" fill="white" stroke="white" stroke-width="${marginPx * 2}" stroke-linejoin="round"/>`;
+          })
+          .join("") +
+        `</svg>`,
+    );
+    const expanded = await sharp(svg, { limitInputPixels: MAX_PIXELS })
+      .greyscale()
+      .raw()
+      .toBuffer();
+    const data = Buffer.from(expanded);
+    for (let index = 0; index < data.length; index += 1)
+      data[index] = data[index] >= 128 ? 255 : 0;
+    for (const polygon of mask.keep)
+      fillPolygon(data, input.width, input.height, polygon, 0, false);
+    validateCoverage(data);
+    return new Uint8Array(
+      await sharp(data, {
+        raw: { width: input.width, height: input.height, channels: 1 },
+      })
+        .png()
+        .toBuffer(),
+    );
+  }
   // Scan along the shorter axis so tall, narrow inputs cannot multiply the
   // bounded polygon edge work by tens of millions of rows.
   const transpose = input.height > input.width;
@@ -45,17 +84,18 @@ export async function rasterizeCleanupMask(
   const raster = Buffer.alloc(width * height);
   for (const polygon of mask.remove)
     fillPolygon(raster, width, height, polygon, 255, transpose);
-  for (const polygon of mask.keep)
-    fillPolygon(raster, width, height, polygon, 0, transpose);
-  validateCoverage(raster);
   let data = raster;
+  for (const polygon of mask.keep)
+    fillPolygon(data, width, height, polygon, 0, transpose);
+  validateCoverage(data);
   if (transpose) {
-    data = Buffer.alloc(raster.length);
+    const untransposed = Buffer.alloc(raster.length);
     for (let y = 0; y < input.height; y += 1) {
       for (let x = 0; x < input.width; x += 1) {
-        data[y * input.width + x] = raster[x * input.height + y];
+        untransposed[y * input.width + x] = data[x * input.height + y];
       }
     }
+    data = untransposed;
   }
   return new Uint8Array(
     await sharp(data, {

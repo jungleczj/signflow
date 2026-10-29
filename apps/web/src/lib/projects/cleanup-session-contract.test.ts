@@ -51,10 +51,10 @@ describe("cleanup session public contract", () => {
   it("derives only project-authorized asset routes for original and saved output", () => {
     const result = cleanupWorkspaceFromApi(workspace);
     expect(result.session?.baselineAssetUrl).toBe(
-      `/api/projects/41/assets/${"a".repeat(64)}`,
+      `/api/projects/41/assets/${"a".repeat(64)}?download=1`,
     );
     expect(result.versions[0].assetUrl).toBe(
-      `/api/projects/41/assets/${"b".repeat(64)}`,
+      `/api/projects/41/assets/${"b".repeat(64)}?download=1`,
     );
   });
   it("rejects output from a different session", () => {
@@ -71,25 +71,36 @@ describe("cleanup session public contract", () => {
         .sourceCurrent,
     ).toBe(false);
   });
-  it("binds automatic correction to a persisted detection and output version", () => {
+  it("sends initial Cleanup directly to the image model without a detection job", () => {
+    expect(
+      cleanupPayload("GENERATE", {
+        sessionId: null,
+        photoVersionId: "91",
+        expectedRevision: 0,
+      }),
+    ).toEqual({
+      sessionId: null,
+      photoVersionId: "91",
+      expectedRevision: 0,
+    });
+  });
+  it("binds iterative correction to the latest saved output without a detection job", () => {
     expect(
       cleanupPayload("REFINE", {
         sessionId: "10",
         photoVersionId: "91",
         expectedRevision: 2,
         cleanupVersionId: "20",
-        detectionJobId: "31",
-        candidateId: "sign-1",
         correctionGoal: "REMOVE_RESIDUAL",
+        correctionText: "Remove the remaining shadow",
       }),
     ).toEqual({
       sessionId: "10",
       photoVersionId: "91",
       expectedRevision: 2,
       cleanupVersionId: "20",
-      detectionJobId: "31",
-      candidateId: "sign-1",
       correctionGoal: "REMOVE_RESIDUAL",
+      correctionText: "Remove the remaining shadow",
     });
   });
   it("detects a repair region from a saved result without asking for manual polygons", () => {
@@ -100,6 +111,7 @@ describe("cleanup session public contract", () => {
         expectedRevision: 2,
         cleanupVersionId: "20",
         correctionGoal: "REPAIR_TEXTURE",
+        correctionText: "Remove the red sign",
       }),
     ).toEqual({
       sessionId: "10",
@@ -107,6 +119,7 @@ describe("cleanup session public contract", () => {
       expectedRevision: 2,
       cleanupVersionId: "20",
       correctionGoal: "REPAIR_TEXTURE",
+      correctionText: "Remove the red sign",
     });
     expect(() =>
       cleanupPayload("GENERATE", {

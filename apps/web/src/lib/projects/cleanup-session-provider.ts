@@ -1,13 +1,19 @@
 import sharp from "sharp";
-import {
-  cleanupEvaluationScope,
-  cleanupPendingProfileAllowed,
-  cleanupEvaluationApplies,
-} from "./cleanup-evaluation";
+import { validateCleanupMask, type CleanupPoint } from "./cleanup-processing";
+import { recordLocalCleanupEvent } from "./cleanup-local-diagnostics";
 import type {
   CleanupSessionWorkerDependencies,
   CleanupWorkerClaim,
 } from "./cleanup-session-worker";
+
+type ProviderDiagnosticContext = Readonly<{
+  jobId: string;
+  operation: CleanupWorkerClaim["operation"];
+  sourceBytes?: number;
+  requestBytes?: number;
+  widthPixels?: number;
+  heightPixels?: number;
+}>;
 
 export function createCleanupSessionProvider(
   input: Readonly<{
@@ -21,21 +27,12 @@ export function createCleanupSessionProvider(
     if (input.environment.CLEANUP_WORKER_ENABLED !== "1")
       throw failure("EXECUTOR_DISABLED");
     const profile = claim.profile;
-    const evaluation = cleanupEvaluationScope(input.environment);
     if (
-      input.environment.CLEANUP_EVALUATION_ENABLED === "1" &&
-      (!evaluation ||
-        claim.createdAt === undefined ||
-        !cleanupEvaluationApplies(evaluation, claim, claim.createdAt))
-    )
-      throw failure("EVALUATION_SCOPE_DENIED");
-    if (
-      (profile.status !== "APPROVED" || !profile.evaluatedAt) &&
-      !cleanupPendingProfileAllowed(
-        profile,
-        claim,
-        cleanupEvaluationScope(input.environment),
-      )
+      !["APPROVED", "PENDING_EVALUATION"].includes(profile.status) ||
+      (profile.status === "APPROVED" &&
+        (!profile.evaluatedAt ||
+          !Number.isFinite(Date.parse(profile.evaluatedAt)))) ||
+      (profile.status === "PENDING_EVALUATION" && profile.evaluatedAt !== null)
     )
       throw failure("MODEL_NOT_APPROVED");
     if (
@@ -57,12 +54,10 @@ export function createCleanupSessionProvider(
     const key = input.environment.GEMINI_API_KEY;
     if (!key) throw failure("CREDENTIAL_MISSING");
     const limits = profile.requestLimits;
-    const maxCost = numeric(limits.max_cost_micros, 0, 1_000_000_000, true);
     if (
-      typeof profile.unitCostMicros !== "number" ||
-      !Number.isSafeInteger(profile.unitCostMicros) ||
-      profile.unitCostMicros < 0 ||
-      profile.unitCostMicros > maxCost
+      profile.unitCostMicros !== null &&
+      (!Number.isSafeInteger(profile.unitCostMicros) ||
+        profile.unitCostMicros < 0)
     )
       throw failure("LIMITS_INVALID");
     const maxInput = numeric(limits.max_input_bytes, 1, 12 * 1024 * 1024, true),
@@ -134,6 +129,9 @@ export function createCleanupSessionProvider(
         "{{correctionGoal}}",
         baseline ? claim.correctionGoal! : "INITIAL_SIGN_REMOVAL",
       );
+      if (baseline && claim.correctionText?.trim()) {
+        prompt += `\n\nUser's requested adjustment: ${claim.correctionText.trim()}\nIdentify the sign area described by this request in the current edited image. Keep the original system constraints and protected regions unchanged.`;
+      }
       const schemaText = JSON.stringify(c.profile.outputSchema);
       if (!schemaText || schemaText.length > 10_000)
         throw failure("LIMITS_INVALID");
@@ -172,7 +170,7 @@ export function createCleanupSessionProvider(
                 schema: c.profile.outputSchema,
               },
               generation_config: {
-                thinking_level: "minimal",
+                thinking_level: "low",
                 max_output_tokens: maxOutputTokens,
               },
               store: false,
@@ -180,6 +178,7 @@ export function createCleanupSessionProvider(
           },
           signal,
           true,
+          { jobId: claim.jobId, operation: claim.operation },
         );
         const body = await json(response, Math.min(c.maxOutput, 1024 * 1024));
         if (body.status !== "completed")
@@ -216,7 +215,7 @@ export function createCleanupSessionProvider(
             ...googleUsage(
               interactionUsage(body.usage),
               c.limits,
-              c.profile.unitCostMicros!,
+              c.profile.unitCostMicros,
             ),
           },
         };
@@ -224,7 +223,7 @@ export function createCleanupSessionProvider(
     },
     async fill(source, mask, claim) {
       const c = configuration(claim, false);
-      if (source.length + mask.length > c.maxInput)
+      if (source.length + (mask?.length ?? 0) > c.maxInput)
         throw failure("LIMITS_INVALID");
       await image(
         source,
@@ -233,14 +232,15 @@ export function createCleanupSessionProvider(
         claim.source.widthPixels,
         claim.source.heightPixels,
       );
-      await image(
-        mask,
-        c.maxInput,
-        c.maxPixels,
-        claim.source.widthPixels,
-        claim.source.heightPixels,
-        "image/png",
-      );
+      if (mask)
+        await image(
+          mask,
+          c.maxInput,
+          c.maxPixels,
+          claim.source.widthPixels,
+          claim.source.heightPixels,
+          "image/png",
+        );
       let prompt = c.profile.promptTemplate;
       if (claim.operation === "REFINE") {
         if (
@@ -252,7 +252,38 @@ export function createCleanupSessionProvider(
           throw failure("LIMITS_INVALID");
         prompt = prompt.replaceAll("{{correctionGoal}}", claim.correctionGoal!);
       }
+      const correctionText = claim.correctionText?.trim();
+      if (correctionText) {
+        prompt += `\n\nUser's requested adjustment: ${correctionText}`;
+      }
       return timed(c.timeout, async (signal) => {
+        const requestBody = JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: prompt },
+                {
+                  inlineData: {
+                    mimeType: claim.source.mimeType,
+                    data: Buffer.from(source).toString("base64"),
+                  },
+                },
+                ...(mask
+                  ? [
+                      {
+                        inlineData: {
+                          mimeType: "image/png",
+                          data: Buffer.from(mask).toString("base64"),
+                        },
+                      },
+                    ]
+                  : []),
+              ],
+            },
+          ],
+          generationConfig: { responseModalities: ["IMAGE"] },
+        });
         const body = await json(
           await request(
             c.endpoint,
@@ -262,32 +293,18 @@ export function createCleanupSessionProvider(
                 "content-type": "application/json",
                 "x-goog-api-key": c.key,
               },
-              body: JSON.stringify({
-                contents: [
-                  {
-                    role: "user",
-                    parts: [
-                      { text: prompt },
-                      {
-                        inlineData: {
-                          mimeType: claim.source.mimeType,
-                          data: Buffer.from(source).toString("base64"),
-                        },
-                      },
-                      {
-                        inlineData: {
-                          mimeType: "image/png",
-                          data: Buffer.from(mask).toString("base64"),
-                        },
-                      },
-                    ],
-                  },
-                ],
-                generationConfig: { responseModalities: ["IMAGE"] },
-              }),
+              body: requestBody,
             },
             signal,
             true,
+            {
+              jobId: claim.jobId,
+              operation: claim.operation,
+              sourceBytes: source.byteLength,
+              requestBytes: Buffer.byteLength(requestBody),
+              widthPixels: claim.source.widthPixels,
+              heightPixels: claim.source.heightPixels,
+            },
           ),
           Math.ceil((c.maxOutput * 4) / 3) + 65536,
         );
@@ -386,7 +403,7 @@ export function createCleanupSessionProvider(
             ...googleUsage(
               body.usageMetadata,
               c.limits,
-              c.profile.unitCostMicros!,
+              c.profile.unitCostMicros,
             ),
             outputBytes: bytes.length,
           },
@@ -399,6 +416,7 @@ export function createCleanupSessionProvider(
     init: RequestInit,
     signal: AbortSignal,
     googleDetect = false,
+    diagnosticContext?: ProviderDiagnosticContext,
   ) {
     let response: Response;
     try {
@@ -408,21 +426,40 @@ export function createCleanupSessionProvider(
         redirect: "error",
         cache: "no-store",
       });
-    } catch {
-      throw failure(signal.aborted ? "TIMEOUT" : "REQUEST_FAILED");
+    } catch (error) {
+      const suffix = signal.aborted ? "TIMEOUT" : "REQUEST_FAILED";
+      if (diagnosticContext)
+        logProviderRequestError(
+          diagnosticContext,
+          safeProviderTransportCode(error),
+          suffix,
+        );
+      throw failure(suffix);
     }
     if (response.redirected) throw failure("RESPONSE_INVALID");
     if (!response.ok) {
       // Read only bounded Google DETECT 400 bodies for fixed categories.
       // Never retain or include provider text, field paths, or descriptions.
-      if (googleDetect && response.status === 400)
-        throw failure(await googleBadRequestCategory(response));
+      if (googleDetect && response.status === 400) {
+        const diagnostic = await googleBadRequestCategory(response);
+        if (
+          diagnosticContext &&
+          diagnostic.bodyShape !== "GOOGLE_FIELD_CLASSIFIED" &&
+          diagnostic.bodyShape !== "GOOGLE_MESSAGE_CLASSIFIED"
+        )
+          logGoogleBadRequest(response, diagnosticContext, diagnostic);
+        throw failure(diagnostic.errorCode);
+      }
       const statusCodes: Readonly<Record<number, string>> = {
         400: "HTTP_BAD_REQUEST",
         401: "HTTP_UNAUTHORIZED",
+        402: "HTTP_PAYMENT_REQUIRED",
         403: "HTTP_FORBIDDEN",
         404: "HTTP_NOT_FOUND",
         408: "HTTP_TIMEOUT",
+        413: "HTTP_PAYLOAD_TOO_LARGE",
+        415: "HTTP_MEDIA_TYPE_UNSUPPORTED",
+        416: "HTTP_RANGE_INVALID",
         429: "HTTP_RATE_LIMITED",
         504: "HTTP_TIMEOUT",
       };
@@ -431,30 +468,151 @@ export function createCleanupSessionProvider(
         (response.status >= 500 && response.status <= 599
           ? "HTTP_SERVER_ERROR"
           : "HTTP_FAILED");
+      if (diagnosticContext)
+        logProviderHttpStatus(response, diagnosticContext, suffix);
       throw failure(suffix);
     }
     return response;
   }
 }
 
-async function googleBadRequestCategory(response: Response): Promise<string> {
+function logProviderRequestError(
+  context: ProviderDiagnosticContext,
+  transportCode: string,
+  suffix: string,
+): void {
+  const fields = {
+    ...context,
+    provider: "GOOGLE",
+    transportCode,
+    errorCode: `CLEANUP_PROVIDER_${suffix}`,
+  };
+  try {
+    console.warn("cleanup.provider.request_error", fields);
+    recordLocalCleanupEvent("cleanup.provider.request_error", fields);
+  } catch {
+    // Provider diagnostics must never change the model request outcome.
+  }
+}
+
+function safeProviderTransportCode(error: unknown): string {
+  const allowed = new Set([
+    "ABORT_ERR",
+    "EAI_AGAIN",
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "EHOSTUNREACH",
+    "ENETUNREACH",
+    "ETIMEDOUT",
+    "UND_ERR_BODY_TIMEOUT",
+    "UND_ERR_CONNECT_TIMEOUT",
+    "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_SOCKET",
+  ]);
+  const readCode = (value: unknown): string | null => {
+    if (!value || typeof value !== "object" || !("code" in value)) return null;
+    const code = (value as { code?: unknown }).code;
+    return typeof code === "string" && allowed.has(code) ? code : null;
+  };
+  if (readCode(error)) return readCode(error)!;
+  if (error && typeof error === "object" && "cause" in error) {
+    const causeCode = readCode((error as { cause?: unknown }).cause);
+    if (causeCode) return causeCode;
+  }
+  return "UNKNOWN";
+}
+
+function logProviderHttpStatus(
+  response: Response,
+  context: ProviderDiagnosticContext,
+  suffix: string,
+): void {
+  const fields = {
+    ...context,
+    provider: "GOOGLE",
+    httpStatus: response.status,
+    contentType: safeProviderContentType(response),
+    errorCode: `CLEANUP_PROVIDER_${suffix}`,
+  };
+  try {
+    console.warn("cleanup.provider.http_error", fields);
+    recordLocalCleanupEvent("cleanup.provider.http_error", fields);
+  } catch {
+    // Provider diagnostics must never change the model request outcome.
+  }
+}
+
+type GoogleBadRequestDiagnostic = Readonly<{
+  errorCode: string;
+  bodyShape:
+    | "BODY_INVALID_JSON"
+    | "BODY_TOO_LARGE"
+    | "ERROR_OBJECT_MISSING"
+    | "GOOGLE_ERROR_UNCLASSIFIED"
+    | "GOOGLE_MESSAGE_CLASSIFIED"
+    | "GOOGLE_FIELD_CLASSIFIED"
+    | "GOOGLE_FIELD_UNCLASSIFIED";
+  googleCode: number | null;
+  googleStatus: string | null;
+}>;
+
+async function googleBadRequestCategory(
+  response: Response,
+): Promise<GoogleBadRequestDiagnostic> {
   const fallback = "HTTP_BAD_REQUEST";
+  const result = (
+    errorCode: string,
+    bodyShape: GoogleBadRequestDiagnostic["bodyShape"],
+    googleCode: number | null = null,
+    googleStatus: string | null = null,
+  ): GoogleBadRequestDiagnostic => ({
+    errorCode,
+    bodyShape,
+    googleCode,
+    googleStatus,
+  });
   let body: Record<string, unknown>;
   try {
     body = await json(response, 8192);
-  } catch {
-    return fallback;
+  } catch (error) {
+    return result(
+      fallback,
+      error instanceof Error &&
+        error.message === "CLEANUP_PROVIDER_RESPONSE_TOO_LARGE"
+        ? "BODY_TOO_LARGE"
+        : "BODY_INVALID_JSON",
+    );
   }
   const error = body.error;
   if (!error || typeof error !== "object" || Array.isArray(error))
-    return fallback;
+    return result(fallback, "ERROR_OBJECT_MISSING");
   const detail = error as Record<string, unknown>;
+  const googleCode = safeGoogleCode(detail.code);
+  const googleStatus = safeGoogleStatus(detail.status);
   if (detail.code !== 400 || detail.status !== "INVALID_ARGUMENT")
-    return fallback;
+    return result(
+      fallback,
+      "GOOGLE_ERROR_UNCLASSIFIED",
+      googleCode,
+      googleStatus,
+    );
   const generic = "HTTP_BAD_REQUEST_INVALID_ARGUMENT";
   if (!Array.isArray(detail.details))
-    return googleBadRequestMessage(detail.message) ?? generic;
-  if (detail.details.length > 8) return generic;
+    return result(
+      googleBadRequestMessage(detail.message) ?? generic,
+      googleBadRequestMessage(detail.message)
+        ? "GOOGLE_MESSAGE_CLASSIFIED"
+        : "GOOGLE_ERROR_UNCLASSIFIED",
+      googleCode,
+      googleStatus,
+    );
+  if (detail.details.length > 8)
+    return result(
+      generic,
+      "GOOGLE_FIELD_UNCLASSIFIED",
+      googleCode,
+      googleStatus,
+    );
   const categories = new Set<string>();
   for (const item of detail.details) {
     if (
@@ -466,13 +624,103 @@ async function googleBadRequestCategory(response: Response): Promise<string> {
     )
       continue;
     for (const violation of item.fieldViolations) {
-      if (!violation || typeof violation !== "object") return generic;
+      if (!violation || typeof violation !== "object")
+        return result(
+          generic,
+          "GOOGLE_FIELD_UNCLASSIFIED",
+          googleCode,
+          googleStatus,
+        );
       const category = googleBadRequestField(violation.field);
-      if (!category) return generic;
+      if (!category)
+        return result(
+          generic,
+          "GOOGLE_FIELD_UNCLASSIFIED",
+          googleCode,
+          googleStatus,
+        );
       categories.add(category);
     }
   }
-  return categories.size === 1 ? [...categories][0] : generic;
+  if (categories.size === 1)
+    return result(
+      [...categories][0],
+      "GOOGLE_FIELD_CLASSIFIED",
+      googleCode,
+      googleStatus,
+    );
+  return result(generic, "GOOGLE_FIELD_UNCLASSIFIED", googleCode, googleStatus);
+}
+
+function safeGoogleCode(value: unknown): number | null {
+  return typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= 100 &&
+    value <= 599
+    ? value
+    : null;
+}
+
+function safeGoogleStatus(value: unknown): string | null {
+  const statuses = new Set([
+    "INVALID_ARGUMENT",
+    "FAILED_PRECONDITION",
+    "PERMISSION_DENIED",
+    "UNAUTHENTICATED",
+    "NOT_FOUND",
+    "RESOURCE_EXHAUSTED",
+    "UNAVAILABLE",
+    "DEADLINE_EXCEEDED",
+    "INTERNAL",
+    "UNKNOWN",
+  ]);
+  return typeof value === "string" && statuses.has(value) ? value : null;
+}
+
+function safeProviderContentType(response: Response): string {
+  const mediaType = response.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    ?.trim()
+    .toLowerCase();
+  return [
+    "application/json",
+    "application/problem+json",
+    "text/html",
+    "text/plain",
+  ].includes(mediaType ?? "")
+    ? mediaType!
+    : "other";
+}
+
+function logGoogleBadRequest(
+  response: Response,
+  context: Readonly<{
+    jobId: string;
+    operation: CleanupWorkerClaim["operation"];
+  }>,
+  diagnostic: GoogleBadRequestDiagnostic,
+): void {
+  const fields = {
+    ...context,
+    provider: "GOOGLE",
+    httpStatus: response.status,
+    contentType: safeProviderContentType(response),
+    errorCode: `CLEANUP_PROVIDER_${diagnostic.errorCode}`,
+    bodyShape: diagnostic.bodyShape,
+    ...(diagnostic.googleCode === null
+      ? {}
+      : { googleCode: diagnostic.googleCode }),
+    ...(diagnostic.googleStatus === null
+      ? {}
+      : { googleStatus: diagnostic.googleStatus }),
+  };
+  try {
+    console.warn("cleanup.provider.http_error", fields);
+    recordLocalCleanupEvent("cleanup.provider.http_error", fields);
+  } catch {
+    // Provider diagnostics must never change the model request outcome.
+  }
 }
 
 function googleBadRequestMessage(message: unknown): string | null {
@@ -539,9 +787,61 @@ function interactionUsage(value: unknown): unknown {
     totalTokenCount: usage.total_tokens,
   };
 }
+
+function validPolygon(polygon: readonly CleanupPoint[]): boolean {
+  try {
+    validateCleanupMask({ remove: [polygon], keep: [] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function repairPolygon(
+  polygon: readonly CleanupPoint[],
+  allowReorder: boolean,
+): CleanupPoint[] {
+  const cleaned: CleanupPoint[] = [];
+  for (const point of polygon) {
+    const previous = cleaned.at(-1);
+    if (!previous || previous.x !== point.x || previous.y !== point.y)
+      cleaned.push(point);
+  }
+  if (
+    cleaned.length > 1 &&
+    cleaned[0].x === cleaned.at(-1)?.x &&
+    cleaned[0].y === cleaned.at(-1)?.y
+  )
+    cleaned.pop();
+  if (validPolygon(cleaned)) return cleaned;
+  if (!allowReorder) throw failure("DETECTION_SHAPE_INVALID");
+  const unique = Array.from(
+    new Map(cleaned.map((point) => [`${point.x},${point.y}`, point])).values(),
+  );
+  const sum = unique.reduce(
+    (sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }),
+    { x: 0, y: 0 },
+  );
+  const center = {
+    x: sum.x / (unique.length || 1),
+    y: sum.y / (unique.length || 1),
+  };
+  const repaired = unique.sort(
+    (left, right) =>
+      Math.atan2(left.y - center.y, left.x - center.x) -
+      Math.atan2(right.y - center.y, right.x - center.x),
+  );
+  if (!validPolygon(repaired)) throw failure("DETECTION_SHAPE_INVALID");
+  return repaired;
+}
+
 function normalizeSegmentation(values: unknown[]): unknown[] {
   if (values.length > 16) throw failure("DETECTION_SHAPE_INVALID");
-  const polygons = (value: unknown, required: boolean) => {
+  const polygons = (
+    value: unknown,
+    required: boolean,
+    allowReorder: boolean,
+  ) => {
     if (
       !Array.isArray(value) ||
       value.length > 32 ||
@@ -551,27 +851,30 @@ function normalizeSegmentation(values: unknown[]): unknown[] {
     return value.map((polygon: unknown) => {
       if (!Array.isArray(polygon) || polygon.length < 3 || polygon.length > 256)
         throw failure("DETECTION_SHAPE_INVALID");
-      return polygon.map((point: unknown) => {
-        if (
-          !point ||
-          typeof point !== "object" ||
-          Array.isArray(point) ||
-          Object.keys(point).sort().join(",") !== "x,y"
-        )
-          throw failure("DETECTION_SHAPE_INVALID");
-        const { x, y } = point as { x: unknown; y: unknown };
-        if (
-          ![x, y].every(
-            (coordinate) =>
-              typeof coordinate === "number" &&
-              Number.isInteger(coordinate) &&
-              coordinate >= 0 &&
-              coordinate <= 1000,
+      return repairPolygon(
+        polygon.map((point: unknown) => {
+          if (
+            !point ||
+            typeof point !== "object" ||
+            Array.isArray(point) ||
+            Object.keys(point).sort().join(",") !== "x,y"
           )
-        )
-          throw failure("DETECTION_SHAPE_INVALID");
-        return { x: (x as number) / 1000, y: (y as number) / 1000 };
-      });
+            throw failure("DETECTION_SHAPE_INVALID");
+          const { x, y } = point as { x: unknown; y: unknown };
+          if (
+            ![x, y].every(
+              (coordinate) =>
+                typeof coordinate === "number" &&
+                Number.isInteger(coordinate) &&
+                coordinate >= 0 &&
+                coordinate <= 1000,
+            )
+          )
+            throw failure("DETECTION_SHAPE_INVALID");
+          return { x: (x as number) / 1000, y: (y as number) / 1000 };
+        }),
+        allowReorder,
+      );
     });
   };
   return values.map((value) => {
@@ -597,13 +900,17 @@ function normalizeSegmentation(values: unknown[]): unknown[] {
       typeof candidate.ambiguous !== "boolean"
     )
       throw failure("DETECTION_SHAPE_INVALID");
+    const removeMask = polygons(candidate.removeMask, true, true);
+    const keepMask = polygons(candidate.keepMask, false, false);
+    if (removeMask.length + keepMask.length > 32)
+      throw failure("DETECTION_SHAPE_INVALID");
     return {
       id: candidate.id,
       label: candidate.label,
       confidence: candidate.confidence,
       ambiguous: candidate.ambiguous,
-      removeMask: polygons(candidate.removeMask, true),
-      keepMask: polygons(candidate.keepMask, false),
+      removeMask,
+      keepMask,
     };
   });
 }
@@ -621,11 +928,14 @@ function numeric(value: unknown, min: number, max: number, integer: boolean) {
 function googleUsage(
   value: unknown,
   limits: Readonly<Record<string, unknown>>,
-  upperBoundMicros: number,
+  fallbackCostMicros: number | null,
 ): Record<string, number> {
-  const upperBound = { estimatedCostMicros: upperBoundMicros };
+  const fallbackCost: Record<string, number> =
+    fallbackCostMicros === null
+      ? {}
+      : { estimatedCostMicros: fallbackCostMicros };
   if (!value || typeof value !== "object" || Array.isArray(value))
-    return upperBound;
+    return fallbackCost;
   const usage = value as Record<string, unknown>;
   const input = safeToken(usage.promptTokenCount);
   const visible = safeToken(usage.candidatesTokenCount);
@@ -641,7 +951,7 @@ function googleUsage(
     total === null ||
     total < input + visible + thinking
   )
-    return upperBound;
+    return fallbackCost;
   const inputPrice = safeToken(limits.input_price_micros_per_million);
   const outputPrice = safeToken(limits.output_price_micros_per_million);
   const billedOutput = Math.max(visible + thinking, total - input);
@@ -652,10 +962,9 @@ function googleUsage(
           (input * inputPrice + billedOutput * outputPrice) / 1_000_000,
         );
   return {
-    estimatedCostMicros:
-      calculated === null || !Number.isSafeInteger(calculated)
-        ? upperBoundMicros
-        : Math.min(calculated, upperBoundMicros),
+    ...(calculated === null || !Number.isSafeInteger(calculated)
+      ? fallbackCost
+      : { estimatedCostMicros: calculated }),
     inputTokens: input,
     outputTokens: visible,
     ...(usage.thoughtsTokenCount === undefined

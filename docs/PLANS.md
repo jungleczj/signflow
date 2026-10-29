@@ -34,6 +34,7 @@
 - 阻塞超过 2 个工作日必须登记 RAID/issue、owner、解除条件和预计日期。
 - 需求、架构、模型、数据源、阶段门或工期变化必须写 Change Request 或 ADR 后才能执行。
 - 阶段进度按权重计算；没有证据不得设为 100%。
+- 用户消息中以数字序号开头的每条独立需求必须及时进入对应专项待办清单，记录唯一编号、owner、研发状态、验收证据和下一动作；执行期间按进展节点及至少每个工作日复核未完成项，状态变化同步本主台账。
 - 软件台账不进入客户可见的招牌项目 UI，也不与招牌项目业务状态共用表。
 
 任务合同、证据和决策日志格式见 [`agents/harness-engineering.md`](./agents/harness-engineering.md) 与 [`agents/issue-tracker.md`](./agents/issue-tracker.md)。

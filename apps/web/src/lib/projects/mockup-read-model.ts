@@ -91,8 +91,6 @@ export type MockupWorkspace = Readonly<{
   imageCleanup: Readonly<{
     available: boolean;
     code: string;
-    primary: string;
-    fallback: string;
   }> | null;
 }>;
 

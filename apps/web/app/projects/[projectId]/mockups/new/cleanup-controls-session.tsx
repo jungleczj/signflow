@@ -1,32 +1,54 @@
 "use client";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type {
   CleanupWorkspace,
   CleanupOperation,
   CleanupCommandResult,
 } from "../../../../../src/lib/projects/cleanup-session-contract";
 import {
+  originalProjectAssetUrl,
+  projectAssetVariantUrl,
+} from "../../../../../src/lib/projects/project-asset-url";
+import {
   CleanupComparison,
-  CleanupSelection,
   CleanupToolbar,
+  CleanupProgressOverlay,
+  CleanupStatusPanel,
 } from "./cleanup-controls";
 import { AutomaticCleanupOptions } from "./cleanup-automatic-options";
-import {
-  nextAutomaticCleanupStep,
-  type AutomaticCleanupIntent,
-} from "./cleanup-automatic-flow";
+import { readyAutomaticCleanupVersion } from "./cleanup-automatic-flow";
+import { acceptCleanupCommandReceipt } from "./cleanup-command-flow";
 import {
   cleanupPresentation,
   cleanupSessionView,
   cleanupControlAvailability,
-  type CleanupPolygon,
+  cleanupStatusPanelVisible,
+  cleanupStatusIsError,
+  cleanupToolbarRestoreControls,
+  cleanupJobFailureFeedback,
+  cleanupPhotoCanvasKey,
+  cleanupStatusFallback,
 } from "./cleanup-ui-model";
 import styles from "./cleanup-controls.module.css";
 import {
+  CLEANUP_OVERLAY_MAX_MS,
+  cleanupProgressMessage,
+  cleanupProcessingOverlayVisible,
   cleanupStatusMessage,
+  sanitizeCleanupFailureFeedback,
   startCleanupStatusPolling,
 } from "./cleanup-status-polling";
+import {
+  cleanupPreviewAction,
+  createCleanupPreviewDeadline,
+  createCleanupPreviewFormData,
+} from "../../../../../src/lib/projects/cleanup-preview-client";
+import {
+  cleanupPreviewUiReducer,
+  INITIAL_CLEANUP_PREVIEW_UI_STATE,
+} from "../../../../../src/lib/projects/cleanup-preview-ui-state";
 export type CleanupSessionAdapter = {
   load: (
     projectId: string,
@@ -42,65 +64,141 @@ export type CleanupSessionAdapter = {
     idempotencyKey?: string,
   ) => Promise<CleanupCommandResult>;
 };
+
+// Keep failures observable when a user switches away while a job is running.
+// Module lifetime intentionally ends on a full page reload, so old history is
+// not re-announced on every visit.
+const watchedCleanupJobsByPhoto = new Map<string, Set<string>>();
+
+function watchedCleanupJobs(
+  projectId: string,
+  signId: string,
+  photoVersionId: string,
+): Set<string> {
+  const key = cleanupPhotoCanvasKey(projectId, signId, photoVersionId);
+  let jobs = watchedCleanupJobsByPhoto.get(key);
+  if (!jobs) {
+    jobs = new Set<string>();
+    watchedCleanupJobsByPhoto.set(key, jobs);
+  }
+  return jobs;
+}
+
 export type CleanupPhotoCanvasProps = {
   projectId: string;
   signId: string;
   photoVersionId: string;
   assetUrl: string;
+  initialCleanupKnown?: boolean;
+  initialCleanupAssetUrl?: string | null;
+  initialCleanupCanStart?: boolean;
+  toolbarOutside?: boolean;
   width: number | null;
   height: number | null;
   signName: string;
   adapter: CleanupSessionAdapter;
   onImageLoad: (width: number, height: number) => void;
   onCommitted: () => void;
+  statusTarget: HTMLElement | null;
 };
 export function CleanupPhotoCanvas({
   projectId,
   signId,
   photoVersionId,
   assetUrl,
+  initialCleanupKnown = false,
+  initialCleanupAssetUrl = null,
+  initialCleanupCanStart = false,
+  toolbarOutside = false,
   width,
   height,
   signName,
   adapter,
   onImageLoad,
   onCommitted,
+  statusTarget,
 }: CleanupPhotoCanvasProps) {
   const [workspace, setWorkspace] = useState<CleanupWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [submittingOperation, setSubmittingOperation] =
+    useState<CleanupOperation | null>(null);
+  const [optimisticRestore, setOptimisticRestore] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [readFeedback, setReadFeedback] = useState<string | null>(null);
+  const [statusDismissed, setStatusDismissed] = useState(false);
+  const [statusHiddenAfterApply, setStatusHiddenAfterApply] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [goal, setGoal] = useState<
     "REMOVE_RESIDUAL" | "REPAIR_TEXTURE" | "REPAIR_SEAM"
   >("REMOVE_RESIDUAL");
-  const [selectedDetection, setSelectedDetection] = useState<{
-    jobId: string;
-    candidateId: string;
-  } | null>(null);
-  const [removeMask, setRemoveMask] = useState<readonly CleanupPolygon[]>([]);
-  const [keepMask, setKeepMask] = useState<readonly CleanupPolygon[]>([]);
-  const [position, setPosition] = useState(50);
+  const [previewState, dispatchPreview] = useReducer(
+    cleanupPreviewUiReducer,
+    INITIAL_CLEANUP_PREVIEW_UI_STATE,
+  );
+  const localPreview = previewState.candidate;
+  const localPreviewApplied = previewState.applied;
+  const localContinuationId = previewState.continuationId;
+  const [position, setPosition] = useState(0);
+  const [loadedCandidateUrl, setLoadedCandidateUrl] = useState<string | null>(
+    null,
+  );
+  const [failedCandidateUrl, setFailedCandidateUrl] = useState<string | null>(
+    null,
+  );
+  const [animateReveal, setAnimateReveal] = useState(false);
+  const [busySince, setBusySince] = useState<number | null>(null);
+  const [clock, setClock] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const alive = useRef(false);
+  const previewAbort = useRef<AbortController | null>(null);
   const sequence = useRef(0);
   const revision = useRef(0);
+  const pendingJobIdRef = useRef<string | null>(null);
+  const watchedJobIds = useRef(
+    watchedCleanupJobs(projectId, signId, photoVersionId),
+  );
   const writePending = useRef(false);
-  const automaticIntent = useRef<AutomaticCleanupIntent | null>(null);
-  const detectionSeen = useRef<string | null>(null);
+  const restoreWhenReady = useRef(false);
+  const autoApplyAttempted = useRef<string | null>(null);
   const candidateSeen = useRef<string | null>(null);
   const lastIntent = useRef<{ canonical: string; key: string } | null>(null);
+  const pendingRevealVersionId = useRef<string | null>(null);
+  const publishedActiveAssetUrl = useRef<string | null>(initialCleanupAssetUrl);
+  const revealFrame = useRef<number | null>(null);
+  const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const view = cleanupSessionView(workspace, assetUrl);
+  const {
+    generationAvailable,
+    detectionAvailable,
+    refinementAvailable,
+    localPreviewMode,
+    writesApproved,
+  } = cleanupControlAvailability(workspace);
+  const localCandidate =
+    localPreviewMode && localPreview && !localPreviewApplied
+      ? {
+          id: "gemini-local-preview",
+          assetUrl: localPreview.assetUrl,
+          width: localPreview.width,
+          height: localPreview.height,
+          continuationId: localPreview.continuationId,
+          qaPassed: localPreview.qaPassed,
+          reviewed: localPreview.reviewed,
+        }
+      : null;
+  const availableContinuationId =
+    localPreview?.continuationId || localContinuationId;
+  const cleanupAction = cleanupPreviewAction(availableContinuationId);
+  const hasReusableDetection =
+    !localCandidate && Boolean(availableContinuationId);
+  const canRefineLocalPreview = cleanupAction === "REFINE";
   const previewVersion = view.candidate ?? view.unappliedReference;
-  const presentation = cleanupPresentation({
-    width,
-    height,
-    activeAssetUrl: view.activeAssetUrl,
-    baselineAssetUrl: view.baselineAssetUrl,
-    candidate: previewVersion
+  const candidateForComparison = localCandidate
+    ? localCandidate
+    : previewVersion
       ? {
           id: previewVersion.id,
           assetUrl: previewVersion.assetUrl,
@@ -108,85 +206,431 @@ export function CleanupPhotoCanvas({
           height: previewVersion.heightPixels,
           qaPassed: true,
         }
-      : null,
+      : null;
+  const resolvedActiveAssetUrl =
+    localPreviewMode && localPreviewApplied && localPreview
+      ? localPreview.assetUrl
+      : workspace
+        ? view.activeAssetUrl
+        : (initialCleanupAssetUrl ?? assetUrl);
+  const activeAssetUrl = optimisticRestore
+    ? view.baselineAssetUrl
+    : resolvedActiveAssetUrl;
+  const presentation = cleanupPresentation({
+    width,
+    height,
+    activeAssetUrl,
+    baselineAssetUrl: view.baselineAssetUrl,
+    candidate: candidateForComparison,
+  });
+  const [baseVariantFailed, setBaseVariantFailed] = useState(false);
+  const displayBaseUrl = baseVariantFailed
+    ? originalProjectAssetUrl(presentation.baseUrl)
+    : projectAssetVariantUrl(presentation.baseUrl, "display");
+  const restoreControls = cleanupToolbarRestoreControls({
+    localPreviewMode,
+    localPreviewExists: Boolean(localPreview),
+    localPreviewApplied,
+    presentationCanRestore: presentation.canRestore,
+    hasPersistedCandidate: Boolean(previewVersion),
   });
   const busy = submitting || Boolean(view.pendingJobId);
+  const busyElapsedMs =
+    busy && busySince !== null ? Math.max(0, clock - busySince) : 0;
+  const showProgressOverlay = cleanupProcessingOverlayVisible(
+    busy,
+    busyElapsedMs,
+  );
+  const progressMessage = cleanupProgressMessage(
+    busyElapsedMs,
+    submittingOperation === "RESTORE" ? "RESTORE" : "CLEANUP",
+  );
   const dimensionFeedback =
-    previewVersion && width && height && !presentation.canApply
+    previewVersion && width && height && !presentation.dimensionsMatch
       ? "The candidate dimensions differ from this photo. Discard the candidate and try again."
       : null;
-  const {
-    generationAvailable,
-    detectionAvailable,
-    refinementAvailable,
-    writesApproved,
-  } = cleanupControlAvailability(workspace);
-  const available = view.correctionVersion
-    ? refinementAvailable
-    : generationAvailable;
-  const unavailableReason = loading
-    ? "Loading Cleanup history…"
-    : !workspace
-      ? "Cleanup history is unavailable. Retry before making changes."
-      : !workspace.sourceCurrent
-        ? "This photo is no longer current. Reopen the current Survey photo."
-        : !available
-          ? `Cleanup is unavailable (${view.correctionVersion ? (workspace.operationCapabilities?.refine.code ?? "MODEL_NOT_APPROVED") : workspace.capability.code}).`
-          : !workspace.writesApproved
-            ? "Cleanup is awaiting interface acceptance."
-            : null;
+  const canStartBeforeSessionRead =
+    workspace === null && initialCleanupCanStart;
+  const canRestoreBeforeSessionRead =
+    workspace === null &&
+    initialCleanupKnown &&
+    Boolean(initialCleanupAssetUrl);
+  const available =
+    localPreviewMode ||
+    (view.correctionVersion
+      ? refinementAvailable
+      : generationAvailable || canStartBeforeSessionRead);
+  const approvedToWrite =
+    writesApproved ||
+    localPreviewMode ||
+    canStartBeforeSessionRead ||
+    canRestoreBeforeSessionRead;
+  const sessionStatusMessage = cleanupStatusMessage({
+    loading,
+    busy,
+    elapsedMs: busyElapsedMs,
+    feedback,
+    readFeedback,
+    fallback: cleanupStatusFallback({
+      dimensionFeedback,
+    }),
+  });
+  const statusIsError = cleanupStatusIsError(sessionStatusMessage);
+  const showSessionStatus = cleanupStatusPanelVisible({
+    busy,
+    dismissed: statusDismissed,
+    applied:
+      statusHiddenAfterApply ||
+      (presentation.canRestore &&
+        !candidateForComparison &&
+        !feedback &&
+        !readFeedback),
+    error: statusIsError,
+  });
+  const statusTone = statusIsError ? "error" : "info";
+  const imageDecisionKnown = workspace !== null || initialCleanupKnown;
+  const presentedCandidateUrl =
+    presentation.candidateUrl ??
+    (activeAssetUrl !== presentation.baseUrl ? activeAssetUrl : null);
+  const candidateUrl =
+    presentedCandidateUrl === failedCandidateUrl ? null : presentedCandidateUrl;
+  const imageReady =
+    imageDecisionKnown &&
+    (!candidateUrl || loadedCandidateUrl === candidateUrl);
+
+  useEffect(() => {
+    if (!busy) {
+      setBusySince(null);
+      setClock(0);
+      return;
+    }
+    const now = Date.now();
+    setBusySince((previous) => previous ?? now);
+    setClock(now);
+    const interval = setInterval(() => setClock(Date.now()), 1_000);
+    return () => clearInterval(interval);
+  }, [busy]);
+
+  useEffect(() => {
+    setStatusDismissed(false);
+  }, [busy, feedback, readFeedback, refresh, workspace?.session?.revision]);
+
+  useEffect(() => {
+    dispatchPreview({ type: "RESET" });
+    pendingRevealVersionId.current = null;
+    setAnimateReveal(false);
+    setStatusHiddenAfterApply(false);
+    autoApplyAttempted.current = null;
+    restoreWhenReady.current = false;
+    setOptimisticRestore(false);
+  }, [projectId, signId, photoVersionId]);
+
+  useEffect(() => {
+    const expectedVersionId = pendingRevealVersionId.current;
+    if (
+      !expectedVersionId ||
+      busy ||
+      workspace?.session?.activeCleanupVersionId !== expectedVersionId
+    )
+      return;
+
+    pendingRevealVersionId.current = null;
+    setPosition(100);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPosition(0);
+      return;
+    }
+
+    const secondFrame = () => {
+      setAnimateReveal(true);
+      setPosition(0);
+      revealTimer.current = setTimeout(() => {
+        setAnimateReveal(false);
+        revealTimer.current = null;
+      }, 1200);
+    };
+    const firstFrame = window.requestAnimationFrame(() => {
+      revealFrame.current = window.requestAnimationFrame(secondFrame);
+    });
+    revealFrame.current = firstFrame;
+
+    return () => {
+      if (revealFrame.current !== null) {
+        window.cancelAnimationFrame(revealFrame.current);
+        revealFrame.current = null;
+      }
+      if (revealTimer.current !== null) {
+        clearTimeout(revealTimer.current);
+        revealTimer.current = null;
+      }
+    };
+  }, [busy, workspace?.session?.activeCleanupVersionId]);
+
+  useEffect(
+    () => () => {
+      if (revealFrame.current !== null)
+        window.cancelAnimationFrame(revealFrame.current);
+      if (revealTimer.current !== null) clearTimeout(revealTimer.current);
+    },
+    [],
+  );
 
   const acceptRead = useCallback(
     (next: CleanupWorkspace) => {
-      if ((next.session?.revision ?? 0) < revision.current) return;
+      if ((next.session?.revision ?? 0) < revision.current) return false;
       revision.current = next.session?.revision ?? 0;
       setWorkspace(next);
       setLoading(false);
-      const detection =
-        next.candidates.length === 1 && !next.candidates[0].ambiguous
-          ? next.candidates[0]
-          : null;
-      if (detection && detectionSeen.current !== detection.jobId) {
-        detectionSeen.current = detection.jobId;
-        setRemoveMask(detection.removeMask);
-        setKeepMask(detection.keepMask);
-        setSelectedDetection({
-          jobId: detection.jobId,
-          candidateId: detection.id,
-        });
-        const detectedGoal = next.jobs.find(
-          (job) => job.id === detection.jobId,
-        )?.correctionGoal;
-        if (detectedGoal) setGoal(detectedGoal);
-        setFeedback(
-          automaticIntent.current
-            ? "Sign detected. Removing the sign…"
-            : "Review the detected area, then choose Clean.",
-        );
+      const nextView = cleanupSessionView(next, assetUrl);
+      pendingJobIdRef.current = nextView.pendingJobId;
+      if (nextView.pendingJobId || next.session?.activeCleanupVersionId)
+        setFeedback(null);
+      if (!next.session?.activeCleanupVersionId) {
+        const restoreWasWaiting = restoreWhenReady.current;
+        restoreWhenReady.current = false;
+        setOptimisticRestore(false);
+        if (restoreWasWaiting) {
+          setSubmitting(false);
+          setSubmittingOperation(null);
+        }
       }
-      const nextCandidate = cleanupSessionView(next, assetUrl).candidate;
+      const nextCandidate = nextView.candidate;
       if (nextCandidate && candidateSeen.current !== nextCandidate.id) {
         candidateSeen.current = nextCandidate.id;
         setPosition(50);
-        setFeedback(
-          "Cleanup preview ready. Compare the result, then Apply or Discard.",
-        );
-        setSelectedDetection(null);
-        setRemoveMask([]);
-        setKeepMask([]);
+        setFeedback("Cleanup result ready. Applying it automatically…");
       }
-      const failed = next.jobs.find(
+      const savedJob = next.jobs.find(
         (job) =>
-          job.sessionRevision === next.session?.revision &&
-          ["FAILED", "REJECTED", "MANUAL_REVIEW", "STALE"].includes(job.status),
+          watchedJobIds.current.has(job.id) &&
+          (job.operation === "GENERATE" || job.operation === "REFINE") &&
+          job.status === "SUCCEEDED" &&
+          job.cleanupVersionId === next.session?.activeCleanupVersionId,
       );
+      if (savedJob?.cleanupVersionId) {
+        watchedJobIds.current.delete(savedJob.id);
+        pendingRevealVersionId.current = savedJob.cleanupVersionId;
+        setPosition(100);
+        setAnimateReveal(false);
+        setStatusHiddenAfterApply(true);
+        setFeedback(null);
+      }
+      for (const job of next.jobs) {
+        if (
+          job.sessionRevision === next.session?.revision &&
+          ["QUEUED", "RUNNING"].includes(job.status)
+        ) {
+          watchedJobIds.current.add(job.id);
+        }
+      }
+      const failed = cleanupJobFailureFeedback(next, watchedJobIds.current);
       if (failed) {
-        setFeedback(
-          `Cleanup needs attention (${failed.errorCode ?? failed.status}). Your active photo is unchanged.`,
+        watchedJobIds.current.delete(failed.jobId);
+        setFeedback(failed.message);
+      }
+      const persistedActiveAssetUrl = next.session?.activeCleanupVersionId
+        ? nextView.activeAssetUrl
+        : null;
+      if (
+        persistedActiveAssetUrl &&
+        persistedActiveAssetUrl !== initialCleanupAssetUrl &&
+        publishedActiveAssetUrl.current !== persistedActiveAssetUrl
+      ) {
+        publishedActiveAssetUrl.current = persistedActiveAssetUrl;
+        onCommitted();
+      }
+      return true;
+    },
+    [assetUrl, initialCleanupAssetUrl, onCommitted],
+  );
+
+  const runLocalPreview = useCallback(
+    async (action: "DETECT" | "REFINE" = "DETECT") => {
+      const refine = action === "REFINE";
+      const continuationId =
+        localPreview?.continuationId || localContinuationId;
+      if (
+        !localPreviewMode ||
+        !workspace ||
+        writePending.current ||
+        (refine && !continuationId)
+      )
+        return;
+      const controller = new AbortController();
+      previewAbort.current?.abort();
+      previewAbort.current = controller;
+      writePending.current = true;
+      setStatusHiddenAfterApply(false);
+      setSubmittingOperation(null);
+      setSubmitting(true);
+      setFeedback("Loading the current Survey photo…");
+      setReadFeedback(null);
+      setMenuOpen(false);
+      try {
+        const sourceDeadline = createCleanupPreviewDeadline(
+          controller.signal,
+          90_000,
         );
+        let sourceBlob: Blob;
+        try {
+          const sourceUrl = new URL(assetUrl, window.location.href);
+          if (sourceUrl.origin !== window.location.origin)
+            throw new Error("CLEANUP_SOURCE_READ_FAILED");
+          sourceUrl.searchParams.set("download", "1");
+          const source = await fetch(sourceUrl, {
+            cache: "no-store",
+            credentials: "same-origin",
+            signal: sourceDeadline.signal,
+          });
+          if (!source.ok) throw new Error("CLEANUP_SOURCE_READ_FAILED");
+          sourceBlob = await source.blob();
+        } catch (error) {
+          if (sourceDeadline.timedOut())
+            throw new Error("CLEANUP_SOURCE_READ_TIMEOUT");
+          throw error;
+        }
+        if (!sourceBlob.type.startsWith("image/"))
+          throw new Error("CLEANUP_IMAGE_INVALID");
+        const form = createCleanupPreviewFormData({
+          signId,
+          photoVersionId,
+          image: sourceBlob,
+          continuationId: refine ? continuationId : null,
+          goal,
+        });
+        setFeedback(
+          refine
+            ? "Repairing the detected sign area with the same mask…"
+            : "Checking photo access and waiting for Gemini…",
+        );
+        const previewDeadline = createCleanupPreviewDeadline(
+          controller.signal,
+          280_000,
+        );
+        let response: Response;
+        let body: {
+          code?: string;
+          reason?: string;
+          preview?: {
+            imageBase64?: string;
+            width?: number;
+            height?: number;
+            detection?: {
+              label?: string;
+              confidence?: number;
+            };
+            qa?: {
+              maskMarginPx?: number;
+              withinLimits?: boolean;
+              fillAttempts?: number;
+            };
+            continuationId?: string;
+          };
+        };
+        try {
+          response = await fetch(
+            `/api/projects/${encodeURIComponent(projectId)}/mockup/cleanup-preview`,
+            {
+              method: "POST",
+              headers: { "idempotency-key": `preview-${crypto.randomUUID()}` },
+              body: form,
+              cache: "no-store",
+              signal: previewDeadline.signal,
+            },
+          );
+          body = (await response.json().catch(() => ({}))) as typeof body;
+        } catch (error) {
+          if (previewDeadline.timedOut())
+            throw new Error("CLEANUP_PREVIEW_TIMEOUT");
+          throw error;
+        }
+        if (
+          !response.ok &&
+          refine &&
+          [
+            "CLEANUP_PREVIEW_CONTINUATION_EXPIRED",
+            "CLEANUP_SOURCE_STALE",
+          ].includes(body.code ?? "")
+        ) {
+          dispatchPreview({ type: "CONTINUATION_INVALID" });
+          throw new Error(
+            body.code === "CLEANUP_SOURCE_STALE"
+              ? "The Survey photo changed. Run a new Gemini preview."
+              : "The previous sign detection expired. Run a new Gemini preview.",
+          );
+        }
+        const result = body.preview;
+        if (
+          !response.ok ||
+          !result ||
+          typeof result.imageBase64 !== "string" ||
+          result.imageBase64.length > 16 * 1024 * 1024 ||
+          typeof result.width !== "number" ||
+          typeof result.height !== "number" ||
+          !Number.isSafeInteger(result.width) ||
+          !Number.isSafeInteger(result.height) ||
+          typeof result.detection?.label !== "string" ||
+          typeof result.detection.confidence !== "number" ||
+          typeof result.continuationId !== "string"
+        ) {
+          throw new Error(
+            body.reason
+              ? `${body.code ?? "CLEANUP_PREVIEW_FAILED"} (${body.reason})`
+              : (body.code ?? "CLEANUP_PREVIEW_FAILED"),
+          );
+        }
+        if (
+          (width && result.width !== width) ||
+          (height && result.height !== height)
+        ) {
+          throw new Error("CLEANUP_IMAGE_DIMENSIONS_INVALID");
+        }
+        dispatchPreview({
+          type: "PREVIEW_READY",
+          candidate: {
+            assetUrl: `data:image/png;base64,${result.imageBase64}`,
+            width: result.width,
+            height: result.height,
+            label: result.detection.label,
+            confidence: result.detection.confidence,
+            maskMarginPx: result.qa?.maskMarginPx ?? 0,
+            continuationId: result.continuationId,
+            qaPassed: result.qa?.withinLimits === true,
+            reviewed: false,
+          },
+        });
+        setFeedback(
+          refine
+            ? `Repaired the detected ${result.detection.label} area using the same mask.${result.qa?.withinLimits === true ? " Fill quality checks passed." : " The seam or texture score needs visual review."} Preview only; it is not saved to Cleanup history.`
+            : `${result.detection.label} detected at ${Math.round(result.detection.confidence * 100)}% confidence.${result.qa?.withinLimits === true ? " Fill quality checks passed." : " The seam or texture score needs visual review."} Preview only; it is not saved to Cleanup history.`,
+        );
+        setPosition(50);
+      } catch (error) {
+        if ((error as Error).name !== "AbortError")
+          setFeedback(
+            error instanceof Error ? error.message : "CLEANUP_PREVIEW_FAILED",
+          );
+      } finally {
+        writePending.current = false;
+        if (alive.current) {
+          setSubmitting(false);
+          setSubmittingOperation(null);
+        }
       }
     },
-    [assetUrl],
+    [
+      assetUrl,
+      goal,
+      height,
+      localPreview,
+      localPreviewMode,
+      localContinuationId,
+      photoVersionId,
+      projectId,
+      signId,
+      width,
+      workspace,
+    ],
   );
 
   useEffect(() => {
@@ -204,13 +648,21 @@ export function CleanupPhotoCanvas({
         alive.current &&
         !controller.signal.aborted &&
         request === sequence.current,
-      initiallyPending: Boolean(view.pendingJobId),
+      initiallyPending: Boolean(pendingJobIdRef.current),
       acceptRead: (next) => {
-        acceptRead(next);
+        const accepted = acceptRead(next);
+        if (!accepted) return true;
         return Boolean(cleanupSessionView(next, assetUrl).pendingJobId);
       },
       onReadFeedback: (message) => {
+        if (message && restoreWhenReady.current) {
+          restoreWhenReady.current = false;
+          setOptimisticRestore(false);
+          setSubmitting(false);
+          setSubmittingOperation(null);
+        }
         setLoading(false);
+        setStatusHiddenAfterApply(false);
         setReadFeedback(message);
       },
     });
@@ -227,12 +679,11 @@ export function CleanupPhotoCanvas({
     assetUrl,
     refresh,
     acceptRead,
-    view.pendingJobId,
   ]);
 
   useEffect(
     () => () => {
-      automaticIntent.current = null;
+      previewAbort.current?.abort();
     },
     [projectId, signId, photoVersionId],
   );
@@ -259,33 +710,34 @@ export function CleanupPhotoCanvas({
   }, [menuOpen]);
 
   const command = useCallback(
-    async (
-      operation: CleanupOperation,
-      options?: {
-        automatic?: boolean;
-        detection?: { jobId: string; candidateId: string };
-      },
-    ) => {
+    async (operation: CleanupOperation, _options?: { automatic?: boolean }) => {
+      if (localPreviewMode && operation === "DETECT") {
+        await runLocalPreview();
+        return;
+      }
+      const canBootstrapGenerate =
+        operation === "GENERATE" &&
+        workspace === null &&
+        initialCleanupCanStart;
       if (
-        !workspace ||
-        !writesApproved ||
+        (!workspace && !canBootstrapGenerate) ||
+        (!writesApproved && !localPreviewMode && !canBootstrapGenerate) ||
         writePending.current ||
         (operation === "DETECT" && !detectionAvailable) ||
-        (operation === "GENERATE" && !generationAvailable) ||
+        (operation === "GENERATE" &&
+          !generationAvailable &&
+          !canBootstrapGenerate) ||
         (operation === "REFINE" && !refinementAvailable)
       )
         return;
       const sourceVersion = view.correctionVersion;
       const jobId = view.decisionJobId;
-      const detection = options?.detection ?? selectedDetection;
       if (operation === "APPLY" && !view.candidate) return;
       if (operation === "CANCEL" && !jobId) return;
-      if ((operation === "GENERATE" || operation === "REFINE") && !detection)
-        return;
       const payload = {
         photoVersionId,
-        sessionId: workspace.session?.id ?? null,
-        expectedRevision: workspace.session?.revision ?? 0,
+        sessionId: workspace?.session?.id ?? null,
+        expectedRevision: workspace?.session?.revision ?? 0,
         ...(operation === "APPLY" ||
         operation === "REFINE" ||
         (operation === "DETECT" && sourceVersion)
@@ -294,10 +746,11 @@ export function CleanupPhotoCanvas({
         ...(operation === "CANCEL" ? { jobId } : {}),
         ...(operation === "GENERATE" || operation === "REFINE"
           ? {
-              detectionJobId: detection!.jobId,
-              candidateId: detection!.candidateId,
               correctionText: prompt.trim(),
             }
+          : {}),
+        ...(operation === "DETECT" && sourceVersion
+          ? { correctionText: prompt.trim() }
           : {}),
         ...(operation === "REFINE" || (operation === "DETECT" && sourceVersion)
           ? { correctionGoal: goal }
@@ -315,12 +768,11 @@ export function CleanupPhotoCanvas({
           key: `cleanup-${crypto.randomUUID()}`,
         };
       writePending.current = true;
-      if (
-        operation === "DETECT" ||
-        ["APPLY", "RESTORE", "CANCEL"].includes(operation)
-      )
-        automaticIntent.current = null;
+      setOptimisticRestore(operation === "RESTORE");
+      setStatusHiddenAfterApply(false);
+      setSubmittingOperation(operation);
       setSubmitting(true);
+      setMenuOpen(false);
       setFeedback(null);
       setReadFeedback(null);
       ++sequence.current;
@@ -333,249 +785,324 @@ export function CleanupPhotoCanvas({
           lastIntent.current!.key,
         );
         if (!alive.current) return;
-        revision.current = result.revision;
-        if (options?.automatic && operation === "DETECT" && result.jobId) {
-          automaticIntent.current = {
-            sessionId: result.sessionId,
-            revision: result.revision,
-            jobId: result.jobId,
-          };
+        if (result.jobId) {
+          watchedJobIds.current.add(result.jobId);
+          if (operation === "GENERATE" || operation === "REFINE")
+            pendingJobIdRef.current = result.jobId;
         }
-        const next = await adapter.load(projectId, signId, photoVersionId);
-        if (!alive.current) return;
-        acceptRead(next);
-        if (operation === "DETECT" && !next.candidates.length) {
-          setSelectedDetection(null);
-          setRemoveMask([]);
-          setKeepMask([]);
+        revision.current = result.revision;
+        if (
+          (operation === "GENERATE" || operation === "REFINE") &&
+          result.jobId
+        ) {
+          autoApplyAttempted.current = null;
         }
         if (["APPLY", "RESTORE", "CANCEL"].includes(operation)) {
-          setRemoveMask([]);
-          setKeepMask([]);
-          setSelectedDetection(null);
           setMenuOpen(false);
         }
-        if (operation === "APPLY" || operation === "RESTORE") onCommitted();
-        setRefresh((value) => value + 1);
+        const persistedVersionConfirmed = acceptCleanupCommandReceipt(
+          operation,
+          result,
+          operation === "APPLY" ? (payload.cleanupVersionId as string) : null,
+          onCommitted,
+          () => setRefresh((value) => value + 1),
+        );
+        if (operation === "APPLY") {
+          setStatusHiddenAfterApply(persistedVersionConfirmed);
+          if (persistedVersionConfirmed && result.activeCleanupVersionId) {
+            pendingRevealVersionId.current = result.activeCleanupVersionId;
+            setAnimateReveal(false);
+            setPosition(100);
+          } else {
+            setFeedback(
+              "Cleanup could not be confirmed as saved. Refresh status to check the result.",
+            );
+          }
+        }
       } catch (reason) {
         if (alive.current) {
-          automaticIntent.current = null;
+          if (operation === "RESTORE") setOptimisticRestore(false);
           setFeedback(
-            reason instanceof Error ? reason.message : "CLEANUP_COMMAND_FAILED",
+            sanitizeCleanupFailureFeedback(
+              reason instanceof Error
+                ? reason.message
+                : "CLEANUP_COMMAND_FAILED",
+            ),
           );
         }
       } finally {
         writePending.current = false;
-        if (alive.current) setSubmitting(false);
+        if (alive.current) {
+          setSubmitting(false);
+          setSubmittingOperation(null);
+        }
       }
     },
     [
       workspace,
+      initialCleanupCanStart,
       writesApproved,
+      localPreviewMode,
+      runLocalPreview,
       detectionAvailable,
       generationAvailable,
       refinementAvailable,
       view.correctionVersion,
       view.decisionJobId,
       view.candidate,
-      selectedDetection,
       photoVersionId,
       prompt,
       goal,
       projectId,
       signId,
       adapter,
-      acceptRead,
       onCommitted,
     ],
   );
 
   useEffect(() => {
-    if (!workspace || submitting || !automaticIntent.current) return;
-    const step = nextAutomaticCleanupStep(workspace, automaticIntent.current);
-    if (step.kind === "wait") return;
-    // Consume the explicit click intent before dispatch: rerenders cannot submit twice.
-    automaticIntent.current = null;
-    if (step.kind === "generate")
-      void command(step.operation, { detection: step.detection });
-    if (step.kind === "choose")
-      setFeedback(
-        "More than one possible sign was detected. Use the arrow to confirm the target before cleanup.",
-      );
-    if (step.kind === "empty")
-      setFeedback(
-        "No removable sign was detected. Your active photo is unchanged.",
-      );
+    if (!workspace || !restoreWhenReady.current || writePending.current) return;
+    restoreWhenReady.current = false;
+    void command("RESTORE");
+  }, [workspace, command]);
+
+  useEffect(() => {
+    if (!workspace || submitting || writePending.current) return;
+    const versionId = readyAutomaticCleanupVersion(workspace);
+    if (!versionId || autoApplyAttempted.current === versionId) return;
+    autoApplyAttempted.current = versionId;
+    void command("APPLY");
   }, [workspace, submitting, command]);
+
+  useEffect(() => {
+    setBaseVariantFailed(false);
+  }, [presentation.baseUrl]);
 
   return (
     <>
-      <Image
-        className={styles.comparisonPhoto}
-        src={presentation.baseUrl}
-        alt={`Site photo for ${signName}`}
-        fill
-        unoptimized
-        sizes="100vw"
-        priority
-        onLoad={(event) =>
-          onImageLoad(
-            event.currentTarget.naturalWidth,
-            event.currentTarget.naturalHeight,
-          )
-        }
+      {imageDecisionKnown ? (
+        <div
+          className={`${styles.imageLayers} ${imageReady ? "" : styles.imageLayersPending}`}
+          aria-hidden={!imageReady}
+        >
+          {candidateUrl ? (
+            <CleanupComparison
+              beforeUrl={presentation.baseUrl}
+              afterUrl={candidateUrl}
+              position={position}
+              animateReveal={animateReveal}
+              onBeforeLoad={onImageLoad}
+              onAfterLoad={() => {
+                setFailedCandidateUrl(null);
+                setLoadedCandidateUrl(candidateUrl);
+              }}
+              onAfterError={() => {
+                setFailedCandidateUrl(candidateUrl);
+                setReadFeedback(
+                  "The saved Cleanup image could not be loaded. Refresh status to retry.",
+                );
+              }}
+              onPositionChange={(next) => {
+                if (revealTimer.current !== null) {
+                  clearTimeout(revealTimer.current);
+                  revealTimer.current = null;
+                }
+                setAnimateReveal(false);
+                setPosition(next);
+              }}
+            />
+          ) : (
+            <Image
+              className={styles.comparisonPhoto}
+              src={displayBaseUrl}
+              alt={`Site photo for ${signName}`}
+              fill
+              unoptimized
+              sizes="100vw"
+              priority
+              onLoad={(event) =>
+                onImageLoad(
+                  event.currentTarget.naturalWidth,
+                  event.currentTarget.naturalHeight,
+                )
+              }
+              onError={() => {
+                if (displayBaseUrl !== presentation.baseUrl)
+                  setBaseVariantFailed(true);
+              }}
+            />
+          )}
+        </div>
+      ) : null}
+      {!imageReady ? (
+        <div
+          className={styles.imageLoading}
+          role="status"
+          aria-label="Cleanup image loading"
+          aria-busy="true"
+        >
+          <span className={styles.imageLoadingMessage}>
+            <span className={styles.imageLoadingSpinner} aria-hidden="true" />
+            Loading latest image…
+          </span>
+        </div>
+      ) : null}
+      <CleanupProgressOverlay
+        busy={showProgressOverlay}
+        message={progressMessage}
       />
-      {presentation.candidateUrl ? (
-        <CleanupComparison
-          beforeUrl={presentation.baseUrl}
-          afterUrl={presentation.candidateUrl}
-          position={position}
-          onPositionChange={setPosition}
-        />
-      ) : (
-        <CleanupSelection
-          target={null}
-          removeMask={removeMask}
-          keepMask={keepMask}
-          onAddPolygon={() => {}}
-        />
-      )}
-      <div className={styles.sessionControls} ref={root}>
+      <div
+        className={`${styles.sessionControls} ${toolbarOutside ? styles.sessionControlsOutside : ""}`}
+        ref={root}
+      >
         <CleanupToolbar
-          available={detectionAvailable && available}
-          writesApproved={writesApproved}
-          unavailableReason={
-            !detectionAvailable
-              ? `Automatic detection is unavailable (${workspace?.operationCapabilities?.detect.code ?? "MODEL_NOT_APPROVED"}). Ask the administrator to check the worker and approved model configuration.`
-              : (unavailableReason ?? "")
-          }
+          available={localPreviewMode || available}
+          writesApproved={approvedToWrite}
           busy={busy}
-          canRestore={presentation.canRestore || Boolean(previewVersion)}
-          candidateReady={Boolean(previewVersion)}
+          canRestore={restoreControls.canRestore}
           menuOpen={menuOpen}
           onDetect={() => {
             setMenuOpen(false);
-            void command("DETECT", { automatic: true });
+            if (localPreviewMode) {
+              void runLocalPreview(cleanupAction);
+              return;
+            }
+            void command(view.correctionVersion ? "REFINE" : "GENERATE");
           }}
           onRestore={() => {
+            if (restoreControls.action === "LOCAL_PREVIEW" && localPreview) {
+              const wasApplied = localPreviewApplied;
+              dispatchPreview({ type: "RESTORE" });
+              setStatusHiddenAfterApply(false);
+              setFeedback(
+                wasApplied
+                  ? "Original Survey photo restored in this preview."
+                  : "Temporary Gemini preview discarded.",
+              );
+              return;
+            }
+            if (!workspace && canRestoreBeforeSessionRead) {
+              restoreWhenReady.current = true;
+              setOptimisticRestore(true);
+              setSubmittingOperation("RESTORE");
+              setSubmitting(true);
+              setMenuOpen(false);
+              setFeedback(null);
+              setReadFeedback(null);
+              return;
+            }
             void command("RESTORE");
           }}
           onMenuChange={setMenuOpen}
         />
-        {menuOpen ? (
+        {menuOpen && !busy ? (
           <AutomaticCleanupOptions
             prompt={prompt}
             onPromptChange={setPrompt}
             goal={goal}
-            canRepair={Boolean(view.correctionVersion)}
+            canRepair={
+              localPreviewMode
+                ? canRefineLocalPreview
+                : Boolean(view.correctionVersion)
+            }
             onGoalChange={(next) => {
               setGoal(next);
-              setSelectedDetection(null);
             }}
-            canDetect={detectionAvailable && writesApproved}
+            canDetect={localPreviewMode ? !localCandidate : false}
             onDetect={() => {
-              void command("DETECT");
+              if (localPreviewMode) void runLocalPreview("DETECT");
             }}
             busy={busy}
             canGenerate={
-              available &&
-              writesApproved &&
-              Boolean(workspace?.session) &&
-              Boolean(selectedDetection)
+              localPreviewMode
+                ? canRefineLocalPreview
+                : available && approvedToWrite
             }
             canApply={
-              Boolean(view.candidate) &&
-              presentation.canApply &&
-              writesApproved &&
-              removeMask.length === 0 &&
-              keepMask.length === 0
+              localPreviewMode
+                ? Boolean(localCandidate) && presentation.canApply
+                : Boolean(view.candidate) &&
+                  presentation.canApply &&
+                  writesApproved
             }
-            hasCandidate={Boolean(previewVersion)}
-            canDiscard={Boolean(view.decisionJobId)}
-            selectedId={selectedDetection?.candidateId ?? null}
-            feedback={
-              readFeedback ?? feedback ?? dimensionFeedback ?? unavailableReason
+            hasCandidate={Boolean(previewVersion) || Boolean(localCandidate)}
+            canDiscard={
+              localPreviewMode
+                ? Boolean(localCandidate)
+                : Boolean(view.decisionJobId)
             }
+            selectedId={null}
+            feedback={statusTarget ? null : sessionStatusMessage}
+            previewOnly={localPreviewMode}
+            reuseDetectedArea={localPreviewMode && hasReusableDetection}
+            visualReviewRequired={
+              Boolean(localCandidate) && localPreview?.qaPassed === false
+            }
+            visualReviewConfirmed={
+              Boolean(localCandidate) && localPreview?.reviewed === true
+            }
+            onVisualReview={(reviewed) => {
+              dispatchPreview({ type: "SET_REVIEWED", reviewed });
+            }}
             onGenerate={() => {
+              if (localPreviewMode) {
+                void runLocalPreview(cleanupAction);
+                return;
+              }
               void command(view.correctionVersion ? "REFINE" : "GENERATE");
             }}
             onApply={() => {
+              if (localPreviewMode && localCandidate) {
+                dispatchPreview({ type: "APPLY" });
+                setStatusHiddenAfterApply(true);
+                setMenuOpen(false);
+                setFeedback(
+                  "Applied to this mockup page only. It is not saved to Cleanup history.",
+                );
+                return;
+              }
+              setMenuOpen(false);
               void command("APPLY");
             }}
             onDiscard={() => {
+              if (localPreviewMode) {
+                dispatchPreview({ type: "DISCARD" });
+                setStatusHiddenAfterApply(false);
+                setFeedback("Temporary Gemini preview discarded.");
+                return;
+              }
               void command("CANCEL");
             }}
             candidates={workspace?.candidates ?? []}
-            onCandidateSelect={(id) => {
-              const candidate = workspace?.candidates.find(
-                (entry) => entry.id === id,
-              );
-              if (candidate) {
-                setRemoveMask(candidate.removeMask);
-                setKeepMask(candidate.keepMask);
-                setSelectedDetection({
-                  jobId: candidate.jobId,
-                  candidateId: candidate.id,
-                });
-                setFeedback(
-                  `Selected ${candidate.label}. Review its area, then choose Clean.`,
-                );
-              }
-            }}
+            onCandidateSelect={() => {}}
           />
         ) : null}
       </div>
-      <div className={styles.sessionStatus} role="status">
-        {cleanupStatusMessage({
-          loading,
-          busy,
-          feedback,
-          readFeedback,
-          fallback:
-            dimensionFeedback ??
-            (!detectionAvailable
-              ? `Automatic detection is unavailable (${workspace?.operationCapabilities?.detect.code ?? "MODEL_NOT_APPROVED"}). Check worker and approved model configuration.`
-              : unavailableReason),
-        })}
-        {view.candidate && presentation.candidateUrl ? (
-          <>
-            <span> Candidate · not applied</span>
-            <button
-              type="button"
-              disabled={!writesApproved || busy || !presentation.canApply}
-              onClick={() => {
-                void command("APPLY");
-              }}
+      {statusTarget && showSessionStatus && sessionStatusMessage
+        ? createPortal(
+            <CleanupStatusPanel
+              message={sessionStatusMessage}
+              tone={statusTone}
+              onDismiss={() => setStatusDismissed(true)}
             >
-              Apply
-            </button>
-            <button
-              type="button"
-              disabled={!writesApproved || busy}
-              onClick={() => {
-                void command("CANCEL");
-              }}
-            >
-              Discard
-            </button>
-          </>
-        ) : null}
-        {view.unappliedReference ? (
-          <span>
-            {" "}
-            Earlier candidate · not applied. Refine or discard this attempt.
-          </span>
-        ) : null}
-        {!loading &&
-        (!workspace || view.pendingJobId || feedback || readFeedback) ? (
-          <button
-            type="button"
-            onClick={() => setRefresh((value) => value + 1)}
-          >
-            Refresh status
-          </button>
-        ) : null}
-      </div>
+              {!loading &&
+              (readFeedback || busyElapsedMs >= CLEANUP_OVERLAY_MAX_MS) ? (
+                <button
+                  type="button"
+                  onClick={() => setRefresh((value) => value + 1)}
+                >
+                  Refresh status
+                </button>
+              ) : null}
+              {view.pendingJobId && busyElapsedMs >= CLEANUP_OVERLAY_MAX_MS ? (
+                <button type="button" onClick={() => void command("CANCEL")}>
+                  Cancel
+                </button>
+              ) : null}
+            </CleanupStatusPanel>,
+            statusTarget,
+          )
+        : null}
     </>
   );
 }

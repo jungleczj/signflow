@@ -22,6 +22,11 @@ export function AutomaticCleanupOptions(props: {
   selectedId: string | null;
   onCandidateSelect: (id: string) => void;
   feedback: string | null;
+  previewOnly?: boolean;
+  reuseDetectedArea?: boolean;
+  visualReviewRequired?: boolean;
+  visualReviewConfirmed?: boolean;
+  onVisualReview?: (confirmed: boolean) => void;
 }) {
   return (
     <div
@@ -30,27 +35,6 @@ export function AutomaticCleanupOptions(props: {
       role="dialog"
       aria-label="Automatic Cleanup"
     >
-      <p className={styles.hint}>
-        The image model automatically locates the sign and repair area. No
-        manual selection is needed.
-      </p>
-      {props.candidates.length > 1 ||
-      (props.candidates.length === 1 && !props.selectedId) ? (
-        <fieldset className={styles.candidates}>
-          <legend>Confirm the detected target</legend>
-          {props.candidates.map((candidate) => (
-            <button
-              key={candidate.id}
-              type="button"
-              disabled={props.busy}
-              aria-pressed={props.selectedId === candidate.id}
-              onClick={() => props.onCandidateSelect(candidate.id)}
-            >
-              {candidate.label}
-            </button>
-          ))}
-        </fieldset>
-      ) : null}
       {props.canRepair ? (
         <label>
           Automatic repair goal
@@ -68,49 +52,90 @@ export function AutomaticCleanupOptions(props: {
           </select>
         </label>
       ) : null}
-      <label htmlFor="automatic-cleanup-note">Correction note</label>
-      <textarea
-        id="automatic-cleanup-note"
-        rows={3}
-        maxLength={500}
-        value={props.prompt}
-        onChange={(event) =>
-          props.onPromptChange(event.target.value.slice(0, 500))
-        }
-      />
-      <p className={styles.hint}>
-        Notes are saved for review. The selected repair goal directs processing,
-        not free-text instructions.
-      </p>
+      {!props.previewOnly ? (
+        <>
+          <label htmlFor="automatic-cleanup-note">Correction note</label>
+          <textarea
+            id="automatic-cleanup-note"
+            rows={3}
+            maxLength={500}
+            value={props.prompt}
+            onChange={(event) =>
+              props.onPromptChange(event.target.value.slice(0, 500))
+            }
+          />
+        </>
+      ) : null}
       {props.feedback ? (
         <p role="status" className={styles.feedback}>
           {props.feedback}
         </p>
       ) : null}
+      {props.previewOnly && props.visualReviewRequired ? (
+        <div className={styles.visualReview}>
+          <p className={styles.hint}>
+            Automatic fill checks did not pass. Inspect the before/after image,
+            then confirm visual review to use this temporary preview.
+          </p>
+          <button
+            type="button"
+            aria-pressed={props.visualReviewConfirmed === true}
+            disabled={props.busy}
+            onClick={() =>
+              props.onVisualReview?.(props.visualReviewConfirmed !== true)
+            }
+          >
+            {props.visualReviewConfirmed
+              ? "Visual review confirmed"
+              : "Confirm visual review"}
+          </button>
+        </div>
+      ) : null}
       <div className={styles.actions}>
-        <button
-          type="button"
-          disabled={!props.canDetect || props.busy}
-          onClick={props.onDetect}
-        >
-          {props.canRepair ? "Auto-detect repair" : "Detect again"}
-        </button>
-        {props.canGenerate ? (
+        {props.previewOnly && !props.hasCandidate ? (
+          <button
+            type="button"
+            disabled={!props.canDetect || props.busy}
+            onClick={props.onDetect}
+          >
+            {props.previewOnly
+              ? props.reuseDetectedArea
+                ? "Detect again"
+                : "Run detection"
+              : props.canRepair
+                ? "Auto-detect repair"
+                : "Detect again"}
+          </button>
+        ) : null}
+        {props.canGenerate || !props.previewOnly ? (
           <button
             type="button"
             className={styles.primary}
-            disabled={props.busy}
+            disabled={!props.canGenerate || props.busy}
+            title={
+              !props.canGenerate && !props.previewOnly
+                ? "Cleanup is unavailable. Refresh status and try again."
+                : undefined
+            }
             onClick={props.onGenerate}
           >
-            {props.canRepair ? "Repair automatically" : "Clean"}
+            {props.previewOnly && props.reuseDetectedArea && !props.hasCandidate
+              ? "Clean with previous detection"
+              : props.canRepair
+                ? "Repair automatically"
+                : "Clean"}
           </button>
         ) : null}
         {props.canDiscard ? (
           <button type="button" onClick={props.onDiscard}>
-            {props.busy ? "Cancel" : "Discard"}
+            {props.previewOnly
+              ? "Discard preview"
+              : props.busy
+                ? "Cancel"
+                : "Discard"}
           </button>
         ) : null}
-        {props.hasCandidate ? (
+        {props.previewOnly && props.hasCandidate ? (
           <button
             type="button"
             className={styles.primary}

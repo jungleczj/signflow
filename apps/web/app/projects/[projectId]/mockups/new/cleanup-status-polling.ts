@@ -1,15 +1,42 @@
+export const CLEANUP_PROGRESS_MESSAGE =
+  "Removing the sign… This usually takes about 1–2 minutes.";
+
+export const CLEANUP_OVERLAY_MAX_MS = 120_000;
+
+export function cleanupProcessingOverlayVisible(
+  busy: boolean,
+  _elapsedMs: number,
+): boolean {
+  return busy;
+}
+
+export function cleanupProgressMessage(
+  elapsedMs: number,
+  operation: "CLEANUP" | "RESTORE" = "CLEANUP",
+): string {
+  if (operation === "RESTORE") return "Restoring the original photo…";
+  return elapsedMs < CLEANUP_OVERLAY_MAX_MS
+    ? CLEANUP_PROGRESS_MESSAGE
+    : "Still working… Cleanup can take a little longer for detailed photos.";
+}
+
 export function cleanupStatusMessage(input: {
   loading: boolean;
   busy: boolean;
+  elapsedMs?: number;
   feedback: string | null;
   readFeedback: string | null;
   fallback: string | null;
 }): string | null {
-  return input.loading
-    ? "Loading Cleanup history…"
-    : (input.readFeedback ??
-        input.feedback ??
-        (input.busy ? "Cleanup is processing…" : input.fallback));
+  if (input.loading && !input.busy) return null;
+  if (input.readFeedback)
+    return sanitizeCleanupReadFeedback(input.readFeedback);
+  if (input.busy && (input.elapsedMs ?? 0) >= CLEANUP_OVERLAY_MAX_MS)
+    return "Cleanup is taking longer than expected. Refresh status to check progress.";
+  const failure = input.feedback ?? input.fallback;
+  return failure && isCleanupFailureFeedback(failure)
+    ? sanitizeCleanupFailureFeedback(failure)
+    : null;
 }
 
 export function startCleanupStatusPolling<T>(input: {
@@ -23,6 +50,7 @@ export function startCleanupStatusPolling<T>(input: {
   let stopped = false;
   let attempts = 0;
   let pending = input.initiallyPending;
+  let initialReadRetryAvailable = !input.initiallyPending;
   let abortRead: (() => void) | undefined;
   const paused =
     "Cleanup is taking longer than expected. Automatic status checks paused. Refresh status to check again. Your active photo is unchanged.";
@@ -55,19 +83,23 @@ export function startCleanupStatusPolling<T>(input: {
       }
     } catch (reason) {
       if (stopped || !input.isCurrent()) return;
-      const error =
-        reason instanceof Error ? reason.message : "CLEANUP_READ_FAILED";
-      const retry = pending && attempts < 120;
-      input.onReadFeedback(
-        `Unable to refresh Cleanup status (${error}). ${
-          retry
-            ? "The last known job is pending. Retrying status…"
-            : pending
+      const error = cleanupReadError(reason);
+      const retry =
+        (pending && attempts < 120) || (!pending && initialReadRetryAvailable);
+      if (!pending && initialReadRetryAvailable)
+        initialReadRetryAvailable = false;
+      if (retry) {
+        input.onReadFeedback(null);
+        timer = setTimeout(() => void read(), 2000);
+      } else {
+        input.onReadFeedback(
+          `Unable to refresh Cleanup status (${error}). ${
+            pending
               ? paused
               : "Refresh status to retry. Your active photo is unchanged."
-        }`,
-      );
-      if (retry) timer = setTimeout(() => void read(), 2000);
+          }`,
+        );
+      }
     } finally {
       if (deadline) clearTimeout(deadline);
       if (onAbort) controller.signal.removeEventListener("abort", onAbort);
@@ -80,4 +112,49 @@ export function startCleanupStatusPolling<T>(input: {
     if (timer) clearTimeout(timer);
     abortRead?.();
   };
+}
+
+function cleanupReadError(reason: unknown): string {
+  if (!(reason instanceof Error)) return "CLEANUP_READ_FAILED";
+  const message = reason.message;
+  return /^[A-Z][A-Z0-9_]{1,99}(?: \([1-5]\d{2}\))?(?: · Trace [A-Za-z0-9-]{1,80})?$/.test(
+    message,
+  )
+    ? message
+    : "CLEANUP_READ_FAILED";
+}
+
+export function sanitizeCleanupReadFeedback(message: string): string {
+  if (message.includes("Automatic status checks paused"))
+    return "Cleanup is taking longer than expected. Refresh status to check progress.";
+  return "Cleanup status could not be refreshed. Refresh status to check the result.";
+}
+
+export function sanitizeCleanupFailureFeedback(message: string): string {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("payment_required"))
+    return "The image service could not process this request because API billing is unavailable. Check the billing project, then try again. Your photo is unchanged.";
+  if (normalized.includes("more than one possible sign"))
+    return "More than one sign was found. Choose the sign to remove from Cleanup options.";
+  if (normalized.includes("no removable sign"))
+    return "No sign could be identified. Your photo is unchanged.";
+  if (normalized.includes("dimension"))
+    return "Cleanup could not be applied because the result does not match this photo. Discard it and retry.";
+  if (
+    normalized.includes("without confirming") ||
+    normalized.includes("not confirming")
+  )
+    return "Cleanup could not be confirmed as saved. Refresh status to check the result.";
+  return "Cleanup could not finish. Your current photo is unchanged.";
+}
+
+function isCleanupFailureFeedback(message: string): boolean {
+  return (
+    /^(?:CLEANUP|AUTHENTICATION|PROJECT_ACCESS|PROJECT_MEMBERSHIP)_[A-Z0-9_]+/.test(
+      message.trim(),
+    ) ||
+    /^(?:cleanup needs attention|cleanup could not|cleanup failed|no removable sign|no sign could be identified|more than one possible sign|the candidate dimensions)/i.test(
+      message.trim(),
+    )
+  );
 }

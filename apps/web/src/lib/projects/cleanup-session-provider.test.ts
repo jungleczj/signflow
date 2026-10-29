@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createCleanupSessionProvider } from "./cleanup-session-provider";
 import type { CleanupWorkerClaim } from "./cleanup-session-worker";
@@ -225,16 +225,149 @@ describe("Cleanup session provider protocol", () => {
         mime_type: "application/json",
         schema: input.profile.outputSchema,
       },
-      generation_config: { thinking_level: "minimal", max_output_tokens: 257 },
+      generation_config: { thinking_level: "low", max_output_tokens: 257 },
       store: false,
     });
+  });
+
+  it("repairs a self-intersecting detection contour before the worker validates it", async () => {
+    const source = await png();
+    const input = claim("DETECT");
+    input.profile = {
+      ...input.profile,
+      requestLimits: {
+        ...input.profile.requestLimits,
+        endpoint:
+          "https://generativelanguage.googleapis.com/v1beta/interactions",
+      },
+    };
+    const h = harness([
+      interaction(
+        JSON.stringify({
+          candidates: [
+            {
+              id: "sign-1",
+              label: "current sign",
+              confidence: 0.9,
+              ambiguous: false,
+              removeMask: [
+                [
+                  { x: 100, y: 200 },
+                  { x: 900, y: 800 },
+                  { x: 900, y: 200 },
+                  { x: 100, y: 800 },
+                ],
+              ],
+              keepMask: [],
+            },
+          ],
+        }),
+      ),
+    ]);
+
+    const result = (await h.provider.detect(source, input)) as {
+      candidates: Array<{ removeMask: unknown }>;
+    };
+
+    expect(result.candidates[0].removeMask).toEqual([
+      [
+        { x: 0.1, y: 0.2 },
+        { x: 0.9, y: 0.2 },
+        { x: 0.9, y: 0.8 },
+        { x: 0.1, y: 0.8 },
+      ],
+    ]);
+  });
+
+  it("drops a repeated closing point without widening a concave remove contour", async () => {
+    const source = await png();
+    const input = claim("DETECT");
+    input.profile = {
+      ...input.profile,
+      requestLimits: {
+        ...input.profile.requestLimits,
+        endpoint:
+          "https://generativelanguage.googleapis.com/v1beta/interactions",
+      },
+    };
+    const h = harness([
+      interaction(
+        JSON.stringify({
+          candidates: [
+            {
+              id: "sign-1",
+              label: "current sign",
+              confidence: 0.9,
+              ambiguous: false,
+              removeMask: [
+                [
+                  { x: 100, y: 100 },
+                  { x: 900, y: 100 },
+                  { x: 900, y: 900 },
+                  { x: 500, y: 500 },
+                  { x: 100, y: 900 },
+                  { x: 100, y: 100 },
+                ],
+              ],
+              keepMask: [],
+            },
+          ],
+        }),
+      ),
+    ]);
+
+    const result = (await h.provider.detect(source, input)) as {
+      candidates: Array<{ removeMask: unknown }>;
+    };
+
+    expect(result.candidates[0].removeMask).toEqual([
+      [
+        { x: 0.1, y: 0.1 },
+        { x: 0.9, y: 0.1 },
+        { x: 0.9, y: 0.9 },
+        { x: 0.5, y: 0.5 },
+        { x: 0.1, y: 0.9 },
+      ],
+    ]);
+  });
+
+  it("rejects more than 32 remove and keep polygons combined", async () => {
+    const triangle = [
+      { x: 100, y: 100 },
+      { x: 200, y: 100 },
+      { x: 100, y: 200 },
+    ];
+    const h = harness([
+      interaction(
+        JSON.stringify({
+          candidates: [
+            {
+              id: "sign-1",
+              label: "current sign",
+              confidence: 0.9,
+              ambiguous: false,
+              removeMask: Array.from({ length: 17 }, () => triangle),
+              keepMask: Array.from({ length: 16 }, () => triangle),
+            },
+          ],
+        }),
+      ),
+    ]);
+
+    await expect(
+      h.provider.detect(await png(), claim("DETECT")),
+    ).rejects.toThrow("CLEANUP_PROVIDER_DETECTION_SHAPE_INVALID");
   });
   it.each([
     [400, "CLEANUP_PROVIDER_HTTP_BAD_REQUEST"],
     [401, "CLEANUP_PROVIDER_HTTP_UNAUTHORIZED"],
+    [402, "CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED"],
     [403, "CLEANUP_PROVIDER_HTTP_FORBIDDEN"],
     [404, "CLEANUP_PROVIDER_HTTP_NOT_FOUND"],
     [408, "CLEANUP_PROVIDER_HTTP_TIMEOUT"],
+    [413, "CLEANUP_PROVIDER_HTTP_PAYLOAD_TOO_LARGE"],
+    [415, "CLEANUP_PROVIDER_HTTP_MEDIA_TYPE_UNSUPPORTED"],
+    [416, "CLEANUP_PROVIDER_HTTP_RANGE_INVALID"],
     [429, "CLEANUP_PROVIDER_HTTP_RATE_LIMITED"],
     [500, "CLEANUP_PROVIDER_HTTP_SERVER_ERROR"],
     [503, "CLEANUP_PROVIDER_HTTP_SERVER_ERROR"],
@@ -314,6 +447,41 @@ describe("Cleanup session provider protocol", () => {
       expect(h.requests).toHaveLength(1);
     },
   );
+  it("logs safe job-linked diagnostics for an unclassified Google detection 400", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const response = json(
+      {
+        error: {
+          code: 400,
+          status: "FAILED_PRECONDITION",
+          message: "private-prompt private-key client@example.com",
+        },
+      },
+      400,
+    );
+    const h = harness([response]);
+
+    await expect(
+      h.provider.detect(await png(), claim("DETECT")),
+    ).rejects.toThrow("CLEANUP_PROVIDER_HTTP_BAD_REQUEST");
+
+    expect(warn).toHaveBeenCalledWith("cleanup.provider.http_error", {
+      jobId: "8",
+      operation: "DETECT",
+      provider: "GOOGLE",
+      httpStatus: 400,
+      contentType: "application/json",
+      errorCode: "CLEANUP_PROVIDER_HTTP_BAD_REQUEST",
+      bodyShape: "GOOGLE_ERROR_UNCLASSIFIED",
+      googleCode: 400,
+      googleStatus: "FAILED_PRECONDITION",
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+      /private-prompt|private-key|client@example\.com/,
+    );
+    warn.mockRestore();
+  });
+
   it("uses only the fixed INVALID_ARGUMENT category for an unknown field", async () => {
     const response = json(
       {
@@ -408,82 +576,22 @@ describe("Cleanup session provider protocol", () => {
       expect(h.requests).toHaveLength(1);
     }
   });
-  it("calls a pending no-expiry detection profile after 24 hours without approving it", async () => {
-    const scope = {
-      organizationId: "1",
-      actorUserId: "00000000-0000-4000-8000-000000000001",
-      startsAt: new Date(Date.now() - 72 * 3600000).toISOString(),
-      expiresAt: null,
-    };
-    const h = harness([google()], {
-      CLEANUP_EVALUATION_ENABLED: "1",
-      CLEANUP_EVALUATION_ORGANIZATION_ID: scope.organizationId,
-      CLEANUP_EVALUATION_ACTOR_USER_ID: scope.actorUserId,
-      CLEANUP_EVALUATION_STARTS_AT: scope.startsAt,
-      CLEANUP_EVALUATION_NO_EXPIRY: "1",
-      CLEANUP_EVALUATION_EXPIRES_AT: "",
-    });
+  it("calls a pending Registry model directly without an evaluation scope", async () => {
+    const h = harness([google()], { CLEANUP_EVALUATION_ENABLED: "1" });
     const original = claim("DETECT");
-    const pending = {
+    const input = {
       ...original,
-      actorUserId: scope.actorUserId,
-      createdAt: new Date().toISOString(),
       profile: {
         ...original.profile,
         status: "PENDING_EVALUATION",
         evaluatedAt: null,
-        requestLimits: {
-          ...original.profile.requestLimits,
-          evaluation: {
-            ...scope,
-            mode: "BUDGET_BOUNDED",
-            priceReviewAt: new Date(
-              Date.now() + 30 * 24 * 3600000,
-            ).toISOString(),
-            maxRequests: 5,
-          },
-        },
       },
     };
-    await expect(
-      h.provider.detect(await png(), pending),
-    ).resolves.toMatchObject({
+
+    await expect(h.provider.detect(await png(), input)).resolves.toMatchObject({
       candidates: [],
     });
-    expect(pending.profile.status).toBe("PENDING_EVALUATION");
-    expect(pending.profile.evaluatedAt).toBeNull();
-  });
-  it("calls a pending detection model only with matching local and Registry evaluation scope", async () => {
-    const scope = {
-      organizationId: "1",
-      actorUserId: "00000000-0000-4000-8000-000000000001",
-      startsAt: new Date(Date.now() - 1000).toISOString(),
-      expiresAt: new Date(Date.now() + 3600000).toISOString(),
-    };
-    const h = harness([google()], {
-      CLEANUP_EVALUATION_ENABLED: "1",
-      CLEANUP_EVALUATION_ORGANIZATION_ID: "1",
-      CLEANUP_EVALUATION_ACTOR_USER_ID: scope.actorUserId,
-      CLEANUP_EVALUATION_STARTS_AT: scope.startsAt,
-      CLEANUP_EVALUATION_EXPIRES_AT: scope.expiresAt,
-    });
-    const original = claim("DETECT");
-    const pending = {
-      ...original,
-      actorUserId: scope.actorUserId,
-      createdAt: new Date().toISOString(),
-      profile: {
-        ...original.profile,
-        status: "PENDING_EVALUATION",
-        evaluatedAt: null,
-        requestLimits: { ...original.profile.requestLimits, evaluation: scope },
-      },
-    };
-    await expect(
-      h.provider.detect(await png(), pending),
-    ).resolves.toMatchObject({ candidates: [] });
     expect(h.requests).toHaveLength(1);
-    expect(pending.profile.status).toBe("PENDING_EVALUATION");
   });
   it("sends Google inline image with registry model, prompt, schema and limits", async () => {
     const h = harness([google()]),
@@ -526,7 +634,7 @@ describe("Cleanup session provider protocol", () => {
         mime_type: "application/json",
         schema: input.profile.outputSchema,
       },
-      generation_config: { thinking_level: "minimal", max_output_tokens: 257 },
+      generation_config: { thinking_level: "low", max_output_tokens: 257 },
       store: false,
     });
   });
@@ -632,7 +740,7 @@ describe("Cleanup session provider protocol", () => {
     await h.provider.detect(await png(), input);
     const body = JSON.parse(String(h.requests[0].init?.body));
     expect(body.generation_config).toEqual({
-      thinking_level: "minimal",
+      thinking_level: "low",
       max_output_tokens: 257,
     });
     expect(body.response_format.schema).toEqual(schema);
@@ -644,6 +752,7 @@ describe("Cleanup session provider protocol", () => {
     const input = {
       ...base,
       correctionGoal: "REPAIR_SEAM",
+      correctionText: "Remove the red sign, including its shadow",
       profile: {
         ...base.profile,
         promptTemplate:
@@ -655,12 +764,15 @@ describe("Cleanup session provider protocol", () => {
     const body = JSON.parse(String(h.requests[0].init?.body));
     expect(body.input).toHaveLength(3);
     expect(body.input[0].text).toContain("REPAIR_SEAM");
+    expect(body.input[0].text).toContain(
+      "Remove the red sign, including its shadow",
+    );
   });
 
-  it("sends source and mask to Gemini and returns its bounded image in one request", async () => {
+  it("sends only the current image to Gemini so the image model identifies and removes the sign", async () => {
     const source = await png();
     const h = harness([googleImage(source)]);
-    await expect(h.provider.fill(source, source, claim())).resolves.toEqual({
+    await expect(h.provider.fill(source, null, claim())).resolves.toEqual({
       bytes: source,
       usage: expect.objectContaining({
         requests: 1,
@@ -678,12 +790,6 @@ describe("Cleanup session provider protocol", () => {
     const body = JSON.parse(String(h.requests[0].init?.body));
     expect(body.contents[0].parts).toEqual([
       { text: "Registry-owned prompt" },
-      {
-        inlineData: {
-          mimeType: "image/png",
-          data: Buffer.from(source).toString("base64"),
-        },
-      },
       {
         inlineData: {
           mimeType: "image/png",
@@ -725,17 +831,52 @@ describe("Cleanup session provider protocol", () => {
     );
   });
 
-  it.each([
-    "flag",
-    "key",
-    "approval",
-    "evaluation",
-    "cost",
-    "budget",
-    "limits",
-    "purpose",
-    "provider",
-  ])(
+  it("sends the user's refinement text with the fixed prompt and current image", async () => {
+    const source = await png();
+    const h = harness([googleImage(source)]);
+    const input = {
+      ...claim("REFINE"),
+      correctionText: "Remove the remaining bottom shadow",
+    };
+
+    await h.provider.fill(source, source, input);
+
+    const body = JSON.parse(String(h.requests[0].init?.body));
+    expect(body.contents[0].parts[0].text).toContain(
+      "Registry-owned REPAIR_SEAM repair",
+    );
+    expect(body.contents[0].parts[0].text).toContain(
+      "Remove the remaining bottom shadow",
+    );
+    expect(body.contents[0].parts[1].inlineData.data).toBe(
+      Buffer.from(source).toString("base64"),
+    );
+  });
+
+  it("does not require price or spend-cap metadata to call Gemini", async () => {
+    const source = await png();
+    const input = claim();
+    input.profile = {
+      ...input.profile,
+      unitCostMicros: null,
+      requestLimits: Object.fromEntries(
+        Object.entries(input.profile.requestLimits).filter(
+          ([key]) => key !== "max_cost_micros",
+        ),
+      ),
+    };
+    const h = harness([googleImage(source)]);
+
+    await expect(h.provider.fill(source, source, input)).resolves.toMatchObject(
+      {
+        bytes: expect.any(Uint8Array),
+      },
+    );
+
+    expect(h.requests).toHaveLength(1);
+  });
+
+  it.each(["flag", "key", "limits", "purpose", "provider"])(
     "does not submit Gemini fill when %s authorization/configuration is missing",
     async (variant) => {
       const source = await png();
@@ -743,20 +884,6 @@ describe("Cleanup session provider protocol", () => {
       let env: Record<string, string> = {};
       if (variant === "flag") env = { CLEANUP_WORKER_ENABLED: "0" };
       if (variant === "key") env = { GEMINI_API_KEY: "" };
-      if (variant === "approval")
-        input.profile = { ...input.profile, status: "PENDING_EVALUATION" };
-      if (variant === "evaluation")
-        input.profile = { ...input.profile, evaluatedAt: null };
-      if (variant === "cost")
-        input.profile = { ...input.profile, unitCostMicros: null };
-      if (variant === "budget")
-        input.profile = {
-          ...input.profile,
-          requestLimits: {
-            ...input.profile.requestLimits,
-            max_cost_micros: 29_999,
-          },
-        };
       if (variant === "limits")
         input.profile = { ...input.profile, requestLimits: {} };
       if (variant === "purpose")
@@ -767,10 +894,6 @@ describe("Cleanup session provider protocol", () => {
       const codes: Record<string, string> = {
         flag: "CLEANUP_PROVIDER_EXECUTOR_DISABLED",
         key: "CLEANUP_PROVIDER_CREDENTIAL_MISSING",
-        approval: "CLEANUP_PROVIDER_MODEL_NOT_APPROVED",
-        evaluation: "CLEANUP_PROVIDER_MODEL_NOT_APPROVED",
-        cost: "CLEANUP_PROVIDER_LIMITS_INVALID",
-        budget: "CLEANUP_PROVIDER_LIMITS_INVALID",
         limits: "CLEANUP_PROVIDER_LIMITS_INVALID",
         purpose: "CLEANUP_PROVIDER_ROUTE_INVALID",
         provider: "CLEANUP_PROVIDER_ROUTE_INVALID",
@@ -816,13 +939,62 @@ describe("Cleanup session provider protocol", () => {
     expect(h.requests[0].init?.method).toBe("POST");
   });
 
-  it("does not retry an uncertain Gemini fill failure or echo private data", async () => {
+  it("logs a safe job-linked status for an unmapped Gemini fill HTTP failure", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const source = await png();
-    const h = harness([new Error("Authorization Bearer private-key")]);
+    const response = json(
+      { error: "private-prompt private-key client@example.com" },
+      422,
+    );
+    const h = harness([response]);
+
+    await expect(h.provider.fill(source, null, claim())).rejects.toThrow(
+      "CLEANUP_PROVIDER_HTTP_FAILED",
+    );
+
+    expect(warn).toHaveBeenCalledWith("cleanup.provider.http_error", {
+      jobId: "8",
+      operation: "GENERATE",
+      sourceBytes: source.byteLength,
+      requestBytes: expect.any(Number),
+      widthPixels: 2,
+      heightPixels: 2,
+      provider: "GOOGLE",
+      httpStatus: 422,
+      contentType: "application/json",
+      errorCode: "CLEANUP_PROVIDER_HTTP_FAILED",
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+      /private-prompt|private-key|client@example\.com/,
+    );
+    warn.mockRestore();
+  });
+
+  it("does not retry an uncertain Gemini fill failure or echo private data", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const source = await png();
+    const transport = new TypeError("Authorization Bearer private-key");
+    Object.defineProperty(transport, "cause", {
+      value: { code: "UND_ERR_CONNECT_TIMEOUT" },
+    });
+    const h = harness([transport]);
     await expect(h.provider.fill(source, source, claim())).rejects.toThrow(
       "CLEANUP_PROVIDER_REQUEST_FAILED",
     );
     expect(h.requests).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith("cleanup.provider.request_error", {
+      jobId: "8",
+      operation: "GENERATE",
+      sourceBytes: source.byteLength,
+      requestBytes: expect.any(Number),
+      widthPixels: 2,
+      heightPixels: 2,
+      provider: "GOOGLE",
+      transportCode: "UND_ERR_CONNECT_TIMEOUT",
+      errorCode: "CLEANUP_PROVIDER_REQUEST_FAILED",
+    });
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("private-key");
+    warn.mockRestore();
   });
 
   it("rejects a redirected Gemini fill response", async () => {
