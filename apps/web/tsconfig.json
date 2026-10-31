@@ -26,6 +26,8 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-cleanup-build/types/**/*.ts",
+    ".next-cleanup-e2e/types/**/*.ts",
     ".next-dev-3019/types/**/*.ts",
     ".next-dev/types/**/*.ts",
     ".next-e2e/types/**/*.ts",
@@ -36,7 +38,8 @@
     ".next-survey-editor/types/**/*.ts",
     ".next-survey-qa/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts"
+    "next-env.d.ts",
+    ".next-dev-task23/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

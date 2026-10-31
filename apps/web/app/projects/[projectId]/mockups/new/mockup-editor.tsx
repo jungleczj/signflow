@@ -2,31 +2,58 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { ApplicationShell } from "../../../../application-shell";
 import type { AccountIdentity } from "../../../../../src/lib/auth/account-presentation";
 import type { WorkspaceAccess } from "../../../../../src/lib/auth/workspace-access";
-import { loadMockupWorkspace } from "../../../../../src/lib/projects/mockup-client";
+import {
+  loadMockupWorkspace,
+  uploadProjectAsset,
+} from "../../../../../src/lib/projects/mockup-client";
 import { currentCleanupBackground } from "../../../../../src/lib/projects/cleanup-background";
 import {
   loadCleanupWorkspace,
   submitCleanupCommand,
 } from "../../../../../src/lib/projects/cleanup-session-client";
 import { projectAssetVariantUrl } from "../../../../../src/lib/projects/project-asset-url";
+import {
+  loadCurrentMockupGeneration,
+  loadMockupGenerationJob,
+  MockupGenerationClientError,
+  submitMockupGeneration,
+  type MockupGenerationJob,
+} from "../../../../../src/lib/projects/mockup-generation-client";
 import type {
   MockupAsset,
   MockupWorkspace,
 } from "../../../../../src/lib/projects/mockup-read-model";
+import {
+  LIGHTING_OPTIONS,
+  MATERIAL_OPTIONS,
+  MockupSwitch,
+  MockupColorPicker,
+  MockupOptionPicker,
+  MockupSourcePicker,
+  MOUNT_OPTIONS,
+  SIGN_TYPE_OPTIONS,
+} from "../../project-mockup-composition";
+import { useMockupCompositionPreferences } from "../../mockup-composition-preferences";
 import { SignPinIcon, type SignAppearance } from "../../../sign-map-editor";
 import { currentCoreMeasurementForPhoto } from "../../survey-status-model";
 
+import compositionStyles from "../../project-mockup-composition.module.css";
 import styles from "./mockup-editor.module.css";
 import {
   CleanupPhotoCanvas,
   type CleanupSessionAdapter,
 } from "./cleanup-controls-session";
 import { cleanupPhotoCanvasKey } from "./cleanup-ui-model";
+import {
+  generationIdempotencyKey,
+  generationPlacementForArtwork,
+  generationSpecFromPreferences,
+} from "./mockup-generation-input";
 
 type Unit = "IN" | "FT" | "CM" | "M" | "PX";
 type EditorStatus = "LOADING" | "READY" | "ERROR";
@@ -37,20 +64,28 @@ const CLEANUP_ADAPTER: CleanupSessionAdapter = {
   submit: submitCleanupCommand,
 };
 
-const warmedCleanupAssetUrls = new Set<string>();
+const cleanupImageWarmPromises = new Map<string, Promise<void>>();
 
-function warmCleanupImage(assetUrl: string): void {
-  if (typeof window === "undefined" || warmedCleanupAssetUrls.has(assetUrl))
-    return;
-  warmedCleanupAssetUrls.add(assetUrl);
+function warmCleanupImage(assetUrl: string): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  const existing = cleanupImageWarmPromises.get(assetUrl);
+  if (existing) return existing;
+
   const image = new window.Image();
   image.decoding = "async";
   image.fetchPriority = "low";
-  image.onload = () => {
-    void image.decode().catch(() => undefined);
-  };
-  image.onerror = () => warmedCleanupAssetUrls.delete(assetUrl);
-  image.src = assetUrl;
+  const pending = new Promise<void>((resolve, reject) => {
+    image.onload = () => {
+      void image.decode().then(resolve, reject);
+    };
+    image.onerror = () => reject(new Error("CLEANUP_IMAGE_PRELOAD_FAILED"));
+    image.src = assetUrl;
+  }).catch((error: unknown) => {
+    cleanupImageWarmPromises.delete(assetUrl);
+    throw error;
+  });
+  cleanupImageWarmPromises.set(assetUrl, pending);
+  return pending;
 }
 
 function Icon({ name }: Readonly<{ name: "cleanup" | "group" | "chevron" }>) {
@@ -73,161 +108,448 @@ function Icon({ name }: Readonly<{ name: "cleanup" | "group" | "chevron" }>) {
   );
 }
 
+export function MockupDayNightToggle({
+  mode,
+  nightAvailable,
+  onChange,
+}: Readonly<{
+  mode: "DAY" | "NIGHT";
+  nightAvailable: boolean;
+  onChange: (mode: "DAY" | "NIGHT") => void;
+}>) {
+  return (
+    <div
+      className={styles.displayModeSelector}
+      role="group"
+      aria-label="Mockup preview mode"
+    >
+      <button
+        type="button"
+        aria-pressed={mode === "DAY"}
+        className={mode === "DAY" ? styles.activeDisplayMode : undefined}
+        onClick={() => onChange("DAY")}
+      >
+        Day
+      </button>
+      <button
+        type="button"
+        aria-pressed={mode === "NIGHT"}
+        className={mode === "NIGHT" ? styles.activeDisplayMode : undefined}
+        disabled={!nightAvailable}
+        onClick={() => onChange("NIGHT")}
+      >
+        Night
+      </button>
+    </div>
+  );
+}
+
 export function gridLabel(hasCoreReference: boolean): string {
   return hasCoreReference ? "1ft grid" : "VISUAL_ONLY · No scale";
 }
 
 export function MockupCompositionPanel({
+  projectId,
   signName,
   artworks,
+  busy,
+  uploadError,
+  onUpload,
+  onActiveArtworksChange,
 }: Readonly<{
+  projectId: string;
   signName: string;
   artworks: readonly MockupAsset[];
+  busy: boolean;
+  uploadError: string | null;
+  onUpload: (file: File, mode: "replace" | "append") => Promise<string | null>;
+  onActiveArtworksChange?: (artworks: readonly MockupAsset[]) => void;
 }>) {
-  const hasArtwork = artworks.length > 0;
+  const [activeArtworkIds, setActiveArtworkIds] = useState<string[]>(() =>
+    artworks[0] ? [artworks[0].id] : [],
+  );
+  const [selectionLoaded, setSelectionLoaded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
+  const contentId = useId();
+  const appendInput = useRef<HTMLInputElement>(null);
+  const selectionKey = `signflow:mockup-artworks:${projectId}`;
+  const { preferences, update, updateColor } =
+    useMockupCompositionPreferences(projectId);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(selectionKey);
+      const parsed: unknown = saved ? JSON.parse(saved) : null;
+      const available = new Set(artworks.map((artwork) => artwork.id));
+      const savedIds = Array.isArray(parsed)
+        ? parsed.filter(
+            (id): id is string => typeof id === "string" && available.has(id),
+          )
+        : [];
+      setActiveArtworkIds(
+        savedIds.length ? savedIds : artworks[0] ? [artworks[0].id] : [],
+      );
+    } catch {
+      setActiveArtworkIds(artworks[0] ? [artworks[0].id] : []);
+    }
+    setSelectionLoaded(true);
+  }, [artworks, selectionKey]);
+
+  useEffect(() => {
+    if (!selectionLoaded) return;
+    try {
+      window.localStorage.setItem(
+        selectionKey,
+        JSON.stringify(activeArtworkIds),
+      );
+    } catch {
+      // Continue with the current in-memory selection if storage is unavailable.
+    }
+  }, [activeArtworkIds, selectionKey, selectionLoaded]);
+
+  useEffect(() => {
+    const available = new Set(artworks.map((artwork) => artwork.id));
+    setActiveArtworkIds((current) => {
+      const retained = current.filter((id) => available.has(id));
+      return retained.length ? retained : artworks[0] ? [artworks[0].id] : [];
+    });
+  }, [artworks]);
+
+  async function uploadArtwork(file: File, mode: "replace" | "append") {
+    const assetId = await onUpload(file, mode);
+    if (!assetId) return;
+    setActiveArtworkIds((current) =>
+      mode === "replace" ? [assetId] : [...current, assetId],
+    );
+  }
+
+  const activeArtworks = useMemo(
+    () => artworks.filter((artwork) => activeArtworkIds.includes(artwork.id)),
+    [activeArtworkIds, artworks],
+  );
+  useEffect(() => {
+    onActiveArtworksChange?.(activeArtworks);
+  }, [activeArtworks, onActiveArtworksChange]);
+  const hasArtwork = activeArtworks.length > 0;
   return (
-    <section className={styles.compositionPanel} aria-label="Composition">
-      <h2>Composition</h2>
-      <div className={styles.compositionSectionLabel}>Artwork</div>
-      {hasArtwork ? (
-        <div className={styles.compositionActiveState}>
-          {artworks.map((artwork) => (
-            <article className={styles.artworkCard} key={artwork.id}>
-              <div className={styles.artworkTopRow}>
-                <div className={styles.artworkIdentity}>
-                  <span className={styles.artworkThumbnail}>
-                    <Image
-                      src={projectAssetVariantUrl(artwork.assetUrl, "thumbnail")}
-                      alt=""
-                      fill
-                      unoptimized
-                      sizes="48px"
-                    />
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.compositionSelect}
-                    disabled
-                    title="Sign type editing is not available in this editor"
-                  >
-                    Sign type not set <Icon name="chevron" />
-                  </button>
-                </div>
-                <div className={styles.artworkActions}>
-                  <button type="button" disabled aria-label="Crop artwork">
-                    Crop
-                  </button>
-                  <button type="button" disabled aria-label="Remove artwork">
-                    ×
-                  </button>
-                </div>
-              </div>
-              <p className={styles.artworkDimensions}>
-                {artwork.widthPixels && artwork.heightPixels
-                  ? `${artwork.widthPixels} × ${artwork.heightPixels} px`
-                  : `Artwork for ${signName}`}
-              </p>
-              <div className={styles.fabricationOptions}>
-                <div className={styles.subsectionLabel}>Fabrication</div>
-                <div className={styles.fabricationSelectors}>
-                  {["Lighting", "Mount", "Material"].map((label) => (
-                    <button
-                      type="button"
-                      className={styles.compositionSelect}
-                      disabled
-                      key={label}
-                    >
-                      {label} not set <Icon name="chevron" />
-                    </button>
-                  ))}
-                </div>
-                <div className={styles.fabricationGrid}>
-                  {[
-                    ["Face", "#000000"],
-                    ["Return", "#000000"],
-                    ["LED", "#FFFFFF"],
-                  ].map(([label, color]) => (
-                    <div className={styles.fabricationCard} key={label}>
-                      <span
-                        className={styles.fabricationToggle}
-                        aria-hidden="true"
-                      />
-                      <span className={styles.fabricationCopy}>
-                        <strong>{label}</strong>
-                        <span>Specification not set</span>
-                      </span>
-                      <span
-                        className={styles.fabricationColor}
-                        style={{ backgroundColor: color }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-          <button type="button" className={styles.addArtwork} disabled>
-            + Add another artwork
-          </button>
-          <button type="button" className={styles.importArtwork} disabled>
-            Import from Library
-          </button>
-        </div>
-      ) : (
-        <div className={styles.compositionEmptyState}>
-          <p>Add artwork or text to start building your sign</p>
-          <div className={styles.emptyActions}>
-            <button type="button" disabled>
-              Upload Artwork
-            </button>
-            <button type="button" disabled>
-              From Library
-            </button>
-            <button type="button" disabled>
-              + Add Text
-            </button>
-          </div>
-          <span className={styles.artworkRequirement}>
-            <i aria-hidden="true" /> Enter text or upload logo
-          </span>
-        </div>
-      )}
-      <div className={styles.textLinesHeader}>
-        <strong>Text Lines</strong>
-        <button type="button" disabled>
-          + Add Line
+    <section
+      className={compositionStyles.composition}
+      aria-label="Composition"
+      data-expanded={expanded}
+    >
+      <div className={compositionStyles.compositionHeader}>
+        <h2>Composition</h2>
+        <button
+          type="button"
+          className={compositionStyles.compositionToggle}
+          aria-controls={contentId}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded ? "Collapse" : "Expand"}
+          <span aria-hidden="true">{expanded ? "⌃" : "⌄"}</span>
         </button>
+      </div>
+      <div id={contentId} hidden={!expanded}>
+        <div className={compositionStyles.sectionLabel}>Artwork</div>
+        {hasArtwork ? (
+          <div>
+            {activeArtworks.map((artwork) => (
+              <article
+                className={compositionStyles.artworkCard}
+                key={artwork.id}
+              >
+                <div className={compositionStyles.artworkTopRow}>
+                  <div className={compositionStyles.identity}>
+                    <span className={compositionStyles.thumbnail}>
+                      <Image
+                        src={projectAssetVariantUrl(
+                          artwork.assetUrl,
+                          "thumbnail",
+                        )}
+                        alt=""
+                        fill
+                        unoptimized
+                        sizes="48px"
+                      />
+                    </span>
+                    <MockupOptionPicker
+                      label="Sign type"
+                      options={SIGN_TYPE_OPTIONS}
+                      defaultValue={preferences.signType}
+                      onChange={(value) => update("signType", value)}
+                    />
+                  </div>
+                  <div className={compositionStyles.artworkActions}>
+                    <button type="button" aria-label="Crop artwork">
+                      Crop
+                    </button>
+                    <button type="button" aria-label="Remove artwork">
+                      ×
+                    </button>
+                  </div>
+                </div>
+                <p className={compositionStyles.dimensions}>
+                  {artwork.widthPixels && artwork.heightPixels
+                    ? `${artwork.widthPixels} × ${artwork.heightPixels} px`
+                    : `Artwork for ${signName}`}
+                </p>
+                <div className={compositionStyles.fabrication}>
+                  <div className={compositionStyles.sectionLabel}>
+                    Fabrication
+                  </div>
+                  <div className={compositionStyles.selectors}>
+                    <MockupOptionPicker
+                      label="Lighting"
+                      options={LIGHTING_OPTIONS}
+                      defaultValue={preferences.lighting}
+                      onChange={(value) => update("lighting", value)}
+                    />
+                    <MockupOptionPicker
+                      label="Mount"
+                      options={MOUNT_OPTIONS}
+                      defaultValue={preferences.mount}
+                      onChange={(value) => update("mount", value)}
+                    />
+                    <MockupOptionPicker
+                      label="Material"
+                      options={MATERIAL_OPTIONS}
+                      defaultValue={preferences.material}
+                      onChange={(value) => update("material", value)}
+                    />
+                  </div>
+                  <div className={compositionStyles.fabricationGrid}>
+                    {(
+                      [
+                        {
+                          label: "Face",
+                          color: "#000003",
+                          enabledKey: "faceEnabled",
+                          sourceKey: "faceSource",
+                          colorKey: "faceColor",
+                        },
+                        {
+                          label: "Return",
+                          color: "#000000",
+                          enabledKey: "returnEnabled",
+                          sourceKey: "returnSource",
+                          colorKey: "returnColor",
+                        },
+                        {
+                          label: "LED",
+                          color: "#FFFFFF",
+                          enabledKey: "ledEnabled",
+                          sourceKey: "ledSource",
+                          colorKey: "ledColor",
+                        },
+                      ] as const
+                    ).map(
+                      ({ label, color, enabledKey, sourceKey, colorKey }) => (
+                        <div
+                          className={compositionStyles.fabricationCard}
+                          key={label}
+                        >
+                          <MockupSwitch
+                            label={`${label} fabrication`}
+                            defaultChecked={preferences[enabledKey]}
+                            onChange={(value) => update(enabledKey, value)}
+                          />
+                          <span className={compositionStyles.fabricationCopy}>
+                            <strong>{label}</strong>
+                            <MockupSourcePicker
+                              label={`${label} color source`}
+                              name={`${label.toLowerCase()}-source-${artwork.id}`}
+                              defaultValue={preferences[sourceKey]}
+                              onChange={(value) => update(sourceKey, value)}
+                            />
+                          </span>
+                          <MockupColorPicker
+                            label={`${label} color`}
+                            defaultValue={preferences[colorKey] || color}
+                            onChange={(value) =>
+                              updateColor(sourceKey, colorKey, value)
+                            }
+                          />
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+            <div className={compositionStyles.secondaryActions}>
+              <label className={compositionStyles.uploadButton}>
+                {busy ? "Uploading…" : "Upload Artwork"}
+                <input
+                  className={compositionStyles.srOnly}
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) void uploadArtwork(file, "replace");
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => appendInput.current?.click()}
+              >
+                + Add another artwork
+              </button>
+              <input
+                ref={appendInput}
+                className={compositionStyles.srOnly}
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml"
+                disabled={busy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) void uploadArtwork(file, "append");
+                  event.currentTarget.value = "";
+                }}
+              />
+              <button type="button">Import from Library</button>
+            </div>
+          </div>
+        ) : (
+          <div className={compositionStyles.emptyArtwork}>
+            <p>Add artwork or text to start building your sign</p>
+            <div className={compositionStyles.emptyActions}>
+              <label className={compositionStyles.uploadButton}>
+                {busy ? "Uploading…" : "Upload Artwork"}
+                <input
+                  className={compositionStyles.srOnly}
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (file) void uploadArtwork(file, "replace");
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </label>
+              <button type="button">From Library</button>
+              <button type="button">+ Add Text</button>
+            </div>
+            <span className={compositionStyles.requirement}>
+              Enter text or upload logo
+            </span>
+          </div>
+        )}
+        {uploadError ? (
+          <p className="form-message error" role="alert">
+            {uploadError}
+          </p>
+        ) : null}
+        <div className={compositionStyles.textLines}>
+          <strong>Text Lines</strong>
+          <button type="button">+ Add Line</button>
+        </div>
       </div>
     </section>
   );
 }
 
-export function MockupNightViewCard() {
+export function MockupNightViewCard({
+  projectId = "preview",
+  nightView,
+  onNightViewChange,
+}: Readonly<{
+  projectId?: string;
+  nightView?: boolean;
+  onNightViewChange?: (enabled: boolean) => void;
+}>) {
+  const { preferences, update } = useMockupCompositionPreferences(projectId);
+  const enabled = nightView ?? preferences.nightView;
   return (
-    <section className={styles.nightViewCard} aria-label="Night View">
-      <span className={styles.nightIcon} aria-hidden="true">
+    <section className={compositionStyles.nightView} aria-label="Night View">
+      <span className={compositionStyles.moon} aria-hidden="true">
         ☾
       </span>
-      <span className={styles.nightCopy}>
+      <span className={compositionStyles.nightCopy}>
         <strong>Night View</strong>
         <span>Also generate an illuminated night version</span>
       </span>
-      <button type="button" role="switch" aria-checked="false" disabled>
+      <button
+        type="button"
+        role="switch"
+        aria-label="Generate night view"
+        aria-checked={enabled}
+        onClick={() =>
+          onNightViewChange
+            ? onNightViewChange(!enabled)
+            : update("nightView", !enabled)
+        }
+        className={compositionStyles.switch}
+      >
         <i aria-hidden="true" />
       </button>
     </section>
   );
 }
 
-function MockupGenerateActions() {
+function MockupGenerateActions({
+  onGenerate,
+  busy,
+  error,
+}: Readonly<{
+  onGenerate: () => void;
+  busy: boolean;
+  error: string | null;
+}>) {
   return (
-    <div className={styles.generateActions}>
-      <button type="button" className={styles.generateMockup} disabled>
-        Generate Mockup
+    <div className={compositionStyles.generateActions}>
+      <button
+        type="button"
+        className={compositionStyles.generateButton}
+        onClick={onGenerate}
+        disabled={busy}
+        aria-busy={busy}
+      >
+        {busy ? "Generating mockup…" : "Generate Mockup"}
       </button>
+      {error ? <p role="alert">{error}</p> : null}
     </div>
   );
+}
+
+type GenerationViewState = Readonly<{
+  photoKey: string;
+  saved: MockupGenerationJob | null;
+  pendingJobId: string | null;
+  starting: boolean;
+  error: string | null;
+}>;
+
+export function savedMockupImageUrl(
+  job: MockupGenerationJob | null,
+  cleanupVersionId: string | null,
+  nightView: boolean,
+): string | null {
+  if (
+    !job ||
+    job.status !== "SUCCEEDED" ||
+    job.cleanupVersionId !== cleanupVersionId
+  )
+    return null;
+  return (nightView ? job.nightUrl : null) ?? job.dayUrl;
+}
+
+function storedJson(key: string): unknown {
+  try {
+    const value = window.localStorage.getItem(key);
+    return value ? (JSON.parse(value) as unknown) : null;
+  } catch {
+    return null;
+  }
+}
+
+function pendingMockupKey(photoKey: string): string {
+  return `signflow:mockup-generation-pending:${photoKey}`;
 }
 
 function projectMetadataFromApi(value: unknown): {
@@ -317,6 +639,22 @@ export function MockupEditor({
     canRead ? "LOADING" : "READY",
   );
   const [error, setError] = useState<string | null>(null);
+  const [artworkUploadBusy, setArtworkUploadBusy] = useState(false);
+  const [artworkUploadError, setArtworkUploadError] = useState<string | null>(
+    null,
+  );
+  const [previewArtworks, setPreviewArtworks] = useState<
+    readonly MockupAsset[]
+  >([]);
+  const [generation, setGeneration] = useState<GenerationViewState | null>(
+    null,
+  );
+  const [previewModeByPhoto, setPreviewModeByPhoto] = useState<
+    Record<string, "DAY" | "NIGHT">
+  >({});
+  const { preferences: displayPreferences, update: updateDisplayPreference } =
+    useMockupCompositionPreferences(projectId);
+  const generationStartRef = useRef(false);
   const [retry, setRetry] = useState(0);
   const [selectedSignId, setSelectedSignId] = useState(signId);
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
@@ -324,6 +662,10 @@ export function MockupEditor({
   const [openMenu, setOpenMenu] = useState<"group" | null>(null);
   const [cleanupStatusTarget, setCleanupStatusTarget] =
     useState<HTMLDivElement | null>(null);
+  const [cardControlsTarget, setCardControlsTarget] =
+    useState<HTMLDivElement | null>(null);
+  const [comparisonLabelsTarget, setComparisonLabelsTarget] =
+    useState<HTMLElement | null>(null);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [naturalPhotoSize, setNaturalPhotoSize] = useState<{
     id: string;
@@ -332,7 +674,7 @@ export function MockupEditor({
   } | null>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const groupTrigger = useRef<HTMLButtonElement>(null);
-  const stageRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!canRead) return;
@@ -397,6 +739,10 @@ export function MockupEditor({
 
   const selectedSign =
     workspace?.signs.find((sign) => sign.id === selectedSignId) ?? null;
+  const projectArtworks = useMemo(
+    () => workspace?.signs.flatMap((sign) => sign.artworks) ?? [],
+    [workspace],
+  );
   const selectedPhoto =
     selectedSign?.photos.find((photo) => photo.id === selectedPhotoId) ??
     selectedSign?.photos[0] ??
@@ -409,17 +755,276 @@ export function MockupEditor({
           cleanups: selectedSign.cleanups,
         })
       : null;
+  const cleanPlateId = initialCleanup?.id ?? null;
+  const currentSignId = selectedSign?.id;
+  const currentPhotoId = selectedPhoto?.id;
+  const generationPhotoKey =
+    currentSignId && currentPhotoId
+      ? `${projectId}:${currentSignId}:${currentPhotoId}:${cleanPlateId ?? "original"}`
+      : null;
+  const currentGeneration =
+    generation?.photoKey === generationPhotoKey ? generation : null;
+  const nightImageAvailable = Boolean(
+    currentGeneration?.saved?.status === "SUCCEEDED" &&
+      currentGeneration.saved.cleanupVersionId === cleanPlateId &&
+      currentGeneration.saved.nightUrl,
+  );
+  const previewMode = generationPhotoKey
+    ? (previewModeByPhoto[generationPhotoKey] ??
+      (nightImageAvailable && displayPreferences.nightView ? "NIGHT" : "DAY"))
+    : "DAY";
+
+  function changePreviewMode(mode: "DAY" | "NIGHT") {
+    if (!generationPhotoKey || (mode === "NIGHT" && !nightImageAvailable))
+      return;
+    setPreviewModeByPhoto((current) => ({
+      ...current,
+      [generationPhotoKey]: mode,
+    }));
+  }
+
+  useEffect(() => {
+    if (!generationPhotoKey || !currentSignId || !currentPhotoId) return;
+    const key = generationPhotoKey;
+    const controller = new AbortController();
+    let pendingJobId: string | null = null;
+    try {
+      const stored = window.sessionStorage.getItem(pendingMockupKey(key));
+      if (stored && /^[1-9]\d{0,18}$/.test(stored)) pendingJobId = stored;
+    } catch {
+      // A running job remains readable through its server-side record.
+    }
+    setGeneration({
+      photoKey: key,
+      saved: null,
+      pendingJobId,
+      starting: false,
+      error: null,
+    });
+    if (cleanPlateId) {
+      void loadCurrentMockupGeneration(
+        projectId,
+        currentSignId,
+        currentPhotoId,
+        { signal: controller.signal },
+      )
+        .then(({ job }) => {
+          if (
+            controller.signal.aborted ||
+            job?.cleanupVersionId !== cleanPlateId
+          )
+            return;
+          setGeneration((current) =>
+            current?.photoKey === key
+              ? { ...current, saved: current.saved ?? job }
+              : current,
+          );
+        })
+        .catch(() => {
+          // A page read must not block Cleanup or announce an old backend error.
+        });
+    }
+    return () => controller.abort();
+  }, [
+    generationPhotoKey,
+    cleanPlateId,
+    projectId,
+    currentSignId,
+    currentPhotoId,
+  ]);
+
+  useEffect(() => {
+    const jobId = currentGeneration?.pendingJobId;
+    if (!generationPhotoKey || !jobId || !cleanPlateId) return;
+    const key = generationPhotoKey;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let readFailures = 0;
+    const read = async () => {
+      try {
+        const { job } = await loadMockupGenerationJob(projectId, jobId, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        readFailures = 0;
+        if (job.cleanupVersionId !== cleanPlateId) {
+          setGeneration((current) =>
+            current?.photoKey === key
+              ? { ...current, pendingJobId: null }
+              : current,
+          );
+          return;
+        }
+        if (job.status === "QUEUED" || job.status === "RUNNING") {
+          timer = setTimeout(() => void read(), 2_500);
+          return;
+        }
+        try {
+          window.sessionStorage.removeItem(pendingMockupKey(key));
+        } catch {
+          // Keep the UI result even if browser storage is unavailable.
+        }
+        setGeneration((current) =>
+          current?.photoKey === key
+            ? {
+                ...current,
+                saved: job.status === "SUCCEEDED" ? job : current.saved,
+                pendingJobId: null,
+                starting: false,
+                error:
+                  job.status === "SUCCEEDED"
+                    ? null
+                    : "Mockup could not be generated. Your saved image is unchanged.",
+              }
+            : current,
+        );
+      } catch {
+        if (controller.signal.aborted) return;
+        readFailures += 1;
+        if (readFailures < 3) {
+          timer = setTimeout(() => void read(), 2_500);
+          return;
+        }
+        setGeneration((current) =>
+          current?.photoKey === key
+            ? {
+                ...current,
+                pendingJobId: null,
+                error:
+                  "Mockup status could not be checked. Reload to see the result.",
+              }
+            : current,
+        );
+      }
+    };
+    void read();
+    return () => {
+      controller.abort();
+      if (timer) clearTimeout(timer);
+    };
+  }, [
+    generationPhotoKey,
+    currentGeneration?.pendingJobId,
+    cleanPlateId,
+    projectId,
+  ]);
+
+  async function generateMockup(): Promise<void> {
+    if (generationStartRef.current || currentGeneration?.pendingJobId) return;
+    if (!selectedSign || !selectedPhoto || !generationPhotoKey) return;
+    const key = generationPhotoKey;
+    const fail = (message: string) =>
+      setGeneration((current) =>
+        current?.photoKey === key
+          ? { ...current, starting: false, error: message }
+          : current,
+      );
+    if (!cleanPlateId) {
+      fail("Remove the existing sign before generating a mockup.");
+      return;
+    }
+    if (previewArtworks.length !== 1) {
+      fail("Select one uploaded artwork to generate a mockup.");
+      return;
+    }
+    const artwork = previewArtworks[0];
+    let command: Parameters<typeof submitMockupGeneration>[0];
+    try {
+      const savedPreferences = storedJson(
+        `signflow:mockup-composition:${projectId}`,
+      );
+      const placements = storedJson(
+        `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`,
+      );
+      const spec = generationSpecFromPreferences(savedPreferences);
+      const placement = generationPlacementForArtwork(placements, artwork.id);
+      const preferenceRecord =
+        savedPreferences && typeof savedPreferences === "object"
+          ? (savedPreferences as { nightView?: unknown })
+          : null;
+      const draft = {
+        projectId,
+        signId: selectedSign.id,
+        photoVersionId: selectedPhoto.id,
+        cleanupVersionId: cleanPlateId,
+        artworkVersionId: artwork.id,
+        spec,
+        placement,
+        nightView: preferenceRecord?.nightView !== false,
+      };
+      const idempotencyKey = await generationIdempotencyKey(draft);
+      command = { ...draft, idempotencyKey };
+    } catch (error) {
+      fail(
+        error instanceof Error &&
+          error.message === "MOCKUP_BACKER_SPEC_REQUIRED"
+          ? "Choose another mount before generating this mockup."
+          : "Check the selected mockup settings and try again.",
+      );
+      return;
+    }
+    generationStartRef.current = true;
+    setGeneration((current) =>
+      current?.photoKey === key
+        ? { ...current, starting: true, error: null }
+        : current,
+    );
+    try {
+      const started = await submitMockupGeneration(command);
+      try {
+        window.sessionStorage.setItem(pendingMockupKey(key), started.jobId);
+      } catch {
+        // The server-side job still continues if browser storage is unavailable.
+      }
+      setGeneration((current) =>
+        current?.photoKey === key
+          ? {
+              ...current,
+              pendingJobId: started.jobId,
+              starting: false,
+              error: null,
+            }
+          : current,
+      );
+    } catch (error) {
+      const code =
+        error instanceof MockupGenerationClientError ? error.code : null;
+      fail(
+        code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
+          code === "MOCKUP_MODEL_NOT_APPROVED"
+          ? "Mockup generation is not available yet. Your saved image is unchanged."
+          : code === "MOCKUP_JOB_ALREADY_RUNNING"
+            ? "A mockup is already being generated for this photo."
+            : code === "MOCKUP_PREVIOUS_RESULT_UNCONFIRMED"
+              ? "A previous mockup is still being checked. Your saved image is unchanged."
+              : "Mockup could not be started. Your saved image is unchanged.",
+      );
+    } finally {
+      generationStartRef.current = false;
+    }
+  }
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
     const measure = () => {
-      const { width, height } = stage.getBoundingClientRect();
-      setStageSize({ width, height });
+      const { width: stageWidth } = stage.getBoundingClientRect();
+      const isNarrow = window.matchMedia("(max-width: 767px)").matches;
+      const width = Math.max(1, stageWidth - (isNarrow ? 120 : 140));
+      const height = window.innerHeight * (isNarrow ? 0.7 : 0.72);
+      setStageSize((current) =>
+        current.width === width && current.height === height
+          ? current
+          : { width, height },
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
-    return () => observer.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [selectedPhoto?.id]);
   const naturalSize =
     selectedPhoto && naturalPhotoSize?.id === selectedPhoto.id
@@ -463,6 +1068,33 @@ export function MockupEditor({
       ))
     : null;
   const projectHref = `/projects/${encodeURIComponent(projectId)}?stage=mockups`;
+
+  async function uploadArtwork(file: File): Promise<string | null> {
+    if (!selectedSign) return null;
+    setArtworkUploadBusy(true);
+    setArtworkUploadError(null);
+    try {
+      const assetId = await uploadProjectAsset({
+        projectId,
+        signId: selectedSign.id,
+        kind: "ARTWORK",
+        file,
+      });
+      const next = await loadMockupWorkspace(projectId);
+      setWorkspace(next);
+      setStatus("READY");
+      return assetId;
+    } catch (reason) {
+      setArtworkUploadError(
+        reason instanceof Error
+          ? reason.message
+          : "PROJECT_ASSET_UPLOAD_FAILED",
+      );
+      return null;
+    } finally {
+      setArtworkUploadBusy(false);
+    }
+  }
 
   return (
     <ApplicationShell
@@ -553,40 +1185,27 @@ export function MockupEditor({
 
         {status === "READY" && selectedSign && selectedPhoto ? (
           <section
-            ref={stageRef}
+            ref={setComparisonLabelsTarget}
             className={styles.stage}
             aria-label={`Photo for ${selectedSign.name}`}
+            aria-busy={Boolean(
+              currentGeneration?.starting || currentGeneration?.pendingJobId,
+            )}
+            style={
+              fittedPhotoSize ? { height: fittedPhotoSize.height } : undefined
+            }
           >
-            <div className={styles.photoFrame} style={fittedPhotoSize}>
-              <CleanupPhotoCanvas
-                key={cleanupPhotoCanvasKey(
-                  projectId,
-                  selectedSign.id,
-                  selectedPhoto.id,
-                )}
-                projectId={projectId}
-                signId={selectedSign.id}
-                photoVersionId={selectedPhoto.id}
-                assetUrl={selectedPhoto.assetUrl}
-                initialCleanupKnown={
-                  selectedPhoto.cleanupSessionId !== undefined
-                }
-                initialCleanupAssetUrl={initialCleanup?.assetUrl ?? null}
-                initialCleanupCanStart={
-                  selectedPhoto.cleanupSessionId === null &&
-                  workspace?.imageCleanup?.available === true
-                }
-                width={photoWidth}
-                height={photoHeight}
-                signName={selectedSign.name}
-                adapter={CLEANUP_ADAPTER}
-                onImageLoad={(width, height) =>
-                  setNaturalPhotoSize({ id: selectedPhoto.id, width, height })
-                }
-                onCommitted={() => setRetry((value) => value + 1)}
-                statusTarget={cleanupStatusTarget}
+            <div className={styles.cardHeader}>
+              <div
+                ref={setCardControlsTarget}
+                className={styles.cleanupControlsSlot}
               />
               <div className={styles.topControls} ref={menuRoot}>
+                <MockupDayNightToggle
+                  mode={previewMode}
+                  nightAvailable={nightImageAvailable}
+                  onChange={changePreviewMode}
+                />
                 <div
                   className={`${styles.controlWithPopover} ${styles.groupControl}`}
                 >
@@ -617,6 +1236,60 @@ export function MockupEditor({
                   ) : null}
                 </div>
               </div>
+            </div>
+            <div ref={stageRef} className={styles.mediaWell}>
+              <div className={styles.photoFrame} style={fittedPhotoSize}>
+                <CleanupPhotoCanvas
+                  key={cleanupPhotoCanvasKey(
+                    projectId,
+                    selectedSign.id,
+                    selectedPhoto.id,
+                  )}
+                  projectId={projectId}
+                  signId={selectedSign.id}
+                  photoVersionId={selectedPhoto.id}
+                  assetUrl={selectedPhoto.assetUrl}
+                  initialCleanupKnown={
+                    selectedPhoto.cleanupSessionId !== undefined
+                  }
+                  initialCleanupAssetUrl={initialCleanup?.assetUrl ?? null}
+                  initialCleanupCanStart={
+                    selectedPhoto.cleanupSessionId === null &&
+                    workspace?.imageCleanup?.available === true
+                  }
+                  afterArtworks={previewArtworks}
+                  generatedAfterUrl={savedMockupImageUrl(
+                    currentGeneration?.saved ?? null,
+                    cleanPlateId,
+                    previewMode === "NIGHT",
+                  )}
+                  onGeneratedImageError={() =>
+                    setGeneration((current) =>
+                      current?.photoKey === generationPhotoKey
+                        ? {
+                            ...current,
+                            saved: null,
+                            error:
+                              "Saved mockup image could not be loaded. Reload to retry.",
+                          }
+                        : current,
+                    )
+                  }
+                  width={photoWidth}
+                  height={photoHeight}
+                  signName={selectedSign.name}
+                  adapter={CLEANUP_ADAPTER}
+                  onImageLoad={(width, height) =>
+                    setNaturalPhotoSize({ id: selectedPhoto.id, width, height })
+                  }
+                  onCommitted={() => setRetry((value) => value + 1)}
+                  statusTarget={cleanupStatusTarget}
+                  controlsTarget={cardControlsTarget}
+                  comparisonLabelsTarget={comparisonLabelsTarget}
+                />
+              </div>
+            </div>
+            <div className={styles.cardFooter}>
               <div className={styles.bottomControls}>
                 <span
                   className={styles.gridBadge}
@@ -648,6 +1321,22 @@ export function MockupEditor({
                 </div>
               </div>
             </div>
+            {currentGeneration?.starting || currentGeneration?.pendingJobId ? (
+              <div
+                className={styles.generationOverlay}
+                data-testid="mockup-generation-overlay"
+                role="status"
+                aria-live="polite"
+              >
+                <span className={styles.generationOverlayMessage}>
+                  <span
+                    className={styles.generationSpinner}
+                    aria-hidden="true"
+                  />
+                  Generating your 3D sign… This may take a few minutes.
+                </span>
+              </div>
+            ) : null}
           </section>
         ) : null}
 
@@ -669,11 +1358,16 @@ export function MockupEditor({
                 activeCleanupVersionId: photo.activeCleanupVersionId,
                 cleanups: sign.cleanups,
               });
-              const warmSavedCleanup = () => {
-                if (savedCleanup?.assetUrl)
-                  warmCleanupImage(
-                    projectAssetVariantUrl(savedCleanup.assetUrl, "display"),
-                  );
+              const warmSavedCleanup = async () => {
+                const warmUrls = [
+                  projectAssetVariantUrl(photo.assetUrl, "display"),
+                  ...(savedCleanup?.assetUrl
+                    ? [projectAssetVariantUrl(savedCleanup.assetUrl, "display")]
+                    : []),
+                ];
+                await Promise.allSettled(
+                  warmUrls.map((assetUrl) => warmCleanupImage(assetUrl)),
+                );
               };
               return (
                 <button
@@ -682,12 +1376,13 @@ export function MockupEditor({
                   className={`${styles.thumbnailButton} ${selected ? styles.thumbnailSelected : ""}`}
                   aria-pressed={selected}
                   aria-label={`View ${sign.name}, photo ${photoIndex + 1}`}
-                  onPointerEnter={warmSavedCleanup}
-                  onFocus={warmSavedCleanup}
+                  onPointerEnter={() => void warmSavedCleanup()}
+                  onFocus={() => void warmSavedCleanup()}
                   onClick={() => {
                     setSelectedSignId(sign.id);
                     setSelectedPhotoId(photo.id);
                     setOpenMenu(null);
+                    void warmSavedCleanup();
                   }}
                 >
                   <SignPinIcon
@@ -716,6 +1411,40 @@ export function MockupEditor({
             })}
           </div>
         </div>
+        {status === "READY" && selectedSign && selectedPhoto ? (
+          <div className={styles.appendedComposition}>
+            <MockupCompositionPanel
+              projectId={projectId}
+              signName={selectedSign.name}
+              artworks={projectArtworks}
+              busy={artworkUploadBusy}
+              uploadError={artworkUploadError}
+              onUpload={(file) => uploadArtwork(file)}
+              onActiveArtworksChange={setPreviewArtworks}
+            />
+            <MockupNightViewCard
+              projectId={projectId}
+              nightView={displayPreferences.nightView}
+              onNightViewChange={(enabled) => {
+                updateDisplayPreference("nightView", enabled);
+                if (generationPhotoKey) {
+                  setPreviewModeByPhoto((current) => {
+                    const next = { ...current };
+                    delete next[generationPhotoKey];
+                    return next;
+                  });
+                }
+              }}
+            />
+            <MockupGenerateActions
+              onGenerate={() => void generateMockup()}
+              busy={Boolean(
+                currentGeneration?.starting || currentGeneration?.pendingJobId,
+              )}
+              error={currentGeneration?.error ?? null}
+            />
+          </div>
+        ) : null}
       </main>
     </ApplicationShell>
   );

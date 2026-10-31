@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import {
   useCallback,
   useEffect,
@@ -390,11 +391,214 @@ export function CleanupSelection({
   );
 }
 
+export type CleanupAfterArtwork = Readonly<{
+  id: string;
+  assetUrl: string;
+  widthPixels: number | null;
+  heightPixels: number | null;
+}>;
+
+type ArtworkPlacement = Readonly<{ x: number; y: number; width: number }>;
+
+function savedArtworkPlacements(key: string): Record<string, ArtworkPlacement> {
+  try {
+    const value: unknown = JSON.parse(
+      window.localStorage.getItem(key) ?? "null",
+    );
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return Object.fromEntries(
+      Object.entries(value).filter(
+        (entry): entry is [string, ArtworkPlacement] => {
+          const placement = entry[1] as Partial<ArtworkPlacement> | null;
+          return Boolean(
+            placement &&
+              typeof placement.x === "number" &&
+              Number.isFinite(placement.x) &&
+              typeof placement.y === "number" &&
+              Number.isFinite(placement.y) &&
+              typeof placement.width === "number" &&
+              Number.isFinite(placement.width) &&
+              placement.x >= 0 &&
+              placement.x <= 1 &&
+              placement.y >= 0 &&
+              placement.y <= 1 &&
+              placement.width >= 0.01 &&
+              placement.width <= 0.9,
+          );
+        },
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function EditableAfterArtwork({
+  artwork,
+  index,
+  placement,
+  onChange,
+}: Readonly<{
+  artwork: CleanupAfterArtwork;
+  index: number;
+  placement: ArtworkPlacement;
+  onChange: (placement: ArtworkPlacement) => void;
+}>) {
+  const root = useRef<HTMLDivElement>(null);
+  const drag = useRef<{
+    pointerId: number;
+    mode: "move" | "resize";
+    x: number;
+    y: number;
+    placement: ArtworkPlacement;
+  } | null>(null);
+  const ratio =
+    Math.max(1, artwork.heightPixels ?? 400) /
+    Math.max(1, artwork.widthPixels ?? 1000);
+
+  function limit(next: ArtworkPlacement, frame: DOMRect): ArtworkPlacement {
+    const maxWidth = Math.min(
+      0.9,
+      (0.8 * frame.height) / (frame.width * ratio),
+    );
+    const width = Math.max(
+      Math.min(0.08, maxWidth),
+      Math.min(maxWidth, next.width),
+    );
+    const halfHeight = (width * frame.width * ratio) / frame.height / 2;
+    return {
+      width,
+      x: Math.max(width / 2, Math.min(1 - width / 2, next.x)),
+      y: Math.max(halfHeight, Math.min(1 - halfHeight, next.y)),
+    };
+  }
+
+  function startDrag(
+    event: PointerEvent<HTMLElement>,
+    mode: "move" | "resize",
+  ) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    root.current?.focus();
+    drag.current = {
+      pointerId: event.pointerId,
+      mode,
+      x: event.clientX,
+      y: event.clientY,
+      placement,
+    };
+  }
+
+  function updateDrag(event: PointerEvent<HTMLElement>) {
+    const current = drag.current;
+    const frame = root.current?.parentElement?.getBoundingClientRect();
+    if (
+      !current ||
+      current.pointerId !== event.pointerId ||
+      !frame?.width ||
+      !frame.height
+    )
+      return;
+    const dx = (event.clientX - current.x) / frame.width;
+    const dy = (event.clientY - current.y) / frame.height;
+    onChange(
+      limit(
+        current.mode === "move"
+          ? {
+              ...current.placement,
+              x: current.placement.x + dx,
+              y: current.placement.y + dy,
+            }
+          : { ...current.placement, width: current.placement.width + dx * 2 },
+        frame,
+      ),
+    );
+  }
+
+  function stopDrag(event: PointerEvent<HTMLElement>) {
+    if (drag.current?.pointerId === event.pointerId) drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  return (
+    <div
+      ref={root}
+      className={styles.editableAfterArtwork}
+      role="group"
+      tabIndex={0}
+      aria-label={`Move artwork ${index + 1}; arrow keys move, plus and minus resize`}
+      style={{
+        left: `${placement.x * 100}%`,
+        top: `${placement.y * 100}%`,
+        width: `${placement.width * 100}%`,
+      }}
+      onPointerDown={(event) => startDrag(event, "move")}
+      onPointerMove={updateDrag}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
+      onKeyDown={(event) => {
+        const frame = root.current?.parentElement?.getBoundingClientRect();
+        if (!frame?.width || !frame.height) return;
+        const step = event.shiftKey ? 0.05 : 0.01;
+        const delta = {
+          ArrowLeft: { x: -step, y: 0, width: 0 },
+          ArrowRight: { x: step, y: 0, width: 0 },
+          ArrowUp: { x: 0, y: -step, width: 0 },
+          ArrowDown: { x: 0, y: step, width: 0 },
+          "+": { x: 0, y: 0, width: step },
+          "=": { x: 0, y: 0, width: step },
+          "-": { x: 0, y: 0, width: -step },
+        }[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        onChange(
+          limit(
+            {
+              x: placement.x + delta.x,
+              y: placement.y + delta.y,
+              width: placement.width + delta.width,
+            },
+            frame,
+          ),
+        );
+      }}
+    >
+      <Image
+        src={artwork.assetUrl}
+        alt={
+          index === 0 ? "2D artwork preview" : `2D artwork preview ${index + 1}`
+        }
+        width={artwork.widthPixels ?? 1000}
+        height={artwork.heightPixels ?? 400}
+        unoptimized
+        draggable={false}
+      />
+      <button
+        type="button"
+        className={styles.artworkResizeHandle}
+        aria-label={`Resize artwork ${index + 1}`}
+        title="Drag horizontally to resize"
+        onPointerDown={(event) => startDrag(event, "resize")}
+        onPointerMove={updateDrag}
+        onPointerUp={stopDrag}
+        onPointerCancel={stopDrag}
+      />
+    </div>
+  );
+}
+
 export function CleanupComparison({
   beforeUrl,
   afterUrl,
+  afterArtworks = [],
+  artworkPlacementKey,
   position,
   animateReveal = false,
+  labelsTarget = null,
   onBeforeLoad,
   onAfterLoad,
   onAfterError,
@@ -402,8 +606,11 @@ export function CleanupComparison({
 }: Readonly<{
   beforeUrl: string;
   afterUrl: string;
+  afterArtworks?: readonly CleanupAfterArtwork[];
+  artworkPlacementKey?: string;
   position: number;
   animateReveal?: boolean;
+  labelsTarget?: HTMLElement | null;
   onBeforeLoad?: (width: number, height: number) => void;
   onAfterLoad?: () => void;
   onAfterError?: () => void;
@@ -415,6 +622,30 @@ export function CleanupComparison({
   const onAfterErrorRef = useRef(onAfterError);
   const [afterVariantFailed, setAfterVariantFailed] = useState(false);
   const [beforeVariantFailed, setBeforeVariantFailed] = useState(false);
+  const [artworkPlacements, setArtworkPlacements] = useState<
+    Record<string, ArtworkPlacement>
+  >({});
+  const [loadedPlacementKey, setLoadedPlacementKey] = useState<string | null>(
+    null,
+  );
+  useLayoutEffect(() => {
+    setArtworkPlacements(
+      artworkPlacementKey ? savedArtworkPlacements(artworkPlacementKey) : {},
+    );
+    setLoadedPlacementKey(artworkPlacementKey ?? null);
+  }, [artworkPlacementKey]);
+  useEffect(() => {
+    if (!artworkPlacementKey || loadedPlacementKey !== artworkPlacementKey)
+      return;
+    try {
+      window.localStorage.setItem(
+        artworkPlacementKey,
+        JSON.stringify(artworkPlacements),
+      );
+    } catch {
+      // Editing stays available if browser storage is unavailable.
+    }
+  }, [artworkPlacementKey, artworkPlacements, loadedPlacementKey]);
   const renderedAfterUrl = afterVariantFailed
     ? originalProjectAssetUrl(afterUrl)
     : projectAssetVariantUrl(afterUrl, "display");
@@ -442,10 +673,8 @@ export function CleanupComparison({
       // A reused <img> can still report the previous bitmap as complete while
       // the new src is being requested. Only publish readiness for the URL
       // that the element has actually loaded.
-      const expectedSrc = new URL(
-        renderedAfterUrl,
-        image.ownerDocument.baseURI,
-      ).href;
+      const expectedSrc = new URL(renderedAfterUrl, image.ownerDocument.baseURI)
+        .href;
       if (image.currentSrc !== expectedSrc) return;
       if (loadedAfterUrl.current === renderedAfterUrl) return;
       // The browser's load event means this bitmap is available to paint. Do
@@ -489,6 +718,34 @@ export function CleanupComparison({
           onAfterErrorRef.current?.();
         }}
       />
+      {afterArtworks.length ? (
+        <div
+          className={styles.afterArtworks}
+          role="group"
+          aria-label="2D artwork on cleaned photo"
+        >
+          {afterArtworks.map((artwork, index) => (
+            <EditableAfterArtwork
+              key={artwork.id}
+              artwork={artwork}
+              index={index}
+              placement={
+                artworkPlacements[artwork.id] ?? {
+                  x: (index + 0.5) / afterArtworks.length,
+                  y: 0.35,
+                  width: 0.62 / afterArtworks.length,
+                }
+              }
+              onChange={(next) =>
+                setArtworkPlacements((current) => ({
+                  ...current,
+                  [artwork.id]: next,
+                }))
+              }
+            />
+          ))}
+        </div>
+      ) : null}
       <div
         className={`${styles.before} ${animateReveal ? styles.revealAnimated : ""}`}
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
@@ -513,8 +770,28 @@ export function CleanupComparison({
           }}
         />
       </div>
-      <span className={styles.beforeLabel}>Before</span>
-      <span className={styles.afterLabel}>After</span>
+      {labelsTarget ? (
+        createPortal(
+          <>
+            <span
+              className={`${styles.beforeLabel} ${styles.externalComparisonLabel}`}
+            >
+              Before
+            </span>
+            <span
+              className={`${styles.afterLabel} ${styles.externalComparisonLabel}`}
+            >
+              After
+            </span>
+          </>,
+          labelsTarget,
+        )
+      ) : (
+        <>
+          <span className={styles.beforeLabel}>Before</span>
+          <span className={styles.afterLabel}>After</span>
+        </>
+      )}
       <input
         className={styles.divider}
         type="range"
@@ -534,11 +811,20 @@ export function CleanupComparison({
         }
       />
       <div
+        className={`${styles.dividerLine} ${animateReveal ? styles.revealAnimated : ""}`}
+        style={{ left: `${position}%` }}
+        data-testid="comparison-line"
+        data-edge={position <= 0 ? "start" : position >= 100 ? "end" : "middle"}
+        aria-hidden="true"
+      />
+      <div
         className={`${styles.dividerVisual} ${animateReveal ? styles.revealAnimated : ""}`}
         style={{ left: `${position}%` }}
+        data-testid="comparison-handle"
+        data-edge={position <= 0 ? "start" : position >= 100 ? "end" : "middle"}
         aria-hidden="true"
       >
-        <span>‹ ›</span>
+        <span>{position <= 0 ? "›" : position >= 100 ? "‹" : "‹ ›"}</span>
       </div>
     </div>
   );

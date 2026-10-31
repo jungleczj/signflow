@@ -1,13 +1,15 @@
 .workspace {
   box-sizing: border-box;
+  width: auto;
+  margin-inline: 0;
   min-width: 0;
-  height: calc(100dvh - 60px);
-  min-height: 480px;
+  min-height: calc(100dvh - 60px);
+  height: auto;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto auto;
   gap: 20px;
   padding: 30px 30px 24px;
-  overflow: hidden;
+  overflow: visible;
   background: #f1f5f9;
   color: #0f172a;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -63,11 +65,116 @@
 }
 
 .stage {
-  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 72vh;
+  box-sizing: border-box;
+  position: relative;
+  outline: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #080808;
+  box-shadow: 0 16px 25px rgb(15 23 42 / 12%);
+}
+
+.generationOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 58%);
+  color: #fff;
+  text-align: center;
+}
+
+.generationOverlayMessage {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(90%, 480px);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 70%);
+  font-weight: 600;
+}
+
+.generationSpinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: generationSpin 0.8s linear infinite;
+}
+
+@keyframes generationSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .generationSpinner {
+    animation: none;
+  }
+}
+
+.cardHeader,
+.cardFooter {
+  position: absolute;
+  z-index: 12;
+  left: 16px;
+  right: 16px;
   min-width: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.cardHeader {
+  top: 16px;
+  min-height: 37px;
+}
+
+.cardFooter {
+  bottom: 16px;
+}
+
+.cardHeader > *,
+.cardFooter > * {
+  pointer-events: auto;
+}
+
+.cleanupControlsSlot {
+  min-width: 0;
+}
+
+.mediaWell {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  overflow: hidden;
+  background: #080808;
+}
+
+.appendedComposition {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  min-width: 0;
+  gap: 16px;
+  padding-bottom: 24px;
 }
 
 .photoFrame {
@@ -76,11 +183,14 @@
   container-type: inline-size;
   height: 100%;
   width: 100%;
-  overflow: visible;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  overflow: hidden;
   background: #202329;
-  box-shadow: 0 16px 25px rgb(15 23 42 / 12%);
+}
+
+.photoFrame > div,
+.photoFrame > div > div,
+.photoFrame img {
+  border-radius: 0;
 }
 
 .photo {
@@ -91,33 +201,74 @@
 
 .topControls,
 .bottomControls {
-  position: absolute;
-  z-index: 2;
-  left: 16px;
-  right: 16px;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 8px;
 }
 
 .topControls {
-  top: 16px;
   z-index: 4;
   justify-content: flex-end;
-  pointer-events: none;
+}
+
+.groupControl .popover {
+  right: 0;
+  left: auto;
 }
 
 .bottomControls {
-  bottom: 16px;
-  min-width: 0;
   align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  justify-content: space-between;
 }
 
 .controlWithPopover {
   position: relative;
   min-width: 0;
   pointer-events: auto;
+}
+
+.displayModeSelector {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 5px;
+  background: rgb(15 23 42 / 82%);
+  box-shadow: 0 2px 5px rgb(15 23 42 / 18%);
+  backdrop-filter: blur(8px);
+}
+
+.displayModeSelector button {
+  min-height: 24px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.displayModeSelector button:hover:not(:disabled) {
+  color: #fff;
+}
+
+.displayModeSelector button.activeDisplayMode {
+  background: #0284c7;
+  color: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.displayModeSelector button:disabled {
+  color: #64748b;
+  cursor: not-allowed;
 }
 
 .overlayButton {
@@ -439,10 +590,31 @@
 
 @media (max-width: 767px) {
   .workspace {
-    height: calc(100dvh - 48px - 65px);
+    min-height: calc(100dvh - 48px - 65px);
+    height: auto;
     min-height: 420px;
+    grid-template-rows: auto auto auto auto;
     gap: 12px;
     padding: 16px 12px 12px;
+    overflow: visible;
+  }
+
+  .stage {
+    height: 70vh;
+  }
+
+  .cardHeader,
+  .cardFooter {
+    left: 10px;
+    right: 10px;
+  }
+
+  .cardHeader {
+    top: 10px;
+  }
+
+  .cardFooter {
+    bottom: 10px;
   }
 
   .heading h1,
@@ -452,22 +624,18 @@
 
   .topControls,
   .bottomControls {
-    left: 10px;
-    right: 10px;
-  }
-
-  .topControls {
-    top: 10px;
-  }
-
-  .bottomControls {
-    bottom: 10px;
+    min-width: 0;
   }
 
   .overlayButton {
     min-height: 32px;
     padding: 0 8px;
     font-size: 11px;
+  }
+
+  .displayModeSelector button {
+    padding-inline: 5px;
+    font-size: 10px;
   }
 
   .gridBadge {

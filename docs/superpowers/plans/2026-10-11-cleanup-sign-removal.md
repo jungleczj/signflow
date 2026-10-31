@@ -16,7 +16,7 @@
 
 仅移除当前 Sign 的文字、Logo、背板/箱体、专属支架及直接相关投影。其它 Sign、建筑、门窗、海报与反射保持不变；背景只能作合理视觉补全，不声称恢复被遮挡事实。
 
-整页 Mockup 保持现有布局、真实照片与紧凑 Cleanup 对话框。主 Cleanup 自动检测；歧义候选人工确认；可以调整 remove/keep 选区和进一步修正。真实候选图用同尺寸叠层和竖线比较，支持左右拖动、触控、键盘；Apply 才启用。Original 恢复首次 Cleanup 前版本，保留此前 Survey 处理与测量，以及不可变 Cleanup 历史。
+整页 Mockup 保持现有布局、真实照片与紧凑 Cleanup 对话框。主 Cleanup 自动检测；歧义候选人工确认；可以调整进一步修正。真实候选图用同尺寸叠层和竖线比较，支持左右拖动、触控、键盘；质量检查通过的结果自动成为活动版本。Original 恢复首次 Cleanup 前版本，保留此前 Survey 处理与测量，以及不可变 Cleanup 历史。
 
 2026-10-11 用户最新补充确认（替代上文人工调整选区方案）：**首次擦除与进一步修正全部由图像大模型自动识别，不保留任何用户框选入口**。唯一非歧义候选自动载入；多个/不确定候选只确认目标，不画选区。修正检测同时输入当前结果与冻结基线，按指定残留/纹理/接缝目标定位。GENERATE/REFINE 仅引用已持久化的 detectionJobId/candidateId，服务端取回选区，拒绝客户端自行提交 remove/keep 区域。不在页面 mount 时自动调用付费模型；不能在真实评测前承诺任意照片 100% 定位成功。
 
@@ -52,8 +52,46 @@
 
 ### 文字 Cleanup 与修复箭头分离 — 当前补充任务合同
 
-用户最新参考要求：主文字按钮明确点击后，自动 DETECT → 唯一非歧义目标 GENERATE（已有清理结果则 REFINE）；不自动打开修复对话框、不要求二次 Clean。只有箭头打开修复选项；多目标只确认候选，不允许手工选区。保留既有 Apply/Discard 的不可变活动底图合同，用画布上的紧凑操作直接决定，竖线对比与 Original 不变。自动推进 intent 只活在本次明确点击中，刷新/重新进入不能重新触发模型；任一失败、取消、版本变化或组件卸载停止。
+用户最新参考要求：主文字按钮明确点击后，自动 DETECT → 唯一非歧义目标 GENERATE（已有清理结果则 REFINE）；不自动打开修复对话框、不要求二次 Clean。只有箭头打开修复选项；多目标只确认候选，不允许手工选区。质量检查通过后自动 Apply 到活动底图；用户从箭头继续调整时，新通过的版本替换活动指针，历史保持不可变。竖线始终比较最初 Survey 原图与最新活动版本，Original 恢复首次 Cleanup 前图。自动推进检测/补全只由本轮点击触发；若页面在版本生成后刷新，已有的 QA 成功版本可自动 Apply，但不得重跑模型。
 
 范围：主线拥有 cleanup-controls-session、automatic-flow 与定向测试；另因检测候选不支持结构化输出，新增 schema 63 与独立前滚迁移纠正 pending Registry 候选，绝不修改已部署 62。无新供应商、生产 model 批准或云端写。安全门仍要求已批准 registry、UI 验收与真实 worker。当前已观察两把 key 存在，但 CLEANUP_WORKER_ENABLED / CLEANUP_EDITOR_ACCEPTED 均未设置；不能只解灰按钮伪造可用。先 failing 自动推进测试，再最小接线、全 Web 回归、类型/lint 与记录。禁止 Playwright 与付费评测保持不变。
 
 当前为 IN_REVIEW，未标 DONE/GO：整页自动检测/自动修正、真实双图比较、Apply/Original、异步 worker/provider、不可变 session/job/read contract、零 RGBA 保护区 QA、活动底图与 Project 摘要失效接线已实现。最新合同不接受手工选区；SQL 从 detection 证据取区。全 Web 本地回归 668 通过，类型和定向 lint 通过；新 SQL 7 静态合同通过，完整 DB 存一项既有失败。真实 DB/图像模型/五视口与独立审查证据未闭合，费用 0。详细命令、未满足项 owner/影响/下一动作见 [.scratch 验证记录](../../../.scratch/cleanup-sign-removal/verification.md) 和 [人工迁移 runbook](../../../.scratch/cleanup-sign-removal/cloud-runbook.md)。
+
+## 2026-10-23 状态错误与自动保存补充
+
+状态面板在最后呈现处再次校验 `readFeedback`，只保留受限错误码和固定提示文案。成功的当前 `CANDIDATE_READY` 版本自动 Apply，包括用户重新打开页面后仍遗留的 QA 成功版本；UI 不再显示持久版本的 Apply/Save 按钮。`verification.md` 记录当前 diff 测试和仍未闭合的真实页面验收。
+
+## 2026-10-23：持久 worker 复用 v2 掩码外扩
+
+`OUR DESIGN`：将 bounded polygon margin 接入持久 worker。短边 2%、1–32 px，受图像边缘空间限制；remove 外扩后重新扣除 keep 区域。原始检测多边形继续作为累计版本事实，job QA 记录 margin 并在后续 REFINE / Original baseline QA 中重建同一授权 mask。不更换 Registry provider/prompt，不新增数据库字段或 migration。
+
+`OBSERVED`：像素级与 worker 合成测试均先红后绿。完整 Web 825 passed / 2 skipped，TypeScript、定向 ESLint、Prettier、cleanup session schema 静态合同与 diff 检查通过。未调用 Gemini、未写云端、无登录态页面证据。
+
+`IN_REVIEW`：外扩掩码能覆盖检测框外的底部阴影候选像素；真实模型与照片的视觉效果、跨刷新保存、REFINE 活动版本替换和原图对比仍需页面验收，阶段保持 IN_REVIEW。
+
+## 2026-10-24：持久像素合成与失败提示恢复
+
+`OUR DESIGN`：持久 Cleanup worker 复用 v2 的 `compositeMasked`，支持多个 remove polygon，并在既有授权 mask 内使用 tone-plane 校色、grain 匹配和边缘融合；最终仍执行原有 keep 优先与区外像素 QA。刷新时仅对当前页面启动的任务展示终态失败提示，避免旧的 FAILED job 每次 hydration 都重报；新失败继续明确展示。
+
+`OBSERVED`：100×100 合成回归覆盖两个招牌、保留区、底边阴影外扩和 REFINE；旧失败回读与本页新失败显示分别有回归。Web 826 passed / 2 skipped，TypeScript、定向 ESLint、Prettier、Cleanup schema 静态合同和 `git diff --check` 通过。
+
+`IN_REVIEW`：本地代码测试通过；不等同于真实 Gemini 质量或登录态页面通过。该超时仍可能是原有已终结任务，未查云端 job，也未重试付费请求；3000 实页刷新和一次新任务的持久结果仍待授权操作者验收。
+
+## 2026-10-24：Product Owner 收敛为三点主流程
+
+按 [三点流程合同](../../../.scratch/cleanup-sign-removal/three-point-flow-contract-2026-10-24.md) 优先实现：点击 Cleanup 后持久化擦除并自动活动；下拉文字修正送入 Gemini；后续迭代始终输入当前结果并覆盖活动指针，同时保留最初原图作比较前图。移除持久 worker 的 seam/tone/texture 审美分数拒存；保留有效图像/尺寸/hash/Storage、租户与授权擦除范围检查。由于命令文字必须跨请求可靠到达 worker，新增最小 lease-scoped RPC `cleanup_job_correction_text` 及前滚 migration `20261024120000_cleanup_conversation_instruction.sql`；不修改已部署 migration。migration 由负责人手动 dry-run/push，代理未执行云端写。
+
+`OBSERVED（当前 diff 实测）`：3 个目标 Web 测试文件共 151 tests 通过；新 SQL 合同 2/2 通过；`pnpm db:validate` 通过。首次红测确认原实现会丢失下拉修正文字、按审美阈值拒存有效图片，也未能按任务租约读取回执中的修正文字。
+
+`IN_REVIEW`：本地代码已满足三点流程合同；未调用 Gemini，未执行 migration，也未做登录态 3000 实页验收。下一步由负责人按 runbook 核对并手动执行新 migration 后，在 3000 登录态页面验证首次 Cleanup、下拉修正、自动覆盖与原图/最新图对比。不得把本地回归表述为真实模型结果已验收。
+
+## 2026-10-25：Cleanup 三点流程去掉评测与费用门
+
+按用户要求优先打通最短闭环：配置完整的 `PENDING_EVALUATION` Gemini 路由在用户点击后直接执行；页面读取不触发模型；迭代把固定提示词、用户修正文字与当前擦除图发送给 Gemini，返回图自动持久化并设为活动版本。移除 Cleanup 编辑写入开关、Provider 评测范围/单次费用上限校验和 Worker pending profile scope 校验；保留模型路由、密钥、请求大小、图片有效性、登录成员、当前照片、revision、lease、Storage/hash 与授权区域保护。
+
+为不改动前一条对话 RPC migration，新增 append-only schema 76 / migration `20261025014829_cleanup_normal_model_execution.sql`，同步暴露 pending 路由能力并放行正常 claim；`DISABLED` 路由仍拒绝。云端 SQL 仍由负责人 dry-run 审查并手动 forward push。
+
+`OBSERVED（当前 diff 实测）`：Web 120 个测试文件通过，849 passed / 2 skipped；Provider/Worker/Runtime/HTTP 定向 158 项通过；两份 Cleanup migration 静态合同 4/4、`pnpm db:validate`、typecheck、lint、build、Prettier 与 `git diff --check` 均退出 0。
+
+`IN_REVIEW`：本机浏览器控制关闭，无法在 3000 登录态实点；未执行云端迁移或付费 Gemini 请求。Owner：Product Owner 手动核对 `supabase db push --linked --dry-run` 清单并决定 forward push；迁移后在 3000 验收 Cleanup 自动保存、切照片回读、连续修正覆盖活动版及原图/最新图对比。详见 [当前 runbook](../../../.scratch/cleanup-sign-removal/cloud-runbook.md)。

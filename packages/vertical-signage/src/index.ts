@@ -31,6 +31,15 @@ export type {
   SignConceptVersion,
   SignSpecVersion,
 } from "./mockup-domain";
+export { buildMockupPrompt } from "./mockup-prompt";
+export type {
+  BuiltMockupPrompt,
+  MockupColor,
+  MockupPromptPlacement,
+  MockupPromptSpec,
+  MockupRenderMode,
+  MockupSignType,
+} from "./mockup-prompt";
 export type {
   NormalizedSignageProjectRows,
   SignageProjectIssueCode,

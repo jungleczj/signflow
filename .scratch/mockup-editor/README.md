@@ -2,6 +2,10 @@
 
 Status: `IN_REVIEW` (Product Owner visual acceptance pending).
 
+## 2026-10-27 Task 16 — Stitch Create Mockup page
+
+See [task contract 16](./16-stitch-create-mockup-page.md). The supplied Stitch screenshot is used as a structural reference only. The Product Owner clarified that the replica must remain unlinked and must not replace the existing Cleanup route. `/projects/:projectId/mockups/new` continues to render Cleanup; a separate Stitch page route has not yet been implemented. Visual and five-viewport acceptance remain open.
+
 ## Task contract and evidence
 
 - `OBSERVED — user-supplied reference`: `stitch_ui_interface_replication (5).zip` contains `code.html` and `screen.png`. Its visible content is a full-page light editor with a project shell, selected Sign/Mockup label, centered portrait photo, floating Cleanup/Group controls, grid/unit controls and bottom photo selector. This is evidence of the requested layout, not permission to reuse its Vuely mark, Taco Bell imagery, sample customers or simulated AI result.

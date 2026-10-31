@@ -1,0 +1,675 @@
+.belowCanvas {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin: 24px 0 0;
+  gap: 16px;
+  min-width: 0;
+}
+
+.composition {
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.compositionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.composition h2 {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.compositionToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.compositionToggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.composition[data-expanded="false"] .compositionHeader {
+  margin-bottom: 0;
+}
+
+.sectionLabel {
+  margin-bottom: 10px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.artworkCard {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.artworkTopRow,
+.identity,
+.artworkActions,
+.selectors,
+.secondaryActions,
+.textLines,
+.nightView,
+.generateActions {
+  display: flex;
+  align-items: center;
+}
+
+.artworkTopRow {
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.identity {
+  min-width: 0;
+  gap: 12px;
+}
+
+.thumbnail {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background:
+    linear-gradient(45deg, #edf0f3 25%, transparent 25%),
+    linear-gradient(-45deg, #edf0f3 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #edf0f3 75%),
+    linear-gradient(-45deg, transparent 75%, #edf0f3 75%), #fff;
+  background-position:
+    0 0,
+    0 7px,
+    7px -7px,
+    -7px 0;
+  background-size: 14px 14px;
+}
+
+.thumbnail img {
+  object-fit: contain;
+}
+
+.signType,
+.selectors button,
+.selectorLabel select,
+.artworkActions button,
+.secondaryActions button,
+.textLines button,
+.emptyActions button,
+.uploadButton {
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.signType {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 150px;
+  gap: 18px;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.optionPicker {
+  position: relative;
+  min-width: 0;
+}
+
+.optionPicker > button {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.optionPicker > button:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.optionMenu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  width: min(224px, calc(100vw - 48px));
+  max-height: min(280px, 60vh);
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 14px 28px rgb(15 23 42 / 18%);
+}
+
+.optionItem {
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  align-items: center;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionItem span:first-child {
+  min-width: 0;
+}
+
+.betaBadge {
+  margin-left: auto;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.optionItem:hover,
+.optionItem[aria-selected="true"] {
+  background: #f1f5f9;
+  color: var(--text-primary);
+}
+
+.optionPicker > button:focus-visible,
+.optionItem:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.signType:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.artworkActions {
+  gap: 7px;
+}
+
+.artworkActions button:disabled,
+.selectors button:disabled,
+.secondaryActions button:disabled,
+.textLines button:disabled,
+.emptyActions button:disabled {
+  color: var(--text-tertiary);
+  background: var(--surface-muted, #f7f8fa);
+  cursor: not-allowed;
+}
+
+.artworkActions button:last-child {
+  width: 34px;
+  padding-inline: 0;
+  font-size: 18px;
+}
+
+.dimensions {
+  margin: 9px 0 15px 64px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.fabrication {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.selectors {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.selectors .optionPicker {
+  width: min(100%, 224px);
+}
+
+.selectors button,
+.selectorLabel select {
+  min-height: 32px;
+  padding: 6px 9px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.selectorLabel select {
+  cursor: pointer;
+}
+
+.fabricationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.fabricationCard {
+  display: flex;
+  min-width: 0;
+  min-height: 66px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-muted, #fafbfc);
+}
+
+.fabricationCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fabricationCopy strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.fabricationCopy span {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.fabricationCopy .artworkSource {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.artworkSource input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--text-primary);
+}
+
+.fabricationToggle {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #e1e4e9;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.fabricationToggle[aria-checked="true"] {
+  background: #101828;
+}
+
+.fabricationToggle i {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+  transition: transform 180ms ease;
+}
+
+.fabricationToggle[aria-checked="true"] i {
+  transform: translateX(14px);
+}
+
+.fabricationToggle:focus-visible,
+.switch:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.colorInputGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.colorInputGroup input {
+  width: 76px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.fabricationCard input[type="color"] {
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.colorSwatch {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #d4d7dc;
+}
+
+.colorPicker {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.colorPicker input[type="color"] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.colorPicker:focus-within .colorSwatch {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.colorValue {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledSwatch {
+  background: #fff;
+}
+
+.emptyArtwork {
+  display: grid;
+  min-height: 168px;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted, #fafbfc);
+  text-align: center;
+}
+
+.emptyArtwork p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.uploadButton {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.uploadButton:focus-within,
+.selectorLabel select:focus-visible,
+.fabricationCard input:focus-visible,
+.switch:focus-visible,
+.generateButton:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.requirement {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.secondaryActions {
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.secondaryActions button,
+.textLines button {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.textLines {
+  justify-content: space-between;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.textLines strong {
+  color: var(--text-secondary);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nightView {
+  min-height: 72px;
+  gap: 13px;
+  padding: 14px 18px;
+  border: 1px solid #dce2f2;
+  border-radius: 12px;
+  background: #f0f2fa;
+}
+
+.moon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: #e0e5f7;
+  color: #596a9b;
+  font-size: 20px;
+}
+
+.nightCopy {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.nightCopy strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.nightCopy span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  height: 25px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #aeb5c2;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.switch[aria-checked="true"] {
+  background: #262a33;
+}
+
+.switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  transition: transform 160ms ease;
+}
+
+.switch[aria-checked="true"] i {
+  transform: translateX(19px);
+}
+
+.generateActions {
+  justify-content: center;
+  padding: 8px 0 12px;
+}
+
+.generateButton {
+  min-height: 46px;
+  padding: 0 28px;
+  border: 1px solid #272a31;
+  border-radius: 999px;
+  background: #272a31;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgb(24 32 48 / 17%);
+}
+
+.generateButton:hover:not(:disabled) {
+  background: #15171c;
+}
+
+.generateButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 767px) {
+  .composition {
+    padding: 18px 14px;
+  }
+
+  .artworkTopRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fabricationGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .nightView {
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch i {
+    transition-duration: 0.01ms;
+  }
+}

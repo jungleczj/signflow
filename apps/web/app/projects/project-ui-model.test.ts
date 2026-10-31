@@ -6,6 +6,7 @@ import {
   projectDisplayName,
   projectMapSurface,
   projectMapPlacements,
+  projectMockupsOverviewHref,
   projectStageFromValue,
   projectStageHref,
   projectVisibleStages,
@@ -44,6 +45,9 @@ describe("Project UI model", () => {
     expect(projectStageFromValue("unknown")).toBe("details");
     expect(projectStageHref("p 41", "proposal")).toBe(
       "/projects/p%2041?stage=proposal",
+    );
+    expect(projectMockupsOverviewHref("p 41")).toBe(
+      "/projects/p%2041?stage=details#mockups",
     );
   });
   it("shows four stages before agreement execution and reveals Handoff after it", () => {

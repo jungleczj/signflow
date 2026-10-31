@@ -33,6 +33,19 @@ describe("shared application shell", () => {
     expect(source).toContain("<FeedbackDialog />");
   });
 
+  it("allows a focused page to supply its own application topbar content", async () => {
+    const source = await readFile(
+      new URL("./application-shell.tsx", import.meta.url),
+      "utf8",
+    );
+
+    expect(source).toContain("topbarContent?: ReactNode");
+    expect(source).toContain(
+      'className={`topbar${topbarContent ? " topbar-custom" : ""}`}',
+    );
+    expect(source).toContain("{topbarContent ?? (");
+  });
+
   it("uses a real local-session sign-out command in the replicated sidebar", async () => {
     const [shell, route] = await Promise.all([
       readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),

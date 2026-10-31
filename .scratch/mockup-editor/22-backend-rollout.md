@@ -1,0 +1,29 @@
+# Task 22 backend rollout handoff (2026-10-31)
+
+## Current evidence
+
+- **OBSERVED:** The 2026-10-30 real Playwright Generate request used only Project 11 Sign 5 / Photo 20 / saved Cleanup 14 / artwork 1 and returned HTTP 503 `MOCKUP_MODEL_NOT_APPROVED`. The start RPC rejected the route before creating a job; Gemini was not called from that page request.
+- **OBSERVED:** The model registry route is initialized as `PENDING_EVALUATION`. The current start and claim RPCs only allow `APPROVED` with `evaluated_at`, so the UI has no way to exercise the real model route and inspect a candidate. The three prior checks inspected route status/profile and endpoint syntax; none evaluated fixed sample images.
+- **OUR DESIGN / Product Owner direction (2026-10-31):** Let the pinned Google model route execute while `PENDING_EVALUATION`, then inspect the returned image through the worker's post-generation QA. This candidate exception does not set `evaluated_at` or mark the model approved. The new schema change pins the exact route/model/endpoint and preserves actor, tenant, source, idempotency and active-job guards.
+- **OBSERVED:** The owner reports the forward migration push succeeded, but the returned SQL postcheck still showed old `start_mockup_generation` and `claim_mockup_generation` functions. The first postcheck returned multiple result sets and used an incorrect empty `search_path` comparison. The corrected postcheck emits one row and checks the migration ledger, route identity and function properties.
+- **UNVERIFIED:** The owner says the corrected SQL has been rerun, but its result row was not included in the latest message. Local review found the two endpoint checks only matched a URL suffix; the query now matches the full pinned Google URL. Until the owner returns this updated query's row, cloud migration/function state is unconfirmed.
+- **OBSERVED:** Direct, one-time real Gemini candidates were saved locally for Project 11 Sign 4 / Photo 19 / Cleanup 8 / artwork 1. DAY produces a dimensional sign and passes current worker checks. NIGHT v2 darkens sky and wall, but preserves daylight reflections in shop glass and leaves pavement bright; it is visually below the supplied reference even though broad automatic night QA accepts it. Do not call this visual acceptance.
+- **OBSERVED:** A real Sign 6 / Photo 21 / Cleanup 13 clean plate has a strongly oblique facade, but is only 204×192 pixels. It can reveal perspective direction in a smoke test, not prove fine sign geometry or integration quality.
+- **OBSERVED:** Worker order is now DAY followed by NIGHT with the accepted DAY image supplied as `CURRENT_RENDER`, to reduce geometry and placement drift. Targeted worker tests verify the sequential request. This updated strategy has not yet been paid-tested against the real photo.
+- **OBSERVED:** Structured backend logs now record trace ID, job ID, stage, status, duration, safe error code and DAY/NIGHT mode through auth, validation, RPC, claim, image load, canonicalization, provider call, QA, storage, completion and read/signing. Logs exclude user IDs, image bytes, prompts, paths, API keys and raw provider responses.
+
+## Owner deployment steps
+
+1. Review [schema source](../../supabase/schemas/82_mockup_candidate_execution.sql) and [generated migration](../../supabase/migrations/20261031013000_mockup_candidate_execution.sql). This is a new forward migration; do not edit deployed schema/migration 81.
+2. Run the linked migration dry-run from the intended checkout and verify the full list includes migration `20261031013000` with no unreviewed drift.
+3. If the reviewed list is correct, manually push the migration.
+4. Run [corrected read-only postcheck](./owner-mockup-candidate-postcheck-2026-10-31.sql). Confirm migration recorded, pinned route matches, candidate allowed, empty search path, and service-only function permissions.
+5. Once those results pass, run Playwright once on the real selected photo. Verify the request selects exactly one photo, DAY then NIGHT terminate, status reaches SUCCEEDED, both files persist and display, and reload/A→B→A retains the latest saved render. Do not retry a claimed job without checking its status first.
+
+## Remaining visual acceptance
+
+- Review a real NIGHT-from-DAY candidate against the provided reference. Existing NIGHT v2 has obvious daylight glass and bright pavement and is not accepted.
+- Find a higher resolution saved oblique wall photo or ask the Product Owner to choose one. Verify the logo plane follows the facade perspective, extrusion follows the plane normal, contact/shadows align, and logo geometry stays intact.
+- **OBSERVED / geometry audit (2026-10-31):** The current placement reference is composed by 2D scale/rotation only; it carries no facade quadrilateral/homography. The prompt asks Gemini to infer wall perspective, but worker QA does not verify the sign baseline, facade alignment, perspective compression, extrusion direction or contact shadow. No real oblique candidate has been generated. Project 11's only clearly oblique saved clean plate is Sign 6 / Photo 21 at 204×192, too small for visual acceptance. Treat perspective integration as an open P0 visual requirement; a prompt string or synthetic image is not proof.
+- **NEXT:** Obtain a high-resolution oblique clean plate tied to a real saved Cleanup version (or have the owner identify an eligible photo), then run exactly one page Generate after the cloud postcheck confirms the candidate route. Review the saved DAY/NIGHT output and reload/A→B→A behavior. If deterministic perspective alignment is needed, first capture the wall plane as explicit geometry and verify it against a real oblique result; do not report completion from prompt-only evidence.
+- Task 22 is not complete until real Playwright cloud save/reload and these visual criteria both pass.

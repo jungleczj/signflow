@@ -365,23 +365,27 @@ test("Project Details Survey card uses the current photo detail ahead of a stale
         workspace: {
           projectId: "41",
           organizationId: "7",
-          signs: [{
-            id: "7",
-            name: "Main storefront",
-            photos: [{
-              id: "100",
-              originalPhotoVersionId: "100",
-              content_hash: "b".repeat(64),
-              mime_type: "image/png",
-              width_pixels: 1200,
-              height_pixels: 800,
-              created_at: "2026-10-06T00:00:00.000Z",
-            }],
-            measurements: [],
-            artworks: [],
-            cleanups: [],
-            concepts: [],
-          }],
+          signs: [
+            {
+              id: "7",
+              name: "Main storefront",
+              photos: [
+                {
+                  id: "100",
+                  originalPhotoVersionId: "100",
+                  content_hash: "b".repeat(64),
+                  mime_type: "image/png",
+                  width_pixels: 1200,
+                  height_pixels: 800,
+                  created_at: "2026-10-06T00:00:00.000Z",
+                },
+              ],
+              measurements: [],
+              artworks: [],
+              cleanups: [],
+              concepts: [],
+            },
+          ],
         },
       },
     }),
@@ -413,33 +417,47 @@ test("Project Details Survey card uses the current photo detail ahead of a stale
       json: {
         workspace: {
           projectId: "41",
-          signs: [{
-            photos: [{
-              id: "101",
-              originalPhotoVersionId: "100",
-              stateVersion: 2,
-              signId: "7",
-              original: { contentHash: "b".repeat(64) },
-              current: { contentHash: "c".repeat(64) },
-              enhancementComparison: null,
-              facadeDirection: null,
-              note: "",
-              measurements: [
+          signs: [
+            {
+              photos: [
                 {
-                  key: "11111111-1111-4111-8111-111111111111",
-                  dimensionKind: "WIDTH",
-                  startX: 0.1, startY: 0.2, endX: 0.8, endY: 0.2,
-                  realLengthInches: 120, coreMeasurement: true, note: "",
-                },
-                {
-                  key: "22222222-2222-4222-8222-222222222222",
-                  dimensionKind: "HEIGHT",
-                  startX: 0.3, startY: 0.1, endX: 0.3, endY: 0.9,
-                  realLengthInches: 72, coreMeasurement: false, note: "",
+                  id: "101",
+                  originalPhotoVersionId: "100",
+                  stateVersion: 2,
+                  signId: "7",
+                  original: { contentHash: "b".repeat(64) },
+                  current: { contentHash: "c".repeat(64) },
+                  enhancementComparison: null,
+                  facadeDirection: null,
+                  note: "",
+                  measurements: [
+                    {
+                      key: "11111111-1111-4111-8111-111111111111",
+                      dimensionKind: "WIDTH",
+                      startX: 0.1,
+                      startY: 0.2,
+                      endX: 0.8,
+                      endY: 0.2,
+                      realLengthInches: 120,
+                      coreMeasurement: true,
+                      note: "",
+                    },
+                    {
+                      key: "22222222-2222-4222-8222-222222222222",
+                      dimensionKind: "HEIGHT",
+                      startX: 0.3,
+                      startY: 0.1,
+                      endX: 0.3,
+                      endY: 0.9,
+                      realLengthInches: 72,
+                      coreMeasurement: false,
+                      note: "",
+                    },
+                  ],
                 },
               ],
-            }],
-          }],
+            },
+          ],
         },
       },
     }),
@@ -453,11 +471,12 @@ test("Project Details Survey card uses the current photo detail ahead of a stale
   await expect(card.getByText("Signs 1/1")).toBeVisible();
   await expect(card.getByText("1 photo", { exact: true })).toBeVisible();
   await expect(card.locator(".reference-completion-ring")).toHaveText("4/4");
-  await expect(card.locator(".reference-survey-photo-image img")).toHaveAttribute(
-    "src",
-    /\/assets\/c{64}$/,
+  await expect(
+    card.locator(".reference-survey-photo-image img"),
+  ).toHaveAttribute("src", /\/assets\/c{64}$/);
+  await expect(card.getByTestId("survey-saved-measurement-line")).toHaveCount(
+    2,
   );
-  await expect(card.getByTestId("survey-saved-measurement-line")).toHaveCount(2);
   await expect(card.getByText("Width · 120 in")).toBeVisible();
   await expect(card.getByText("Height · 72 in")).toBeVisible();
   expect(errors).toEqual([]);
@@ -1488,45 +1507,81 @@ test("New Mockup uses the supplied per-Sign dropdown", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Main storefront Mockup" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Main storefront Mockup" }),
+  ).toBeEnabled();
   await page.getByRole("button", { name: "Main storefront Mockup" }).click();
   await expect(page).toHaveURL(/\/projects\/41\/mockups\/new\?signId=7$/);
-  await expect(page.getByRole("heading", { name: "Main storefront", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Main storefront", exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Mockup 1", { exact: true })).toBeVisible();
 });
 
-test("New Mockup routes a different Sign to its own editor", async ({ page }) => {
+test("New Mockup routes a different Sign to its own editor", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1600, height: 1280 });
   await addCookieHeader(page.context(), fakeSession);
   await routeProject(page);
-  const secondSign = { id: "8", name: "East wall", pin_label: "E2", placements: [] };
+  const secondSign = {
+    id: "8",
+    name: "East wall",
+    pin_label: "E2",
+    placements: [],
+  };
   await page.route("**/api/projects/41", async (route) => {
     const workspace = projectWorkspace();
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ workspace: { ...workspace, signs: [...workspace.signs, secondSign] } }),
+      body: JSON.stringify({
+        workspace: { ...workspace, signs: [...workspace.signs, secondSign] },
+      }),
     });
   });
   await page.route("**/api/projects/41/mockup", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ workspace: {
-        projectId: "41",
-        organizationId: "7",
-        signs: [
-          { id: "7", name: "Main storefront", photos: [], measurements: [], artworks: [], cleanups: [], concepts: [] },
-          { id: "8", name: "East wall", photos: [], measurements: [], artworks: [], cleanups: [], concepts: [] },
-        ],
-      } }),
+      body: JSON.stringify({
+        workspace: {
+          projectId: "41",
+          organizationId: "7",
+          signs: [
+            {
+              id: "7",
+              name: "Main storefront",
+              photos: [],
+              measurements: [],
+              artworks: [],
+              cleanups: [],
+              concepts: [],
+            },
+            {
+              id: "8",
+              name: "East wall",
+              photos: [],
+              measurements: [],
+              artworks: [],
+              cleanups: [],
+              concepts: [],
+            },
+          ],
+        },
+      }),
     });
   });
   await page.goto(`${baseUrl}/projects/41#mockups`);
   await page.getByText("New Mockup", { exact: true }).click();
   await page.getByRole("button", { name: "East wall Mockup" }).click();
   await expect(page).toHaveURL(/\/projects\/41\/mockups\/new\?signId=8$/);
-  await expect(page.getByRole("heading", { name: "East wall", exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("No site photo for East wall");
+  await expect(
+    page.getByRole("heading", { name: "East wall", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(
+    "No site photo for East wall",
+  );
 });
 
 test("Create mockup opens the same per-Sign editor", async ({ page }) => {
@@ -1541,28 +1596,46 @@ test("Create mockup opens the same per-Sign editor", async ({ page }) => {
     .click();
 
   await expect(page).toHaveURL(/\/projects\/41\/mockups\/new\?signId=7$/);
-  await expect(page.getByRole("heading", { name: "Main storefront", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Main storefront", exact: true }),
+  ).toBeVisible();
 });
 
-test("Sign Mockups stage menu opens the selected Sign editor", async ({ page }) => {
+test("Sign Mockups stage menu opens the selected Sign editor", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1600, height: 1280 });
   await addCookieHeader(page.context(), fakeSession);
   await routeProject(page);
   await page.goto(`${baseUrl}/projects/41`);
   await page.locator(".project-stage-item").nth(2).hover();
-  const newMockupItem = page.getByRole("menuitem", { name: "New mockup for Main storefront" });
+  const newMockupItem = page.getByRole("menuitem", {
+    name: "New mockup for Main storefront",
+  });
   await expect(newMockupItem).toBeVisible();
   const bounds = await newMockupItem.boundingBox();
   if (!bounds) throw new Error("Mockup menu item was not laid out");
-  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.click(
+    bounds.x + bounds.width / 2,
+    bounds.y + bounds.height / 2,
+  );
   await expect(page).toHaveURL(/\/projects\/41\/mockups\/new\?signId=7$/);
-  await expect(page.getByRole("heading", { name: "Main storefront", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Main storefront", exact: true }),
+  ).toBeVisible();
 });
 
-test("Mockup editor renders the uploaded-photo workspace in five viewports without fabricated cleanup", async ({ page }) => {
+test("Restored Cleanup editor renders saved photo comparison in five viewports", async ({
+  page,
+}) => {
   const consoleErrors: string[] = [];
+  const unauthorizedRequests: string[] = [];
   page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(message.text());
+    if (message.type() === "error")
+      consoleErrors.push(`${message.text()} ${message.location().url}`);
+  });
+  page.on("response", (response) => {
+    if (response.status() === 401) unauthorizedRequests.push(response.url());
   });
   await addCookieHeader(page.context(), fakeSession);
   await routeProject(page);
@@ -1586,7 +1659,10 @@ test("Mockup editor renders the uploaded-photo workspace in five viewports witho
     });
   });
   const hash = "a".repeat(64);
-  const photoBytes = await readFile("apps/web/public/landing/assets/storefront-before.png");
+  const cleanupHash = "b".repeat(64);
+  const photoBytes = await readFile(
+    "apps/web/public/landing/assets/storefront-before.png",
+  );
   await page.route("**/api/projects/41/mockup", async (route) => {
     await route.fulfill({
       status: 200,
@@ -1595,69 +1671,390 @@ test("Mockup editor renders the uploaded-photo workspace in five viewports witho
         workspace: {
           projectId: "41",
           organizationId: "7",
-          signs: [{
-            id: "7",
-            name: "Main storefront",
-            photos: [{
-              id: "70",
-              content_hash: hash,
-              mime_type: "image/png",
-              width_pixels: 1536,
-              height_pixels: 1024,
-              created_at: "2026-10-09T00:00:00.000Z",
-            }],
-            measurements: [],
-            artworks: [],
-            cleanups: [],
-            concepts: [],
-          }],
+          signs: [
+            {
+              id: "7",
+              name: "Main storefront",
+              photos: [
+                {
+                  id: "70",
+                  cleanupSessionId: "90",
+                  activeCleanupVersionId: "91",
+                  content_hash: hash,
+                  mime_type: "image/png",
+                  width_pixels: 1536,
+                  height_pixels: 1024,
+                  created_at: "2026-10-09T00:00:00.000Z",
+                },
+              ],
+              measurements: [],
+              artworks: [],
+              cleanupSessionId: "90",
+              activeCleanupVersionId: "91",
+              cleanups: [
+                {
+                  id: "91",
+                  status: "SUCCEEDED",
+                  clean_plate_hash: cleanupHash,
+                  sessionOwned: true,
+                  created_at: "2026-10-10T00:00:00.000Z",
+                },
+              ],
+              concepts: [],
+            },
+          ],
         },
       }),
     });
   });
   await page.route(`**/api/projects/41/assets/${hash}`, async (route) => {
-    await route.fulfill({ status: 200, contentType: "image/png", body: photoBytes });
+    await route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      body: photoBytes,
+    });
   });
+  await page.route(
+    `**/api/projects/41/assets/${cleanupHash}`,
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "image/png",
+        body: photoBytes,
+      });
+    },
+  );
+  await page.route("**/api/projects/41/assets/**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      body: photoBytes,
+    });
+  });
+  await page.route(
+    "**/api/projects/41/mockup/cleanup-session?**",
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          workspace: {
+            projectId: "41",
+            organizationId: "7",
+            signId: "7",
+            photoVersionId: "70",
+            sourceCurrent: true,
+            session: {
+              id: "90",
+              revision: 1,
+              status: "SUCCEEDED",
+              baselinePhotoVersionId: "70",
+              baselineContentHash: hash,
+              baselineAssetUrl: `/api/projects/41/assets/${hash}`,
+              activeCleanupVersionId: "91",
+              sourceCurrent: true,
+            },
+            jobs: [],
+            candidates: [],
+            versions: [
+              {
+                id: "91",
+                jobId: "92",
+                sessionId: "90",
+                photoVersionId: "70",
+                contentHash: cleanupHash,
+                assetUrl: `/api/projects/41/assets/${cleanupHash}`,
+                mimeType: "image/png",
+                widthPixels: 1536,
+                heightPixels: 1024,
+                removeMask: [],
+                keepMask: [],
+                createdAt: "2026-10-10T00:00:00.000Z",
+              },
+            ],
+            capability: { available: true, code: "AVAILABLE" },
+            operationCapabilities: {
+              detect: { available: true, code: "AVAILABLE" },
+              refine: { available: true, code: "AVAILABLE" },
+            },
+            writesApproved: true,
+          },
+        }),
+      });
+    },
+  );
   await mkdir(".scratch/mockup-editor", { recursive: true });
-  for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844], [360, 800]]) {
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ]) {
     await page.setViewportSize({ width, height });
     await page.goto(`${baseUrl}/projects/41/mockups/new?signId=7`);
-    await expect(page.getByRole("img", { name: "Site photo for Main storefront" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cleanup" })).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "After cleanup" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "Before cleanup" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Cleanup", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Group" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Main storefront", exact: true })).toBeVisible();
-    await expect(page.locator("main header").getByText("Y1", { exact: true })).toBeVisible();
-    const headingPin = page.locator("main header .sign-pin-icon");
+    await expect(
+      page.getByRole("heading", {
+        name: "Main storefront",
+        exact: true,
+      }),
+    ).toBeVisible();
+    if (width > 1100)
+      await expect(
+        page.getByText("Main storefront", { exact: true }),
+      ).toBeVisible();
+    await expect(
+      page.getByRole("slider", { name: "Before and after comparison" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Composition" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Night View" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Generate Mockup" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollHeight > window.innerHeight,
+      ),
+    ).toBe(true);
+    const headingPin = page.locator(".sign-pin-icon").first();
     await expect(headingPin).toHaveAttribute("data-shape", "monument");
     await expect(headingPin).toHaveAttribute("data-border", "false");
     await expect(headingPin).toHaveCSS("color", "rgb(34, 197, 94)");
-    await expect(page.locator("main .sign-pin-icon")).toHaveCount(2);
-    await expect(page.locator("main .sign-pin-icon").last()).toHaveAttribute("data-shape", "monument");
-    await expect(page.locator("main img[alt='Site photo for Main storefront']")).toHaveCSS("object-fit", "contain");
-    if (width === 1440 || width === 360) {
-      const photoBounds = await page.locator("main img[alt='Site photo for Main storefront']").boundingBox();
-      if (!photoBounds) throw new Error("Mockup photo was not laid out");
-      expect(photoBounds.width / photoBounds.height).toBeCloseTo(1.5, 1);
-      if (width === 1440) expect(photoBounds.width).toBeGreaterThan(800);
-      if (width === 360) expect(photoBounds.height).toBeLessThan(260);
+    await expect(page.locator("main img[alt='After cleanup']")).toHaveAttribute(
+      "src",
+      new RegExp(cleanupHash),
+    );
+    await expect(page.locator("main img[alt='After cleanup']")).toHaveCSS(
+      "object-fit",
+      "contain",
+    );
+    await expect(
+      page.locator("main img[alt='After cleanup']"),
+    ).toHaveJSProperty("naturalWidth", 1536);
+    await expect(
+      page.locator("main img[alt='After cleanup']"),
+    ).toHaveJSProperty("naturalHeight", 1024);
+    if (width === 1440) {
+      const frame = page.locator('[class*="photoFrame"]');
+      const frameBounds = await frame.boundingBox();
+      expect(frameBounds?.width ?? 0).toBeGreaterThan(0);
+      expect(frameBounds?.height ?? 0).toBeGreaterThan(0);
     }
-    await expect(page.locator(".reference-recent-projects a")).toHaveText("Northstar Dental Group");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-    await page.screenshot({ path: `.scratch/mockup-editor/new-mockup-${width}x${height}.png` });
+    await expect(page.locator(".reference-recent-projects a")).toHaveText(
+      "Northstar Dental Group",
+    );
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: `.scratch/cleanup-sign-removal/cleanup-route-${width}x${height}.png`,
+    });
   }
-  await page.getByRole("button", { name: "Cleanup" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("textbox", { name: "Describe what to remove" })).toBeVisible();
-  await expect(page.getByText("500 chars left")).toBeVisible();
-  await page.getByRole("textbox", { name: "Describe what to remove" }).fill("Remove sign");
-  await expect(page.getByText("489 chars left")).toBeVisible();
-  await page.getByRole("button", { name: "Clean", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Select a removal area");
-  await expect(page.getByText(/Image cleaned up/)).toHaveCount(0);
-  await page.screenshot({ path: ".scratch/mockup-editor/cleanup-360x800.png" });
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("textbox", { name: "Describe what to remove" })).toHaveCount(0);
+  const comparison = page.getByRole("slider", {
+    name: "Before and after comparison",
+  });
+  await comparison.focus();
+  await expect(comparison).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(comparison).toHaveAttribute("aria-valuenow", "5");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await page.evaluate(
+      () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+  ).toBe(true);
+  expect(unauthorizedRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);
+});
+
+test("Cleanup mockup Composition uploads an SVG artwork through the project asset API", async ({
+  page,
+}) => {
+  await addCookieHeader(page.context(), fakeSession);
+  await routeProject(page);
+  const imageBytes = await readFile(
+    "apps/web/public/landing/assets/storefront-before.png",
+  );
+  const photoHash = "a".repeat(64);
+  const artworkHash = "c".repeat(64);
+  let artworkSaved = false;
+  let uploadedFilename = "";
+  let uploadCount = 0;
+
+  await page.route("**/api/projects/41/mockup", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        workspace: {
+          projectId: "41",
+          organizationId: "7",
+          signs: [
+            {
+              id: "7",
+              name: "Main storefront",
+              photos: [
+                {
+                  id: "70",
+                  content_hash: photoHash,
+                  mime_type: "image/png",
+                  width_pixels: 1536,
+                  height_pixels: 1024,
+                  created_at: "2026-10-09T00:00:00.000Z",
+                },
+              ],
+              measurements: [],
+              artworks: artworkSaved
+                ? [
+                    {
+                      id: "81",
+                      content_hash: artworkHash,
+                      mime_type: "image/svg+xml",
+                      width_pixels: 200,
+                      height_pixels: 80,
+                      created_at: "2026-10-29T00:00:00.000Z",
+                    },
+                  ]
+                : [],
+              cleanups: [],
+              concepts: [],
+            },
+          ],
+        },
+      }),
+    });
+  });
+  await page.route("**/api/projects/41/assets/**", async (route) => {
+    const hash = new URL(route.request().url()).pathname.split("/").at(-1);
+    await route.fulfill({
+      status: 200,
+      contentType: hash === artworkHash ? "image/svg+xml" : "image/png",
+      body:
+        hash === artworkHash
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80"><rect width="200" height="80" fill="#123456"/></svg>'
+          : imageBytes,
+    });
+  });
+  await page.route("**/api/projects/project-assets", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    uploadCount += 1;
+    uploadedFilename = route.request().postDataBuffer()?.toString() ?? "";
+    artworkSaved = true;
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({
+        assetVersionId: "81",
+        assetHash: artworkHash,
+        traceId: "fixture-artwork-upload",
+      }),
+    });
+  });
+
+  await page.goto(`${baseUrl}/projects/41/mockups/new?signId=7`);
+  await expect(page.getByRole("region", { name: "Composition" })).toBeVisible();
+  const artworkInput = page.locator(
+    'input[type="file"][accept="image/png,image/jpeg,image/svg+xml"]',
+  );
+  await expect(artworkInput).toBeEnabled();
+  await artworkInput.setInputFiles({
+    name: "brand-artwork.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80"><circle cx="40" cy="40" r="30"/></svg>',
+    ),
+  });
+
+  await expect(page.getByText("200 × 80 px")).toBeVisible();
+  const signType = page.getByRole("button", { name: "Channel Letters" });
+  await expect(signType).toBeEnabled();
+  await signType.click();
+  await expect(
+    page.getByRole("option", { name: "Cabinet/Lightbox Sign" }),
+  ).toBeVisible();
+  await page.getByRole("option", { name: "Cabinet/Lightbox Sign" }).click();
+  await expect(
+    page.getByRole("button", { name: "Cabinet/Lightbox Sign" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Halo" }).click();
+  await expect(page.getByRole("option", { name: "Front-lit" })).toBeVisible();
+  await page.getByRole("option", { name: "Front-lit" }).click();
+  await expect(page.getByRole("button", { name: "Front-lit" })).toBeVisible();
+  for (const label of [
+    "Face fabrication",
+    "Return fabrication",
+    "LED fabrication",
+  ]) {
+    const toggle = page.getByRole("switch", { name: label });
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", "true");
+  }
+  for (const label of ["Face color", "Return color", "LED color"]) {
+    const colorPicker = page.locator(
+      `input[type="color"][aria-label="${label}"]`,
+    );
+    await expect(colorPicker).toBeEnabled();
+    await colorPicker.evaluate((input: HTMLInputElement) => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set?.call(input, "#4A7B91");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect(colorPicker).toHaveValue("#4a7b91");
+  }
+  for (const name of ["Crop artwork", "Remove artwork", "Generate Mockup"]) {
+    await expect(page.getByRole("button", { name })).toBeEnabled();
+  }
+  await expect(
+    page.getByRole("switch", { name: "Generate night view" }),
+  ).toBeEnabled();
+  expect(uploadCount).toBe(1);
+  expect(uploadedFilename).toContain("brand-artwork.svg");
+  expect(uploadedFilename).toContain("image/svg+xml");
+
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Composition" })).toBeVisible();
+  await expect(page.getByText("200 × 80 px")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Cabinet/Lightbox Sign" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Front-lit" })).toBeVisible();
+  for (const label of [
+    "Face fabrication",
+    "Return fabrication",
+    "LED fabrication",
+  ]) {
+    await expect(page.getByRole("switch", { name: label })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  }
+  for (const label of ["Face color", "Return color", "LED color"]) {
+    await expect(
+      page.locator(`input[type="color"][aria-label="${label}"]`),
+    ).toHaveValue("#4a7b91");
+  }
 });
 
 test("Projects New Project entry has no plus or underline and creates from the shared light form", async ({

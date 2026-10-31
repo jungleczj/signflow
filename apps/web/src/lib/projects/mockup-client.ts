@@ -39,8 +39,7 @@ export async function loadMockupWorkspace(
       imageCleanup: body.capabilities?.imageCleanup ?? null,
     };
   } catch (error) {
-    if (deadline.signal.aborted)
-      throw new Error("MOCKUP_WORKSPACE_TIMEOUT");
+    if (deadline.signal.aborted) throw new Error("MOCKUP_WORKSPACE_TIMEOUT");
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -54,7 +53,7 @@ export async function uploadProjectAsset(
     kind: "PHOTO" | "ARTWORK";
     file: File;
   }>,
-): Promise<void> {
+): Promise<string> {
   const form = new FormData();
   form.set("projectId", input.projectId);
   form.set("signId", input.signId);
@@ -70,6 +69,10 @@ export async function uploadProjectAsset(
   });
   if (!response.ok)
     throw await responseError(response, "PROJECT_ASSET_UPLOAD_FAILED");
+  const body = (await response.json()) as { assetVersionId?: unknown };
+  if (typeof body.assetVersionId !== "string" || !body.assetVersionId)
+    throw new Error("PROJECT_ASSET_UPLOAD_RESPONSE_INVALID");
+  return body.assetVersionId;
 }
 
 export async function submitMockupCommand(

@@ -32,6 +32,10 @@ export function projectStageHref(projectId: string, stage: ProjectStageKey): str
   return `/projects/${encodeURIComponent(projectId)}?stage=${stage}`;
 }
 
+export function projectMockupsOverviewHref(projectId: string): string {
+  return `${projectStageHref(projectId, "details")}#mockups`;
+}
+
 export type ProjectWorkspaceView = Readonly<{
   project: Readonly<{
     id: string;

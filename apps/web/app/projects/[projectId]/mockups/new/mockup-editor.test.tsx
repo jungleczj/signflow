@@ -4,9 +4,11 @@ import { expect, it } from "vitest";
 
 import {
   MockupNightViewCard,
+  MockupDayNightToggle,
   MockupCompositionPanel,
   MockupEditor,
   gridLabel,
+  savedMockupImageUrl,
 } from "./mockup-editor";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -33,8 +35,12 @@ it("keeps the grid badge fixed regardless of the selected display unit", () => {
 it("renders the Stitch composition structure without inventing artwork", () => {
   const html = renderToStaticMarkup(
     React.createElement(MockupCompositionPanel, {
+      projectId: "11",
       signName: "Sign 5",
       artworks: [],
+      busy: false,
+      uploadError: null,
+      onUpload: async () => null,
     }),
   );
 
@@ -42,6 +48,9 @@ it("renders the Stitch composition structure without inventing artwork", () => {
   expect(html).toContain("Artwork");
   expect(html).toContain("Add artwork or text to start building your sign");
   expect(html).toContain("Upload Artwork");
+  expect(html).toContain('type="file"');
+  expect(html).toContain('accept="image/png,image/jpeg,image/svg+xml"');
+  expect(html).not.toContain('type="file" disabled=""');
   expect(html).toContain("From Library");
   expect(html).toContain("Add Text");
   expect(html).toContain("Text Lines");
@@ -58,10 +67,55 @@ it("renders Night View as its own card outside Composition", () => {
   expect(html).toContain("Also generate an illuminated night version");
 });
 
+it("uses the saved NIGHT image when selected and falls back to the saved DAY image", () => {
+  const job = {
+    id: "31",
+    status: "SUCCEEDED" as const,
+    cleanupVersionId: "14",
+    dayUrl: "/saved/day.png",
+    nightUrl: "/saved/night.png",
+    errorCode: null,
+  };
+
+  expect(savedMockupImageUrl(job, "14", true)).toBe("/saved/night.png");
+  expect(savedMockupImageUrl(job, "14", false)).toBe("/saved/day.png");
+  expect(savedMockupImageUrl({ ...job, nightUrl: null }, "14", true)).toBe(
+    "/saved/day.png",
+  );
+  expect(savedMockupImageUrl(job, "13", true)).toBeNull();
+
+  const card = renderToStaticMarkup(
+    React.createElement(MockupNightViewCard, {
+      projectId: "11",
+      nightView: true,
+      onNightViewChange: () => {},
+    }),
+  );
+  expect(card).toContain('aria-checked="true"');
+});
+
+it("provides a Day/Night preview switch and disables Night without a saved night image", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(MockupDayNightToggle, {
+      mode: "DAY",
+      nightAvailable: false,
+      onChange: () => {},
+    }),
+  );
+
+  expect(html).toContain('role="group" aria-label="Mockup preview mode"');
+  expect(html).toMatch(/aria-pressed="true"[^>]*>Day<\/button>/);
+  expect(html).toMatch(/aria-pressed="false" disabled="">Night<\/button>/);
+});
+
 it("renders saved artwork and fabrication sections from project data", () => {
   const html = renderToStaticMarkup(
     React.createElement(MockupCompositionPanel, {
+      projectId: "11",
       signName: "Sign 5",
+      busy: false,
+      uploadError: null,
+      onUpload: async () => null,
       artworks: [
         {
           id: "artwork-1",
@@ -77,7 +131,10 @@ it("renders saved artwork and fabrication sections from project data", () => {
   );
 
   expect(html).toContain("Fabrication");
-  expect(html).toContain("Lighting not set");
+  expect(html).toContain('aria-label="LED fabrication"');
+  expect(html).toContain('aria-label="Return color"');
+  expect(html).toContain('type="color" value="#000000"');
+  expect(html).toContain('type="color"');
   expect(html).toContain("320 × 180 px");
   expect(html).not.toContain("xfinity");
 });

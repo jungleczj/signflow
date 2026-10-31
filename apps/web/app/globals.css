@@ -284,6 +284,18 @@ select:focus-visible {
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
 }
+.topbar-custom {
+  box-sizing: border-box;
+  height: 64px;
+  padding: 0;
+  background: #fff;
+  backdrop-filter: none;
+  border-bottom-color: #e2e8f0;
+}
+.project-reference-shell .topbar.topbar-custom {
+  height: 64px;
+  padding: 0;
+}
 .icon-button {
   width: 34px;
   height: 34px;

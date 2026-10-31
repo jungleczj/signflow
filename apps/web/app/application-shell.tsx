@@ -48,6 +48,7 @@ export function ApplicationShell({
   signInNext,
   variant = "default",
   forceLight = false,
+  topbarContent,
   children,
 }: Readonly<{
   active: ApplicationSection;
@@ -60,6 +61,7 @@ export function ApplicationShell({
   signInNext: string;
   variant?: "default" | "project-reference";
   forceLight?: boolean;
+  topbarContent?: ReactNode;
   children: ReactNode;
 }>) {
   const account = applicationAccountPresentation(
@@ -155,18 +157,22 @@ export function ApplicationShell({
       </aside>
 
       <div className="app-column">
-        <header className="topbar">
-          <div className="breadcrumb">
-            {breadcrumb.map((item, index) => (
-              <span key={`${item}-${index}`}>
-                {index > 0 ? <span aria-hidden="true"> / </span> : null}
-                {index === breadcrumb.length - 1 ? <strong>{item}</strong> : item}
-              </span>
-            ))}
-          </div>
-          <div className="topbar-actions">
-            {variant === "project-reference" ? null : <ThemeControl />}
-          </div>
+        <header className={`topbar${topbarContent ? " topbar-custom" : ""}`}>
+          {topbarContent ?? (
+            <>
+              <div className="breadcrumb">
+                {breadcrumb.map((item, index) => (
+                  <span key={`${item}-${index}`}>
+                    {index > 0 ? <span aria-hidden="true"> / </span> : null}
+                    {index === breadcrumb.length - 1 ? <strong>{item}</strong> : item}
+                  </span>
+                ))}
+              </div>
+              <div className="topbar-actions">
+                {variant === "project-reference" ? null : <ThemeControl />}
+              </div>
+            </>
+          )}
         </header>
         {children}
       </div>

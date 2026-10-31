@@ -13,6 +13,7 @@ import {
   uploadRenderAsset,
 } from "../../../src/lib/projects/mockup-client";
 import type {
+  MockupAsset,
   MockupSign,
   MockupWorkspace,
 } from "../../../src/lib/projects/mockup-read-model";
@@ -33,6 +34,7 @@ import {
   type SurveyChecklistState,
 } from "./survey-checklist-state";
 import type { SignAppearance } from "../sign-map-editor";
+import { ProjectMockupComposition } from "./project-mockup-composition";
 import {
   currentConcepts,
   currentFieldCalibratedMeasurement,
@@ -130,23 +132,33 @@ export function ProjectMockupWorkspace(props: Props) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  useEffect(() => subscribeProjectArtifactChanges(projectId, () => { void refresh(); }), [projectId, refresh]);
+  useEffect(
+    () =>
+      subscribeProjectArtifactChanges(projectId, () => {
+        void refresh();
+      }),
+    [projectId, refresh],
+  );
   const sign =
     workspace?.signs.find((entry) => entry.id === activeSignId) ??
     workspace?.signs[0] ??
     null;
+  const projectArtworks =
+    workspace?.signs.flatMap((entry) => entry.artworks) ?? [];
 
-  async function execute(operation: () => Promise<void>) {
+  async function execute<T>(operation: () => Promise<T>): Promise<T | null> {
     setState("SAVING");
     setError(null);
     try {
-      await operation();
+      const result = await operation();
       await refresh();
+      return result;
     } catch (reason) {
       setState("READY");
       setError(
         reason instanceof Error ? reason.message : "MOCKUP_OPERATION_FAILED",
       );
+      return null;
     }
   }
 
@@ -353,6 +365,7 @@ export function ProjectMockupWorkspace(props: Props) {
         <MockupAssets
           projectId={props.projectId}
           sign={sign}
+          artworks={projectArtworks}
           busy={state === "SAVING"}
           error={error}
           execute={execute}
@@ -382,7 +395,7 @@ function SurveyAssets({
   draft: ProjectStageDraft;
   busy: boolean;
   error: string | null;
-  execute: (operation: () => Promise<void>) => Promise<void>;
+  execute: <T>(operation: () => Promise<T>) => Promise<T | null>;
   onDraftAction: (action: ProjectDraftAction) => void;
   onStageChange: (stage: ProjectStageKey) => void;
 }>) {
@@ -636,6 +649,7 @@ function SurveyAssets({
 function MockupAssets({
   projectId,
   sign,
+  artworks,
   busy,
   error,
   execute,
@@ -645,16 +659,29 @@ function MockupAssets({
 }: Readonly<{
   projectId: string;
   sign: MockupSign;
+  artworks: readonly MockupAsset[];
   busy: boolean;
   error: string | null;
-  execute: (operation: () => Promise<void>) => Promise<void>;
+  execute: <T>(operation: () => Promise<T>) => Promise<T | null>;
   onStageChange: (stage: ProjectStageKey) => void;
   onProjectRefresh: () => void;
   currentSurveyEvidence?: CurrentMockupEvidence;
 }>) {
   const photo = sign.photos[0] ?? null;
   const artwork = sign.artworks[0] ?? null;
-  const cleanup = currentCleanupBackground(sign);
+  const cleanup = photo
+    ? currentCleanupBackground({
+        cleanupSessionId:
+          photo.cleanupSessionId !== undefined
+            ? photo.cleanupSessionId
+            : sign.cleanupSessionId,
+        activeCleanupVersionId:
+          photo.activeCleanupVersionId !== undefined
+            ? photo.activeCleanupVersionId
+            : sign.activeCleanupVersionId,
+        cleanups: sign.cleanups,
+      })
+    : null;
   const displayPhotoUrl = cleanup?.assetUrl ?? photo?.assetUrl ?? null;
   const measurement = photo
     ? currentFieldCalibratedMeasurement(sign, photo.id, currentSurveyEvidence)
@@ -666,7 +693,19 @@ function MockupAssets({
   const [widthInches, setWidthInches] = useState(72);
   const [raceway, setRaceway] = useState(false);
   const [faceColor, setFaceColor] = useState("#F4F0E6");
+  const [nightView, setNightView] = useState(true);
   const latestConcept = currentConcepts(sign, currentSurveyEvidence)[0] ?? null;
+  const latestConceptFaceColor = latestConcept?.spec.faceColor;
+  const latestConceptRaceway = latestConcept?.spec.raceway;
+  useEffect(() => {
+    if (
+      latestConceptFaceColor === undefined ||
+      latestConceptRaceway === undefined
+    )
+      return;
+    setFaceColor(latestConceptFaceColor);
+    setRaceway(latestConceptRaceway);
+  }, [latestConceptFaceColor, latestConceptRaceway]);
   const pricingReadyConceptIds = new Set(
     currentPricingReadyConcepts(sign, currentSurveyEvidence).map(
       (concept) => concept.id,
@@ -737,7 +776,10 @@ function MockupAssets({
       bloom: concept.adjustments.bloom,
       widthInches: concept.placement.widthInches,
     };
-    for (const kind of renderKindsForAccuracy(concept.accuracy)) {
+    const renderKinds = renderKindsForAccuracy(concept.accuracy).filter(
+      (kind) => nightView || kind !== "NIGHT",
+    );
+    for (const kind of renderKinds) {
       const blob = await renderMockup(scene, kind);
       await uploadRenderAsset({
         projectId,
@@ -750,288 +792,272 @@ function MockupAssets({
     }
   }
 
-  async function generate() {
-    if (!photo || !artwork) return;
-    await execute(async () => {
-      const conceptId = await submitMockupCommand({
-        projectId,
-        signId: sign.id,
-        command: "CREATE_CONCEPT",
-        payload: {
-          photoVersionId: photo.id,
-          artworkVersionId: artwork.id,
-          measurementVersionId: measurement?.id ?? null,
-          cleanupVersionId: cleanup?.id ?? null,
-          anchorX,
-          anchorY,
-          widthRatio,
-          widthInches: measurement ? widthInches : null,
-          rotationDegrees: rotation,
-          raceway,
-          faceColor,
-          brightness: 1,
-          shadow: 0.45,
-          bloom: 0.6,
-        },
-      });
-      await renderPersistedConcept(conceptId);
-    });
-  }
-
   return (
-    <div className="mockup-two-column">
-      <article className="project-card asset-stage-card">
-        <div className="project-card-heading">
-          <div>
-            <h2>1. Placement</h2>
-            <p>
-              Artwork geometry stays deterministic; AI never redraws the Logo.
-            </p>
-          </div>
-          <UploadButton
-            label="Upload artwork"
-            accept="image/png,image/jpeg,image/svg+xml"
-            disabled={busy}
-            onFile={(file) =>
-              execute(() =>
-                uploadProjectAsset({
-                  projectId,
-                  signId: sign.id,
-                  kind: "ARTWORK",
-                  file,
-                }),
-              )
-            }
-          />
-        </div>
-        {photo && displayPhotoUrl ? (
-          <div
-            className="asset-photo-frame placement-frame"
-            style={{
-              aspectRatio: `${photo.widthPixels ?? 4} / ${photo.heightPixels ?? 3}`,
-              minHeight: 0,
-            }}
-            role="application"
-            tabIndex={artwork ? 0 : -1}
-            aria-label="Artwork placement canvas. Drag or use arrow keys to position the artwork."
-            onPointerDown={(event) => {
-              if (!artwork) return;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              moveArtwork(event);
-            }}
-            onPointerMove={(event) => {
-              if (
-                artwork &&
-                event.currentTarget.hasPointerCapture(event.pointerId)
-              )
-                moveArtwork(event);
-            }}
-            onPointerUp={(event) => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId))
-                event.currentTarget.releasePointerCapture(event.pointerId);
-            }}
-            onKeyDown={moveArtworkWithKeyboard}
-          >
-            <Image
-              unoptimized
-              fill
-              sizes="(max-width: 1023px) 100vw, 65vw"
-              src={displayPhotoUrl}
-              alt={cleanup ? "Cleaned storefront" : "Surveyed storefront"}
+    <>
+      <div className="mockup-two-column">
+        <article className="project-card asset-stage-card">
+          <div className="project-card-heading">
+            <div>
+              <h2>1. Placement</h2>
+              <p>
+                Artwork geometry stays deterministic; AI never redraws the Logo.
+              </p>
+            </div>
+            <UploadButton
+              label="Upload artwork"
+              accept="image/png,image/jpeg,image/svg+xml"
+              disabled={busy}
+              onFile={async (file) => {
+                await execute(() =>
+                  uploadProjectAsset({
+                    projectId,
+                    signId: sign.id,
+                    kind: "ARTWORK",
+                    file,
+                  }),
+                );
+              }}
             />
-            {artwork ? (
+          </div>
+          {photo && displayPhotoUrl ? (
+            <div
+              className="asset-photo-frame placement-frame"
+              style={{
+                aspectRatio: `${photo.widthPixels ?? 4} / ${photo.heightPixels ?? 3}`,
+                minHeight: 0,
+              }}
+              role="application"
+              tabIndex={artwork && cleanup ? 0 : -1}
+              aria-label={
+                artwork && cleanup
+                  ? "Artwork placement canvas. Drag or use arrow keys to position the artwork."
+                  : "Storefront photo preview"
+              }
+              onPointerDown={(event) => {
+                if (!artwork || !cleanup) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                moveArtwork(event);
+              }}
+              onPointerMove={(event) => {
+                if (
+                  artwork &&
+                  cleanup &&
+                  event.currentTarget.hasPointerCapture(event.pointerId)
+                )
+                  moveArtwork(event);
+              }}
+              onPointerUp={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+              }}
+              onKeyDown={moveArtworkWithKeyboard}
+            >
               <Image
                 unoptimized
-                className="placed-artwork"
-                src={artwork.assetUrl}
-                alt="Customer artwork placement"
-                width={artwork.widthPixels ?? 1000}
-                height={artwork.heightPixels ?? 400}
-                style={{
-                  left: `${anchorX * 100}%`,
-                  top: `${anchorY * 100}%`,
-                  width: `${widthRatio * 100}%`,
-                  height: "auto",
-                  transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
-                  filter: `drop-shadow(0 ${Math.max(2, widthRatio * 18)}px ${Math.max(3, widthRatio * 28)}px rgb(0 0 0 / 45%))`,
-                }}
+                fill
+                sizes="(max-width: 1023px) 100vw, 65vw"
+                src={displayPhotoUrl}
+                alt={cleanup ? "Cleaned storefront" : "Surveyed storefront"}
               />
-            ) : null}
-          </div>
-        ) : (
-          <EmptyAsset text="Return to Survey and upload a real storefront photo first." />
-        )}
-        {!artwork ? (
-          <EmptyAsset text="Upload the customer's real Logo or artwork. No placeholder is used." />
-        ) : null}
-        {!photo ? (
-          <div className="stage-form-actions padded">
-            <button
-              className="button secondary"
-              type="button"
-              onClick={() => onStageChange("survey")}
-            >
-              Complete Survey
-            </button>
-          </div>
-        ) : null}
-      </article>
-      <div className="mockup-control-stack">
-        <article className="project-card">
-          <div className="project-card-heading">
-            <div>
-              <h2>AI storefront cleanup</h2>
-              <p>Review the removal area, background repair and Original in the Cleanup editor.</p>
-            </div>
-          </div>
-          <div className="mockup-controls">
-            <p
-              className={`accuracy-badge ${cleanup ? "success" : "warning"}`}
-            >
-              {cleanup
-                ? `Clean plate v${cleanup.id} is in use`
-                : "Original photo is in use. Open the editor to check Cleanup availability."}
-            </p>
-            <Link
-              className="button secondary"
-              href={`/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(sign.id)}`}
-            >
-              {cleanup ? "Review Cleanup / Original" : "Open Cleanup editor"}
-            </Link>
-          </div>
-        </article>
-        <article className="project-card">
-          <div className="project-card-heading">
-            <div>
-              <h2>2. Sign specification</h2>
-              <p>Drag the Logo on the photo, then fine-tune its dimensions.</p>
-            </div>
-          </div>
-          <div className="mockup-controls">
-            <Range
-              label="Horizontal position"
-              value={anchorX}
-              min={0.1}
-              max={0.9}
-              step={0.01}
-              onChange={setAnchorX}
-            />
-            <Range
-              label="Vertical position"
-              value={anchorY}
-              min={0.1}
-              max={0.9}
-              step={0.01}
-              onChange={setAnchorY}
-            />
-            <Range
-              label="Artwork width"
-              value={widthRatio}
-              min={0.1}
-              max={0.8}
-              step={0.01}
-              onChange={setWidthRatio}
-            />
-            <Range
-              label="Rotation"
-              value={rotation}
-              min={-15}
-              max={15}
-              step={0.5}
-              onChange={setRotation}
-            />
-            {measurement ? (
-              <label>
-                Exact width (in)
-                <input
-                  type="number"
-                  min="0.1"
-                  step="0.1"
-                  value={widthInches}
-                  onChange={(event) =>
-                    setWidthInches(Number(event.target.value))
-                  }
+              {artwork && cleanup ? (
+                <Image
+                  unoptimized
+                  className="placed-artwork"
+                  src={artwork.assetUrl}
+                  alt="Customer artwork placement"
+                  width={artwork.widthPixels ?? 1000}
+                  height={artwork.heightPixels ?? 400}
+                  style={{
+                    left: `${anchorX * 100}%`,
+                    top: `${anchorY * 100}%`,
+                    width: `${widthRatio * 100}%`,
+                    height: "auto",
+                    transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
+                    filter: `drop-shadow(0 ${Math.max(2, widthRatio * 18)}px ${Math.max(3, widthRatio * 28)}px rgb(0 0 0 / 45%))`,
+                  }}
                 />
-              </label>
-            ) : (
-              <p className="accuracy-badge warning">
-                VISUAL_ONLY · no exact size or firm quote
-              </p>
-            )}
-            <label>
-              Face color
-              <input
-                type="color"
-                value={faceColor}
-                onChange={(event) =>
-                  setFaceColor(event.target.value.toUpperCase())
-                }
-              />
-            </label>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={raceway}
-                onChange={(event) => setRaceway(event.target.checked)}
-              />{" "}
-              Raceway
-            </label>
-            <button
-              className="button primary"
-              type="button"
-              disabled={busy || !photo || !artwork}
-              onClick={() => void generate()}
-            >
-              {busy ? "Rendering…" : "Generate day / night review"}
-            </button>
-          </div>
+              ) : null}
+            </div>
+          ) : (
+            <EmptyAsset text="Return to Survey and upload a real storefront photo first." />
+          )}
+          {!artwork ? (
+            <EmptyAsset text="Upload the customer's real Logo or artwork. No placeholder is used." />
+          ) : null}
+          {!photo ? (
+            <div className="stage-form-actions padded">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => onStageChange("survey")}
+              >
+                Complete Survey
+              </button>
+            </div>
+          ) : null}
         </article>
-        {latestConcept ? (
-          <ConceptResults
-            concept={latestConcept}
-            pricingReady={pricingReadyConceptIds.has(latestConcept.id)}
-            assets={renderAssets}
-            busy={busy}
-            onRefine={() =>
-              execute(async () => {
-                const refinedId = await submitMockupCommand({
-                  projectId,
-                  signId: sign.id,
-                  command: "REFINE_CONCEPT",
-                  payload: {
-                    sourceConceptVersionId: latestConcept.id,
-                    brightness: 1.1,
-                    shadow: 0.5,
-                    bloom: 0.8,
-                  },
-                });
-                await renderPersistedConcept(refinedId);
-              })
-            }
-            onAccept={() =>
-              execute(async () => {
-                await submitMockupCommand({
-                  projectId,
-                  signId: sign.id,
-                  command: "ACCEPT_CONCEPT",
-                  payload: {
-                    conceptVersionId: latestConcept.id,
-                    note: "Accepted from Project Mockup results",
-                  },
-                });
-                onProjectRefresh();
-              })
-            }
-            onPrice={() => onStageChange("proposal")}
-          />
-        ) : null}
-        {error ? (
-          <p className="form-message error" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <div className="mockup-control-stack">
+          <article className="project-card">
+            <div className="project-card-heading">
+              <div>
+                <h2>AI storefront cleanup</h2>
+                <p>
+                  Review the removal area, background repair and Original in the
+                  Cleanup editor.
+                </p>
+              </div>
+            </div>
+            <div className="mockup-controls">
+              <p
+                className={`accuracy-badge ${cleanup ? "success" : "warning"}`}
+              >
+                {cleanup
+                  ? `Clean plate v${cleanup.id} is in use`
+                  : "Original photo is in use. Open the editor to check Cleanup availability."}
+              </p>
+              <Link
+                className="button secondary"
+                href={`/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(sign.id)}`}
+              >
+                {cleanup ? "Review Cleanup / Original" : "Open Cleanup editor"}
+              </Link>
+            </div>
+          </article>
+          <article className="project-card">
+            <div className="project-card-heading">
+              <div>
+                <h2>2. Sign specification</h2>
+                <p>
+                  Drag the Logo on the photo, then fine-tune its dimensions.
+                </p>
+              </div>
+            </div>
+            <div className="mockup-controls">
+              <Range
+                label="Horizontal position"
+                value={anchorX}
+                min={0.1}
+                max={0.9}
+                step={0.01}
+                onChange={setAnchorX}
+              />
+              <Range
+                label="Vertical position"
+                value={anchorY}
+                min={0.1}
+                max={0.9}
+                step={0.01}
+                onChange={setAnchorY}
+              />
+              <Range
+                label="Artwork width"
+                value={widthRatio}
+                min={0.1}
+                max={0.8}
+                step={0.01}
+                onChange={setWidthRatio}
+              />
+              <Range
+                label="Rotation"
+                value={rotation}
+                min={-15}
+                max={15}
+                step={0.5}
+                onChange={setRotation}
+              />
+              {measurement ? (
+                <label>
+                  Exact width (in)
+                  <input
+                    type="number"
+                    min="0.1"
+                    step="0.1"
+                    value={widthInches}
+                    onChange={(event) =>
+                      setWidthInches(Number(event.target.value))
+                    }
+                  />
+                </label>
+              ) : (
+                <p className="accuracy-badge warning">
+                  VISUAL_ONLY · no exact size or firm quote
+                </p>
+              )}
+            </div>
+          </article>
+          {latestConcept ? (
+            <ConceptResults
+              concept={latestConcept}
+              pricingReady={pricingReadyConceptIds.has(latestConcept.id)}
+              assets={renderAssets}
+              busy={busy}
+              onRefine={() =>
+                execute(async () => {
+                  const refinedId = await submitMockupCommand({
+                    projectId,
+                    signId: sign.id,
+                    command: "REFINE_CONCEPT",
+                    payload: {
+                      sourceConceptVersionId: latestConcept.id,
+                      brightness: 1.1,
+                      shadow: 0.5,
+                      bloom: 0.8,
+                    },
+                  });
+                  await renderPersistedConcept(refinedId);
+                })
+              }
+              onAccept={() =>
+                execute(async () => {
+                  await submitMockupCommand({
+                    projectId,
+                    signId: sign.id,
+                    command: "ACCEPT_CONCEPT",
+                    payload: {
+                      conceptVersionId: latestConcept.id,
+                      note: "Accepted from Project Mockup results",
+                    },
+                  });
+                  onProjectRefresh();
+                })
+              }
+              onPrice={() => onStageChange("proposal")}
+            />
+          ) : null}
+          {error ? (
+            <p className="form-message error" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </div>
       </div>
-    </div>
+      <ProjectMockupComposition
+        projectId={projectId}
+        signName={sign.name}
+        artworks={artworks}
+        signType={latestConcept?.spec.signType ?? null}
+        faceColor={faceColor}
+        onFaceColorChange={setFaceColor}
+        raceway={raceway}
+        onRacewayChange={setRaceway}
+        nightView={nightView}
+        onNightViewChange={setNightView}
+        busy={busy}
+        onUpload={(file) =>
+          execute(() =>
+            uploadProjectAsset({
+              projectId,
+              signId: sign.id,
+              kind: "ARTWORK",
+              file,
+            }),
+          )
+        }
+        // Keep the converted reference CTA interactive without invoking the
+        // existing CREATE_CONCEPT/render pipeline.
+        onGenerate={() => undefined}
+      />
+    </>
   );
 }
 

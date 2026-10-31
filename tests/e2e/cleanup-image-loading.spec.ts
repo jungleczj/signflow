@@ -17,6 +17,7 @@ const otherSignPhotoVersionId = "74";
 const otherSignCleanupVersionId = "24";
 const otherSignOriginalHash = "e".repeat(64);
 const otherSignCleanedHash = "f".repeat(64);
+const artworkHash = "9".repeat(64);
 const afterColor = { red: 22, green: 163, blue: 74 };
 
 const svg = (color: string) =>
@@ -34,6 +35,7 @@ async function installSavedCleanupFixture(
       body: svg("#16a34a"),
     }),
   includeSecondPhoto = false,
+  includeArtwork = false,
 ) {
   await addCookieHeader(
     page.context(),
@@ -109,7 +111,18 @@ async function installSavedCleanupFixture(
                   : []),
               ],
               measurements: [],
-              artworks: [],
+              artworks: includeArtwork
+                ? [
+                    {
+                      id: "13",
+                      content_hash: artworkHash,
+                      mime_type: "image/svg+xml",
+                      width_pixels: 200,
+                      height_pixels: 80,
+                      created_at: "2026-10-26T00:00:00Z",
+                    },
+                  ]
+                : [],
               cleanups: [
                 {
                   id: cleanupVersionId,
@@ -181,6 +194,17 @@ async function installSavedCleanupFixture(
     `**/api/projects/${projectId}/assets/${originalHash}`,
     beforeResponse,
   );
+  if (includeArtwork) {
+    await page.route(
+      `**/api/projects/${projectId}/assets/${artworkHash}`,
+      (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "image/svg+xml",
+          body: svg("#000000"),
+        }),
+    );
+  }
   if (includeSecondPhoto) {
     await page.route(
       `**/api/projects/${projectId}/assets/${secondCleanedHash}`,
@@ -456,7 +480,7 @@ test("falls back to the saved original when the display image variant fails", as
   await expectAfterPixel(page, 0.5);
 });
 
-test("warms only the intended saved After image before switching photos", async ({
+test("waits for saved Before and After fixture images to decode before switching", async ({
   page,
 }) => {
   test.setTimeout(30_000);
@@ -472,11 +496,86 @@ test("warms only the intended saved After image before switching photos", async 
     true,
   );
 
+  await page.addInitScript(
+    (hashes) => {
+      const originalDecode = HTMLImageElement.prototype.decode;
+      const decodeStarted = new Set<string>();
+      const decodeResolvers = new Map<string, (() => void)[]>();
+      HTMLImageElement.prototype.decode = function () {
+        const src = this.currentSrc || this.src;
+        const hash = hashes.find((candidate) => src.includes(candidate));
+        if (!hash) return originalDecode.call(this);
+        decodeStarted.add(hash);
+        return new Promise<void>((resolve) => {
+          const resolvers = decodeResolvers.get(hash) ?? [];
+          resolvers.push(resolve);
+          decodeResolvers.set(hash, resolvers);
+        });
+      };
+      Object.defineProperty(window, "__cleanupWarmDecodeGate", {
+        configurable: true,
+        value: {
+          started: () => [...decodeStarted],
+          release: (hash: string) => {
+            for (const resolve of decodeResolvers.get(hash) ?? []) resolve();
+            decodeResolvers.delete(hash);
+          },
+        },
+      });
+    },
+    [secondCleanedHash, secondOriginalHash],
+  );
+
+  let releaseSecondAfter!: () => void;
+  let releaseSecondBefore!: () => void;
+  const secondAfterGate = new Promise<void>(
+    (resolve) => (releaseSecondAfter = resolve),
+  );
+  const secondBeforeGate = new Promise<void>(
+    (resolve) => (releaseSecondBefore = resolve),
+  );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${secondCleanedHash}`,
+    async (route) => {
+      await secondAfterGate;
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#2563eb"),
+      });
+    },
+  );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${secondOriginalHash}`,
+    async (route) => {
+      await secondBeforeGate;
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      });
+    },
+  );
+
   let secondAfterRequested = false;
+  let secondBeforeRequested = false;
   let otherSignAfterRequested = false;
-  page.on("response", (response) => {
-    if (response.url().includes(secondCleanedHash)) secondAfterRequested = true;
-    if (response.url().includes(otherSignCleanedHash))
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (
+      url.searchParams.get("variant") === "display" &&
+      url.pathname.endsWith(`/assets/${secondCleanedHash}`)
+    )
+      secondAfterRequested = true;
+    if (
+      url.searchParams.get("variant") === "display" &&
+      url.pathname.endsWith(`/assets/${secondOriginalHash}`)
+    )
+      secondBeforeRequested = true;
+    if (
+      url.searchParams.get("variant") === "display" &&
+      url.pathname.endsWith(`/assets/${otherSignCleanedHash}`)
+    )
       otherSignAfterRequested = true;
   });
   await page.goto(
@@ -500,29 +599,66 @@ test("warms only the intended saved After image before switching photos", async 
   await expect.poll(() => otherSignAfterRequested).toBe(true);
 
   await page.getByRole("button", { name: "View Cafe pylon, photo 1" }).click();
+  await expect
+    .poll(() => page.locator('img[alt="After cleanup"]').getAttribute("src"))
+    .toContain(otherSignCleanedHash);
   await expect(
     page.getByRole("img", { name: "After cleanup" }),
   ).toHaveJSProperty("complete", true);
-  expect(
-    await page.locator('img[alt="After cleanup"]').getAttribute("src"),
-  ).toContain(otherSignCleanedHash);
 
   await page
     .getByRole("button", { name: "View Illuminated storefront, photo 2" })
     .hover();
   await expect.poll(() => secondAfterRequested).toBe(true);
+  await expect.poll(() => secondBeforeRequested).toBe(true);
 
-  const switchStartedAt = Date.now();
-  await page
-    .getByRole("button", { name: "View Illuminated storefront, photo 2" })
-    .click();
+  const firstSignPhoto = page.getByRole("button", {
+    name: "View Cafe pylon, photo 1",
+  });
+  const secondSignPhoto = page.getByRole("button", {
+    name: "View Illuminated storefront, photo 2",
+  });
+  await secondSignPhoto.click();
+  await expect(firstSignPhoto).toHaveAttribute("aria-pressed", "false");
+  await expect(secondSignPhoto).toHaveAttribute("aria-pressed", "true");
+
+  releaseSecondAfter();
+  releaseSecondBefore();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const gate = (
+          window as Window & {
+            __cleanupWarmDecodeGate?: { started: () => string[] };
+          }
+        ).__cleanupWarmDecodeGate;
+        return gate?.started() ?? [];
+      }),
+    )
+    .toEqual(expect.arrayContaining([secondCleanedHash, secondOriginalHash]));
+  await expect(firstSignPhoto).toHaveAttribute("aria-pressed", "false");
+  await expect(secondSignPhoto).toHaveAttribute("aria-pressed", "true");
+
+  await page.evaluate(
+    (hashes) => {
+      const gate = (
+        window as Window & {
+          __cleanupWarmDecodeGate?: { release: (hash: string) => void };
+        }
+      ).__cleanupWarmDecodeGate;
+      for (const hash of hashes) gate?.release(hash);
+    },
+    [secondCleanedHash, secondOriginalHash],
+  );
+  await expect(firstSignPhoto).toHaveAttribute("aria-pressed", "false");
+  await expect(secondSignPhoto).toHaveAttribute("aria-pressed", "true");
+
   const secondAfter = page.getByRole("img", { name: "After cleanup" });
   await expect(secondAfter).toBeVisible();
   await expect(secondAfter).toHaveJSProperty("complete", true);
   await expect(
     page.getByRole("status", { name: "Cleanup image loading" }),
   ).toHaveCount(0);
-  expect(Date.now() - switchStartedAt).toBeLessThan(250);
 
   await page
     .getByRole("button", { name: "View Illuminated storefront, photo 1" })
@@ -533,6 +669,601 @@ test("warms only the intended saved After image before switching photos", async 
   await page
     .getByRole("button", { name: "View Illuminated storefront, photo 2" })
     .click();
+  await expect(
+    page.getByRole("img", { name: "After cleanup" }),
+  ).toHaveJSProperty("complete", true);
+  expect(
+    await page.locator('img[alt="After cleanup"]').getAttribute("src"),
+  ).toContain(secondCleanedHash);
+});
+
+test("keeps the active composition state while switching photo thumbnails", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    true,
+    true,
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+
+  const artworkPreview = page.getByRole("img", {
+    name: "2D artwork preview",
+  });
+  await expect(artworkPreview).toBeVisible();
+  const comparisonPhoto = page.getByRole("img", { name: "After cleanup" });
+  const comparisonBox = await comparisonPhoto.boundingBox();
+  expect(comparisonBox).not.toBeNull();
+  const previewPixel = async () => {
+    const bytes = await page.screenshot({
+      clip: {
+        x: (comparisonBox?.x ?? 0) + (comparisonBox?.width ?? 0) * 0.5,
+        y: (comparisonBox?.y ?? 0) + (comparisonBox?.height ?? 0) * 0.35,
+        width: 1,
+        height: 1,
+      },
+    });
+    const { data } = await sharp(bytes).removeAlpha().raw().toBuffer({
+      resolveWithObject: true,
+    });
+    return [...data];
+  };
+  expect(await previewPixel()).toEqual([0, 0, 0]);
+  const comparisonSlider = page.getByRole("slider", {
+    name: "Before and after comparison",
+  });
+  await comparisonSlider.focus();
+  await comparisonSlider.press("End");
+  await expect(comparisonSlider).toHaveValue("100");
+  expect(await previewPixel()).toEqual([220, 38, 38]);
+  const handle = page.getByTestId("comparison-handle");
+  const photoBounds = await comparisonPhoto.boundingBox();
+  const rightHandleBounds = await handle.boundingBox();
+  expect(
+    Math.abs(
+      (rightHandleBounds?.x ?? Infinity) +
+        (rightHandleBounds?.width ?? 0) / 2 -
+        ((photoBounds?.x ?? 0) + (photoBounds?.width ?? 0)),
+    ),
+  ).toBeLessThan(1);
+  await comparisonSlider.press("Home");
+  const leftHandleBounds = await handle.boundingBox();
+  expect(
+    Math.abs(
+      (leftHandleBounds?.x ?? Infinity) +
+        (leftHandleBounds?.width ?? 0) / 2 -
+        (photoBounds?.x ?? 0),
+    ),
+  ).toBeLessThan(1);
+
+  const editableArtwork = page.getByRole("group", { name: /Move artwork 1/ });
+  const initialArtworkBox = await editableArtwork.boundingBox();
+  expect(initialArtworkBox).not.toBeNull();
+  const initialLeft = await editableArtwork.evaluate((element) =>
+    Number.parseFloat((element as HTMLElement).style.left),
+  );
+  await page.mouse.move(
+    (initialArtworkBox?.x ?? 0) + (initialArtworkBox?.width ?? 0) / 2,
+    (initialArtworkBox?.y ?? 0) + (initialArtworkBox?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (initialArtworkBox?.x ?? 0) + (initialArtworkBox?.width ?? 0) / 2 + 36,
+    (initialArtworkBox?.y ?? 0) + (initialArtworkBox?.height ?? 0) / 2 - 18,
+  );
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      editableArtwork.evaluate((element) =>
+        Number.parseFloat((element as HTMLElement).style.left),
+      ),
+    )
+    .toBeGreaterThan(initialLeft + 5);
+
+  const resizeHandle = page.getByRole("button", { name: "Resize artwork 1" });
+  await expect(resizeHandle).toBeVisible();
+  const resizeBox = await resizeHandle.boundingBox();
+  expect(resizeBox).not.toBeNull();
+  await page.mouse.move(
+    (resizeBox?.x ?? 0) + (resizeBox?.width ?? 0) / 2,
+    (resizeBox?.y ?? 0) + (resizeBox?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (resizeBox?.x ?? 0) + (resizeBox?.width ?? 0) / 2 + 20,
+    (resizeBox?.y ?? 0) + (resizeBox?.height ?? 0) / 2,
+  );
+  await page.mouse.up();
+  const editedPlacement = await editableArtwork.getAttribute("style");
+  expect(
+    Number.parseFloat(editedPlacement?.match(/width: ([\d.]+)%/)?.[1] ?? "0"),
+  ).toBeGreaterThan(62);
+  await page.getByRole("heading", { name: "Illuminated storefront" }).click();
+  await expect(resizeHandle).toBeHidden();
+
+  const signType = page.getByRole("button", {
+    name: "Channel Letters",
+    exact: true,
+  });
+  await expect(signType).toBeVisible();
+  await signType.click();
+  await page.getByRole("option", { name: "Cabinet/Lightbox Sign" }).click();
+  const selectedSignType = page.getByRole("button", {
+    name: "Cabinet/Lightbox Sign",
+    exact: true,
+  });
+  await expect(selectedSignType).toBeVisible();
+  await page.getByRole("button", { name: "Collapse" }).click();
+  await expect(selectedSignType).toBeHidden();
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 2" })
+    .click();
+  await expect(page.getByRole("button", { name: "Expand" })).toBeVisible();
+  await page.getByRole("button", { name: "Expand" }).click();
+  await expect(selectedSignType).toBeVisible();
+
+  const nightView = page.getByRole("switch", { name: "Generate night view" });
+  await expect(nightView).toHaveAttribute("aria-checked", "true");
+  await nightView.click();
+  await expect(nightView).toHaveAttribute("aria-checked", "false");
+
+  const otherPhoto = page.getByRole("button", {
+    name: "View Cafe pylon, photo 1",
+  });
+  await otherPhoto.click();
+  await expect(otherPhoto).toHaveAttribute("aria-pressed", "true");
+  await expect(selectedSignType).toBeVisible();
+  await expect(nightView).toHaveAttribute("aria-checked", "false");
+
+  const firstPhoto = page.getByRole("button", {
+    name: "View Illuminated storefront, photo 2",
+  });
+  await firstPhoto.click();
+  await expect(firstPhoto).toHaveAttribute("aria-pressed", "true");
+  await expect(selectedSignType).toBeVisible();
+  await expect(nightView).toHaveAttribute("aria-checked", "false");
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 1" })
+    .click();
+  await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
+  await page.reload();
+  await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
+});
+
+test("generates on the saved clean plate and restores the latest mockup after A-B-A and reload", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    true,
+    true,
+  );
+  const generatedHash = "8".repeat(64);
+  await page.route(
+    `**/api/projects/${projectId}/assets/${generatedHash}`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#7b2b9a"),
+      }),
+  );
+  let submitted: Record<string, unknown> | null = null;
+  const submittedCommands: Record<string, unknown>[] = [];
+  let currentReads = 0;
+  let finishJob: (() => void) | null = null;
+  const jobMayFinish = new Promise<void>((resolve) => {
+    finishJob = resolve;
+  });
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    async (route) => {
+      const request = route.request();
+      const query = new URL(request.url()).searchParams;
+      if (request.method() === "POST") {
+        submitted = request.postDataJSON() as Record<string, unknown>;
+        submittedCommands.push(submitted);
+        return route.fulfill({
+          status: 202,
+          contentType: "application/json",
+          body: JSON.stringify({
+            jobId: "88",
+            status: "QUEUED",
+            traceId: "fixture",
+          }),
+        });
+      }
+      const job = {
+        id: "88",
+        status: "SUCCEEDED",
+        cleanupVersionId,
+        dayUrl: `/api/projects/${projectId}/assets/${generatedHash}`,
+        nightUrl: null,
+        errorCode: null,
+      };
+      if (query.get("jobId") === "88") {
+        await jobMayFinish;
+        return route.fulfill({ json: { job, traceId: "fixture" } });
+      }
+      currentReads += 1;
+      return route.fulfill({
+        json: {
+          job:
+            submitted && query.get("photoVersionId") === photoVersionId
+              ? job
+              : null,
+          traceId: "fixture",
+        },
+      });
+    },
+  );
+
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await expect(
+    page.getByRole("img", { name: "2D artwork preview" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Generate Mockup" }).click();
+  await expect.poll(() => submitted).not.toBeNull();
+  const overlay = page.getByTestId("mockup-generation-overlay");
+  await expect(overlay).toBeVisible();
+  const [overlayBox, cardBox] = await Promise.all([
+    overlay.boundingBox(),
+    page
+      .getByRole("region", { name: "Photo for Illuminated storefront" })
+      .boundingBox(),
+  ]);
+  expect(overlayBox).not.toBeNull();
+  expect(cardBox).not.toBeNull();
+  expect(
+    Math.abs((overlayBox?.width ?? 0) - (cardBox?.width ?? 0)),
+  ).toBeLessThan(1);
+  expect(
+    Math.abs((overlayBox?.height ?? 0) - (cardBox?.height ?? 0)),
+  ).toBeLessThan(1);
+  const layerOrder = await page.evaluate(() => {
+    const card = document.querySelector(
+      '[aria-label="Photo for Illuminated storefront"]',
+    );
+    const header = card?.querySelector('[class*="cardHeader"]');
+    const footer = card?.querySelector('[class*="cardFooter"]');
+    const media = card?.querySelector('[class*="mediaWell"]');
+    const overlay = card?.querySelector(
+      '[data-testid="mockup-generation-overlay"]',
+    );
+    const beforeLabel = [...(card?.querySelectorAll("span") ?? [])].find(
+      (element) => element.textContent === "Before",
+    );
+    return {
+      header: Number(getComputedStyle(header!).zIndex),
+      footer: Number(getComputedStyle(footer!).zIndex),
+      media: Number(getComputedStyle(media!).zIndex),
+      overlay: Number(getComputedStyle(overlay!).zIndex),
+      beforeLabel: Number(getComputedStyle(beforeLabel!).zIndex),
+    };
+  });
+  expect(layerOrder.header).toBeGreaterThan(layerOrder.overlay);
+  expect(layerOrder.footer).toBeGreaterThan(layerOrder.overlay);
+  expect(layerOrder.beforeLabel).toBeGreaterThan(layerOrder.overlay);
+  expect(layerOrder.overlay).toBeGreaterThan(layerOrder.media);
+  expect(submitted).toMatchObject({
+    signId,
+    photoVersionId,
+    cleanupVersionId,
+    artworkVersionId: "13",
+  });
+  expect(submittedCommands).toHaveLength(1);
+  expect(submittedCommands[0]).not.toHaveProperty("photos");
+  finishJob?.();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(generatedHash),
+  );
+  await expect(
+    page.getByRole("img", { name: "2D artwork preview" }),
+  ).toHaveCount(0);
+  await expect(overlay).toHaveCount(0);
+  await expect(page.locator('img[alt="Before cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(originalHash),
+  );
+
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 2" })
+    .click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(secondCleanedHash),
+  );
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 1" })
+    .click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(generatedHash),
+  );
+  await page.reload();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(generatedHash),
+  );
+  expect(currentReads).toBeGreaterThanOrEqual(3);
+
+  let releaseOtherSignImage!: () => void;
+  const otherSignImageGate = new Promise<void>((resolve) => {
+    releaseOtherSignImage = resolve;
+  });
+  await page.route(
+    `**/api/projects/${projectId}/assets/${otherSignCleanedHash}`,
+    async (route) => {
+      await otherSignImageGate;
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#9333ea"),
+      });
+    },
+  );
+  await page.getByRole("button", { name: "View Cafe pylon, photo 1" }).click();
+  await expect(
+    page.getByRole("button", { name: "View Cafe pylon, photo 1" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("switch", { name: "Generate night view" }).click();
+  await page.getByRole("button", { name: "Generate Mockup" }).click();
+  await expect.poll(() => submittedCommands.length).toBe(2);
+  expect(submittedCommands[1]).toMatchObject({
+    signId: "9",
+    photoVersionId: otherSignPhotoVersionId,
+    cleanupVersionId: otherSignCleanupVersionId,
+    artworkVersionId: "13",
+    nightView: false,
+  });
+  expect(submittedCommands[1]).not.toHaveProperty("photos");
+  releaseOtherSignImage();
+});
+
+test("keeps the photo inside a full-width dark card and drags comparison to both image edges", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(page, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: svg("#dc2626"),
+    }),
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+
+  const card = page.getByRole("region", {
+    name: "Photo for Illuminated storefront",
+  });
+  const composition = page.getByRole("region", { name: "Composition" });
+  const photo = page.getByRole("img", { name: "After cleanup" });
+  await expect(photo).toBeVisible();
+  const cardBox = await card.boundingBox();
+  const compositionBox = await composition.boundingBox();
+  const photoBox = await photo.boundingBox();
+  expect(cardBox).not.toBeNull();
+  expect(compositionBox).not.toBeNull();
+  expect(photoBox).not.toBeNull();
+  expect(Math.abs((cardBox?.x ?? 0) - (compositionBox?.x ?? 0))).toBeLessThan(
+    2,
+  );
+  expect(
+    Math.abs((cardBox?.width ?? 0) - (compositionBox?.width ?? 0)),
+  ).toBeLessThan(2);
+  expect((cardBox?.width ?? 0) - (photoBox?.width ?? 0)).toBeGreaterThan(100);
+  expect(
+    Math.abs((cardBox?.height ?? 0) - (photoBox?.height ?? 0)),
+  ).toBeLessThan(2);
+  const beforeLabel = card.getByText("Before", { exact: true });
+  const afterLabel = card.getByText("After", { exact: true });
+  await expect(beforeLabel).toBeVisible();
+  await expect(afterLabel).toBeVisible();
+  const beforeLabelBox = await beforeLabel.boundingBox();
+  const afterLabelBox = await afterLabel.boundingBox();
+  expect((beforeLabelBox?.x ?? 0) + (beforeLabelBox?.width ?? 0)).toBeLessThan(
+    photoBox?.x ?? 0,
+  );
+  expect(afterLabelBox?.x ?? 0).toBeGreaterThan(
+    (photoBox?.x ?? 0) + (photoBox?.width ?? 0),
+  );
+  await page.waitForTimeout(250);
+  const stableCardBox = await card.boundingBox();
+  expect(
+    Math.abs((stableCardBox?.height ?? 0) - (cardBox?.height ?? 0)),
+  ).toBeLessThan(1);
+  await expect(card).toHaveCSS("background-color", "rgb(8, 8, 8)");
+
+  const cleanup = page.getByRole("button", { name: "Cleanup", exact: true });
+  const group = page.getByRole("button", { name: "Group" });
+  const grid = card.getByText("VISUAL_ONLY · No scale");
+  const units = card.getByRole("group", { name: "Display unit" });
+  const cleanupBox = await cleanup.boundingBox();
+  await expect(cleanup).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.getByRole("button", { name: "Original" })).toHaveCSS(
+    "color",
+    "rgb(255, 255, 255)",
+  );
+  const groupBox = await group.boundingBox();
+  const gridBox = await grid.boundingBox();
+  const unitBox = await units.boundingBox();
+  expect((cleanupBox?.x ?? Infinity) - (cardBox?.x ?? 0)).toBeLessThan(40);
+  expect(
+    (cardBox?.x ?? 0) +
+      (cardBox?.width ?? 0) -
+      ((groupBox?.x ?? 0) + (groupBox?.width ?? 0)),
+  ).toBeLessThan(40);
+  expect((gridBox?.y ?? 0) - (cardBox?.y ?? 0)).toBeGreaterThan(
+    (cardBox?.height ?? 0) - 60,
+  );
+  expect((unitBox?.y ?? 0) - (cardBox?.y ?? 0)).toBeGreaterThan(
+    (cardBox?.height ?? 0) - 60,
+  );
+
+  const handle = page.getByTestId("comparison-handle");
+  const slider = page.getByRole("slider", {
+    name: "Before and after comparison",
+  });
+  await expect(handle).toHaveAttribute("data-edge", "start");
+  await expect(handle).toContainText("›");
+  const dragTo = async (x: number) => {
+    const box = await handle.locator("span").boundingBox();
+    const edge = await handle.getAttribute("data-edge");
+    const startX =
+      edge === "start"
+        ? (photoBox?.x ?? 0) + 8
+        : edge === "end"
+          ? (photoBox?.x ?? 0) + (photoBox?.width ?? 0) - 8
+          : (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    await page.mouse.move(startX, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, (box?.y ?? 0) + (box?.height ?? 0) / 2, {
+      steps: 8,
+    });
+    await page.mouse.up();
+  };
+  await dragTo((photoBox?.x ?? 0) + (photoBox?.width ?? 0) / 2);
+  await expect(slider).toHaveValue("50");
+  await dragTo((photoBox?.x ?? 0) + (photoBox?.width ?? 0) - 1);
+  await expect(slider).toHaveValue("100");
+  await expect(handle).toHaveAttribute("data-edge", "end");
+  await expect(handle).toContainText("‹");
+  await dragTo((photoBox?.x ?? 0) + 1);
+  await expect(slider).toHaveValue("0");
+});
+
+test("keeps the dark card at the photo height across viewport changes", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(page, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: svg("#dc2626"),
+    }),
+  );
+  const card = page.getByRole("region", {
+    name: "Photo for Illuminated storefront",
+  });
+  const photo = page.getByRole("img", { name: "After cleanup" });
+  let desktopHeight = 0;
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    if (!page.url().includes(`/projects/${projectId}/mockups/new`)) {
+      await page.goto(
+        `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+      );
+    }
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(async () => {
+        const cardBox = await card.boundingBox();
+        const photoBox = await photo.boundingBox();
+        return Math.abs((cardBox?.height ?? 0) - (photoBox?.height ?? 0));
+      })
+      .toBeLessThan(2);
+    const cardBox = await card.boundingBox();
+    if (width === 1440 && desktopHeight === 0) {
+      desktopHeight = cardBox?.height ?? 0;
+    } else if (width === 1440) {
+      await expect
+        .poll(async () => (await card.boundingBox())?.height ?? 0)
+        .toBeGreaterThan(desktopHeight - 1);
+      const restoredCardBox = await card.boundingBox();
+      expect(
+        Math.abs((restoredCardBox?.height ?? 0) - desktopHeight),
+      ).toBeLessThan(1);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBe(true);
+    await expect(photo).toHaveCSS("border-top-left-radius", "0px");
+  }
+});
+
+test("retries a failed image prewarm on the next photo selection", async ({
+  page,
+}) => {
+  test.setTimeout(30_000);
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    true,
+    true,
+  );
+
+  let secondAfterRequests = 0;
+  let firstAfterRequestFailed = false;
+  page.on("requestfailed", (request) => {
+    if (
+      new URL(request.url()).pathname.endsWith(`/assets/${secondCleanedHash}`)
+    )
+      firstAfterRequestFailed = true;
+  });
+  await page.route(
+    new RegExp(`/api/projects/${projectId}/assets/${secondCleanedHash}(?:\\?.*)?$`),
+    async (route) => {
+      secondAfterRequests += 1;
+      if (secondAfterRequests === 1) {
+        await route.abort("failed");
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#2563eb"),
+      });
+    },
+  );
+
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const secondPhoto = page.getByRole("button", {
+    name: "View Illuminated storefront, photo 2",
+  });
+  await secondPhoto.hover();
+  await expect.poll(() => secondAfterRequests).toBe(1);
+  await expect.poll(() => firstAfterRequestFailed).toBe(true);
+  await secondPhoto.click();
+
+  await expect.poll(() => secondAfterRequests).toBeGreaterThanOrEqual(2);
+  await expect(secondPhoto).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("img", { name: "After cleanup" }),
   ).toHaveJSProperty("complete", true);

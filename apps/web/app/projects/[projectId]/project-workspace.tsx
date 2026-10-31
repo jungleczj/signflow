@@ -183,7 +183,9 @@ export function ProjectWorkspaceScreen({
   const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     if (!canLoadTenantData) return;
-    return subscribeProjectArtifactChanges(projectId, () => setRefreshKey((value) => value + 1));
+    return subscribeProjectArtifactChanges(projectId, () =>
+      setRefreshKey((value) => value + 1),
+    );
   }, [canLoadTenantData, projectId]);
   const [workflowState, setWorkflowState] = useState<
     "IDLE" | "SAVING" | "ERROR"
@@ -935,7 +937,11 @@ export function ProjectWorkspaceScreen({
                         )}
                         surveyComplete={surveyComplete}
                         onChoose={selectStage}
-                        onNewMockup={(signId) => router.push(`/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(signId)}`)}
+                        onNewMockup={(signId) =>
+                          router.push(
+                            `/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(signId)}`,
+                          )
+                        }
                       />
                     ) : null}
                     {index < stages.length - 1 ? (

@@ -1,6 +1,13 @@
 "use client";
 import Image from "next/image";
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import type {
   CleanupWorkspace,
@@ -16,6 +23,7 @@ import {
   CleanupToolbar,
   CleanupProgressOverlay,
   CleanupStatusPanel,
+  type CleanupAfterArtwork,
 } from "./cleanup-controls";
 import { AutomaticCleanupOptions } from "./cleanup-automatic-options";
 import { readyAutomaticCleanupVersion } from "./cleanup-automatic-flow";
@@ -92,6 +100,9 @@ export type CleanupPhotoCanvasProps = {
   initialCleanupKnown?: boolean;
   initialCleanupAssetUrl?: string | null;
   initialCleanupCanStart?: boolean;
+  afterArtworks?: readonly CleanupAfterArtwork[];
+  generatedAfterUrl?: string | null;
+  onGeneratedImageError?: () => void;
   toolbarOutside?: boolean;
   width: number | null;
   height: number | null;
@@ -100,7 +111,17 @@ export type CleanupPhotoCanvasProps = {
   onImageLoad: (width: number, height: number) => void;
   onCommitted: () => void;
   statusTarget: HTMLElement | null;
+  controlsTarget?: HTMLElement | null;
+  comparisonLabelsTarget?: HTMLElement | null;
 };
+
+function ControlsTarget({
+  target,
+  children,
+}: Readonly<{ target: HTMLElement | null; children: ReactNode }>) {
+  return target ? createPortal(children, target) : children;
+}
+
 export function CleanupPhotoCanvas({
   projectId,
   signId,
@@ -109,6 +130,9 @@ export function CleanupPhotoCanvas({
   initialCleanupKnown = false,
   initialCleanupAssetUrl = null,
   initialCleanupCanStart = false,
+  afterArtworks = [],
+  generatedAfterUrl = null,
+  onGeneratedImageError,
   toolbarOutside = false,
   width,
   height,
@@ -117,6 +141,8 @@ export function CleanupPhotoCanvas({
   onImageLoad,
   onCommitted,
   statusTarget,
+  controlsTarget = null,
+  comparisonLabelsTarget = null,
 }: CleanupPhotoCanvasProps) {
   const [workspace, setWorkspace] = useState<CleanupWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
@@ -290,6 +316,7 @@ export function CleanupPhotoCanvas({
   const statusTone = statusIsError ? "error" : "info";
   const imageDecisionKnown = workspace !== null || initialCleanupKnown;
   const presentedCandidateUrl =
+    (!optimisticRestore ? generatedAfterUrl : null) ??
     presentation.candidateUrl ??
     (activeAssetUrl !== presentation.baseUrl ? activeAssetUrl : null);
   const candidateUrl =
@@ -889,8 +916,11 @@ export function CleanupPhotoCanvas({
             <CleanupComparison
               beforeUrl={presentation.baseUrl}
               afterUrl={candidateUrl}
+              afterArtworks={generatedAfterUrl ? [] : afterArtworks}
+              artworkPlacementKey={`signflow:mockup-artwork-placement:${projectId}:${photoVersionId}`}
               position={position}
               animateReveal={animateReveal}
+              labelsTarget={comparisonLabelsTarget}
               onBeforeLoad={onImageLoad}
               onAfterLoad={() => {
                 setFailedCandidateUrl(null);
@@ -898,6 +928,10 @@ export function CleanupPhotoCanvas({
               }}
               onAfterError={() => {
                 setFailedCandidateUrl(candidateUrl);
+                if (generatedAfterUrl && candidateUrl === generatedAfterUrl) {
+                  onGeneratedImageError?.();
+                  return;
+                }
                 setReadFeedback(
                   "The saved Cleanup image could not be loaded. Refresh status to retry.",
                 );
@@ -951,133 +985,135 @@ export function CleanupPhotoCanvas({
         busy={showProgressOverlay}
         message={progressMessage}
       />
-      <div
-        className={`${styles.sessionControls} ${toolbarOutside ? styles.sessionControlsOutside : ""}`}
-        ref={root}
-      >
-        <CleanupToolbar
-          available={localPreviewMode || available}
-          writesApproved={approvedToWrite}
-          busy={busy}
-          canRestore={restoreControls.canRestore}
-          menuOpen={menuOpen}
-          onDetect={() => {
-            setMenuOpen(false);
-            if (localPreviewMode) {
-              void runLocalPreview(cleanupAction);
-              return;
-            }
-            void command(view.correctionVersion ? "REFINE" : "GENERATE");
-          }}
-          onRestore={() => {
-            if (restoreControls.action === "LOCAL_PREVIEW" && localPreview) {
-              const wasApplied = localPreviewApplied;
-              dispatchPreview({ type: "RESTORE" });
-              setStatusHiddenAfterApply(false);
-              setFeedback(
-                wasApplied
-                  ? "Original Survey photo restored in this preview."
-                  : "Temporary Gemini preview discarded.",
-              );
-              return;
-            }
-            if (!workspace && canRestoreBeforeSessionRead) {
-              restoreWhenReady.current = true;
-              setOptimisticRestore(true);
-              setSubmittingOperation("RESTORE");
-              setSubmitting(true);
-              setMenuOpen(false);
-              setFeedback(null);
-              setReadFeedback(null);
-              return;
-            }
-            void command("RESTORE");
-          }}
-          onMenuChange={setMenuOpen}
-        />
-        {menuOpen && !busy ? (
-          <AutomaticCleanupOptions
-            prompt={prompt}
-            onPromptChange={setPrompt}
-            goal={goal}
-            canRepair={
-              localPreviewMode
-                ? canRefineLocalPreview
-                : Boolean(view.correctionVersion)
-            }
-            onGoalChange={(next) => {
-              setGoal(next);
-            }}
-            canDetect={localPreviewMode ? !localCandidate : false}
-            onDetect={() => {
-              if (localPreviewMode) void runLocalPreview("DETECT");
-            }}
+      <ControlsTarget target={controlsTarget}>
+        <div
+          className={`${styles.sessionControls} ${toolbarOutside || controlsTarget ? styles.sessionControlsOutside : ""} ${controlsTarget ? styles.sessionControlsCard : ""}`}
+          ref={root}
+        >
+          <CleanupToolbar
+            available={localPreviewMode || available}
+            writesApproved={approvedToWrite}
             busy={busy}
-            canGenerate={
-              localPreviewMode
-                ? canRefineLocalPreview
-                : available && approvedToWrite
-            }
-            canApply={
-              localPreviewMode
-                ? Boolean(localCandidate) && presentation.canApply
-                : Boolean(view.candidate) &&
-                  presentation.canApply &&
-                  writesApproved
-            }
-            hasCandidate={Boolean(previewVersion) || Boolean(localCandidate)}
-            canDiscard={
-              localPreviewMode
-                ? Boolean(localCandidate)
-                : Boolean(view.decisionJobId)
-            }
-            selectedId={null}
-            feedback={statusTarget ? null : sessionStatusMessage}
-            previewOnly={localPreviewMode}
-            reuseDetectedArea={localPreviewMode && hasReusableDetection}
-            visualReviewRequired={
-              Boolean(localCandidate) && localPreview?.qaPassed === false
-            }
-            visualReviewConfirmed={
-              Boolean(localCandidate) && localPreview?.reviewed === true
-            }
-            onVisualReview={(reviewed) => {
-              dispatchPreview({ type: "SET_REVIEWED", reviewed });
-            }}
-            onGenerate={() => {
+            canRestore={restoreControls.canRestore}
+            menuOpen={menuOpen}
+            onDetect={() => {
+              setMenuOpen(false);
               if (localPreviewMode) {
                 void runLocalPreview(cleanupAction);
                 return;
               }
               void command(view.correctionVersion ? "REFINE" : "GENERATE");
             }}
-            onApply={() => {
-              if (localPreviewMode && localCandidate) {
-                dispatchPreview({ type: "APPLY" });
-                setStatusHiddenAfterApply(true);
-                setMenuOpen(false);
+            onRestore={() => {
+              if (restoreControls.action === "LOCAL_PREVIEW" && localPreview) {
+                const wasApplied = localPreviewApplied;
+                dispatchPreview({ type: "RESTORE" });
+                setStatusHiddenAfterApply(false);
                 setFeedback(
-                  "Applied to this mockup page only. It is not saved to Cleanup history.",
+                  wasApplied
+                    ? "Original Survey photo restored in this preview."
+                    : "Temporary Gemini preview discarded.",
                 );
                 return;
               }
-              setMenuOpen(false);
-              void command("APPLY");
-            }}
-            onDiscard={() => {
-              if (localPreviewMode) {
-                dispatchPreview({ type: "DISCARD" });
-                setStatusHiddenAfterApply(false);
-                setFeedback("Temporary Gemini preview discarded.");
+              if (!workspace && canRestoreBeforeSessionRead) {
+                restoreWhenReady.current = true;
+                setOptimisticRestore(true);
+                setSubmittingOperation("RESTORE");
+                setSubmitting(true);
+                setMenuOpen(false);
+                setFeedback(null);
+                setReadFeedback(null);
                 return;
               }
-              void command("CANCEL");
+              void command("RESTORE");
             }}
-            candidates={workspace?.candidates ?? []}
-            onCandidateSelect={() => {}}
+            onMenuChange={setMenuOpen}
           />
-        ) : null}
-      </div>
+          {menuOpen && !busy ? (
+            <AutomaticCleanupOptions
+              prompt={prompt}
+              onPromptChange={setPrompt}
+              goal={goal}
+              canRepair={
+                localPreviewMode
+                  ? canRefineLocalPreview
+                  : Boolean(view.correctionVersion)
+              }
+              onGoalChange={(next) => {
+                setGoal(next);
+              }}
+              canDetect={localPreviewMode ? !localCandidate : false}
+              onDetect={() => {
+                if (localPreviewMode) void runLocalPreview("DETECT");
+              }}
+              busy={busy}
+              canGenerate={
+                localPreviewMode
+                  ? canRefineLocalPreview
+                  : available && approvedToWrite
+              }
+              canApply={
+                localPreviewMode
+                  ? Boolean(localCandidate) && presentation.canApply
+                  : Boolean(view.candidate) &&
+                    presentation.canApply &&
+                    writesApproved
+              }
+              hasCandidate={Boolean(previewVersion) || Boolean(localCandidate)}
+              canDiscard={
+                localPreviewMode
+                  ? Boolean(localCandidate)
+                  : Boolean(view.decisionJobId)
+              }
+              selectedId={null}
+              feedback={statusTarget ? null : sessionStatusMessage}
+              previewOnly={localPreviewMode}
+              reuseDetectedArea={localPreviewMode && hasReusableDetection}
+              visualReviewRequired={
+                Boolean(localCandidate) && localPreview?.qaPassed === false
+              }
+              visualReviewConfirmed={
+                Boolean(localCandidate) && localPreview?.reviewed === true
+              }
+              onVisualReview={(reviewed) => {
+                dispatchPreview({ type: "SET_REVIEWED", reviewed });
+              }}
+              onGenerate={() => {
+                if (localPreviewMode) {
+                  void runLocalPreview(cleanupAction);
+                  return;
+                }
+                void command(view.correctionVersion ? "REFINE" : "GENERATE");
+              }}
+              onApply={() => {
+                if (localPreviewMode && localCandidate) {
+                  dispatchPreview({ type: "APPLY" });
+                  setStatusHiddenAfterApply(true);
+                  setMenuOpen(false);
+                  setFeedback(
+                    "Applied to this mockup page only. It is not saved to Cleanup history.",
+                  );
+                  return;
+                }
+                setMenuOpen(false);
+                void command("APPLY");
+              }}
+              onDiscard={() => {
+                if (localPreviewMode) {
+                  dispatchPreview({ type: "DISCARD" });
+                  setStatusHiddenAfterApply(false);
+                  setFeedback("Temporary Gemini preview discarded.");
+                  return;
+                }
+                void command("CANCEL");
+              }}
+              candidates={workspace?.candidates ?? []}
+              onCandidateSelect={() => {}}
+            />
+          ) : null}
+        </div>
+      </ControlsTarget>
       {statusTarget && showSessionStatus && sessionStatusMessage
         ? createPortal(
             <CleanupStatusPanel
