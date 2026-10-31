@@ -1,5 +1,6 @@
 export type MockupAsset = Readonly<{
   id: string;
+  photoVersionId?: string | null;
   originalPhotoVersionId?: string;
   cleanupSessionId?: string | null;
   activeCleanupVersionId?: string | null;
@@ -132,7 +133,18 @@ function signFromApi(value: unknown, projectId: string): MockupSign {
   return {
     id: positiveId(sign.id),
     name: requiredText(sign.name),
-    ...(sign.cleanupSessionId !== undefined ? {cleanupSessionId: sign.cleanupSessionId===null?null:positiveId(sign.cleanupSessionId),activeCleanupVersionId:sign.activeCleanupVersionId==null?null:positiveId(sign.activeCleanupVersionId)} : {}),
+    ...(sign.cleanupSessionId !== undefined
+      ? {
+          cleanupSessionId:
+            sign.cleanupSessionId === null
+              ? null
+              : positiveId(sign.cleanupSessionId),
+          activeCleanupVersionId:
+            sign.activeCleanupVersionId == null
+              ? null
+              : positiveId(sign.activeCleanupVersionId),
+        }
+      : {}),
     photos: array(sign.photos).map((asset) => assetFromApi(asset, projectId)),
     measurements: array(sign.measurements).map(measurementFromApi),
     artworks: array(sign.artworks).map((asset) =>
@@ -149,7 +161,9 @@ function signFromApi(value: unknown, projectId: string): MockupSign {
           ? `/api/projects/${encodeURIComponent(projectId)}/assets/${cleanPlateHash}`
           : null,
         createdAt: iso(cleanup.created_at),
-        ...(cleanup.sessionOwned !== undefined ? {sessionOwned:boolean(cleanup.sessionOwned)} : {}),
+        ...(cleanup.sessionOwned !== undefined
+          ? { sessionOwned: boolean(cleanup.sessionOwned) }
+          : {}),
       };
     }),
     concepts: array(sign.concepts).map((concept) =>
@@ -163,7 +177,26 @@ function assetFromApi(value: unknown, projectId: string): MockupAsset {
   const hash = sha256(asset.content_hash);
   return {
     id: positiveId(asset.id),
-    ...(asset.cleanupSessionId !== undefined ? {cleanupSessionId:asset.cleanupSessionId===null?null:positiveId(asset.cleanupSessionId),activeCleanupVersionId:asset.activeCleanupVersionId==null?null:positiveId(asset.activeCleanupVersionId)} : {}),
+    ...(asset.photo_version_id !== undefined
+      ? {
+          photoVersionId:
+            asset.photo_version_id === null
+              ? null
+              : positiveId(asset.photo_version_id),
+        }
+      : {}),
+    ...(asset.cleanupSessionId !== undefined
+      ? {
+          cleanupSessionId:
+            asset.cleanupSessionId === null
+              ? null
+              : positiveId(asset.cleanupSessionId),
+          activeCleanupVersionId:
+            asset.activeCleanupVersionId == null
+              ? null
+              : positiveId(asset.activeCleanupVersionId),
+        }
+      : {}),
     ...(asset.originalPhotoVersionId !== undefined
       ? { originalPhotoVersionId: positiveId(asset.originalPhotoVersionId) }
       : {}),

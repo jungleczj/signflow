@@ -73,6 +73,34 @@ export function createSupabaseMockupPort(
   return {
     applyCommand,
     async recordAsset(input) {
+      if (input.kind === "ARTWORK") {
+        if (!input.photoVersionId) {
+          throw new MockupDatabaseError("upload_artwork_to_photo");
+        }
+        const row = firstRow(
+          await client.rpc("upload_artwork_to_photo", {
+            p_project_id: input.projectId,
+            p_sign_id: input.signId,
+            p_photo_version_id: input.photoVersionId,
+            p_payload: {
+              assetHash: input.assetHash,
+              objectPath: input.objectPath,
+              contentType: input.contentType,
+              widthPixels: input.widthPixels,
+              heightPixels: input.heightPixels,
+            },
+            p_idempotency_key: input.idempotencyKey,
+            p_command_hash: input.commandHash,
+            p_trace_id: input.traceId,
+          }),
+          "upload_artwork_to_photo",
+        );
+        const assetVersionId = id(row.artifact_id);
+        if (!assetVersionId || typeof row.replayed !== "boolean") {
+          throw new MockupDatabaseError("upload_artwork_to_photo");
+        }
+        return { assetVersionId, replayed: row.replayed };
+      }
       const command = assetCommand(input.kind);
       const result = await applyCommand({
         projectId: input.projectId,
@@ -127,8 +155,15 @@ function assetCommand(kind: ProjectAssetKind): MockupCommand {
   return kind === "PHOTO" ? "UPLOAD_PHOTO" : "UPLOAD_ARTWORK";
 }
 
-function firstRow(result: ApiResult, resource: string): Record<string, unknown> {
-  if (result.error || !Array.isArray(result.data) || !isRecord(result.data[0])) {
+function firstRow(
+  result: ApiResult,
+  resource: string,
+): Record<string, unknown> {
+  if (
+    result.error ||
+    !Array.isArray(result.data) ||
+    !isRecord(result.data[0])
+  ) {
     throw new MockupDatabaseError(resource, result.error?.code ?? null);
   }
   return result.data[0];

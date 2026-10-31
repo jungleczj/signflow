@@ -182,6 +182,8 @@ export function gridLabel(hasCoreReference: boolean): string {
 
 export function MockupCompositionPanel({
   projectId,
+  signId,
+  photoVersionId,
   signName,
   artworks,
   busy,
@@ -190,11 +192,17 @@ export function MockupCompositionPanel({
   onActiveArtworksChange,
 }: Readonly<{
   projectId: string;
+  signId: string;
+  photoVersionId: string;
   signName: string;
   artworks: readonly MockupAsset[];
   busy: boolean;
   uploadError: string | null;
-  onUpload: (file: File, mode: "replace" | "append") => Promise<string | null>;
+  onUpload: (
+    file: File,
+    mode: "replace" | "append",
+    photoVersionId: string,
+  ) => Promise<string | null>;
   onActiveArtworksChange?: (artworks: readonly MockupAsset[]) => void;
 }>) {
   const [activeArtworkIds, setActiveArtworkIds] = useState<string[]>(() =>
@@ -204,7 +212,7 @@ export function MockupCompositionPanel({
   const [expanded, setExpanded] = useState(true);
   const contentId = useId();
   const appendInput = useRef<HTMLInputElement>(null);
-  const selectionKey = `signflow:mockup-artworks:${projectId}`;
+  const selectionKey = `signflow:mockup-artworks:${projectId}:${signId}:${photoVersionId}`;
   const { preferences, update, updateColor } =
     useMockupCompositionPreferences(projectId);
 
@@ -248,7 +256,7 @@ export function MockupCompositionPanel({
   }, [artworks]);
 
   async function uploadArtwork(file: File, mode: "replace" | "append") {
-    const assetId = await onUpload(file, mode);
+    const assetId = await onUpload(file, mode, photoVersionId);
     if (!assetId) return;
     setActiveArtworkIds((current) =>
       mode === "replace" ? [assetId] : [...current, assetId],
@@ -780,14 +788,21 @@ export function MockupEditor({
 
   const selectedSign =
     workspace?.signs.find((sign) => sign.id === selectedSignId) ?? null;
-  const projectArtworks = useMemo(
-    () => workspace?.signs.flatMap((sign) => sign.artworks) ?? [],
-    [workspace],
-  );
   const selectedPhoto =
     selectedSign?.photos.find((photo) => photo.id === selectedPhotoId) ??
     selectedSign?.photos[0] ??
     null;
+  const photoArtworks = useMemo(
+    () =>
+      selectedSign && selectedPhoto
+        ? selectedSign.artworks.filter(
+            (artwork) =>
+              artwork.photoVersionId == null ||
+              artwork.photoVersionId === selectedPhoto.id,
+          )
+        : [],
+    [selectedPhoto, selectedSign],
+  );
   const initialCleanup =
     selectedSign && selectedPhoto
       ? currentCleanupBackground({
@@ -980,6 +995,13 @@ export function MockupEditor({
       fail("Select one uploaded artwork to generate a mockup.");
       return;
     }
+    if (
+      previewArtworks[0]?.photoVersionId != null &&
+      previewArtworks[0].photoVersionId !== selectedPhoto.id
+    ) {
+      fail("Select artwork uploaded to this photo.");
+      return;
+    }
     setEditingPlacementPhotoKey(null);
     const artwork = previewArtworks[0];
     let command: Parameters<typeof submitMockupGeneration>[0];
@@ -1123,14 +1145,18 @@ export function MockupEditor({
     : null;
   const projectHref = `/projects/${encodeURIComponent(projectId)}?stage=mockups`;
 
-  async function uploadArtwork(file: File): Promise<string | null> {
-    if (!selectedSign) return null;
+  async function uploadArtwork(
+    file: File,
+    photoVersionId: string,
+  ): Promise<string | null> {
+    if (!selectedSign || selectedPhoto?.id !== photoVersionId) return null;
     setArtworkUploadBusy(true);
     setArtworkUploadError(null);
     try {
       const assetId = await uploadProjectAsset({
         projectId,
         signId: selectedSign.id,
+        photoVersionId,
         kind: "ARTWORK",
         file,
       });
@@ -1480,11 +1506,15 @@ export function MockupEditor({
           <div className={styles.appendedComposition}>
             <MockupCompositionPanel
               projectId={projectId}
+              signId={selectedSign.id}
+              photoVersionId={selectedPhoto.id}
               signName={selectedSign.name}
-              artworks={projectArtworks}
+              artworks={photoArtworks}
               busy={artworkUploadBusy}
               uploadError={artworkUploadError}
-              onUpload={(file) => uploadArtwork(file)}
+              onUpload={(file, _mode, photoVersionId) =>
+                uploadArtwork(file, photoVersionId)
+              }
               onActiveArtworksChange={setPreviewArtworks}
             />
             <MockupNightViewCard

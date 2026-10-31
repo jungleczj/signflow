@@ -4,11 +4,7 @@ export const PROJECT_ASSET_BUCKET = "project-assets";
 export const PROJECT_ASSET_MAX_BYTES = 12 * 1024 * 1024;
 
 const PHOTO_TYPES = new Set(["image/jpeg", "image/png"]);
-const ARTWORK_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/svg+xml",
-]);
+const ARTWORK_TYPES = new Set(["image/jpeg", "image/png", "image/svg+xml"]);
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
 export type ProjectAssetKind = "PHOTO" | "ARTWORK";
@@ -33,6 +29,7 @@ export interface ProjectAssetHttpDependencies {
       actorUserId: string;
       projectId: string;
       signId: string;
+      photoVersionId?: string;
       assetHash: string;
       objectPath: string;
       contentType: string;
@@ -95,10 +92,20 @@ export async function handleProjectAssetUpload(
     const kind = assetKind(form.get("kind"));
     const projectId = positiveId(form.get("projectId"));
     const signId = positiveId(form.get("signId"));
+    const photoVersionId = positiveId(form.get("photoVersionId"));
     const file = form.get("file");
     const capturedAt = optionalIsoDate(form.get("capturedAt"));
-    if (!kind || !projectId || !signId || !(file instanceof File) || file.size === 0) {
+    if (
+      !kind ||
+      !projectId ||
+      !signId ||
+      !(file instanceof File) ||
+      file.size === 0
+    ) {
       return json("PROJECT_ASSET_BODY_INVALID", 400, traceId, headers);
+    }
+    if (kind === "ARTWORK" && !photoVersionId) {
+      return json("PROJECT_ASSET_PHOTO_REQUIRED", 400, traceId, headers);
     }
     const supported = kind === "PHOTO" ? PHOTO_TYPES : ARTWORK_TYPES;
     if (!supported.has(file.type)) {
@@ -128,6 +135,7 @@ export async function handleProjectAssetUpload(
       actorUserId,
       projectId,
       signId,
+      photoVersionId: kind === "ARTWORK" ? photoVersionId : null,
       assetHash,
       contentType: file.type,
       widthPixels: dimensions?.width ?? null,
@@ -156,6 +164,7 @@ export async function handleProjectAssetUpload(
         actorUserId,
         projectId,
         signId,
+        ...(kind === "ARTWORK" && photoVersionId ? { photoVersionId } : {}),
         assetHash,
         objectPath,
         contentType: file.type,
@@ -296,17 +305,24 @@ function json(
   return Response.json({ code, traceId }, { status, headers });
 }
 
-function storageFailure(error: unknown): Readonly<{ code: string; status: number }> {
+function storageFailure(
+  error: unknown,
+): Readonly<{ code: string; status: number }> {
   if (typeof error !== "object" || error === null) {
     return { code: "PROJECT_ASSET_STORAGE_FAILED", status: 500 };
   }
   const candidate = error as { statusCode?: unknown; message?: unknown };
   const statusCode = String(candidate.statusCode ?? "");
-  const message = typeof candidate.message === "string" ? candidate.message : "";
+  const message =
+    typeof candidate.message === "string" ? candidate.message : "";
   if (statusCode === "404" || /bucket not found/i.test(message)) {
     return { code: "PROJECT_ASSET_BUCKET_MISSING", status: 503 };
   }
-  if (statusCode === "401" || statusCode === "403" || /permission|row-level security/i.test(message)) {
+  if (
+    statusCode === "401" ||
+    statusCode === "403" ||
+    /permission|row-level security/i.test(message)
+  ) {
     return { code: "PROJECT_ASSET_STORAGE_DENIED", status: 403 };
   }
   return { code: "PROJECT_ASSET_STORAGE_FAILED", status: 500 };

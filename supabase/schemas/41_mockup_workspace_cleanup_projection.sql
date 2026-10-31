@@ -50,9 +50,17 @@ begin
         'artworks', coalesce((select jsonb_agg(jsonb_build_object(
           'id', artwork.id::text, 'content_hash', artwork.content_hash,
           'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,
-          'height_pixels', artwork.height_pixels, 'created_at', artwork.created_at
+          'height_pixels', artwork.height_pixels,
+          'photo_version_id', assignment.photo_version_id::text,
+          'created_at', artwork.created_at
         ) order by artwork.created_at desc)
-          from signage.artwork_versions as artwork where artwork.organization_id = v_organization_id
+          from signage.artwork_versions as artwork
+          left join signage.photo_artwork_assignments as assignment
+            on assignment.organization_id = artwork.organization_id
+            and assignment.project_id = artwork.project_id
+            and assignment.sign_id = artwork.sign_id
+            and assignment.artwork_version_id = artwork.id
+          where artwork.organization_id = v_organization_id
             and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),
         'cleanups', coalesce((select jsonb_agg(jsonb_build_object(
           'id', cleanup.id::text, 'status', cleanup.status,

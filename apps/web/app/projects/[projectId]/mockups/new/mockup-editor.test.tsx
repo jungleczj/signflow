@@ -38,6 +38,8 @@ it("renders the Stitch composition structure without inventing artwork", () => {
   const html = renderToStaticMarkup(
     React.createElement(MockupCompositionPanel, {
       projectId: "11",
+      signId: "7",
+      photoVersionId: "21",
       signName: "Sign 5",
       artworks: [],
       busy: false,
@@ -151,6 +153,8 @@ it("renders saved artwork and fabrication sections from project data", () => {
   const html = renderToStaticMarkup(
     React.createElement(MockupCompositionPanel, {
       projectId: "11",
+      signId: "7",
+      photoVersionId: "21",
       signName: "Sign 5",
       busy: false,
       uploadError: null,

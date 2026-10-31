@@ -13,7 +13,6 @@ import {
   uploadRenderAsset,
 } from "../../../src/lib/projects/mockup-client";
 import type {
-  MockupAsset,
   MockupSign,
   MockupWorkspace,
 } from "../../../src/lib/projects/mockup-read-model";
@@ -143,8 +142,6 @@ export function ProjectMockupWorkspace(props: Props) {
     workspace?.signs.find((entry) => entry.id === activeSignId) ??
     workspace?.signs[0] ??
     null;
-  const projectArtworks =
-    workspace?.signs.flatMap((entry) => entry.artworks) ?? [];
 
   async function execute<T>(operation: () => Promise<T>): Promise<T | null> {
     setState("SAVING");
@@ -365,7 +362,6 @@ export function ProjectMockupWorkspace(props: Props) {
         <MockupAssets
           projectId={props.projectId}
           sign={sign}
-          artworks={projectArtworks}
           busy={state === "SAVING"}
           error={error}
           execute={execute}
@@ -649,7 +645,6 @@ function SurveyAssets({
 function MockupAssets({
   projectId,
   sign,
-  artworks,
   busy,
   error,
   execute,
@@ -659,7 +654,6 @@ function MockupAssets({
 }: Readonly<{
   projectId: string;
   sign: MockupSign;
-  artworks: readonly MockupAsset[];
   busy: boolean;
   error: string | null;
   execute: <T>(operation: () => Promise<T>) => Promise<T | null>;
@@ -668,7 +662,10 @@ function MockupAssets({
   currentSurveyEvidence?: CurrentMockupEvidence;
 }>) {
   const photo = sign.photos[0] ?? null;
-  const artwork = sign.artworks[0] ?? null;
+  const artworks = sign.artworks.filter(
+    (item) => item.photoVersionId == null || item.photoVersionId === photo?.id,
+  );
+  const artwork = artworks[0] ?? null;
   const cleanup = photo
     ? currentCleanupBackground({
         cleanupSessionId:
@@ -808,10 +805,12 @@ function MockupAssets({
               accept="image/png,image/jpeg,image/svg+xml"
               disabled={busy}
               onFile={async (file) => {
+                if (!photo) return;
                 await execute(() =>
                   uploadProjectAsset({
                     projectId,
                     signId: sign.id,
+                    photoVersionId: photo.id,
                     kind: "ARTWORK",
                     file,
                   }),
@@ -1033,6 +1032,8 @@ function MockupAssets({
       </div>
       <ProjectMockupComposition
         projectId={projectId}
+        signId={sign.id}
+        photoVersionId={photo?.id ?? ""}
         signName={sign.name}
         artworks={artworks}
         signType={latestConcept?.spec.signType ?? null}
@@ -1043,15 +1044,18 @@ function MockupAssets({
         nightView={nightView}
         onNightViewChange={setNightView}
         busy={busy}
-        onUpload={(file) =>
-          execute(() =>
-            uploadProjectAsset({
-              projectId,
-              signId: sign.id,
-              kind: "ARTWORK",
-              file,
-            }),
-          )
+        onUpload={(file, _mode, photoVersionId) =>
+          photoVersionId
+            ? execute(() =>
+                uploadProjectAsset({
+                  projectId,
+                  signId: sign.id,
+                  photoVersionId,
+                  kind: "ARTWORK",
+                  file,
+                }),
+              )
+            : Promise.resolve(null)
         }
         // Keep the converted reference CTA interactive without invoking the
         // existing CREATE_CONCEPT/render pipeline.

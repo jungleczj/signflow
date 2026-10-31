@@ -115,6 +115,7 @@ async function installSavedCleanupFixture(
                 ? [
                     {
                       id: "13",
+                      photo_version_id: photoVersionId,
                       content_hash: artworkHash,
                       mime_type: "image/svg+xml",
                       width_pixels: 200,
@@ -837,6 +838,82 @@ test("keeps the active composition state while switching photo thumbnails", asyn
   await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
   await page.reload();
   await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
+});
+
+test("shows newly uploaded 2D artwork only on the photo it belongs to", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    true,
+    true,
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+
+  const photoArtwork = page.getByRole("img", { name: "2D artwork preview" });
+  await expect(photoArtwork).toBeVisible();
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 2" })
+    .click();
+  await expect(photoArtwork).toBeHidden();
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 1" })
+    .click();
+  await expect(photoArtwork).toBeVisible();
+});
+
+test("includes the selected photo ID when uploading replacement artwork", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    true,
+    false,
+  );
+  let uploadRequestSeen = false;
+  let uploadBody = "";
+  await page.route("**/api/projects/project-assets", async (route) => {
+    uploadRequestSeen = true;
+    uploadBody = route.request().postDataBuffer()?.toString("utf8") ?? "";
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ assetVersionId: "31" }),
+    });
+  });
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await page
+    .getByRole("button", { name: "View Illuminated storefront, photo 2" })
+    .click();
+  await page.getByLabel("Upload Artwork").setInputFiles({
+    name: "replacement.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from('<svg viewBox="0 0 20 10"></svg>'),
+  });
+
+  await expect.poll(() => uploadRequestSeen).toBe(true);
+  await expect.poll(() => uploadBody).toContain("photoVersionId");
+  await expect
+    .poll(() => uploadBody)
+    .toContain(`\r\n\r\n${secondPhotoVersionId}\r\n`);
 });
 
 test("generates on the saved clean plate and restores the latest mockup after A-B-A and reload", async ({

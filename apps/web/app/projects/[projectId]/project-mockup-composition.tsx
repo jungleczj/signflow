@@ -280,6 +280,8 @@ export function MockupSourcePicker({
 
 export function ProjectMockupComposition({
   projectId,
+  signId,
+  photoVersionId,
   signName,
   artworks,
   signType,
@@ -294,6 +296,8 @@ export function ProjectMockupComposition({
   onGenerate,
 }: Readonly<{
   projectId: string;
+  signId: string;
+  photoVersionId: string;
   signName: string;
   artworks: readonly MockupAsset[];
   signType: string | null;
@@ -304,7 +308,11 @@ export function ProjectMockupComposition({
   nightView: boolean;
   onNightViewChange: (value: boolean) => void;
   busy: boolean;
-  onUpload: (file: File, mode: "replace" | "append") => Promise<string | null>;
+  onUpload: (
+    file: File,
+    mode: "replace" | "append",
+    photoVersionId: string,
+  ) => Promise<string | null>;
   onGenerate: () => void;
 }>) {
   const [activeArtworkIds, setActiveArtworkIds] = useState<string[]>(() =>
@@ -312,13 +320,15 @@ export function ProjectMockupComposition({
   );
   const [selectionLoaded, setSelectionLoaded] = useState(false);
   const appendInput = useRef<HTMLInputElement>(null);
-  const selectionKey = `signflow:mockup-artworks:${projectId}`;
-  const { preferences, update, updateColor } =
-    useMockupCompositionPreferences(projectId, {
+  const selectionKey = `signflow:mockup-artworks:${projectId}:${signId}:${photoVersionId}`;
+  const { preferences, update, updateColor } = useMockupCompositionPreferences(
+    projectId,
+    {
       faceColor,
       mount: raceway ? "Raceway Mount" : "Flush Mount",
       nightView,
-    });
+    },
+  );
 
   useEffect(() => {
     try {
@@ -360,7 +370,7 @@ export function ProjectMockupComposition({
   }, [artworks]);
 
   async function uploadArtwork(file: File, mode: "replace" | "append") {
-    const assetId = await onUpload(file, mode);
+    const assetId = await onUpload(file, mode, photoVersionId);
     if (!assetId) return;
     setActiveArtworkIds((current) =>
       mode === "replace" ? [assetId] : [...current, assetId],

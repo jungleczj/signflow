@@ -47,17 +47,28 @@ export async function loadMockupWorkspace(
 }
 
 export async function uploadProjectAsset(
-  input: Readonly<{
-    projectId: string;
-    signId: string;
-    kind: "PHOTO" | "ARTWORK";
-    file: File;
-  }>,
+  input:
+    | Readonly<{
+        projectId: string;
+        signId: string;
+        kind: "PHOTO";
+        file: File;
+      }>
+    | Readonly<{
+        projectId: string;
+        signId: string;
+        photoVersionId: string;
+        kind: "ARTWORK";
+        file: File;
+      }>,
 ): Promise<string> {
   const form = new FormData();
   form.set("projectId", input.projectId);
   form.set("signId", input.signId);
   form.set("kind", input.kind);
+  if (input.kind === "ARTWORK") {
+    form.set("photoVersionId", input.photoVersionId);
+  }
   form.set("file", input.file);
   const response = await fetch("/api/projects/project-assets", {
     method: "POST",

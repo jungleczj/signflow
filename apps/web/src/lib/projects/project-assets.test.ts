@@ -7,10 +7,9 @@ import {
 } from "./project-assets";
 
 const PNG_32_BY_18 = new Uint8Array([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
-  0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x12,
-  0x08, 0x06, 0x00, 0x00, 0x00,
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49,
+  0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x12, 0x08, 0x06,
+  0x00, 0x00, 0x00,
 ]);
 
 function dependencies(): ProjectAssetHttpDependencies & {
@@ -40,11 +39,16 @@ function dependencies(): ProjectAssetHttpDependencies & {
   };
 }
 
-function uploadRequest(kind: "PHOTO" | "ARTWORK", file: File): Request {
+function uploadRequest(
+  kind: "PHOTO" | "ARTWORK",
+  file: File,
+  photoVersionId?: string,
+): Request {
   const form = new FormData();
   form.set("kind", kind);
   form.set("projectId", "41");
   form.set("signId", "12");
+  if (photoVersionId) form.set("photoVersionId", photoVersionId);
   form.set("file", file);
   return new Request("https://signflow.test/api/projects/project-assets", {
     method: "POST",
@@ -104,6 +108,7 @@ describe("Project photo and artwork upload", () => {
         new File(['<svg viewBox="0 0 20 10"></svg>'], "logo.svg", {
           type: "image/svg+xml",
         }),
+        "72",
       ),
       deps,
     );
@@ -111,9 +116,30 @@ describe("Project photo and artwork upload", () => {
     expect(response.status).toBe(201);
     expect(deps.recorded[0]).toMatchObject({
       kind: "ARTWORK",
+      photoVersionId: "72",
       widthPixels: null,
       heightPixels: null,
     });
+  });
+
+  it("requires the selected photo when uploading artwork", async () => {
+    const deps = dependencies();
+    const response = await handleProjectAssetUpload(
+      uploadRequest(
+        "ARTWORK",
+        new File(['<svg viewBox="0 0 20 10"></svg>'], "logo.svg", {
+          type: "image/svg+xml",
+        }),
+      ),
+      deps,
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "PROJECT_ASSET_PHOTO_REQUIRED",
+    });
+    expect(deps.stored).toEqual([]);
+    expect(deps.recorded).toEqual([]);
   });
 
   it("rejects an SVG masquerading as a site photo before Storage", async () => {
@@ -129,7 +155,9 @@ describe("Project photo and artwork upload", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ code: "PROJECT_ASSET_TYPE_UNSUPPORTED" });
+    expect(await response.json()).toMatchObject({
+      code: "PROJECT_ASSET_TYPE_UNSUPPORTED",
+    });
     expect(deps.stored).toEqual([]);
     expect(deps.recorded).toEqual([]);
   });

@@ -34,7 +34,17 @@ describe("mockupWorkspaceFromApi", () => {
               created_at: "2026-09-21T00:01:00Z",
             },
           ],
-          artworks: [],
+          artworks: [
+            {
+              id: "23",
+              photo_version_id: "21",
+              content_hash: "c".repeat(64),
+              mime_type: "image/svg+xml",
+              width_pixels: null,
+              height_pixels: null,
+              created_at: "2026-09-21T00:02:00Z",
+            },
+          ],
           cleanups: [],
           concepts: [],
         },
@@ -49,6 +59,10 @@ describe("mockupWorkspaceFromApi", () => {
     expect(workspace.signs[0]?.measurements[0]?.accuracy).toBe(
       "FIELD_CALIBRATED",
     );
+    expect(workspace.signs[0]?.artworks[0]).toMatchObject({
+      id: "23",
+      photoVersionId: "21",
+    });
     expect(workspace.imageCleanup).toBeNull();
   });
 
@@ -91,11 +105,13 @@ describe("mockupWorkspaceFromApi", () => {
       ],
     });
 
-    expect(workspace.signs[0]?.photos.map((photo) => ({
-      id: photo.id,
-      cleanupSessionId: photo.cleanupSessionId,
-      activeCleanupVersionId: photo.activeCleanupVersionId,
-    }))).toEqual([
+    expect(
+      workspace.signs[0]?.photos.map((photo) => ({
+        id: photo.id,
+        cleanupSessionId: photo.cleanupSessionId,
+        activeCleanupVersionId: photo.activeCleanupVersionId,
+      })),
+    ).toEqual([
       { id: "31", cleanupSessionId: "101", activeCleanupVersionId: "201" },
       { id: "32", cleanupSessionId: "102", activeCleanupVersionId: null },
     ]);
@@ -162,7 +178,9 @@ describe("mockupWorkspaceFromApi", () => {
       coreMeasurement: true,
       realLengthInches: 120,
     });
-    expect(currentCoreMeasurementForPhoto(workspace.signs[0], "31")).toMatchObject({
+    expect(
+      currentCoreMeasurementForPhoto(workspace.signs[0], "31"),
+    ).toMatchObject({
       accuracy: "CALIBRATION_REVIEW_REQUIRED",
       dimensionKind: "WIDTH",
       coreMeasurement: true,
@@ -174,44 +192,59 @@ describe("mockupWorkspaceFromApi", () => {
     const workspace = (measurement: Record<string, unknown>) => ({
       projectId: "12",
       organizationId: "4",
-      signs: [{
-        id: "7",
-        name: "Main",
-        photos: [{
-          id: "31",
-          content_hash: hash,
-          mime_type: "image/jpeg",
-          width_pixels: 800,
-          height_pixels: 600,
-          created_at: "2026-10-04T00:00:00Z",
-        }],
-        measurements: [{
-          id: "22",
-          photo_version_id: "31",
-          accuracy: "CALIBRATION_REVIEW_REQUIRED",
-          pixels_per_inch: 10,
-          real_length_inches: 120,
-          verification_error_percent: null,
-          created_at: "2026-10-04T00:01:00Z",
-          ...measurement,
-        }],
-        artworks: [],
-        cleanups: [],
-        concepts: [],
-      }],
+      signs: [
+        {
+          id: "7",
+          name: "Main",
+          photos: [
+            {
+              id: "31",
+              content_hash: hash,
+              mime_type: "image/jpeg",
+              width_pixels: 800,
+              height_pixels: 600,
+              created_at: "2026-10-04T00:00:00Z",
+            },
+          ],
+          measurements: [
+            {
+              id: "22",
+              photo_version_id: "31",
+              accuracy: "CALIBRATION_REVIEW_REQUIRED",
+              pixels_per_inch: 10,
+              real_length_inches: 120,
+              verification_error_percent: null,
+              created_at: "2026-10-04T00:01:00Z",
+              ...measurement,
+            },
+          ],
+          artworks: [],
+          cleanups: [],
+          concepts: [],
+        },
+      ],
     });
 
-    expect(() => mockupWorkspaceFromApi(workspace({
-      dimensionKind: "DEPTH",
-      coreMeasurement: true,
-    }))).toThrow("MOCKUP_WORKSPACE_INVALID");
-    expect(() => mockupWorkspaceFromApi(workspace({
-      dimensionKind: "WIDTH",
-      coreMeasurement: "yes",
-    }))).toThrow("MOCKUP_WORKSPACE_INVALID");
+    expect(() =>
+      mockupWorkspaceFromApi(
+        workspace({
+          dimensionKind: "DEPTH",
+          coreMeasurement: true,
+        }),
+      ),
+    ).toThrow("MOCKUP_WORKSPACE_INVALID");
+    expect(() =>
+      mockupWorkspaceFromApi(
+        workspace({
+          dimensionKind: "WIDTH",
+          coreMeasurement: "yes",
+        }),
+      ),
+    ).toThrow("MOCKUP_WORKSPACE_INVALID");
 
-    expect(mockupWorkspaceFromApi(workspace({})).signs[0].measurements[0])
-      .toMatchObject({ dimensionKind: null, coreMeasurement: false });
+    expect(
+      mockupWorkspaceFromApi(workspace({})).signs[0].measurements[0],
+    ).toMatchObject({ dimensionKind: null, coreMeasurement: false });
   });
 
   it("preserves Survey photo counts across the workspace refetch that follows Restore", () => {

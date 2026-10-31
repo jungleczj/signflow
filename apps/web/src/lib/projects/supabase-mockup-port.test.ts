@@ -69,6 +69,62 @@ describe("Supabase Mockup port", () => {
       },
     });
 
-    await expect(port.loadWorkspace("user-1", "41")).resolves.toEqual(projection);
+    await expect(port.loadWorkspace("user-1", "41")).resolves.toEqual(
+      projection,
+    );
+  });
+
+  it("records artwork and its selected photo in one authorized database command", async () => {
+    const calls: Array<Readonly<Record<string, unknown>>> = [];
+    const port = createSupabaseMockupPort({
+      async rpc(name, args) {
+        calls.push({ name, args });
+        return {
+          data: [{ artifact_id: 93, replayed: false }],
+          error: null,
+        };
+      },
+    });
+
+    await expect(
+      port.recordAsset({
+        kind: "ARTWORK",
+        organizationId: "7",
+        actorUserId: "user-1",
+        projectId: "41",
+        signId: "12",
+        photoVersionId: "72",
+        assetHash: "a".repeat(64),
+        objectPath: `7/project-assets/${"a".repeat(64)}`,
+        contentType: "image/svg+xml",
+        widthPixels: null,
+        heightPixels: null,
+        capturedAt: null,
+        idempotencyKey: "upload-artwork-1",
+        commandHash: "b".repeat(64),
+        traceId: "trace-1",
+      }),
+    ).resolves.toEqual({ assetVersionId: "93", replayed: false });
+
+    expect(calls).toEqual([
+      {
+        name: "upload_artwork_to_photo",
+        args: {
+          p_project_id: "41",
+          p_sign_id: "12",
+          p_photo_version_id: "72",
+          p_payload: {
+            assetHash: "a".repeat(64),
+            objectPath: `7/project-assets/${"a".repeat(64)}`,
+            contentType: "image/svg+xml",
+            widthPixels: null,
+            heightPixels: null,
+          },
+          p_idempotency_key: "upload-artwork-1",
+          p_command_hash: "b".repeat(64),
+          p_trace_id: "trace-1",
+        },
+      },
+    ]);
   });
 });
