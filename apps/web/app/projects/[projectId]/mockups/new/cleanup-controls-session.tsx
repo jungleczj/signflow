@@ -102,6 +102,7 @@ export type CleanupPhotoCanvasProps = {
   initialCleanupCanStart?: boolean;
   afterArtworks?: readonly CleanupAfterArtwork[];
   generatedAfterUrl?: string | null;
+  editGeneratedPlacement?: boolean;
   onGeneratedImageError?: () => void;
   toolbarOutside?: boolean;
   width: number | null;
@@ -132,6 +133,7 @@ export function CleanupPhotoCanvas({
   initialCleanupCanStart = false,
   afterArtworks = [],
   generatedAfterUrl = null,
+  editGeneratedPlacement = false,
   onGeneratedImageError,
   toolbarOutside = false,
   width,
@@ -916,8 +918,15 @@ export function CleanupPhotoCanvas({
             <CleanupComparison
               beforeUrl={presentation.baseUrl}
               afterUrl={candidateUrl}
-              afterArtworks={generatedAfterUrl ? [] : afterArtworks}
+              afterArtworks={
+                generatedAfterUrl && !editGeneratedPlacement
+                  ? []
+                  : afterArtworks
+              }
               artworkPlacementKey={`signflow:mockup-artwork-placement:${projectId}:${photoVersionId}`}
+              generatedSignPlacement={Boolean(
+                generatedAfterUrl && editGeneratedPlacement,
+              )}
               position={position}
               animateReveal={animateReveal}
               labelsTarget={comparisonLabelsTarget}

@@ -438,11 +438,15 @@ function EditableAfterArtwork({
   index,
   placement,
   onChange,
+  showArtwork = true,
+  generatedSignPlacement = false,
 }: Readonly<{
   artwork: CleanupAfterArtwork;
   index: number;
   placement: ArtworkPlacement;
   onChange: (placement: ArtworkPlacement) => void;
+  showArtwork?: boolean;
+  generatedSignPlacement?: boolean;
 }>) {
   const root = useRef<HTMLDivElement>(null);
   const drag = useRef<{
@@ -455,6 +459,10 @@ function EditableAfterArtwork({
   const ratio =
     Math.max(1, artwork.heightPixels ?? 400) /
     Math.max(1, artwork.widthPixels ?? 1000);
+
+  useEffect(() => {
+    if (generatedSignPlacement) root.current?.focus();
+  }, [generatedSignPlacement]);
 
   function limit(next: ArtworkPlacement, frame: DOMRect): ArtworkPlacement {
     const maxWidth = Math.min(
@@ -527,14 +535,22 @@ function EditableAfterArtwork({
   return (
     <div
       ref={root}
-      className={styles.editableAfterArtwork}
+      className={`${styles.editableAfterArtwork} ${generatedSignPlacement ? styles.generatedSignPlacement : ""}`}
       role="group"
       tabIndex={0}
-      aria-label={`Move artwork ${index + 1}; arrow keys move, plus and minus resize`}
+      aria-label={
+        generatedSignPlacement
+          ? "Move generated 3D sign; drag to reposition, use arrow keys to move, plus and minus resize"
+          : `Move artwork ${index + 1}; arrow keys move, plus and minus resize`
+      }
+      data-placement-kind={
+        generatedSignPlacement ? "generated-sign" : "artwork"
+      }
       style={{
         left: `${placement.x * 100}%`,
         top: `${placement.y * 100}%`,
         width: `${placement.width * 100}%`,
+        aspectRatio: `${artwork.widthPixels ?? 1000} / ${artwork.heightPixels ?? 400}`,
       }}
       onPointerDown={(event) => startDrag(event, "move")}
       onPointerMove={updateDrag}
@@ -567,20 +583,28 @@ function EditableAfterArtwork({
         );
       }}
     >
-      <Image
-        src={artwork.assetUrl}
-        alt={
-          index === 0 ? "2D artwork preview" : `2D artwork preview ${index + 1}`
-        }
-        width={artwork.widthPixels ?? 1000}
-        height={artwork.heightPixels ?? 400}
-        unoptimized
-        draggable={false}
-      />
+      {showArtwork ? (
+        <Image
+          src={artwork.assetUrl}
+          alt={
+            index === 0
+              ? "2D artwork preview"
+              : `2D artwork preview ${index + 1}`
+          }
+          width={artwork.widthPixels ?? 1000}
+          height={artwork.heightPixels ?? 400}
+          unoptimized
+          draggable={false}
+        />
+      ) : null}
       <button
         type="button"
         className={styles.artworkResizeHandle}
-        aria-label={`Resize artwork ${index + 1}`}
+        aria-label={
+          generatedSignPlacement
+            ? "Resize generated 3D sign"
+            : `Resize artwork ${index + 1}`
+        }
         title="Drag horizontally to resize"
         onPointerDown={(event) => startDrag(event, "resize")}
         onPointerMove={updateDrag}
@@ -596,6 +620,7 @@ export function CleanupComparison({
   afterUrl,
   afterArtworks = [],
   artworkPlacementKey,
+  generatedSignPlacement = false,
   position,
   animateReveal = false,
   labelsTarget = null,
@@ -608,6 +633,7 @@ export function CleanupComparison({
   afterUrl: string;
   afterArtworks?: readonly CleanupAfterArtwork[];
   artworkPlacementKey?: string;
+  generatedSignPlacement?: boolean;
   position: number;
   animateReveal?: boolean;
   labelsTarget?: HTMLElement | null;
@@ -625,13 +651,16 @@ export function CleanupComparison({
   const [artworkPlacements, setArtworkPlacements] = useState<
     Record<string, ArtworkPlacement>
   >({});
+  const artworkPlacementsRef = useRef(artworkPlacements);
   const [loadedPlacementKey, setLoadedPlacementKey] = useState<string | null>(
     null,
   );
   useLayoutEffect(() => {
-    setArtworkPlacements(
-      artworkPlacementKey ? savedArtworkPlacements(artworkPlacementKey) : {},
-    );
+    const placements = artworkPlacementKey
+      ? savedArtworkPlacements(artworkPlacementKey)
+      : {};
+    artworkPlacementsRef.current = placements;
+    setArtworkPlacements(placements);
     setLoadedPlacementKey(artworkPlacementKey ?? null);
   }, [artworkPlacementKey]);
   useEffect(() => {
@@ -722,7 +751,11 @@ export function CleanupComparison({
         <div
           className={styles.afterArtworks}
           role="group"
-          aria-label="2D artwork on cleaned photo"
+          aria-label={
+            generatedSignPlacement
+              ? "Generated 3D sign placement"
+              : "2D artwork on cleaned photo"
+          }
         >
           {afterArtworks.map((artwork, index) => (
             <EditableAfterArtwork
@@ -736,12 +769,29 @@ export function CleanupComparison({
                   width: 0.62 / afterArtworks.length,
                 }
               }
-              onChange={(next) =>
-                setArtworkPlacements((current) => ({
-                  ...current,
+              showArtwork={!generatedSignPlacement}
+              generatedSignPlacement={generatedSignPlacement}
+              onChange={(next) => {
+                const placements = {
+                  ...artworkPlacementsRef.current,
                   [artwork.id]: next,
-                }))
-              }
+                };
+                artworkPlacementsRef.current = placements;
+                setArtworkPlacements(placements);
+                if (
+                  artworkPlacementKey &&
+                  loadedPlacementKey === artworkPlacementKey
+                ) {
+                  try {
+                    window.localStorage.setItem(
+                      artworkPlacementKey,
+                      JSON.stringify(placements),
+                    );
+                  } catch {
+                    // Keep the in-memory edit usable if browser storage fails.
+                  }
+                }
+              }}
             />
           ))}
         </div>

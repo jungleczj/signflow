@@ -161,6 +161,33 @@ describe("buildMockupPrompt", () => {
     }
   });
 
+  it.each(["DAY", "NIGHT"] as const)(
+    "locks all non-sign scene objects to the clean plate in %s",
+    (renderMode) => {
+      const prompt = buildMockupPrompt(baseSpec, placement, renderMode).text;
+      const preservation = prompt.includes(
+        "ENVIRONMENT IDENTITY — HARD REQUIREMENT:",
+      )
+        ? (prompt.split("ENVIRONMENT IDENTITY — HARD REQUIREMENT:")[1] ?? "")
+        : "";
+
+      expect(preservation).toContain("CLEAN_PLATE is the authoritative scene");
+      expect(preservation).toMatch(
+        /do not add, remove, replace, move or reshape/i,
+      );
+      expect(preservation).toMatch(/object inventory/i);
+      expect(preservation).toMatch(
+        /same camera, framing, geometry, object inventory and occlusion/i,
+      );
+      expect(preservation).toMatch(
+        /NIGHT may change exposure, color temperature, reflections, selected sign illumination and physically plausible light falloff only/i,
+      );
+      expect(preservation).toMatch(
+        /including windows, doors, plants, vehicles/i,
+      );
+    },
+  );
+
   it("omits unselected panel and lighting effects even in night view", () => {
     const result = buildMockupPrompt(
       {

@@ -144,6 +144,38 @@ export function MockupDayNightToggle({
   );
 }
 
+export function MockupPlacementToggle({
+  editing,
+  disabled,
+  onChange,
+}: Readonly<{
+  editing: boolean;
+  disabled: boolean;
+  onChange: (editing: boolean) => void;
+}>) {
+  return (
+    <button
+      type="button"
+      className={`${styles.overlayButton} ${editing ? styles.adjustPlacementActive : ""}`}
+      aria-label={
+        editing
+          ? "Finish adjusting 3D sign"
+          : "Adjust 3D sign position and size"
+      }
+      aria-pressed={editing}
+      disabled={disabled}
+      title={
+        editing
+          ? "Finish adjusting the 3D sign"
+          : "Adjust the 3D sign position and size"
+      }
+      onClick={() => onChange(!editing)}
+    >
+      {editing ? "Done" : "Adjust"}
+    </button>
+  );
+}
+
 export function gridLabel(hasCoreReference: boolean): string {
   return hasCoreReference ? "1ft grid" : "VISUAL_ONLY · No scale";
 }
@@ -492,13 +524,15 @@ export function MockupNightViewCard({
   );
 }
 
-function MockupGenerateActions({
+export function MockupGenerateActions({
   onGenerate,
   busy,
+  hasSavedMockup,
   error,
 }: Readonly<{
   onGenerate: () => void;
   busy: boolean;
+  hasSavedMockup: boolean;
   error: string | null;
 }>) {
   return (
@@ -510,7 +544,11 @@ function MockupGenerateActions({
         disabled={busy}
         aria-busy={busy}
       >
-        {busy ? "Generating mockup…" : "Generate Mockup"}
+        {busy
+          ? "Generating mockup…"
+          : hasSavedMockup
+            ? "Update Mockup"
+            : "Generate Mockup"}
       </button>
       {error ? <p role="alert">{error}</p> : null}
     </div>
@@ -652,6 +690,9 @@ export function MockupEditor({
   const [previewModeByPhoto, setPreviewModeByPhoto] = useState<
     Record<string, "DAY" | "NIGHT">
   >({});
+  const [editingPlacementPhotoKey, setEditingPlacementPhotoKey] = useState<
+    string | null
+  >(null);
   const { preferences: displayPreferences, update: updateDisplayPreference } =
     useMockupCompositionPreferences(projectId);
   const generationStartRef = useRef(false);
@@ -773,6 +814,18 @@ export function MockupEditor({
     ? (previewModeByPhoto[generationPhotoKey] ??
       (nightImageAvailable && displayPreferences.nightView ? "NIGHT" : "DAY"))
     : "DAY";
+  const savedAfterImageUrl = savedMockupImageUrl(
+    currentGeneration?.saved ?? null,
+    cleanPlateId,
+    previewMode === "NIGHT",
+  );
+  const placementEditAvailable =
+    Boolean(savedAfterImageUrl) && previewArtworks.length === 1;
+  const placementEditing =
+    placementEditAvailable &&
+    editingPlacementPhotoKey === generationPhotoKey &&
+    !currentGeneration?.starting &&
+    !currentGeneration?.pendingJobId;
 
   function changePreviewMode(mode: "DAY" | "NIGHT") {
     if (!generationPhotoKey || (mode === "NIGHT" && !nightImageAvailable))
@@ -927,6 +980,7 @@ export function MockupEditor({
       fail("Select one uploaded artwork to generate a mockup.");
       return;
     }
+    setEditingPlacementPhotoKey(null);
     const artwork = previewArtworks[0];
     let command: Parameters<typeof submitMockupGeneration>[0];
     try {
@@ -1206,6 +1260,20 @@ export function MockupEditor({
                   nightAvailable={nightImageAvailable}
                   onChange={changePreviewMode}
                 />
+                {placementEditAvailable ? (
+                  <MockupPlacementToggle
+                    editing={placementEditing}
+                    disabled={Boolean(
+                      currentGeneration?.starting ||
+                        currentGeneration?.pendingJobId,
+                    )}
+                    onChange={(editing) =>
+                      setEditingPlacementPhotoKey(
+                        editing ? generationPhotoKey : null,
+                      )
+                    }
+                  />
+                ) : null}
                 <div
                   className={`${styles.controlWithPopover} ${styles.groupControl}`}
                 >
@@ -1258,11 +1326,8 @@ export function MockupEditor({
                     workspace?.imageCleanup?.available === true
                   }
                   afterArtworks={previewArtworks}
-                  generatedAfterUrl={savedMockupImageUrl(
-                    currentGeneration?.saved ?? null,
-                    cleanPlateId,
-                    previewMode === "NIGHT",
-                  )}
+                  generatedAfterUrl={savedAfterImageUrl}
+                  editGeneratedPlacement={placementEditing}
                   onGeneratedImageError={() =>
                     setGeneration((current) =>
                       current?.photoKey === generationPhotoKey
@@ -1438,6 +1503,7 @@ export function MockupEditor({
             />
             <MockupGenerateActions
               onGenerate={() => void generateMockup()}
+              hasSavedMockup={Boolean(savedAfterImageUrl)}
               busy={Boolean(
                 currentGeneration?.starting || currentGeneration?.pendingJobId,
               )}

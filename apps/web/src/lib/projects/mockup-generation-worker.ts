@@ -207,8 +207,8 @@ export async function executeMockupGenerationJob(
                   ),
                 );
           const dimensions = original;
-          // The DAY scene should stay anchored to its clean plate. NIGHT can
-          // legitimately change exposure across the full frame.
+          // DAY should preserve the clean plate's daylight appearance. NIGHT
+          // may relight the full frame, but its scene structure stays fixed.
           if (
             mode === "DAY" &&
             !(await preservesUneditedScene(
@@ -218,6 +218,15 @@ export async function executeMockupGenerationJob(
             ))
           ) {
             throw new Error("MOCKUP_SCENE_DRIFT");
+          }
+          if (
+            !(await preservesEnvironmentStructure(
+              cleanPlate.bytes,
+              output.bytes,
+              placementBounds,
+            ))
+          ) {
+            throw new Error("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
           }
           if (
             mode === "NIGHT" &&
@@ -448,6 +457,185 @@ async function preservesUneditedScene(
     }
   }
   return sampled > 0 && drifted / sampled < 0.2;
+}
+
+const STRUCTURE_EDGE_SIZE = 384;
+const STRUCTURE_EDGE_THRESHOLD = 150;
+const STRUCTURE_MATCH_RADIUS = 2;
+const STRUCTURE_TILE_COUNT = 8;
+
+async function preservesEnvironmentStructure(
+  clean: Uint8Array,
+  generated: Uint8Array,
+  bounds: PlacementBounds,
+): Promise<boolean> {
+  const samples = sceneSamples(bounds);
+  const [referenceGrayscale, candidateGrayscale] = await Promise.all([
+    sceneGrayscale(clean),
+    sceneGrayscale(generated),
+  ]);
+  const referenceBrightness = sceneBrightness(referenceGrayscale, samples);
+  const candidateBrightness = sceneBrightness(candidateGrayscale, samples);
+  const candidateThreshold = Math.max(
+    24,
+    STRUCTURE_EDGE_THRESHOLD *
+      (candidateBrightness / Math.max(referenceBrightness, 1)),
+  );
+  const referenceEdges = sceneEdges(
+    referenceGrayscale,
+    STRUCTURE_EDGE_THRESHOLD,
+  );
+  const candidateEdges = sceneEdges(candidateGrayscale, candidateThreshold);
+  const tileSize = STRUCTURE_EDGE_SIZE / STRUCTURE_TILE_COUNT;
+  const referenceCounts = new Uint32Array(STRUCTURE_TILE_COUNT ** 2);
+  const candidateCounts = new Uint32Array(STRUCTURE_TILE_COUNT ** 2);
+  const referenceMatches = new Uint32Array(STRUCTURE_TILE_COUNT ** 2);
+  const candidateMatches = new Uint32Array(STRUCTURE_TILE_COUNT ** 2);
+  let referenceTotal = 0;
+  let candidateTotal = 0;
+
+  for (let y = 1; y < STRUCTURE_EDGE_SIZE - 1; y += 1) {
+    for (let x = 1; x < STRUCTURE_EDGE_SIZE - 1; x += 1) {
+      const offset = y * STRUCTURE_EDGE_SIZE + x;
+      if (!samples[offset]) continue;
+      const tile =
+        Math.min(STRUCTURE_TILE_COUNT - 1, Math.floor(y / tileSize)) *
+          STRUCTURE_TILE_COUNT +
+        Math.min(STRUCTURE_TILE_COUNT - 1, Math.floor(x / tileSize));
+      if (referenceEdges[offset]) {
+        referenceCounts[tile] += 1;
+        referenceTotal += 1;
+        if (
+          hasNearbyEdge(candidateEdges, samples, x, y, STRUCTURE_MATCH_RADIUS)
+        ) {
+          referenceMatches[tile] += 1;
+        }
+      }
+      if (candidateEdges[offset]) {
+        candidateCounts[tile] += 1;
+        candidateTotal += 1;
+        if (
+          hasNearbyEdge(referenceEdges, samples, x, y, STRUCTURE_MATCH_RADIUS)
+        ) {
+          candidateMatches[tile] += 1;
+        }
+      }
+    }
+  }
+
+  // Textureless images have no measurable geometry to compare. For images
+  // with structure, require both global edge overlap and local coverage so a
+  // small window/fixture cannot disappear inside an otherwise matching scene.
+  if (referenceTotal < 12 && candidateTotal < 12) return true;
+  if (referenceTotal < 12 || candidateTotal < 12) return false;
+  if (
+    sum(referenceMatches) / referenceTotal < 0.86 ||
+    sum(candidateMatches) / candidateTotal < 0.86
+  ) {
+    return false;
+  }
+
+  for (let tile = 0; tile < referenceCounts.length; tile += 1) {
+    const hasEnoughStructure =
+      referenceCounts[tile] >= 8 || candidateCounts[tile] >= 8;
+    if (!hasEnoughStructure) continue;
+    if (
+      (referenceCounts[tile] >= 8 &&
+        referenceMatches[tile] / referenceCounts[tile] < 0.55) ||
+      (candidateCounts[tile] >= 8 &&
+        candidateMatches[tile] / candidateCounts[tile] < 0.55)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function sceneEdges(grayscale: Buffer, edgeThreshold: number): Uint8Array {
+  const edges = new Uint8Array(STRUCTURE_EDGE_SIZE ** 2);
+  const width = STRUCTURE_EDGE_SIZE;
+  for (let y = 1; y < width - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      const topLeft = grayscale[(y - 1) * width + x - 1];
+      const top = grayscale[(y - 1) * width + x];
+      const topRight = grayscale[(y - 1) * width + x + 1];
+      const left = grayscale[y * width + x - 1];
+      const right = grayscale[y * width + x + 1];
+      const bottomLeft = grayscale[(y + 1) * width + x - 1];
+      const bottom = grayscale[(y + 1) * width + x];
+      const bottomRight = grayscale[(y + 1) * width + x + 1];
+      const horizontal =
+        -topLeft + topRight - 2 * left + 2 * right - bottomLeft + bottomRight;
+      const vertical =
+        -topLeft - 2 * top - topRight + bottomLeft + 2 * bottom + bottomRight;
+      if (Math.abs(horizontal) + Math.abs(vertical) >= edgeThreshold) {
+        edges[y * width + x] = 1;
+      }
+    }
+  }
+  return edges;
+}
+
+async function sceneGrayscale(bytes: Uint8Array): Promise<Buffer> {
+  return sharp(bytes)
+    .resize(STRUCTURE_EDGE_SIZE, STRUCTURE_EDGE_SIZE, { fit: "fill" })
+    .greyscale()
+    .raw()
+    .toBuffer();
+}
+
+function sceneBrightness(grayscale: Buffer, samples: Uint8Array): number {
+  let total = 0;
+  let count = 0;
+  for (let offset = 0; offset < samples.length; offset += 1) {
+    if (!samples[offset]) continue;
+    total += grayscale[offset];
+    count += 1;
+  }
+  return count ? total / count : 0;
+}
+
+function sceneSamples(bounds: PlacementBounds): Uint8Array {
+  const padding = 0.025;
+  const left = Math.max(0, bounds.left - padding);
+  const right = Math.min(1, bounds.right + padding);
+  const top = Math.max(0, bounds.top - padding);
+  const bottom = Math.min(1, bounds.bottom + padding);
+  const samples = new Uint8Array(STRUCTURE_EDGE_SIZE ** 2);
+  for (let y = 0; y < STRUCTURE_EDGE_SIZE; y += 1) {
+    for (let x = 0; x < STRUCTURE_EDGE_SIZE; x += 1) {
+      const nx = x / STRUCTURE_EDGE_SIZE;
+      const ny = y / STRUCTURE_EDGE_SIZE;
+      if (nx < left || nx > right || ny < top || ny > bottom) {
+        samples[y * STRUCTURE_EDGE_SIZE + x] = 1;
+      }
+    }
+  }
+  return samples;
+}
+
+function hasNearbyEdge(
+  edges: Uint8Array,
+  samples: Uint8Array,
+  x: number,
+  y: number,
+  radius: number,
+): boolean {
+  for (let dy = -radius; dy <= radius; dy += 1) {
+    for (let dx = -radius; dx <= radius; dx += 1) {
+      const candidateX = x + dx;
+      const candidateY = y + dy;
+      const offset = candidateY * STRUCTURE_EDGE_SIZE + candidateX;
+      if (samples[offset] && edges[offset]) return true;
+    }
+  }
+  return false;
+}
+
+function sum(values: Uint32Array): number {
+  let total = 0;
+  for (const value of values) total += value;
+  return total;
 }
 
 async function hasNightEnvironment(

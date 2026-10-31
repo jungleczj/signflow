@@ -253,6 +253,14 @@
   border-color: #0ea5e9;
   outline: none;
 }
+.generatedSignPlacement {
+  border: 1px dashed rgb(14 165 233 / 88%);
+  background: rgb(14 165 233 / 4%);
+}
+.generatedSignPlacement:focus-visible,
+.generatedSignPlacement:focus-within {
+  border-style: solid;
+}
 .editableAfterArtwork img {
   display: block;
   width: 100%;

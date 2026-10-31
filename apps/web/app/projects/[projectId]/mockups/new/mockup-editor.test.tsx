@@ -5,6 +5,8 @@ import { expect, it } from "vitest";
 import {
   MockupNightViewCard,
   MockupDayNightToggle,
+  MockupGenerateActions,
+  MockupPlacementToggle,
   MockupCompositionPanel,
   MockupEditor,
   gridLabel,
@@ -106,6 +108,43 @@ it("provides a Day/Night preview switch and disables Night without a saved night
   expect(html).toContain('role="group" aria-label="Mockup preview mode"');
   expect(html).toMatch(/aria-pressed="true"[^>]*>Day<\/button>/);
   expect(html).toMatch(/aria-pressed="false" disabled="">Night<\/button>/);
+});
+
+it("provides an enabled, accessible toggle for editing a saved 3D sign placement", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(MockupPlacementToggle, {
+      editing: true,
+      disabled: false,
+      onChange: () => {},
+    }),
+  );
+
+  expect(html).toContain('aria-pressed="true"');
+  expect(html).toContain('aria-label="Finish adjusting 3D sign"');
+  expect(html).toContain("Done");
+
+  const disabled = renderToStaticMarkup(
+    React.createElement(MockupPlacementToggle, {
+      editing: false,
+      disabled: true,
+      onChange: () => {},
+    }),
+  );
+  expect(disabled).toContain('disabled=""');
+});
+
+it("labels the existing generation action as an update when a saved render exists", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(MockupGenerateActions, {
+      onGenerate: () => {},
+      busy: false,
+      hasSavedMockup: true,
+      error: null,
+    }),
+  );
+
+  expect(html).toContain("Update Mockup");
+  expect(html).not.toContain("Save");
 });
 
 it("renders saved artwork and fabrication sections from project data", () => {

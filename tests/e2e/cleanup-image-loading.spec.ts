@@ -855,6 +855,7 @@ test("generates on the saved clean plate and restores the latest mockup after A-
     true,
   );
   const generatedHash = "8".repeat(64);
+  const generatedNightHash = "6".repeat(64);
   await page.route(
     `**/api/projects/${projectId}/assets/${generatedHash}`,
     (route) =>
@@ -864,8 +865,24 @@ test("generates on the saved clean plate and restores the latest mockup after A-
         body: svg("#7b2b9a"),
       }),
   );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${generatedNightHash}`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#111827"),
+      }),
+  );
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "signflow:mockup-composition:42",
+      JSON.stringify({ nightView: false }),
+    );
+  });
   let submitted: Record<string, unknown> | null = null;
   const submittedCommands: Record<string, unknown>[] = [];
+  const submittedIdempotencyKeys: string[] = [];
   let currentReads = 0;
   let finishJob: (() => void) | null = null;
   const jobMayFinish = new Promise<void>((resolve) => {
@@ -879,6 +896,9 @@ test("generates on the saved clean plate and restores the latest mockup after A-
       if (request.method() === "POST") {
         submitted = request.postDataJSON() as Record<string, unknown>;
         submittedCommands.push(submitted);
+        submittedIdempotencyKeys.push(
+          request.headers()["idempotency-key"] ?? "",
+        );
         return route.fulfill({
           status: 202,
           contentType: "application/json",
@@ -894,7 +914,7 @@ test("generates on the saved clean plate and restores the latest mockup after A-
         status: "SUCCEEDED",
         cleanupVersionId,
         dayUrl: `/api/projects/${projectId}/assets/${generatedHash}`,
-        nightUrl: null,
+        nightUrl: `/api/projects/${projectId}/assets/${generatedNightHash}`,
         errorCode: null,
       };
       if (query.get("jobId") === "88") {
@@ -985,6 +1005,99 @@ test("generates on the saved clean plate and restores the latest mockup after A-
     new RegExp(originalHash),
   );
 
+  const adjustPlacementButton = page.getByRole("button", {
+    name: "Adjust 3D sign position and size",
+  });
+  await expect(adjustPlacementButton).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Update Mockup" }),
+  ).toBeVisible();
+  await adjustPlacementButton.click();
+  const generatedPlacement = page.getByRole("group", {
+    name: /Move generated 3D sign/,
+  });
+  await expect(generatedPlacement).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "2D artwork preview" }),
+  ).toHaveCount(0);
+  const initialGeneratedBox = await generatedPlacement.boundingBox();
+  expect(initialGeneratedBox).not.toBeNull();
+  const initialGeneratedLeft = await generatedPlacement.evaluate((element) =>
+    Number.parseFloat((element as HTMLElement).style.left),
+  );
+  await page.mouse.move(
+    (initialGeneratedBox?.x ?? 0) + (initialGeneratedBox?.width ?? 0) / 2,
+    (initialGeneratedBox?.y ?? 0) + (initialGeneratedBox?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (initialGeneratedBox?.x ?? 0) + (initialGeneratedBox?.width ?? 0) / 2 + 36,
+    (initialGeneratedBox?.y ?? 0) + (initialGeneratedBox?.height ?? 0) / 2 - 18,
+  );
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      generatedPlacement.evaluate((element) =>
+        Number.parseFloat((element as HTMLElement).style.left),
+      ),
+    )
+    .toBeGreaterThan(initialGeneratedLeft + 5);
+  const generatedResizeHandle = page.getByRole("button", {
+    name: "Resize generated 3D sign",
+  });
+  await expect(generatedResizeHandle).toBeVisible();
+  const generatedResizeBox = await generatedResizeHandle.boundingBox();
+  expect(generatedResizeBox).not.toBeNull();
+  await page.mouse.move(
+    (generatedResizeBox?.x ?? 0) + (generatedResizeBox?.width ?? 0) / 2,
+    (generatedResizeBox?.y ?? 0) + (generatedResizeBox?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (generatedResizeBox?.x ?? 0) + (generatedResizeBox?.width ?? 0) / 2 + 20,
+    (generatedResizeBox?.y ?? 0) + (generatedResizeBox?.height ?? 0) / 2,
+  );
+  await page.mouse.up();
+  const savedPlacement = await page.evaluate(() =>
+    JSON.parse(
+      localStorage.getItem("signflow:mockup-artwork-placement:42:72") ?? "{}",
+    ),
+  );
+  expect(savedPlacement["13"].x).toBeGreaterThan(0.5);
+  expect(savedPlacement["13"].width).toBeGreaterThan(0.62);
+  const editedPositionStyle = await generatedPlacement.getAttribute("style");
+  await page.getByRole("button", { name: "Night", exact: true }).click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(generatedNightHash),
+  );
+  await expect(generatedPlacement).toHaveAttribute(
+    "style",
+    editedPositionStyle ?? "",
+  );
+  await page.getByRole("button", { name: "Day", exact: true }).click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(generatedHash),
+  );
+  expect(submittedCommands).toHaveLength(1);
+  await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
+  await expect(generatedPlacement).toHaveCount(0);
+  await page.getByRole("button", { name: "Update Mockup" }).click();
+  await expect.poll(() => submittedCommands.length).toBe(2);
+  expect(submittedCommands[1]).toMatchObject({
+    signId,
+    photoVersionId,
+    cleanupVersionId,
+    artworkVersionId: "13",
+    placement: {
+      centerX: savedPlacement["13"].x,
+      centerY: savedPlacement["13"].y,
+      widthRatio: savedPlacement["13"].width,
+    },
+  });
+  expect(submittedIdempotencyKeys[1]).not.toBe(submittedIdempotencyKeys[0]);
+
   await page
     .getByRole("button", { name: "View Illuminated storefront, photo 2" })
     .click();
@@ -1004,6 +1117,23 @@ test("generates on the saved clean plate and restores the latest mockup after A-
     "src",
     new RegExp(generatedHash),
   );
+  await page
+    .getByRole("button", { name: "Adjust 3D sign position and size" })
+    .click();
+  const restoredGeneratedPlacement = page.getByRole("group", {
+    name: /Move generated 3D sign/,
+  });
+  const restoredPlacementStyle =
+    await restoredGeneratedPlacement.getAttribute("style");
+  const restoredLeftPercent = Number(
+    restoredPlacementStyle?.match(/left:\s*([\d.]+)%/)?.[1],
+  );
+  const restoredWidthPercent = Number(
+    restoredPlacementStyle?.match(/width:\s*([\d.]+)%/)?.[1],
+  );
+  expect(restoredLeftPercent).toBeCloseTo(savedPlacement["13"].x * 100, 3);
+  expect(restoredWidthPercent).toBeCloseTo(savedPlacement["13"].width * 100, 3);
+  await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
   expect(currentReads).toBeGreaterThanOrEqual(3);
 
   let releaseOtherSignImage!: () => void;
@@ -1025,17 +1155,19 @@ test("generates on the saved clean plate and restores the latest mockup after A-
   await expect(
     page.getByRole("button", { name: "View Cafe pylon, photo 1" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("switch", { name: "Generate night view" }).click();
+  await expect(
+    page.getByRole("switch", { name: "Generate night view" }),
+  ).toHaveAttribute("aria-checked", "false");
   await page.getByRole("button", { name: "Generate Mockup" }).click();
-  await expect.poll(() => submittedCommands.length).toBe(2);
-  expect(submittedCommands[1]).toMatchObject({
+  await expect.poll(() => submittedCommands.length).toBe(3);
+  expect(submittedCommands[2]).toMatchObject({
     signId: "9",
     photoVersionId: otherSignPhotoVersionId,
     cleanupVersionId: otherSignCleanupVersionId,
     artworkVersionId: "13",
     nightView: false,
   });
-  expect(submittedCommands[1]).not.toHaveProperty("photos");
+  expect(submittedCommands[2]).not.toHaveProperty("photos");
   releaseOtherSignImage();
 });
 
@@ -1236,7 +1368,9 @@ test("retries a failed image prewarm on the next photo selection", async ({
       firstAfterRequestFailed = true;
   });
   await page.route(
-    new RegExp(`/api/projects/${projectId}/assets/${secondCleanedHash}(?:\\?.*)?$`),
+    new RegExp(
+      `/api/projects/${projectId}/assets/${secondCleanedHash}(?:\\?.*)?$`,
+    ),
     async (route) => {
       secondAfterRequests += 1;
       if (secondAfterRequests === 1) {

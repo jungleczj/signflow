@@ -17,6 +17,13 @@ async function fixture() {
     await sharp({
       create: { width: 100, height: 80, channels: 3, background: "#ffffff" },
     })
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg width="100" height="80"><path d="M4 17H96" stroke="#777" stroke-width="2"/><path d="M15 5V75" stroke="#999" stroke-width="2"/><rect x="76" y="48" width="19" height="24" fill="#b7c3cc" stroke="#252a30" stroke-width="2"/><path d="M85.5 49V71M77 60H94" stroke="#252a30" stroke-width="2"/></svg>',
+          ),
+        },
+      ])
       .png()
       .toBuffer(),
   );
@@ -197,7 +204,7 @@ describe("mockup generation worker", () => {
   });
 
   it("uses the finished DAY result as the NIGHT geometry reference", async () => {
-    const { d, claim, rendered, artwork, completeJob } = await fixture();
+    const { d, claim, rendered, clean, artwork, completeJob } = await fixture();
     d.claimJob = vi.fn(async () => ({
       ...claim,
       nightPrompt: "Build night sign",
@@ -212,9 +219,8 @@ describe("mockup generation worker", () => {
     const job = executeMockupGenerationJob("9", "trace-1", d);
     await vi.waitFor(() => expect(replies).toHaveLength(1));
     expect(vi.mocked(d.fetcher)).toHaveBeenCalledOnce();
-    const night = await sharp({
-      create: { width: 100, height: 80, channels: 3, background: "#424253" },
-    })
+    const night = await sharp(clean)
+      .modulate({ brightness: 0.25 })
       .composite([{ input: Buffer.from(artwork), left: 35, top: 25 }])
       .png()
       .toBuffer();
@@ -291,6 +297,136 @@ describe("mockup generation worker", () => {
       expect.objectContaining({
         status: "FAILED",
         errorCode: "MOCKUP_NIGHT_SCENE_UNCHANGED",
+      }),
+    );
+  });
+
+  it("rejects a DAY result that removes an existing scene object", async () => {
+    const { d, claim, clean, artwork, completeJob } = await fixture();
+    d.claimJob = vi.fn(async () => ({ ...claim, nightPrompt: null }));
+    const missingWindow = await sharp(clean)
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg width="100" height="80"><rect x="75" y="47" width="21" height="26" fill="white"/></svg>',
+          ),
+        },
+        { input: Buffer.from(artwork), left: 35, top: 25 },
+      ])
+      .png()
+      .toBuffer();
+    d.fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: missingWindow.toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
+
+    expect(
+      await executeMockupGenerationJob("9", "trace-day-object-loss", d),
+    ).toBe("FAILED");
+    expect(completeJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "FAILED",
+        errorCode: "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+      }),
+    );
+    expect(d.storeBlob).not.toHaveBeenCalled();
+  });
+
+  it("rejects a NIGHT result that shifts an existing scene object", async () => {
+    const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
+    d.claimJob = vi.fn(async () => ({ ...claim, nightPrompt: "Night view" }));
+    const shiftedWindow = await sharp(clean)
+      .modulate({ brightness: 0.25 })
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg width="100" height="80"><rect x="75" y="47" width="21" height="26" fill="#404b55"/><rect x="80" y="48" width="15" height="22" fill="#b7c3cc" stroke="#252a30" stroke-width="2"/><path d="M87.5 49V68M81 59H94" stroke="#252a30" stroke-width="2"/></svg>',
+          ),
+        },
+        { input: Buffer.from(artwork), left: 35, top: 25 },
+      ])
+      .png()
+      .toBuffer();
+    const responses = [rendered, shiftedWindow];
+    d.fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(responses.shift()!).toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
+
+    expect(
+      await executeMockupGenerationJob("9", "trace-night-object-shift", d),
+    ).toBe("FAILED");
+    expect(completeJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "FAILED",
+        errorCode: "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+      }),
+    );
+  });
+
+  it("accepts NIGHT relighting when the same environment structure stays fixed", async () => {
+    const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
+    d.claimJob = vi.fn(async () => ({ ...claim, nightPrompt: "Night view" }));
+    const night = await sharp(clean)
+      .modulate({ brightness: 0.25 })
+      .composite([{ input: Buffer.from(artwork), left: 35, top: 25 }])
+      .png()
+      .toBuffer();
+    const responses = [rendered, night];
+    d.fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(responses.shift()!).toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
+
+    expect(
+      await executeMockupGenerationJob("9", "trace-night-same-scene", d),
+    ).toBe("SUCCEEDED");
+    expect(completeJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "SUCCEEDED",
+        night: expect.any(Object),
       }),
     );
   });

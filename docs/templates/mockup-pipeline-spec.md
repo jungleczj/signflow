@@ -121,6 +121,7 @@ CleanupJobOutput: cleanAssetId, differenceAssetId,
 ### Step 7 — Night render
 
 - 背景只做 exposure/tone curve，不重新生成。
+- **场景一致性硬约束：** DAY/NIGHT 必须沿用同一 clean plate 的相机、构图、建筑细节、可见物件数量、轮廓、位置、比例与遮挡关系。NIGHT 只允许改变曝光、色温、反射、已选招牌灯光和受光衰减；不得删除、添加、替换或移动窗、门、植物、车辆、墙缝、屋檐等非目标内容。
 - light mask：内核 + 多尺度 Gaussian bloom；face 保留 logo/path 轮廓。
 - front-lit face 亮度、halo（未来 back-lit）分别参数化。
 - 不把建筑窗户自动全部点亮，除非用户选择。
@@ -139,6 +140,8 @@ CleanupJobOutput: cleanAssetId, differenceAssetId,
 - 输出宽高与 SignSpec 误差 <0.1%。
 - 参考尺寸 round-trip 误差 ≤2% 才标 `FIELD_CALIBRATED`。
 - 检查 projected polygon 在图内、alpha 边缘、异常透视、建筑差异区域。
+- DAY/NIGHT 与 clean plate 比较非招牌区域的边缘结构及局部覆盖；发现环境轮廓新增、缺失或位移时拒绝结果。Night 曝光变化允许通过，不要求亮度逐像素相等。
+- Cleanup 输出由累计 remove mask 限制可变像素；mask 外逐 RGBA 通道与原始基线完全相同。目标识别/遮罩不得吞并邻近环境物件。
 - Cleanup/Refine 的 outside-allowed-mask difference 超阈值时进入 `NEEDS_REVIEW`。
 - 非 Visual Only 的 concept 保存 reprojection error、reference round-trip error、第二参考尺寸 error；>2% 警告，>5% 阻止 Firm quote。
 - 人工 `ACCEPT/REVISE` 是客户可见前的必经状态。
