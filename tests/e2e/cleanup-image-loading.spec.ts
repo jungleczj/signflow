@@ -916,6 +916,40 @@ test("includes the selected photo ID when uploading replacement artwork", async 
     .toContain(`\r\n\r\n${secondPhotoVersionId}\r\n`);
 });
 
+test("matches the Day/Night switch height to the Group control", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+
+  const dayNight = page.getByRole("group", { name: "Mockup preview mode" });
+  const groupButton = page.getByRole("button", { name: "Group" });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const groupHeight = await groupButton.evaluate(
+      (element) => element.getBoundingClientRect().height,
+    );
+    await expect
+      .poll(() =>
+        dayNight.evaluate((element) => element.getBoundingClientRect().height),
+      )
+      .toBe(groupHeight);
+  }
+});
+
 test("generates on the saved clean plate and restores the latest mockup after A-B-A and reload", async ({
   page,
 }) => {

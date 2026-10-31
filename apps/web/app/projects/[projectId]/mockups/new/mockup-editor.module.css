@@ -234,7 +234,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  height: 30px;
+  height: 37px;
   padding: 2px;
   border: 1px solid rgb(255 255 255 / 24%);
   border-radius: 5px;
@@ -244,7 +244,7 @@
 }
 
 .displayModeSelector button {
-  min-height: 24px;
+  min-height: 31px;
   padding: 1px 7px;
   border: 0;
   border-radius: 3px;
@@ -634,8 +634,13 @@
   }
 
   .displayModeSelector button {
+    min-height: 26px;
     padding-inline: 5px;
     font-size: 10px;
+  }
+
+  .displayModeSelector {
+    height: 32px;
   }
 
   .gridBadge {
