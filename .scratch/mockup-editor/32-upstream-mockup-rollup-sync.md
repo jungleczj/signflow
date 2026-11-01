@@ -2,7 +2,7 @@
 
 ## Status
 
-`IN_REVIEW` — full upstream audit, local propagation implementation, and focused checks are complete; owner-run cloud rollout and live-page verification remain.
+`IN_REVIEW` — full upstream audit, global local propagation implementation, focused checks, owner-reported migration rollout, and live readback are complete. A Playwright fixture could not start Chromium in this macOS environment; the same read path was verified in the authenticated live browser.
 
 ## Owner
 
@@ -14,6 +14,7 @@ When a sign has a created/saved mockup (3D sign), synchronize the related upstre
 
 ## Scope
 
+- This is a product-wide rule, not a Project 11 fix: every authorized Project in the active organization derives its own Sign/photo/current-mockup state through the shared read contracts. Project 11 is only the available live-data verification sample. The existing active-organization boundary remains unchanged; no cross-tenant or cross-workspace access is added.
 - Trace the saved mockup artifact from generation completion and active-version update through public application contracts/read models.
 - Inventory affected Project Details, Survey, project workflow/stage summaries, sign-level indicators and any dependent readiness/availability state that actually consumes mockup status.
 - Record each source of truth, derivation, refresh trigger, persistence/rehydration behavior, and current gap with `OBSERVED`, `INFERRED`, or `OUR DESIGN` labels.
@@ -67,14 +68,15 @@ Generation status semantics: `QUEUED` and `RUNNING` are transient attempts; `SUC
 
 ## Implemented and locally verified
 
-- `supabase/schemas/85_mockup_generation_project_projection.sql` adds generated DAY/NIGHT and latest job-state metadata to the existing authorized Project Mockup projection, limited to the active photo and Cleanup version. No Project milestone, Project version, Survey row, or Survey readiness is written.
-- `supabase/schemas/86_projects_page_mockup_activity.sql` derives the Projects list's existing activity timestamp and keyset cursor through a membership-checked, organization-scoped aggregation of timestamps. The old deployed schema and migration remain unchanged.
+- `supabase/schemas/85_mockup_generation_project_projection.sql` adds generated DAY/NIGHT and latest job-state metadata to the existing authorized Project Mockup projection, limited to the requested Project's active photo and Cleanup version. It derives IDs from the authorized workspace and contains no Project 11, Sign 5, or fixed-photo condition. No Project milestone, Project version, Survey row, or Survey readiness is written.
+- `supabase/schemas/86_projects_page_mockup_activity.sql` derives the Projects list's existing activity timestamp and keyset cursor for every Project in the active authorized organization through a membership-checked, organization-scoped aggregation. There is no Project-specific allowlist. The old deployed schema and migration remain unchanged.
 - Generated image URLs use the existing authenticated project-asset route; when the lightweight asset check does not recognize a new generated hash yet, the server authorizes it against the membership-scoped Mockup projection before signing Storage access. The read model never exposes storage paths or secrets.
 - Project Details counts a Day/Night pair once, uses current generated Day as preview, falls back to current legacy output if no generated pair exists, and carries transient job state. Proposal-ready count remains acceptance + calibrated measurement based.
 - A successful generation poll publishes the existing project-artifact invalidation for other open project tabs.
 - Local verification on the current diff: 78 Task 32 focused Vitest tests pass; DB contracts pass (5/5); `pnpm db:validate` and Web typecheck pass; targeted ESLint and task-scoped Prettier checks pass. `git diff --check` passes. The new Playwright case could not start Chromium because macOS denied `MachPortRendezvous` before test execution, so that fixture remains unverified.
-- `OBSERVED — live browser, localhost:3000`: the Project Details page reloaded and rendered at 1440×900, 1280×720, 768×1024, 390×844, and 360×800 with zero horizontal overflow. Before the owner migration, Sign cards still read `0 mockups` and Proposal reads `0 proposal-ready mockups`; this confirms the deployed read projection has not received the local schema change yet. Existing console entries were timestamped before this verification; after reload there were no new console errors. The live projection therefore remains a post-migration acceptance gate.
+- `OBSERVED — live browser, localhost:3000, 2026-11-01 after owner reported migration applied`: Project 11 now reads `3 Sign Mockups / 3 ready`, Survey shows `3 mockups`, and Sign 4/5/6 each show one saved Day/Night pair; the latest generation attempt can be failed while the prior saved output remains visible. Proposal still reads `0 proposal-ready mockups`, preserving the existing acceptance/calibration gate. The Projects list also loads the project collection; Project 11 shows `1 day ago` activity, but that label alone does not attribute the timestamp specifically to a mockup. These observations verify the deployed projection on a real Project and confirm the UI read path; global behavior is established by the organization-scoped set-based SQL and project-parameterized contract tests, not by testing every Project individually.
+- `OBSERVED — global-scope code review`: both schema functions operate on caller-authorized Project/organization inputs and aggregate current mockup activity by `project_id`; searches of the new schemas, migration, and read models found no Project 11 / Sign 5 / photo-specific branches.
 
 ## Remaining gate
 
-Product Owner must review and manually apply `supabase/migrations/20261101100000_mockup_project_upstream_sync.sql` using the established forward-only rollout procedure, then verify the Project 11 Details/Projects list readback in the live app. Until that is done, the change remains `IN_REVIEW`, not `DONE`.
+The Product Owner reported that `supabase/migrations/20261101100000_mockup_project_upstream_sync.sql` was applied. Live Project 11 readback confirms the new projection is active. The task remains `IN_REVIEW` because the Playwright fixture could not launch Chromium; no application or migration failure was observed in the live browser. The task's scope is all Projects in the active authorized organization, and no per-project rollout or manual registration is required.
