@@ -6,6 +6,7 @@ import { createServerSupabaseClient } from "../supabase/server";
 import { createServerSecretSupabaseClient } from "../supabase/server-secret";
 import { PROJECT_ASSET_BUCKET, projectAssetObjectPath } from "./project-assets";
 import { safeMockupDbCode } from "./mockup-generation-errors";
+import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 import type {
   MockupGenerationHttpDependencies,
   MockupGenerationStatus,
@@ -25,6 +26,33 @@ function record(value: unknown): Record<string, unknown> {
 
 function string(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+function mockupPlacement(value: unknown): MockupPromptPlacement | null {
+  if (value === null || value === undefined) return null;
+  const row = record(value);
+  const { centerX, centerY, widthRatio, rotationDegrees } = row;
+  if (
+    typeof centerX !== "number" ||
+    !Number.isFinite(centerX) ||
+    centerX < 0 ||
+    centerX > 1 ||
+    typeof centerY !== "number" ||
+    !Number.isFinite(centerY) ||
+    centerY < 0 ||
+    centerY > 1 ||
+    typeof widthRatio !== "number" ||
+    !Number.isFinite(widthRatio) ||
+    widthRatio < 0.01 ||
+    widthRatio > 0.9 ||
+    typeof rotationDegrees !== "number" ||
+    !Number.isFinite(rotationDegrees) ||
+    rotationDegrees < -180 ||
+    rotationDegrees > 180
+  ) {
+    throw new Error("MOCKUP_JOB_INVALID");
+  }
+  return { centerX, centerY, widthRatio, rotationDegrees };
 }
 
 export async function createMockupGenerationServerDependencies(): Promise<MockupGenerationHttpDependencies> {
@@ -151,6 +179,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         status: status as MockupGenerationStatus["status"],
         dayUrl,
         nightUrl,
+        placement: mockupPlacement(row.placement),
         errorCode: typeof row.errorCode === "string" ? row.errorCode : null,
       };
     },

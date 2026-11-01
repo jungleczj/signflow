@@ -105,6 +105,18 @@ export function generationPlacementForArtwork(
   return { centerX: x, centerY: y, widthRatio: width, rotationDegrees: 0 };
 }
 
+export function artworkPlacementFromSavedGeneration(
+  placement: MockupPromptPlacement | null | undefined,
+): Readonly<{ x: number; y: number; width: number }> | null {
+  return placement
+    ? {
+        x: placement.centerX,
+        y: placement.centerY,
+        width: placement.widthRatio,
+      }
+    : null;
+}
+
 export async function generationIdempotencyKey(
   draft: Omit<MockupGenerationCommand, "idempotencyKey">,
   prompts?: Readonly<{ dayPrompt: string; nightPrompt: string | null }>,

@@ -118,6 +118,33 @@ describe("mockup generation browser client", () => {
     );
   });
 
+  it("restores the server-persisted sign placement with the saved images", async () => {
+    const placement = {
+      centerX: 0.63,
+      centerY: 0.41,
+      widthRatio: 0.52,
+      rotationDegrees: 0,
+    };
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "SUCCEEDED",
+          cleanupVersionId: "42",
+          dayUrl: "/api/projects/11/assets/day",
+          nightUrl: "/api/projects/11/assets/night",
+          placement,
+          errorCode: null,
+        },
+        traceId: "trace-placement",
+      }),
+    );
+
+    await expect(
+      loadCurrentMockupGeneration("11", "39", "19", { fetcher }),
+    ).resolves.toMatchObject({ job: { placement } });
+  });
+
   it("loads the current saved generation for one Sign/photo without starting a new job", async () => {
     const fetcher = vi.fn(async () =>
       Response.json({

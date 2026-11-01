@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
 import {
+  artworkPlacementFromSavedGeneration,
   generationIdempotencyKey,
   generationPlacementForArtwork,
   generationSpecFromPreferences,
@@ -59,6 +60,18 @@ it("uses the edited artwork footprint and rejects invalid saved geometry", () =>
       "13",
     ),
   ).toThrow("MOCKUP_PLACEMENT_INVALID");
+});
+
+it("maps saved generation geometry back to the adjustment frame", () => {
+  expect(
+    artworkPlacementFromSavedGeneration({
+      centerX: 0.63,
+      centerY: 0.41,
+      widthRatio: 0.52,
+      rotationDegrees: 0,
+    }),
+  ).toEqual({ x: 0.63, y: 0.41, width: 0.52 });
+  expect(artworkPlacementFromSavedGeneration(null)).toBeNull();
 });
 
 it("replays the same selected photo and settings without a second paid job", async () => {

@@ -21,6 +21,7 @@ export type MockupGenerationStatus = Readonly<{
   status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "MANUAL_REVIEW";
   dayUrl: string | null;
   nightUrl: string | null;
+  placement?: MockupPromptPlacement | null;
   errorCode: string | null;
 }>;
 

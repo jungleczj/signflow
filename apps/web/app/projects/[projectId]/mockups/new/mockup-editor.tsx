@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 
 import { ApplicationShell } from "../../../../application-shell";
 import type { AccountIdentity } from "../../../../../src/lib/auth/account-presentation";
@@ -50,6 +51,7 @@ import {
 } from "./cleanup-controls-session";
 import { cleanupPhotoCanvasKey } from "./cleanup-ui-model";
 import {
+  artworkPlacementFromSavedGeneration,
   generationIdempotencyKey,
   generationPlacementForArtwork,
   generationSpecFromPreferences,
@@ -598,6 +600,18 @@ function pendingMockupKey(photoKey: string): string {
   return `signflow:mockup-generation-pending:${photoKey}`;
 }
 
+function sameMockupPlacement(
+  left: MockupPromptPlacement,
+  right: MockupPromptPlacement,
+): boolean {
+  return (
+    Math.abs(left.centerX - right.centerX) < 0.000001 &&
+    Math.abs(left.centerY - right.centerY) < 0.000001 &&
+    Math.abs(left.widthRatio - right.widthRatio) < 0.000001 &&
+    Math.abs(left.rotationDegrees - right.rotationDegrees) < 0.000001
+  );
+}
+
 function projectMetadataFromApi(value: unknown): {
   name: string | null;
   appearances: Record<string, SignAppearance>;
@@ -724,6 +738,7 @@ export function MockupEditor({
   const menuRoot = useRef<HTMLDivElement>(null);
   const groupTrigger = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const placementEditStartRef = useRef<MockupPromptPlacement | null>(null);
 
   useEffect(() => {
     if (!canRead) return;
@@ -820,6 +835,11 @@ export function MockupEditor({
       : null;
   const currentGeneration =
     generation?.photoKey === generationPhotoKey ? generation : null;
+  const initialGeneratedPlacement = useMemo(
+    () =>
+      artworkPlacementFromSavedGeneration(currentGeneration?.saved?.placement),
+    [currentGeneration?.saved?.placement],
+  );
   const nightImageAvailable = Boolean(
     currentGeneration?.saved?.status === "SUCCEEDED" &&
       currentGeneration.saved.cleanupVersionId === cleanPlateId &&
@@ -1026,7 +1046,9 @@ export function MockupEditor({
         artworkVersionId: artwork.id,
         spec,
         placement,
-        nightView: preferenceRecord?.nightView !== false,
+        nightView:
+          preferenceRecord?.nightView !== false ||
+          Boolean(currentGeneration?.saved?.nightUrl),
       };
       const idempotencyKey = await generationIdempotencyKey(draft);
       command = { ...draft, idempotencyKey };
@@ -1293,11 +1315,50 @@ export function MockupEditor({
                       currentGeneration?.starting ||
                         currentGeneration?.pendingJobId,
                     )}
-                    onChange={(editing) =>
-                      setEditingPlacementPhotoKey(
-                        editing ? generationPhotoKey : null,
-                      )
-                    }
+                    onChange={(editing) => {
+                      const artwork = previewArtworks[0];
+                      if (editing) {
+                        try {
+                          placementEditStartRef.current =
+                            currentGeneration?.saved?.placement ??
+                            (artwork
+                              ? generationPlacementForArtwork(
+                                  storedJson(
+                                    `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`,
+                                  ),
+                                  artwork.id,
+                                )
+                              : null);
+                        } catch {
+                          placementEditStartRef.current = null;
+                        }
+                        setEditingPlacementPhotoKey(generationPhotoKey);
+                        return;
+                      }
+
+                      setEditingPlacementPhotoKey(null);
+                      const startingPlacement = placementEditStartRef.current;
+                      placementEditStartRef.current = null;
+                      if (!startingPlacement || !artwork) return;
+                      try {
+                        const latestPlacement = generationPlacementForArtwork(
+                          storedJson(
+                            `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`,
+                          ),
+                          artwork.id,
+                        );
+                        if (
+                          !sameMockupPlacement(
+                            startingPlacement,
+                            latestPlacement,
+                          )
+                        ) {
+                          void generateMockup();
+                        }
+                      } catch {
+                        // The regular Generate/Update action reports invalid drafts.
+                      }
+                    }}
                   />
                 ) : null}
                 <div
@@ -1354,6 +1415,7 @@ export function MockupEditor({
                   afterArtworks={previewArtworks}
                   generatedAfterUrl={savedAfterImageUrl}
                   editGeneratedPlacement={placementEditing}
+                  initialGeneratedPlacement={initialGeneratedPlacement}
                   onGeneratedImageError={() =>
                     setGeneration((current) =>
                       current?.photoKey === generationPhotoKey

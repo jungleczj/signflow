@@ -24,6 +24,7 @@ import {
   CleanupProgressOverlay,
   CleanupStatusPanel,
   type CleanupAfterArtwork,
+  type CleanupArtworkPlacement,
 } from "./cleanup-controls";
 import { AutomaticCleanupOptions } from "./cleanup-automatic-options";
 import { readyAutomaticCleanupVersion } from "./cleanup-automatic-flow";
@@ -103,6 +104,7 @@ export type CleanupPhotoCanvasProps = {
   afterArtworks?: readonly CleanupAfterArtwork[];
   generatedAfterUrl?: string | null;
   editGeneratedPlacement?: boolean;
+  initialGeneratedPlacement?: CleanupArtworkPlacement | null;
   onGeneratedImageError?: () => void;
   toolbarOutside?: boolean;
   width: number | null;
@@ -134,6 +136,7 @@ export function CleanupPhotoCanvas({
   afterArtworks = [],
   generatedAfterUrl = null,
   editGeneratedPlacement = false,
+  initialGeneratedPlacement = null,
   onGeneratedImageError,
   toolbarOutside = false,
   width,
@@ -927,6 +930,7 @@ export function CleanupPhotoCanvas({
               generatedSignPlacement={Boolean(
                 generatedAfterUrl && editGeneratedPlacement,
               )}
+              initialGeneratedPlacement={initialGeneratedPlacement}
               position={position}
               animateReveal={animateReveal}
               labelsTarget={comparisonLabelsTarget}

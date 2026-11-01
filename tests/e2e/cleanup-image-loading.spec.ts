@@ -919,14 +919,12 @@ test("includes the selected photo ID when uploading replacement artwork", async 
 test("matches the Day/Night switch height to the Group control", async ({
   page,
 }) => {
-  await installSavedCleanupFixture(
-    page,
-    (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "image/svg+xml",
-        body: svg("#dc2626"),
-      }),
+  await installSavedCleanupFixture(page, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "image/svg+xml",
+      body: svg("#dc2626"),
+    }),
   );
   await page.goto(
     `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
@@ -948,6 +946,312 @@ test("matches the Day/Night switch height to the Group control", async ({
       )
       .toBe(groupHeight);
   }
+});
+
+test("restores the generated sign adjustment from the saved job after reload", async ({
+  page,
+}) => {
+  const savedDayHash = "1".repeat(64);
+  const savedNightHash = "2".repeat(64);
+  const placement = {
+    centerX: 0.63,
+    centerY: 0.41,
+    widthRatio: 0.52,
+    rotationDegrees: 0,
+  };
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#16a34a"),
+      }),
+    false,
+    true,
+  );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${savedDayHash}`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#2563eb"),
+      }),
+  );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${savedNightHash}`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#111827"),
+      }),
+  );
+  await page.route(`**/api/projects/${projectId}/mockup/generation*`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        job: {
+          id: "88",
+          status: "SUCCEEDED",
+          cleanupVersionId,
+          dayUrl: `/api/projects/${projectId}/assets/${savedDayHash}`,
+          nightUrl: `/api/projects/${projectId}/assets/${savedNightHash}`,
+          placement,
+          errorCode: null,
+        },
+        traceId: "placement-readback-fixture",
+      }),
+    }),
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(savedDayHash),
+  );
+
+  const adjust = page.getByRole("button", {
+    name: "Adjust 3D sign position and size",
+  });
+  await expect(adjust).toBeVisible();
+  await adjust.click();
+  const generatedPlacement = page.getByRole("group", {
+    name: /Move generated 3D sign/,
+  });
+  await expect(generatedPlacement).toHaveAttribute(
+    "style",
+    /left:\s*63%;.*top:\s*41%;.*width:\s*52%/,
+  );
+  const beforeNightStyle = await generatedPlacement.getAttribute("style");
+  await page.getByRole("button", { name: "Night", exact: true }).click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(savedNightHash),
+  );
+  await expect(generatedPlacement).toHaveAttribute(
+    "style",
+    beforeNightStyle ?? "",
+  );
+
+  await page.evaluate(
+    (key) => localStorage.removeItem(key),
+    `signflow:mockup-artwork-placement:${projectId}:${photoVersionId}`,
+  );
+  await page.reload();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(savedDayHash),
+  );
+  await page
+    .getByRole("button", { name: "Adjust 3D sign position and size" })
+    .click();
+  const restoredPlacement = page.getByRole("group", {
+    name: /Move generated 3D sign/,
+  });
+  await expect(restoredPlacement).toHaveAttribute(
+    "style",
+    /left:\s*63%;.*top:\s*41%;.*width:\s*52%/,
+  );
+});
+
+test("committing a changed 3D sign adjustment regenerates and replaces both previews", async ({
+  page,
+}) => {
+  const initialDayHash = "8".repeat(64);
+  const initialNightHash = "6".repeat(64);
+  const updatedDayHash = "3".repeat(64);
+  const updatedNightHash = "4".repeat(64);
+  const initialPlacement = {
+    centerX: 0.5,
+    centerY: 0.35,
+    widthRatio: 0.62,
+    rotationDegrees: 0,
+  };
+  let submitted: Record<string, unknown> | null = null;
+  const firstJob = {
+    id: "88",
+    status: "SUCCEEDED",
+    cleanupVersionId,
+    dayUrl: `/api/projects/${projectId}/assets/${initialDayHash}`,
+    nightUrl: `/api/projects/${projectId}/assets/${initialNightHash}`,
+    placement: initialPlacement,
+    errorCode: null,
+  };
+  const latestJob = () => ({
+    id: "89",
+    status: "SUCCEEDED",
+    cleanupVersionId,
+    dayUrl: `/api/projects/${projectId}/assets/${updatedDayHash}`,
+    nightUrl: `/api/projects/${projectId}/assets/${updatedNightHash}`,
+    placement: submitted?.placement ?? initialPlacement,
+    errorCode: null,
+  });
+
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#16a34a"),
+      }),
+    false,
+    true,
+  );
+
+  for (const hash of [
+    initialDayHash,
+    initialNightHash,
+    updatedDayHash,
+    updatedNightHash,
+  ]) {
+    await page.route(`**/api/projects/${projectId}/assets/${hash}`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg(hash === updatedNightHash ? "#111827" : "#2563eb"),
+      }),
+    );
+  }
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "signflow:mockup-composition:42",
+      JSON.stringify({ nightView: false }),
+    );
+  });
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    async (route) => {
+      const request = route.request();
+      const query = new URL(request.url()).searchParams;
+      if (request.method() === "POST") {
+        submitted = request.postDataJSON() as Record<string, unknown>;
+        return route.fulfill({
+          status: 202,
+          contentType: "application/json",
+          body: JSON.stringify({
+            jobId: "89",
+            status: "QUEUED",
+            traceId: "adjustment-fixture",
+          }),
+        });
+      }
+      if (query.get("jobId") === "89") {
+        return route.fulfill({
+          json: { job: latestJob(), traceId: "fixture" },
+        });
+      }
+      const job = submitted ? latestJob() : firstJob;
+      return route.fulfill({ json: { job, traceId: "fixture" } });
+    },
+  );
+
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(initialDayHash),
+  );
+  const adjustButton = page.getByRole("button", {
+    name: "Adjust 3D sign position and size",
+  });
+  await adjustButton.click();
+  await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
+  await expect.poll(() => submitted, { timeout: 400 }).toBeNull();
+
+  await page
+    .getByRole("button", { name: "Adjust 3D sign position and size" })
+    .click();
+  const placement = page.getByRole("group", {
+    name: /Move generated 3D sign/,
+  });
+  const initialBox = await placement.boundingBox();
+  expect(initialBox).not.toBeNull();
+  await page.mouse.move(
+    (initialBox?.x ?? 0) + (initialBox?.width ?? 0) / 2,
+    (initialBox?.y ?? 0) + (initialBox?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (initialBox?.x ?? 0) + (initialBox?.width ?? 0) / 2 + 36,
+    (initialBox?.y ?? 0) + (initialBox?.height ?? 0) / 2 - 18,
+  );
+  await page.mouse.up();
+
+  await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
+  await expect.poll(() => submitted).not.toBeNull();
+  expect(submitted).toMatchObject({
+    signId,
+    photoVersionId,
+    cleanupVersionId,
+    artworkVersionId: "13",
+    nightView: true,
+  });
+  const updatedPlacement = submitted?.placement as {
+    centerX: number;
+    centerY: number;
+    widthRatio: number;
+  };
+  expect(updatedPlacement.centerX).toBeGreaterThan(initialPlacement.centerX);
+  await expect.poll(() => submitted?.nightView).toBe(true);
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(updatedDayHash),
+  );
+
+  await page.getByRole("button", { name: "Night", exact: true }).click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(updatedNightHash),
+  );
+  await expect.poll(() => submitted).not.toBeNull();
+  await page.evaluate(
+    (key) => localStorage.removeItem(key),
+    `signflow:mockup-artwork-placement:${projectId}:${photoVersionId}`,
+  );
+  await page.reload();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(updatedDayHash),
+  );
+  await page
+    .getByRole("button", { name: "Adjust 3D sign position and size" })
+    .click();
+  await expect(placement).toHaveAttribute(
+    "style",
+    /left:\s*[\d.]+%;.*top:\s*[\d.]+%;.*width:\s*[\d.]+%/,
+  );
+  const restoredStyle = await placement.getAttribute("style");
+  const restoredCoordinates = Object.fromEntries(
+    ["left", "top", "width"].map((property) => [
+      property,
+      Number(
+        restoredStyle?.match(new RegExp(`${property}:\\s*([\\d.]+)%`))?.[1],
+      ),
+    ]),
+  );
+  expect(restoredCoordinates.left).toBeCloseTo(updatedPlacement.centerX * 100);
+  expect(restoredCoordinates.top).toBeCloseTo(updatedPlacement.centerY * 100);
+  expect(restoredCoordinates.width).toBeCloseTo(
+    updatedPlacement.widthRatio * 100,
+  );
 });
 
 test("generates on the saved clean plate and restores the latest mockup after A-B-A and reload", async ({
@@ -1177,6 +1481,13 @@ test("generates on the saved clean plate and restores the latest mockup after A-
   expect(savedPlacement["13"].x).toBeGreaterThan(0.5);
   expect(savedPlacement["13"].width).toBeGreaterThan(0.62);
   const editedPositionStyle = await generatedPlacement.getAttribute("style");
+
+  const materialPicker = page.getByRole("button", { name: "Acrylic" });
+  await materialPicker.click();
+  await page.getByRole("option", { name: "Aluminum" }).click();
+  await page.getByRole("switch", { name: "Face fabrication" }).click();
+  await page.getByLabel("Face color").fill("#2456a4");
+
   await page.getByRole("button", { name: "Night", exact: true }).click();
   await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
     "src",
@@ -1201,6 +1512,13 @@ test("generates on the saved clean plate and restores the latest mockup after A-
     photoVersionId,
     cleanupVersionId,
     artworkVersionId: "13",
+    spec: {
+      material: "Aluminum",
+      face: {
+        enabled: true,
+        color: { source: "CUSTOM", srgb: "#2456A4" },
+      },
+    },
     placement: {
       centerX: savedPlacement["13"].x,
       centerY: savedPlacement["13"].y,

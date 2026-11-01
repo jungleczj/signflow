@@ -36,6 +36,7 @@ export type MockupGenerationJob = Readonly<{
   cleanupVersionId: string;
   dayUrl: string | null;
   nightUrl: string | null;
+  placement?: MockupPromptPlacement | null;
   errorCode: string | null;
 }>;
 
@@ -214,6 +215,7 @@ function parseJob(
   const status = generationStatus(rawJob.status);
   const dayUrl = assetUrl(rawJob.dayUrl);
   const nightUrl = assetUrl(rawJob.nightUrl);
+  const placement = mockupPromptPlacement(rawJob.placement);
   const errorCode =
     rawJob.errorCode === null ? null : safeCode(rawJob.errorCode);
   if (
@@ -223,6 +225,7 @@ function parseJob(
     !status ||
     dayUrl === undefined ||
     nightUrl === undefined ||
+    (rawJob.placement !== undefined && placement === undefined) ||
     errorCode === undefined ||
     (status === "SUCCEEDED" && !dayUrl)
   ) {
@@ -232,7 +235,15 @@ function parseJob(
       traceId,
     );
   }
-  return { id, status, cleanupVersionId, dayUrl, nightUrl, errorCode };
+  return {
+    id,
+    status,
+    cleanupVersionId,
+    dayUrl,
+    nightUrl,
+    ...(rawJob.placement !== undefined ? { placement } : {}),
+    errorCode,
+  };
 }
 
 async function responseObject(
@@ -321,4 +332,34 @@ function assetUrl(value: unknown): string | null | undefined {
   } catch {
     return undefined;
   }
+}
+
+function mockupPromptPlacement(
+  value: unknown,
+): MockupPromptPlacement | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const placement = record(value);
+  const { centerX, centerY, widthRatio, rotationDegrees } = placement;
+  if (
+    typeof centerX !== "number" ||
+    !Number.isFinite(centerX) ||
+    centerX < 0 ||
+    centerX > 1 ||
+    typeof centerY !== "number" ||
+    !Number.isFinite(centerY) ||
+    centerY < 0 ||
+    centerY > 1 ||
+    typeof widthRatio !== "number" ||
+    !Number.isFinite(widthRatio) ||
+    widthRatio < 0.01 ||
+    widthRatio > 0.9 ||
+    typeof rotationDegrees !== "number" ||
+    !Number.isFinite(rotationDegrees) ||
+    rotationDegrees < -180 ||
+    rotationDegrees > 180
+  ) {
+    return undefined;
+  }
+  return { centerX, centerY, widthRatio, rotationDegrees };
 }

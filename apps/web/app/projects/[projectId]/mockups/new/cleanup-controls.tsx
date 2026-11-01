@@ -398,9 +398,15 @@ export type CleanupAfterArtwork = Readonly<{
   heightPixels: number | null;
 }>;
 
-type ArtworkPlacement = Readonly<{ x: number; y: number; width: number }>;
+export type CleanupArtworkPlacement = Readonly<{
+  x: number;
+  y: number;
+  width: number;
+}>;
 
-function savedArtworkPlacements(key: string): Record<string, ArtworkPlacement> {
+function savedArtworkPlacements(
+  key: string,
+): Record<string, CleanupArtworkPlacement> {
   try {
     const value: unknown = JSON.parse(
       window.localStorage.getItem(key) ?? "null",
@@ -408,8 +414,8 @@ function savedArtworkPlacements(key: string): Record<string, ArtworkPlacement> {
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
     return Object.fromEntries(
       Object.entries(value).filter(
-        (entry): entry is [string, ArtworkPlacement] => {
-          const placement = entry[1] as Partial<ArtworkPlacement> | null;
+        (entry): entry is [string, CleanupArtworkPlacement] => {
+          const placement = entry[1] as Partial<CleanupArtworkPlacement> | null;
           return Boolean(
             placement &&
               typeof placement.x === "number" &&
@@ -443,8 +449,8 @@ function EditableAfterArtwork({
 }: Readonly<{
   artwork: CleanupAfterArtwork;
   index: number;
-  placement: ArtworkPlacement;
-  onChange: (placement: ArtworkPlacement) => void;
+  placement: CleanupArtworkPlacement;
+  onChange: (placement: CleanupArtworkPlacement) => void;
   showArtwork?: boolean;
   generatedSignPlacement?: boolean;
 }>) {
@@ -454,7 +460,7 @@ function EditableAfterArtwork({
     mode: "move" | "resize";
     x: number;
     y: number;
-    placement: ArtworkPlacement;
+    placement: CleanupArtworkPlacement;
   } | null>(null);
   const ratio =
     Math.max(1, artwork.heightPixels ?? 400) /
@@ -464,7 +470,10 @@ function EditableAfterArtwork({
     if (generatedSignPlacement) root.current?.focus();
   }, [generatedSignPlacement]);
 
-  function limit(next: ArtworkPlacement, frame: DOMRect): ArtworkPlacement {
+  function limit(
+    next: CleanupArtworkPlacement,
+    frame: DOMRect,
+  ): CleanupArtworkPlacement {
     const maxWidth = Math.min(
       0.9,
       (0.8 * frame.height) / (frame.width * ratio),
@@ -621,6 +630,7 @@ export function CleanupComparison({
   afterArtworks = [],
   artworkPlacementKey,
   generatedSignPlacement = false,
+  initialGeneratedPlacement = null,
   position,
   animateReveal = false,
   labelsTarget = null,
@@ -634,6 +644,7 @@ export function CleanupComparison({
   afterArtworks?: readonly CleanupAfterArtwork[];
   artworkPlacementKey?: string;
   generatedSignPlacement?: boolean;
+  initialGeneratedPlacement?: CleanupArtworkPlacement | null;
   position: number;
   animateReveal?: boolean;
   labelsTarget?: HTMLElement | null;
@@ -649,7 +660,7 @@ export function CleanupComparison({
   const [afterVariantFailed, setAfterVariantFailed] = useState(false);
   const [beforeVariantFailed, setBeforeVariantFailed] = useState(false);
   const [artworkPlacements, setArtworkPlacements] = useState<
-    Record<string, ArtworkPlacement>
+    Record<string, CleanupArtworkPlacement>
   >({});
   const artworkPlacementsRef = useRef(artworkPlacements);
   const [loadedPlacementKey, setLoadedPlacementKey] = useState<string | null>(
@@ -659,10 +670,22 @@ export function CleanupComparison({
     const placements = artworkPlacementKey
       ? savedArtworkPlacements(artworkPlacementKey)
       : {};
+    const generatedArtworkId =
+      generatedSignPlacement && afterArtworks.length === 1
+        ? afterArtworks[0]?.id
+        : null;
+    if (generatedArtworkId && initialGeneratedPlacement) {
+      placements[generatedArtworkId] = initialGeneratedPlacement;
+    }
     artworkPlacementsRef.current = placements;
     setArtworkPlacements(placements);
     setLoadedPlacementKey(artworkPlacementKey ?? null);
-  }, [artworkPlacementKey]);
+  }, [
+    artworkPlacementKey,
+    afterArtworks,
+    generatedSignPlacement,
+    initialGeneratedPlacement,
+  ]);
   useEffect(() => {
     if (!artworkPlacementKey || loadedPlacementKey !== artworkPlacementKey)
       return;
