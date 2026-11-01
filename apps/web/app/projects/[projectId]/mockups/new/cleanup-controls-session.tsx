@@ -113,6 +113,7 @@ export type CleanupPhotoCanvasProps = {
   adapter: CleanupSessionAdapter;
   onImageLoad: (width: number, height: number) => void;
   onCommitted: () => void;
+  onPhotoClick?: () => void;
   statusTarget: HTMLElement | null;
   controlsTarget?: HTMLElement | null;
   comparisonLabelsTarget?: HTMLElement | null;
@@ -145,6 +146,7 @@ export function CleanupPhotoCanvas({
   adapter,
   onImageLoad,
   onCommitted,
+  onPhotoClick,
   statusTarget,
   controlsTarget = null,
   comparisonLabelsTarget = null,
@@ -939,6 +941,7 @@ export function CleanupPhotoCanvas({
                 setFailedCandidateUrl(null);
                 setLoadedCandidateUrl(candidateUrl);
               }}
+              onPhotoClick={onPhotoClick}
               onAfterError={() => {
                 setFailedCandidateUrl(candidateUrl);
                 if (generatedAfterUrl && candidateUrl === generatedAfterUrl) {
@@ -967,6 +970,7 @@ export function CleanupPhotoCanvas({
               unoptimized
               sizes="100vw"
               priority
+              onClick={onPhotoClick}
               onLoad={(event) =>
                 onImageLoad(
                   event.currentTarget.naturalWidth,

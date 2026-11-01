@@ -17,7 +17,10 @@ import {
   loadCleanupWorkspace,
   submitCleanupCommand,
 } from "../../../../../src/lib/projects/cleanup-session-client";
-import { projectAssetVariantUrl } from "../../../../../src/lib/projects/project-asset-url";
+import {
+  originalProjectAssetUrl,
+  projectAssetVariantUrl,
+} from "../../../../../src/lib/projects/project-asset-url";
 import {
   loadCurrentMockupGeneration,
   loadMockupGenerationJob,
@@ -59,6 +62,44 @@ import {
 
 type Unit = "IN" | "FT" | "CM" | "M" | "PX";
 type EditorStatus = "LOADING" | "READY" | "ERROR";
+type PhotoZoomPlacement = Readonly<{ x: number; y: number; width: number }>;
+
+function savedPhotoZoomPlacement(
+  storageKey: string,
+  artworkId: string,
+): PhotoZoomPlacement | null {
+  try {
+    const parsed: unknown = JSON.parse(
+      window.localStorage.getItem(storageKey) ?? "null",
+    );
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return null;
+    const value = (parsed as Record<string, unknown>)[artworkId];
+    if (!value || typeof value !== "object" || Array.isArray(value))
+      return null;
+    const placement = value as Record<string, unknown>;
+    const { x, y, width } = placement;
+    if (
+      typeof x !== "number" ||
+      !Number.isFinite(x) ||
+      x < 0 ||
+      x > 1 ||
+      typeof y !== "number" ||
+      !Number.isFinite(y) ||
+      y < 0 ||
+      y > 1 ||
+      typeof width !== "number" ||
+      !Number.isFinite(width) ||
+      width < 0.01 ||
+      width > 0.9
+    ) {
+      return null;
+    }
+    return { x, y, width };
+  } catch {
+    return null;
+  }
+}
 
 const UNITS: readonly Unit[] = ["IN", "FT", "CM", "M", "PX"];
 const CLEANUP_ADAPTER: CleanupSessionAdapter = {
@@ -729,6 +770,18 @@ export function MockupEditor({
     useState<HTMLDivElement | null>(null);
   const [comparisonLabelsTarget, setComparisonLabelsTarget] =
     useState<HTMLElement | null>(null);
+  const [photoZoomOpen, setPhotoZoomOpen] = useState(false);
+  const [photoZoomPosition, setPhotoZoomPosition] = useState(0);
+  const [photoZoomArtworks, setPhotoZoomArtworks] = useState<
+    readonly Readonly<{
+      id: string;
+      assetUrl: string;
+      x: number;
+      y: number;
+      width: number;
+      heightRatio: number;
+    }>[]
+  >([]);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const [naturalPhotoSize, setNaturalPhotoSize] = useState<{
     id: string;
@@ -737,6 +790,9 @@ export function MockupEditor({
   } | null>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const groupTrigger = useRef<HTMLButtonElement>(null);
+  const photoZoomTrigger = useRef<HTMLButtonElement>(null);
+  const photoZoomCloseButton = useRef<HTMLButtonElement>(null);
+  const photoZoomDialog = useRef<HTMLDialogElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const placementEditStartRef = useRef<MockupPromptPlacement | null>(null);
 
@@ -800,6 +856,21 @@ export function MockupEditor({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [openMenu]);
+
+  useEffect(() => {
+    if (!photoZoomOpen) return;
+    const dialog = photoZoomDialog.current;
+    if (!dialog) return;
+    const trigger = photoZoomTrigger.current;
+    if (!dialog.open) dialog.showModal();
+    photoZoomCloseButton.current?.focus();
+    return () => {
+      if (dialog.open) dialog.close();
+      window.requestAnimationFrame(() => {
+        if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+      });
+    };
+  }, [photoZoomOpen]);
 
   const selectedSign =
     workspace?.signs.find((sign) => sign.id === selectedSignId) ?? null;
@@ -1139,6 +1210,59 @@ export function MockupEditor({
     photoScale && photoWidth && photoHeight
       ? { width: photoWidth * photoScale, height: photoHeight * photoScale }
       : undefined;
+  const zoomBeforeImageUrl = selectedPhoto
+    ? originalProjectAssetUrl(selectedPhoto.assetUrl)
+    : null;
+  const zoomAfterImageUrl = selectedPhoto
+    ? originalProjectAssetUrl(
+        savedAfterImageUrl ??
+          initialCleanup?.assetUrl ??
+          selectedPhoto.assetUrl,
+      )
+    : null;
+  const zoomCanCompare = Boolean(
+    (savedAfterImageUrl || initialCleanup?.assetUrl) &&
+      zoomBeforeImageUrl !== zoomAfterImageUrl,
+  );
+
+  function openPhotoZoom() {
+    if (!selectedPhoto) return;
+    const showEditableArtwork = Boolean(
+      initialCleanup?.assetUrl && !savedAfterImageUrl,
+    );
+    const artworkPlacementKey = `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`;
+    setPhotoZoomArtworks(
+      showEditableArtwork
+        ? previewArtworks.map((artwork, index) => {
+            const savedPlacement = savedPhotoZoomPlacement(
+              artworkPlacementKey,
+              artwork.id,
+            );
+            const placement = savedPlacement ?? {
+              x: (index + 0.5) / previewArtworks.length,
+              y: 0.35,
+              width: 0.62 / previewArtworks.length,
+            };
+            return {
+              id: artwork.id,
+              assetUrl: originalProjectAssetUrl(artwork.assetUrl),
+              ...placement,
+              heightRatio:
+                Math.max(1, artwork.heightPixels ?? 400) /
+                Math.max(1, artwork.widthPixels ?? 1000),
+            };
+          })
+        : [],
+    );
+    setPhotoZoomPosition(0);
+    photoZoomTrigger.current?.focus({ preventScroll: true });
+    setPhotoZoomOpen(true);
+  }
+
+  function closePhotoZoom() {
+    setPhotoZoomOpen(false);
+  }
+
   const referenceMeasurement = selectedPhoto
     ? currentCoreMeasurementForPhoto(
         selectedSign ?? undefined,
@@ -1428,6 +1552,7 @@ export function MockupEditor({
                         : current,
                     )
                   }
+                  onPhotoClick={openPhotoZoom}
                   width={photoWidth}
                   height={photoHeight}
                   signName={selectedSign.name}
@@ -1440,6 +1565,19 @@ export function MockupEditor({
                   controlsTarget={cardControlsTarget}
                   comparisonLabelsTarget={comparisonLabelsTarget}
                 />
+                <button
+                  ref={photoZoomTrigger}
+                  type="button"
+                  className={styles.photoZoomTrigger}
+                  aria-label="Open enlarged photo"
+                  title="Open enlarged photo"
+                  onClick={openPhotoZoom}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.6" />
+                    <path d="m16 16 4.5 4.5M10.8 7.7v6.2M7.7 10.8h6.2" />
+                  </svg>
+                </button>
               </div>
             </div>
             <div className={styles.cardFooter}>
@@ -1602,6 +1740,142 @@ export function MockupEditor({
               error={currentGeneration?.error ?? null}
             />
           </div>
+        ) : null}
+        {selectedPhoto ? (
+          <dialog
+            ref={photoZoomDialog}
+            className={styles.photoZoomDialog}
+            aria-labelledby="mockup-photo-zoom-title"
+            aria-describedby="mockup-photo-zoom-description"
+            data-testid="photo-zoom-dialog"
+            onCancel={(event) => {
+              event.preventDefault();
+              closePhotoZoom();
+            }}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closePhotoZoom();
+            }}
+          >
+            <div className={styles.photoZoomContent}>
+              <header className={styles.photoZoomHeader}>
+                <div>
+                  <h2 id="mockup-photo-zoom-title">Photo details</h2>
+                  <span
+                    className={styles.photoZoomMode}
+                    aria-label={
+                      previewMode === "NIGHT" ? "Night view" : "Day view"
+                    }
+                  >
+                    {previewMode === "NIGHT" ? "Night view" : "Day view"}
+                  </span>
+                </div>
+                <button
+                  ref={photoZoomCloseButton}
+                  type="button"
+                  className={styles.photoZoomClose}
+                  aria-label="Close enlarged photo"
+                  onClick={closePhotoZoom}
+                >
+                  <span aria-hidden="true">×</span>
+                  <span>Close</span>
+                </button>
+              </header>
+              <p id="mockup-photo-zoom-description" className={styles.srOnly}>
+                Inspect the current photo at full size. Use the comparison
+                slider to reveal the original image.
+              </p>
+              <div
+                className={styles.photoZoomMedia}
+                data-testid="photo-zoom-media"
+                style={
+                  photoWidth && photoHeight
+                    ? {
+                        aspectRatio: `${photoWidth} / ${photoHeight}`,
+                        width: `min(88vw, calc(72dvh * ${photoWidth / photoHeight}))`,
+                        height: `min(72dvh, calc(88vw / ${photoWidth / photoHeight}))`,
+                      }
+                    : undefined
+                }
+              >
+                {zoomAfterImageUrl ? (
+                  <Image
+                    className={styles.photoZoomImage}
+                    src={zoomAfterImageUrl}
+                    alt={`After image, ${previewMode.toLowerCase()} view`}
+                    fill
+                    unoptimized
+                    sizes="92vw"
+                    priority
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                ) : null}
+                {photoZoomArtworks.map((artwork) => (
+                  <span
+                    key={artwork.id}
+                    className={styles.photoZoomArtwork}
+                    style={{
+                      left: `${artwork.x * 100}%`,
+                      top: `${artwork.y * 100}%`,
+                      width: `${artwork.width * 100}%`,
+                      aspectRatio: `1 / ${artwork.heightRatio}`,
+                    }}
+                  >
+                    <Image
+                      src={artwork.assetUrl}
+                      alt=""
+                      fill
+                      unoptimized
+                      sizes="70vw"
+                    />
+                  </span>
+                ))}
+                {zoomCanCompare && zoomBeforeImageUrl ? (
+                  <div
+                    className={styles.photoZoomBefore}
+                    style={{
+                      clipPath: `inset(0 ${100 - photoZoomPosition}% 0 0)`,
+                    }}
+                  >
+                    <Image
+                      className={styles.photoZoomImage}
+                      src={zoomBeforeImageUrl}
+                      alt="Original photo before cleanup"
+                      fill
+                      unoptimized
+                      sizes="92vw"
+                      priority
+                      fetchPriority={photoZoomPosition > 0 ? "high" : "low"}
+                      decoding="async"
+                    />
+                  </div>
+                ) : null}
+              </div>
+              {zoomCanCompare ? (
+                <div className={styles.photoZoomComparison}>
+                  <span>Before</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={photoZoomPosition}
+                    aria-label="Before and after comparison"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={photoZoomPosition}
+                    aria-valuetext={`${photoZoomPosition}% before image`}
+                    onChange={(event) =>
+                      setPhotoZoomPosition(Number(event.currentTarget.value))
+                    }
+                  />
+                  <span>After</span>
+                </div>
+              ) : (
+                <p className={styles.photoZoomCurrentPhoto}>Current photo</p>
+              )}
+            </div>
+          </dialog>
         ) : null}
       </main>
     </ApplicationShell>

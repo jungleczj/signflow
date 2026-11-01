@@ -692,3 +692,193 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.photoFrame img[alt="After cleanup"],
+.photoFrame img[alt^="Site photo for "] {
+  cursor: zoom-in;
+}
+
+.photoZoomTrigger {
+  position: absolute;
+  z-index: 13;
+  top: 10px;
+  left: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  transform: translateX(-50%);
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 6px;
+  background: rgb(15 23 42 / 88%);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  cursor: zoom-in;
+}
+
+.photoFrame:hover .photoZoomTrigger,
+.photoZoomTrigger:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.photoZoomTrigger svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.photoZoomDialog {
+  box-sizing: border-box;
+  width: min(96vw, 1700px);
+  max-width: min(96vw, 1700px);
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #080808;
+  color: #fff;
+  box-shadow: 0 24px 72px rgb(0 0 0 / 45%);
+}
+
+.photoZoomDialog::backdrop {
+  background: rgb(2 6 23 / 88%);
+}
+
+.photoZoomContent {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 12px;
+}
+
+.photoZoomHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.photoZoomHeader h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.photoZoomMode {
+  display: inline-block;
+  margin-top: 3px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.photoZoomClose {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 5px;
+  background: rgb(15 23 42 / 88%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photoZoomClose > span:first-child {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.photoZoomMedia {
+  position: relative;
+  justify-self: center;
+  max-width: 88vw;
+  max-height: 72dvh;
+  overflow: hidden;
+  background: #080808;
+}
+
+.photoZoomImage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+}
+
+.photoZoomArtwork {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.photoZoomArtwork img {
+  object-fit: contain;
+}
+
+.photoZoomBefore {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photoZoomComparison {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.photoZoomComparison input {
+  width: 100%;
+  accent-color: #0284c7;
+  cursor: ew-resize;
+}
+
+.photoZoomComparison input:focus-visible,
+.photoZoomClose:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+}
+
+.photoZoomCurrentPhoto {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 12px;
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

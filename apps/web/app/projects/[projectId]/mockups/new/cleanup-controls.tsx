@@ -637,6 +637,7 @@ export function CleanupComparison({
   onBeforeLoad,
   onAfterLoad,
   onAfterError,
+  onPhotoClick,
   onPositionChange,
 }: Readonly<{
   beforeUrl: string;
@@ -651,6 +652,7 @@ export function CleanupComparison({
   onBeforeLoad?: (width: number, height: number) => void;
   onAfterLoad?: () => void;
   onAfterError?: () => void;
+  onPhotoClick?: () => void;
   onPositionChange: (value: number) => void;
 }>) {
   const afterImageRef = useRef<HTMLImageElement>(null);
@@ -762,6 +764,7 @@ export function CleanupComparison({
         fetchPriority="high"
         decoding="async"
         onLoad={(event) => markAfterImageReady(event.currentTarget)}
+        onClick={onPhotoClick}
         onError={() => {
           if (renderedAfterUrl !== afterUrl) {
             setAfterVariantFailed(true);
