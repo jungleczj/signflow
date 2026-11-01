@@ -227,7 +227,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 0;
 }
 .comparisonPhoto {
   object-fit: contain;
@@ -429,6 +429,18 @@
   z-index: 12;
   top: 50%;
   transform: translateY(-50%);
+}
+@media (max-width: 480px) {
+  .beforeLabel.externalComparisonLabel {
+    left: 4px;
+  }
+  .afterLabel.externalComparisonLabel {
+    right: 4px;
+  }
+  .externalComparisonLabel {
+    padding: 2px 4px;
+    font-size: 9px;
+  }
 }
 .options {
   position: absolute;

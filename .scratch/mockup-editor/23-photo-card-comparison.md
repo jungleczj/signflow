@@ -1,6 +1,6 @@
 # Task 23 — Full-width photo card and comparison edge controls
 
-- **Status:** `IN_PROGRESS`
+- **Status:** `IN_REVIEW`
 - **Owner:** Frontend engineering
 - **Source:** Product Owner numbered request on 2026-10-30.
 - **Reference:** `.scratch/mockup-editor/new-mockup-1440x900.png` is the previous photo-card visual evidence (`OBSERVED`).
@@ -18,6 +18,9 @@
 
 ## Current evidence and next step
 
-- `OBSERVED`: `.stage` is full width, but the inner `.photoFrame` receives inline `fittedPhotoSize`, so the current dark card collapses to the width of a portrait photo. Controls are children of this inner frame.
-- `OBSERVED`: the comparison native range spans the fitted photo, but its visual handle is clamped 22px inward and always displays two arrows; existing E2E covers Home/End but not pointer movement to both edges.
-- `OUR DESIGN`: restore a full-width outer card with a centered fitted-photo inner frame; place controls in the outer card corners; retain the comparison, artwork editor, and progress mask inside the inner photo frame. Add edge-specific arrow state and pointer E2E.
+- `OBSERVED`: the outer photo card now spans the same content width as Composition and Night View; the fitted image stays centered with a black surround, square corners, and matching card/image height.
+- `OBSERVED`: the Before/After labels remain outside the photo; their mobile styles contract into the black gutters. The comparison line and half-circle handle reach both exact image edges, and the directional arrow changes at the selected edge.
+- `LOCALLY VERIFIED`: `E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test tests/e2e/mockup-photo-card-task23.spec.ts --workers=1 --reporter=line` → exit `0`, 1 test passed across 1440×900, 1280×720, 768×1024, 390×844 and 360×800. Checks card alignment/height, black pixels outside the image, square clipping, external labels, no horizontal overflow, pointer and keyboard movement to 0/50/100, and zero write requests. Chromium required the approved local elevated test run because macOS blocks its MachPort rendezvous in the default sandbox.
+- `LOCALLY VERIFIED`: `pnpm --dir apps/web exec vitest run 'app/projects/[projectId]/mockups/new/cleanup-controls.test.tsx' 'app/projects/[projectId]/mockups/new/mockup-editor.test.tsx' --reporter=dot` → exit `0`, 2 files and 20 tests passed. `git diff --check` passed.
+- `IN_REVIEW`: Product Owner visual acceptance on the current app remains open; the automated fixture does not claim acceptance of every real photo or account-specific layout.
+- `OUR DESIGN`: no Cleanup/Gemini call, data write, or backend behavior is used by this layout change.
