@@ -48,7 +48,7 @@ import { ProjectSignForm } from "./project-sign-form";
 import { ProjectOverview } from "./project-overview";
 import { SignPinIcon, type SignAppearance } from "../sign-map-editor";
 import {
-  currentRenderedConceptCount,
+  currentOverviewMockupCount,
   currentRenderedConcepts,
   currentPricingReadyConcepts,
   currentSurveyOverviewEvidence,
@@ -419,7 +419,7 @@ export function ProjectWorkspaceScreen({
     workspace,
   ]);
   const overviewSummary = useMemo(() => {
-    const rendered = currentRenderedConceptCount(
+    const rendered = currentOverviewMockupCount(
       mockupWorkspace?.signs ?? [],
       currentSurveyEvidence,
     );

@@ -59,6 +59,35 @@ export type MockupConcept = Readonly<{
   createdAt: string;
 }>;
 
+export type MockupGenerationStatus =
+  | "QUEUED"
+  | "RUNNING"
+  | "SUCCEEDED"
+  | "FAILED"
+  | "MANUAL_REVIEW";
+
+export type GeneratedMockupAsset = Readonly<{
+  hash: string;
+  contentType: string;
+  widthPixels: number;
+  heightPixels: number;
+  createdAt: string;
+  assetUrl: string;
+}>;
+
+export type GeneratedMockupGeneration = Readonly<{
+  photoVersionId: string;
+  activeCleanupVersionId: string | null;
+  latestJobId: string | null;
+  latestStatus: MockupGenerationStatus | null;
+  latestCreatedAt: string | null;
+  currentJobId: string | null;
+  currentCleanupVersionId: string | null;
+  currentAt: string | null;
+  dayAsset: GeneratedMockupAsset | null;
+  nightAsset: GeneratedMockupAsset | null;
+}>;
+
 export type MockupSign = Readonly<{
   id: string;
   name: string;
@@ -76,6 +105,7 @@ export type MockupSign = Readonly<{
     sessionOwned?: boolean;
   }>[];
   concepts: readonly MockupConcept[];
+  generatedMockups?: readonly GeneratedMockupGeneration[];
 }>;
 
 export type SurveyPhotoCounts = Readonly<{
@@ -169,6 +199,45 @@ function signFromApi(value: unknown, projectId: string): MockupSign {
     concepts: array(sign.concepts).map((concept) =>
       conceptFromApi(concept, projectId),
     ),
+    generatedMockups: array(sign.generatedMockups ?? []).map((generation) =>
+      generatedMockupFromApi(generation, projectId),
+    ),
+  };
+}
+
+function generatedMockupFromApi(
+  value: unknown,
+  projectId: string,
+): GeneratedMockupGeneration {
+  const generation = object(value);
+  return {
+    photoVersionId: positiveId(generation.photoVersionId),
+    activeCleanupVersionId: nullableId(generation.activeCleanupVersionId),
+    latestJobId: nullableId(generation.latestJobId),
+    latestStatus: nullableGenerationStatus(generation.latestStatus),
+    latestCreatedAt: nullableIso(generation.latestCreatedAt),
+    currentJobId: nullableId(generation.currentJobId),
+    currentCleanupVersionId: nullableId(generation.currentCleanupVersionId),
+    currentAt: nullableIso(generation.currentAt),
+    dayAsset: nullableGeneratedAsset(generation.dayAsset, projectId),
+    nightAsset: nullableGeneratedAsset(generation.nightAsset, projectId),
+  };
+}
+
+function nullableGeneratedAsset(
+  value: unknown,
+  projectId: string,
+): GeneratedMockupAsset | null {
+  if (value === null) return null;
+  const asset = object(value);
+  const hash = sha256(asset.contentHash);
+  return {
+    hash,
+    contentType: requiredText(asset.mimeType),
+    widthPixels: positiveNumber(asset.widthPixels),
+    heightPixels: positiveNumber(asset.heightPixels),
+    createdAt: iso(asset.createdAt),
+    assetUrl: `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
   };
 }
 
@@ -336,6 +405,24 @@ function positiveId(value: unknown): string {
 }
 function nullableId(value: unknown): string | null {
   return value === null ? null : positiveId(value);
+}
+function nullableGenerationStatus(
+  value: unknown,
+): MockupGenerationStatus | null {
+  if (value === null) return null;
+  const status = requiredText(value);
+  if (
+    status !== "QUEUED" &&
+    status !== "RUNNING" &&
+    status !== "SUCCEEDED" &&
+    status !== "FAILED" &&
+    status !== "MANUAL_REVIEW"
+  )
+    throw new Error();
+  return status;
+}
+function nullableIso(value: unknown): string | null {
+  return value === null ? null : iso(value);
 }
 function sha256(value: unknown): string {
   const result = requiredText(value);

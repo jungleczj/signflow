@@ -194,6 +194,11 @@ function ownsHash(
       sign.photos.some((asset) => asset.hash === hash) ||
       sign.artworks.some((asset) => asset.hash === hash) ||
       sign.cleanups.some((cleanup) => cleanup.cleanPlateHash === hash) ||
+      (sign.generatedMockups ?? []).some(
+        (generation) =>
+          generation.dayAsset?.hash === hash ||
+          generation.nightAsset?.hash === hash,
+      ) ||
       sign.concepts.some((concept) =>
         concept.renderJobs.some((job) =>
           job.assets.some((asset) => asset.hash === hash),

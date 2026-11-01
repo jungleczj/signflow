@@ -1,5 +1,7 @@
 import type {
+  GeneratedMockupGeneration,
   MockupAsset,
+  MockupGenerationStatus,
   MockupSign,
 } from "../../../src/lib/projects/mockup-read-model";
 import type { SurveyPhotoDetailRecord } from "../../../src/lib/projects/survey-photo-client";
@@ -10,6 +12,18 @@ export type ProjectOverviewSummary = Readonly<{
   survey: string;
   mockups: string;
   proposal: string;
+}>;
+
+export type ProjectOverviewMockupDisplay = Readonly<{
+  count: number;
+  previewAsset: Readonly<{
+    assetUrl: string;
+    widthPixels: number | null;
+    heightPixels: number | null;
+    kind?: string;
+  }> | null;
+  hasNightView: boolean;
+  latestStatus: Exclude<MockupGenerationStatus, "SUCCEEDED"> | null;
 }>;
 
 type ConceptInput = Readonly<{
@@ -27,7 +41,11 @@ type RenderedConceptArtifact = ConceptInput &
   }>;
 
 type CurrentConceptSign<Concept extends ConceptInput> = Readonly<{
-  photos: readonly Readonly<{ id: string;cleanupSessionId?:string|null;activeCleanupVersionId?:string|null }>[];
+  photos: readonly Readonly<{
+    id: string;
+    cleanupSessionId?: string | null;
+    activeCleanupVersionId?: string | null;
+  }>[];
   measurements: readonly Readonly<{ id: string; photoVersionId: string }>[];
   concepts: readonly Concept[];
 }>;
@@ -81,7 +99,11 @@ export function currentConcepts<Concept extends ConceptInput>(
   return sign.concepts.filter(
     (concept) =>
       currentPhotos.has(concept.photoVersionId) &&
-      (!sign.photos.find(photo=>photo.id===concept.photoVersionId)?.cleanupSessionId || (concept.cleanupVersionId??null)===(sign.photos.find(photo=>photo.id===concept.photoVersionId)?.activeCleanupVersionId??null)) &&
+      (!sign.photos.find((photo) => photo.id === concept.photoVersionId)
+        ?.cleanupSessionId ||
+        (concept.cleanupVersionId ?? null) ===
+          (sign.photos.find((photo) => photo.id === concept.photoVersionId)
+            ?.activeCleanupVersionId ?? null)) &&
       (!evidenceByPhoto || evidenceByPhoto.has(concept.photoVersionId)) &&
       (concept.measurementVersionId === null ||
         (evidenceByPhoto?.get(concept.photoVersionId)?.measurements ===
@@ -131,6 +153,130 @@ export function currentRenderedConceptCount(
 ): number {
   return signs.reduce(
     (count, sign) => count + currentRenderedConcepts(sign, evidence).length,
+    0,
+  );
+}
+
+type OverviewMockupSign<Concept extends RenderedConceptArtifact> =
+  CurrentConceptSign<Concept> &
+    Readonly<{ generatedMockups?: readonly GeneratedMockupGeneration[] }>;
+
+export function currentSignMockupDisplay<
+  Concept extends RenderedConceptArtifact,
+>(
+  sign: OverviewMockupSign<Concept>,
+  evidence?: CurrentMockupEvidence,
+): ProjectOverviewMockupDisplay {
+  const currentPhotos = new Map(sign.photos.map((photo) => [photo.id, photo]));
+  const evidencePhotoIds = evidence
+    ? new Set(evidence.photos.map((entry) => entry.photo.id))
+    : null;
+  const generatedByPhoto = new Map<string, GeneratedMockupGeneration>();
+
+  for (const generation of sign.generatedMockups ?? []) {
+    const photo = currentPhotos.get(generation.photoVersionId);
+    const activeCleanupVersionId = photo?.activeCleanupVersionId ?? null;
+    if (
+      !photo ||
+      (evidencePhotoIds && !evidencePhotoIds.has(photo.id)) ||
+      !activeCleanupVersionId ||
+      generation.activeCleanupVersionId !== activeCleanupVersionId ||
+      generation.currentCleanupVersionId !== activeCleanupVersionId ||
+      !generation.currentJobId ||
+      !generation.dayAsset
+    )
+      continue;
+
+    const previous = generatedByPhoto.get(generation.photoVersionId);
+    if (!previous || (generation.currentAt ?? "") > (previous.currentAt ?? ""))
+      generatedByPhoto.set(generation.photoVersionId, generation);
+  }
+
+  const currentGeneratedPhotoIds = new Set(generatedByPhoto.keys());
+  const legacyConcepts = currentRenderedConcepts(sign, evidence).filter(
+    (concept) => !currentGeneratedPhotoIds.has(concept.photoVersionId),
+  );
+  const generated = [...generatedByPhoto.values()].sort((left, right) =>
+    (right.currentAt ?? "").localeCompare(left.currentAt ?? ""),
+  );
+  const previewGeneration = generated[0] ?? null;
+  type LegacyPreviewAsset = Readonly<{
+    assetUrl?: string;
+    widthPixels?: number | null;
+    heightPixels?: number | null;
+    kind?: string;
+  }>;
+  const legacyAssets = legacyConcepts.flatMap((concept) =>
+    concept.renderJobs
+      .filter((job) => job.status === "SUCCEEDED")
+      .flatMap((job) => job.assets as readonly LegacyPreviewAsset[]),
+  );
+  const legacyPreview =
+    legacyAssets.find((asset) => asset.kind === "DAY" && asset.assetUrl) ??
+    legacyAssets.find((asset) => asset.assetUrl) ??
+    null;
+  const latestStatusRecord =
+    (sign.generatedMockups ?? [])
+      .filter((generation) => {
+        const photo = currentPhotos.get(generation.photoVersionId);
+        return (
+          photo !== undefined &&
+          (!evidencePhotoIds || evidencePhotoIds.has(photo.id)) &&
+          Boolean(photo.activeCleanupVersionId) &&
+          generation.activeCleanupVersionId === photo.activeCleanupVersionId &&
+          generation.latestJobId !== null &&
+          generation.latestStatus !== null &&
+          generation.latestStatus !== "SUCCEEDED"
+        );
+      })
+      .sort((left, right) =>
+        (right.latestCreatedAt ?? "").localeCompare(left.latestCreatedAt ?? ""),
+      )[0] ?? null;
+
+  return {
+    count: generated.length + legacyConcepts.length,
+    previewAsset:
+      previewGeneration?.dayAsset !== null &&
+      previewGeneration?.dayAsset !== undefined
+        ? {
+            assetUrl: previewGeneration.dayAsset.assetUrl,
+            widthPixels: previewGeneration.dayAsset.widthPixels,
+            heightPixels: previewGeneration.dayAsset.heightPixels,
+          }
+        : legacyPreview?.assetUrl
+          ? {
+              assetUrl: legacyPreview.assetUrl,
+              widthPixels: legacyPreview.widthPixels ?? null,
+              heightPixels: legacyPreview.heightPixels ?? null,
+              kind: legacyPreview.kind,
+            }
+          : null,
+    hasNightView:
+      previewGeneration !== null
+        ? previewGeneration.nightAsset !== null
+        : legacyConcepts.some((concept) =>
+            concept.renderJobs.some(
+              (job) =>
+                job.status === "SUCCEEDED" &&
+                (job.assets as readonly LegacyPreviewAsset[]).some(
+                  (asset) => asset.kind === "NIGHT",
+                ),
+            ),
+          ),
+    latestStatus:
+      latestStatusRecord?.latestStatus &&
+      latestStatusRecord.latestStatus !== "SUCCEEDED"
+        ? latestStatusRecord.latestStatus
+        : null,
+  };
+}
+
+export function currentOverviewMockupCount(
+  signs: readonly OverviewMockupSign<RenderedConceptArtifact>[],
+  evidence?: CurrentMockupEvidence,
+): number {
+  return signs.reduce(
+    (count, sign) => count + currentSignMockupDisplay(sign, evidence).count,
     0,
   );
 }

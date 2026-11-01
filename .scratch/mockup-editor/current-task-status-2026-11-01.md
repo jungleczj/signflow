@@ -1,6 +1,6 @@
 # Cleanup / Mockup numbered task status — 2026-11-01
 
-This is the current status snapshot for numbered requests 1–31. It supersedes older status statements in historical appendices where they conflict. Evidence remains labeled as observed implementation/test evidence; it does not imply Product Owner visual acceptance or a real Gemini result unless stated.
+This is the current status snapshot for numbered requests 1–32. It supersedes older status statements in historical appendices where they conflict. Evidence remains labeled as observed implementation/test evidence; it does not imply Product Owner visual acceptance or a real Gemini result unless stated.
 
 ## Tasks 1–15
 
@@ -13,7 +13,7 @@ The current Cleanup audit records **11 DONE, 4 IN_REVIEW, 0 BLOCKED**. The four 
 
 Tasks 2–8 and 11–14 are recorded `DONE` with fixture and/or read-only real-page evidence. Task 16's earlier Stitch page request was cancelled and moved to Task 19. Task 17's analysis is tracked separately below.
 
-## Tasks 17–31
+## Tasks 17–32
 
 |   # | Status                     | Current state / remaining gate                                                                                                                                                                                                                                                                                                                                                                                                           |
 | --: | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,6 +32,7 @@ Tasks 2–8 and 11–14 are recorded `DONE` with fixture and/or read-only real-p
 |  29 | `IN_REVIEW`                | Photo-scoped artwork upload passes local tests. Owner-run migration rollout and read-only postcheck remain pending.                                                                                                                                                                                                                                                                                                                      |
 |  30 | `DONE`                     | Day/Night control height matches Group at desktop and mobile viewports in the recorded Playwright check.                                                                                                                                                                                                                                                                                                                                 |
 |  31 | `IN_REVIEW`                | Adjust now submits changed geometry once, avoids a request on unchanged Done, restores placement from saved job readback, and shares placement across Day/Night. Focused fixture test previously passed 1/1; local unit/schema/type/lint checks pass. Owner migration/postcheck and real output review remain. The 2026-11-01 Playwright rerun could not launch Chromium because macOS denied `MachPortRendezvous` before the test body. |
+|  32 | `IN_REVIEW`                | Full upstream consumer/source/refresh audit is recorded in [Task 32 contract](./32-upstream-mockup-rollup-sync.md). Project Details mockup count/preview/status, proposal-ready count semantics, authorized readback, success invalidation, and Projects-list recency/cursor are updated locally. Focused Vitest 78/78, DB contracts 5/5, migration validator, Web typecheck, targeted ESLint, and task-scoped formatting pass. Five live Project Details viewports have zero horizontal overflow; the un-applied migration leaves live counts at zero. Playwright could not launch Chromium due macOS MachPort permission before test body. Owner-run migration rollout and live Project readback remain. |
 
 ## Highest-impact open work
 

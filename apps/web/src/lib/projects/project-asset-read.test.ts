@@ -79,6 +79,59 @@ describe("handleProjectAssetRead", () => {
     });
   });
 
+  it("authorizes a generated Day/Night asset from the persisted mockup projection", async () => {
+    const generatedHash = "c".repeat(64);
+    const loadWorkspace = vi.fn(async () => ({
+      projectId: "12",
+      organizationId: "4",
+      signs: [
+        {
+          id: "7",
+          name: "Main",
+          photos: [],
+          measurements: [],
+          artworks: [],
+          cleanups: [],
+          concepts: [],
+          generatedMockups: [
+            {
+              photoVersionId: "91",
+              activeCleanupVersionId: "201",
+              latestJobId: "301",
+              latestStatus: "SUCCEEDED",
+              latestCreatedAt: "2026-11-01T00:01:00Z",
+              currentJobId: "301",
+              currentCleanupVersionId: "201",
+              currentAt: "2026-11-01T00:02:00Z",
+              dayAsset: {
+                contentHash: generatedHash,
+                mimeType: "image/png",
+                widthPixels: 1200,
+                heightPixels: 800,
+                createdAt: "2026-11-01T00:02:00Z",
+              },
+              nightAsset: null,
+            },
+          ],
+        },
+      ],
+    }));
+    const response = await handleProjectAssetRead(
+      new Request("http://local"),
+      "12",
+      generatedHash,
+      { ...base, loadWorkspace },
+    );
+
+    expect(response.status).toBe(307);
+    expect(loadWorkspace).toHaveBeenCalledWith("user-1", "12");
+    expect(base.createSignedUrl).toHaveBeenCalledWith({
+      organizationId: "4",
+      assetHash: generatedHash,
+      expiresIn: 600,
+    });
+  });
+
   it("signs a bounded display image transformation for authorized photos", async () => {
     const createSignedUrl = vi.fn(async () => "https://storage.example/signed");
     const response = await handleProjectAssetRead(

@@ -45,6 +45,7 @@ import {
 import { useMockupCompositionPreferences } from "../../mockup-composition-preferences";
 import { SignPinIcon, type SignAppearance } from "../../../sign-map-editor";
 import { currentCoreMeasurementForPhoto } from "../../survey-status-model";
+import { publishProjectArtifactChange } from "../../../../../src/lib/projects/project-artifacts-events";
 
 import compositionStyles from "../../project-mockup-composition.module.css";
 import styles from "./mockup-editor.module.css";
@@ -1017,6 +1018,9 @@ export function MockupEditor({
         if (job.status === "QUEUED" || job.status === "RUNNING") {
           timer = setTimeout(() => void read(), 2_500);
           return;
+        }
+        if (job.status === "SUCCEEDED") {
+          publishProjectArtifactChange(projectId);
         }
         try {
           window.sessionStorage.removeItem(pendingMockupKey(key));

@@ -516,6 +516,116 @@ test("workflow node clicks keep the long page and scroll to its matching section
   ).toBeGreaterThanOrEqual(70);
 });
 
+test("Project Details reflects a saved generated mockup without changing Proposal readiness", async ({
+  page,
+}) => {
+  await addCookieHeader(page.context(), fakeSession);
+  await routeProject(page);
+  const photo = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNQUFD4DwACJAFg+6BaigAAAABJErkJggg==",
+    "base64",
+  );
+  const dayHash = "a".repeat(64);
+  const nightHash = "c".repeat(64);
+  await page.route("**/api/projects/41/mockup", (route) =>
+    route.fulfill({
+      json: {
+        workspace: {
+          projectId: "41",
+          organizationId: "7",
+          signs: [
+            {
+              id: "7",
+              name: "Main storefront",
+              photos: [
+                {
+                  id: "100",
+                  originalPhotoVersionId: "100",
+                  cleanupSessionId: "90",
+                  activeCleanupVersionId: "91",
+                  content_hash: "b".repeat(64),
+                  mime_type: "image/png",
+                  width_pixels: 1200,
+                  height_pixels: 800,
+                  created_at: "2026-11-01T00:00:00.000Z",
+                },
+              ],
+              measurements: [],
+              artworks: [],
+              cleanups: [],
+              concepts: [],
+              generatedMockups: [
+                {
+                  photoVersionId: "100",
+                  activeCleanupVersionId: "91",
+                  latestJobId: "301",
+                  latestStatus: "SUCCEEDED",
+                  latestCreatedAt: "2026-11-01T00:01:00.000Z",
+                  currentJobId: "301",
+                  currentCleanupVersionId: "91",
+                  currentAt: "2026-11-01T00:02:00.000Z",
+                  dayAsset: {
+                    contentHash: dayHash,
+                    mimeType: "image/png",
+                    widthPixels: 1200,
+                    heightPixels: 800,
+                    createdAt: "2026-11-01T00:02:00.000Z",
+                  },
+                  nightAsset: {
+                    contentHash: nightHash,
+                    mimeType: "image/png",
+                    widthPixels: 1200,
+                    heightPixels: 800,
+                    createdAt: "2026-11-01T00:02:00.000Z",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }),
+  );
+  await page.route("**/api/projects/41/assets/**", (route) =>
+    route.fulfill({ contentType: "image/png", body: photo }),
+  );
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 720 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 360, height: 800 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`${baseUrl}/projects/41`);
+    const mockups = page.locator("#mockups");
+    await expect(mockups.locator(".reference-mockup-item")).toContainText(
+      "1 mockup",
+    );
+    await expect(
+      mockups.getByRole("img", { name: "Main storefront day mockup" }),
+    ).toBeVisible();
+    await expect(
+      mockups.getByText("Day + Night", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator("#site-survey .reference-survey-pills"),
+    ).toContainText("1 mockup");
+    await expect(page.locator("#proposals")).toContainText(
+      "0 proposal-ready mockups",
+    );
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+      `${viewport.width}×${viewport.height}`,
+    ).toBe(true);
+  }
+});
+
 test("Project Details reproduces the supplied icons and working copy action", async ({
   page,
 }) => {

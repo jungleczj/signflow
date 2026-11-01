@@ -20,8 +20,9 @@ import { projectMapSurface, type ProjectStageKey } from "../project-ui-model";
 import {
   applyOptimisticMapPlacements,
   applySignMetadataIntents,
-  currentRenderedConceptCount,
+  currentOverviewMockupCount,
   currentPricingReadyConcepts,
+  currentSignMockupDisplay,
   currentSurveyOverviewEvidence,
   projectOverviewSummary,
   projectSurveyCardWithCurrentEvidence,
@@ -139,7 +140,7 @@ export function ProjectOverview({
     if (draft.survey.saved) mapEditorSigns.forEach((sign) => ids.add(sign.id));
     return ids;
   }, [draft.survey.saved, mapEditorSigns, mockupWorkspace]);
-  const renderedConceptCount = currentRenderedConceptCount(
+  const renderedConceptCount = currentOverviewMockupCount(
     mockupWorkspace?.signs ?? [],
     currentSurveyEvidence,
   );
@@ -166,17 +167,24 @@ export function ProjectOverview({
     [workspace],
   );
   const displayedDetails = projectDetailsFromWorkspace(workspace);
-  const mockupItems = mapEditorSigns.map((sign) => ({
-    ...sign,
-    persisted: persistedSignIdsRef.current.has(sign.id),
-    assets: (
-      mockupWorkspace?.signs.find((item) => item.id === sign.id)?.concepts ?? []
-    ).flatMap((concept) =>
-      concept.renderJobs.flatMap((job) =>
-        job.status === "SUCCEEDED" ? job.assets : [],
-      ),
-    ),
-  }));
+  const mockupItems = mapEditorSigns.map((sign) => {
+    const mockupSign = mockupWorkspace?.signs.find(
+      (item) => item.id === sign.id,
+    );
+    const display = mockupSign
+      ? currentSignMockupDisplay(mockupSign, currentSurveyEvidence)
+      : {
+          count: 0,
+          previewAsset: null,
+          hasNightView: false,
+          latestStatus: null,
+        };
+    return {
+      ...sign,
+      persisted: persistedSignIdsRef.current.has(sign.id),
+      ...display,
+    };
+  });
 
   useEffect(() => {
     onSignAppearanceChange(mapEditorSigns);
@@ -835,7 +843,11 @@ export function ProjectOverview({
                     type="button"
                     aria-label={`${sign.name} Mockup`}
                     disabled={!sign.persisted}
-                    onClick={() => router.push(`/projects/${encodeURIComponent(workspace.project.id)}/mockups/new?signId=${encodeURIComponent(sign.id)}`)}
+                    onClick={() =>
+                      router.push(
+                        `/projects/${encodeURIComponent(workspace.project.id)}/mockups/new?signId=${encodeURIComponent(sign.id)}`,
+                      )
+                    }
                   >
                     <SignPinIcon
                       className="sign-pin-inline"
@@ -859,7 +871,27 @@ export function ProjectOverview({
         </div>
         <div className="reference-mockup-list">
           {mockupItems.map((sign) => {
-            const asset = sign.assets[0];
+            const asset = sign.previewAsset;
+            const statusTitle =
+              sign.latestStatus === "QUEUED"
+                ? "Mockup queued"
+                : sign.latestStatus === "RUNNING"
+                  ? "Creating mockup"
+                  : sign.latestStatus === "FAILED"
+                    ? "Mockup generation failed"
+                    : sign.latestStatus === "MANUAL_REVIEW"
+                      ? "Mockup needs review"
+                      : null;
+            const statusDescription =
+              sign.latestStatus === "QUEUED"
+                ? "Generation is queued for this photo."
+                : sign.latestStatus === "RUNNING"
+                  ? "Generation is running for this photo."
+                  : sign.latestStatus === "FAILED"
+                    ? "The last generation attempt failed. Try again when ready."
+                    : sign.latestStatus === "MANUAL_REVIEW"
+                      ? "The latest result needs review before it can be used."
+                      : null;
             return (
               <article className="reference-mockup-item" key={sign.id}>
                 <header>
@@ -875,14 +907,19 @@ export function ProjectOverview({
                   </div>
                   <div>
                     <small>
-                      {sign.assets.length} mockup
-                      {sign.assets.length === 1 ? "" : "s"}
+                      {sign.count} mockup
+                      {sign.count === 1 ? "" : "s"}
+                      {statusTitle ? ` · ${statusTitle}` : ""}
                     </small>
                     <button
                       className="button secondary"
                       type="button"
                       disabled={!sign.persisted}
-                      onClick={() => router.push(`/projects/${encodeURIComponent(workspace.project.id)}/mockups/new?signId=${encodeURIComponent(sign.id)}`)}
+                      onClick={() =>
+                        router.push(
+                          `/projects/${encodeURIComponent(workspace.project.id)}/mockups/new?signId=${encodeURIComponent(sign.id)}`,
+                        )
+                      }
                     >
                       Create mockup
                     </button>
@@ -895,21 +932,23 @@ export function ProjectOverview({
                       width={asset.widthPixels ?? 1200}
                       height={asset.heightPixels ?? 800}
                       src={asset.assetUrl}
-                      alt={`${sign.name} ${asset.kind.toLocaleLowerCase("en-US")} mockup`}
+                      alt={`${sign.name} day mockup`}
                     />
-                    <span>Day + Night</span>
+                    <span>{sign.hasNightView ? "Day + Night" : "Day"}</span>
                   </figure>
                 ) : (
                   <div className="reference-inline-empty">
                     <strong>
-                      {sign.persisted
-                        ? "No rendered mockup yet"
-                        : "Sign not saved yet"}
+                      {statusTitle ??
+                        (sign.persisted
+                          ? "No rendered mockup yet"
+                          : "Sign not saved yet")}
                     </strong>
                     <span>
-                      {sign.persisted
-                        ? "Create a real concept for this Sign."
-                        : "Place this Sign on the map to save it before creating a mockup."}
+                      {statusDescription ??
+                        (sign.persisted
+                          ? "Create a real concept for this Sign."
+                          : "Place this Sign on the map to save it before creating a mockup.")}
                     </span>
                   </div>
                 )}
@@ -934,8 +973,8 @@ export function ProjectOverview({
         <div className="project-overview-card reference-proposal-card">
           <div>
             <h3>
-              {renderedConceptCount} proposal-ready mockup
-              {renderedConceptCount === 1 ? "" : "s"}
+              {pricingReadyConceptCount} proposal-ready mockup
+              {pricingReadyConceptCount === 1 ? "" : "s"}
             </h3>
             <p>Build a client-ready proposal from completed mockups.</p>
           </div>

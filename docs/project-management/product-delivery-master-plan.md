@@ -217,6 +217,8 @@
 
 用户编号需求 #1–24 的逐项状态、证据与下一动作记录在 [研发主台账与任务清单](../../.scratch/cleanup-sign-removal/tasks-1-16.md)；Mockup 复刻任务合同见 [Task 19](../../.scratch/mockup-editor/19-mockups-composition-append.md)，真实立体招牌实施中见 [Task 22](../superpowers/plans/2026-10-29-realistic-3d-sign-mockup.md)，图片区卡片与对比条调整实施中见 [Task 23](../../.scratch/mockup-editor/23-photo-card-comparison.md)，Day/Night 灯光切换见 [Task 24](../../.scratch/mockup-editor/24-day-night-lighting.md)。#15 的本地预取与 A→B→A fixture 只证明本地交互合同；真实冷加载 ≤1.5s 仍未达标，不以其他 Sign 的时延替代目标照片证据。此条不改变 Phase 5 总体 `IN_REVIEW` 状态或 G5 完成门。
 
+**Task 32（IN_REVIEW）：** 上游审计与本地同步已实现：Project Details / Survey 卡的 mockup 计数、Sign 卡当前图/任务状态、proposal-ready 计数口径、项目列表最近活动与 keyset 游标、成功后的跨标签页失效通知均已接入；Survey 完成度、Project milestone/version、概念接受和报价资格继续由原契约决定。Projects 列表按授权组织一次性汇总当前 mockup 活动，避免逐项目重复查找。78 项定向 Vitest、5 项 DB 合同、`pnpm db:validate`、Web typecheck、targeted ESLint 与任务范围格式检查通过。Project Details 五个真实视口均无横向溢出；部署前线上仍显示 0 mockups。Playwright 因 macOS 拒绝启动 Chromium（测试体未执行）而未验证。迁移 `supabase/migrations/20261101100000_mockup_project_upstream_sync.sql` 待负责人 dry-run 审查、前滚推送与线上 Project 回读验收，未完成前不标 DONE。详见 `.scratch/mockup-editor/32-upstream-mockup-rollup-sync.md`。
+
 **G5 完成门：** 尺寸、几何保护、版本化、失败回退和 100 图回归全部通过。
 
 ### Phase 6：Pricing、Proposal 与双方电子签署（W18–W20，权重 15%）

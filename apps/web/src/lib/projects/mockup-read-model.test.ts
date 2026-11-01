@@ -66,6 +66,64 @@ describe("mockupWorkspaceFromApi", () => {
     expect(workspace.imageCleanup).toBeNull();
   });
 
+  it("hydrates generated Day/Night assets through the authorized project asset route", () => {
+    const dayHash = "4".repeat(64);
+    const nightHash = "5".repeat(64);
+    const workspace = mockupWorkspaceFromApi({
+      projectId: "42",
+      organizationId: "4",
+      signs: [
+        {
+          id: "7",
+          name: "Main storefront",
+          photos: [],
+          measurements: [],
+          artworks: [],
+          cleanups: [],
+          concepts: [],
+          generatedMockups: [
+            {
+              photoVersionId: "91",
+              activeCleanupVersionId: "201",
+              latestJobId: "301",
+              latestStatus: "SUCCEEDED",
+              latestCreatedAt: "2026-11-01T00:01:00Z",
+              currentJobId: "301",
+              currentCleanupVersionId: "201",
+              currentAt: "2026-11-01T00:02:00Z",
+              dayAsset: {
+                contentHash: dayHash,
+                mimeType: "image/png",
+                widthPixels: 1200,
+                heightPixels: 800,
+                createdAt: "2026-11-01T00:02:00Z",
+              },
+              nightAsset: {
+                contentHash: nightHash,
+                mimeType: "image/png",
+                widthPixels: 1200,
+                heightPixels: 800,
+                createdAt: "2026-11-01T00:02:00Z",
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(workspace.signs[0]?.generatedMockups?.[0]).toMatchObject({
+      currentJobId: "301",
+      dayAsset: {
+        hash: dayHash,
+        assetUrl: `/api/projects/42/assets/${dayHash}`,
+      },
+      nightAsset: {
+        hash: nightHash,
+        assetUrl: `/api/projects/42/assets/${nightHash}`,
+      },
+    });
+  });
+
   it("keeps each Cleanup pointer attached to its own Survey photo", () => {
     const hash = "e".repeat(64);
     const workspace = mockupWorkspaceFromApi({
