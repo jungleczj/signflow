@@ -71,7 +71,6 @@ export async function generateMockupImage(
   if (
     !input.apiKey ||
     !input.prompt ||
-    input.prompt.length > 12_000 ||
     !Number.isSafeInteger(profile.timeoutMs) ||
     profile.timeoutMs < 1 ||
     profile.timeoutMs > 180_000 ||

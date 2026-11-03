@@ -94,6 +94,37 @@ describe("Gemini mockup image provider", () => {
     ]);
   });
 
+  it("submits prompts longer than 12,000 characters without modifying them", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(source.bytes).toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const prompt = "x".repeat(12_001);
+
+    await generateMockupImage({
+      ...(await input(fetcher as typeof fetch)),
+      prompt,
+    });
+
+    const payload = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(payload.contents[0].parts[0]).toEqual({ text: prompt });
+  });
+
   it("labels the optional latest render after the frozen reference images", async () => {
     const source = await image();
     const fetcher = vi.fn(
