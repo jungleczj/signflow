@@ -48,8 +48,9 @@
 
 - **已观察：** 本地 3000 服务收到一次 generation POST，启动 RPC 阶段以 `MOCKUP_COMMAND_INVALID` 返回 409，耗时 1483ms，`jobId` 为空；任务未写入 job，也未进入 worker/Gemini。
 - **代码观察：** 表约束、`private.start_mockup_generation` 和 `generateMockupImage` provider adapter 都拒绝超过 12,000 字符的 DAY/NIGHT prompt。一个本地属性组合的原样模板生成 NIGHT prompt 为 13,200 字符；这是可能触发上述校验的输入，但该长度尚未从失败请求本身读回，因此保留为 `INFERRED`。
+- **另一种可触发同一错误的情况：** schema 82 的旧 start RPC 会把 `p_cleanup_version_id is null` 判为 `MOCKUP_COMMAND_INVALID`；Task 40 的 schema 89 才允许不经 Cleanup 直接生成。云端 schema 89 是否已部署仍未核实，所以还不能把这次 Sign 1 失败单独归因于 12,000 上限。若 Sign 1 的云端任务确实带 `cleanupVersionId: null` 且 schema 89 未应用，缺少 Cleanup 就会是直接原因。
 - **修复范围：** 保持提示词模板不变；移除 provider adapter 的长度拒绝；新增 `supabase/schemas/91_mockup_prompt_limit_removal.sql` 与前滚迁移 `20261103090001_mockup_prompt_limit_removal.sql`，移除数据库最大长度、保留非空检查。云端执行状态尚未确认。
-- **下一动作：** 运行本地合同测试；负责人按 [`mockup prompt 长度限制移除 rollout`](./owner-mockup-prompt-limit-removal-rollout-2026-11-03.md) 手动 dry-run/push 并运行后检。仍不重复提交付费生成；只有在获准的真实验收后才更新为 `DONE`。
+- **下一动作：** 运行本地合同测试；负责人按 [`mockup prompt 长度限制移除 rollout`](./owner-mockup-prompt-limit-removal-rollout-2026-11-03.md) 手动 dry-run/push 并运行后检。后检同时确认 schema 89 的 no-Cleanup prerequisite 已部署。仍不重复提交付费生成；只有在获准的真实验收后才更新为 `DONE`。
 
 ## 决策记录
 
