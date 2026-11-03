@@ -1,26 +1,26 @@
-# Mockup prompt length limit removal
+# 移除 Mockup 提示词长度限制
 
-## Change
+## 变更内容
 
-The forward migration `supabase/migrations/20261103090001_mockup_prompt_limit_removal.sql` drops the 12,000-character check from `signage.mockup_generation_jobs` and replaces it with a non-empty prompt check. It updates `private.start_mockup_generation` to keep rejecting empty prompts while accepting longer ones. The DAY/NIGHT prompt template is unchanged.
+前滚迁移 `supabase/migrations/20261103090001_mockup_prompt_limit_removal.sql` 会移除 `signage.mockup_generation_jobs` 上的 12,000 字符限制，并改为只检查提示词非空。它会更新 `private.start_mockup_generation`：继续拒绝空提示词，同时允许更长的提示词。DAY/NIGHT 提示词模板保持不变。
 
-## Owner-run rollout
+## 由项目负责人执行的迁移步骤
 
-From the repository root, review the pending migration list before any cloud write:
+在仓库根目录运行以下命令，先检查待推送迁移清单；此时不要写入云端：
 
 ```sh
 supabase db push --linked --dry-run
 ```
 
-The migration depends on the Task 40 photo-scoped/no-Cleanup schema (88/89). If either is still pending, first follow the [Task 40 rollout](./owner-task40-photo-scoped-generation-rollout-2026-11-02.md) and verify its [postcheck](./owner-task40-photo-scoped-generation-postcheck-2026-11-02.sql); do not apply this prompt-limit migration by itself to an older start RPC.
+此迁移依赖任务 40 的按照片隔离／无需先 Cleanup 的数据库结构（88/89）。如果其中任何一项仍待推送，请先按[任务 40 迁移步骤](./owner-task40-photo-scoped-generation-rollout-2026-11-02.md)执行，并运行其[只读后检](./owner-task40-photo-scoped-generation-postcheck-2026-11-02.sql)确认结果；不要在较旧的 start RPC 上单独应用本次提示词长度迁移。
 
-Proceed only if the pending list contains the reviewed migration `20261103090001_mockup_prompt_limit_removal.sql`, contains no unrelated unreviewed migrations, and reports no historical drift. If the Task 40 prerequisite is pending, include its reviewed migration and follow its rollout first. The project owner may then run:
+只有在待推送清单包含已审查的迁移 `20261103090001_mockup_prompt_limit_removal.sql`、不包含其他未经审查的迁移，并且没有历史漂移时，才继续。如果任务 40 的前置迁移仍待推送，请将已审查的任务 40 迁移一并纳入，并先按其迁移步骤执行。确认这些条件后，由项目负责人运行：
 
 ```sh
 supabase db push --linked
 ```
 
-Then run the read-only postcheck in `owner-mockup-prompt-limit-removal-postcheck.sql` and confirm:
+推送完成后，运行 `owner-mockup-prompt-limit-removal-postcheck.sql` 中的只读后检，并确认以下结果均为指定值：
 
 - `prompt_constraint_exists = true`
 - `prompt_constraint_is_unbounded_and_nonempty = true`
@@ -30,4 +30,4 @@ Then run the read-only postcheck in `owner-mockup-prompt-limit-removal-postcheck
 - `no_cleanup_source_helper_exists = true`
 - `start_rpc_allows_no_cleanup = true`
 
-The development agent does not execute cloud Supabase migrations.
+研发代理不得执行云端 Supabase 迁移。
