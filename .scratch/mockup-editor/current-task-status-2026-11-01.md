@@ -43,3 +43,20 @@ Tasks 2–8 and 11–14 are recorded `DONE` with fixture and/or read-only real-p
 5. **Task 23:** code and fixture acceptance are complete; Product Owner visual review remains open.
 
 Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mockup-editor/22-3d-sign-reconstruction-plan.md`, task contracts 16, 19–24, 26, 29–31, and their recorded verification evidence. Task 25 has no source record in those files.
+
+## 2026-11-09 Task 48 mock 更新失败（追加）
+
+- **Owner：**Codex（本地生成服务连通性）；Product Owner（真实生成图验收）。
+- **Status：**IN_PROGRESS。
+- **Acceptance：**更新请求能到达图像供应商；成功时新 Mockup 持久化并在刷新后读回；失败时保留旧保存图并显示可操作的失败状态。
+- **OBSERVED 根因：**本机 job 19 / trace `9d092cc5-c5ef-4aae-a29b-180380d9bb18` 在 provider `FETCH` 阶段以 `CONNECT` 失败，耗时约 10.4s；因此没有新图可保存，保留旧图符合当前数据保护行为。失败当时开发服务未配置代理环境，而 Node `fetch` 默认未启用环境代理。本机代理 `127.0.0.1:7897` 当前监听；以 Node `--use-env-proxy` 对供应商域名做不带 key 的 HEAD，返回 HTTP 404，证明网络出口可达且没有触发生成/计费。
+- **处理：**已停止无代理的 Next dev 进程，并以 `NODE_OPTIONS=--use-env-proxy`、`HTTP_PROXY/HTTPS_PROXY=http://127.0.0.1:7897`、`NO_PROXY=localhost,127.0.0.1` 重启；Next 15.5.2 报告 `Ready in 1324ms`。未修改应用代码、未重试付费生成。
+- **下一步：**经产品页面对原目标发起一次受控 Generate，并确认任务成功、新 DAY/NIGHT 资产保存及刷新读回；现有 job 19 保持失败且不自动重试。
+
+## 2026-11-09 Task 48 真实生成与刷新读回（追加）
+
+- **Status：**DONE。
+- **OBSERVED：**仅点击一次 `Update Mockup`，Project 11 / Sign 1 / photo 10 创建 job 20。DAY 与 NIGHT 的 provider、QA、storage 阶段均 `ok`，complete 与 scheduled callback 均 `ok`；没有重复提交。
+- **刷新验收：**刷新 `/projects/11/mockups/new?signId=24` 后，服务端通过 generation `read_rpc` 与 `read_sign` 重新读取 job 20；保存图片资源 GET 返回 HTTP 200，页面显示 DAY 预览。刷新后的全页截图：`/Users/chenzhijiang/Documents/Codex/2026-11-08/new-chat/outputs/signflow-task48-mockup.jpg`。
+- **根因修复：**开发服务使用 `NODE_OPTIONS=--use-env-proxy` 与本机代理环境后，原 `FETCH/CONNECT` 故障消失。当前本地服务可更新 mock；未来若重启服务，仍需带同一组代理环境变量。
+- **范围/费用：**没有改应用源码；本轮只发起上述一次已成功的 DAY/NIGHT 生成。未运行自动化测试。
