@@ -1,0 +1,797 @@
+--- a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
+@@ -90,6 +90,10 @@
+   type MockupGenerationPreviewCacheKey,
+ } from "./mockup-generation-preview-cache";
+ import { cleanupPhotoCanvasKey } from "./cleanup-ui-model";
++import {
++  uploadArtworkWithMockupRestoreReference,
++  workspaceWithoutReplacedMockup,
++} from "./mockup-artwork-restore";
+ import {
+   artworkPlacementFromSavedGeneration,
+   compositionPreferencesFromSavedGeneration,
+@@ -3499,6 +3503,57 @@
+     if (!selectedSign || selectedPhoto?.id !== photoVersionId) return null;
+     const uploadSignId = selectedSign.id;
+     const replaceArtworkVersionId = replacement?.replaceArtworkVersionId;
++    const uploadCleanupVersionId = cleanPlateId;
++    const uploadPhotoKey = `${projectId}:${uploadSignId}:${photoVersionId}:${uploadCleanupVersionId ?? "original"}`;
++    const uploadPreservingRestore = (
++      input: Parameters<typeof uploadProjectAssetWithResult>[0],
++    ) =>
++      uploadArtworkWithMockupRestoreReference(
++        () => uploadProjectAssetWithResult(input),
++        {
++          photoKey: uploadPhotoKey,
++          generationId: replacement?.expectedCurrentGenerationId ?? null,
++          storage: browserPhotoArtworkSelectionStorage(),
++          onArchived: (jobId) => {
++            const rememberedJob = [
++              currentGeneration?.saved,
++              savedMockupJobsByPhoto.current.get(
++                mockupPhotoKey(projectId, uploadSignId, photoVersionId),
++              ),
++            ].find((job) => job?.id === jobId);
++            invalidateSavedMockupForPhoto(uploadSignId, photoVersionId);
++            setWorkspace((current) =>
++              current
++                ? workspaceWithoutReplacedMockup(
++                    current,
++                    uploadSignId,
++                    photoVersionId,
++                    jobId,
++                  )
++                : current,
++            );
++            const remember = (job: MockupGenerationJob) => {
++              if (
++                job.id !== jobId ||
++                job.status !== "SUCCEEDED" ||
++                job.cleanupVersionId !== uploadCleanupVersionId
++              )
++                return;
++              setArchivedGenerationsByPhotoKey((current) => ({
++                ...current,
++                [uploadPhotoKey]: job,
++              }));
++            };
++            if (rememberedJob) remember(rememberedJob);
++            else
++              void loadMockupGenerationJob(projectId, jobId)
++                .then(({ job }) => remember(job))
++                .catch(() => {
++                  // The durable restore reference can be reloaded on next visit.
++                });
++          },
++        },
++      );
+     setArtworkUploadBusy(true);
+     setArtworkUploadError(null);
+     try {
+@@ -3507,7 +3562,7 @@
+         const fallbackAssetHash = await artworkContentHash(file);
+         const result = await persistArtworkAndRefreshWorkspace(
+           async () => {
+-            const response = await uploadProjectAssetWithResult({
++            const response = await uploadPreservingRestore({
+               projectId,
+               signId: uploadSignId,
+               photoVersionId,
+@@ -3605,7 +3660,7 @@
+       });
+       const result = await persistArtworkAndRefreshWorkspace(
+         async () => {
+-          const response = await uploadProjectAssetWithResult({
++          const response = await uploadPreservingRestore({
+             projectId,
+             signId: uploadSignId,
+             photoVersionId,
+--- a/scripts/db/mockup-generation-lifecycle-contract.test.mjs
++++ b/scripts/db/mockup-generation-lifecycle-contract.test.mjs
+@@ -117,8 +117,10 @@
+   assert.match(server, /supabase\.rpc\(name/);
+   assert.match(
+     server,
+-    /"archive_mockup_generation" \| "restore_mockup_generation"/,
++    /"archive_mockup_generation"[\s\S]*?"restore_mockup_generation_with_artwork"/,
+   );
++  assert.match(server, /p_expected_current_job_id/);
++  assert.match(server, /p_expected_current_artwork_version_ids/);
+   assert.doesNotMatch(
+     server,
+     /createServerSecretSupabaseClient|createMockupGenerationWorkerDependencies|generateContent/i,
+@@ -128,3 +130,45 @@
+   assert.match(route, /export async function PUT/);
+   assert.match(route, /handleMockupGenerationRestore/);
+ });
++
++test("matched restore reactivates the exact artwork before restoring the photo pointer without deleting immutable history", async () => {
++  const sql = await readFile(
++    `${root}/supabase/schemas/101_mockup_generation_artwork_pair_restore.sql`,
++    "utf8",
++  );
++  const restore = sql.match(
++    /create function private\.restore_mockup_generation_with_artwork\([\s\S]*?\n\$\$;/i,
++  )?.[0];
++  assert.ok(restore);
++  assert.match(
++    restore,
++    /private\.survey_photo_write_organization\(p_project_id\)/,
++  );
++  assert.match(restore, /pg_advisory_xact_lock\([\s\S]*?'mockup-photo:'/);
++  assert.match(restore, /MOCKUP_GENERATION_CURRENT_CONFLICT/);
++  assert.match(restore, /MOCKUP_ARTWORK_ASSIGNMENT_CONFLICT/);
++  assert.match(restore, /active_job\.status in \('QUEUED', 'RUNNING'\)/);
++  assert.match(restore, /private\.mockup_generation_source_is_current\(/);
++  assert.match(
++    restore,
++    /update signage\.photo_artwork_assignments as assignment\s+set superseded_at = null\s+where assignment\.organization_id = v_org\s+and assignment\.project_id = p_project_id\s+and assignment\.sign_id = p_sign_id\s+and assignment\.photo_version_id = p_photo_version_id\s+and assignment\.artwork_version_id = v_job\.artwork_version_id/,
++  );
++  assert.ok(
++    restore.indexOf("set superseded_at = null") <
++      restore.indexOf("insert into signage.mockup_generation_current"),
++  );
++  assert.doesNotMatch(
++    restore,
++    /(?:delete from|update) signage\.mockup_generation_jobs|delete from signage\.artwork_versions|delete from storage\./i,
++  );
++  assert.match(restore, /'MOCKUP_GENERATION_ARTWORK_PAIR_RESTORED'/);
++  assert.match(restore, /private\.idempotency_keys/);
++  assert.match(
++    sql,
++    /revoke all on function api\.restore_mockup_generation_with_artwork\([\s\S]*?from public, anon, service_role/,
++  );
++  assert.match(
++    sql,
++    /grant execute on function api\.restore_mockup_generation_with_artwork\([\s\S]*?to authenticated/,
++  );
++});
+--- /dev/null
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-artwork-restore.ts
+@@ -0,0 +1,60 @@
++import type { MockupWorkspace } from "../../../../../src/lib/projects/mockup-read-model";
++
++export function workspaceWithoutReplacedMockup(
++  workspace: MockupWorkspace,
++  signId: string,
++  photoVersionId: string,
++  generationId: string,
++): MockupWorkspace {
++  return {
++    ...workspace,
++    signs: workspace.signs.map((sign) =>
++      sign.id === signId
++        ? {
++            ...sign,
++            generatedMockups: sign.generatedMockups?.map((generation) =>
++              generation.photoVersionId === photoVersionId &&
++              generation.currentJobId === generationId
++                ? {
++                    ...generation,
++                    currentJobId: null,
++                    currentCleanupVersionId: null,
++                    currentAt: null,
++                    dayAsset: null,
++                    nightAsset: null,
++                  }
++                : generation,
++            ),
++          }
++        : sign,
++    ),
++  };
++}
++
++export async function uploadArtworkWithMockupRestoreReference<Result>(
++  upload: () => Promise<Result>,
++  restore: Readonly<{
++    photoKey: string;
++    generationId: string | null;
++    storage: Pick<Storage, "setItem"> | null;
++    onArchived?: (jobId: string) => void;
++  }>,
++): Promise<Result> {
++  const result = await upload();
++  if (restore.generationId) {
++    try {
++      restore.onArchived?.(restore.generationId);
++    } catch {
++      // The upload already committed; a preview failure cannot undo that fact.
++    }
++    try {
++      restore.storage?.setItem(
++        `signflow:mockup-generation-archived:${restore.photoKey}`,
++        restore.generationId,
++      );
++    } catch {
++      // Keep the in-memory restore even when browser storage is unavailable.
++    }
++  }
++  return result;
++}
+--- /dev/null
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-artwork-restore.test.ts
+@@ -0,0 +1,249 @@
++import { describe, expect, it } from "vitest";
++
++import { persistArtworkAndRefreshWorkspace } from "./artwork-save";
++import { uploadArtworkWithCurrentGenerationGuard } from "./mockup-editor";
++import {
++  uploadArtworkWithMockupRestoreReference,
++  workspaceWithoutReplacedMockup,
++} from "./mockup-artwork-restore";
++import type { MockupWorkspace } from "../../../../../src/lib/projects/mockup-read-model";
++
++function restoreStorage() {
++  const entries = new Map<string, string>();
++  return {
++    entries,
++    setItem: (key: string, value: string) => entries.set(key, value),
++  };
++}
++
++const savedAsset = {
++  assetVersionId: "96",
++  assetHash: "c".repeat(64),
++  contentType: "image/png",
++  widthPixels: 240,
++  heightPixels: 120,
++};
++
++describe("artwork replacement preserves the previous photo mockup", () => {
++  it("invalidates only the replaced photo's optimistic saved pointer so a late read cannot revive it", () => {
++    const summary = {
++      photoVersionId: "73",
++      activeCleanupVersionId: null,
++      latestJobId: "805",
++      latestStatus: "SUCCEEDED" as const,
++      latestCreatedAt: "2026-11-11T00:00:00Z",
++      currentJobId: "805",
++      currentCleanupVersionId: null,
++      currentAt: "2026-11-11T00:00:00Z",
++      dayAsset: {
++        hash: "a".repeat(64),
++        contentType: "image/png",
++        widthPixels: 400,
++        heightPixels: 300,
++        createdAt: "2026-11-11T00:00:00Z",
++        assetUrl: "/saved.png",
++      },
++      nightAsset: null,
++    };
++    const otherPhoto = {
++      ...summary,
++      photoVersionId: "74",
++      currentJobId: "806",
++    };
++    const workspace = {
++      projectId: "41",
++      organizationId: "7",
++      signs: [
++        {
++          id: "12",
++          name: "Sign 4",
++          photos: [],
++          measurements: [],
++          artworks: [],
++          cleanups: [],
++          concepts: [],
++          generatedMockups: [summary, otherPhoto],
++        },
++      ],
++      surveyPhotoCounts: null,
++      imageCleanup: null,
++    } satisfies MockupWorkspace;
++    const next = workspaceWithoutReplacedMockup(workspace, "12", "73", "805");
++    expect(next.signs[0]?.generatedMockups?.[0]).toMatchObject({
++      currentJobId: null,
++      currentAt: null,
++      dayAsset: null,
++      nightAsset: null,
++      latestJobId: "805",
++    });
++    expect(next.signs[0]?.generatedMockups?.[1]).toBe(otherPhoto);
++    expect(workspace.signs[0]?.generatedMockups[0]?.currentJobId).toBe("805");
++  });
++
++  it.each(["replace", "append"] as const)(
++    "retains the confirmed current job after a successful ordinary %s upload",
++    async (mode) => {
++      const storage = restoreStorage();
++      const remembered: string[] = [];
++      const result = await uploadArtworkWithCurrentGenerationGuard({
++        file: new File(["new artwork"], "new.png", { type: "image/png" }),
++        mode,
++        inspectCurrentGeneration: async () => ({
++          generationId: "805",
++          inProgress: false,
++        }),
++        confirmReplacement: async () => true,
++        onUpload: async (_file, _mode, generationId) => {
++          const saved = await uploadArtworkWithMockupRestoreReference(
++            async () => savedAsset,
++            {
++              photoKey: "41:12:73:original",
++              generationId: generationId ?? null,
++              storage,
++              onArchived: (jobId) => remembered.push(jobId),
++            },
++          );
++          return saved.assetVersionId;
++        },
++      });
++
++      expect(result).toEqual({ status: "uploaded", assetId: "96" });
++      expect(
++        storage.entries.get(
++          "signflow:mockup-generation-archived:41:12:73:original",
++        ),
++      ).toBe("805");
++      expect(remembered).toEqual(["805"]);
++    },
++  );
++
++  it("keeps the old job available when a crop upload commits but workspace refresh fails", async () => {
++    const storage = restoreStorage();
++    storage.entries.set(
++      "signflow:mockup-generation-archived:41:12:74:original",
++      "806",
++    );
++    const result = await persistArtworkAndRefreshWorkspace(
++      () =>
++        uploadArtworkWithMockupRestoreReference(async () => savedAsset, {
++          photoKey: "41:12:73:original",
++          generationId: "805",
++          storage,
++        }),
++      async () => {
++        throw new Error("MOCKUP_WORKSPACE_TIMEOUT");
++      },
++      () => false,
++    );
++
++    expect(result.refreshPending).toBe(true);
++    expect([...storage.entries]).toEqual([
++      ["signflow:mockup-generation-archived:41:12:74:original", "806"],
++      ["signflow:mockup-generation-archived:41:12:73:original", "805"],
++    ]);
++  });
++
++  it("retains the reference before waiting for workspace readback", async () => {
++    const storage = restoreStorage();
++    let finishRead: (() => void) | undefined;
++    const readStarted = new Promise<void>((resolve) => {
++      finishRead = resolve;
++    });
++    let releaseRead: ((value: { artworkId: string }) => void) | undefined;
++    const pending = persistArtworkAndRefreshWorkspace(
++      () =>
++        uploadArtworkWithMockupRestoreReference(async () => savedAsset, {
++          photoKey: "41:12:73:original",
++          generationId: "805",
++          storage,
++        }),
++      () => {
++        finishRead?.();
++        return new Promise<{ artworkId: string }>((resolve) => {
++          releaseRead = resolve;
++        });
++      },
++      (workspace) => workspace.artworkId === "96",
++    );
++    await readStarted;
++    expect(
++      storage.entries.get(
++        "signflow:mockup-generation-archived:41:12:73:original",
++      ),
++    ).toBe("805");
++    releaseRead?.({ artworkId: "96" });
++    expect((await pending).refreshPending).toBe(false);
++  });
++
++  it("does not retain a job before the upload has committed or after an upload failure", async () => {
++    const storage = restoreStorage();
++    let failUpload: ((reason: Error) => void) | undefined;
++    const upload = uploadArtworkWithMockupRestoreReference(
++      () =>
++        new Promise<typeof savedAsset>((_resolve, reject) => {
++          failUpload = reject;
++        }),
++      { photoKey: "41:12:73:original", generationId: "805", storage },
++    );
++    const rejected = expect(upload).rejects.toThrow("UPLOAD_FAILED");
++    expect(storage.entries.size).toBe(0);
++    failUpload?.(new Error("UPLOAD_FAILED"));
++    await rejected;
++    expect(storage.entries.size).toBe(0);
++  });
++
++  it("keeps cancellation free of upload and restore-reference writes", async () => {
++    const storage = restoreStorage();
++    let uploads = 0;
++    const result = await uploadArtworkWithCurrentGenerationGuard({
++      file: new File(["new artwork"], "new.png", { type: "image/png" }),
++      mode: "replace",
++      inspectCurrentGeneration: async () => ({
++        generationId: "805",
++        inProgress: false,
++      }),
++      confirmReplacement: async () => false,
++      onUpload: () =>
++        uploadArtworkWithMockupRestoreReference(
++          async () => {
++            uploads += 1;
++            return "96";
++          },
++          { photoKey: "41:12:73:original", generationId: "805", storage },
++        ),
++    });
++
++    expect(result).toEqual({ status: "cancelled" });
++    expect(uploads).toBe(0);
++    expect(storage.entries.size).toBe(0);
++  });
++
++  it("does not invent a restore candidate for a photo without a saved mockup", async () => {
++    const storage = restoreStorage();
++    await uploadArtworkWithMockupRestoreReference(async () => savedAsset, {
++      photoKey: "41:12:73:original",
++      generationId: null,
++      storage,
++    });
++    expect(storage.entries.size).toBe(0);
++  });
++
++  it("keeps an in-memory restore candidate when browser storage is unavailable", async () => {
++    const remembered: string[] = [];
++    const result = await uploadArtworkWithMockupRestoreReference(
++      async () => savedAsset,
++      {
++        photoKey: "41:12:73:original",
++        generationId: "805",
++        storage: {
++          setItem() {
++            throw new Error("STORAGE_DISABLED");
++          },
++        },
++        onArchived: (jobId) => remembered.push(jobId),
++      },
++    );
++    expect(result).toBe(savedAsset);
++    expect(remembered).toEqual(["805"]);
++  });
++});
+--- /dev/null
++++ b/tests/e2e/task42-artwork-restore-reference.spec.ts
+@@ -0,0 +1,330 @@
++import { expect, test, type Page } from "playwright/test";
++
++import { addCookieHeader, baseUrl } from "./helpers";
++
++const projectId = "42";
++const signId = "8";
++const photoId = "72";
++const otherPhotoId = "73";
++const jobId = "85";
++const photoHash = "a".repeat(64);
++const artworkHash = "b".repeat(64);
++const dayHash = "c".repeat(64);
++const editedHash = "d".repeat(64);
++const otherArtworkHash = "e".repeat(64);
++const archiveKey = `signflow:mockup-generation-archived:${projectId}:${signId}:${photoId}:original`;
++
++const image = (color: string, width = 400, height = 300) =>
++  Buffer.from(
++    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="white"/><rect x="20" y="10" width="${width - 40}" height="${height - 20}" fill="${color}"/></svg>`,
++  );
++
++async function installFixture(page: Page) {
++  await addCookieHeader(
++    page.context(),
++    "sb-cqgahycxekkmjgowwldo-auth-token.0=task42-restore-fixture",
++  );
++  let replaced = false;
++  const uploads: Array<Record<string, string | null>> = [];
++  const restores: Array<Record<string, unknown>> = [];
++  const blockedWrites: string[] = [];
++  const savedJob = {
++    id: jobId,
++    status: "SUCCEEDED",
++    cleanupVersionId: null,
++    dayUrl: `/api/projects/${projectId}/assets/${dayHash}`,
++    nightUrl: null,
++    nightView: false,
++    artworkVersionId: "13",
++    errorCode: null,
++  };
++  const asset = (id: string, hash: string, photoVersionId?: string) => ({
++    id,
++    ...(photoVersionId ? { photo_version_id: photoVersionId } : {}),
++    content_hash: hash,
++    mime_type: "image/svg+xml",
++    width_pixels: 400,
++    height_pixels: 300,
++    created_at: "2026-11-11T00:00:00Z",
++  });
++  const images = new Map([
++    [photoHash, image("#f5f5f4")],
++    [artworkHash, image("#172554", 200, 80)],
++    [dayHash, image("#facc15")],
++    [editedHash, image("#64748b", 180, 60)],
++    [otherArtworkHash, image("#f87171", 240, 96)],
++  ]);
++  await page.route("**/api/**", async (route) => {
++    const request = route.request();
++    const url = new URL(request.url());
++    if (
++      request.method() === "POST" &&
++      url.pathname === "/api/projects/project-assets"
++    ) {
++      const body = request.postDataBuffer()?.toString("latin1") ?? "";
++      const field = (name: string) =>
++        body.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r\\n]*)`))?.[1] ??
++        null;
++      uploads.push({
++        mode: field("mode"),
++        photoVersionId: field("photoVersionId"),
++        expectedCurrentGenerationId: field("expectedCurrentGenerationId"),
++        replaceArtworkVersionId: field("replaceArtworkVersionId"),
++      });
++      replaced = true;
++      await route.fulfill({ json: { assetVersionId: "95" } });
++      return;
++    }
++    if (
++      request.method() === "PUT" &&
++      url.pathname === `/api/projects/${projectId}/mockup/generation`
++    ) {
++      restores.push(request.postDataJSON() as Record<string, unknown>);
++      replaced = false;
++      await route.fulfill({
++        json: {
++          jobId,
++          artworkVersionId: "13",
++          restored: true,
++          replayed: false,
++          traceId: "task42-restore-fixture",
++        },
++      });
++      return;
++    }
++    if (request.method() !== "GET") {
++      blockedWrites.push(`${request.method()} ${url.pathname}`);
++      await route.fulfill({ status: 405, body: "Unexpected fixture write" });
++      return;
++    }
++    if (url.pathname === `/api/projects/${projectId}`) {
++      await route.fulfill({
++        json: {
++          workspace: {
++            project: {
++              id: projectId,
++              organization_id: "7",
++              client_name: "Task 42 restore fixture",
++              name: "Artwork replacement",
++              notes: "",
++              origin: "MANUAL",
++              current_milestone: "details_complete",
++              version: 1,
++            },
++            signs: [{ id: signId, name: "Main storefront", pin_label: "S8" }],
++            sites: [],
++            contacts: [],
++            surveyors: [],
++            maps: [],
++            opportunityLinks: [],
++            stageEvents: [],
++          },
++        },
++      });
++      return;
++    }
++    if (url.pathname === `/api/projects/${projectId}/mockup`) {
++      await route.fulfill({
++        json: {
++          workspace: {
++            projectId,
++            organizationId: "7",
++            signs: [
++              {
++                id: signId,
++                name: "Main storefront",
++                photos: [
++                  asset(photoId, photoHash),
++                  asset(otherPhotoId, photoHash),
++                ],
++                measurements: [],
++                artworks: [
++                  asset(
++                    replaced ? "95" : "13",
++                    replaced ? editedHash : artworkHash,
++                    photoId,
++                  ),
++                  asset("14", otherArtworkHash, otherPhotoId),
++                ],
++                cleanups: [],
++                concepts: [],
++                generatedMockups: replaced
++                  ? []
++                  : [
++                      {
++                        photoVersionId: photoId,
++                        activeCleanupVersionId: null,
++                        latestJobId: jobId,
++                        latestStatus: "SUCCEEDED",
++                        latestCreatedAt: "2026-11-11T00:00:00Z",
++                        currentJobId: jobId,
++                        currentCleanupVersionId: null,
++                        currentAt: "2026-11-11T00:00:00Z",
++                        dayAsset: {
++                          contentHash: dayHash,
++                          mimeType: "image/svg+xml",
++                          widthPixels: 400,
++                          heightPixels: 300,
++                          createdAt: "2026-11-11T00:00:00Z",
++                        },
++                        nightAsset: null,
++                      },
++                    ],
++              },
++            ],
++          },
++          capabilities: {
++            imageCleanup: { available: true, code: "AVAILABLE" },
++          },
++        },
++      });
++      return;
++    }
++    if (url.pathname.endsWith("/mockup/cleanup-session")) {
++      await route.fulfill({
++        json: {
++          workspace: {
++            projectId,
++            organizationId: "7",
++            signId,
++            photoVersionId: url.searchParams.get("photoVersionId"),
++            sourceCurrent: true,
++            session: null,
++            jobs: [],
++            candidates: [],
++            versions: [],
++            capability: { available: true, code: "AVAILABLE" },
++            operationCapabilities: {
++              detect: { available: true, code: "AVAILABLE" },
++              refine: { available: true, code: "AVAILABLE" },
++            },
++            writesApproved: false,
++          },
++        },
++      });
++      return;
++    }
++    if (url.pathname.endsWith("/mockup/generation")) {
++      await route.fulfill({
++        json: {
++          job:
++            url.searchParams.get("jobId") === jobId ||
++            (!replaced && url.searchParams.get("photoVersionId") === photoId)
++              ? savedJob
++              : null,
++        },
++      });
++      return;
++    }
++    const hash = url.pathname.match(/\/assets\/([a-f0-9]{64})$/)?.[1];
++    const bytes = hash ? images.get(hash) : undefined;
++    await route.fulfill({
++      status: bytes ? 200 : 404,
++      contentType: bytes ? "image/svg+xml" : "application/json",
++      body: bytes ?? JSON.stringify({ code: "FIXTURE_ROUTE_NOT_FOUND" }),
++    });
++  });
++  return { uploads, restores, blockedWrites };
++}
++
++for (const entry of ["upload", "crop"] as const) {
++  test(`Task 42 ${entry} replacement creates its own restore reference and restores the matched pair`, async ({
++    page,
++  }) => {
++    const { uploads, restores, blockedWrites } = await installFixture(page);
++    await page.goto(
++      `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
++    );
++    await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
++      "src",
++      new RegExp(dayHash),
++    );
++    expect(
++      await page.evaluate((key) => localStorage.getItem(key), archiveKey),
++    ).toBeNull();
++
++    if (entry === "upload") {
++      await page.getByLabel("Upload Artwork", { exact: true }).setInputFiles({
++        name: "replacement.svg",
++        mimeType: "image/svg+xml",
++        buffer: image("#64748b", 180, 60),
++      });
++    } else {
++      await page.getByRole("button", { name: "Crop artwork" }).click();
++      await page
++        .getByRole("button", { name: "Resize crop right" })
++        .press("Shift+ArrowLeft");
++      await page.getByRole("button", { name: "Apply Crop" }).click();
++    }
++    const confirmation = page.getByRole("alertdialog", {
++      name: "Replace saved mockup",
++    });
++    await expect(confirmation).toBeVisible();
++    await confirmation
++      .getByRole("button", { name: "Keep Current Mockup" })
++      .click();
++    expect(uploads).toEqual([]);
++    expect(
++      await page.evaluate((key) => localStorage.getItem(key), archiveKey),
++    ).toBeNull();
++
++    if (entry === "upload") {
++      await page.getByLabel("Upload Artwork", { exact: true }).setInputFiles({
++        name: "replacement.svg",
++        mimeType: "image/svg+xml",
++        buffer: image("#64748b", 180, 60),
++      });
++    } else {
++      await page.getByRole("button", { name: "Apply Crop" }).click();
++    }
++    await confirmation.getByRole("button", { name: "Replace Artwork" }).click();
++    await expect(
++      page.getByRole("button", { name: "Restore removed mockup" }),
++    ).toBeVisible();
++    expect(uploads).toHaveLength(1);
++    expect(uploads[0]).toMatchObject({
++      mode: entry === "upload" ? "replace" : "replace-assignment",
++      photoVersionId: photoId,
++      expectedCurrentGenerationId: jobId,
++    });
++    expect(
++      await page.evaluate((key) => localStorage.getItem(key), archiveKey),
++    ).toBe(jobId);
++
++    await page
++      .getByRole("button", { name: "View Main storefront, photo 2" })
++      .click();
++    await expect(page.locator('[data-artwork-id="14"]')).toBeVisible();
++    await expect(
++      page.getByRole("button", { name: "Restore removed mockup" }),
++    ).toHaveCount(0);
++    await page
++      .getByRole("button", { name: "View Main storefront, photo 1" })
++      .click();
++    await page.reload();
++    const restore = page.getByRole("button", {
++      name: "Restore removed mockup",
++    });
++    await expect(restore).toBeVisible();
++    page.once("dialog", (dialog) => dialog.accept());
++    await restore.click();
++    await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
++      "src",
++      new RegExp(dayHash),
++    );
++    await expect(restore).toHaveCount(0);
++    expect(restores).toEqual([
++      {
++        signId,
++        photoVersionId: photoId,
++        jobId,
++        expectedCurrentGenerationId: null,
++        expectedCurrentArtworkVersionIds: ["95"],
++      },
++    ]);
++    expect(
++      await page.evaluate((key) => localStorage.getItem(key), archiveKey),
++    ).toBeNull();
++    expect(blockedWrites).toEqual([]);
++  });
++}

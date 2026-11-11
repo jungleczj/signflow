@@ -60,3 +60,11 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **刷新验收：**刷新 `/projects/11/mockups/new?signId=24` 后，服务端通过 generation `read_rpc` 与 `read_sign` 重新读取 job 20；保存图片资源 GET 返回 HTTP 200，页面显示 DAY 预览。刷新后的全页截图：`/Users/chenzhijiang/Documents/Codex/2026-11-08/new-chat/outputs/signflow-task48-mockup.jpg`。
 - **根因修复：**开发服务使用 `NODE_OPTIONS=--use-env-proxy` 与本机代理环境后，原 `FETCH/CONNECT` 故障消失。当前本地服务可更新 mock；未来若重启服务，仍需带同一组代理环境变量。
 - **范围/费用：**没有改应用源码；本轮只发起上述一次已成功的 DAY/NIGHT 生成。未运行自动化测试。
+
+
+## 2026-11-11 Task 42 替换后恢复入口真实缺口与本地闭环（追加）
+
+- **OBSERVED：**替换Artwork后原job恢复引用未登记；既有恢复夹具提前seed localStorage，未覆盖真实替换产生入口。浏览器回归进一步发现乐观workspace保留旧currentJobId，晚到读取可重新缓存旧3D并清除刚登记的归档。
+- **IMPLEMENTED / OUR DESIGN：**普通Upload与Crop在POST确认成功后立即登记该照片旧job引用、失效缓存并仅清除匹配photo/expected job的current摘要；取消/失败不登记，GET读回失败保留已提交恢复入口。其他照片与不可变历史不改。
+- **当前diff证据：**主代理定向Vitest 5文件52/52、DB静态合同20/20、Web typecheck、目标ESLint/Prettier/diff检查退出0；独立代理以无seed归档的普通Upload与Crop夹具验证取消→替换→A→B→A→刷新→原Artwork+3D恢复，2/2、14.7s。全部夹具API拦截，非云端事务验收。独立审查代理因额度限制中止，主代理完成成功/失败、照片范围与恢复权限边界复核。
+- **范围/下一动作：**#42保持IN_PROGRESS；Owner Codex/Tech Lead。真实已有3D替换/配对恢复仍待指定可恢复照片验收；清理浏览器存储或换浏览器后的恢复发现不由本轮保证。证据与最小可逆增量见[本轮证据](./evaluation/task42-restore-reference-2026-11-11.md)。源文件与历史未提交功能交织，不能混合提交；本轮仅将已验证最小补丁和证据单独归档为本地检查点，不称源码已完整提交。
