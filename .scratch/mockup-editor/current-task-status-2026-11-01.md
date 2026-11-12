@@ -76,3 +76,22 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **OBSERVED / IMPLEMENTED：**新增回归先复现DAY合成削弱模型侧壁/接触像素，现保留窄接触内核后在原截止边界内羽化；NIGHT Halo路径与远处保护区不扩大，不额外绘制二维阴影/光。另新增Worker回归复现NIGHT CURRENT_RENDER取raw patch而非已保存DAY；现从最终mergedDay裁同一ROI传入NIGHT，实际像素hash与保存图一致，Provider请求数量保持2次。
 - **当前diff验证：**Worker/ROI 2文件52/52；Web typecheck、限定ESLint/Prettier、目标diff检查退出0。明确保留模型原生侧壁/接触与墙面纹理，不替换成固定Logo/项目/色值专用分支。完整命令、红绿与最小可逆增量见[本轮证据](./evaluation/task47-contact-and-day-reference-2026-11-11.md)。本轮未调用付费模型，没有新依赖/供应商或云端DDL。
 - **未完成/下一动作：**#47保持IN_REVIEW；Owner Codex/Imaging。实图扁平、绿色字面均匀和红光轮廓仍有模型自身风险，缺job42原始patch，不能将两个代码缺陷认作全部原因。当前spec缺真实挤出/离墙/墙平面输入，参考图片不等于几何锁。连续失败后停止同路径付费重试；先验证同一可追溯几何/安装输入的局部样例和侧壁、接触遮挡、材质受光，再做新图产品验收；无可靠尺寸保留VISUAL_ONLY。源文件仍与历史未提交功能交织，本轮单独归档已验证增量和证据，不以文档检查点冒充源码完整提交或真实感已修复。
+
+
+## 2026-11-12 Add Line / Add Text 截图需求启动（追加）
+
+- **Owner / 状态：**Codex / `IN_PROGRESS`。本轮为现有 Mockup 阶段内的明确 UI 需求，未新开阶段。
+- **OBSERVED：**负责人截图1要求 Text Lines 的新增/删除/排序、Primary、每行 sign type、文字输入、字体、七档字重、Outline、Spacing，以及选定 sign type 后的 Fabrication。截图2要求移除颜色复核提示文字及 Review DAY/NIGHT candidate、Save reviewed mockup 操作；不改变 MANUAL_REVIEW 或保存规则。
+- **并行预检：**主代理拥有新文字UI与两个现有入口接入/截图2局部移除；独立代理只读核对文字到Artwork/生成合同；另一代理仅拥有新 mockup-text-lines-model.ts 与其测试。无共享文件写、云端DB写、付费生成或新依赖。汇合门为真实组件交互、五视口与已有Composition回归。
+- **验收合同 / OUR DESIGN：**Add Text 与 Add Line 打开同一行编辑器；文字、字体/字重、描边、间距立即预览；行独立配置、鼠标及键盘排序、删除与焦点恢复；草稿按Project/Sign/Photo隔离并刷新恢复。复用现有Vuely-first token。截图的Roboto改用仓库已有Inter及系统字体，不引入字体网络请求。
+- **边界：**现有生成合同仅消费一个已上传Artwork和一套spec，不支持TextElement[]。按AGENTS.md UI-first门，本轮先交可操作UI/本地草稿，未验收不启用文字驱动的云端写或付费生成，不将文字草稿冒充已生成Mockup；既有Artwork生成仍保留。文字发布前转path/独立spec到生成的接入作为视觉验收后的下一动作，owner Codex。
+- **下一动作：**先用失败用例证明按钮缺口，完成最小实现与当前diff验证；本轮不更改其它可见UI。
+
+## 2026-11-12 Add Line / Add Text 与截图2定向验证（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`，等待 Product Owner 书面 UI 验收；未把本地文字草稿宣称为已保存或已生成的 Mockup。
+- **IMPLEMENTED / OUR DESIGN：**两个入口已共用文字行编辑器；新增/删除/Primary、拖拽与键盘排序、独立sign type、字体/七字重、Outline/Spacing及Fabrication草稿齐备；按Project/Sign/Photo存取，切换和刷新恢复；整行Canvas PNG在主照片和放大预览一致，照片内删除同步文字行。字体使用已有Inter/系统字体；无新依赖、云端写或付费调用。文字草稿不冒充ArtworkVersion，Generate明确拦截未接入的文字输入，既有单Artwork路径保留。
+- **截图2：**仅隐藏指定颜色复核状态的说明、Review DAY/NIGHT candidate与Save reviewed mockup；未改任务状态、QA、保存指针或自动接受候选。其它错误与复核状态不变。
+- **当前diff证据：**7文件83项定向测试、6/6浏览器检查、pnpm lint与pnpm typecheck退出0。五视口横向溢出0/5、console/pageerror 0/5、固定导航偏移≤1px、焦点与Reduced Motion通过。浏览器检查含真实PNG解码、完整Latin/Arabic text run字距测量、放大、删除/焦点、A→B→A与刷新恢复；所有API非GET请求被fixture拦截，writes=[]。审查发现的zoom漏文字与逐字素破坏shaping均已修正并重测。完整命令/三方核对/边界见[UI证据合同](../../docs/ui-evidence/mockup-text-lines-2026-11-12.md)，产物位于evaluation/text-lines-2026-11-12/。
+- **既有失败保留：**代理初次全Web基线运行另见mockup-bottom-layout.test.ts移动CSS检查、server-project-dependencies.cleanup.test.ts缺server-only；未改/跳过/放宽。两项不在本次83项定向集合中，不宣称全仓测试通过。
+- **下一动作 / owner：**Product Owner验收截图1文字区域；Codex随后接TextElement持久化/发布前path和逐行fabrication生成合同，当前不消耗真实租户数据或模型预算。现有主编辑器与大量历史未提交改动交织；仅独立新模块可安全checkpoint，不混合提交其它任务。
