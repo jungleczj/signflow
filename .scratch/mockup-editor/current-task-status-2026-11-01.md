@@ -132,3 +132,20 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **并行实际情况：**三个独立包产出已由主代理读取代码、集成并重跑；后续代理额度限制无法提供独立最终审查，主代理完成差异与边界审查，不将不可用审查记为已执行。无云端DB写、migration、发布/push或付费调用。
 - **提交边界：**保留原有未提交任务。逐文件cached patch检查证实editor/worker/generation与旧任务交织，不能把整文件混入commit。可分离新模块、domain新增合同/prompt、依赖、字体许可、UI回读模块、测试/证据与本条记录本地checkpoint；交织部分已精确归档integration-only.patch.gz与before/after SHA256，不宣称该checkpoint是独立完整功能分支。
 - **剩余验收 / owner / 影响 / 下一动作：**Product Owner目视实际生成输出、Codex在明确预算下完成一次真实会员/存储/模型/回读验证；解除前不认定云端文字生成已实测。准确可发布字体当前Inter400/500/600/700；Arial/Georgia/其它字重或缺字/复杂布局会提前明确失败并保留草稿。未知3D Return、颜色或混合NIGHT仍按既有QA人工检查，不自动保存。
+
+## 2026-11-13 图像模型成本调研（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`。用户要求调研Gemini以外更划算的图像模型；交付为官方API费率、可编辑性、多参考输入费用和同口径预算，不是换模型实施或生成质量验收。
+- **并行预检 / 实际：**主代理只读查欧美候选/Google基线/当前3–5参考调用；独立代理并行查国内候选/地域/规格，均已返回官方链接；主代理独占新研究文件与本条追加。无共享源码写、云端写或付费副作用。
+- **OBSERVED / 结果：**官方FLUX3Klein 1K$0.009、2K$0.014且参考图包含价；Ideogram4.5编辑VeryLow$0.008/Low$0.03；Qwen2.1Turbo北京/美国入口¥0.10；Seedream5Flash¥0.12且输入免费；Hy3.5Preview1K/2K约¥0.15。FLUX2Pro多参考另计MP，4参考1MP输出算例$0.09；不能与其$0.03文生图起价混淆。OpenAI旧mini已计划12月1日关闭，不建议新接。完整价格/来源/获取限制见docs/research/mockup-image-api-pricing-2026-11-13.md。
+- **验证 / 边界：**2026-11-13直接官方页或官方索引，币种/分辨率/质量档/输出与输入计价分开；预算仅算每套DAY+NIGHT2次输出，不冒充当前生产账单或实测合格成本。未切换模型、修改注册表、安装依赖、调用付费API或上传客户图片。
+- **下一动作 / owner / 解除条件：**Product Owner决定候选及评测预算，Codex再用冻结招牌集比较质量、时延、重试与cost_per_accepted_result；候选未过评测前维持现有主/备模型。本次调研单独本地提交，不混入原交织代码。
+
+## 2026-11-13 主流图像模型价格与效果扩展交付（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`。用户追加“哪个效果最好”“所有主流模型、价格和效果”，本轮继续只读调研，不启动选型实施或新阶段。
+- **并行实际：**国内、海外、独立榜单三个只读包已返回官方来源；主代理核对价格、档位与计算并独占研究文件。最终额外独立文档复审因代理usage limit未执行，由主代理人工完成，不记作独立复审通过。
+- **OBSERVED / 交付：**研究补齐OpenAI、Google、BFL、Seedream、Qwen、MiniMax、Meta、Microsoft、xAI、Krea、Ideogram、BRIA、Luma、Stability、Recraft、Adobe、Runway、Wan、Hy、Kling、HiDream、Leonardo、Reve、Midjourney、Z-Image、百度，并标Imagen/Nova Canvas等退役。官方价与AA/Arena效果分开；未知直连报价、会员费、参考费、区域和质量档均明确标识。质量上限为GPT2.5/2.6第一梯队是榜单观察，不是本项目实测。
+- **当前diff验证：**`pnpm exec prettier --check docs/research/mockup-image-api-pricing-2026-11-13.md`退出0；Python逐项复算10项预算/百分比/像素计价算术退出0，51个唯一来源URL；主代理逐行审查质量档/编辑输入费与未知项。文档只读研究无需产品回归，未调用模型或上传客户图。
+- **三方核对：**无UI变更、无需改变Vuely合同；沿用仓库固定集、冻结hash、几何保护及cost_per_accepted_result规则；当前产物只证明价格/能力/公开榜单研究，不证明真实API账号可用或招牌质量。
+- **剩余项 / owner / 影响 / 下一动作：**Product Owner审阅调研并决定候选和预算；Codex再用同一冻结招牌集测质量、实际总价、重试和时延。Adobe/MAI/Leonardo/Reve精确直连单价及Luma美元换算仍需相应账户报价；未知项不阻断本轮研究交付，但未核前不作生产成本承诺。未改Model Registry、路由、供应商或代码；仅本轮研究及台账追加本地提交、不push。
