@@ -225,3 +225,17 @@
 ### 当前项目型号核对
 
 **OBSERVED / 云端只读：**2026-11-13对唯一linked项目执行限定SELECT，`image.mockup.generate`返回provider=GOOGLE、model_id=`gemini-nano-banana-2.1`、status=PENDING_EVALUATION；不是只依赖10-30本地snapshot。未修改Model Registry或调用图像生成。provider的PENDING候选常量为该ID，但APPROVED分支可消费注册表中批准的Google模型，不能把常量说成所有分支永久只允许2.1。当前adapter仅显式传aspectRatio，没有显式imageSize，因此上述1K/2K/4K价只作尺寸档预算，不证明每次生产输出分辨率。查询命令/退出状态写唯一台账。
+
+## 补充：Gemini3.8Flash收费与“36倍”增幅核对
+
+**OBSERVED / 用户报告：**用户在Google收费记录看到Gemini3.8Flash，并报告调用量增加36倍。指标是请求/token/费用、比较窗口与基数尚未确认；不能据此直接判定根因。
+
+**OBSERVED / 当前用途：**云端Registry同时配置`image.photo.scene_classify`及旧`image.cleanup.detect`为`gemini-3.8-flash`；Cleanup出图/精修和Mockup出图是`gemini-nano-banana-2.1`。因此“招牌生成用2.1”不等于整个项目只使用一个模型。Flash做图片理解和结构化文字输出，仍会产生输入/输出/思考token费用。当前官方Standard价为输入$0.75/M、输出含思考$3.75/M，至2026-12-31；不能套用其2027年起价或图像生成单张价。[Google官方价格](https://aistudio.google.com/docs/pricing)
+
+**OBSERVED / 当前diff触发路径：**PHOTO上传成功后尝试日夜分类；Mockup worker开始出图前调用ensure补分类，DAY/NIGHT分支前仅调用一次。已有CLASSIFIED直接复用；20次500ms只是Supabase轮询，不是20次Google请求；单次分类最多一次Google fetch；已开始且不确定的调用不会自动重发。数据库缓存按同一root photo version，不是跨所有重复上传的全局hash去重。ARTWORK上传不分类。本地Cleanup HTTP入口已将旧DETECT命令转为GENERATE/REFINE；这只证明工作区代码，不证明所有已部署版本都相同。
+
+**OBSERVED / 聚合证据：**2026-11-13T11:32:19Z限定SELECT最近30天、只读全局模型元数据及聚合数，没有读取身份、照片、提示词或客户内容。旧Flash检测共34个已领取并有模型快照的job，其中12条保存成功请求usage（10-25五条、10-26七条）；失败/取消/复核记录不能按usage=0理解为未收费。日夜分类调用开始标记2条，11-10/11-11 UTC各1条，均保存分类；2个root版本对应同一内容hash，说明跨独立重复上传仍可能各付一次，但当前这2条不足以解释36倍。查询不覆盖所有本地预览/脚本/共享API key调用，不等于Google账单总量。分类代码未保存usageMetadata，无法由该表重算其实际token费用。
+
+**证据：**[只读SQL](../../.scratch/mockup-editor/evaluation/model-billing-audit-2026-11-13/audit.sql)、[聚合结果](../../.scratch/mockup-editor/evaluation/model-billing-audit-2026-11-13/registry-and-aggregate.json)、[本轮源码hash](../../.scratch/mockup-editor/evaluation/model-billing-audit-2026-11-13/source-hashes.json)。当前本地preview没有检测/出图模型override，其默认检测型号为3.5FlashLite，不能将它无证归为3.8调用。
+
+**INFERRED / 未闭合项：**已确认3.8有合理业务用途，但未证明36倍增幅正常或找到重复调用根因。需要同一Google项目/模型、同一指标、两个窗口的绝对值和请求/usage记录，与应用聚合时间线对账。owner Product Owner提供统计范围、Codex继续只读归因；缺证据前不盲目换模或关闭功能、不调用付费模型复现。主/备模型、预算和云端数据未修改。

@@ -1,0 +1,150 @@
+{
+  "checked_at_utc": "2026-11-13T11:32:19.838851+00:00",
+  "cleanup_flash_by_day": [
+    {
+      "day_utc": "2026-10-15",
+      "jobs": 3,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "FAILED"
+    },
+    {
+      "day_utc": "2026-10-16",
+      "jobs": 1,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "FAILED"
+    },
+    {
+      "day_utc": "2026-10-17",
+      "jobs": 7,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "FAILED"
+    },
+    {
+      "day_utc": "2026-10-17",
+      "jobs": 1,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "MANUAL_REVIEW"
+    },
+    {
+      "day_utc": "2026-10-25",
+      "jobs": 5,
+      "operation": "DETECT",
+      "recorded_input_tokens": 6475,
+      "recorded_requests": 5,
+      "recorded_thinking_tokens": 1580,
+      "status": "DETECTED"
+    },
+    {
+      "day_utc": "2026-10-25",
+      "jobs": 2,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "FAILED"
+    },
+    {
+      "day_utc": "2026-10-26",
+      "jobs": 1,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "CANCELLED"
+    },
+    {
+      "day_utc": "2026-10-26",
+      "jobs": 7,
+      "operation": "DETECT",
+      "recorded_input_tokens": 14588,
+      "recorded_requests": 7,
+      "recorded_thinking_tokens": 3376,
+      "status": "DETECTED"
+    },
+    {
+      "day_utc": "2026-10-26",
+      "jobs": 6,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "FAILED"
+    },
+    {
+      "day_utc": "2026-10-26",
+      "jobs": 1,
+      "operation": "DETECT",
+      "recorded_input_tokens": 0,
+      "recorded_requests": 0,
+      "recorded_thinking_tokens": 0,
+      "status": "REJECTED"
+    }
+  ],
+  "photo_classify_by_day": [
+    {
+      "call_start_markers": 1,
+      "day_utc": "2026-11-10",
+      "saved_classifications": 1,
+      "unresolved": 0
+    },
+    {
+      "call_start_markers": 1,
+      "day_utc": "2026-11-11",
+      "saved_classifications": 1,
+      "unresolved": 0
+    }
+  ],
+  "photo_root_dedup": {
+    "distinct_source_content": 1,
+    "roots_with_flash_classification": 2
+  },
+  "registry": [
+    {
+      "daily_reservation_ceiling_micros": null,
+      "max_output_tokens": 4096,
+      "model_id": "gemini-3.8-flash",
+      "route_key": "image.cleanup.detect",
+      "status": "PENDING_EVALUATION"
+    },
+    {
+      "daily_reservation_ceiling_micros": null,
+      "max_output_tokens": null,
+      "model_id": "gemini-nano-banana-2.1",
+      "route_key": "image.cleanup.generate",
+      "status": "PENDING_EVALUATION"
+    },
+    {
+      "daily_reservation_ceiling_micros": null,
+      "max_output_tokens": null,
+      "model_id": "gemini-nano-banana-2.1",
+      "route_key": "image.cleanup.refine",
+      "status": "PENDING_EVALUATION"
+    },
+    {
+      "daily_reservation_ceiling_micros": null,
+      "max_output_tokens": null,
+      "model_id": "gemini-nano-banana-2.1",
+      "route_key": "image.mockup.generate",
+      "status": "PENDING_EVALUATION"
+    },
+    {
+      "daily_reservation_ceiling_micros": 9000000,
+      "max_output_tokens": null,
+      "model_id": "gemini-3.8-flash",
+      "route_key": "image.photo.scene_classify",
+      "status": "PENDING_EVALUATION"
+    }
+  ]
+}

@@ -166,3 +166,12 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **并行预检 / 合同：**核心为同一1K输出的汇率与输入费复算；官方价格读取和本地Decimal计算为独立只读检查，文档/台账由主代理独占。没有必要拆出共享比较结论的文件写任务或付费调用。
 - **OBSERVED / 验证：**再次核官方火山价格页5.5输入¥0.05/输出≤2.61MP ¥0.13、Flash输入免费/输出¥0.12；Google2.1输出USD0.0336。Decimal复算USD0.0336×6.7152=¥0.22563072，5.5四参考为¥0.33；退出0。Prettier check和目标diff check退出0。
 - **INFERRED / 修正：**汇率已换算，原聊天表混列字节含输入总额与Google输出下限，虽标至少仍易误导。不能据此断言5.5实际总费更高；需Google实际usage。报告新增显著澄清。Flash ¥0.12在该条件下低于Google输出下限，不等同质量结论。未知Google输入/思考费用仍由真实usage解除，owner Codex。
+
+## 2026-11-13 Gemini3.8Flash收费及36倍调用增幅只读排查（追加）
+
+- **Owner / 状态：**Codex / `IN_PROGRESS`。用户询问3.8Flash为何收费，并报告调用量增36倍；已核用途及聚合记录，但缺指标/窗口/基数，不能宣称根因或修复。已异步询问请求次数/token/费用及对比时间段。
+- **并行预检 / 实际：**主代理独占云端限定SELECT、Cleanup历史检测和报告/证据/台账；独立只读包查照片分类触发、缓存与重试，已汇合。无共享源码写、付费请求或租户内容读取。
+- **OBSERVED / 结果：**云端image.photo.scene_classify及旧image.cleanup.detect为gemini-3.8-flash；Cleanup生成/精修与Mockup生成是NanoBanana2.1。PHOTO上传后会尝试分类，Generate前ensure补分类；已分类直接返回，20次轮询是DB读取，不是20次模型调用；单次分类一次fetch，已提交且结果不确定不自动重发。缓存按root版本，非跨独立root全局hash去重。分类未保存usageMetadata，不能重算实际token费用。
+- **OBSERVED / 云端证据：**唯一linked项目正确ref已核，2026-11-13T11:32:19Z SELECT聚合最近30天：34个旧Flash DETECT job，12个保存成功请求usage（10-25五个/10-26七个）；失败/取消/复核usage为0不代表未收费。分类call-start 2条，11-10/11-11 UTC各1，均保存结果；两个root同一hash。只证明有限应用记录，不是Google项目所有请求或36倍归因。临时最小配置只读命令退出0，无业务DDL/DML/迁移/模型配置修改；无secret、PII、客户图片/提示词输出。
+- **当前diff验证：**聚合JSON与SELECT-only SQL、五个相关源码hash落evaluation/model-billing-audit-2026-11-13/；Python断言34/12/2/2/0退出0；Prettier check（三个研究/JSON文件）及目标git diff check退出0。没有代码改动，不运行付费复现或将静态审查冒充缓存实测。
+- **未闭合 / owner / 影响 / 下一动作：**Product Owner补Google控制台同一模型的指标、两个窗口和绝对值；Codex再对账应用时间线及未覆盖的本地脚本/共享key/失败请求。36倍根因仍未知，不据2条分类断言账单无异常；未盲目关功能/换模型。只读研究证据先独立本地提交，状态保留IN_PROGRESS，不push。
