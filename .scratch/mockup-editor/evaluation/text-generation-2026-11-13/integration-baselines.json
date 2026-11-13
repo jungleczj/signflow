@@ -1,0 +1,50 @@
+{
+  "scope": "Only this task delta against the pre-existing working tree; deliberately excludes prior tasks. The active working tree contains the implementation. This patch is a checkpoint, not a standalone clean-HEAD feature branch.",
+  "files": [
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-client.ts",
+      "beforeSha256": "b83fc2c0a5a1ee35092a9d77522a4bff219a82ce3951d33d05d527b6c3c2226e",
+      "afterSha256": "3f645a9f50376961d6d0a553408602c9922933ddcdee2dc7d3248320b4fa3c0a"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-http.ts",
+      "beforeSha256": "48b159f065e5c92b1fe85973ab6ffcb84ae35c11af2d750b8ea7f987e9cb6641",
+      "afterSha256": "8b5b244060b5192c0310ae46f6c1fdc5d65f77d488e505673ac862751870f04e"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-server.ts",
+      "beforeSha256": "a75591729770ce4bcd49691875cd7e4e76ea7354d78fd9f8b4c7d7911d2ee6a0",
+      "afterSha256": "859f92793996177ba612327de6ca2be03cf63ecbf4c19ef8226cea894982ba18"
+    },
+    {
+      "path": "apps/web/src/lib/projects/project-assets.ts",
+      "beforeSha256": "13562214f1aac961065541a9d722cd8f7fded3794087931b5f358704f8d75960",
+      "afterSha256": "da9de5a656633dec245c2de3aeac2c60ace00d2a6cde2a3946cd8401d6c42079"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+      "beforeSha256": "11f9ec323eb199a3f82776ee6919a9e1ba6708f91c880b6eb654242dc4a4dabd",
+      "afterSha256": "5d521441f848e8b5fd9742a57aa2faead71b9c95ebd2ce8e2078d6d8667d178d"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-worker.ts",
+      "beforeSha256": "fb46469c944b85f9b7b1ef7753be624a158edaa2af7a9be06a32fcfe1e4f85cd",
+      "afterSha256": "680cdc85f062c2553e50c8a380659ebc61afe5d37e330b495b6bffd78d4dc7bf"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-worker.test.ts",
+      "beforeSha256": "1d5d15029e11fb2ec17244f782904ac6b08d7e9f15efb40b5502eff6a699ff57",
+      "afterSha256": "37933fcda0666263b68956b78c9db9001475797109b4db2f0e7b26634728dcf1"
+    },
+    {
+      "path": "packages/vertical-signage/src/mockup-prompt.ts",
+      "beforeSha256": "8753fcfaae48698f71aa48b35bc45bacb0bced48ddc6bf5b32931c15e1f0eb8b",
+      "afterSha256": "af607ae52fcea2b88a4ccffd7df953139e473213bfc19bddf1cf5b3c4e9c4d85"
+    },
+    {
+      "path": "packages/vertical-signage/src/mockup-prompt.test.ts",
+      "beforeSha256": "9aecfca93873a3eb2282de9a728435399ceca26c554fd732686652b4d5d60844",
+      "afterSha256": "1cf9f75f232b4e18d58dccf91f5b38d1ce2abde198fec86922251e2a53753d2e"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "route": "text-composition",
+    "fontFiles": [
+      "../../../../../../../../public/fonts/inter/LICENSE.txt",
+      "../../../../../../../../public/fonts/inter/inter-400.ttf",
+      "../../../../../../../../public/fonts/inter/inter-500.ttf",
+      "../../../../../../../../public/fonts/inter/inter-600.ttf",
+      "../../../../../../../../public/fonts/inter/inter-700.ttf"
+    ]
+  },
+  {
+    "route": "generation",
+    "fontFiles": [
+      "../../../../../../../../public/fonts/inter/LICENSE.txt",
+      "../../../../../../../../public/fonts/inter/inter-400.ttf",
+      "../../../../../../../../public/fonts/inter/inter-500.ttf",
+      "../../../../../../../../public/fonts/inter/inter-600.ttf",
+      "../../../../../../../../public/fonts/inter/inter-700.ttf"
+    ]
+  }
+]

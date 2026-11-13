@@ -32,6 +32,17 @@ export type {
   SignSpecVersion,
 } from "./mockup-domain";
 export { buildMockupPrompt } from "./mockup-prompt";
+export {
+  mockupTextLineSpec,
+  validateMockupTextComposition,
+  validateMockupTextLineInput,
+} from "./mockup-text-composition";
+export type {
+  MockupTextLineInput,
+  FrozenMockupTextLine,
+  FrozenMockupArtworkElement,
+  MockupTextComposition,
+} from "./mockup-text-composition";
 export type {
   BuiltMockupPrompt,
   MockupColor,

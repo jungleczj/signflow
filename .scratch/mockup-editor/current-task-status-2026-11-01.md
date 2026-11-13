@@ -114,3 +114,21 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **当前diff验证：**75项定向测试、6/6浏览器检查、pnpm lint和pnpm typecheck退出0。五视口实测输入与下拉全部32px；文字卡片背景rgb(255,255,255)、border rgb(214,211,209)、圆角10px与同页真实Artwork fixture卡片一致；宽度公式未变。横向溢出0/5、console/pageerror0/5、固定导航偏移0、键盘焦点/Reduced Motion通过，writes=[]。产物evaluation/text-lines-style-2026-11-13/；精确命令与前置失败原因见[追加UI证据](../../docs/ui-evidence/mockup-text-lines-2026-11-12.md#2026-11-13-card-and-control-height-correction)。
 - **验证前置修正：**首次tsc与Next启动生成types竞争导致TS6053，生成稳定后原命令通过。旧浏览器流程补齐zoom按钮hover状态、异步PNG与剩余line ID一致性等待后通过，未force/skip或删减断言。
 - **提交边界 / 下一动作：**仅提交本轮文字组件/CSS/组件合同测试、证据与台账追加；主编辑器已有交织变更及上一轮未提交的完整E2E fixture继续保留，不混入本轮commit。Product Owner复核新的五视口文字区域。
+
+## 2026-11-13 Text Lines 真实生成实施启动（追加）
+
+- **Owner / 状态：**Codex / `IN_PROGRESS`。负责人回复“可以，开始 shis”，按上下文“开始实施”记录为现有文字UI书面验收并授权接入真实生成；仍属当前Mockup阶段，不启动下一产品阶段。
+- **并行预检 / 文件所有权：**domain代理独占新composition合同与shared prompt；字体代理独占新path renderer/测试/类型/许可；worker代理独占worker和其测试；主代理拥有准备API/客户端/现有编辑器集成、依赖安装、计划/证据/台账。共享接口已明确，SQL/付费调用无并行副作用，汇合后主代理统一回归。
+- **任务合同 / OUR DESIGN：**文字先由准确冻结字体转path，再与已授权Artwork合成一份不可变SVG；每行spec/位置/字体与path hash嵌套现有manifest.spec.composition，复用JSONB原样读回，无DDL。整份组合使用现有有限日夜生成，不按行增加付费调用；worker不得套Primary统一着色。APPEND保留源Artwork，但同样会归档当前Mockup，必须复用既有确认与expected-current冲突门，不能静默执行。
+- **字体边界：**默认先支持仓库真实Inter400/500/600/700，缺少准确字体/字重/字形/复杂布局时，在上传/付费前明确失败并保留草稿；不把Canvas hash冒充path hash、不静默换字体。新增精确fontkit2.0.4动机/许可/成本/安全/替代见ADR-0007。
+- **计划 / 下一动作：**见docs/superpowers/plans/2026-11-13-text-lines-generation.md，先红后绿实现最薄默认Inter文字→组合资产→生成→冻结输入读回。无真实租户写、云端migration或付费生成已由本条记录发生。
+
+## 2026-11-13 Text Lines 生成接入与本地闭环验证（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`。已接受的UI保持；当前工作区已接通文字→准确字体path→组合Artwork→既有生成API→冻结输入回读。本地证明不冒充真实租户持久写/付费结果/生成图产品验收，不启动下一阶段。
+- **OUR DESIGN / 实现：**每行保存字体/字重/Outline/Spacing/颜色/Fabrication/placement及font/path hash；可混合原Logo或纯文字，组合只上传一份。准备API校验actor/membership/project/sign/photo与源hash；排队前服务端重建相同路径与资产快照。APPEND复用现有替换确认、expected-current、幂等和恢复引用；Keep/切图不上传，失败保留草稿，刷新重试复用活动组合资产。worker逐元素颜色/照明QA，不把Primary颜色套到其它行，不按行增加模型请求。
+- **OBSERVED / 回归修正：**真实path SVG旧density144会放大而拒绝冻结尺寸，组合改为72；字体验证与路径哈希在真实Sharp输入上测试。浏览器发现并修复root barrel带Node代码、过滤数组不稳定引发render循环、回读把Primary spec套到Logo、review候选被本地草稿挡住。生产构建发现既有SVG尺寸RegExp的backtick转义被minifier错误输出，保留regex hex转义后构建成功。未改其它页面可见UI。
+- **当前diff验证：**vertical-signage214/214；Web定向242/242；Playwright12/12（纯文字、两行+Logo、空缓存回读/重复生成、失败重试、取消/替换、切图、候选图与删除后Logo路径、五视口）。pnpm lint/typecheck各6任务退出0；优化生产build退出0，两个API trace都包含四个Inter字体。五视口高度仍32px、卡片与Artwork一致、零横向溢出/console错误与键盘/Reduced Motion证据保留。精确命令/产物见evaluation/text-generation-2026-11-13/verification.md、local-flow.json、build-font-traces.json及原style截图JSON。
+- **并行实际情况：**三个独立包产出已由主代理读取代码、集成并重跑；后续代理额度限制无法提供独立最终审查，主代理完成差异与边界审查，不将不可用审查记为已执行。无云端DB写、migration、发布/push或付费调用。
+- **提交边界：**保留原有未提交任务。逐文件cached patch检查证实editor/worker/generation与旧任务交织，不能把整文件混入commit。可分离新模块、domain新增合同/prompt、依赖、字体许可、UI回读模块、测试/证据与本条记录本地checkpoint；交织部分已精确归档integration-only.patch.gz与before/after SHA256，不宣称该checkpoint是独立完整功能分支。
+- **剩余验收 / owner / 影响 / 下一动作：**Product Owner目视实际生成输出、Codex在明确预算下完成一次真实会员/存储/模型/回读验证；解除前不认定云端文字生成已实测。准确可发布字体当前Inter400/500/600/700；Arial/Georgia/其它字重或缺字/复杂布局会提前明确失败并保留草稿。未知3D Return、颜色或混合NIGHT仍按既有QA人工检查，不自动保存。

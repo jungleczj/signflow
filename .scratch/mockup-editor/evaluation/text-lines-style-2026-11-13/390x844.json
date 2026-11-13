@@ -1,0 +1,36 @@
+{
+  "width": 390,
+  "height": 844,
+  "overflow": 0,
+  "errors": [],
+  "writes": [],
+  "focus": "solid",
+  "reducedMotion": true,
+  "navigationOffset": 0,
+  "cardStyle": {
+    "background": "rgb(255, 255, 255)",
+    "border": "rgb(214, 211, 209)",
+    "radius": "10px"
+  },
+  "inputHeight": 32,
+  "controlHeights": [
+    32,
+    32,
+    32,
+    32
+  ],
+  "fabricationPositions": [
+    {
+      "x": 40,
+      "y": 920.578125
+    },
+    {
+      "x": 40,
+      "y": 960.578125
+    },
+    {
+      "x": 40,
+      "y": 1000.578125
+    }
+  ]
+}

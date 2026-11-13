@@ -275,14 +275,22 @@ export function MockupTextLinesEditor({
   disabled = false,
   editorRef,
   onChange,
+  savedSnapshot,
 }: Readonly<{
   storageKey: string;
   signTypes: readonly string[];
   disabled?: boolean;
   editorRef?: Ref<TextLinesEditorHandle>;
   onChange?: (lines: readonly TextLine[]) => void;
+  savedSnapshot?: Readonly<{
+    generationId: string;
+    lines: readonly TextLine[];
+  }>;
 }>) {
   const [lines, setLines] = useState<TextLine[]>([]);
+  const hadStoredDraft = useRef(false);
+  const edited = useRef(false);
+  const restoredSnapshot = useRef<string | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [storageFailed, setStorageFailed] = useState(false);
@@ -302,6 +310,7 @@ export function MockupTextLinesEditor({
     let storage: Storage | null = null;
     try {
       storage = window.localStorage;
+      hadStoredDraft.current = storage.getItem(storageKey) !== null;
     } catch {
       setStorageFailed(true);
     }
@@ -318,8 +327,21 @@ export function MockupTextLinesEditor({
     }
     onChange?.(lines);
   }, [lines, loadedFor, onChange, storageKey]);
+  useEffect(() => {
+    if (
+      loadedFor !== storageKey ||
+      !savedSnapshot ||
+      edited.current ||
+      hadStoredDraft.current ||
+      restoredSnapshot.current === savedSnapshot.generationId
+    )
+      return;
+    restoredSnapshot.current = savedSnapshot.generationId;
+    setLines(savedSnapshot.lines.map((line) => ({ ...line })));
+  }, [loadedFor, savedSnapshot, storageKey]);
   function addLine() {
     if (disabled || loadedFor !== storageKey || lines.length >= 20) return;
+    edited.current = true;
     const line = createTextLine(crypto.randomUUID());
     setLines((current) => [...current, line]);
     setNotice(`Line ${lines.length + 1} added`);
@@ -329,6 +351,7 @@ export function MockupTextLinesEditor({
     if (disabled) return;
     const index = lines.findIndex((line) => line.id === id);
     if (index < 0) return;
+    edited.current = true;
     const remaining = lines.filter((line) => line.id !== id);
     setLines(remaining);
     setNotice(`Line ${index + 1} deleted`);
@@ -338,6 +361,7 @@ export function MockupTextLinesEditor({
   }
   function moveLine(id: string, index: number) {
     if (disabled) return;
+    edited.current = true;
     setLines((current) => moveTextLine(current, id, index));
     setNotice(
       `Line moved to position ${Math.min(lines.length, Math.max(1, index + 1))}`,
@@ -367,13 +391,14 @@ export function MockupTextLinesEditor({
               count={lines.length}
               signTypes={signTypes}
               disabled={disabled}
-              onChange={(patch) =>
+              onChange={(patch) => {
+                edited.current = true;
                 setLines((current) =>
                   current.map((item) =>
                     item.id === line.id ? { ...item, ...patch } : item,
                   ),
-                )
-              }
+                );
+              }}
               onDelete={() => removeLine(line.id)}
               onMove={(to) => moveLine(line.id, to)}
               onDragLine={(id) => {

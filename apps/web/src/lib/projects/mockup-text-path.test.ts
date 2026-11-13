@@ -1,0 +1,222 @@
+import { createHash } from "node:crypto";
+import sharp from "sharp";
+import { describe, expect, it } from "vitest";
+import type { MockupTextLineInput } from "@signflow/vertical-signage";
+
+import { renderMockupTextPath } from "./mockup-text-path";
+
+function line(patch: Partial<MockupTextLineInput> = {}): MockupTextLineInput {
+  return {
+    id: "line-1",
+    text: "SignFlow",
+    signType: "Channel Letters",
+    fontFamily: "Inter",
+    fontWeight: 400,
+    outline: 0,
+    spacing: 0,
+    lighting: "Halo",
+    mount: "Flush Mount",
+    material: "Acrylic",
+    faceColor: "#12AB34",
+    returnColor: "#000000",
+    ledColor: "#FFFFFF",
+    placement: {
+      centerX: 0.5,
+      centerY: 0.35,
+      widthRatio: 0.4,
+      rotationDegrees: 0,
+    },
+    ...patch,
+  };
+}
+
+async function raster(svg: string) {
+  return sharp(Buffer.from(svg))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+}
+
+describe("deterministic Mockup text paths", () => {
+  it("publishes a real rasterizable path-only SVG with the chosen face color", async () => {
+    const result = await renderMockupTextPath(line());
+    expect(result.svg).toContain("<path ");
+    expect(result.svg).not.toMatch(
+      /<(?:text|font|script|image|foreignObject)\b|(?:href|style)=|url\(/i,
+    );
+    const { data, info } = await raster(result.svg);
+    expect(info.width).toBe(result.widthPixels);
+    expect(info.height).toBe(result.heightPixels);
+    const opaque = Array.from(
+      { length: info.width * info.height },
+      (_, pixel) => pixel * 4,
+    ).find((offset) => data[offset + 3] === 255);
+    expect(opaque).toBeDefined();
+    expect([...data.subarray(opaque!, opaque! + 3)]).toEqual([18, 171, 52]);
+  });
+
+  it("binds hashes to the exact existing font bytes and published SVG", async () => {
+    const first = await renderMockupTextPath(line());
+    const again = await renderMockupTextPath(line());
+    expect(again).toEqual(first);
+    expect(first.fontHash).toBe(
+      "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+    );
+    expect(first.pathHash).toBe(
+      createHash("sha256").update(first.svg).digest("hex"),
+    );
+    const changed = await renderMockupTextPath(line({ text: "SignFlow!" }));
+    expect(changed.fontHash).toBe(first.fontHash);
+    expect(changed.pathHash).not.toBe(first.pathHash);
+  });
+
+  it.each([
+    [400, "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba"],
+    [500, "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63"],
+    [600, "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7"],
+    [700, "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c"],
+  ] as const)(
+    "loads the actual %i font rather than synthesizing its weight",
+    async (fontWeight, fontHash) => {
+      expect((await renderMockupTextPath(line({ fontWeight }))).fontHash).toBe(
+        fontHash,
+      );
+    },
+  );
+
+  it.each(["Arial", "Georgia", "../../private-font", "Inter; serif"])(
+    "rejects unavailable family %s without a substitute",
+    async (fontFamily) => {
+      await expect(
+        Reflect.apply(renderMockupTextPath, undefined, [
+          { ...line(), fontFamily },
+        ]),
+      ).rejects.toThrow("MOCKUP_TEXT_FONT_UNAVAILABLE");
+    },
+  );
+
+  it.each([300, 800, 900] as const)(
+    "rejects unavailable weight %i without synthetic glyphs",
+    async (fontWeight) => {
+      await expect(renderMockupTextPath(line({ fontWeight }))).rejects.toThrow(
+        "MOCKUP_TEXT_FONT_UNAVAILABLE",
+      );
+    },
+  );
+
+  it.each(["中", "😀"])(
+    "rejects absent glyphs in %s instead of publishing a fallback or .notdef",
+    async (text) => {
+      await expect(renderMockupTextPath(line({ text }))).rejects.toThrow(
+        "MOCKUP_TEXT_GLYPH_UNAVAILABLE",
+      );
+    },
+  );
+
+  it.each(["سلام", "שלט", "shop سلام"])(
+    "rejects unverified RTL layout for %s",
+    async (text) => {
+      await expect(renderMockupTextPath(line({ text }))).rejects.toThrow(
+        "MOCKUP_TEXT_DIRECTION_UNSUPPORTED",
+      );
+    },
+  );
+
+  it.each(["A\u200dB", "A\u202eB", "A\nB", "A\tB"])(
+    "rejects invisible formatting or control characters in %j",
+    async (text) => {
+      await expect(renderMockupTextPath(line({ text }))).rejects.toThrow(
+        "MOCKUP_TEXT_CONTROL_UNSUPPORTED",
+      );
+    },
+  );
+
+  it.each(["", "   ", "x".repeat(201)])(
+    "rejects an empty or over-limit line",
+    async (text) => {
+      await expect(renderMockupTextPath(line({ text }))).rejects.toThrow(
+        "MOCKUP_TEXT_INPUT_INVALID",
+      );
+    },
+  );
+
+  it.each([
+    { outline: Number.NaN },
+    { outline: -1 },
+    { outline: 11 },
+    { spacing: Number.POSITIVE_INFINITY },
+    { spacing: -0.051 },
+    { spacing: 0.151 },
+    { faceColor: '#000000"><script>' },
+  ])("rejects malformed path parameters %j", async (patch) => {
+    await expect(renderMockupTextPath(line(patch))).rejects.toThrow(
+      "MOCKUP_TEXT_INPUT_INVALID",
+    );
+  });
+
+  it("keeps full-run AV kerning rather than summing separately shaped letters", async () => {
+    const [av, a, v] = await Promise.all([
+      renderMockupTextPath(line({ text: "AV" })),
+      renderMockupTextPath(line({ text: "A" })),
+      renderMockupTextPath(line({ text: "V" })),
+    ]);
+    expect(av.widthPixels).toBeLessThan(a.widthPixels + v.widthPixels - 10);
+  });
+
+  it("adds tracking once between grapheme clusters and keeps a combining mark attached", async () => {
+    const [plain, accented, tracked] = await Promise.all([
+      renderMockupTextPath(line({ text: "xx" })),
+      renderMockupTextPath(line({ text: "x\u0301x" })),
+      renderMockupTextPath(line({ text: "x\u0301x", spacing: 0.1 })),
+    ]);
+    expect(accented.widthPixels).toBe(plain.widthPixels);
+    expect(accented.heightPixels).toBeGreaterThan(plain.heightPixels);
+    expect(tracked.widthPixels - accented.widthPixels).toBe(10);
+    const firstCluster = async (svg: string) =>
+      sharp(Buffer.from(svg))
+        .extract({ left: 0, top: 0, width: 50, height: accented.heightPixels })
+        .ensureAlpha()
+        .raw()
+        .toBuffer();
+    expect(await firstCluster(tracked.svg)).toEqual(
+      await firstCluster(accented.svg),
+    );
+  });
+
+  it("preserves an outline, bearings and descenders without touching image borders", async () => {
+    const [plain, outlined] = await Promise.all([
+      renderMockupTextPath(line({ text: "jÁg" })),
+      renderMockupTextPath(line({ text: "jÁg", outline: 10 })),
+    ]);
+    expect(outlined.widthPixels).toBeGreaterThan(plain.widthPixels);
+    expect(outlined.heightPixels).toBeGreaterThan(plain.heightPixels);
+    const { data, info } = await raster(outlined.svg);
+    for (let x = 0; x < info.width; x++) {
+      expect(data[x * 4 + 3]).toBe(0);
+      expect(data[((info.height - 1) * info.width + x) * 4 + 3]).toBe(0);
+    }
+    for (let y = 0; y < info.height; y++) {
+      expect(data[y * info.width * 4 + 3]).toBe(0);
+      expect(data[(y * info.width + info.width - 1) * 4 + 3]).toBe(0);
+    }
+  });
+
+  it("shrinks a long line proportionally within the 4096-pixel limit", async () => {
+    const result = await renderMockupTextPath(
+      line({ text: "W".repeat(200), outline: 10, spacing: 0.15 }),
+    );
+    expect(result.widthPixels).toBe(4096);
+    expect(result.heightPixels).toBeGreaterThan(0);
+    expect(result.heightPixels).toBeLessThan(40);
+    expect((await raster(result.svg)).info.width).toBe(4096);
+  });
+
+  it("treats XML punctuation as glyph geometry and never emits user markup", async () => {
+    const result = await renderMockupTextPath(line({ text: "<&\"'>" }));
+    expect(result.svg).not.toContain("&quot;");
+    expect(result.svg).not.toMatch(/<(?:text|script)\b/);
+    expect((await raster(result.svg)).data.some((channel) => channel > 0)).toBe(
+      true,
+    );
+  });
+});

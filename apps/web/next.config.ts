@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  outputFileTracingIncludes: {
+    "/api/projects/*/mockup/text-composition": ["./public/fonts/inter/*.ttf"],
+    "/api/projects/*/mockup/generation": ["./public/fonts/inter/*.ttf"],
+  },
   distDir:
     process.env.NEXT_DIST_DIR ??
     (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),

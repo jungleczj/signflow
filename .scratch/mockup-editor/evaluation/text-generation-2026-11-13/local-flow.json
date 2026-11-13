@@ -1,0 +1,127 @@
+{
+  "scope": "local real HTTP handlers; in-memory persistence/queue; no cloud or paid model",
+  "writes": [
+    "upload",
+    "generate",
+    "generate"
+  ],
+  "composition": {
+    "version": 1,
+    "artworkHash": "d297f428194e409fe54f2da9e08006502c82b4bf74537ef05215eca82b653a5f",
+    "widthPixels": 350,
+    "heightPixels": 42,
+    "textLines": [
+      {
+        "id": "ef1fe044-869e-4378-b424-d671734f2364",
+        "text": "OAK & PINE",
+        "signType": "Channel Letters",
+        "fontFamily": "Inter",
+        "fontWeight": 400,
+        "outline": 0,
+        "spacing": 0,
+        "lighting": "Halo",
+        "mount": "Flush Mount",
+        "material": "Acrylic",
+        "faceColor": "#448822",
+        "returnColor": "#000000",
+        "ledColor": "#FFFFFF",
+        "placement": {
+          "centerX": 0.5,
+          "centerY": 0.35,
+          "widthRatio": 0.20666666666666667,
+          "rotationDegrees": 0
+        },
+        "fontHash": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+        "pathHash": "c3ae1c332181c2ca4c7b956e5c9a30ef527de1b5e8cebc379b1868358c942bda",
+        "bounds": {
+          "x": 0.380952380952381,
+          "y": 0.3474926253687317,
+          "width": 0.2361904761904762,
+          "height": 0.28914173338952104
+        }
+      },
+      {
+        "id": "93bef822-556a-46f5-b10b-5b1f7532bd67",
+        "text": "COFFEE",
+        "signType": "Channel Letters",
+        "fontFamily": "Inter",
+        "fontWeight": 400,
+        "outline": 0,
+        "spacing": 0,
+        "lighting": "Non-illuminated",
+        "mount": "Flush Mount",
+        "material": "Aluminum",
+        "faceColor": "#CC4411",
+        "returnColor": "#000000",
+        "ledColor": "#FFFFFF",
+        "placement": {
+          "centerX": 0.8333333333333334,
+          "centerY": 0.35,
+          "widthRatio": 0.20666666666666667,
+          "rotationDegrees": 0
+        },
+        "fontHash": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba",
+        "pathHash": "aab7f8e1f6aaa9ee4c7bd4e4125b47f907ea6cf3a79154b21a2405fbe5270437",
+        "bounds": {
+          "x": 0.7619047619047621,
+          "y": 0.2857944524611191,
+          "width": 0.2361904761904762,
+          "height": 0.41253807920474583
+        }
+      }
+    ],
+    "artworkElements": [
+      {
+        "artworkVersionId": "13",
+        "sourceHash": "3705c177ef8f347e76892a295debb4f2a632d36fb20912a9eacc50fef9c14bbc",
+        "placement": {
+          "centerX": 0.16666666666666666,
+          "centerY": 0.35,
+          "widthRatio": 0.20666666666666667,
+          "rotationDegrees": 0
+        },
+        "spec": {
+          "signType": "Channel Letters",
+          "fabrication": "Fabricate only the selected sign construction",
+          "material": "Acrylic",
+          "mounting": "Flush Mount",
+          "lighting": "Halo",
+          "face": {
+            "enabled": false,
+            "color": {
+              "source": "ARTWORK"
+            }
+          },
+          "return": {
+            "enabled": false,
+            "color": {
+              "source": "ARTWORK"
+            }
+          },
+          "led": {
+            "enabled": true,
+            "color": {
+              "source": "ARTWORK"
+            }
+          },
+          "backer": {
+            "enabled": false
+          }
+        },
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 0.2361904761904762,
+          "height": 0.9841269841269842
+        }
+      }
+    ]
+  },
+  "placement": {
+    "centerX": 0.5008333333333332,
+    "centerY": 0.3511111111111111,
+    "widthRatio": 0.875,
+    "heightRatio": 0.14,
+    "rotationDegrees": 0
+  }
+}

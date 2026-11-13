@@ -1,0 +1,208 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { create } from "fontkit";
+import type { MockupTextLineInput } from "@signflow/vertical-signage";
+
+const FONT_SIZE = 100;
+const MAX_PIXELS = 4096;
+const FONT_HASHES = new Map<number, string>([
+  [400, "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba"],
+  [500, "8c883f63b2c4157d997319f2c8bc6995ed4357ef371940d31ca159004a4aae63"],
+  [600, "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7"],
+  [700, "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c"],
+]);
+const fontBytes = new Map<number, Promise<Uint8Array>>();
+const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+const RTL_CHARACTERS =
+  /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1eeff}]/u;
+
+function fail(code: string): never {
+  throw new Error(code);
+}
+
+function hash(bytes: Uint8Array | string): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+async function loadFontBytes(weight: number): Promise<Uint8Array> {
+  const read = async () => {
+    // Both supported launch directories resolve to the same allowlisted files.
+    // Neither the family nor an arbitrary request path reaches the filesystem.
+    for (const directory of [
+      resolve(process.cwd(), "public/fonts/inter"),
+      resolve(process.cwd(), "apps/web/public/fonts/inter"),
+    ]) {
+      let bytes: Uint8Array;
+      try {
+        bytes = await readFile(resolve(directory, `inter-${weight}.ttf`));
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOENT" || code === "ENOTDIR") continue;
+        return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+      }
+      if (hash(bytes) !== FONT_HASHES.get(weight)) {
+        return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+      }
+      return bytes;
+    }
+    return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+  };
+  const existing = fontBytes.get(weight);
+  if (existing) return existing;
+  const pending = read();
+  fontBytes.set(weight, pending);
+  try {
+    return await pending;
+  } catch (error) {
+    fontBytes.delete(weight);
+    throw error;
+  }
+}
+
+function number(value: number): string {
+  if (!Number.isFinite(value)) return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+  return String(Number(value.toFixed(9)));
+}
+
+function validateInput(line: MockupTextLineInput): void {
+  if (
+    !line ||
+    typeof line.text !== "string" ||
+    !line.text.trim() ||
+    line.text.length > 200 ||
+    !Number.isFinite(line.outline) ||
+    line.outline < 0 ||
+    line.outline > 10 ||
+    !Number.isFinite(line.spacing) ||
+    line.spacing < -0.05 ||
+    line.spacing > 0.15 ||
+    typeof line.faceColor !== "string" ||
+    !/^#[0-9a-f]{6}$/i.test(line.faceColor)
+  ) {
+    return fail("MOCKUP_TEXT_INPUT_INVALID");
+  }
+  if (line.fontFamily !== "Inter" || !FONT_HASHES.has(line.fontWeight)) {
+    return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+  }
+  if (/[\p{Cc}\p{Cf}]/u.test(line.text)) {
+    return fail("MOCKUP_TEXT_CONTROL_UNSUPPORTED");
+  }
+  if (RTL_CHARACTERS.test(line.text)) {
+    return fail("MOCKUP_TEXT_DIRECTION_UNSUPPORTED");
+  }
+}
+
+/** Fixed-font geometry for publication; these pixels do not establish measurements. */
+export async function renderMockupTextPath(line: MockupTextLineInput): Promise<{
+  svg: string;
+  widthPixels: number;
+  heightPixels: number;
+  fontHash: string;
+  pathHash: string;
+}> {
+  validateInput(line);
+  const bytes = await loadFontBytes(line.fontWeight);
+  // Keep Glyph caches local to this run: Fontkit 2 caches each glyph's first
+  // codePoints, which must not become another request's cluster metadata.
+  const font = create(bytes);
+  for (const character of line.text) {
+    if (!font.hasGlyphForCodePoint(character.codePointAt(0)!)) {
+      return fail("MOCKUP_TEXT_GLYPH_UNAVAILABLE");
+    }
+  }
+  const run = font.layout(
+    line.text,
+    line.spacing === 0 ? {} : { liga: false, clig: false },
+  );
+  if (
+    run.direction !== "ltr" ||
+    run.glyphs.length !== run.positions.length ||
+    !Number.isFinite(font.unitsPerEm) ||
+    font.unitsPerEm <= 0
+  ) {
+    return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+  }
+  const clusters = Array.from(segmenter.segment(line.text));
+  const spacing = line.spacing * font.unitsPerEm;
+  const fontScale = FONT_SIZE / font.unitsPerEm;
+  let cursorX = 0;
+  let cursorY = 0;
+  let cluster = -1;
+  let minimumX = 0;
+  let maximumX = 0;
+  let minimumY = 0;
+  let maximumY = 0;
+  const paths: string[] = [];
+  run.glyphs.forEach((glyph, index) => {
+    const position = run.positions[index];
+    if (
+      glyph.id === 0 ||
+      ![
+        position.xAdvance,
+        position.yAdvance,
+        position.xOffset,
+        position.yOffset,
+      ].every(Number.isFinite) ||
+      position.xAdvance < 0 ||
+      position.yAdvance !== 0
+    ) {
+      return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+    }
+    // In the supported Inter LTR runs, an advancing base starts a grapheme;
+    // its zero-advance marks keep that base's exact shaped offsets. The count
+    // check below rejects any run that cannot prove this tracking contract.
+    if (position.xAdvance > 0) cluster += 1;
+    if (line.spacing !== 0 && cluster < 0) {
+      return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+    }
+    const tracking = line.spacing === 0 ? 0 : cluster * spacing;
+    const x = cursorX + position.xOffset + tracking;
+    const y = cursorY + position.yOffset;
+    const path = glyph.path.toSVG();
+    if (path) {
+      const bounds = glyph.bbox;
+      if (!Object.values(bounds).every(Number.isFinite)) {
+        return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+      }
+      minimumX = Math.min(minimumX, x + bounds.minX);
+      maximumX = Math.max(maximumX, x + bounds.maxX);
+      minimumY = Math.min(minimumY, y + bounds.minY);
+      maximumY = Math.max(maximumY, y + bounds.maxY);
+      paths.push(
+        `<path d="${path}" transform="translate(${number(x)} ${number(y)})"/>`,
+      );
+    }
+    cursorX += position.xAdvance;
+    cursorY += position.yAdvance;
+  });
+  if (
+    paths.length === 0 ||
+    (line.spacing !== 0 && cluster + 1 !== clusters.length)
+  ) {
+    return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+  }
+  const advance = cursorX + spacing * (clusters.length - 1);
+  minimumX = Math.min(minimumX, advance);
+  maximumX = Math.max(maximumX, advance);
+  const padding = 4 + line.outline / 2;
+  const unscaledWidth = Math.max(
+    1,
+    Math.ceil((maximumX - minimumX) * fontScale + padding * 2),
+  );
+  const unscaledHeight = Math.max(
+    1,
+    Math.ceil((maximumY - minimumY) * fontScale + padding * 2),
+  );
+  const scale = Math.min(
+    1,
+    MAX_PIXELS / unscaledWidth,
+    MAX_PIXELS / unscaledHeight,
+  );
+  const widthPixels = Math.max(1, Math.ceil(unscaledWidth * scale));
+  const heightPixels = Math.max(1, Math.ceil(unscaledHeight * scale));
+  const fontHash = hash(bytes);
+  const color = line.faceColor.toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthPixels}" height="${heightPixels}" viewBox="0 0 ${unscaledWidth} ${unscaledHeight}" data-font-hash="${fontHash}"><g fill="${color}" stroke="${line.outline > 0 ? color : "none"}" stroke-width="${number(line.outline / fontScale)}" stroke-linejoin="round" transform="matrix(${number(fontScale)} 0 0 ${number(-fontScale)} ${number(padding - minimumX * fontScale)} ${number(padding + maximumY * fontScale)})">${paths.join("")}</g></svg>`;
+  return { svg, widthPixels, heightPixels, fontHash, pathHash: hash(svg) };
+}

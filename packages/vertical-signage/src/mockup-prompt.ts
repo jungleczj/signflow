@@ -1,3 +1,9 @@
+import {
+  mockupTextLineSpec,
+  validateMockupTextComposition,
+  type MockupTextComposition,
+} from "./mockup-text-composition";
+
 export type MockupSignType =
   | "Channel Letters"
   | "Channel Shape (Beta)"
@@ -19,6 +25,7 @@ export type MockupColor =
 type FabricationPart = Readonly<{ enabled: boolean; color: MockupColor }>;
 
 export type MockupPromptSpec = Readonly<{
+  composition?: MockupTextComposition;
   signType: MockupSignType;
   fabrication: string;
   material: "Acrylic" | "Polycarbonate" | "Aluminum";
@@ -37,6 +44,8 @@ export type MockupPromptPlacement = Readonly<{
   centerX: number;
   centerY: number;
   widthRatio: number;
+  /** Optional normalized photo-height bound. Omitted on legacy placements. */
+  heightRatio?: number;
   rotationDegrees: number;
 }>;
 
@@ -167,12 +176,90 @@ function validatePlacement(placement: MockupPromptPlacement): void {
     !Number.isFinite(placement.widthRatio) ||
     placement.widthRatio <= 0 ||
     placement.widthRatio > 1 ||
+    (placement.heightRatio !== undefined &&
+      (!Number.isFinite(placement.heightRatio) ||
+        placement.heightRatio <= 0 ||
+        placement.heightRatio > 1)) ||
     !Number.isFinite(placement.rotationDegrees) ||
     placement.rotationDegrees < -180 ||
     placement.rotationDegrees > 180
   ) {
     throw new Error("INVALID_MOCKUP_PLACEMENT");
   }
+}
+
+function buildCompositionPrompt(
+  composition: MockupTextComposition,
+  renderMode: MockupRenderMode,
+  refinement?: string,
+): BuiltMockupPrompt {
+  const lines = [
+    "TASK: Create one photorealistic full-frame installed-sign composition from the supplied immutable images.",
+    "INPUTS: CLEAN_PLATE is the sole environment base (saved Cleanup result or original selected photo). ARTWORK is the frozen compound image containing exact glyph paths and uploaded artwork. PLACEMENT_REFERENCE fixes the compound footprint and each element's position. CURRENT_RENDER, when supplied, is only the paired DAY geometry reference or refinement candidate. SOURCE_SCENE_LABEL, when supplied, is the saved classification of the original photo; otherwise classify CLEAN_PLATE visually.",
+    `FROZEN COMPOSITION: version=1; artworkHash=${composition.artworkHash}; compoundPixels=${composition.widthPixels}x${composition.heightPixels}. Bounds below are normalized (x,y,width,height) within ARTWORK, not a new photo placement. Each photo placement is normalized to CLEAN_PLATE.`,
+    "ELEMENT AUTHORITY: Each element's own specification takes priority over the top-level summary. Never apply the Primary element's construction, colors or lighting to other elements. Safe IDs below are generated array indexes, never printed labels. Separate each element by its compound bounds and preserve its exact frozen glyph contours, spelling, proportions, kerning, spacing, baseline, negative spaces and icon contours from ARTWORK. Do not regenerate typography from a font name, infer missing text, merge elements, add labels or substitute glyphs.",
+    "SURFACE COLOR AUTHORITY: Each CUSTOM sRGB value overrides the corresponding ARTWORK color on that named surface, in both DAY and NIGHT. Only ARTWORK-source components inherit their corresponding source color. The face color belongs only to the face; return color only to the narrow extruded sidewall, including inner counters; trim and backer colors only to those selected surfaces. Never transfer, mix, blend or interpolate colors across these component boundaries, even on oblique views. Material colors describe reflectance and hue, not fixed pixel brightness: preserve hue while matching local exposure, texture, reflections, white balance and shading. COMPONENT_COLOR_REFERENCE chips, when supplied, confirm named CUSTOM colors; never reproduce chips or labels in the result.",
+  ];
+  const elements = [
+    ...composition.textLines.map((line, index) => ({
+      kind: "TEXT",
+      id: `text-${index + 1}`,
+      index: index + 1,
+      bounds: line.bounds,
+      placement: line.placement,
+      spec: mockupTextLineSpec(line),
+    })),
+    ...composition.artworkElements.map((artwork, index) => ({
+      kind: "ARTWORK",
+      id: `artwork-${index + 1}`,
+      index: index + 1,
+      bounds: artwork.bounds,
+      placement: artwork.placement,
+      spec: artwork.spec,
+    })),
+  ];
+  const nightModes = new Set<MockupPromptSpec["lighting"]>();
+  for (const element of elements) {
+    const { spec, bounds, placement } = element;
+    const enabledLight =
+      spec.led.enabled && spec.lighting !== "Non-illuminated";
+    const illumination = !enabledLight
+      ? "Non-illuminated; no LED glow, halo or spill"
+      : renderMode === "DAY"
+        ? `${spec.lighting}; LED OFF in DAY; no emission, halo or spill; NIGHT LED=${colorDescription(spec.led.color)}`
+        : `${spec.lighting}; LED=${colorDescription(spec.led.color)}; local emission strongest at source, fading continuously through near/middle/far wall zones`;
+    if (enabledLight && renderMode === "NIGHT") nightModes.add(spec.lighting);
+    lines.push(
+      `ELEMENT kind=${element.kind} id=${element.id} index=${element.index}; bounds=(${bounds.x},${bounds.y},${bounds.width},${bounds.height}); photoPlacement=(${placement.centerX},${placement.centerY},${placement.widthRatio},${placement.heightRatio ?? "derive-from-frozen-contours"},${placement.rotationDegrees}deg).`,
+      `SPEC ${element.id}: ${spec.signType}; material=${spec.material}; mounting=${spec.mounting}; face=${spec.face.enabled ? colorDescription(spec.face.color) : "disabled"}; return=${spec.return.enabled ? colorDescription(spec.return.color) : "disabled"}; trim=${spec.trim?.enabled ? colorDescription(spec.trim.color) : "disabled"}; backer=${spec.backer.enabled ? `enabled, color=${colorDescription(spec.backer.color)}` : "disabled"}; lighting=${illumination}.`,
+      `CONSTRUCTION ${element.id}: ${SIGN_TYPE_RULES[spec.signType]} ${MATERIAL_RULES[spec.material]} ${MOUNTING_RULES[spec.mounting]}`,
+    );
+  }
+  for (const mode of nightModes) {
+    // Shared construction language applies only to elements explicitly selecting this mode.
+    lines.push(
+      `LIGHTING CONSTRUCTION ${mode}: ${LIGHTING_RULES[mode as keyof typeof LIGHTING_RULES]}`,
+    );
+  }
+  lines.push(
+    "PERSPECTIVE AND INSTALLATION: Read CLEAN_PLATE facade lines, joints and opening edges for the local wall plane, outward normal, camera perspective and vanishing directions. Photo placement fixes position, scale and in-plane roll; do not treat 2D rotation as wall perspective or invent measured dimensions. Project each intact element onto its receiving surface with the correct foreshortening and converging baselines. For near-frontal walls keep subtle depth without inventing a dramatic angle. Dimensional faces project forward along the wall normal; their returns connect to the mounted rear, with plausible extrusion depth, directional contact shadows and real mounting contacts. Flush Mount uses direct contact or only minimal physically necessary halo standoffs; Raceway Mount seats its raceway on the wall; Backer Mount seats its selected panel on the wall. No floating gap, shifted face duplicate, screen-space return outline, unselected support or flat decal substitute for dimensional construction. Flat types stay flat. Freestanding and vehicle/window elements follow their actual receiving surface.",
+    "2D/DAY/NIGHT REGISTRATION: Every element's front-face silhouette, bounds, center, width, height, baseline, orientation and per-glyph coordinates must stay pixel-registered to the frozen ARTWORK, photo placement and PLACEMENT_REFERENCE, and identically registered between DAY and NIGHT. Keep the same element inventory, geometry, material assignments and colors. Paired DAY CURRENT_RENDER locks the installed sign geometry for NIGHT; do not redraw, move, resize, rotate or recolor any element. The neutral placement guide is only a coordinate guide: remove every guide mark, and reconstruct physically installed objects rather than copying flat guide color.",
+    renderMode === "DAY"
+      ? "DAY VIEW: If CLEAN_PLATE is nighttime, convert the entire scene to natural sunlit daytime: replace night sky/exposure, lift dark ambient regions, and switch off every existing electric light, lit-window emission and glow while preserving physical fixtures and objects. If already daytime, preserve its daylight exposure and colors. All new element LEDs are OFF: no emission, halo or light spill, regardless of selected NIGHT lighting. Render selected material colors, fabricated depth and contact shadows in coherent daylight."
+      : "NIGHT VIEW: If CLEAN_PLATE is already night, preserve its ambient scene, practical lights and reflections. If daytime, create coherent post-sunset sky, wall, glass, ground and vegetation exposure with legible facade detail. Keep all physical fixtures and objects. Relight the same installed DAY geometry. Activate only the elements selecting illumination, each in its own mode and LED color; do not illuminate Non-illuminated elements. Emission must be strongest at its own source and fade naturally with distance, occlusion and wall texture, balanced against existing practical lights. Do not substitute uniform wall brightening, a luminous contour ribbon or unrelated lights for physical emission. A Halo face is opaque, passive and scene-shaded, including white faces; the brightest light is behind it on the receiving wall. Colored returns are physical sidewalls, never emissive outlines. Do not copy daylight face luminance into NIGHT or crush the scene to featureless black.",
+  );
+  if (refinement?.trim()) {
+    lines.push(
+      `ADDITIONAL USER ADJUSTMENT (lower priority than every element specification and preservation rule): ${oneLine(refinement, "REFINEMENT", 4000)}`,
+    );
+  }
+  lines.push(
+    "ENVIRONMENT IDENTITY AND PRESERVATION: Keep the same camera, framing, building outline, roofline, windows, doors, facade seams, lamps, vehicles, pavement, furniture, trees, neighboring signs and other protected objects as CLEAN_PLATE: identical counts, silhouettes, coordinates, scale, geometry, material boundaries and occlusion order. Inspect the selected target footprint: replace the existing target sign and its directly caused old hardware/light/shadow when present, or add the composition when absent. Preserve unrelated signs and objects. Outside the requested full-scene DAY/NIGHT lighting conversion and the new signs' physical light/shadow, alter only the selected target sign. User adjustments cannot override geometry, selected colors, element specifications or these preservation rules.",
+    "OUTPUT: Return one full-frame edited image at CLEAN_PLATE aspect ratio. No labels, text annotations, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark.",
+  );
+  const text = lines.join("\n");
+  if (text.length > 12000) throw new Error("MOCKUP_PROMPT_TOO_LONG");
+  return { text };
 }
 
 export function buildMockupPrompt(
@@ -184,6 +271,23 @@ export function buildMockupPrompt(
   validatePlacement(placement);
   if (renderMode !== "DAY" && renderMode !== "NIGHT") {
     throw new Error("UNSUPPORTED_MOCKUP_RENDER_MODE");
+  }
+  if (spec.composition !== undefined) {
+    if (placement.rotationDegrees !== 0)
+      throw new Error("MOCKUP_TEXT_COMPOSITION_ROTATION_UNSUPPORTED");
+    if (
+      placement.heightRatio === undefined ||
+      placement.centerX - placement.widthRatio / 2 < 0 ||
+      placement.centerX + placement.widthRatio / 2 > 1 ||
+      placement.centerY - placement.heightRatio / 2 < 0 ||
+      placement.centerY + placement.heightRatio / 2 > 1
+    )
+      throw new Error("INVALID_MOCKUP_PLACEMENT");
+    return buildCompositionPrompt(
+      validateMockupTextComposition(spec.composition),
+      renderMode,
+      refinement,
+    );
   }
   const signRule = SIGN_TYPE_RULES[spec.signType];
   if (!signRule) throw new Error("UNSUPPORTED_MOCKUP_SIGN_TYPE");
