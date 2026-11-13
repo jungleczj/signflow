@@ -149,3 +149,13 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **当前diff验证：**`pnpm exec prettier --check docs/research/mockup-image-api-pricing-2026-11-13.md`退出0；Python逐项复算10项预算/百分比/像素计价算术退出0，51个唯一来源URL；主代理逐行审查质量档/编辑输入费与未知项。文档只读研究无需产品回归，未调用模型或上传客户图。
 - **三方核对：**无UI变更、无需改变Vuely合同；沿用仓库固定集、冻结hash、几何保护及cost_per_accepted_result规则；当前产物只证明价格/能力/公开榜单研究，不证明真实API账号可用或招牌质量。
 - **剩余项 / owner / 影响 / 下一动作：**Product Owner审阅调研并决定候选和预算；Codex再用同一冻结招牌集测质量、实际总价、重试和时延。Adobe/MAI/Leonardo/Reve精确直连单价及Luma美元换算仍需相应账户报价；未知项不阻断本轮研究交付，但未核前不作生产成本承诺。未改Model Registry、路由、供应商或代码；仅本轮研究及台账追加本地提交、不push。
+
+## 2026-11-13 人民币单张成本归一与当前型号核对（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`。用户要求所有价格使用同一单位，随后询问项目是否调用Nano Banana2.1；延续本轮研究，不更改产品或模型路由。
+- **合同 / 并行预检：**主代理独占研究报告/台账、统一人民币元/输出张和限定云端SELECT；独立只读包核对四参考公式/分辨率/质量档。无共享写、付费图像调用或租户数据读取。独立包已完成，指出Muse无原生2K、Seed5.5按总像素、四输入包含源店面、Ideogram编辑High另价，均已体现在报告。
+- **OBSERVED / 汇率来源：**CFETS官方搜索索引记录2026-11-13 09:15 USD/CNY中间价6.7152，主代理检索核到；独立包未取得同日数值，不冒充双重确认。动态官网正文没有返回报价，报告明确标注获取方式。按该统一测算汇率用Decimal换算，银行实际结算/手续费另计。
+- **交付 / INFERRED：**补25行1K/2K输出人民币价格、14行总共4输入+1输出人民币模型费、18行明确配置/厂商/榜单样例。未知token/credit/会员单张成本不硬算。Nano Banana2.1输出预算1K ¥0.2256、2K ¥0.3384、4K ¥0.7588，另计输入/思考；不能用Gemini3.1Flash或旧Pro当当前账单。
+- **OBSERVED / 当前云端：**核对唯一linked项目ref后，`supabase db query --linked`限定SELECT route_key/provider/model_id/status及两个image_size标量，返回image.mockup.generate / GOOGLE / gemini-nano-banana-2.1 / PENDING_EVALUATION，image_size标量为空。原目录CLI配置local_smtp解析失败，临时最小配置避免修改仓库；沙箱DNS失败后提升只读网络查询退出0。无DDL/DML/迁移或Model Registry修改，未打印secret/token/PII。代码只传aspectRatio、未显式imageSize；PENDING候选固定2.1，但不能宣称所有APPROVED模型分支永久只允许2.1。
+- **定向验证：**Decimal逐行生成57行换算/已知输入算式，关键Nano1K/2K/4K、Seed5.5四参考及GrokMedium四参考断言退出0；独立包14行四参考核算一致。`pnpm exec prettier --check docs/research/mockup-image-api-pricing-2026-11-13.md`及目标`git diff --check`退出0；最终格式化后重跑并隔离暂存。无代码变更，不将研究验证说成成片实测。
+- **风险门 / 下一动作：**统一币种消除美元/人民币混比，仍不抹平质量档、分辨率和输入差异。未知报价/合格率由供应商账户报价及后续固定集测试解除，owner Codex；Product Owner选择预算。仅本轮研究追加与台账追加本地提交，不push、不启动付费测试。
