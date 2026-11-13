@@ -159,3 +159,10 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **OBSERVED / 当前云端：**核对唯一linked项目ref后，`supabase db query --linked`限定SELECT route_key/provider/model_id/status及两个image_size标量，返回image.mockup.generate / GOOGLE / gemini-nano-banana-2.1 / PENDING_EVALUATION，image_size标量为空。原目录CLI配置local_smtp解析失败，临时最小配置避免修改仓库；沙箱DNS失败后提升只读网络查询退出0。无DDL/DML/迁移或Model Registry修改，未打印secret/token/PII。代码只传aspectRatio、未显式imageSize；PENDING候选固定2.1，但不能宣称所有APPROVED模型分支永久只允许2.1。
 - **定向验证：**Decimal逐行生成57行换算/已知输入算式，关键Nano1K/2K/4K、Seed5.5四参考及GrokMedium四参考断言退出0；独立包14行四参考核算一致。`pnpm exec prettier --check docs/research/mockup-image-api-pricing-2026-11-13.md`及目标`git diff --check`退出0；最终格式化后重跑并隔离暂存。无代码变更，不将研究验证说成成片实测。
 - **风险门 / 下一动作：**统一币种消除美元/人民币混比，仍不抹平质量档、分辨率和输入差异。未知报价/合格率由供应商账户报价及后续固定集测试解除，owner Codex；Product Owner选择预算。仅本轮研究追加与台账追加本地提交，不push、不启动付费测试。
+
+## 2026-11-13 字节与Google比较口径澄清（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`。用户质疑是否换汇及字节为何更贵；本轮只解释/纠正比较展示，无模型/代码改动。
+- **并行预检 / 合同：**核心为同一1K输出的汇率与输入费复算；官方价格读取和本地Decimal计算为独立只读检查，文档/台账由主代理独占。没有必要拆出共享比较结论的文件写任务或付费调用。
+- **OBSERVED / 验证：**再次核官方火山价格页5.5输入¥0.05/输出≤2.61MP ¥0.13、Flash输入免费/输出¥0.12；Google2.1输出USD0.0336。Decimal复算USD0.0336×6.7152=¥0.22563072，5.5四参考为¥0.33；退出0。Prettier check和目标diff check退出0。
+- **INFERRED / 修正：**汇率已换算，原聊天表混列字节含输入总额与Google输出下限，虽标至少仍易误导。不能据此断言5.5实际总费更高；需Google实际usage。报告新增显著澄清。Flash ¥0.12在该条件下低于Google输出下限，不等同质量结论。未知Google输入/思考费用仍由真实usage解除，owner Codex。
