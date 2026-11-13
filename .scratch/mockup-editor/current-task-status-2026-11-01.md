@@ -175,3 +175,12 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **OBSERVED / 云端证据：**唯一linked项目正确ref已核，2026-11-13T11:32:19Z SELECT聚合最近30天：34个旧Flash DETECT job，12个保存成功请求usage（10-25五个/10-26七个）；失败/取消/复核usage为0不代表未收费。分类call-start 2条，11-10/11-11 UTC各1，均保存结果；两个root同一hash。只证明有限应用记录，不是Google项目所有请求或36倍归因。临时最小配置只读命令退出0，无业务DDL/DML/迁移/模型配置修改；无secret、PII、客户图片/提示词输出。
 - **当前diff验证：**聚合JSON与SELECT-only SQL、五个相关源码hash落evaluation/model-billing-audit-2026-11-13/；Python断言34/12/2/2/0退出0；Prettier check（三个研究/JSON文件）及目标git diff check退出0。没有代码改动，不运行付费复现或将静态审查冒充缓存实测。
 - **未闭合 / owner / 影响 / 下一动作：**Product Owner补Google控制台同一模型的指标、两个窗口和绝对值；Codex再对账应用时间线及未覆盖的本地脚本/共享key/失败请求。36倍根因仍未知，不据2条分类断言账单无异常；未盲目关功能/换模型。只读研究证据先独立本地提交，状态保留IN_PROGRESS，不push。
+
+## 2026-11-13 Gemini服务端密钥替换（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`。负责人明确要求将本项目全部Gemini API密钥替换为本轮提供的新值。密钥正文、前后缀、指纹不进入台账/源码/提交；本记录只保留范围与验证。
+- **并行预检 / 实际：**主代理独占私密配置、进程重启及本条追加；独立代理只读源码和运行文档，未读取.env或接触密钥。全项目含ignored的.env文件扫描确认只有apps/web/.env.local的一条GEMINI_API_KEY含实际配置；.env.example为空模板。未发现Vercel链接/Supabase Functions或第二份Gemini secret store。Google Maps/Places变量不用于Gemini，保持原值。
+- **实施 / OUR DESIGN：**原子替换Git忽略且未跟踪的apps/web/.env.local中唯一GEMINI_API_KEY，权限0600，脱敏前后对比确认其余配置逐字节不变。Cleanup检测/生成/精修、Mockup日夜出图、照片分类、preview和评测脚本共用该变量；独立Cleanup worker启动脚本也加载同文件，本次进程清点无独立worker在运行。
+- **当前验证：**使用当前Next依赖实际@next/env加载后，与私密配置中的新值内存比较匹配，退出0且不输出值；新密钥不出现在任何Git跟踪文件，忽略规则和0600检查退出0。首次验证路径未匹配pnpm依赖布局，改由next自身createRequire解析后通过，未安装依赖或改源码。
+- **重载 / 健康：**核实旧开发launcher属于本工作区后SIGTERM正常退出；沙箱内启动因监听EPERM失败，提升后pnpm dev恢复3000，Next显示已加载.env.local并Ready。受限网络curl000不视作应用故障；提升后的只读GET / HTTP200、监听PID28918。本轮未调用任何模型/生成API，未证明新凭据在Google端的权限或余额。
+- **交付边界：**本次仅本地项目秘密配置替换和服务重启，无供应商/路由/Registry/DB修改、无发布/push。只提交这条脱敏台账，不提交密钥文件或其它未完成变更；原36倍增幅归因仍待用户账单指标/时间窗，不能因换key就声称成本问题已修复。
