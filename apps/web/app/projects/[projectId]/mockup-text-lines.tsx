@@ -201,72 +201,68 @@ export function MockupTextLineCard({
         </div>
         <div className={styles.fabrication}>
           <div className={styles.label}>Fabrication</div>
-          {!line.signType ? (
-            <p className={styles.hint}>Select a sign type to see options</p>
-          ) : (
-            <>
-              <div className={styles.fabricationOptions}>
-                {(
+          <>
+            <div className={styles.fabricationOptions}>
+              {(
+                [
                   [
-                    [
-                      "lighting",
-                      "Lighting",
-                      ["Front-lit", "Halo", "Combination", "Non-illuminated"],
-                    ],
-                    [
-                      "mount",
-                      "Mount",
-                      ["Flush Mount", "Raceway Mount", "Backer Mount"],
-                    ],
-                    [
-                      "material",
-                      "Material",
-                      ["Acrylic", "Polycarbonate", "Aluminum"],
-                    ],
-                  ] as const
-                ).map(([key, label, options]) => (
-                  <label key={key}>
-                    <span>{label}</span>
-                    <select
-                      aria-label={`${name} ${label.toLowerCase()}`}
-                      value={line[key]}
-                      disabled={disabled}
-                      onChange={(event) =>
-                        onChange({ [key]: event.target.value })
-                      }
-                    >
-                      {options.map((option) => (
-                        <option key={option}>{option}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </div>
-              <div className={styles.colors}>
-                {(
+                    "lighting",
+                    "Lighting",
+                    ["Front-lit", "Halo", "Combination", "Non-illuminated"],
+                  ],
                   [
-                    ["faceColor", "Face"],
-                    ["returnColor", "Return"],
-                    ["ledColor", "LED"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <label key={key}>
-                    <span>{label}</span>
-                    <input
-                      type="color"
-                      aria-label={`${name} ${label} color`}
-                      value={line[key]}
-                      disabled={disabled}
-                      onChange={(event) =>
-                        onChange({ [key]: event.target.value.toUpperCase() })
-                      }
-                    />
-                    <span>{line[key]}</span>
-                  </label>
-                ))}
-              </div>
-            </>
-          )}
+                    "mount",
+                    "Mount",
+                    ["Flush Mount", "Raceway Mount", "Backer Mount"],
+                  ],
+                  [
+                    "material",
+                    "Material",
+                    ["Acrylic", "Polycarbonate", "Aluminum"],
+                  ],
+                ] as const
+              ).map(([key, label, options]) => (
+                <label key={key}>
+                  <span className={styles.srOnly}>{label}</span>
+                  <select
+                    aria-label={`${name} ${label.toLowerCase()}`}
+                    value={line[key]}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      onChange({ [key]: event.target.value })
+                    }
+                  >
+                    {options.map((option) => (
+                      <option key={option}>{option}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <div className={styles.colors}>
+              {(
+                [
+                  ["faceColor", "Face"],
+                  ["returnColor", "Return"],
+                  ["ledColor", "LED"],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key}>
+                  <span>{label}</span>
+                  <input
+                    type="color"
+                    aria-label={`${name} ${label} color`}
+                    value={line[key]}
+                    disabled={disabled}
+                    onChange={(event) =>
+                      onChange({ [key]: event.target.value.toUpperCase() })
+                    }
+                  />
+                  <span>{line[key]}</span>
+                </label>
+              ))}
+            </div>
+          </>
         </div>
       </div>
     </article>

@@ -41,8 +41,8 @@
   min-width: 0;
   margin-top: 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-muted, #f8f8f8);
+  border-radius: 10px;
+  background: var(--surface);
   overflow: hidden;
 }
 .topRow {
@@ -82,11 +82,13 @@
 }
 .editor select {
   min-width: 0;
-  min-height: 34px;
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
   max-width: 100%;
   padding: 6px 28px 6px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   background-color: var(--surface);
   color: var(--text-primary);
 }
@@ -103,11 +105,13 @@
   box-sizing: border-box;
   width: calc(100% - 28px);
   min-width: 0;
-  height: 42px;
+  height: 32px;
+  min-height: 32px;
   margin: 0 14px 12px;
-  padding: 8px 12px;
+  padding: 4px 12px;
+  line-height: 22px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--surface);
   color: var(--text-primary);
   font-size: 20px;
@@ -168,26 +172,35 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.hint {
-  margin: 0;
-  color: var(--warning-text, #966721);
-  font-size: 12px;
-  font-style: italic;
-}
 .fabricationOptions {
   display: grid;
+  width: min(100%, 224px);
   gap: 8px;
 }
 .fabricationOptions label {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  color: var(--text-tertiary);
-  font-size: 11px;
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.fabricationOptions label::after {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--text-secondary);
+  border-bottom: 2px solid var(--text-secondary);
+  content: "";
+  pointer-events: none;
+  transform: rotate(45deg);
 }
 .fabricationOptions select {
   width: 100%;
+  appearance: none;
+  padding: 6px 30px 6px 9px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
 }
 .colors {
   display: flex;

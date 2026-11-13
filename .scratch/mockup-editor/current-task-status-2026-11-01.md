@@ -95,3 +95,22 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - **当前diff证据：**7文件83项定向测试、6/6浏览器检查、pnpm lint与pnpm typecheck退出0。五视口横向溢出0/5、console/pageerror 0/5、固定导航偏移≤1px、焦点与Reduced Motion通过。浏览器检查含真实PNG解码、完整Latin/Arabic text run字距测量、放大、删除/焦点、A→B→A与刷新恢复；所有API非GET请求被fixture拦截，writes=[]。审查发现的zoom漏文字与逐字素破坏shaping均已修正并重测。完整命令/三方核对/边界见[UI证据合同](../../docs/ui-evidence/mockup-text-lines-2026-11-12.md)，产物位于evaluation/text-lines-2026-11-12/。
 - **既有失败保留：**代理初次全Web基线运行另见mockup-bottom-layout.test.ts移动CSS检查、server-project-dependencies.cleanup.test.ts缺server-only；未改/跳过/放宽。两项不在本次83项定向集合中，不宣称全仓测试通过。
 - **下一动作 / owner：**Product Owner验收截图1文字区域；Codex随后接TextElement持久化/发布前path和逐行fabrication生成合同，当前不消耗真实租户数据或模型预算。现有主编辑器与大量历史未提交改动交织；仅独立新模块可安全checkpoint，不混合提交其它任务。
+
+
+## 2026-11-12 Add Line 卡片样式与控件高度反馈启动（追加）
+
+- **Owner / 状态：**Codex / `IN_PROGRESS`。本轮仅纠正现有文字UI，不启动新阶段或真实文字生成。
+- **OBSERVED — 用户最新要求：**展开卡片的样式、颜色和背景尽量与Artwork一致；文字输入只调整高度、宽度不变，且高度要与下拉框相同；新截图明确Fabrication为Halo / Flush Mount / Acrylic三个纵向排列、无左侧文字标签的下拉框。
+- **并行预检：**主代理独占mockup-text-lines.tsx/.module.css与测试/证据/台账写入；独立代理只读对照Artwork实际class/token和最小验收。无共享写、数据库写、模型调用或新依赖。
+- **最小合同 / OUR DESIGN：**卡片复用Artwork的surface/border/10px圆角；输入与三个Fabrication下拉按Artwork32px制作选项等高，保留输入原宽度；Fabrication在新增行后即显示并可选择，不再被尚未选择sign type隐藏，保留按行独立草稿。三个下拉纵向排列并保留可访问名称。
+- **下一动作：**用定向用例验证未选sign type时三个选项仍显示，再改最小CSS/可见条件；浏览器实测高度、颜色/背景、五视口、键盘与草稿恢复；当前diff验证后仅提交本轮可分离修改。
+
+
+## 2026-11-13 Add Line 卡片、Fabrication 与等高输入验收（追加）
+
+- **Owner / 状态：**Codex / `IN_REVIEW`，本轮视觉反馈已实现，待Product Owner目视接受。文字真实生成仍按原门禁未启用，不把本轮样式修正当作云端业务完成。
+- **IMPLEMENTED / OUR DESIGN：**文字卡片使用与Artwork相同的白色surface、border和10px圆角；输入宽度及20px文字字号保持，外部高度42px降为32px，与下拉框等高。Fabrication按新截图无左侧可见标签、纵向显示Halo / Flush Mount / Acrylic三个下拉，新增行后即能选择；可访问名称与各行草稿独立性保留。
+- **并行资源实际情况：**本轮只读审查代理因usage allocation用尽未执行；主代理自行完成实际Artwork卡片对照，没有将未执行的代理包记为完成。无云端DB写、模型调用、依赖或其它页面改动。
+- **当前diff验证：**75项定向测试、6/6浏览器检查、pnpm lint和pnpm typecheck退出0。五视口实测输入与下拉全部32px；文字卡片背景rgb(255,255,255)、border rgb(214,211,209)、圆角10px与同页真实Artwork fixture卡片一致；宽度公式未变。横向溢出0/5、console/pageerror0/5、固定导航偏移0、键盘焦点/Reduced Motion通过，writes=[]。产物evaluation/text-lines-style-2026-11-13/；精确命令与前置失败原因见[追加UI证据](../../docs/ui-evidence/mockup-text-lines-2026-11-12.md#2026-11-13-card-and-control-height-correction)。
+- **验证前置修正：**首次tsc与Next启动生成types竞争导致TS6053，生成稳定后原命令通过。旧浏览器流程补齐zoom按钮hover状态、异步PNG与剩余line ID一致性等待后通过，未force/skip或删减断言。
+- **提交边界 / 下一动作：**仅提交本轮文字组件/CSS/组件合同测试、证据与台账追加；主编辑器已有交织变更及上一轮未提交的完整E2E fixture继续保留，不混入本轮commit。Product Owner复核新的五视口文字区域。

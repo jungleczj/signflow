@@ -6,7 +6,7 @@ import { createTextLine } from "./mockup-text-lines-model";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
-it("renders the requested line controls with an explicit unselected fabrication state", () => {
+it("shows all three fabrication choices immediately after adding a line", () => {
   const html = renderToStaticMarkup(
     <MockupTextLineCard
       line={createTextLine("first")}
@@ -27,7 +27,13 @@ it("renders the requested line controls with an explicit unselected fabrication 
   expect(html).toContain('aria-label="Line 1 font"');
   expect(html).toContain('aria-label="Line 1 outline"');
   expect(html).toContain('aria-label="Line 1 spacing"');
-  expect(html).toContain("Select a sign type to see options");
+  expect(html).not.toContain("Select a sign type to see options");
+  for (const control of ["lighting", "mount", "material"]) {
+    expect(html).toContain(`aria-label="Line 1 ${control}"`);
+  }
+  expect(html).toContain('selected="">Halo<');
+  expect(html).toContain('selected="">Flush Mount<');
+  expect(html).toContain('selected="">Acrylic<');
   expect(html.match(/aria-pressed="/g)).toHaveLength(7);
   expect(html).toContain('aria-label="Delete line 1"');
 });
