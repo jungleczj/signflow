@@ -1,0 +1,9 @@
+# Requested review content removal — 2026-11-14
+
+- OBSERVED: the previous removal only covered `MOCKUP_SIGN_COLOR_REVIEW_REQUIRED`; NIGHT/presence still rendered the screenshot's explanation, candidate links, opening instruction and Save reviewed button. Expanded test first failed in both remaining branches (exit 1).
+- OUR DESIGN / user scope: remove only those visible review elements. Keep Generate/Update, restore, unrelated errors, partial DAY failure notice, current preview and backend QA/acceptance unchanged. No replacement/test wording was added to the product.
+- OBSERVED: `pnpm --dir apps/web exec vitest run mockup-review-actions mockup-editor.test --silent` exited 0 (30 tests). `pnpm --filter @signflow/web typecheck` and `pnpm --filter @signflow/web lint` exited 0.
+- OBSERVED: `E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test tests/e2e/mockup-text-generation.spec.ts tests/e2e/mockup-text-lines.spec.ts --workers=1` exited 0 (33 tests). Exact raw log: `browser.log.gz`. Five viewport images verify absent copy/links/button, visible generated preview and unchanged editing controls. Zero horizontal overflow/unexpected console errors, focus and Reduced Motion checked. Routed fixtures are not production generation evidence.
+- Visual reference: user screenshot supersedes previous review controls; existing Vuely-derived cards/tokens are retained. No other page/layout/brand change.
+- Integration checkpoint: task-only patch and before/after SHA256 are archived; checked replay produces exact bytes. Runtime files contain previous WIP and are not committed wholesale. Do not apply this patch to the current already-updated workspace.
+- Owner Product Owner: real-page visual confirmation remains outstanding; status IN_REVIEW. Backend manual acceptance remains available through its existing contract; this task does not auto-accept rejected outputs or assert saved results changed.
