@@ -1,0 +1,26 @@
+{
+  "sha256": "34ad30669131df4a28d033053cb1f583594ef919e3f39b13adf7981e2ec73fdd",
+  "files": [
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+      "before_sha256": "39f76e1d9c1a6cbbcc2c713cb5f660b7117ba416706a6589f6c4c943fa8f2f12",
+      "after_sha256": "ceaf32cc8583a6e97b7c3050b94e3176bb5216dc421f096149dfabf474cebaee"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/cleanup-controls-session.tsx",
+      "before_sha256": "c249b953560d5a80f9b2a4ed946f872e0c152edde94eedcb7bb9dbcc92a728be",
+      "after_sha256": "7c6ace92044289b10029964b4374d6524332a344b96127b3eb84e69f764c5a3f"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/cleanup-controls.tsx",
+      "before_sha256": "5427c5de1cba786e7a424385052df850f18b15e83a1c784c772fc9e77484d44e",
+      "after_sha256": "fdd1e11db9e0844c96426ebca261caf7dfdfa0837f1897a6440c628151f9b847"
+    },
+    {
+      "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+      "before_sha256": "5795e4539a52512397af6e638dcc654710598d871d0f7a0343d74f3fc8bc9ded",
+      "after_sha256": "5e33d3be511605c3b0291eb160b4e66854350468b7a2c69225af51da7b60117a"
+    }
+  ],
+  "replay": "git apply check and byte comparison passed"
+}

@@ -1,0 +1,16 @@
+
+Running 7 tests using 1 worker
+
+(node:48065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/mockup-text-draft-overlay.spec.ts:230:7 › a new text draft overlays saved 3D at 1440x900 (2.2s)
+  ✓  2 tests/e2e/mockup-text-draft-overlay.spec.ts:230:7 › a new text draft overlays saved 3D at 1280x720 (2.1s)
+  ✓  3 tests/e2e/mockup-text-draft-overlay.spec.ts:230:7 › a new text draft overlays saved 3D at 768x1024 (2.1s)
+  ✓  4 tests/e2e/mockup-text-draft-overlay.spec.ts:230:7 › a new text draft overlays saved 3D at 390x844 (2.3s)
+  ✓  5 tests/e2e/mockup-text-draft-overlay.spec.ts:230:7 › a new text draft overlays saved 3D at 360x800 (2.4s)
+  ✓  6 tests/e2e/mockup-text-draft-overlay.spec.ts:312:5 › text drafts restore on reload and remain isolated when switching photos (2.3s)
+  ✓  7 tests/e2e/mockup-text-draft-overlay.spec.ts:344:5 › unchanged frozen text is not duplicated over saved 3D, but edited text and color preview (2.5s)
+
+  7 passed (16.5s)

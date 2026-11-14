@@ -13,6 +13,44 @@ const PREVIEW_FONT_SIZE = 100;
 const MAX_PREVIEW_WIDTH = 4096;
 const PREVIEW_FONTS: ReadonlySet<string> = new Set(TEXT_FONT_FAMILIES);
 
+/** A generated image already contains unchanged lines; only drafts need an overlay. */
+export function textDraftOverlayIds(
+  lines: readonly TextLine[],
+  renderedLines: readonly Readonly<TextLine>[] = [],
+): string[] {
+  const renderedById = new Map(renderedLines.map((line) => [line.id, line]));
+  const fields = [
+    "text",
+    "signType",
+    "fontFamily",
+    "fontWeight",
+    "outline",
+    "spacing",
+    "lighting",
+    "mount",
+    "material",
+    "faceColor",
+    "returnColor",
+    "ledColor",
+  ] as const;
+  return lines
+    .filter((line) => {
+      if (!line.text.trim()) return false;
+      const rendered = renderedById.get(line.id);
+      return (
+        !rendered ||
+        fields.some((field) => {
+          const value = line[field];
+          const previous = rendered[field];
+          return field.endsWith("Color")
+            ? String(value).toUpperCase() !== String(previous).toUpperCase()
+            : value !== previous;
+        })
+      );
+    })
+    .map((line) => `text-line:${line.id}`);
+}
+
 /** Raster layout only: these pixels never represent measured or production dimensions. */
 export function textPreviewCanvasLayout(
   glyphs: readonly PreviewGlyphMetrics[],

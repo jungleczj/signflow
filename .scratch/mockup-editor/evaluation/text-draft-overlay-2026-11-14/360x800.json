@@ -1,0 +1,25 @@
+{
+  "environment": "isolated API fixture; no real account, database or model",
+  "viewport": {
+    "width": 360,
+    "height": 800
+  },
+  "savedAfterSourceUnchanged": true,
+  "inputPreview": {
+    "width": 658,
+    "height": 83,
+    "opaquePixels": 15483,
+    "coloredPixels": 15483
+  },
+  "zoomPreview": {
+    "width": 658,
+    "height": 83,
+    "opaquePixels": 15483,
+    "coloredPixels": 15483
+  },
+  "deletionClearsCanvasAndZoom": true,
+  "overflow": false,
+  "errors": [],
+  "requests": [],
+  "writes": []
+}
