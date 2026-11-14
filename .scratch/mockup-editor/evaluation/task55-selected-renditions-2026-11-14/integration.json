@@ -1,0 +1,35 @@
+{
+  "note": "Exact selected-rendition delta on known dirty integration. Apply only to before hashes, already applied in workspace. Standalone tracked test changes committed normally.",
+  "files": [
+    {
+      "path": "apps/web/src/lib/projects/mockup-http.ts",
+      "beforeSha256": "9e0bfd1e4d13c042ac3de5a4834945bd436169bf99417ca1ad13eea1bf4352cc",
+      "afterSha256": "8b29acbc2c1371f34e12de8fb5bcb390252cdde48bed0cf0831be9a82766b7f1"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-client.ts",
+      "beforeSha256": "1c63f29bf1da4f1020e367c3857dc522927a23a0ff268117e3a98e91bd0aa7ef",
+      "afterSha256": "ee26cfbe7b0b0c5b5aa1d64c31a5fc31bc18ae4bc7f8f6232240971cc66c9104"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-client.test.ts",
+      "beforeSha256": "6505e40d37d362d9c3c75499097e83135bcb8cb3d776ca280806bae85cfac0c9",
+      "afterSha256": "65bf1dcbc2131ad6bec4220ab912f3da58ff89089f52c0fbf30e344585bb096a"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-photo-loading-task55.test.ts",
+      "beforeSha256": "3b9614958801689c0d9e4cec7ae974bd1228f4e073281e702b8fdfbc7b7401db",
+      "afterSha256": "575ac4a91e7d4cef9b8f4eb8d07973e3be6b654d1c1cda13c75591c9c56b3250"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+      "beforeSha256": "4e5f7f6ce639bd46a3f99ebe1819716c58e556d1d606bc1d1f18883a11e21987",
+      "afterSha256": "39f76e1d9c1a6cbbcc2c713cb5f660b7117ba416706a6589f6c4c943fa8f2f12"
+    },
+    {
+      "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+      "beforeSha256": "fbe1e313a1d79457773d1bd063eabb4515bbbb84f7dd61b92d3c371ef1805ffd",
+      "afterSha256": "620757bfe718a19ee5aaab4ac8a8c901dff5b1ad945cf489e8d67d178d012c82"
+    }
+  ]
+}

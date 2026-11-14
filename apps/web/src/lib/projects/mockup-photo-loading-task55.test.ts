@@ -71,6 +71,106 @@ function workspace() {
 }
 
 describe("task 55 authorized photo renditions", () => {
+  it("signs every thumbnail but only the selected photo's large renditions", async () => {
+    const value = workspace();
+    value.signs[0]!.photos.push({
+      ...value.signs[0]!.photos[0]!,
+      id: "73",
+      content_hash: unusedHash,
+    });
+    const calls: Array<{ assetHash: string; width: number }> = [];
+    const response = await handleMockupWorkspace(
+      new Request("https://signflow.test/api/projects/42/mockup", {
+        headers: {
+          "x-mockup-display-scope": "selected",
+          "x-mockup-sign-id": "8",
+          "x-mockup-photo-id": "73",
+        },
+      }),
+      "42",
+      {
+        verifiedActorUserId: async () => "user-1",
+        findActiveMembership: async () => ({
+          organizationId: "7",
+          actorUserId: "user-1",
+          role: "owner",
+        }),
+        port: {
+          loadWorkspace: async () => value,
+          recordAsset: async () => {
+            throw new Error("No writes");
+          },
+          applyCommand: async () => {
+            throw new Error("No writes");
+          },
+        },
+        createDisplayAssetUrl: async (input) => {
+          calls.push({
+            assetHash: input.assetHash,
+            width: input.transform.width,
+          });
+          return signedUrl(input.assetHash, input.transform.width);
+        },
+      },
+    );
+    expect(response.status).toBe(200);
+    expect(calls.filter((call) => call.width === 1600)).toEqual([
+      { assetHash: unusedHash, width: 1600 },
+    ]);
+    expect(
+      calls.filter((call) => call.width === 128).map((call) => call.assetHash),
+    ).toEqual([photoHash, unusedHash]);
+    const body = await response.json();
+    expect(Object.keys(body.workspace.assetDisplayUrls)).toEqual([unusedHash]);
+  });
+
+  it("bounds large-image signing independently of the project photo count", async () => {
+    const value = workspace();
+    const photos = value.signs[0]!.photos;
+    for (let index = 1; index < 100; index++)
+      photos.push({
+        ...photos[0]!,
+        id: String(72 + index),
+        content_hash: index.toString(16).padStart(64, "0"),
+      });
+    const calls: Array<{ hash: string; width: number }> = [];
+    const response = await handleMockupWorkspace(
+      new Request("https://signflow.test/api/projects/42/mockup", {
+        headers: {
+          "x-mockup-display-scope": "selected",
+          "x-mockup-sign-id": "999",
+          "x-mockup-photo-id": "999",
+        },
+      }),
+      "42",
+      {
+        verifiedActorUserId: async () => "user-1",
+        findActiveMembership: async () => ({
+          organizationId: "7",
+          actorUserId: "user-1",
+          role: "owner",
+        }),
+        port: {
+          loadWorkspace: async () => value,
+          recordAsset: async () => {
+            throw new Error("No writes");
+          },
+          applyCommand: async () => {
+            throw new Error("No writes");
+          },
+        },
+        createDisplayAssetUrl: async (input) => {
+          calls.push({ hash: input.assetHash, width: input.transform.width });
+          return signedUrl(input.assetHash, input.transform.width);
+        },
+      },
+    );
+    expect(response.status).toBe(200);
+    expect(calls.filter((entry) => entry.width === 128)).toHaveLength(100);
+    expect(
+      calls.filter((entry) => entry.width === 1600).map((entry) => entry.hash),
+    ).toEqual([photoHash, dayHash, nightHash]);
+  });
   it("keeps a loaded saved rendition only when the job, base and content hash match", () => {
     const model = mockupWorkspaceFromApi({
       ...workspace(),

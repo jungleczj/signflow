@@ -61,8 +61,12 @@ async function installFixture(
         },
       }),
   );
-  await page.route(`**/api/projects/${projectId}/mockup`, (route) =>
-    route.fulfill({
+  await page.route(`**/api/projects/${projectId}/mockup`, (route) => {
+    expect(route.request().headers()["x-mockup-display-scope"]).toBe(
+      "selected",
+    );
+    expect(route.request().headers()["x-mockup-sign-id"]).toBe("8");
+    return route.fulfill({
       json: {
         workspace: {
           projectId,
@@ -121,8 +125,8 @@ async function installFixture(
         },
         capabilities: { imageCleanup: { available: true, code: "AVAILABLE" } },
       },
-    }),
-  );
+    });
+  });
   let generationReadFinished = false;
   let generationReads = 0;
   await page.route(
