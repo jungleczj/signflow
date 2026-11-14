@@ -1,0 +1,40 @@
+{
+  "note": "Task 55 exact delta from existing dirty workspace, not an independent clean HEAD build. Apply only to matching before hashes; already applied in current workspace. New helper/tests are tracked normally.",
+  "files": [
+    {
+      "path": "apps/web/src/lib/projects/mockup-http.ts",
+      "beforeSha256": "30860c904cf5f036a94a13868a66bd3ed659147499cfd277e55e247a9b02e45d",
+      "afterSha256": "9e0bfd1e4d13c042ac3de5a4834945bd436169bf99417ca1ad13eea1bf4352cc"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-http.test.ts",
+      "beforeSha256": "2d3f15b380c3cdd765e51af2dde7009ee2ac49947525a741d63f55498a4bc6a2",
+      "afterSha256": "9330194a084d80f7cabe00f5e50a2461231c26a631b2a9a30b994b042b0395bc"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-read-model.ts",
+      "beforeSha256": "6b665d7d50c944569f72b6f79ab49b0810ce42d3088e47412f414b9d440d1a7c",
+      "afterSha256": "46692f2cee8a29328f7ea2752accf2bd3a886cd28f09d975b83595363730287e"
+    },
+    {
+      "path": "apps/web/src/lib/projects/project-asset-read.ts",
+      "beforeSha256": "5f4a7b52cf97d359409b79de430845a1199af8665be7c1d25e26ee810aa6115f",
+      "afterSha256": "c20b6ddf849729afa323bb4722ad2699db85b71eeece6242dbe52863bd1d446c"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+      "beforeSha256": "ff301fb5ccc83848d8981a5e4c04299a0d8c8f4488e1553076521ee5f7ebd235",
+      "afterSha256": "21b70cc2acdb8f8d0a8c7d5af56aecc5144511577ac837c8e18f099bd2366834"
+    },
+    {
+      "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+      "beforeSha256": "db6677958e7c3405e31eaa2fab52ceb198118f6a768664dd86c71afd100f47ea",
+      "afterSha256": "833ae2ac64b8c0623be240ca91c4aca77273a454c374ae6708a077d7ba640a10"
+    },
+    {
+      "path": "tests/e2e/cleanup-image-loading.spec.ts",
+      "beforeSha256": "ea4aa088e6d34a1c846766c845779aa102a35311a8325cbdda1e352114496caf",
+      "afterSha256": "395ebe3e82d6622cc647f7c97eb30499c6cf9c527dc0ff6febe8f97b4391aa04"
+    }
+  ]
+}
