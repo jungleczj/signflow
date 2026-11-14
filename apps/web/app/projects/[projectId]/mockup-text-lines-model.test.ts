@@ -4,6 +4,8 @@ import {
   createTextLine,
   moveTextLine,
   readTextLines,
+  TEXT_DISPLAY_FONT_FAMILIES,
+  TEXT_FONT_FAMILIES,
   textLinesStorageKey,
   type TextLine,
 } from "./mockup-text-lines-model";
@@ -29,6 +31,27 @@ function storageWith(value: unknown): Pick<Storage, "getItem"> {
 }
 
 describe("Mockup text line drafts", () => {
+  it("offers the five bundled display fonts and restores their exact names", () => {
+    const displayFonts = [
+      "Anton",
+      "Bebas Neue",
+      "Lobster",
+      "Pacifico",
+      "Alfa Slab One",
+    ];
+    expect(TEXT_DISPLAY_FONT_FAMILIES).toEqual(displayFonts);
+    expect(TEXT_FONT_FAMILIES).toEqual([
+      "Inter",
+      "Arial",
+      "Georgia",
+      ...displayFonts,
+    ]);
+    for (const fontFamily of displayFonts) {
+      const saved = { ...storedLine, fontFamily, fontWeight: 400 };
+      expect(readTextLines(storageWith([saved]), "draft-key")).toEqual([saved]);
+    }
+  });
+
   it("starts a new line without an assumed sign type or fabrication change", () => {
     expect(createTextLine("new-line")).toEqual({
       id: "new-line",

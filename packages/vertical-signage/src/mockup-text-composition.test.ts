@@ -331,3 +331,13 @@ describe("validateMockupTextLineInput", () => {
     ).toThrow("MOCKUP_TEXT_COMPOSITION_ROTATION_UNSUPPORTED");
   });
 });
+
+it.each(["Anton", "Bebas Neue", "Lobster", "Pacifico", "Alfa Slab One"])(
+  "accepts bundled display font %s in the public text contract",
+  (fontFamily) => {
+    expect(
+      validateMockupTextLineInput({ ...line, fontFamily, fontWeight: 400 })
+        .fontFamily,
+    ).toBe(fontFamily);
+  },
+);

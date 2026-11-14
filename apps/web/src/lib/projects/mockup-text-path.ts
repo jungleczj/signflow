@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { create } from "fontkit";
 import type { MockupTextLineInput } from "@signflow/vertical-signage";
+import displayFonts from "../../../public/fonts/display-fonts.json";
 
 const FONT_SIZE = 100;
 const MAX_PIXELS = 4096;
@@ -12,7 +13,20 @@ const FONT_HASHES = new Map<number, string>([
   [600, "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7"],
   [700, "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c"],
 ]);
-const fontBytes = new Map<number, Promise<Uint8Array>>();
+const FONT_FILES = new Map<string, Readonly<{ file: string; sha256: string }>>([
+  ...Array.from(
+    FONT_HASHES,
+    ([weight, sha256]) =>
+      [
+        `Inter:${weight}`,
+        { file: `inter/inter-${weight}.ttf`, sha256 },
+      ] as const,
+  ),
+  ...displayFonts.fonts.map(
+    (font) => [`${font.family}:${font.weight}`, font] as const,
+  ),
+]);
+const fontBytes = new Map<string, Promise<Uint8Array>>();
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
 const RTL_CHARACTERS =
   /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1eeff}]/u;
@@ -25,37 +39,43 @@ function hash(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-async function loadFontBytes(weight: number): Promise<Uint8Array> {
+async function loadFontBytes(
+  family: string,
+  weight: number,
+): Promise<Uint8Array> {
+  const key = `${family}:${weight}`;
+  const file = FONT_FILES.get(key);
+  if (!file) return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
   const read = async () => {
     // Both supported launch directories resolve to the same allowlisted files.
     // Neither the family nor an arbitrary request path reaches the filesystem.
     for (const directory of [
-      resolve(process.cwd(), "public/fonts/inter"),
-      resolve(process.cwd(), "apps/web/public/fonts/inter"),
+      resolve(process.cwd(), "public/fonts"),
+      resolve(process.cwd(), "apps/web/public/fonts"),
     ]) {
       let bytes: Uint8Array;
       try {
-        bytes = await readFile(resolve(directory, `inter-${weight}.ttf`));
+        bytes = await readFile(resolve(directory, file.file));
       } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
         if (code === "ENOENT" || code === "ENOTDIR") continue;
         return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
       }
-      if (hash(bytes) !== FONT_HASHES.get(weight)) {
+      if (hash(bytes) !== file.sha256) {
         return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
       }
       return bytes;
     }
     return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
   };
-  const existing = fontBytes.get(weight);
+  const existing = fontBytes.get(key);
   if (existing) return existing;
   const pending = read();
-  fontBytes.set(weight, pending);
+  fontBytes.set(key, pending);
   try {
     return await pending;
   } catch (error) {
-    fontBytes.delete(weight);
+    fontBytes.delete(key);
     throw error;
   }
 }
@@ -82,7 +102,7 @@ function validateInput(line: MockupTextLineInput): void {
   ) {
     return fail("MOCKUP_TEXT_INPUT_INVALID");
   }
-  if (line.fontFamily !== "Inter" || !FONT_HASHES.has(line.fontWeight)) {
+  if (!FONT_FILES.has(`${line.fontFamily}:${line.fontWeight}`)) {
     return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
   }
   if (/[\p{Cc}\p{Cf}]/u.test(line.text)) {
@@ -102,7 +122,7 @@ export async function renderMockupTextPath(line: MockupTextLineInput): Promise<{
   pathHash: string;
 }> {
   validateInput(line);
-  const bytes = await loadFontBytes(line.fontWeight);
+  const bytes = await loadFontBytes(line.fontFamily, line.fontWeight);
   // Keep Glyph caches local to this run: Fontkit 2 caches each glyph's first
   // codePoints, which must not become another request's cluster metadata.
   const font = create(bytes);
@@ -149,7 +169,7 @@ export async function renderMockupTextPath(line: MockupTextLineInput): Promise<{
     ) {
       return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
     }
-    // In the supported Inter LTR runs, an advancing base starts a grapheme;
+    // In the supported LTR runs, an advancing base starts a grapheme;
     // its zero-advance marks keep that base's exact shaped offsets. The count
     // check below rejects any run that cannot prove this tracking contract.
     if (position.xAdvance > 0) cluster += 1;

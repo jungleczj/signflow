@@ -527,11 +527,255 @@ test("text generation: review candidates display and reload their text without t
   await page
     .getByRole("button", { name: "Delete line 1", exact: true })
     .click();
-  await expect(after).not.toHaveAttribute("src", new RegExp("d{64}"));
+  await expect(after).toHaveAttribute("src", new RegExp("d{64}"));
   await generate(page).click();
   await expect.poll(() => fixture.commands.length).toBe(2);
   expect(fixture.commands[1]!.spec.composition).toBeUndefined();
   expect(fixture.commands[1]!.artworkVersionId).toBe("13");
   expect(fixture.uploads).toHaveLength(1);
+  expect(fixture.errors).toEqual([]);
+});
+
+test("card generation: one text row submits only itself despite another unfinished row and Logo", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await addLine(page, "OAK");
+  await page.getByRole("button", { name: "+ Add Line", exact: true }).click();
+  await textInput(page, 2).fill("UNFINISHED");
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  const composition = fixture.commands[0]!.spec.composition!;
+  expect(composition.textLines.map((line) => line.text)).toEqual(["OAK"]);
+  expect(composition.artworkElements).toEqual([]);
+  expect(composition.textLines[0]!.placement.centerX).toBeCloseTo(0.5);
+  await expect(textInput(page, 2)).toHaveValue("UNFINISHED");
+  expect(fixture.errors).toEqual([]);
+});
+
+test("card generation: artwork bypasses unrelated unfinished text", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await page.getByRole("button", { name: "+ Add Line", exact: true }).click();
+  await textInput(page).fill("UNFINISHED");
+  await page
+    .getByRole("button", { name: "Generate mockup for artwork 1", exact: true })
+    .click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  expect(fixture.commands[0]!.artworkVersionId).toBe("13");
+  expect(fixture.commands[0]!.placement.centerX).toBeCloseTo(0.25);
+  expect(fixture.commands[0]!.placement.widthRatio).toBeCloseTo(0.31);
+  expect(fixture.commands[0]!.spec.composition).toBeUndefined();
+  expect(fixture.preparationBodies).toEqual([]);
+  expect(fixture.uploads).toEqual([]);
+  await expect(textInput(page)).toHaveValue("UNFINISHED");
+  expect(fixture.errors).toEqual([]);
+});
+
+test("card generation: a pure text row uses real preparation, SVG upload and generation handlers", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page, false, false);
+  await page.getByRole("button", { name: "+ Add Text", exact: true }).click();
+  const button = page.getByRole("button", {
+    name: "Generate mockup for line 1",
+    exact: true,
+  });
+  await expect(button).toBeDisabled();
+  await textInput(page).fill("OAK & PINE");
+  await page
+    .getByRole("combobox", { name: "Line 1 sign type", exact: true })
+    .selectOption("Channel Letters");
+  await button.click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  expect(fixture.writes).toEqual(["upload", "generate"]);
+  const composition = fixture.commands[0]!.spec.composition!;
+  expect(composition.textLines.map((line) => line.text)).toEqual([
+    "OAK & PINE",
+  ]);
+  expect(composition.artworkElements).toEqual([]);
+  expect(fixture.assets.get(composition.artworkHash)).toContain("<path");
+  expect(fixture.errors).toEqual([]);
+});
+
+test("saved 3D result stays visible when a text draft is added, changed and restored after reload", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page, true);
+  const after = page.getByAltText("After cleanup", { exact: true });
+  const savedHash = new RegExp("d".repeat(64));
+  await expect(after).toHaveAttribute("src", savedHash);
+  await addLine(page, "UNGENERATED DRAFT");
+  await expect(after).toHaveAttribute("src", savedHash);
+  await textInput(page).fill("CHANGED DRAFT");
+  await expect(after).toHaveAttribute("src", savedHash);
+  await page.reload();
+  await expect(textInput(page)).toHaveValue("CHANGED DRAFT");
+  await expect(after).toHaveAttribute("src", savedHash);
+  await page.locator("[data-photo-frame]").hover();
+  await page
+    .getByRole("button", { name: "Open enlarged photo", exact: true })
+    .click();
+  await expect(
+    page.getByAltText("After image, day view", { exact: true }),
+  ).toHaveAttribute("src", savedHash);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.errors).toEqual([]);
+});
+
+for (const family of [
+  "Anton",
+  "Bebas Neue",
+  "Lobster",
+  "Pacifico",
+  "Alfa Slab One",
+]) {
+  test(`display font ${family}: real browser font, exact paths and single-row generation`, async ({
+    page,
+  }) => {
+    const fixture = await generationFixture(page, false, false);
+    await addLine(page, "Oak & Pine");
+    await page
+      .getByRole("button", { name: "Line 1 font weight 700", exact: true })
+      .click();
+    await page
+      .getByRole("combobox", { name: "Line 1 font", exact: true })
+      .selectOption(family);
+    await expect(
+      page.getByRole("button", { name: "Line 1 font weight 400", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: "Line 1 font weight 700", exact: true }),
+    ).toBeDisabled();
+    await expect
+      .poll(() =>
+        page.evaluate(async (family) => {
+          await document.fonts.load(`400 100px "${family}"`, "Oak & Pine");
+          return [...document.fonts].some(
+            (font) =>
+              font.family.replaceAll('"', "") === family &&
+              font.status === "loaded",
+          );
+        }, family),
+      )
+      .toBe(true);
+    await page
+      .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+      .click();
+    await expect.poll(() => fixture.commands.length).toBe(1);
+    const line = fixture.commands[0]!.spec.composition!.textLines[0]!;
+    expect(line.fontFamily).toBe(family);
+    expect(line.fontWeight).toBe(400);
+    expect(line.pathHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(fixture.writes).toEqual(["upload", "generate"]);
+    await page.reload();
+    await expect(
+      page.getByRole("combobox", { name: "Line 1 font", exact: true }),
+    ).toHaveValue(family);
+    expect(fixture.errors).toEqual([]);
+  });
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+  [768, 1024],
+  [390, 844],
+  [360, 800],
+]) {
+  test(`card buttons viewport ${width}x${height}: layout, focus and reduced motion`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const fixture = await generationFixture(page);
+    await addLine(page, "OAK & PINE");
+    const artwork = page.getByRole("button", {
+      name: "Generate mockup for artwork 1",
+      exact: true,
+    });
+    const text = page.getByRole("button", {
+      name: "Generate mockup for line 1",
+      exact: true,
+    });
+    for (const button of [artwork, text]) {
+      await expect(button).toBeEnabled();
+      await button.focus();
+      await expect(button).toBeFocused();
+      const bounds = await button.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+    await text.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => fixture.commands.length).toBe(1);
+    expect(fixture.commands[0]!.spec.composition!.textLines[0]!.text).toBe(
+      "OAK & PINE",
+    );
+    expect(fixture.commands[0]!.spec.composition!.artworkElements).toEqual([]);
+    expect(fixture.errors).toEqual([]);
+    const folder =
+      ".scratch/mockup-editor/evaluation/card-generation-2026-11-13";
+    await mkdir(folder, { recursive: true });
+    await page
+      .locator('section[aria-label="Composition"]')
+      .screenshot({ path: `${folder}/composition-${width}x${height}.png` });
+  });
+}
+
+test("single text generation failure keeps the other row's 2D preview and draft", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page, false, false);
+  await addLine(page, "OAK");
+  await addLine(page, "PINE", 2);
+  const row2 = await page
+    .getByRole("article", { name: "Line 2", exact: true })
+    .getAttribute("data-line-id");
+  const preview = page.locator(`[data-artwork-id="text-line:${row2}"]`);
+  await expect(preview).toBeVisible();
+  fixture.failNextStart();
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Mockup could not be started" }),
+  ).toBeVisible();
+  await expect(textInput(page, 2)).toHaveValue("PINE");
+  await expect(preview).toBeVisible();
+  expect(fixture.uploads).toHaveLength(1);
+  expect(fixture.errors).toEqual([]);
+});
+
+test("text card generation does not overwrite the Artwork fabrication settings", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await addLine(page, "OAK");
+  await page
+    .getByRole("combobox", { name: "Line 1 lighting", exact: true })
+    .selectOption("Non-illuminated");
+  await page
+    .getByRole("combobox", { name: "Line 1 material", exact: true })
+    .selectOption("Aluminum");
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  await expect(generate(page)).toBeEnabled();
+  await page
+    .getByRole("button", { name: "Generate mockup for artwork 1", exact: true })
+    .click();
+  await expect.poll(() => fixture.commands.length).toBe(2);
+  expect(fixture.commands[1]!.spec.lighting).toBe("Halo");
+  expect(fixture.commands[1]!.spec.material).toBe("Acrylic");
+  expect(fixture.commands[1]!.artworkVersionId).toBe("13");
   expect(fixture.errors).toEqual([]);
 });

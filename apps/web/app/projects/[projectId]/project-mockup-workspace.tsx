@@ -4,6 +4,7 @@ import { subscribeProjectArtifactChanges } from "../../../src/lib/projects/proje
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -356,7 +357,6 @@ export function ProjectMockupWorkspace(props: Props) {
           error={error ?? props.workflowError}
           execute={execute}
           onDraftAction={props.onDraftAction}
-          onStageChange={props.onStageChange}
         />
       ) : (
         <MockupAssets
@@ -383,7 +383,6 @@ function SurveyAssets({
   error,
   execute,
   onDraftAction,
-  onStageChange,
 }: Readonly<{
   projectId: string;
   sign: MockupSign;
@@ -393,8 +392,8 @@ function SurveyAssets({
   error: string | null;
   execute: <T>(operation: () => Promise<T>) => Promise<T | null>;
   onDraftAction: (action: ProjectDraftAction) => void;
-  onStageChange: (stage: ProjectStageKey) => void;
 }>) {
+  const router = useRouter();
   const [photoId, setPhotoId] = useState(
     sign.photos.some((photo) => photo.id === initialPhotoId)
       ? initialPhotoId!
@@ -625,7 +624,11 @@ function SurveyAssets({
                 className="button primary"
                 type="button"
                 disabled={!photo}
-                onClick={() => onStageChange("mockups")}
+                onClick={() =>
+                  router.push(
+                    `/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(sign.id)}`,
+                  )
+                }
               >
                 Use in Mockups
               </button>
@@ -661,6 +664,7 @@ function MockupAssets({
   onProjectRefresh: () => void;
   currentSurveyEvidence?: CurrentMockupEvidence;
 }>) {
+  const router = useRouter();
   const photo = sign.photos[0] ?? null;
   const artworks = sign.artworks.filter(
     (item) => item.photoVersionId == null || item.photoVersionId === photo?.id,
@@ -1057,9 +1061,11 @@ function MockupAssets({
               )
             : Promise.resolve(null)
         }
-        // Keep the converted reference CTA interactive without invoking the
-        // existing CREATE_CONCEPT/render pipeline.
-        onGenerate={() => undefined}
+        onGenerate={() =>
+          router.push(
+            `/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(sign.id)}`,
+          )
+        }
       />
     </>
   );

@@ -12,6 +12,7 @@ import {
   moveTextLine,
   readTextLines,
   TEXT_FONT_FAMILIES,
+  TEXT_DISPLAY_FONT_FAMILIES,
   TEXT_FONT_WEIGHTS,
   type TextLine,
 } from "./mockup-text-lines-model";
@@ -28,6 +29,8 @@ type LineCardProps = Readonly<{
   count: number;
   signTypes: readonly string[];
   disabled: boolean;
+  onGenerateLine?: (lineId: string) => void;
+  generatingLineId?: string | null;
   onChange: (patch: Partial<TextLine>) => void;
   onDelete: () => void;
   onMove: (index: number) => void;
@@ -41,6 +44,8 @@ export function MockupTextLineCard({
   count,
   signTypes,
   disabled,
+  onGenerateLine,
+  generatingLineId,
   onChange,
   onDelete,
   onMove,
@@ -119,6 +124,21 @@ export function MockupTextLineCard({
             <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7" />
           </svg>
         </button>
+        <button
+          type="button"
+          className={styles.generate}
+          aria-label={`Generate mockup for line ${index + 1}`}
+          aria-busy={generatingLineId === line.id}
+          disabled={
+            disabled ||
+            Boolean(generatingLineId) ||
+            !line.text.trim() ||
+            !onGenerateLine
+          }
+          onClick={() => onGenerateLine?.(line.id)}
+        >
+          Generate Mockup
+        </button>
       </div>
       <input
         className={styles.textInput}
@@ -142,7 +162,16 @@ export function MockupTextLineCard({
             aria-label={`${name} font`}
             value={line.fontFamily}
             disabled={disabled}
-            onChange={(event) => onChange({ fontFamily: event.target.value })}
+            onChange={(event) => {
+              const fontFamily = event.target.value;
+              const displayFont = TEXT_DISPLAY_FONT_FAMILIES.some(
+                (font) => font === fontFamily,
+              );
+              onChange({
+                fontFamily,
+                ...(displayFont ? { fontWeight: 400 } : {}),
+              });
+            }}
           >
             {TEXT_FONT_FAMILIES.map((font) => (
               <option key={font}>{font}</option>
@@ -159,7 +188,13 @@ export function MockupTextLineCard({
                 key={value}
                 aria-label={`${name} font weight ${value}`}
                 aria-pressed={line.fontWeight === value}
-                disabled={disabled}
+                disabled={
+                  disabled ||
+                  (value !== 400 &&
+                    TEXT_DISPLAY_FONT_FAMILIES.some(
+                      (font) => font === line.fontFamily,
+                    ))
+                }
                 onClick={() => onChange({ fontWeight: value })}
               >
                 {label}
@@ -273,6 +308,8 @@ export function MockupTextLinesEditor({
   storageKey,
   signTypes,
   disabled = false,
+  onGenerateLine,
+  generatingLineId,
   editorRef,
   onChange,
   savedSnapshot,
@@ -280,6 +317,8 @@ export function MockupTextLinesEditor({
   storageKey: string;
   signTypes: readonly string[];
   disabled?: boolean;
+  onGenerateLine?: (lineId: string) => void;
+  generatingLineId?: string | null;
   editorRef?: Ref<TextLinesEditorHandle>;
   onChange?: (lines: readonly TextLine[]) => void;
   savedSnapshot?: Readonly<{
@@ -391,6 +430,8 @@ export function MockupTextLinesEditor({
               count={lines.length}
               signTypes={signTypes}
               disabled={disabled}
+              onGenerateLine={onGenerateLine}
+              generatingLineId={generatingLineId}
               onChange={(patch) => {
                 edited.current = true;
                 setLines((current) =>

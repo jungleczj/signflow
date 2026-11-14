@@ -255,6 +255,8 @@
 
 .artworkActions {
   gap: 7px;
+  margin-left: auto;
+  justify-content: flex-end;
 }
 
 .artworkActions button:disabled,

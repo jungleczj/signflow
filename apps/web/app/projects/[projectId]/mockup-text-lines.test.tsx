@@ -6,6 +6,83 @@ import { createTextLine } from "./mockup-text-lines-model";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
+type ButtonProps = {
+  "aria-label"?: string;
+  "aria-busy"?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  children?: React.ReactNode;
+};
+
+function findButton(
+  node: React.ReactNode,
+  label: string,
+): React.ReactElement<ButtonProps> | undefined {
+  if (!React.isValidElement<ButtonProps>(node)) return;
+  if (node.type === "button" && node.props["aria-label"] === label) return node;
+  for (const child of React.Children.toArray(node.props.children)) {
+    const button = findButton(child, label);
+    if (button) return button;
+  }
+}
+
+function generateButton(
+  props: Partial<React.ComponentProps<typeof MockupTextLineCard>> = {},
+) {
+  const card = MockupTextLineCard({
+    line: { ...createTextLine("second"), text: "My sign" },
+    index: 1,
+    count: 2,
+    signTypes: ["Channel Letters"],
+    disabled: false,
+    onChange: () => {},
+    onDelete: () => {},
+    onMove: () => {},
+    onDragLine: () => {},
+    onDropLine: () => {},
+    onGenerateLine: () => {},
+    ...props,
+  });
+  const button = findButton(card, "Generate mockup for line 2");
+  expect(button).toBeDefined();
+  return button!;
+}
+
+it("generates only the text line whose card button was clicked", () => {
+  const generated: string[] = [];
+  const button = generateButton({
+    onGenerateLine: (lineId) => generated.push(lineId),
+  });
+
+  expect(button.props.children).toBe("Generate Mockup");
+  expect(button.props.disabled).toBe(false);
+  button.props.onClick?.();
+  expect(generated).toEqual(["second"]);
+});
+
+it("disables line generation for blank text, disabled editing, or no handler", () => {
+  for (const text of ["", "  \n\t"]) {
+    expect(
+      generateButton({ line: { ...createTextLine("second"), text } }).props
+        .disabled,
+    ).toBe(true);
+  }
+  expect(generateButton({ disabled: true }).props.disabled).toBe(true);
+  expect(generateButton({ onGenerateLine: undefined }).props.disabled).toBe(
+    true,
+  );
+});
+
+it("marks the generating card busy and disables generation on every card", () => {
+  const current = generateButton({ generatingLineId: "second" });
+  expect(current.props["aria-busy"]).toBe(true);
+  expect(current.props.disabled).toBe(true);
+
+  const other = generateButton({ generatingLineId: "first" });
+  expect(other.props["aria-busy"]).toBe(false);
+  expect(other.props.disabled).toBe(true);
+});
+
 it("shows all three fabrication choices immediately after adding a line", () => {
   const html = renderToStaticMarkup(
     <MockupTextLineCard

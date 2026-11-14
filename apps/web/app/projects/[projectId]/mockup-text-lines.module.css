@@ -28,7 +28,8 @@
   font-size: 12px;
 }
 .header button,
-.weights button {
+.weights button,
+.generate {
   min-height: 30px;
   padding: 4px 10px;
   border: 1px solid var(--border);
@@ -36,6 +37,9 @@
   background: var(--surface);
   color: var(--text-secondary);
   cursor: pointer;
+}
+.generate {
+  white-space: nowrap;
 }
 .card {
   min-width: 0;
@@ -259,6 +263,9 @@
   .topRow {
     gap: 6px;
     padding: 10px;
+  }
+  .generate {
+    margin-left: auto;
   }
   .signType {
     flex: 1 1 100%;

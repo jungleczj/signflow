@@ -9,7 +9,15 @@ export type MockupTextLineInput = Readonly<{
   id: string;
   text: string;
   signType: MockupSignType;
-  fontFamily: "Inter" | "Arial" | "Georgia";
+  fontFamily:
+    | "Inter"
+    | "Arial"
+    | "Georgia"
+    | "Anton"
+    | "Bebas Neue"
+    | "Lobster"
+    | "Pacifico"
+    | "Alfa Slab One";
   fontWeight: 300 | 400 | 500 | 600 | 700 | 800 | 900;
   outline: number;
   spacing: number;
@@ -74,7 +82,16 @@ const FLAT_TYPES = new Set<string>([
   "Wall Mural (Beta)",
   "Banner (Beta)",
 ]);
-const FAMILIES = new Set(["Inter", "Arial", "Georgia"]);
+const FAMILIES = new Set([
+  "Inter",
+  "Arial",
+  "Georgia",
+  "Anton",
+  "Bebas Neue",
+  "Lobster",
+  "Pacifico",
+  "Alfa Slab One",
+]);
 const WEIGHTS = new Set([300, 400, 500, 600, 700, 800, 900]);
 const MATERIALS = new Set(["Acrylic", "Polycarbonate", "Aluminum"]);
 const MOUNTS = new Set(["Flush Mount", "Raceway Mount", "Backer Mount"]);

@@ -1,9 +1,12 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import type { MockupTextLineInput } from "@signflow/vertical-signage";
 
 import { renderMockupTextPath } from "./mockup-text-path";
+import { prepareMockupTextComposition } from "./mockup-text-prepare";
 
 function line(patch: Partial<MockupTextLineInput> = {}): MockupTextLineInput {
   return {
@@ -38,6 +41,71 @@ async function raster(svg: string) {
 }
 
 describe("deterministic Mockup text paths", () => {
+  const displayFonts = [
+    ["Anton", "anton/Anton-Regular.ttf"],
+    ["Bebas Neue", "bebas-neue/BebasNeue-Regular.ttf"],
+    ["Lobster", "lobster/Lobster-Regular.ttf"],
+    ["Pacifico", "pacifico/Pacifico-Regular.ttf"],
+    ["Alfa Slab One", "alfa-slab-one/AlfaSlabOne-Regular.ttf"],
+  ] as const;
+
+  it.each(displayFonts)(
+    "publishes the real bundled %s Regular outlines with its exact font hash",
+    async (fontFamily, file) => {
+      const input = line({ fontFamily, text: "AV Signs jg", outline: 2 });
+      const result = await renderMockupTextPath(input);
+      const bytes = await readFile(resolve("public/fonts", file));
+      expect(result.fontHash).toBe(
+        createHash("sha256").update(bytes).digest("hex"),
+      );
+      expect(result.svg).toContain("<path ");
+      expect(result.svg).not.toMatch(/<(?:text|font|image)\b|(?:href|style)=/i);
+      const { data, info } = await raster(result.svg);
+      expect(info.width).toBe(result.widthPixels);
+      expect(info.height).toBe(result.heightPixels);
+      expect(data.some((value, index) => index % 4 === 3 && value > 0)).toBe(
+        true,
+      );
+      expect(await renderMockupTextPath(input)).toEqual(result);
+      const tracked = await renderMockupTextPath({ ...input, spacing: 0.1 });
+      expect(tracked.widthPixels).toBeGreaterThan(result.widthPixels);
+      expect(tracked.fontHash).toBe(result.fontHash);
+    },
+  );
+
+  it.each(displayFonts)(
+    "never synthesizes an unbundled weight for %s",
+    async (fontFamily) => {
+      for (const fontWeight of [300, 500, 600, 700, 800, 900] as const) {
+        await expect(
+          renderMockupTextPath(line({ fontFamily, fontWeight })),
+        ).rejects.toThrow("MOCKUP_TEXT_FONT_UNAVAILABLE");
+      }
+    },
+  );
+
+  it.each(displayFonts)(
+    "prepares %s as consumable path artwork with the selected family frozen",
+    async (fontFamily) => {
+      const prepared = await prepareMockupTextComposition({
+        photoWidth: 1000,
+        photoHeight: 600,
+        textLines: [line({ fontFamily, text: "SIGN SHOP" })],
+        artworkElements: [],
+      });
+      expect(prepared.composition.textLines[0].fontFamily).toBe(fontFamily);
+      expect(prepared.composition.textLines[0].fontWeight).toBe(400);
+      expect(prepared.composition.textLines[0].fontHash).toMatch(
+        /^[a-f0-9]{64}$/,
+      );
+      expect(prepared.svg).toContain("<path ");
+      expect(prepared.svg).not.toContain("<text");
+      expect((await raster(prepared.svg)).info.width).toBe(
+        prepared.composition.widthPixels,
+      );
+    },
+  );
+
   it("publishes a real rasterizable path-only SVG with the chosen face color", async () => {
     const result = await renderMockupTextPath(line());
     expect(result.svg).toContain("<path ");

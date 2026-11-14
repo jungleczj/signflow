@@ -1,4 +1,4 @@
-import type { TextLine } from "./mockup-text-lines-model";
+import { TEXT_FONT_FAMILIES, type TextLine } from "./mockup-text-lines-model";
 import type { CleanupAfterArtwork } from "./mockups/new/cleanup-controls";
 
 type PreviewGlyphMetrics = Readonly<{
@@ -11,7 +11,7 @@ type PreviewGlyphMetrics = Readonly<{
 
 const PREVIEW_FONT_SIZE = 100;
 const MAX_PREVIEW_WIDTH = 4096;
-const PREVIEW_FONTS = new Set(["Inter", "Arial", "Georgia"]);
+const PREVIEW_FONTS: ReadonlySet<string> = new Set(TEXT_FONT_FAMILIES);
 
 /** Raster layout only: these pixels never represent measured or production dimensions. */
 export function textPreviewCanvasLayout(

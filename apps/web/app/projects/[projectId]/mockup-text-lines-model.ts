@@ -14,7 +14,20 @@ export type TextLine = {
   ledColor: string;
 };
 
-export const TEXT_FONT_FAMILIES = ["Inter", "Arial", "Georgia"] as const;
+export const TEXT_DISPLAY_FONT_FAMILIES = [
+  "Anton",
+  "Bebas Neue",
+  "Lobster",
+  "Pacifico",
+  "Alfa Slab One",
+] as const;
+
+export const TEXT_FONT_FAMILIES = [
+  "Inter",
+  "Arial",
+  "Georgia",
+  ...TEXT_DISPLAY_FONT_FAMILIES,
+] as const;
 
 export const TEXT_FONT_WEIGHTS = [
   { label: "Lt", value: 300 },
