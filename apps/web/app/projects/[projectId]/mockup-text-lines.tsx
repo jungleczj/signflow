@@ -105,40 +105,43 @@ export function MockupTextLineCard({
             <option key={type}>{type}</option>
           ))}
         </select>
-        <button
-          type="button"
-          className={styles.delete}
-          aria-label={`Delete line ${index + 1}`}
-          disabled={disabled}
-          onClick={onDelete}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            aria-hidden="true"
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.generate}
+            aria-label={`Generate mockup for line ${index + 1}`}
+            aria-busy={generatingLineId === line.id}
+            disabled={
+              disabled ||
+              Boolean(generatingLineId) ||
+              !line.text.trim() ||
+              !onGenerateLine
+            }
+            onClick={() => onGenerateLine?.(line.id)}
           >
-            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className={styles.generate}
-          aria-label={`Generate mockup for line ${index + 1}`}
-          aria-busy={generatingLineId === line.id}
-          disabled={
-            disabled ||
-            Boolean(generatingLineId) ||
-            !line.text.trim() ||
-            !onGenerateLine
-          }
-          onClick={() => onGenerateLine?.(line.id)}
-        >
-          Generate Mockup
-        </button>
+            Generate Mockup
+          </button>
+          <span className={styles.actionSpacer} aria-hidden="true" />
+          <button
+            type="button"
+            className={styles.delete}
+            aria-label={`Delete line ${index + 1}`}
+            disabled={disabled}
+            onClick={onDelete}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7" />
+            </svg>
+          </button>
+        </div>
       </div>
       <input
         className={styles.textInput}

@@ -1,0 +1,7 @@
+{
+  "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+  "before_sha256": "845008184023bd77830abc1f1d9aa16eda1761146152addd21ccc257b022a48d",
+  "after_sha256": "5795e4539a52512397af6e638dcc654710598d871d0f7a0343d74f3fc8bc9ded",
+  "patch_sha256": "088e02e1f2dd5903fb21bfbf19043ddc8ec5acfdeb1c52ba3e86d04056e4a687",
+  "note": "Task-only ledger append; pre-existing uncommitted ledger edits remain unstaged."
+}

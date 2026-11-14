@@ -1,0 +1,14 @@
+{
+  "owner": "photo_loading_audit: task56 text card only",
+  "head": "5f5e699b1b5e7a91f1333ef3cdcf2ecd05d2943b",
+  "files": {
+    "apps/web/app/projects/[projectId]/mockup-text-lines.tsx": {
+      "sha256": "b659c566187408b5825f0a2b083f70ee5c1174b0da6aa3d8c6b2c117244ab2e2",
+      "bytes": 14873
+    },
+    "apps/web/app/projects/[projectId]/mockup-text-lines.module.css": {
+      "sha256": "c3c1a68994047ccbfabdf85fd59ee88801c2076976170ebd4b6703400deb99a4",
+      "bytes": 5262
+    }
+  }
+}
