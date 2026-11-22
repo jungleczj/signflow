@@ -47,12 +47,10 @@ try {
         .isVisible(),
       true,
     );
-    const outline = await page
-      .locator("#sign-outline")
-      .evaluate((element) => ({
-        y: Number(element.getAttribute("y")),
-        height: Number(element.getAttribute("height")),
-      }));
+    const outline = await page.locator("#sign-outline").evaluate((element) => ({
+      y: Number(element.getAttribute("y")),
+      height: Number(element.getAttribute("height")),
+    }));
     assert.ok(
       outline.height > 30 && outline.height < 60,
       "Dashed outline must hug the sign glyphs",
