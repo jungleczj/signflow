@@ -33,6 +33,34 @@ try {
     assert.equal(await page.locator("#proposal-cards").isVisible(), false);
     await page.locator("#proposal-action").click();
     assert.equal(await page.locator("#proposal-cards").isVisible(), true);
+    assert.equal(
+      await page
+        .locator(".diagram-grid svg")
+        .getByText("Illumination: Front-lit LED", { exact: true })
+        .isVisible(),
+      true,
+    );
+    assert.equal(
+      await page
+        .locator(".diagram-grid svg")
+        .getByText("Mounting: Flush", { exact: true })
+        .isVisible(),
+      true,
+    );
+    const outline = await page
+      .locator("#sign-outline")
+      .evaluate((element) => ({
+        y: Number(element.getAttribute("y")),
+        height: Number(element.getAttribute("height")),
+      }));
+    assert.ok(
+      outline.height > 30 && outline.height < 60,
+      "Dashed outline must hug the sign glyphs",
+    );
+    assert.ok(
+      outline.y > 115 && outline.y < 150,
+      "Outline must sit on the glyphs, not the old loose box",
+    );
     const cardOrder = await page
       .locator("#proposal-cards > section")
       .evaluateAll((sections) =>

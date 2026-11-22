@@ -1373,16 +1373,26 @@
                       data-dimension-lines="front"
                     >
                       <path
+                        id="sign-width-line"
                         d="M52 68h356M52 62v12M408 62v12"
                         vector-effect="non-scaling-stroke"
                       />
                       <path
+                        id="sign-height-line"
                         d="M428 97v112M422 97h12M422 209h12"
                         vector-effect="non-scaling-stroke"
                       />
                     </g>
-                    <rect x="207" y="57" width="52" height="23" fill="white" />
+                    <rect
+                      id="sign-width-label-bg"
+                      x="207"
+                      y="57"
+                      width="52"
+                      height="23"
+                      fill="white"
+                    />
                     <text
+                      id="sign-width-label"
                       x="233"
                       y="72"
                       text-anchor="middle"
@@ -1392,6 +1402,7 @@
                       12 ft
                     </text>
                     <text
+                      id="sign-height-label"
                       x="444"
                       y="158"
                       text-anchor="middle"
@@ -1401,14 +1412,20 @@
                     >
                       4 ft
                     </text>
-                    <path
-                      d="M55 95h352M55 94v117m352-117v117"
+                    <rect
+                      id="sign-outline"
+                      x="55"
+                      y="132"
+                      width="350"
+                      height="47"
                       fill="none"
-                      stroke="#d0a06e"
-                      stroke-width="1"
-                      stroke-dasharray="3 3"
+                      stroke="#cf6456"
+                      stroke-width="1.2"
+                      stroke-dasharray="4 3"
+                      vector-effect="non-scaling-stroke"
                     />
                     <text
+                      id="sign-text"
                       x="230"
                       y="177"
                       text-anchor="middle"
@@ -1539,8 +1556,8 @@
                     <g fill="#57534e" font-size="10">
                       <text x="313" y="99">Face: Acrylic</text>
                       <text x="313" y="80">Return: Aluminum</text>
-                      <text x="313" y="153">Front-lit LED</text>
-                      <text x="313" y="196">Flush mount</text>
+                      <text x="313" y="153">Illumination: Front-lit LED</text>
+                      <text x="313" y="196">Mounting: Flush</text>
                     </g>
                     <text
                       x="421"
@@ -1784,6 +1801,49 @@
         dialog = document.querySelector("#pricing-dialog"),
         calculate = document.querySelector("#calculate"),
         range = document.querySelector("#range-toggle");
+      document.fonts.ready.then(() => {
+        const context = document.createElement("canvas").getContext("2d");
+        context.font = "600 58px Inter";
+        context.textAlign = "center";
+        context.letterSpacing = "1px";
+        const metrics = context.measureText("SIGNFLOW");
+        const scaleX = 350 / metrics.width;
+        const x = 230 - metrics.actualBoundingBoxLeft * scaleX - 1;
+        const y = 177 - metrics.actualBoundingBoxAscent - 1;
+        const width =
+          (metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight) *
+            scaleX +
+          2;
+        const height =
+          metrics.actualBoundingBoxAscent +
+          metrics.actualBoundingBoxDescent +
+          2;
+        const set = (id, attributes) => {
+          const element = document.querySelector(id);
+          for (const [name, value] of Object.entries(attributes))
+            element.setAttribute(name, String(value));
+        };
+        set("#sign-outline", { x, y, width, height });
+        const right = x + width,
+          bottom = y + height,
+          lineY = y - 24,
+          lineX = right + 22;
+        set("#sign-width-line", {
+          d: `M${x} ${lineY}h${width}M${x} ${lineY - 5}v10M${right} ${lineY - 5}v10`,
+        });
+        set("#sign-height-line", {
+          d: `M${lineX} ${y}v${height}M${lineX - 5} ${y}h10M${lineX - 5} ${bottom}h10`,
+        });
+        set("#sign-width-label-bg", { x: x + width / 2 - 26, y: lineY - 11 });
+        set("#sign-width-label", { x: x + width / 2, y: lineY + 4 });
+        const labelX = lineX + 16,
+          labelY = y + height / 2;
+        set("#sign-height-label", {
+          x: labelX,
+          y: labelY,
+          transform: `rotate(90 ${labelX} ${labelY})`,
+        });
+      });
       scenario.addEventListener("change", () => {
         proposalLabel.textContent =
           scenario.value === "existing" ? "Edit Proposal" : "Build Proposal";

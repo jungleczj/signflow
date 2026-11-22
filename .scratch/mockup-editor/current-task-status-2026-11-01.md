@@ -248,3 +248,8 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 
 
 - **2026-11-22 任务 1 本地版本**：`ac3ac50`，仅提交本轮价格UI/测试/证据和本轮任务1记录；既有未提交工作未混入，未push。任务1继续IN_REVIEW，真实保存与集成差异验收待关闭。
+
+## 2026-11-22 任务 2 第二轮反馈验证（追加）
+
+- Owner Codex / IN_REVIEW。剖面明确 `Illumination: Front-lit LED` / `Mounting: Flush`；正视图四边红色虚线紧贴真实字体墨迹边界，宽高线和端点同步，不再保留宽松旧框。更新长页和局部 `dimension-lines.png` 已逐图检查。
+- 红测准确复现旧标签缺失；修改后 `node .scratch/proposal-builder-preview/verify.mjs` 退出0、5/5，新增明确标签及贴框高度断言；零溢出/console、两场景、弹层/range/键盘/焦点/Reduced Motion继续通过。正式Proposal未改，仍待负责人认可。

@@ -26,3 +26,7 @@ Task status is maintained only in [the unique task ledger](../mockup-editor/curr
 - Initial browser launch was rejected by macOS sandbox with MachPort permission failure. The local-only browser check then ran with approved elevated execution; no business data/API was used.
 - Independent review confirmed card ordering, Build/Edit semantics, price sheet, VISUAL_ONLY and unverified code placeholders.
 - `pnpm exec prettier --check .scratch/proposal-builder-preview/index.html .scratch/proposal-builder-preview/README.md .scratch/proposal-builder-preview/verify.mjs` and scoped `git diff --check` are required before local commit.
+
+### Second dimension feedback
+
+The section callouts now explicitly read `Illumination: Front-lit LED` and `Mounting: Flush`. The front-view dashed red rectangle hugs the actual sign glyph bounds after `document.fonts.ready`, using Canvas ink metrics; width/height lines and their endpoint ticks follow those bounds. The full four-sided outline replaces the earlier loose three-sided guide. Five-viewpoint verification includes exact callout text and tight glyph-height bounds; final run exited 0, 5/5. No production Proposal file was changed.
