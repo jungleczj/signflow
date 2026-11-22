@@ -1,0 +1,1845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SignFlow · Proposal UI preview</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url("../../apps/web/public/fonts/inter/inter-400.ttf");
+      }
+      @font-face {
+        font-family: Inter;
+        src: url("../../apps/web/public/fonts/inter/inter-600.ttf");
+        font-weight: 600;
+      }
+      :root {
+        --canvas: #f5f5f4;
+        --sidebar: #edeceb;
+        --surface: #fff;
+        --subtle: #fafaf9;
+        --selected: #dfddd9;
+        --text: #0a0a0a;
+        --secondary: #6b6864;
+        --border: #d6d3d1;
+        --border-subtle: #e7e5e4;
+        --focus: #6d5ce7;
+        --success: #16845b;
+        --signal: #e8752b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          14px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      button,
+      select {
+        font: inherit;
+      }
+      button,
+      a,
+      select {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 4px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      svg {
+        display: block;
+      }
+      .icon {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 256px;
+        background: var(--sidebar);
+        border-right: 1px solid var(--border-subtle);
+        padding: 25px 18px;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        z-index: 10;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -1.4px;
+      }
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+      .workspace {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 30px 0 20px;
+        padding: 14px 5px;
+        border-bottom: 1px solid var(--border);
+      }
+      .avatar {
+        background: #fff;
+        border: 1px solid var(--border-subtle);
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .workspace small {
+        display: block;
+        color: var(--secondary);
+        font-size: 11px;
+      }
+      .sidebar nav a,
+      .utilities a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        margin: 2px 0;
+        color: #57534e;
+      }
+      .sidebar nav a.active {
+        background: var(--selected);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .utilities {
+        margin-top: auto;
+        padding-top: 28px;
+      }
+      .user {
+        border-top: 1px solid var(--border);
+        margin-top: 15px;
+        padding: 18px 7px 0;
+        display: flex;
+        gap: 10px;
+      }
+      .user .avatar {
+        background: #292524;
+        color: white;
+      }
+      .user small {
+        display: block;
+        color: var(--secondary);
+        font-size: 11px;
+      }
+      .column {
+        margin-left: 256px;
+        min-width: 0;
+      }
+      .topbar {
+        height: 48px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        background: var(--surface);
+        font-size: 12px;
+        color: var(--secondary);
+      }
+      .topbar strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .preview {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 30px;
+        background: #ebe9e5;
+        color: #57534e;
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+      }
+      .preview strong {
+        color: #292524;
+      }
+      .preview label {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .preview select {
+        max-width: 100%;
+        border: 1px solid var(--border);
+        background: #fff;
+        border-radius: 5px;
+        padding: 5px 8px;
+        font-size: 11px;
+        color: #292524;
+      }
+      main {
+        max-width: 1580px;
+        margin: auto;
+        padding: 26px 32px 56px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 25px;
+        line-height: 1.3;
+        letter-spacing: -0.65px;
+        font-weight: 600;
+      }
+      .heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 23px;
+      }
+      .heading p {
+        color: var(--secondary);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .tag {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 4px 7px;
+        color: var(--secondary);
+        white-space: nowrap;
+      }
+      .rendering {
+        background: #e8e6e2;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+      .rendering svg {
+        width: 100%;
+        height: 320px;
+      }
+      .rendering .overlay {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        display: flex;
+        gap: 4px;
+        padding: 3px;
+        background: #ffffffd9;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .overlay span {
+        padding: 3px 12px;
+        font-size: 11px;
+        border-radius: 3px;
+      }
+      .overlay .selected {
+        background: #171717;
+        color: white;
+      }
+      .rendering-note {
+        position: absolute;
+        right: 14px;
+        bottom: 12px;
+        color: #57534e;
+        font-size: 10px;
+        background: #ffffffd9;
+        border-radius: 4px;
+        padding: 3px 7px;
+      }
+      .thumbnails {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 17px 0 20px;
+      }
+      .eyebrow {
+        color: var(--secondary);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+      }
+      .thumb {
+        width: 64px;
+        height: 39px;
+        background: #e4e1dc;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+        font-size: 8px;
+        font-weight: 600;
+        overflow: hidden;
+        color: #57534e;
+      }
+      .thumb.chosen {
+        outline: 2px solid #292524;
+        outline-offset: 2px;
+        background: #f6f4ee;
+      }
+      .thumb-divider {
+        height: 30px;
+        border-left: 1px solid var(--border);
+        margin: 0 8px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-bottom: 17px;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 36px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--text);
+        padding: 7px 13px;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .button.primary {
+        background: #171717;
+        color: #fff;
+        border-color: #171717;
+      }
+      .button.success {
+        background: var(--success);
+        border-color: var(--success);
+        color: #fff;
+      }
+      .button.ghost {
+        border-color: transparent;
+        background: transparent;
+      }
+      .button.danger {
+        color: #c83c3c;
+      }
+      .button .icon {
+        width: 15px;
+        height: 15px;
+      }
+      .disclaimer {
+        color: var(--secondary);
+        font-size: 11px;
+        margin-bottom: 25px;
+      }
+      .empty {
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        padding: 28px;
+        text-align: center;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .empty strong {
+        display: block;
+        color: var(--text);
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        margin-bottom: 20px;
+        padding: 25px;
+      }
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.2px;
+      }
+      .card-title .icon {
+        color: #8f8b86;
+      }
+      .spec-overview {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+        margin: 20px 0 24px;
+        padding: 17px 0;
+      }
+      .type-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        background: #f0eeeb;
+        border-radius: 4px;
+        font-size: 11px;
+        color: #44403c;
+        margin-bottom: 8px;
+      }
+      .dimensions {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.4px;
+      }
+      .visual-tag {
+        display: inline-flex;
+        margin-top: 10px;
+        background: #f4f3f0;
+        border: 1px solid #e7e5e4;
+        color: #6b6864;
+        padding: 3px 7px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+      .area {
+        color: var(--secondary);
+        font-size: 11px;
+        margin-top: 9px;
+      }
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .diagram-title {
+        margin-bottom: 10px;
+      }
+      .diagram {
+        height: 294px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        overflow: hidden;
+      }
+      .diagram svg {
+        width: 100%;
+        height: 100%;
+      }
+      .material-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px 14px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: var(--subtle);
+        padding: 12px 14px;
+        margin-top: 12px;
+        font-size: 11px;
+      }
+      .muted {
+        color: var(--secondary);
+      }
+      .materials-placeholder {
+        height: 98px;
+      }
+      .element-card {
+        margin-top: 23px;
+        padding: 18px;
+        border: 1px solid var(--border-subtle);
+        background: var(--subtle);
+        border-radius: 7px;
+      }
+      .table-wrap {
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-top: 9px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12px;
+        text-align: left;
+      }
+      th {
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 10px;
+        color: var(--secondary);
+        background: #f4f3f1;
+      }
+      td,
+      th {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .color-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin: 12px 0 21px;
+      }
+      .color {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 11px;
+      }
+      .swatch {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--swatch);
+      }
+      .color small {
+        display: block;
+        color: var(--secondary);
+        font-size: 10px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .options dt {
+        font-size: 10px;
+        color: var(--secondary);
+        margin-bottom: 2px;
+      }
+      .options dd {
+        margin: 0;
+      }
+      .estimate {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        padding: 26px;
+      }
+      .estimate-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .estimate-icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 7px;
+        background: #f0eeeb;
+        color: var(--secondary);
+      }
+      .estimate h2 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .estimate p {
+        font-size: 11px;
+        color: var(--secondary);
+        margin-top: 2px;
+      }
+      .estimate-result {
+        margin-left: auto;
+        text-align: right;
+      }
+      .estimate-result strong {
+        font-size: 17px;
+      }
+      .estimate-result small {
+        display: block;
+        color: var(--secondary);
+        font-size: 10px;
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 23px;
+      }
+      .code-copy {
+        font-size: 12px;
+        color: var(--secondary);
+        max-width: 800px;
+        margin: 10px 0 18px;
+      }
+      .code-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .stat {
+        background: var(--subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        padding: 13px;
+      }
+      .stat strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 4px;
+      }
+      .code-note {
+        font-size: 10px;
+        color: var(--secondary);
+        margin-top: 16px;
+      }
+      .detail-card {
+        padding: 6px 1px;
+      }
+      .detail-card > h2 {
+        font-size: 13px;
+        color: var(--secondary);
+        font-weight: 400;
+        margin-bottom: 17px;
+      }
+      .details {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        font-size: 12px;
+      }
+      .details dt {
+        color: var(--secondary);
+        font-size: 11px;
+        margin-bottom: 5px;
+      }
+      .details dd {
+        margin: 0;
+      }
+      .created-by {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid var(--border);
+        margin: 22px 0 0;
+        padding-top: 20px;
+        font-size: 12px;
+      }
+      .created-by small {
+        display: block;
+        color: var(--secondary);
+        font-size: 11px;
+      }
+      .footnote {
+        color: var(--secondary);
+        font-size: 10px;
+        margin-top: 18px;
+      }
+      .mobile-nav {
+        display: none;
+      }
+      dialog {
+        position: fixed;
+        inset: auto 0 0;
+        margin: 0;
+        width: 100%;
+        max-width: none;
+        max-height: 86dvh;
+        border: 0;
+        border-radius: 12px 12px 0 0;
+        background: var(--canvas);
+        color: var(--text);
+        padding: 24px 32px 28px;
+        box-shadow: 0 -8px 50px #00000012;
+      }
+      dialog::backdrop {
+        background: #0007;
+      }
+      .dialog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+      .dialog-head h2 {
+        font-size: 19px;
+        font-weight: 600;
+      }
+      .dialog-head p {
+        font-size: 12px;
+        color: var(--secondary);
+        margin-top: 3px;
+      }
+      .close {
+        border: 0;
+        background: transparent;
+        min-width: 36px;
+        min-height: 36px;
+        font-size: 23px;
+        border-radius: 5px;
+      }
+      .pricing-sheet {
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 23px;
+      }
+      .pricing-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 17px;
+      }
+      .pricing-sheet-head h3 {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .price-lines {
+        display: grid;
+        gap: 11px;
+        font-size: 13px;
+      }
+      .price-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--secondary);
+      }
+      .price-line span:last-child {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .price-line.subtotal {
+        border-top: 1px solid var(--border);
+        padding-top: 15px;
+        margin-top: 5px;
+      }
+      .price-line.total {
+        border-top: 1px solid var(--border);
+        padding-top: 17px;
+        margin-top: 5px;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .element-price {
+        margin-top: 10px;
+        padding: 14px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        font-size: 12px;
+      }
+      .element-price > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .element-price-grid {
+        margin-top: 9px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 20px;
+        font-size: 11px;
+        color: var(--secondary);
+      }
+      .sheet-note {
+        font-size: 10px;
+        color: var(--secondary);
+        margin-top: 14px;
+      }
+      @media (min-width: 1600px) {
+        .rendering svg {
+          height: 400px;
+        }
+        .diagram {
+          height: 360px;
+        }
+      }
+      @media (max-width: 1050px) {
+        main {
+          padding: 22px;
+        }
+        .topbar,
+        .preview {
+          padding-left: 22px;
+          padding-right: 22px;
+        }
+        .card {
+          padding: 20px;
+        }
+        .diagram-grid {
+          gap: 14px;
+        }
+        .diagram {
+          height: 250px;
+        }
+        .material-summary {
+          grid-template-columns: 1fr;
+        }
+        .materials-placeholder {
+          height: 150px;
+        }
+        .toolbar {
+          gap: 3px;
+        }
+        .button {
+          font-size: 11px;
+          padding: 7px 10px;
+        }
+        .details {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 700px) {
+        .sidebar {
+          display: none;
+        }
+        .column {
+          margin-left: 0;
+        }
+        .topbar {
+          padding: 0 16px;
+        }
+        .preview {
+          padding: 9px 16px;
+          align-items: flex-start;
+          gap: 10px;
+          flex-direction: column;
+        }
+        .preview label {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .preview select {
+          max-width: 190px;
+        }
+        main {
+          padding: 21px 16px 94px;
+        }
+        .heading {
+          align-items: flex-start;
+        }
+        .heading h1 {
+          font-size: 22px;
+        }
+        .heading > .tag {
+          font-size: 8px;
+        }
+        .rendering svg {
+          height: 205px;
+        }
+        .rendering-note {
+          font-size: 8px;
+        }
+        .thumbnails {
+          gap: 8px;
+        }
+        .thumb {
+          width: 48px;
+          height: 33px;
+        }
+        .thumb-divider {
+          margin: 0 3px;
+        }
+        .eyebrow {
+          font-size: 9px;
+        }
+        .toolbar {
+          gap: 6px;
+        }
+        .button {
+          min-height: 36px;
+          padding: 7px 10px;
+          font-size: 11px;
+        }
+        .toolbar .button.primary {
+          order: -1;
+          width: 100%;
+        }
+        .card {
+          padding: 17px;
+          margin-bottom: 16px;
+        }
+        .card-title {
+          font-size: 15px;
+        }
+        .dimensions {
+          font-size: 18px;
+        }
+        .spec-overview {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .spec-overview .button {
+          font-size: 10px;
+          min-height: 32px;
+        }
+        .diagram-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .diagram {
+          height: 260px;
+        }
+        .material-summary {
+          grid-template-columns: 1fr 1fr;
+        }
+        .materials-placeholder {
+          display: none;
+        }
+        .element-card {
+          padding: 13px;
+          margin-top: 20px;
+        }
+        .color-row {
+          gap: 17px;
+        }
+        .options {
+          gap: 10px;
+        }
+        .estimate {
+          flex-wrap: wrap;
+        }
+        .estimate-heading {
+          gap: 9px;
+        }
+        .estimate-icon {
+          width: 32px;
+          height: 32px;
+        }
+        .estimate h2 {
+          font-size: 14px;
+        }
+        .estimate p {
+          font-size: 10px;
+        }
+        .estimate-result {
+          order: 3;
+          width: 100%;
+          border-top: 1px solid var(--border-subtle);
+          padding-top: 13px;
+          text-align: left;
+        }
+        .code-stats {
+          grid-template-columns: 1fr;
+        }
+        .stat {
+          padding: 11px 12px;
+        }
+        .card-header {
+          margin-bottom: 15px;
+        }
+        .details {
+          gap: 17px;
+          font-size: 11px;
+        }
+        .detail-card {
+          padding: 6px 1px;
+        }
+        .mobile-nav {
+          position: fixed;
+          inset: auto 0 0;
+          min-height: 62px;
+          background: #fffffff5;
+          border-top: 1px solid var(--border);
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+          z-index: 20;
+          backdrop-filter: blur(8px);
+        }
+        .mobile-nav a {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 3px;
+          font-size: 9px;
+          color: var(--secondary);
+          padding: 3px;
+        }
+        .mobile-nav a.active {
+          color: var(--text);
+          font-weight: 600;
+        }
+        .mobile-nav .icon {
+          width: 19px;
+          height: 19px;
+        }
+        dialog {
+          padding: 20px 16px;
+          max-height: 90dvh;
+        }
+        .dialog-head {
+          margin-bottom: 18px;
+        }
+        .pricing-sheet {
+          padding: 17px;
+        }
+        .pricing-sheet-head {
+          align-items: flex-start;
+        }
+        .price-line.total {
+          font-size: 15px;
+        }
+        .element-price-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      style="position: absolute; width: 0; height: 0; overflow: hidden"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="home" viewBox="0 0 24 24">
+          <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z" />
+        </symbol>
+        <symbol id="folder" viewBox="0 0 24 24">
+          <path d="M3 6h7l2 3h9v12H3z" />
+        </symbol>
+        <symbol id="signal" viewBox="0 0 24 24">
+          <path d="m12 3 9 9-9 9-9-9zM12 8v5m0 3v.1" />
+        </symbol>
+        <symbol id="image" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8" cy="8" r="1.5" />
+          <path d="m3 17 5-5 4 4 4-6 5 7" />
+        </symbol>
+        <symbol id="file" viewBox="0 0 24 24">
+          <path d="M5 3h9l5 5v13H5zM14 3v6h5M9 14h6m-6 3h6" />
+        </symbol>
+        <symbol id="settings" viewBox="0 0 24 24">
+          <path
+            d="m9 3-.6 3-3 1-2.4 2 2 3-.2 3 2.7 1.5 1 3h6l1-3 2.7-1.5-.2-3 2-3-2.4-2-3-1-.6-3z"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m7 12 3 3 7-7" />
+        </symbol>
+        <symbol id="share" viewBox="0 0 24 24">
+          <circle cx="5" cy="12" r="3" />
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8 11 7-5M8 14l7 4" />
+        </symbol>
+        <symbol id="edit" viewBox="0 0 24 24">
+          <path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4" />
+        </symbol>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z" />
+        </symbol>
+        <symbol id="refresh" viewBox="0 0 24 24">
+          <path
+            d="M20 8a8 8 0 0 0-14-2L3 9m0-6v6h6m-5 7a8 8 0 0 0 14 2l3-3m0 6v-6h-6"
+          />
+        </symbol>
+        <symbol id="trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </symbol>
+        <symbol id="ruler" viewBox="0 0 24 24">
+          <path d="M3 21 21 3v18zM9 16l2 2m2-6 2 2m2-6 2 2" />
+        </symbol>
+        <symbol id="calculator" viewBox="0 0 24 24">
+          <rect x="5" y="2" width="14" height="20" rx="2" />
+          <path
+            d="M8 6h8M8 10h1m3 0h1m3 0h.1M8 14h1m3 0h1m3 0h.1M8 18h1m3 0h1m3 0h.1"
+          />
+        </symbol>
+        <symbol id="eye" viewBox="0 0 24 24">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+      </defs>
+    </svg>
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="../../" aria-label="SignFlow home"
+        ><img src="../../apps/web/public/brand/signflow-mark.svg" alt="" /><span
+          >signflow</span
+        ></a
+      >
+      <div class="workspace">
+        <span class="avatar">SF</span
+        ><span>SignFlow<small>Design preview workspace</small></span>
+      </div>
+      <nav>
+        <a href="#page-top"
+          ><svg class="icon"><use href="#home" /></svg>Home</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#signal" /></svg>Opportunities</a
+        ><a class="active" href="#page-top" aria-current="page"
+          ><svg class="icon"><use href="#folder" /></svg>Projects</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#image" /></svg>Artwork</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#file" /></svg>Templates</a
+        >
+      </nav>
+      <div class="utilities">
+        <a href="#page-top"
+          ><svg class="icon"><use href="#settings" /></svg>Settings</a
+        >
+        <div class="user">
+          <span class="avatar">SF</span
+          ><span
+            >Design review<small>Sample project · No account data</small></span
+          >
+        </div>
+      </div>
+    </aside>
+    <div class="column" id="page-top">
+      <header class="topbar">
+        <span
+          >Projects &nbsp; / &nbsp; SignFlow studio &nbsp; / &nbsp;
+          <strong>Mockup</strong></span
+        ><span>Design review</span>
+      </header>
+      <div class="preview">
+        <span
+          ><strong>UI PREVIEW</strong> &nbsp; Sample content · No changes are
+          saved</span
+        ><label for="scenario"
+          >Entry state<select id="scenario">
+            <option value="new">No proposal yet</option>
+            <option value="existing">Existing proposal draft</option>
+          </select></label
+        >
+      </div>
+      <main>
+        <header class="heading">
+          <div>
+            <h1>Storefront signage</h1>
+            <p>SignFlow studio &nbsp; / &nbsp; Front elevation</p>
+          </div>
+          <span class="tag">DESIGN PREVIEW</span>
+        </header>
+        <div
+          class="rendering"
+          aria-label="Original schematic storefront mockup, for visual preview only"
+        >
+          <div class="overlay">
+            <span class="selected">Result</span><span>Compare</span>
+          </div>
+          <svg
+            viewBox="0 0 1000 320"
+            role="img"
+            aria-label="Schematic facade with SignFlow channel letters"
+          >
+            <defs>
+              <linearGradient id="wall" x2="0" y2="1">
+                <stop stop-color="#eeeae2" />
+                <stop offset="1" stop-color="#e0d9ce" />
+              </linearGradient>
+              <pattern
+                id="glass"
+                width="120"
+                height="100"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="120" height="100" fill="#828984" />
+                <path
+                  d="M0 0 120 100"
+                  stroke="#959b96"
+                  stroke-width="50"
+                  opacity=".3"
+                />
+              </pattern>
+            </defs>
+            <rect width="1000" height="320" fill="#e1ded8" />
+            <path d="M0 258h1000v62H0z" fill="#c9c5be" />
+            <rect x="126" y="33" width="748" height="243" fill="url(#wall)" />
+            <path d="M116 31h768v7H116z" fill="#63615b" />
+            <path d="M134 132h732v10H134z" fill="#f9f6ed" />
+            <rect
+              x="166"
+              y="153"
+              width="668"
+              height="122"
+              fill="url(#glass)"
+              stroke="#3a3c39"
+              stroke-width="7"
+            />
+            <path
+              d="M300 153v122m139-122v122m124-122v122m137-122v122"
+              stroke="#41433f"
+              stroke-width="7"
+            />
+            <path d="M438 221h126" stroke="#41433f" stroke-width="4" />
+            <text
+              x="502"
+              y="110"
+              text-anchor="middle"
+              font-family="Inter,sans-serif"
+              font-size="56"
+              font-weight="600"
+              letter-spacing="9"
+              fill="#a29a8e"
+              opacity=".5"
+              transform="translate(2 3)"
+            >
+              SIGNFLOW
+            </text>
+            <text
+              x="500"
+              y="110"
+              text-anchor="middle"
+              font-family="Inter,sans-serif"
+              font-size="56"
+              font-weight="600"
+              letter-spacing="9"
+              fill="#fdfaf2"
+              stroke="#5c564d"
+              stroke-width="1.3"
+              paint-order="stroke"
+            >
+              SIGNFLOW
+            </text>
+            <path d="M76 280h850" stroke="#b1aca2" />
+            <rect
+              x="175"
+              y="250"
+              width="40"
+              height="33"
+              rx="3"
+              fill="#99917f"
+            />
+            <path
+              d="M195 255v-45m0 17-20-13m20 7 16-19m-16 35 23-12"
+              stroke="#7f8872"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+            <rect
+              x="787"
+              y="250"
+              width="40"
+              height="33"
+              rx="3"
+              fill="#99917f"
+            />
+            <path
+              d="M807 255v-45m0 17-20-13m20 7 16-19m-16 35 23-12"
+              stroke="#7f8872"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="rendering-note"
+            >Original schematic · Visual reference only</span
+          >
+        </div>
+        <div class="thumbnails">
+          <span class="eyebrow">Photos</span><span class="thumb">FACADE</span
+          ><span class="thumb-divider"></span
+          ><span class="eyebrow">Mockups</span
+          ><span class="thumb chosen">SIGNFLOW</span
+          ><span class="thumb">NIGHT</span>
+        </div>
+        <div class="toolbar" aria-label="Mockup actions">
+          <button class="button primary" disabled>
+            <svg class="icon"><use href="#arrow" /></svg>Download <span>⌄</span>
+          </button>
+          <button class="button success" disabled>
+            <svg class="icon"><use href="#check" /></svg>Close Deal
+          </button>
+          <button class="button" disabled>
+            <svg class="icon"><use href="#share" /></svg>Share <span>⌄</span>
+          </button>
+          <button
+            class="button"
+            id="proposal-action"
+            aria-controls="proposal-cards"
+            aria-expanded="false"
+          >
+            <svg class="icon"><use href="#file" /></svg
+            ><span id="proposal-label">Build Proposal</span>
+          </button>
+          <button class="button ghost" disabled>
+            <svg class="icon"><use href="#edit" /></svg>Edit</button
+          ><button class="button ghost" disabled>
+            <svg class="icon"><use href="#spark" /></svg>Refine</button
+          ><button class="button ghost" disabled>
+            <svg class="icon"><use href="#refresh" /></svg>New Mockup</button
+          ><button class="button ghost danger" disabled>
+            <svg class="icon"><use href="#trash" /></svg>Delete
+          </button>
+        </div>
+        <p class="disclaimer">
+          This preview demonstrates the page layout. Artwork, dimensions and
+          prices are illustrative.
+        </p>
+        <div class="empty" id="start-hint">
+          <strong>Preview the proposal details</strong>Select Build Proposal to
+          reveal the cards below.
+        </div>
+        <div id="proposal-cards" hidden>
+          <section
+            class="card"
+            id="specifications"
+            aria-labelledby="spec-title"
+            tabindex="-1"
+          >
+            <h2 class="card-title" id="spec-title">
+              <svg class="icon"><use href="#ruler" /></svg>Sign Specifications
+            </h2>
+            <div class="spec-overview">
+              <div>
+                <span class="type-tag">Channel Letters</span>
+                <div class="dimensions">12 ft W × 4 ft H</div>
+                <span class="visual-tag">VISUAL_ONLY · SAMPLE DIMENSIONS</span>
+                <p class="area">
+                  48 sq ft &nbsp; · &nbsp; Reference measurement not supplied
+                </p>
+              </div>
+              <button class="button" disabled>
+                <svg class="icon"><use href="#arrow" /></svg>Export CAD
+              </button>
+            </div>
+            <div class="diagram-grid">
+              <div>
+                <h3 class="eyebrow diagram-title">Front view</h3>
+                <div class="diagram">
+                  <svg
+                    viewBox="0 0 480 290"
+                    role="img"
+                    aria-label="Sample front elevation, 12 feet by 4 feet, visual only"
+                  >
+                    <g
+                      fill="none"
+                      stroke="#6b6864"
+                      stroke-width="1.2"
+                      data-dimension-lines="front"
+                    >
+                      <path
+                        d="M52 68h356M52 62v12M408 62v12"
+                        vector-effect="non-scaling-stroke"
+                      />
+                      <path
+                        d="M428 97v112M422 97h12M422 209h12"
+                        vector-effect="non-scaling-stroke"
+                      />
+                    </g>
+                    <rect x="207" y="57" width="52" height="23" fill="white" />
+                    <text
+                      x="233"
+                      y="72"
+                      text-anchor="middle"
+                      fill="#6b6864"
+                      font-size="11"
+                    >
+                      12 ft
+                    </text>
+                    <text
+                      x="444"
+                      y="158"
+                      text-anchor="middle"
+                      fill="#6b6864"
+                      font-size="11"
+                      transform="rotate(90 444 158)"
+                    >
+                      4 ft
+                    </text>
+                    <path
+                      d="M55 95h352M55 94v117m352-117v117"
+                      fill="none"
+                      stroke="#d0a06e"
+                      stroke-width="1"
+                      stroke-dasharray="3 3"
+                    />
+                    <text
+                      x="230"
+                      y="177"
+                      text-anchor="middle"
+                      font-family="Inter,sans-serif"
+                      font-size="58"
+                      font-weight="600"
+                      letter-spacing="1"
+                      fill="#171717"
+                      textLength="350"
+                      lengthAdjust="spacingAndGlyphs"
+                    >
+                      SIGNFLOW
+                    </text>
+                    <text
+                      x="240"
+                      y="258"
+                      text-anchor="middle"
+                      fill="#8f8b86"
+                      font-size="9"
+                    >
+                      ILLUSTRATIVE DIMENSIONS · NOT A SURVEY DRAWING
+                    </text>
+                  </svg>
+                </div>
+                <div class="materials-placeholder"></div>
+              </div>
+              <div>
+                <h3 class="eyebrow diagram-title">Cross-section detail</h3>
+                <div class="diagram">
+                  <svg
+                    viewBox="0 0 480 290"
+                    role="img"
+                    aria-label="Original schematic front-lit channel letter section, not to scale"
+                  >
+                    <text
+                      x="240"
+                      y="29"
+                      text-anchor="middle"
+                      fill="#292524"
+                      font-size="11"
+                      font-weight="600"
+                    >
+                      CHANNEL LETTER · SECTION DETAIL
+                    </text>
+                    <rect
+                      x="105"
+                      y="65"
+                      width="25"
+                      height="171"
+                      fill="#c3c3c1"
+                      stroke="#777773"
+                    />
+                    <path
+                      d="M131 93h104v115H131"
+                      fill="#ecebe9"
+                      stroke="#8b8b87"
+                      stroke-width="7"
+                    />
+                    <rect
+                      x="230"
+                      y="96"
+                      width="7"
+                      height="109"
+                      fill="#b9d5df"
+                      stroke="#809eaa"
+                    />
+                    <rect
+                      x="145"
+                      y="139"
+                      width="23"
+                      height="19"
+                      rx="2"
+                      fill="#efce62"
+                      stroke="#ab9350"
+                    />
+                    <g
+                      fill="none"
+                      stroke="#b98a55"
+                      stroke-width="1.2"
+                      data-dimension-lines="section"
+                    >
+                      <path
+                        d="M143 65h92M143 65l6-3m-6 3 6 3M235 65l-6-3m6 3-6 3"
+                        vector-effect="non-scaling-stroke"
+                      />
+                      <path
+                        d="M80 93v115M80 93l-3 6m3-6 3 6M80 208l-3-6m3 6 3-6"
+                        vector-effect="non-scaling-stroke"
+                      />
+                      <path
+                        d="M143 235h92M143 235l6-3m-6 3 6 3M235 235l-6-3m6 3-6 3"
+                        vector-effect="non-scaling-stroke"
+                      />
+                    </g>
+                    <text
+                      x="190"
+                      y="55"
+                      text-anchor="middle"
+                      fill="#b98a55"
+                      font-size="9"
+                    >
+                      DEPTH
+                    </text>
+                    <text
+                      x="69"
+                      y="154"
+                      text-anchor="middle"
+                      fill="#b98a55"
+                      font-size="9"
+                      transform="rotate(-90 69 154)"
+                    >
+                      HEIGHT
+                    </text>
+                    <text
+                      x="188"
+                      y="253"
+                      text-anchor="middle"
+                      fill="#b98a55"
+                      font-size="9"
+                    >
+                      WIDTH
+                    </text>
+                    <g fill="none" stroke="#b98a55" stroke-width=".8">
+                      <path
+                        d="m234 116 48-21h22M211 94l73-17h22M157 149h149M132 203l152-11h22"
+                      />
+                    </g>
+                    <g fill="#57534e" font-size="10">
+                      <text x="313" y="99">Face: Acrylic</text>
+                      <text x="313" y="80">Return: Aluminum</text>
+                      <text x="313" y="153">Front-lit LED</text>
+                      <text x="313" y="196">Flush mount</text>
+                    </g>
+                    <text
+                      x="421"
+                      y="273"
+                      text-anchor="end"
+                      fill="#8f8b86"
+                      font-size="9"
+                    >
+                      Scale: NTS
+                    </text>
+                  </svg>
+                </div>
+                <div class="material-summary">
+                  <div><span class="muted">Face:</span> Acrylic</div>
+                  <div><span class="muted">Return:</span> Aluminum</div>
+                  <div><span class="muted">Backing:</span> Not specified</div>
+                  <div><span class="muted">Frame:</span> Not specified</div>
+                  <div><span class="muted">Lighting:</span> Front-lit LED</div>
+                  <div><span class="muted">Mounting:</span> Flush</div>
+                </div>
+              </div>
+            </div>
+            <div class="element-card">
+              <h3 class="eyebrow">Per-element dimensions</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Element</th>
+                      <th>Width</th>
+                      <th>Height</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Line 1</td>
+                      <td>12 ft</td>
+                      <td>4 ft</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h3 class="eyebrow" style="margin-top: 19px">Colors</h3>
+              <div class="color-row">
+                <div class="color">
+                  <span class="swatch" style="--swatch: #f5f1e8"></span
+                  ><span>Face Color<small>#F5F1E8</small></span>
+                </div>
+                <div class="color">
+                  <span class="swatch" style="--swatch: #292524"></span
+                  ><span>Return Color<small>#292524</small></span>
+                </div>
+                <div class="color">
+                  <span class="swatch" style="--swatch: #fff5df"></span
+                  ><span>LED Color<small>#FFF5DF</small></span>
+                </div>
+              </div>
+              <h3 class="eyebrow">Options</h3>
+              <dl class="options">
+                <div>
+                  <dt>Illumination Type</dt>
+                  <dd>Front-lit</dd>
+                </div>
+                <div>
+                  <dt>Face Material</dt>
+                  <dd>Acrylic</dd>
+                </div>
+                <div>
+                  <dt>Mounting</dt>
+                  <dd>Flush</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+          <section class="card estimate" aria-labelledby="estimate-title">
+            <div class="estimate-heading">
+              <span class="estimate-icon"
+                ><svg class="icon"><use href="#calculator" /></svg
+              ></span>
+              <div>
+                <h2 id="estimate-title">Price estimate</h2>
+                <p id="estimate-copy">Review a sample cost breakdown</p>
+              </div>
+            </div>
+            <div class="estimate-result" id="estimate-result" hidden>
+              <strong>$4,999.00</strong><small>Illustrative budget only</small>
+            </div>
+            <button class="button" id="calculate">Calculate</button>
+          </section>
+          <section class="card" aria-labelledby="codes-title">
+            <header class="card-header">
+              <h2 class="card-title" id="codes-title">
+                <svg class="icon"><use href="#file" /></svg>Local Sign Codes
+              </h2>
+              <button class="button" disabled>
+                <svg class="icon"><use href="#refresh" /></svg>Refresh
+              </button>
+            </header>
+            <p class="muted" style="font-size: 12px">
+              Project jurisdiction not selected
+            </p>
+            <p class="code-copy">
+              Verified local requirements will appear here when a project
+              address and current municipal sources are available.
+            </p>
+            <div class="code-stats">
+              <div class="stat">
+                <span class="eyebrow">Max area</span
+                ><strong>Not verified</strong>
+              </div>
+              <div class="stat">
+                <span class="eyebrow">Permit</span><strong>Not verified</strong>
+              </div>
+              <div class="stat">
+                <span class="eyebrow">Height limit</span
+                ><strong>Not verified</strong>
+              </div>
+            </div>
+            <p class="code-note">
+              Layout preview only. No municipal requirements or permit fees have
+              been asserted.
+            </p>
+          </section>
+          <section class="detail-card" aria-labelledby="details-title">
+            <h2 id="details-title">Details</h2>
+            <dl class="details">
+              <div>
+                <dt>Created</dt>
+                <dd>
+                  Nov 22, 2026, 10:00 AM <span class="muted">(sample)</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Generated</dt>
+                <dd>
+                  Nov 22, 2026, 10:01 AM <span class="muted">(sample)</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Generation Time</dt>
+                <dd>20.0s <span class="muted">(sample)</span></dd>
+              </div>
+              <div>
+                <dt>Iteration</dt>
+                <dd>#1 <span class="muted">(sample)</span></dd>
+              </div>
+            </dl>
+            <div class="created-by">
+              <span class="avatar">SF</span>
+              <div><small>Created by</small>Design preview</div>
+            </div>
+            <p class="footnote">
+              Source illustration: original SignFlow schematic. All values in
+              this preview are illustrative.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a href="#page-top"
+        ><svg class="icon"><use href="#home" /></svg>Home</a
+      ><a href="#page-top"
+        ><svg class="icon"><use href="#signal" /></svg>Opportunities</a
+      ><a href="#page-top" class="active" aria-current="page"
+        ><svg class="icon"><use href="#folder" /></svg>Projects</a
+      ><a href="#page-top"
+        ><svg class="icon"><use href="#settings" /></svg>More</a
+      >
+    </nav>
+    <dialog
+      id="pricing-dialog"
+      aria-labelledby="pricing-title"
+      aria-describedby="pricing-description"
+    >
+      <header class="dialog-head">
+        <div>
+          <h2 id="pricing-title">Pricing details</h2>
+          <p id="pricing-description">
+            Sample breakdown for this UI preview · Not an issued quote
+          </p>
+        </div>
+        <button
+          class="close"
+          id="close-pricing"
+          aria-label="Close pricing details"
+        >
+          ×
+        </button>
+      </header>
+      <div class="pricing-sheet">
+        <header class="pricing-sheet-head">
+          <h3>Pricing breakdown</h3>
+          <button class="button ghost" id="range-toggle" aria-pressed="false">
+            <svg class="icon"><use href="#eye" /></svg><span>Show range</span>
+          </button>
+        </header>
+        <div class="price-lines">
+          <div class="price-line">
+            <span>Materials</span><span>$2,875.03</span>
+          </div>
+          <div class="price-line"><span>Labor</span><span>$360.00</span></div>
+          <div class="price-line">
+            <span>Installation</span><span>$525.00</span>
+          </div>
+          <div class="price-line"><span>Add-ons</span><span>$0.00</span></div>
+          <div class="price-line subtotal">
+            <span>Subtotal</span><span>$3,760.03</span>
+          </div>
+          <div class="price-line">
+            <span>Sample pricing adjustment</span><span>$1,238.97</span>
+          </div>
+          <div class="price-line total">
+            <span>Estimated total</span><span id="price-total">$4,999.00</span>
+          </div>
+        </div>
+        <h3 class="eyebrow" style="margin-top: 22px">Element details</h3>
+        <div class="element-price">
+          <div>
+            <span>144 in × 48 in · Channel Letters</span
+            ><strong>$3,760.03</strong>
+          </div>
+          <div class="element-price-grid">
+            <span>Materials: $2,875.03</span><span>Labor: $360.00</span
+            ><span>Installation: $525.00</span><span>Add-ons: $0.00</span>
+          </div>
+        </div>
+        <p class="sheet-note">
+          Illustrative amounts only. These figures do not run a pricing policy
+          or create a QuoteVersion. The sample adjustment makes the displayed
+          total reconcile with its subtotal.
+        </p>
+      </div>
+    </dialog>
+    <script>
+      const scenario = document.querySelector("#scenario"),
+        proposal = document.querySelector("#proposal-action"),
+        cards = document.querySelector("#proposal-cards"),
+        hint = document.querySelector("#start-hint"),
+        proposalLabel = document.querySelector("#proposal-label"),
+        dialog = document.querySelector("#pricing-dialog"),
+        calculate = document.querySelector("#calculate"),
+        range = document.querySelector("#range-toggle");
+      scenario.addEventListener("change", () => {
+        proposalLabel.textContent =
+          scenario.value === "existing" ? "Edit Proposal" : "Build Proposal";
+        cards.hidden = true;
+        hint.hidden = false;
+        hint.querySelector("strong").textContent =
+          "Preview the proposal details";
+        hint.lastChild.textContent =
+          scenario.value === "existing"
+            ? "Select Edit Proposal to reopen the cards below."
+            : "Select Build Proposal to reveal the cards below.";
+        proposal.setAttribute("aria-expanded", "false");
+      });
+      proposal.addEventListener("click", () => {
+        cards.hidden = false;
+        hint.hidden = true;
+        proposal.setAttribute("aria-expanded", "true");
+        document
+          .querySelector("#specifications")
+          .focus({ preventScroll: true });
+        document.querySelector("#specifications").scrollIntoView({
+          block: "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+      });
+      calculate.addEventListener("click", () => {
+        dialog.showModal();
+        document.querySelector("#estimate-result").hidden = false;
+        calculate.textContent = "View details";
+        document.querySelector("#estimate-copy").textContent =
+          "Sample estimate · Not a firm quote";
+      });
+      document
+        .querySelector("#close-pricing")
+        .addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => {
+        if (
+          !cards.hidden &&
+          (document.activeElement === document.body ||
+            dialog.contains(document.activeElement))
+        ) {
+          calculate.focus({ preventScroll: true });
+        }
+      });
+      range.addEventListener("click", () => {
+        const show = range.getAttribute("aria-pressed") !== "true";
+        range.setAttribute("aria-pressed", String(show));
+        range.querySelector("span").textContent = show
+          ? "Hide range"
+          : "Show range";
+        document.querySelector("#price-total").textContent = show
+          ? "$4,500.00 – $5,500.00"
+          : "$4,999.00";
+      });
+    </script>
+  </body>
+</html>

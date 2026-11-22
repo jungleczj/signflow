@@ -1,0 +1,80 @@
+{
+  "verifiedAt": "2026-11-22T03:38:52.754Z",
+  "results": [
+    {
+      "viewport": "1440x900",
+      "overflow": 0,
+      "errors": 0,
+      "cardOrder": [
+        "Sign Specifications",
+        "Price estimate",
+        "Local Sign Codes",
+        "Details"
+      ],
+      "fixedNavigation": true,
+      "scenarios": true,
+      "dialogRangeEscapeFocus": true,
+      "reducedMotion": true
+    },
+    {
+      "viewport": "1280x720",
+      "overflow": 0,
+      "errors": 0,
+      "cardOrder": [
+        "Sign Specifications",
+        "Price estimate",
+        "Local Sign Codes",
+        "Details"
+      ],
+      "fixedNavigation": true,
+      "scenarios": true,
+      "dialogRangeEscapeFocus": true,
+      "reducedMotion": true
+    },
+    {
+      "viewport": "768x1024",
+      "overflow": 0,
+      "errors": 0,
+      "cardOrder": [
+        "Sign Specifications",
+        "Price estimate",
+        "Local Sign Codes",
+        "Details"
+      ],
+      "fixedNavigation": true,
+      "scenarios": true,
+      "dialogRangeEscapeFocus": true,
+      "reducedMotion": true
+    },
+    {
+      "viewport": "390x844",
+      "overflow": 0,
+      "errors": 0,
+      "cardOrder": [
+        "Sign Specifications",
+        "Price estimate",
+        "Local Sign Codes",
+        "Details"
+      ],
+      "fixedNavigation": true,
+      "scenarios": true,
+      "dialogRangeEscapeFocus": true,
+      "reducedMotion": true
+    },
+    {
+      "viewport": "360x800",
+      "overflow": 0,
+      "errors": 0,
+      "cardOrder": [
+        "Sign Specifications",
+        "Price estimate",
+        "Local Sign Codes",
+        "Details"
+      ],
+      "fixedNavigation": true,
+      "scenarios": true,
+      "dialogRangeEscapeFocus": true,
+      "reducedMotion": true
+    }
+  ]
+}

@@ -239,3 +239,12 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - Owner Codex / IN_REVIEW。认可的价格配置UI已接入 `/settings?tab=pricing`，Core/Channel Letters、19个字段、材料/工时折叠、金额输入精度/负数检查齐。其它Settings页不变；正式页沿用既有8个Settings入口，未删除其它入口，区别于独立预览4栏；待负责人最终确认这一集成差异。
 - **当前 diff 实测**：组件3/3、真实页面Playwright五视口＋既有Surveyor设置回归6/6；工作区lint/typecheck均退出0。五视口零溢出、零console/page error、零API写请求、固定导航无偏移、键盘/焦点/Reduced Motion通过。主代理复核diff并重跑3组件通过。证据 `.scratch/settings-pricing/implementation/evidence.md` 与同目录五视口图。
 - **未闭合真实保存**：当前仓库无组织price-book存储/API，不把本地输入当真实组织配置；Save changes禁用并明确说明。Owner：后端负责人/Codex；影响：编辑刷新丢失，不影响真实报价；解除条件：版本化存储、organization/actor/idempotency、RLS及不可变Quote合同审查，云端操作获正确授权/负责人执行；下一验证：真实保存→刷新读回→历史Quote不变。本轮不扩全Phase6，不建假存储或执行云端migration。
+
+## 2026-11-22 任务 2 预览与尺寸线验证（追加）
+
+- Owner Codex / IN_REVIEW。长页按六图顺序完成独立可操作预览；Build/Edit 两种初始状态、Calculate明细底部弹层、Show range、Escape/关闭及焦点返回均实测。按负责人反馈，宽高线直接绘制头尾短线，剖面depth/height/width直接绘制双向箭头，均使用non-scaling stroke，局部图 `dimension-lines.png` 已目视。正式Proposal/Mockup代码未改。
+- 命令 `node .scratch/proposal-builder-preview/verify.mjs` 退出0、5/5视口，overflow/error均0、固定导航无偏移，键盘/焦点/Reduced Motion通过；`verification.json`、五张长页与五张价格明细图在同目录。独立只读审查未发现卡片顺序/语义阻断。
+- 解除条件：负责人书面认可本预览（含尺寸线反馈）；下一动作：查看 `.scratch/proposal-builder-preview/index.html` 或局部/长图，确认后在新的实施步骤接真实版本与价格数据。本轮不将示意图、尺寸和价格作为业务能力。
+
+
+- **2026-11-22 任务 1 本地版本**：`ac3ac50`，仅提交本轮价格UI/测试/证据和本轮任务1记录；既有未提交工作未混入，未push。任务1继续IN_REVIEW，真实保存与集成差异验收待关闭。
