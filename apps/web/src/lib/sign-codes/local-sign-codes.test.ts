@@ -1,0 +1,287 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+import {
+  resolveLocalSignCodes,
+  normalizeUsState,
+  STATE_SIGN_CODE_REFERENCES,
+} from "./index";
+
+const STATE_CODES = [
+  "AL",
+  "AK",
+  "AZ",
+  "AR",
+  "CA",
+  "CO",
+  "CT",
+  "DE",
+  "FL",
+  "GA",
+  "HI",
+  "ID",
+  "IL",
+  "IN",
+  "IA",
+  "KS",
+  "KY",
+  "LA",
+  "ME",
+  "MD",
+  "MA",
+  "MI",
+  "MN",
+  "MS",
+  "MO",
+  "MT",
+  "NE",
+  "NV",
+  "NH",
+  "NJ",
+  "NM",
+  "NY",
+  "NC",
+  "ND",
+  "OH",
+  "OK",
+  "OR",
+  "PA",
+  "RI",
+  "SC",
+  "SD",
+  "TN",
+  "TX",
+  "UT",
+  "VT",
+  "VA",
+  "WA",
+  "WV",
+  "WI",
+  "WY",
+  "DC",
+];
+
+describe("official sign-code references", () => {
+  it("keeps every published source traceable to the reviewed repository report", () => {
+    const report = readFileSync(
+      new URL(
+        "../../../../../docs/research/us-local-sign-codes-2026-11-22.md",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    for (const reference of Object.values(STATE_SIGN_CODE_REFERENCES)) {
+      for (const source of reference.sources) {
+        expect(
+          report,
+          `${reference.stateCode}: source absent from reviewed evidence`,
+        ).toContain(source.url);
+      }
+    }
+  });
+
+  it("resolves all 50 states and DC to dated, sourced state guidance without invented local limits", () => {
+    expect(Object.keys(STATE_SIGN_CODE_REFERENCES).sort()).toEqual(
+      [...STATE_CODES].sort(),
+    );
+    for (const code of STATE_CODES) {
+      const result = resolveLocalSignCodes({
+        state: code,
+        city: "Project city",
+      });
+      expect(result.stateCode).toBe(code);
+      expect(result.stateName).toBeTruthy();
+      expect(result.jurisdictionText).toBe(`Project city, ${code}`);
+      expect(result.scope).toBe("STATE_REFERENCE_ONLY");
+      expect(result.reviewedAt).toBe("2026-11-22");
+      expect(result.sources.length).toBeGreaterThan(0);
+      expect(
+        result.sources.every(
+          (source) =>
+            source.url.startsWith("https://") && source.title.length > 0,
+        ),
+      ).toBe(true);
+      expect(result.guidance.length).toBeGreaterThan(0);
+      expect(result.maxArea).toBe("Local review required");
+      expect(result.permit).toBe("Local review required");
+      expect(result.height).toBe("Local review required");
+      expect(result.limitations.join(" ")).toContain("municipal");
+    }
+  });
+
+  it.each([
+    [" ut ", "UT"],
+    ["uTaH", "UT"],
+    [" NEW   YORK ", "NY"],
+    ["washington", "WA"],
+    ["District of Columbia", "DC"],
+    ["Washington, DC", "DC"],
+  ])(
+    "normalizes the explicit state %s without address guessing",
+    (value, expected) => {
+      expect(normalizeUsState(value)).toBe(expected);
+    },
+  );
+
+  it("does not keep the last state's guidance when a sign has no usable state", () => {
+    const previous = resolveLocalSignCodes({ state: "Utah", city: "Sandy" });
+    expect(previous.stateCode).toBe("UT");
+    for (const state of [
+      null,
+      "",
+      "  ",
+      "Ontario",
+      "TX 78701",
+      "CA, USA",
+      "Utopia",
+    ]) {
+      const result = resolveLocalSignCodes({
+        state,
+        address: "123 Example Street, Austin, TX",
+      });
+      expect(result.stateCode).toBeNull();
+      expect(result.sources).toEqual([]);
+      expect(result.reviewedAt).toBeNull();
+      expect(result.maxArea).toBe("Location required");
+      expect(result.guidance.join(" ")).not.toContain("UDOT");
+    }
+  });
+
+  it("does not treat a Canadian region abbreviation as California", () => {
+    const result = resolveLocalSignCodes({ state: "CA", country: "Canada" });
+    expect(result.status).toBe("UNSUPPORTED_LOCATION");
+    expect(result.stateCode).toBeNull();
+    expect(result.sources).toEqual([]);
+    expect(
+      resolveLocalSignCodes({
+        state: "CA",
+        country: "United States of America",
+      }).stateCode,
+    ).toBe("CA");
+  });
+
+  it("replaces sources and jurisdiction when the selected sign moves between states", () => {
+    const utah = resolveLocalSignCodes({ state: "UT", city: "Sandy" });
+    const pennsylvania = resolveLocalSignCodes({
+      state: "Pennsylvania",
+      city: "Philadelphia",
+    });
+    expect(pennsylvania.stateCode).toBe("PA");
+    expect(pennsylvania.jurisdictionText).toBe("Philadelphia, PA");
+    expect(pennsylvania.sources).not.toEqual(utah.sources);
+    expect(pennsylvania.guidance.join(" ")).not.toContain("Utah");
+    expect(utah.stateCode).toBe("UT");
+  });
+
+  it("preserves highway and compensation exceptions instead of declaring all on-premise signs exempt", () => {
+    expect(resolveLocalSignCodes({ state: "NE" }).guidance.join(" ")).toMatch(
+      /interstate.*permit/i,
+    );
+    expect(resolveLocalSignCodes({ state: "PA" }).guidance.join(" ")).toMatch(
+      /state permit.*on-premise.*interstate/i,
+    );
+    const oregon = resolveLocalSignCodes({ state: "OR" }).guidance.join(" ");
+    expect(oregon).toContain("compensation");
+    expect(oregon).toContain("cap-and-replace");
+  });
+
+  it("marks Tennessee's unread current rules as requiring review, never a current permission result", () => {
+    const result = resolveLocalSignCodes({ state: "TN" });
+    expect(result.status).toBe("STATE_REVIEW_REQUIRED");
+    expect(result.guidance.join(" ")).toMatch(/current.*not.*reviewed/i);
+    expect(
+      result.sources.some((source) => /historical/i.test(source.title)),
+    ).toBe(true);
+    expect(result.permit).toBe("Local review required");
+  });
+
+  it("shows Fontana's conditional commercial wall-sign rules and actual permit items for Channel Shape", () => {
+    const result = resolveLocalSignCodes({
+      state: "CA",
+      city: "Fontana",
+      signType: "Channel Shape (Beta)",
+    });
+    expect(result.scope).toBe("MUNICIPAL_CONDITIONAL");
+    expect(result.status).toBe("MUNICIPAL_REFERENCE");
+    expect(result.maxArea).toContain("1 sq ft per linear ft");
+    expect(result.maxArea).toContain("100/150 sq ft");
+    expect(result.height).toContain("eave line");
+    expect(result.permit).toContain("$105");
+    expect(result.permit).toContain("$71");
+    expect(result.permit).toContain("other fees extra");
+    expect(result.guidance.join(" ")).toContain("C-1/C-2/RMU/FBC");
+    expect(result.limitations.join(" ")).toMatch(/sign program/i);
+    expect(
+      result.sources.some((source) =>
+        source.url.includes("fontanaca.gov/DocumentCenter/View/48598"),
+      ),
+    ).toBe(true);
+    expect(
+      result.sources.some((source) => source.title.includes("30-743")),
+    ).toBe(true);
+  });
+
+  it("summarizes Fontana values briefly while keeping the applicability and extra-fee conditions", () => {
+    const result = resolveLocalSignCodes({
+      state: "CA",
+      city: "Fontana",
+      signType: "Channel Shape (Beta)",
+    });
+    expect(result.summary).toEqual({
+      applicability: "Commercial wall signs · Confirm zone / sign program",
+      maxArea: {
+        value: "1 sq ft / frontage ft",
+        condition: "<100 ft: cap 100 sq ft · ≥100 ft: cap 150 sq ft",
+      },
+      permit: {
+        value: "$105 + $71",
+        condition: "Wall permit + issuance · Extra fees apply",
+      },
+      height: {
+        value: "At/below eave line",
+        condition: "Letter-height rules apply",
+      },
+    });
+    expect(resolveLocalSignCodes({ state: null }).summary.maxArea.value).toBe(
+      "Location required",
+    );
+    const pylon = resolveLocalSignCodes({
+      state: "CA",
+      city: "Fontana",
+      signType: "pylon-signs",
+    });
+    expect(pylon.summary.permit.value).not.toContain("$105");
+    expect(pylon.summary.maxArea.condition).not.toContain("100 sq ft");
+  });
+
+  it("matches Fontana only by explicit California city and does not apply wall limits to pylon signs", () => {
+    const otherCity = resolveLocalSignCodes({
+      state: "CA",
+      city: "Ontario",
+      signType: "channel-shape",
+    });
+    const otherState = resolveLocalSignCodes({
+      state: "WI",
+      city: "Fontana",
+      signType: "channel-shape",
+    });
+    const noCity = resolveLocalSignCodes({
+      state: "CA",
+      address: "123 Example Street, Fontana, CA",
+      signType: "channel-shape",
+    });
+    for (const result of [otherCity, otherState, noCity])
+      expect(result.scope).toBe("STATE_REFERENCE_ONLY");
+    const pylon = resolveLocalSignCodes({
+      state: "California",
+      city: " FONTANA ",
+      signType: "pylon-signs",
+    });
+    expect(pylon.scope).toBe("MUNICIPAL_CONDITIONAL");
+    expect(pylon.maxArea).not.toContain("100/150");
+    expect(pylon.permit).not.toContain("$105");
+    expect(
+      pylon.sources.some((source) => source.title.includes("Fontana")),
+    ).toBe(true);
+  });
+});

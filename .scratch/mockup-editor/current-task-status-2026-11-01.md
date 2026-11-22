@@ -324,3 +324,10 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - 任务1：`ac3ac50`，价格UI实现/测试/证据，状态IN_REVIEW（真实价目表保存未接）。
 - 任务2：`ef1b855`为长页预览，`68dffc3`为照明/安装标签与紧贴红虚线框，状态IN_REVIEW（等负责人认可，未改正式Proposal）。
 - 任务3：报告与所有本轮追加记录单独提交，保留部分现行条款和地址级核查缺口。各任务继续在本文件追加，不重建清单；既有未提交工作保持原样，所有本地提交未push。
+
+
+## 2026-11-22 任务 3 真实匹配与精简卡片交汇验证（追加）
+
+- Owner Codex / IN_REVIEW。50州＋DC日期化官方参考已接resolver与真实Project Site读取；已知Sign仅使用唯一Project Site，不猜独立地址。Fontana墙装招牌显示面积1sqft/frontage-ft及100/150条件上限、permit105＋issuance71/额外费用、不得高于eave line；长规则/来源/核查日期默认折叠，未把州DOT当门头规格。
+- OBSERVED：18/18 resolver/组件通过；typecheck/scoped lint/格式/diff退出0；主集成8/8E2E含跨州、空地址、API失败清旧州、focus自动刷新、Fontana折叠和多招牌五视口。真实只读Chrome已看到Fontana简短三指标。证据 `.scratch/local-sign-codes-research/implementation-evidence-2026-11-22.md`、`apps/web/src/lib/sign-codes/fontana-reference.md`、`.scratch/proposal-builder-preview/implementation/`。
+- OUR DESIGN/边界：基于已核日期参考匹配，不声称Refresh实时核法。Fontana市界、zone/frontage/sign program需项目确认；其它市县未建立数字结论。Owner法规负责人/后端；影响不能自动permit或firm quote；解除条件是该地址适用官方条例与项目事实核对，下一验证按具体Site补市级条件。未操作云端、付费调用或push。
