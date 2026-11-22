@@ -1,0 +1,42 @@
+[
+  {
+    "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+    "baselineSha256": "f33d1f75c80634cae256b66a6ce61b4a3f207032efa60396bb9f622c8037da0a",
+    "resultSha256": "6b789c1407dbf1c78b8f9da4810053e41c6fb1dbeb5f4d3a0c201b5e732db11c"
+  },
+  {
+    "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.test.tsx",
+    "baselineSha256": "5cbb3bdc00be4ae9efdb718ad76285972352de61cbcb3595cae80dc49b3c8434",
+    "resultSha256": "bcff8a81a8e2f47cc5b98d5d8c0b151141ca585565f43769719c30ed1828207f"
+  },
+  {
+    "path": "tests/e2e/mockup-artwork-interactions-task35.spec.ts",
+    "baselineSha256": "a353410dba2746ec7510bfe0482183c42ef9fc11b1ac24ca886db87c463341e9",
+    "resultSha256": "ad08fc9383bbcae884f9c2c6d33f065d944edf056c79c4ca0a357b774a02ed3d"
+  },
+  {
+    "path": "apps/web/src/lib/projects/mockup-generation-server.ts",
+    "baselineSha256": "6b49343de739e201d8558f989f9c010f89ed4e298d0ff1506c5eb4de47856443",
+    "resultSha256": "0e9f6c217471c75c9e01037020cfbe7795b3f7bb015b1941a01c2b18a5223b1b"
+  },
+  {
+    "path": "apps/web/src/lib/projects/mockup-generation-client.ts",
+    "baselineSha256": "a7592bee8e51498521a430559717da83c2a5a610b63a3981237c5e42c02a24d2",
+    "resultSha256": "eb04531d4862b7826eb5b273e427b1d8aed8bbad095f26715bb7cd484ab2a3d3"
+  },
+  {
+    "path": "apps/web/src/lib/projects/mockup-generation-http.ts",
+    "baselineSha256": "587db1ca2d8c4a0f95b4c0066c0353763f60dd77174dfa724e4a16fbb925ea39",
+    "resultSha256": "78184498cfd5cb6fc2e1f957a68369a0ce34e0c7fb36632462d3ea1f0cf6f960"
+  },
+  {
+    "path": "apps/web/src/lib/projects/mockup-generation-client.test.ts",
+    "baselineSha256": "7237007225ff0a83872c6363393e012df021edb343beb300fa89397299932b78",
+    "resultSha256": "b7742dc96ef913fc4e00d3bb98bd23d4c73b10fdf70d4fbb4bc6690c3eb3ef01"
+  },
+  {
+    "path": "apps/web/src/lib/projects/mockup-generation-server.test.ts",
+    "baselineSha256": "5e70e323c64bc81a4539cc87280aeb3560e1fd67ffecf0af0128360d07ab5f4b",
+    "resultSha256": "cd392f999bba2a22729b47eb9057068a3f7c87024a5ba569b5ab03c23de6376e"
+  }
+]

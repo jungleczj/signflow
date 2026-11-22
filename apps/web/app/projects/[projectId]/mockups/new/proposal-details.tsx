@@ -1,0 +1,640 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import {
+  formatProposalDate,
+  formatProposalDimension,
+  formatProposalMoney,
+  validProposalDimension,
+} from "./proposal-details-model";
+import {
+  ProposalFrontView,
+  ProposalSectionView,
+} from "./proposal-details-diagrams";
+import styles from "./proposal-details.module.css";
+import {
+  emptyFabricationDraft,
+  readFabricationDraft,
+  saveFabricationDraft,
+  validateFabricationDraft,
+  type FabricationDraft,
+} from "./proposal-fabrication-draft";
+
+export type ProposalEstimate = Readonly<{
+  totalCents: number;
+  materialsCents: number;
+  laborCents: number;
+  installationCents: number;
+  addOnsCents: number;
+  subtotalCents: number;
+  rangeLowCents?: number;
+  rangeHighCents?: number;
+}>;
+export type ProposalDetailsProps = Readonly<{
+  signName: string;
+  signType: string;
+  widthInches: number | null;
+  heightInches: number | null;
+  depthInches?: number | null;
+  accuracy: string;
+  artworkUrl?: string | null;
+  artworkFallbackUrl?: string | null;
+  artworkAspectRatio?: number | null;
+  textLabel?: string | null;
+  faceMaterial?: string | null;
+  returnMaterial?: string | null;
+  returnDescription?: string | null;
+  fabricationDraftKey?: string;
+  backingMaterial?: string | null;
+  frameMaterial?: string | null;
+  illumination?: string | null;
+  mounting?: string | null;
+  colors?: Readonly<{
+    face?: string | null;
+    return?: string | null;
+    led?: string | null;
+  }>;
+  elements?: readonly Readonly<{
+    id: string;
+    label: string;
+    widthInches: number | null;
+    heightInches: number | null;
+    signType?: string;
+    artworkCrop?: Readonly<{
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    }>;
+    artworkUrl?: string | null;
+    artworkFallbackUrl?: string | null;
+    artworkAspectRatio?: number | null;
+    textLabel?: string | null;
+  }>[];
+  createdAt?: string | null;
+  generatedAt?: string | null;
+  savedAt?: string | null;
+  generationSeconds?: number | null;
+  iteration?: number | null;
+  localCodes?: ReactNode;
+  estimate?: ProposalEstimate | null;
+}>;
+
+export function ProposalDetails(props: ProposalDetailsProps) {
+  return (
+    <ProposalDetailsContent
+      key={
+        props.fabricationDraftKey ??
+        `${props.signName}:${props.artworkUrl ?? ""}`
+      }
+      {...props}
+    />
+  );
+}
+
+function ProposalDetailsContent(input: ProposalDetailsProps) {
+  const [draft, setDraft] = useState<FabricationDraft>({
+    depthInches: input.depthInches?.toString() ?? "",
+    returnMaterial: input.returnMaterial ?? "",
+  });
+  const [storageState, setStorageState] = useState<
+    "LOADING" | "UNSAVED" | "SAVED" | "UNAVAILABLE"
+  >(input.fabricationDraftKey ? "LOADING" : "UNSAVED");
+  useEffect(() => {
+    if (!input.fabricationDraftKey) return;
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      /* Keep editing available and report the unsaved state. */
+    }
+    const result = readFabricationDraft(storage, input.fabricationDraftKey);
+    if (result.saved) setDraft(result.draft);
+    setStorageState(
+      !result.available ? "UNAVAILABLE" : result.saved ? "SAVED" : "UNSAVED",
+    );
+  }, [input.fabricationDraftKey]);
+  const errors = validateFabricationDraft(draft);
+  const props: ProposalDetailsProps = {
+    ...input,
+    depthInches: errors.depthInches
+      ? null
+      : draft.depthInches.trim()
+        ? Number(draft.depthInches)
+        : null,
+    returnMaterial: errors.returnMaterial
+      ? null
+      : draft.returnMaterial.trim() || null,
+  };
+  function changeDraft(field: keyof FabricationDraft, value: string) {
+    const next = { ...draft, [field]: value };
+    setDraft(next);
+    if (
+      !input.fabricationDraftKey ||
+      Object.keys(validateFabricationDraft(next)).length
+    ) {
+      setStorageState("UNSAVED");
+      return;
+    }
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      /* saveFabricationDraft reports unavailable storage. */
+    }
+    setStorageState(
+      saveFabricationDraft(storage, input.fabricationDraftKey, next)
+        ? "SAVED"
+        : "UNAVAILABLE",
+    );
+  }
+  const measured =
+    props.accuracy === "FIELD_CALIBRATED" &&
+    validProposalDimension(props.widthInches) &&
+    validProposalDimension(props.heightInches);
+  const dimensions =
+    validProposalDimension(props.widthInches) &&
+    validProposalDimension(props.heightInches);
+  const area = dimensions
+    ? Math.round(((props.widthInches! * props.heightInches!) / 144) * 100) / 100
+    : null;
+  const materials = [
+    ["Face", props.faceMaterial],
+    ["Return material", props.returnMaterial],
+    ...(props.returnDescription
+      ? [["Return configuration", props.returnDescription]]
+      : []),
+    ["Backing", props.backingMaterial],
+    ["Frame", props.frameMaterial],
+    ["Lighting", props.illumination],
+    ["Mounting", props.mounting],
+  ];
+  const multiple = (props.elements?.length ?? 0) > 1;
+  const frontProps = (
+    element: NonNullable<ProposalDetailsProps["elements"]>[number],
+  ) => ({
+    ...props,
+    signName: element.label,
+    signType: element.signType || props.signType,
+    widthInches: element.widthInches,
+    heightInches: element.heightInches,
+    artworkUrl:
+      element.artworkUrl === undefined
+        ? !element.artworkCrop && element.textLabel
+          ? null
+          : props.artworkUrl
+        : element.artworkUrl,
+    artworkFallbackUrl:
+      element.artworkFallbackUrl === undefined
+        ? props.artworkFallbackUrl
+        : element.artworkFallbackUrl,
+    artworkAspectRatio: element.artworkAspectRatio ?? props.artworkAspectRatio,
+    textLabel: element.textLabel ?? null,
+    artworkCrop: element.artworkCrop,
+  });
+  return (
+    <div className={styles.details} data-proposal-details="true">
+      <section className={styles.card} aria-label="Sign Specifications">
+        <h2 className={styles.cardTitle}>
+          <SmallIcon kind="ruler" />
+          Sign Specifications
+        </h2>
+        <div className={styles.overview}>
+          <div>
+            {multiple ? (
+              <div
+                className={styles.elementMeasurements}
+                aria-label={`${props.elements!.length} sign elements`}
+              >
+                {props.elements!.map((element) => (
+                  <div key={element.id}>
+                    <strong>{element.label}</strong>
+                    <span className={styles.typeTag}>
+                      {element.signType ||
+                        props.signType ||
+                        "Sign type not specified"}
+                    </span>
+                    <p className={styles.dimensions}>
+                      {formatProposalDimension(element.widthInches)} W ×{" "}
+                      {formatProposalDimension(element.heightInches)} H
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <span className={styles.typeTag}>
+                  {props.signType || "Sign type not specified"}
+                </span>
+                <p className={styles.dimensions}>
+                  {dimensions
+                    ? `${formatProposalDimension(props.widthInches)} W × ${formatProposalDimension(props.heightInches)} H`
+                    : "Dimensions not available"}
+                </p>
+              </>
+            )}
+            <span className={measured ? styles.measured : styles.visualOnly}>
+              {measured ? "FIELD_CALIBRATED" : "VISUAL_ONLY"}
+            </span>
+            <p className={styles.area}>
+              {multiple
+                ? "Each sign element is measured separately below."
+                : area !== null
+                  ? `${area} sq ft · ${measured ? "Reference measurement supplied" : "Configured dimensions; reference measurement required"}`
+                  : "Reference measurement required"}
+            </p>
+          </div>
+          <button
+            className={styles.button}
+            disabled
+            type="button"
+            title="CAD export is not connected"
+          >
+            <SmallIcon kind="download" />
+            Export CAD
+          </button>
+        </div>
+        <div className={styles.diagramGrid}>
+          <div>
+            <h3 className={styles.eyebrow}>Front view</h3>
+            {multiple ? (
+              props.elements!.map((element) => (
+                <div key={element.id} className={styles.elementFront}>
+                  <h4>{element.label}</h4>
+                  <ProposalFrontView {...frontProps(element)} />
+                </div>
+              ))
+            ) : (
+              <ProposalFrontView
+                {...(props.elements?.[0]
+                  ? frontProps(props.elements[0])
+                  : props)}
+                signName={props.signName}
+              />
+            )}
+          </div>
+          <div>
+            <h3 className={styles.eyebrow}>Cross-section detail</h3>
+            {multiple ? (
+              <p className={styles.sectionContext}>
+                Construction details for {props.elements![0]!.label}
+              </p>
+            ) : null}
+            {input.fabricationDraftKey ? (
+              <fieldset className={styles.fabricationFields}>
+                <legend>Fabrication draft</legend>
+                <p className={styles.fabricationStatus} role="status">
+                  {storageState === "SAVED"
+                    ? "Saved in this browser"
+                    : storageState === "LOADING"
+                      ? "Loading browser draft…"
+                      : storageState === "UNAVAILABLE"
+                        ? "Not saved in this browser"
+                        : "Not saved yet"}
+                </p>
+                <div>
+                  <label>
+                    Depth (in)
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={draft.depthInches}
+                      onChange={(event) =>
+                        changeDraft("depthInches", event.target.value)
+                      }
+                      aria-invalid={Boolean(errors.depthInches)}
+                      aria-label="Depth (in)"
+                    />
+                    {errors.depthInches ? (
+                      <small role="alert">{errors.depthInches}</small>
+                    ) : null}
+                  </label>
+                  <label>
+                    Return material
+                    <input
+                      type="text"
+                      value={draft.returnMaterial}
+                      maxLength={80}
+                      onChange={(event) =>
+                        changeDraft("returnMaterial", event.target.value)
+                      }
+                      aria-invalid={Boolean(errors.returnMaterial)}
+                      aria-label="Return material"
+                    />
+                    {errors.returnMaterial ? (
+                      <small role="alert">{errors.returnMaterial}</small>
+                    ) : null}
+                  </label>
+                </div>
+              </fieldset>
+            ) : null}
+            <ProposalSectionView
+              {...props}
+              signType={
+                multiple
+                  ? (props.elements![0]!.signType ?? props.signType)
+                  : props.signType
+              }
+              widthInches={
+                multiple ? props.elements![0]!.widthInches : props.widthInches
+              }
+              heightInches={
+                multiple ? props.elements![0]!.heightInches : props.heightInches
+              }
+              signName={multiple ? props.elements![0]!.label : props.signName}
+            />
+            <div className={styles.materialSummary}>
+              {materials.map(([label, value]) => (
+                <div key={label}>
+                  <span>{label}:</span> {value || "Not specified"}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className={styles.elementCard}>
+          <h3 className={styles.eyebrow}>Per-element dimensions</h3>
+          <div className={styles.tableWrap}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th>Width</th>
+                  <th>Height</th>
+                </tr>
+              </thead>
+              <tbody>
+                {props.elements?.length ? (
+                  props.elements.map((element) => (
+                    <tr key={element.id}>
+                      <td>{element.label}</td>
+                      <td>{formatProposalDimension(element.widthInches)}</td>
+                      <td>{formatProposalDimension(element.heightInches)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3}>Element dimensions not available</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <h3 className={styles.eyebrow}>Colors</h3>
+          <div className={styles.colors}>
+            {(
+              [
+                ["Face Color", props.colors?.face],
+                ["Return Color", props.colors?.return],
+                ["LED Color", props.colors?.led],
+              ] as const
+            ).map(([label, value]) => (
+              <Color key={label} label={label} value={value} />
+            ))}
+          </div>
+          <h3 className={styles.eyebrow}>Options</h3>
+          <dl className={styles.options}>
+            {[
+              ["Illumination Type", props.illumination],
+              ["Face Material", props.faceMaterial],
+              ["Mounting", props.mounting],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value || "Not specified"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+      <PriceEstimate estimate={props.estimate} />
+      {props.localCodes}
+      <section className={styles.metadata} aria-label="Details">
+        <h2>Details</h2>
+        <dl>
+          <div>
+            <dt>Photo created</dt>
+            <dd>{formatProposalDate(props.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>Mockup saved</dt>
+            <dd>{formatProposalDate(props.savedAt ?? props.generatedAt)}</dd>
+          </div>
+          <div>
+            <dt>Generation Time</dt>
+            <dd>
+              {typeof props.generationSeconds === "number" &&
+              Number.isFinite(props.generationSeconds) &&
+              props.generationSeconds > 0
+                ? `${props.generationSeconds}s`
+                : "Not recorded"}
+            </dd>
+          </div>
+          <div>
+            <dt>Iteration</dt>
+            <dd>
+              {Number.isSafeInteger(props.iteration) && props.iteration! > 0
+                ? `#${props.iteration}`
+                : "Not recorded"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  );
+}
+
+function Color({
+  label,
+  value,
+}: Readonly<{ label: string; value: string | null | undefined }>) {
+  const color = value && /^#[0-9a-f]{6}$/i.test(value) ? value : null;
+  return (
+    <div className={styles.color}>
+      {color ? (
+        <span
+          className={styles.swatch}
+          style={{ backgroundColor: color }}
+          aria-hidden="true"
+        />
+      ) : null}
+      <span>
+        {label}
+        <small>{color || "Not specified"}</small>
+      </span>
+    </div>
+  );
+}
+
+function validEstimate(
+  estimate: ProposalEstimate | null | undefined,
+): estimate is ProposalEstimate {
+  if (!estimate) return false;
+  return [
+    estimate.totalCents,
+    estimate.subtotalCents,
+    estimate.materialsCents,
+    estimate.laborCents,
+    estimate.installationCents,
+    estimate.addOnsCents,
+  ].every((value) => Number.isSafeInteger(value) && value >= 0);
+}
+
+function PriceEstimate({
+  estimate,
+}: Readonly<{ estimate: ProposalEstimate | null | undefined }>) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [range, setRange] = useState(false);
+  const available = validEstimate(estimate);
+  const hasRange =
+    available &&
+    Number.isSafeInteger(estimate.rangeLowCents) &&
+    Number.isSafeInteger(estimate.rangeHighCents) &&
+    estimate.rangeLowCents! >= 0 &&
+    estimate.rangeHighCents! >= estimate.rangeLowCents!;
+  const lines = available
+    ? ([
+        ["Materials", estimate.materialsCents],
+        ["Labor", estimate.laborCents],
+        ["Installation", estimate.installationCents],
+        ["Add-ons", estimate.addOnsCents],
+        ["Subtotal", estimate.subtotalCents],
+      ] as const)
+    : [];
+  return (
+    <section
+      className={`${styles.card} ${styles.estimate}`}
+      aria-label="Price estimate"
+    >
+      <div className={styles.estimateHeading}>
+        <span className={styles.estimateIcon}>
+          <SmallIcon kind="calculator" />
+        </span>
+        <div>
+          <h2>Price estimate</h2>
+          <p>
+            {available
+              ? "Estimate from the selected quote"
+              : "Price estimate unavailable"}
+          </p>
+        </div>
+      </div>
+      {available ? (
+        <>
+          <strong className={styles.estimateTotal}>
+            {formatProposalMoney(estimate.totalCents)}
+          </strong>
+          <button
+            className={styles.button}
+            ref={trigger}
+            type="button"
+            onClick={() => dialog.current?.showModal()}
+          >
+            View details
+          </button>
+          <dialog
+            ref={dialog}
+            className={styles.pricingDialog}
+            aria-label="Pricing details"
+            onClose={() => {
+              if (
+                document.activeElement === document.body ||
+                dialog.current?.contains(document.activeElement)
+              )
+                trigger.current?.focus({ preventScroll: true });
+            }}
+          >
+            <header>
+              <div>
+                <h2>Pricing details</h2>
+                <p>Breakdown from the selected quote</p>
+              </div>
+              <button
+                className={styles.close}
+                type="button"
+                aria-label="Close pricing details"
+                onClick={() => dialog.current?.close()}
+              >
+                ×
+              </button>
+            </header>
+            <div className={styles.pricingSheet}>
+              <header>
+                <h3>Pricing breakdown</h3>
+                {hasRange ? (
+                  <button
+                    type="button"
+                    className={styles.button}
+                    aria-pressed={range}
+                    onClick={() => setRange((value) => !value)}
+                  >
+                    {range ? "Hide range" : "Show range"}
+                  </button>
+                ) : null}
+              </header>
+              <dl>
+                {lines.map(([label, cents]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{formatProposalMoney(cents)}</dd>
+                  </div>
+                ))}
+                <div className={styles.pricingTotal}>
+                  <dt>Estimated total</dt>
+                  <dd>
+                    {range && hasRange
+                      ? `${formatProposalMoney(estimate.rangeLowCents!)} – ${formatProposalMoney(estimate.rangeHighCents!)}`
+                      : formatProposalMoney(estimate.totalCents)}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </dialog>
+        </>
+      ) : (
+        <>
+          <button
+            className={styles.button}
+            type="button"
+            disabled
+            title="An organization price book is required"
+          >
+            Calculate
+          </button>
+          <div className={styles.priceUnavailable}>
+            <p>An organization price book and calculated quote are required.</p>
+            <Link href="/settings?tab=pricing">Open pricing settings</Link>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SmallIcon({
+  kind,
+}: Readonly<{ kind: "ruler" | "download" | "calculator" }>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      {kind === "ruler" ? (
+        <path d="M3 21 21 3v18zM9 16l2 2m2-6 2 2m2-6 2 2" />
+      ) : kind === "download" ? (
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+      ) : (
+        <>
+          <rect x="5" y="2" width="14" height="20" rx="2" />
+          <path d="M8 6h8M8 10h1m3 0h1m3 0h.1M8 14h1m3 0h1m3 0h.1M8 18h1m3 0h1m3 0h.1" />
+        </>
+      )}
+    </svg>
+  );
+}

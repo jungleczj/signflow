@@ -331,3 +331,9 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - Owner Codex / IN_REVIEW。50州＋DC日期化官方参考已接resolver与真实Project Site读取；已知Sign仅使用唯一Project Site，不猜独立地址。Fontana墙装招牌显示面积1sqft/frontage-ft及100/150条件上限、permit105＋issuance71/额外费用、不得高于eave line；长规则/来源/核查日期默认折叠，未把州DOT当门头规格。
 - OBSERVED：18/18 resolver/组件通过；typecheck/scoped lint/格式/diff退出0；主集成8/8E2E含跨州、空地址、API失败清旧州、focus自动刷新、Fontana折叠和多招牌五视口。真实只读Chrome已看到Fontana简短三指标。证据 `.scratch/local-sign-codes-research/implementation-evidence-2026-11-22.md`、`apps/web/src/lib/sign-codes/fontana-reference.md`、`.scratch/proposal-builder-preview/implementation/`。
 - OUR DESIGN/边界：基于已核日期参考匹配，不声称Refresh实时核法。Fontana市界、zone/frontage/sign program需项目确认；其它市县未建立数字结论。Owner法规负责人/后端；影响不能自动permit或firm quote；解除条件是该地址适用官方条例与项目事实核对，下一验证按具体Site补市级条件。未操作云端、付费调用或push。
+
+## 2026-11-22 任务 2 正式卡片集成核验（追加）
+
+- Owner Codex / IN_REVIEW。已将 Build/Edit 入口和真实所选 Sign/Photo/已批准 Generation 规格卡片接入当前 Mockup 工作树。多文字/Artwork 逐项尺寸与正视图、紧贴 alpha 边框和端点尺寸线；剖面显示实际照明/安装、可输入厚度与 Return 材料的浏览器草稿。未测量保留 `VISUAL_ONLY`，无真实价格不显示虚构金额，点击 Build 不伪造 Proposal。
+- 当前 diff 实测：Web 单测 1661 通过、2 跳过；lint、typecheck 退出 0；定向 E2E 8/8，含五视口零横溢/console/page error、键盘焦点、Reduced Motion、跨 Sign/Photo 草稿隔离和多元素独立测量。证据 `.scratch/proposal-builder-preview/implementation/evidence.md` 与五视口图。
+- 已有大量未提交 Mockup 工作。八个共享文件的本任务差异以 `runtime-integration.patch` 和 SHA manifest 独立保存，反向校验通过；新文件可独立提交，不把先前未提交代码误作本任务提交。剩余：真实版本化 Proposal/PriceBook 后端、草稿共享保存、历史多来源 text ID 精准映射；Owner 后端/Codex；下一验证为完整真实持久化及已发版本不可变合同。当前最高 IN_REVIEW。

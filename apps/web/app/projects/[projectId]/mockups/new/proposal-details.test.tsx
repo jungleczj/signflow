@@ -1,0 +1,332 @@
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { ProposalDetails, type ProposalDetailsProps } from "./proposal-details";
+import { formatProposalDimension } from "./proposal-details-model";
+import { readProposalArtwork } from "./proposal-details-diagrams";
+
+(globalThis as typeof globalThis & { React: typeof React }).React = React;
+
+const props: ProposalDetailsProps = {
+  signName: "Front entrance",
+  signType: "Channel Letters",
+  widthInches: 144,
+  heightInches: 48,
+  accuracy: "FIELD_CALIBRATED",
+  artworkUrl: "/api/projects/12/assets/authorized-artwork",
+  artworkAspectRatio: 3,
+  faceMaterial: "Acrylic",
+  returnMaterial: "Aluminum",
+  illumination: "Front-lit",
+  mounting: "Flush Mount",
+  elements: [
+    {
+      id: "line-7",
+      label: "Main lettering",
+      widthInches: 144,
+      heightInches: 48,
+    },
+  ],
+  localCodes: React.createElement("section", null, "Local Sign Codes"),
+};
+
+it("renders real sign data and approved card order without fabricating prices or generation facts", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, props),
+  );
+  expect(html).toContain("12 ft");
+  expect(html).toContain("4 ft");
+  expect(html).toContain("Illumination: Front-lit");
+  expect(html).toContain("Mounting: Flush Mount");
+  expect(html).toContain("Main lettering");
+  expect(html).toContain("Front view of Front entrance");
+  expect(html).not.toContain("SIGNFLOW");
+  expect(html.indexOf("Sign Specifications")).toBeLessThan(
+    html.indexOf("Price estimate"),
+  );
+  expect(html.indexOf("Price estimate")).toBeLessThan(
+    html.indexOf("Local Sign Codes"),
+  );
+  expect(html.indexOf("Local Sign Codes")).toBeLessThan(
+    html.indexOf(">Details<"),
+  );
+  expect(html).toContain("/settings?tab=pricing");
+  expect(html).not.toContain("4,999");
+  expect(html).not.toContain("20.0s");
+});
+
+it("keeps uncalibrated or missing dimensions VISUAL_ONLY and makes missing facts explicit", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      accuracy: "VISUAL_ONLY",
+      widthInches: null,
+      heightInches: null,
+      artworkUrl: null,
+    }),
+  );
+  expect(html).toContain("VISUAL_ONLY");
+  expect(html).toContain("Dimensions not available");
+  expect(html).toContain("No artwork available");
+  expect(html).not.toContain("FIELD_CALIBRATED");
+});
+
+it("only exposes price detail when a supplied integer-cents breakdown is valid", () => {
+  const estimate = {
+    totalCents: 10000,
+    materialsCents: 4000,
+    laborCents: 1000,
+    installationCents: 2500,
+    addOnsCents: 2500,
+    subtotalCents: 10000,
+  };
+  const valid = renderToStaticMarkup(
+    React.createElement(ProposalDetails, { ...props, estimate }),
+  );
+  expect(valid).toContain("$100.00");
+  expect(valid).toContain("View details");
+  const invalid = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      estimate: { ...estimate, totalCents: 1.5 },
+    }),
+  );
+  expect(invalid).toContain("Price estimate unavailable");
+  expect(invalid).not.toContain("$0.02");
+});
+
+it("formats dimensions deterministically without foot/inch overflow or missing-dimension defaults", () => {
+  expect(formatProposalDimension(143.99)).toBe("11 ft 11.99 in");
+  expect(formatProposalDimension(144)).toBe("12 ft");
+  expect(formatProposalDimension(null)).toBe("Not measured");
+  expect(formatProposalDimension(143.999)).toBe("12 ft");
+  expect(formatProposalDimension(Number.NaN)).toBe("Not measured");
+});
+
+it("shows only supplied section depth and height, never a guessed thickness or sign width on the section", () => {
+  const supplied = renderToStaticMarkup(
+    React.createElement(ProposalDetails, { ...props, depthInches: 5 }),
+  );
+  expect(supplied).toContain("DEPTH: 5 in");
+  expect(supplied).toContain("HEIGHT: 4 ft");
+  expect(supplied).toContain("SECTION DEPTH: 5 in");
+  const unknown = renderToStaticMarkup(
+    React.createElement(ProposalDetails, { ...props, depthInches: null }),
+  );
+  expect(unknown).toContain("DEPTH: Not specified");
+  expect(unknown).not.toContain("DEPTH: 12 ft");
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function installArtworkDecoder() {
+  const data = new Uint8ClampedArray(8 * 4 * 4);
+  for (let y = 1; y < 3; y++)
+    for (let x = 2; x < 6; x++) data[(y * 8 + x) * 4 + 3] = 255;
+  vi.stubGlobal("window", {
+    location: { origin: "http://app.test" },
+    Image: class {
+      src = "";
+      naturalWidth = 8;
+      naturalHeight = 4;
+      decode = async () => {};
+    },
+  });
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        drawImage: () => {},
+        getImageData: () => ({ data }),
+      }),
+    }),
+  });
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:authorized-artwork");
+  return vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+}
+
+it("decodes an authorized CORS-readable image response through a Blob before reading alpha pixels", async () => {
+  const revoked = installArtworkDecoder();
+  const fetcher = vi.fn(
+    async () =>
+      new Response(new Blob(["image"], { type: "image/png" }), { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetcher);
+  const result = await readProposalArtwork(
+    "/api/projects/12/assets/logo",
+    null,
+    new AbortController().signal,
+  );
+  expect(result).toMatchObject({
+    url: "blob:authorized-artwork",
+    ratio: 2,
+    ink: { left: 0.25, top: 0.25, width: 0.5, height: 0.5 },
+  });
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/projects/12/assets/logo",
+    expect.objectContaining({ credentials: "same-origin", mode: "cors" }),
+  );
+  expect(revoked).not.toHaveBeenCalled();
+  result.dispose();
+  expect(revoked).toHaveBeenCalledWith("blob:authorized-artwork");
+});
+
+it("uses the authorized display fallback after an inaccessible primary without inventing full-image bounds", async () => {
+  installArtworkDecoder();
+  const fetcher = vi
+    .fn()
+    .mockRejectedValueOnce(new TypeError("CORS blocked"))
+    .mockResolvedValueOnce(
+      new Response(new Blob(["image"], { type: "image/png" })),
+    );
+  vi.stubGlobal("fetch", fetcher);
+  const result = await readProposalArtwork(
+    "https://storage.test/storage/v1/object/sign/primary",
+    "/api/projects/12/assets/logo?variant=display",
+    new AbortController().signal,
+  );
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+    "https://storage.test/storage/v1/object/sign/primary",
+    "/api/projects/12/assets/logo?variant=display",
+  ]);
+  expect(result.ink.width).toBe(0.5);
+  result.dispose();
+});
+
+it("rejects expired or unreadable artwork instead of drawing a false red frame", async () => {
+  installArtworkDecoder();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("denied", { status: 403 })),
+  );
+  await expect(
+    readProposalArtwork(
+      "/api/projects/12/assets/logo",
+      null,
+      new AbortController().signal,
+    ),
+  ).rejects.toThrow("ARTWORK_DIMENSIONS_UNAVAILABLE");
+});
+
+it("renders separate sign measurements and front views for every composition element", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      widthInches: 300,
+      heightInches: 100,
+      elements: [
+        {
+          id: "art",
+          label: "eTravel",
+          signType: "Channel Letters",
+          widthInches: 144,
+          heightInches: 48,
+          artworkCrop: { left: 0, top: 0, width: 0.5, height: 0.5 },
+        },
+        {
+          id: "text",
+          label: "test",
+          signType: "Dimensional Letters",
+          widthInches: 36,
+          heightInches: 12,
+          artworkCrop: { left: 0.5, top: 0.5, width: 0.5, height: 0.5 },
+        },
+      ],
+    }),
+  );
+  expect(html).toContain("2 sign elements");
+  expect(html).not.toContain("25 ft W × 8 ft 4 in H");
+  expect(html).toContain("Front view of eTravel");
+  expect(html).toContain("Front view of test");
+  expect(html).toContain("12 ft W × 4 ft H");
+  expect(html).toContain("3 ft W × 1 ft H");
+  expect(html).toContain("HEIGHT: 4 ft");
+  expect(html).not.toContain("HEIGHT: 8 ft 4 in");
+  expect(html).toContain("Construction details for eTravel");
+});
+
+it("offers scoped fabrication fields without claiming a browser draft is already saved", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      fabricationDraftKey: "signflow:proposal-fabrication:7:42:8:72:88",
+      returnMaterial: null,
+      returnDescription: "Enabled · #000000",
+    }),
+  );
+  expect(html).toContain("Depth (in)");
+  expect(html).toContain("Return material");
+  expect(html).toContain("Return configuration");
+  expect(html).toContain("Enabled · #000000");
+  expect(html).not.toContain("Saved in this browser");
+});
+
+it("crops each element before measuring visible alpha and rejects invalid crop coordinates", async () => {
+  installArtworkDecoder();
+  const pixels = new Uint8ClampedArray(4 * 2 * 4);
+  for (let i = 3; i < pixels.length; i += 4) pixels[i] = 255;
+  const drawImage = vi.fn();
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage, getImageData: () => ({ data: pixels }) }),
+    }),
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(new Blob(["image"], { type: "image/png" }))),
+  );
+  const crop = { left: 0.25, top: 0.25, width: 0.5, height: 0.5 };
+  const result = await readProposalArtwork(
+    "/composite",
+    null,
+    new AbortController().signal,
+    crop,
+  );
+  expect(drawImage).toHaveBeenCalledWith(
+    expect.anything(),
+    2,
+    1,
+    4,
+    2,
+    0,
+    0,
+    4,
+    2,
+  );
+  expect(result.ink).toEqual(crop);
+  result.dispose();
+  await expect(
+    readProposalArtwork("/composite", null, new AbortController().signal, {
+      ...crop,
+      left: 0.8,
+    }),
+  ).rejects.toThrow("ARTWORK_CROP_INVALID");
+});
+
+it("does not replace an unavailable single element with a global composite image", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      elements: [
+        {
+          id: "unmapped",
+          label: "Unknown element",
+          widthInches: null,
+          heightInches: null,
+          artworkUrl: null,
+          artworkFallbackUrl: null,
+          textLabel: null,
+        },
+      ],
+    }),
+  );
+  expect(html).toContain("No artwork available");
+  expect(html).not.toContain("Loading artwork…");
+});
