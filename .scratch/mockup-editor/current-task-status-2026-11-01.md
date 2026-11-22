@@ -234,11 +234,61 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 
 **本地提交 / OBSERVED：**功能与可分离测试提交 `e4c5cd9`；主编辑器与历史改动交织，本轮精确补丁已随提交归档并验证可重放，工作区代码可运行。OFL 原始文本保留上游 CRLF/行尾空格，已逐份校验 SHA256；其他本轮暂存内容通过 diff whitespace 检查。
 
+## 2026-11-22 新需求「任务 2」Proposal 长页 UI 预览（追加）
+
+- Owner：Codex。状态：IN_PROGRESS。用户要求先生成独立 UI 预览供验收，暂不修改正式 Proposal/Mockup 页面、按钮逻辑或真实数据。此编号属于本轮新增需求，不覆盖历史 Cleanup/Mockup #2。
+- 验收条件：未创建 Proposal 时入口显示 Build Proposal；已有草稿时显示 Edit Proposal；按六张截图顺序组织 Sign Specifications → Front View / Cross-section → Per-element dimensions / Colors / Options → Price estimate → Local Sign Codes → Details；Calculate 展示价格明细预览，支持关闭、range 切换。预览使用明确标注的示意信息，不将法规、尺寸、估价写成真实业务结果。
+- 并行预检：主代理独占 `.scratch/proposal-builder-preview/`、本台账追加和最终 Git 提交；独立代理负责任务 1 的 `apps/web/app/settings/**`、定向测试和 `.scratch/settings-pricing/`。两包不共享代码/服务端状态，均无云端、付费或通知副作用；汇合门为逐图核对、五视口、无溢出/console error、键盘焦点与 Reduced Motion。
+- 下一动作：生成本地 HTML 可操作预览和截图，交 Product Owner 书面验收；未经确认不接入正式产品逻辑。合同与预览见 `.scratch/proposal-builder-preview/README.md` 和 `index.html`。
+
+
+## 2026-11-22 新增 UI 任务统一登记与执行边界（追加）
+
+负责人要求复用本文件，所有新 UI 任务及进度仅在此追加，不新建/覆盖任务清单。预览 HTML、截图及说明仅为验收材料，不另行维护任务状态。
+
+| 本轮编号 | 用户任务 | Owner | 状态 | 验收条件 | 下一动作 |
+| --- | --- | --- | --- | --- | --- |
+| 任务 1 | 按两张 Vuely 截图预览 Settings → Pricing 价格配置页 | Codex | IN_PROGRESS | 先展示独立 UI 预览；包含分类、Channel Letters 基础价、材料成本、工时、折叠和输入状态；五视口、焦点/Reduced Motion、零溢出/console error；负责人书面认可后才可正式实现 | 停止尚未批准的正式接入，提供 `.scratch/settings-pricing/index.html` 与截图供预览；不得真实保存价格 |
+| 任务 2 | Mockup 的 Build Proposal / Edit Proposal 入口及按截图顺序的长页卡片 | Codex | IN_PROGRESS | 无 Proposal 显示 Build Proposal，已有草稿显示 Edit Proposal；规格→双图→元素尺寸/颜色/选项→估价→法规→生成详情；Calculate 的明细弹层、range、关闭/焦点；本轮只交 UI 预览 | 提供 `.scratch/proposal-builder-preview/index.html`、长页及明细截图；未经负责人确认不得改正式按钮/Proposal 逻辑 |
+
+- **负责人纠正 / 当前边界。** 任务 1 最初已派发正式接入实现，推进过早；已立即通知代理停止，转为独立预览；如产生代理自己的产品变更，只恢复其自身增量，不能丢弃原有修改。任务 2 始终只生成独立预览。本轮验收前禁止新增真实价格/Proposal 持久化、通知、计费、付费生成和云端写入。
+- **跟踪方法。** 每次取得实测证据、收到负责人意见或完成正式实现时，在本文件末尾追加日期、任务编号、状态、证据、剩余项和下一动作。预览准备好仍最高 IN_REVIEW；书面验收不自动表示真实业务能力 DONE。
+
+
+## 2026-11-22 Project overview mockup compact grid / IN_REVIEW（追加）
+
+- Owner：Codex。用户要求将每个 Mock 卡片紧凑顺序排列，并在图片左上角显示对应 Sign 标记；pill 背景与 Day + Night 样式一致。
+- 实现：桌面 3 列、平板 2 列、手机 1 列，间隔 20px；左上角显示 Sign pin 与名称，右上角保留模式 pill 和就绪勾号；创建按钮、生成失败信息、空状态及 16:9 完整预览保留。
+- 验证：隔离 Web 167 文件通过、2 云端门控跳过；1611 测试通过、2 跳过；类型和 lint 通过。主工作区相关 60 测试、类型、lint、diff check 通过。Chrome 调试连接未附着，Playwright Chromium 在 macOS sandbox 启动受限，故无本轮截图或五视口实测。证据 `evaluation/mockup-grid-layout-2026-11-22.md`。
+- 状态 IN_REVIEW。下一动作：在可用浏览器核对卡片布局，并补齐五视口、溢出、console、键盘/焦点、Reduced Motion 证据；Product Owner 视觉验收后再关闭。
+
+- **2026-11-22 徽标比例微调（追加）/ IN_REVIEW。** 负责人要求左上 Sign 标记及右上 Day/Night/绿色勾号整体缩小约15%，文字、图标和间距同步缩放。两个完整容器设置 `scale(0.85)`，分别保持左/右对齐；照片和卡片尺寸不变。回归合同测试1/1、scoped ESLint、TypeScript、Prettier及 `git diff --check` 退出0。Chrome debugger未附着，未能截取调整后实图；五视口仍待可用浏览器核验。证据 `evaluation/mockup-grid-layout-2026-11-22.md`。下一步在可用浏览器核验并完成UI验收。 本地提交 `d8b72f8`（同一卡片任务）。
+
+- **2026-11-22 移除重复卡片头部（追加）/ IN_REVIEW。** 负责人要求移除每卡片重复显示的 mockup 数量、Create mockup 按钮与状态行。现统一使用区块级 New Mockup 菜单；生成图片的 Sign/模式徽标及完整预览保留，无图卡片保留 Sign 身份和当前状态/指引。UI 合同测试2/2在主工作区与隔离工作区通过，main scoped lint/类型/Prettier/diff check通过。当前Chrome debugger未附着，五视口实图检查待完成。证据 `evaluation/mockup-grid-layout-2026-11-22.md`。状态仍IN_REVIEW。 本地提交 `d8b72f8`（同一卡片任务）。
+
+
+## 2026-11-22 新增任务 3：美国 50 州 Local Sign Codes 官方来源调研（追加）
+
+- Owner：Codex。状态：IN_PROGRESS。用户要求调研美国每州招牌法规，明确 SignFlow Local Sign Codes 的实际含义。
+- 验收条件：覆盖 50 州（DC 另作补充）；逐州提供官方州级招牌/Outdoor Advertising 入口、适用范围与本地市县代码/许可的管辖边界；区分 on-premise 商业招牌、off-premise / highway billboard、建筑/电气/无障碍要求；禁止将某市数字或公路广告牌规则泛化全州；记录核查日期、官方链接、信息缺口与对项目的实现影响。
+- 并行预检：两路研究代理各负责25州、各自产物文件；主代理负责联邦/地方层级核对、合并与本台账追加，继续独占两项UI预览验收。研究只读联网、不操作云端/产品、不产生付费调用，文件无重叠。
+- 交付：`docs/research/us-local-sign-codes-2026-11-22.md`，为调研证据报告，不另建任务清单。
+- 下一动作：搜索各州交通部门/立法机构/建筑主管部门的官方资料，归纳项目需要的地址→管辖区→有效法规/许可证证据；两项UI任务仍等待负责人预览与书面认可。
+
+
+## 2026-11-22 UI 验收与任务 2 尺寸标注反馈（追加）
+
+- **任务 1 / IN_PROGRESS**：负责人回复“符合预期开始实施”，书面认可价格配置预览；只授权任务1正式实现，不自动认可任务2。下一动作：复用现有Settings壳层接入已认可UI、完成定向验证；真实价格保存需要版本/租户/权限契约，不得以本地假保存代替。
+- **任务 2 / IN_PROGRESS**：负责人指出尺寸测量需有线段、头尾箭头或头尾竖线。验收条件追加：正视图宽高标线两端有清晰端点短线；剖面深度/高度/宽度用双向箭头，响应式缩放后仍可见。主代理独占预览SVG；不改正式Proposal。下一动作：将marker改为可直接观察的SVG线/箭头路径并截图复核。
+- **并行资源事实**：三名子代理先后返回额度限制错误；主代理继续处理可做关键路径，不将中断工作记为完成。已产出的资料和后续工具恢复结果逐项复核后使用。
+
+
 ## 2026-11-22 任务 1 正式 UI 验证结果（追加）
 
 - Owner Codex / IN_REVIEW。认可的价格配置UI已接入 `/settings?tab=pricing`，Core/Channel Letters、19个字段、材料/工时折叠、金额输入精度/负数检查齐。其它Settings页不变；正式页沿用既有8个Settings入口，未删除其它入口，区别于独立预览4栏；待负责人最终确认这一集成差异。
 - **当前 diff 实测**：组件3/3、真实页面Playwright五视口＋既有Surveyor设置回归6/6；工作区lint/typecheck均退出0。五视口零溢出、零console/page error、零API写请求、固定导航无偏移、键盘/焦点/Reduced Motion通过。主代理复核diff并重跑3组件通过。证据 `.scratch/settings-pricing/implementation/evidence.md` 与同目录五视口图。
 - **未闭合真实保存**：当前仓库无组织price-book存储/API，不把本地输入当真实组织配置；Save changes禁用并明确说明。Owner：后端负责人/Codex；影响：编辑刷新丢失，不影响真实报价；解除条件：版本化存储、organization/actor/idempotency、RLS及不可变Quote合同审查，云端操作获正确授权/负责人执行；下一验证：真实保存→刷新读回→历史Quote不变。本轮不扩全Phase6，不建假存储或执行云端migration。
+
 
 ## 2026-11-22 任务 2 预览与尺寸线验证（追加）
 
@@ -249,7 +299,28 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 
 - **2026-11-22 任务 1 本地版本**：`ac3ac50`，仅提交本轮价格UI/测试/证据和本轮任务1记录；既有未提交工作未混入，未push。任务1继续IN_REVIEW，真实保存与集成差异验收待关闭。
 
+
+## 2026-11-22 任务 2 第二轮尺寸预览反馈（追加）
+
+- Owner Codex / IN_PROGRESS。负责人要求剖面图标注明确“照明：方式”和“安装方式：如何安装”；预览英文对应 `Illumination: Front-lit LED`、`Mounting: Flush`，不把截图Halo改为首版已支持能力。正视图将原宽松三边虚线替换为紧贴招牌文字四边的红色虚线框，并同步宽高测量线端点。
+- 下一动作：按浏览器字体真实轮廓测量确定边框，保持线段、两端短线/双箭头，在桌面/手机截图复核；本轮仍只改Task2独立预览。任务1本地版本ac3ac50；任务2前一版ef1b855，均未push。
+
+
 ## 2026-11-22 任务 2 第二轮反馈验证（追加）
 
 - Owner Codex / IN_REVIEW。剖面明确 `Illumination: Front-lit LED` / `Mounting: Flush`；正视图四边红色虚线紧贴真实字体墨迹边界，宽高线和端点同步，不再保留宽松旧框。更新长页和局部 `dimension-lines.png` 已逐图检查。
 - 红测准确复现旧标签缺失；修改后 `node .scratch/proposal-builder-preview/verify.mjs` 退出0、5/5，新增明确标签及贴框高度断言；零溢出/console、两场景、弹层/range/键盘/焦点/Reduced Motion继续通过。正式Proposal未改，仍待负责人认可。
+
+
+## 2026-11-22 任务 3 官方来源地图与研究交付（追加）
+
+- Owner Codex / IN_REVIEW。逐州打开官方交通/立法资料，已整理50州＋DC补充的来源和适用边界；Tennessee只有历史已制定记录成功读取，现行TDOT/SOS正文403，明确未核。canonical报告 `docs/research/us-local-sign-codes-2026-11-22.md`；A/B研究摘记在 `.scratch/local-sign-codes-research/`，均为证据，不是第二任务台账。
+- 核心结论：项目Local Sign Codes应按地址/AHJ/zoning/overlay/招牌类型/用途与现行证据确定；州DOT广告许可不等于市县门头规格。NE/PA部分on-premise仍需州证、NY可能登记、OR补偿和cap-and-replace、HI/VT禁令例外等已分别给官方出处。未把截图200sqft/$75–150/25ft写成通用法规。
+- 未闭合范围：50州完整建筑/电气当前采纳版本、地方修订、逐市/逐项目具体面积/高度/退界/费用及表内未核条款仍未穷尽。Owner为法规负责人/Codex；影响是不能作为自动许可或firm quote依据；解除条件为完整项目地址与招牌输入、现行官方条款和适用条件核实；下一动作按项目AHJ核具体条例与permit。TN现行403、LA不可读正文及历史PDF单独保留缺口，不绕过访问限制。
+- 验证：50行唯一州名/逐行日期/官方链接/标签结构核对，主代理独立打开联邦、ADA、Austin/NYC/DC及NE/PA/OR/VT关键来源复核。格式、相对链接和目标diff检查后提交本地版本；本轮无云端/产品法规UI写入。
+
+## 2026-11-22 本轮本地版本与跟踪（追加）
+
+- 任务1：`ac3ac50`，价格UI实现/测试/证据，状态IN_REVIEW（真实价目表保存未接）。
+- 任务2：`ef1b855`为长页预览，`68dffc3`为照明/安装标签与紧贴红虚线框，状态IN_REVIEW（等负责人认可，未改正式Proposal）。
+- 任务3：报告与所有本轮追加记录单独提交，保留部分现行条款和地址级核查缺口。各任务继续在本文件追加，不重建清单；既有未提交工作保持原样，所有本地提交未push。
