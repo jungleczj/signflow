@@ -1,0 +1,71 @@
+{
+  "status": "IN_REVIEW",
+  "verifiedAt": "2026-11-22T03:03:46.725Z",
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "consoleErrors": 0,
+      "writeRequests": 0,
+      "shellDrift": 0,
+      "keyboardFocus": true,
+      "keyboardAccordion": true,
+      "reducedMotion": true,
+      "previewResetsOnReload": true,
+      "screenshot": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/settings-pricing/pricing-1440x900.png"
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": 0,
+      "consoleErrors": 0,
+      "writeRequests": 0,
+      "shellDrift": 0,
+      "keyboardFocus": true,
+      "keyboardAccordion": true,
+      "reducedMotion": true,
+      "previewResetsOnReload": true,
+      "screenshot": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/settings-pricing/pricing-1280x720.png"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "consoleErrors": 0,
+      "writeRequests": 0,
+      "shellDrift": 0,
+      "keyboardFocus": true,
+      "keyboardAccordion": true,
+      "reducedMotion": true,
+      "previewResetsOnReload": true,
+      "screenshot": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/settings-pricing/pricing-768x1024.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "consoleErrors": 0,
+      "writeRequests": 0,
+      "shellDrift": 0,
+      "keyboardFocus": true,
+      "keyboardAccordion": true,
+      "reducedMotion": true,
+      "previewResetsOnReload": true,
+      "screenshot": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/settings-pricing/pricing-390x844.png"
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "consoleErrors": 0,
+      "writeRequests": 0,
+      "shellDrift": 0,
+      "keyboardFocus": true,
+      "keyboardAccordion": true,
+      "reducedMotion": true,
+      "previewResetsOnReload": true,
+      "screenshot": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/settings-pricing/pricing-360x800.png"
+    }
+  ]
+}

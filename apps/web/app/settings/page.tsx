@@ -7,7 +7,7 @@ export default async function SettingsPage({ searchParams }: Readonly<{searchPar
   const member = session.access === "MEMBER" || session.access === "SESSION_PENDING";
   return (
     <ApplicationShell active="settings" organizationName="SignFlow" organizationRole={member ? "member" : "read only"} breadcrumb={["Settings"]} access={session.access} accountIdentity={session.account} signInNext="/settings">
-      <main className="product-page settings-page"><header className="product-heading"><div><span className="product-kicker">Workspace configuration</span><h1>Settings</h1><p>Manage organization defaults, survey behavior, pricing, billing, and your account.</p></div></header><SettingsPanel activeTab={query.tab ?? "organization"} member={member} /></main>
+      <main className="product-page settings-page">{query.tab !== "pricing" ? <header className="product-heading"><div><span className="product-kicker">Workspace configuration</span><h1>Settings</h1><p>Manage organization defaults, survey behavior, pricing, billing, and your account.</p></div></header> : null}<SettingsPanel activeTab={query.tab ?? "organization"} member={member} /></main>
     </ApplicationShell>
   );
 }

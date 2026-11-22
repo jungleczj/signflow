@@ -233,3 +233,9 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 **验证 / OBSERVED：**见[本轮验证记录](./evaluation/card-generation-2026-11-13/verification.md)。本轮状态同步不执行云端写入或付费调用，不修改任何阶段门；[研发主台账](../../docs/project-management/product-delivery-master-plan.md)只记录阶段和链接。编号及阶段的只读审计并行完成；编号代理的后续细化受额度限制，由主代理核对已有证据。
 
 **本地提交 / OBSERVED：**功能与可分离测试提交 `e4c5cd9`；主编辑器与历史改动交织，本轮精确补丁已随提交归档并验证可重放，工作区代码可运行。OFL 原始文本保留上游 CRLF/行尾空格，已逐份校验 SHA256；其他本轮暂存内容通过 diff whitespace 检查。
+
+## 2026-11-22 任务 1 正式 UI 验证结果（追加）
+
+- Owner Codex / IN_REVIEW。认可的价格配置UI已接入 `/settings?tab=pricing`，Core/Channel Letters、19个字段、材料/工时折叠、金额输入精度/负数检查齐。其它Settings页不变；正式页沿用既有8个Settings入口，未删除其它入口，区别于独立预览4栏；待负责人最终确认这一集成差异。
+- **当前 diff 实测**：组件3/3、真实页面Playwright五视口＋既有Surveyor设置回归6/6；工作区lint/typecheck均退出0。五视口零溢出、零console/page error、零API写请求、固定导航无偏移、键盘/焦点/Reduced Motion通过。主代理复核diff并重跑3组件通过。证据 `.scratch/settings-pricing/implementation/evidence.md` 与同目录五视口图。
+- **未闭合真实保存**：当前仓库无组织price-book存储/API，不把本地输入当真实组织配置；Save changes禁用并明确说明。Owner：后端负责人/Codex；影响：编辑刷新丢失，不影响真实报价；解除条件：版本化存储、organization/actor/idempotency、RLS及不可变Quote合同审查，云端操作获正确授权/负责人执行；下一验证：真实保存→刷新读回→历史Quote不变。本轮不扩全Phase6，不建假存储或执行云端migration。
