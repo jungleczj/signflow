@@ -1,0 +1,27 @@
+[
+  {
+    "path": "apps/web/app/projects/[projectId]/project-overview.tsx",
+    "baselineSha256": "b67be475abda34a7d20ef906ca1ed47e0abd3c9caf434943096390dbbe651935",
+    "resultSha256": "b8eb622100ceaea80c2c491af456d9f4a20e3e0fef653cfb0c773580186fc7d0"
+  },
+  {
+    "path": "apps/web/app/projects/[projectId]/project-overview-model.ts",
+    "baselineSha256": "dfcc535d64e0ba5452039c4eb7a666ee61bc2b89082b4064351dfd1ce7487e58",
+    "resultSha256": "f9f723bd212c2ed29f11b7711d20931f907e48a8943482f183199ec64052d0d5"
+  },
+  {
+    "path": "apps/web/app/projects/[projectId]/mockups/new/page.tsx",
+    "baselineSha256": "fc0f179e2ad4a61f9d4eca29699dd086521f2035796e73a38d9f332126f1847b",
+    "resultSha256": "7a6729d39f1115fed1b0f9b2d9a595e012b4c3f2ed95be042db39ab49b4f5eab"
+  },
+  {
+    "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+    "baselineSha256": "30aa8b5c720df3a06e46ff984cc220fa08c0569a58151a0f7aa1f6f07f1f0442",
+    "resultSha256": "2e0503198376e79469fe720a85dd34b468ce72a859f4a080cce36012de7ba33c"
+  },
+  {
+    "path": "apps/web/app/projects/[projectId]/project-overview-model.test.ts",
+    "baselineSha256": "520a9ff6ef2c7efc836ab9933d7110c115625046145a97623653dcb44f51c33d",
+    "resultSha256": "0fd583be660919aece96fd479459f274b35a7ebce306a12403cc4aca474c2dbb"
+  }
+]

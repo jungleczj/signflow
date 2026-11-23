@@ -342,3 +342,7 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - Owner Codex / IN_REVIEW。项目详情和 Mockup 规格页复用授权的 Local Sign Codes 读取 API；结构化地址选择城市已发布快照，缺库时在线检查已知官方来源并保存待核记录，手动 Refresh 强制检查，连续点击一分钟内合并。旧已发布规则不会被未核页面字节覆盖。月度工作流只输出来源变动报告，审查后的摘要必须另行导入。
 - OBSERVED：归档 SQL 合同及离线工具 12/12、定向 Web 68/68、typecheck 6/6、定向 ESLint 和 Prettier 退出 0。证据 `.scratch/local-sign-codes-research/archive-integration-evidence-2026-11-23.md`。云端 schema/首批快照尚未部署；当前不声称真实数据库回填或按月自动发布完成。
 - Owner Product Owner / 数据库操作员及法规审查员；影响是线上缺城市快照仍无具体可用限值。解除条件：逐条核来源 hash 与适用条件、remote dry-run 清单无历史漂移、手动执行已审查前滚迁移和版本导入、授权项目实测地址切换与 Refresh；下一动作交付上述审查包。保持 IN_REVIEW。
+## 2026-11-23 任务 4 缩略图原 Mockup 跳转复核（追加）
+
+- Owner Codex / IN_REVIEW。每张有图的 Mockup 卡片已成为焦点可达链接，带对应 Sign 和 Photo ID 打开原 `/mockups/new` 页面；没有自动展开或新建 Proposal。五个共享文件的本轮差异由独立 patch 与 SHA manifest 隔离，不暂存既有用户修改。
+- OBSERVED：链接合同 1/1、Project Overview 模型 49/49、定向 Web 合计 68/68、typecheck/ESLint/Prettier 退出 0；五视口 Mockup 集成 fixture 已通过。证据 `.scratch/project-mockup-links/evidence-2026-11-23.md`。下一验证：合入隔离 patch 后用真实授权项目点击各图，确认照片选择及返回路径；未进行生产写入。
