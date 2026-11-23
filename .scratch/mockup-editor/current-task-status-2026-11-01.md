@@ -337,3 +337,8 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 - Owner Codex / IN_REVIEW。已将 Build/Edit 入口和真实所选 Sign/Photo/已批准 Generation 规格卡片接入当前 Mockup 工作树。多文字/Artwork 逐项尺寸与正视图、紧贴 alpha 边框和端点尺寸线；剖面显示实际照明/安装、可输入厚度与 Return 材料的浏览器草稿。未测量保留 `VISUAL_ONLY`，无真实价格不显示虚构金额，点击 Build 不伪造 Proposal。
 - 当前 diff 实测：Web 单测 1661 通过、2 跳过；lint、typecheck 退出 0；定向 E2E 8/8，含五视口零横溢/console/page error、键盘焦点、Reduced Motion、跨 Sign/Photo 草稿隔离和多元素独立测量。证据 `.scratch/proposal-builder-preview/implementation/evidence.md` 与五视口图。
 - 已有大量未提交 Mockup 工作。八个共享文件的本任务差异以 `runtime-integration.patch` 和 SHA manifest 独立保存，反向校验通过；新文件可独立提交，不把先前未提交代码误作本任务提交。剩余：真实版本化 Proposal/PriceBook 后端、草稿共享保存、历史多来源 text ID 精准映射；Owner 后端/Codex；下一验证为完整真实持久化及已发版本不可变合同。当前最高 IN_REVIEW。
+## 2026-11-23 任务 3 数据库归档接线复核（追加）
+
+- Owner Codex / IN_REVIEW。项目详情和 Mockup 规格页复用授权的 Local Sign Codes 读取 API；结构化地址选择城市已发布快照，缺库时在线检查已知官方来源并保存待核记录，手动 Refresh 强制检查，连续点击一分钟内合并。旧已发布规则不会被未核页面字节覆盖。月度工作流只输出来源变动报告，审查后的摘要必须另行导入。
+- OBSERVED：归档 SQL 合同及离线工具 12/12、定向 Web 68/68、typecheck 6/6、定向 ESLint 和 Prettier 退出 0。证据 `.scratch/local-sign-codes-research/archive-integration-evidence-2026-11-23.md`。云端 schema/首批快照尚未部署；当前不声称真实数据库回填或按月自动发布完成。
+- Owner Product Owner / 数据库操作员及法规审查员；影响是线上缺城市快照仍无具体可用限值。解除条件：逐条核来源 hash 与适用条件、remote dry-run 清单无历史漂移、手动执行已审查前滚迁移和版本导入、授权项目实测地址切换与 Refresh；下一动作交付上述审查包。保持 IN_REVIEW。

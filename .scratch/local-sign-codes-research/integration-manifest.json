@@ -1,0 +1,12 @@
+[
+  {
+    "path": "apps/web/app/projects/[projectId]/project-overview.tsx",
+    "baselineSha256": "a5f71c827dddaec8db99e34d1896e893845dafa3034562e8cb3d8274279a5fc3",
+    "resultSha256": "b67be475abda34a7d20ef906ca1ed47e0abd3c9caf434943096390dbbe651935"
+  },
+  {
+    "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+    "baselineSha256": "6b789c1407dbf1c78b8f9da4810053e41c6fb1dbeb5f4d3a0c201b5e732db11c",
+    "resultSha256": "30aa8b5c720df3a06e46ff984cc220fa08c0569a58151a0f7aa1f6f07f1f0442"
+  }
+]

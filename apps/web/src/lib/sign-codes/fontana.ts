@@ -28,7 +28,9 @@ const SOURCES: readonly SignCodeSource[] = [
   },
 ];
 
-function wallSignCandidate(signType: string | null | undefined): boolean {
+export function isFontanaWallSignCandidate(
+  signType: string | null | undefined,
+): boolean {
   const type = signType
     ?.toLowerCase()
     .replace(/\(beta\)/g, "")
@@ -50,7 +52,7 @@ function wallSignCandidate(signType: string | null | undefined): boolean {
 
 /** Type names suggest a possible wall installation; they never establish zoning. */
 export function fontanaSignConditions(signType?: string | null) {
-  const wall = wallSignCandidate(signType);
+  const wall = isFontanaWallSignCandidate(signType);
   return {
     status: "MUNICIPAL_REFERENCE" as const,
     scope: "MUNICIPAL_CONDITIONAL" as const,

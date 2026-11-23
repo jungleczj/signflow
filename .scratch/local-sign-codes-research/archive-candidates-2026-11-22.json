@@ -1,0 +1,2723 @@
+{
+  "candidates": [
+    {
+      "jurisdictionKey": "US:AK:STATE",
+      "payload": {
+        "stateCode": "AK",
+        "stateName": "Alaska",
+        "jurisdictionText": "Alaska",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Alaska official sign guidance",
+            "url": "https://dot.alaska.gov/FAQ.shtml"
+          },
+          {
+            "title": "Alaska official rule or application reference",
+            "url": "https://dot.alaska.gov/stwddes/dcsrow/assets/pdf/campaignsigns/Political_Signs.pdf"
+          }
+        ],
+        "guidance": [
+          "Alaska retains restrictions on paid off-premise billboards visible from highways, with specific exceptions. This is not a prohibition on every business sign; on-premise and municipal requirements still need site-specific review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "1a859750cf117bba265ccaf41dbca11ab3b846688bbc0a391f6dacc1ad4bbdb3",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:AL:STATE",
+      "payload": {
+        "stateCode": "AL",
+        "stateName": "Alabama",
+        "jurisdictionText": "Alabama",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Alabama official sign guidance",
+            "url": "https://www.dot.state.al.us/business/permits/hba.html"
+          },
+          {
+            "title": "Alabama official rule or application reference",
+            "url": "https://www.dot.state.al.us/publications/Maintenance/pdf/Permits/OutdoorAdvertisingLaw.pdf"
+          }
+        ],
+        "guidance": [
+          "ALDOT regulates outdoor advertising along controlled highway routes. Its collected law allows certain on-site activity signs, but this does not establish a blanket permit exemption; current state and local conditions require review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "913574a7c4790eefb7f87892a4d7aac4b25b6ef2e178f20a20efdfebd7b524c0",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:AR:STATE",
+      "payload": {
+        "stateCode": "AR",
+        "stateName": "Arkansas",
+        "jurisdictionText": "Arkansas",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Arkansas official sign guidance",
+            "url": "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F27CARpt130.pdf"
+          },
+          {
+            "title": "Arkansas official rule or application reference",
+            "url": "https://ardot.gov/permits/"
+          }
+        ],
+        "guidance": [
+          "Arkansas rule 27 CAR Part 130 provides defined state-permit exceptions for qualifying on-premise and property sale or lease signs. State-recognized zoning and local sign conditions must be checked separately."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "82334a83a01dc4155828a0aaffc8341882ef214d01dfbc6b1d89ba1b905eae3b",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:AZ:STATE",
+      "payload": {
+        "stateCode": "AZ",
+        "stateName": "Arizona",
+        "jurisdictionText": "Arizona",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Arizona official sign guidance",
+            "url": "https://azdot.gov/business/permits/outdoor-advertising-sign-permits"
+          }
+        ],
+        "guidance": [
+          "Qualifying signs advertising activities on the same premises do not need the ADOT outdoor-advertising permit. Off-premise billboards along regulated highways require state review; local sign permits and zoning remain separate."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "d5e8f9185924f60c4e0f4c6a3de2d35799689e092bc76c6471125b29c5b36aa8",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:CA:FONTANA:COMMERCIAL_WALL",
+      "payload": {
+        "stateCode": "CA",
+        "stateName": "California",
+        "jurisdictionText": "Fontana, CA",
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Fontana §30-743 / §30-746 — Ordinance 1974 sign standards",
+            "url": "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search="
+          },
+          {
+            "title": "Fontana current code — Ordinance 1974 codification record",
+            "url": "https://library.municode.com/ca/fontana/codes/zoning_and_development_code?nodeId=ZODECOTA"
+          },
+          {
+            "title": "Fontana Design Review Sign Checklist",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs"
+          },
+          {
+            "title": "Fontana January 2026 fees — sign items 1496–1500, 1514–1518",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/48598"
+          }
+        ],
+        "maxArea": "If a commercial wall sign: 1 sq ft per linear ft of business frontage; 100/150 sq ft caps by frontage.",
+        "height": "Wall signs must not extend above the eave line; letter-height conditions also apply.",
+        "permit": "City sign review; $105 wall permit + $71 issuance; other fees extra.",
+        "summary": {
+          "applicability": "Commercial wall signs · Confirm zone / sign program",
+          "maxArea": {
+            "value": "1 sq ft / frontage ft",
+            "condition": "<100 ft: cap 100 sq ft · ≥100 ft: cap 150 sq ft"
+          },
+          "permit": {
+            "value": "$105 + $71",
+            "condition": "Wall permit + issuance · Extra fees apply"
+          },
+          "height": {
+            "value": "At/below eave line",
+            "condition": "Letter-height rules apply"
+          }
+        },
+        "guidance": [
+          "For nonresidential C-1/C-2/RMU/FBC wall signs, frontage below 100 ft has a 100 sq ft cap; frontage of 100 ft or more has a combined primary/secondary cap of 150 sq ft. Downtown and approved sign programs can differ.",
+          "Multi-tenant commercial frontage below 50 ft: letters are limited to the greater of 24 inches or 70% of adjacent surface height. Wall projection is limited to 12 inches (§30-746(f)).",
+          "The 2026 fee schedule separately lists a $195 wall-sign plan check and $71 plan-check issuance item; planning, electrical and other applicable charges are not included in the permit items above."
+        ],
+        "limitations": [
+          "Conditional city reference: confirm city jurisdiction, zoning, frontage and any approved sign program; this is not a permit approval or a total fee quote."
+        ]
+      },
+      "payloadSha256": "46f9875b591c8cfffecfd38e46598334d2785f80ffe902665fc097053ac132b1",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:CA:FONTANA:GENERAL",
+      "payload": {
+        "stateCode": "CA",
+        "stateName": "California",
+        "jurisdictionText": "Fontana, CA",
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Fontana §30-743 / §30-746 — Ordinance 1974 sign standards",
+            "url": "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search="
+          },
+          {
+            "title": "Fontana current code — Ordinance 1974 codification record",
+            "url": "https://library.municode.com/ca/fontana/codes/zoning_and_development_code?nodeId=ZODECOTA"
+          },
+          {
+            "title": "Fontana Design Review Sign Checklist",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs"
+          },
+          {
+            "title": "Fontana January 2026 fees — sign items 1496–1500, 1514–1518",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/48598"
+          }
+        ],
+        "maxArea": "Limits vary by zoning and sign type — Fontana Tables 30-742–745.",
+        "height": "Height varies by sign type and zoning — Fontana Tables 30-742–745.",
+        "permit": "City sign review; permit and plan-check fees depend on sign type.",
+        "summary": {
+          "applicability": "Fontana permanent signs · Confirm zone / sign program",
+          "maxArea": {
+            "value": "By sign type",
+            "condition": "Tables 30-742–745"
+          },
+          "permit": {
+            "value": "City sign review",
+            "condition": "Fees depend on sign type"
+          },
+          "height": {
+            "value": "By sign type",
+            "condition": "Tables 30-742–745"
+          }
+        },
+        "guidance": [
+          "Fontana permanent-sign standards distinguish residential, commercial/mixed-use, industrial and public uses; select the actual zoning and sign classification before applying a numeric limit.",
+          "The city sign checklist requires the site, building elevations, sign dimensions, materials and illumination; the applicable ordinance or approved sign program governs review."
+        ],
+        "limitations": [
+          "Conditional city reference: confirm city jurisdiction, zoning, frontage and any approved sign program; this is not a permit approval or a total fee quote."
+        ]
+      },
+      "payloadSha256": "1ca6b08fd8091c26c1f50cb64942aee937c40ee730f5a04fe64e1d6b72971b02",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:CA:STATE",
+      "payload": {
+        "stateCode": "CA",
+        "stateName": "California",
+        "jurisdictionText": "California",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "California official sign guidance",
+            "url": "https://dot.ca.gov/programs/traffic-operations/oda"
+          }
+        ],
+        "guidance": [
+          "Caltrans regulates outdoor advertising visible from controlled highways. State advertising applications call for local building approval or local-agency action; the exact on-premise exception and local zoning requirements require review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "cffbbbc38e3851a0a8d0669308bf0852ddfd4a5addbc99b473460df6be0f6adb",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:CO:STATE",
+      "payload": {
+        "stateCode": "CO",
+        "stateName": "Colorado",
+        "jurisdictionText": "Colorado",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Colorado official sign guidance",
+            "url": "https://www.codot.gov/programs/signs/outdoor-advertising"
+          },
+          {
+            "title": "Colorado official rule or application reference",
+            "url": "https://www.codot.gov/programs/signs/assets/outdoor-advertising-permit-application.pdf"
+          }
+        ],
+        "guidance": [
+          "CDOT outdoor-advertising permits generally apply to off-premise advertising along state highways. The state application includes local zoning certification, with additional local rules for electronic variable-message signs."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "16c9fc94ffb02c20d6e2a2c3ba4bdf054f9452cc9b697ee9f7a801e7985ee3bf",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:CT:STATE",
+      "payload": {
+        "stateCode": "CT",
+        "stateName": "Connecticut",
+        "jurisdictionText": "Connecticut",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Connecticut official sign guidance",
+            "url": "https://portal.ct.gov/dot/permits/outdoor-advertising-permit"
+          },
+          {
+            "title": "Connecticut official rule or application reference",
+            "url": "https://portal.ct.gov/dot/-/media/dot/permits/application-for-state-sign-permits.pdf?hash=32F01D0C3B2B66C64CBE9D6C60A140F3&rev=e90b9531b25744a996d34f82e6b5dbc4"
+          }
+        ],
+        "guidance": [
+          "The Connecticut state-sign application requires local building or zoning certification for off-premise signs. The on-premise statutory exceptions and current supplements were not fully reviewed; obtain the applicable municipal requirements."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "93809734ba456dfe3bfba4f7722be0484efa0809d3272dbd9ec759d1775ab6cf",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:DC:STATE",
+      "payload": {
+        "stateCode": "DC",
+        "stateName": "District of Columbia",
+        "jurisdictionText": "District of Columbia",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "District of Columbia official sign guidance",
+            "url": "https://dob.dc.gov/page/get-permit"
+          }
+        ],
+        "guidance": [
+          "The District of Columbia Department of Buildings lists sign erection and exterior sign replacement among work needing permit review. Sign Permit and Special Sign Permit paths exist; zoning, historic-district and construction conditions must be checked for the actual location."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "b63ecab13472b36871dc5244569e09c9f6d47ab969ef69f744686b7a10f65ea4",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:DE:STATE",
+      "payload": {
+        "stateCode": "DE",
+        "stateName": "Delaware",
+        "jurisdictionText": "Delaware",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Delaware official sign guidance",
+            "url": "https://delcode.delaware.gov/title17/c011/sc01/"
+          }
+        ],
+        "guidance": [
+          "Delaware does not issue a state advertising permit for a new sign that violates local law or ordinance. Defined business-identification exceptions have conditions and must not be treated as an exemption for every on-premise sign."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "35bb84647510fc28242f89485a8f885bb359000f391e60db02af7152bf84b922",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:FL:STATE",
+      "payload": {
+        "stateCode": "FL",
+        "stateName": "Florida",
+        "jurisdictionText": "Florida",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Florida official sign guidance",
+            "url": "https://www.fdot.gov/rightofway/OutdoorAdvertisingFAQ.shtm"
+          },
+          {
+            "title": "Florida official rule or application reference",
+            "url": "https://www.flsenate.gov/Laws/Statutes/2026/479.16"
+          }
+        ],
+        "guidance": [
+          "Florida law exempts qualifying on-site activity and merchandise signs from the chapter permit, while retaining specified restrictions. Where a local sign ordinance applies, FDOT requires evidence of local compliance."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "a8e814d3ccd6c1b3cc6e2ca539a64e794c7353ccfbc91185515679c337959045",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:GA:STATE",
+      "payload": {
+        "stateCode": "GA",
+        "stateName": "Georgia",
+        "jurisdictionText": "Georgia",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Georgia official sign guidance",
+            "url": "https://www.dot.ga.gov/GDOT/Pages/OutdoorAdvertising.aspx"
+          },
+          {
+            "title": "Georgia official rule or application reference",
+            "url": "https://rules.sos.ga.gov/gac/672-6"
+          }
+        ],
+        "guidance": [
+          "GDOT outdoor-advertising applications for controlled routes include local government certification. The precise on-premise exceptions require review under the current state statutes and rules; state and local approvals are separate."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "8c1d0fb60e9efcdd93004c01b75461e1e90a67806c37e509ea21640ea894d097",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:HI:STATE",
+      "payload": {
+        "stateCode": "HI",
+        "stateName": "Hawaii",
+        "jurisdictionText": "Hawaii",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Hawaii official sign guidance",
+            "url": "https://data.capitol.hawaii.gov/hrscurrent/Vol10_Ch0436-0474/HRS0445/HRS_0445-0112.htm"
+          },
+          {
+            "title": "Hawaii official rule or application reference",
+            "url": "https://data.capitol.hawaii.gov/hrscurrent/Vol10_Ch0436-0474/HRS0445/HRS_0445-0113.htm"
+          }
+        ],
+        "guidance": [
+          "Hawaii uses a general outdoor-advertising prohibition with enumerated exceptions, including qualifying on-site business identification and goods or services. Counties may regulate signs that state law does not prohibit; an exception is not automatic local approval."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "e91d56e3ce279fc0e991724e2304dabd213195bc971edcbe8a292895ed44e1a2",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:IA:STATE",
+      "payload": {
+        "stateCode": "IA",
+        "stateName": "Iowa",
+        "jurisdictionText": "Iowa",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Iowa official sign guidance",
+            "url": "https://iowadot.gov/consultants-contractors/traffic-safety/road-sign-programs/advertising-signs"
+          },
+          {
+            "title": "Iowa official rule or application reference",
+            "url": "https://iowadot.gov/consultants-contractors/traffic-safety/road-sign-programs/premise-business-signs"
+          }
+        ],
+        "guidance": [
+          "Iowa DOT generally exempts qualifying on-premise business signs from its advertising permit process. Local rules still require review, and an LED sign displaying advertising for another business can trigger outdoor-advertising review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "5ee8664d901df97a92bd45508752e670e5ecc1c18abfcebb3b71ca54cc947648",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:ID:STATE",
+      "payload": {
+        "stateCode": "ID",
+        "stateName": "Idaho",
+        "jurisdictionText": "Idaho",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Idaho official sign guidance",
+            "url": "https://itd.idaho.gov/guide/roadway-signs-guide/"
+          }
+        ],
+        "guidance": [
+          "Qualifying on-premise signs do not need an ITD outdoor-advertising permit, but remain subject to applicable restrictions and city or county ordinances. Advertising a business on another property follows the ITD permit process and applicable local approvals."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "b4ee3dc4855f438568e6a96666f2dcb5839a71d9b5b082c18e617718e8f42f96",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:IL:STATE",
+      "payload": {
+        "stateCode": "IL",
+        "stateName": "Illinois",
+        "jurisdictionText": "Illinois",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Illinois official sign guidance",
+            "url": "https://idot.illinois.gov/doing-business/permit-and-sales-marketplace/outdoor-advertising.html"
+          }
+        ],
+        "guidance": [
+          "IDOT regulates advertising of off-site activities along controlled highway routes. Counties and municipalities may have their own sign ordinances; state and local approvals do not replace each other, and classification requires review under Part 522."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "e2f5439c94c0c0ae607a23c928edd0e334eb265189a02c42c0d2bb10312153ec",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:IN:STATE",
+      "payload": {
+        "stateCode": "IN",
+        "stateName": "Indiana",
+        "jurisdictionText": "Indiana",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Indiana official sign guidance",
+            "url": "https://www.in.gov/indot/doing-business-with-indot/permits/"
+          },
+          {
+            "title": "Indiana official rule or application reference",
+            "url": "https://www.in.gov/indot/doing-business-with-indot/files/INDOT_Guide_To_Outdoor_Advertising.pdf"
+          }
+        ],
+        "guidance": [
+          "INDOT guidance distinguishes qualifying on-premise activity or property sale and lease signs from controlled advertising. Adding off-site business advertising can change that classification; confirm current state rules and local zoning before relying on an exception."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "368f2fe0f73e4321989c0a5dda3412e4914fa9150ef84fa8b26f635438515553",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:KS:STATE",
+      "payload": {
+        "stateCode": "KS",
+        "stateName": "Kansas",
+        "jurisdictionText": "Kansas",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Kansas official sign guidance",
+            "url": "https://kslegislature.gov/b2025_26/laws/068_000_0000_chapter/068_022_0000_article/068_022_0036_section/068_022_0036_k/"
+          },
+          {
+            "title": "Kansas official rule or application reference",
+            "url": "https://www.ksdot.gov/doing-business/permits"
+          },
+          {
+            "title": "Kansas official rule or application reference",
+            "url": "https://kslegislature.gov/b2025_26/laws/068_000_0000_chapter/068_022_0000_article/068_022_0033_section/068_022_0033_k/"
+          }
+        ],
+        "guidance": [
+          "Kansas provides state permit and license exceptions for defined on-property sale or lease signs and on-site activity signs. Local zoning controls and interstate-specific boundaries remain relevant; the exception is not a municipal permit decision."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "19d4a066c29a721f77618714f234d5a79e49431728df924b5d5dab092ac29aec",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:KY:STATE",
+      "payload": {
+        "stateCode": "KY",
+        "stateName": "Kentucky",
+        "jurisdictionText": "Kentucky",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Kentucky official sign guidance",
+            "url": "https://transportation.ky.gov/Permits/Pages/Outdoor-Advertising-Devices.aspx"
+          },
+          {
+            "title": "Kentucky official rule or application reference",
+            "url": "https://apps.legislature.ky.gov/law/kar/titles/603/010/010/"
+          }
+        ],
+        "guidance": [
+          "Qualifying static on-premise devices may not need the Kentucky outdoor-advertising permit, but location and other conditions still apply. Local zoning, sign and building restrictions remain separate; electronic-device requirements need additional review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "8f6c25f0dab89eaa9bb6c362fbe8b8ce22cfbe16efb43f38c4aa897cef733ef6",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:LA:STATE",
+      "payload": {
+        "stateCode": "LA",
+        "stateName": "Louisiana",
+        "jurisdictionText": "Louisiana",
+        "status": "STATE_REVIEW_REQUIRED",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Louisiana official sign guidance",
+            "url": "https://www.dotd.louisiana.gov/about/office-of-operations/outdoor-advertising/"
+          },
+          {
+            "title": "Louisiana state rule reference — detailed text not reviewed",
+            "url": "https://dotd.la.gov/media/4l3ffw2z/title_70.pdf"
+          }
+        ],
+        "guidance": [
+          "Louisiana DOTD provides an outdoor-advertising application and state rule references. The detailed current on-premise and off-premise rule text was not fully reviewed because the available rule document was not readable; do not infer a permit exception."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "e9635fe4806f980625da21438eb113c83064f28e2cb0e58a8e5716bcabb56081",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MA:STATE",
+      "payload": {
+        "stateCode": "MA",
+        "stateName": "Massachusetts",
+        "jurisdictionText": "Massachusetts",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Massachusetts official sign guidance",
+            "url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXV/Chapter93D/Section2"
+          },
+          {
+            "title": "Massachusetts official rule or application reference",
+            "url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXV/Chapter93/Section29"
+          },
+          {
+            "title": "Massachusetts official rule or application reference",
+            "url": "https://www.mass.gov/how-to/apply-for-an-unlicensed-outdoor-advertising-permit"
+          }
+        ],
+        "guidance": [
+          "Massachusetts highway-advertising law provides exceptions for defined on-site activities, while cities and towns may impose further restrictions. Current permit exceptions and the complete applicable rule text require additional review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "08cc59ccb7f648b82c79f1c5fddfd0ae06adf796577495c8f2b82dc10a7137be",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MD:STATE",
+      "payload": {
+        "stateCode": "MD",
+        "stateName": "Maryland",
+        "jurisdictionText": "Maryland",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Maryland official sign guidance",
+            "url": "https://roads.maryland.gov/mdotsha/pages/index.aspx?PageId=807"
+          }
+        ],
+        "guidance": [
+          "Maryland on-premise classification depends on the goods or activities and the sign location in relation to the business. Off-premise signs require SHA review; municipalities and counties may impose separate sign rules or permits."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "4d4050fd0b219a72e236ff14e2cf766af4ea33ec608544f98976d36ff9ecf0a4",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:ME:STATE",
+      "payload": {
+        "stateCode": "ME",
+        "stateName": "Maine",
+        "jurisdictionText": "Maine",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Maine official sign guidance",
+            "url": "https://legislature.maine.gov/legis/statutes/23/title23sec1914.pdf"
+          }
+        ],
+        "guidance": [
+          "Maine generally does not require the referenced state license or permit for on-premise signs, subject to statutory exceptions near public ways. Some urban compact areas involve local administration, while interstate-adjacent signs retain state considerations."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "8a479b1370786978f7792ac0267e32aa9fae8e628bf120c6f701885116a57d62",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MI:STATE",
+      "payload": {
+        "stateCode": "MI",
+        "stateName": "Michigan",
+        "jurisdictionText": "Michigan",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Michigan official sign guidance",
+            "url": "https://www.michigan.gov/mdot/business/permits/highway-advertising-billboards"
+          }
+        ],
+        "guidance": [
+          "MDOT guidance states that qualifying on-premises and official signs do not need its highway-advertising permit. That exemption does not establish an exemption from municipal zoning, sign, building or electrical requirements."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "b8b123f630e7d6799088040b1035dae7715ddf835fcf2b8c13cd7b50420e36af",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MN:STATE",
+      "payload": {
+        "stateCode": "MN",
+        "stateName": "Minnesota",
+        "jurisdictionText": "Minnesota",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Minnesota official sign guidance",
+            "url": "https://www.dot.state.mn.us/roadsides/billboards/control-act.html"
+          },
+          {
+            "title": "Minnesota official rule or application reference",
+            "url": "https://www.revisor.mn.gov/statutes/cite/173.08"
+          },
+          {
+            "title": "Minnesota official rule or application reference",
+            "url": "https://www.revisor.mn.gov/statutes/cite/173.13"
+          }
+        ],
+        "guidance": [
+          "Minnesota allows defined on-site activity and property sale or lease categories, with highway-adjacent permit rules. A qualifying local zoning permit system can affect the state permit process; do not assume the same approval sequence for every address."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "afb73d11428e63dd65c33cdade1e6865418018287e6deb6b256f7a7de0524d71",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MO:STATE",
+      "payload": {
+        "stateCode": "MO",
+        "stateName": "Missouri",
+        "jurisdictionText": "Missouri",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Missouri official sign guidance",
+            "url": "https://epg.modot.org/index.php/236.16_Outdoor_Advertising"
+          },
+          {
+            "title": "Missouri official rule or application reference",
+            "url": "https://www.modot.org/sites/default/files/documents/Outdoor%20Advertising%20Rules%20and%20Regulations_11.pdf"
+          }
+        ],
+        "guidance": [
+          "MoDOT requires permits for off-premise signs along controlled travelways and distinguishes qualifying on-premise signs. The official guidance directs applicants to check county or municipal advertising ordinances separately."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "6ebeb37878fd956e30988729a248cf547e93f942821af75173a22db096dacc8c",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MS:STATE",
+      "payload": {
+        "stateCode": "MS",
+        "stateName": "Mississippi",
+        "jurisdictionText": "Mississippi",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Mississippi official sign guidance",
+            "url": "https://oda.mdot.ms.gov/Documents.aspx"
+          },
+          {
+            "title": "Mississippi official rule or application reference",
+            "url": "https://mdot.ms.gov/documents/Maintenance/ODA/37.I.7501.09002.pdf"
+          }
+        ],
+        "guidance": [
+          "Mississippi rules exclude defined on-premise signs from the referenced outdoor-advertising control and regulate off-premise advertising on controlled routes. Structural work must follow applicable standards and any stricter local sign code or ordinance."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "6710fe4ac95926370c9b8082a70e3e6991942c0be14439cb6976056327e544f0",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:MT:STATE",
+      "payload": {
+        "stateCode": "MT",
+        "stateName": "Montana",
+        "jurisdictionText": "Montana",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Montana official sign guidance",
+            "url": "https://www.mdt.mt.gov/business/oac/forms.aspx"
+          }
+        ],
+        "guidance": [
+          "Qualifying on-property sale or lease signs and signs for products or services provided on the property do not need the referenced MDT outdoor-advertising permit. Local zoning approval and other municipal requirements remain separate."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "538ced1bd4c14443ff726b53fa0bb2b079212da7bcfd2c3369becb7f0cc8ea35",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NC:STATE",
+      "payload": {
+        "stateCode": "NC",
+        "stateName": "North Carolina",
+        "jurisdictionText": "North Carolina",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "North Carolina official sign guidance",
+            "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/html/bychapter/chapter_136.html"
+          },
+          {
+            "title": "North Carolina official rule or application reference",
+            "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160D/GS_160D-912.html"
+          }
+        ],
+        "guidance": [
+          "North Carolina controls outdoor advertising along defined highway systems and provides certain on-property exceptions. The detailed on-premise tests and conversions require review under current rules, together with the applicable local ordinance."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "8d2883b827372e5809aa6ed862edd32d4ced30d68d59d68176d86e2134acc1e4",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:ND:STATE",
+      "payload": {
+        "stateCode": "ND",
+        "stateName": "North Dakota",
+        "jurisdictionText": "North Dakota",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "North Dakota official sign guidance",
+            "url": "https://www.dot.nd.gov/construction-and-planning/transportation-plans-programs/roadside-advertising-information"
+          },
+          {
+            "title": "North Dakota official rule or application reference",
+            "url": "https://www.dot.nd.gov/sites/www/files/documents/Roadside-Advertising-in-ND.pdf"
+          }
+        ],
+        "guidance": [
+          "North Dakota requires permits for commercial off-premise signs on controlled routes and distinguishes other sign categories. Local zoning certification and city or county rules must be checked; a state-category exception is not a local approval."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "bbb07b2ed74670f6cee313e63a37fb74b1ffc7e78ed2e0566aeca46339bfd5f3",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NE:STATE",
+      "payload": {
+        "stateCode": "NE",
+        "stateName": "Nebraska",
+        "jurisdictionText": "Nebraska",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Nebraska official sign guidance",
+            "url": "https://dot.nebraska.gov/business-center/permits/row/hwy-beaut/"
+          },
+          {
+            "title": "Nebraska official rule or application reference",
+            "url": "https://dot.nebraska.gov/media/hiqf3tc5/title-410-chapter-3-5_1_2026.pdf"
+          }
+        ],
+        "guidance": [
+          "Nebraska divides Class II signs by road and use; some interstate and Bonus Area on-premise categories require a state permit. Do not assume every on-premise sign is exempt. Applicable local zoning and stricter local size, lighting or spacing rules must also be reviewed."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "4ba8f34456aa204621d05d79b28012727710d00f365dfaa91c8d57e860958091",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NH:STATE",
+      "payload": {
+        "stateCode": "NH",
+        "stateName": "New Hampshire",
+        "jurisdictionText": "New Hampshire",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "New Hampshire official sign guidance",
+            "url": "https://www.gc.nh.gov/rules/state_agencies/tra600.html"
+          }
+        ],
+        "guidance": [
+          "New Hampshire rules distinguish qualifying on-premise exceptions from permitted off-premise devices on controlled routes. State applications include municipal certification of zoning and local conditions; confirm the current rule and the project jurisdiction."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "ca2610987e0de2eb0b4182c00e54b3825cbef891ab7686b42ed5757782440d4d",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NJ:STATE",
+      "payload": {
+        "stateCode": "NJ",
+        "stateName": "New Jersey",
+        "jurisdictionText": "New Jersey",
+        "status": "STATE_REVIEW_REQUIRED",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "New Jersey official sign guidance",
+            "url": "https://njdotlocalhub.nj.gov/outdoor-advertising-services-junkyard/outdoor-advertising/"
+          },
+          {
+            "title": "New Jersey official rule or application reference",
+            "url": "https://www.nj.gov/transportation/about/rules/documents/16-41C-Current.pdf"
+          }
+        ],
+        "guidance": [
+          "New Jersey requires state permits and licensing for off-premise advertising, with location-dependent size, spacing, lighting and zoning conditions. The exact current on-premise exemption needs review; an older official rule PDF was expired and was not accepted as current law."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "3a8bd7f54c9f735cd6519eccb6252382965c6df9a398a972c62dbf8a39e0ccbb",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NM:STATE",
+      "payload": {
+        "stateCode": "NM",
+        "stateName": "New Mexico",
+        "jurisdictionText": "New Mexico",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "New Mexico official sign guidance",
+            "url": "https://www.srca.nm.gov/parts/title18/18.021.0005.html"
+          }
+        ],
+        "guidance": [
+          "New Mexico provides defined state-permit exceptions for qualifying on-premise signs and certain property sale signs, while retaining other restrictions. Where local zoning requires a permit, the state application requires local approval evidence."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "e9ace75f7d8d10671e6a37060eba79e2deedc5cd0ff704870937ebf548c2b4fd",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NV:STATE",
+      "payload": {
+        "stateCode": "NV",
+        "stateName": "Nevada",
+        "jurisdictionText": "Nevada",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Nevada official sign guidance",
+            "url": "https://www.leg.state.nv.us/NAC/NAC-410.html"
+          }
+        ],
+        "guidance": [
+          "Nevada distinguishes qualifying on-premise signs using the actual business location and purpose, including third-party advertising or rental tests. Controlled-area off-premise advertising requires a state permit; local sign and construction review remains site-specific."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "4bf18c6df12a5cfe3ab388199f3556ab3a803d9e9bdb30b0363d74d66df1882d",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:NY:STATE",
+      "payload": {
+        "stateCode": "NY",
+        "stateName": "New York",
+        "jurisdictionText": "New York",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "New York official sign guidance",
+            "url": "https://www.dot.ny.gov/programs/nys-signs"
+          },
+          {
+            "title": "New York official rule or application reference",
+            "url": "https://www.dot.ny.gov/programs/nys-signs/on-premise"
+          },
+          {
+            "title": "New York official rule or application reference",
+            "url": "https://www.dot.ny.gov/programs/nys-signs/off-premise"
+          }
+        ],
+        "guidance": [
+          "New York on-premise classification depends on an integrated business site; common ownership alone does not make a separate sign parcel eligible. On-premise signs in a controlled area may still require registration under Highway Law 86; local rules must also be checked."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "0db0ae195dee5e1cb51810287784a31b51e44f51ceb2db59107310caf7e5d9bb",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:OH:STATE",
+      "payload": {
+        "stateCode": "OH",
+        "stateName": "Ohio",
+        "jurisdictionText": "Ohio",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Ohio official sign guidance",
+            "url": "https://codes.ohio.gov/ohio-revised-code/chapter-5516"
+          }
+        ],
+        "guidance": [
+          "Ohio highway-advertising law includes compensation for placing the message in its advertising-device definition. Compensation, road and property conditions matter in addition to the on-premise label; state rules preserve applicable local controls."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "eba5bb27416ff666845e83c89eddd632b8300aeca429c493b7f82b33d8c6cf47",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:OK:STATE",
+      "payload": {
+        "stateCode": "OK",
+        "stateName": "Oklahoma",
+        "jurisdictionText": "Oklahoma",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Oklahoma official sign guidance",
+            "url": "https://oklahoma.gov/odot/business-center/outdoor-advertising-signs.html"
+          },
+          {
+            "title": "Oklahoma official rule or application reference",
+            "url": "https://oklahoma.gov/content/dam/ok/en/odot/documents/Sign%20Registration%20Packet-04262024.pdf"
+          }
+        ],
+        "guidance": [
+          "Oklahoma uses location and purpose tests for on-premise classification; ownership of the land alone is insufficient. State outdoor-advertising registration and local zoning or construction approval are separate processes."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "aa64571c047c381d159b579e18993e394bd2e50902029f9e5878a6953969b289",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:OR:STATE",
+      "payload": {
+        "stateCode": "OR",
+        "stateName": "Oregon",
+        "jurisdictionText": "Oregon",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Oregon official sign guidance",
+            "url": "https://www.oregon.gov/ODOT/ROW/Pages/Permits-and-Exemptions.aspx"
+          },
+          {
+            "title": "Oregon official rule or application reference",
+            "url": "https://www.oregon.gov/odot/Forms/2ODOT/7342667.pdf"
+          }
+        ],
+        "guidance": [
+          "Oregon asks whether a sign is posted for compensation and whether it is at a business or activity open to the public. Most outdoor-advertising permits follow a cap-and-replace system; a simple on-premise label does not establish an exemption or a new permit entitlement."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "0af838d9834585bb4c391045d6cc0647796cd094c2a762795ee8986b25b3c2f9",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:PA:STATE",
+      "payload": {
+        "stateCode": "PA",
+        "stateName": "Pennsylvania",
+        "jurisdictionText": "Pennsylvania",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Pennsylvania official sign guidance",
+            "url": "https://www.pa.gov/agencies/penndot/programs-and-doing-business/road-design/outdoor-advertising-control"
+          },
+          {
+            "title": "Pennsylvania official rule or application reference",
+            "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/penndot/documents/public/pubsforms/publications/pub%20930.pdf"
+          }
+        ],
+        "guidance": [
+          "PennDOT requires a state permit for on-premise signs along an interstate, while qualifying non-interstate on-premise signs are treated differently. Off-premise signs along controlled routes require state review; local sign and construction approvals must be checked separately."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "daaf0d4d5311b9653b27886dc948cf6e70e14573fbcdc9b76c9683cc8b52a45f",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:RI:STATE",
+      "payload": {
+        "stateCode": "RI",
+        "stateName": "Rhode Island",
+        "jurisdictionText": "Rhode Island",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Rhode Island official sign guidance",
+            "url": "https://rules.sos.ri.gov/regulations/part/290-30-00-1"
+          }
+        ],
+        "guidance": [
+          "Rhode Island provides conditional on-premise permit treatment based on the actual activity location, with additional interstate and highway rules. State permission does not replace municipal or other agency requirements; new sign technology can need separate written approval."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "ee9283b0a78101418b484b4e81c78ca58567839cbefbc51e2ee99e3a6e8ad76c",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:SC:STATE",
+      "payload": {
+        "stateCode": "SC",
+        "stateName": "South Carolina",
+        "jurisdictionText": "South Carolina",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "South Carolina official sign guidance",
+            "url": "https://www.scdot.org/business/outdoor-advertising.html"
+          }
+        ],
+        "guidance": [
+          "South Carolina lists qualifying on-premise and property sale or lease signs among its outdoor-advertising permit exceptions. Its application process also calls for local-authority approval; the exception does not establish local compliance."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "2b77b9f9098cda8a640aa7593d4a67cd26cf18de181a30d162996d92a401245f",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:SD:STATE",
+      "payload": {
+        "stateCode": "SD",
+        "stateName": "South Dakota",
+        "jurisdictionText": "South Dakota",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "South Dakota official sign guidance",
+            "url": "https://dot.sd.gov/programs-services/outdoor-business-signing/billboards"
+          }
+        ],
+        "guidance": [
+          "South Dakota distinguishes qualifying on-premise signs from off-premise advertising. Inside incorporated city limits a state permit may not be required while state monitoring and city permits can still apply; county requirements must also be checked."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "a50d96fe065b47f66bf73c4a79fd4b5c6518bbc1c059616b7fd2e70d08ba4990",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:TN:STATE",
+      "payload": {
+        "stateCode": "TN",
+        "stateName": "Tennessee",
+        "jurisdictionText": "Tennessee",
+        "status": "STATE_REVIEW_REQUIRED",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Tennessee historical enacted legislation",
+            "url": "https://wapp.capitol.tn.gov/apps/BillInfo/default.aspx?BillNumber=HB2255&GA=111"
+          },
+          {
+            "title": "TDOT current guidance — rule text not reviewed",
+            "url": "https://www.tn.gov/tdot/right-of-way-division/outdooradvertising.html"
+          },
+          {
+            "title": "Secretary of State rules — text not reviewed",
+            "url": "https://publications.tnsosfiles.com/rules/1680/1680-06/1680-06-03.20240514.pdf"
+          }
+        ],
+        "guidance": [
+          "Tennessee current outdoor-advertising rule text was not successfully reviewed; available TDOT and Secretary of State rule links returned access errors. The historical enacted legislation discusses third-party compensation, but cannot establish a current permit exemption or local approval."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "a571ddc38d26de593f508b72c235e5c04ced9ff96b3d0b5cdcfc66a9ad341b36",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:TX:STATE",
+      "payload": {
+        "stateCode": "TX",
+        "stateName": "Texas",
+        "jurisdictionText": "Texas",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Texas official sign guidance",
+            "url": "https://www.txdot.gov/business/right-of-way/commercial-signs-regulatory-program.html"
+          },
+          {
+            "title": "Texas official rule or application reference",
+            "url": "https://tcss.legis.texas.gov/resources/TN/htm/TN.391.htm"
+          },
+          {
+            "title": "Texas official rule or application reference",
+            "url": "https://tcss.legis.texas.gov/resources/TN/htm/TN.394.htm"
+          }
+        ],
+        "guidance": [
+          "Texas Chapter 391 uses compensation and sign-site occupation criteria for commercial signs, while Chapter 394 separately addresses rural-road on-premise and off-premise signs. Road jurisdiction and applicable city or county controls must be determined before a permit conclusion."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "c758e2d99939caa9c2ee0ac72fe6b7545a5cdbdee032bf5bebd003df78467d20",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:UT:STATE",
+      "payload": {
+        "stateCode": "UT",
+        "stateName": "Utah",
+        "jurisdictionText": "Utah",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Utah official sign guidance",
+            "url": "https://connect.udot.utah.gov/business/permits/outdoor-advertising-control/"
+          }
+        ],
+        "guidance": [
+          "UDOT regulates off-premise outdoor advertising along state routes, including applications for new work, alteration or transfer. Local approval alone does not establish compliance with state law; narrow commercial-development waivers must not be generalized."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "c5a04b084c395197f91278b334913887ac9eda1c7f2adbb57febb47aa3ef3a0b",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:VA:STATE",
+      "payload": {
+        "stateCode": "VA",
+        "stateName": "Virginia",
+        "jurisdictionText": "Virginia",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Virginia official sign guidance",
+            "url": "https://www.vdot.virginia.gov/about/our-system/signs-signals/signs-business/outdoor-advertising/"
+          }
+        ],
+        "guidance": [
+          "Virginia requires state review for off-premise advertising adjacent to highway rights-of-way and prohibits signs within or over those rights-of-way. Local permission is often also needed; the detailed on-premise exception requires further review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "be8145ddddbd06620850879f37ea2be9a27a6db1bbfccb27450f15b923a694ef",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:VT:STATE",
+      "payload": {
+        "stateCode": "VT",
+        "stateName": "Vermont",
+        "jurisdictionText": "Vermont",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Vermont official sign guidance",
+            "url": "https://legislature.vermont.gov/statutes/fullchapter/10/021"
+          },
+          {
+            "title": "Vermont official rule or application reference",
+            "url": "https://vtrans.vermont.gov/highway/sign-information"
+          }
+        ],
+        "guidance": [
+          "Vermont generally prohibits outdoor advertising unless the chapter permits it, with defined on-premises permissions and other exceptions subject to restrictions. Do not assume a general new-billboard application is available; municipal rules need separate review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "c8332a0d3a586950b2867c4db0be3e8683013a6b32a2277e0bdf2280161e9e8b",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:WA:STATE",
+      "payload": {
+        "stateCode": "WA",
+        "stateName": "Washington",
+        "jurisdictionText": "Washington",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Washington official sign guidance",
+            "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=468-66-210"
+          },
+          {
+            "title": "Washington official rule or application reference",
+            "url": "https://wsdot.wa.gov/business-wsdot/highway-signs/advertising-services-signs-highways/rules-billboards-and-other-advertising-signs-highways"
+          },
+          {
+            "title": "Washington official rule or application reference",
+            "url": "https://wsdot.wa.gov/publications/manuals/fulltext/M51-02/Chapter8.pdf"
+          }
+        ],
+        "guidance": [
+          "Washington rules distinguish specified sign types from permitted advertising visible along controlled highways. The on-premise classification needs its detailed rule tests; a state permit does not replace applicable local sign or structure approval."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "dcb93e792f0f4bdcda06c27a9fbda8229e92fef48d5638e717d447de666ced95",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:WI:STATE",
+      "payload": {
+        "stateCode": "WI",
+        "stateName": "Wisconsin",
+        "jurisdictionText": "Wisconsin",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Wisconsin official sign guidance",
+            "url": "https://www.wisconsindot.gov/Pages/doing-bus/real-estate/outdoor-adv/default.aspx"
+          }
+        ],
+        "guidance": [
+          "Qualifying on-property signs do not need the referenced WisDOT permit, while off-property signs along state-controlled highways do. State and local approval requirements are separate, and stricter applicable controls still need review."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "e2c97c9ec62e115007c289df0541ea9157d5d05f6a0d8db615f888f02fba9e96",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:WV:STATE",
+      "payload": {
+        "stateCode": "WV",
+        "stateName": "West Virginia",
+        "jurisdictionText": "West Virginia",
+        "status": "STATE_REFERENCE",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "West Virginia official sign guidance",
+            "url": "https://transportation.wv.gov/outdoor-advertising"
+          },
+          {
+            "title": "West Virginia official rule or application reference",
+            "url": "https://code.wvlegislature.gov/17-22-7/"
+          }
+        ],
+        "guidance": [
+          "West Virginia lists defined on-property sale or lease and on-site activity signs as exceptions to a referenced control provision. That is not a blanket exemption from every permit, lighting restriction or municipal requirement."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "3f5c944feadde004d3e2e968f09b343278413e64ae55c8dd5fa73042b9db1b1a",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    },
+    {
+      "jurisdictionKey": "US:WY:STATE",
+      "payload": {
+        "stateCode": "WY",
+        "stateName": "Wyoming",
+        "jurisdictionText": "Wyoming",
+        "status": "STATE_REVIEW_REQUIRED",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Wyoming official sign guidance",
+            "url": "https://www.dot.state.wy.us/home/engineering_technical_programs/right_of_way/outdoor-advertising.html"
+          },
+          {
+            "title": "Wyoming official rule or application reference",
+            "url": "https://www.dot.state.wy.us/files/live/sites/wydot/files/shared/Right_of_Way/State%20of%20Wyoming%20OA%20Rules%20and%20Regulations.pdf"
+          }
+        ],
+        "guidance": [
+          "Wyoming distinguishes on-premises, official and certain directional signs from its permit process, with written permission still required for some categories. Local rules may be stricter; the current state-linked rule PDF carries an older revision and its current applicability needs confirmation."
+        ],
+        "maxArea": "Local review required",
+        "permit": "Local review required",
+        "height": "Local review required",
+        "summary": {
+          "applicability": "State reference · Local limits not established",
+          "maxArea": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "permit": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          },
+          "height": {
+            "value": "Local review required",
+            "condition": "Municipal rule not matched"
+          }
+        },
+        "scope": "STATE_REFERENCE_ONLY",
+        "limitations": [
+          "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
+          "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+          "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live."
+        ]
+      },
+      "payloadSha256": "175588a59da81c0b085881910538c440ec374d928e4a3dfb7eeb2fb5e3e0c8b5",
+      "sourceSha256": null,
+      "reviewedAt": "2026-11-22",
+      "nextReviewAt": "2026-12-22",
+      "reviewStatus": "CANDIDATE_REQUIRES_APPROVAL"
+    }
+  ]
+}

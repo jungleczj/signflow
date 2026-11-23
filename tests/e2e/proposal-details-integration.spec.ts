@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { expect, test, type Page } from "playwright/test";
 
 import { addCookieHeader, baseUrl } from "./helpers";
+import { resolveLocalSignCodes } from "../../apps/web/src/lib/sign-codes";
 
 const projectId = "42";
 const timestamp = "2026-11-22T01:00:00Z";
@@ -79,6 +80,7 @@ async function installFixture(page: Page, published = false, multiple = false) {
     status: 200,
     published,
     reads: 0,
+    onlineRefreshes: 0,
   };
   const writes: string[] = [];
   const unexpected: string[] = [];
@@ -101,6 +103,28 @@ async function installFixture(page: Page, published = false, multiple = false) {
         contentType: "application/json",
         body: JSON.stringify(body),
       });
+    if (url.pathname === `/api/projects/${projectId}/local-sign-codes`) {
+      if (url.searchParams.get("refresh") === "1")
+        state.onlineRefreshes += 1;
+      if (state.status !== 200) {
+        await fulfill({ code: "SIGN_CODES_ARCHIVE_UNAVAILABLE" }, 503);
+        return;
+      }
+      if (!state.region) {
+        await fulfill({ codes: null, availability: "SIGN_LOCATION_REQUIRED" });
+        return;
+      }
+      await fulfill({
+        codes: resolveLocalSignCodes({
+          state: state.region,
+          city: state.city,
+          country: "US",
+          signType: url.searchParams.get("signType"),
+        }),
+        availability: "PUBLISHED",
+      });
+      return;
+    }
     if (url.pathname === `/api/projects/${projectId}`) {
       state.reads += 1;
       if (state.status !== 200) {
@@ -480,6 +504,7 @@ test("proposal cards follow real selected specs and project-state refresh withou
   fixture.state.region = "PA";
   fixture.state.city = "Pittsburgh";
   await codes.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect.poll(() => fixture.state.onlineRefreshes).toBeGreaterThan(0);
   await expect(codes).toHaveAttribute("data-state-code", "PA");
   await expect(codes).toContainText("Pittsburgh, PA");
   await expect(codes).not.toContainText("Austin, TX");
@@ -509,14 +534,14 @@ test("proposal cards follow real selected specs and project-state refresh withou
   fixture.state.region = "";
   await codes.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(codes).toHaveAttribute("data-state-code", "");
-  await expect(codes).toContainText("Sign location not established");
+  await expect(codes).toContainText("Sign location required");
   await expect(codes.getByRole("link")).toHaveCount(0);
   fixture.state.region = "NY";
   fixture.state.city = "Albany";
   fixture.state.status = 500;
   await codes.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(codes.getByRole("alert")).toContainText(
-    "The project location could not be loaded",
+    "Archived sign rules could not be loaded",
   );
   await expect(codes).toHaveAttribute("data-state-code", "");
   await expect(codes.getByRole("link")).toHaveCount(0);

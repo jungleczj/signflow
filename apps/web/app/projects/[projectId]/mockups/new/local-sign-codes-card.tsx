@@ -1,33 +1,117 @@
 "use client";
 
-import { resolveLocalSignCodes } from "../../../../../src/lib/sign-codes";
-import type { ProposalSite } from "./proposal-context";
+import { useEffect, useState } from "react";
+import type { LocalSignCodesResult } from "../../../../../src/lib/sign-codes";
 import styles from "./local-sign-codes-card.module.css";
 
+type ArchiveResponse = Readonly<{
+  codes: LocalSignCodesResult | null;
+  availability?: string;
+  onlineCheck?: string;
+}>;
+
 export function LocalSignCodesCard({
-  location,
+  projectId,
+  signId,
   signType,
+  refreshToken,
+  onRefresh,
+}: Readonly<{
+  projectId: string;
+  signId: string;
+  signType?: string | null;
+  refreshToken: number;
+  onRefresh: () => void;
+}>) {
+  const requestKey = `${projectId}:${signId}:${signType ?? ""}:${refreshToken}`;
+  const [read, setRead] = useState<
+    Readonly<{
+      key: string;
+      codes: LocalSignCodesResult | null;
+      availability: string;
+      onlineCheck: string | null;
+      error: string | null;
+    }>
+  >({ key: "", codes: null, availability: "", onlineCheck: null, error: null });
+  const [manualRefreshToken, setManualRefreshToken] = useState<number | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ signId });
+    if (signType) params.set("signType", signType);
+    if (manualRefreshToken === refreshToken) params.set("refresh", "1");
+    const url = `/api/projects/${encodeURIComponent(projectId)}/local-sign-codes?${params}`;
+    void fetch(url, {
+      signal: controller.signal,
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+      .then(async (response): Promise<ArchiveResponse> => {
+        if (!response.ok) throw new Error("ARCHIVE_READ_FAILED");
+        return (await response.json()) as ArchiveResponse;
+      })
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setRead({
+          key: requestKey,
+          codes: result.codes ?? null,
+          availability: result.availability ?? "ARCHIVE_UNAVAILABLE",
+          onlineCheck: result.onlineCheck ?? null,
+          error: null,
+        });
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setRead({
+          key: requestKey,
+          codes: null,
+          availability: "",
+          onlineCheck: null,
+          error: "Archived sign rules could not be loaded. Refresh to retry.",
+        });
+      });
+    return () => controller.abort();
+  }, [manualRefreshToken, projectId, refreshToken, requestKey, signId, signType]);
+
+  return (
+    <LocalSignCodesCardView
+      codes={read.key === requestKey ? read.codes : null}
+      availability={read.key === requestKey ? read.availability : ""}
+      onlineCheck={read.key === requestKey ? read.onlineCheck : null}
+      loading={read.key !== requestKey}
+      error={read.key === requestKey ? read.error : null}
+      onRefresh={() => {
+        setManualRefreshToken(refreshToken + 1);
+        onRefresh();
+      }}
+    />
+  );
+}
+
+/** Present only the server's published snapshot; this view contains no legal resolver. */
+export function LocalSignCodesCardView({
+  codes,
+  availability,
+  onlineCheck = null,
   loading,
   error,
   onRefresh,
 }: Readonly<{
-  location: ProposalSite | null;
-  signType?: string | null;
+  codes: LocalSignCodesResult | null;
+  availability: string;
+  onlineCheck?: string | null;
   loading: boolean;
   error: string | null;
   onRefresh: () => void;
 }>) {
-  const codes = resolveLocalSignCodes({
-    ...(location ?? { state: null }),
-    signType,
-  });
-  const unavailable = loading || Boolean(error);
   return (
     <section
       className={styles.card}
       aria-labelledby="local-sign-codes-title"
       aria-busy={loading}
-      data-state-code={unavailable ? "" : (codes.stateCode ?? "")}
+      data-state-code={!loading && !error ? (codes?.stateCode ?? "") : ""}
     >
       <header className={styles.header}>
         <h2 id="local-sign-codes-title">Local Sign Codes</h2>
@@ -35,10 +119,28 @@ export function LocalSignCodesCard({
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </header>
+      {onlineCheck === "PENDING_REVIEW" ? (
+        <p role="status">
+          Official sources checked; rule update awaits review.
+        </p>
+      ) : onlineCheck === "SOURCE_UNAVAILABLE" ||
+        onlineCheck === "CHECK_UNAVAILABLE" ? (
+        <p role="status">
+          Online source check unavailable; saved rules remain.
+        </p>
+      ) : null}
       {loading ? (
-        <p role="status">Loading this Sign’s project location…</p>
+        <p role="status">Loading archived sign rules…</p>
       ) : error ? (
         <p role="alert">{error}</p>
+      ) : !codes ? (
+        <p role="status">
+          {availability === "SIGN_LOCATION_REQUIRED"
+            ? "Sign location required."
+            : availability === "UNSUPPORTED_LOCATION"
+              ? "No U.S. sign rules for this location."
+              : "Reviewed sign rules are not yet archived for this location."}
+        </p>
       ) : (
         <>
           <p className={styles.location}>{codes.jurisdictionText}</p>
@@ -84,8 +186,7 @@ export function LocalSignCodesCard({
               {codes.reviewedAt
                 ? `Reference reviewed ${codes.reviewedAt}. `
                 : ""}
-              Refresh matches the project location; it does not verify new
-              legislation.
+              Refresh reads the archived version.
             </p>
             {codes.limitations.map((item) => (
               <p className={styles.note} key={item}>

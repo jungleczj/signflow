@@ -2,7 +2,8 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 
-import { LocalSignCodesCard } from "./local-sign-codes-card";
+import { resolveLocalSignCodes } from "../../../../../src/lib/sign-codes";
+import { LocalSignCodesCardView } from "./local-sign-codes-card";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 const location = {
@@ -15,9 +16,12 @@ const location = {
 
 it("shows three concise Fontana values with conditions and folds the full rules and sources by default", () => {
   const html = renderToStaticMarkup(
-    React.createElement(LocalSignCodesCard, {
-      location,
-      signType: "Channel Shape (Beta)",
+    React.createElement(LocalSignCodesCardView, {
+      codes: resolveLocalSignCodes({
+        ...location,
+        signType: "Channel Shape (Beta)",
+      }),
+      availability: "PUBLISHED",
       loading: false,
       error: null,
       onRefresh() {},
@@ -50,9 +54,12 @@ it("does not display previous city values while refreshing, in error, or when lo
     { loading: false, error: "Could not refresh the project location." },
   ]) {
     const html = renderToStaticMarkup(
-      React.createElement(LocalSignCodesCard, {
-        location,
-        signType: "Channel Shape (Beta)",
+      React.createElement(LocalSignCodesCardView, {
+        codes: resolveLocalSignCodes({
+          ...location,
+          signType: "Channel Shape (Beta)",
+        }),
+        availability: "PUBLISHED",
         ...status,
         onRefresh() {},
       }),
@@ -61,13 +68,14 @@ it("does not display previous city values while refreshing, in error, or when lo
     expect(html).not.toContain("1 sq ft / frontage ft");
   }
   const missing = renderToStaticMarkup(
-    React.createElement(LocalSignCodesCard, {
-      location: null,
+    React.createElement(LocalSignCodesCardView, {
+      codes: null,
+      availability: "SIGN_LOCATION_REQUIRED",
       loading: false,
       error: null,
       onRefresh() {},
     }),
   );
-  expect(missing).toContain("Location required");
+  expect(missing).toContain("Sign location required");
   expect(missing).not.toContain("$105");
 });
