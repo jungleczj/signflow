@@ -64,6 +64,44 @@ it("renders the Stitch composition structure without inventing artwork", () => {
   expect(html).not.toContain("Channel Letters");
 });
 
+it("does not label artwork upload as active while a mockup is generating", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(MockupCompositionPanel, {
+      projectId: "11",
+      signId: "7",
+      photoVersionId: "21",
+      signName: "Sign 5",
+      artworks: [],
+      busy: true,
+      uploading: false,
+      uploadError: null,
+      onUpload: async () => null,
+    }),
+  );
+
+  expect(html).toContain("Upload Artwork");
+  expect(html).not.toContain("Uploading…");
+  expect(html).toMatch(/type="file"[^>]*disabled=""/);
+});
+
+it("shows Uploading only for an artwork upload", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(MockupCompositionPanel, {
+      projectId: "11",
+      signId: "7",
+      photoVersionId: "21",
+      signName: "Sign 5",
+      artworks: [],
+      busy: true,
+      uploading: true,
+      uploadError: null,
+      onUpload: async () => null,
+    }),
+  );
+
+  expect(html).toContain("Uploading…");
+});
+
 it("renders Night View as its own card outside Composition", () => {
   const html = renderToStaticMarkup(React.createElement(MockupNightViewCard));
 

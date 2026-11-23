@@ -231,6 +231,7 @@ export function MockupCompositionPanel({
   signName,
   artworks,
   busy,
+  uploading = false,
   uploadError,
   onUpload,
   onActiveArtworksChange,
@@ -241,6 +242,7 @@ export function MockupCompositionPanel({
   signName: string;
   artworks: readonly MockupAsset[];
   busy: boolean;
+  uploading?: boolean;
   uploadError: string | null;
   onUpload: (
     file: File,
@@ -463,7 +465,7 @@ export function MockupCompositionPanel({
             ))}
             <div className={compositionStyles.secondaryActions}>
               <label className={compositionStyles.uploadButton}>
-                {busy ? "Uploading…" : "Upload Artwork"}
+                {uploading ? "Uploading…" : "Upload Artwork"}
                 <input
                   className={compositionStyles.srOnly}
                   type="file"
@@ -503,7 +505,7 @@ export function MockupCompositionPanel({
             <p>Add artwork or text to start building your sign</p>
             <div className={compositionStyles.emptyActions}>
               <label className={compositionStyles.uploadButton}>
-                {busy ? "Uploading…" : "Upload Artwork"}
+                {uploading ? "Uploading…" : "Upload Artwork"}
                 <input
                   className={compositionStyles.srOnly}
                   type="file"
@@ -1715,6 +1717,7 @@ export function MockupEditor({
               signName={selectedSign.name}
               artworks={photoArtworks}
               busy={artworkUploadBusy}
+              uploading={artworkUploadBusy}
               uploadError={artworkUploadError}
               onUpload={(file, _mode, photoVersionId) =>
                 uploadArtwork(file, photoVersionId)
