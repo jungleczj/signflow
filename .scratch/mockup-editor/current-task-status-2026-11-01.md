@@ -346,3 +346,8 @@ Current audit basis: `.scratch/cleanup-sign-removal/tasks-1-16.md`, `.scratch/mo
 
 - Owner Codex / IN_REVIEW。每张有图的 Mockup 卡片已成为焦点可达链接，带对应 Sign 和 Photo ID 打开原 `/mockups/new` 页面；没有自动展开或新建 Proposal。五个共享文件的本轮差异由独立 patch 与 SHA manifest 隔离，不暂存既有用户修改。
 - OBSERVED：链接合同 1/1、Project Overview 模型 49/49、定向 Web 合计 68/68、typecheck/ESLint/Prettier 退出 0；五视口 Mockup 集成 fixture 已通过。证据 `.scratch/project-mockup-links/evidence-2026-11-23.md`。下一验证：合入隔离 patch 后用真实授权项目点击各图，确认照片选择及返回路径；未进行生产写入。
+## 2026-11-23 本轮本地提交记录（追加）
+
+- 任务 3：`8dea78c`，归档 schema、授权读取/来源检查、月度审查工具、隔离集成补丁和证据；IN_REVIEW，未迁移云端或发布规则。
+- 任务 4：`e8bae64`，逐图原 Mockup 路由与 Photo 选择的隔离补丁、合同测试和证据；IN_REVIEW。定向旧 Mockup 菜单导航 Playwright 1/1 通过；缩略图在真实授权项目上的逐图点击仍待验收。
+- 两提交均未 push。共享文件中原有未提交改动未被覆盖或混入提交；本轮对应的工作树改动保留，补丁与 SHA manifest 可供隔离复核。
