@@ -1742,7 +1742,7 @@
 | 93 Survey 逐项尺寸 | IN_PROGRESS | 真实参考标尺换算合同已明确 | 每个 artwork/文字的宽高与 Survey 同图标尺联动实测待做 |
 | 94 Sign 3 artwork | IN_PROGRESS | 已定位独立 Artwork 被组合图坐标裁剪 | 修正裁剪并在真实 Sign 3 页面验证完整素材 |
 | 95 Sign 4 高度 | IN_PROGRESS | 已定位素材元数据缺高度 | 同照片有效标尺加素材宽高比的高度计算、表格/尺寸线一致性待验 |
-| 97 估价保存 | IN_PROGRESS | 已有预算计算与待迁移的价目表方案 | 按版本/input hash 持久化及再次打开读回，金额/租户/幂等验证待做 |
+| 97 估价保存 | IN_REVIEW | 已实现 schema/migration/RPC/API/客户端 hash 保存读回，本地 32/32 + DB 契约 6/6 通过 | remote dry-run/部署与真实租户 Calculate→刷新→读回验收待做 |
 | 98 生成溢出 | IN_REVIEW | 局部 patch 的越界保护回归已过；真实任务 71 已产出日夜候选 | 尚无正式保存结果；与 101 的复核发布门一起真实验收 |
 | 100 法规三值 | IN_PROGRESS | Fontana 条件值与项目/Mockup 类型选择代码有定向测试 | 官方来源/适用条件和云端 PUBLISHED 快照读回、三值真实页面验证待做 |
 | 101 3D 生成与后台复核 | IN_PROGRESS | 任务 71 已产日夜候选；后台 AI 复核 provider、worker 接线及 service-role SQL 已写，本地相关测试 113/113、typecheck、db:validate 通过 | 模型固定评测与批准、remote dry-run/迁移、任务 71 或新任务实际 AI 复核保存与刷新读回均未完成；候选图继续隐藏 |
@@ -1778,5 +1778,5 @@
 - **101 冻结候选复核（IN_PROGRESS）**：新增 `reviewExistingMockupJob` 与 server 侧 claim/begin/complete existing-review RPC 接线；AMBIGUOUS/IN_PROGRESS/COMPLETE 不调用模型，claim 失败不发布，成功后仅用已冻结 hash 走既有完成门。新增 `mockup-existing-review.test.ts`；相关 4 文件 117/117 通过，Web typecheck、目标 ESLint、`pnpm db:validate`、`git diff --check` 退出 0。仍阻塞于固定模型评测批准、仅含已审前滚项的 remote dry-run 与真实 job 71 读回；候选继续隐藏。
 - **90/100 法规（保持 IN_PROGRESS）**：`archive-read/archive-refresh/local-sign-codes/reviewed-source-match/project-overview-local-codes/pricing-settings-http/mockup-visual-review-provider` 7 文件 56/56 通过；本地首屏/条件参考合同成立。未取得云端 PUBLISHED 快照和项目 11 真实页面读回，不标记完成。
 - **91/93/95 素材与尺寸（保持 IN_PROGRESS/IN_REVIEW）**：`mockup-dimensions`、`proposal-details`、`proposal-details-data`、`project-overview-local-codes` 等 7 文件 151/151 通过；本地尺寸/比例与完整素材合同成立。真实 Sign 6 Front View 资产、Sign 4 解码比例和逐元素 Survey 标尺联动仍待真实页面验收。
-- **97 估价保存（保持 IN_PROGRESS）**：仅有内存计算与价目表版本方案，未实现持久化 API/schema，本轮不虚构完成。
+- **97 估价保存（IN_REVIEW）**：本地闭环已实现。新增 schema `114_proposal_budget_estimates.sql` + migration `20261124110000_proposal_budget_estimates.sql`（字节一致），表按组织/项目/sign/photo/generation 唯一，存 pricing_book_version、input_hash（SHA-256 规格+版本）、estimate_json 与 actor/idempotency；RPC `read/save_proposal_budget_estimate` 走 active membership、整数 cents 子项和一致性校验、幂等冲突与跨项目拒绝。新增 `GET/PUT /api/projects/[projectId]/budget-estimate`、客户端 `proposal-budget-persistence.ts`（Calculate 后保存、打开时按当前规格重算 hash 比对，规格或价目表变化即失效，读回金额不采信 DB 值）。定向测试 32/32、DB 契约 6/6、`pnpm db:validate`、Web typecheck、目标 ESLint、`git diff --check` 均退出 0。仍未执行 remote dry-run/部署迁移（历史漂移未清）、未做真实租户页面保存与刷新读回，故不标记 DONE；下一动作：清 dry-run 清单后仅推审查过的迁移，再真实 Calculate→刷新→读回验收。
 - **98 生成溢出（保持 IN_REVIEW）**：worker/server 回归 117/117，冻结候选复核链已接；仍无正式保存读回，必须随 101 的模型评测批准与受控迁移后再验收，不重复付费生成。

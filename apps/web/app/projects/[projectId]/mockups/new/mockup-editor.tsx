@@ -90,6 +90,11 @@ import { ProposalDetails } from "./proposal-details";
 import { proposalDetailsForMockup } from "./proposal-details-data";
 import { calculateSavedProposalBudget } from "./proposal-price-client";
 import {
+  loadPersistedBudget,
+  savePersistedBudget,
+  type PersistedBudgetInput,
+} from "./proposal-budget-persistence";
+import {
   proposalProjectContext,
   type ProposalProjectContext,
 } from "./proposal-context";
@@ -4528,6 +4533,16 @@ export function MockupEditor({
         })
       : null;
 
+  const persistedBudgetDetails: PersistedBudgetInput | null = proposalDetails
+    ? {
+        ...proposalDetails,
+        projectId,
+        signId: selectedSign!.id,
+        photoId: selectedPhoto!.id,
+        generationId: previewGeneration?.id ?? "uncreated",
+      }
+    : null;
+
   return (
     <ApplicationShell
       active="projects"
@@ -5004,7 +5019,23 @@ export function MockupEditor({
                   : undefined
               }
               {...proposalDetails}
-              onCalculate={() => calculateSavedProposalBudget(proposalDetails)}
+              onCalculate={async () => {
+                const result = await calculateSavedProposalBudget(proposalDetails);
+                if (persistedBudgetDetails)
+                  await savePersistedBudget(persistedBudgetDetails, result, fetch);
+                return result;
+              }}
+              onLoadBudget={
+                persistedBudgetDetails
+                  ? async () => {
+                      const loaded = await loadPersistedBudget(
+                        persistedBudgetDetails,
+                        fetch,
+                      );
+                      return loaded?.result ?? null;
+                    }
+                  : undefined
+              }
               localCodes={
                 <LocalSignCodesCard
                   projectId={projectId}

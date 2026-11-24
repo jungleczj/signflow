@@ -84,6 +84,7 @@ export type ProposalDetailsProps = Readonly<{
   localCodes?: ReactNode;
   estimate?: ProposalEstimate | null;
   onCalculate?: () => Promise<ChannelLetterBudgetResult>;
+  onLoadBudget?: () => Promise<ChannelLetterBudgetResult | null>;
 }>;
 
 export function deriveReferencedDimensions(
@@ -478,6 +479,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
       <PriceEstimate
         estimate={props.estimate}
         onCalculate={props.onCalculate}
+        onLoadBudget={props.onLoadBudget}
       />
       {props.localCodes}
       <section className={styles.metadata} aria-label="Details">
@@ -562,17 +564,41 @@ function validEstimate(
 function PriceEstimate({
   estimate,
   onCalculate,
+  onLoadBudget,
 }: Readonly<{
   estimate: ProposalEstimate | null | undefined;
   onCalculate?: () => Promise<ChannelLetterBudgetResult>;
+  onLoadBudget?: () => Promise<ChannelLetterBudgetResult | null>;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [range, setRange] = useState(false);
   const [calculated, setCalculated] =
     useState<ChannelLetterBudgetResult | null>(null);
+  const [loadingSaved, setLoadingSaved] = useState(Boolean(onLoadBudget));
   const [calculating, setCalculating] = useState(false);
   const [calculationError, setCalculationError] = useState("");
+  const loadBudget = useRef(onLoadBudget);
+  loadBudget.current = onLoadBudget;
+  useEffect(() => {
+    const load = loadBudget.current;
+    if (!load) {
+      setLoadingSaved(false);
+      return;
+    }
+    let active = true;
+    load()
+      .then((loaded) => {
+        if (active && loaded) setCalculated(loaded);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingSaved(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const currentEstimate = calculated?.estimate ?? estimate;
   const available = validEstimate(currentEstimate);
   const hasRange =
@@ -699,14 +725,14 @@ function PriceEstimate({
           <button
             className={styles.button}
             type="button"
-            disabled={!onCalculate || calculating}
+            disabled={!onCalculate || calculating || loadingSaved}
             title={
               !onCalculate
                 ? "An organization price book is required"
                 : undefined
             }
             onClick={async () => {
-              if (!onCalculate || calculating) return;
+              if (!onCalculate || calculating || loadingSaved) return;
               setCalculationError("");
               setCalculating(true);
               try {
@@ -729,7 +755,11 @@ function PriceEstimate({
               }
             }}
           >
-            {calculating ? "Calculating…" : "Calculate"}
+            {loadingSaved
+              ? "Loading saved estimate…"
+              : calculating
+                ? "Calculating…"
+                : "Calculate"}
           </button>
           <div className={styles.priceUnavailable}>
             {calculationError ? <p role="alert">{calculationError}</p> : null}
