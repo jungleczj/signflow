@@ -1770,3 +1770,8 @@
 - Owner Codex / IN_PROGRESS。OBSERVED：受限只读下载生产 job 71 的 clean plate、Artwork、DAY、NIGHT 到本机 `/private/tmp/signflow-review-job71/`，四份内容 SHA-256 均与归档哈希一致；没有更改云端图片、任务或指针。任务 71 的 manifest 有单一 spec/placement，无 composition/cardUpdate，现有候选可作为单元素复核样本。目视发现浅色 Return 配置与可见侧壁效果可能不符；尚无模型结论，不能人工猜为 PASS。
 - OUR DESIGN：专用 Model Registry 模板连同四张冻结图和颜色/照明/安装/位置参数送多模态模型，结构化检查 Artwork、旧招牌、DAY 灯光、NIGHT 招牌、场景与 Return；六项全 PASS 且置信度至少 0.95 后，数据库再次检查来源、Artwork/current、内容 hash 和任务版本，再允许内部正式指针更新。多元素 composition/逐卡更新缺少完整对照素材，新增 provider、worker 与 SQL 三层拒绝自动放行；候选继续隐藏。客户可见 Proposal 仍遵守独立的人工接受门。
 - 当前 diff 定向验证：复核 provider/worker/server 3 文件 114/114，Web typecheck、目标 ESLint、Prettier、`pnpm db:validate`、schema/migration 字节比对均退出 0。模型元数据网络只读核验在本机报 `TypeError`，未运行付费固定评测、未批准 route、未部署 migration 或真实发布。下一动作：取得可连通的评测执行路径，按冻结正反样本做模型质量/费用报告；先解决远端迁移清单历史漂移，之后只推已审查前滚 SQL，最后复核 job 71 并读回正式图。
+
+## 2026-11-24 编号 90+ 推进（追加）
+
+- Owner WorkBuddy / 本轮按既有唯一台账推进，不在工具任务清单重复建档。并行预检：90/97/100 与 91/93/94/95 及 98/101 三组只读调查完成；写入文件互不重叠，UI 四项共享 `proposal-details-data.ts` 已串行处理；无云端写入、无付费模型调用。
+- **94 Sign 3 artwork（IN_REVIEW）**：移除从 composition text-line bounds 推导的 `artworkCrop`，冻结文字行改为显示完整独立素材；`proposal-details-data.test.ts` 9/9 通过。本地提交 `d2b07e9`。真实 Sign 3 页面目视验收仍待 Product Owner；未标记 DONE。
