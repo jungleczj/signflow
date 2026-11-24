@@ -49,7 +49,7 @@ import { ProjectOverview } from "./project-overview";
 import { SignPinIcon, type SignAppearance } from "../sign-map-editor";
 import {
   currentOverviewMockupCount,
-  currentRenderedConcepts,
+  currentMockupSignCoverage,
   currentPricingReadyConcepts,
   currentSurveyOverviewEvidence,
   projectOverviewSummary,
@@ -394,19 +394,19 @@ export function ProjectWorkspaceScreen({
   );
 
   const stages = useMemo<readonly ProjectVisibleStage[]>(() => {
-    const acceptedRenderedConcept =
-      mockupWorkspace?.signs.some((sign) =>
-        currentRenderedConcepts(sign, currentSurveyEvidence).some(
-          (concept) => concept.decision === "ACCEPTED",
-        ),
-      ) ?? false;
+    const mockupSignCoverage = currentMockupSignCoverage(
+      visibleSigns,
+      mockupWorkspace?.signs ?? [],
+      currentSurveyEvidence,
+    );
     const persisted = workspace
       ? projectVisibleStages(
           workspace,
           projectArtifactStatus({
             hasSurveyPhoto: surveyPhotoCount > 0,
             hasSiteConditions: surveyComplete,
-            hasAcceptedRenderedConcept: acceptedRenderedConcept,
+            hasAcceptedRenderedConcept: false,
+            hasCompleteMockupCoverage: mockupSignCoverage.complete,
           }),
         )
       : [];
@@ -417,6 +417,7 @@ export function ProjectWorkspaceScreen({
     surveyComplete,
     surveyPhotoCount,
     workspace,
+    visibleSigns,
   ]);
   const overviewSummary = useMemo(() => {
     const rendered = currentOverviewMockupCount(
@@ -430,6 +431,11 @@ export function ProjectWorkspaceScreen({
           currentPricingReadyConcepts(sign, currentSurveyEvidence).length,
         0,
       ) ?? 0;
+    const mockupSignCoverage = currentMockupSignCoverage(
+      visibleSigns,
+      mockupWorkspace?.signs ?? [],
+      currentSurveyEvidence,
+    );
     return projectOverviewSummary({
       signCount: visibleSigns.length,
       surveyorCount: workspace?.surveyors.length ?? 0,
@@ -439,6 +445,7 @@ export function ProjectWorkspaceScreen({
       selectedConcept: stageDraft.mockup.selectedConcept,
       renderedConceptCount: rendered,
       pricingReadyConceptCount: pricingReady,
+      mockupSignCoverage,
       proposalPublished: stageDraft.proposal.published,
       agreementExecuted: stageDraft.proposal.executed,
     });

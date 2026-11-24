@@ -1,0 +1,35 @@
+✔ replacement is guarded by explicit expected render and active assignment scope (6.780125ms)
+✔ an invisible stale Cleanup pointer does not block a fresh upload (2.647333ms)
+✔ queued and running jobs block replacement before creating the new artwork (3.109ms)
+✔ only selected photo current pointer and selected assignment are invalidated, histories stay immutable (2.670875ms)
+✔ completion serializes on the same photo before row locking and guards active artwork (2.583417ms)
+✔ forward migration is an exact mechanical copy of schema source and retains restricted API grants (2.742708ms)
+✔ card generation has a dedicated service-role start gate with the existing parameter list (12.552625ms)
+✔ start and claim bind only a visible same-source parent, with explicit null and mode parity (2.068125ms)
+✔ worker completion and review both recheck the frozen parent before promotion (0.982834ms)
+✔ cumulative paired restore validates both saved mode sets before changing the same photo (0.646417ms)
+✔ card migration is a mechanical forward copy (2.904375ms)
+✔ readback exposes authorized frozen text snapshots without exposing layer records (1.829792ms)
+✔ start refuses superseded photo artwork before creating a paid job (5.892042ms)
+✔ claim locks photo before job and refuses superseded artwork before RUNNING (1.090084ms)
+✔ guard migration is an exact generated, append-only forward migration (2.457875ms)
+✔ saved generation readback returns only the frozen photo composition inputs (13.261208ms)
+✔ forward migration exactly matches the declarative schema source (1.903583ms)
+✔ mockup generation lifecycle migration is composed from schema source (6.726375ms)
+✔ archive is a persistent reversible pointer change, not content deletion (1.916625ms)
+✔ restore requires the original authorized current source and an empty current slot (1.40275ms)
+✔ only authenticated callers can invoke the guarded lifecycle API (2.065625ms)
+✔ server routes execute lifecycle commands with the signed-in Supabase client (1.865917ms)
+✔ matched restore reactivates the exact artwork before restoring the photo pointer without deleting immutable history (1.72275ms)
+✔ keep-current upload appends an assignment and skips the current-pointer archive and audit together (13.123666ms)
+✔ keep-current upload rejects assigning a deduplicated legacy Artwork for the first time (1.34225ms)
+✔ existing authorization, photo lock, replay and concurrency guards apply before recording a keep-current upload (3.233292ms)
+✔ forward migration reproduces the schema source and retains authenticated-only RPC execution (12.509708ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 293.228416

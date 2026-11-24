@@ -9,6 +9,18 @@ export type ProjectAssetImageTransform = Readonly<{
   quality: number;
 }>;
 
+export const PROJECT_ASSET_DISPLAY_TRANSFORM = {
+  width: 1600,
+  quality: 82,
+} as const satisfies ProjectAssetImageTransform;
+
+export const PROJECT_ASSET_THUMBNAIL_TRANSFORM = {
+  width: 128,
+  height: 96,
+  resize: "cover",
+  quality: 70,
+} as const satisfies ProjectAssetImageTransform;
+
 export interface ProjectAssetReadDependencies {
   verifiedActorUserId: () => Promise<string | null>;
   findActiveMembership: (
@@ -36,9 +48,8 @@ function projectAssetTransform(
   variant: string | null,
 ): ProjectAssetImageTransform | undefined {
   if (variant === null) return undefined;
-  if (variant === "display") return { width: 1600, quality: 82 };
-  if (variant === "thumbnail")
-    return { width: 128, height: 96, resize: "cover", quality: 70 };
+  if (variant === "display") return PROJECT_ASSET_DISPLAY_TRANSFORM;
+  if (variant === "thumbnail") return PROJECT_ASSET_THUMBNAIL_TRANSFORM;
   throw new Error("PROJECT_ASSET_VARIANT_INVALID");
 }
 
@@ -106,20 +117,29 @@ export async function handleProjectAssetRead(
       if (
         image.size <= 0 ||
         image.size > PROJECT_ASSET_MAX_BYTES ||
-        !["image/jpeg", "image/png", "image/webp"].includes(image.type)
+        !["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(
+          image.type,
+        )
       ) {
         return Response.json(
           { code: "PROJECT_ASSET_CONTENT_INVALID" },
           { status: 415, headers },
         );
       }
+      const imageHeaders = new Headers({
+        "cache-control": "private, max-age=300, stale-while-revalidate=60",
+        "content-type": image.type,
+        "x-content-type-options": "nosniff",
+      });
+      if (image.type === "image/svg+xml") {
+        imageHeaders.set(
+          "content-security-policy",
+          "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+        );
+      }
       return new Response(image, {
         status: 200,
-        headers: {
-          "cache-control": "private, max-age=300, stale-while-revalidate=60",
-          "content-type": image.type,
-          "x-content-type-options": "nosniff",
-        },
+        headers: imageHeaders,
       });
     }
     let transform: ProjectAssetImageTransform | undefined;
@@ -211,6 +231,7 @@ const PROJECT_ASSET_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
+  "image/svg+xml",
 ]);
 
 export async function downloadProjectAssetByRanges(
@@ -236,6 +257,7 @@ export async function downloadProjectAssetByRanges(
   const timeoutMs = input.timeoutMs ?? 12_000;
   const metadata = await fetcher(signedUrl, {
     method: "HEAD",
+    headers: { "accept-encoding": "identity" },
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.timeout(timeoutMs),
@@ -314,7 +336,10 @@ async function fetchProjectAssetRange(
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const response = await fetcher(signedUrl, {
-        headers: { range: `bytes=${range.start}-${range.end}` },
+        headers: {
+          "accept-encoding": "identity",
+          range: `bytes=${range.start}-${range.end}`,
+        },
         redirect: "error",
         cache: "no-store",
         signal: AbortSignal.timeout(timeoutMs),

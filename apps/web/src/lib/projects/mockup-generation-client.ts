@@ -1,3 +1,17 @@
+import {
+  validateMockupTextComposition,
+  type MockupTextLineInput,
+} from "@signflow/vertical-signage/mockup-text-composition";
+import {
+  isMockupCardUpdate,
+  readMockupCardTextArtworkVersionIds,
+  readMockupCardTextLines,
+  type MockupCardUpdate,
+} from "./mockup-card-update";
+import {
+  readMockupCardTextGeometry,
+  type MockupCardTextGeometry,
+} from "./mockup-card-text-geometry";
 import type {
   MockupPromptPlacement,
   MockupPromptSpec,
@@ -16,12 +30,13 @@ export type MockupGenerationCommand = Readonly<{
   projectId: string;
   signId: string;
   photoVersionId: string;
-  cleanupVersionId: string;
+  cleanupVersionId: string | null;
   artworkVersionId: string;
   idempotencyKey: string;
   spec: MockupPromptSpec;
   placement: MockupPromptPlacement;
   nightView: boolean;
+  cardUpdate?: MockupCardUpdate;
 }>;
 
 export type MockupGenerationStart = Readonly<{
@@ -33,10 +48,17 @@ export type MockupGenerationStart = Readonly<{
 export type MockupGenerationJob = Readonly<{
   id: string;
   status: MockupGenerationStatus;
-  cleanupVersionId: string;
+  cleanupVersionId: string | null;
   dayUrl: string | null;
   nightUrl: string | null;
   placement?: MockupPromptPlacement | null;
+  /** Frozen generation input, available on reads from the composition readback migration. */
+  spec?: MockupPromptSpec;
+  nightView?: boolean;
+  artworkVersionId?: string;
+  cardTextLines?: readonly MockupTextLineInput[];
+  cardTextGeometry?: readonly MockupCardTextGeometry[];
+  cardTextArtworkVersionIds?: readonly string[];
   errorCode: string | null;
 }>;
 
@@ -72,7 +94,8 @@ export async function submitMockupGeneration(
     !positiveId(command.projectId) ||
     !positiveId(command.signId) ||
     !positiveId(command.photoVersionId) ||
-    !positiveId(command.cleanupVersionId) ||
+    (command.cleanupVersionId !== null &&
+      !positiveId(command.cleanupVersionId)) ||
     !positiveId(command.artworkVersionId) ||
     !/^[A-Za-z0-9._:-]{1,128}$/.test(command.idempotencyKey)
   ) {
@@ -82,6 +105,15 @@ export async function submitMockupGeneration(
       null,
     );
   }
+  if (
+    command.cardUpdate !== undefined &&
+    !isMockupCardUpdate(command.cardUpdate)
+  )
+    throw new MockupGenerationClientError(
+      "MOCKUP_CARD_UPDATE_INVALID",
+      0,
+      null,
+    );
   const response = await (options.fetcher ?? fetch)(
     `/api/projects/${encodeURIComponent(command.projectId)}/mockup/generation`,
     {
@@ -100,6 +132,7 @@ export async function submitMockupGeneration(
         spec: command.spec,
         placement: command.placement,
         nightView: command.nightView,
+        ...(command.cardUpdate ? { cardUpdate: command.cardUpdate } : {}),
       }),
       ...(options.signal ? { signal: options.signal } : {}),
     },
@@ -167,6 +200,8 @@ export async function loadCurrentMockupGeneration(
   signId: string,
   photoVersionId: string,
   options: Readonly<{
+    /** The authorized workspace projection's current job for this photo. */
+    currentJobId?: string | null;
     fetcher?: FetchMockupGeneration;
     signal?: AbortSignal;
   }> = {},
@@ -181,6 +216,17 @@ export async function loadCurrentMockupGeneration(
       0,
       null,
     );
+  if (options.currentJobId) {
+    const readOptions = {
+      ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+      ...(options.signal ? { signal: options.signal } : {}),
+    };
+    return loadMockupGenerationJob(
+      projectId,
+      options.currentJobId,
+      readOptions,
+    );
+  }
   const query = new URLSearchParams({ signId, photoVersionId });
   const response = await (options.fetcher ?? fetch)(
     `/api/projects/${encodeURIComponent(projectId)}/mockup/generation?${query}`,
@@ -211,21 +257,48 @@ function parseJob(
 ): MockupGenerationJob {
   const rawJob = record(value);
   const id = positiveId(rawJob.id);
-  const cleanupVersionId = positiveId(rawJob.cleanupVersionId);
+  const cleanupVersionId =
+    rawJob.cleanupVersionId === null
+      ? null
+      : positiveId(rawJob.cleanupVersionId);
   const status = generationStatus(rawJob.status);
   const dayUrl = assetUrl(rawJob.dayUrl);
   const nightUrl = assetUrl(rawJob.nightUrl);
   const placement = mockupPromptPlacement(rawJob.placement);
+  const spec =
+    rawJob.spec === undefined || rawJob.spec === null
+      ? undefined
+      : mockupPromptSpec(rawJob.spec);
+  const nightView =
+    rawJob.nightView === undefined || rawJob.nightView === null
+      ? undefined
+      : typeof rawJob.nightView === "boolean"
+        ? rawJob.nightView
+        : null;
+  const artworkVersionId =
+    rawJob.artworkVersionId === undefined || rawJob.artworkVersionId === null
+      ? undefined
+      : positiveId(rawJob.artworkVersionId);
   const errorCode =
     rawJob.errorCode === null ? null : safeCode(rawJob.errorCode);
+  const cardTextLines = readMockupCardTextLines(rawJob.cardTextLines);
+  const cardTextGeometry = readMockupCardTextGeometry(rawJob.cardTextGeometry);
+  const cardTextArtworkVersionIds = readMockupCardTextArtworkVersionIds(
+    rawJob.cardTextArtworkVersionIds,
+  );
   if (
     !id ||
-    !cleanupVersionId ||
+    (rawJob.cleanupVersionId !== null && !cleanupVersionId) ||
     (expectedId && id !== expectedId) ||
     !status ||
     dayUrl === undefined ||
     nightUrl === undefined ||
     (rawJob.placement !== undefined && placement === undefined) ||
+    (rawJob.spec !== undefined && rawJob.spec !== null && spec === undefined) ||
+    nightView === null ||
+    (rawJob.artworkVersionId !== undefined &&
+      rawJob.artworkVersionId !== null &&
+      artworkVersionId === null) ||
     errorCode === undefined ||
     (status === "SUCCEEDED" && !dayUrl)
   ) {
@@ -242,8 +315,83 @@ function parseJob(
     dayUrl,
     nightUrl,
     ...(rawJob.placement !== undefined ? { placement } : {}),
+    ...(spec ? { spec } : {}),
+    ...(nightView !== undefined ? { nightView } : {}),
+    ...(artworkVersionId ? { artworkVersionId } : {}),
+    ...(cardTextLines ? { cardTextLines } : {}),
+    ...(cardTextGeometry ? { cardTextGeometry } : {}),
+    ...(cardTextArtworkVersionIds ? { cardTextArtworkVersionIds } : {}),
     errorCode,
   };
+}
+
+function mockupPromptSpec(value: unknown): MockupPromptSpec | undefined {
+  const candidate = record(value);
+  const signTypes = new Set([
+    "Channel Letters",
+    "Channel Shape (Beta)",
+    "Cabinet/Lightbox Sign",
+    "Dimensional Letters",
+    "Vinyl (Beta)",
+    "Monument Sign (Beta)",
+    "Pylon Sign (Beta)",
+    "Vehicle Wrap (Beta)",
+    "Window Graphics (Beta)",
+    "Wall Mural (Beta)",
+    "Banner (Beta)",
+    "Blade Sign (Beta)",
+  ]);
+  const materials = new Set(["Acrylic", "Polycarbonate", "Aluminum"]);
+  const mountings = new Set(["Flush Mount", "Raceway Mount", "Backer Mount"]);
+  const lightingModes = new Set([
+    "Front-lit",
+    "Halo",
+    "Combination",
+    "Non-illuminated",
+  ]);
+  const validColor = (input: unknown): boolean => {
+    const color = record(input);
+    return (
+      color.source === "ARTWORK" ||
+      (color.source === "CUSTOM" &&
+        typeof color.srgb === "string" &&
+        /^#[0-9a-f]{6}$/i.test(color.srgb))
+    );
+  };
+  const validPart = (input: unknown): boolean => {
+    const part = record(input);
+    return typeof part.enabled === "boolean" && validColor(part.color);
+  };
+  const backer = record(candidate.backer);
+  if (
+    typeof candidate.signType !== "string" ||
+    !signTypes.has(candidate.signType) ||
+    typeof candidate.fabrication !== "string" ||
+    !candidate.fabrication.trim() ||
+    typeof candidate.material !== "string" ||
+    !materials.has(candidate.material) ||
+    typeof candidate.mounting !== "string" ||
+    !mountings.has(candidate.mounting) ||
+    typeof candidate.lighting !== "string" ||
+    !lightingModes.has(candidate.lighting) ||
+    !validPart(candidate.face) ||
+    !validPart(candidate.return) ||
+    !validPart(candidate.led) ||
+    (backer.enabled !== false &&
+      (backer.enabled !== true ||
+        typeof backer.material !== "string" ||
+        !validColor(backer.color)))
+  ) {
+    return undefined;
+  }
+  if (candidate.composition !== undefined) {
+    try {
+      validateMockupTextComposition(candidate.composition);
+    } catch {
+      return undefined;
+    }
+  }
+  return candidate as unknown as MockupPromptSpec;
 }
 
 async function responseObject(
@@ -340,7 +488,8 @@ function mockupPromptPlacement(
   if (value === undefined) return undefined;
   if (value === null) return null;
   const placement = record(value);
-  const { centerX, centerY, widthRatio, rotationDegrees } = placement;
+  const { centerX, centerY, widthRatio, heightRatio, rotationDegrees } =
+    placement;
   if (
     typeof centerX !== "number" ||
     !Number.isFinite(centerX) ||
@@ -353,7 +502,12 @@ function mockupPromptPlacement(
     typeof widthRatio !== "number" ||
     !Number.isFinite(widthRatio) ||
     widthRatio < 0.01 ||
-    widthRatio > 0.9 ||
+    widthRatio > 1 ||
+    (heightRatio !== undefined &&
+      (typeof heightRatio !== "number" ||
+        !Number.isFinite(heightRatio) ||
+        heightRatio < 0.01 ||
+        heightRatio > 1)) ||
     typeof rotationDegrees !== "number" ||
     !Number.isFinite(rotationDegrees) ||
     rotationDegrees < -180 ||
@@ -361,5 +515,11 @@ function mockupPromptPlacement(
   ) {
     return undefined;
   }
-  return { centerX, centerY, widthRatio, rotationDegrees };
+  return {
+    centerX,
+    centerY,
+    widthRatio,
+    ...(typeof heightRatio === "number" ? { heightRatio } : {}),
+    rotationDegrees,
+  };
 }

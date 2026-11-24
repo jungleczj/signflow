@@ -30,7 +30,11 @@
   "database": {
     "migrationComposition": true,
     "remoteMigrationApplied": false,
-    "catalogVerification": false
+    "projectMigrationApplied": true,
+    "workflowMigrationApplied": true,
+    "mapAssetMigrationApplied": true,
+    "privateMapBucketConfigured": true,
+    "catalogVerification": true
   },
   "behavior": {
     "conversionAttempts": null,
@@ -40,7 +44,16 @@
     "linkProjectIdChanges": null,
     "linkAuditCoverage": null,
     "crossTenantSuccesses": null,
-    "unauthenticatedWriteSuccesses": 0
+    "unauthenticatedWriteSuccesses": 0,
+    "surveyEvents": null,
+    "conceptEvents": null,
+    "pricingFrozenEvents": null,
+    "proposalPublishedEvents": null,
+    "reopenArtifactsRecovered": null,
+    "prematureHandoffSuccesses": null,
+    "mapAssetUploads": null,
+    "mapAssetReopenRecovered": null,
+    "crossTenantAssetReadSuccesses": null
   },
   "operations": {
     "performanceIterations": null,
@@ -49,8 +62,8 @@
     "traceCoverage": null
   },
   "ui": {
-    "localE2ePassed": 8,
-    "localE2eRequired": 8,
+    "localE2ePassed": 11,
+    "localE2eRequired": 11,
     "viewportCount": 5,
     "horizontalOverflow": 0,
     "navigationOffsetFailures": 0,

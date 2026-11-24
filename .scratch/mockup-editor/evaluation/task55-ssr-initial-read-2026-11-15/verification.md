@@ -1,0 +1,7 @@
+# Task 55 initial authorized workspace HTML
+
+**OBSERVED**. Prior real development timings placed the workspace GET launch after 1.07–1.22 seconds, followed by 2.33–4.00 seconds of identity, projection and signing.
+
+**OUR DESIGN**. The page runs the same authenticated workspace loader during server rendering using its verified identity and request-scoped client. On successful preload, the initial HTML contains the selected main rendition and all thumbnails. The editor reuses the initial payload. Missing or failed preloads retain the selected-scope client GET. The server-rendered first frame no longer depends on browser-local derived-artwork IDs. Stable stage ref callbacks remove the React update-depth regression seen in the first optimized browser run.
+
+**Verification**. 58 focused unit tests, 13 isolated browser tests, three primary localhost 3000 browser tests, both type checks, scoped lint/format and the optimized build exited 0. An authenticated loopback-only browser check verified two thumbnail images and the selected saved image decoded, no client workspace GET, keyboard zoom and zero browser errors. The unverified fixture exercised a single selected-scope fallback GET. The adjacent sanitized timing record uses a local mock provider. Signing remains in the document's critical path and the loopback run observed repeated display requests after hydration. Real account cold-load and the one-second goal remain IN_REVIEW.

@@ -14,6 +14,7 @@ import type {
   CleanupOperation,
   CleanupCommandResult,
 } from "../../../../../src/lib/projects/cleanup-session-contract";
+import type { MockupDisplayUnit } from "./mockup-dimensions";
 import {
   originalProjectAssetUrl,
   projectAssetVariantUrl,
@@ -23,6 +24,7 @@ import {
   CleanupToolbar,
   CleanupProgressOverlay,
   CleanupStatusPanel,
+  isSignedStorageAssetUrl,
   type CleanupAfterArtwork,
   type CleanupArtworkPlacement,
 } from "./cleanup-controls";
@@ -98,10 +100,19 @@ export type CleanupPhotoCanvasProps = {
   signId: string;
   photoVersionId: string;
   assetUrl: string;
+  assetFallbackUrl?: string | null;
   initialCleanupKnown?: boolean;
   initialCleanupAssetUrl?: string | null;
+  initialCleanupVersionId?: string | null;
+  initialCleanupFallbackAssetUrl?: string | null;
   initialCleanupCanStart?: boolean;
   afterArtworks?: readonly CleanupAfterArtwork[];
+  generatedOverlayArtworkIds?: readonly string[];
+  dimensionArtwork?: CleanupAfterArtwork | null;
+  displayUnit?: MockupDisplayUnit;
+  corePixelsPerInch?: number | null;
+  dimensionsStorageKey?: string;
+  onRemoveArtwork?: (artworkId: string) => void;
   generatedAfterUrl?: string | null;
   editGeneratedPlacement?: boolean;
   initialGeneratedPlacement?: CleanupArtworkPlacement | null;
@@ -119,6 +130,23 @@ export type CleanupPhotoCanvasProps = {
   comparisonLabelsTarget?: HTMLElement | null;
 };
 
+export function activeCleanupProxyFallbackUrl(
+  input: Readonly<{
+    candidateUrl: string | null;
+    generatedAfterUrl: string | null;
+    activeCleanupAssetUrl: string | null;
+    activeCleanupFallbackUrl: string | null;
+  }>,
+): string | null {
+  if (
+    !input.candidateUrl ||
+    input.generatedAfterUrl ||
+    input.candidateUrl !== input.activeCleanupAssetUrl
+  )
+    return null;
+  return input.activeCleanupFallbackUrl;
+}
+
 function ControlsTarget({
   target,
   children,
@@ -131,10 +159,19 @@ export function CleanupPhotoCanvas({
   signId,
   photoVersionId,
   assetUrl,
+  assetFallbackUrl = null,
   initialCleanupKnown = false,
   initialCleanupAssetUrl = null,
+  initialCleanupVersionId,
+  initialCleanupFallbackAssetUrl = null,
   initialCleanupCanStart = false,
   afterArtworks = [],
+  generatedOverlayArtworkIds = [],
+  dimensionArtwork = null,
+  displayUnit = "IN",
+  corePixelsPerInch = null,
+  dimensionsStorageKey,
+  onRemoveArtwork,
   generatedAfterUrl = null,
   editGeneratedPlacement = false,
   initialGeneratedPlacement = null,
@@ -199,7 +236,9 @@ export function CleanupPhotoCanvas({
   const candidateSeen = useRef<string | null>(null);
   const lastIntent = useRef<{ canonical: string; key: string } | null>(null);
   const pendingRevealVersionId = useRef<string | null>(null);
-  const publishedActiveAssetUrl = useRef<string | null>(initialCleanupAssetUrl);
+  const publishedActiveCleanupId = useRef(initialCleanupVersionId);
+  const onCommittedRef = useRef(onCommitted);
+  onCommittedRef.current = onCommitted;
   const revealFrame = useRef<number | null>(null);
   const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const view = cleanupSessionView(workspace, assetUrl);
@@ -257,9 +296,18 @@ export function CleanupPhotoCanvas({
     candidate: candidateForComparison,
   });
   const [baseVariantFailed, setBaseVariantFailed] = useState(false);
-  const displayBaseUrl = baseVariantFailed
-    ? originalProjectAssetUrl(presentation.baseUrl)
-    : projectAssetVariantUrl(presentation.baseUrl, "display");
+  const [baseProxyFallbackUsed, setBaseProxyFallbackUsed] = useState(false);
+  const displayBaseFallbackUrl =
+    presentation.baseUrl === assetUrl &&
+    isSignedStorageAssetUrl(presentation.baseUrl)
+      ? assetFallbackUrl
+      : null;
+  const displayBaseUrl =
+    baseProxyFallbackUsed && displayBaseFallbackUrl
+      ? displayBaseFallbackUrl
+      : baseVariantFailed
+        ? originalProjectAssetUrl(presentation.baseUrl)
+        : projectAssetVariantUrl(presentation.baseUrl, "display");
   const restoreControls = cleanupToolbarRestoreControls({
     localPreviewMode,
     localPreviewExists: Boolean(localPreview),
@@ -325,7 +373,8 @@ export function CleanupPhotoCanvas({
   const presentedCandidateUrl =
     (!optimisticRestore ? generatedAfterUrl : null) ??
     presentation.candidateUrl ??
-    (activeAssetUrl !== presentation.baseUrl ? activeAssetUrl : null);
+    (activeAssetUrl !== presentation.baseUrl ? activeAssetUrl : null) ??
+    (afterArtworks.length > 0 ? presentation.baseUrl : null);
   const candidateUrl =
     presentedCandidateUrl === failedCandidateUrl ? null : presentedCandidateUrl;
   const imageReady =
@@ -465,17 +514,20 @@ export function CleanupPhotoCanvas({
       const persistedActiveAssetUrl = next.session?.activeCleanupVersionId
         ? nextView.activeAssetUrl
         : null;
+      const persistedActiveCleanupId =
+        next.session?.activeCleanupVersionId ?? null;
+      const previousActiveCleanupId = publishedActiveCleanupId.current;
+      publishedActiveCleanupId.current = persistedActiveCleanupId;
       if (
-        persistedActiveAssetUrl &&
-        persistedActiveAssetUrl !== initialCleanupAssetUrl &&
-        publishedActiveAssetUrl.current !== persistedActiveAssetUrl
+        persistedActiveCleanupId !== previousActiveCleanupId &&
+        (previousActiveCleanupId !== undefined ||
+          persistedActiveAssetUrl !== initialCleanupAssetUrl)
       ) {
-        publishedActiveAssetUrl.current = persistedActiveAssetUrl;
-        onCommitted();
+        onCommittedRef.current();
       }
       return true;
     },
-    [assetUrl, initialCleanupAssetUrl, onCommitted],
+    [assetUrl, initialCleanupAssetUrl],
   );
 
   const runLocalPreview = useCallback(
@@ -910,7 +962,8 @@ export function CleanupPhotoCanvas({
 
   useEffect(() => {
     setBaseVariantFailed(false);
-  }, [presentation.baseUrl]);
+    setBaseProxyFallbackUsed(false);
+  }, [assetFallbackUrl, presentation.baseUrl]);
 
   return (
     <>
@@ -923,11 +976,31 @@ export function CleanupPhotoCanvas({
             <CleanupComparison
               beforeUrl={presentation.baseUrl}
               afterUrl={candidateUrl}
-              afterArtworks={
-                generatedAfterUrl && !editGeneratedPlacement
-                  ? []
-                  : afterArtworks
+              beforeFallbackUrl={
+                presentation.baseUrl === assetUrl ? assetFallbackUrl : null
               }
+              afterFallbackUrl={activeCleanupProxyFallbackUrl({
+                candidateUrl,
+                generatedAfterUrl,
+                activeCleanupAssetUrl: initialCleanupAssetUrl,
+                activeCleanupFallbackUrl: initialCleanupFallbackAssetUrl,
+              })}
+              afterArtworks={afterArtworks}
+              visibleArtworkIds={
+                generatedAfterUrl && !editGeneratedPlacement
+                  ? generatedOverlayArtworkIds
+                  : undefined
+              }
+              dimensionArtwork={dimensionArtwork}
+              dimensionPlacement={
+                generatedAfterUrl ? initialGeneratedPlacement : null
+              }
+              photoWidthPixels={width}
+              photoHeightPixels={height}
+              corePixelsPerInch={corePixelsPerInch}
+              displayUnit={displayUnit}
+              dimensionsStorageKey={dimensionsStorageKey}
+              onRemoveArtwork={onRemoveArtwork}
               artworkPlacementKey={`signflow:mockup-artwork-placement:${projectId}:${photoVersionId}`}
               generatedSignPlacement={Boolean(
                 generatedAfterUrl && editGeneratedPlacement,
@@ -978,8 +1051,10 @@ export function CleanupPhotoCanvas({
                 )
               }
               onError={() => {
+                if (baseProxyFallbackUsed) return;
                 if (displayBaseUrl !== presentation.baseUrl)
                   setBaseVariantFailed(true);
+                else if (displayBaseFallbackUrl) setBaseProxyFallbackUsed(true);
               }}
             />
           )}

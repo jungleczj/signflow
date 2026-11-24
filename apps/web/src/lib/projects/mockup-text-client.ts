@@ -98,13 +98,13 @@ export type TextCompositionSnapshot = Readonly<{
 export async function persistPreparedTextArtwork(
   prepared: PreparedTextComposition,
   d: Readonly<{
+    photoKey: string;
     current: () => boolean;
     existingArtworkId: () => string | null;
     inspect: () => Promise<{
       generationId: string | null;
       inProgress: boolean;
     }>;
-    confirm: (generationId: string) => Promise<boolean>;
     upload: (
       file: File,
       expectedCurrentGenerationId: string | null,
@@ -118,13 +118,10 @@ export async function persistPreparedTextArtwork(
   const current = await d.inspect();
   if (!d.current()) throw new Error("MOCKUP_TEXT_PHOTO_CHANGED");
   if (current.inProgress) throw new Error("MOCKUP_JOB_ALREADY_RUNNING");
-  if (current.generationId && !(await d.confirm(current.generationId)))
-    return null;
-  if (!d.current()) throw new Error("MOCKUP_TEXT_PHOTO_CHANGED");
   const assetId = await d.upload(
     new File([prepared.svg], "text-composition.svg", { type: "image/svg+xml" }),
     current.generationId,
-    `text-${prepared.composition.artworkHash}-${current.generationId ?? "new"}`,
+    `text-keep:${d.photoKey}:${prepared.composition.artworkHash}:${current.generationId ?? "new"}`,
   );
   if (!d.current()) throw new Error("MOCKUP_TEXT_PHOTO_CHANGED");
   return assetId;

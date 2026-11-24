@@ -244,6 +244,47 @@ describe("handleProjectAssetRead", () => {
     expect(createSignedUrl).not.toHaveBeenCalled();
   });
 
+  it("serves authorized SVG artwork through the same origin with a restrictive policy", async () => {
+    const downloadAsset = vi.fn(
+      async () =>
+        new Blob(['<svg xmlns="http://www.w3.org/2000/svg"></svg>'], {
+          type: "image/svg+xml",
+        }),
+    );
+    const response = await handleProjectAssetRead(
+      new Request("http://local?download=1"),
+      "12",
+      hash,
+      { ...base, downloadAsset },
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/svg+xml");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("content-security-policy")).toContain(
+      "sandbox",
+    );
+    expect(await response.text()).toContain("<svg");
+  });
+
+  it("rejects non-image bodies from the authorized image processing endpoint", async () => {
+    const response = await handleProjectAssetRead(
+      new Request("http://local?download=1"),
+      "12",
+      hash,
+      {
+        ...base,
+        downloadAsset: async () =>
+          new Blob(["not an image"], { type: "text/html" }),
+      },
+    );
+
+    expect(response.status).toBe(415);
+    expect(await response.json()).toEqual({
+      code: "PROJECT_ASSET_CONTENT_INVALID",
+    });
+  });
+
   it("does not sign an arbitrary storage hash", async () => {
     const response = await handleProjectAssetRead(
       new Request("http://local"),
@@ -311,6 +352,111 @@ describe("handleProjectAssetRead", () => {
 });
 
 describe("downloadProjectAssetByRanges", () => {
+  it("requests identity encoding so Storage exposes byte-range metadata", async () => {
+    const source = new TextEncoder().encode('<svg id="logo"></svg>');
+    const expectedHash = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", source)),
+      (byte) => byte.toString(16).padStart(2, "0"),
+    ).join("");
+    const fetcher = vi.fn(
+      async (_url: URL | RequestInfo, init?: RequestInit) => {
+        const requestHeaders = new Headers(init?.headers);
+        if (init?.method === "HEAD") {
+          if (requestHeaders.get("accept-encoding") !== "identity") {
+            return new Response(null, {
+              status: 200,
+              headers: {
+                "content-type": "image/svg+xml",
+                "content-encoding": "br",
+              },
+            });
+          }
+          return new Response(null, {
+            status: 200,
+            headers: {
+              "content-length": String(source.byteLength),
+              "content-type": "image/svg+xml",
+              "accept-ranges": "bytes",
+            },
+          });
+        }
+        expect(requestHeaders.get("accept-encoding")).toBe("identity");
+        const range = requestHeaders.get("range");
+        const match = /^bytes=(\d+)-(\d+)$/.exec(range ?? "");
+        if (!match) throw new Error("missing range");
+        const start = Number(match[1]);
+        const end = Number(match[2]);
+        return new Response(source.slice(start, end + 1), {
+          status: 206,
+          headers: {
+            "content-range": `bytes ${start}-${end}/${source.byteLength}`,
+          },
+        });
+      },
+    );
+
+    const result = await downloadProjectAssetByRanges({
+      signedUrl:
+        "https://project.supabase.co/storage/v1/object/sign/project-assets/file?token=signed",
+      expectedOrigin: "https://project.supabase.co",
+      expectedHash,
+      maxBytes: 1024,
+      fetcher: fetcher as typeof fetch,
+    });
+
+    expect(result.type).toBe("image/svg+xml");
+    expect(new Uint8Array(await result.arrayBuffer())).toEqual(source);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("accepts validated SVG artwork while preserving the content hash", async () => {
+    const source = new TextEncoder().encode(
+      '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    );
+    const expectedHash = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", source)),
+      (byte) => byte.toString(16).padStart(2, "0"),
+    ).join("");
+    const fetcher = vi.fn(
+      async (_url: URL | RequestInfo, init?: RequestInit) => {
+        if (init?.method === "HEAD")
+          return new Response(null, {
+            status: 200,
+            headers: {
+              "content-length": String(source.byteLength),
+              "content-type": "image/svg+xml; charset=utf-8",
+              "accept-ranges": "bytes",
+            },
+          });
+        const range = new Headers(init?.headers).get("range");
+        const match = /^bytes=(\d+)-(\d+)$/.exec(range ?? "");
+        if (!match) throw new Error("missing range");
+        const start = Number(match[1]);
+        const end = Number(match[2]);
+        return new Response(source.slice(start, end + 1), {
+          status: 206,
+          headers: {
+            "content-range": `bytes ${start}-${end}/${source.byteLength}`,
+          },
+        });
+      },
+    );
+
+    const result = await downloadProjectAssetByRanges({
+      signedUrl:
+        "https://project.supabase.co/storage/v1/object/sign/project-assets/file?token=signed",
+      expectedOrigin: "https://project.supabase.co",
+      expectedHash,
+      maxBytes: 1024,
+      fetcher: fetcher as typeof fetch,
+      chunkBytes: 11,
+      concurrency: 2,
+    });
+
+    expect(result.type).toBe("image/svg+xml");
+    expect(new Uint8Array(await result.arrayBuffer())).toEqual(source);
+  });
+
   it("downloads validated ranges concurrently and verifies the content hash", async () => {
     const source = new Uint8Array([1, 2, 3, 4, 5, 6, 7]);
     const expectedHash = Array.from(

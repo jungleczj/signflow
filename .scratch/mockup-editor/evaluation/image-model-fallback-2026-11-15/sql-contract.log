@@ -1,0 +1,12 @@
+✔ image fallbacks are distinct registry candidates without invented approval or cost (2.544459ms)
+✔ only evaluated task-compatible budgeted models enter the ordered flat snapshot (0.552334ms)
+✔ claim retains every prior lease, tenant, source and card guard (1.013125ms)
+✔ fallback migration is mechanically composed from its schema source (1.249292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.750625

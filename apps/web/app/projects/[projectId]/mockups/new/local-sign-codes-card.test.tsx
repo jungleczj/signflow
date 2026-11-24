@@ -79,3 +79,22 @@ it("does not display previous city values while refreshing, in error, or when lo
   expect(missing).toContain("Sign location required");
   expect(missing).not.toContain("$105");
 });
+
+it("labels a curated fallback when the reviewed archive RPC is not installed", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(LocalSignCodesCardView, {
+      codes: resolveLocalSignCodes({
+        ...location,
+        signType: "Channel Letters",
+      }),
+      availability: "CURATED_REFERENCE_FALLBACK",
+      loading: false,
+      error: null,
+      onRefresh() {},
+    }),
+  );
+  expect(html).toContain(
+    "Dated reference shown until reviewed rules are archived.",
+  );
+  expect(html).toContain("1 sq ft / frontage ft");
+});

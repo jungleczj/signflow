@@ -96,6 +96,45 @@ it("only exposes price detail when a supplied integer-cents breakdown is valid",
   expect(invalid).not.toContain("$0.02");
 });
 
+it("enables Calculate only when a real calculation action is supplied", () => {
+  const unavailable = renderToStaticMarkup(
+    React.createElement(ProposalDetails, props),
+  );
+  expect(unavailable).toMatch(/<button[^>]*disabled[^>]*>Calculate<\/button>/);
+  const ready = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      onCalculate: async () => ({
+        estimateClass: "BUDGETARY" as const,
+        estimate: {
+          totalCents: 100,
+          subtotalCents: 100,
+          materialsCents: 100,
+          laborCents: 0,
+          installationCents: 0,
+          addOnsCents: 0,
+        },
+        trace: {
+          pricingBookVersion: 1,
+          inputs: {
+            items: [{ letterCount: 1, heightInches: 1 }],
+            illumination: null,
+            mounting: null,
+            racewayLengthInches: null,
+            accuracy: "VISUAL_ONLY",
+          },
+          components: [],
+          minimumAdjustmentCents: 0,
+          assumptions: [],
+          exclusions: [],
+        },
+      }),
+    }),
+  );
+  expect(ready).not.toMatch(/<button[^>]*disabled[^>]*>Calculate<\/button>/);
+  expect(ready).toContain("Calculate a budgetary estimate");
+});
+
 it("formats dimensions deterministically without foot/inch overflow or missing-dimension defaults", () => {
   expect(formatProposalDimension(143.99)).toBe("11 ft 11.99 in");
   expect(formatProposalDimension(144)).toBe("12 ft");

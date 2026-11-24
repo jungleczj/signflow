@@ -188,6 +188,9 @@ describe("task 55 authorized photo renditions", () => {
     expect(reuseWorkspaceDisplayUrls(job, summary).dayUrl).toBe(
       signedUrl(dayHash, 1600),
     );
+    expect(
+      reuseWorkspaceDisplayUrls(job, summary, signedUrl(dayHash, 1600)).dayUrl,
+    ).toBe(summary.dayAsset!.fallbackAssetUrl);
     for (const different of [
       { ...job, id: "89" },
       { ...job, cleanupVersionId: "22" },

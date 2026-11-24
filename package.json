@@ -7,7 +7,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @signflow/web dev",
+    "dev": "node scripts/dev-with-local-proxy.mjs",
     "lint": "turbo run lint --filter='./apps/*' --filter='./packages/*'",
     "format:check": "prettier --check README.md package.json pnpm-workspace.yaml turbo.json .github apps packages scripts supabase eslint.config.mjs playwright.config.ts tests",
     "typecheck": "turbo run typecheck --filter='./apps/*' --filter='./packages/*'",

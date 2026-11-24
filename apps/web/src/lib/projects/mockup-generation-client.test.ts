@@ -44,6 +44,61 @@ const command = {
 };
 
 describe("mockup generation browser client", () => {
+  it("keeps only validated public card geometry from a job response", async () => {
+    const bounds = { x: 0.1, y: 0.2, width: 0.6, height: 0.4 };
+    const responseJob = {
+      id: "83",
+      status: "SUCCEEDED",
+      cleanupVersionId: "42",
+      dayUrl: "https://example.test/day.png",
+      nightUrl: null,
+      errorCode: null,
+      cardTextGeometry: [
+        {
+          id: "saved-line",
+          bounds: { ...bounds, token: "private-token" },
+          underlayPath: "private-object-path",
+          token: "private-token",
+        },
+      ],
+    };
+    const fetcher = async () => Response.json({ job: responseJob });
+    const { job } = await loadMockupGenerationJob("11", "83", { fetcher });
+    expect(job.cardTextGeometry).toEqual([{ id: "saved-line", bounds }]);
+    expect(JSON.stringify(job)).not.toContain("private-token");
+    expect(JSON.stringify(job)).not.toContain("private-object-path");
+    responseJob.cardTextGeometry[0]!.bounds.width = 1;
+    const { job: invalid } = await loadMockupGenerationJob("11", "83", {
+      fetcher,
+    });
+    expect(invalid.cardTextGeometry).toBeUndefined();
+    expect(invalid.dayUrl).toBe(responseJob.dayUrl);
+  });
+
+  it("submits the selected original photo when Cleanup was never run", async () => {
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json(
+          { jobId: "84", status: "QUEUED", traceId: "trace-raw" },
+          { status: 202 },
+        ),
+    );
+    await expect(
+      submitMockupGeneration(
+        { ...command, cleanupVersionId: null },
+        { fetcher },
+      ),
+    ).resolves.toMatchObject({ jobId: "84" });
+    const request = fetcher.mock.calls[0]?.[1];
+    expect(JSON.parse(String(request?.body))).toMatchObject({
+      signId: "39",
+      photoVersionId: "19",
+      cleanupVersionId: null,
+      artworkVersionId: "57",
+    });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   it("starts a generation with the signed-in session and stable intent key", async () => {
     const fetcher = vi.fn(async () =>
       Response.json(
@@ -134,6 +189,9 @@ describe("mockup generation browser client", () => {
           dayUrl: "/api/projects/11/assets/day",
           nightUrl: "/api/projects/11/assets/night",
           placement,
+          spec: command.spec,
+          nightView: false,
+          artworkVersionId: command.artworkVersionId,
           errorCode: null,
         },
         traceId: "trace-placement",
@@ -142,7 +200,14 @@ describe("mockup generation browser client", () => {
 
     await expect(
       loadCurrentMockupGeneration("11", "39", "19", { fetcher }),
-    ).resolves.toMatchObject({ job: { placement } });
+    ).resolves.toMatchObject({
+      job: {
+        placement,
+        spec: command.spec,
+        nightView: false,
+        artworkVersionId: command.artworkVersionId,
+      },
+    });
   });
 
   it("loads the current saved generation for one Sign/photo without starting a new job", async () => {
@@ -178,6 +243,36 @@ describe("mockup generation browser client", () => {
     );
   });
 
+  it("reads the photo's projected current job directly when its id is available", async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "SUCCEEDED",
+          cleanupVersionId: null,
+          dayUrl: "/api/projects/11/assets/day",
+          nightUrl: "/api/projects/11/assets/night",
+          errorCode: null,
+        },
+        traceId: "trace-current-job",
+      }),
+    );
+
+    await expect(
+      loadCurrentMockupGeneration("11", "39", "19", {
+        currentJobId: "83",
+        fetcher,
+      }),
+    ).resolves.toMatchObject({
+      job: { id: "83", status: "SUCCEEDED", cleanupVersionId: null },
+      traceId: "trace-current-job",
+    });
+    expect(fetcher).toHaveBeenCalledWith(
+      "/api/projects/11/mockup/generation?jobId=83",
+      { cache: "no-store", credentials: "same-origin" },
+    );
+  });
+
   it("returns null when the selected Sign/photo has no saved generation", async () => {
     const fetcher = vi.fn(async () =>
       Response.json({ job: null, traceId: "trace-empty" }),
@@ -185,6 +280,27 @@ describe("mockup generation browser client", () => {
     await expect(
       loadCurrentMockupGeneration("11", "39", "20", { fetcher }),
     ).resolves.toEqual({ job: null, traceId: "trace-empty" });
+  });
+
+  it("reads a saved generation based on an original photo", async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        job: {
+          id: "84",
+          status: "SUCCEEDED",
+          cleanupVersionId: null,
+          dayUrl: "/api/projects/11/assets/day",
+          nightUrl: null,
+          errorCode: null,
+        },
+        traceId: "trace-raw",
+      }),
+    );
+    await expect(
+      loadCurrentMockupGeneration("11", "39", "19", { fetcher }),
+    ).resolves.toMatchObject({
+      job: { id: "84", cleanupVersionId: null, status: "SUCCEEDED" },
+    });
   });
 
   it("rejects a non-null job without its cleanup version identity", async () => {

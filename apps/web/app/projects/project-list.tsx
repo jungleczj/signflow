@@ -381,6 +381,7 @@ function ProjectCard({
     project.currentMilestone,
     project.dealOutcome,
     project.surveyStatus,
+    project.hasCurrentMockup,
   );
   const recency = formatProjectRecency(project.updatedAt);
   return (
@@ -434,6 +435,7 @@ function ProjectListRow({
     project.currentMilestone,
     project.dealOutcome,
     project.surveyStatus,
+    project.hasCurrentMockup,
   );
   const recency = formatProjectRecency(project.updatedAt);
   return (
@@ -529,6 +531,8 @@ function projectListItem(value: Record<string, unknown>): ProjectListItem {
       surveyStatus === "SURVEY_COMPLETE"
         ? surveyStatus
         : undefined,
+    hasCurrentMockup:
+      value.has_current_mockup === true || value.hasCurrentMockup === true,
     address: [value.address_line_1, value.city, value.region, value.postal_code]
       .filter(Boolean)
       .join(", "),

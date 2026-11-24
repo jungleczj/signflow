@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-09-20",
+  "baseUrl": "http://127.0.0.1:3019",
+  "endpoint": "/api/public-opportunities",
+  "snapshotPages": 5,
+  "opportunitiesAudited": 98,
+  "duplicateKey": "source_record_id + raw_hash",
+  "duplicateEvidencePairs": 0,
+  "containsBusinessPayload": false,
+  "result": "PASS"
+}

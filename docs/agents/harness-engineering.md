@@ -1,6 +1,6 @@
 # SignFlow Harness Engineering
 
-本文把 OpenAI 的 agent-first 工程经验转化为 SignFlow 的可执行研发约定。它补充 `AGENTS.md`，不替代其中任何产品不变量、证据标签、UI 阶段门、安全要求或云端 Supabase 人工操作边界；发生冲突时以 `AGENTS.md` 的更严格规则为准。
+本文把 OpenAI 的 agent-first 工程经验转化为 SignFlow 的可执行研发约定。它补充 `AGENTS.md`，不替代其中任何产品不变量、证据标签、UI 阶段门、安全要求或云端 Supabase 受控写入审查门；发生冲突时以 `AGENTS.md` 的更严格规则为准。
 
 ## 依据与适用边界
 
@@ -70,7 +70,7 @@
 | 纯文档                           | `pnpm exec prettier --check <changed.md...>`、`git diff --check -- <changed.md...>`、链接/事实源人工核对 | 若改变产品/架构/阶段门，必须有批准的 CR/ADR                                            |
 | TypeScript/应用逻辑              | 相关测试 + `pnpm lint` + `pnpm typecheck`                                                                | 跨模块或发布候选再运行 `pnpm test`、`pnpm build`                                       |
 | 工作区结构/脚本                  | `pnpm verify:workspace` + 相关脚本测试                                                                   | 记录对 CI 命令与错误信息的影响                                                         |
-| Schema/migration                 | 相关 DB contract + `pnpm db:validate`                                                                    | 只生成可审查 SQL；云端 DDL/DML/迁移由负责人手动执行并回传结果                          |
+| Schema/migration                 | 相关 DB contract + `pnpm db:validate`                                                                    | 代理执行前核对项目 ref、范围、权限和 remote dry-run；写后验证读回                     |
 | UI/交互                          | 相关组件测试 + `pnpm test:e2e` 的定向场景                                                                | `AGENTS.md` 指定的五视口、console、键盘/焦点、Reduced Motion 和 Product Owner 书面验收 |
 | 权限、金额、幂等、版本、租户隔离 | 对应真实 contract/integration 拒绝路径                                                                   | P0，不得以 fixture 或 mock 结果替代真实边界证据                                        |
 
@@ -99,13 +99,13 @@
 
 实现和诊断入口应让代理直接检查，而不依赖人工转述：
 
-- 每个并行任务使用隔离 worktree、端口、临时文件和可清理的本地状态；共享云端 Supabase 仍按唯一普通生产数据库对待，不因隔离需求创建测试租户、测试开关、Branching 或代理写权限。
+- 每个并行任务使用隔离 worktree、端口、临时文件和可清理的本地状态；共享云端 Supabase 仍按唯一普通生产数据库对待，不因隔离需求创建测试租户、测试开关或 Branching。云端写入由主任务统一审查和执行。
 - UI 问题保留精确路由、视口、交互步骤、DOM/可访问性状态、before/after 截图和 console 结果。
 - 后端问题提供结构化日志、稳定 event name、trace id、耗时和可查询字段；日志不得包含 secret、token、会话或 PII。
 - 性能目标必须能由脚本测量，明确数据规模、冷/热状态、开始与结束点、样本数及 p50/p95 等判定阈值。
 - 临时日志、指标和 trace 使用任务范围的本地目录；任务结束后只保留去敏摘要、必要产物与复现命令。
 
-代理不得为了提高自动化程度绕过验证码、付费墙、登录、RLS、grant、Product Owner UI 签字或云端 Supabase 人工执行要求。需要判断或权限时，准备最小可审查材料后移交人工；收到明确结果再继续依赖该结果的步骤。
+代理不得为了提高自动化程度绕过验证码、付费墙、登录、RLS、grant、Product Owner UI 签字或云端 Supabase 写入审查门。需要额外判断或权限时，准备最小可审查材料并报告阻断；收到明确结果再继续依赖该结果的步骤。
 
 ## 6. 并行、评审与汇合
 

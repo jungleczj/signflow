@@ -1,7 +1,8 @@
 import { expect, test } from "playwright/test";
 import { mkdir } from "node:fs/promises";
 
-import { baseUrl } from "./helpers";
+import { addCookieHeader, baseUrl } from "./helpers";
+import { PRICING_DEFAULT_VALUES } from "../../apps/web/app/settings/pricing-settings";
 
 const viewports = [
   [1440, 900],
@@ -135,3 +136,45 @@ for (const [width, height] of viewports) {
     expect(writes).toEqual([]);
   });
 }
+
+test("a member saves a versioned price book and reloads the same values", async ({
+  page,
+}) => {
+  await addCookieHeader(
+    page.context(),
+    "sb-cqgahycxekkmjgowwldo-auth-token.0=pricing-settings-fixture",
+  );
+  let saved: {
+    values: typeof PRICING_DEFAULT_VALUES | Record<string, string>;
+    version: number;
+  } | null = null;
+  let writes = 0;
+  await page.route("**/api/pricing-settings", async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: saved ?? { values: null, version: 0 } });
+      return;
+    }
+    const body = route.request().postDataJSON();
+    expect(body.expectedVersion).toBe(0);
+    expect(body.values.baseRate).toBe("28.75");
+    expect(body.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i);
+    writes++;
+    saved = { values: body.values, version: 1 };
+    await route.fulfill({ json: saved });
+  });
+  await page.goto(`${baseUrl}/settings?tab=pricing`);
+  const base = page.getByRole("textbox", {
+    name: "Base rate per inch",
+    exact: true,
+  });
+  await expect(base).toHaveValue("26");
+  await base.fill("28.75");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Pricing settings saved",
+  );
+  expect(writes).toBe(1);
+  await page.reload();
+  await expect(base).toHaveValue("28.75");
+  await expect(page.getByText("Version 1")).toBeVisible();
+});

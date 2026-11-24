@@ -1,0 +1,588 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-mockup-generation-baseline/apps/web
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'claim',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'source_scene',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'blob_load',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'canonicalize',
+  status: 'ok',
+  durationMs: 1
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'color_reference',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'placement_reference',
+  status: 'ok',
+  durationMs: 2
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'color_reference',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'sign_region',
+  status: 'ok',
+  durationMs: 3,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'provider',
+  status: 'ok',
+  durationMs: 2,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'qa',
+  status: 'ok',
+  durationMs: 40,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'sign_region',
+  status: 'ok',
+  durationMs: 2,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'provider',
+  status: 'ok',
+  durationMs: 1,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'qa',
+  status: 'ok',
+  durationMs: 9,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'complete',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'claim',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'source_scene',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'blob_load',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'canonicalize',
+  status: 'ok',
+  durationMs: 1
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'color_reference',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'placement_reference',
+  status: 'ok',
+  durationMs: 1
+}
+
+stderr | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'job',
+  status: 'failed',
+  durationMs: 3,
+  code: 'MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+mockup.generation.stage {
+  traceId: 'trace-card-11',
+  jobId: '11',
+  stage: 'complete',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'claim',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'source_scene',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'blob_load',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'canonicalize',
+  status: 'ok',
+  durationMs: 3
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'color_reference',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'placement_reference',
+  status: 'ok',
+  durationMs: 1
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'color_reference',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'sign_region',
+  status: 'ok',
+  durationMs: 2,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'provider',
+  status: 'ok',
+  durationMs: 1,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'qa',
+  status: 'ok',
+  durationMs: 34,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'DAY'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'sign_region',
+  status: 'ok',
+  durationMs: 2,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'provider',
+  status: 'ok',
+  durationMs: 1,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'qa',
+  status: 'ok',
+  durationMs: 9,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'storage',
+  status: 'ok',
+  durationMs: 0,
+  mode: 'NIGHT'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-card-9',
+  jobId: '9',
+  stage: 'complete',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'claim',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'source_scene',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'blob_load',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'canonicalize',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'color_reference',
+  status: 'ok',
+  durationMs: 0
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'placement_reference',
+  status: 'ok',
+  durationMs: 1
+}
+
+stderr | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'job',
+  status: 'failed',
+  durationMs: 3,
+  code: 'MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED'
+}
+
+stdout | src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result
+mockup.generation.stage {
+  traceId: 'trace-ambiguous-legacy',
+  jobId: '11',
+  stage: 'complete',
+  status: 'ok',
+  durationMs: 0
+}
+
+ ❯ src/lib/projects/mockup-generation-worker.test.ts (64 tests | 1 failed | 62 skipped) 188ms
+   ↓ accumulates Artwork and text in DAY and NIGHT from a tracked result
+   × accumulates Artwork and text in DAY and NIGHT from a legacy result 109ms
+     → expected 'MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED' to be null
+   ✓ accumulates Artwork and text in DAY and NIGHT from a legacy with unrelated pixel changes result 79ms
+   ↓ rejects stale-parent before submitting a card image
+   ↓ rejects invalid-hash before submitting a card image
+   ↓ rejects overlap before submitting a card image
+   ↓ rejects duplicate-layer before submitting a card image
+   ↓ rejects invalid-underlay before submitting a card image
+   ↓ text composition generation > localizes a frozen composition for DAY
+   ↓ text composition generation > localizes a frozen composition for DAY_FROM_NIGHT
+   ↓ text composition generation > localizes a frozen composition for INDEPENDENT_NIGHT
+   ↓ text composition generation > localizes a frozen composition for CONTROLLED_NIGHT
+   ↓ text composition generation > localizes a frozen composition for PAIRED_NIGHT
+   ↓ text composition generation > submits the localized text composition when the original photo is classified DAY
+   ↓ text composition generation > consumes a real frozen font-path SVG at its published dimensions
+   ↓ text composition generation > preserves independently colored lines and verifies each actual photo region without a primary recolor
+   ↓ text composition generation > keeps a mismatched second face in review even when the first face matches
+   ↓ text composition generation > rejects a composition hash mismatch before classification or any provider request
+   ↓ text composition generation > keeps mixed lighting element-specific with one DAY and one NIGHT request
+   ↓ text composition generation > rejects unsupported union rotation and a forged composite size before rendering
+   ↓ mockup generation worker > keeps an unsegmentable custom Face as a candidate instead of claiming a color match
+   ↓ mockup generation worker > requires visual review for a custom Return whose sidewall cannot be independently segmented
+   ↓ mockup generation worker > generates a trusted DAY sign locally and discards provider edits at the scene boundary
+   ↓ mockup generation worker > keeps a DAY upload's night background fixed and crops the paired DAY geometry
+   ↓ mockup generation worker > keeps a view-only NIGHT candidate when the subsequent daylight conversion fails
+   ↓ mockup generation worker > uses installed DAY geometry when a trusted background exists=false
+   ↓ mockup generation worker > uses installed DAY geometry when a trusted background exists=true
+   ↓ mockup generation worker > references the saved DAY crop rather than discarded provider pixels when generating NIGHT
+   ↓ mockup generation worker > measures a NIGHT-source Halo against its original scene and retains a failed light review
+   ↓ mockup generation worker > rejects an invalid approved DAY source before any paid request
+   ↓ mockup generation worker > rejects an invalid approved DAY tenant before any paid request
+   ↓ mockup generation worker > rejects an invalid approved DAY dimensions before any paid request
+   ↓ mockup generation worker > rejects an invalid approved DAY bytes before any paid request
+   ↓ mockup generation worker > records a payment-required error and does not make a second render request
+   ↓ mockup generation worker > records safe timings through provider, QA, storage and completion
+   ↓ mockup generation worker > uses the clean plate, artwork and placement reference, then persists before success
+   ↓ mockup generation worker > uses the selected original photo as the model background when Cleanup was never run
+   ↓ mockup generation worker > logs a sanitized provider transport category for a no-Cleanup job failure
+   ↓ mockup generation worker > does not repeat a paid request for a claimed or completed job
+   ↓ mockup generation worker > uses the finished DAY result as the NIGHT geometry reference
+   ↓ mockup generation worker > rejects a night result that leaves the daylight environment unchanged
+   ↓ mockup generation worker > rejects a DAY result that removes an existing scene object
+   ↓ mockup generation worker > rejects a NIGHT result that shifts an existing scene object
+   ↓ mockup generation worker > accepts NIGHT relighting when the same environment structure stays fixed
+   ↓ mockup generation worker > keeps an unlit Halo provider result for review without fabricating a passing glow
+   ↓ mockup generation worker > retains a model-lit Halo scene for installation review without repainting it
+   ↓ mockup generation worker > rejects a hard model light cutoff that changes environment structure
+   ↓ mockup generation worker > fails before the provider when stored bytes do not match the frozen hash
+   ↓ mockup generation worker > places artwork at the frozen image coordinates
+   ↓ mockup generation worker > submits the outline guide on the actual dimensional generation request
+   ↓ mockup generation worker > gives the model a placement outline instead of a prepainted flat face
+   ↓ mockup generation worker > fits artwork inside the explicit photo-height bound without stretching its aspect ratio
+   ↓ mockup generation worker > accepts a wide sign while checking the unedited wall outside its actual bounds
+   ↓ mockup generation worker > still rejects background drift outside a wide sign
+   ↓ mockup generation worker > rejects an output whose near-matching ratio would visibly stretch architecture
+   ↓ night light falloff on uneven surfaces > checks recovered light rather than raw pixel deltas: gradual
+   ↓ night light falloff on uneven surfaces > checks recovered light rather than raw pixel deltas: wrong-color
+   ↓ night light falloff on uneven surfaces > checks recovered light rather than raw pixel deltas: abrupt
+   ↓ night light falloff on uneven surfaces > checks recovered light rather than raw pixel deltas: far-brighter
+   ↓ lighting construction in deterministic glow > respects the Halo emitting surfaces and preserves Halo contact
+   ↓ lighting construction in deterministic glow > respects the Front-lit emitting surfaces and preserves Halo contact
+   ↓ lighting construction in deterministic glow > respects the Combination emitting surfaces and preserves Halo contact
+   ↓ scene exposure from trusted labels > preserves a dark material in a labelled DAY facade instead of requiring night conversion
+   ↓ scene exposure from trusted labels > darkens ambient materials while retaining brighter practical lights and RGB hue
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/projects/mockup-generation-worker.test.ts > accumulates Artwork and text in DAY and NIGHT from a legacy result
+AssertionError: expected 'MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED' to be null
+
+- Expected: 
+null
+
++ Received: 
+"MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED"
+
+ ❯ publish src/lib/projects/mockup-generation-worker.test.ts:362:34
+    360|       | Parameters<typeof d.completeJob>[0]
+    361|       | undefined;
+    362|     expect(completed?.errorCode).toBeNull();
+       |                                  ^
+    363|     expect(status).toBe("SUCCEEDED");
+    364|     return {
+ ❯ src/lib/projects/mockup-generation-worker.test.ts:427:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 62 skipped (64)
+   Start at  19:53:53
+   Duration  763ms (transform 193ms, setup 0ms, collect 350ms, tests 188ms, environment 0ms, prepare 36ms)
+

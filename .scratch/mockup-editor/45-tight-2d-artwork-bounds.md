@@ -63,3 +63,23 @@ Product Owner 报告图片上的蓝色尺寸胶囊/紧贴 alpha 边界仍需目�
 - `OBSERVED`：当前 Sign 1 live asset 的 alpha 可见范围接近整幅图片，因此本次 live 证据只证明胶囊与自然宽高比例的显示路径可用；没有复现 Product Owner 报告截图所示的更紧红框 alpha 边界问题。不同素材的透明留白行为尚未由这次资产验证。
 - `PASS`：`project-asset-read` + `cleanup-controls` 定向 Vitest 40/40；Task 43 + Task 45 Playwright fixture 2/2（Chrome executable、3000 本地服务）。`typecheck`、目标 ESLint、Prettier 与 `git diff --check` 均退出码 0。
 - `OUR DESIGN`：任务保持 `IN_REVIEW`，待 Product Owner 对同一问题报告图片进行目视验收；在那之前不把当前 Sign 1 live 结果扩展为“所有素材的 alpha 紧边界均已验证”。
+
+## 2026-11-05 alpha bounds 失败路径复核
+
+- `OBSERVED`：读取透明像素边界的 403、图片解码失败或 Canvas 像素读取失败会返回 `null`；此时不显示依赖几何的选框、尺寸胶囊、缩放手柄或删除叉，图片本身、拖动和 Composition 操作仍可用。读取恢复后按测得的 alpha bounds 显示控件。
+- `OUR DESIGN`：忽略 alpha ≤16 的边缘残留，避免几乎不可见的像素把 Logo 选框扩到无意义的全幅；低透明内容在真实用户素材上仍需确认阈值表现。
+- `PASS`：Task 45/35 定向 Vitest 3 文件 / 34 项通过；目标 ESLint、Web typecheck、Prettier 与 `git diff --check` 通过。
+- `IN REVIEW`：真实 Sign1 页面已验证胶囊和自然宽高比，但该素材可见 alpha 接近全幅；用户报告的实际 Logo/紧红框素材仍未复现。Task 35 move 后选择/缩放回归测试已补齐；独立 fixture E2E 由并行代理执行 1/1，通过拖动后选中并呈现缩放柄。主代理复跑时浏览器启动 SIGABRT，真实同图验收仍待完成。
+
+## 2026-11-05 PNG/SVG alpha fixture 补充
+
+- `OBSERVED`：对真实编码透明 PNG 与由多个分离图形构成的透明 SVG，解码后统一按 RGBA alpha 扫描；紧边界取可见像素并归一化，未发现算法缺陷。
+- `PASS`：`artwork-alpha-bounds.test.ts` 8/8（含透明留白与多个分离图形）；完整本轮 Task43/45 四文件 25/25，Web typecheck、目标 ESLint、Prettier 与 `git diff --check` 通过。
+- `NOT VERIFIED`：用户报告的 DeepSeek 原始透明 PNG/SVG 仍不在仓库中。合成 PNG/SVG 和近乎全幅的 Sign1 不等价于该素材；任务仍为 `IN_REVIEW`。
+
+## 2026-11-05 同图素材复核
+
+- `OBSERVED`：继续搜索 `.scratch/mockup-editor/`、仓库文本/资产路径、`private/`、任务附件临时目录及 Downloads 中与 DeepSeek/Logo 相关的 PNG/SVG，没有找到原始透明 artwork。能找到的 `codex-clipboard-9aef4b5a-8f38-4e92-9c38-0d86a291dde8.png` 与 `codex-clipboard-0965727d-1910-4f85-badc-1c2f40d6b6da.png` 都是 772×310 的店面截图，不能作为源 Alpha 输入。
+- `INFERRED`：截图中的红框可证明用户期望 Logo 可见内容落在较紧的区域，但扁平截图无法区分是源图 alpha、加载比例，还是页面运行状态导致外框偏大；不能据此安全修改阈值或忽略小的 alpha 连通区域，因为这可能裁掉 Logo 内分离的图形部分。
+- `PASS`：再次运行 `pnpm exec vitest run apps/web/src/lib/projects/artwork-alpha-bounds.test.ts 'apps/web/app/projects/[projectId]/mockups/new/mockup-artwork-overlay-removal.test.tsx' 'apps/web/app/projects/[projectId]/mockups/new/cleanup-controls.test.tsx'`，3 文件 / 36 项通过。
+- `IN REVIEW`：保留现有 alpha >16 紧边界逻辑；仍需原始透明 DeepSeek PNG/SVG 才能对用户报告的具体 bounds 做像素级验收。本轮没有浏览器操作、上传、生成或云端写入。

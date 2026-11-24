@@ -5,6 +5,7 @@ import { addCookieHeader, baseUrl } from "./helpers";
 
 const projectId = "42";
 const dayHash = "d".repeat(64);
+const cleanupHash = "c".repeat(64);
 const photoHashes = Array.from({ length: 24 }, (_, i) =>
   (i + 1).toString(16).padStart(64, "0"),
 );
@@ -21,6 +22,12 @@ async function installFixture(
     failedThumbnail?: string;
     generationStatus?: number;
     expiredSavedImage?: boolean;
+    artworkUploadGate?: Promise<void>;
+    withoutSavedMockup?: boolean;
+    expiredImageGate?: Promise<void>;
+    savedCleanup?: boolean;
+    cleanupGate?: Promise<void>;
+    newCleanupVersion?: boolean;
   } = {},
 ) {
   await addCookieHeader(
@@ -28,6 +35,28 @@ async function installFixture(
     "sb-cqgahycxekkmjgowwldo-auth-token.0=task55-isolated-fixture",
   );
   const requests: string[] = [];
+  const workspaceHeaders: Record<string, string>[] = [];
+  let artworkUploaded = false;
+  let uploadStarted = false;
+  let cleanupReads = 0;
+  let cleanupReadFinished = false;
+  await page.route("**/api/projects/project-assets", async (route) => {
+    expect(route.request().method()).toBe("POST");
+    uploadStarted = true;
+    await options.artworkUploadGate;
+    artworkUploaded = true;
+    await route.fulfill({
+      status: 201,
+      json: {
+        assetVersionId: "901",
+        assetHash: "a".repeat(64),
+        contentType: "image/svg+xml",
+        widthPixels: 160,
+        heightPixels: 100,
+        replayed: false,
+      },
+    });
+  });
   page.on("request", (request) => {
     if (
       request.url().includes("/assets/") ||
@@ -40,8 +69,11 @@ async function installFixture(
   );
   await page.route(
     `**/api/projects/${projectId}/mockup/cleanup-session?**`,
-    (route) =>
-      route.fulfill({
+    async (route) => {
+      cleanupReads += 1;
+      await options.cleanupGate;
+      cleanupReadFinished = true;
+      return route.fulfill({
         json: {
           workspace: {
             projectId,
@@ -51,17 +83,47 @@ async function installFixture(
               "photoVersionId",
             ),
             sourceCurrent: true,
-            session: null,
+            session: options.savedCleanup
+              ? {
+                  id: "12",
+                  revision: 2,
+                  status: "APPLIED",
+                  baselinePhotoVersionId: "72",
+                  baselineContentHash: photoHashes[0],
+                  activeCleanupVersionId: options.newCleanupVersion
+                    ? "23"
+                    : "22",
+                  sourceCurrent: true,
+                }
+              : null,
             jobs: [],
             candidates: [],
-            versions: [],
+            versions: options.savedCleanup
+              ? [
+                  {
+                    id: options.newCleanupVersion ? "23" : "22",
+                    jobId: "35",
+                    sessionId: "12",
+                    photoVersionId: "72",
+                    contentHash: cleanupHash,
+                    mimeType: "image/png",
+                    widthPixels: 1600,
+                    heightPixels: 1000,
+                    removeMask: [],
+                    keepMask: [],
+                    createdAt: "2026-11-15T00:00:00Z",
+                  },
+                ]
+              : [],
             capability: { available: true, code: "AVAILABLE" },
             writesApproved: true,
           },
         },
-      }),
+      });
+    },
   );
   await page.route(`**/api/projects/${projectId}/mockup`, (route) => {
+    workspaceHeaders.push(route.request().headers());
     expect(route.request().headers()["x-mockup-display-scope"]).toBe(
       "selected",
     );
@@ -72,10 +134,11 @@ async function installFixture(
           projectId,
           organizationId: "7",
           assetDisplayUrls: Object.fromEntries(
-            [...photoHashes, dayHash].map((hash) => [
-              hash,
-              imageUrl(hash, 1600),
-            ]),
+            [
+              ...photoHashes,
+              dayHash,
+              ...(options.savedCleanup ? [cleanupHash] : []),
+            ].map((hash) => [hash, imageUrl(hash, 1600)]),
           ),
           assetThumbnailUrls: Object.fromEntries(
             photoHashes.map((hash) => [hash, imageUrl(hash, 128)]),
@@ -86,8 +149,13 @@ async function installFixture(
               name: "Storefront",
               photos: photoHashes.map((hash, i) => ({
                 id: String(72 + i),
-                cleanupSessionId: null,
-                activeCleanupVersionId: null,
+                cleanupSessionId: options.savedCleanup && i === 0 ? "12" : null,
+                activeCleanupVersionId:
+                  options.savedCleanup && i === 0
+                    ? options.newCleanupVersion && workspaceHeaders.length > 1
+                      ? "23"
+                      : "22"
+                    : null,
                 content_hash: hash,
                 mime_type: "image/svg+xml",
                 width_pixels: 1600,
@@ -95,31 +163,59 @@ async function installFixture(
                 created_at: "2026-11-14T00:00:00Z",
               })),
               measurements: [],
-              artworks: [],
-              cleanups: [],
+              artworks: artworkUploaded
+                ? [
+                    {
+                      id: "901",
+                      photoVersionId: "72",
+                      content_hash: "a".repeat(64),
+                      mime_type: "image/svg+xml",
+                      width_pixels: 160,
+                      height_pixels: 100,
+                      created_at: "2026-11-15T00:00:00Z",
+                    },
+                  ]
+                : [],
+              cleanups: options.savedCleanup
+                ? [
+                    {
+                      id:
+                        options.newCleanupVersion && workspaceHeaders.length > 1
+                          ? "23"
+                          : "22",
+                      photoVersionId: "72",
+                      status: "SUCCEEDED",
+                      clean_plate_hash: cleanupHash,
+                      created_at: "2026-11-15T00:00:00Z",
+                      sessionOwned: true,
+                    },
+                  ]
+                : [],
               concepts: [],
-              generatedMockups: [
-                {
-                  photoVersionId: "72",
-                  activeCleanupVersionId: null,
-                  latestJobId: "88",
-                  latestStatus: "SUCCEEDED",
-                  latestCreatedAt: "2026-11-14T00:00:00Z",
-                  currentJobId: "88",
-                  currentCleanupVersionId: options.mismatchedCleanup
-                    ? "22"
-                    : null,
-                  currentAt: "2026-11-14T00:00:00Z",
-                  dayAsset: {
-                    contentHash: dayHash,
-                    mimeType: "image/png",
-                    widthPixels: 1600,
-                    heightPixels: 1000,
-                    createdAt: "2026-11-14T00:00:00Z",
-                  },
-                  nightAsset: null,
-                },
-              ],
+              generatedMockups: options.withoutSavedMockup
+                ? []
+                : [
+                    {
+                      photoVersionId: "72",
+                      activeCleanupVersionId: null,
+                      latestJobId: "88",
+                      latestStatus: "SUCCEEDED",
+                      latestCreatedAt: "2026-11-14T00:00:00Z",
+                      currentJobId: "88",
+                      currentCleanupVersionId: options.mismatchedCleanup
+                        ? "22"
+                        : null,
+                      currentAt: "2026-11-14T00:00:00Z",
+                      dayAsset: {
+                        contentHash: dayHash,
+                        mimeType: "image/png",
+                        widthPixels: 1600,
+                        heightPixels: 1000,
+                        createdAt: "2026-11-14T00:00:00Z",
+                      },
+                      nightAsset: null,
+                    },
+                  ],
             },
           ],
         },
@@ -145,31 +241,33 @@ async function installFixture(
       }
       await route.fulfill({
         json: {
-          job: options.mismatchedCleanup
-            ? null
-            : {
-                id: "88",
-                status: "SUCCEEDED",
-                cleanupVersionId: null,
-                dayUrl:
-                  options.expiredSavedImage && generationReads > 1
-                    ? `${imageUrl(dayHash, 1600)}&refresh=1`
-                    : `/api/projects/${projectId}/assets/${dayHash}`,
-                nightUrl: null,
-                errorCode: null,
-              },
+          job:
+            options.mismatchedCleanup || options.withoutSavedMockup
+              ? null
+              : {
+                  id: "88",
+                  status: "SUCCEEDED",
+                  cleanupVersionId: null,
+                  dayUrl:
+                    options.expiredSavedImage && generationReads > 1
+                      ? `${imageUrl(dayHash, 1600)}&refresh=1`
+                      : `/api/projects/${projectId}/assets/${dayHash}`,
+                  nightUrl: null,
+                  errorCode: null,
+                },
           traceId: "task55-fixture",
         },
       });
     },
   );
-  await page.route("https://storage.example/**", (route) => {
+  await page.route("https://storage.example/**", async (route) => {
     const url = new URL(route.request().url());
     if (
       options.expiredSavedImage &&
       url.pathname.endsWith(dayHash) &&
       !url.searchParams.has("refresh")
     ) {
+      await options.expiredImageGate;
       return route.fulfill({
         status: 403,
         body: "expired saved image fixture",
@@ -184,7 +282,14 @@ async function installFixture(
   await page.route(`**/api/projects/${projectId}/assets/**`, (route) =>
     route.fulfill({ contentType: "image/svg+xml", body: svg }),
   );
-  return { requests, generationReadFinished: () => generationReadFinished };
+  return {
+    requests,
+    workspaceHeaders,
+    uploadStarted: () => uploadStarted,
+    cleanupReads: () => cleanupReads,
+    cleanupReadFinished: () => cleanupReadFinished,
+    generationReadFinished: () => generationReadFinished,
+  };
 }
 
 for (const viewport of [
@@ -386,8 +491,23 @@ test("keeps the authorized saved 3D when its Composition details temporarily fai
 test("refreshes an expired saved 3D URL without clearing the saved job", async ({
   page,
 }) => {
-  const fixture = await installFixture(page, { expiredSavedImage: true });
+  let releaseImage!: () => void;
+  const expiredImageGate = new Promise<void>((resolve) => {
+    releaseImage = resolve;
+  });
+  const fixture = await installFixture(page, {
+    expiredSavedImage: true,
+    expiredImageGate,
+  });
   await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await expect.poll(fixture.generationReadFinished).toBe(true);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
+  releaseImage();
   const after = page.getByRole("img", { name: "After cleanup", exact: true });
   await expect(after).toHaveAttribute(
     "src",
@@ -399,4 +519,178 @@ test("refreshes an expired saved 3D URL without clearing the saved job", async (
     )
     .toBeGreaterThan(0);
   expect(fixture.requests.some((url) => url.includes("refresh=1"))).toBe(true);
+});
+
+test("workspace refresh after a delayed artwork upload signs the currently selected photo", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const artworkUploadGate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const fixture = await installFixture(page, {
+    withoutSavedMockup: true,
+    artworkUploadGate,
+  });
+  try {
+    await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+    await expect.poll(fixture.generationReadFinished).toBe(true);
+    await page
+      .getByRole("region", { name: "Composition", exact: true })
+      .locator('input[type="file"]')
+      .setInputFiles({
+        name: "added-artwork.svg",
+        mimeType: "image/svg+xml",
+        buffer: Buffer.from(svg),
+      });
+    await expect.poll(fixture.uploadStarted).toBe(true);
+    const photo2 = page.getByRole("button", {
+      name: "View Storefront, photo 2",
+      exact: true,
+    });
+    await photo2.click();
+    await expect(photo2).toHaveAttribute("aria-pressed", "true");
+    release();
+    await expect.poll(() => fixture.workspaceHeaders.length).toBe(2);
+    expect(fixture.workspaceHeaders[1]).toMatchObject({
+      "x-mockup-display-scope": "selected",
+      "x-mockup-sign-id": "8",
+      "x-mockup-photo-id": "73",
+    });
+    await expect(photo2).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[class*="artworkCard"]')).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "View Storefront, photo 1", exact: true })
+      .click();
+    await expect(page.locator('[class*="artworkCard"]')).toHaveCount(1);
+  } finally {
+    release();
+  }
+});
+
+test("a signed image that fails before details never replaces its working fallback after details arrive", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const generationGate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const fixture = await installFixture(page, {
+    expiredSavedImage: true,
+    generationGate,
+  });
+  try {
+    await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+    const after = page.getByRole("img", { name: "After cleanup", exact: true });
+    await expect(after).toHaveAttribute(
+      "src",
+      `${baseUrl}/api/projects/${projectId}/assets/${dayHash}?variant=display`,
+    );
+    await expect
+      .poll(() =>
+        after.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    expect(fixture.generationReadFinished()).toBe(false);
+    const failedRequestsBeforeDetails = fixture.requests.filter(
+      (url) => url === imageUrl(dayHash, 1600),
+    ).length;
+    expect(failedRequestsBeforeDetails).toBeGreaterThan(0);
+    release();
+    await expect.poll(fixture.generationReadFinished).toBe(true);
+    await expect(after).toHaveAttribute(
+      "src",
+      `${baseUrl}/api/projects/${projectId}/assets/${dayHash}?variant=display`,
+    );
+    await expect
+      .poll(() =>
+        after.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    expect(
+      fixture.requests.filter((url) => url === imageUrl(dayHash, 1600)),
+    ).toHaveLength(failedRequestsBeforeDetails);
+  } finally {
+    release();
+  }
+});
+
+test("a local rerender keeps the current Cleanup read and its unchanged saved version does not reload the workspace", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const cleanupGate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const fixture = await installFixture(page, {
+    withoutSavedMockup: true,
+    savedCleanup: true,
+    cleanupGate,
+  });
+  try {
+    await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+    await expect.poll(fixture.cleanupReads).toBeGreaterThan(0);
+    const after = page.getByRole("img", { name: "After cleanup", exact: true });
+    await expect
+      .poll(() =>
+        after.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    const readsBeforeUnitChange = fixture.cleanupReads();
+    // Next development Strict Mode can mount, cancel and remount once.
+    expect(readsBeforeUnitChange).toBeLessThanOrEqual(2);
+    const feet = page.getByRole("button", { name: "FT", exact: true });
+    await feet.click();
+    await expect(feet).toHaveAttribute("aria-pressed", "true");
+    expect(fixture.cleanupReads()).toBe(readsBeforeUnitChange);
+    release();
+    await expect.poll(fixture.cleanupReadFinished).toBe(true);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    );
+    expect(fixture.workspaceHeaders).toHaveLength(1);
+    expect(fixture.cleanupReads()).toBe(readsBeforeUnitChange);
+    await expect
+      .poll(() =>
+        after.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  } finally {
+    release();
+  }
+});
+
+test("a genuinely newer saved Cleanup version still refreshes the workspace once", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page, {
+    withoutSavedMockup: true,
+    savedCleanup: true,
+    newCleanupVersion: true,
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await expect.poll(() => fixture.workspaceHeaders.length).toBe(2);
+  await expect.poll(fixture.cleanupReadFinished).toBe(true);
+  const after = page.getByRole("img", { name: "After cleanup", exact: true });
+  await expect
+    .poll(() =>
+      after.evaluate((image) => (image as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
+  expect(fixture.workspaceHeaders).toHaveLength(2);
 });

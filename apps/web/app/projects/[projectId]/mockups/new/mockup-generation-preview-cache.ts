@@ -116,6 +116,29 @@ export function createMockupGenerationPreviewCache(
     clear(): void {
       entries.clear();
     },
+
+    clearForPhoto(
+      photo: Readonly<{
+        projectId: string;
+        signId: string;
+        photoVersionId: string;
+      }>,
+    ): void {
+      for (const cacheKey of entries.keys()) {
+        const [projectId, signId, photoVersionId] = JSON.parse(cacheKey) as [
+          string,
+          string,
+          string,
+        ];
+        if (
+          projectId === photo.projectId &&
+          signId === photo.signId &&
+          photoVersionId === photo.photoVersionId
+        ) {
+          entries.delete(cacheKey);
+        }
+      }
+    },
   };
 }
 

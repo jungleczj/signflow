@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "card_start_present": false,
+      "composition_read_present": true,
+      "cumulative_read_present": false,
+      "keep_current_upload_present": false,
+      "migration_history_present": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import type { GeneratedMockupGeneration } from "./mockup-read-model";
 export function reuseWorkspaceDisplayUrls(
   job: MockupGenerationJob,
   summary: GeneratedMockupGeneration | undefined,
+  failedWorkspaceUrl?: string | null,
 ): MockupGenerationJob {
   if (
     job.status !== "SUCCEEDED" ||
@@ -22,7 +23,9 @@ export function reuseWorkspaceDisplayUrls(
       return new URL(url, "https://signflow.local").pathname
         .split("/")
         .at(-1) === asset.hash
-        ? asset.assetUrl
+        ? asset.assetUrl === failedWorkspaceUrl
+          ? asset.fallbackAssetUrl
+          : asset.assetUrl
         : url;
     } catch {
       return url;

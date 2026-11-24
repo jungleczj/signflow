@@ -21,6 +21,7 @@ import {
   applyOptimisticMapPlacements,
   applySignMetadataIntents,
   currentOverviewMockupCount,
+  currentMockupSignCoverage,
   currentPricingReadyConcepts,
   currentSignMockupDisplay,
   currentSurveyOverviewEvidence,
@@ -53,6 +54,7 @@ import type { ProjectStageDraft } from "./project-stage-drafts";
 import type { WorkspaceScreenData } from "./project-workspace";
 import { ProjectDetailsDialog } from "./project-details-dialog";
 import { SurveyPhotoWithMeasurements } from "./survey-photo-dialog";
+import type { LocalSignCodesResult } from "../../../src/lib/sign-codes";
 
 type ProjectDetailsDisplay = Readonly<{
   address: string;
@@ -87,9 +89,13 @@ export function ProjectOverview({
   surveyChecklistError: string | null;
 }>) {
   const router = useRouter();
+  const [codes, setCodes] = useState<LocalSignCodesResult | null>(null);
   const [codeMessage, setCodeMessage] = useState(
-    "Use a full project address with city and state to check local sign codes.",
+    "Loading sign code references…",
   );
+  const [codesLoading, setCodesLoading] = useState(false);
+  const [codesRefresh, setCodesRefresh] = useState(0);
+  const manualCodesRefreshRef = useRef<number | null>(null);
   const [addressCopied, setAddressCopied] = useState(false);
   const [surveyPhotoDetails, setSurveyPhotoDetails] = useState<Readonly<{
     projectId: string;
@@ -150,6 +156,11 @@ export function ProjectOverview({
         count + currentPricingReadyConcepts(sign, currentSurveyEvidence).length,
       0,
     ) ?? 0;
+  const mockupSignCoverage = currentMockupSignCoverage(
+    mapEditorSigns,
+    mockupWorkspace?.signs ?? [],
+    currentSurveyEvidence,
+  );
   const summary = projectOverviewSummary({
     signCount: mapEditorSigns.length,
     surveyorCount: workspace.surveyors.length,
@@ -159,6 +170,7 @@ export function ProjectOverview({
     selectedConcept: draft.mockup.selectedConcept,
     renderedConceptCount,
     pricingReadyConceptCount,
+    mockupSignCoverage,
     proposalPublished: draft.proposal.published,
     agreementExecuted: draft.proposal.executed,
   });
@@ -189,6 +201,77 @@ export function ProjectOverview({
   useEffect(() => {
     onSignAppearanceChange(mapEditorSigns);
   }, [mapEditorSigns, onSignAppearanceChange]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setCodesLoading(true);
+    setCodes(null);
+    setCodeMessage("Loading sign code references…");
+    const manualRefresh = manualCodesRefreshRef.current === codesRefresh;
+    manualCodesRefreshRef.current = null;
+    const codeParams = new URLSearchParams({
+      referenceType: "COMMERCIAL_WALL",
+    });
+    if (manualRefresh) codeParams.set("refresh", "1");
+    void fetch(
+      `/api/projects/${encodeURIComponent(workspace.project.id)}/local-sign-codes?${codeParams}`,
+      {
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: controller.signal,
+      },
+    )
+      .then(async (response) => {
+        if (!response.ok) throw new Error("SIGN_CODES_ARCHIVE_UNAVAILABLE");
+        return response.json() as Promise<{
+          codes?: LocalSignCodesResult | null;
+          availability?: string;
+          onlineCheck?: string;
+        }>;
+      })
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        setCodes(
+          result.availability === "PUBLISHED" ||
+            result.availability === "STATE_REFERENCE_FALLBACK" ||
+            result.availability === "CURATED_REFERENCE_FALLBACK"
+            ? (result.codes ?? null)
+            : null,
+        );
+        setCodeMessage(
+          result.onlineCheck === "PENDING_REVIEW"
+            ? "Official sources checked; rule update awaits review."
+            : result.onlineCheck === "SOURCE_UNAVAILABLE" ||
+                result.onlineCheck === "CHECK_UNAVAILABLE"
+              ? "Online source check unavailable; saved rules remain."
+              : result.availability === "SIGN_LOCATION_REQUIRED"
+                ? "Add one complete project site with city and state."
+                : result.availability === "UNSUPPORTED_LOCATION"
+                  ? "U.S. state references are unavailable for this site."
+                  : result.availability === "CURATED_REFERENCE_FALLBACK"
+                    ? "Dated reference shown until reviewed rules are archived."
+                    : result.availability === "PUBLISHED" ||
+                        result.availability === "STATE_REFERENCE_FALLBACK"
+                      ? ""
+                      : "No published reference is available for this location.",
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setCodeMessage("Sign code archive is unavailable. Try Refresh.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCodesLoading(false);
+      });
+    return () => controller.abort();
+  }, [
+    workspace.project.id,
+    workspace.location.addressLine1,
+    workspace.location.city,
+    workspace.location.region,
+    workspace.location.countryCode,
+    codesRefresh,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -694,20 +777,39 @@ export function ProjectOverview({
           <button
             className="button secondary compact"
             type="button"
-            onClick={() =>
-              setCodeMessage(
-                workspace.address
-                  ? "No verified code source is connected yet. Confirm requirements with the local authority."
-                  : "Add a complete project address before reviewing sign codes.",
-              )
-            }
+            onClick={() => {
+              manualCodesRefreshRef.current = codesRefresh + 1;
+              setCodesRefresh((value) => value + 1);
+            }}
+            disabled={codesLoading}
           >
             Refresh
           </button>
         </div>
         <div className="project-code-message">
-          <strong>Jurisdiction review</strong>
-          <span>{codeMessage}</span>
+          <strong>{codes?.jurisdictionText ?? "Jurisdiction review"}</strong>
+          {codes ? (
+            <>
+              <span>{codes.summary.applicability}</span>
+              <span>
+                Max area: {codes.summary.maxArea.value} ·{" "}
+                {codes.summary.maxArea.condition}
+              </span>
+              <span>
+                Permit: {codes.summary.permit.value} ·{" "}
+                {codes.summary.permit.condition}
+              </span>
+              <span>
+                Height limit: {codes.summary.height.value} ·{" "}
+                {codes.summary.height.condition}
+              </span>
+              {codeMessage ? <span role="status">{codeMessage}</span> : null}
+            </>
+          ) : (
+            <span role={codesLoading ? "status" : undefined}>
+              {codeMessage}
+            </span>
+          )}
         </div>
       </section>
 
@@ -879,9 +981,7 @@ export function ProjectOverview({
                   ? "Creating mockup"
                   : sign.latestStatus === "FAILED"
                     ? "Mockup generation failed"
-                    : sign.latestStatus === "MANUAL_REVIEW"
-                      ? "Mockup needs review"
-                      : null;
+                    : null;
             const statusDescription =
               sign.latestStatus === "QUEUED"
                 ? "Generation is queued for this photo."
@@ -889,55 +989,69 @@ export function ProjectOverview({
                   ? "Generation is running for this photo."
                   : sign.latestStatus === "FAILED"
                     ? "The last generation attempt failed. Try again when ready."
-                    : sign.latestStatus === "MANUAL_REVIEW"
-                      ? "The latest result needs review before it can be used."
-                      : null;
+                    : null;
             return (
               <article className="reference-mockup-item" key={sign.id}>
-                <header>
-                  <div>
-                    <SignPinIcon
-                      className="sign-pin-inline"
-                      color={sign.color}
-                      shape={sign.shape}
-                      border={sign.border}
-                      label={sign.pinLabel}
-                    />
-                    <strong>{sign.name}</strong>
-                  </div>
-                  <div>
-                    <small>
-                      {sign.count} mockup
-                      {sign.count === 1 ? "" : "s"}
-                      {statusTitle ? ` · ${statusTitle}` : ""}
-                    </small>
-                    <button
-                      className="button secondary"
-                      type="button"
-                      disabled={!sign.persisted}
-                      onClick={() =>
-                        router.push(
-                          `/projects/${encodeURIComponent(workspace.project.id)}/mockups/new?signId=${encodeURIComponent(sign.id)}`,
-                        )
-                      }
-                    >
-                      Create mockup
-                    </button>
-                  </div>
-                </header>
                 {asset ? (
-                  <figure>
-                    <Image
-                      unoptimized
-                      width={asset.widthPixels ?? 1200}
-                      height={asset.heightPixels ?? 800}
-                      src={asset.assetUrl}
-                      alt={`${sign.name} day mockup`}
-                    />
-                    <span>{sign.hasNightView ? "Day + Night" : "Day"}</span>
-                  </figure>
+                  <a
+                    href={`/projects/${encodeURIComponent(workspace.project.id)}/mockups/new?signId=${encodeURIComponent(sign.id)}${asset.photoVersionId ? `&photoId=${encodeURIComponent(asset.photoVersionId)}` : ""}`}
+                    aria-label={`Open ${sign.name} mockup`}
+                    style={{
+                      display: "block",
+                      color: "inherit",
+                      textDecoration: "none",
+                    }}
+                  >
+                    <figure>
+                      <Image
+                        unoptimized
+                        width={asset.widthPixels ?? 1200}
+                        height={asset.heightPixels ?? 800}
+                        src={asset.assetUrl}
+                        alt={`${sign.name} day mockup`}
+                      />
+                      <div className="reference-mockup-overlay">
+                        <span
+                          className="reference-mockup-sign-marker"
+                          aria-label={sign.name}
+                        >
+                          <SignPinIcon
+                            className="sign-pin-inline"
+                            color={sign.color}
+                            shape={sign.shape}
+                            border={sign.border}
+                            label={sign.pinLabel}
+                          />
+                          <strong>{sign.name}</strong>
+                        </span>
+                        <span className="reference-mockup-status-group">
+                          <span className="reference-mockup-mode">
+                            {sign.hasNightView ? "Day + Night" : "Day"}
+                          </span>
+                          <span
+                            className="reference-mockup-ready"
+                            aria-label="Mockup ready"
+                            title="Mockup ready"
+                          >
+                            ✓
+                          </span>
+                        </span>
+                      </div>
+                      <span>{sign.hasNightView ? "Day + Night" : "Day"}</span>
+                    </figure>
+                  </a>
                 ) : (
                   <div className="reference-inline-empty">
+                    <div className="reference-mockup-empty-label">
+                      <SignPinIcon
+                        className="sign-pin-inline"
+                        color={sign.color}
+                        shape={sign.shape}
+                        border={sign.border}
+                        label={sign.pinLabel}
+                      />
+                      <strong>{sign.name}</strong>
+                    </div>
                     <strong>
                       {statusTitle ??
                         (sign.persisted

@@ -1,0 +1,92 @@
+Running 1 test using 1 worker
+
+(node:7384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+mockup.generation.stage {
+  traceId: '3fada39e-c39b-420d-bbe6-0070a09b9b14',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '3fada39e-c39b-420d-bbe6-0070a09b9b14',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 1
+}
+mockup.generation.stage {
+  traceId: '3fada39e-c39b-420d-bbe6-0070a09b9b14',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 2
+}
+mockup.generation.stage {
+  traceId: '56826a4d-13c6-4d27-ab0e-9becc3832cc3',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '56826a4d-13c6-4d27-ab0e-9becc3832cc3',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 24
+}
+mockup.generation.stage {
+  traceId: '56826a4d-13c6-4d27-ab0e-9becc3832cc3',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '4dc78de3-37df-45e9-9b8b-ac5a91b9cf68',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '4dc78de3-37df-45e9-9b8b-ac5a91b9cf68',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '4dc78de3-37df-45e9-9b8b-ac5a91b9cf68',
+  jobId: '22',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✘  1 tests/e2e/mockup-text-generation.spec.ts:689:5 › card generation: Artwork, text and Artwork update keep the saved parent across reloads (3.3s)
+
+
+  1) tests/e2e/mockup-text-generation.spec.ts:689:5 › card generation: Artwork, text and Artwork update keep the saved parent across reloads
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: {"width": 0.31, "x": 0.75, "y": 0.35}
+    Received: undefined
+
+      763 |     return entries ? JSON.parse(entries[1])[`text-line:${id}`] : null;
+      764 |   }, lineId);
+    > 765 |   expect(restoredTextPlacement).toEqual({
+          |                                 ^
+      766 |     x: savedTextPlacement.centerX,
+      767 |     y: savedTextPlacement.centerY,
+      768 |     width: savedTextPlacement.widthRatio,
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/mockup-text-generation.spec.ts:765:33
+
+    Error Context: test-results/mockup-text-generation-car-42802-saved-parent-across-reloads/error-context.md
+
+  1 failed
+    tests/e2e/mockup-text-generation.spec.ts:689:5 › card generation: Artwork, text and Artwork update keep the saved parent across reloads

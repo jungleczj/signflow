@@ -74,6 +74,32 @@ describe("loadCachedMockupGenerationPreview", () => {
     expect(decode).toHaveBeenCalledTimes(6);
   });
 
+  it("invalidates only the saved previews for an artwork-updated photo", async () => {
+    const read = vi.fn(async (requestKey: ReturnType<typeof key>) =>
+      job({
+        id: requestKey.jobId,
+        cleanupVersionId: requestKey.cleanupVersionId,
+      }),
+    );
+    const decode = vi.fn(async () => undefined);
+    const cache = createMockupGenerationPreviewCache();
+    const targetPhoto = key({ photoVersionId: "photo-a" });
+    const otherPhoto = key({ photoVersionId: "photo-b" });
+
+    await cache.load(targetPhoto, read, decode);
+    await cache.load(otherPhoto, read, decode);
+    cache.clearForPhoto({
+      projectId: "11",
+      signId: "4",
+      photoVersionId: "photo-a",
+    });
+    await cache.load(targetPhoto, read, decode);
+    await cache.load(otherPhoto, read, decode);
+
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(decode).toHaveBeenCalledTimes(3);
+  });
+
   it("reuses a decoded preview only until its TTL expires", async () => {
     let now = 1_000;
     const read = vi.fn(async () => job());

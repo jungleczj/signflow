@@ -1,6 +1,6 @@
 # Task 29 — Photo-scoped 2D artwork uploads
 
-**Status:** `IN_REVIEW` — local implementation and targeted verification are complete; cloud migration is pending the owner-run rollout and postcheck.
+**Status:** `IN_REVIEW` — local implementation and targeted verification are complete. The Product Owner reports that the forward migration was executed; the post-migration catalog and migration-history checks are still pending.
 
 ## Contract
 
@@ -26,7 +26,10 @@ When a user uploads or replaces artwork while a photo is selected, the artwork b
 - **PASS:** Focused Playwright tests on local port 3021 — newly uploaded artwork is hidden on photo 2 and restored on photo 1; multipart upload includes the current photo ID (2 passed).
 - **PASS:** `node --test scripts/db/mockup-photo-artwork-scope-contract.test.mjs` — 4 schema/migration contract tests passed.
 - **PASS:** `pnpm --filter @signflow/web exec tsc --noEmit -p tsconfig.json` and targeted ESLint.
-- **PENDING:** Owner-run migration dry-run, forward push, and read-only cloud postcheck in the rollout steps. The agent did not write to the cloud database.
+- **OBSERVED:** Before migration execution, the owner-run catalog diagnostic returned `assignments_table_exists=false`, `upload_rpc_exists=false`, and `command_runtime_exists=true`. The missing table and RPC explain why the application could not atomically register the photo-scoped artwork after Storage upload/replay.
+- **OBSERVED — owner report:** The Product Owner reports executing `20261031150000_mockup_photo_scoped_artwork.sql` on 2026-11-02. No post-migration result has been returned yet.
+- **INFERRED — projection regression:** the Task 29 migration redefines `api.project_mockup_workspace` from an older body that reads every immutable `photo_versions` row. The current Survey source intentionally filters to root photos (`source_survey_photo_version_id is null`). This mismatch can make derived versions appear as repeated selector thumbnails. Exact cloud row identities behind the reported duplicates remain unverified. A separate additive repair preserves the current generated-mockup projection and adds photo assignment metadata; see [the owner rollout](./owner-photo-scoped-workspace-projection-rollout-2026-11-02.md).
+- **PENDING:** Read-only postcheck of the table, forced RLS, upload RPC grants/runtime access, both cross-photo guards, and migration history. The agent did not write to the cloud database.
 
 ## Acceptance
 
@@ -36,4 +39,4 @@ When a user uploads or replaces artwork while a photo is selected, the artwork b
 4. Generation or concept persistence rejects newly scoped artwork on a different photo.
 5. Cloud migration is pushed by the owner and the read-only postcheck confirms the relation, RPC grants, and guards.
 
-The local UI and service-level acceptance checks are complete. The task remains `IN_REVIEW` until item 5 is verified against the shared production database.
+The local UI and service-level acceptance checks are complete. The task remains `IN_REVIEW` until the migration postcheck and a real upload/reload acceptance are verified against the shared production database.

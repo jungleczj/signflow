@@ -35,6 +35,15 @@
 
 **图层：** 未重建的可移动/缩放 2D artwork 和已重建的 3D 结果只在 After；Before 始终为原始照片。拖动对比条露出 Before 时不显示 logo。
 
+## 2026-11-01 并行审计补充（只读）
+
+- **OBSERVED — prompt and request contracts:** selected sign type, material, mounting, lighting, face/return/LED toggles and color source/value reach the frozen prompt spec. It includes user-selected colors, DAY lights-off, an approximately 8 p.m. NIGHT scene, localized illumination falloff, oblique facade attachment, fixed non-sign objects, and matching placement/scale across 2D/DAY/NIGHT. Prompt contract tests passed `42/42`; worker tests passed `15/15`. These tests verify prompt construction and worker guard behavior, not general rendered-image compliance.
+- **OBSERVED — Backer Mount:** local generation input now maps `Backer Mount` to an enabled backer using the selected material, Artwork color source, and white fallback. The previous `MOCKUP_BACKER_SPEC_REQUIRED` blocker is no longer current. This is a local implementation finding; it does not claim a new cloud change.
+- **OBSERVED — NIGHT output guard:** when sign LEDs are enabled, worker QA rejects uniformly darkened NIGHT output and accepts a synthetic sample with brighter pixels near the sign and darker pixels farther away. This is a placement-bound luminance heuristic; it does not prove that a real light source caused the gradient, that its falloff looks natural, or that other visual requirements passed.
+- **INFERRED — remaining output evidence:** current checks do not establish correct face/return color boundaries, no light spill in DAY, exact 2D/DAY/NIGHT position and scale, or perspective-correct geometry on an oblique facade. The localized-light fixture is synthetic, and structural image checks are not semantic preservation proof.
+- **INFERRED — oblique placement limitation:** `buildPlacementReference()` axis-aligns the flat artwork over the clean plate; it has no facade quadrilateral/homography. The prompt's exact flat-anchor match and perspective-attached 3D sign cannot both be guaranteed on a strongly oblique wall. Current placement input also fixes rotation to `0`.
+- **Next action:** keep 22/24 `IN_REVIEW`. Review existing saved DAY/NIGHT output and available real-photo evidence first; close the remaining gates with visual evidence for selected colors, DAY no-glow, shared 2D/DAY/NIGHT geometry, and oblique facade attachment. Use a new paired generation only if existing saved evidence cannot answer those checks. No cloud SQL or paid generation was performed in this audit.
+
 ## 现状差距与验收
 
 - **OBSERVED：** 目前 `mockup-renderer.ts` 是 Canvas 2D 贴图；`SignSpecVersion` 仅保存少量属性。当前 UI 选项不能证明模型会按每个选项生成。2D 放置参数当前仅按照片/artwork 保存在本机浏览器，尚未进入服务端生成输入。

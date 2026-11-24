@@ -30,6 +30,13 @@ export interface ProjectAssetHttpDependencies {
       projectId: string;
       signId: string;
       photoVersionId?: string;
+      uploadMode?:
+        | "REPLACE"
+        | "APPEND"
+        | "REPLACE_ASSIGNMENT"
+        | "KEEP_CURRENT_APPEND";
+      expectedCurrentGenerationId?: string | null;
+      replaceArtworkVersionId?: string;
       assetHash: string;
       objectPath: string;
       contentType: string;
@@ -41,6 +48,10 @@ export interface ProjectAssetHttpDependencies {
       traceId: string;
     }>,
   ) => Promise<Readonly<{ assetVersionId: string; replayed: boolean }>>;
+  classifyPhoto?: (
+    photoVersionId: string,
+    bytes: Uint8Array,
+  ) => Promise<"DAY" | "NIGHT">;
   traceId?: () => string;
 }
 
@@ -93,6 +104,24 @@ export async function handleProjectAssetUpload(
     const projectId = positiveId(form.get("projectId"));
     const signId = positiveId(form.get("signId"));
     const photoVersionId = positiveId(form.get("photoVersionId"));
+    const uploadMode =
+      kind === "ARTWORK" ? artworkUploadMode(form.get("mode")) : null;
+    const expectedGenerationValue = form.get("expectedCurrentGenerationId");
+    const expectedCurrentGenerationId =
+      expectedGenerationValue === null || expectedGenerationValue === ""
+        ? null
+        : positiveId(expectedGenerationValue);
+    const hasValidExpectedGeneration =
+      expectedGenerationValue === null ||
+      expectedGenerationValue === "" ||
+      expectedCurrentGenerationId !== null;
+    const replaceArtworkVersionId = positiveId(
+      form.get("replaceArtworkVersionId"),
+    );
+    const hasReplaceArtworkVersionId =
+      form.get("replaceArtworkVersionId") === null ||
+      form.get("replaceArtworkVersionId") === "" ||
+      replaceArtworkVersionId !== null;
     const file = form.get("file");
     const capturedAt = optionalIsoDate(form.get("capturedAt"));
     if (
@@ -106,6 +135,18 @@ export async function handleProjectAssetUpload(
     }
     if (kind === "ARTWORK" && !photoVersionId) {
       return json("PROJECT_ASSET_PHOTO_REQUIRED", 400, traceId, headers);
+    }
+    if (kind === "ARTWORK" && !uploadMode) {
+      return json("PROJECT_ASSET_BODY_INVALID", 400, traceId, headers);
+    }
+    if (
+      kind === "ARTWORK" &&
+      (!hasValidExpectedGeneration ||
+        !hasReplaceArtworkVersionId ||
+        (uploadMode === "REPLACE_ASSIGNMENT" && !replaceArtworkVersionId) ||
+        (uploadMode !== "REPLACE_ASSIGNMENT" && replaceArtworkVersionId))
+    ) {
+      return json("PROJECT_ASSET_BODY_INVALID", 400, traceId, headers);
     }
     const supported = kind === "PHOTO" ? PHOTO_TYPES : ARTWORK_TYPES;
     if (!supported.has(file.type)) {
@@ -136,6 +177,11 @@ export async function handleProjectAssetUpload(
       projectId,
       signId,
       photoVersionId: kind === "ARTWORK" ? photoVersionId : null,
+      uploadMode: kind === "ARTWORK" ? uploadMode : null,
+      expectedCurrentGenerationId:
+        kind === "ARTWORK" ? expectedCurrentGenerationId : null,
+      replaceArtworkVersionId:
+        kind === "ARTWORK" ? replaceArtworkVersionId : null,
       assetHash,
       contentType: file.type,
       widthPixels: dimensions?.width ?? null,
@@ -165,6 +211,13 @@ export async function handleProjectAssetUpload(
         projectId,
         signId,
         ...(kind === "ARTWORK" && photoVersionId ? { photoVersionId } : {}),
+        ...(kind === "ARTWORK" && uploadMode ? { uploadMode } : {}),
+        ...(kind === "ARTWORK"
+          ? {
+              expectedCurrentGenerationId,
+              ...(replaceArtworkVersionId ? { replaceArtworkVersionId } : {}),
+            }
+          : {}),
         assetHash,
         objectPath,
         contentType: file.type,
@@ -177,16 +230,42 @@ export async function handleProjectAssetUpload(
       });
     } catch (error) {
       const databaseCode = safeDatabaseCode(error);
+      console.warn("project.asset.record_failed", {
+        traceId,
+        kind,
+        operation:
+          kind === "ARTWORK"
+            ? "upload_artwork_to_photo"
+            : "apply_mockup_command",
+        storageResult,
+        databaseCode,
+      });
+      const conflict = databaseCode === "40001";
       return Response.json(
         {
-          code: "PROJECT_ASSET_RECORD_FAILED",
+          code: conflict
+            ? "PROJECT_ASSET_CONFLICT"
+            : "PROJECT_ASSET_RECORD_FAILED",
           ...(databaseCode ? { databaseCode } : {}),
           traceId,
         },
-        { status: 500, headers },
+        { status: conflict ? 409 : 500, headers },
       );
     }
 
+    // The photo record is already committed. Classification failure must not
+    // turn a successful upload into a false upload error; generation retries it.
+    if (kind === "PHOTO" && dependencies.classifyPhoto) {
+      try {
+        await dependencies.classifyPhoto(record.assetVersionId, bytes);
+      } catch (error) {
+        console.warn("project.photo.scene_classification_pending", {
+          traceId,
+          photoVersionId: record.assetVersionId,
+          code: error instanceof Error ? error.message : "PHOTO_SCENE_FAILED",
+        });
+      }
+    }
     const replayed = storageResult === "REPLAYED" || record.replayed;
     return Response.json(
       {
@@ -195,6 +274,17 @@ export async function handleProjectAssetUpload(
         kind,
         widthPixels: dimensions?.width ?? null,
         heightPixels: dimensions?.height ?? null,
+        ...(kind === "ARTWORK"
+          ? {
+              assignmentId: [
+                membership.organizationId,
+                projectId,
+                signId,
+                photoVersionId,
+                record.assetVersionId,
+              ].join(":"),
+            }
+          : {}),
         replayed,
         traceId,
       },
@@ -211,7 +301,48 @@ function imageDimensions(
 ): Readonly<{ width: number; height: number }> | null {
   if (contentType === "image/png") return pngDimensions(bytes);
   if (contentType === "image/jpeg") return jpegDimensions(bytes);
+  if (contentType === "image/svg+xml") return svgDimensions(bytes);
   return null;
+}
+
+function svgDimensions(bytes: Uint8Array) {
+  const source = new TextDecoder().decode(bytes).trim();
+  const rootAttributes = /^<svg\b([^>]*)>/i.exec(source)?.[1];
+  if (!rootAttributes) return null;
+
+  const attribute = (name: string) => {
+    const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = new RegExp(
+      `(?:^|\\s)${escapedName}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\\x60]+))`,
+      "i",
+    ).exec(rootAttributes);
+    return match?.[1] ?? match?.[2] ?? match?.[3] ?? null;
+  };
+  const integerDimension = (value: number): number | null => {
+    if (!Number.isFinite(value) || value <= 0 || value > 100_000) return null;
+    return Math.max(1, Math.round(value));
+  };
+  const parseSvgPixelLength = (value: string | null): number | null => {
+    if (!value) return null;
+    const match =
+      /^\s*([+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:px)?\s*$/i.exec(value);
+    return match ? integerDimension(Number(match[1])) : null;
+  };
+
+  const width = parseSvgPixelLength(attribute("width"));
+  const height = parseSvgPixelLength(attribute("height"));
+  if (width && height) return { width, height };
+
+  const viewBox = attribute("viewBox")
+    ?.trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (!viewBox || viewBox.length !== 4) return null;
+  const viewBoxWidth = integerDimension(viewBox[2] ?? Number.NaN);
+  const viewBoxHeight = integerDimension(viewBox[3] ?? Number.NaN);
+  return viewBoxWidth && viewBoxHeight
+    ? { width: viewBoxWidth, height: viewBoxHeight }
+    : null;
 }
 
 function pngDimensions(bytes: Uint8Array) {
@@ -254,16 +385,48 @@ function jpegDimensions(bytes: Uint8Array) {
 
 function safeSvg(bytes: Uint8Array) {
   const text = new TextDecoder().decode(bytes).trim();
-  return (
-    /^<svg\b/i.test(text) &&
-    !/<script\b/i.test(text) &&
-    !/\bon\w+\s*=/i.test(text) &&
-    !/(?:href|src)\s*=\s*["'](?:https?:|data:|javascript:)/i.test(text)
+  const resources = text
+    .replace(/\b(?:href|src)\s*=\s*["']#[\w:.-]+["']/gi, "")
+    .replace(/url\(\s*#[\w:.-]+\s*\)/gi, "");
+  if (
+    !/^<svg\b/i.test(text) ||
+    /<!DOCTYPE|<!ENTITY|<script\b|<foreignObject\b|<iframe\b|<object\b|<embed\b|<animate\b|<set\b|\bon\w+\s*=|url\s*\(|@import/i.test(
+      resources,
+    )
+  )
+    return false;
+  // Compound artwork may embed already-rasterized PNG. No other URI, local
+  // path or font-dependent SVG resource is allowed through this boundary.
+  let invalid = false;
+  const withoutPng = resources.replace(
+    /\b(?:href|src)\s*=\s*["']data:image\/png;base64,([A-Za-z0-9+/=]+)["']/gi,
+    (_match, base64: string) => {
+      const decoded = new Uint8Array(Buffer.from(base64, "base64"));
+      const dimensions = imageDimensions(decoded, "image/png");
+      if (
+        !dimensions ||
+        decoded.length > PROJECT_ASSET_MAX_BYTES ||
+        dimensions.width * dimensions.height > 40_000_000
+      )
+        invalid = true;
+      return "";
+    },
   );
+  return !invalid && !/\b(?:href|src)\s*=/i.test(withoutPng);
 }
 
 function assetKind(value: FormDataEntryValue | null): ProjectAssetKind | null {
   return value === "PHOTO" || value === "ARTWORK" ? value : null;
+}
+
+function artworkUploadMode(
+  value: FormDataEntryValue | null,
+): "REPLACE" | "APPEND" | "REPLACE_ASSIGNMENT" | "KEEP_CURRENT_APPEND" | null {
+  if (value === null || value === "replace") return "REPLACE";
+  if (value === "append") return "APPEND";
+  if (value === "replace-assignment") return "REPLACE_ASSIGNMENT";
+  if (value === "keep-current-append") return "KEEP_CURRENT_APPEND";
+  return null;
 }
 
 function positiveId(value: FormDataEntryValue | null) {

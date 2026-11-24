@@ -1,0 +1,7 @@
+# Existing frozen relationship artifact — 2026-11-16
+
+OBSERVED: the main checkout contains the untracked `austin-construction-permit-relationship-overrides.json` referenced by the existing WBS1.5 address-only-merge defect record. That record documents the 2026-09-17 official API supplement for the same 20 IDs, without editing G0 frozen samples. No Git file history is claimed.
+
+The missing isolated-baseline file was restored byte-for-byte. SHA256: `ba0fff39d52c43b5a7557c181e289bdaf5ba5707ed7b072f42a233cde6aeeda2`. It contains only public permit relationship IDs/types, with no names, addresses, contact information or credentials. All 20 existing rows remain; 14 have masterPermitNumber and 6 originally lack it. Nothing was inferred or filled to satisfy test labels.
+
+The agent reproduced the source-fixture suite before restoration (1 failed / 3 passed), then after restoration (4/4, exit0). Root independently ran `../../node_modules/.bin/vitest run src/lib/sources/signage-qualification-fixture.test.ts --silent --reporter=dot` in apps/web: exit0, 4/4. Original JSON bytes were retained; its pre-existing standalone Prettier warning was not hidden or fixed by rewriting the raw artifact. Root format scope excludes .scratch raw files. No source connector, domain logic, new data request, cloud query or new phase work was performed. Task44 postcheck restoration was committed separately as `f5540ad`.

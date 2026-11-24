@@ -1,0 +1,14 @@
+✔ card generation has a dedicated service-role start gate with the existing parameter list (2.915958ms)
+✔ start and claim bind only a visible same-source parent, with explicit null and mode parity (0.575916ms)
+✔ worker completion and review both recheck the frozen parent before promotion (0.299292ms)
+✔ cumulative paired restore validates both saved mode sets before changing the same photo (0.337292ms)
+✔ card migration is a mechanical forward copy (0.739584ms)
+✔ readback exposes authorized frozen text snapshots without exposing layer records (0.646334ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.79725

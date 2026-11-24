@@ -1,0 +1,94 @@
+{
+  "observedAt": "2026-11-11T09:30:17.924Z",
+  "projectId": "11",
+  "signId": "31",
+  "photoVersionId": "17",
+  "beforeArtworkId": "10",
+  "beforeHash": "0f92dacac1ea10d2157a3700bd7e46a5362da955a96236853b12dedc5aac3179",
+  "restoreHttpStatus": 200,
+  "artworks": [
+    {
+      "signId": "24",
+      "artworks": [
+        {
+          "id": "8",
+          "photoVersionId": "10",
+          "hash": "bab28c858172b103ec6c7f5aa766689a0c32cdf54d63b8db9496858564c37be3"
+        }
+      ]
+    },
+    {
+      "signId": "31",
+      "artworks": [
+        {
+          "id": "9",
+          "photoVersionId": "17",
+          "hash": "005a19bd55c146310fee25c76730798df0e6062ea75330af60f1e6bc92f95980"
+        },
+        {
+          "id": "1",
+          "photoVersionId": null,
+          "hash": "6209c86115d1182e03d9a9be6bb114547885c9213dedcd232b7843f399c8b737"
+        }
+      ]
+    },
+    {
+      "signId": "38",
+      "artworks": [
+        {
+          "id": "3",
+          "photoVersionId": null,
+          "hash": "b01f2dde7facd10628fe061e1e1cb3db1afcf991f449e021ed1ba1c76d272268"
+        },
+        {
+          "id": "2",
+          "photoVersionId": null,
+          "hash": "6209c86115d1182e03d9a9be6bb114547885c9213dedcd232b7843f399c8b737"
+        }
+      ]
+    },
+    {
+      "signId": "39",
+      "artworks": [
+        {
+          "id": "6",
+          "photoVersionId": "20",
+          "hash": "ac21c3d04aca5a677e06e2487bb9c6d2fd14f438b8946dc39a5cd83ed33f5562"
+        }
+      ]
+    },
+    {
+      "signId": "40",
+      "artworks": [
+        {
+          "id": "4",
+          "photoVersionId": null,
+          "hash": "6209c86115d1182e03d9a9be6bb114547885c9213dedcd232b7843f399c8b737"
+        }
+      ]
+    }
+  ],
+  "originalRestored": true,
+  "otherSavedPointers": [
+    {
+      "signId": "24",
+      "photoVersionId": "10",
+      "jobId": "22"
+    },
+    {
+      "signId": "38",
+      "photoVersionId": "19",
+      "jobId": "12"
+    },
+    {
+      "signId": "39",
+      "photoVersionId": "20",
+      "jobId": "14"
+    },
+    {
+      "signId": "40",
+      "photoVersionId": "21",
+      "jobId": "5"
+    }
+  ]
+}

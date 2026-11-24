@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  ARCHIVE_SCHEMA_UNAVAILABLE,
   readArchivedLocalSignCodes,
   type ArchiveReadDependencies,
 } from "./archive-read";
@@ -92,6 +93,58 @@ describe("archived Local Sign Codes", () => {
     );
   });
 
+  it("reads a scoped commercial-wall reference for the Fontana project card", async () => {
+    const readPublished = vi.fn(async () => null);
+    const deps = dependencies({ readPublished });
+    const response = await readArchivedLocalSignCodes(
+      request("referenceType=COMMERCIAL_WALL"),
+      "11",
+      deps,
+    );
+    expect(readPublished).toHaveBeenCalledWith(
+      "11",
+      "US:CA:FONTANA:COMMERCIAL_WALL",
+    );
+    expect(await response.json()).toMatchObject({
+      availability: "CURATED_REFERENCE_FALLBACK",
+      codes: {
+        summary: {
+          applicability: "Commercial wall signs · Confirm zone / sign program",
+          maxArea: { value: "1 sq ft / frontage ft" },
+          permit: { value: "$105 + $71" },
+          height: { value: "At/below eave line" },
+        },
+      },
+    });
+  });
+
+  it("does not apply the wall reference without a sign or outside Fontana", async () => {
+    const emptyRead = vi.fn(async () => null);
+    await readArchivedLocalSignCodes(
+      request("referenceType=COMMERCIAL_WALL"),
+      "11",
+      dependencies({
+        loadProject: async () => ({ ...workspace, signs: [] }),
+        readPublished: emptyRead,
+      }),
+    );
+    expect(emptyRead).toHaveBeenCalledWith("11", "US:CA:FONTANA:GENERAL");
+
+    const austinRead = vi.fn(async () => null);
+    await readArchivedLocalSignCodes(
+      request("referenceType=COMMERCIAL_WALL"),
+      "11",
+      dependencies({
+        loadProject: async () => ({
+          ...workspace,
+          sites: [{ ...workspace.sites[0], city: "Austin", region: "TX" }],
+        }),
+        readPublished: austinRead,
+      }),
+    );
+    expect(austinRead).toHaveBeenCalledWith("11", "US:TX:CITY:AUSTIN:GENERAL");
+  });
+
   it("tries the city archive before a state-only fallback", async () => {
     const readPublished = vi.fn(async (_project: string, key: string) =>
       key === "US:TX:STATE"
@@ -149,13 +202,69 @@ describe("archived Local Sign Codes", () => {
     expect(deps.readPublished).not.toHaveBeenCalled();
   });
 
-  it("does not fabricate rules when no snapshot was published", async () => {
+  it("serves a dated vetted Fontana reference and queues discovery on a published-snapshot miss", async () => {
     const deps = dependencies({ readPublished: async () => null });
     const response = await readArchivedLocalSignCodes(request(), "11", deps);
     expect(await response.json()).toMatchObject({
-      availability: "ARCHIVE_UNAVAILABLE",
-      codes: null,
+      availability: "CURATED_REFERENCE_FALLBACK",
+      discoveryKey: "US:CA:FONTANA:COMMERCIAL_WALL",
+      codes: {
+        status: "MUNICIPAL_REFERENCE",
+        summary: { maxArea: { value: "1 sq ft / frontage ft" } },
+      },
     });
+  });
+
+  it("does not invent city numeric limits for an uncatalogued city on a miss", async () => {
+    const deps = dependencies({
+      loadProject: async () => ({
+        ...workspace,
+        sites: [{ ...workspace.sites[0], city: "Austin", region: "TX" }],
+      }),
+      readPublished: async () => null,
+    });
+    const response = await readArchivedLocalSignCodes(request(""), "11", deps);
+    expect(await response.json()).toMatchObject({
+      availability: "CURATED_REFERENCE_FALLBACK",
+      discoveryKey: "US:TX:CITY:AUSTIN:GENERAL",
+      codes: {
+        scope: "STATE_REFERENCE_ONLY",
+        summary: {
+          maxArea: { value: "Local review required" },
+          permit: { value: "Local review required" },
+          height: { value: "Local review required" },
+        },
+      },
+    });
+  });
+
+  it("uses dated curated references only when the archive RPC is not installed", async () => {
+    const deps = dependencies({
+      readPublished: async () => ARCHIVE_SCHEMA_UNAVAILABLE,
+    });
+    const response = await readArchivedLocalSignCodes(request(), "11", deps);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      availability: "CURATED_REFERENCE_FALLBACK",
+      codes: {
+        jurisdictionText: "Fontana, CA",
+        status: "MUNICIPAL_REFERENCE",
+        summary: { maxArea: { value: expect.any(String) } },
+      },
+    });
+  });
+
+  it("does not turn an arbitrary archive failure into a curated value", async () => {
+    const response = await readArchivedLocalSignCodes(
+      request(),
+      "11",
+      dependencies({
+        readPublished: async () => {
+          throw new Error("DB connection lost");
+        },
+      }),
+    );
+    expect(response.status).toBe(503);
   });
 
   it("requires one known sign site before selecting state snapshots", async () => {

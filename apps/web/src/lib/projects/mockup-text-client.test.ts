@@ -26,7 +26,7 @@ const line: MockupTextLineInput = {
     rotationDegrees: 0,
   },
 };
-it("requires confirmation of the saved generation before append, and preserves upload identity across retry", async () => {
+it("binds the saved generation and photo to the non-replacing append identity", async () => {
   const p = await prepareMockupTextComposition({
     photoWidth: 1000,
     photoHeight: 600,
@@ -36,22 +36,20 @@ it("requires confirmation of the saved generation before append, and preserves u
   const upload = vi.fn(
     async (_file: File, _expected: string | null, _key: string) => "95",
   );
-  const confirm = vi.fn(async () => false);
   const d = {
     current: () => true,
     existingArtworkId: () => null,
     inspect: async () => ({ generationId: "44", inProgress: false }),
-    confirm,
+    photoKey: "42:8:72",
     upload,
   };
-  expect(await persistPreparedTextArtwork(p, d)).toBeNull();
-  expect(upload).not.toHaveBeenCalled();
-  confirm.mockResolvedValue(true);
   expect(await persistPreparedTextArtwork(p, d)).toBe("95");
   expect(upload.mock.calls[0]?.[1]).toBe("44");
   const first = upload.mock.calls[0];
   await persistPreparedTextArtwork(p, d);
   expect(upload.mock.calls[1]?.[2]).toBe(first?.[2]);
+  await persistPreparedTextArtwork(p, { ...d, photoKey: "42:8:73" });
+  expect(upload.mock.calls[2]?.[2]).not.toBe(first?.[2]);
 });
 it("blocks a switched photo or running generation before any asset upload", async () => {
   const p = await prepareMockupTextComposition({
@@ -68,7 +66,7 @@ it("blocks a switched photo or running generation before any asset upload", asyn
       current: () => false,
       existingArtworkId: () => null,
       inspect: async () => ({ generationId: null, inProgress: false }),
-      confirm: async () => true,
+      photoKey: "42:8:72",
       upload,
     }),
   ).rejects.toThrow("MOCKUP_TEXT_PHOTO_CHANGED");
@@ -77,7 +75,7 @@ it("blocks a switched photo or running generation before any asset upload", asyn
       current: () => true,
       existingArtworkId: () => null,
       inspect: async () => ({ generationId: null, inProgress: true }),
-      confirm: async () => true,
+      photoKey: "42:8:72",
       upload,
     }),
   ).rejects.toThrow("MOCKUP_JOB_ALREADY_RUNNING");
@@ -99,7 +97,7 @@ it("reuses the same active composite without another upload or archival", async 
       current: () => true,
       existingArtworkId: () => "95",
       inspect,
-      confirm: async () => true,
+      photoKey: "42:8:72",
       upload,
     }),
   ).toBe("95");

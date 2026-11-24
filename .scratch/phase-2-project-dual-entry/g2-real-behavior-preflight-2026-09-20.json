@@ -1,0 +1,12 @@
+{
+  "observedAt": "2026-09-20T10:02:42Z",
+  "baseUrl": "http://127.0.0.1:3018",
+  "method": "redacted environment-name scan plus visible browser UI inspection; no cookie, token, localStorage, business-row or PII access",
+  "configuredG2EnvironmentVariableCount": 0,
+  "currentBrowserSession": "PUBLIC_DEMO_IN_IAB_AND_CHROME",
+  "projectsPageRequiresSignIn": true,
+  "sampleProjectsShown": false,
+  "opportunityCreateProjectActionAvailable": false,
+  "safeToRunRealBehaviorHarness": false,
+  "reason": "Real active-member sessions and Product Owner-selected real business inputs are not configured."
+}

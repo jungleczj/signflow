@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  projectAssetDownloadUrl,
   originalProjectAssetUrl,
+  projectAssetThumbnailUrl,
   projectAssetVariantUrl,
 } from "./project-asset-url";
 
@@ -26,5 +28,35 @@ describe("project asset image URLs", () => {
 
     expect(displayUrl).toBe(`${assetUrl}?variant=display`);
     expect(originalProjectAssetUrl(displayUrl)).toBe(assetUrl);
+  });
+
+  it("uses the authorized original-byte endpoint for pixel editing", () => {
+    expect(projectAssetDownloadUrl(`${assetUrl}?variant=display`)).toBe(
+      `${assetUrl}?download=1`,
+    );
+    expect(
+      projectAssetDownloadUrl(
+        `https://app.example${assetUrl}?variant=thumbnail`,
+      ),
+    ).toBe(`https://app.example${assetUrl}?download=1`);
+    expect(projectAssetDownloadUrl("/fixture-artwork.svg")).toBe(
+      "/fixture-artwork.svg",
+    );
+  });
+
+  it("requests a real thumbnail variant when the workspace primary is signed storage", () => {
+    const signedDisplayUrl =
+      "https://storage.example/storage/v1/render/image/sign/project-assets/4/image?token=private";
+
+    expect(
+      projectAssetThumbnailUrl(signedDisplayUrl, `${assetUrl}?variant=display`),
+    ).toBe(`${assetUrl}?variant=thumbnail`);
+  });
+
+  it("keeps signed display URLs intact when no authorized proxy fallback exists", () => {
+    const signedDisplayUrl =
+      "https://storage.example/storage/v1/render/image/sign/project-assets/4/image?token=private";
+
+    expect(projectAssetThumbnailUrl(signedDisplayUrl)).toBe(signedDisplayUrl);
   });
 });

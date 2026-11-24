@@ -1,0 +1,138 @@
+
+Running 4 tests using 1 worker
+
+(node:44458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44458) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/cleanup-image-loading.spec.ts:935:5 › keeps the active composition state while switching photo thumbnails (1ms)
+(node:44468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/e2e/cleanup-image-loading.spec.ts:1138:5 › includes the selected photo ID when uploading replacement artwork (1ms)
+(node:44470) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44470) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/e2e/cleanup-image-loading.spec.ts:1332:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (1ms)
+(node:44475) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44475) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/e2e/cleanup-image-loading.spec.ts:1523:5 › hides the 3D remove control while preserving preview and archived restore (1ms)
+
+
+  1) tests/e2e/cleanup-image-loading.spec.ts:935:5 › keeps the active composition state while switching photo thumbnails 
+
+    Error: browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-odbiAL --remote-debugging-pipe --no-startup-window
+    <launched> pid=44462
+    [pid=44462][err] [1114/185708.249723:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+    [pid=44462][err] [1114/185708.260051:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.
+    [pid=44462][err] [1114/185708.262955:WARNING:net/dns/dns_config_service_posix.cc:201] Failed to read DnsConfig.
+    [pid=44462][err] [1114/185708.266473:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44462: Permission denied (1100)
+    Call log:
+    [2m  - <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-odbiAL --remote-debugging-pipe --no-startup-window[22m
+    [2m  - <launched> pid=44462[22m
+    [2m  - [pid=44462][err] [1114/185708.249723:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+    [2m  - [pid=44462][err] [1114/185708.260051:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.[22m
+    [2m  - [pid=44462][err] [1114/185708.262955:WARNING:net/dns/dns_config_service_posix.cc:201] Failed to read DnsConfig.[22m
+    [2m  - [pid=44462][err] [1114/185708.266473:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44462: Permission denied (1100)[22m
+    [2m  - [pid=44462] <gracefully close start>[22m
+    [2m  - [pid=44462] <kill>[22m
+    [2m  - [pid=44462] <will force kill>[22m
+    [2m  - [pid=44462] exception while trying to kill process: Error: kill EPERM[22m
+    [2m  - [pid=44462] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+    [2m  - [pid=44462] starting temporary directories cleanup[22m
+    [2m  - [pid=44462] finished temporary directories cleanup[22m
+    [2m  - [pid=44462] <gracefully close end>[22m
+
+
+  2) tests/e2e/cleanup-image-loading.spec.ts:1138:5 › includes the selected photo ID when uploading replacement artwork 
+
+    Error: browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-Vi6prl --remote-debugging-pipe --no-startup-window
+    <launched> pid=44469
+    [pid=44469][err] [1114/185708.739195:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+    [pid=44469][err] [1114/185708.740132:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.
+    [pid=44469][err] [1114/185708.740457:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44469: Permission denied (1100)
+    Call log:
+    [2m  - <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-Vi6prl --remote-debugging-pipe --no-startup-window[22m
+    [2m  - <launched> pid=44469[22m
+    [2m  - [pid=44469][err] [1114/185708.739195:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+    [2m  - [pid=44469][err] [1114/185708.740132:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.[22m
+    [2m  - [pid=44469][err] [1114/185708.740457:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44469: Permission denied (1100)[22m
+    [2m  - [pid=44469] <gracefully close start>[22m
+    [2m  - [pid=44469] <kill>[22m
+    [2m  - [pid=44469] <will force kill>[22m
+    [2m  - [pid=44469] exception while trying to kill process: Error: kill EPERM[22m
+    [2m  - [pid=44469] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+    [2m  - [pid=44469] starting temporary directories cleanup[22m
+    [2m  - [pid=44469] finished temporary directories cleanup[22m
+    [2m  - [pid=44469] <gracefully close end>[22m
+
+
+  3) tests/e2e/cleanup-image-loading.spec.ts:1332:5 › committing a changed 3D sign adjustment regenerates and replaces both previews 
+
+    Error: browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-7aYljp --remote-debugging-pipe --no-startup-window
+    <launched> pid=44471
+    [pid=44471][err] [1114/185709.205193:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+    [pid=44471][err] [1114/185709.206114:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.
+    [pid=44471][err] [1114/185709.206446:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44471: Permission denied (1100)
+    Call log:
+    [2m  - <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-7aYljp --remote-debugging-pipe --no-startup-window[22m
+    [2m  - <launched> pid=44471[22m
+    [2m  - [pid=44471][err] [1114/185709.205193:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+    [2m  - [pid=44471][err] [1114/185709.206114:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.[22m
+    [2m  - [pid=44471][err] [1114/185709.206446:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44471: Permission denied (1100)[22m
+    [2m  - [pid=44471] <gracefully close start>[22m
+    [2m  - [pid=44471] <kill>[22m
+    [2m  - [pid=44471] <will force kill>[22m
+    [2m  - [pid=44471] exception while trying to kill process: Error: kill EPERM[22m
+    [2m  - [pid=44471] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+    [2m  - [pid=44471] starting temporary directories cleanup[22m
+    [2m  - [pid=44471] finished temporary directories cleanup[22m
+    [2m  - [pid=44471] <gracefully close end>[22m
+
+
+  4) tests/e2e/cleanup-image-loading.spec.ts:1523:5 › hides the 3D remove control while preserving preview and archived restore 
+
+    Error: browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-d3zu3p --remote-debugging-pipe --no-startup-window
+    <launched> pid=44476
+    [pid=44476][err] [1114/185709.676559:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9
+    [pid=44476][err] [1114/185709.677532:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.
+    [pid=44476][err] [1114/185709.677887:WARNING:net/dns/dns_config_service_posix.cc:201] Failed to read DnsConfig.
+    [pid=44476][err] [1114/185709.677888:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44476: Permission denied (1100)
+    Call log:
+    [2m  - <launching> /Users/chenzhijiang/Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/playwright_chromiumdev_profile-d3zu3p --remote-debugging-pipe --no-startup-window[22m
+    [2m  - <launched> pid=44476[22m
+    [2m  - [pid=44476][err] [1114/185709.676559:ERROR:base/power_monitor/thermal_state_observer_mac.mm:140] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+    [2m  - [pid=44476][err] [1114/185709.677532:ERROR:net/dns/dns_config_service_posix.cc:142] DNS config watch failed to start.[22m
+    [2m  - [pid=44476][err] [1114/185709.677887:WARNING:net/dns/dns_config_service_posix.cc:201] Failed to read DnsConfig.[22m
+    [2m  - [pid=44476][err] [1114/185709.677888:FATAL:base/apple/mach_port_rendezvous_mac.cc:158] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.44476: Permission denied (1100)[22m
+    [2m  - [pid=44476] <gracefully close start>[22m
+    [2m  - [pid=44476] <kill>[22m
+    [2m  - [pid=44476] <will force kill>[22m
+    [2m  - [pid=44476] exception while trying to kill process: Error: kill EPERM[22m
+    [2m  - [pid=44476] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+    [2m  - [pid=44476] starting temporary directories cleanup[22m
+    [2m  - [pid=44476] finished temporary directories cleanup[22m
+    [2m  - [pid=44476] <gracefully close end>[22m
+
+
+  4 failed
+    tests/e2e/cleanup-image-loading.spec.ts:935:5 › keeps the active composition state while switching photo thumbnails 
+    tests/e2e/cleanup-image-loading.spec.ts:1138:5 › includes the selected photo ID when uploading replacement artwork 
+    tests/e2e/cleanup-image-loading.spec.ts:1332:5 › committing a changed 3D sign adjustment regenerates and replaces both previews 
+    tests/e2e/cleanup-image-loading.spec.ts:1523:5 › hides the 3D remove control while preserving preview and archived restore 

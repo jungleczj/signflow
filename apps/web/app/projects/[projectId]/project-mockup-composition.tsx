@@ -1,10 +1,21 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./project-mockup-composition.module.css";
+import {
+  MockupTextLinesEditor,
+  type TextLinesEditorHandle,
+} from "./mockup-text-lines";
+import { textLinesStorageKey, type TextLine } from "./mockup-text-lines-model";
 import type { MockupAsset } from "../../../src/lib/projects/mockup-read-model";
 import { useMockupCompositionPreferences } from "./mockup-composition-preferences";
+import {
+  browserPhotoArtworkSelectionStorage,
+  persistPhotoArtworkSelection,
+  readPhotoArtworkSelection,
+  removePhotoArtworkAssignment,
+} from "./photo-artwork-selection";
 
 export function MockupOptionPicker({
   label,
@@ -318,8 +329,19 @@ export function ProjectMockupComposition({
   const [activeArtworkIds, setActiveArtworkIds] = useState<string[]>(() =>
     artworks[0] ? [artworks[0].id] : [],
   );
-  const [selectionLoaded, setSelectionLoaded] = useState(false);
+  const [selectionLoadedForKey, setSelectionLoadedForKey] = useState<
+    string | null
+  >(null);
   const appendInput = useRef<HTMLInputElement>(null);
+  const textEditor = useRef<TextLinesEditorHandle>(null);
+  const [hasTextDraft, setHasTextDraft] = useState(false);
+  const [textGenerationError, setTextGenerationError] = useState<string | null>(
+    null,
+  );
+  const handleTextChange = useCallback((lines: readonly TextLine[]) => {
+    setHasTextDraft(lines.some((line) => line.text.trim()));
+    setTextGenerationError(null);
+  }, []);
   const selectionKey = `signflow:mockup-artworks:${projectId}:${signId}:${photoVersionId}`;
   const { preferences, update, updateColor } = useMockupCompositionPreferences(
     projectId,
@@ -332,40 +354,33 @@ export function ProjectMockupComposition({
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(selectionKey);
-      const parsed: unknown = saved ? JSON.parse(saved) : null;
-      const available = new Set(artworks.map((artwork) => artwork.id));
-      const savedIds = Array.isArray(parsed)
-        ? parsed.filter(
-            (id): id is string => typeof id === "string" && available.has(id),
-          )
-        : [];
       setActiveArtworkIds(
-        savedIds.length ? savedIds : artworks[0] ? [artworks[0].id] : [],
+        readPhotoArtworkSelection(
+          browserPhotoArtworkSelectionStorage(),
+          selectionKey,
+          artworks.map((artwork) => artwork.id),
+        ),
       );
     } catch {
       setActiveArtworkIds(artworks[0] ? [artworks[0].id] : []);
     }
-    setSelectionLoaded(true);
+    setSelectionLoadedForKey(selectionKey);
   }, [artworks, selectionKey]);
 
   useEffect(() => {
-    if (!selectionLoaded) return;
-    try {
-      window.localStorage.setItem(
-        selectionKey,
-        JSON.stringify(activeArtworkIds),
-      );
-    } catch {
-      // Keep the in-memory composition if browser storage is unavailable.
-    }
-  }, [activeArtworkIds, selectionKey, selectionLoaded]);
+    if (selectionLoadedForKey !== selectionKey) return;
+    persistPhotoArtworkSelection(
+      browserPhotoArtworkSelectionStorage(),
+      selectionKey,
+      activeArtworkIds,
+    );
+  }, [activeArtworkIds, selectionKey, selectionLoadedForKey]);
 
   useEffect(() => {
     const available = new Set(artworks.map((artwork) => artwork.id));
     setActiveArtworkIds((current) => {
       const retained = current.filter((id) => available.has(id));
-      return retained.length ? retained : artworks[0] ? [artworks[0].id] : [];
+      return retained;
     });
   }, [artworks]);
 
@@ -381,6 +396,16 @@ export function ProjectMockupComposition({
     activeArtworkIds.includes(artwork.id),
   );
   const hasArtwork = activeArtworks.length > 0;
+
+  function removeArtworkFromCurrentPhoto(artworkId: string) {
+    const next = removePhotoArtworkAssignment(
+      browserPhotoArtworkSelectionStorage(),
+      selectionKey,
+      activeArtworkIds,
+      artworkId,
+    );
+    setActiveArtworkIds(next);
+  }
 
   return (
     <div className={styles.belowCanvas}>
@@ -421,7 +446,8 @@ export function ProjectMockupComposition({
                     <button
                       type="button"
                       aria-label="Remove artwork"
-                      title="Removing saved artwork is not available here"
+                      title="Remove artwork from the current photo"
+                      onClick={() => removeArtworkFromCurrentPhoto(artwork.id)}
                     >
                       ×
                     </button>
@@ -587,7 +613,13 @@ export function ProjectMockupComposition({
                 />
               </label>
               <button type="button">From Library</button>
-              <button type="button">+ Add Text</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => textEditor.current?.addLine()}
+              >
+                + Add Text
+              </button>
             </div>
             <span className={styles.requirement}>
               Upload a real logo or artwork to continue
@@ -595,10 +627,14 @@ export function ProjectMockupComposition({
           </div>
         )}
         {!hasArtwork ? null : null}
-        <div className={styles.textLines}>
-          <strong>Text Lines</strong>
-          <button type="button">+ Add Line</button>
-        </div>
+        <MockupTextLinesEditor
+          key={textLinesStorageKey(projectId, signId, photoVersionId)}
+          storageKey={textLinesStorageKey(projectId, signId, photoVersionId)}
+          signTypes={SIGN_TYPE_OPTIONS}
+          disabled={busy}
+          editorRef={textEditor}
+          onChange={handleTextChange}
+        />
       </section>
 
       <section className={styles.nightView} aria-label="Night View">
@@ -628,10 +664,19 @@ export function ProjectMockupComposition({
         <button
           className={styles.generateButton}
           type="button"
-          onClick={onGenerate}
+          onClick={() => {
+            if (hasTextDraft) {
+              setTextGenerationError(
+                "Text lines are a local preview. Text generation is not available yet.",
+              );
+              return;
+            }
+            onGenerate();
+          }}
         >
           {busy ? "Rendering…" : "Generate Mockup"}
         </button>
+        {textGenerationError ? <p role="alert">{textGenerationError}</p> : null}
       </div>
     </div>
   );

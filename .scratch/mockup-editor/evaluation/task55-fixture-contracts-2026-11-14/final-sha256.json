@@ -1,0 +1,8 @@
+{
+  "path": "tests/e2e/cleanup-image-loading.spec.ts",
+  "baselineSha256": "395ebe3e82d6622cc647f7c97eb30499c6cf9c527dc0ff6febe8f97b4391aa04",
+  "currentSha256": "62b18fc65b1f41ae98b364cbb078e5553971f943d844ee33b5bd8946ca2b5d47",
+  "patchSha256": "389186076e2ac32475aad2e5d21b230deca5628d595a05a7be71fc8d7c7e87c4",
+  "baselineBytes": 71039,
+  "currentBytes": 79007
+}

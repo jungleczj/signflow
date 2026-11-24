@@ -94,6 +94,9 @@ describe("Supabase Mockup port", () => {
         projectId: "41",
         signId: "12",
         photoVersionId: "72",
+        uploadMode: "REPLACE_ASSIGNMENT",
+        expectedCurrentGenerationId: "805",
+        replaceArtworkVersionId: "92",
         assetHash: "a".repeat(64),
         objectPath: `7/project-assets/${"a".repeat(64)}`,
         contentType: "image/svg+xml",
@@ -119,6 +122,9 @@ describe("Supabase Mockup port", () => {
             contentType: "image/svg+xml",
             widthPixels: null,
             heightPixels: null,
+            uploadMode: "REPLACE_ASSIGNMENT",
+            expectedCurrentGenerationId: "805",
+            replaceArtworkVersionId: "92",
           },
           p_idempotency_key: "upload-artwork-1",
           p_command_hash: "b".repeat(64),
@@ -127,4 +133,46 @@ describe("Supabase Mockup port", () => {
       },
     ]);
   });
+
+  it.each(["REPLACE", "APPEND"] as const)(
+    "omits the assignment replacement id for %s uploads",
+    async (uploadMode) => {
+      const calls: Array<Readonly<Record<string, unknown>>> = [];
+      const port = createSupabaseMockupPort({
+        async rpc(name, args) {
+          calls.push({ name, args });
+          return {
+            data: [{ artifact_id: 97, replayed: false }],
+            error: null,
+          };
+        },
+      });
+
+      await port.recordAsset({
+        kind: "ARTWORK",
+        organizationId: "7",
+        actorUserId: "user-1",
+        projectId: "41",
+        signId: "12",
+        photoVersionId: "73",
+        uploadMode,
+        expectedCurrentGenerationId: null,
+        assetHash: "d".repeat(64),
+        objectPath: `7/project-assets/${"d".repeat(64)}`,
+        contentType: "image/png",
+        widthPixels: 240,
+        heightPixels: 120,
+        capturedAt: null,
+        idempotencyKey: `upload-${uploadMode.toLowerCase()}`,
+        commandHash: "e".repeat(64),
+        traceId: "trace-1",
+      });
+
+      const args = calls[0]?.args as {
+        p_payload: Record<string, unknown>;
+      };
+      expect(args.p_payload.uploadMode).toBe(uploadMode);
+      expect(args.p_payload).not.toHaveProperty("replaceArtworkVersionId");
+    },
+  );
 });

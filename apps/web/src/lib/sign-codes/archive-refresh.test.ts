@@ -19,6 +19,7 @@ const check = {
   outcome: "PENDING_REVIEW" as const,
   sourceUrls: ["https://example.gov/signs"],
   sourceSha256: "a".repeat(64),
+  allSourcesFetched: true,
   checkedAt: "2026-11-22T00:00:00Z",
   nextCheckAt: "2026-11-23T00:00:00Z",
 };
@@ -61,6 +62,21 @@ describe("online archive check", () => {
       "US:TX:CITY:AUSTIN:GENERAL",
       check,
     );
+  });
+
+  it("checks official sources when only a dated curated reference is available", async () => {
+    const dependencies = deps();
+    const result = await checkArchiveOnlineIfNeeded(
+      request(),
+      response("CURATED_REFERENCE_FALLBACK"),
+      "11",
+      dependencies,
+    );
+    expect(await result.json()).toMatchObject({
+      availability: "CURATED_REFERENCE_FALLBACK",
+      onlineCheck: "PENDING_REVIEW",
+    });
+    expect(dependencies.recordCheck).toHaveBeenCalledOnce();
   });
 
   it("manual Refresh checks online even after a recent published read", async () => {

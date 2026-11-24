@@ -1,17 +1,31 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   MockupNightViewCard,
   MockupDayNightToggle,
   MockupGenerateActions,
+  isReviewableMockupCandidate,
+  mockupGenerationFailureMessage,
   MockupPlacementToggle,
   MockupCompositionPanel,
+  MockupPhotoActionBar,
   MockupEditor,
   gridLabel,
   savedMockupImageUrl,
+  selectMockupPreviewJob,
+  savedCompositionForPhoto,
+  artworksForPhoto,
+  currentPreviewArtworksForPhoto,
+  updatePhotoPreviewArtworks,
+  uploadArtworkWithCurrentGenerationGuard,
+  inspectPhotoMockupForArtworkReplacement,
+  reconcileMockupEditorSelectionForRoute,
+  savedMockupPreviewCacheKeyForPhoto,
+  loadMockupPreviewFromCache,
 } from "./mockup-editor";
+import { createMockupGenerationPreviewCache } from "./mockup-generation-preview-cache";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
@@ -27,6 +41,21 @@ it("provides a direct back link from New Mockup to its Project", () => {
 
   expect(html).toContain('href="/projects/41?stage=mockups"');
   expect(html).toContain("← Back to Project");
+});
+
+it("resets sign and photo selection when the route sign changes", () => {
+  const current = {
+    routeSignId: "24",
+    selectedSignId: "31",
+    selectedPhotoId: "73",
+  };
+
+  expect(reconcileMockupEditorSelectionForRoute(current, "39")).toEqual({
+    routeSignId: "39",
+    selectedSignId: "39",
+    selectedPhotoId: null,
+  });
+  expect(reconcileMockupEditorSelectionForRoute(current, "24")).toBe(current);
 });
 
 it("keeps the grid badge fixed regardless of the selected display unit", () => {
@@ -49,6 +78,7 @@ it("renders the Stitch composition structure without inventing artwork", () => {
   );
 
   expect(html).toContain("Composition");
+  expect(html).toContain('aria-expanded="true"');
   expect(html).toContain("Artwork");
   expect(html).toContain("Add artwork or text to start building your sign");
   expect(html).toContain("Upload Artwork");
@@ -102,6 +132,253 @@ it("shows Uploading only for an artwork upload", () => {
   expect(html).toContain("Uploading…");
 });
 
+it("does not upload artwork when replacement of the current photo mockup is cancelled", async () => {
+  const calls: Array<readonly [File, "replace" | "append", string?]> = [];
+  const result = await uploadArtworkWithCurrentGenerationGuard({
+    file: { name: "new-logo.svg" } as File,
+    mode: "replace",
+    inspectCurrentGeneration: async () => ({
+      generationId: "generation-44",
+      inProgress: false,
+    }),
+    confirmReplacement: async () => false,
+    onUpload: async (...args) => {
+      calls.push(args);
+      return "asset-1";
+    },
+  });
+
+  expect(result.status).toBe("cancelled");
+  expect(calls).toEqual([]);
+});
+
+it("blocks artwork upload while the current photo mockup is generating", async () => {
+  const calls: Array<readonly [File, "replace" | "append", string?]> = [];
+  const result = await uploadArtworkWithCurrentGenerationGuard({
+    file: { name: "new-logo.svg" } as File,
+    mode: "append",
+    inspectCurrentGeneration: async () => ({
+      generationId: null,
+      inProgress: true,
+    }),
+    confirmReplacement: async () => true,
+    onUpload: async (...args) => {
+      calls.push(args);
+      return "asset-1";
+    },
+  });
+
+  expect(result.status).toBe("blocked");
+  expect(calls).toEqual([]);
+});
+
+it("passes the captured generation id only after confirming replacement", async () => {
+  const calls: Array<readonly [File, "replace" | "append", string?]> = [];
+  const result = await uploadArtworkWithCurrentGenerationGuard({
+    file: { name: "new-logo.svg" } as File,
+    mode: "replace",
+    inspectCurrentGeneration: async () => ({
+      generationId: "generation-44",
+      inProgress: false,
+    }),
+    confirmReplacement: async (generationId) =>
+      generationId === "generation-44",
+    onUpload: async (...args) => {
+      calls.push(args);
+      return "asset-1";
+    },
+  });
+
+  expect(result).toEqual({ status: "uploaded", assetId: "asset-1" });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.[1]).toBe("replace");
+  expect(calls[0]?.[2]).toBe("generation-44");
+});
+
+it("binds an additional Artwork upload to the saved mockup without prompting for replacement", async () => {
+  const file = new File(["artwork"], "extra.png", { type: "image/png" });
+  const onUpload = vi.fn(async () => "asset-1");
+  const confirmReplacement = vi.fn(async () => false);
+  await expect(
+    uploadArtworkWithCurrentGenerationGuard({
+      file,
+      mode: "append",
+      inspectCurrentGeneration: async () => ({
+        generationId: "44",
+        inProgress: false,
+      }),
+      confirmReplacement,
+      onUpload,
+    }),
+  ).resolves.toEqual({ status: "uploaded", assetId: "asset-1" });
+  expect(onUpload).toHaveBeenCalledWith(file, "append", "44");
+  expect(confirmReplacement).not.toHaveBeenCalled();
+});
+
+it("keeps first-time artwork upload on the direct path without a replacement id", async () => {
+  const calls: Array<readonly [File, "replace" | "append", string?]> = [];
+  const result = await uploadArtworkWithCurrentGenerationGuard({
+    file: { name: "new-logo.svg" } as File,
+    mode: "replace",
+    inspectCurrentGeneration: async () => ({
+      generationId: null,
+      inProgress: false,
+    }),
+    confirmReplacement: async () => {
+      throw new Error("confirmation should not be requested");
+    },
+    onUpload: async (...args) => {
+      calls.push(args);
+      return "asset-1";
+    },
+  });
+
+  expect(result).toEqual({ status: "uploaded", assetId: "asset-1" });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.[2]).toBeUndefined();
+});
+
+it("reads the current saved mockup by the photo summary job id before replacing artwork", async () => {
+  const readGeneration = vi.fn(async (currentJobId?: string | null) => {
+    expect(currentJobId).toBe("job-46");
+    return {
+      id: "job-46",
+      status: "SUCCEEDED" as const,
+      cleanupVersionId: null,
+      dayUrl: "/saved/day.webp",
+      nightUrl: "/saved/night.webp",
+      errorCode: null,
+    };
+  });
+
+  await expect(
+    inspectPhotoMockupForArtworkReplacement(readGeneration, "job-46"),
+  ).resolves.toEqual({ generationId: "job-46", inProgress: false });
+  expect(readGeneration).toHaveBeenCalledWith("job-46");
+});
+
+it("keys saved DAY previews by project, sign, photo, job and active cleanup", () => {
+  const summary = {
+    photoVersionId: "19",
+    currentJobId: "job-31",
+    currentCleanupVersionId: "cleanup-7",
+    dayAsset: {
+      hash: "a".repeat(64),
+      contentType: "image/webp",
+      widthPixels: 1200,
+      heightPixels: 800,
+      createdAt: "2026-11-05T00:00:00.000Z",
+      assetUrl: "/saved/day.webp",
+    },
+  };
+
+  expect(
+    savedMockupPreviewCacheKeyForPhoto("11", "4", "19", "cleanup-7", summary),
+  ).toEqual({
+    projectId: "11",
+    signId: "4",
+    photoVersionId: "19",
+    jobId: "job-31",
+    cleanupVersionId: "cleanup-7",
+  });
+  expect(
+    savedMockupPreviewCacheKeyForPhoto("11", "4", "19", "cleanup-8", summary),
+  ).toBeNull();
+  expect(
+    savedMockupPreviewCacheKeyForPhoto("11", "4", "19", "cleanup-7", {
+      ...summary,
+      dayAsset: null,
+    }),
+  ).toBeNull();
+});
+
+it("reuses the hover-prewarmed authorized read and DAY decode when selecting the photo", async () => {
+  const cache = createMockupGenerationPreviewCache();
+  const key = {
+    projectId: "11",
+    signId: "4",
+    photoVersionId: "19",
+    jobId: "job-31",
+    cleanupVersionId: "cleanup-7",
+  };
+  const job = {
+    id: "job-31",
+    status: "SUCCEEDED",
+    cleanupVersionId: "cleanup-7",
+    dayUrl: "/saved/day.webp",
+    nightUrl: null,
+  };
+  const readAuthorized = vi.fn(async () => job);
+  const decodeDay = vi.fn(async () => undefined);
+
+  const hoverPreload = loadMockupPreviewFromCache(
+    cache,
+    key,
+    readAuthorized,
+    decodeDay,
+  );
+  const selectedPhotoLoad = loadMockupPreviewFromCache(
+    cache,
+    key,
+    readAuthorized,
+    decodeDay,
+  );
+  const [preloaded, selected] = await Promise.all([
+    hoverPreload,
+    selectedPhotoLoad,
+  ]);
+
+  expect(hoverPreload).toBe(selectedPhotoLoad);
+  expect(preloaded).toEqual(job);
+  expect(selected).toEqual(job);
+  expect(readAuthorized).toHaveBeenCalledTimes(1);
+  expect(decodeDay).toHaveBeenCalledTimes(1);
+});
+
+it("publishes saved generation settings before waiting for the DAY image decode", async () => {
+  const cache = createMockupGenerationPreviewCache();
+  const key = {
+    projectId: "11",
+    signId: "4",
+    photoVersionId: "19",
+    jobId: "job-31",
+    cleanupVersionId: "cleanup-7",
+  };
+  const job = {
+    id: "job-31",
+    status: "SUCCEEDED",
+    cleanupVersionId: "cleanup-7",
+    dayUrl: "/saved/day.webp",
+    nightUrl: null,
+    spec: { material: "Aluminum" },
+  };
+  let releaseDecode!: () => void;
+  const decodeGate = new Promise<void>((resolve) => {
+    releaseDecode = resolve;
+  });
+  const observedBeforeDecode: unknown[] = [];
+  let previewSettled = false;
+
+  const preview = loadMockupPreviewFromCache(
+    cache,
+    key,
+    async () => job,
+    () => decodeGate,
+    (generation) => observedBeforeDecode.push(generation),
+  );
+  void preview.then(() => {
+    previewSettled = true;
+  });
+
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(observedBeforeDecode).toEqual([job]);
+  expect(previewSettled).toBe(false);
+
+  releaseDecode();
+  await expect(preview).resolves.toEqual(job);
+});
+
 it("renders Night View as its own card outside Composition", () => {
   const html = renderToStaticMarkup(React.createElement(MockupNightViewCard));
 
@@ -125,15 +402,132 @@ it("uses the saved NIGHT image when selected and falls back to the saved DAY ima
     "/saved/day.png",
   );
   expect(savedMockupImageUrl(job, "13", true)).toBeNull();
+  expect(
+    savedMockupImageUrl({ ...job, cleanupVersionId: null }, null, false),
+  ).toBe("/saved/day.png");
 
   const card = renderToStaticMarkup(
     React.createElement(MockupNightViewCard, {
       projectId: "11",
       nightView: true,
-      onNightViewChange: () => {},
     }),
   );
   expect(card).toContain('aria-checked="true"');
+});
+
+it("restores only the selected photo's successful saved Composition snapshot", () => {
+  const job = {
+    id: "31",
+    status: "SUCCEEDED" as const,
+    cleanupVersionId: "14",
+    dayUrl: "/saved/day.png",
+    nightUrl: null,
+    spec: {
+      signType: "Channel Letters" as const,
+      fabrication: "Fabricate only the selected sign construction",
+      material: "Acrylic" as const,
+      mounting: "Flush Mount" as const,
+      lighting: "Halo" as const,
+      face: { enabled: false, color: { source: "ARTWORK" as const } },
+      return: { enabled: false, color: { source: "ARTWORK" as const } },
+      led: { enabled: false, color: { source: "ARTWORK" as const } },
+      backer: { enabled: false as const },
+    },
+    nightView: false,
+    artworkVersionId: "57",
+    errorCode: null,
+  };
+  expect(savedCompositionForPhoto(job, "14")).toMatchObject({
+    generationId: "31",
+    nightView: false,
+    artworkVersionId: "57",
+    spec: { material: "Acrylic" },
+  });
+  expect(
+    savedCompositionForPhoto({ ...job, cleanupVersionId: "13" }, "14"),
+  ).toBeNull();
+  expect(
+    savedCompositionForPhoto({ ...job, status: "FAILED" }, "14"),
+  ).toBeNull();
+});
+
+it("keeps legacy unassigned artwork available while scoping new artwork by photo", () => {
+  const shared = {
+    hash: "a".repeat(64),
+    contentType: "image/svg+xml",
+    widthPixels: 200,
+    heightPixels: 80,
+    createdAt: "2026-11-02T00:00:00.000Z",
+    assetUrl: "/logo.svg",
+  };
+  const artworks = [
+    { ...shared, id: "a", photoVersionId: "19" },
+    { ...shared, id: "b", photoVersionId: "20" },
+    { ...shared, id: "legacy", photoVersionId: null },
+  ];
+  expect(artworksForPhoto(artworks, "19").map((artwork) => artwork.id)).toEqual(
+    ["a", "legacy"],
+  );
+  expect(artworksForPhoto(artworks, "20").map((artwork) => artwork.id)).toEqual(
+    ["b", "legacy"],
+  );
+  const legacyPreviewByPhoto = updatePhotoPreviewArtworks({}, "7", "19", [
+    { ...shared, id: "legacy", photoVersionId: null },
+  ]);
+  expect(
+    currentPreviewArtworksForPhoto(
+      legacyPreviewByPhoto,
+      "7",
+      "19",
+      artworksForPhoto(artworks, "19"),
+    ).map((artwork) => artwork.id),
+  ).toEqual(["legacy"]);
+  expect(
+    currentPreviewArtworksForPhoto(
+      legacyPreviewByPhoto,
+      "7",
+      "20",
+      artworksForPhoto(artworks, "20"),
+    ).map((artwork) => artwork.id),
+  ).toEqual(["b", "legacy"]);
+});
+
+it("keeps the selected photo artwork when a previous photo reports late", () => {
+  const shared = {
+    hash: "a".repeat(64),
+    contentType: "image/svg+xml",
+    widthPixels: 200,
+    heightPixels: 80,
+    createdAt: "2026-11-02T00:00:00.000Z",
+    assetUrl: "/logo.svg",
+  };
+  const artworkA = { ...shared, id: "a", photoVersionId: "19" };
+  const artworkB = { ...shared, id: "b", photoVersionId: "20" };
+  const signId = "7";
+  const byPhoto = updatePhotoPreviewArtworks({}, signId, "20", [artworkB]);
+  const afterLatePhotoA = updatePhotoPreviewArtworks(byPhoto, signId, "19", [
+    artworkA,
+  ]);
+
+  expect(
+    currentPreviewArtworksForPhoto(afterLatePhotoA, signId, "20", [
+      artworkB,
+    ]).map((artwork) => artwork.id),
+  ).toEqual(["b"]);
+  expect(
+    currentPreviewArtworksForPhoto(afterLatePhotoA, signId, "19", [
+      artworkA,
+    ]).map((artwork) => artwork.id),
+  ).toEqual(["a"]);
+  expect(currentPreviewArtworksForPhoto({}, signId, "20", [artworkB])).toEqual([
+    artworkB,
+  ]);
+  const explicitlyEmptyPhoto = updatePhotoPreviewArtworks({}, signId, "20", []);
+  expect(
+    currentPreviewArtworksForPhoto(explicitlyEmptyPhoto, signId, "20", [
+      artworkB,
+    ]),
+  ).toEqual([]);
 });
 
 it("provides a Day/Night preview switch and disables Night without a saved night image", () => {
@@ -180,11 +574,110 @@ it("labels the existing generation action as an update when a saved render exist
       busy: false,
       hasSavedMockup: true,
       error: null,
+      canRestoreArchived: false,
+      restoreBusy: false,
+      onRestore: () => {},
     }),
   );
 
   expect(html).toContain("Update Mockup");
   expect(html).not.toContain("Save");
+});
+
+it("shows only the formal saved pair while a later mockup is under review", () => {
+  const saved = {
+    id: "22",
+    status: "SUCCEEDED" as const,
+    cleanupVersionId: null,
+    artworkVersionId: "8",
+    dayUrl: "/saved/day",
+    nightUrl: "/saved/night",
+    errorCode: null,
+  };
+  const review = {
+    ...saved,
+    id: "42",
+    status: "MANUAL_REVIEW" as const,
+    dayUrl: "/candidate/day",
+    nightUrl: "/candidate/night",
+    errorCode: "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED",
+  };
+  expect(selectMockupPreviewJob(review, null)).toBeNull();
+  expect(selectMockupPreviewJob(null, null)).toBeNull();
+  expect(selectMockupPreviewJob(saved, null)).toBe(saved);
+  expect(selectMockupPreviewJob(saved, "7")).toBeNull();
+  expect(selectMockupPreviewJob({ ...saved, dayUrl: null }, null)).toBeNull();
+  expect(
+    selectMockupPreviewJob({ ...review, status: "SUCCEEDED" }, null),
+  ).toMatchObject({ id: "42" });
+  expect(saved.id).toBe("22");
+  expect(saved.status).toBe("SUCCEEDED");
+  expect(savedMockupImageUrl(review, null, false)).toBeNull();
+});
+
+it("keeps unfinished DAY and candidate details internal", () => {
+  const reviewJob = {
+    id: "42",
+    status: "MANUAL_REVIEW" as const,
+    cleanupVersionId: "14",
+    artworkVersionId: "57",
+    dayUrl: null,
+    nightUrl: "/candidate/night.png",
+    errorCode: "MOCKUP_DAY_FAILED_NIGHT_REVIEW_REQUIRED",
+  };
+  expect(isReviewableMockupCandidate(reviewJob, "14", "57")).toBe(true);
+  expect(savedMockupImageUrl(reviewJob, "14", true)).toBeNull();
+  expect(isReviewableMockupCandidate(reviewJob, "13", "57")).toBe(false);
+  expect(isReviewableMockupCandidate(reviewJob, "14", "58")).toBe(false);
+  expect(
+    isReviewableMockupCandidate(
+      { ...reviewJob, dayUrl: "/candidate/invalid-day.png" },
+      "14",
+      "57",
+    ),
+  ).toBe(false);
+
+  const html = renderToStaticMarkup(
+    React.createElement(MockupGenerateActions, {
+      onGenerate: () => {},
+      busy: false,
+      hasSavedMockup: true,
+      error: mockupGenerationFailureMessage(
+        reviewJob.errorCode,
+        null,
+        reviewJob.status,
+      ),
+      onAcceptReview: () => {},
+      canRestoreArchived: false,
+      restoreBusy: false,
+      onRestore: () => {},
+    }),
+  );
+  expect(html).not.toContain("Review NIGHT candidate");
+  expect(html).not.toContain('href="/candidate/night.png"');
+  expect(html).not.toMatch(/DAY is unfinished|needs review|candidate\//i);
+  expect(html).not.toContain("Review DAY candidate");
+  expect(html).not.toContain("Save reviewed mockup");
+  expect(html).not.toContain(
+    "Open each available candidate image before saving it.",
+  );
+});
+
+it("offers an explicit restore action for an archived saved render", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(MockupGenerateActions, {
+      onGenerate: () => {},
+      busy: false,
+      hasSavedMockup: false,
+      error: null,
+      canRestoreArchived: true,
+      restoreBusy: false,
+      onRestore: () => {},
+    }),
+  );
+
+  expect(html).toContain("Restore removed mockup");
+  expect(html).toContain('class="');
 });
 
 it("renders saved artwork and fabrication sections from project data", () => {
@@ -217,5 +710,55 @@ it("renders saved artwork and fabrication sections from project data", () => {
   expect(html).toContain('type="color" value="#000000"');
   expect(html).toContain('type="color"');
   expect(html).toContain("320 × 180 px");
+  expect(html).toContain('aria-label="Crop artwork"');
+  expect(html).toContain('data-icon="crop"');
+  expect(html).toContain('aria-label="Remove artwork"');
+  expect(html).toContain('data-icon="remove"');
   expect(html).not.toContain("xfinity");
+});
+
+it("renders the thumbnail action row as enabled, non-submitting controls", () => {
+  const html = renderToStaticMarkup(<MockupPhotoActionBar proposalExists />);
+
+  expect(html).toContain('role="group" aria-label="Mockup actions"');
+  for (const label of [
+    "Download",
+    "Close Deal",
+    "Share",
+    "Edit Proposal",
+    "Hide Editor",
+    "Refine",
+    "New Mockup",
+    "Delete",
+  ]) {
+    expect(html).toContain(`aria-label="${label}"`);
+  }
+  expect(html.match(/<button\b/g) ?? []).toHaveLength(8);
+  expect(html.match(/type="button"/g)).toHaveLength(8);
+  expect(html).not.toContain("disabled");
+});
+
+describe("image service billing errors", () => {
+  it("keeps the quota explanation when exhausted fallbacks enter manual review", () => {
+    const message = mockupGenerationFailureMessage(
+      "MOCKUP_PROVIDER_RATE_LIMITED",
+      "trace-quota",
+      "MANUAL_REVIEW",
+    );
+    expect(message).toContain("rate-limiting requests");
+    expect(message).toContain("Your saved image is unchanged");
+    expect(message).toContain("Reference ID: trace-quota");
+    expect(message).not.toContain("may have reached the provider");
+  });
+  it("explains an actual payment-required failure without inviting a blind retry", () => {
+    const message = mockupGenerationFailureMessage(
+      "MOCKUP_PROVIDER_PAYMENT_REQUIRED",
+      "trace-safe",
+      "FAILED",
+    );
+    expect(message).toContain("billing attention");
+    expect(message).toContain("Your saved image is unchanged");
+    expect(message).toContain("Reference ID: trace-safe");
+    expect(message).not.toMatch(/try again|rate.limit/i);
+  });
 });

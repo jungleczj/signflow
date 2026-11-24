@@ -1,0 +1,9 @@
+# Legacy Artwork card underlay recovery
+
+**OBSERVED**. The existing cumulative worker rejected every update of a legacy card without a saved underlay. The regression fixture uses a saved DAY/NIGHT render from the existing worker and omits its layer metadata to reproduce that result shape. The red run failed at the expected legacy-update guard.
+
+**OUR DESIGN**. A DAY source with active Cleanup can recover the underlay for the same single Artwork version when the old job contains frozen placement and the complete saved-versus-clean RGB difference fits its artwork and return/light margin. The same check runs independently against the deterministic NIGHT base. A failure in either mode stops before requesting a sign render. A successful update restores the original patch, renders at the new position and stores a new underlay for the next edit. A second fixture changes an unrelated pixel and confirms zero additional provider calls and zero published candidates. The 105/106 database contract already returns the frozen placement.
+
+**Verification**. Vitest worker, compositor, server and HTTP suites passed 119 tests. Six card SQL source contracts passed. Scoped ESLint, Prettier and diff checks passed. See adjacent logs. The tests use synthetic images and intercept provider calls. The task remains IN_REVIEW. Live Sign3 and the release gate are open. Legacy images with broad relighting, untracked multi-element composites and original-photo-only underlays still require a verified recovery path.
+
+**Production diagnostic**. A read-only registry and job aggregate query found three Project 11 provider rate-limit failures in the preceding 48 hours, all on Gemini Nano Banana 2.1. The recorded error class contains HTTP 429 without the provider's detailed quota cause. Exact account limits come from Google AI Studio. No paid call or production write was used for this check.

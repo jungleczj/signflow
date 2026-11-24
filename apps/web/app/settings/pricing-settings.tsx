@@ -155,6 +155,10 @@ export function validatePricingValues(
   }
   if (!/^\d+$/.test(values.modulesPerLetter))
     errors.modulesPerLetter = "Enter a whole number of modules.";
+  for (const id of ["materialMarkup", "rushMultiplier"] as const) {
+    if (!errors[id] && Number(values[id]) < 1)
+      errors[id] = "Enter a multiplier of at least 1.";
+  }
   return errors;
 }
 

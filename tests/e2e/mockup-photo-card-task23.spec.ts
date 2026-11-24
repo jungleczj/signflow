@@ -327,6 +327,24 @@ test("Task 23 keeps the portrait photo square inside a full-width black card and
         );
       })
       .toBeLessThan(2);
+    await expect
+      .poll(
+        async () => {
+          const layout = await readPhotoCardLayout(page);
+          if (!layout.card || !layout.photo) return 0;
+          return Math.min(
+            layout.photo.x - layout.card.x,
+            layout.card.x +
+              layout.card.width -
+              layout.photo.x -
+              layout.photo.width,
+          );
+        },
+        {
+          message: `fitted photo gutters settle after resizing to ${width}x${height}`,
+        },
+      )
+      .toBeGreaterThan(24);
     const layout = await readPhotoCardLayout(page);
     const cardBox = layout.card;
     const photoBox = layout.photo;

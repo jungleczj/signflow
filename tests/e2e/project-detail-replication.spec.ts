@@ -601,13 +601,15 @@ test("Project Details reflects a saved generated mockup without changing Proposa
     await page.goto(`${baseUrl}/projects/41`);
     const mockups = page.locator("#mockups");
     await expect(mockups.locator(".reference-mockup-item")).toContainText(
-      "1 mockup",
+      "Day + Night",
     );
     await expect(
       mockups.getByRole("img", { name: "Main storefront day mockup" }),
     ).toBeVisible();
     await expect(
-      mockups.getByText("Day + Night", { exact: true }),
+      mockups
+        .locator(".reference-mockup-mode")
+        .getByText("Day + Night", { exact: true }),
     ).toBeVisible();
     await expect(
       page.locator("#site-survey .reference-survey-pills"),
@@ -624,6 +626,20 @@ test("Project Details reflects a saved generated mockup without changing Proposa
       `${viewport.width}×${viewport.height}`,
     ).toBe(true);
   }
+  const mockupImageLink = page.getByRole("link", {
+    name: "Open Main storefront mockup",
+  });
+  await expect(mockupImageLink).toHaveAttribute(
+    "href",
+    "/projects/41/mockups/new?signId=7&photoId=100",
+  );
+  await mockupImageLink.click();
+  await expect(page).toHaveURL(
+    /\/projects\/41\/mockups\/new\?signId=7&photoId=100$/,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Main storefront", exact: true }),
+  ).toBeVisible();
 });
 
 test("Project Details reproduces the supplied icons and working copy action", async ({
@@ -1766,6 +1782,13 @@ test("Restored Cleanup editor renders saved photo comparison in five viewports",
           })),
         },
       }),
+    });
+  });
+  await page.route("**/api/projects/41/mockup/generation?*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ job: null }),
     });
   });
   const hash = "a".repeat(64);

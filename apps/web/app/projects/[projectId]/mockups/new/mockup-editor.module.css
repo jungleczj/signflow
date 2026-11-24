@@ -116,6 +116,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .photoActionButton {
+    transition: none;
+  }
+
   .generationSpinner {
     animation: none;
   }
@@ -482,6 +486,156 @@
   justify-content: space-between;
 }
 
+.photoActionBar {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(0px, 0.25vw, 4px);
+  margin-top: 10px;
+  padding: 2px 0;
+}
+
+.photoActionButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0px, 0.25vw, 4px);
+  padding: 0 clamp(0px, 0.15vw, 8px);
+  border: 1px solid #e1e4e8;
+  border-radius: 11px;
+  background: #fff;
+  color: #17191c;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+  font: inherit;
+  font-size: clamp(7px, 1.1vw, 14px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.photoActionButton:hover {
+  border-color: #cbd0d6;
+  background: #f8f9fa;
+  box-shadow: 0 2px 5px rgb(15 23 42 / 10%);
+}
+
+.photoActionButton:focus-visible,
+.artworkActions .artworkIconButton:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.photoActionButton svg {
+  display: block;
+  width: clamp(7px, 1.25vw, 18px);
+  height: clamp(7px, 1.25vw, 18px);
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.photoActionDownload {
+  border-color: #151515;
+  background: #151515;
+  color: #fff;
+}
+
+.photoActionDownload:hover {
+  border-color: #2b2b2b;
+  background: #2b2b2b;
+}
+
+.photoActionCloseDeal {
+  border-color: #08a77b;
+  background: #08a77b;
+  color: #fff;
+}
+
+.photoActionCloseDeal:hover {
+  border-color: #078d68;
+  background: #078d68;
+}
+
+.photoActionHideEditor {
+  border-color: #f1f2f3;
+  background: #f1f2f3;
+}
+
+.photoActionHideEditor:hover {
+  background: #e8eaed;
+}
+
+.photoActionDelete {
+  border-color: #ed4e54;
+  background: #ed4e54;
+  color: #fff;
+}
+
+.photoActionDelete:hover {
+  border-color: #d93f45;
+  background: #d93f45;
+}
+
+.photoActionChevron {
+  width: clamp(4px, 0.5vw, 7px);
+  height: clamp(4px, 0.5vw, 7px);
+  flex: 0 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.artworkActions .artworkIconButton {
+  box-sizing: border-box;
+  display: grid;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #18191b;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.artworkActions .artworkIconButton:hover {
+  background: #f2f3f5;
+}
+
+.artworkActions .artworkIconButton svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.artworkActions .removeArtworkButton {
+  color: #cf7376;
+}
+
 .cleanupStatusSlot {
   min-width: 0;
   flex: 1 1 100%;
@@ -588,7 +742,43 @@
   outline-offset: 2px;
 }
 
+@media (min-width: 768px) and (max-width: 900px) {
+  .photoActionBar {
+    gap: 4px;
+  }
+
+  .photoActionButton {
+    gap: 2px;
+    padding-inline: clamp(2px, 0.3vw, 4px);
+    font-size: clamp(10.5px, calc(6px + 0.7vw), 12px);
+  }
+
+  .photoActionButton svg {
+    width: clamp(11px, 1.4vw, 14px);
+    height: clamp(11px, 1.4vw, 14px);
+  }
+}
+
 @media (max-width: 767px) {
+  .photoActionBar {
+    justify-content: space-between;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .photoActionButton {
+    flex: 0 1 auto;
+    min-height: 28px;
+    gap: 0;
+    padding-inline: 0;
+    font-size: clamp(8px, calc(5px + 1vw), 12px);
+  }
+
+  .photoActionButton svg,
+  .photoActionChevron {
+    display: none;
+  }
+
   .workspace {
     min-height: calc(100dvh - 48px - 65px);
     height: auto;
@@ -662,6 +852,12 @@
   }
 }
 
+@media (max-width: 374px) {
+  .photoActionButton {
+    letter-spacing: -0.2px;
+  }
+}
+
 @container (max-width: 250px) {
   .bottomControls {
     flex-wrap: wrap;
@@ -701,22 +897,26 @@
 .photoZoomTrigger {
   position: absolute;
   z-index: 13;
-  top: 10px;
+  top: 50%;
   left: 50%;
-  display: grid;
-  width: 36px;
-  height: 36px;
-  padding: 7px;
-  transform: translateX(-50%);
-  place-items: center;
+  display: inline-flex;
+  min-height: 38px;
+  padding: 8px 14px;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
   border: 1px solid rgb(255 255 255 / 70%);
-  border-radius: 6px;
+  border-radius: 999px;
   background: rgb(15 23 42 / 88%);
   color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease;
   cursor: zoom-in;
+  white-space: nowrap;
 }
 
 .photoFrame:hover .photoZoomTrigger,
@@ -725,14 +925,16 @@
   pointer-events: auto;
 }
 
-.photoZoomTrigger svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
+/* Keep the active comparison slider clear for consecutive pointer drags. */
+.photoFrame:has(input[aria-label="Before and after comparison"]:focus)
+  .photoZoomTrigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoZoomTrigger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .photoZoomDialog {

@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "error_code": "MOCKUP_SIGN_REGION_PROMPT_INVALID",
+      "has_day": false,
+      "has_night": false,
+      "has_text_composition": true,
+      "is_card_job": false,
+      "job_id": "48",
+      "original_photo_source": false,
+      "status": "FAILED"
+    }
+  ]
+}

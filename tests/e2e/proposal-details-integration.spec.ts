@@ -3,6 +3,7 @@ import { expect, test, type Page } from "playwright/test";
 
 import { addCookieHeader, baseUrl } from "./helpers";
 import { resolveLocalSignCodes } from "../../apps/web/src/lib/sign-codes";
+import { PRICING_DEFAULT_VALUES } from "../../apps/web/app/settings/pricing-settings";
 
 const projectId = "42";
 const timestamp = "2026-11-22T01:00:00Z";
@@ -69,7 +70,12 @@ function image(width: number, height: number, fill: string, padded = false) {
   );
 }
 
-async function installFixture(page: Page, published = false, multiple = false) {
+async function installFixture(
+  page: Page,
+  published = false,
+  multiple = false,
+  pricingTextOnly = false,
+) {
   await addCookieHeader(
     page.context(),
     "sb-cqgahycxekkmjgowwldo-auth-token.0=proposal-ui-local-fixture",
@@ -123,6 +129,10 @@ async function installFixture(page: Page, published = false, multiple = false) {
         }),
         availability: "PUBLISHED",
       });
+      return;
+    }
+    if (url.pathname === "/api/pricing-settings") {
+      await fulfill({ values: PRICING_DEFAULT_VALUES, version: 2 });
       return;
     }
     if (url.pathname === `/api/projects/${projectId}`) {
@@ -313,7 +323,9 @@ async function installFixture(page: Page, published = false, multiple = false) {
                       {
                         id: "separate-text",
                         text: "test",
-                        signType: "Channel Shape (Beta)",
+                        signType: pricingTextOnly
+                          ? "Channel Letters"
+                          : "Channel Shape (Beta)",
                         fontFamily: "Inter",
                         fontWeight: 600,
                         outline: 0,
@@ -335,7 +347,7 @@ async function installFixture(page: Page, published = false, multiple = false) {
                         bounds: { x: 0.25, y: 0.75, width: 0.5, height: 0.15 },
                       },
                     ],
-                    artworkElements: [
+                    artworkElements: pricingTextOnly ? [] : [
                       {
                         artworkVersionId: input.artworkId,
                         sourceHash: input.artworkHash,
@@ -441,6 +453,34 @@ async function openProposal(page: Page, label = "Build Proposal") {
   ).toBeVisible();
   return panel;
 }
+
+test("Calculate uses the saved price book for a text-only channel letter budget", async ({ page }) => {
+  const fixture = await installFixture(page, false, true, true);
+  const panel = await openProposal(page);
+  const calculate = panel.getByRole("button", { name: "Calculate", exact: true });
+  await expect(calculate).toBeEnabled();
+  await calculate.click();
+  await expect(panel).toContainText("Budgetary estimate from saved pricing");
+  await expect(panel.getByRole("button", { name: "View details" })).toBeVisible();
+  await panel.getByRole("button", { name: "View details" }).click();
+  await expect(panel.getByRole("dialog", { name: "Pricing details" })).toContainText(
+    "pricing book v2",
+  );
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("Calculate includes configured artwork in the channel sign budget", async ({ page }) => {
+  const fixture = await installFixture(page, false, true);
+  const panel = await openProposal(page);
+  await panel.getByRole("button", { name: "Calculate", exact: true }).click();
+  await expect(panel).toContainText("Budgetary estimate from saved pricing");
+  await panel.getByRole("button", { name: "View details" }).click();
+  await expect(panel.getByRole("dialog", { name: "Pricing details" })).toContainText(
+    "Each artwork is priced as one fabrication unit.",
+  );
+  expect(fixture.writes).toEqual([]);
+});
 
 test("proposal cards follow real selected specs and project-state refresh without business writes", async ({
   page,

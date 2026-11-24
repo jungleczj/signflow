@@ -82,10 +82,12 @@ export function projectArtifactStatus(input: Readonly<{
   hasSurveyPhoto: boolean;
   hasSiteConditions: boolean;
   hasAcceptedRenderedConcept: boolean;
+  hasCompleteMockupCoverage?: boolean;
 }>): ProjectArtifactStatus {
   return {
     surveyReady: input.hasSurveyPhoto && input.hasSiteConditions,
-    mockupReady: input.hasAcceptedRenderedConcept,
+    mockupReady:
+      input.hasCompleteMockupCoverage ?? input.hasAcceptedRenderedConcept,
   };
 }
 
@@ -158,7 +160,9 @@ export function projectVisibleStages(
     }
     if (
       stage.key === "proposal" &&
-      currentIndex >= MILESTONE_ORDER.indexOf("concept_selected") &&
+      (currentIndex >= MILESTONE_ORDER.indexOf("concept_selected") ||
+        (artifacts?.surveyReady === true &&
+          artifacts.mockupReady === true)) &&
       currentIndex < MILESTONE_ORDER.indexOf("agreement_executed")
     ) {
       return { key: stage.key, label: stage.label, status: "CURRENT" };

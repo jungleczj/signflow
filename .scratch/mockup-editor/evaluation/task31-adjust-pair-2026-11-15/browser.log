@@ -1,0 +1,11 @@
+
+Running 2 tests using 1 worker
+
+(node:94848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/cleanup-image-loading.spec.ts:1067:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (3.7s)
+  ✓  2 tests/e2e/cleanup-image-loading.spec.ts:1257:5 › ordinary generation honors DAY-only preference on an existing DAY/NIGHT result (1.0s)
+
+  2 passed (6.5s)

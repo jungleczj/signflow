@@ -1,0 +1,104 @@
+{
+  "baseCommit": "c8b751a35f999fbccb10940af56258626e5f5e7f",
+  "isolatedSourceCommit": "5f0de10",
+  "patchSha256": "614ccb63ceefb2a34dec72aed4745dd850f98bd18ddd37d56a490dfb869c157e",
+  "checkedForwardAndReverse": true,
+  "files": [
+    {
+      "file": "apps/web/app/projects/[projectId]/mockup-text-lines-model.ts",
+      "beforeSha256": "5208c166123506bcbd23633019c0bee201cb6d2aa6f85db1a321b0a4446c37c3",
+      "afterSha256": "e99e37c03ca8954cfa374e5ca972153ae76f5cd33f721597634c17355e40c93f",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+      "beforeSha256": "c5b691043747077cb24dda74d8a55a031cc5af7c2d90f04c0a96bc31a2f6cbac",
+      "afterSha256": "be1dbc505c0f488e1c865fb14183c4923e40f301ab9a5cf9e5f75b7482a520fc",
+      "resolution": "REVIEWED_MERGE"
+    },
+    {
+      "file": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.test.tsx",
+      "beforeSha256": "9fb50cc51b3ae3fc3ffa6d1d0e9fdd4a3603133d0d4d4472504e44d777de4d73",
+      "afterSha256": "6716b7dd4ca9dc4faaf0a2681b356b246e977d09101156d13121cc74c4352ec6",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/app/projects/[projectId]/mockups/new/mockup-generation-input.ts",
+      "beforeSha256": "db1dad202f264747ea6495c20ca15ca232f966794582080a141d31d88e696468",
+      "afterSha256": "6c63a0e324315806a3cc4f9f1e8c77b4494c605a4922d7807f88471fc1aa1de9",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-card-update.ts",
+      "beforeSha256": "28b4f5bf3af520a6ec19f29c98b73b868e482f18ba7ded717d99bcbb77696740",
+      "afterSha256": "005d9ecaf3570aff834af8ccd9f25bdd8cec69c748395cda764fab82ef1f9eac",
+      "resolution": "REVIEWED_EXTENSION"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-card-composite.ts",
+      "beforeSha256": "d7f4a582045957459b8281d37f9b7c240c70bdcb545cdaf724628298a0fca9f6",
+      "afterSha256": "2d5e13d28d428f05485a47f1ecc44e130fcc82291c134d9aa49512d1c3fefc38",
+      "resolution": "REVIEWED_EXTENSION"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-client.ts",
+      "beforeSha256": "3f645a9f50376961d6d0a553408602c9922933ddcdee2dc7d3248320b4fa3c0a",
+      "afterSha256": "a7592bee8e51498521a430559717da83c2a5a610b63a3981237c5e42c02a24d2",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-http.ts",
+      "beforeSha256": "8b5b244060b5192c0310ae46f6c1fdc5d65f77d488e505673ac862751870f04e",
+      "afterSha256": "587db1ca2d8c4a0f95b4c0066c0353763f60dd77174dfa724e4a16fbb925ea39",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-http.test.ts",
+      "beforeSha256": "350c282485809c345062296a6be37e23d9118ae4bf6b2a3ce6a1823785affd7b",
+      "afterSha256": "8c91443e929583b485fdbfe46e9b6190313135c01fae6bdaabb8b85c6f66dcda",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-server.ts",
+      "beforeSha256": "0aceca588ee0f3a39983e11a480a63afa43b89ae92282962a1dba20a304ddabb",
+      "afterSha256": "6b49343de739e201d8558f989f9c010f89ed4e298d0ff1506c5eb4de47856443",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-server.test.ts",
+      "beforeSha256": "9af99bb3b6f41b55b96404b97aabd36dd4152c2ddb19e839771e5fda791907ae",
+      "afterSha256": "5e70e323c64bc81a4539cc87280aeb3560e1fd67ffecf0af0128360d07ab5f4b",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-worker.ts",
+      "beforeSha256": "a1a0c6b856a15d8f0f06158d4cbb6b3ba01f697a8722f64cc445d872ddfd0a95",
+      "afterSha256": "a0b53e52038de604ba3bcc5166acc54e4df3918af0a61e5e74dcf0c951af16d1",
+      "resolution": "REVIEWED_MERGE"
+    },
+    {
+      "file": "apps/web/src/lib/projects/mockup-generation-worker.test.ts",
+      "beforeSha256": "e400721ffc96ce979d8d5a38e8b161a48fe5f1db6ad8a5d7aab93c06c60ec77f",
+      "afterSha256": "953a614dad6269c301b991d7447e391cf20b731e46e2eaffca3ba9d76500e278",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/project-assets.ts",
+      "beforeSha256": "e5f38c73b3f003c164424e19bc67686b68ab0831ab684111e17605c49257d046",
+      "afterSha256": "df49abe335323a7b857f01cf9ad53d2c794bb0bff16f1adba47a53ce2e272c2a",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "apps/web/src/lib/projects/project-assets.test.ts",
+      "beforeSha256": "d70640ef3519145fd59d2ff8770170ca226548e231cb32b5b11f89ad8111d74c",
+      "afterSha256": "ab483e6e586ed9dafc21fe329f304c69448699c4682df7b20cdedb2544b9d94f",
+      "resolution": "MERGE_CLEAN"
+    },
+    {
+      "file": "tests/e2e/mockup-text-generation.spec.ts",
+      "beforeSha256": "68adf495d0e14d20057936cd5627822b9271599584d1ed45288b8c8e67b9f77b",
+      "afterSha256": "abbcb2a62388976a4c47414764b91f877ee1c92e5d603f22627446347b467525",
+      "resolution": "MERGE_CLEAN"
+    }
+  ]
+}

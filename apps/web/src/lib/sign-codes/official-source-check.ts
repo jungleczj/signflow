@@ -10,6 +10,7 @@ export type OfficialSourceCheck = Readonly<{
   outcome: "PENDING_REVIEW" | "NO_SOURCE_FOUND" | "SOURCE_UNAVAILABLE";
   sourceUrls: readonly string[];
   sourceSha256: string | null;
+  allSourcesFetched: boolean;
   checkedAt: string;
   nextCheckAt: string;
 }>;
@@ -91,6 +92,7 @@ export async function checkKnownOfficialSources(
       outcome: "NO_SOURCE_FOUND",
       sourceUrls,
       sourceSha256: null,
+      allSourcesFetched: false,
       checkedAt,
       nextCheckAt,
     };
@@ -103,10 +105,12 @@ export async function checkKnownOfficialSources(
   const sourceSha256 = good.length
     ? createHash("sha256").update(JSON.stringify(good)).digest("hex")
     : null;
+  const allSourcesFetched = good.length === sourceUrls.length;
   return {
-    outcome: sourceSha256 ? "PENDING_REVIEW" : "SOURCE_UNAVAILABLE",
+    outcome: allSourcesFetched ? "PENDING_REVIEW" : "SOURCE_UNAVAILABLE",
     sourceUrls,
     sourceSha256,
+    allSourcesFetched,
     checkedAt,
     nextCheckAt,
   };

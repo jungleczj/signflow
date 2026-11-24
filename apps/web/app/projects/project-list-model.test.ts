@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterAndSortProjects,
   formatProjectRecency,
+  projectFilterStatus,
   projectStatusPresentation,
   normalizeProjectListControls,
   type ProjectListControls,
@@ -215,6 +216,30 @@ describe("Project list controls", () => {
         "NEEDS_SURVEY",
       ),
     ).toEqual({ label: "Proposal Ready", tone: "proposal" });
+  });
+
+  it("shows current Mockup design activity only while Survey remains complete", () => {
+    const mockup = {
+      ...projects[0],
+      currentMilestone: "survey_complete",
+      surveyStatus: "SURVEY_COMPLETE" as const,
+      hasCurrentMockup: true,
+    };
+    expect(projectFilterStatus(mockup)).toBe("IN_DESIGN");
+    expect(
+      projectStatusPresentation(
+        mockup.currentMilestone,
+        mockup.dealOutcome,
+        mockup.surveyStatus,
+        mockup.hasCurrentMockup,
+      ),
+    ).toEqual({ label: "In Design", tone: "design" });
+    expect(projectFilterStatus({ ...mockup, hasCurrentMockup: false })).toBe(
+      "SURVEY_COMPLETE",
+    );
+    expect(
+      projectFilterStatus({ ...mockup, surveyStatus: "SURVEY_IN_PROGRESS" }),
+    ).toBe("SURVEY_IN_PROGRESS");
   });
 
   it("maps milestones to the status language and tones used by both project views", () => {

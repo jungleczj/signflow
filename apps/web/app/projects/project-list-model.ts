@@ -4,6 +4,7 @@ export type ProjectListItem = Readonly<{
   name: string;
   currentMilestone: string;
   surveyStatus?: "NEEDS_SURVEY" | "SURVEY_IN_PROGRESS" | "SURVEY_COMPLETE";
+  hasCurrentMockup?: boolean;
   address: string;
   signCount: number;
   mapCount: number;
@@ -164,6 +165,8 @@ export function projectFilterStatus(item: ProjectListItem): string {
   ) {
     return "IN_DESIGN";
   }
+  if (item.hasCurrentMockup && item.surveyStatus === "SURVEY_COMPLETE")
+    return "IN_DESIGN";
   if (item.surveyStatus) return item.surveyStatus;
   if (item.currentMilestone === "survey_complete") return "SURVEY_COMPLETE";
   if (item.currentMilestone === "codes_ready") return "SURVEY_IN_PROGRESS";
@@ -179,6 +182,7 @@ export function projectStatusPresentation(
   milestone: string,
   dealOutcome?: ProjectListItem["dealOutcome"],
   surveyStatus?: ProjectListItem["surveyStatus"],
+  hasCurrentMockup = false,
 ): ProjectStatusPresentation {
   if (dealOutcome === "LOST") {
     return { label: "Deal Lost", tone: "lost" };
@@ -202,6 +206,9 @@ export function projectStatusPresentation(
     return { label: "Proposal Ready", tone: "proposal" };
   }
   if (milestone === "concept_selected") {
+    return { label: "In Design", tone: "design" };
+  }
+  if (hasCurrentMockup && surveyStatus === "SURVEY_COMPLETE") {
     return { label: "In Design", tone: "design" };
   }
   if (surveyStatus === "SURVEY_COMPLETE") {

@@ -1,0 +1,137 @@
+Running 3 tests using 1 worker
+
+(node:7829) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7829) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+mockup.generation.stage {
+  traceId: '223f9b77-de44-4fb8-90b0-5674934909ab',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '223f9b77-de44-4fb8-90b0-5674934909ab',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 41
+}
+mockup.generation.stage {
+  traceId: '223f9b77-de44-4fb8-90b0-5674934909ab',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '37ba1faf-4135-4766-8393-656417f0eaac',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '37ba1faf-4135-4766-8393-656417f0eaac',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 33
+}
+mockup.generation.stage {
+  traceId: '37ba1faf-4135-4766-8393-656417f0eaac',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  1 tests/e2e/mockup-text-generation.spec.ts:379:5 › text generation: two independent rows and Logo pass real preparation/upload/start verification and saved reload (2.2s)
+mockup.generation.stage {
+  traceId: 'f1b0b61f-f9f8-4ae6-b983-9a7e9440a9de',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'f1b0b61f-f9f8-4ae6-b983-9a7e9440a9de',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 17
+}
+mockup.generation.stage {
+  traceId: 'f1b0b61f-f9f8-4ae6-b983-9a7e9440a9de',
+  jobId: '45',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  2 tests/e2e/mockup-text-generation.spec.ts:505:5 › text card generation failure preserves the saved Artwork 3D after upload and reload (1.5s)
+mockup.generation.stage {
+  traceId: '9aba0d1e-3007-470e-959d-d655a3548602',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '9aba0d1e-3007-470e-959d-d655a3548602',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '9aba0d1e-3007-470e-959d-d655a3548602',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '2a22933a-d07f-4500-a6a5-9eda1113f0e1',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '2a22933a-d07f-4500-a6a5-9eda1113f0e1',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 15
+}
+mockup.generation.stage {
+  traceId: '2a22933a-d07f-4500-a6a5-9eda1113f0e1',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+mockup.generation.stage {
+  traceId: 'a1d1409a-8bb4-4442-8609-1d937eac1fcf',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'a1d1409a-8bb4-4442-8609-1d937eac1fcf',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'a1d1409a-8bb4-4442-8609-1d937eac1fcf',
+  jobId: '22',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  3 tests/e2e/mockup-text-generation.spec.ts:689:5 › card generation: Artwork, text and Artwork update keep the saved parent across reloads (3.1s)
+
+  3 passed (7.5s)

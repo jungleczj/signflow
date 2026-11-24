@@ -1,0 +1,27 @@
+
+Running 18 tests using 1 worker
+
+(node:10744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/cleanup-image-loading.spec.ts:355:5 › saved After stays visible at position 0 while Before is still loading (1.3s)
+  ✓   2 tests/e2e/cleanup-image-loading.spec.ts:391:5 › preloads Before while After is loading without revealing the original (993ms)
+  ✓   3 tests/e2e/cleanup-image-loading.spec.ts:436:5 › failed Before never replaces the saved After with a black surface (745ms)
+  ✓   4 tests/e2e/cleanup-image-loading.spec.ts:460:5 › falls back to the saved original when the display image variant fails (942ms)
+  ✓   5 tests/e2e/cleanup-image-loading.spec.ts:497:5 › waits for saved Before and After fixture images to decode before switching (1.7s)
+  ✓   6 tests/e2e/cleanup-image-loading.spec.ts:694:5 › keeps the active composition state while switching photo thumbnails (2.5s)
+  ✓   7 tests/e2e/cleanup-image-loading.spec.ts:872:5 › shows newly uploaded 2D artwork only on the photo it belongs to (997ms)
+  ✓   8 tests/e2e/cleanup-image-loading.spec.ts:903:5 › includes the selected photo ID when uploading replacement artwork (762ms)
+  ✓   9 tests/e2e/cleanup-image-loading.spec.ts:985:5 › matches the Day/Night switch height to the Group control (489ms)
+  ✓  10 tests/e2e/cleanup-image-loading.spec.ts:1017:5 › restores the generated sign adjustment from the saved job after reload (1.6s)
+  ✓  11 tests/e2e/cleanup-image-loading.spec.ts:1133:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (1.8s)
+  ✓  12 tests/e2e/cleanup-image-loading.spec.ts:1323:5 › ordinary generation honors DAY-only preference on an existing DAY/NIGHT result (908ms)
+  ✓  13 tests/e2e/cleanup-image-loading.spec.ts:1400:5 › generates on the saved clean plate and restores the latest mockup after A-B-A and reload (2.1s)
+  ✓  14 tests/e2e/cleanup-image-loading.spec.ts:1749:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges (1.5s)
+  ✓  15 tests/e2e/cleanup-image-loading.spec.ts:1862:5 › keeps the dark card at the photo height across viewport changes (886ms)
+  ✓  16 tests/e2e/cleanup-image-loading.spec.ts:1920:5 › retries a failed image prewarm on the next photo selection (761ms)
+  ✓  17 tests/e2e/mockup-image-zoom-task27.spec.ts:281:5 › Task 27 enlarges the selected photo accessibly without submitting writes (7.7s)
+  ✓  18 tests/e2e/mockup-photo-card-task23.spec.ts:283:5 › Task 23 keeps the portrait photo square inside a full-width black card and reaches both comparison edges (2.3s)
+
+  18 passed (30.5s)

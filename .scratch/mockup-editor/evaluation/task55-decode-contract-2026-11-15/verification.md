@@ -1,0 +1,5 @@
+# #55 decode scheduling regression alignment
+
+2026-11-15. The owner requires every photo thumbnail plus the current large image to load immediately. Existing #55 implementation uses eager native thumbnails with auto priority; an older decode journey still asserted low priority for offscreen photos. Current source reproduced that exact low-versus-auto failure. Only those two obsolete priority assertions changed; the complete cross-Sign prewarm, gated Before/After download and decode, selection independence while pending, and A→B→A checks remain.
+
+`E2E_BASE_URL=http://127.0.0.1:3020 ./node_modules/.bin/playwright test tests/e2e/cleanup-image-loading.spec.ts --workers=1 --grep 'waits for saved Before'` exited 0, 1 passed in 1.9s (`browser.log`). The failing current-source six-case run remains at `/private/tmp/signflow-six-regressions-current-red.log`; the same assertion is archived in the preceding `../task55-cleanup-read-2026-11-15/expanded-browser.log`. Scoped ESLint/Prettier and diff checks ran before commit. This is an isolated fixture scheduling check, not real <=1s acceptance or completion of the other five failures. Runtime code and UI did not change.

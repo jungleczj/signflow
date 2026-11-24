@@ -1,0 +1,20 @@
+
+Running 4 tests using 1 worker
+
+(node:49559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/cleanup-image-loading.spec.ts:940:5 › keeps the active composition state while switching photo thumbnails (2.5s)
+  ✓  2 tests/e2e/cleanup-image-loading.spec.ts:1164:5 › includes the selected photo ID when uploading replacement artwork (762ms)
+  ✓  3 tests/e2e/cleanup-image-loading.spec.ts:1394:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (1.5s)
+mockup.generation.lifecycle {
+  traceId: [32m'restore-fixture'[39m,
+  jobId: [32m'88'[39m,
+  operation: [32m'RESTORE'[39m,
+  status: [32m'ok'[39m,
+  durationMs: [33m2[39m
+}
+  ✓  4 tests/e2e/cleanup-image-loading.spec.ts:1624:5 › hides the 3D remove control while preserving preview and archived restore (2.1s)
+
+  4 passed (7.5s)

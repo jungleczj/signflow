@@ -4,6 +4,18 @@ import type {
   MockupProjectionPort,
 } from "./supabase-mockup-port";
 import { MockupDatabaseError } from "./supabase-mockup-port";
+import {
+  mockupWorkspaceFromApi,
+  type MockupWorkspace,
+} from "./mockup-read-model";
+import {
+  PROJECT_ASSET_DISPLAY_TRANSFORM,
+  PROJECT_ASSET_THUMBNAIL_TRANSFORM,
+  type ProjectAssetImageTransform,
+} from "./project-asset-read";
+
+const MOCKUP_DISPLAY_URL_TTL_SECONDS = 600;
+const MOCKUP_DISPLAY_TRANSFORM = PROJECT_ASSET_DISPLAY_TRANSFORM;
 
 export interface MockupHttpDependencies {
   verifiedActorUserId: () => Promise<string | null>;
@@ -15,6 +27,14 @@ export interface MockupHttpDependencies {
     available: boolean;
     code: string;
   }>;
+  createDisplayAssetUrl?: (
+    input: Readonly<{
+      organizationId: string;
+      assetHash: string;
+      expiresIn: number;
+      transform: ProjectAssetImageTransform;
+    }>,
+  ) => Promise<string>;
   traceId?: () => string;
 }
 
@@ -60,7 +80,12 @@ export async function handleMockupCommand(
     if (command === "REQUEST_CLEANUP") {
       const capability = dependencies.imageCleanupCapability?.();
       if (!capability?.available) {
-        return json(capability?.code ?? "AI_CREDENTIAL_MISSING", 503, traceId, headers);
+        return json(
+          capability?.code ?? "AI_CREDENTIAL_MISSING",
+          503,
+          traceId,
+          headers,
+        );
       }
       return json("CLEANUP_SESSION_REQUIRED", 410, traceId, headers);
     }
@@ -92,23 +117,35 @@ export async function handleMockupCommand(
 }
 
 export async function handleMockupWorkspace(
-  _request: Request,
+  request: Request,
   projectId: string,
   dependencies: MockupHttpDependencies,
 ): Promise<Response> {
   const traceId = dependencies.traceId?.() ?? crypto.randomUUID();
   const headers = responseHeaders(traceId);
   try {
-    const context = await authenticatedContext(dependencies, traceId, headers);
-    if (context instanceof Response) return context;
-    if (!positiveId(projectId)) {
-      return json("MOCKUP_PROJECT_INVALID", 400, traceId, headers);
-    }
-    const workspace = await dependencies.port.loadWorkspace(
-      context.actorUserId,
+    const result = await readAuthorizedMockupWorkspace(
       projectId,
+      dependencies,
+      request.headers.get("x-mockup-display-scope") === "selected"
+        ? {
+            signId: request.headers.get("x-mockup-sign-id"),
+            photoId: request.headers.get("x-mockup-photo-id"),
+          }
+        : undefined,
+      traceId,
+      headers,
     );
-    return Response.json({ workspace, capabilities: { imageCleanup: dependencies.imageCleanupCapability?.() ?? null }, traceId }, { status: 200, headers });
+    if (result instanceof Response) return result;
+    headers["server-timing"] = result.serverTiming;
+    return Response.json(
+      {
+        workspace: result.workspace,
+        capabilities: result.capabilities,
+        traceId,
+      },
+      { status: 200, headers },
+    );
   } catch (error) {
     const databaseCode =
       error instanceof MockupDatabaseError &&
@@ -124,6 +161,237 @@ export async function handleMockupWorkspace(
       },
       { status: 500, headers },
     );
+  }
+}
+
+type MockupDisplaySelection = Readonly<{
+  signId: string | null;
+  photoId: string | null;
+}>;
+
+export async function preloadMockupWorkspace(
+  projectId: string,
+  signId: string,
+  dependencies: MockupHttpDependencies,
+): Promise<MockupWorkspace | null> {
+  const traceId = dependencies.traceId?.() ?? crypto.randomUUID();
+  try {
+    const result = await readAuthorizedMockupWorkspace(
+      projectId,
+      dependencies,
+      { signId, photoId: null },
+      traceId,
+      responseHeaders(traceId),
+    );
+    if (result instanceof Response) return null;
+    const workspace = mockupWorkspaceFromApi(result.workspace);
+    if (
+      workspace.projectId !== projectId ||
+      workspace.organizationId !== result.organizationId
+    )
+      return null;
+    return { ...workspace, imageCleanup: result.capabilities.imageCleanup };
+  } catch {
+    // The editor's normal client read remains available after a failed preload.
+    return null;
+  }
+}
+
+async function readAuthorizedMockupWorkspace(
+  projectId: string,
+  dependencies: MockupHttpDependencies,
+  selected: MockupDisplaySelection | undefined,
+  traceId: string,
+  headers: HeadersInit,
+) {
+  const identityMembershipStartedAt = performance.now();
+  const actorUserId = await dependencies.verifiedActorUserId();
+  if (!actorUserId)
+    return json("AUTHENTICATION_REQUIRED", 401, traceId, headers);
+  let identityMembershipDuration = "0";
+  let workspaceReadDuration = "0";
+  const workspaceReadStartedAt = performance.now();
+  // The workspace RPC enforces its own user/project authorization. These are
+  // independent reads, but membership (including active organization) must
+  // still pass before any workspace or signed URL leaves this boundary.
+  const [membershipRead, workspaceRead] = await Promise.allSettled([
+    dependencies.findActiveMembership(actorUserId).finally(() => {
+      identityMembershipDuration = elapsedMilliseconds(
+        identityMembershipStartedAt,
+      );
+    }),
+    positiveId(projectId)
+      ? dependencies.port.loadWorkspace(actorUserId, projectId).finally(() => {
+          workspaceReadDuration = elapsedMilliseconds(workspaceReadStartedAt);
+        })
+      : Promise.resolve(null),
+  ]);
+  if (membershipRead.status === "rejected") throw membershipRead.reason;
+  const context = membershipRead.value;
+  if (!context || context.actorUserId !== actorUserId)
+    return json("PROJECT_ACCESS_DENIED", 403, traceId, headers);
+  if (!positiveId(projectId)) {
+    return json("MOCKUP_PROJECT_INVALID", 400, traceId, headers);
+  }
+  if (workspaceRead.status === "rejected") throw workspaceRead.reason;
+  const workspace = workspaceRead.value;
+  const displayUrlSigningStartedAt = performance.now();
+  const result = await workspaceWithDisplayUrls(
+    workspace,
+    projectId,
+    context.organizationId,
+    dependencies.createDisplayAssetUrl,
+    selected,
+  );
+  const displayUrlSigningDuration = elapsedMilliseconds(
+    displayUrlSigningStartedAt,
+  );
+  return {
+    workspace: result.workspace,
+    organizationId: context.organizationId,
+    capabilities: {
+      imageCleanup: dependencies.imageCleanupCapability?.() ?? null,
+    },
+    serverTiming: [
+      `identity_membership;dur=${identityMembershipDuration}`,
+      `workspace_read;dur=${workspaceReadDuration}`,
+      `display_url_signing;dur=${displayUrlSigningDuration}`,
+      `signed_asset_count;desc="${result.signedAssetCount}"`,
+    ].join(", "),
+  };
+}
+
+async function workspaceWithDisplayUrls(
+  value: unknown,
+  projectId: string,
+  organizationId: string,
+  signAsset: MockupHttpDependencies["createDisplayAssetUrl"],
+  selected?: MockupDisplaySelection,
+): Promise<{ workspace: unknown; signedAssetCount: number }> {
+  const workspaceRecord = record(value);
+  if (!workspaceRecord) return { workspace: value, signedAssetCount: 0 };
+  const persistedWorkspace = { ...workspaceRecord };
+  delete persistedWorkspace.assetDisplayUrls;
+  delete persistedWorkspace.assetThumbnailUrls;
+  if (!signAsset) return { workspace: persistedWorkspace, signedAssetCount: 0 };
+
+  let workspace: ReturnType<typeof mockupWorkspaceFromApi>;
+  try {
+    workspace = mockupWorkspaceFromApi(persistedWorkspace);
+  } catch {
+    return { workspace: persistedWorkspace, signedAssetCount: 0 };
+  }
+  if (
+    workspace.projectId !== projectId ||
+    workspace.organizationId !== organizationId
+  ) {
+    return { workspace: persistedWorkspace, signedAssetCount: 0 };
+  }
+
+  const assetHashes = new Set<string>();
+  const thumbnailHashes = new Set<string>();
+  // Selection is a display hint only; every hash still comes from the
+  // project-authorized workspace. Unknown hints follow the editor's default.
+  const selectedSign =
+    workspace.signs.find((sign) => sign.id === selected?.signId) ??
+    workspace.signs[0];
+  const selectedPhoto =
+    selectedSign?.photos.find((photo) => photo.id === selected?.photoId) ??
+    selectedSign?.photos[0];
+  for (const sign of workspace.signs) {
+    const cleanupsById = new Map(
+      sign.cleanups.map((cleanup) => [cleanup.id, cleanup]),
+    );
+    for (const photo of sign.photos) {
+      thumbnailHashes.add(photo.hash);
+      if (
+        selected &&
+        (sign.id !== selectedSign?.id || photo.id !== selectedPhoto?.id)
+      )
+        continue;
+      assetHashes.add(photo.hash);
+      const generation = sign.generatedMockups?.find(
+        (entry) =>
+          entry.photoVersionId === photo.id &&
+          entry.currentJobId &&
+          entry.currentCleanupVersionId ===
+            (photo.activeCleanupVersionId ?? null),
+      );
+      if (generation?.dayAsset) assetHashes.add(generation.dayAsset.hash);
+      if (generation?.nightAsset) assetHashes.add(generation.nightAsset.hash);
+      if (!photo.activeCleanupVersionId) continue;
+      const activeCleanup = cleanupsById.get(photo.activeCleanupVersionId);
+      if (activeCleanup?.cleanPlateHash) {
+        assetHashes.add(activeCleanup.cleanPlateHash);
+      }
+    }
+  }
+  if (assetHashes.size === 0 && thumbnailHashes.size === 0) {
+    return { workspace: persistedWorkspace, signedAssetCount: 0 };
+  }
+
+  const signEntries = (
+    hashes: Set<string>,
+    transform: ProjectAssetImageTransform,
+  ) =>
+    Promise.all(
+      Array.from(hashes, async (assetHash) => {
+        try {
+          const signedUrl = await signAsset({
+            organizationId,
+            assetHash,
+            expiresIn: MOCKUP_DISPLAY_URL_TTL_SECONDS,
+            transform,
+          });
+          return isPrivateSignedDisplayUrl(signedUrl)
+            ? ([assetHash, signedUrl] as const)
+            : null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+  // Both renditions share the existing authorization; thumbnails must not
+  // repeat identity, membership and project reads one image at a time.
+  const [displayEntries, thumbnailEntries] = await Promise.all([
+    signEntries(assetHashes, MOCKUP_DISPLAY_TRANSFORM),
+    signEntries(thumbnailHashes, PROJECT_ASSET_THUMBNAIL_TRANSFORM),
+  ]);
+  const validEntries = (entries: typeof displayEntries) =>
+    entries.filter(
+      (entry): entry is readonly [string, string] => entry !== null,
+    );
+  const assetDisplayUrls = Object.fromEntries(validEntries(displayEntries));
+  const assetThumbnailUrls = Object.fromEntries(validEntries(thumbnailEntries));
+  const signedAssetCount = Object.keys(assetDisplayUrls).length;
+  return {
+    workspace: {
+      ...persistedWorkspace,
+      ...(signedAssetCount > 0 ? { assetDisplayUrls } : {}),
+      ...(Object.keys(assetThumbnailUrls).length > 0
+        ? { assetThumbnailUrls }
+        : {}),
+    },
+    signedAssetCount,
+  };
+}
+
+function elapsedMilliseconds(startedAt: number): string {
+  return Math.max(0, performance.now() - startedAt).toFixed(1);
+}
+
+function isPrivateSignedDisplayUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      (/\/storage\/v1\/render\/image\/sign\//.test(url.pathname) ||
+        /\/storage\/v1\/object\/sign\//.test(url.pathname))
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -178,7 +446,9 @@ function normalizedPayload(
   if (command === "CREATE_CONCEPT") {
     const photoVersionId = positiveId(payload.photoVersionId);
     const artworkVersionId = positiveId(payload.artworkVersionId);
-    const measurementVersionId = nullablePositiveId(payload.measurementVersionId);
+    const measurementVersionId = nullablePositiveId(
+      payload.measurementVersionId,
+    );
     const cleanupVersionId = nullablePositiveId(payload.cleanupVersionId);
     const anchorX = normalizedNumber(payload.anchorX);
     const anchorY = normalizedNumber(payload.anchorY);
@@ -233,7 +503,10 @@ function normalizedPayload(
     const brightness = boundedNumber(payload.brightness, 0, 2);
     const shadow = boundedNumber(payload.shadow, 0, 2);
     const bloom = boundedNumber(payload.bloom, 0, 2);
-    return sourceConceptVersionId && brightness !== null && shadow !== null && bloom !== null
+    return sourceConceptVersionId &&
+      brightness !== null &&
+      shadow !== null &&
+      bloom !== null
       ? { sourceConceptVersionId, brightness, shadow, bloom }
       : null;
   }
@@ -245,15 +518,29 @@ function normalizedPayload(
     const assetHash = hash(payload.assetHash);
     const objectPath = text(payload.objectPath);
     const contentType = renderContentType(payload.contentType);
-    return renderJobId && conceptVersionId && assetKind && assetHash && objectPath && contentType
-      ? { renderJobId, conceptVersionId, assetKind, assetHash, objectPath, contentType }
+    return renderJobId &&
+      conceptVersionId &&
+      assetKind &&
+      assetHash &&
+      objectPath &&
+      contentType
+      ? {
+          renderJobId,
+          conceptVersionId,
+          assetKind,
+          assetHash,
+          objectPath,
+          contentType,
+        }
       : null;
   }
 
   if (command === "ACCEPT_CONCEPT" || command === "REVISE_CONCEPT") {
     const conceptVersionId = positiveId(payload.conceptVersionId);
     const note = payload.note === undefined ? "" : optionalText(payload.note);
-    return conceptVersionId && note !== null ? { conceptVersionId, note } : null;
+    return conceptVersionId && note !== null
+      ? { conceptVersionId, note }
+      : null;
   }
 
   return null;
@@ -265,7 +552,8 @@ async function authenticatedContext(
   headers: HeadersInit,
 ): Promise<ActiveProjectMembership | Response> {
   const actorUserId = await dependencies.verifiedActorUserId();
-  if (!actorUserId) return json("AUTHENTICATION_REQUIRED", 401, traceId, headers);
+  if (!actorUserId)
+    return json("AUTHENTICATION_REQUIRED", 401, traceId, headers);
   const membership = await dependencies.findActiveMembership(actorUserId);
   if (!membership || membership.actorUserId !== actorUserId) {
     return json("PROJECT_ACCESS_DENIED", 403, traceId, headers);
@@ -324,7 +612,10 @@ function nonNegativeNumber(value: unknown) {
 }
 
 function boundedNumber(value: unknown, min: number, max: number) {
-  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max
+  return typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= min &&
+    value <= max
     ? value
     : null;
 }
@@ -356,13 +647,19 @@ function hash(value: unknown) {
 }
 
 function renderAssetKind(value: unknown) {
-  return value === "BEFORE" || value === "DAY" || value === "NIGHT" || value === "DIMENSIONS"
+  return value === "BEFORE" ||
+    value === "DAY" ||
+    value === "NIGHT" ||
+    value === "DIMENSIONS"
     ? value
     : null;
 }
 
 function renderContentType(value: unknown) {
-  return value === "image/png" || value === "image/jpeg" || value === "image/webp" || value === "image/svg+xml"
+  return value === "image/png" ||
+    value === "image/jpeg" ||
+    value === "image/webp" ||
+    value === "image/svg+xml"
     ? value
     : null;
 }
@@ -397,6 +694,11 @@ function responseHeaders(traceId: string): Record<string, string> {
   return { "cache-control": "private, no-store", "x-trace-id": traceId };
 }
 
-function json(code: string, status: number, traceId: string, headers: HeadersInit) {
+function json(
+  code: string,
+  status: number,
+  traceId: string,
+  headers: HeadersInit,
+) {
   return Response.json({ code, traceId }, { status, headers });
 }

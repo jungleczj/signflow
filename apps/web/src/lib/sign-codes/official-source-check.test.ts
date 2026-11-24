@@ -26,6 +26,7 @@ describe("official source check", () => {
     }
     expect(result.outcome).toBe("PENDING_REVIEW");
     expect(result.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(result.allSourcesFetched).toBe(true);
     expect(result.nextCheckAt).toBe("2026-11-23T00:00:00.000Z");
   });
 
@@ -37,6 +38,7 @@ describe("official source check", () => {
     expect(result).toMatchObject({
       outcome: "SOURCE_UNAVAILABLE",
       sourceSha256: null,
+      allSourcesFetched: false,
     });
   });
 
@@ -49,5 +51,20 @@ describe("official source check", () => {
       ),
     ).toMatchObject({ outcome: "NO_SOURCE_FOUND", sourceUrls: [] });
     expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("marks a partial fetch as incomplete even when some bytes were hashed", async () => {
+    let attempts = 0;
+    const result = await checkKnownOfficialSources(
+      "US:CA:FONTANA:GENERAL",
+      vi.fn(async () =>
+        ++attempts === 1
+          ? html("<p>one source</p>")
+          : new Response(null, { status: 403 }),
+      ) as typeof fetch,
+    );
+    expect(result.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(result.allSourcesFetched).toBe(false);
+    expect(result.outcome).toBe("SOURCE_UNAVAILABLE");
   });
 });

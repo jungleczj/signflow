@@ -21,6 +21,7 @@ import {
   validateFabricationDraft,
   type FabricationDraft,
 } from "./proposal-fabrication-draft";
+import type { ChannelLetterBudgetResult } from "./proposal-price-calculation";
 
 export type ProposalEstimate = Readonly<{
   totalCents: number;
@@ -39,6 +40,7 @@ export type ProposalDetailsProps = Readonly<{
   heightInches: number | null;
   depthInches?: number | null;
   accuracy: string;
+  hasReferenceScale?: boolean;
   artworkUrl?: string | null;
   artworkFallbackUrl?: string | null;
   artworkAspectRatio?: number | null;
@@ -61,6 +63,7 @@ export type ProposalDetailsProps = Readonly<{
     label: string;
     widthInches: number | null;
     heightInches: number | null;
+    letterCount?: number | null;
     signType?: string;
     artworkCrop?: Readonly<{
       left: number;
@@ -80,7 +83,32 @@ export type ProposalDetailsProps = Readonly<{
   iteration?: number | null;
   localCodes?: ReactNode;
   estimate?: ProposalEstimate | null;
+  onCalculate?: () => Promise<ChannelLetterBudgetResult>;
 }>;
+
+export function deriveReferencedDimensions(
+  widthInches: number | null,
+  heightInches: number | null,
+  decodedInkRatio: number | null,
+): Readonly<{ widthInches: number | null; heightInches: number | null }> {
+  if (
+    !decodedInkRatio ||
+    !Number.isFinite(decodedInkRatio) ||
+    decodedInkRatio <= 0
+  )
+    return { widthInches, heightInches };
+  if (
+    validProposalDimension(widthInches) &&
+    !validProposalDimension(heightInches)
+  )
+    return { widthInches, heightInches: widthInches / decodedInkRatio };
+  if (
+    validProposalDimension(heightInches) &&
+    !validProposalDimension(widthInches)
+  )
+    return { widthInches: heightInches * decodedInkRatio, heightInches };
+  return { widthInches, heightInches };
+}
 
 export function ProposalDetails(props: ProposalDetailsProps) {
   return (
@@ -95,6 +123,9 @@ export function ProposalDetails(props: ProposalDetailsProps) {
 }
 
 function ProposalDetailsContent(input: ProposalDetailsProps) {
+  const [decodedRatios, setDecodedRatios] = useState<
+    Record<string, { source: string; ratio: number }>
+  >({});
   const [draft, setDraft] = useState<FabricationDraft>({
     depthInches: input.depthInches?.toString() ?? "",
     returnMaterial: input.returnMaterial ?? "",
@@ -117,8 +148,31 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     );
   }, [input.fabricationDraftKey]);
   const errors = validateFabricationDraft(draft);
+  const elements = input.elements?.map((element) => {
+    const decoded = decodedRatios[element.id];
+    return {
+      ...element,
+      ...deriveReferencedDimensions(
+        element.widthInches,
+        element.heightInches,
+        input.hasReferenceScale === true &&
+          decoded?.source === element.artworkUrl
+          ? decoded.ratio
+          : null,
+      ),
+    };
+  });
   const props: ProposalDetailsProps = {
     ...input,
+    elements,
+    widthInches:
+      input.hasReferenceScale === true && elements?.length === 1
+        ? elements[0]!.widthInches
+        : input.widthInches,
+    heightInches:
+      input.hasReferenceScale === true && elements?.length === 1
+        ? elements[0]!.heightInches
+        : input.heightInches,
     depthInches: errors.depthInches
       ? null
       : draft.depthInches.trim()
@@ -193,6 +247,18 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     artworkAspectRatio: element.artworkAspectRatio ?? props.artworkAspectRatio,
     textLabel: element.textLabel ?? null,
     artworkCrop: element.artworkCrop,
+    onArtworkAspectRatio: (ratio: number) => {
+      if (!element.artworkUrl) return;
+      setDecodedRatios((current) => {
+        const previous = current[element.id];
+        if (previous?.source === element.artworkUrl && previous.ratio === ratio)
+          return current;
+        return {
+          ...current,
+          [element.id]: { source: element.artworkUrl!, ratio },
+        };
+      });
+    },
   });
   return (
     <div className={styles.details} data-proposal-details="true">
@@ -409,7 +475,10 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
           </dl>
         </div>
       </section>
-      <PriceEstimate estimate={props.estimate} />
+      <PriceEstimate
+        estimate={props.estimate}
+        onCalculate={props.onCalculate}
+      />
       {props.localCodes}
       <section className={styles.metadata} aria-label="Details">
         <h2>Details</h2>
@@ -472,7 +541,7 @@ function validEstimate(
   estimate: ProposalEstimate | null | undefined,
 ): estimate is ProposalEstimate {
   if (!estimate) return false;
-  return [
+  const nonnegative = [
     estimate.totalCents,
     estimate.subtotalCents,
     estimate.materialsCents,
@@ -480,28 +549,45 @@ function validEstimate(
     estimate.installationCents,
     estimate.addOnsCents,
   ].every((value) => Number.isSafeInteger(value) && value >= 0);
+  return (
+    nonnegative &&
+    estimate.materialsCents +
+      estimate.laborCents +
+      estimate.installationCents +
+      estimate.addOnsCents ===
+      estimate.subtotalCents
+  );
 }
 
 function PriceEstimate({
   estimate,
-}: Readonly<{ estimate: ProposalEstimate | null | undefined }>) {
+  onCalculate,
+}: Readonly<{
+  estimate: ProposalEstimate | null | undefined;
+  onCalculate?: () => Promise<ChannelLetterBudgetResult>;
+}>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [range, setRange] = useState(false);
-  const available = validEstimate(estimate);
+  const [calculated, setCalculated] =
+    useState<ChannelLetterBudgetResult | null>(null);
+  const [calculating, setCalculating] = useState(false);
+  const [calculationError, setCalculationError] = useState("");
+  const currentEstimate = calculated?.estimate ?? estimate;
+  const available = validEstimate(currentEstimate);
   const hasRange =
     available &&
-    Number.isSafeInteger(estimate.rangeLowCents) &&
-    Number.isSafeInteger(estimate.rangeHighCents) &&
-    estimate.rangeLowCents! >= 0 &&
-    estimate.rangeHighCents! >= estimate.rangeLowCents!;
+    Number.isSafeInteger(currentEstimate.rangeLowCents) &&
+    Number.isSafeInteger(currentEstimate.rangeHighCents) &&
+    currentEstimate.rangeLowCents! >= 0 &&
+    currentEstimate.rangeHighCents! >= currentEstimate.rangeLowCents!;
   const lines = available
     ? ([
-        ["Materials", estimate.materialsCents],
-        ["Labor", estimate.laborCents],
-        ["Installation", estimate.installationCents],
-        ["Add-ons", estimate.addOnsCents],
-        ["Subtotal", estimate.subtotalCents],
+        ["Materials", currentEstimate.materialsCents],
+        ["Labor", currentEstimate.laborCents],
+        ["Installation", currentEstimate.installationCents],
+        ["Add-ons", currentEstimate.addOnsCents],
+        ["Subtotal", currentEstimate.subtotalCents],
       ] as const)
     : [];
   return (
@@ -517,7 +603,9 @@ function PriceEstimate({
           <h2>Price estimate</h2>
           <p>
             {available
-              ? "Estimate from the selected quote"
+              ? calculated
+                ? "Budgetary estimate from saved pricing"
+                : "Estimate from the selected quote"
               : "Price estimate unavailable"}
           </p>
         </div>
@@ -525,7 +613,7 @@ function PriceEstimate({
       {available ? (
         <>
           <strong className={styles.estimateTotal}>
-            {formatProposalMoney(estimate.totalCents)}
+            {formatProposalMoney(currentEstimate.totalCents)}
           </strong>
           <button
             className={styles.button}
@@ -550,7 +638,11 @@ function PriceEstimate({
             <header>
               <div>
                 <h2>Pricing details</h2>
-                <p>Breakdown from the selected quote</p>
+                <p>
+                  {calculated
+                    ? `Budgetary estimate · pricing book v${calculated.trace.pricingBookVersion}`
+                    : "Breakdown from the selected quote"}
+                </p>
               </div>
               <button
                 className={styles.close}
@@ -586,11 +678,19 @@ function PriceEstimate({
                   <dt>Estimated total</dt>
                   <dd>
                     {range && hasRange
-                      ? `${formatProposalMoney(estimate.rangeLowCents!)} – ${formatProposalMoney(estimate.rangeHighCents!)}`
-                      : formatProposalMoney(estimate.totalCents)}
+                      ? `${formatProposalMoney(currentEstimate.rangeLowCents!)} – ${formatProposalMoney(currentEstimate.rangeHighCents!)}`
+                      : formatProposalMoney(currentEstimate.totalCents)}
                   </dd>
                 </div>
               </dl>
+              {calculated ? (
+                <>
+                  {calculated.trace.assumptions.length ? (
+                    <p>{calculated.trace.assumptions.join(" ")}</p>
+                  ) : null}
+                  <p>Excludes {calculated.trace.exclusions.join(", ")}.</p>
+                </>
+              ) : null}
             </div>
           </dialog>
         </>
@@ -599,13 +699,45 @@ function PriceEstimate({
           <button
             className={styles.button}
             type="button"
-            disabled
-            title="An organization price book is required"
+            disabled={!onCalculate || calculating}
+            title={
+              !onCalculate
+                ? "An organization price book is required"
+                : undefined
+            }
+            onClick={async () => {
+              if (!onCalculate || calculating) return;
+              setCalculationError("");
+              setCalculating(true);
+              try {
+                const next = await onCalculate();
+                if (
+                  next.estimateClass !== "BUDGETARY" ||
+                  !validEstimate(next.estimate) ||
+                  !Number.isSafeInteger(next.trace.pricingBookVersion)
+                )
+                  throw new Error("Invalid calculation result");
+                setCalculated(next);
+              } catch (error) {
+                setCalculationError(
+                  error instanceof Error
+                    ? error.message
+                    : "Could not calculate estimate.",
+                );
+              } finally {
+                setCalculating(false);
+              }
+            }}
           >
-            Calculate
+            {calculating ? "Calculating…" : "Calculate"}
           </button>
           <div className={styles.priceUnavailable}>
-            <p>An organization price book and calculated quote are required.</p>
+            {calculationError ? <p role="alert">{calculationError}</p> : null}
+            <p>
+              {onCalculate
+                ? "Calculate a budgetary estimate from the saved price book and selected specifications."
+                : "An organization price book and calculated quote are required."}
+            </p>
             <Link href="/settings?tab=pricing">Open pricing settings</Link>
           </div>
         </>

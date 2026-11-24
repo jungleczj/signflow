@@ -1,0 +1,7 @@
+# Selected-photo Artwork upload fixture
+
+OBSERVED: the old upload journey never reached POST because the newer replacement preflight GET was not configured. It fell through to the isolated server's deliberately unreachable Supabase and returned MOCKUP_SERVER_UNAVAILABLE. The existing current-source six-case red run records the missing upload; the fixture server log showed generation reads for photo73 returning500.
+
+The primary workspace already contained a stronger isolated version of this same test; only that test and its fail-closed API helper were brought into the implementation branch. It now provides GET-only generation readback, deliberately holds photoB's preflight, verifies zero uploads while pending and disabled input, releases it, and checks exactly one POST, idempotency key, project/sign/photo identity, replacement mode and expected-current field. Unconfigured writes fail the test. The test uses a valid SVG fixture. No runtime change or UI change was required; the primary workspace was preserved.
+
+`E2E_BASE_URL=http://127.0.0.1:3020 ./node_modules/.bin/playwright test tests/e2e/cleanup-image-loading.spec.ts --workers=1 --grep 'selected photo ID'` → exit0, 1 passed in1.8s. Scoped ESLint/Prettier/diff exit0. No production or paid model calls. This proves the fixture browser journey, not real Storage/RLS replacement integration. Related task42 remains IN_REVIEW pending its real acceptance gates.

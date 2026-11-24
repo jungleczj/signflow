@@ -130,7 +130,11 @@ type TextBounds = Readonly<{
 }>;
 
 export function ProposalFrontView(
-  props: ProposalDetailsProps & Readonly<{ artworkCrop?: ArtworkCrop }>,
+  props: ProposalDetailsProps &
+    Readonly<{
+      artworkCrop?: ArtworkCrop;
+      onArtworkAspectRatio?: (ratio: number) => void;
+    }>,
 ) {
   const [artwork, setArtwork] = useState<ArtworkBounds | null>(null);
   const [textBounds, setTextBounds] = useState<TextBounds | null>(null);
@@ -162,6 +166,10 @@ export function ProposalFrontView(
           ratio: result.ratio,
           ink: result.ink,
         });
+        const inkRatio =
+          (result.ratio * result.ink.width) / result.ink.height;
+        if (Number.isFinite(inkRatio) && inkRatio > 0)
+          props.onArtworkAspectRatio?.(inkRatio);
       })
       .catch(() => {
         if (active) setUnavailable(url);

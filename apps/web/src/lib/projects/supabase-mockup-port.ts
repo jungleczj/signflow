@@ -88,6 +88,13 @@ export function createSupabaseMockupPort(
               contentType: input.contentType,
               widthPixels: input.widthPixels,
               heightPixels: input.heightPixels,
+              uploadMode: input.uploadMode ?? "REPLACE",
+              expectedCurrentGenerationId:
+                input.expectedCurrentGenerationId ?? null,
+              ...(input.uploadMode === "REPLACE_ASSIGNMENT" &&
+              input.replaceArtworkVersionId
+                ? { replaceArtworkVersionId: input.replaceArtworkVersionId }
+                : {}),
             },
             p_idempotency_key: input.idempotencyKey,
             p_command_hash: input.commandHash,

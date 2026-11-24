@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { expect, test, type Page, type Route } from "playwright/test";
 
+import { handleMockupGenerationRestore } from "../../apps/web/src/lib/projects/mockup-generation-lifecycle-http";
 import { addCookieHeader, baseUrl } from "./helpers";
 
 const projectId = "42";
@@ -25,6 +26,19 @@ const svg = (color: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="${color}"/></svg>`,
   );
 
+async function blockUnconfiguredApiRequests(page: Page) {
+  const requests: string[] = [];
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    requests.push(`${request.method()} ${new URL(request.url()).pathname}`);
+    await route.fulfill({
+      status: 405,
+      json: { code: "UNCONFIGURED_FIXTURE_REQUEST" },
+    });
+  });
+  return requests;
+}
+
 async function installSavedCleanupFixture(
   page: Page,
   beforeResponse: (route: Route) => Promise<void>,
@@ -36,6 +50,9 @@ async function installSavedCleanupFixture(
     }),
   includeSecondPhoto = false,
   includeArtwork = false,
+  useSignedDisplayUrls = false,
+  cleanupSessionReadDelayMs = 0,
+  readGeneratedMockups?: () => readonly Record<string, unknown>[],
 ) {
   await addCookieHeader(
     page.context(),
@@ -80,6 +97,14 @@ async function installSavedCleanupFixture(
         workspace: {
           projectId,
           organizationId: "7",
+          ...(useSignedDisplayUrls
+            ? {
+                assetDisplayUrls: {
+                  [originalHash]: `https://storage.example/storage/v1/render/image/sign/project-assets/7/${originalHash}`,
+                  [cleanedHash]: `https://storage.example/storage/v1/render/image/sign/project-assets/7/${cleanedHash}`,
+                },
+              }
+            : {}),
           signs: [
             {
               id: signId,
@@ -145,6 +170,9 @@ async function installSavedCleanupFixture(
                   : []),
               ],
               concepts: [],
+              ...(readGeneratedMockups
+                ? { generatedMockups: readGeneratedMockups() }
+                : {}),
             },
             ...(includeSecondPhoto
               ? [
@@ -197,7 +225,7 @@ async function installSavedCleanupFixture(
   );
   if (includeArtwork) {
     await page.route(
-      `**/api/projects/${projectId}/assets/${artworkHash}`,
+      new RegExp(`/api/projects/${projectId}/assets/${artworkHash}(?:\\?.*)?$`),
       (route) =>
         route.fulfill({
           status: 200,
@@ -247,7 +275,11 @@ async function installSavedCleanupFixture(
 
   await page.route(
     `**/api/projects/${projectId}/mockup/cleanup-session?**`,
-    (route) => {
+    async (route) => {
+      if (cleanupSessionReadDelayMs > 0)
+        await new Promise((resolve) =>
+          setTimeout(resolve, cleanupSessionReadDelayMs),
+        );
       const query = new URL(route.request().url()).searchParams;
       const isSecond = query.get("photoVersionId") === secondPhotoVersionId;
       const activeSignId = signId;
@@ -444,6 +476,193 @@ test("failed Before never replaces the saved After with a black surface", async 
   await expectAfterPixel(page, 0.75);
 });
 
+test("recovers expired signed Before and saved Cleanup images through their authorized proxy URLs", async ({
+  page,
+}) => {
+  test.setTimeout(30_000);
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#16a34a"),
+      }),
+    false,
+    false,
+    true,
+    1_000,
+  );
+
+  const failedSignedHashes = new Set<string>();
+  const proxyFallbackRequests = new Map<string, number>();
+  let cleanupWrites = 0;
+  await page.route(
+    (url) =>
+      url.hostname === "storage.example" &&
+      url.pathname.includes("/storage/v1/render/image/sign/"),
+    async (route) => {
+      const url = new URL(route.request().url());
+      const hash = url.pathname.split("/").at(-1) ?? "";
+      failedSignedHashes.add(hash);
+      await route.fulfill({ status: 403, body: "expired signature" });
+    },
+  );
+  await page.route(
+    (url) =>
+      url.pathname.startsWith(`/api/projects/${projectId}/assets/`) &&
+      url.searchParams.get("variant") === "display",
+    async (route) => {
+      const url = new URL(route.request().url());
+      const hash = url.pathname.split("/").at(-1) ?? "";
+      proxyFallbackRequests.set(
+        hash,
+        (proxyFallbackRequests.get(hash) ?? 0) + 1,
+      );
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg(hash === cleanedHash ? "#16a34a" : "#dc2626"),
+      });
+    },
+  );
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      /cleanup|generation/i.test(new URL(request.url()).pathname)
+    )
+      cleanupWrites += 1;
+  });
+
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const after = page.getByRole("img", { name: "After cleanup", exact: true });
+  const before = page.getByRole("img", { name: "Before cleanup", exact: true });
+  await expect(after).toBeVisible();
+  await expect(after).toHaveAttribute(
+    "src",
+    new URL(
+      `/api/projects/${projectId}/assets/${cleanedHash}?variant=display`,
+      baseUrl,
+    ).href,
+  );
+  await expect(before).toHaveAttribute(
+    "src",
+    new URL(
+      `/api/projects/${projectId}/assets/${originalHash}?variant=display`,
+      baseUrl,
+    ).href,
+  );
+  await expect(after).toHaveJSProperty("naturalWidth", 400);
+  await expect(before).toHaveJSProperty("naturalWidth", 400);
+  await expect.poll(() => failedSignedHashes.has(originalHash)).toBe(true);
+  await expect.poll(() => failedSignedHashes.has(cleanedHash)).toBe(true);
+  await expect
+    .poll(() => proxyFallbackRequests.get(originalHash) ?? 0)
+    .toBeGreaterThan(0);
+  await expect
+    .poll(() => proxyFallbackRequests.get(cleanedHash) ?? 0)
+    .toBeGreaterThan(0);
+  expect(cleanupWrites).toBe(0);
+
+  await page
+    .getByRole("button", { name: "Open enlarged photo" })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(page.getByTestId("photo-zoom-dialog")).toBeVisible();
+  const zoomAfter = page.getByRole("img", {
+    name: "After image, day view",
+  });
+  const zoomBefore = page.getByRole("img", {
+    name: "Original photo before cleanup",
+  });
+  await expect(zoomAfter).toHaveAttribute(
+    "src",
+    new URL(
+      `/api/projects/${projectId}/assets/${cleanedHash}?variant=display`,
+      baseUrl,
+    ).href,
+  );
+  await expect(zoomBefore).toHaveAttribute(
+    "src",
+    new URL(
+      `/api/projects/${projectId}/assets/${originalHash}?variant=display`,
+      baseUrl,
+    ).href,
+  );
+  await expect(zoomAfter).toHaveJSProperty("naturalWidth", 400);
+  await expect(zoomBefore).toHaveJSProperty("naturalWidth", 400);
+  expect(cleanupWrites).toBe(0);
+});
+
+test("does not retry a failed authorized proxy fallback", async ({ page }) => {
+  test.setTimeout(30_000);
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#16a34a"),
+      }),
+    false,
+    false,
+    true,
+    5_000,
+  );
+
+  let failedSignedAfterRequests = 0;
+  let proxyAfterFallbackRequests = 0;
+  let cleanupWrites = 0;
+  await page.route(
+    (url) =>
+      url.hostname === "storage.example" &&
+      url.pathname.endsWith(`/${cleanedHash}`),
+    async (route) => {
+      failedSignedAfterRequests += 1;
+      await route.fulfill({ status: 403, body: "expired signature" });
+    },
+  );
+  await page.route(
+    (url) =>
+      url.pathname.endsWith(`/assets/${cleanedHash}`) &&
+      url.searchParams.get("variant") === "display",
+    async (route) => {
+      proxyAfterFallbackRequests += 1;
+      await route.fulfill({ status: 403, body: "asset unavailable" });
+    },
+  );
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      /cleanup|generation/i.test(new URL(request.url()).pathname)
+    )
+      cleanupWrites += 1;
+  });
+
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await expect.poll(() => proxyAfterFallbackRequests).toBeGreaterThan(0);
+  await expect.poll(() => failedSignedAfterRequests).toBeGreaterThan(0);
+  const firstProxyFailureCount = proxyAfterFallbackRequests;
+  await page.waitForTimeout(250);
+  expect(proxyAfterFallbackRequests).toBe(firstProxyFailureCount);
+  expect(cleanupWrites).toBe(0);
+});
+
 test("falls back to the saved original when the display image variant fails", async ({
   page,
 }) => {
@@ -587,12 +806,12 @@ test("waits for saved Before and After fixture images to decode before switching
     page
       .getByRole("button", { name: "View Cafe pylon, photo 1" })
       .locator("img"),
-  ).toHaveAttribute("fetchpriority", "low");
+  ).toHaveAttribute("fetchpriority", "auto");
   await expect(
     page
       .getByRole("button", { name: "View Illuminated storefront, photo 2" })
       .locator("img"),
-  ).toHaveAttribute("fetchpriority", "low");
+  ).toHaveAttribute("fetchpriority", "auto");
   expect(secondAfterRequested).toBe(false);
   expect(otherSignAfterRequested).toBe(false);
 
@@ -678,9 +897,57 @@ test("waits for saved Before and After fixture images to decode before switching
   ).toContain(secondCleanedHash);
 });
 
+test("selects an artwork when dragging it so resize handles become available", async ({
+  page,
+}) => {
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    false,
+    true,
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+
+  const artwork = page.getByRole("group", { name: /Move artwork 1/ });
+  await expect(artwork).toBeVisible();
+  const box = await artwork.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2 + 24,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  );
+  await page.mouse.up();
+
+  await expect(artwork).toHaveAttribute("data-selected", "true");
+  await expect(
+    page.getByRole("button", { name: "Resize artwork 1", exact: true }),
+  ).toBeVisible();
+});
+
 test("keeps the active composition state while switching photo thumbnails", async ({
   page,
 }) => {
+  const unconfiguredRequests = await blockUnconfiguredApiRequests(page);
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    (route) => {
+      expect(route.request().method()).toBe("GET");
+      return route.fulfill({ json: { job: null } });
+    },
+  );
   await installSavedCleanupFixture(
     page,
     (route) =>
@@ -702,13 +969,14 @@ test("keeps the active composition state while switching photo thumbnails", asyn
   });
   await expect(artworkPreview).toBeVisible();
   const comparisonPhoto = page.getByRole("img", { name: "After cleanup" });
+  await expect(comparisonPhoto).toHaveJSProperty("complete", true);
   const comparisonBox = await comparisonPhoto.boundingBox();
   expect(comparisonBox).not.toBeNull();
   const previewPixel = async () => {
     const bytes = await page.screenshot({
       clip: {
-        x: (comparisonBox?.x ?? 0) + (comparisonBox?.width ?? 0) * 0.5,
-        y: (comparisonBox?.y ?? 0) + (comparisonBox?.height ?? 0) * 0.35,
+        x: (comparisonBox?.x ?? 0) + (comparisonBox?.width ?? 0) * 0.1,
+        y: (comparisonBox?.y ?? 0) + (comparisonBox?.height ?? 0) * 0.2,
         width: 1,
         height: 1,
       },
@@ -718,7 +986,11 @@ test("keeps the active composition state while switching photo thumbnails", asyn
     });
     return [...data];
   };
-  expect(await previewPixel()).toEqual([0, 0, 0]);
+  expect(await previewPixel()).toEqual([
+    afterColor.red,
+    afterColor.green,
+    afterColor.blue,
+  ]);
   const comparisonSlider = page.getByRole("slider", {
     name: "Before and after comparison",
   });
@@ -769,8 +1041,12 @@ test("keeps the active composition state while switching photo thumbnails", asyn
       ),
     )
     .toBeGreaterThan(initialLeft + 5);
+  await expect(editableArtwork).toHaveAttribute("data-selected", "true");
 
-  const resizeHandle = page.getByRole("button", { name: "Resize artwork 1" });
+  const resizeHandle = page.getByRole("button", {
+    name: "Resize artwork 1",
+    exact: true,
+  });
   await expect(resizeHandle).toBeVisible();
   const resizeBox = await resizeHandle.boundingBox();
   expect(resizeBox).not.toBeNull();
@@ -803,6 +1079,10 @@ test("keeps the active composition state while switching photo thumbnails", asyn
     exact: true,
   });
   await expect(selectedSignType).toBeVisible();
+  const nightView = page.getByRole("switch", { name: "Generate night view" });
+  await expect(nightView).toHaveAttribute("aria-checked", "true");
+  await nightView.click();
+  await expect(nightView).toHaveAttribute("aria-checked", "false");
   await page.getByRole("button", { name: "Collapse" }).click();
   await expect(selectedSignType).toBeHidden();
   await page
@@ -810,9 +1090,11 @@ test("keeps the active composition state while switching photo thumbnails", asyn
     .click();
   await expect(page.getByRole("button", { name: "Expand" })).toBeVisible();
   await page.getByRole("button", { name: "Expand" }).click();
-  await expect(selectedSignType).toBeVisible();
-
-  const nightView = page.getByRole("switch", { name: "Generate night view" });
+  await expect(selectedSignType).toHaveCount(0);
+  await expect(artworkPreview).toHaveCount(0);
+  await expect(
+    page.getByText("Add artwork or text to start building your sign"),
+  ).toBeVisible();
   await expect(nightView).toHaveAttribute("aria-checked", "true");
   await nightView.click();
   await expect(nightView).toHaveAttribute("aria-checked", "false");
@@ -822,22 +1104,30 @@ test("keeps the active composition state while switching photo thumbnails", asyn
   });
   await otherPhoto.click();
   await expect(otherPhoto).toHaveAttribute("aria-pressed", "true");
-  await expect(selectedSignType).toBeVisible();
-  await expect(nightView).toHaveAttribute("aria-checked", "false");
+  await expect(selectedSignType).toHaveCount(0);
+  await expect(artworkPreview).toHaveCount(0);
+  await expect(nightView).toHaveAttribute("aria-checked", "true");
 
   const firstPhoto = page.getByRole("button", {
     name: "View Illuminated storefront, photo 2",
   });
   await firstPhoto.click();
   await expect(firstPhoto).toHaveAttribute("aria-pressed", "true");
-  await expect(selectedSignType).toBeVisible();
+  await expect(selectedSignType).toHaveCount(0);
   await expect(nightView).toHaveAttribute("aria-checked", "false");
   await page
     .getByRole("button", { name: "View Illuminated storefront, photo 1" })
     .click();
+  await expect(selectedSignType).toBeVisible();
+  await expect(nightView).toHaveAttribute("aria-checked", "false");
   await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
   await page.reload();
+  await expect(selectedSignType).toBeVisible();
+  await expect(nightView).toHaveAttribute("aria-checked", "false");
   await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
+  expect(
+    unconfiguredRequests.filter((request) => !request.startsWith("GET ")),
+  ).toEqual([]);
 });
 
 test("shows newly uploaded 2D artwork only on the photo it belongs to", async ({
@@ -874,6 +1164,25 @@ test("shows newly uploaded 2D artwork only on the photo it belongs to", async ({
 test("includes the selected photo ID when uploading replacement artwork", async ({
   page,
 }) => {
+  const unconfiguredRequests = await blockUnconfiguredApiRequests(page);
+  const preflightPhotos: string[] = [];
+  let releasePhotoPreflight!: () => void;
+  const photoPreflight = new Promise<void>((resolve) => {
+    releasePhotoPreflight = resolve;
+  });
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    async (route) => {
+      expect(route.request().method()).toBe("GET");
+      const query = new URL(route.request().url()).searchParams;
+      expect(query.get("signId")).toBe(signId);
+      const photoId = query.get("photoVersionId") ?? "";
+      expect([photoVersionId, secondPhotoVersionId]).toContain(photoId);
+      preflightPhotos.push(photoId);
+      if (photoId === secondPhotoVersionId) await photoPreflight;
+      await route.fulfill({ json: { job: null } });
+    },
+  );
   await installSavedCleanupFixture(
     page,
     (route) =>
@@ -886,10 +1195,12 @@ test("includes the selected photo ID when uploading replacement artwork", async 
     true,
     false,
   );
-  let uploadRequestSeen = false;
+  let uploadRequestCount = 0;
   let uploadBody = "";
   await page.route("**/api/projects/project-assets", async (route) => {
-    uploadRequestSeen = true;
+    expect(route.request().method()).toBe("POST");
+    expect(route.request().headers()["idempotency-key"]).toBeTruthy();
+    uploadRequestCount += 1;
     uploadBody = route.request().postDataBuffer()?.toString("utf8") ?? "";
     await route.fulfill({
       status: 201,
@@ -906,14 +1217,30 @@ test("includes the selected photo ID when uploading replacement artwork", async 
   await page.getByLabel("Upload Artwork").setInputFiles({
     name: "replacement.svg",
     mimeType: "image/svg+xml",
-    buffer: Buffer.from('<svg viewBox="0 0 20 10"></svg>'),
+    buffer: svg("#172554"),
   });
 
-  await expect.poll(() => uploadRequestSeen).toBe(true);
+  await expect.poll(() => preflightPhotos).toContain(secondPhotoVersionId);
+  await expect(page.getByLabel("Upload Artwork")).toBeDisabled();
+  expect(uploadRequestCount).toBe(0);
+  releasePhotoPreflight();
+  await expect.poll(() => uploadRequestCount).toBe(1);
   await expect.poll(() => uploadBody).toContain("photoVersionId");
   await expect
     .poll(() => uploadBody)
     .toContain(`\r\n\r\n${secondPhotoVersionId}\r\n`);
+  const formField = (name: string) =>
+    uploadBody.match(
+      new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r\\n]*)`),
+    )?.[1] ?? null;
+  expect(formField("projectId")).toBe(projectId);
+  expect(formField("signId")).toBe(signId);
+  expect(formField("photoVersionId")).toBe(secondPhotoVersionId);
+  expect(formField("mode")).toBe("replace");
+  expect(formField("expectedCurrentGenerationId")).toBe("");
+  expect(
+    unconfiguredRequests.filter((request) => !request.startsWith("GET ")),
+  ).toEqual([]);
 });
 
 test("matches the Day/Night switch height to the Group control", async ({
@@ -1067,6 +1394,7 @@ test("restores the generated sign adjustment from the saved job after reload", a
 test("committing a changed 3D sign adjustment regenerates and replaces both previews", async ({
   page,
 }) => {
+  const unconfiguredRequests = await blockUnconfiguredApiRequests(page);
   const initialDayHash = "8".repeat(64);
   const initialNightHash = "6".repeat(64);
   const updatedDayHash = "3".repeat(64);
@@ -1078,6 +1406,18 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
     rotationDegrees: 0,
   };
   let submitted: Record<string, unknown> | null = null;
+  let generationPosts = 0;
+  const frozenSpec = {
+    signType: "Channel Letters",
+    fabrication: "Fabricate only the selected sign construction",
+    material: "Aluminum",
+    mounting: "Raceway Mount",
+    lighting: "Halo",
+    face: { enabled: false, color: { source: "ARTWORK" } },
+    return: { enabled: false, color: { source: "ARTWORK" } },
+    led: { enabled: true, color: { source: "ARTWORK" } },
+    backer: { enabled: false },
+  };
   const firstJob = {
     id: "88",
     status: "SUCCEEDED",
@@ -1085,9 +1425,13 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
     dayUrl: `/api/projects/${projectId}/assets/${initialDayHash}`,
     nightUrl: `/api/projects/${projectId}/assets/${initialNightHash}`,
     placement: initialPlacement,
+    artworkVersionId: "13",
+    spec: frozenSpec,
+    nightView: true,
     errorCode: null,
   };
   const latestJob = () => ({
+    ...firstJob,
     id: "89",
     status: "SUCCEEDED",
     cleanupVersionId,
@@ -1141,6 +1485,7 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
       const request = route.request();
       const query = new URL(request.url()).searchParams;
       if (request.method() === "POST") {
+        generationPosts += 1;
         submitted = request.postDataJSON() as Record<string, unknown>;
         return route.fulfill({
           status: 202,
@@ -1152,6 +1497,7 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
           }),
         });
       }
+      expect(request.method()).toBe("GET");
       if (query.get("jobId") === "89") {
         return route.fulfill({
           json: { job: latestJob(), traceId: "fixture" },
@@ -1165,6 +1511,14 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
   await page.goto(
     `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
   );
+  await expect(
+    page.getByRole("switch", { name: "Generate night view" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(initialNightHash),
+  );
+  await page.getByRole("button", { name: "Day", exact: true }).click();
   await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
     "src",
     new RegExp(initialDayHash),
@@ -1203,6 +1557,7 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
     cleanupVersionId,
     artworkVersionId: "13",
     nightView: true,
+    spec: frozenSpec,
   });
   const updatedPlacement = submitted?.placement as {
     centerX: number;
@@ -1227,6 +1582,14 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
     `signflow:mockup-artwork-placement:${projectId}:${photoVersionId}`,
   );
   await page.reload();
+  await expect(
+    page.getByRole("switch", { name: "Generate night view" }),
+  ).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(updatedNightHash),
+  );
+  await page.getByRole("button", { name: "Day", exact: true }).click();
   await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
     "src",
     new RegExp(updatedDayHash),
@@ -1252,6 +1615,306 @@ test("committing a changed 3D sign adjustment regenerates and replaces both prev
   expect(restoredCoordinates.width).toBeCloseTo(
     updatedPlacement.widthRatio * 100,
   );
+  expect(generationPosts).toBe(1);
+  expect(
+    unconfiguredRequests.filter((request) => !request.startsWith("GET ")),
+  ).toEqual([]);
+});
+
+test("hides the 3D remove control while preserving preview and archived restore", async ({
+  page,
+}) => {
+  const unconfiguredRequests = await blockUnconfiguredApiRequests(page);
+  const mockupHash = "7".repeat(64);
+  const savedJob = {
+    id: "88",
+    status: "SUCCEEDED",
+    cleanupVersionId,
+    dayUrl: `/api/projects/${projectId}/assets/${mockupHash}`,
+    nightUrl: null,
+    nightView: false,
+    artworkVersionId: "13",
+    errorCode: null,
+  };
+  let currentJob: typeof savedJob | null = savedJob;
+  let archivedJob: typeof savedJob | null = null;
+  const lifecycleRequests: Array<{
+    method: string;
+    body: Record<string, unknown>;
+    idempotencyKey: string | undefined;
+  }> = [];
+  let generationPosts = 0;
+
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    false,
+    true,
+    false,
+    0,
+    () =>
+      currentJob
+        ? [
+            {
+              photoVersionId,
+              activeCleanupVersionId: cleanupVersionId,
+              latestJobId: currentJob.id,
+              latestStatus: currentJob.status,
+              latestCreatedAt: "2026-11-14T00:00:00Z",
+              currentJobId: currentJob.id,
+              currentCleanupVersionId: cleanupVersionId,
+              currentAt: "2026-11-14T00:00:00Z",
+              dayAsset: {
+                contentHash: mockupHash,
+                mimeType: "image/svg+xml",
+                widthPixels: 400,
+                heightPixels: 300,
+                createdAt: "2026-11-14T00:00:00Z",
+              },
+              nightAsset: null,
+            },
+          ]
+        : [],
+  );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${mockupHash}`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#2563eb"),
+      }),
+  );
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    async (route) => {
+      const request = route.request();
+      const query = new URL(request.url()).searchParams;
+      if (request.method() === "PUT") {
+        const body = request.postDataJSON() as Record<string, unknown>;
+        lifecycleRequests.push({
+          method: request.method(),
+          body,
+          idempotencyKey: request.headers()["idempotency-key"],
+        });
+        const response = await handleMockupGenerationRestore(
+          new Request(request.url(), {
+            method: "PUT",
+            headers: request.headers(),
+            body: request.postData(),
+          }),
+          projectId,
+          {
+            verifiedActorUserId: async () => "restore-fixture-actor",
+            archiveCurrentJob: async () => {
+              throw new Error("Unexpected archive");
+            },
+            acceptReviewedJob: async () => {
+              throw new Error("Unexpected acceptance");
+            },
+            restoreArchivedJob: async (command) => {
+              expect(command).toMatchObject({
+                actorUserId: "restore-fixture-actor",
+                projectId,
+                signId,
+                photoVersionId,
+                jobId: "88",
+                expectedCurrentGenerationId: null,
+                expectedCurrentArtworkVersionIds: ["13"],
+              });
+              expect(archivedJob).not.toBeNull();
+              currentJob = archivedJob;
+              return {
+                jobId: "88",
+                artworkVersionId: "13",
+                restored: true,
+                replayed: false,
+              };
+            },
+            traceId: () => "restore-fixture",
+          },
+        );
+        return route.fulfill({
+          status: response.status,
+          contentType: "application/json",
+          body: await response.text(),
+        });
+      }
+      if (request.method() === "POST") {
+        generationPosts += 1;
+        return route.fulfill({ status: 500, body: "Unexpected generation" });
+      }
+      expect(request.method()).toBe("GET");
+      if (query.get("jobId") === "88")
+        return route.fulfill({ json: { job: archivedJob ?? savedJob } });
+      return route.fulfill({ json: { job: currentJob } });
+    },
+  );
+
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(mockupHash),
+  );
+  await expect(
+    page.getByRole("button", { name: "Remove saved mockup" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "Mockup preview mode" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Day" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Night" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Update Mockup" }),
+  ).toBeVisible();
+
+  await page.evaluate((photoKey) => {
+    localStorage.setItem(
+      `signflow:mockup-generation-archived:${photoKey}`,
+      "88",
+    );
+  }, `${projectId}:${signId}:${photoVersionId}:${cleanupVersionId}`);
+  archivedJob = savedJob;
+  currentJob = null;
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Restore removed mockup" }),
+  ).toBeVisible();
+  const restoreButton = page.getByRole("button", {
+    name: "Restore removed mockup",
+  });
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await restoreButton.click();
+  await expect(restoreButton).toBeVisible();
+  expect(lifecycleRequests).toEqual([]);
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(cleanedHash),
+  );
+  page.once("dialog", (dialog) => dialog.accept());
+  await restoreButton.click();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(mockupHash),
+  );
+
+  expect(lifecycleRequests).toEqual([
+    {
+      method: "PUT",
+      body: {
+        signId,
+        photoVersionId,
+        jobId: "88",
+        expectedCurrentGenerationId: null,
+        expectedCurrentArtworkVersionIds: ["13"],
+      },
+      idempotencyKey: expect.any(String),
+    },
+  ]);
+  await expect(restoreButton).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (photoKey) =>
+        localStorage.getItem(`signflow:mockup-generation-archived:${photoKey}`),
+      `${projectId}:${signId}:${photoVersionId}:${cleanupVersionId}`,
+    ),
+  ).toBeNull();
+  await page.reload();
+  await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+    "src",
+    new RegExp(mockupHash),
+  );
+  await expect(restoreButton).toHaveCount(0);
+  expect(lifecycleRequests).toHaveLength(1);
+  expect(generationPosts).toBe(0);
+  expect(
+    unconfiguredRequests.filter((request) => !request.startsWith("GET ")),
+  ).toEqual([]);
+});
+
+test("ordinary generation honors DAY-only preference on an existing DAY/NIGHT result", async ({
+  page,
+}) => {
+  const savedHash = "8".repeat(64);
+  let submitted: Record<string, unknown> | null = null;
+  let posts = 0;
+  await installSavedCleanupFixture(
+    page,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#dc2626"),
+      }),
+    undefined,
+    false,
+    true,
+  );
+  await page.route(
+    `**/api/projects/${projectId}/assets/${savedHash}`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: svg("#2563eb"),
+      }),
+  );
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    (route) => {
+      if (route.request().method() === "POST") {
+        posts += 1;
+        submitted = route.request().postDataJSON() as Record<string, unknown>;
+        return route.fulfill({
+          status: 409,
+          json: { code: "MOCKUP_GENERATION_CURRENT_CONFLICT" },
+        });
+      }
+      expect(route.request().method()).toBe("GET");
+      return route.fulfill({
+        json: {
+          job: {
+            id: "88",
+            status: "SUCCEEDED",
+            cleanupVersionId,
+            artworkVersionId: "13",
+            dayUrl: `/api/projects/${projectId}/assets/${savedHash}`,
+            nightUrl: `/api/projects/${projectId}/assets/${savedHash}`,
+            placement: {
+              centerX: 0.5,
+              centerY: 0.35,
+              widthRatio: 0.62,
+              rotationDegrees: 0,
+            },
+            errorCode: null,
+          },
+        },
+      });
+    },
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const after = page.getByRole("img", { name: "After cleanup", exact: true });
+  await expect(after).toHaveAttribute("src", new RegExp(savedHash));
+  const night = page.getByRole("switch", { name: "Generate night view" });
+  await expect(night).toHaveAttribute("aria-checked", "true");
+  await night.click();
+  await expect(night).toHaveAttribute("aria-checked", "false");
+  await page
+    .getByRole("button", { name: "Update Mockup", exact: true })
+    .click();
+  await expect.poll(() => submitted).toMatchObject({ nightView: false });
+  expect(posts).toBe(1);
+  await expect(after).toHaveAttribute("src", new RegExp(savedHash));
 });
 
 test("generates on the saved clean plate and restores the latest mockup after A-B-A and reload", async ({
@@ -1355,7 +2018,9 @@ test("generates on the saved clean plate and restores the latest mockup after A-
   await expect(
     page.getByRole("img", { name: "2D artwork preview" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Generate Mockup" }).click();
+  await page
+    .getByRole("button", { name: "Generate Mockup", exact: true })
+    .click();
   await expect.poll(() => submitted).not.toBeNull();
   const overlay = page.getByTestId("mockup-generation-overlay");
   await expect(overlay).toBeVisible();
@@ -1486,7 +2151,7 @@ test("generates on the saved clean plate and restores the latest mockup after A-
   await materialPicker.click();
   await page.getByRole("option", { name: "Aluminum" }).click();
   await page.getByRole("switch", { name: "Face fabrication" }).click();
-  await page.getByLabel("Face color").fill("#2456a4");
+  await page.getByLabel("Face color", { exact: true }).fill("#2456a4");
 
   await page.getByRole("button", { name: "Night", exact: true }).click();
   await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
@@ -1505,7 +2170,6 @@ test("generates on the saved clean plate and restores the latest mockup after A-
   expect(submittedCommands).toHaveLength(1);
   await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
   await expect(generatedPlacement).toHaveCount(0);
-  await page.getByRole("button", { name: "Update Mockup" }).click();
   await expect.poll(() => submittedCommands.length).toBe(2);
   expect(submittedCommands[1]).toMatchObject({
     signId,
@@ -1587,16 +2251,18 @@ test("generates on the saved clean plate and restores the latest mockup after A-
   await expect(
     page.getByRole("switch", { name: "Generate night view" }),
   ).toHaveAttribute("aria-checked", "false");
-  await page.getByRole("button", { name: "Generate Mockup" }).click();
-  await expect.poll(() => submittedCommands.length).toBe(3);
-  expect(submittedCommands[2]).toMatchObject({
-    signId: "9",
-    photoVersionId: otherSignPhotoVersionId,
-    cleanupVersionId: otherSignCleanupVersionId,
-    artworkVersionId: "13",
-    nightView: false,
-  });
-  expect(submittedCommands[2]).not.toHaveProperty("photos");
+  await expect(
+    page.getByRole("img", { name: "2D artwork preview" }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Generate Mockup", exact: true })
+    .click();
+  await expect(
+    page.getByText("Select one uploaded artwork to generate a mockup.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(submittedCommands).toHaveLength(2);
   releaseOtherSignImage();
 });
 

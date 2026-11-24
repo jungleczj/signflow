@@ -1,0 +1,65 @@
+
+Running 1 test using 1 worker
+
+(node:4101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[probe-slider] {
+  oldPhoto: { x: [33m454.40625[39m, y: [33m181.171875[39m, width: [33m691.1875[39m, height: [33m518.390625[39m },
+  currentPhoto: { x: [33m454.40625[39m, y: [33m181.171875[39m, width: [33m691.1875[39m, height: [33m518.390625[39m },
+  handle: { x: [33m438.40625[39m, y: [33m424.359375[39m, width: [33m32[39m, height: [33m32[39m },
+  startX: [33m462.40625[39m,
+  targetX: [33m800[39m,
+  value: [32m'0'[39m,
+  target: {
+    tag: [32m'INPUT'[39m,
+    label: [32m'Before and after comparison'[39m,
+    className: [32m'cleanup-controls_divider__T1Pvu'[39m
+  }
+}
+[probe-slider] {
+  oldPhoto: { x: [33m454.40625[39m, y: [33m181.171875[39m, width: [33m691.1875[39m, height: [33m518.390625[39m },
+  currentPhoto: { x: [33m454.40625[39m, y: [33m181.171875[39m, width: [33m691.1875[39m, height: [33m518.390625[39m },
+  handle: { x: [33m784[39m, y: [33m424.359375[39m, width: [33m32[39m, height: [33m32[39m },
+  startX: [33m800[39m,
+  targetX: [33m1144.59375[39m,
+  value: [32m'50'[39m,
+  target: {
+    tag: [32m'BUTTON'[39m,
+    label: [32m'Open enlarged photo'[39m,
+    className: [32m'mockup-editor_photoZoomTrigger__RNiXU'[39m
+  }
+}
+  ✘  1 tests/e2e/cleanup-image-loading.spec.ts:1749:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges (6.3s)
+
+
+  1) tests/e2e/cleanup-image-loading.spec.ts:1749:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveValue[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: getByRole('slider', { name: 'Before and after comparison' })
+    Expected string: [32m"[7m10[27m0"[39m
+    Received string: [31m"[7m5[27m0"[39m
+    Timeout: 5000ms
+
+    Call log:
+    [2m  - Expect "toHaveValue" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('slider', { name: 'Before and after comparison' })[22m
+    [2m    9 × locator resolved to <input min="0" step="5" max="100" value="50" type="range" role="slider" aria-valuemin="0" aria-valuenow="50" aria-valuemax="100" aria-orientation="horizontal" aria-valuetext="50% before cleanup" class="cleanup-controls_divider__T1Pvu" aria-label="Before and after comparison"/>[22m
+    [2m      - unexpected value "50"[22m
+
+
+      1854 |   await expect(slider).toHaveValue("50");
+      1855 |   await dragTo((photoBox?.x ?? 0) + (photoBox?.width ?? 0) - 1);
+    > 1856 |   await expect(slider).toHaveValue("100");
+           |                        ^
+      1857 |   await expect(handle).toHaveAttribute("data-edge", "end");
+      1858 |   await expect(handle).toContainText("‹");
+      1859 |   await dragTo((photoBox?.x ?? 0) + 1);
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:1856:24
+
+    Error Context: test-results/cleanup-image-loading-keep-9d3dc-parison-to-both-image-edges/error-context.md
+
+  1 failed
+    tests/e2e/cleanup-image-loading.spec.ts:1749:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges 

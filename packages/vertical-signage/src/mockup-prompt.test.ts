@@ -26,6 +26,19 @@ const placement = {
 };
 
 describe("buildMockupPrompt", () => {
+  it("uses the selected original photo and replaces only a sign in the target area", () => {
+    const prompt = buildMockupPrompt(baseSpec, placement, "DAY").text;
+
+    expect(prompt).toContain("or the original selected photo");
+    expect(prompt).toContain(
+      "replace the existing target sign when one is present",
+    );
+    expect(prompt).toContain(
+      "add the selected sign when no target sign is present",
+    );
+    expect(prompt).not.toContain("already-cleaned site photograph");
+  });
+
   it("uses selected sign attributes and colors for a day render while preserving artwork and site", () => {
     const result = buildMockupPrompt(baseSpec, placement, "DAY");
 
@@ -172,19 +185,21 @@ describe("buildMockupPrompt", () => {
         ? (prompt.split("ENVIRONMENT IDENTITY — HARD REQUIREMENT:")[1] ?? "")
         : "";
 
-      expect(preservation).toContain("CLEAN_PLATE is the authoritative scene");
+      expect(preservation).toContain(
+        "CLEAN_PLATE is the authoritative environment base",
+      );
       expect(preservation).toMatch(
-        /do not add, remove, replace, move or reshape/i,
+        /do not move or reshape any non-target object/i,
       );
       expect(preservation).toMatch(/object inventory/i);
       expect(preservation).toMatch(
         /same camera, framing, geometry, object inventory and occlusion/i,
       );
       expect(preservation).toMatch(
-        /NIGHT may change exposure, color temperature, reflections, selected sign illumination and physically plausible light falloff only/i,
+        /NIGHT must preserve the source's existing night illumination when CLEAN_PLATE is already night/i,
       );
       expect(preservation).toMatch(
-        /including windows, doors, plants, vehicles/i,
+        /including windows, doors, lamps, vehicles/i,
       );
     },
   );
@@ -207,28 +222,30 @@ describe("buildMockupPrompt", () => {
     expect(result.text).not.toContain("Backer/background panel: Acrylic");
   });
 
-  it("turns the entire site into a coherent night scene while keeping the selected light local", () => {
+  it("auto-detects source lighting and transforms only the requested day/night view", () => {
     const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
     const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
     const nightRule =
       night.split("NIGHT VIEW:")[1]?.split("PRESERVATION:")[0] ?? "";
 
-    expect(night).toMatch(/entire.*night/i);
-    expect(night).toMatch(/sky.*wall.*glass.*ground.*vegetation/i);
-    expect(night).toMatch(/ambient light.*reflection.*exposure/i);
-    expect(nightRule).toMatch(/replace.*daylight.*reflections/i);
-    expect(nightRule).toMatch(/glass.*ground/i);
-    expect(nightRule).toMatch(/ground.*dark.*night/i);
-    expect(night).toMatch(/not.*uniformly darken/i);
-    expect(night).toContain("physically affected nearby surfaces");
-    expect(night).not.toContain("Keep edits local to the sign");
-    expect(night).not.toContain(
-      "Do not globally smooth, recolor or repaint the scene",
+    expect(night).toContain("SOURCE SCENE — AUTO:");
+    expect(night).toContain("do not ask the user to choose a source mode");
+    expect(nightRule).toContain(
+      "If CLEAN_PLATE is already nighttime, preserve its night exposure",
+    );
+    expect(nightRule).toContain(
+      "If CLEAN_PLATE is daytime, convert the full scene to a credible night scene",
+    );
+    expect(nightRule).toContain(
+      "preserve their color, brightness, reflections and shadows",
     );
     expect(day).toContain(
-      "Preserve the original daylight scene exposure and colors",
+      "If CLEAN_PLATE is nighttime, convert the whole photograph to natural daytime",
     );
-    expect(day).toContain("Keep edits local to the sign");
+    expect(day).toContain(
+      "turn off every nighttime light source and its emitted glow",
+    );
+    expect(day).toContain("Keep the physical lamps, windows, fixtures");
   });
 
   it("makes night exposure fade outward from the light source without changing the sign", () => {
@@ -236,17 +253,42 @@ describe("buildMockupPrompt", () => {
     const nightRule =
       night.split("NIGHT VIEW:")[1]?.split("PRESERVATION:")[0] ?? "";
 
-    expect(nightRule).toContain("spatially varying night exposure");
     expect(nightRule).toContain(
-      "strongest at the sign-lit wall and fading smoothly outward into darker surroundings",
+      "strongest at the sign, with its local wall spill fading smoothly outward",
     );
-    expect(nightRule).toContain("do not give every corner the same exposure");
     expect(nightRule).toContain(
-      "Change only environmental exposure and light falloff; do not alter the sign geometry, selected colors, construction, position or scale",
+      "Match its apparent intensity to nearby practical lights",
+    );
+    expect(nightRule).toContain("Give its glow a smooth near-to-far falloff");
+    expect(nightRule).toContain(
+      "do not alter sign geometry, selected colors, construction, position or scale",
     );
   });
 
-  it("keeps a night sign attached to an oblique wall and targets a darker post-sunset scene", () => {
+  it.each(["Front-lit", "Halo", "Combination"] as const)(
+    "requires a plainly visible %s sign-light effect and a sign-centered near-to-far falloff",
+    (lighting) => {
+      const night = buildMockupPrompt(
+        { ...baseSpec, lighting },
+        placement,
+        "NIGHT",
+      ).text;
+      const nightRule =
+        night.split("NIGHT VIEW:")[1]?.split("PRESERVATION:")[0] ?? "";
+
+      expect(nightRule).toContain(
+        "The selected sign-light effect must be plainly visible in the final image",
+      );
+      expect(nightRule).toContain(
+        "brightest at the emitting sign, lower in the near zone, lower again in the middle zone, and merging into the darkest far zone",
+      );
+      expect(nightRule).toContain(
+        "Do not substitute a generally brighter wall or unrelated practical lights for visible sign emission",
+      );
+    },
+  );
+
+  it("keeps a night sign attached to the same oblique wall plane", () => {
     const night = buildMockupPrompt(
       baseSpec,
       { ...placement, rotationDegrees: 12 },
@@ -255,18 +297,141 @@ describe("buildMockupPrompt", () => {
     const nightRule =
       night.split("NIGHT VIEW:")[1]?.split("PRESERVATION:")[0] ?? "";
 
-    expect(nightRule).toMatch(/approximately 8 p\.m\..*after sunset/i);
-    expect(nightRule).toContain("deep navy or near-black sky");
-    expect(nightRule).toContain("ambient exposure clearly below the DAY view");
     expect(nightRule).toContain(
-      "Keep facade texture and architectural details legible",
+      "If CLEAN_PLATE is already nighttime, preserve its night exposure",
+    );
+    expect(nightRule).toContain(
+      "If CLEAN_PLATE is daytime, convert the full scene to a credible night scene",
     );
     expect(nightRule).toContain(
       "same local wall plane and vanishing directions",
     );
     expect(nightRule).toMatch(/not horizontal in image coordinates/i);
-    expect(nightRule).toContain("rear mounting interface against the wall");
-    expect(nightRule).toContain("no unexplained floating gap");
+    expect(nightRule).toContain(
+      "rear mounting interface or short halo standoffs visibly against the wall",
+    );
+    expect(nightRule).toContain("no continuous floating gap");
+  });
+
+  it("keeps a Flush Mount Halo attached and its selected face unlit", () => {
+    const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
+    const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
+    const haloRule =
+      night.split("LIGHTING CONSTRUCTION:")[1]?.split("\n")[0] ?? "";
+    const mountingRule =
+      night.split("NIGHT WALL INSTALLATION:")[1]?.split("\n")[0] ?? "";
+
+    expect(haloRule).toContain("front face stays unlit");
+    expect(haloRule).toContain("selected material color");
+    expect(haloRule).toContain("never tracing a bright neon outline");
+    expect(haloRule).toContain("contact shadows legible through the glow");
+    expect(mountingRule).toContain(
+      "short halo standoffs visibly against the wall",
+    );
+    expect(mountingRule).toContain(
+      "plausible anchor contacts and contact shadows",
+    );
+    expect(mountingRule).toContain("no continuous floating gap");
+    expect(night).toContain(
+      "project the front face forward along the wall normal",
+    );
+    expect(night).toContain(
+      "visible return connects that face back to the mounted rear",
+    );
+    expect(night).toContain("never a screen-space colored outline");
+    expect(night).toContain("Face: #1A3C5E sRGB");
+    expect(night).toContain("Return/side: #EFEFEF sRGB");
+    expect(night).toContain("LED/light color #19A8BC sRGB");
+    expect(day).not.toContain("LIGHTING CONSTRUCTION:");
+  });
+
+  it("treats placement contours as layout and material colors as scene-shaded reflectance", () => {
+    const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
+    expect(night).toContain("neutral contour");
+    expect(night).toContain("only a coordinate guide");
+    expect(night).toContain("remove every guide mark");
+    expect(night).toContain("not a fixed pixel brightness");
+    expect(night).toContain(
+      "must not look self-lit or retain daylight brightness",
+    );
+    const flat = buildMockupPrompt(
+      {
+        ...baseSpec,
+        signType: "Vinyl (Beta)",
+        lighting: "Non-illuminated",
+        return: { ...baseSpec.return, enabled: false },
+        led: { ...baseSpec.led, enabled: false },
+      },
+      placement,
+      "DAY",
+    ).text;
+    expect(flat).not.toContain("PLACEMENT GUIDE:");
+  });
+
+  it("renders Halo as one installed object and wall response for any artwork and palette", () => {
+    for (const color of ["#C13E3E", "#19A8BC"]) {
+      const text = buildMockupPrompt(
+        {
+          ...baseSpec,
+          led: { enabled: true, color: { source: "CUSTOM", srgb: color } },
+        },
+        placement,
+        "NIGHT",
+      ).text;
+      expect(text).toContain("one integrated photographic render");
+      expect(text).toContain("receiving wall's texture and reflectance");
+      expect(text).toContain("do not draw a uniform luminous ribbon");
+      expect(text).toContain("wall contact remains perceptible");
+      expect(text).toContain("not self-emissive");
+      expect(text).toContain(color);
+    }
+  });
+
+  it.each(["#FFFFFF", "#52D72D", "#202020"])(
+    "keeps a %s Halo face passive under night exposure",
+    (faceColor) => {
+      const night = buildMockupPrompt(
+        {
+          ...baseSpec,
+          face: { enabled: true, color: { source: "CUSTOM", srgb: faceColor } },
+        },
+        placement,
+        "NIGHT",
+      ).text;
+      expect(night).toContain(
+        "The brightest Halo light belongs behind the sign on the receiving wall",
+      );
+      expect(night).toContain("Do not copy the DAY face luminance into NIGHT");
+      expect(night).toContain(
+        "Even a white face remains a passive reflective surface",
+      );
+      const front = buildMockupPrompt(
+        { ...baseSpec, lighting: "Front-lit" },
+        placement,
+        "NIGHT",
+      ).text;
+      expect(front).not.toContain(
+        "Even a white face remains a passive reflective surface",
+      );
+    },
+  );
+
+  it("keeps front-lit and combination lighting distinct from Halo", () => {
+    const front = buildMockupPrompt(
+      { ...baseSpec, lighting: "Front-lit" },
+      placement,
+      "NIGHT",
+    ).text;
+    const combination = buildMockupPrompt(
+      { ...baseSpec, lighting: "Combination" },
+      placement,
+      "NIGHT",
+    ).text;
+    expect(front).toContain("illuminated front face");
+    expect(front).toContain("no rear halo");
+    expect(front).not.toContain("front face stays unlit");
+    expect(combination).toContain("illuminated front face and rear halo");
+    expect(combination).not.toContain("front face stays unlit");
   });
 
   it("locks the sign's projected position and size identically in DAY and NIGHT", () => {
@@ -302,6 +467,45 @@ describe("buildMockupPrompt", () => {
     }
   });
 
+  it("uses paired DAY geometry as the NIGHT reference and preserves non-sign scene identity", () => {
+    const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
+    const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
+
+    expect(day).toContain(
+      "If CURRENT_RENDER is the paired DAY render for a NIGHT render, use it only to lock the new sign's geometry",
+    );
+    expect(night).toContain(
+      "If a paired DAY render is supplied, use its sign-face silhouette and placement as the fixed reference",
+    );
+    expect(night).toContain(
+      "For this NIGHT request, CURRENT_RENDER is the accepted DAY output from this same generation job",
+    );
+    expect(night).toContain("relight around the existing DAY sign");
+    for (const prompt of [day, night]) {
+      expect(prompt).toContain(
+        "CLEAN_PLATE is the authoritative environment base for the original, DAY and NIGHT views",
+      );
+      expect(prompt).toContain(
+        "Preserve every non-target object's count, silhouette, image-space coordinates",
+      );
+    }
+  });
+
+  it("keeps each selected component color isolated from every other component", () => {
+    for (const renderMode of ["DAY", "NIGHT"] as const) {
+      const prompt = buildMockupPrompt(baseSpec, placement, renderMode).text;
+
+      expect(prompt).toContain(
+        "Treat each selected component color as an independent assignment",
+      );
+      expect(prompt).toContain("face color belongs only to the face");
+      expect(prompt).toContain("return color only to the return");
+      expect(prompt).toContain(
+        "Never transfer, mix, blend or interpolate a selected color across component boundaries",
+      );
+    }
+  });
+
   it.each(["Front-lit", "Halo", "Combination"] as const)(
     "keeps selected %s lighting off during the DAY render and on only at NIGHT",
     (lighting) => {
@@ -313,9 +517,11 @@ describe("buildMockupPrompt", () => {
       const nightRule =
         night.split("NIGHT VIEW:")[1]?.split("PRESERVATION:")[0] ?? "";
 
-      expect(dayRule).toContain("Keep the sign's LED system switched off");
+      expect(dayRule).toContain("Keep the new sign's LED system switched off");
       expect(dayRule).toContain("no LED emission, halo or light spill");
-      expect(dayRule).toContain("Keep the surrounding scene in daylight");
+      expect(dayRule).toContain(
+        "If CLEAN_PLATE is already daytime, preserve its daylight exposure and colors",
+      );
       expect(day).toMatch(
         /Illumination:.*selected for NIGHT only.*OFF in DAY/i,
       );

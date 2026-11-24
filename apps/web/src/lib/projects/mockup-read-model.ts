@@ -1,3 +1,5 @@
+import { currentCleanupBackground } from "./cleanup-background";
+
 export type MockupAsset = Readonly<{
   id: string;
   photoVersionId?: string | null;
@@ -10,6 +12,8 @@ export type MockupAsset = Readonly<{
   heightPixels: number | null;
   createdAt: string;
   assetUrl: string;
+  fallbackAssetUrl?: string;
+  thumbnailUrl?: string;
 }>;
 
 export type MockupMeasurement = Readonly<{
@@ -73,6 +77,7 @@ export type GeneratedMockupAsset = Readonly<{
   heightPixels: number;
   createdAt: string;
   assetUrl: string;
+  fallbackAssetUrl?: string;
 }>;
 
 export type GeneratedMockupGeneration = Readonly<{
@@ -98,9 +103,11 @@ export type MockupSign = Readonly<{
   artworks: readonly MockupAsset[];
   cleanups: readonly Readonly<{
     id: string;
+    photoVersionId?: string | null;
     status: string;
     cleanPlateHash: string | null;
     assetUrl: string | null;
+    fallbackAssetUrl?: string | null;
     createdAt: string;
     sessionOwned?: boolean;
   }>[];
@@ -130,8 +137,10 @@ export function mockupWorkspaceFromApi(value: unknown): MockupWorkspace {
     const root = object(value);
     const projectId = positiveId(root.projectId);
     const organizationId = positiveId(root.organizationId);
+    const displayAssetUrls = displayAssetUrlsFromApi(root.assetDisplayUrls);
+    const thumbnailAssetUrls = displayAssetUrlsFromApi(root.assetThumbnailUrls);
     const signs = array(root.signs).map((entry) =>
-      signFromApi(entry, projectId),
+      signFromApi(entry, projectId, displayAssetUrls, thumbnailAssetUrls),
     );
     const surveyPhotoCounts =
       root.surveyPhotoCounts === undefined
@@ -158,8 +167,54 @@ function surveyPhotoCountsFromApi(value: unknown): SurveyPhotoCounts {
   };
 }
 
-function signFromApi(value: unknown, projectId: string): MockupSign {
+function signFromApi(
+  value: unknown,
+  projectId: string,
+  displayAssetUrls: ReadonlyMap<string, string>,
+  thumbnailAssetUrls: ReadonlyMap<string, string>,
+): MockupSign {
   const sign = object(value);
+  const photos = array(sign.photos).map((asset) => {
+    const photo = assetFromApi(asset, projectId, displayAssetUrls, true);
+    const thumbnailUrl = thumbnailAssetUrls.get(photo.hash);
+    return thumbnailUrl ? { ...photo, thumbnailUrl } : photo;
+  });
+  const cleanupEntries = array(sign.cleanups).map((entry) => {
+    const cleanup = object(entry);
+    const cleanPlateHash = nullableHash(cleanup.clean_plate_hash);
+    return {
+      id: positiveId(cleanup.id),
+      ...(cleanup.photo_version_id !== undefined
+        ? {
+            photoVersionId:
+              cleanup.photo_version_id === null
+                ? null
+                : positiveId(cleanup.photo_version_id),
+          }
+        : {}),
+      status: requiredText(cleanup.status),
+      cleanPlateHash,
+      assetUrl: cleanPlateHash
+        ? (displayAssetUrls.get(cleanPlateHash) ??
+          `/api/projects/${encodeURIComponent(projectId)}/assets/${cleanPlateHash}`)
+        : null,
+      createdAt: iso(cleanup.created_at),
+      ...(cleanup.sessionOwned !== undefined
+        ? { sessionOwned: boolean(cleanup.sessionOwned) }
+        : {}),
+    };
+  });
+  const activeCleanupIds = new Set(
+    photos.flatMap((photo) => {
+      const active = currentCleanupBackground({
+        photoVersionId: photo.id,
+        cleanupSessionId: photo.cleanupSessionId,
+        activeCleanupVersionId: photo.activeCleanupVersionId,
+        cleanups: cleanupEntries,
+      });
+      return active ? [active.id] : [];
+    }),
+  );
   return {
     id: positiveId(sign.id),
     name: requiredText(sign.name),
@@ -175,32 +230,23 @@ function signFromApi(value: unknown, projectId: string): MockupSign {
               : positiveId(sign.activeCleanupVersionId),
         }
       : {}),
-    photos: array(sign.photos).map((asset) => assetFromApi(asset, projectId)),
+    photos,
     measurements: array(sign.measurements).map(measurementFromApi),
     artworks: array(sign.artworks).map((asset) =>
       assetFromApi(asset, projectId),
     ),
-    cleanups: array(sign.cleanups).map((entry) => {
-      const cleanup = object(entry);
-      const cleanPlateHash = nullableHash(cleanup.clean_plate_hash);
-      return {
-        id: positiveId(cleanup.id),
-        status: requiredText(cleanup.status),
-        cleanPlateHash,
-        assetUrl: cleanPlateHash
-          ? `/api/projects/${encodeURIComponent(projectId)}/assets/${cleanPlateHash}`
+    cleanups: cleanupEntries.map((cleanup) => ({
+      ...cleanup,
+      fallbackAssetUrl:
+        cleanup.cleanPlateHash && activeCleanupIds.has(cleanup.id)
+          ? projectAssetDisplayFallbackUrl(projectId, cleanup.cleanPlateHash)
           : null,
-        createdAt: iso(cleanup.created_at),
-        ...(cleanup.sessionOwned !== undefined
-          ? { sessionOwned: boolean(cleanup.sessionOwned) }
-          : {}),
-      };
-    }),
+    })),
     concepts: array(sign.concepts).map((concept) =>
       conceptFromApi(concept, projectId),
     ),
     generatedMockups: array(sign.generatedMockups ?? []).map((generation) =>
-      generatedMockupFromApi(generation, projectId),
+      generatedMockupFromApi(generation, projectId, displayAssetUrls),
     ),
   };
 }
@@ -208,6 +254,7 @@ function signFromApi(value: unknown, projectId: string): MockupSign {
 function generatedMockupFromApi(
   value: unknown,
   projectId: string,
+  displayAssetUrls: ReadonlyMap<string, string>,
 ): GeneratedMockupGeneration {
   const generation = object(value);
   return {
@@ -219,14 +266,19 @@ function generatedMockupFromApi(
     currentJobId: nullableId(generation.currentJobId),
     currentCleanupVersionId: nullableId(generation.currentCleanupVersionId),
     currentAt: nullableIso(generation.currentAt),
-    dayAsset: nullableGeneratedAsset(generation.dayAsset, projectId),
-    nightAsset: nullableGeneratedAsset(generation.nightAsset, projectId),
+    dayAsset: nullableGeneratedAsset(
+      generation.dayAsset, projectId, displayAssetUrls,
+    ),
+    nightAsset: nullableGeneratedAsset(
+      generation.nightAsset, projectId, displayAssetUrls,
+    ),
   };
 }
 
 function nullableGeneratedAsset(
   value: unknown,
   projectId: string,
+  displayAssetUrls: ReadonlyMap<string, string>,
 ): GeneratedMockupAsset | null {
   if (value === null) return null;
   const asset = object(value);
@@ -237,11 +289,20 @@ function nullableGeneratedAsset(
     widthPixels: positiveNumber(asset.widthPixels),
     heightPixels: positiveNumber(asset.heightPixels),
     createdAt: iso(asset.createdAt),
-    assetUrl: `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
+    assetUrl: displayAssetUrls.get(hash) ??
+      `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
+    ...(displayAssetUrls.has(hash)
+      ? { fallbackAssetUrl: projectAssetDisplayFallbackUrl(projectId, hash) }
+      : {}),
   };
 }
 
-function assetFromApi(value: unknown, projectId: string): MockupAsset {
+function assetFromApi(
+  value: unknown,
+  projectId: string,
+  displayAssetUrls: ReadonlyMap<string, string> = new Map(),
+  includeDisplayFallback = false,
+): MockupAsset {
   const asset = object(value);
   const hash = sha256(asset.content_hash);
   return {
@@ -274,8 +335,43 @@ function assetFromApi(value: unknown, projectId: string): MockupAsset {
     widthPixels: nullablePositiveNumber(asset.width_pixels),
     heightPixels: nullablePositiveNumber(asset.height_pixels),
     createdAt: iso(asset.created_at),
-    assetUrl: `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
+    assetUrl:
+      displayAssetUrls.get(hash) ??
+      `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
+    ...(includeDisplayFallback
+      ? { fallbackAssetUrl: projectAssetDisplayFallbackUrl(projectId, hash) }
+      : {}),
   };
+}
+
+function projectAssetDisplayFallbackUrl(
+  projectId: string,
+  hash: string,
+): string {
+  return `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}?variant=display`;
+}
+
+function displayAssetUrlsFromApi(value: unknown): ReadonlyMap<string, string> {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return new Map();
+  const urls = new Map<string, string>();
+  for (const [candidateHash, candidateUrl] of Object.entries(value)) {
+    if (!/^[0-9a-f]{64}$/.test(candidateHash)) continue;
+    if (typeof candidateUrl !== "string") continue;
+    try {
+      const url = new URL(candidateUrl);
+      const isSignedStorageUrl =
+        url.protocol === "https:" &&
+        !url.username &&
+        !url.password &&
+        (/\/storage\/v1\/render\/image\/sign\//.test(url.pathname) ||
+          /\/storage\/v1\/object\/sign\//.test(url.pathname));
+      if (isSignedStorageUrl) urls.set(candidateHash, candidateUrl);
+    } catch {
+      // A missing or malformed short-lived URL keeps the authorized proxy URL.
+    }
+  }
+  return urls;
 }
 
 function measurementFromApi(value: unknown): MockupMeasurement {

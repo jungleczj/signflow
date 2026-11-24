@@ -1,6 +1,6 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import {
   CleanupComparison,
   CleanupProgressOverlay,
@@ -8,6 +8,9 @@ import {
   CleanupToolbar,
   CleanupOptions,
   CleanupSelection,
+  chooseArtworkRemoveCorner,
+  isSignedStorageAssetUrl,
+  readArtworkAlphaBounds,
 } from "./cleanup-controls";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -31,6 +34,40 @@ it("shows a full-photo accessible progress layer only while cleanup is running",
     }),
   );
   expect(idle).toBe("");
+});
+
+it("moves the artwork remove control away from an occluding sticky header", () => {
+  expect(
+    chooseArtworkRemoveCorner(
+      { left: 100, top: 10, width: 220, height: 140 },
+      (x, y) => !(y < 55 && x > 260),
+    ),
+  ).toBe("bottom-right");
+});
+
+it("does not show geometry-dependent artwork controls before alpha bounds load", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CleanupComparison, {
+      beforeUrl: "/before.png",
+      afterUrl: "/after.png",
+      afterArtworks: [
+        {
+          id: "artwork-12",
+          assetUrl: "/logo.svg",
+          widthPixels: 1200,
+          heightPixels: 400,
+        },
+      ],
+      onRemoveArtwork: () => {},
+      position: 50,
+      onPositionChange: () => {},
+    }),
+  );
+
+  expect(html).not.toContain("data-visible-artwork-bounds");
+  expect(html).not.toContain('data-testid="sign-dimension-marker"');
+  expect(html).not.toContain('aria-label="Remove 2D artwork 1"');
+  expect(html).toContain('alt="2D artwork preview"');
 });
 
 it("renders a dismissible cleanup status panel for detection failures", () => {
@@ -71,6 +108,121 @@ it("renders real two-image comparison with an accessible movable divider", () =>
   expect(html).not.toContain("filter:");
 });
 
+it("loads the 2D artwork overlay as an image variant, not a download", () => {
+  const artworkHash = "a".repeat(64);
+  const html = renderToStaticMarkup(
+    React.createElement(CleanupComparison, {
+      beforeUrl: "/before.png",
+      afterUrl: "/after.png",
+      afterArtworks: [
+        {
+          id: "artwork-12",
+          assetUrl: `/api/projects/11/assets/${artworkHash}`,
+          widthPixels: 1200,
+          heightPixels: 400,
+        },
+      ],
+      position: 50,
+      onPositionChange: () => {},
+    }),
+  );
+
+  expect(html).toContain(
+    `src="/api/projects/11/assets/${artworkHash}?variant=display"`,
+  );
+  expect(html).not.toContain("download=1");
+});
+
+it("waits for visible alpha bounds before estimating sign dimensions", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CleanupComparison, {
+      beforeUrl: "/before.png",
+      afterUrl: "/after.png",
+      afterArtworks: [
+        {
+          id: "artwork-12",
+          assetUrl: "/logo.svg",
+          widthPixels: 1200,
+          heightPixels: 400,
+        },
+      ],
+      photoWidthPixels: 4000,
+      photoHeightPixels: 3000,
+      corePixelsPerInch: 8,
+      displayUnit: "IN",
+      dimensionsStorageKey: "signflow:mockup-dimensions:11:4:19",
+      position: 50,
+      onPositionChange: () => {},
+    }),
+  );
+
+  expect(html).not.toContain('data-testid="sign-dimension-marker"');
+  expect(html).not.toContain("Estimated sign dimensions");
+  expect(html).not.toContain("Overall:");
+});
+
+it("does not estimate Overall dimensions from the full artwork canvas", () => {
+  const artwork = {
+    id: "artwork-12",
+    assetUrl: "/logo.svg",
+    widthPixels: 1200,
+    heightPixels: 400,
+  };
+  for (const unit of ["IN", "FT", "CM", "M", "PX"] as const) {
+    const html = renderToStaticMarkup(
+      React.createElement(CleanupComparison, {
+        beforeUrl: "/before.png",
+        afterUrl: "/after.png",
+        afterArtworks: [artwork],
+        dimensionPlacement: { x: 0.5, y: 0.35, width: 0.3 },
+        photoWidthPixels: 4000,
+        photoHeightPixels: 3000,
+        corePixelsPerInch: 8,
+        displayUnit: unit,
+        position: 0,
+        onPositionChange: () => {},
+      }),
+    );
+    expect(html).not.toContain("data-overall-dimension-label");
+  }
+});
+
+it("does not invent physical dimensions without a current Core scale or measurable artwork", () => {
+  const withoutCore = renderToStaticMarkup(
+    React.createElement(CleanupComparison, {
+      beforeUrl: "/before.png",
+      afterUrl: "/after.png",
+      afterArtworks: [
+        {
+          id: "artwork-12",
+          assetUrl: "/logo.svg",
+          widthPixels: 1200,
+          heightPixels: 400,
+        },
+      ],
+      photoWidthPixels: 4000,
+      photoHeightPixels: 3000,
+      corePixelsPerInch: null,
+      position: 0,
+      onPositionChange: () => {},
+    }),
+  );
+  const withoutArtwork = renderToStaticMarkup(
+    React.createElement(CleanupComparison, {
+      beforeUrl: "/before.png",
+      afterUrl: "/after.png",
+      photoWidthPixels: 4000,
+      photoHeightPixels: 3000,
+      corePixelsPerInch: 8,
+      position: 0,
+      onPositionChange: () => {},
+    }),
+  );
+
+  expect(withoutCore).not.toContain('data-testid="sign-dimension-marker"');
+  expect(withoutArtwork).not.toContain('data-testid="sign-dimension-marker"');
+});
+
 it("keeps the saved after visible at position zero while eagerly loading the clipped before image", () => {
   const html = renderToStaticMarkup(
     React.createElement(CleanupComparison, {
@@ -101,6 +253,141 @@ it("raises the original image priority once the comparison reveals it", () => {
   );
   expect(html).toMatch(/alt="Before cleanup"[^>]*fetchPriority="high"/);
   expect(html).toMatch(/alt="After cleanup"[^>]*fetchPriority="high"/);
+});
+
+it("does not render a selection box or controls before alpha bounds are ready", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CleanupComparison, {
+      beforeUrl: "/before.png",
+      afterUrl: "/after.png",
+      afterArtworks: [
+        {
+          id: "artwork-12",
+          assetUrl: "/logo.svg",
+          widthPixels: 200,
+          heightPixels: 80,
+        },
+      ],
+      position: 0,
+      onPositionChange: () => {},
+      onRemoveArtwork: () => {},
+    }),
+  );
+
+  expect(html).not.toContain("data-visible-artwork-bounds");
+  expect(html).not.toContain('data-testid="sign-dimension-marker"');
+  expect(html).not.toContain('aria-label="Remove 2D artwork 1"');
+  expect(html).toContain('data-artwork-id="artwork-12"');
+  expect(html).toContain(
+    'style="left:50%;top:35%;width:62%;aspect-ratio:200 / 80;pointer-events:auto"',
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("does not invent artwork bounds when the alpha asset request fails", async () => {
+  const createElement = vi.fn(() => ({
+    width: 0,
+    height: 0,
+    getContext: vi.fn(),
+  }));
+  vi.stubGlobal("document", { createElement });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: false, status: 403 })),
+  );
+
+  await expect(
+    readArtworkAlphaBounds("/logo.png", 100, 40),
+  ).resolves.toBeNull();
+});
+
+it("does not invent artwork bounds when decoding the alpha asset fails", async () => {
+  const context = {
+    drawImage: vi.fn(),
+    getImageData: vi.fn(),
+  };
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => context,
+    }),
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, blob: async () => new Blob(["image"]) })),
+  );
+  vi.stubGlobal("window", {
+    Image: class {
+      src = "";
+      decode = vi.fn(async () => {
+        throw new Error("decode failed");
+      });
+    },
+  });
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:alpha-read");
+  const revokeObjectURL = vi
+    .spyOn(URL, "revokeObjectURL")
+    .mockImplementation(() => {});
+
+  await expect(
+    readArtworkAlphaBounds("/logo.png", 100, 40),
+  ).resolves.toBeNull();
+  expect(revokeObjectURL).toHaveBeenCalledWith("blob:alpha-read");
+});
+
+it("does not invent artwork bounds when canvas alpha pixels cannot be read", async () => {
+  vi.stubGlobal("document", {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({
+        drawImage: vi.fn(),
+        getImageData: () => {
+          throw new Error("canvas read failed");
+        },
+      }),
+    }),
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok: true, blob: async () => new Blob(["image"]) })),
+  );
+  vi.stubGlobal("window", {
+    Image: class {
+      src = "";
+      decode = vi.fn(async () => {});
+    },
+  });
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:alpha-read");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+  await expect(
+    readArtworkAlphaBounds("/logo.png", 100, 40),
+  ).resolves.toBeNull();
+});
+
+it("only treats signed private Storage URLs as eligible for proxy expiry fallback", () => {
+  expect(
+    isSignedStorageAssetUrl(
+      "https://storage.example/storage/v1/render/image/sign/project-assets/7/image",
+    ),
+  ).toBe(true);
+  expect(
+    isSignedStorageAssetUrl(
+      "https://storage.example/storage/v1/object/sign/project-assets/7/image",
+    ),
+  ).toBe(true);
+  expect(
+    isSignedStorageAssetUrl(
+      "/api/projects/41/assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?variant=display",
+    ),
+  ).toBe(false);
+  expect(isSignedStorageAssetUrl("/generated/day.png")).toBe(false);
 });
 
 it("offers bounded correction without requiring a separate save action", () => {

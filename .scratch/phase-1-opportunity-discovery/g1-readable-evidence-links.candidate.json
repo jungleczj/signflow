@@ -1,0 +1,818 @@
+{
+  "decision": "GO",
+  "failures": [],
+  "checkedAt": "2026-09-17T01:17:17.828Z",
+  "metrics": {
+    "required": 80,
+    "checked": 80,
+    "broken": 0,
+    "bySource": {
+      "austin.sign_banner_permits": 20,
+      "austin.construction_permits.commercial": 20,
+      "austin.certificates_of_occupancy": 20,
+      "texas.sales_tax_locations.austin": 20
+    }
+  },
+  "checks": [
+    {
+      "opportunityId": "public-site:22470fedbfd05710bc225fa",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13673760",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13673760",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13673760",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:3d977c7a5b98696d545d6cd",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674791",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674791",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674791",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:c2f76faf28fc4b6334aa460",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674855",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674855",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674855",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:e7f2c5f8e1590eb41d7cc0d",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674858",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674858",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674858",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:3593dce7ede9d4b2492138a",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674870",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674870",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674870",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:fe783374225a74f5e5b9575",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675092",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675092",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675092",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:de50d4fa0644adf95a444f2",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675121",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675121",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675121",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:1b9524ac4fa3322c2554557",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675354",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675354",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675354",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:f36b7e7fe49c6289170c117",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675454",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675454",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675454",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:514e7d59e85f052be365df3",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675621",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675621",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675621",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:90985469dfc6218f3df94b5",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675635",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675635",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675635",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:969918e0197bda3770db9d5",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675678",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675678",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675678",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:b656d3ebfd0570fe9680882",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675782",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675782",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675782",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a7aae4dcb0328395f12e5b0",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675805",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675805",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675805",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:876993eb5ceeab7e04eaf45",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675813",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675813",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675813",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:b4b795e6c24b2961d43cdc3",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676129",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676129",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676129",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:cc9355e106d688ed9751d79",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676478",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676478",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676478",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:27a64764324a735ecc16c53",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676550",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676550",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676550",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:73d33e79e3cd4257cef77a9",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676561",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676561",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676561",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:16642db8761f951020b464f",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676565",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676565",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676565",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:7dbc24fa517c91b73db9797",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "11332750",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=11332750",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=11332750",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a428d64c1391e1c1969898c",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12144296",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12144296",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12144296",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:67f414c6ee63cd9ffcfd9a6",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12394486",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12394486",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12394486",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:906b2c37f95102239e6ffed",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12416559",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12416559",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12416559",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:47cc735838c8b3da5649c51",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534985",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534985",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534985",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:d1a082d10866b9c8c49e90f",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534986",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534986",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534986",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:4dce1a5a9051cba557635c1",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534988",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534988",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534988",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:f92028b4abcedf9a35fcbd7",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534991",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534991",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534991",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:c24cb7499ba1f3efacb3410",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771978",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771978",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771978",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a54870647e487ef9d19a6b6",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771983",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771983",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771983",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:eb498ca978d5e196077c5c1",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771987",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771987",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771987",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:99aba8fd4191bdb43d4175c",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771990",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771990",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771990",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:d973dd7d34e3d0865c47ee3",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12772078",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12772078",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12772078",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:eb383d3fcf0903ef64b715e",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12940844",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12940844",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12940844",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:c50a9a311ddd0e0d863690a",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995000",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995000",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995000",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:c99d9b724b4b89fe524a46b",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995064",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995064",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995064",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:2e72684d5d5c27f914a6cce",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995065",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995065",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995065",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:3cea5ccac4ab360ae1f8cd8",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995066",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995066",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995066",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a28f745ca4f3ad60c4d797e",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995067",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995067",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995067",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:d5beb5a9823f210c57b02eb",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995068",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995068",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995068",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a93870caf237df18a122db6",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13272720",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13272720",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13272720",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:2eb9977f870c8ec85855f9c",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13656116",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13656116",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13656116",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:b57525a01103970c43b7665",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13657659",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13657659",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13657659",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:191bf94f69339d04435daac",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13663405",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13663405",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13663405",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:ad3360b854f37a8814f48fc",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13669679",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13669679",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13669679",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:73e4d1b7e12d8e99b19c6c8",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671155",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671155",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671155",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:29ba8e89d7cd13359b18cef",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671710",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671710",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671710",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:d5c46b12367c5cda49fe100",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671886",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671886",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671886",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:4b997bc73e2444793318206",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671887",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671887",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671887",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a48582cfc5333cef4b2cd4f",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671888",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671888",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671888",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:75102a13fd56c8361f94cbc",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671889",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671889",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671889",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:ae6eec4e08a1ce3e384e637",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671890",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671890",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671890",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:54482612a474ea657f7e914",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671891",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671891",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671891",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:966c8270f858de94ec85d91",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671892",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671892",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671892",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:98a3ebc9a84c254ccfb85cf",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671893",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671893",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671893",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:3ba2745cb72be354fe74f68",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671894",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671894",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671894",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:ef752ed72673b80f40eb018",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671895",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671895",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671895",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:d828ee0f7772840d6c0ba93",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671896",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671896",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671896",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:b236cf5fff3b1f03fd7b90c",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671897",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671897",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671897",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:8ed2f644d311de4a5b12fa4",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671898",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671898",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671898",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:84d58f434c6d5e6952a06ca",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "11328529109:29",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11328529109%3A29",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11328529109%3A29",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:4fbe51717e446a46272ef93",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "11418792005:4",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11418792005%3A4",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11418792005%3A4",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:8dbc0f8285d7644b91bed71",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "11418859135:2",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11418859135%3A2",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11418859135%3A2",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:a0d9f2ba789aa3125ed6076",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12005943332:360",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12005943332%3A360",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12005943332%3A360",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:9ed68145f74b7a907fe836e",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12008489523:13",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12008489523%3A13",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12008489523%3A13",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:b265dc55e6483ebcc0bfdc1",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12015577567:2",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12015577567%3A2",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12015577567%3A2",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:27c6845f030202626c3ff51",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12030354034:58",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12030354034%3A58",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12030354034%3A58",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:94aa7ac9438a15637a38e4c",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12036718745:1",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12036718745%3A1",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12036718745%3A1",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:630ab17f9cb2922558bda5f",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12042180526:137",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12042180526%3A137",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12042180526%3A137",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:6fad5c3f062e3b6dc22b223",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12042180526:139",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12042180526%3A139",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12042180526%3A139",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:fcf335ebce4e7953e2ab9c0",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12046337825:193",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12046337825%3A193",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12046337825%3A193",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:ba472937f87ee2458e3260c",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12046337825:195",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12046337825%3A195",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12046337825%3A195",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:5d6432235da945a617875fd",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12047667790:11",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12047667790%3A11",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12047667790%3A11",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:4f8f3cbd8ba0df73f1c4c11",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12083213087:20",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12083213087%3A20",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12083213087%3A20",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:4283e4c77788f65dbdfaa37",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12238078740:91",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12238078740%3A91",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12238078740%3A91",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:56615f20aadd88b5070bd7a",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12330055752:13",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330055752%3A13",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330055752%3A13",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:4f8f3cbd8ba0df73f1c4c11",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12330354171:10",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330354171%3A10",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330354171%3A10",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:953910068411108c845051e",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12330354171:9",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330354171%3A9",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330354171%3A9",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:3817b2b7174f69619e89001",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12370923778:2",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12370923778%3A2",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12370923778%3A2",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "opportunityId": "public-site:e27bce00e5fc4fa772e5350",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12601609659:3",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12601609659%3A3",
+      "ok": true,
+      "status": 200,
+      "finalUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12601609659%3A3",
+      "contentType": "text/html; charset=utf-8"
+    }
+  ]
+}

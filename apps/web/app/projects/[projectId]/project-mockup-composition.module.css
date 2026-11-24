@@ -617,6 +617,54 @@
   padding: 8px 0 12px;
 }
 
+.reviewCandidateLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 0;
+}
+
+.reviewCandidateActions {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.acceptReviewButton {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.acceptReviewButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.acceptReviewButton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.reviewCandidateLinks a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.reviewCandidateLinks a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .generateButton {
   min-height: 46px;
   padding: 0 28px;
@@ -638,6 +686,24 @@
 .generateButton:disabled {
   cursor: not-allowed;
   opacity: 0.56;
+}
+
+.restoreMockupButton {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.restoreMockupButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .srOnly {

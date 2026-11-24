@@ -1,0 +1,16 @@
+# SignFlow image quota fallback
+
+OUR DESIGN — user request: keep the current SignFlow image primary; on quota exhaustion, automatically try other eligible image models. GoMotion and TTS are outside this task.
+
+- Primary remains first. Only an explicit HTTP 429 advances to the next distinct model, once per model. Transport failures, timeouts, invalid output and other HTTP statuses stop without another potentially paid submission.
+- Up to three ordered fallback profiles come from Model Registry. Only GOOGLE / SIGN_MOCKUP / APPROVED rows with a real evaluation timestamp and a known unit cost within the registry budget may be used. Candidate rows start PENDING_EVALUATION with unknown cost; no fabricated approvals or prices.
+- The complete chain shares the existing provider stage timeout and worker deadline. DAY scene/sign stages share known successful cost estimates; NIGHT has its own result budget. A fallback must fit the remaining registry reserve; a prior success of unknown cost blocks automatic fallback for that mode. Existing primary candidate authorization is unchanged; this is not a claim that actual billing or total accepted-result cost is fully known. A model rate-limited earlier in the same job is skipped in later DAY, NIGHT or scene requests. The next job still starts with the unchanged primary.
+- All existing source, tenant, lease, card-parent, protected-pixel and QA checks remain. Only accepted results can move the current-image pointer; exhausted chains go to manual review and retain the saved image.
+- Store per-mode actual model, safe attempt outcome, token usage, registry cost estimate and elapsed time in result metadata; failures also emit safe trace-scoped logs. Estimates are not provider billing facts.
+- Verification: primary succeeds without fallback; two 429s then success; no duplicate model; pending/over-budget excluded; all 429s terminate; other errors never advance; shared timeout; DAY quota state reused by NIGHT; result audit survives completion. SQL contracts verify registry gating and preservation of claim guards. Static SQL checks are not database integration.
+
+OBSERVED — the user's AI Studio project `gen-lang-client-0531081071` displayed zero RPM/TPM/RPD quotas for the image models inspected. There is currently no eligible Google image quota to restore generation with. The cloud migration-history table is absent following manual SQL Editor deployment. No cloud migration or model evaluation is authorized by this document; the existing reviewed-forward-migration and real-evaluation gates still apply.
+
+Official candidate capability sources checked 2026-11-15: [Flash Image](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-image), [Flash Lite Image](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image), [Pro Image](https://aistudio.google.com/docs/models/gemini-3-pro-image). Their availability in documentation does not prove project quota or SignFlow quality.
+
+Parallel preflight: root owns provider/worker/SQL/tests/ledger; `signflow_fallback_audit` performs independent read-only review. No shared cloud or paid calls. Merge gate is local tests plus diff review, with cloud/evaluation limitations retained explicitly.

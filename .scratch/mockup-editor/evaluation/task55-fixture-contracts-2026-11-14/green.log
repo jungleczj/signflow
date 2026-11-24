@@ -1,0 +1,44 @@
+
+Running 4 tests using 1 worker
+
+(node:46879) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46879) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/cleanup-image-loading.spec.ts:940:5 › keeps the active composition state while switching photo thumbnails (3.7s)
+  ✘  2 tests/e2e/cleanup-image-loading.spec.ts:1164:5 › includes the selected photo ID when uploading replacement artwork (766ms)
+(node:46921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46921) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/e2e/cleanup-image-loading.spec.ts:1394:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (1.8s)
+mockup.generation.lifecycle {
+  traceId: [32m'restore-fixture'[39m,
+  jobId: [32m'88'[39m,
+  operation: [32m'RESTORE'[39m,
+  status: [32m'ok'[39m,
+  durationMs: [33m2[39m
+}
+  ✓  4 tests/e2e/cleanup-image-loading.spec.ts:1617:5 › hides the 3D remove control while preserving preview and archived restore (2.3s)
+
+
+  1) tests/e2e/cleanup-image-loading.spec.ts:1164:5 › includes the selected photo ID when uploading replacement artwork 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeNull[2m()[22m
+
+    Received: [31m""[39m
+
+      1238 |   expect(formField("photoVersionId")).toBe(secondPhotoVersionId);
+      1239 |   expect(formField("mode")).toBe("replace");
+    > 1240 |   expect(formField("expectedCurrentGenerationId")).toBeNull();
+           |                                                    ^
+      1241 |   expect(
+      1242 |     unconfiguredRequests.filter((request) => !request.startsWith("GET ")),
+      1243 |   ).toEqual([]);
+        at /Users/chenzhijiang/Documents/ChatGPT/totti/tests/e2e/cleanup-image-loading.spec.ts:1240:52
+
+    Error Context: .scratch/mockup-editor/evaluation/task55-fixture-contracts-2026-11-14/green-artifacts/cleanup-image-loading-incl-54cc8-loading-replacement-artwork/error-context.md
+
+  1 failed
+    tests/e2e/cleanup-image-loading.spec.ts:1164:5 › includes the selected photo ID when uploading replacement artwork 
+  3 passed (9.5s)

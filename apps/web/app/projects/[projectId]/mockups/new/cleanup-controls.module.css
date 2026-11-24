@@ -239,6 +239,134 @@
   inset: 0;
   pointer-events: none;
 }
+.dimensionReadoutLayer {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+}
+.dimensionMarker {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: min(86vw, 360px);
+  justify-content: center;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.dimensionMarkerBelow {
+  top: calc(100% + 7px);
+  bottom: auto;
+}
+.dimensionBadge {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 1px solid rgb(255 255 255 / 72%);
+  border-radius: 999px;
+  background: #0ea5e9;
+  color: #fff;
+  box-shadow: 0 2px 7px rgb(15 23 42 / 24%);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  margin: 0;
+  pointer-events: auto;
+}
+.dimensionBadge:focus-visible,
+.dimensionInlineInput:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+.dimensionInlineInput {
+  box-sizing: border-box;
+  width: 5.5em;
+  min-width: 0;
+  min-height: 18px;
+  padding: 1px 4px;
+  border: 1px solid rgb(255 255 255 / 46%);
+  border-radius: 5px;
+  background: rgb(2 132 199 / 34%);
+  color: #fff;
+  font: inherit;
+  text-align: center;
+}
+.dimensionInlineInput::-webkit-inner-spin-button,
+.dimensionInlineInput::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+.dimensionInlineUnit {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dimensionInlineArea {
+  flex: 0 0 auto;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dimensionInlineError {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  width: max-content;
+  max-width: min(80vw, 260px);
+  padding: 3px 6px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #fff;
+  color: #b42318;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 18%);
+  font-size: 10px;
+  text-align: center;
+}
+.overallDimensionLabel {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  transform: translate(
+    calc(-50% + var(--overall-label-offset-x, 0px)),
+    var(--overall-label-offset-y, 0px)
+  );
+  border: 1px solid rgb(148 163 184 / 45%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 18%);
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+.overallDimensionLabelTop {
+  top: 14px;
+  bottom: auto;
+}
+.overallDimensionLabel[data-collision-position="adjusted"] {
+  z-index: 7;
+}
+.overallDimensionLabel[data-collision-position="compact"] {
+  padding: 2px 6px;
+  font-size: 9px;
+  line-height: 1.1;
+}
 .editableAfterArtwork {
   position: absolute;
   box-sizing: border-box;
@@ -246,20 +374,38 @@
   border: 1px solid transparent;
   cursor: move;
   touch-action: none;
-  pointer-events: auto;
+  pointer-events: none;
 }
-.editableAfterArtwork:focus-visible,
-.editableAfterArtwork:focus-within {
-  border-color: #0ea5e9;
+.editableAfterArtwork[data-selected="true"] {
   outline: none;
 }
+.artworkVisibleBounds {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  cursor: move;
+  touch-action: none;
+  pointer-events: auto;
+}
+.editableAfterArtwork[data-selected="true"] .artworkVisibleBounds {
+  border-color: #0ea5e9;
+}
 .generatedSignPlacement {
+  border-color: transparent;
+  background: transparent;
+}
+.generatedSignPlacement .artworkVisibleBounds {
   border: 1px dashed rgb(14 165 233 / 88%);
   background: rgb(14 165 233 / 4%);
 }
-.generatedSignPlacement:focus-visible,
-.generatedSignPlacement:focus-within {
+.generatedSignPlacement:focus-visible .artworkVisibleBounds,
+.generatedSignPlacement[data-selected="true"] .artworkVisibleBounds {
   border-style: solid;
+}
+.generatedSignPlacement:focus-within .artworkVisibleBounds {
+  border-color: #0ea5e9;
+  border-style: solid;
+  outline: none;
 }
 .editableAfterArtwork img {
   display: block;
@@ -269,24 +415,134 @@
   user-select: none;
   pointer-events: none;
 }
+.artworkRemoveButton {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 50%;
+  background: #111827;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 35%);
+  transition: opacity 120ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artworkRemoveButton {
+    transition-duration: 0.01ms;
+  }
+}
+.artworkRemoveButton[data-remove-corner="bottom-right"] {
+  top: auto;
+  right: 4px;
+  bottom: 4px;
+  left: auto;
+}
+.artworkRemoveButton[data-remove-corner="top-left"] {
+  top: 4px;
+  right: auto;
+  bottom: auto;
+  left: 4px;
+}
+.artworkRemoveButton[data-remove-corner="bottom-left"] {
+  top: auto;
+  right: auto;
+  bottom: 4px;
+  left: 4px;
+}
 .artworkResizeHandle {
   position: absolute;
-  right: -9px;
-  bottom: -9px;
-  width: 18px;
-  height: 18px;
+  z-index: 3;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
   padding: 0;
-  border: 2px solid #fff;
-  border-radius: 4px;
-  background: #0284c7;
-  box-shadow: 0 1px 4px rgb(15 23 42 / 35%);
+  border: 2px solid #0ea5e9;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
   cursor: nwse-resize;
   touch-action: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-.editableAfterArtwork:focus-within .artworkResizeHandle {
+.artworkResizeHandle[data-resize-handle="top-left"] {
+  top: -6px;
+  right: auto;
+  bottom: auto;
+  left: -6px;
+  cursor: nwse-resize;
+}
+.artworkResizeHandle[data-resize-handle="top"] {
+  top: -6px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+.artworkResizeHandle[data-resize-handle="top-right"] {
+  top: -6px;
+  right: -6px;
+  bottom: auto;
+  left: auto;
+  cursor: nesw-resize;
+}
+.artworkResizeHandle[data-resize-handle="right"] {
+  top: 50%;
+  right: -6px;
+  bottom: auto;
+  left: auto;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+.artworkResizeHandle[data-resize-handle="bottom"] {
+  top: auto;
+  right: auto;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}
+.artworkResizeHandle[data-resize-handle="bottom-left"] {
+  top: auto;
+  right: auto;
+  bottom: -6px;
+  left: -6px;
+  cursor: nesw-resize;
+}
+.artworkResizeHandle[data-resize-handle="left"] {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: -6px;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+.generatedSignPlacement .artworkResizeHandle {
+  right: -9px;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: #0284c7;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 35%);
+}
+.editableAfterArtwork[data-selected="true"] .artworkResizeHandle {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.generatedSignPlacement:focus-within .artworkResizeHandle {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -429,6 +685,9 @@
   z-index: 12;
   top: 50%;
   transform: translateY(-50%);
+}
+:global([data-dimension-collision="relocated"]) .externalComparisonLabel {
+  top: 35%;
 }
 @media (max-width: 480px) {
   .beforeLabel.externalComparisonLabel {

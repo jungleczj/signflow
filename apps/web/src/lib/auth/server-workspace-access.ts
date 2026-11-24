@@ -15,30 +15,52 @@ export type ServerWorkspaceSession = Readonly<{
   account: AccountIdentity | null;
 }>;
 
-export async function readServerWorkspaceSession(): Promise<ServerWorkspaceSession> {
+type ServerWorkspaceSessionContext = Readonly<{
+  session: ServerWorkspaceSession;
+  identity: Readonly<{
+    supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>;
+    actorUserId: string;
+  }> | null;
+}>;
+
+export async function readServerWorkspaceSessionContext(): Promise<ServerWorkspaceSessionContext> {
   const cookieStore = await cookies();
   const access = await resolveWorkspaceAccess({
     async hasSessionCredential() {
-      return cookieStore.getAll().some(({ name, value }) =>
-        /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/i.test(name) && value.length > 0
-      );
+      return cookieStore
+        .getAll()
+        .some(
+          ({ name, value }) =>
+            /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/i.test(name) &&
+            value.length > 0,
+        );
     },
   });
-  if (access === "PUBLIC") return { access, account: null };
+  const fallback = { session: { access, account: null }, identity: null };
+  if (access === "PUBLIC") return fallback;
 
   try {
     const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.auth.getClaims();
-    if (error) return { access, account: null };
+    if (error) return fallback;
+    const actorUserId = data?.claims?.sub;
     return {
-      access,
-      account: accountIdentityFromClaims(
-        data?.claims as Readonly<Record<string, unknown>> | undefined,
-      ),
+      session: {
+        access,
+        account: accountIdentityFromClaims(
+          data?.claims as Readonly<Record<string, unknown>> | undefined,
+        ),
+      },
+      identity:
+        typeof actorUserId === "string" ? { supabase, actorUserId } : null,
     };
   } catch {
-    return { access, account: null };
+    return fallback;
   }
+}
+
+export async function readServerWorkspaceSession(): Promise<ServerWorkspaceSession> {
+  return (await readServerWorkspaceSessionContext()).session;
 }
 
 export async function readServerWorkspaceAccess(): Promise<WorkspaceAccess> {

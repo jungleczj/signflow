@@ -672,6 +672,7 @@ function MockupAssets({
   const artwork = artworks[0] ?? null;
   const cleanup = photo
     ? currentCleanupBackground({
+        photoVersionId: photo.id,
         cleanupSessionId:
           photo.cleanupSessionId !== undefined
             ? photo.cleanupSessionId

@@ -39,18 +39,22 @@ export function proposalDetailsForMockup(
     placement?: MockupPromptPlacement | null,
     ratio: number | null = aspect,
   ) {
-    const widthPixels =
+    const placedWidthPixels =
       placement && positive(photo.widthPixels) && positive(placement.widthRatio)
         ? photo.widthPixels * placement.widthRatio
         : null;
-    const heightPixels =
+    const placedHeightPixels =
       placement &&
       positive(photo.heightPixels) &&
       positive(placement.heightRatio)
         ? photo.heightPixels * placement.heightRatio
-        : widthPixels && ratio
-          ? widthPixels / ratio
-          : null;
+        : null;
+    const widthPixels =
+      placedWidthPixels ??
+      (placedHeightPixels && ratio ? placedHeightPixels * ratio : null);
+    const heightPixels =
+      placedHeightPixels ??
+      (placedWidthPixels && ratio ? placedWidthPixels / ratio : null);
     return {
       widthInches: widthPixels && ppi ? widthPixels / ppi : null,
       heightInches: heightPixels && ppi ? heightPixels / ppi : null,
@@ -134,6 +138,9 @@ export function proposalDetailsForMockup(
         id: `text:${line.id}`,
         label: `Line ${index + 1}: ${line.text}`,
         signType: line.signType,
+        letterCount: Array.from(line.text).filter((character) =>
+          /\S/u.test(character),
+        ).length,
         artworkCrop: sourceCrop,
         artworkUrl: sourceCrop ? assetUrl(source) : null,
         artworkFallbackUrl: sourceCrop ? (source?.assetUrl ?? null) : null,
@@ -141,13 +148,32 @@ export function proposalDetailsForMockup(
         ...dimensions(line.placement, frozenAspect(bounds, pixels)),
       };
     }),
-    ...(spec?.composition?.artworkElements ?? []).map((element, index) => ({
-      id: `artwork:${element.artworkVersionId}`,
-      label: `Artwork ${index + 1}`,
-      signType: element.spec.signType,
-      artworkCrop: crop(element.bounds),
-      ...dimensions(element.placement, frozenAspect(element.bounds)),
-    })),
+    ...(spec?.composition?.artworkElements ?? []).map((element, index) => {
+      const source =
+        input.artworks?.find(
+          (asset) =>
+            asset.id === element.artworkVersionId &&
+            asset.photoVersionId === photo.id,
+        ) ?? null;
+      const sourceAspect =
+        source && positive(source.widthPixels) && positive(source.heightPixels)
+          ? source.widthPixels / source.heightPixels
+          : null;
+      return {
+        id: `artwork:${element.artworkVersionId}`,
+        label: `Artwork ${index + 1}`,
+        signType: element.spec.signType,
+        artworkUrl: assetUrl(source),
+        artworkFallbackUrl: source?.assetUrl ?? null,
+        // Composition bounds locate this asset in the combined scene; they
+        // are not a crop rectangle within the standalone artwork asset.
+        artworkCrop: undefined,
+        ...dimensions(
+          element.placement,
+          frozenAspect(element.bounds) ?? sourceAspect,
+        ),
+      };
+    }),
   ];
   if (
     textLines.length &&
@@ -184,6 +210,7 @@ export function proposalDetailsForMockup(
     signType: spec?.signType ?? "Sign type not specified",
     ...dimensions(job?.placement),
     accuracy: measurement?.accuracy ?? "VISUAL_ONLY",
+    hasReferenceScale: Boolean(ppi),
     artworkUrl: assetUrl(artwork),
     artworkFallbackUrl: artwork?.assetUrl ?? null,
     artworkAspectRatio: aspect,

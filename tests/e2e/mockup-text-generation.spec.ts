@@ -55,7 +55,11 @@ async function generationFixture(
   const uploads: Parameters<ProjectAssetHttpDependencies["recordAsset"]>[0][] =
     [];
   const commands: MockupGenerationCommand[] = [];
+  const startAttempts: MockupGenerationCommand[] = [];
+  let cardSchemaAvailable = true;
   const jobs = new Map<string, MockupGenerationStatus>();
+  const cardResultHash = (id: string) => hash(`fixture-card-result:${id}`);
+  let nextJobId = saved ? 45 : 20;
   let current: MockupGenerationStatus | null = saved
     ? {
         id: "44",
@@ -68,9 +72,12 @@ async function generationFixture(
       }
     : null;
   if (current) jobs.set(current.id, current);
+  let latest = current;
+  const savedTextAssets = new Map<string, string>();
   let holdPreparation: (() => Promise<void>) | null = null;
   let failNextStart = false;
-  let completionStatus: "SUCCEEDED" | "MANUAL_REVIEW" = "SUCCEEDED";
+  let completionStatus: "SUCCEEDED" | "MANUAL_REVIEW" | "FAILED" = "SUCCEEDED";
+  let reviewErrorCode = "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED";
   const workspace = () => ({
     projectId: "42",
     organizationId: "7",
@@ -92,28 +99,26 @@ async function generationFixture(
         measurements: [],
         cleanups: [],
         concepts: [],
-        generatedMockups: current
+        generatedMockups: latest
           ? [
               {
                 photoVersionId: "72",
                 activeCleanupVersionId: null,
-                latestJobId: current.id,
-                latestStatus: current.status,
+                latestJobId: latest.id,
+                latestStatus: latest.status,
                 latestCreatedAt: "2026-11-13T00:00:00Z",
-                currentJobId:
-                  current.status === "SUCCEEDED" ? current.id : null,
+                currentJobId: current?.id ?? null,
                 currentCleanupVersionId: null,
                 currentAt: "2026-11-13T00:00:00Z",
-                dayAsset:
-                  current.status === "SUCCEEDED"
-                    ? {
-                        contentHash: "d".repeat(64),
-                        mimeType: "image/png",
-                        widthPixels: 400,
-                        heightPixels: 300,
-                        createdAt: "2026-11-13T00:00:00Z",
-                      }
-                    : null,
+                dayAsset: current?.dayUrl
+                  ? {
+                      contentHash: current.dayUrl.split("/").at(-1)!,
+                      mimeType: "image/png",
+                      widthPixels: 400,
+                      heightPixels: 300,
+                      createdAt: "2026-11-13T00:00:00Z",
+                    }
+                  : null,
                 nightAsset: null,
               },
             ]
@@ -198,7 +203,9 @@ async function generationFixture(
             },
             recordAsset: async (input) => {
               uploads.push(input);
-              expect(input.uploadMode).toBe("APPEND");
+              expect(input.uploadMode).toBe(
+                current ? "KEEP_CURRENT_APPEND" : "APPEND",
+              );
               expect(input.expectedCurrentGenerationId).toBe(
                 current?.id ?? null,
               );
@@ -211,7 +218,6 @@ async function generationFixture(
                 height_pixels: input.heightPixels!,
                 created_at: "2026-11-13T00:00:00Z",
               });
-              current = null;
               return { assetVersionId: "95", replayed: false };
             },
           },
@@ -265,24 +271,64 @@ async function generationFixture(
                 preparation,
               ),
             startJob: async (input) => {
+              startAttempts.push(input.command);
+              if (!cardSchemaAvailable && input.command.cardUpdate)
+                throw new Error("MOCKUP_SCHEMA_NOT_DEPLOYED");
+              const card = input.command.cardUpdate;
+              if (card && card.expectedCurrentJobId !== (current?.id ?? null))
+                throw new Error("MOCKUP_GENERATION_CURRENT_CONFLICT");
+              if (card?.kind === "text")
+                expect(card.id).toBe(
+                  input.command.spec.composition?.textLines[0]?.id,
+                );
+              if (card?.kind === "artwork")
+                expect(card.id).toBe(input.command.artworkVersionId);
               commands.push(input.command);
-              current = {
-                id: "20",
+              const id = String(nextJobId++);
+              const dayHash = card ? cardResultHash(id) : "d".repeat(64);
+              const textLines = new Map(
+                current?.cardTextLines?.map((line) => [line.id, line]),
+              );
+              if (card?.kind === "text") {
+                textLines.set(
+                  card.id,
+                  input.command.spec.composition!.textLines[0]!,
+                );
+                if (completionStatus === "SUCCEEDED")
+                  savedTextAssets.set(card.id, input.command.artworkVersionId);
+              } else if (!card && completionStatus === "SUCCEEDED") {
+                savedTextAssets.clear();
+              }
+              const result: MockupGenerationStatus = {
+                id,
                 status: completionStatus,
                 cleanupVersionId: null,
-                dayUrl: "/api/projects/42/assets/" + "d".repeat(64),
+                dayUrl:
+                  completionStatus === "FAILED"
+                    ? null
+                    : `/api/projects/42/assets/${dayHash}`,
                 nightUrl: null,
                 placement: input.command.placement,
                 spec: input.command.spec,
                 artworkVersionId: input.command.artworkVersionId,
                 nightView: input.command.nightView,
+                ...(card
+                  ? {
+                      cardTextLines: [...textLines.values()],
+                      cardTextArtworkVersionIds: [...savedTextAssets.values()],
+                    }
+                  : {}),
                 errorCode:
                   completionStatus === "MANUAL_REVIEW"
-                    ? "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED"
-                    : null,
+                    ? reviewErrorCode
+                    : completionStatus === "FAILED"
+                      ? "MOCKUP_SIGN_REGION_PROMPT_INVALID"
+                      : null,
               };
-              jobs.set("20", current);
-              return { id: "20", status: "QUEUED", replayed: false };
+              jobs.set(id, result);
+              latest = result;
+              if (completionStatus === "SUCCEEDED") current = result;
+              return { id, status: "QUEUED", replayed: false };
             },
             readJob: async () => null,
             scheduleJob: () => {},
@@ -306,14 +352,23 @@ async function generationFixture(
     preparationBodies,
     uploads,
     commands,
+    startAttempts,
+    withoutCardSchema: () => {
+      cardSchemaAvailable = false;
+    },
+    cardResultHash,
     assets,
     artworkRecords,
     errors,
     failNextStart: () => {
       failNextStart = true;
     },
-    reviewNext: () => {
+    failNextRender: () => {
+      completionStatus = "FAILED";
+    },
+    reviewNext: (code = "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED") => {
       completionStatus = "MANUAL_REVIEW";
+      reviewErrorCode = code;
     },
     hold: (callback: () => Promise<void>) => {
       holdPreparation = callback;
@@ -366,7 +421,7 @@ test("text generation: two independent rows and Logo pass real preparation/uploa
   ]);
   expect(fixture.artworkRecords.map((a) => a.id)).toEqual(["13", "95"]);
   expect(fixture.uploads[0]!.idempotencyKey).toBe(
-    `text-${composition.artworkHash}-new`,
+    `text-keep:42:8:72:${composition.artworkHash}:new`,
   );
   expect(fixture.assets.get(composition.artworkHash)).toContain("<path");
   expect(fixture.assets.get(composition.artworkHash)).not.toContain("<text");
@@ -456,24 +511,67 @@ test("text generation: a failed start retains its draft and retry reuses its upl
   expect(fixture.errors).toEqual([]);
 });
 
-test("text generation: keep current cancels before upload; explicit replacement keeps the expected generation guard", async ({
+test("text card generation failure preserves the saved Artwork 3D after upload and reload", async ({
   page,
 }) => {
   const fixture = await generationFixture(page, true);
+  fixture.failNextRender();
+  const after = page.getByAltText("After cleanup", { exact: true });
+  const savedHash = new RegExp("d".repeat(64));
+  await expect(after).toHaveAttribute("src", savedHash);
   await addLine(page, "OAK");
-  await generate(page).click();
   await page
-    .getByRole("button", { name: "Keep Current Mockup", exact: true })
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
     .click();
-  await expect(generate(page)).toBeEnabled();
-  expect(fixture.writes).toEqual([]);
-  await expect(textInput(page)).toHaveValue("OAK");
-  await generate(page).click();
-  await page
-    .getByRole("button", { name: "Replace Artwork", exact: true })
-    .click();
-  await expect.poll(() => fixture.commands.length).toBe(1);
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "MOCKUP_SIGN_REGION_PROMPT_INVALID" }),
+  ).toBeVisible();
+  expect(fixture.writes).toEqual(["upload", "generate"]);
   expect(fixture.uploads[0]!.expectedCurrentGenerationId).toBe("44");
+  await expect(after).toHaveAttribute("src", savedHash);
+  await page.reload();
+  await expect(after).toHaveAttribute("src", savedHash);
+  await expect(textInput(page)).toHaveValue("OAK");
+  expect(fixture.errors).toEqual([]);
+});
+
+test("card generation: preserved text upload followed by a missing card RPC keeps the saved 3D", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page, true);
+  fixture.withoutCardSchema();
+  const after = page.getByAltText("After cleanup", { exact: true });
+  const savedHash = new RegExp("d".repeat(64));
+  await expect(after).toHaveAttribute("src", savedHash);
+  await addLine(page, "OAK");
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect(
+    page.getByRole("alert").filter({
+      hasText:
+        "Mockup generation is not available yet. Your saved image is unchanged.",
+    }),
+  ).toBeVisible();
+  expect(fixture.uploads).toHaveLength(1);
+  expect(fixture.uploads[0]).toMatchObject({
+    uploadMode: "KEEP_CURRENT_APPEND",
+    expectedCurrentGenerationId: "44",
+  });
+  expect(fixture.startAttempts).toHaveLength(1);
+  expect(fixture.startAttempts[0]!.cardUpdate).toMatchObject({
+    kind: "text",
+    expectedCurrentJobId: "44",
+  });
+  expect(fixture.commands).toEqual([]);
+  expect(fixture.writes).toEqual(["upload", "generate"]);
+  await expect(after).toHaveAttribute("src", savedHash);
+  await page.reload();
+  await expect(after).toHaveAttribute("src", savedHash);
+  await expect(textInput(page)).toHaveValue("OAK");
+  expect(fixture.errors).toEqual([]);
 });
 
 test("text generation: a photo change during preparation never uploads or queues the other photo's draft", async ({
@@ -500,7 +598,7 @@ test("text generation: a photo change during preparation never uploads or queues
   expect(fixture.writes).toEqual([]);
 });
 
-test("text generation: review candidates display and reload their text without the removed color-review controls", async ({
+test("text generation: review leaves the source and draft visible without showing the candidate", async ({
   page,
 }) => {
   const fixture = await generationFixture(page);
@@ -508,11 +606,19 @@ test("text generation: review candidates display and reload their text without t
   await addLine(page, "OAK");
   await generate(page).click();
   const after = page.getByAltText("After cleanup", { exact: true });
-  await expect(after).toHaveAttribute("src", new RegExp("d{64}"));
-  await page.evaluate(() => localStorage.clear());
+  await expect(after).toHaveAttribute("src", new RegExp("a{64}"));
+  await expect(
+    page.getByRole("status").filter({ hasText: "Mockup needs review" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Night", exact: true }),
+  ).toBeDisabled();
   await page.reload();
   await expect(textInput(page)).toHaveValue("OAK");
-  await expect(after).toHaveAttribute("src", new RegExp("d{64}"));
+  await expect(
+    page.getByRole("status").filter({ hasText: "Mockup needs review" }),
+  ).toHaveCount(0);
+  await expect(after).toHaveAttribute("src", new RegExp("a{64}"));
   for (const label of [
     "Review DAY candidate",
     "Review NIGHT candidate",
@@ -527,7 +633,7 @@ test("text generation: review candidates display and reload their text without t
   await page
     .getByRole("button", { name: "Delete line 1", exact: true })
     .click();
-  await expect(after).toHaveAttribute("src", new RegExp("d{64}"));
+  await expect(after).toHaveAttribute("src", new RegExp("a{64}"));
   await generate(page).click();
   await expect.poll(() => fixture.commands.length).toBe(2);
   expect(fixture.commands[1]!.spec.composition).toBeUndefined();
@@ -535,6 +641,63 @@ test("text generation: review candidates display and reload their text without t
   expect(fixture.uploads).toHaveLength(1);
   expect(fixture.errors).toEqual([]);
 });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 720 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
+  { width: 360, height: 800 },
+]) {
+  test(`text generation: screenshot review copy and controls stay removed at ${viewport.width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const fixture = await generationFixture(page);
+    fixture.reviewNext("MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED");
+    await addLine(page, "OAK");
+    await generate(page).click();
+    const after = page.getByAltText("After cleanup", { exact: true });
+    await expect(
+      page.getByRole("status").filter({ hasText: "Mockup needs review" }),
+    ).toHaveCount(0);
+    await expect(after).toHaveAttribute("src", new RegExp("a{64}"));
+    for (const label of [
+      "Review DAY candidate",
+      "Review NIGHT candidate",
+      "Save reviewed mockup",
+    ])
+      await expect(
+        page.getByRole(label.startsWith("Review") ? "link" : "button", {
+          name: label,
+          exact: true,
+        }),
+      ).toHaveCount(0);
+    await expect(
+      page.getByText("Open each available candidate image before saving it.", {
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByText(/^Review the DAY and NIGHT candidates:/),
+    ).toHaveCount(0);
+    await expect(generate(page)).toBeVisible();
+    await expect(textInput(page)).toHaveValue("OAK");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect(fixture.errors).toEqual([]);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await generate(page).focus();
+    await expect(generate(page)).toBeFocused();
+    await page.screenshot({
+      path: `.scratch/mockup-editor/evaluation/task60-public-status-2026-11-16/${viewport.width}x${viewport.height}.png`,
+      fullPage: true,
+    });
+  });
+}
 
 test("card generation: one text row submits only itself despite another unfinished row and Logo", async ({
   page,
@@ -566,12 +729,110 @@ test("card generation: artwork bypasses unrelated unfinished text", async ({
     .click();
   await expect.poll(() => fixture.commands.length).toBe(1);
   expect(fixture.commands[0]!.artworkVersionId).toBe("13");
+  expect(fixture.commands[0]!.cardUpdate).toEqual({
+    kind: "artwork",
+    id: "13",
+    expectedCurrentJobId: null,
+  });
   expect(fixture.commands[0]!.placement.centerX).toBeCloseTo(0.25);
   expect(fixture.commands[0]!.placement.widthRatio).toBeCloseTo(0.31);
   expect(fixture.commands[0]!.spec.composition).toBeUndefined();
   expect(fixture.preparationBodies).toEqual([]);
   expect(fixture.uploads).toEqual([]);
   await expect(textInput(page)).toHaveValue("UNFINISHED");
+  expect(fixture.errors).toEqual([]);
+});
+
+test("card generation: Artwork, text and Artwork update keep the saved parent across reloads", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  const after = page.getByAltText("After cleanup", { exact: true });
+  const nightView = page.getByRole("switch", { name: "Generate night view" });
+  await expect(nightView).toBeVisible();
+  if ((await nightView.getAttribute("aria-checked")) === "true")
+    await nightView.click();
+  const logo = page.getByRole("button", {
+    name: "Generate mockup for artwork 1",
+    exact: true,
+  });
+  await logo.click();
+  await expect(after).toHaveAttribute(
+    "src",
+    new RegExp(fixture.cardResultHash("20")),
+  );
+  await page.reload();
+  await expect(after).toHaveAttribute(
+    "src",
+    new RegExp(fixture.cardResultHash("20")),
+  );
+
+  await addLine(page, "OAK");
+  const lineId = await page
+    .getByRole("article", { name: "Line 1", exact: true })
+    .getAttribute("data-line-id");
+  expect(lineId).toBeTruthy();
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect(after).toHaveAttribute(
+    "src",
+    new RegExp(fixture.cardResultHash("21")),
+  );
+  await page.reload();
+  await expect(after).toHaveAttribute(
+    "src",
+    new RegExp(fixture.cardResultHash("21")),
+  );
+  await expect(textInput(page)).toHaveValue("OAK");
+
+  await logo.click();
+  await expect(after).toHaveAttribute(
+    "src",
+    new RegExp(fixture.cardResultHash("22")),
+  );
+  expect(fixture.commands.map((command) => command.cardUpdate)).toEqual([
+    { kind: "artwork", id: "13", expectedCurrentJobId: null },
+    { kind: "text", id: lineId, expectedCurrentJobId: "20" },
+    { kind: "artwork", id: "13", expectedCurrentJobId: "21" },
+  ]);
+  expect(fixture.commands.map((command) => command.nightView)).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  // An accepted fixture result supplies saved text metadata even when the
+  // most recent job is Artwork and the browser has no local drafts.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(after).toHaveAttribute(
+    "src",
+    new RegExp(fixture.cardResultHash("22")),
+  );
+  await expect(textInput(page)).toHaveValue("OAK");
+  await expect(page.locator('[data-artwork-id^="text-line:"]')).toHaveCount(0);
+  await expect(page.locator('[class*="artworkCard"]')).toHaveCount(1);
+  const savedTextPlacement =
+    fixture.commands[1].spec.composition.textLines[0].placement;
+  const restoredTextPlacement = await page.evaluate((id) => {
+    const entries = Object.entries(localStorage).find(([key]) =>
+      key.startsWith("signflow:mockup-artwork-placement:"),
+    );
+    return entries ? JSON.parse(entries[1])[`text-line:${id}`] : null;
+  }, lineId);
+  expect(restoredTextPlacement).toEqual({
+    x: savedTextPlacement.centerX,
+    y: savedTextPlacement.centerY,
+    width: savedTextPlacement.widthRatio,
+  });
+  expect(fixture.uploads[0]?.expectedCurrentGenerationId).toBe("20");
+  expect(fixture.writes).toEqual([
+    "generate",
+    "upload",
+    "generate",
+    "generate",
+  ]);
+  expect(fixture.blocked).toEqual([]);
   expect(fixture.errors).toEqual([]);
 });
 
@@ -777,5 +1038,75 @@ test("text card generation does not overwrite the Artwork fabrication settings",
   expect(fixture.commands[1]!.spec.lighting).toBe("Halo");
   expect(fixture.commands[1]!.spec.material).toBe("Acrylic");
   expect(fixture.commands[1]!.artworkVersionId).toBe("13");
+  expect(fixture.errors).toEqual([]);
+});
+
+test("mixed composition review reload keeps white Artwork and purple text independent in the next generation", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await page.getByLabel("Face color", { exact: true }).fill("#f5f5f5");
+  await page.getByLabel("Return color", { exact: true }).fill("#2e6be5");
+  await addLine(page, "OAK");
+  await page.getByLabel("Line 1 Face color", { exact: true }).fill("#342bb6");
+  await page.getByLabel("Line 1 Return color", { exact: true }).fill("#000000");
+  fixture.reviewNext();
+  await generate(page).click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  await expect(generate(page)).toBeEnabled();
+  expect(
+    fixture.commands[0]!.spec.composition!.artworkElements[0]!.spec.face.color,
+  ).toEqual({ source: "CUSTOM", srgb: "#F5F5F5" });
+
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("signflow:mockup-composition:"))
+        localStorage.removeItem(key);
+    }
+  });
+  await page.reload();
+  await expect(page.getByLabel("Face color", { exact: true })).toHaveValue(
+    "#f5f5f5",
+  );
+  await expect(page.getByLabel("Return color", { exact: true })).toHaveValue(
+    "#2e6be5",
+  );
+  await expect(
+    page.getByLabel("Line 1 Face color", { exact: true }),
+  ).toHaveValue("#342bb6");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        JSON.parse(
+          localStorage.getItem("signflow:mockup-composition:42:8:72") ?? "{}",
+        ),
+      ),
+    )
+    .toMatchObject({ faceColor: "#F5F5F5", returnColor: "#2E6BE5" });
+  await page
+    .getByRole("switch", { name: "Generate night view", exact: true })
+    .click();
+  await expect(
+    page.getByRole("switch", { name: "Generate night view", exact: true }),
+  ).toHaveAttribute("aria-checked", "false");
+  await page.reload();
+  await expect(page.getByLabel("Face color", { exact: true })).toHaveValue(
+    "#f5f5f5",
+  );
+  await expect(
+    page.getByRole("switch", { name: "Generate night view", exact: true }),
+  ).toHaveAttribute("aria-checked", "false");
+  await generate(page).click();
+  await expect.poll(() => fixture.commands.length).toBe(2);
+  const second = fixture.commands[1]!;
+  expect(second.nightView).toBe(false);
+  expect(second.spec.composition!.textLines[0]!.faceColor).toBe("#342BB6");
+  expect(second.spec.composition!.artworkElements[0]!.spec.face.color).toEqual({
+    source: "CUSTOM",
+    srgb: "#F5F5F5",
+  });
+  expect(
+    second.spec.composition!.artworkElements[0]!.spec.return.color,
+  ).toEqual({ source: "CUSTOM", srgb: "#2E6BE5" });
   expect(fixture.errors).toEqual([]);
 });

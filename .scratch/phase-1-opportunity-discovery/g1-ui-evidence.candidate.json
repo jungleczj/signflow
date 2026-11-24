@@ -1,0 +1,46 @@
+{
+  "status": "IN_REVIEW",
+  "capturedAt": "2026-09-17T09:24:00+08:00",
+  "e2e": {
+    "passed": 11,
+    "required": 12
+  },
+  "nonCloudE2e": {
+    "passed": 18,
+    "failed": 0,
+    "excluded": "G1-12 REQUIRED"
+  },
+  "consoleErrors": 0,
+  "reducedMotion": true,
+  "keyboard": true,
+  "wcagCriticalBlockers": 0,
+  "singleButtonUiApproved": true,
+  "visualBaselineApproved": false,
+  "viewports": [
+    {
+      "name": "desktop-wide",
+      "horizontalOverflow": 0,
+      "screenshotHash": "sha256:70dbf1714d3d66704f8fa4b47f15aa66c2f9c755e38b6e5122d4fd92b9f16770"
+    },
+    {
+      "name": "desktop-compact",
+      "horizontalOverflow": 0,
+      "screenshotHash": "sha256:8c322e459c233664d6fda6d283f8b8a6c7f01b53910a34e41d088ddc40745a4f"
+    },
+    {
+      "name": "tablet",
+      "horizontalOverflow": 0,
+      "screenshotHash": "sha256:c2151abb5ad88087804be2024509407704ba00d5110c26c66393afa249d6440d"
+    },
+    {
+      "name": "mobile-large",
+      "horizontalOverflow": 0,
+      "screenshotHash": "sha256:bacd523019a0640cd90106403acf0495402eceb208cfa8803a6ed3a107d5228c"
+    },
+    {
+      "name": "mobile-small",
+      "horizontalOverflow": 0,
+      "screenshotHash": "sha256:d7d92780b4ac3d749f360bcf9e67121acd5857a23b824cc45ed958c5a615b41c"
+    }
+  ]
+}

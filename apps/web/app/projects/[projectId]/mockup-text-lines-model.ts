@@ -109,7 +109,7 @@ function isColor(value: unknown): value is string {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 }
 
-function parseTextLine(value: unknown): TextLine | null {
+export function parseTextLine(value: unknown): TextLine | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const line = value as Record<string, unknown>;
   if (

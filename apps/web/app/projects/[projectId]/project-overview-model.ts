@@ -21,6 +21,7 @@ export type ProjectOverviewMockupDisplay = Readonly<{
     widthPixels: number | null;
     heightPixels: number | null;
     kind?: string;
+    photoVersionId?: string;
   }> | null;
   hasNightView: boolean;
   latestStatus: Exclude<MockupGenerationStatus, "SUCCEEDED"> | null;
@@ -179,7 +180,6 @@ export function currentSignMockupDisplay<
     if (
       !photo ||
       (evidencePhotoIds && !evidencePhotoIds.has(photo.id)) ||
-      !activeCleanupVersionId ||
       generation.activeCleanupVersionId !== activeCleanupVersionId ||
       generation.currentCleanupVersionId !== activeCleanupVersionId ||
       !generation.currentJobId ||
@@ -205,11 +205,17 @@ export function currentSignMockupDisplay<
     widthPixels?: number | null;
     heightPixels?: number | null;
     kind?: string;
+    photoVersionId?: string;
   }>;
   const legacyAssets = legacyConcepts.flatMap((concept) =>
     concept.renderJobs
       .filter((job) => job.status === "SUCCEEDED")
-      .flatMap((job) => job.assets as readonly LegacyPreviewAsset[]),
+      .flatMap((job) =>
+        (job.assets as readonly LegacyPreviewAsset[]).map((asset) => ({
+          ...asset,
+          photoVersionId: concept.photoVersionId,
+        })),
+      ),
   );
   const legacyPreview =
     legacyAssets.find((asset) => asset.kind === "DAY" && asset.assetUrl) ??
@@ -222,11 +228,13 @@ export function currentSignMockupDisplay<
         return (
           photo !== undefined &&
           (!evidencePhotoIds || evidencePhotoIds.has(photo.id)) &&
-          Boolean(photo.activeCleanupVersionId) &&
-          generation.activeCleanupVersionId === photo.activeCleanupVersionId &&
+          generation.activeCleanupVersionId ===
+            (photo.activeCleanupVersionId ?? null) &&
           generation.latestJobId !== null &&
           generation.latestStatus !== null &&
-          generation.latestStatus !== "SUCCEEDED"
+          generation.latestStatus !== "SUCCEEDED" &&
+          (generation.latestStatus !== "MANUAL_REVIEW" ||
+            !generatedByPhoto.has(generation.photoVersionId))
         );
       })
       .sort((left, right) =>
@@ -242,6 +250,7 @@ export function currentSignMockupDisplay<
             assetUrl: previewGeneration.dayAsset.assetUrl,
             widthPixels: previewGeneration.dayAsset.widthPixels,
             heightPixels: previewGeneration.dayAsset.heightPixels,
+            photoVersionId: previewGeneration.photoVersionId,
           }
         : legacyPreview?.assetUrl
           ? {
@@ -249,6 +258,7 @@ export function currentSignMockupDisplay<
               widthPixels: legacyPreview.widthPixels ?? null,
               heightPixels: legacyPreview.heightPixels ?? null,
               kind: legacyPreview.kind,
+              photoVersionId: legacyPreview.photoVersionId,
             }
           : null,
     hasNightView:
@@ -279,6 +289,43 @@ export function currentOverviewMockupCount(
     (count, sign) => count + currentSignMockupDisplay(sign, evidence).count,
     0,
   );
+}
+
+export type CurrentMockupSignCoverage = Readonly<{
+  readySignCount: number;
+  signCount: number;
+  complete: boolean;
+}>;
+
+export function currentMockupSignCoverage<
+  Concept extends RenderedConceptArtifact &
+    Readonly<{ decision: string | null }>,
+>(
+  activeSigns: readonly Readonly<{ id: string }>[],
+  signs: readonly (OverviewMockupSign<Concept> & Readonly<{ id: string }>)[],
+  evidence?: CurrentMockupEvidence,
+): CurrentMockupSignCoverage {
+  const activeSignIds = [...new Set(activeSigns.map((sign) => sign.id))];
+  const signsById = new Map(signs.map((sign) => [sign.id, sign]));
+  const readySignCount = activeSignIds.filter((signId) => {
+    const sign = signsById.get(signId);
+    if (!sign) return false;
+
+    const hasCurrentGeneratedMockup =
+      currentSignMockupDisplay({ ...sign, concepts: [] }, evidence).count > 0;
+    if (hasCurrentGeneratedMockup) return true;
+
+    return currentRenderedConcepts(sign, evidence).some(
+      (concept) => concept.decision === "ACCEPTED",
+    );
+  }).length;
+
+  return {
+    readySignCount,
+    signCount: activeSignIds.length,
+    complete:
+      activeSignIds.length > 0 && readySignCount === activeSignIds.length,
+  };
 }
 
 export type ProjectSurveyCardState = Readonly<{
@@ -666,6 +713,7 @@ export function projectOverviewSummary(
     selectedConcept: string;
     renderedConceptCount: number;
     pricingReadyConceptCount?: number;
+    mockupSignCoverage?: CurrentMockupSignCoverage;
     proposalPublished: boolean;
     agreementExecuted: boolean;
   }>,
@@ -698,6 +746,10 @@ export function projectOverviewSummary(
             input.selectedConcept &&
             (input.pricingReadyConceptCount ?? 0) > 0
           ? "Ready to build"
-          : "Needs mockup",
+          : input.mockupSignCoverage?.complete
+            ? surveyComplete
+              ? "Ready to prepare"
+              : "Complete survey first"
+            : "Needs mockup",
   };
 }

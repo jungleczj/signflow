@@ -1,0 +1,78 @@
+▲ Next.js 15.5.2
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 2.1s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/16) ...
+   Generating static pages (4/16)
+   Generating static pages (8/16)
+   Generating static pages (12/16)
+ ✓ Generating static pages (16/16)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                Size  First Load JS
+┌ ƒ /                                                     235 B         102 kB
+├ ○ /_not-found                                           996 B         103 kB
+├ ƒ /api/health                                           235 B         102 kB
+├ ƒ /api/onboarding                                       235 B         102 kB
+├ ƒ /api/opportunities                                    235 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]                    235 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/assign             235 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/next-action        235 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/review             235 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/suppress           235 B         102 kB
+├ ƒ /api/organization/surveyors                           235 B         102 kB
+├ ƒ /api/organization/surveyors/[surveyorId]              235 B         102 kB
+├ ƒ /api/project-addresses/autocomplete                   235 B         102 kB
+├ ƒ /api/project-addresses/resolve                        235 B         102 kB
+├ ƒ /api/projects                                         235 B         102 kB
+├ ƒ /api/projects/[projectId]                             235 B         102 kB
+├ ƒ /api/projects/[projectId]/assets/[assetHash]          235 B         102 kB
+├ ƒ /api/projects/[projectId]/maps/[mapId]/asset          235 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup                      235 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/cleanup              235 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/cleanup-preview      235 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/cleanup-session      235 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/generation           235 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/text-composition     235 B         102 kB
+├ ƒ /api/projects/[projectId]/opportunities               235 B         102 kB
+├ ƒ /api/projects/[projectId]/signs                       235 B         102 kB
+├ ƒ /api/projects/[projectId]/signs/[signId]              235 B         102 kB
+├ ƒ /api/projects/[projectId]/signs/[signId]/placement    235 B         102 kB
+├ ƒ /api/projects/[projectId]/survey-checklist            235 B         102 kB
+├ ƒ /api/projects/[projectId]/survey-photos/[photoId]     235 B         102 kB
+├ ƒ /api/projects/[projectId]/workflow                    235 B         102 kB
+├ ƒ /api/projects/map-assets                              235 B         102 kB
+├ ƒ /api/projects/project-assets                          235 B         102 kB
+├ ƒ /api/projects/project-assets/render                   235 B         102 kB
+├ ƒ /api/public-opportunities                             235 B         102 kB
+├ ƒ /api/sources/sync                                     235 B         102 kB
+├ ƒ /artwork                                            1.51 kB         112 kB
+├ ƒ /auth/callback                                        235 B         102 kB
+├ ƒ /auth/confirm                                         235 B         102 kB
+├ ƒ /auth/sign-out                                        235 B         102 kB
+├ ƒ /dashboard                                          1.51 kB         112 kB
+├ ○ /icon.svg                                               0 B            0 B
+├ ○ /login                                              70.3 kB         181 kB
+├ ○ /onboarding                                         2.24 kB         107 kB
+├ ƒ /opportunities                                      9.96 kB         125 kB
+├ ƒ /opportunities/[opportunityId]                        235 B         102 kB
+├ ƒ /projects                                           5.63 kB         121 kB
+├ ƒ /projects/[projectId]                               38.4 kB         180 kB
+├ ƒ /projects/[projectId]/mockups/new                   65.7 kB         201 kB
+├ ƒ /projects/[projectId]/survey-photos/[photoId]/edit  10.2 kB         117 kB
+├ ƒ /projects/new                                       3.15 kB         132 kB
+├ ƒ /proposal-templates                                 1.51 kB         112 kB
+└ ƒ /settings                                           4.44 kB         115 kB
++ First Load JS shared by all                            102 kB
+  ├ chunks/57541b84-dd8ec3fcb1cad26b.js                 54.2 kB
+  ├ chunks/8058-0e3490db2ec2bd4e.js                     45.8 kB
+  └ other shared chunks (total)                         1.96 kB
+
+
+ƒ Middleware                                            93.5 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

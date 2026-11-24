@@ -27,6 +27,28 @@ describe("Mockup photo bottom controls", () => {
     expect(rule(".gridBadge")).toMatch(/min-width:\s*0/);
   });
 
+  it("fits the action buttons on one row without horizontal scrolling", () => {
+    expect(rule(".photoActionBar")).toMatch(/flex-wrap:\s*nowrap/);
+    expect(rule(".photoActionBar")).not.toMatch(
+      /overflow-x:\s*(?:auto|scroll)/,
+    );
+    expect(rule(".photoActionBar")).not.toMatch(/scrollbar-width/);
+    expect(rule(".photoActionBar")).toMatch(/width:\s*100%/);
+    expect(rule(".photoActionButton")).toMatch(/flex:\s*1 1 auto/);
+    expect(rule(".photoActionButton")).toMatch(/min-width:\s*0/);
+    expect(rule(".photoActionButton")).toMatch(/font-size:\s*clamp\(/);
+    expect(rule(".photoActionButton")).toMatch(/white-space:\s*nowrap/);
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*767px\)[\s\S]*?\.photoActionBar\s*\{[^}]*justify-content:\s*space-between[^}]*padding:\s*0[^}]*\}/,
+    );
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*767px\)[\s\S]*?\.photoActionButton\s*\{[^}]*padding-inline:\s*0[^}]*font-size:\s*clamp\(/,
+    );
+    expect(css).toMatch(
+      /@media\s*\(max-width:\s*767px\)[\s\S]*?\.photoActionButton svg,[\s\S]*?\.photoActionChevron\s*\{[^}]*display:\s*none/,
+    );
+  });
+
   it("adapts to the photo width, not just the viewport width", () => {
     expect(rule(".photoFrame")).toMatch(/container-type:\s*inline-size/);
     expect(css).toMatch(/@container\s*\(max-width:\s*250px\)/);

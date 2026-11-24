@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node ../../scripts/dev-with-local-proxy.mjs",
     "lint": "eslint app src --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

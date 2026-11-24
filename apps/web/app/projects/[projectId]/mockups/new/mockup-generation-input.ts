@@ -23,6 +23,24 @@ function record(value: unknown): Record<string, unknown> {
     : {};
 }
 
+export function generationNightViewForPhoto(
+  value: unknown,
+  savedNightUrl?: string | null,
+): boolean {
+  const candidate = record(value).nightView;
+  return typeof candidate === "boolean"
+    ? candidate
+    : Boolean(savedNightUrl) ||
+        DEFAULT_MOCKUP_COMPOSITION_PREFERENCES.nightView;
+}
+
+export function savedGenerationPreviewMode(
+  nightImageAvailable: boolean,
+  savedNightView: boolean | undefined,
+): "DAY" | "NIGHT" {
+  return nightImageAvailable && savedNightView === true ? "NIGHT" : "DAY";
+}
+
 function option<T extends string>(value: unknown, choices: readonly T[]): T {
   const selected = choices.find((choice) => choice === value);
   if (!selected) throw new Error("MOCKUP_SPEC_INVALID");
@@ -49,17 +67,15 @@ export function generationSpecFromPreferences(
     ...record(value),
   } as MockupCompositionPreferences;
   const mounting = option(candidate.mount, MOUNT_OPTIONS);
-  if (mounting === "Backer Mount") {
-    // The current Composition card has no way to choose a backer color.
-    throw new Error("MOCKUP_BACKER_SPEC_REQUIRED");
-  }
+  const selectedMaterial = option(candidate.material, MATERIAL_OPTIONS);
+  const supplied = record(value);
   const selectedLighting = option(candidate.lighting, LIGHTING_OPTIONS);
   const illuminated =
     candidate.ledEnabled && selectedLighting !== "Non-illuminated";
   return {
     signType: option(candidate.signType, SIGN_TYPE_OPTIONS),
     fabrication: "Fabricate only the selected sign construction",
-    material: option(candidate.material, MATERIAL_OPTIONS),
+    material: selectedMaterial,
     mounting,
     lighting: illuminated ? selectedLighting : "Non-illuminated",
     face: {
@@ -74,7 +90,57 @@ export function generationSpecFromPreferences(
       enabled: illuminated,
       color: partColor(candidate.ledSource, candidate.ledColor),
     },
-    backer: { enabled: false },
+    backer:
+      mounting === "Backer Mount"
+        ? {
+            enabled: true,
+            material: selectedMaterial,
+            color: partColor(
+              supplied.backerSource ?? "ARTWORK",
+              supplied.backerColor ?? "#FFFFFF",
+            ),
+          }
+        : { enabled: false },
+  };
+}
+
+function preferenceColor(
+  color: MockupPromptSpec["face"]["color"],
+  fallback: string,
+): string {
+  return color.source === "CUSTOM" ? color.srgb : fallback;
+}
+
+/** Restores the Composition fields from the immutable input snapshot of a job. */
+export function compositionPreferencesFromSavedGeneration(
+  spec: MockupPromptSpec,
+  nightView: boolean,
+): MockupCompositionPreferences {
+  return {
+    ...DEFAULT_MOCKUP_COMPOSITION_PREFERENCES,
+    signType: spec.signType,
+    lighting: spec.lighting,
+    mount: spec.mounting,
+    material: spec.material,
+    faceEnabled: spec.face.enabled,
+    faceSource: spec.face.color.source,
+    faceColor: preferenceColor(
+      spec.face.color,
+      DEFAULT_MOCKUP_COMPOSITION_PREFERENCES.faceColor,
+    ),
+    returnEnabled: spec.return.enabled,
+    returnSource: spec.return.color.source,
+    returnColor: preferenceColor(
+      spec.return.color,
+      DEFAULT_MOCKUP_COMPOSITION_PREFERENCES.returnColor,
+    ),
+    ledEnabled: spec.led.enabled,
+    ledSource: spec.led.color.source,
+    ledColor: preferenceColor(
+      spec.led.color,
+      DEFAULT_MOCKUP_COMPOSITION_PREFERENCES.ledColor,
+    ),
+    nightView,
   };
 }
 
@@ -86,6 +152,7 @@ export function generationPlacementForArtwork(
   const x = saved.x ?? 0.5;
   const y = saved.y ?? 0.35;
   const width = saved.width ?? 0.62;
+  const heightRatio = saved.heightRatio;
   if (
     typeof x !== "number" ||
     !Number.isFinite(x) ||
@@ -98,11 +165,22 @@ export function generationPlacementForArtwork(
     typeof width !== "number" ||
     !Number.isFinite(width) ||
     width < 0.01 ||
-    width > 0.9
+    width > 0.9 ||
+    (heightRatio !== undefined &&
+      (typeof heightRatio !== "number" ||
+        !Number.isFinite(heightRatio) ||
+        heightRatio <= 0 ||
+        heightRatio > 1))
   ) {
     throw new Error("MOCKUP_PLACEMENT_INVALID");
   }
-  return { centerX: x, centerY: y, widthRatio: width, rotationDegrees: 0 };
+  return {
+    centerX: x,
+    centerY: y,
+    widthRatio: width,
+    ...(heightRatio === undefined ? {} : { heightRatio }),
+    rotationDegrees: 0,
+  };
 }
 
 export function artworkPlacementFromSavedGeneration(
@@ -120,8 +198,9 @@ export function artworkPlacementFromSavedGeneration(
 export async function generationIdempotencyKey(
   draft: Omit<MockupGenerationCommand, "idempotencyKey">,
   prompts?: Readonly<{ dayPrompt: string; nightPrompt: string | null }>,
+  attemptId?: string,
 ): Promise<string> {
-  if (!globalThis.crypto?.subtle) {
+  if (!globalThis.crypto?.subtle || !globalThis.crypto?.getRandomValues) {
     throw new Error("MOCKUP_IDEMPOTENCY_UNAVAILABLE");
   }
   const promptSet = prompts ?? {
@@ -139,13 +218,28 @@ export async function generationIdempotencyKey(
     spec: draft.spec,
     placement: draft.placement,
     nightView: draft.nightView,
+    ...(draft.cardUpdate ? { cardUpdate: draft.cardUpdate } : {}),
     prompts: promptSet,
   });
   const digest = await globalThis.crypto.subtle.digest(
     "SHA-256",
     new TextEncoder().encode(frozenInput),
   );
-  return `mockup-${Array.from(new Uint8Array(digest), (byte) =>
+  // Preserve retries of one request while giving each explicit Generate click
+  // its own key, so a terminal failure cannot replay forever.
+  const attemptBytes = attemptId
+    ? undefined
+    : globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const attemptSuffix =
+    attemptId ??
+    Array.from(attemptBytes ?? [], (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+  if (!/^[A-Za-z0-9._:-]{1,56}$/.test(attemptSuffix)) {
+    throw new Error("MOCKUP_IDEMPOTENCY_UNAVAILABLE");
+  }
+  const inputHash = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),
-  ).join("")}`;
+  ).join("");
+  return `mockup-${inputHash}-${attemptSuffix}`;
 }

@@ -742,4 +742,62 @@ describe("cleanup canvas interactions", () => {
       candidateUrl: `/api/projects/41/assets/${"d".repeat(64)}`,
     });
   });
+
+  it("uses the authorized photo URL for a current matching cleanup baseline", () => {
+    const workspace = cleanupWorkspaceFromApi({
+      projectId: "41",
+      organizationId: "7",
+      signId: "12",
+      photoVersionId: "91",
+      sourceCurrent: true,
+      session: {
+        id: "10",
+        revision: 1,
+        status: "APPLIED",
+        baselinePhotoVersionId: "91",
+        baselineContentHash: "a".repeat(64),
+        activeCleanupVersionId: null,
+        sourceCurrent: true,
+      },
+      jobs: [],
+      candidates: [],
+      versions: [],
+    });
+
+    expect(
+      cleanupSessionView(
+        workspace,
+        "https://project.supabase.co/storage/v1/object/sign/mockup-assets/original.png?token=test",
+      ).baselineAssetUrl,
+    ).toBe(
+      "https://project.supabase.co/storage/v1/object/sign/mockup-assets/original.png?token=test",
+    );
+  });
+
+  it("keeps the versioned baseline URL when the cleanup session is stale", () => {
+    const baselineHash = "a".repeat(64);
+    const workspace = cleanupWorkspaceFromApi({
+      projectId: "41",
+      organizationId: "7",
+      signId: "12",
+      photoVersionId: "92",
+      sourceCurrent: false,
+      session: {
+        id: "10",
+        revision: 1,
+        status: "APPLIED",
+        baselinePhotoVersionId: "91",
+        baselineContentHash: baselineHash,
+        activeCleanupVersionId: null,
+        sourceCurrent: false,
+      },
+      jobs: [],
+      candidates: [],
+      versions: [],
+    });
+
+    expect(
+      cleanupSessionView(workspace, "/current-photo.png").baselineAssetUrl,
+    ).toBe(`/api/projects/41/assets/${baselineHash}?download=1`);
+  });
 });

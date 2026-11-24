@@ -1,0 +1,179 @@
+{
+  "videoId": "05",
+  "filename": "05_Managing_vector_files_in_the_artwork_library_[c4f1702a798f449d929b4594966a5fa3].mp4",
+  "evidenceLabel": "OBSERVED",
+  "sourceImmutable": true,
+  "metadata": {
+    "width": 1658,
+    "height": 1078,
+    "fps": 28.90326913444166,
+    "durationSeconds": 107.818667
+  },
+  "decodedFrameCount": 3114,
+  "expectedFrameEstimate": 3116,
+  "coverageRatio": 0.9993581514762516,
+  "artifactMaskNotes": "OBSERVED: OS/browser chrome, Loom sharing bar, recorder controls, and presenter bubble are not application UI.",
+  "artifactRegions": [
+    {
+      "label": "os-chrome",
+      "startSeconds": 0,
+      "endSeconds": 9999,
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 0.035
+    },
+    {
+      "label": "browser-chrome",
+      "startSeconds": 0,
+      "endSeconds": 9999,
+      "x": 0,
+      "y": 0.035,
+      "width": 1,
+      "height": 0.055
+    },
+    {
+      "label": "loom-player",
+      "startSeconds": 0,
+      "endSeconds": 9999,
+      "x": 0.28,
+      "y": 0.94,
+      "width": 0.4,
+      "height": 0.06
+    },
+    {
+      "label": "recorder-controls",
+      "startSeconds": 0,
+      "endSeconds": 9999,
+      "x": 0,
+      "y": 0.18,
+      "width": 0.07,
+      "height": 0.57
+    },
+    {
+      "label": "presenter-webcam",
+      "startSeconds": 0,
+      "endSeconds": 9999,
+      "x": 0,
+      "y": 0.6,
+      "width": 0.22,
+      "height": 0.4
+    }
+  ],
+  "clusterThresholdHammingBits": 10,
+  "maxClusterSeconds": 15,
+  "processedFrameCount": 3114,
+  "clusterCount": 10,
+  "clusters": [
+    {
+      "startFrame": 0,
+      "endFrame": 433,
+      "startSeconds": 0,
+      "endSeconds": 14.981004328123884,
+      "durationSeconds": 15.015602490544493,
+      "representativeFrame": 216,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 1
+    },
+    {
+      "startFrame": 434,
+      "endFrame": 867,
+      "startSeconds": 15.015602490544493,
+      "endSeconds": 29.99660681866838,
+      "durationSeconds": 15.015602490544493,
+      "representativeFrame": 650,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 2
+    },
+    {
+      "startFrame": 868,
+      "endFrame": 1153,
+      "startSeconds": 30.031204981088987,
+      "endSeconds": 39.89168127096268,
+      "durationSeconds": 9.895074452294297,
+      "representativeFrame": 1010,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 3
+    },
+    {
+      "startFrame": 1154,
+      "endFrame": 1500,
+      "startSeconds": 39.926279433383286,
+      "endSeconds": 51.89724363091415,
+      "durationSeconds": 12.005562359951472,
+      "representativeFrame": 1327,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 4
+    },
+    {
+      "startFrame": 1501,
+      "endFrame": 1934,
+      "startSeconds": 51.931841793334755,
+      "endSeconds": 66.91284612145864,
+      "durationSeconds": 15.015602490544493,
+      "representativeFrame": 1717,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 5
+    },
+    {
+      "startFrame": 1935,
+      "endFrame": 2339,
+      "startSeconds": 66.94744428387925,
+      "endSeconds": 80.92510190180546,
+      "durationSeconds": 14.01225578034682,
+      "representativeFrame": 2137,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 6
+    },
+    {
+      "startFrame": 2340,
+      "endFrame": 2347,
+      "startSeconds": 80.95970006422607,
+      "endSeconds": 81.20188720117034,
+      "durationSeconds": 0.27678529936487545,
+      "representativeFrame": 2343,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 7
+    },
+    {
+      "startFrame": 2348,
+      "endFrame": 2402,
+      "startSeconds": 81.23648536359094,
+      "endSeconds": 83.10478613430385,
+      "durationSeconds": 1.9028989331335189,
+      "representativeFrame": 2375,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 8
+    },
+    {
+      "startFrame": 2403,
+      "endFrame": 2836,
+      "startSeconds": 83.13938429672447,
+      "endSeconds": 98.12038862484835,
+      "durationSeconds": 15.015602490544493,
+      "representativeFrame": 2619,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 9
+    },
+    {
+      "startFrame": 2837,
+      "endFrame": 3113,
+      "startSeconds": 98.15498678726895,
+      "endSeconds": 107.70407961535716,
+      "durationSeconds": 9.583690990508813,
+      "representativeFrame": 2975,
+      "contactSheetBatch": 1,
+      "contactSheetPage": 1,
+      "contactSheetCell": 10
+    }
+  ]
+}

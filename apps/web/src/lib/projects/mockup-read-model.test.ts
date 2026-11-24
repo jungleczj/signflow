@@ -66,6 +66,103 @@ describe("mockupWorkspaceFromApi", () => {
     expect(workspace.imageCleanup).toBeNull();
   });
 
+  it("exposes project-scoped display proxy fallbacks while preserving signed image URLs", () => {
+    const photoHash = "f".repeat(64);
+    const activeCleanupHash = "1".repeat(64);
+    const historicalCleanupHash = "2".repeat(64);
+    const signedPhotoUrl =
+      "https://storage.example/storage/v1/render/image/sign/project-assets/4/photo";
+    const signedCleanupUrl =
+      "https://storage.example/storage/v1/render/image/sign/project-assets/4/cleanup";
+    const workspace = mockupWorkspaceFromApi({
+      projectId: "42",
+      organizationId: "4",
+      assetDisplayUrls: {
+        [photoHash]: signedPhotoUrl,
+        [activeCleanupHash]: signedCleanupUrl,
+      },
+      signs: [
+        {
+          id: "7",
+          name: "Main storefront",
+          photos: [
+            {
+              id: "91",
+              cleanupSessionId: "101",
+              activeCleanupVersionId: "201",
+              content_hash: photoHash,
+              mime_type: "image/jpeg",
+              width_pixels: 2400,
+              height_pixels: 1600,
+              created_at: "2026-10-30T00:00:00Z",
+            },
+          ],
+          measurements: [],
+          artworks: [
+            {
+              id: "93",
+              photo_version_id: "91",
+              content_hash: "3".repeat(64),
+              mime_type: "image/png",
+              width_pixels: 800,
+              height_pixels: 300,
+              created_at: "2026-10-30T00:02:00Z",
+            },
+          ],
+          cleanups: [
+            {
+              id: "201",
+              photo_version_id: "91",
+              status: "SUCCEEDED",
+              clean_plate_hash: activeCleanupHash,
+              created_at: "2026-10-30T00:03:00Z",
+              sessionOwned: true,
+            },
+            {
+              id: "200",
+              status: "SUCCEEDED",
+              clean_plate_hash: historicalCleanupHash,
+              created_at: "2026-10-29T00:03:00Z",
+              sessionOwned: true,
+            },
+            {
+              id: "199",
+              status: "FAILED",
+              clean_plate_hash: null,
+              created_at: "2026-10-28T00:03:00Z",
+              sessionOwned: true,
+            },
+          ],
+          concepts: [],
+        },
+      ],
+    });
+
+    expect(workspace.signs[0]?.photos[0]).toMatchObject({
+      assetUrl: signedPhotoUrl,
+      fallbackAssetUrl: `/api/projects/42/assets/${photoHash}?variant=display`,
+    });
+    expect(workspace.signs[0]?.artworks[0]?.fallbackAssetUrl).toBeUndefined();
+    expect(workspace.signs[0]?.cleanups).toEqual([
+      expect.objectContaining({
+        id: "201",
+        photoVersionId: "91",
+        assetUrl: signedCleanupUrl,
+        fallbackAssetUrl: `/api/projects/42/assets/${activeCleanupHash}?variant=display`,
+      }),
+      expect.objectContaining({
+        id: "200",
+        assetUrl: `/api/projects/42/assets/${historicalCleanupHash}`,
+        fallbackAssetUrl: null,
+      }),
+      expect.objectContaining({
+        id: "199",
+        assetUrl: null,
+        fallbackAssetUrl: null,
+      }),
+    ]);
+  });
+
   it("hydrates generated Day/Night assets through the authorized project asset route", () => {
     const dayHash = "4".repeat(64);
     const nightHash = "5".repeat(64);

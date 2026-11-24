@@ -29,6 +29,7 @@ import { imageCleanupCapability } from "./image-cleanup-provider";
 import { runFluxFillCleanup } from "./image-cleanup-provider";
 import type { CleanupJobDependencies } from "./cleanup-job";
 import { createServerSecretSupabaseClient } from "../supabase/server-secret";
+import { ensurePhotoSceneClassification } from "./photo-scene-classification";
 import { verifyProtectedPixels } from "./protected-region-qa";
 import { createCleanupSessionPort } from "./cleanup-session-port";
 import type { CleanupSessionHttpDependencies } from "./cleanup-session-http";
@@ -181,6 +182,8 @@ export async function createProjectAssetServerDependencies(): Promise<ProjectAss
   return {
     ...identity,
     recordAsset: port.recordAsset,
+    classifyPhoto: (photoVersionId, bytes) =>
+      ensurePhotoSceneClassification(photoVersionId, bytes),
     async storeAsset(input) {
       const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
       const { error } = await bucket.upload(input.objectPath, input.bytes, {
@@ -197,11 +200,28 @@ export async function createProjectAssetServerDependencies(): Promise<ProjectAss
   };
 }
 
-export async function createMockupServerDependencies(): Promise<MockupHttpDependencies> {
-  const supabase = await createServerSupabaseClient();
+export async function createMockupServerDependencies(
+  requestClient?: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+): Promise<MockupHttpDependencies> {
+  const supabase = requestClient ?? (await createServerSupabaseClient());
   return {
     ...createIdentityDependencies(supabase),
     imageCleanupCapability: () => cleanupSessionCapability(process.env),
+    async createDisplayAssetUrl(input) {
+      const objectPath = projectAssetObjectPath(
+        input.organizationId,
+        input.assetHash,
+      );
+      const { data, error } = await supabase.storage
+        .from(PROJECT_ASSET_BUCKET)
+        .createSignedUrl(objectPath, input.expiresIn, {
+          transform: input.transform,
+        });
+      if (error || !data?.signedUrl) {
+        throw error ?? new Error("PROJECT_ASSET_SIGNED_URL_INVALID");
+      }
+      return data.signedUrl;
+    },
     port: createSupabaseMockupPort(
       supabase as unknown as SupabaseMockupClientLike,
     ),

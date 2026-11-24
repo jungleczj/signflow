@@ -36,7 +36,91 @@ describe("activity is not latest success", () => {
       })?.id,
     ).toBe("1");
   });
-  it("legacy compatibility never opts into session-owned candidate", () => {
-    expect(currentCleanupBackground({ cleanups })?.id).toBe("1");
+  it("keeps the active saved After on its signed display URL", () => {
+    const active = {
+      ...cleanups[0],
+      assetUrl:
+        "https://storage.example/storage/v1/render/image/sign/project-assets/7/active",
+    };
+    expect(
+      currentCleanupBackground({
+        cleanupSessionId: "7",
+        activeCleanupVersionId: active.id,
+        cleanups: [active, cleanups[1]],
+      })?.assetUrl,
+    ).toBe(active.assetUrl);
+  });
+  it("legacy compatibility uses only the selected photo cleanup", () => {
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanups: [
+          cleanups[0]!,
+          { ...cleanups[1]!, photoVersionId: "photo-a" },
+        ],
+      })?.id,
+    ).toBe("1");
+  });
+  it("fails closed when legacy cleanup photo ownership is unavailable", () => {
+    expect(currentCleanupBackground({ cleanups })).toBeNull();
+  });
+  it("does not inherit a legacy cleanup from another photo", () => {
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanups: [
+          {
+            id: "cleanup-photo-b",
+            status: "SUCCEEDED",
+            assetUrl: "/photo-b-cleanup",
+            cleanPlateHash: "c".repeat(64),
+            createdAt: "2026-10-12",
+            photoVersionId: "photo-b",
+          },
+        ],
+      }),
+    ).toBeNull();
+  });
+  it("uses the original when the current photo explicitly has no Cleanup session", () => {
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanupSessionId: null,
+        activeCleanupVersionId: null,
+        cleanups: [
+          {
+            id: "cleanup-photo-a",
+            status: "SUCCEEDED",
+            assetUrl: "/photo-a-cleanup",
+            photoVersionId: "photo-a",
+          },
+        ],
+      })?.id ?? null,
+    ).toBeNull();
+  });
+  it("uses only the legacy cleanup associated with the current photo", () => {
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanups: [
+          {
+            id: "cleanup-photo-b",
+            status: "SUCCEEDED",
+            assetUrl: "/photo-b-cleanup",
+            cleanPlateHash: "c".repeat(64),
+            createdAt: "2026-10-12",
+            photoVersionId: "photo-b",
+          },
+          {
+            id: "cleanup-photo-a",
+            status: "SUCCEEDED",
+            assetUrl: "/photo-a-cleanup",
+            cleanPlateHash: "d".repeat(64),
+            createdAt: "2026-10-11",
+            photoVersionId: "photo-a",
+          },
+        ],
+      })?.id,
+    ).toBe("cleanup-photo-a");
   });
 });

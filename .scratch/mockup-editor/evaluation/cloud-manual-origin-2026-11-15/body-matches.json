@@ -1,0 +1,151 @@
+{
+  "remoteFunctionCount": 164,
+  "parsedLocalBodies": 226,
+  "comparison": "Exact pg_proc.prosrc bytes (MD5), not whitespace-normalized; function signature/security/grants/schema objects are separate checks.",
+  "mockupFunctionMatches": [
+    {
+      "name": "api.accept_reviewed_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_expected_current_job_id bigint, p_idempotency_key text, p_trace_id text",
+      "bodyHash": "55f87f5ee0e9ed148835c42ac4fef750",
+      "matchingSourceBodies": [
+        "supabase/schemas/103_mockup_review_acceptance.sql"
+      ]
+    },
+    {
+      "name": "api.archive_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_idempotency_key text, p_trace_id text",
+      "bodyHash": "40abf500823a5c34a99a413d6dc2a19e",
+      "matchingSourceBodies": [
+        "supabase/schemas/87_mockup_generation_lifecycle.sql"
+      ]
+    },
+    {
+      "name": "api.claim_mockup_generation",
+      "identityArguments": "p_job_id bigint",
+      "bodyHash": "68789d8b08378d6556a58ef6f6fcf685",
+      "matchingSourceBodies": [
+        "supabase/schemas/81_mockup_image_generation.sql"
+      ]
+    },
+    {
+      "name": "api.complete_mockup_generation",
+      "identityArguments": "p_job_id bigint, p_lease_token uuid, p_status text, p_day jsonb, p_night jsonb, p_error_code text, p_trace_id text",
+      "bodyHash": "aecc2d9e026b401e532c00dd28d56f3c",
+      "matchingSourceBodies": [
+        "supabase/schemas/81_mockup_image_generation.sql"
+      ]
+    },
+    {
+      "name": "api.read_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_job_id bigint, p_sign_id bigint, p_photo_version_id bigint",
+      "bodyHash": "0185081069f6000cf77c3fd78e2d14b2",
+      "matchingSourceBodies": [
+        "supabase/schemas/81_mockup_image_generation.sql"
+      ]
+    },
+    {
+      "name": "api.restore_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_idempotency_key text, p_trace_id text",
+      "bodyHash": "0b032796ecbfd80e935d0af1ef49f6e1",
+      "matchingSourceBodies": [
+        "supabase/schemas/87_mockup_generation_lifecycle.sql"
+      ]
+    },
+    {
+      "name": "api.restore_mockup_generation_with_artwork",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_expected_current_job_id bigint, p_expected_current_artwork_version_ids bigint[], p_idempotency_key text, p_trace_id text",
+      "bodyHash": "0e0b50d57543c8af6c412a14bfbd81bc",
+      "matchingSourceBodies": [
+        "supabase/schemas/101_mockup_generation_artwork_pair_restore.sql"
+      ]
+    },
+    {
+      "name": "api.start_mockup_generation",
+      "identityArguments": "p_actor_user_id uuid, p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_cleanup_version_id bigint, p_artwork_version_id bigint, p_manifest jsonb, p_day_prompt text, p_night_prompt text, p_prompt_version text, p_idempotency_key text, p_command_hash text, p_trace_id text",
+      "bodyHash": "daaedf32a0f18163eda122ced8fed282",
+      "matchingSourceBodies": [
+        "supabase/schemas/81_mockup_image_generation.sql"
+      ]
+    },
+    {
+      "name": "api.upload_artwork_to_photo",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_payload jsonb, p_idempotency_key text, p_command_hash text, p_trace_id text",
+      "bodyHash": "309d0ed6fd518f6d05bb8eee500cd8df",
+      "matchingSourceBodies": [
+        "supabase/schemas/90_mockup_artwork_replacement.sql"
+      ]
+    },
+    {
+      "name": "private.accept_reviewed_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_expected_current_job_id bigint, p_idempotency_key text, p_trace_id text",
+      "bodyHash": "2bc5b5206c5a4e72962b278336cbb76e",
+      "matchingSourceBodies": [
+        "supabase/schemas/103_mockup_review_acceptance.sql"
+      ]
+    },
+    {
+      "name": "private.archive_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_idempotency_key text, p_trace_id text",
+      "bodyHash": "1cec918e2b95c24bb5e382f1b7e2de40",
+      "matchingSourceBodies": [
+        "supabase/schemas/89_mockup_generation_without_cleanup.sql"
+      ]
+    },
+    {
+      "name": "private.claim_mockup_generation",
+      "identityArguments": "p_job_id bigint",
+      "bodyHash": "a30794ce32d9a5ed22a1cfe2653ca5e1",
+      "matchingSourceBodies": [
+        "supabase/schemas/104_mockup_approved_day_scene.sql"
+      ]
+    },
+    {
+      "name": "private.complete_mockup_generation",
+      "identityArguments": "p_job_id bigint, p_lease_token uuid, p_status text, p_day jsonb, p_night jsonb, p_error_code text, p_trace_id text",
+      "bodyHash": "049d70509c79fb3feb6ef562a6d38b81",
+      "matchingSourceBodies": [
+        "supabase/schemas/90_mockup_artwork_replacement.sql"
+      ]
+    },
+    {
+      "name": "private.mockup_generation_source_is_current",
+      "identityArguments": "p_organization_id bigint, p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_cleanup_version_id bigint",
+      "bodyHash": "57b7458b92f0ebbe889fcd8594ddccbc",
+      "matchingSourceBodies": [
+        "supabase/schemas/89_mockup_generation_without_cleanup.sql"
+      ]
+    },
+    {
+      "name": "private.read_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_job_id bigint, p_sign_id bigint, p_photo_version_id bigint",
+      "bodyHash": "b11a0ad17e2bdc4ead53f172520dfdde",
+      "matchingSourceBodies": [
+        "supabase/schemas/92_mockup_generation_composition_readback.sql"
+      ]
+    },
+    {
+      "name": "private.restore_mockup_generation",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_idempotency_key text, p_trace_id text",
+      "bodyHash": "8ef623d61c79745694587a90c40d4e0e",
+      "matchingSourceBodies": [
+        "supabase/schemas/89_mockup_generation_without_cleanup.sql"
+      ]
+    },
+    {
+      "name": "private.restore_mockup_generation_with_artwork",
+      "identityArguments": "p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_job_id bigint, p_expected_current_job_id bigint, p_expected_current_artwork_version_ids bigint[], p_idempotency_key text, p_trace_id text",
+      "bodyHash": "cbfa210e11da4f089dcafb050cbd3711",
+      "matchingSourceBodies": [
+        "supabase/schemas/101_mockup_generation_artwork_pair_restore.sql"
+      ]
+    },
+    {
+      "name": "private.start_mockup_generation",
+      "identityArguments": "p_actor_user_id uuid, p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint, p_cleanup_version_id bigint, p_artwork_version_id bigint, p_manifest jsonb, p_day_prompt text, p_night_prompt text, p_prompt_version text, p_idempotency_key text, p_command_hash text, p_trace_id text",
+      "bodyHash": "7a647422d3b9e4eccaa4965a4e112bca",
+      "matchingSourceBodies": [
+        "supabase/schemas/104_mockup_approved_day_scene.sql"
+      ]
+    }
+  ]
+}

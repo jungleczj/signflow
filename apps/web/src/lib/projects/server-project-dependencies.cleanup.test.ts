@@ -1,10 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
+const { createSignedUrl, storageFrom } = vi.hoisted(() => ({
+  createSignedUrl: vi.fn(),
+  storageFrom: vi.fn(),
+}));
+
 vi.mock("../supabase/server", () => ({
   createServerSupabaseClient: vi.fn(async () => ({
     auth: { getClaims: vi.fn() },
     from: vi.fn(),
     rpc: vi.fn(),
+    storage: {
+      from: storageFrom.mockImplementation(() => ({ createSignedUrl })),
+    },
   })),
 }));
 vi.mock("../supabase/server-secret", () => ({
@@ -39,6 +49,34 @@ describe("Cleanup session credential capability", () => {
       available: true,
       code: "AVAILABLE",
     });
+  });
+
+  it("signs a private transformed display URL with the user-scoped Storage client", async () => {
+    storageFrom.mockClear();
+    createSignedUrl.mockClear();
+    const signedUrl =
+      "https://storage.example/storage/v1/render/image/sign/project-assets/7/image";
+    createSignedUrl.mockResolvedValueOnce({
+      data: { signedUrl },
+      error: null,
+    });
+    const dependencies = await createMockupServerDependencies();
+
+    await expect(
+      dependencies.createDisplayAssetUrl?.({
+        organizationId: "7",
+        assetHash: "a".repeat(64),
+        expiresIn: 600,
+        transform: { width: 1600, quality: 82 },
+      }),
+    ).resolves.toBe(signedUrl);
+
+    expect(storageFrom).toHaveBeenCalledWith("project-assets");
+    expect(createSignedUrl).toHaveBeenCalledWith(
+      `7/project-assets/${"a".repeat(64)}`,
+      600,
+      { transform: { width: 1600, quality: 82 } },
+    );
   });
 
   it("fails closed without the Gemini credential", async () => {

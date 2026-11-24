@@ -416,6 +416,7 @@ describe("currentSignMockupDisplay", () => {
         assetUrl: dayAsset.assetUrl,
         widthPixels: 1200,
         heightPixels: 800,
+        photoVersionId: "photo-1",
       },
       hasNightView: true,
       latestStatus: null,
@@ -437,8 +438,88 @@ describe("currentSignMockupDisplay", () => {
         assetUrl: dayAsset.assetUrl,
         widthPixels: 1200,
         heightPixels: 800,
+        photoVersionId: "photo-1",
       },
       hasNightView: false,
+    });
+  });
+
+  it("counts and previews a saved mockup generated directly on the original photo", () => {
+    const sign = {
+      photos: [{ id: "photo-1", activeCleanupVersionId: null }],
+      measurements: [],
+      concepts: [],
+      generatedMockups: [
+        generated({
+          activeCleanupVersionId: null,
+          currentCleanupVersionId: null,
+        }),
+      ],
+    };
+
+    expect(currentSignMockupDisplay(sign)).toEqual({
+      count: 1,
+      previewAsset: {
+        assetUrl: dayAsset.assetUrl,
+        widthPixels: 1200,
+        heightPixels: 800,
+        photoVersionId: "photo-1",
+      },
+      hasNightView: true,
+      latestStatus: null,
+    });
+    expect(currentOverviewMockupCount([sign])).toBe(1);
+    expect(currentPricingReadyConcepts(sign)).toEqual([]);
+  });
+
+  it.each(["QUEUED", "RUNNING", "FAILED", "MANUAL_REVIEW"] as const)(
+    "surfaces %s for a direct original-photo generation without a saved output",
+    (latestStatus) => {
+      const sign = {
+        photos: [{ id: "photo-1" }],
+        measurements: [],
+        concepts: [],
+        generatedMockups: [
+          generated({
+            activeCleanupVersionId: null,
+            currentCleanupVersionId: null,
+            currentJobId: null,
+            currentAt: null,
+            dayAsset: null,
+            nightAsset: null,
+            latestStatus,
+          }),
+        ],
+      };
+
+      expect(currentSignMockupDisplay(sign)).toEqual({
+        count: 0,
+        previewAsset: null,
+        hasNightView: false,
+        latestStatus,
+      });
+    },
+  );
+
+  it("rejects an original-photo output and status after a cleanup becomes active", () => {
+    const sign = {
+      photos: [{ id: "photo-1", activeCleanupVersionId: "cleanup-1" }],
+      measurements: [],
+      concepts: [],
+      generatedMockups: [
+        generated({
+          activeCleanupVersionId: null,
+          currentCleanupVersionId: null,
+          latestStatus: "FAILED",
+        }),
+      ],
+    };
+
+    expect(currentSignMockupDisplay(sign)).toEqual({
+      count: 0,
+      previewAsset: null,
+      hasNightView: false,
+      latestStatus: null,
     });
   });
 
@@ -467,6 +548,23 @@ describe("currentSignMockupDisplay", () => {
     });
   });
 
+  it("keeps an approved photo usable while a newer result for that photo is reviewed", () => {
+    const sign = {
+      photos: [{ id: "photo-1", activeCleanupVersionId: "cleanup-1" }],
+      measurements: [],
+      concepts: [],
+      generatedMockups: [
+        generated({ latestJobId: "job-2", latestStatus: "MANUAL_REVIEW" }),
+      ],
+    };
+    expect(currentSignMockupDisplay(sign)).toMatchObject({
+      count: 1,
+      previewAsset: { assetUrl: dayAsset.assetUrl },
+      hasNightView: true,
+      latestStatus: null,
+    });
+  });
+
   it("keeps the previously saved output when the latest update failed", () => {
     const sign = {
       photos: [{ id: "photo-1", activeCleanupVersionId: "cleanup-1" }],
@@ -487,6 +585,7 @@ describe("currentSignMockupDisplay", () => {
         assetUrl: dayAsset.assetUrl,
         widthPixels: 1200,
         heightPixels: 800,
+        photoVersionId: "photo-1",
       },
       hasNightView: true,
       latestStatus: "FAILED",

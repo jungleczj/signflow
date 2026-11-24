@@ -1,0 +1,677 @@
+Running 39 tests using 1 worker
+
+(node:25457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1440 (825ms)
+  ✓   2 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1280 (673ms)
+  ✓   3 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 768 (595ms)
+  ✓   4 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 390 (692ms)
+  ✓   5 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 360 (645ms)
+  ✓   6 tests/e2e/mockup-photo-loading-task55.spec.ts:373:5 › does not preview a saved 3D from a different Cleanup version (462ms)
+  ✓   7 tests/e2e/mockup-photo-loading-task55.spec.ts:384:5 › retries an expired thumbnail once using the thumbnail proxy (779ms)
+  ✓   8 tests/e2e/mockup-photo-loading-task55.spec.ts:416:5 › keeps the authorized saved 3D when its Composition details temporarily fail (681ms)
+  ✓   9 tests/e2e/mockup-photo-loading-task55.spec.ts:431:5 › refreshes an expired saved 3D URL without clearing the saved job (813ms)
+  ✓  10 tests/e2e/mockup-photo-loading-task55.spec.ts:464:5 › workspace refresh after a delayed artwork upload signs the currently selected photo (1.0s)
+  ✓  11 tests/e2e/mockup-photo-loading-task55.spec.ts:511:5 › a signed image that fails before details never replaces its working fallback after details arrive (818ms)
+mockup.generation.stage {
+  traceId: '1f9371d3-7caf-4798-81c2-1f505d94165e',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '1f9371d3-7caf-4798-81c2-1f505d94165e',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 38
+}
+mockup.generation.stage {
+  traceId: '1f9371d3-7caf-4798-81c2-1f505d94165e',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+mockup.generation.stage {
+  traceId: 'a5edd05e-efe0-4206-83f4-cfe25ea37325',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'a5edd05e-efe0-4206-83f4-cfe25ea37325',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 34
+}
+mockup.generation.stage {
+  traceId: 'a5edd05e-efe0-4206-83f4-cfe25ea37325',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  12 tests/e2e/mockup-text-generation.spec.ts:379:5 › text generation: two independent rows and Logo pass real preparation/upload/start verification and saved reload (2.1s)
+mockup.generation.stage {
+  traceId: 'e3afa082-f59b-4ef0-964e-cf6a1a031c92',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'e3afa082-f59b-4ef0-964e-cf6a1a031c92',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: 'e3afa082-f59b-4ef0-964e-cf6a1a031c92',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  13 tests/e2e/mockup-text-generation.spec.ts:460:5 › text generation: Add Text generates without an uploaded Logo or an extra Artwork card (1.5s)
+mockup.generation.stage {
+  traceId: '3bf04fa5-d013-4a64-9890-aeb13d0f8cd2',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '3bf04fa5-d013-4a64-9890-aeb13d0f8cd2',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: '3bf04fa5-d013-4a64-9890-aeb13d0f8cd2',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  14 tests/e2e/mockup-text-generation.spec.ts:480:5 › text generation: a failed start retains its draft and retry reuses its uploaded composition after reload (1.5s)
+mockup.generation.stage {
+  traceId: '320a89ed-cf6e-40b1-973a-4436d2bfe241',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '320a89ed-cf6e-40b1-973a-4436d2bfe241',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 17
+}
+mockup.generation.stage {
+  traceId: '320a89ed-cf6e-40b1-973a-4436d2bfe241',
+  jobId: '45',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 2
+}
+  ✓  15 tests/e2e/mockup-text-generation.spec.ts:505:5 › text card generation failure preserves the saved Artwork 3D after upload and reload (1.6s)
+  ✓  16 tests/e2e/mockup-text-generation.spec.ts:531:5 › text generation: a photo change during preparation never uploads or queues the other photo's draft (716ms)
+mockup.generation.stage {
+  traceId: '4baf6367-d4a4-4946-bec8-58073e09a52e',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '4baf6367-d4a4-4946-bec8-58073e09a52e',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 20
+}
+mockup.generation.stage {
+  traceId: '4baf6367-d4a4-4946-bec8-58073e09a52e',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '5bd7c2b4-77ee-4b8c-b067-e7b8246e6318',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '5bd7c2b4-77ee-4b8c-b067-e7b8246e6318',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 1
+}
+mockup.generation.stage {
+  traceId: '5bd7c2b4-77ee-4b8c-b067-e7b8246e6318',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  17 tests/e2e/mockup-text-generation.spec.ts:555:5 › text generation: review candidates display and reload their text without the removed color-review controls (1.5s)
+mockup.generation.stage {
+  traceId: 'ec562b97-6b31-4938-b2d2-4b36d0d7f056',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'ec562b97-6b31-4938-b2d2-4b36d0d7f056',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 17
+}
+mockup.generation.stage {
+  traceId: 'ec562b97-6b31-4938-b2d2-4b36d0d7f056',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  18 tests/e2e/mockup-text-generation.spec.ts:598:7 › text generation: screenshot review copy and controls stay removed at 1440 (809ms)
+mockup.generation.stage {
+  traceId: '0a236b39-e18d-4845-8186-b8908aff3ee0',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '0a236b39-e18d-4845-8186-b8908aff3ee0',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: '0a236b39-e18d-4845-8186-b8908aff3ee0',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  19 tests/e2e/mockup-text-generation.spec.ts:598:7 › text generation: screenshot review copy and controls stay removed at 1280 (794ms)
+mockup.generation.stage {
+  traceId: 'fc7a879c-19ba-47ad-9309-f0930d1a0863',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'fc7a879c-19ba-47ad-9309-f0930d1a0863',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 19
+}
+mockup.generation.stage {
+  traceId: 'fc7a879c-19ba-47ad-9309-f0930d1a0863',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  20 tests/e2e/mockup-text-generation.spec.ts:598:7 › text generation: screenshot review copy and controls stay removed at 768 (831ms)
+mockup.generation.stage {
+  traceId: '5b6171be-0cbc-4b62-b8ee-72c5c95146e7',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '5b6171be-0cbc-4b62-b8ee-72c5c95146e7',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 20
+}
+mockup.generation.stage {
+  traceId: '5b6171be-0cbc-4b62-b8ee-72c5c95146e7',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  21 tests/e2e/mockup-text-generation.spec.ts:598:7 › text generation: screenshot review copy and controls stay removed at 390 (1.0s)
+mockup.generation.stage {
+  traceId: '6f82291e-56a1-4b1f-8717-3b693fc7a3e8',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '6f82291e-56a1-4b1f-8717-3b693fc7a3e8',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 17
+}
+mockup.generation.stage {
+  traceId: '6f82291e-56a1-4b1f-8717-3b693fc7a3e8',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  22 tests/e2e/mockup-text-generation.spec.ts:598:7 › text generation: screenshot review copy and controls stay removed at 360 (773ms)
+mockup.generation.stage {
+  traceId: '04d8f5e1-f125-4bef-80ac-0b8e39e33a23',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '04d8f5e1-f125-4bef-80ac-0b8e39e33a23',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: '04d8f5e1-f125-4bef-80ac-0b8e39e33a23',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  23 tests/e2e/mockup-text-generation.spec.ts:645:5 › card generation: one text row submits only itself despite another unfinished row and Logo (946ms)
+mockup.generation.stage {
+  traceId: '86c0beb8-3430-44e4-b8aa-72f84d26af61',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '86c0beb8-3430-44e4-b8aa-72f84d26af61',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '86c0beb8-3430-44e4-b8aa-72f84d26af61',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  24 tests/e2e/mockup-text-generation.spec.ts:664:5 › card generation: artwork bypasses unrelated unfinished text (876ms)
+mockup.generation.stage {
+  traceId: '0c7def5c-f077-4dee-a423-c6c07fd568e8',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '0c7def5c-f077-4dee-a423-c6c07fd568e8',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '0c7def5c-f077-4dee-a423-c6c07fd568e8',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+mockup.generation.stage {
+  traceId: 'b5f7dd57-9638-4091-8d3b-4fd0681a587a',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'b5f7dd57-9638-4091-8d3b-4fd0681a587a',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 20
+}
+mockup.generation.stage {
+  traceId: 'b5f7dd57-9638-4091-8d3b-4fd0681a587a',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'a636a72c-fb5f-4f3a-a687-23fe8ce33ff1',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'a636a72c-fb5f-4f3a-a687-23fe8ce33ff1',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'a636a72c-fb5f-4f3a-a687-23fe8ce33ff1',
+  jobId: '22',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  25 tests/e2e/mockup-text-generation.spec.ts:689:5 › card generation: Artwork, text and Artwork update keep the saved parent across reloads (2.8s)
+mockup.generation.stage {
+  traceId: '0b729a33-5ff1-436e-8cf8-b0ef3803ae8f',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '0b729a33-5ff1-436e-8cf8-b0ef3803ae8f',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: '0b729a33-5ff1-436e-8cf8-b0ef3803ae8f',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  26 tests/e2e/mockup-text-generation.spec.ts:782:5 › card generation: a pure text row uses real preparation, SVG upload and generation handlers (770ms)
+  ✓  27 tests/e2e/mockup-text-generation.spec.ts:808:5 › saved 3D result stays visible when a text draft is added, changed and restored after reload (1.1s)
+mockup.generation.stage {
+  traceId: 'de4169db-7af0-4d15-a32c-d9b73f1723a7',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'de4169db-7af0-4d15-a32c-d9b73f1723a7',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 10
+}
+mockup.generation.stage {
+  traceId: 'de4169db-7af0-4d15-a32c-d9b73f1723a7',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  28 tests/e2e/mockup-text-generation.spec.ts:840:7 › display font Anton: real browser font, exact paths and single-row generation (1.2s)
+mockup.generation.stage {
+  traceId: '8b7a04da-7da5-4ec2-95af-648ecd7482cc',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '8b7a04da-7da5-4ec2-95af-648ecd7482cc',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 5
+}
+mockup.generation.stage {
+  traceId: '8b7a04da-7da5-4ec2-95af-648ecd7482cc',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  29 tests/e2e/mockup-text-generation.spec.ts:840:7 › display font Bebas Neue: real browser font, exact paths and single-row generation (1.4s)
+mockup.generation.stage {
+  traceId: '141e5e20-d67f-4654-959e-dbe3b7715aef',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '141e5e20-d67f-4654-959e-dbe3b7715aef',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 5
+}
+mockup.generation.stage {
+  traceId: '141e5e20-d67f-4654-959e-dbe3b7715aef',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  30 tests/e2e/mockup-text-generation.spec.ts:840:7 › display font Lobster: real browser font, exact paths and single-row generation (1.4s)
+mockup.generation.stage {
+  traceId: 'ce126d66-3f0a-45b6-a365-1d37880d3e0f',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'ce126d66-3f0a-45b6-a365-1d37880d3e0f',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 13
+}
+mockup.generation.stage {
+  traceId: 'ce126d66-3f0a-45b6-a365-1d37880d3e0f',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  31 tests/e2e/mockup-text-generation.spec.ts:840:7 › display font Pacifico: real browser font, exact paths and single-row generation (1.1s)
+mockup.generation.stage {
+  traceId: 'd92248d8-cea8-410c-a77c-77898c8c959a',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'd92248d8-cea8-410c-a77c-77898c8c959a',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 6
+}
+mockup.generation.stage {
+  traceId: 'd92248d8-cea8-410c-a77c-77898c8c959a',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  32 tests/e2e/mockup-text-generation.spec.ts:840:7 › display font Alfa Slab One: real browser font, exact paths and single-row generation (1.4s)
+mockup.generation.stage {
+  traceId: '8e211430-3607-457c-ab3d-6a529239334a',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '8e211430-3607-457c-ab3d-6a529239334a',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: '8e211430-3607-457c-ab3d-6a529239334a',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  33 tests/e2e/mockup-text-generation.spec.ts:893:7 › card buttons viewport 1440x900: layout, focus and reduced motion (760ms)
+mockup.generation.stage {
+  traceId: 'ca588c0b-ec22-4e79-94df-2ec33e00fadf',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'ca588c0b-ec22-4e79-94df-2ec33e00fadf',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 18
+}
+mockup.generation.stage {
+  traceId: 'ca588c0b-ec22-4e79-94df-2ec33e00fadf',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  34 tests/e2e/mockup-text-generation.spec.ts:893:7 › card buttons viewport 1280x720: layout, focus and reduced motion (747ms)
+mockup.generation.stage {
+  traceId: '95100bdb-3436-4b69-9cdd-2a5b4d4d23d7',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '95100bdb-3436-4b69-9cdd-2a5b4d4d23d7',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 21
+}
+mockup.generation.stage {
+  traceId: '95100bdb-3436-4b69-9cdd-2a5b4d4d23d7',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  35 tests/e2e/mockup-text-generation.spec.ts:893:7 › card buttons viewport 768x1024: layout, focus and reduced motion (761ms)
+mockup.generation.stage {
+  traceId: 'df6c480d-bca0-40cc-9862-9e2652926256',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'df6c480d-bca0-40cc-9862-9e2652926256',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 20
+}
+mockup.generation.stage {
+  traceId: 'df6c480d-bca0-40cc-9862-9e2652926256',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 0
+}
+  ✓  36 tests/e2e/mockup-text-generation.spec.ts:893:7 › card buttons viewport 390x844: layout, focus and reduced motion (780ms)
+mockup.generation.stage {
+  traceId: 'af601df1-4237-4df5-9712-16c75c6682da',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: 'af601df1-4237-4df5-9712-16c75c6682da',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 33
+}
+mockup.generation.stage {
+  traceId: 'af601df1-4237-4df5-9712-16c75c6682da',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  37 tests/e2e/mockup-text-generation.spec.ts:893:7 › card buttons viewport 360x800: layout, focus and reduced motion (862ms)
+  ✓  38 tests/e2e/mockup-text-generation.spec.ts:937:5 › single text generation failure keeps the other row's 2D preview and draft (1.6s)
+mockup.generation.stage {
+  traceId: '40efc369-74db-48c7-90c4-acc2117eacae',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '40efc369-74db-48c7-90c4-acc2117eacae',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 35
+}
+mockup.generation.stage {
+  traceId: '40efc369-74db-48c7-90c4-acc2117eacae',
+  jobId: '20',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+mockup.generation.stage {
+  traceId: '53362324-2067-46fb-a9b9-7ae2620899e8',
+  jobId: null,
+  stage: 'auth',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '53362324-2067-46fb-a9b9-7ae2620899e8',
+  jobId: null,
+  stage: 'validate',
+  status: 'ok',
+  durationMs: 0
+}
+mockup.generation.stage {
+  traceId: '53362324-2067-46fb-a9b9-7ae2620899e8',
+  jobId: '21',
+  stage: 'start_rpc',
+  status: 'ok',
+  durationMs: 1
+}
+  ✓  39 tests/e2e/mockup-text-generation.spec.ts:961:5 › text card generation does not overwrite the Artwork fabrication settings (1.8s)
+
+  39 passed (42.1s)

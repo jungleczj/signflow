@@ -1,4 +1,8 @@
-import { normalizeUsState, type LocalSignCodesResult } from "./index";
+import {
+  normalizeUsState,
+  resolveLocalSignCodes,
+  type LocalSignCodesResult,
+} from "./index";
 import { normalizeProjectWorkspace } from "../projects/project-read-model";
 import type { ActiveProjectMembership } from "../projects/project-http";
 import { isFontanaWallSignCandidate } from "./fontana";
@@ -12,6 +16,9 @@ type Snapshot = Readonly<{
   publishedAt: string;
   snapshotId: string;
 }>;
+
+/** The reviewed archive RPC has not been installed in this environment yet. */
+export const ARCHIVE_SCHEMA_UNAVAILABLE = Symbol("ARCHIVE_SCHEMA_UNAVAILABLE");
 
 export type ArchiveReadDependencies = Readonly<{
   verifiedActorUserId(): Promise<string | null>;
@@ -93,6 +100,12 @@ export async function readArchivedLocalSignCodes(
   const signType = search.get("signType");
   if (signType && signType.length > 100)
     return error("SIGN_TYPE_INVALID", 400, traceId);
+  const referenceType = search.get("referenceType");
+  if (
+    referenceType !== null &&
+    (referenceType !== "COMMERCIAL_WALL" || signId !== null)
+  )
+    return error("REFERENCE_TYPE_INVALID", 400, traceId);
 
   try {
     const actor = await dependencies.verifiedActorUserId();
@@ -135,22 +148,72 @@ export async function readArchivedLocalSignCodes(
     const city = nonempty(site.city);
     const fontana = state === "CA" && city?.toUpperCase() === "FONTANA";
     const cityKey = city ? cityArchiveKey(state, city) : null;
+    // The project card requests a conditional wall-sign reference. It does not
+    // determine the classification or zoning of every sign in the project.
+    const wallReference =
+      fontana &&
+      (signId !== null
+        ? isFontanaWallSignCandidate(signType)
+        : referenceType === "COMMERCIAL_WALL" && workspace.signs.length > 0);
+    const referenceSignType = wallReference
+      ? "Wall Sign"
+      : signId
+        ? signType
+        : null;
     const key = fontana
-      ? `US:CA:FONTANA:${signId && isFontanaWallSignCandidate(signType) ? "COMMERCIAL_WALL" : "GENERAL"}`
+      ? `US:CA:FONTANA:${wallReference ? "COMMERCIAL_WALL" : "GENERAL"}`
       : (cityKey ?? `US:${state}:STATE`);
-    let found = snapshot(await dependencies.readPublished(projectId, key));
+    const firstRead = await dependencies.readPublished(projectId, key);
+    if (firstRead === ARCHIVE_SCHEMA_UNAVAILABLE)
+      return Response.json(
+        {
+          codes: resolveLocalSignCodes({
+            state,
+            city,
+            country,
+            signType: referenceSignType,
+          }),
+          availability: "CURATED_REFERENCE_FALLBACK",
+          jurisdictionKey: key,
+          traceId,
+        },
+        { headers },
+      );
+    let found = snapshot(firstRead);
     let publishedKey = key;
     if (!found && cityKey && !fontana) {
       publishedKey = `US:${state}:STATE`;
-      found = snapshot(
-        await dependencies.readPublished(projectId, publishedKey),
+      const stateRead = await dependencies.readPublished(
+        projectId,
+        publishedKey,
       );
+      if (stateRead === ARCHIVE_SCHEMA_UNAVAILABLE)
+        return Response.json(
+          {
+            codes: resolveLocalSignCodes({
+              state,
+              city,
+              country,
+              signType: referenceSignType,
+            }),
+            availability: "CURATED_REFERENCE_FALLBACK",
+            jurisdictionKey: key,
+            traceId,
+          },
+          { headers },
+        );
+      found = snapshot(stateRead);
     }
     if (!found) {
       return Response.json(
         {
-          codes: null,
-          availability: "ARCHIVE_UNAVAILABLE",
+          codes: resolveLocalSignCodes({
+            state,
+            city,
+            country,
+            signType: referenceSignType,
+          }),
+          availability: "CURATED_REFERENCE_FALLBACK",
           jurisdictionKey: key,
           discoveryKey: key,
           traceId,

@@ -1,0 +1,1 @@
+Pages directory cannot be found at /private/tmp/signflow-mockup-generation-baseline/pages or /private/tmp/signflow-mockup-generation-baseline/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.

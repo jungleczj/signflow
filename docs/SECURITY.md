@@ -15,12 +15,12 @@
 - OAuth 登录只有在真实 provider 授权页、Supabase callback code exchange、服务端会话 cookie和安全目标页回跳全部成功后才算完成。登录成功不以 active membership 为前提，也不得因为用户尚未创建工作空间而要求重新登录；active membership 只在读取租户数据或执行租户写命令时作为独立授权门。只验证登录 UI、构造 `/authorize` URL、mock provider 响应或 callback 错误路径不得作为认证验收通过；Client Secret、会话 Cookie、授权码和密码不得通过聊天或测试 fixture 传递。
 - UI 可以根据 Supabase auth cookie 的存在进入 `SESSION_PENDING` 并尝试真实 API，但该状态不是已验证身份或 membership，不得解锁任何真实租户数据/写命令。只有 API 完成 session 验证、active membership 与 RLS 检查后才能进入 member 状态；`401/403` 必须 fail closed，并分别回退到登录或无 workspace/无权访问状态。
 
-## 云端 Supabase 人工权限边界
+## 云端 Supabase 受控执行边界
 
-- 研发代理不得直接对云端 Supabase 执行 DDL、DML、迁移、数据修正、Auth 用户创建/更新/删除或其他写操作。
-- 需要云端变更时，代理必须先生成可审查的 SQL 或明确操作步骤并通知产品/技术负责人手动执行；收到执行结果后才能继续验证。
+- 负责人于 2026-11-23 明确授权研发代理直接执行后续任务所需、已审查且限定范围的云端 Supabase SQL/DML、数据修正和前滚 migration，不再要求负责人手动代执行。每次写入先确认项目 ref、租户/actor/idempotency、精确影响范围、回读与恢复步骤；migration 必须先做 remote dry-run，确认待推送清单及历史无漂移。永久禁止 reset/drop/truncate、无条件批量写入、破坏性回滚和修改已部署 migration；Auth 写操作仍需对应任务明确授权。
+- 若工具权限或连通性阻止代理执行，保留可审查 SQL 与失败证据并报告阻断，不把未执行的写入报告为完成。
 - 只读健康检查和查询可以由代理执行，但不得输出 secret、token、会话或 PII。
-- 自动化、harness、测试脚本或 agent delegation 不得绕过以上边界，也不得把“用户要求完成阶段”推断为云端写授权。
+- 自动化、harness、测试脚本或 agent delegation 不得绕过以上审查和权限边界。
 
 ## Supabase 后台硬约束
 

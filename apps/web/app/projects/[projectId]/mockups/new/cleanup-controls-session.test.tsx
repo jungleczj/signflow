@@ -1,10 +1,44 @@
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { CleanupPhotoCanvas } from "./cleanup-controls-session";
+import {
+  activeCleanupProxyFallbackUrl,
+  CleanupPhotoCanvas,
+} from "./cleanup-controls-session";
 import { CleanupComparison } from "./cleanup-controls";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
+
+it("limits image URL fallback to the active saved Cleanup asset", () => {
+  const fallback = "/api/projects/41/assets/cleaned?variant=display";
+
+  expect(
+    activeCleanupProxyFallbackUrl({
+      candidateUrl: "/storage/v1/render/image/sign/active-cleanup",
+      generatedAfterUrl: null,
+      activeCleanupAssetUrl: "/storage/v1/render/image/sign/active-cleanup",
+      activeCleanupFallbackUrl: fallback,
+    }),
+  ).toBe(fallback);
+
+  expect(
+    activeCleanupProxyFallbackUrl({
+      candidateUrl: "/storage/v1/render/image/sign/generated-day",
+      generatedAfterUrl: "/storage/v1/render/image/sign/generated-day",
+      activeCleanupAssetUrl: "/storage/v1/render/image/sign/active-cleanup",
+      activeCleanupFallbackUrl: fallback,
+    }),
+  ).toBeNull();
+
+  expect(
+    activeCleanupProxyFallbackUrl({
+      candidateUrl: "/api/projects/41/assets/candidate",
+      generatedAfterUrl: null,
+      activeCleanupAssetUrl: "/storage/v1/render/image/sign/active-cleanup",
+      activeCleanupFallbackUrl: fallback,
+    }),
+  ).toBeNull();
+});
 
 it("does not flash the Survey photo before Cleanup state is known", () => {
   let submitted = false;
@@ -102,6 +136,38 @@ it("shows the original immediately when the initial state is known to have no sa
   );
   expect(html).toContain('src="/survey.png"');
   expect(html).not.toContain('aria-label="Cleanup image loading"');
+});
+
+it("shows 2D artwork on the selected raw photo before Cleanup, leaving the before layer clean", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CleanupPhotoCanvas, {
+      projectId: "41",
+      signId: "7",
+      photoVersionId: "91",
+      assetUrl: "/survey.png",
+      initialCleanupKnown: true,
+      initialCleanupAssetUrl: null,
+      afterArtworks: [{
+        id: "artwork-91",
+        assetUrl: "/logo.svg",
+        widthPixels: 200,
+        heightPixels: 80,
+      }],
+      width: 600,
+      height: 400,
+      signName: "New sign",
+      onImageLoad: () => {},
+      onCommitted: () => {},
+      statusTarget: null,
+      adapter: {
+        load: async () => { throw new Error("not available"); },
+        submit: async () => { throw new Error("unexpected mutation"); },
+      },
+    }),
+  );
+  expect(html).toContain('src="/logo.svg"');
+  expect(html).toContain('aria-label="Before and after comparison"');
+  expect(html).toContain('src="/survey.png"');
 });
 
 it("edits a generated 3D sign placement without overlaying its 2D artwork", () => {

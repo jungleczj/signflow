@@ -207,6 +207,7 @@ async function installTask27Fixture(page: Page) {
               cleanupVersionId,
               dayUrl: `/api/projects/${projectId}/assets/${dayHash}`,
               nightUrl: `/api/projects/${projectId}/assets/${nightHash}`,
+              nightView: true,
               placement: null,
               errorCode: null,
             },
@@ -242,15 +243,39 @@ async function installTask27Fixture(page: Page) {
   return writes;
 }
 
-async function clickPhotoAwayFromControls(photo: Locator) {
-  const box = await photo.boundingBox();
-  expect(box).not.toBeNull();
-  await photo
-    .page()
-    .mouse.click(
-      (box?.x ?? 0) + (box?.width ?? 0) * 0.35,
-      (box?.y ?? 0) + (box?.height ?? 0) * 0.25,
-    );
+async function movePointerOutsidePhotoFrame(page: Page, photoFrame: Locator) {
+  const frameBox = await photoFrame.boundingBox();
+  const viewportSize = page.viewportSize();
+  expect(frameBox).not.toBeNull();
+  expect(viewportSize).not.toBeNull();
+  if (!frameBox || !viewportSize) {
+    throw new Error("Photo frame must be visible inside a sized viewport.");
+  }
+
+  const frameRight = frameBox.x + frameBox.width;
+  const frameBottom = frameBox.y + frameBox.height;
+  const centerX = frameBox.x + frameBox.width / 2;
+  const centerY = frameBox.y + frameBox.height / 2;
+  const outsidePoint = [
+    { x: frameBox.x - 2, y: centerY },
+    { x: frameRight + 2, y: centerY },
+    { x: centerX, y: frameBox.y - 2 },
+    { x: centerX, y: frameBottom + 2 },
+    { x: 2, y: 2 },
+    { x: viewportSize.width - 2, y: viewportSize.height - 2 },
+  ].find(
+    ({ x, y }) =>
+      x >= 0 &&
+      x < viewportSize.width &&
+      y >= 0 &&
+      y < viewportSize.height &&
+      (x < frameBox.x || x > frameRight || y < frameBox.y || y > frameBottom),
+  );
+  expect(outsidePoint).toBeDefined();
+  if (!outsidePoint) {
+    throw new Error("No visible pointer position outside the photo frame.");
+  }
+  await page.mouse.move(outsidePoint.x, outsidePoint.y);
 }
 
 test("Task 27 enlarges the selected photo accessibly without submitting writes", async ({
@@ -274,16 +299,27 @@ test("Task 27 enlarges the selected photo accessibly without submitting writes",
     ),
   ).toBe(true);
   const photo = page.getByRole("img", { name: "After cleanup", exact: true });
+  const photoFrame = page.locator("[data-photo-frame]");
   const dialog = page.getByRole("dialog", { name: "Photo details" });
   const zoomTrigger = page.getByRole("button", {
     name: "Open enlarged photo",
   });
+  await expect(page.locator('button[title="Open enlarged photo"]')).toHaveCount(
+    0,
+  );
   const closeButton = page.getByRole("button", {
     name: "Close enlarged photo",
   });
   const nightButton = page.getByRole("button", { name: "Night", exact: true });
   const dayButton = page.getByRole("button", { name: "Day", exact: true });
+  await expect(
+    page.getByRole("img", { name: "Original photo before cleanup" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: "After image, night view" }),
+  ).toHaveCount(0);
 
+  await expect(zoomTrigger).toHaveText("Click to zoom");
   expect(
     await zoomTrigger.evaluate((element) =>
       getComputedStyle(element)
@@ -302,34 +338,100 @@ test("Task 27 enlarges the selected photo accessibly without submitting writes",
     [360, 800],
   ]) {
     await page.setViewportSize({ width, height });
+    await movePointerOutsidePhotoFrame(page, photoFrame);
+    await expect(zoomTrigger).toHaveCSS("opacity", "0");
 
-    if (width === 1440) {
+    await expect
+      .poll(async () => {
+        const [frameBox, buttonBox] = await Promise.all([
+          photoFrame.boundingBox(),
+          zoomTrigger.boundingBox(),
+        ]);
+        if (!frameBox || !buttonBox) return Number.POSITIVE_INFINITY;
+        const horizontalDelta = Math.abs(
+          buttonBox.x + buttonBox.width / 2 - (frameBox.x + frameBox.width / 2),
+        );
+        const verticalDelta = Math.abs(
+          buttonBox.y +
+            buttonBox.height / 2 -
+            (frameBox.y + frameBox.height / 2),
+        );
+        return Math.max(horizontalDelta, verticalDelta);
+      })
+      .toBeLessThanOrEqual(1);
+
+    const photoBox = await photoFrame.boundingBox();
+    const triggerBox = await zoomTrigger.boundingBox();
+    expect(photoBox).not.toBeNull();
+    expect(triggerBox).not.toBeNull();
+    expect(
+      Math.abs(
+        (triggerBox?.x ?? 0) +
+          (triggerBox?.width ?? 0) / 2 -
+          ((photoBox?.x ?? 0) + (photoBox?.width ?? 0) / 2),
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(
+        (triggerBox?.y ?? 0) +
+          (triggerBox?.height ?? 0) / 2 -
+          ((photoBox?.y ?? 0) + (photoBox?.height ?? 0) / 2),
+      ),
+    ).toBeLessThanOrEqual(1);
+    await photoFrame.hover({ position: { x: 8, y: 8 } });
+    await expect(zoomTrigger).toHaveCSS("opacity", "1");
+
+    {
       const mainSlider = page.getByRole("slider", {
         name: "Before and after comparison",
       });
       const handle = page.getByTestId("comparison-handle");
-      const photoBox = await photo.boundingBox();
-      const handleBox = await handle.boundingBox();
-      expect(photoBox).not.toBeNull();
-      expect(handleBox).not.toBeNull();
-      const dragY = (handleBox?.y ?? 0) + (handleBox?.height ?? 0) / 2;
-      await page.mouse.move((photoBox?.x ?? 0) + 8, dragY);
-      await page.mouse.down();
-      await page.mouse.move(
-        (photoBox?.x ?? 0) + (photoBox?.width ?? 0) / 2,
-        dragY,
-        { steps: 8 },
-      );
-      await page.mouse.up();
+      const dragComparisonTo = async (ratio: number) => {
+        const photoBox = await photo.boundingBox();
+        const handleBox = await handle.boundingBox();
+        expect(photoBox).not.toBeNull();
+        expect(handleBox).not.toBeNull();
+        const value = Number(await mainSlider.inputValue());
+        const startX =
+          value === 0
+            ? (photoBox?.x ?? 0) + 8
+            : value === 100
+              ? (photoBox?.x ?? 0) + (photoBox?.width ?? 0) - 8
+              : (handleBox?.x ?? 0) + (handleBox?.width ?? 0) / 2;
+        const dragY = (handleBox?.y ?? 0) + (handleBox?.height ?? 0) / 2;
+        await page.mouse.move(startX, dragY);
+        await page.mouse.down();
+        await page.mouse.move(
+          (photoBox?.x ?? 0) + (photoBox?.width ?? 0) * ratio,
+          dragY,
+          { steps: 8 },
+        );
+        await page.mouse.up();
+      };
+      await dragComparisonTo(0.5);
+      await expect(mainSlider).toHaveValue("50");
+      await dragComparisonTo(0.999);
+      await expect(mainSlider).toHaveValue("100");
+      await dragComparisonTo(0.001);
+      await expect(mainSlider).toHaveValue("0");
       await expect(dialog).not.toBeVisible();
       await mainSlider.focus();
       await page.keyboard.press("Home");
       await expect(mainSlider).toHaveAttribute("aria-valuenow", "0");
     }
 
-    // The image event is tested away from the comparison range's centered hit area.
-    await clickPhotoAwayFromControls(photo);
+    await movePointerOutsidePhotoFrame(page, photoFrame);
+    await expect(zoomTrigger).toHaveCSS("opacity", "0");
+    const photoImageBox = await photo.boundingBox();
+    expect(photoImageBox).not.toBeNull();
+    await page.mouse.click(
+      (photoImageBox?.x ?? 0) + (photoImageBox?.width ?? 0) * 0.15,
+      (photoImageBox?.y ?? 0) + (photoImageBox?.height ?? 0) * 0.25,
+    );
     await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole("img", { name: "After image, night view" }),
+    ).toHaveAttribute("src", new RegExp(nightHash));
     await expect(dialog.getByLabel("Night view")).toBeVisible();
     const zoomAfter = dialog.getByRole("img", {
       name: "After image, night view",
@@ -365,7 +467,16 @@ test("Task 27 enlarges the selected photo accessibly without submitting writes",
     await expect(dialog).not.toBeVisible();
     await expect(zoomTrigger).toBeFocused();
 
-    // Keyboard users can also open from the explicit accessible affordance.
+    await photoFrame.hover({ position: { x: 8, y: 8 } });
+    await expect(zoomTrigger).toHaveCSS("opacity", "1");
+    await zoomTrigger.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("Night view")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+    await expect(zoomTrigger).toBeFocused();
+
+    // Keyboard users can also open from the centered accessible affordance.
     await zoomTrigger.focus();
     await page.keyboard.press("Enter");
     await expect(dialog).toBeVisible();
@@ -376,7 +487,9 @@ test("Task 27 enlarges the selected photo accessibly without submitting writes",
 
     await dayButton.click();
     await expect(photo).toHaveAttribute("src", new RegExp(dayHash));
-    await clickPhotoAwayFromControls(photo);
+    await photoFrame.hover({ position: { x: 8, y: 8 } });
+    await expect(zoomTrigger).toHaveCSS("opacity", "1");
+    await zoomTrigger.click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Day view")).toBeVisible();
     await expect(

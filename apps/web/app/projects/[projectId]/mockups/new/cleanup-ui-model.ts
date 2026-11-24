@@ -128,7 +128,15 @@ export function cleanupSessionView(
   pendingJobId: string | null;
 } {
   const session = workspace?.session;
-  const baselineAssetUrl = session?.baselineAssetUrl ?? sourceAssetUrl;
+  const baselineMatchesCurrentPhoto = Boolean(
+    workspace?.sourceCurrent &&
+      session?.sourceCurrent &&
+      session.baselinePhotoVersionId === workspace.photoVersionId &&
+      isDirectSignedStorageUrl(sourceAssetUrl),
+  );
+  const baselineAssetUrl = baselineMatchesCurrentPhoto
+    ? sourceAssetUrl
+    : (session?.baselineAssetUrl ?? sourceAssetUrl);
   const active = workspace?.versions.find(
     (version) => version.id === session?.activeCleanupVersionId,
   );
@@ -187,6 +195,14 @@ export function cleanupSessionView(
         ? (candidate ?? refineSource ?? active ?? null)
         : null,
   };
+}
+
+function isDirectSignedStorageUrl(value: string): boolean {
+  try {
+    return new URL(value).pathname.includes("/storage/v1/object/sign/");
+  } catch {
+    return false;
+  }
 }
 
 function clamp(value: number, maximum = 1): number {

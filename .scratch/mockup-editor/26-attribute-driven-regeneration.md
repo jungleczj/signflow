@@ -52,6 +52,14 @@
 - **修复范围：** 保持提示词模板不变；移除 provider adapter 的长度拒绝；新增 `supabase/schemas/91_mockup_prompt_limit_removal.sql` 与前滚迁移 `20261103090001_mockup_prompt_limit_removal.sql`，移除数据库最大长度、保留非空检查。云端执行状态尚未确认。
 - **下一动作：** 运行本地合同测试；负责人按 [`mockup prompt 长度限制移除 rollout`](./owner-mockup-prompt-limit-removal-rollout-2026-11-03.md) 手动 dry-run/push 并运行后检。后检同时确认 schema 89 的 no-Cleanup prerequisite 已部署。仍不重复提交付费生成；只有在获准的真实验收后才更新为 `DONE`。
 
+## 本轮补充诊断（2026-11-04）
+
+- **OBSERVED（本地代码）：** 当前照片的 Composition 草稿被读取后构成 `spec`；`generationIdempotencyKey` 将 `spec` 和生成提示词一并纳入 SHA-256 输入。HTTP 层按提交的 `spec` 构造 DAY/NIGHT 提示词及命令 hash，start RPC 接收完整 command，worker 从已冻结的 job 输入读取提示词。成功新 job 才推进当前生成指针。
+- **LOCALLY VERIFIED：** 增加了“只改 face color 会改变幂等键”的输入测试，以及“改变颜色会改变送入 start job 的 spec、提示词和 command hash”的 HTTP 测试；相关生成输入与 HTTP 测试共 24 项通过。Provider 的超长提示词原样提交测试 9/9 通过。修正 provider 测试 mock 的请求参数类型后，Web typecheck、定向 ESLint 和相关文件 Prettier 均通过。测试使用 fake `startJob`/scheduler，不调用 Gemini。
+- **INFERRED（尚非本次真实图片根因）：** 本地链路未发现属性值必然被旧快照覆盖。质量检查不比较生成图中的招牌材质/颜色/几何与所选属性，因此 Gemini 即使返回近似旧样式的图片，也可能被接受。这是已知 QA 覆盖缺口，不能仅凭它断言用户那次失败或“外观不变”的原因。
+- **仍需证据：** 真实失败 job 的安全 `error_code/trace_id` 和首个失败阶段仍缺失；若任务成功但效果未变，还需对比前后 `manifest.spec`、command hash、DAY/NIGHT 结果 hash 及 current pointer。只有这些现存记录能分辨输入未变、模型返回近似/相同图像、QA/保存失败。不得为了诊断重新触发付费生成。
+- **下一步：** 负责人提供既有失败 job 的去敏只读字段及 trace 首失败阶段；若是成功但视觉不服从，由现有图片和输入快照做人工核对。当前仍为 `IN_PROGRESS`。
+
 ## 决策记录
 
 - 2026-10-31：先追踪输入 → 提示词/hash → start RPC → worker → provider/QA/storage → 完成与当前指针；不基于通用 UI 文案猜测根因。

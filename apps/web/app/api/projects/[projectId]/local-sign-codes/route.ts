@@ -1,9 +1,16 @@
 import { createProjectServerDependencies } from "../../../../../src/lib/projects/server-project-dependencies";
 import { createServerSupabaseClient } from "../../../../../src/lib/supabase/server";
 import { createServerSecretSupabaseClient } from "../../../../../src/lib/supabase/server-secret";
-import { readArchivedLocalSignCodes } from "../../../../../src/lib/sign-codes/archive-read";
-import { checkArchiveOnlineIfNeeded } from "../../../../../src/lib/sign-codes/archive-refresh";
+import {
+  ARCHIVE_SCHEMA_UNAVAILABLE,
+  readArchivedLocalSignCodes,
+} from "../../../../../src/lib/sign-codes/archive-read";
+import {
+  checkArchiveOnlineIfNeeded,
+  type ArchiveRefreshDependencies,
+} from "../../../../../src/lib/sign-codes/archive-refresh";
 import { checkKnownOfficialSources } from "../../../../../src/lib/sign-codes/official-source-check";
+import { after } from "next/server";
 
 export const dynamic = "force-dynamic";
 
@@ -35,12 +42,22 @@ export async function GET(
               p_jurisdiction_key: jurisdictionKey,
             },
           );
+          if (error?.code === "PGRST202" || error?.code === "42883")
+            return ARCHIVE_SCHEMA_UNAVAILABLE;
           if (error) throw error;
           return data;
         },
       },
     );
-    return checkArchiveOnlineIfNeeded(request, archiveResponse, projectId, {
+    if (archiveResponse.ok) {
+      const result = await archiveResponse.clone().json();
+      if (
+        result.availability === "CURATED_REFERENCE_FALLBACK" &&
+        !result.discoveryKey
+      )
+        return archiveResponse;
+    }
+    const onlineDependencies: ArchiveRefreshDependencies = {
       async readDiscovery(id, key) {
         const { data, error } = await supabase.rpc(
           "read_sign_code_discovery_state",
@@ -72,7 +89,24 @@ export async function GET(
         });
         if (error) throw error;
       },
-    });
+    };
+    if (new URL(request.url).searchParams.get("refresh") !== "1") {
+      after(async () => {
+        await checkArchiveOnlineIfNeeded(
+          request,
+          archiveResponse,
+          projectId,
+          onlineDependencies,
+        );
+      });
+      return archiveResponse;
+    }
+    return checkArchiveOnlineIfNeeded(
+      request,
+      archiveResponse,
+      projectId,
+      onlineDependencies,
+    );
   } catch {
     return Response.json(
       { code: "SIGN_CODES_ARCHIVE_UNAVAILABLE" },

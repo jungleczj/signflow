@@ -73,7 +73,14 @@ export function LocalSignCodesCard({
         });
       });
     return () => controller.abort();
-  }, [manualRefreshToken, projectId, refreshToken, requestKey, signId, signType]);
+  }, [
+    manualRefreshToken,
+    projectId,
+    refreshToken,
+    requestKey,
+    signId,
+    signType,
+  ]);
 
   return (
     <LocalSignCodesCardView
@@ -127,6 +134,11 @@ export function LocalSignCodesCardView({
         onlineCheck === "CHECK_UNAVAILABLE" ? (
         <p role="status">
           Online source check unavailable; saved rules remain.
+        </p>
+      ) : null}
+      {availability === "CURATED_REFERENCE_FALLBACK" && codes ? (
+        <p role="status">
+          Dated reference shown until reviewed rules are archived.
         </p>
       ) : null}
       {loading ? (
