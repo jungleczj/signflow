@@ -1776,3 +1776,7 @@
 - Owner WorkBuddy / 本轮按既有唯一台账推进，不在工具任务清单重复建档。并行预检：90/97/100 与 91/93/94/95 及 98/101 三组只读调查完成；写入文件互不重叠，UI 四项共享 `proposal-details-data.ts` 已串行处理；无云端写入、无付费模型调用。
 - **94 Sign 3 artwork（IN_REVIEW）**：移除从 composition text-line bounds 推导的 `artworkCrop`，冻结文字行改为显示完整独立素材；`proposal-details-data.test.ts` 9/9 通过。本地提交 `d2b07e9`。真实 Sign 3 页面目视验收仍待 Product Owner；未标记 DONE。
 - **101 冻结候选复核（IN_PROGRESS）**：新增 `reviewExistingMockupJob` 与 server 侧 claim/begin/complete existing-review RPC 接线；AMBIGUOUS/IN_PROGRESS/COMPLETE 不调用模型，claim 失败不发布，成功后仅用已冻结 hash 走既有完成门。新增 `mockup-existing-review.test.ts`；相关 4 文件 117/117 通过，Web typecheck、目标 ESLint、`pnpm db:validate`、`git diff --check` 退出 0。仍阻塞于固定模型评测批准、仅含已审前滚项的 remote dry-run 与真实 job 71 读回；候选继续隐藏。
+- **90/100 法规（保持 IN_PROGRESS）**：`archive-read/archive-refresh/local-sign-codes/reviewed-source-match/project-overview-local-codes/pricing-settings-http/mockup-visual-review-provider` 7 文件 56/56 通过；本地首屏/条件参考合同成立。未取得云端 PUBLISHED 快照和项目 11 真实页面读回，不标记完成。
+- **91/93/95 素材与尺寸（保持 IN_PROGRESS/IN_REVIEW）**：`mockup-dimensions`、`proposal-details`、`proposal-details-data`、`project-overview-local-codes` 等 7 文件 151/151 通过；本地尺寸/比例与完整素材合同成立。真实 Sign 6 Front View 资产、Sign 4 解码比例和逐元素 Survey 标尺联动仍待真实页面验收。
+- **97 估价保存（保持 IN_PROGRESS）**：仅有内存计算与价目表版本方案，未实现持久化 API/schema，本轮不虚构完成。
+- **98 生成溢出（保持 IN_REVIEW）**：worker/server 回归 117/117，冻结候选复核链已接；仍无正式保存读回，必须随 101 的模型评测批准与受控迁移后再验收，不重复付费生成。
