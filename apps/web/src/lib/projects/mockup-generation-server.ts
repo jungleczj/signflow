@@ -23,6 +23,8 @@ import type {
 } from "./mockup-generation-http";
 import {
   executeMockupGenerationJob,
+  type ExistingMockupReviewClaim,
+  type ExistingMockupReviewState,
   type MockupGenerationClaim,
   type MockupGenerationWorkerDependencies,
 } from "./mockup-generation-worker";
@@ -38,6 +40,23 @@ function record(value: unknown): Record<string, unknown> {
 
 function string(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+function existingReviewAsset(value: unknown): {
+  path: string;
+  hash: string;
+  mimeType: string;
+} {
+  const row = record(value);
+  const path = string(row.path);
+  const hash = string(row.hash);
+  if (
+    !/^[1-9]\d{0,18}\/project-assets\/[a-f0-9]{64}$/.test(path) ||
+    !/^[a-f0-9]{64}$/.test(hash) ||
+    string(row.mimeType) !== "image/png"
+  )
+    throw new Error("MOCKUP_REVIEW_CLAIM_INVALID");
+  return { path, hash, mimeType: "image/png" };
 }
 
 function mockupPlacement(value: unknown): MockupPromptPlacement | null {
@@ -371,6 +390,68 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         p_lease_token: input.leaseToken,
         p_day: input.day,
         p_night: input.night,
+        p_review: input.review,
+        p_trace_id: input.traceId,
+      });
+      const status = string(record(value).status);
+      if (status !== "SUCCEEDED" && status !== "MANUAL_REVIEW")
+        throw new Error("MOCKUP_REVIEW_COMPLETE_INVALID");
+      return status;
+    },
+    async claimExistingReview(jobId) {
+      const value = await rpc("claim_existing_mockup_ai_review", {
+        p_job_id: jobId,
+      });
+      const row = record(value);
+      const state = string(row.state);
+      const returnedJobId = string(row.jobId) || jobId;
+      if (
+        state === "COMPLETE" ||
+        state === "AMBIGUOUS" ||
+        state === "IN_PROGRESS"
+      ) {
+        return { state, jobId: returnedJobId } as ExistingMockupReviewState;
+      }
+      const claimToken = string(row.claimToken);
+      if (
+        state !== "CLAIMED" ||
+        !/^[0-9a-f-]{36}$/i.test(claimToken) ||
+        !record(row.profile).routeKey ||
+        !record(row.spec).signType
+      )
+        throw new Error("MOCKUP_REVIEW_CLAIM_INVALID");
+      const placement = mockupPlacement(row.placement);
+      if (!placement) throw new Error("MOCKUP_REVIEW_CLAIM_INVALID");
+      return {
+        state: "CLAIMED",
+        claimToken,
+        jobId: returnedJobId,
+        organizationId: string(row.organizationId),
+        projectId: string(row.projectId),
+        signId: string(row.signId),
+        photoVersionId: string(row.photoVersionId),
+        cleanPlate: existingReviewAsset(row.cleanPlate),
+        artwork: existingReviewAsset(row.artwork),
+        day: existingReviewAsset(row.day),
+        night:
+          row.night === null || row.night === undefined
+            ? null
+            : existingReviewAsset(row.night),
+        spec: row.spec as MockupPromptSpec,
+        placement,
+        profile: row.profile as unknown as MockupVisualReviewProfile,
+      } as ExistingMockupReviewClaim;
+    },
+    async beginExistingReview(jobId, claimToken) {
+      await rpc("begin_existing_mockup_ai_review", {
+        p_job_id: jobId,
+        p_claim_token: claimToken,
+      });
+    },
+    async completeExistingReview(input) {
+      const value = await rpc("complete_existing_mockup_ai_review", {
+        p_job_id: input.jobId,
+        p_claim_token: input.claimToken,
         p_review: input.review,
         p_trace_id: input.traceId,
       });

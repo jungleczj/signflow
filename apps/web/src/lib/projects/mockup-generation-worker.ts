@@ -130,6 +130,21 @@ export interface MockupGenerationWorkerDependencies {
       traceId: string;
     }>,
   ): Promise<"SUCCEEDED" | "MANUAL_REVIEW">;
+  claimExistingReview?(
+    jobId: string,
+  ): Promise<ExistingMockupReviewClaim | ExistingMockupReviewState>;
+  beginExistingReview?(
+    jobId: string,
+    claimToken: string,
+  ): Promise<void>;
+  completeExistingReview?(
+    input: Readonly<{
+      jobId: string;
+      claimToken: string;
+      review: MockupVisualReviewResult;
+      traceId: string;
+    }>,
+  ): Promise<"SUCCEEDED" | "MANUAL_REVIEW">;
   completeJob(
     input: Readonly<{
       jobId: string;
@@ -143,6 +158,113 @@ export interface MockupGenerationWorkerDependencies {
   ): Promise<void>;
   apiKey: string;
   fetcher?: typeof fetch;
+}
+
+export type ExistingMockupReviewAsset = Readonly<{
+  path: string;
+  hash: string;
+  mimeType: string;
+}>;
+
+export type ExistingMockupReviewClaim = Readonly<{
+  state: "CLAIMED";
+  claimToken: string;
+  jobId: string;
+  organizationId: string;
+  projectId: string;
+  signId: string;
+  photoVersionId: string;
+  cleanPlate: ExistingMockupReviewAsset;
+  artwork: ExistingMockupReviewAsset;
+  day: ExistingMockupReviewAsset;
+  night: ExistingMockupReviewAsset | null;
+  spec: MockupPromptSpec;
+  placement: MockupPromptPlacement;
+  profile: MockupVisualReviewProfile;
+}>;
+
+export type ExistingMockupReviewState = Readonly<{
+  state: "COMPLETE" | "AMBIGUOUS" | "IN_PROGRESS";
+  jobId: string;
+}>;
+
+export interface ExistingMockupReviewWorkerDependencies {
+  apiKey: string;
+  fetcher?: typeof fetch;
+  claimExistingReview(
+    jobId: string,
+  ): Promise<ExistingMockupReviewClaim | ExistingMockupReviewState>;
+  beginExistingReview(jobId: string, claimToken: string): Promise<void>;
+  completeExistingReview(input: Readonly<{
+    jobId: string;
+    claimToken: string;
+    review: MockupVisualReviewResult;
+    traceId: string;
+  }>): Promise<"SUCCEEDED" | "MANUAL_REVIEW">;
+  loadBlob(path: string): Promise<Uint8Array>;
+}
+
+/**
+ * Reviews an already frozen DAY/NIGHT candidate. No generation call is made;
+ * an ambiguous, in-progress or completed claim never invokes the paid model.
+ */
+export async function reviewExistingMockupJob(
+  jobId: string,
+  traceId: string,
+  d: ExistingMockupReviewWorkerDependencies,
+): Promise<
+  | "SUCCEEDED"
+  | "MANUAL_REVIEW"
+  | "COMPLETE"
+  | "AMBIGUOUS"
+  | "IN_PROGRESS"
+> {
+  const claim = await d.claimExistingReview(jobId);
+  if (claim.state !== "CLAIMED") return claim.state;
+  const startedAt = Date.now();
+  try {
+    await d.beginExistingReview(jobId, claim.claimToken);
+    const [cleanPlate, artwork, day, night] = await Promise.all([
+      d.loadBlob(claim.cleanPlate.path),
+      d.loadBlob(claim.artwork.path),
+      d.loadBlob(claim.day.path),
+      claim.night ? d.loadBlob(claim.night.path) : Promise.resolve(null),
+    ]);
+    const review = await reviewMockupCandidate({
+      profile: claim.profile,
+      apiKey: d.apiKey,
+      cleanPlate,
+      artwork,
+      day,
+      night,
+      hashes: {
+        cleanPlate: claim.cleanPlate.hash,
+        artwork: claim.artwork.hash,
+        day: claim.day.hash,
+        night: claim.night?.hash ?? null,
+      },
+      spec: claim.spec,
+      placement: claim.placement,
+      fetcher: d.fetcher,
+    });
+    return await d.completeExistingReview({
+      jobId,
+      claimToken: claim.claimToken,
+      review,
+      traceId,
+    });
+  } catch (error) {
+    // The claim stays CALL_STARTED: a reload must not retry the model call.
+    logMockupGenerationStage({
+      traceId,
+      jobId,
+      stage: "existing_ai_review_fallback",
+      status: "failed",
+      startedAt,
+      code: safeErrorCode(error),
+    });
+    return "MANUAL_REVIEW";
+  }
 }
 
 const SHA = /^[a-f0-9]{64}$/;

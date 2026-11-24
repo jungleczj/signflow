@@ -1775,3 +1775,4 @@
 
 - Owner WorkBuddy / 本轮按既有唯一台账推进，不在工具任务清单重复建档。并行预检：90/97/100 与 91/93/94/95 及 98/101 三组只读调查完成；写入文件互不重叠，UI 四项共享 `proposal-details-data.ts` 已串行处理；无云端写入、无付费模型调用。
 - **94 Sign 3 artwork（IN_REVIEW）**：移除从 composition text-line bounds 推导的 `artworkCrop`，冻结文字行改为显示完整独立素材；`proposal-details-data.test.ts` 9/9 通过。本地提交 `d2b07e9`。真实 Sign 3 页面目视验收仍待 Product Owner；未标记 DONE。
+- **101 冻结候选复核（IN_PROGRESS）**：新增 `reviewExistingMockupJob` 与 server 侧 claim/begin/complete existing-review RPC 接线；AMBIGUOUS/IN_PROGRESS/COMPLETE 不调用模型，claim 失败不发布，成功后仅用已冻结 hash 走既有完成门。新增 `mockup-existing-review.test.ts`；相关 4 文件 117/117 通过，Web typecheck、目标 ESLint、`pnpm db:validate`、`git diff --check` 退出 0。仍阻塞于固定模型评测批准、仅含已审前滚项的 remote dry-run 与真实 job 71 读回；候选继续隐藏。
