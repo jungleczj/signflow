@@ -237,12 +237,10 @@ it("keeps separate sign sizes and source crops instead of the combined footprint
     "Channel Shape (Beta)",
     "Channel Letters",
   ]);
-  expect(details.elements?.[0]?.artworkCrop).toEqual({
-    left: 0.1,
-    top: 0.75,
-    width: 0.8,
-    height: 0.2,
-  });
+  expect(details.elements?.[0]?.artworkCrop).toBeUndefined();
+  expect(details.elements?.[0]?.artworkUrl).toBe(
+    `/api/projects/42/assets/${"a".repeat(64)}?download=1`,
+  );
   expect(details.elements?.[1]?.artworkCrop).toBeUndefined();
   expect(details.elements?.[1]?.artworkUrl).toBe(
     `/api/projects/42/assets/${"d".repeat(64)}?download=1`,
@@ -313,12 +311,7 @@ it("recovers inherited text from its unique authorized source after an artwork-o
     ],
   );
   expect(details.elements?.[0]?.artworkUrl).toBe("/inherited-text");
-  expect(details.elements?.[0]?.artworkCrop).toEqual({
-    left: 0.1,
-    top: 0.7,
-    width: 0.8,
-    height: 0.2,
-  });
+  expect(details.elements?.[0]?.artworkCrop).toBeUndefined();
   expect(details.elements?.[1]?.artworkUrl).toBe("/current-artwork");
 });
 

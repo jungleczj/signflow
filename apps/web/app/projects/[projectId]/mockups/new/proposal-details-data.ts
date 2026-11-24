@@ -78,26 +78,6 @@ export function proposalDetailsForMockup(
             asset.photoVersionId === photo.id,
         ) ?? null)
       : null;
-  function crop(
-    bounds: { x: number; y: number; width: number; height: number } | undefined,
-  ) {
-    if (
-      !bounds ||
-      !positive(bounds.width) ||
-      !positive(bounds.height) ||
-      bounds.x < 0 ||
-      bounds.y < 0 ||
-      bounds.x + bounds.width > 1.000001 ||
-      bounds.y + bounds.height > 1.000001
-    )
-      return undefined;
-    return {
-      left: bounds.x,
-      top: bounds.y,
-      width: bounds.width,
-      height: bounds.height,
-    };
-  }
   function frozenAspect(
     bounds: { width: number; height: number } | undefined,
     pixels:
@@ -133,7 +113,6 @@ export function proposalDetailsForMockup(
               heightPixels: source.heightPixels,
             }
           : undefined;
-      const sourceCrop = crop(bounds);
       return {
         id: `text:${line.id}`,
         label: `Line ${index + 1}: ${line.text}`,
@@ -141,9 +120,11 @@ export function proposalDetailsForMockup(
         letterCount: Array.from(line.text).filter((character) =>
           /\S/u.test(character),
         ).length,
-        artworkCrop: sourceCrop,
-        artworkUrl: sourceCrop ? assetUrl(source) : null,
-        artworkFallbackUrl: sourceCrop ? (source?.assetUrl ?? null) : null,
+        // Composition bounds locate this line in the combined scene; they
+        // are not a crop rectangle inside the standalone artwork asset.
+        artworkCrop: undefined,
+        artworkUrl: assetUrl(source),
+        artworkFallbackUrl: source?.assetUrl ?? null,
         textLabel: null,
         ...dimensions(line.placement, frozenAspect(bounds, pixels)),
       };
