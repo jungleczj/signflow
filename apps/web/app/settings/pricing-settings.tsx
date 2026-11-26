@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import styles from "./pricing-settings.module.css";
+import { SettingsTabs } from "./settings-tabs";
 
 export const PRICING_DEFAULT_VALUES = {
   baseRate: "26",
@@ -289,19 +289,10 @@ export function PricingSettings(props: PricingSettingsProps) {
   );
   return (
     <div className={styles.page} aria-busy={props.loading || saving}>
-      <nav className={styles.settingsTabs} aria-label="Settings sections">
-        {props.settingsTabs.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={
-              tab.href === "/settings?tab=pricing" ? "page" : undefined
-            }
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
+      <SettingsTabs
+        tabs={props.settingsTabs}
+        activeHref="/settings?tab=pricing"
+      />
       <header className={styles.heading}>
         <div>
           <h1>Pricing settings</h1>

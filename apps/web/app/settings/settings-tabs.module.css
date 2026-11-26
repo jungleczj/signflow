@@ -1,0 +1,63 @@
+.layout {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tabs {
+  display: flex;
+  min-width: 0;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 15px;
+  overflow-x: auto;
+  background: var(--surface-hover);
+  scrollbar-width: thin;
+}
+
+.tabs a {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--text-primary);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.tabs a:hover {
+  color: var(--text-primary);
+}
+
+.tabs a:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+
+@media (max-width: 950px) {
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .tabs a {
+    flex: 1 0 calc(25% - 3px);
+  }
+}
+
+@media (max-width: 480px) {
+  .tabs a {
+    flex-basis: calc(50% - 3px);
+  }
+}

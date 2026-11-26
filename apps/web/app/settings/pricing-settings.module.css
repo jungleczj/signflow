@@ -1,34 +1,8 @@
 .page {
   min-width: 0;
 }
-.settingsTabs {
-  display: flex;
-  gap: 3px;
-  margin: -6px 0 27px;
-  padding: 4px;
-  border-radius: 15px;
-  background: var(--surface-hover);
-}
-.settingsTabs a {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 7px 9px;
-  border-radius: 12px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  text-decoration: none;
-  text-align: center;
-}
-.settingsTabs a[aria-current="page"] {
-  background: var(--surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
-}
-.settingsTabs a:hover {
-  color: var(--text-primary);
+.page > nav {
+  margin-bottom: 27px;
 }
 .heading {
   display: flex;
@@ -329,10 +303,6 @@ details:not([open]) > summary > .chevron {
   .card {
     padding: 25px 20px;
   }
-  .settingsTabs a {
-    font-size: 11px;
-    padding-inline: 6px;
-  }
   .threeColumns {
     gap: 12px;
   }
@@ -373,12 +343,6 @@ details:not([open]) > summary > .chevron {
   .mobileCategories .categoryNav {
     padding: 6px 14px 0;
   }
-  .settingsTabs {
-    flex-wrap: wrap;
-  }
-  .settingsTabs a {
-    flex-basis: calc(25% - 3px);
-  }
   .heading {
     flex-wrap: wrap;
     gap: 15px;
@@ -395,14 +359,6 @@ details:not([open]) > summary > .chevron {
   }
 }
 @media (max-width: 480px) {
-  .settingsTabs {
-    margin-top: 0;
-    margin-bottom: 22px;
-  }
-  .settingsTabs a {
-    font-size: 11px;
-    min-height: 36px;
-  }
   .heading h1 {
     font-size: 24px;
   }
