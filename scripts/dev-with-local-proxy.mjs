@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { repairMissingDevCss } from "./dev-next-css-integrity.mjs";
 
 const webRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -47,6 +48,7 @@ env.http_proxy = env.HTTP_PROXY;
 env.https_proxy = env.HTTPS_PROXY;
 
 const nextCli = path.join(webRoot, "node_modules", "next", "dist", "bin", "next");
+if (!env.NEXT_DIST_DIR) repairMissingDevCss(webRoot);
 const child = spawn(
   process.execPath,
   [nextCli, "dev", ...process.argv.slice(2)],
