@@ -1,0 +1,8 @@
+.pending {
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}

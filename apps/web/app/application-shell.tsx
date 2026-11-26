@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { WorkspaceAccess } from "../src/lib/auth/workspace-access";
 import type { AccountIdentity } from "../src/lib/auth/account-presentation";
 import { FeedbackDialog } from "./feedback-dialog";
+import { NavigationPending } from "./navigation-pending";
 import { ThemeControl } from "./theme-control";
 
 export type ApplicationSection =
@@ -91,7 +92,7 @@ export function ApplicationShell({
             href="/settings"
             aria-current={active === "settings" ? "page" : undefined}
           >
-            <NavigationIcon name="settings" /> Settings
+            <NavigationIcon name="settings" /> Settings <NavigationPending />
           </Link>
           <a href="mailto:support@signflow.app">
             <HelpIcon /> Help & support
@@ -174,6 +175,7 @@ function NavigationLink({
     >
       <NavigationIcon name={item.icon} /> {item.label}
       {count === undefined ? null : <span className="nav-count">{count}</span>}
+      <NavigationPending />
     </Link>
   );
 }
