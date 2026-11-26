@@ -1780,3 +1780,9 @@
 - **91/93/95 素材与尺寸（保持 IN_PROGRESS/IN_REVIEW）**：`mockup-dimensions`、`proposal-details`、`proposal-details-data`、`project-overview-local-codes` 等 7 文件 151/151 通过；本地尺寸/比例与完整素材合同成立。真实 Sign 6 Front View 资产、Sign 4 解码比例和逐元素 Survey 标尺联动仍待真实页面验收。
 - **97 估价保存（IN_REVIEW）**：本地闭环已实现。新增 schema `114_proposal_budget_estimates.sql` + migration `20261124110000_proposal_budget_estimates.sql`（字节一致），表按组织/项目/sign/photo/generation 唯一，存 pricing_book_version、input_hash（SHA-256 规格+版本）、estimate_json 与 actor/idempotency；RPC `read/save_proposal_budget_estimate` 走 active membership、整数 cents 子项和一致性校验、幂等冲突与跨项目拒绝。新增 `GET/PUT /api/projects/[projectId]/budget-estimate`、客户端 `proposal-budget-persistence.ts`（Calculate 后保存、打开时按当前规格重算 hash 比对，规格或价目表变化即失效，读回金额不采信 DB 值）。定向测试 32/32、DB 契约 6/6、`pnpm db:validate`、Web typecheck、目标 ESLint、`git diff --check` 均退出 0。仍未执行 remote dry-run/部署迁移（历史漂移未清）、未做真实租户页面保存与刷新读回，故不标记 DONE；下一动作：清 dry-run 清单后仅推审查过的迁移，再真实 Calculate→刷新→读回验收。
 - **98 生成溢出（保持 IN_REVIEW）**：worker/server 回归 117/117，冻结候选复核链已接；仍无正式保存读回，必须随 101 的模型评测批准与受控迁移后再验收，不重复付费生成。
+
+## 2026-11-26 编号 125 左侧菜单跳转回归检查（追加）
+
+- Owner Codex / IN_PROGRESS。负责人要求验证左侧 Home、Opportunities、Projects、Artwork、Templates、Settings、Help & support 是否均能正常跳转；若异常，定位并修复，不改变已批准的菜单目录或未明示页面内容。验收：每个菜单的 href/点击事件、目标路由响应、选中态和受保护路由未授权行为均有证据；修复后完成定向测试及五视口无溢出/console error 核对。下一动作：先审查共享 ApplicationShell 的链接映射，再用浏览器逐项验证并记录异常边界。
+
+- **125 / DONE / 2026-11-26**：OBSERVED：共享壳层六项菜单的 href 分别为 `/dashboard`、`/opportunities`、`/projects`、`/artwork`、`/proposal-templates`、`/settings`；Help & support 为 `mailto:support@signflow.app`。Chrome 1440px 对六项逐项点击后 URL 与唯一 `aria-current=page` 均正确、无 pageerror；1440/1280/768/390/360 五视口导航可见且零横向溢出；无登录时六目标页仍为 Public workspace，租户页面显示登录/只读提示，未发出写请求。`sidebar-navigation-125.spec.ts` 3/3、共享菜单静态单测 12/12、目标 ESLint、Web typecheck 退出 0。曾有一次 `/dashboard` 首次 404，但同一 3000 实例 12 次直连全部 200、浏览器复跑和本轮完整复验 3/3，路由和编译产物存在；该开发服务瞬态现象没有复现，保留为环境风险，不据此修改菜单。任务仅新增回归测试，菜单和页面未改；下一动作：Product Owner 在使用中若再见 404，记录响应时间与浏览器错误以定位运行实例。
