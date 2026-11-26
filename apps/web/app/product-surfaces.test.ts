@@ -16,7 +16,10 @@ describe("Vuely-first product surfaces", () => {
   });
 
   it.each(surfaces)("renders the %s route inside the shared shell", async (_name, file, label) => {
-    const source = await readFile(new URL(file, import.meta.url), "utf8");
+    const routeSource = await readFile(new URL(file, import.meta.url), "utf8");
+    const source = file === "./dashboard/page.tsx"
+      ? routeSource + await readFile(new URL("./dashboard/dashboard-home.tsx", import.meta.url), "utf8")
+      : routeSource;
 
     expect(source).toContain("<ApplicationShell");
     expect(source).toContain(`active=\"${file.split("/")[1]}\"`.replace("proposal-templates", "templates"));
