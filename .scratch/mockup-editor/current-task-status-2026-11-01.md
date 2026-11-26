@@ -1786,3 +1786,13 @@
 - Owner Codex / IN_PROGRESS。负责人要求验证左侧 Home、Opportunities、Projects、Artwork、Templates、Settings、Help & support 是否均能正常跳转；若异常，定位并修复，不改变已批准的菜单目录或未明示页面内容。验收：每个菜单的 href/点击事件、目标路由响应、选中态和受保护路由未授权行为均有证据；修复后完成定向测试及五视口无溢出/console error 核对。下一动作：先审查共享 ApplicationShell 的链接映射，再用浏览器逐项验证并记录异常边界。
 
 - **125 / DONE / 2026-11-26**：OBSERVED：共享壳层六项菜单的 href 分别为 `/dashboard`、`/opportunities`、`/projects`、`/artwork`、`/proposal-templates`、`/settings`；Help & support 为 `mailto:support@signflow.app`。Chrome 1440px 对六项逐项点击后 URL 与唯一 `aria-current=page` 均正确、无 pageerror；1440/1280/768/390/360 五视口导航可见且零横向溢出；无登录时六目标页仍为 Public workspace，租户页面显示登录/只读提示，未发出写请求。`sidebar-navigation-125.spec.ts` 3/3、共享菜单静态单测 12/12、目标 ESLint、Web typecheck 退出 0。曾有一次 `/dashboard` 首次 404，但同一 3000 实例 12 次直连全部 200、浏览器复跑和本轮完整复验 3/3，路由和编译产物存在；该开发服务瞬态现象没有复现，保留为环境风险，不据此修改菜单。任务仅新增回归测试，菜单和页面未改；下一动作：Product Owner 在使用中若再见 404，记录响应时间与浏览器错误以定位运行实例。
+
+## 2026-11-26 编号 126 创建项目失败（追加）
+
+- Owner Codex / IN_PROGRESS。负责人报告创建项目提示 `Project was not created. Your entries are still here. Trace unavailable.`。验收：定位创建提交的真实失败阶段和安全错误码；有效手工创建仍通过统一 `createProject(command)`，表单输入在失败时保留，成功后项目可读回；不得绕过认证、组织成员资格、地址确认或幂等约束。下一动作：检查新建项目表单/API/服务层日志与现有测试，先补可复现失败用例，再做最小修复和定向验证。
+
+- **126 / IN_PROGRESS / 2026-11-26**：OBSERVED：原始 `Trace unavailable` 文案来自 `new-project-form.tsx` 中未分类异常的兜底渲染；正常 API 的 401 会携带 `x-trace-id` 和 JSON 错误码。新增网络失败、非 JSON、JSON `null` 的定向用例；`null` 用例先失败为未分类 `TypeError`，修复后转为带 HTTP 状态和 trace 的 `PROJECT_CREATE_RESPONSE_INVALID`；地图上传同样处理。未知异常现在标出 DETAILS/MAP_UPLOAD/COMMAND_ASSEMBLY/API_REQUEST 阶段；路由跳转从创建请求的 `try/catch` 移出，避免创建已成功却误报未创建。`project-client/project-http/project-creation-feedback` 44/44、Web typecheck、目标 ESLint、模拟创建的 Playwright 1/1 退出 0。**未完成真实用户登录态的创建及读回验证**；下一动作：取得新错误码/Trace 后定位对应阶段并完成真实创建读回，不将模拟 API 通过作为完成证据。
+
+- **126 / IN_REVIEW / 2026-11-26**：Product Owner 在刷新后回复“已经能创建”，说明本机手工创建动作已恢复；当前仍缺新项目 URL、刷新后读回和具体旧异常原因。浏览器回归 `project-create-error-126.spec.ts` 使用模拟 502 JSON `null`，已验证错误码/Trace 显示且表单保留，1/1 通过；该模拟不代替真实读回。下一动作：按负责人新项目 URL 只读核验重新打开，再定向提交 #126 代码和证据。
+
+- **126 / DONE / 2026-11-26**：Product Owner 提供新项目 `/projects/12?stage=details` 并确认可创建。对唯一已核对生产项目的限定只读 SQL 返回 `app.projects.id=12`、`origin=MANUAL`、关联 `site_count=1`；证明创建命令持久化及站点可关联，未输出完整地址或身份。前端错误分类修复覆盖网络、非 JSON、JSON `null` 和地图上传，成功路由跳转不再被创建失败 catch 误报；44/44 定向单测、Web typecheck、目标 ESLint、模拟成功/异常浏览器各 1/1 通过。旧异常的精确运行时原因因当时无 Trace 无法追溯，保留诊断限制；本次真实重试和数据库读回满足手工创建验收，未执行额外生产写入。

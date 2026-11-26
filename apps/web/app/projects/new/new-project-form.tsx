@@ -158,8 +158,11 @@ export function NewProjectForm({
     }
     setState("SUBMITTING");
     setErrorMessage(null);
+    let failureStage = "DETAILS";
+    let createdProjectId: string | null = null;
     try {
       const projectDetails = projectDetailsUpdateInput(details, 1);
+      failureStage = "MAP_UPLOAD";
       const persistedMaps = await Promise.all(
         maps.map(async (map): Promise<DraftMap> => {
           if (map.type === "SATELLITE" || map.assetHash) return map;
@@ -175,6 +178,7 @@ export function NewProjectForm({
         }),
       );
       setMaps(persistedMaps);
+      failureStage = "COMMAND_ASSEMBLY";
       const capability: ProjectCapabilityInput = {
         client: { name: projectDetails.clientName },
         project: {
@@ -211,12 +215,13 @@ export function NewProjectForm({
           })),
         },
       };
+      failureStage = "API_REQUEST";
       const result = await submitProjectCreation(
         manualProjectInput(capability),
         idempotencyKey.current,
       );
+      createdProjectId = result.projectId;
       setTraceId(result.traceId);
-      router.push(`/projects/${result.projectId}`);
     } catch (error) {
       if (error instanceof ProjectCreationError) {
         setTraceId(error.traceId);
@@ -246,8 +251,19 @@ export function NewProjectForm({
             : `The imported map could not be saved (${error.code}). Your form and selected image are still here.`,
         );
       }
+      if (
+        !(error instanceof ProjectCreationError) &&
+        !(error instanceof ProjectMapAssetUploadError)
+      ) {
+        setTraceId(null);
+        setErrorMessage(
+          `Project was not created (PROJECT_CREATE_${failureStage}_UNEXPECTED). Your entries are still here. Please try again.`,
+        );
+      }
       setState("ERROR");
+      return;
     }
+    if (createdProjectId) router.push(`/projects/${createdProjectId}`);
   }
 
   return (

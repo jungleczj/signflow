@@ -116,6 +116,66 @@ describe("Project creation client", () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
+  it("turns a network failure into a stable project-create error", async () => {
+    const fetcher = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+
+    await expect(
+      submitProjectCreation(
+        manualProjectInput(capability),
+        "manual-intent-network",
+        fetcher,
+      ),
+    ).rejects.toMatchObject({
+      code: "PROJECT_CREATE_NETWORK_ERROR",
+      traceId: null,
+      status: 0,
+    });
+  });
+
+  it("reports a non-JSON server response instead of hiding the failure", async () => {
+    const fetcher = vi.fn(async () =>
+      new Response("upstream unavailable", {
+        status: 502,
+        headers: { "x-trace-id": "trace-non-json" },
+      }),
+    );
+
+    await expect(
+      submitProjectCreation(
+        manualProjectInput(capability),
+        "manual-intent-non-json",
+        fetcher,
+      ),
+    ).rejects.toMatchObject({
+      code: "PROJECT_CREATE_RESPONSE_INVALID",
+      traceId: "trace-non-json",
+      status: 502,
+    });
+  });
+
+  it("reports an invalid JSON response shape instead of throwing before the error is classified", async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(null, {
+        status: 502,
+        headers: { "x-trace-id": "trace-null-body" },
+      }),
+    );
+
+    await expect(
+      submitProjectCreation(
+        manualProjectInput(capability),
+        "manual-intent-null-body",
+        fetcher,
+      ),
+    ).rejects.toMatchObject({
+      code: "PROJECT_CREATE_RESPONSE_INVALID",
+      traceId: "trace-null-body",
+      status: 502,
+    });
+  });
+
   it("does not send a browser-only floor plan before private upload exists", async () => {
     const fetcher = vi.fn();
     const input = manualProjectInput({
@@ -162,5 +222,23 @@ describe("Project creation client", () => {
     expect(init?.credentials).toBe("same-origin");
     expect(init?.body).toBeInstanceOf(FormData);
     expect((init?.body as FormData).get("file")).toBe(file);
+  });
+
+  it("reports an invalid map-upload response shape with its trace", async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json(null, {
+        status: 502,
+        headers: { "x-trace-id": "trace-map-null-body" },
+      }),
+    );
+    const file = new File(["actual image bytes"], "floor-plan.png", {
+      type: "image/png",
+    });
+
+    await expect(uploadProjectMapAsset(file, fetcher)).rejects.toMatchObject({
+      code: "MAP_ASSET_RESPONSE_INVALID",
+      traceId: "trace-map-null-body",
+      status: 502,
+    });
   });
 });

@@ -75,23 +75,41 @@ export async function submitProjectCreation(
   ) {
     throw new ProjectCreationError("MAP_ASSET_UPLOAD_REQUIRED", null, 0);
   }
-  const response = await fetcher("/api/projects", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: {
-      "content-type": "application/json",
-      "idempotency-key": idempotencyKey,
-    },
-    body: JSON.stringify(input),
-  });
-  const body = (await response.json()) as {
-    projectId?: unknown;
-    replayed?: unknown;
-    traceId?: unknown;
-    code?: unknown;
-  };
+  let response: Response;
+  try {
+    response = await fetcher("/api/projects", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "content-type": "application/json",
+        "idempotency-key": idempotencyKey,
+      },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    throw new ProjectCreationError("PROJECT_CREATE_NETWORK_ERROR", null, 0);
+  }
+  const traceHeader = response.headers.get("x-trace-id");
+  let parsedBody: unknown;
+  try {
+    parsedBody = await response.json();
+  } catch {
+    throw new ProjectCreationError(
+      "PROJECT_CREATE_RESPONSE_INVALID",
+      traceHeader,
+      response.status,
+    );
+  }
+  if (!isRecord(parsedBody)) {
+    throw new ProjectCreationError(
+      "PROJECT_CREATE_RESPONSE_INVALID",
+      traceHeader,
+      response.status,
+    );
+  }
+  const body = parsedBody;
   const traceId =
-    response.headers.get("x-trace-id") ??
+    traceHeader ??
     (typeof body.traceId === "string" ? body.traceId : null);
   if (!response.ok || typeof body.projectId !== "string") {
     throw new ProjectCreationError(
@@ -113,19 +131,37 @@ export async function uploadProjectMapAsset(
 ): Promise<ProjectMapAssetUploadResult> {
   const form = new FormData();
   form.set("file", file);
-  const response = await fetcher("/api/projects/map-assets", {
-    method: "POST",
-    credentials: "same-origin",
-    body: form,
-  });
-  const body = (await response.json()) as {
-    assetHash?: unknown;
-    replayed?: unknown;
-    traceId?: unknown;
-    code?: unknown;
-  };
+  let response: Response;
+  try {
+    response = await fetcher("/api/projects/map-assets", {
+      method: "POST",
+      credentials: "same-origin",
+      body: form,
+    });
+  } catch {
+    throw new ProjectMapAssetUploadError("MAP_ASSET_NETWORK_ERROR", null, 0);
+  }
+  const traceHeader = response.headers.get("x-trace-id");
+  let parsedBody: unknown;
+  try {
+    parsedBody = await response.json();
+  } catch {
+    throw new ProjectMapAssetUploadError(
+      "MAP_ASSET_RESPONSE_INVALID",
+      traceHeader,
+      response.status,
+    );
+  }
+  if (!isRecord(parsedBody)) {
+    throw new ProjectMapAssetUploadError(
+      "MAP_ASSET_RESPONSE_INVALID",
+      traceHeader,
+      response.status,
+    );
+  }
+  const body = parsedBody;
   const traceId =
-    response.headers.get("x-trace-id") ??
+    traceHeader ??
     (typeof body.traceId === "string" ? body.traceId : null);
   if (
     !response.ok ||
@@ -163,4 +199,8 @@ export class ProjectMapAssetUploadError extends Error {
   ) {
     super(code);
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
