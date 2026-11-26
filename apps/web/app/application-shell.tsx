@@ -74,86 +74,48 @@ export function ApplicationShell({
   return (
     <div className={`app-shell${variant === "project-reference" ? " project-reference-shell" : ""}${forceLight ? " force-light-theme" : ""}`}>
       <aside className="sidebar" aria-label="Primary navigation">
-        {variant === "project-reference" ? (
-          <div className="reference-sidebar-scroll">
-            <div className="reference-sidebar-header">
-              <Link className="brand" href="/" aria-label="Back to SignFlow home">
-                <Image className="brand-mark" src="/brand/signflow-mark.svg" alt="" width={30} height={30} priority />
-                <span>signflow</span>
-              </Link>
-              <ThemeControl />
-            </div>
-            <button className="reference-workspace" type="button" aria-label="Current workspace">
-              <span className="reference-workspace-name"><strong aria-hidden="true">\</strong><span>{hasWorkspace ? organizationName : "SignFlow"}</span></span>
-              <ReferenceSidebarIcon name="chevron" />
-            </button>
-            <nav className="reference-navigation">
-              <Link href="/dashboard"><ReferenceSidebarIcon name="home" /><span>Home</span></Link>
-              <div className="reference-project-navigation">
-                <Link className="active" href="/projects" aria-current={active === "projects" ? "page" : undefined}><ReferenceSidebarIcon name="folder" /><span>Projects</span></Link>
-                <div className="reference-project-subnav">
-                  <Link href="/artwork">Work Library</Link>
-                  <Link href="/proposal-templates">Proposal Templates</Link>
-                </div>
-              </div>
-            </nav>
-            <section className="reference-recent-projects" aria-labelledby="recent-projects-label">
-              <h2 id="recent-projects-label">Recent Projects</h2>
-              <Link className="active" href={signInNext}>{breadcrumb.length > 2 ? breadcrumb.at(-2) : breadcrumb.at(-1) ?? "Current Project"}</Link>
-            </section>
-            <div className="reference-sidebar-utilities">
-              <Link href="/settings?tab=preferences#shortcuts"><ReferenceSidebarIcon name="keyboard" /><span>Shortcuts</span></Link>
-              <Link href="/dashboard#tutorials"><ReferenceSidebarIcon name="tutorials" /><span>Tutorials</span></Link>
-              <Link href="/dashboard#videos"><ReferenceSidebarIcon name="videos" /><span>Videos</span></Link>
-              <form action="/auth/sign-out" method="post">
-                <button className="reference-sign-out" type="submit"><ReferenceSidebarIcon name="signout" /><span>Sign out</span></button>
-              </form>
-            </div>
-          </div>
-        ) : (
-          <>
-            <Link className="brand" href="/" aria-label="Back to SignFlow home">
-              <Image className="brand-mark" src="/brand/signflow-mark.svg" alt="" width={30} height={30} priority />
-              <span>signflow</span>
-            </Link>
-            <div className="org-switcher" aria-label="Current workspace">
-              <span className="avatar">{hasWorkspace ? initials(organizationName) : "SF"}</span>
-              <span><strong>{hasWorkspace ? organizationName : "SignFlow"}</strong><small>{hasWorkspace ? "Active workspace" : access === "SESSION_PENDING" ? "Checking workspace" : access === "SIGNED_IN_NO_WORKSPACE" ? "No workspace yet" : "Public workspace"}</small></span>
-            </div>
-            <nav>
-              {PRIMARY_NAVIGATION.map((item) => <NavigationLink key={item.section} item={item} active={active} count={item.section === "opportunities" ? opportunityCount : undefined} />)}
-            </nav>
-          </>
-        )}
-        {variant === "project-reference" ? null : (
-          <div className="sidebar-bottom">
-            <Link
-              className={active === "settings" ? "active" : undefined}
-              href="/settings"
-              aria-current={active === "settings" ? "page" : undefined}
-            >
-              <NavigationIcon name="settings" /> Settings
-            </Link>
-            <a href="mailto:support@signflow.app">
-              <HelpIcon /> Help & support
-            </a>
-            <div className="user-row">
-              <span className="avatar dark">{account.avatar}</span>
-              <span>
-                <strong>{account.label}</strong>
-                {account.email && account.email !== account.label ? (
-                  <small className="account-email">{account.email}</small>
-                ) : null}
-                <small>{account.detail}</small>
-              </span>
-              {account.action ? (
-                <Link className="user-action" href={account.action.href}>
-                  {account.action.label}
-                </Link>
+        <Link className="brand" href="/" aria-label="Back to SignFlow home">
+          <Image className="brand-mark" src="/brand/signflow-mark.svg" alt="" width={30} height={30} priority />
+          <span>signflow</span>
+        </Link>
+        <div className="org-switcher" aria-label="Current workspace">
+          <span className="avatar">{hasWorkspace ? initials(organizationName) : "SF"}</span>
+          <span><strong>{hasWorkspace ? organizationName : "SignFlow"}</strong><small>{hasWorkspace ? "Active workspace" : access === "SESSION_PENDING" ? "Checking workspace" : access === "SIGNED_IN_NO_WORKSPACE" ? "No workspace yet" : "Public workspace"}</small></span>
+        </div>
+        <nav>
+          {PRIMARY_NAVIGATION.map((item) => <NavigationLink key={item.section} item={item} active={active} count={item.section === "opportunities" ? opportunityCount : undefined} />)}
+        </nav>
+        <div className="sidebar-bottom">
+          <Link
+            className={active === "settings" ? "active" : undefined}
+            href="/settings"
+            aria-current={active === "settings" ? "page" : undefined}
+          >
+            <NavigationIcon name="settings" /> Settings
+          </Link>
+          <a href="mailto:support@signflow.app">
+            <HelpIcon /> Help & support
+          </a>
+          <div className="user-row">
+            <span className="avatar dark">{account.avatar}</span>
+            <span>
+              <strong>{account.label}</strong>
+              {account.email && account.email !== account.label ? (
+                <small className="account-email">{account.email}</small>
               ) : null}
-            </div>
+              <small>{account.detail}</small>
+            </span>
+            {account.action ? (
+              <Link className="user-action" href={account.action.href}>
+                {account.action.label}
+              </Link>
+            ) : hasWorkspace ? (
+              <form action="/auth/sign-out" method="post">
+                <button type="submit" aria-label="Sign out" title="Sign out"><Icon><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" /></Icon></button>
+              </form>
+            ) : null}
           </div>
-        )}
+        </div>
       </aside>
 
       <div className="app-column">
@@ -334,17 +296,4 @@ function NavigationIcon({ name }: Readonly<{ name: NavigationItem["icon"] }>) {
   if (name === "artwork") return <ArtworkIcon />;
   if (name === "templates") return <TemplateIcon />;
   return <SettingsIcon />;
-}
-
-type ReferenceSidebarIconName = "home" | "folder" | "keyboard" | "tutorials" | "videos" | "signout" | "chevron";
-
-function ReferenceSidebarIcon({ name }: Readonly<{ name: ReferenceSidebarIconName }>) {
-  const path = name === "home" ? <><path d="M3.5 10.7 12 3.8l8.5 6.9" /><path d="M5.7 9.8v10h12.6v-10M9.4 19.8v-6.2h5.2v6.2" /></>
-    : name === "folder" ? <path d="M3.5 6.2h6.2l2 2h8.8v10.5h-17V6.2Z" />
-      : name === "keyboard" ? <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M6.5 9h.01M10 9h.01M13.5 9h.01M17 9h.01M6.5 12.5h.01M10 12.5h.01M13.5 12.5h.01M17 12.5h.01M8 16h8" /></>
-        : name === "tutorials" ? <><path d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z" /><path d="M6.5 11.2v4.4c3.3 2.1 7.7 2.1 11 0v-4.4M21.5 9v6" /></>
-          : name === "videos" ? <><circle cx="12" cy="12" r="9" /><path d="m10.3 8.7 5.2 3.3-5.2 3.3V8.7Z" /></>
-            : name === "signout" ? <><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" /></>
-              : <path d="m8 10 4 4 4-4" />;
-  return <svg className="reference-sidebar-icon" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={name === "tutorials" ? 1.7 : 1.75}>{path}</svg>;
 }

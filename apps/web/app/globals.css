@@ -64,17 +64,17 @@
 }
 
 :root {
-  --canvas: #f5f5f4;
-  --sidebar: #edeceb;
+  --canvas: #f8fafc;
+  --sidebar: #fff;
   --surface: #fff;
-  --surface-subtle: #fafaf9;
-  --surface-selected: #dfddd9;
-  --surface-hover: #e9e7e4;
-  --text-primary: #0a0a0a;
-  --text-secondary: #6b6864;
-  --text-tertiary: #8f8b86;
-  --border: #d6d3d1;
-  --border-subtle: #e7e5e4;
+  --surface-subtle: #f8fafc;
+  --surface-selected: #f1f5f9;
+  --surface-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-tertiary: #94a3b8;
+  --border: #e2e8f0;
+  --border-subtle: #e2e8f0;
   --action-primary: #171717;
   --action-primary-hover: #292524;
   --focus: #6d5ce7;
@@ -144,14 +144,15 @@ select:focus-visible {
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
+  background: var(--canvas);
 }
 .sidebar {
   position: fixed;
   left: 0;
   top: 0;
   bottom: 0;
-  width: 256px;
+  width: 320px;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -187,7 +188,7 @@ select:focus-visible {
   align-items: center;
   gap: 9px;
   text-align: left;
-  background: rgb(255 255 255 / 65%);
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 7px 9px;
@@ -292,6 +293,25 @@ select:focus-visible {
   cursor: pointer;
   color: var(--text-secondary);
 }
+.user-row form {
+  display: flex;
+  justify-content: flex-end;
+}
+.user-row form button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+.user-row form button:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.user-row form button svg {
+  width: 17px;
+  height: 17px;
+}
 .sidebar a.user-action {
   width: 50px;
   height: 28px;
@@ -316,7 +336,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   padding: 0 20px;
-  background: rgb(245 245 244 / 94%);
+  background: rgb(255 255 255 / 94%);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -4056,24 +4076,24 @@ select:focus-visible {
 }
 .force-light-theme {
   color-scheme: light;
-  --canvas: #f7f7f6;
-  --sidebar: #efeeec;
+  --canvas: #f8fafc;
+  --sidebar: #fff;
   --surface: #fff;
-  --surface-subtle: #fafaf9;
-  --surface-selected: #dfddd9;
-  --surface-hover: #e9e7e4;
-  --text-primary: #0a0a0a;
-  --text-secondary: #6b6864;
-  --text-tertiary: #8f8b86;
-  --border: #d6d3d1;
-  --border-subtle: #e7e5e4;
+  --surface-subtle: #f8fafc;
+  --surface-selected: #f1f5f9;
+  --surface-hover: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --text-tertiary: #94a3b8;
+  --border: #e2e8f0;
+  --border-subtle: #e2e8f0;
   --action-primary: #171717;
   --action-primary-hover: #292524;
   background: var(--canvas);
   color: var(--text-primary);
 }
 .force-light-theme .topbar {
-  background: rgb(247 247 246 / 94%);
+  background: rgb(255 255 255 / 94%);
 }
 .force-light-theme .sidebar {
   background: var(--sidebar);
@@ -5774,8 +5794,8 @@ select:focus-visible {
   }
   .project-reference-shell .sidebar {
     width: 320px;
-    padding: 0;
-    overflow: hidden;
+    padding: 20px 14px 14px;
+    overflow-y: auto;
     background: #fff;
     border-color: #e2e8f0;
   }

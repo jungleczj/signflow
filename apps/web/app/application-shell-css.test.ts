@@ -9,7 +9,7 @@ describe("shared application shell navigation", () => {
     const css = await readFile(cssPath, "utf8");
 
     expect(css).toMatch(
-      /\.sidebar \{\s*position: fixed;\s*left: 0;\s*top: 0;\s*bottom: 0;\s*width: 256px;\s*height: 100dvh;[\s\S]*?overflow-y: auto;/,
+      /\.sidebar \{\s*position: fixed;\s*left: 0;\s*top: 0;\s*bottom: 0;\s*width: 320px;\s*height: 100dvh;[\s\S]*?overflow-y: auto;/,
     );
     expect(css).toMatch(/\.app-column \{\s*grid-column: 2;\s*min-width: 0;/);
     expect(css).toMatch(
