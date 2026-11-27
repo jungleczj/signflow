@@ -134,6 +134,64 @@ export function removeEdgeConnectedBackground(
   const backgroundColor = backgroundSum.map((channel) =>
     Math.round(channel / backgroundCount),
   ) as [number, number, number];
+  // A monochrome white mark on an opaque black JPEG needs a global matte:
+  // enclosed counters and JPEG antialiasing are not edge-connected. Treat the
+  // gray level as coverage, then keep the white ink at that coverage.
+  if (backgroundColor.every((channel) => channel <= 24)) {
+    let opaque = 0;
+    let bright = 0;
+    let chromatic = 0;
+    for (let index = 0; index < pixelCount; index += 1) {
+      const offset = index * 4;
+      if (image.data[offset + 3] < 240) continue;
+      opaque += 1;
+      const red = image.data[offset];
+      const green = image.data[offset + 1];
+      const blue = image.data[offset + 2];
+      const high = Math.max(red, green, blue);
+      if (high >= 220) bright += 1;
+      if (high - Math.min(red, green, blue) > 24) chromatic += 1;
+    }
+    if (
+      opaque >= pixelCount * 0.95 &&
+      bright >= Math.max(4, pixelCount * 0.005) &&
+      chromatic === 0
+    ) {
+      const data = new Uint8ClampedArray(image.data);
+      const base =
+        (backgroundColor[0] +
+          backgroundColor[1] +
+          backgroundColor[2]) /
+        3;
+      let removedPixelCount = 0;
+      for (let index = 0; index < pixelCount; index += 1) {
+        const offset = index * 4;
+        const originalAlpha = image.data[offset + 3];
+        if (originalAlpha < 16) continue;
+        const brightness =
+          (image.data[offset] +
+            image.data[offset + 1] +
+            image.data[offset + 2]) /
+          3;
+        const coverage =
+          brightness <= base + 14
+            ? 0
+            : Math.round(
+                ((brightness - base) / Math.max(1, 255 - base)) *
+                  originalAlpha,
+              );
+        data[offset] = 255;
+        data[offset + 1] = 255;
+        data[offset + 2] = 255;
+        data[offset + 3] = clamp(coverage, 0, originalAlpha);
+        if (data[offset + 3] === 0) removedPixelCount += 1;
+      }
+      return {
+        image: { width: image.width, height: image.height, data },
+        removedPixelCount,
+      };
+    }
+  }
   const toleranceSquared = tolerance * tolerance;
   const seen = new Uint8Array(pixelCount);
   const queue = new Uint32Array(pixelCount);
@@ -179,6 +237,71 @@ export function removeEdgeConnectedBackground(
     enqueueIfBackground(x, y + 1);
   }
 
+  return {
+    image: { width: image.width, height: image.height, data },
+    removedPixelCount: tail,
+  };
+}
+
+/** Removes only the connected color region the user identified as background. */
+export function removeSampledBackground(
+  image: ArtworkRgbaImage,
+  point: Readonly<{ x: number; y: number }>,
+  options: Readonly<{ tolerance?: number }> = {},
+): ArtworkBackgroundRemovalResult {
+  assertArtworkImage(image);
+  const pixelCount = image.width * image.height;
+  if (pixelCount > 16_000_000) throw new Error("ARTWORK_IMAGE_TOO_LARGE");
+  if (
+    !Number.isInteger(point.x) ||
+    !Number.isInteger(point.y) ||
+    point.x < 0 ||
+    point.y < 0 ||
+    point.x >= image.width ||
+    point.y >= image.height
+  ) {
+    throw new Error("ARTWORK_BACKGROUND_POINT_INVALID");
+  }
+  const original = image.data;
+  const seed = (point.y * image.width + point.x) * 4;
+  const data = new Uint8ClampedArray(original);
+  if (original[seed + 3] < 16) {
+    return { image: { ...image, data }, removedPixelCount: 0 };
+  }
+  const toleranceSquared = clamp(options.tolerance ?? 36, 0, 255) ** 2;
+  const seen = new Uint8Array(pixelCount);
+  const queue = new Uint32Array(pixelCount);
+  let head = 0;
+  let tail = 0;
+  const enqueue = (x: number, y: number) => {
+    if (x < 0 || x >= image.width || y < 0 || y >= image.height) return;
+    const index = y * image.width + x;
+    if (seen[index]) return;
+    seen[index] = 1;
+    const offset = index * 4;
+    if (original[offset + 3] < 16) return;
+    const red = original[offset] - original[seed];
+    const green = original[offset + 1] - original[seed + 1];
+    const blue = original[offset + 2] - original[seed + 2];
+    if (red * red + green * green + blue * blue > toleranceSquared) return;
+    queue[tail] = index;
+    tail += 1;
+  };
+  enqueue(point.x, point.y);
+  while (head < tail) {
+    const index = queue[head];
+    head += 1;
+    data[index * 4] = 0;
+    data[index * 4 + 1] = 0;
+    data[index * 4 + 2] = 0;
+    data[index * 4 + 3] = 0;
+    const x = index % image.width;
+    const y = Math.floor(index / image.width);
+    enqueue(x - 1, y);
+    enqueue(x + 1, y);
+    enqueue(x, y - 1);
+    enqueue(x, y + 1);
+  }
   return {
     image: { width: image.width, height: image.height, data },
     removedPixelCount: tail,

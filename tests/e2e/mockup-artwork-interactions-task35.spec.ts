@@ -48,6 +48,10 @@ function sourceAspectArtworkImage() {
   );
 }
 
+function transparentArtworkWithResidual() {
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80"><rect x="20" y="10" width="130" height="60" fill="#dadada"/><rect x="65" y="20" width="75" height="40" fill="#fff"/></svg>';
+}
+
 function multipartFileBytes(
   body: Buffer,
   contentType: string | undefined,
@@ -117,6 +121,7 @@ async function installTask35Fixture(
   const writes: string[] = [];
   const artworkUploads: Array<Record<string, string | boolean | null>> = [];
   const artworkUploadFiles: Buffer[] = [];
+  let latestUploadedFile: Buffer | null = null;
   let uploadedArtwork: Record<string, unknown> | null = null;
   let generationCleared = false;
   const editedArtworkHash = "5".repeat(64);
@@ -149,7 +154,10 @@ async function installTask35Fixture(
     const uploadedFile = bodyBytes
       ? multipartFileBytes(bodyBytes, request.headers()["content-type"], "file")
       : null;
-    if (uploadedFile) artworkUploadFiles.push(uploadedFile);
+    if (uploadedFile) {
+      artworkUploadFiles.push(uploadedFile);
+      latestUploadedFile = uploadedFile;
+    }
     writes.push(`${request.method()} /api/projects/project-assets`);
     generationCleared = true;
     uploadedArtwork = {
@@ -510,12 +518,15 @@ async function installTask35Fixture(
                 : artworkImage(200, 80),
         ],
         [artworkBHash, artworkImage(240, 96)],
-        [editedArtworkHash, image("#22c55e", 180, 70)],
+        [editedArtworkHash, latestUploadedFile ?? image("#22c55e", 180, 70)],
       ]).get(url.pathname.split("/").at(-1) ?? "");
       if (asset) {
         await route.fulfill({
           status: 200,
-          contentType: "image/svg+xml",
+          contentType:
+            url.pathname.endsWith(editedArtworkHash) && latestUploadedFile
+              ? "image/png"
+              : "image/svg+xml",
           body: asset,
         });
         return;
@@ -2256,6 +2267,83 @@ test("Task 43 removes edge-connected background and saves the result as PNG", as
   ).toBeGreaterThan(0);
   expect(artworkUploads).toHaveLength(1);
   expect(writes).toEqual(["POST /api/projects/project-assets"]);
+});
+
+for (const viewport of [
+  { width: 360, height: 800 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]) test(`Task 127 crops then removes an interior remnant at ${viewport.width}px`, async ({
+  page,
+}) => {
+  await page.setViewportSize(viewport);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const browserErrors: string[] = [];
+  page.on("pageerror", (error) => browserErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") browserErrors.push(message.text());
+  });
+  const { artworkUploads, artworkUploadFiles } = await installTask35Fixture(
+    page,
+    {
+      allowArtworkUpload: true,
+      sourceAspectArtwork: true,
+      sourceAspectArtworkSvg: transparentArtworkWithResidual(),
+    },
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  await page.getByRole("button", { name: "Crop artwork" }).click();
+  const dialog = page.getByRole("dialog", { name: "Edit Artwork" });
+  await expect(dialog).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    await dialog.evaluate((element) => element.contains(document.activeElement)),
+  ).toBe(true);
+  await shrinkCropSelection(page);
+  await dialog.getByRole("button", { name: "Apply Crop" }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => artworkUploads.length).toBe(1);
+
+  await page.getByRole("button", { name: "Crop artwork" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Remove Background" }).click();
+  await expect(
+    dialog.getByText(/Click an unwanted background remnant/),
+  ).toBeVisible();
+  const selection = await dialog
+    .getByTestId("artwork-crop-selection")
+    .boundingBox();
+  expect(selection).not.toBeNull();
+  if (!selection) return;
+  await page.mouse.click(
+    selection.x + selection.width * 0.15,
+    selection.y + selection.height * 0.35,
+  );
+  await expect(
+    dialog.getByAltText("Preview of background removal"),
+  ).toBeVisible();
+  expect(artworkUploads).toHaveLength(1);
+  await dialog.getByRole("button", { name: "Save removal" }).click();
+  await expect(dialog).toBeHidden();
+  expect(artworkUploads).toHaveLength(2);
+
+  const output = await sharp(artworkUploadFiles[1]!)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const alphaAt = (x: number, y: number) =>
+    output.data[(y * output.info.width + x) * 4 + 3];
+  expect(alphaAt(25, 25), "selected gray remnant is transparent").toBe(0);
+  expect(alphaAt(100, 30), "white artwork survives").toBe(255);
+  expect(browserErrors).toEqual([]);
 });
 
 test("Task 35 frames the visible logo and opens its inline dimensions on double-click", async ({

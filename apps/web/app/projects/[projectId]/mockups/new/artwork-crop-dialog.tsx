@@ -11,6 +11,7 @@ import {
 
 import {
   removeEdgeConnectedBackground,
+  removeSampledBackground,
   type NormalizedArtworkCrop,
 } from "../../../../../src/lib/projects/artwork-image-processing";
 import type { MockupAsset } from "../../../../../src/lib/projects/mockup-read-model";
@@ -173,6 +174,7 @@ async function artworkFile(
   crop: NormalizedArtworkCrop,
   removeBackground: boolean,
   name: string,
+  samplePoint?: Readonly<{ x: number; y: number }>,
 ): Promise<
   Readonly<{
     file: File;
@@ -215,7 +217,18 @@ async function artworkFile(
     data: cropData.data,
   };
   const processed = removeBackground
-    ? removeEdgeConnectedBackground(cropped)
+    ? samplePoint
+      ? removeSampledBackground(cropped, {
+          x: Math.min(
+            bounds.width - 1,
+            Math.floor(samplePoint.x * bounds.width),
+          ),
+          y: Math.min(
+            bounds.height - 1,
+            Math.floor(samplePoint.y * bounds.height),
+          ),
+        })
+      : removeEdgeConnectedBackground(cropped)
     : { image: cropped, removedPixelCount: 0 };
   if (
     outputCanvas.width !== processed.image.width ||
@@ -315,6 +328,12 @@ export function ArtworkCropDialog({
   const [crop, setCrop] = useState(FULL_CROP);
   const [busyAction, setBusyAction] = useState<CropBusyAction>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [samplingBackground, setSamplingBackground] = useState(false);
+  const [samplePoint, setSamplePoint] = useState({ x: 0.1, y: 0.1 });
+  const [samplePreview, setSamplePreview] = useState<Readonly<{
+    file: File;
+    url: string;
+  }> | null>(null);
   const [requiresRefresh, setRequiresRefresh] = useState(false);
   const [pendingSave, setPendingSave] = useState<Readonly<{
     file: File;
@@ -336,6 +355,12 @@ export function ArtworkCropDialog({
     pendingSave !== null,
     requiresRefresh,
   );
+
+  useEffect(() => {
+    return () => {
+      if (samplePreview) URL.revokeObjectURL(samplePreview.url);
+    };
+  }, [samplePreview]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -376,7 +401,13 @@ export function ArtworkCropDialog({
   }, [dimensions]);
 
   function startDrag(event: ReactPointerEvent<HTMLElement>, mode: DragMode) {
-    if (actionsDisabled || !imageBounds || !stageRef.current) return;
+    if (
+      actionsDisabled ||
+      samplingBackground ||
+      !imageBounds ||
+      !stageRef.current
+    )
+      return;
     setRetrySave(null);
     event.preventDefault();
     event.stopPropagation();
@@ -417,6 +448,42 @@ export function ArtworkCropDialog({
     event: ReactKeyboardEvent<HTMLElement>,
   ) {
     if (actionsDisabled) return;
+    if (samplingBackground && mode === "move") {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        void apply(true, samplePoint);
+        return;
+      }
+      const step = event.shiftKey ? 0.05 : 0.01;
+      if (
+        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
+      ) {
+        event.preventDefault();
+        setSamplePoint((current) => ({
+          x: clamp(
+            current.x +
+              (event.key === "ArrowLeft"
+                ? -step
+                : event.key === "ArrowRight"
+                  ? step
+                  : 0),
+            0,
+            0.999,
+          ),
+          y: clamp(
+            current.y +
+              (event.key === "ArrowUp"
+                ? -step
+                : event.key === "ArrowDown"
+                  ? step
+                  : 0),
+            0,
+            0.999,
+          ),
+        }));
+      }
+      return;
+    }
     const amount = event.shiftKey ? 0.05 : 0.01;
     if (
       !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
@@ -472,9 +539,35 @@ export function ArtworkCropDialog({
     }
   }
 
-  async function apply(removeBackground: boolean) {
+  async function submitProcessedFile(file: File, removeBackground: boolean) {
+    const current = await inspectCurrentGeneration();
+    if (current.inProgress) {
+      setLocalError(
+        "A mockup is being generated for this photo. Try again when it finishes.",
+      );
+      return;
+    }
+    if (current.generationId) {
+      setPendingSave({
+        file,
+        removeBackground,
+        generationId: current.generationId,
+      });
+      return;
+    }
+    await saveFile({
+      file,
+      removeBackground,
+      expectedCurrentGenerationId: null,
+    });
+  }
+
+  async function apply(
+    removeBackground: boolean,
+    point?: Readonly<{ x: number; y: number }>,
+  ) {
     const image = imageRef.current;
-    if (!image || actionsDisabled) return;
+    if (!image || actionsDisabled || samplePreview) return;
     setRetrySave(null);
     setLocalError(null);
     setBusyAction(removeBackground ? "BACKGROUND" : "CROP");
@@ -484,34 +577,31 @@ export function ArtworkCropDialog({
         crop,
         removeBackground,
         `artwork-${artwork.id}`,
+        point,
       );
       if (
         removeBackground &&
         shouldRejectBackgroundRemoval(removedPixelCount, rgba)
       ) {
-        setLocalError("No removable edge background was found in this crop.");
+        if (removedPixelCount === 0) {
+          setSamplingBackground(true);
+          setLocalError(
+            point
+              ? "That spot is already transparent or has no removable color. Choose an opaque background remnant."
+              : null,
+          );
+        } else {
+          setLocalError(
+            "Removing that area would erase the entire artwork. Choose another background spot.",
+          );
+        }
         return;
       }
-      const current = await inspectCurrentGeneration();
-      if (current.inProgress) {
-        setLocalError(
-          "A mockup is being generated for this photo. Try again when it finishes.",
-        );
+      if (point) {
+        setSamplePreview({ file, url: URL.createObjectURL(file) });
         return;
       }
-      if (current.generationId) {
-        setPendingSave({
-          file,
-          removeBackground,
-          generationId: current.generationId,
-        });
-        return;
-      }
-      await saveFile({
-        file,
-        removeBackground,
-        expectedCurrentGenerationId: null,
-      });
+      await submitProcessedFile(file, removeBackground);
     } catch (cause) {
       setLocalError(
         cause instanceof Error
@@ -534,6 +624,8 @@ export function ArtworkCropDialog({
 
   function resetCrop() {
     setRetrySave(null);
+    setSamplingBackground(false);
+    setSamplePreview(null);
     setCrop(FULL_CROP);
     setLocalError(null);
   }
@@ -583,6 +675,29 @@ export function ArtworkCropDialog({
           ref={stageRef}
           className={styles.cropStage}
           data-testid="artwork-crop-stage"
+          onClick={(event) => {
+            if (
+              !samplingBackground ||
+              samplePreview ||
+              actionsDisabled ||
+              !imageBounds ||
+              !stageRef.current
+            )
+              return;
+            if (event.target instanceof HTMLButtonElement) return;
+            const rect = stageRef.current.getBoundingClientRect();
+            const imageX =
+              (event.clientX - rect.left - imageBounds.left) /
+              imageBounds.width;
+            const imageY =
+              (event.clientY - rect.top - imageBounds.top) / imageBounds.height;
+            const x = (imageX - crop.x) / crop.width;
+            const y = (imageY - crop.y) / crop.height;
+            if (x < 0 || x >= 1 || y < 0 || y >= 1) return;
+            const point = { x, y };
+            setSamplePoint(point);
+            void apply(true, point);
+          }}
           onPointerMove={moveDrag}
           onPointerUp={() => {
             dragRef.current = null;
@@ -593,7 +708,11 @@ export function ArtworkCropDialog({
           onKeyDown={(event) => keyboardAdjust("move", event)}
           tabIndex={0}
           role="group"
-          aria-label="Artwork crop area; use arrow keys to move the selection"
+          aria-label={
+            samplingBackground
+              ? "Choose background remnant; arrow keys move sample, Enter removes it"
+              : "Artwork crop area; use arrow keys to move the selection"
+          }
         >
           <Image
             ref={imageRef}
@@ -603,6 +722,7 @@ export function ArtworkCropDialog({
             crossOrigin="anonymous"
             fill
             unoptimized
+            style={samplePreview ? { display: "none" } : undefined}
             sizes="(max-width: 640px) calc(100vw - 52px), 912px"
             onLoad={(event) => {
               setDimensions({
@@ -613,11 +733,22 @@ export function ArtworkCropDialog({
             }}
             onError={() => setLocalError("Artwork image could not be loaded.")}
           />
-          {cropStyle ? (
+          {samplePreview ? (
+            // The preview replaces the source visually so transparent pixels
+            // reveal the checkerboard instead of the original beneath it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className={styles.sourceImage}
+              src={samplePreview.url}
+              alt="Preview of background removal"
+            />
+          ) : null}
+          {cropStyle && !samplePreview ? (
             <div
               className={styles.cropSelection}
               style={cropStyle}
               data-testid="artwork-crop-selection"
+              data-sampling={samplingBackground ? "true" : "false"}
               onPointerDown={(event) => startDrag(event, "move")}
             >
               {CROP_HANDLES.map((handle) => (
@@ -636,10 +767,21 @@ export function ArtworkCropDialog({
               ))}
             </div>
           ) : null}
+          {samplingBackground && cropStyle && !samplePreview ? (
+            <span
+              className={styles.sampleMarker}
+              aria-hidden="true"
+              style={{
+                left: cropStyle.left + samplePoint.x * cropStyle.width,
+                top: cropStyle.top + samplePoint.y * cropStyle.height,
+              }}
+            />
+          ) : null}
         </div>
         <p id={descriptionId} className={styles.description}>
-          Adjust the crop area, then apply. Use “Remove Background” to make the
-          connected edge background transparent.
+          {samplingBackground
+            ? "Click an unwanted background remnant inside the crop, or focus the image and use arrow keys then Enter. Review the result before saving."
+            : "Adjust the crop area, then apply. Use “Remove Background” to make the connected edge background transparent."}
         </p>
         {localError || error ? (
           <p className={styles.error} role="alert">
@@ -662,12 +804,57 @@ export function ArtworkCropDialog({
             onReplace={confirmReplacement}
           />
         ) : null}
+        {samplePreview ? (
+          <div
+            className={styles.confirmation}
+            role="group"
+            aria-label="Review background removal"
+          >
+            <p>
+              Check that the artwork is intact and the selected background is
+              transparent.
+            </p>
+            <div className={styles.confirmationActions}>
+              <button
+                type="button"
+                className={styles.primaryButton}
+                disabled={processing || pendingSave !== null}
+                onClick={() => {
+                  setBusyAction("BACKGROUND");
+                  void submitProcessedFile(samplePreview.file, true)
+                    .catch((cause) =>
+                      setLocalError(artworkSaveFailureMessage(cause)),
+                    )
+                    .finally(() => setBusyAction(null));
+                }}
+              >
+                Save removal
+              </button>
+              <button
+                type="button"
+                className={styles.secondaryButton}
+                disabled={processing || pendingSave !== null}
+                onClick={() => {
+                  setSamplePreview(null);
+                  setLocalError(null);
+                }}
+              >
+                Choose another spot
+              </button>
+            </div>
+          </div>
+        ) : null}
         <div className={styles.actions}>
           <button
             type="button"
             className={styles.primaryButton}
             onClick={() => void apply(false)}
-            disabled={actionsDisabled || !dimensions.width || isFullCrop}
+            disabled={
+              actionsDisabled ||
+              samplePreview !== null ||
+              !dimensions.width ||
+              isFullCrop
+            }
             aria-busy={busyAction === "CROP"}
           >
             <CropIcon />
@@ -677,7 +864,9 @@ export function ArtworkCropDialog({
             type="button"
             className={styles.secondaryButton}
             onClick={() => void apply(true)}
-            disabled={actionsDisabled || !dimensions.width}
+            disabled={
+              actionsDisabled || samplePreview !== null || !dimensions.width
+            }
             aria-busy={busyAction === "BACKGROUND"}
           >
             <EraseIcon />
@@ -687,7 +876,7 @@ export function ArtworkCropDialog({
             type="button"
             className={styles.textButton}
             onClick={resetCrop}
-            disabled={actionsDisabled}
+            disabled={actionsDisabled || samplePreview !== null}
           >
             <ResetIcon /> Reset Crop
           </button>

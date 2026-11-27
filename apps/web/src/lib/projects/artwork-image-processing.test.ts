@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   cropArtworkRgba,
   removeEdgeConnectedBackground,
+  removeSampledBackground,
   type ArtworkRgbaImage,
 } from "./artwork-image-processing";
 
@@ -88,5 +89,65 @@ describe("artwork image processing", () => {
     expect(pixel(result.image, 0, 0)).toEqual([15, 15, 15, 255]);
     expect(pixel(result.image, 1, 1)).toEqual([0, 0, 255, 255]);
     expect(result.removedPixelCount).toBe(0);
+  });
+
+  it("removes an opaque remnant selected after cropping transparent artwork without erasing the white mark", () => {
+    const source = image(8, 6, [0, 0, 0, 0]);
+    for (let y = 1; y < 5; y += 1) {
+      for (let x = 1; x < 6; x += 1) {
+        source.data.set([218, 218, 218, 255], (y * source.width + x) * 4);
+      }
+    }
+    source.data.set([255, 255, 255, 255], (2 * source.width + 3) * 4);
+    source.data.set([255, 255, 255, 255], (3 * source.width + 3) * 4);
+    const cropped = cropArtworkRgba(source, {
+      x: 0,
+      y: 0,
+      width: 0.875,
+      height: 1,
+    });
+    expect(removeEdgeConnectedBackground(cropped).removedPixelCount).toBe(0);
+
+    const result = removeSampledBackground(cropped, { x: 1, y: 1 });
+
+    expect(result.removedPixelCount).toBe(18);
+    expect(pixel(result.image, 1, 1)[3]).toBe(0);
+    expect(pixel(result.image, 3, 2)).toEqual([255, 255, 255, 255]);
+    expect(pixel(result.image, 0, 0)[3]).toBe(0);
+  });
+
+  it("mattes a white-on-black logo including enclosed black counters and gray antialiasing", () => {
+    const source = image(10, 10, [2, 2, 2, 255]);
+    for (let y = 2; y <= 7; y += 1) {
+      for (let x = 2; x <= 7; x += 1) {
+        source.data.set([255, 255, 255, 255], (y * 10 + x) * 4);
+      }
+    }
+    source.data.set([0, 0, 0, 255], (4 * 10 + 4) * 4);
+    source.data.set([128, 128, 128, 255], (4 * 10 + 2) * 4);
+    source.data.set([8, 8, 8, 255], (1 * 10 + 1) * 4);
+
+    const result = removeEdgeConnectedBackground(source);
+
+    expect(pixel(result.image, 0, 0)[3]).toBe(0);
+    expect(pixel(result.image, 4, 4)[3]).toBe(0);
+    expect(pixel(result.image, 2, 4)).toEqual([255, 255, 255, 127]);
+    expect(pixel(result.image, 3, 3)).toEqual([255, 255, 255, 255]);
+    expect(pixel(result.image, 1, 1)[3]).toBe(0);
+  });
+
+  it("keeps a small colored accent instead of whitening it as a monochrome logo", () => {
+    const source = image(100, 100, [0, 0, 0, 255]);
+    for (let y = 40; y < 60; y += 1) {
+      for (let x = 40; x < 60; x += 1) {
+        source.data.set([255, 255, 255, 255], (y * 100 + x) * 4);
+      }
+    }
+    source.data.set([255, 0, 0, 255], (50 * 100 + 50) * 4);
+
+    const result = removeEdgeConnectedBackground(source);
+
+    expect(pixel(result.image, 50, 50)).toEqual([255, 0, 0, 255]);
+    expect(pixel(result.image, 0, 0)[3]).toBe(0);
   });
 });
