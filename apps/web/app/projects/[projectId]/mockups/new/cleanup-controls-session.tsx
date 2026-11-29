@@ -117,6 +117,7 @@ export type CleanupPhotoCanvasProps = {
   editGeneratedPlacement?: boolean;
   initialGeneratedPlacement?: CleanupArtworkPlacement | null;
   onGeneratedImageError?: () => void;
+  onGeneratedImageLoad?: () => void;
   toolbarOutside?: boolean;
   width: number | null;
   height: number | null;
@@ -176,6 +177,7 @@ export function CleanupPhotoCanvas({
   editGeneratedPlacement = false,
   initialGeneratedPlacement = null,
   onGeneratedImageError,
+  onGeneratedImageLoad,
   toolbarOutside = false,
   width,
   height,
@@ -1013,6 +1015,8 @@ export function CleanupPhotoCanvas({
               onAfterLoad={() => {
                 setFailedCandidateUrl(null);
                 setLoadedCandidateUrl(candidateUrl);
+                if (generatedAfterUrl && candidateUrl === generatedAfterUrl)
+                  onGeneratedImageLoad?.();
               }}
               onPhotoClick={onPhotoClick}
               onAfterError={() => {

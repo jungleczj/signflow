@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ProjectHttpDependencies } from "./project-http";
 import {
   createSupabaseProjectPort,
@@ -259,17 +260,30 @@ export async function createProjectAssetReadServerDependencies(): Promise<Projec
         input.organizationId,
         input.assetHash,
       );
-      const { data, error } = await supabase.storage
-        .from(PROJECT_ASSET_BUCKET)
-        .createSignedUrl(objectPath, 600);
-      if (error || !data?.signedUrl)
-        throw error ?? new Error("PROJECT_ASSET_SIGN_FAILED");
-      return downloadProjectAssetByRanges({
-        signedUrl: data.signedUrl,
-        expectedOrigin: readSupabasePublicConfig().url,
-        expectedHash: input.assetHash,
-        maxBytes: PROJECT_ASSET_MAX_BYTES,
-      });
+      const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
+      let signedUrl: string | null = null;
+      try {
+        const { data, error } = await bucket.createSignedUrl(objectPath, 600);
+        if (!error) signedUrl = data?.signedUrl ?? null;
+      } catch {
+        // The authorized download below does not require URL signing.
+      }
+      if (signedUrl) {
+        return downloadProjectAssetByRanges({
+          signedUrl,
+          expectedOrigin: readSupabasePublicConfig().url,
+          expectedHash: input.assetHash,
+          maxBytes: PROJECT_ASSET_MAX_BYTES,
+        });
+      }
+      const { data, error } = await bucket.download(objectPath);
+      if (error || !data) throw error ?? new Error("PROJECT_ASSET_DOWNLOAD_FAILED");
+      if (data.size <= 0 || data.size > PROJECT_ASSET_MAX_BYTES)
+        throw new Error("PROJECT_ASSET_CONTENT_INVALID");
+      const bytes = new Uint8Array(await data.arrayBuffer());
+      if (createHash("sha256").update(bytes).digest("hex") !== input.assetHash)
+        throw new Error("PROJECT_ASSET_HASH_INVALID");
+      return data;
     },
     async createSignedUrl(input) {
       const objectPath = projectAssetObjectPath(

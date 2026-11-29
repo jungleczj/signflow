@@ -57,6 +57,48 @@ it("uses original-photo pixels and calibration, never resized generation output 
   expect(details.generationSeconds).toBeNull();
   expect(details.iteration).toBeNull();
 });
+it("uses same-photo Width and Height Survey scales independently for every placed element", () => {
+  const heightMeasurement = {
+    ...measurement,
+    id: "4",
+    pixelsPerInch: 10,
+    dimensionKind: "HEIGHT" as const,
+    accuracy: "CALIBRATION_REVIEW_REQUIRED" as const,
+  };
+  const details = proposalDetailsForMockup({
+    signName: "Two-axis reference",
+    photo,
+    measurement,
+    measurements: [measurement, heightMeasurement],
+    artwork: {
+      ...photo,
+      id: "8",
+      widthPixels: 200,
+      heightPixels: 100,
+      assetUrl: "/artwork",
+    },
+    generation: {
+      id: "9",
+      status: "SUCCEEDED",
+      cleanupVersionId: null,
+      dayUrl: "/day",
+      nightUrl: null,
+      errorCode: null,
+      placement: {
+        centerX: 0.5,
+        centerY: 0.5,
+        widthRatio: 0.3,
+        heightRatio: 0.2,
+        rotationDegrees: 0,
+      },
+    },
+  });
+  expect(details.elements?.[0]).toMatchObject({
+    widthInches: 60,
+    heightInches: 10,
+  });
+  expect(details.accuracy).toBe("CALIBRATION_REVIEW_REQUIRED");
+});
 it("keeps missing measurement visual only and never shows a review candidate as saved", () => {
   const details = proposalDetailsForMockup({
     signName: "No survey",
@@ -200,6 +242,7 @@ it("keeps separate sign sizes and source crops instead of the combined footprint
       signType: "Channel Shape (Beta)",
       backer: { enabled: false },
       composition: {
+        artworkHash: photo.hash,
         widthPixels: 600,
         heightPixels: 300,
         textLines: [line],
@@ -237,7 +280,12 @@ it("keeps separate sign sizes and source crops instead of the combined footprint
     "Channel Shape (Beta)",
     "Channel Letters",
   ]);
-  expect(details.elements?.[0]?.artworkCrop).toBeUndefined();
+  expect(details.elements?.[0]?.artworkCrop).toEqual({
+    left: 0.1,
+    top: 0.75,
+    width: 0.8,
+    height: 0.2,
+  });
   expect(details.elements?.[0]?.artworkUrl).toBe(
     `/api/projects/42/assets/${"a".repeat(64)}?download=1`,
   );
@@ -245,6 +293,106 @@ it("keeps separate sign sizes and source crops instead of the combined footprint
   expect(details.elements?.[1]?.artworkUrl).toBe(
     `/api/projects/42/assets/${"d".repeat(64)}?download=1`,
   );
+});
+
+it("crops a saved text card to its own frozen bounds when its source is the combined artwork", () => {
+  const line = {
+    id: "line-1",
+    text: "test",
+    placement: {
+      centerX: 0.5,
+      centerY: 0.8,
+      widthRatio: 0.24,
+      rotationDegrees: 0,
+    },
+  };
+  const combined = {
+    ...photo,
+    id: "13",
+    photoVersionId: photo.id,
+    widthPixels: 600,
+    heightPixels: 300,
+    assetUrl: "/combined-artwork",
+  };
+  const details = proposalDetailsForMockup({
+    signName: "Text and artwork",
+    photo,
+    measurement,
+    artwork: combined,
+    artworks: [combined],
+    generation: {
+      id: "9",
+      status: "SUCCEEDED",
+      cleanupVersionId: null,
+      dayUrl: "/day",
+      nightUrl: null,
+      errorCode: null,
+      artworkVersionId: combined.id,
+      cardTextLines: [line],
+      cardTextArtworkVersionIds: [combined.id],
+      cardTextGeometry: [
+        {
+          id: line.id,
+          bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.2 },
+        },
+      ],
+      spec: { backer: { enabled: false } },
+    } as unknown as MockupGenerationJob,
+  });
+  expect(details.elements?.[0]).toMatchObject({
+    label: "Line 1: test",
+    artworkCrop: { left: 0.1, top: 0.75, width: 0.8, height: 0.2 },
+    widthInches: 48,
+    heightInches: 6,
+  });
+});
+
+it("does not use a nonmatching artwork as the frozen composition preview", () => {
+  const line = {
+    id: "line-1",
+    text: "test",
+    placement: {
+      centerX: 0.5,
+      centerY: 0.8,
+      widthRatio: 0.24,
+      rotationDegrees: 0,
+    },
+    bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.2 },
+  };
+  const generation = {
+    id: "9",
+    status: "SUCCEEDED",
+    cleanupVersionId: null,
+    dayUrl: "/day",
+    nightUrl: null,
+    errorCode: null,
+    spec: {
+      backer: { enabled: false },
+      composition: {
+        artworkHash: "b".repeat(64),
+        widthPixels: 600,
+        heightPixels: 300,
+        textLines: [line],
+        artworkElements: [],
+      },
+    },
+  } as unknown as MockupGenerationJob;
+  const details = proposalDetailsForMockup({
+    signName: "Mismatched composition source",
+    photo,
+    measurement,
+    artwork: photo,
+    generation,
+  });
+
+  expect(details.elements?.[0]).toMatchObject({
+    artworkUrl: null,
+    artworkFallbackUrl: null,
+    artworkCrop: undefined,
+    textLabel: "test",
+    widthInches: 48,
+    heightInches: 6,
+  });
 });
 
 it("recovers inherited text from its unique authorized source after an artwork-only update", () => {
@@ -362,6 +510,52 @@ it("derives a missing artwork axis from the matching source and survey calibrati
   });
   expect(uncalibrated.elements?.[0]?.widthInches).toBeNull();
   expect(uncalibrated.elements?.[0]?.heightInches).toBeNull();
+});
+it("lists multiple photo artworks separately and only sizes the one with a saved placement", () => {
+  const first = {
+    ...photo,
+    id: "13",
+    photoVersionId: photo.id,
+    assetUrl: "/artwork-one",
+  };
+  const second = {
+    ...photo,
+    id: "14",
+    photoVersionId: photo.id,
+    assetUrl: "/artwork-two",
+  };
+  const details = proposalDetailsForMockup({
+    signName: "Two artworks",
+    photo,
+    measurement,
+    artwork: null,
+    photoArtworks: [first, second],
+    generation: {
+      id: "9",
+      status: "SUCCEEDED",
+      cleanupVersionId: null,
+      artworkVersionId: "13",
+      dayUrl: "/day",
+      nightUrl: null,
+      errorCode: null,
+      placement: {
+        centerX: 0.5,
+        centerY: 0.5,
+        widthRatio: 0.3,
+        rotationDegrees: 0,
+      },
+    },
+  });
+  expect(
+    details.elements?.map((element) => [
+      element.label,
+      element.widthInches,
+      element.heightInches,
+    ]),
+  ).toEqual([
+    ["Artwork 1", 60, null],
+    ["Artwork 2", null, null],
+  ]);
 });
 
 it("never pairs a text line with an ambiguous or different-photo artwork source", () => {

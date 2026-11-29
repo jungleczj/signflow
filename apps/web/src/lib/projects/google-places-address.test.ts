@@ -7,6 +7,16 @@ import {
 } from "./google-places-address";
 
 describe("Google Places Project address adapter", () => {
+  it("does not offer cities or regions as selectable street addresses", () => {
+    expect(parseGoogleAddressSuggestions({ suggestions: [
+      { placePrediction: { placeId: "st-louis", text: { text: "St. Louis, MO, USA" }, types: ["locality", "political"] } },
+      { placePrediction: { placeId: "stockton", text: { text: "Stockton, CA, USA" }, types: ["locality", "political"] } },
+      { placePrediction: { placeId: "route", text: { text: "State Street, Chicago, IL, USA" }, types: ["route"] } },
+      { placePrediction: { placeId: "street", text: { text: "100 State St, Chicago, IL, USA" }, types: ["street_address"] } },
+      { placePrediction: { placeId: "shop", text: { text: "The Shop, 100 State St, Chicago, IL, USA" }, types: ["store", "point_of_interest", "establishment"] } },
+    ] })).toMatchObject([{ placeId: "street" }, { placeId: "shop" }]);
+  });
+
   it("keeps only complete place predictions and preserves provider order", () => {
     expect(parseGoogleAddressSuggestions({
       suggestions: [
@@ -95,7 +105,7 @@ describe("Google Places Project address adapter", () => {
       sessionToken: "2f302888-0267-42ee-9d74-79bbf6c93291",
     });
     expect(new Headers(requests[0].init?.headers).get("x-goog-fieldmask")).toBe(
-      "suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat",
+      "suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat,suggestions.placePrediction.types",
     );
     expect(requests[1].url).toContain("/v1/places/place-austin");
     expect(requests[1].url).toContain("sessionToken=2f302888-0267-42ee-9d74-79bbf6c93291");

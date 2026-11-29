@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import {
   findArtworkAlphaBounds,
@@ -16,6 +16,7 @@ type ArtworkBounds = Readonly<{
   url: string;
   ratio: number;
   ink: NormalizedArtworkAlphaBounds;
+  whiteOnTransparent: boolean;
 }>;
 
 type ReadableProposalArtwork = Omit<ArtworkBounds, "source" | "cropKey"> &
@@ -26,6 +27,35 @@ type ArtworkCrop = Readonly<{
   width: number;
   height: number;
 }>;
+
+/** The grid is a display aid only for white ink on a genuinely transparent source. */
+export function isWhiteArtworkOnTransparent(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number,
+): boolean {
+  if (width < 1 || height < 1 || pixels.length !== width * height * 4)
+    return false;
+  let transparent = 0;
+  let visible = 0;
+  let white = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const alpha = pixels[i + 3]!;
+    if (alpha <= 16) {
+      transparent += 1;
+      continue;
+    }
+    if (alpha < 80) continue;
+    visible += alpha;
+    if (pixels[i]! >= 235 && pixels[i + 1]! >= 235 && pixels[i + 2]! >= 235)
+      white += alpha;
+  }
+  return (
+    transparent >= width * height * 0.05 &&
+    visible >= width * height * 255 * 0.01 &&
+    white >= visible * 0.985
+  );
+}
 
 /** Decode authorized, readable bytes without tainting the diagram's alpha canvas. */
 export async function readProposalArtwork(
@@ -90,10 +120,16 @@ export async function readProposalArtwork(
         canvas.width,
         canvas.height,
       );
+      const pixels = context.getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      ).data;
       const ink = findArtworkAlphaBounds({
         width: canvas.width,
         height: canvas.height,
-        data: context.getImageData(0, 0, canvas.width, canvas.height).data,
+        data: pixels,
       });
       if (!ink) throw new Error("ARTWORK_ALPHA_EMPTY");
       const readableUrl = objectUrl;
@@ -101,6 +137,11 @@ export async function readProposalArtwork(
       return {
         url: readableUrl,
         ratio: image.naturalWidth / image.naturalHeight,
+        whiteOnTransparent: isWhiteArtworkOnTransparent(
+          pixels,
+          canvas.width,
+          canvas.height,
+        ),
         ink: {
           left: sourceCrop.left + ink.left * sourceCrop.width,
           top: sourceCrop.top + ink.top * sourceCrop.height,
@@ -139,7 +180,9 @@ export function ProposalFrontView(
   const [artwork, setArtwork] = useState<ArtworkBounds | null>(null);
   const [textBounds, setTextBounds] = useState<TextBounds | null>(null);
   const [unavailable, setUnavailable] = useState<string | null>(null);
+  const checkerboardId = useId().replace(/:/g, "");
   const cropKey = props.artworkCrop ? JSON.stringify(props.artworkCrop) : "";
+  const onArtworkAspectRatio = props.onArtworkAspectRatio;
   useEffect(() => {
     let active = true;
     const url = props.artworkUrl;
@@ -165,11 +208,11 @@ export function ProposalFrontView(
           url: result.url,
           ratio: result.ratio,
           ink: result.ink,
+          whiteOnTransparent: result.whiteOnTransparent,
         });
-        const inkRatio =
-          (result.ratio * result.ink.width) / result.ink.height;
+        const inkRatio = (result.ratio * result.ink.width) / result.ink.height;
         if (Number.isFinite(inkRatio) && inkRatio > 0)
-          props.onArtworkAspectRatio?.(inkRatio);
+          onArtworkAspectRatio?.(inkRatio);
       })
       .catch(() => {
         if (active) setUnavailable(url);
@@ -179,7 +222,12 @@ export function ProposalFrontView(
       controller.abort();
       dispose?.();
     };
-  }, [props.artworkUrl, props.artworkFallbackUrl, cropKey]);
+  }, [
+    props.artworkUrl,
+    props.artworkFallbackUrl,
+    cropKey,
+    onArtworkAspectRatio,
+  ]);
   useEffect(() => {
     let active = true;
     const label = props.textLabel;
@@ -234,26 +282,52 @@ export function ProposalFrontView(
           aria-label={`Front view of ${props.signName}`}
         >
           {current ? (
-            <svg
-              x={x}
-              y={y}
-              width={width}
-              height={height}
-              viewBox={
-                current
-                  ? `${current.ink.left} ${current.ink.top} ${current.ink.width} ${current.ink.height}`
-                  : "0 0 1 1"
-              }
-              preserveAspectRatio="none"
-            >
-              <image
-                href={current.url}
-                data-artwork-source={current.source}
-                width="1"
-                height="1"
+            <>
+              {current.whiteOnTransparent ? (
+                <>
+                  <defs>
+                    <pattern
+                      id={checkerboardId}
+                      width="12"
+                      height="12"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <rect width="12" height="12" fill="#f2f2f2" />
+                      <rect width="6" height="6" fill="#dedede" />
+                      <rect x="6" y="6" width="6" height="6" fill="#dedede" />
+                    </pattern>
+                  </defs>
+                  <rect
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    fill={`url(#${checkerboardId})`}
+                    data-transparent-artwork-grid="true"
+                  />
+                </>
+              ) : null}
+              <svg
+                x={x}
+                y={y}
+                width={width}
+                height={height}
+                viewBox={
+                  current
+                    ? `${current.ink.left} ${current.ink.top} ${current.ink.width} ${current.ink.height}`
+                    : "0 0 1 1"
+                }
                 preserveAspectRatio="none"
-              />
-            </svg>
+              >
+                <image
+                  href={current.url}
+                  data-artwork-source={current.source}
+                  width="1"
+                  height="1"
+                  preserveAspectRatio="none"
+                />
+              </svg>
+            </>
           ) : !props.artworkUrl && text ? (
             <g transform={`translate(${x} ${y}) scale(${width / text.width})`}>
               <text

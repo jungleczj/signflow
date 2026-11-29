@@ -162,6 +162,24 @@ describe("Project photo and artwork upload", () => {
     });
   });
 
+  it("accepts a standard XML declaration on an SVG while preserving the source bytes", async () => {
+    const deps = dependencies();
+    const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><path d="M0 0h120v40H0z"/></svg>';
+    const response = await handleProjectAssetUpload(
+      uploadRequest("ARTWORK", new File([svg], "logo.svg", {
+        type: "image/svg+xml",
+      }), "72"),
+      deps,
+    );
+
+    expect(response.status).toBe(201);
+    expect(deps.recorded[0]).toMatchObject({
+      kind: "ARTWORK",
+      widthPixels: 120,
+      heightPixels: 40,
+    });
+  });
+
   it("uses the SVG viewBox when intrinsic width and height are omitted", async () => {
     const deps = dependencies();
     const response = await handleProjectAssetUpload(

@@ -10,8 +10,8 @@
   gap: 20px;
   padding: 30px 30px 24px;
   overflow: visible;
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--canvas);
+  color: var(--text-primary);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -27,14 +27,14 @@
 .backLink {
   flex-basis: 100%;
   width: fit-content;
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .backLink:hover {
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .heading h1 {
@@ -53,7 +53,7 @@
 }
 
 .mockupName {
-  color: #334155;
+  color: var(--text-strong-secondary);
   font-size: 18px;
   font-weight: 600;
   white-space: nowrap;
@@ -86,6 +86,14 @@
   background: rgb(0 0 0 / 58%);
   color: #fff;
   text-align: center;
+}
+
+.generationOverlayPreview {
+  inset: auto 0 0;
+  min-height: 72px;
+  padding: 0 16px 16px;
+  background: transparent;
+  pointer-events: none;
 }
 
 .generationOverlayMessage {
@@ -323,11 +331,11 @@
   width: min(280px, calc(100vw - 56px));
   box-sizing: border-box;
   padding: 13px 14px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 16px 30px rgb(15 23 42 / 22%);
-  color: #334155;
+  color: var(--text-strong-secondary);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -335,7 +343,7 @@
 .popover strong {
   display: block;
   margin-bottom: 5px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 13px;
 }
 
@@ -351,7 +359,7 @@
 .cleanupPopover label {
   display: block;
   margin-bottom: 8px;
-  color: #334155;
+  color: var(--text-strong-secondary);
   font-size: 12px;
   font-weight: 650;
 }
@@ -363,10 +371,10 @@
   min-height: 72px;
   padding: 10px;
   resize: vertical;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
   font: inherit;
   font-size: 12px;
   line-height: 1.45;
@@ -390,7 +398,7 @@
 }
 
 .cleanupActions span {
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -508,10 +516,10 @@
   justify-content: center;
   gap: clamp(0px, 0.25vw, 4px);
   padding: 0 clamp(0px, 0.15vw, 8px);
-  border: 1px solid #e1e4e8;
+  border: 1px solid var(--border);
   border-radius: 11px;
-  background: #fff;
-  color: #17191c;
+  background: var(--surface);
+  color: var(--text-primary);
   box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
   font: inherit;
   font-size: clamp(7px, 1.1vw, 14px);
@@ -526,8 +534,8 @@
 }
 
 .photoActionButton:hover {
-  border-color: #cbd0d6;
-  background: #f8f9fa;
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
   box-shadow: 0 2px 5px rgb(15 23 42 / 10%);
 }
 
@@ -572,12 +580,12 @@
 }
 
 .photoActionHideEditor {
-  border-color: #f1f2f3;
-  background: #f1f2f3;
+  border-color: var(--border);
+  background: var(--surface-subtle);
 }
 
 .photoActionHideEditor:hover {
-  background: #e8eaed;
+  background: var(--surface-hover);
 }
 
 .photoActionDelete {
@@ -612,13 +620,13 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #18191b;
+  color: var(--text-primary);
   box-shadow: none;
   cursor: pointer;
 }
 
 .artworkActions .artworkIconButton:hover {
-  background: #f2f3f5;
+  background: var(--surface-hover);
 }
 
 .artworkActions .artworkIconButton svg {
@@ -662,9 +670,9 @@
   gap: 6px;
   min-height: 44px;
   padding: 4px 5px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
   cursor: pointer;
 }
@@ -676,7 +684,7 @@
 .thumbnailButton.thumbnailSelected {
   border: 2px solid #facc15;
   padding: 3px 4px;
-  background: #fffbeb;
+  background: var(--surface-selected);
 }
 
 .thumbnailButton .pin {
@@ -690,7 +698,7 @@
   width: 37px;
   height: 29px;
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 3px;
   background: #e2e8f0;
 }
@@ -704,17 +712,17 @@
   justify-self: center;
   max-width: 420px;
   padding: 24px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   text-align: center;
-  color: #475569;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .message h2 {
   margin: 0 0 8px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 17px;
 }
 
@@ -727,10 +735,10 @@
 .message button {
   display: inline-block;
   padding: 8px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background: #fff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--text-primary);
   font: inherit;
   text-decoration: none;
   cursor: pointer;

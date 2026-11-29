@@ -4,9 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import {
-  buildOAuthCallbackUrl,
   requestEmailMagicLink,
-  startGoogleSignIn,
+  readSafeLoginDestination,
 } from "../../src/lib/auth/passwordless-login";
 import { createBrowserSupabaseClient } from "../../src/lib/supabase/browser";
 import styles from "./login.module.css";
@@ -17,12 +16,17 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(() =>
     searchParams.has("authError")
-      ? "That sign-in link could not be completed. Please try again."
+      ? searchParams.get("authError")?.startsWith("google")
+        ? "Google sign-in could not be completed. Please try again."
+        : "That sign-in link could not be completed. Please try again."
       : null,
   );
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   const [pending, setPending] = useState<"GOOGLE" | "EMAIL" | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -33,29 +37,15 @@ export function LoginForm() {
     return () => window.clearTimeout(timer);
   }, [countdown]);
 
-  async function continueWithGoogle() {
+  function continueWithGoogle() {
     setError(null);
     setPending("GOOGLE");
-    const supabase = createBrowserSupabaseClient();
-    const result = await startGoogleSignIn(
-      {
-        redirectTo: buildOAuthCallbackUrl(
-          window.location.origin,
-          searchParams.get("next"),
-        ),
-      },
-      {
-        signInWithOAuth: (credentials) =>
-          supabase.auth.signInWithOAuth(credentials),
-      },
+    const start = new URL("/auth/google/start", window.location.origin);
+    start.searchParams.set(
+      "next",
+      readSafeLoginDestination(searchParams.get("next")),
     );
-    if (!result.ok) {
-      setPending(null);
-      setError(result.message);
-      return;
-    }
-
-    window.top!.location.href = result.url;
+    window.top!.location.href = start.toString();
   }
 
   async function sendMagicLink(event: FormEvent<HTMLFormElement>) {
@@ -89,7 +79,7 @@ export function LoginForm() {
     <div className={styles.authChoices}>
       <button
         className={styles.googleButton}
-        disabled={pending !== null}
+        disabled={!ready || pending !== null}
         onClick={continueWithGoogle}
         type="button"
       >
@@ -115,7 +105,7 @@ export function LoginForm() {
         </label>
         <button
           className={styles.submit}
-          disabled={pending !== null || countdown > 0}
+          disabled={!ready || pending !== null || countdown > 0}
           type="submit"
         >
           {pending === "EMAIL"

@@ -222,6 +222,33 @@ describe("buildMockupPrompt", () => {
     expect(result.text).not.toContain("Backer/background panel: Acrylic");
   });
 
+  it("lights small artwork text in NIGHT without inventing a dark backplate", () => {
+    const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
+    const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
+
+    expect(night).toContain("including all small lower text and taglines");
+    expect(night).toContain("selected Halo mode using #19A8BC sRGB LED light");
+    expect(night).toContain(
+      "each small tagline character, casts its own soft rear glow onto the wall",
+    );
+    expect(night).toContain(
+      "Never turn a row of small characters into one glowing bar or shared backer",
+    );
+    expect(night).toContain("every front face stays opaque and unlit");
+    expect(night).toContain(
+      "Transparent ARTWORK pixels are empty space, never black material",
+    );
+    expect(night).toContain(
+      "Do not add a rectangular dark patch, black box, backer panel",
+    );
+    expect(night).toContain("NIGHT SMALL-TEXT RELEASE GATE:");
+    expect(night).toContain("If the large name glows but any small line remains dark print");
+    expect(day).not.toContain("COMPLETE ARTWORK LIGHTING:");
+    expect(day).not.toContain("NIGHT SMALL-TEXT RELEASE GATE:");
+    expect(day).toContain("NO-BACKER WALL — DAY AND NIGHT:");
+    expect(day).toContain("white ARTWORK pixels are opaque white sign shapes");
+  });
+
   it("auto-detects source lighting and transforms only the requested day/night view", () => {
     const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
     const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
@@ -434,7 +461,7 @@ describe("buildMockupPrompt", () => {
     expect(combination).not.toContain("front face stays unlit");
   });
 
-  it("locks the sign's projected position and size identically in DAY and NIGHT", () => {
+  it("treats the flat 2D placement as an anchor and locks the wall-projected DAY/NIGHT geometry", () => {
     for (const renderMode of ["DAY", "NIGHT"] as const) {
       const prompt = buildMockupPrompt(
         baseSpec,
@@ -444,20 +471,18 @@ describe("buildMockupPrompt", () => {
 
       expect(prompt).toContain("2D/DAY/NIGHT REGISTRATION — HARD REQUIREMENT:");
       expect(prompt).toContain(
-        "placed 2D artwork defined by PLACEMENT_REFERENCE as the canonical image-space anchor",
+        "PLACEMENT_REFERENCE is a flat 2D guide for location and approximate occupied area",
       );
       expect(prompt).toContain(
-        "3D DAY and NIGHT sign faces must be pixel-registered to the 2D placement and to each other",
+        "Do not copy its unprojected pixel silhouette onto an oblique wall",
       );
       expect(prompt).toContain(
-        "front-face artwork silhouette must exactly match the 2D placement",
+        "Project the intact ARTWORK through the same local wall-plane perspective",
       );
       expect(prompt).toContain(
-        "identical image-space center, silhouette coordinates, outer bounds, width, height, scale",
+        "DAY and NIGHT sign faces must match each other at the same projected silhouette",
       );
-      expect(prompt).toContain(
-        "pixel-registered to the 2D placement and to each other",
-      );
+      expect(prompt).not.toContain("pixel-registered to the 2D placement");
       expect(prompt).toContain(
         "Do not translate, resize, rotate or reshape the sign between views",
       );
@@ -475,7 +500,7 @@ describe("buildMockupPrompt", () => {
       "If CURRENT_RENDER is the paired DAY render for a NIGHT render, use it only to lock the new sign's geometry",
     );
     expect(night).toContain(
-      "If a paired DAY render is supplied, use its sign-face silhouette and placement as the fixed reference",
+      "If a paired DAY render is supplied, use its wall-projected sign-face silhouette and placement as the fixed reference",
     );
     expect(night).toContain(
       "For this NIGHT request, CURRENT_RENDER is the accepted DAY output from this same generation job",
@@ -503,6 +528,27 @@ describe("buildMockupPrompt", () => {
       expect(prompt).toContain(
         "Never transfer, mix, blend or interpolate a selected color across component boundaries",
       );
+    }
+  });
+
+  it("asks the image model to correct every visual review criterion before returning either view", () => {
+    for (const renderMode of ["DAY", "NIGHT"] as const) {
+      const prompt = buildMockupPrompt(baseSpec, placement, renderMode).text;
+      for (const check of [
+        "artworkIdentity",
+        "oldSignRemoved",
+        "dayLightsOff",
+        "nightSignPresent",
+        "sceneConsistency",
+        "returnAppearance",
+      ]) {
+        expect(prompt).toContain(check);
+      }
+      expect(prompt).toContain(
+        "Correct any visible failure in the image before returning it",
+      );
+      expect(prompt).toContain("In a separate text part");
+      expect(prompt).toContain("this self-check is advisory and must never appear inside the image");
     }
   });
 
@@ -840,6 +886,16 @@ describe("buildMockupPrompt with frozen text composition", () => {
     expect(day).toContain("LED OFF in DAY; no emission, halo or spill");
     expect(night).toContain("Non-illuminated; no LED glow, halo or spill");
     expect(night).toContain("Halo; LED=#19A8BC sRGB");
+    expect(night).toContain("including all small lower text and taglines");
+    expect(night).toContain(
+      "Use that element's own SPEC lighting mode and LED color for every glyph",
+    );
+    expect(night).toContain(
+      "Other elements keep their own selected lighting, including OFF",
+    );
+    expect(night).toContain(
+      "Do not invent a rectangular dark patch, black box, backer panel",
+    );
     expect(night).toContain("front face stays unlit");
     for (const prompt of [day, night]) {
       expect(prompt).toContain("face color belongs only to the face");
@@ -850,9 +906,31 @@ describe("buildMockupPrompt with frozen text composition", () => {
         "same camera, framing, building outline, roofline, windows, doors",
       );
       expect(prompt).toContain("exact frozen glyph contours");
-      expect(prompt).toContain("pixel-registered");
+      expect(prompt).toContain("same projected silhouette");
       expect(prompt.length).toBeLessThanOrEqual(12000);
     }
+  });
+
+  it("applies the same six visual checks to every composition element", () => {
+    const prompt = buildMockupPrompt(
+      { ...baseSpec, composition: textComposition },
+      { ...placement, heightRatio: 0.3 },
+      "NIGHT",
+    ).text;
+    for (const check of [
+      "artworkIdentity",
+      "oldSignRemoved",
+      "dayLightsOff",
+      "nightSignPresent",
+      "sceneConsistency",
+      "returnAppearance",
+    ]) {
+      expect(prompt).toContain(check);
+    }
+    expect(prompt).toContain("each selected element independently");
+    expect(prompt).toContain(
+      "Correct any visible failure in the image before returning it",
+    );
   });
 
   it("rejects malformed frozen composition before building a prompt", () => {

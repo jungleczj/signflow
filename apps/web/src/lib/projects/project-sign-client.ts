@@ -5,6 +5,7 @@ import type {
   UpdateProjectSignResult,
   UpsertProjectSignPlacementResult,
 } from "./supabase-project-port";
+import { publishProjectArtifactChange } from "./project-artifacts-events";
 
 export type AddProjectSignInput = Readonly<{
   projectId: string;
@@ -108,6 +109,7 @@ export async function submitProjectSign(
     const suffix = body.traceId ? ` Trace ${body.traceId}.` : "";
     throw new Error(`${body.code ?? "PROJECT_SIGN_REQUEST_FAILED"}.${suffix}`);
   }
+  publishProjectArtifactChange(input.projectId);
   return body.result;
 }
 
@@ -155,6 +157,7 @@ export async function submitProjectSignPlacement(
       databaseCode,
     );
   }
+  publishProjectArtifactChange(input.projectId);
   return body.result;
 }
 
@@ -187,7 +190,9 @@ export async function submitProjectSignDetails(
       body: JSON.stringify(normalized),
     },
   );
-  return projectSignMutationResult(response, "PROJECT_SIGN_UPDATE_REQUEST_FAILED");
+  const result = await projectSignMutationResult<UpdateProjectSignResult>(response, "PROJECT_SIGN_UPDATE_REQUEST_FAILED");
+  publishProjectArtifactChange(input.projectId);
+  return result;
 }
 
 export async function deleteProjectSign(
@@ -212,7 +217,9 @@ export async function deleteProjectSign(
       body: JSON.stringify(normalized),
     },
   );
-  return projectSignMutationResult(response, "PROJECT_SIGN_DELETE_REQUEST_FAILED");
+  const result = await projectSignMutationResult<DeleteProjectSignResult>(response, "PROJECT_SIGN_DELETE_REQUEST_FAILED");
+  publishProjectArtifactChange(input.projectId);
+  return result;
 }
 
 async function projectSignMutationResult<T>(

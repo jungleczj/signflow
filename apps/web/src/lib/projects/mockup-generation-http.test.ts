@@ -185,40 +185,47 @@ describe("mockup generation HTTP", () => {
     ).toBe(202);
     expect(d.verifyTextComposition).toHaveBeenCalledOnce();
     expect(d.startJob).toHaveBeenCalledOnce();
-    for (const invalid of [
-      { ...command, cardUpdate: { ...command.cardUpdate, id: "different" } },
+    for (const { invalid, code } of [
       {
-        ...command,
-        cardUpdate: {
-          ...command.cardUpdate,
-          kind: "artwork",
-          id: body.artworkVersionId,
-        },
+        invalid: { ...command, cardUpdate: { ...command.cardUpdate, id: "different" } },
+        code: "MOCKUP_CARD_UPDATE_INVALID",
       },
       {
-        ...command,
-        spec: {
-          ...command.spec,
-          composition: {
-            ...prepared.composition,
-            artworkElements: [
-              {
-                artworkVersionId: body.artworkVersionId,
-                sourceHash: "a".repeat(64),
-                placement: body.placement,
-                bounds: { x: 0, y: 0, width: 1, height: 1 },
-                spec: body.spec,
-              },
-            ],
+        invalid: {
+          ...command,
+          cardUpdate: {
+            ...command.cardUpdate,
+            kind: "artwork",
+            id: body.artworkVersionId,
           },
         },
+        code: "MOCKUP_CARD_UPDATE_INVALID",
+      },
+      {
+        invalid: {
+          ...command,
+          spec: {
+            ...command.spec,
+            composition: {
+              ...prepared.composition,
+              artworkElements: [
+                {
+                  artworkVersionId: body.artworkVersionId,
+                  sourceHash: "a".repeat(64),
+                  placement: body.placement,
+                  bounds: { x: 0, y: 0, width: 1, height: 1 },
+                  spec: body.spec,
+                },
+              ],
+            },
+          },
+        },
+        code: "MOCKUP_SPEC_INVALID",
       },
     ]) {
       const r = await handleMockupGenerationStart(request(invalid), "11", d);
       expect(r.status).toBe(400);
-      expect(await r.json()).toMatchObject({
-        code: "MOCKUP_CARD_UPDATE_INVALID",
-      });
+      expect(await r.json()).toMatchObject({ code });
     }
     expect(d.verifyTextComposition).toHaveBeenCalledOnce();
     expect(d.startJob).toHaveBeenCalledOnce();

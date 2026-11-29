@@ -1,4 +1,5 @@
 import type { ProjectDetailsUpdateInput } from "../../../app/projects/[projectId]/project-details-model";
+import { publishProjectArtifactChange } from "./project-artifacts-events";
 
 type FetchProjectDetails = (
   input: RequestInfo | URL,
@@ -70,6 +71,7 @@ export async function submitProjectDetailsUpdate(
       response.status,
     );
   }
+  publishProjectArtifactChange(projectId);
   return {
     projectId: returnedProjectId,
     resultingVersion,

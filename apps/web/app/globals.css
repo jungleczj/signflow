@@ -73,8 +73,12 @@
   --text-primary: #0f172a;
   --text-secondary: #64748b;
   --text-tertiary: #94a3b8;
+  --text-strong-secondary: #334155;
+  --text-dark-alt: #1e293b;
+  --text-muted: #475569;
   --border: #e2e8f0;
   --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
   --action-primary: #171717;
   --action-primary-hover: #292524;
   --focus: #6d5ce7;
@@ -4074,30 +4078,6 @@ select:focus-visible {
   min-height: 32px;
   padding-inline: 12px;
 }
-.force-light-theme {
-  color-scheme: light;
-  --canvas: #f8fafc;
-  --sidebar: #fff;
-  --surface: #fff;
-  --surface-subtle: #f8fafc;
-  --surface-selected: #f1f5f9;
-  --surface-hover: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --text-tertiary: #94a3b8;
-  --border: #e2e8f0;
-  --border-subtle: #e2e8f0;
-  --action-primary: #171717;
-  --action-primary-hover: #292524;
-  background: var(--canvas);
-  color: var(--text-primary);
-}
-.force-light-theme .topbar {
-  background: rgb(255 255 255 / 94%);
-}
-.force-light-theme .sidebar {
-  background: var(--sidebar);
-}
 .new-project-page {
   width: min(100%, 880px);
   padding-top: 42px;
@@ -5787,8 +5767,8 @@ select:focus-visible {
 @media (min-width: 1024px) {
   .project-reference-shell {
     grid-template-columns: 320px minmax(0, 1fr);
-    background: #f8fafc;
-    color: #0f172a;
+    background: var(--canvas);
+    color: var(--text-primary);
     font-family: "Inter", sans-serif;
     font-weight: 400;
   }
@@ -5796,8 +5776,8 @@ select:focus-visible {
     width: 320px;
     padding: 20px 14px 14px;
     overflow-y: auto;
-    background: #fff;
-    border-color: #e2e8f0;
+    background: var(--surface);
+    border-color: var(--border);
   }
   .project-reference-shell .reference-sidebar-scroll {
     height: 100%;
@@ -5820,7 +5800,7 @@ select:focus-visible {
     align-items: center;
     justify-content: space-between;
     padding: 0 25px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--border-subtle);
   }
   .project-reference-shell .brand {
     width: auto;
@@ -5839,7 +5819,7 @@ select:focus-visible {
   .project-reference-shell .reference-sidebar-header .theme-control {
     width: 36px;
     height: 36px;
-    color: #94a3b8;
+    color: var(--text-tertiary);
     border-radius: 8px;
     font-size: 17px;
   }
@@ -5851,7 +5831,7 @@ select:focus-visible {
     justify-content: space-between;
     margin: 15px 20px;
     padding: 0 15px;
-    color: #0f172a;
+    color: var(--text-primary);
     background: transparent;
     border: 0;
     border-radius: 10px;
@@ -5860,7 +5840,7 @@ select:focus-visible {
     cursor: pointer;
   }
   .project-reference-shell .reference-workspace:hover {
-    background: #f1f5f9;
+    background: var(--surface-hover);
   }
   .project-reference-shell .reference-workspace-name {
     min-width: 0;
@@ -5874,7 +5854,7 @@ select:focus-visible {
     white-space: nowrap;
   }
   .project-reference-shell .reference-workspace > .reference-sidebar-icon {
-    color: #94a3b8;
+    color: var(--text-tertiary);
     width: 15px;
     height: 15px;
   }
@@ -5889,7 +5869,7 @@ select:focus-visible {
     gap: 15px;
     justify-content: flex-start;
     padding: 0 15px;
-    color: #475569;
+    color: var(--text-muted);
     border-radius: 10px;
     font-size: 17.5px;
     font-weight: 500;
@@ -5898,18 +5878,18 @@ select:focus-visible {
     width: 20px;
     height: 20px;
     flex: 0 0 20px;
-    color: #94a3b8;
+    color: var(--text-tertiary);
   }
   .project-reference-shell
     .reference-project-navigation
     > a.active
     .reference-sidebar-icon {
-    color: #334155;
+    color: var(--text-strong-secondary);
   }
   .project-reference-shell .reference-project-navigation > a.active {
     margin: 0;
-    background: #f1f5f9;
-    color: #0f172a;
+    background: var(--surface-hover);
+    color: var(--text-primary);
   }
   .project-reference-shell .reference-project-subnav {
     display: grid;
@@ -5918,7 +5898,7 @@ select:focus-visible {
   .project-reference-shell .reference-project-subnav a {
     height: 42px;
     padding: 0 15px;
-    color: #475569;
+    color: var(--text-muted);
     font-size: 15px;
     font-weight: 500;
   }
@@ -5928,7 +5908,7 @@ select:focus-visible {
   }
   .project-reference-shell .reference-recent-projects h2 {
     margin: 0 10px 12px;
-    color: #94a3b8;
+    color: var(--text-tertiary);
     font-size: 13.75px;
     font-weight: 600;
     line-height: 18px;
@@ -5940,8 +5920,8 @@ select:focus-visible {
     height: auto;
     padding: 10px 15px;
     overflow: hidden;
-    color: #0f172a;
-    background: #f1f5f9;
+    color: var(--text-primary);
+    background: var(--surface-hover);
     border-radius: 10px;
     font-size: 15px;
     font-weight: 500;
@@ -5954,7 +5934,7 @@ select:focus-visible {
     gap: 2px;
     margin-top: auto;
     padding: 20px 15px;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--border-subtle);
   }
   .project-reference-shell .reference-sidebar-utilities a,
   .project-reference-shell .reference-sidebar-utilities button {
@@ -5964,7 +5944,7 @@ select:focus-visible {
     justify-content: flex-start;
     gap: 15px;
     padding: 0 15px;
-    color: #475569;
+    color: var(--text-muted);
     background: transparent;
     border: 0;
     border-radius: 8px;
@@ -5976,8 +5956,8 @@ select:focus-visible {
   }
   .project-reference-shell .reference-sidebar-utilities a:hover,
   .project-reference-shell .reference-sidebar-utilities button:hover {
-    color: #0f172a;
-    background: #f8fafc;
+    color: var(--text-primary);
+    background: var(--canvas);
   }
   .project-reference-shell .reference-sidebar-utilities .reference-sign-out {
     color: #f43f5e;
@@ -6005,18 +5985,18 @@ select:focus-visible {
   .project-reference-shell .topbar {
     height: 70px;
     padding: 0 100px;
-    background: #fff;
-    border-color: #e2e8f0;
+    background: var(--surface);
+    border-color: var(--border);
     backdrop-filter: none;
   }
   .project-reference-shell .breadcrumb {
     gap: 10px;
-    color: #64748b;
+    color: var(--text-secondary);
     font-size: 15px;
     font-weight: 500;
   }
   .project-reference-shell .breadcrumb strong {
-    color: #0f172a;
+    color: var(--text-primary);
     font-weight: 650;
   }
   .project-reference-shell .project-workspace-page {
@@ -6025,8 +6005,8 @@ select:focus-visible {
     min-height: calc(100vh - 70px);
     margin: 0;
     padding: 40px 40px 100px;
-    color: #0f172a;
-    background: #f8fafc;
+    color: var(--text-primary);
+    background: var(--canvas);
   }
   .project-reference-shell .workspace-project-header {
     min-height: 72px;
@@ -6038,7 +6018,7 @@ select:focus-visible {
   }
   .project-reference-shell .workspace-project-header h1 {
     margin: 0;
-    color: #0f172a;
+    color: var(--text-primary);
     font-size: 30px;
     line-height: 38px;
     font-weight: 700;
@@ -6046,7 +6026,7 @@ select:focus-visible {
   }
   .project-reference-shell .workspace-project-header p {
     margin: 9px 0 0 20px;
-    color: #64748b;
+    color: var(--text-secondary);
     font-size: 15px;
     line-height: 20px;
     font-weight: 400;
@@ -6085,7 +6065,7 @@ select:focus-visible {
   .project-reference-shell .workspace-project-header .project-header-message {
     margin: 8px 0 0;
     padding: 8px 10px;
-    color: #475569;
+    color: var(--text-muted);
     font-size: 12px;
     line-height: 16px;
   }
@@ -6097,8 +6077,8 @@ select:focus-visible {
     margin: 0 0 40px;
     padding: 30px;
     overflow: visible;
-    background: #fff;
-    border-color: #e2e8f0;
+    background: var(--surface);
+    border-color: var(--border);
     border-radius: 20px;
     box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
   }
@@ -6153,8 +6133,8 @@ select:focus-visible {
     .project-stage-nav
     .stage-current:not(.active)
     .project-stage-circle {
-    color: #0f172a;
-    background: #fff;
+    color: var(--text-primary);
+    background: var(--surface);
     border: 2px solid #334155;
   }
   .project-reference-shell .project-stage-copy {
@@ -6186,13 +6166,13 @@ select:focus-visible {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #0f172a;
+    color: var(--text-primary);
     font-size: 17.5px;
     line-height: 20px;
     font-weight: 600;
   }
   .project-reference-shell .project-stage-chevron {
-    color: #94a3b8;
+    color: var(--text-tertiary);
     font-size: 15px;
     line-height: 1;
     transform: translateY(-2px);
@@ -6213,7 +6193,7 @@ select:focus-visible {
   .project-reference-shell
     .project-stage-item.menu-open
     .project-stage-chevron {
-    color: #334155;
+    color: var(--text-strong-secondary);
     transform: translateY(-1px) rotate(180deg);
   }
   .project-reference-shell .project-stage-menu {
@@ -6247,8 +6227,8 @@ select:focus-visible {
   .project-reference-shell .project-stage-menu-surface {
     padding: 7px 0;
     overflow: hidden;
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 15px;
     box-shadow:
       0 20px 25px -5px rgb(15 23 42 / 10%),
@@ -6263,8 +6243,8 @@ select:focus-visible {
     justify-content: flex-start;
     gap: 12px;
     padding: 0 17px;
-    color: #334155;
-    background: #fff;
+    color: var(--text-strong-secondary);
+    background: var(--surface);
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -6279,8 +6259,8 @@ select:focus-visible {
   .project-reference-shell
     .project-stage-nav
     .project-stage-menu-item:focus-visible {
-    color: #1e293b;
-    background: #f8fafc;
+    color: var(--text-dark-alt);
+    background: var(--canvas);
     outline: 0;
   }
   .project-reference-shell
@@ -6316,13 +6296,13 @@ select:focus-visible {
     width: 18px;
     height: 18px;
     flex: 0 0 18px;
-    color: #94a3b8;
+    color: var(--text-tertiary);
   }
   .project-reference-shell .project-stage-menu-divider {
     height: 1px;
     display: block;
     margin: 5px 0;
-    background: #f1f5f9;
+    background: var(--surface-hover);
   }
   .project-reference-shell .project-stage-copy small {
     color: #059669;
@@ -6332,7 +6312,7 @@ select:focus-visible {
     white-space: nowrap;
   }
   .project-reference-shell .stage-upcoming .project-stage-copy small {
-    color: #64748b;
+    color: var(--text-secondary);
     font-weight: 400;
   }
   .project-reference-shell .project-stage-connector {
@@ -6356,7 +6336,7 @@ select:focus-visible {
     align-items: start;
   }
   .project-reference-shell .project-overview-card {
-    border-color: #e2e8f0;
+    border-color: var(--border);
     border-radius: 20px;
     box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
   }
@@ -6377,14 +6357,14 @@ select:focus-visible {
   .project-reference-shell .project-overview-card-header h2,
   .project-reference-shell .project-proposal-overview h2 {
     margin: 0 0 7px;
-    color: #0f172a;
+    color: var(--text-primary);
     font-size: 20px;
     line-height: 25px;
     font-weight: 700;
   }
   .project-reference-shell .project-overview-card-header p,
   .project-reference-shell .project-proposal-overview p {
-    color: #64748b;
+    color: var(--text-secondary);
     font-size: 15px;
     line-height: 22px;
     font-weight: 400;
@@ -6395,7 +6375,7 @@ select:focus-visible {
     display: inline-grid;
     place-items: center;
     padding: 0;
-    color: #94a3b8;
+    color: var(--text-tertiary);
     border: 0;
     background: transparent;
     font-size: 12px;
@@ -6421,7 +6401,7 @@ select:focus-visible {
   }
   .project-reference-shell .overview-definition-list dt {
     margin-bottom: 5px;
-    color: #94a3b8;
+    color: var(--text-tertiary);
     font-size: 15px;
     line-height: 19px;
     font-weight: 500;
@@ -6431,7 +6411,7 @@ select:focus-visible {
     align-items: flex-start;
     gap: 10px;
     padding-left: 0;
-    color: #1e293b;
+    color: var(--text-dark-alt);
     font-size: 15px;
     line-height: 21px;
     font-weight: 400;
@@ -6441,21 +6421,21 @@ select:focus-visible {
     display: grid;
     flex: 1 1 auto;
     gap: 3px;
-    color: #1e293b;
+    color: var(--text-dark-alt);
   }
   .project-reference-shell
     .overview-definition-list
     dd
     .project-detail-value
     > span {
-    color: #64748b;
+    color: var(--text-secondary);
   }
   .project-reference-shell .project-detail-icon {
     width: 16px;
     height: 16px;
     flex: 0 0 16px;
     margin-top: 2px;
-    color: #94a3b8;
+    color: var(--text-tertiary);
   }
   .project-reference-shell .project-detail-copy {
     width: 24px;
@@ -6465,7 +6445,7 @@ select:focus-visible {
     place-items: center;
     margin: -2px 0 0 2px;
     padding: 0;
-    color: #94a3b8;
+    color: var(--text-tertiary);
     background: transparent;
     border: 0;
     border-radius: 6px;
@@ -6474,8 +6454,8 @@ select:focus-visible {
   .project-reference-shell .project-detail-copy:focus-visible,
   .project-reference-shell .overview-icon-button:hover,
   .project-reference-shell .overview-icon-button:focus-visible {
-    color: #475569;
-    background: #f8fafc;
+    color: var(--text-muted);
+    background: var(--canvas);
     outline: 0;
   }
   .project-reference-shell .project-detail-copy .project-detail-icon,
@@ -6488,9 +6468,9 @@ select:focus-visible {
     gap: 30px;
     margin: 0 30px;
     padding: 24px 0 30px;
-    color: #334155;
+    color: var(--text-strong-secondary);
     background: transparent;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--border-subtle);
     font-size: 15px;
   }
   .project-reference-shell .overview-card-meta > span {
@@ -6498,7 +6478,7 @@ select:focus-visible {
     gap: 5px;
   }
   .project-reference-shell .overview-card-meta small {
-    color: #94a3b8;
+    color: var(--text-tertiary);
     font-size: 15px;
     line-height: 19px;
     font-weight: 500;
@@ -6507,7 +6487,7 @@ select:focus-visible {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #1e293b;
+    color: var(--text-dark-alt);
   }
   .project-reference-shell .overview-map {
     min-height: 600px;
@@ -6547,9 +6527,9 @@ select:focus-visible {
     display: inline-flex;
     align-items: center;
     padding: 0 15px;
-    color: #1e293b;
+    color: var(--text-dark-alt);
     background: rgb(255 255 255 / 96%);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border);
     border-radius: 10px;
     box-shadow: 0 1px 3px rgb(15 23 42 / 18%);
     font-size: 15px;
@@ -6564,7 +6544,7 @@ select:focus-visible {
   .project-reference-shell .overview-map-add-menu > div > a,
   .project-reference-shell .overview-map-add-menu > div > button {
     min-height: 38px;
-    color: #334155;
+    color: var(--text-strong-secondary);
     background: transparent;
     border: 0;
     box-shadow: none;
@@ -6574,7 +6554,7 @@ select:focus-visible {
     justify-content: center;
     overflow: hidden;
     padding: 0;
-    color: #334155;
+    color: var(--text-strong-secondary);
   }
   .project-reference-shell .overview-map-fullscreen svg {
     width: 16px;
@@ -6713,9 +6693,9 @@ select:focus-visible {
   .project-reference-shell .project-code-card .button {
     min-height: 40px;
     padding-inline: 18px;
-    border-color: #e2e8f0;
+    border-color: var(--border);
     border-radius: 10px;
-    color: #334155;
+    color: var(--text-strong-secondary);
     font-size: 15px;
   }
   .project-reference-shell .project-code-message {
@@ -6724,9 +6704,9 @@ select:focus-visible {
     justify-content: center;
     margin: 23px 0 0;
     padding: 0 20px;
-    color: #64748b;
-    background: #f8fafc;
-    border-color: #e2e8f0;
+    color: var(--text-secondary);
+    background: var(--canvas);
+    border-color: var(--border);
     border-radius: 15px;
     font-size: 15px;
   }
@@ -6752,7 +6732,7 @@ select:focus-visible {
 .reference-project-section > h2,
 .reference-section-heading > h2 {
   margin: 0;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 20px;
   line-height: 25px;
   font-weight: 700;
@@ -6787,14 +6767,14 @@ select:focus-visible {
   gap: 10px;
 }
 .reference-status-line strong {
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 17.5px;
   line-height: 22px;
   font-weight: 700;
 }
 .reference-status-line span,
 .reference-survey-status p {
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 15px;
   line-height: 19px;
   font-weight: 400;
@@ -6804,9 +6784,9 @@ select:focus-visible {
 }
 .reference-complete-pill {
   padding: 6px 12px;
-  color: #64748b;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  color: var(--text-secondary);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
   border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
@@ -6823,8 +6803,8 @@ select:focus-visible {
 }
 .reference-survey-pills span {
   padding: 6px 12px;
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--text-muted);
+  background: var(--surface-hover);
   border-radius: 9px;
   font-size: 15px;
   font-weight: 500;
@@ -6839,8 +6819,8 @@ select:focus-visible {
   position: relative;
   margin: 0;
   overflow: hidden;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
   border-radius: 15px;
   box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
 }
@@ -6919,8 +6899,8 @@ select:focus-visible {
   width: 240px;
   padding: 7px 0;
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 15px;
   box-shadow:
     0 20px 25px -5px rgb(15 23 42 / 12%),
@@ -6933,8 +6913,8 @@ select:focus-visible {
   align-items: center;
   gap: 10px;
   padding: 0 17px;
-  color: #334155;
-  background: #fff;
+  color: var(--text-strong-secondary);
+  background: var(--surface);
   border: 0;
   cursor: pointer;
   font-size: 15px;
@@ -6942,7 +6922,7 @@ select:focus-visible {
 }
 .reference-new-mockup-menu button:hover,
 .reference-new-mockup-menu button:focus-visible {
-  background: #f8fafc;
+  background: var(--canvas);
   outline: 0;
 }
 .reference-new-mockup-menu button strong {
@@ -6952,7 +6932,7 @@ select:focus-visible {
 .reference-new-mockup-menu p {
   margin: 0;
   padding: 10px 17px;
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 .reference-section-actions .button,
@@ -6970,15 +6950,15 @@ select:focus-visible {
   place-content: center;
   gap: 5px;
   padding: 25px;
-  color: #64748b;
+  color: var(--text-secondary);
   text-align: center;
-  background: #f8fafc;
+  background: var(--canvas);
   border: 1px dashed #cbd5e1;
   border-radius: 15px;
   font-size: 15px;
 }
 .reference-inline-empty strong {
-  color: #0f172a;
+  color: var(--text-primary);
 }
 .reference-section-heading {
   display: flex;
@@ -7002,7 +6982,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 15px;
   font-weight: 700;
 }
@@ -7100,14 +7080,14 @@ select:focus-visible {
 }
 .reference-proposal-card h3 {
   margin: 0 0 5px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 17.5px;
   line-height: 22px;
   font-weight: 700;
 }
 .reference-proposal-card p {
   margin: 0;
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 15px;
   line-height: 19px;
 }
@@ -7156,6 +7136,7 @@ select:focus-visible {
 
 /* Vuely-first product surfaces */
 [data-theme="dark"] {
+  color-scheme: dark;
   --canvas: #171716;
   --sidebar: #1f1f1d;
   --surface: #242422;
@@ -7165,8 +7146,12 @@ select:focus-visible {
   --text-primary: #f5f4f1;
   --text-secondary: #aaa7a2;
   --text-tertiary: #85817b;
+  --text-strong-secondary: #d5d3cf;
+  --text-dark-alt: #eceae5;
+  --text-muted: #bbb8b2;
   --border: #403e3a;
   --border-subtle: #33312e;
+  --border-strong: #69655e;
   --action-primary: #f1f0ed;
   --action-primary-hover: #fff;
   --signal-tint: #3a2519;
@@ -7184,6 +7169,9 @@ select:focus-visible {
 }
 [data-theme="dark"] .org-switcher {
   background: rgb(255 255 255 / 4%);
+}
+[data-theme="dark"] .brand-mark {
+  filter: invert(1);
 }
 
 .product-page {

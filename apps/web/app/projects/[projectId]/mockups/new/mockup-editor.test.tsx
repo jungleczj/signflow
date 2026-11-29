@@ -8,6 +8,7 @@ import {
   MockupGenerateActions,
   isReviewableMockupCandidate,
   mockupGenerationFailureMessage,
+  mockupGenerationProgressMessage,
   MockupPlacementToggle,
   MockupCompositionPanel,
   MockupPhotoActionBar,
@@ -15,6 +16,8 @@ import {
   gridLabel,
   savedMockupImageUrl,
   selectMockupPreviewJob,
+  additiveMockupTargetForSavedGeneration,
+  generationSpecForArtwork,
   savedCompositionForPhoto,
   artworksForPhoto,
   currentPreviewArtworksForPhoto,
@@ -28,6 +31,14 @@ import {
 import { createMockupGenerationPreviewCache } from "./mockup-generation-preview-cache";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
+
+it("changes the generation message when a temporary image becomes visible", () => {
+  expect(mockupGenerationProgressMessage(false)).toBe(
+    "Generating your 3D sign… This may take a few minutes.",
+  );
+  expect(mockupGenerationProgressMessage(true)).toBe("Refining your mockup…");
+  expect(mockupGenerationProgressMessage(true)).not.toMatch(/round|review|score/i);
+});
 
 it("provides a direct back link from New Mockup to its Project", () => {
   const html = renderToStaticMarkup(
@@ -584,6 +595,70 @@ it("labels the existing generation action as an update when a saved render exist
   expect(html).not.toContain("Save");
 });
 
+it("adds one new Artwork or text line to the saved photo instead of redrawing old signs", () => {
+  const saved = {
+    id: "42",
+    status: "SUCCEEDED" as const,
+    cleanupVersionId: null,
+    artworkVersionId: "8",
+    dayUrl: "/saved/day",
+    nightUrl: "/saved/night",
+    errorCode: null,
+    renderedArtworkVersionIds: ["8", "9"],
+    renderedTextLineIds: ["headline"],
+  };
+  expect(
+    additiveMockupTargetForSavedGeneration(
+      saved,
+      ["8", "9", "10"],
+      ["headline"],
+    ),
+  ).toEqual({ kind: "artwork", id: "10" });
+  expect(
+    additiveMockupTargetForSavedGeneration(
+      saved,
+      ["8", "9"],
+      ["headline", "tagline"],
+    ),
+  ).toEqual({ kind: "text", id: "tagline" });
+  expect(
+    additiveMockupTargetForSavedGeneration(
+      saved,
+      ["8", "9", "10"],
+      ["headline", "tagline"],
+    ),
+  ).toBe("MULTIPLE_NEW");
+  expect(
+    additiveMockupTargetForSavedGeneration(saved, ["8", "9"], ["headline"]),
+  ).toBeNull();
+  expect(
+    additiveMockupTargetForSavedGeneration(
+      { ...saved, renderedArtworkVersionIds: undefined },
+      ["8", "9", "10"],
+      ["headline"],
+    ),
+  ).toBe("READBACK_UNAVAILABLE");
+});
+
+it("freezes separate fabrication choices for each Artwork in one photo", () => {
+  const defaults = {
+    signType: "Channel Letters",
+    faceEnabled: true,
+    faceSource: "CUSTOM",
+    faceColor: "#FFFFFF",
+  };
+  const choices = {
+    "8": { faceColor: "#AA22BB", lighting: "Halo" },
+    "9": { faceColor: "#22BBAA", lighting: "Non-illuminated" },
+  };
+  const first = generationSpecForArtwork(defaults, choices, "8");
+  const second = generationSpecForArtwork(defaults, choices, "9");
+  expect(first.face.color).toEqual({ source: "CUSTOM", srgb: "#AA22BB" });
+  expect(second.face.color).toEqual({ source: "CUSTOM", srgb: "#22BBAA" });
+  expect(first.lighting).toBe("Halo");
+  expect(second.lighting).toBe("Non-illuminated");
+});
+
 it("shows only the formal saved pair while a later mockup is under review", () => {
   const saved = {
     id: "22",
@@ -739,6 +814,27 @@ it("renders the thumbnail action row as enabled, non-submitting controls", () =>
 });
 
 describe("image service billing errors", () => {
+  it("does not claim a provider submission when no candidate attempt was created", () => {
+    const message = mockupGenerationFailureMessage(
+      "MOCKUP_AI_REVIEW_NO_ELIGIBLE_CANDIDATE",
+      "e6ccad3d-e893-4474-8790-df1c4ba7de33",
+      "MANUAL_REVIEW",
+    );
+    expect(message).toContain("No 3D image was available to publish");
+    expect(message).toContain("Reference ID: e6ccad3d-e893-4474-8790-df1c4ba7de33");
+    expect(message).not.toContain("may have reached the provider");
+  });
+  it("labels a generated photo-scene candidate as waiting for automated QA", () => {
+    const message = mockupGenerationFailureMessage(
+      "MOCKUP_PHOTO_SCENE_REVIEW_REQUIRED",
+      "e4de814c-812e-4740-b8cc-aa1ab50a8089",
+      "MANUAL_REVIEW",
+    );
+    expect(message).toContain("Image candidates were generated");
+    expect(message).toContain("automated quality review");
+    expect(message).toContain("saved image is unchanged");
+    expect(message).not.toContain("may have reached the provider");
+  });
   it("keeps the quota explanation when exhausted fallbacks enter manual review", () => {
     const message = mockupGenerationFailureMessage(
       "MOCKUP_PROVIDER_RATE_LIMITED",

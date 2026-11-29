@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./project-mockup-composition.module.css";
 import {
   MockupTextLinesEditor,
   type TextLinesEditorHandle,
 } from "./mockup-text-lines";
-import { textLinesStorageKey, type TextLine } from "./mockup-text-lines-model";
+import { textLinesStorageKey } from "./mockup-text-lines-model";
 import type { MockupAsset } from "../../../src/lib/projects/mockup-read-model";
 import { useMockupCompositionPreferences } from "./mockup-composition-preferences";
 import {
@@ -334,14 +334,6 @@ export function ProjectMockupComposition({
   >(null);
   const appendInput = useRef<HTMLInputElement>(null);
   const textEditor = useRef<TextLinesEditorHandle>(null);
-  const [hasTextDraft, setHasTextDraft] = useState(false);
-  const [textGenerationError, setTextGenerationError] = useState<string | null>(
-    null,
-  );
-  const handleTextChange = useCallback((lines: readonly TextLine[]) => {
-    setHasTextDraft(lines.some((line) => line.text.trim()));
-    setTextGenerationError(null);
-  }, []);
   const selectionKey = `signflow:mockup-artworks:${projectId}:${signId}:${photoVersionId}`;
   const { preferences, update, updateColor } = useMockupCompositionPreferences(
     projectId,
@@ -596,7 +588,7 @@ export function ProjectMockupComposition({
           </div>
         ) : (
           <div className={styles.emptyArtwork}>
-            <p>Add artwork to start building this sign</p>
+            <p>Add artwork or text to start building this sign</p>
             <div className={styles.emptyActions}>
               <label className={styles.uploadButton}>
                 Upload Artwork
@@ -621,9 +613,6 @@ export function ProjectMockupComposition({
                 + Add Text
               </button>
             </div>
-            <span className={styles.requirement}>
-              Upload a real logo or artwork to continue
-            </span>
           </div>
         )}
         {!hasArtwork ? null : null}
@@ -633,7 +622,6 @@ export function ProjectMockupComposition({
           signTypes={SIGN_TYPE_OPTIONS}
           disabled={busy}
           editorRef={textEditor}
-          onChange={handleTextChange}
         />
       </section>
 
@@ -664,19 +652,10 @@ export function ProjectMockupComposition({
         <button
           className={styles.generateButton}
           type="button"
-          onClick={() => {
-            if (hasTextDraft) {
-              setTextGenerationError(
-                "Text lines are a local preview. Text generation is not available yet.",
-              );
-              return;
-            }
-            onGenerate();
-          }}
+          onClick={onGenerate}
         >
           {busy ? "Rendering…" : "Generate Mockup"}
         </button>
-        {textGenerationError ? <p role="alert">{textGenerationError}</p> : null}
       </div>
     </div>
   );

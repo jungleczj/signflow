@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import {
+  mockupReviewTransportCategory,
   reviewMockupCandidate,
   type MockupVisualReviewInput,
   type MockupVisualReviewProfile,
@@ -132,6 +133,32 @@ function response(
 }
 
 describe("mockup visual review provider", () => {
+  it("keeps connection failures diagnosable without retaining private request data", async () => {
+    const input = await fixture();
+    const fetcher = vi.fn(async () => {
+      throw Object.assign(new Error("private request data"), {
+        cause: Object.assign(new Error("private host detail"), {
+          code: "UND_ERR_CONNECT_TIMEOUT",
+        }),
+      });
+    });
+    let failure: unknown;
+    try {
+      await reviewMockupCandidate({
+        ...input,
+        fetcher: fetcher as typeof fetch,
+      });
+    } catch (error) {
+      failure = error;
+    }
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe(
+      "MOCKUP_REVIEW_PROVIDER_REQUEST_FAILED",
+    );
+    expect(mockupReviewTransportCategory(failure)).toBe("CONNECT_TIMEOUT");
+    expect(JSON.stringify(failure)).not.toContain("private");
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
   it("sends bounded image evidence and returns an auditable passing result", async () => {
     const fetcher = vi.fn(
       async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
@@ -167,15 +194,110 @@ describe("mockup visual review provider", () => {
       responseMimeType: "application/json",
       responseSchema: schema,
     });
-    expect(body.contents[0].parts).toHaveLength(9);
+    expect(body.contents[0].parts).toHaveLength(14);
     expect(body.contents[0].parts[0].text).toContain("#eeeeee");
+    expect(body.contents[0].parts[0].text).toContain(
+      '"backer":{"enabled":false}',
+    );
     expect(body.contents[0].parts[1]).toEqual({ text: "CLEAN_PLATE:" });
-    expect(body.contents[0].parts[2].inlineData.mimeType).toBe("image/jpeg");
+    expect(body.contents[0].parts[2].inlineData.mimeType).toBe("image/png");
     expect(body.contents[0].parts[7]).toEqual({ text: "NIGHT_CANDIDATE:" });
+    expect(body.contents[0].parts[9].text).toContain("A bright main word with a dark lower line fails");
+    expect(body.contents[0].parts[10]).toEqual({ text: "DAY_SIGN_DETAIL:" });
+    expect(body.contents[0].parts[12]).toEqual({ text: "NIGHT_SIGN_DETAIL:" });
+    const detail = Buffer.from(body.contents[0].parts[13].inlineData.data, "base64");
+    const detailSize = await sharp(detail).metadata();
+    expect(detailSize.width).toBeLessThan(64);
+    expect(detailSize.height).toBeLessThan(48);
   });
 
-  it("does not make a model request for a route without fixed evaluation approval", async () => {
-    const fetcher = vi.fn(async () => response());
+  it("keeps transparent white artwork distinct from its empty background", async () => {
+    const input = await fixture();
+    const artwork = new Uint8Array(
+      await sharp({
+        create: {
+          width: 16,
+          height: 8,
+          channels: 4,
+          background: { r: 255, g: 255, b: 255, alpha: 0 },
+        },
+      })
+        .composite([
+          {
+            input: {
+              create: {
+                width: 4,
+                height: 4,
+                channels: 4,
+                background: "#ffffffff",
+              },
+            },
+            left: 6,
+            top: 2,
+          },
+        ])
+        .png()
+        .toBuffer(),
+    );
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+    );
+    await reviewMockupCandidate({
+      ...input,
+      artwork,
+      hashes: { ...input.hashes, artwork: hash(artwork) },
+      fetcher: fetcher as typeof fetch,
+    });
+    const body = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    const encoded = body.contents[0].parts[4].inlineData;
+    expect(encoded.mimeType).toBe("image/png");
+    const { data } = await sharp(Buffer.from(encoded.data, "base64"))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(data[3]).toBe(0);
+    expect([...data.subarray(4 * (2 * 16 + 6), 4 * (2 * 16 + 6) + 4)]).toEqual([
+      255, 255, 255, 255,
+    ]);
+  });
+
+  it("keeps a JPEG candidate in JPEG format for review", async () => {
+    const input = await fixture();
+    const day = new Uint8Array(await sharp(input.day).jpeg().toBuffer());
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+    );
+    await reviewMockupCandidate({
+      ...input,
+      day,
+      hashes: { ...input.hashes, day: hash(day) },
+      fetcher: fetcher as typeof fetch,
+    });
+    const body = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(body.contents[0].parts[6].inlineData.mimeType).toBe("image/jpeg");
+    expect(body.contents[0].parts[11].inlineData.mimeType).toBe("image/jpeg");
+  });
+
+  it("keeps a transparent WebP artwork in WebP format for review", async () => {
+    const input = await fixture();
+    const artwork = new Uint8Array(
+      await sharp(input.artwork).ensureAlpha().webp().toBuffer(),
+    );
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+    );
+    await reviewMockupCandidate({
+      ...input,
+      artwork,
+      hashes: { ...input.hashes, artwork: hash(artwork) },
+      fetcher: fetcher as typeof fetch,
+    });
+    const body = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(body.contents[0].parts[4].inlineData.mimeType).toBe("image/webp");
+  });
+
+  it("does not make a model request for a pending reviewer route", async () => {
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
     const input = await fixture();
     await expect(
       reviewMockupCandidate({
@@ -191,16 +313,265 @@ describe("mockup visual review provider", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("does not certify multi-element artwork from a single reference image", async () => {
-    const fetcher = vi.fn(async () => response());
+  it("accepts an explicitly approved reviewer without inventing an evaluation date", async () => {
     const input = await fixture();
-    await expect(
-      reviewMockupCandidate({
-        ...input,
-        spec: { ...input.spec, composition: {} as never },
-        fetcher: fetcher as typeof fetch,
-      }),
-    ).rejects.toThrow("MOCKUP_REVIEW_COMPOSITION_UNSUPPORTED");
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    const result = await reviewMockupCandidate({
+      ...input,
+      profile: { ...profile, evaluatedAt: null },
+      fetcher: fetcher as typeof fetch,
+    });
+    expect(result.verdict).toBe("PASS");
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it.each(["invalid", "2999-01-01T00:00:00Z"])(
+    "rejects an invalid reviewer evaluation date: %s",
+    async (evaluatedAt) => {
+      const input = await fixture();
+      const fetcher = vi.fn(async () => response());
+      await expect(
+        reviewMockupCandidate({
+          ...input,
+          profile: { ...profile, evaluatedAt },
+          fetcher: fetcher as typeof fetch,
+        }),
+      ).rejects.toThrow("MOCKUP_REVIEW_MODEL_NOT_APPROVED");
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
+  it("requires exact element inventory and sends separate evidence for each Artwork and text", async () => {
+    const input = await fixture();
+    const textLine = {
+      id: "line-1", text: "Test", signType: "Channel Letters" as const,
+      fontFamily: "Inter" as const, fontWeight: 400 as const,
+      outline: 0, spacing: 0, lighting: "Halo" as const,
+      mount: "Flush Mount" as const, material: "Acrylic" as const,
+      faceColor: "#ffffff", returnColor: "#dddddd", ledColor: "#eeeeee",
+      placement: input.placement, fontHash: "b".repeat(64), pathHash: "c".repeat(64),
+      bounds: { x: 0, y: 0, width: 0.5, height: 1 },
+    };
+    const composition = {
+      version: 1 as const, artworkHash: hash(input.artwork),
+      widthPixels: 16, heightPixels: 8,
+      textLines: [textLine],
+      artworkElements: [{
+        artworkVersionId: "52", sourceHash: "d".repeat(64),
+        placement: input.placement, bounds: { x: 0.5, y: 0, width: 0.5, height: 1 },
+        spec: input.spec,
+      }],
+    };
+    const expectedElements = [
+      { kind: "text" as const, id: "line-1", role: "NEW" as const,
+        region: { left: 8, top: 9, width: 12, height: 10 } },
+      { kind: "artwork" as const, id: "52", role: "NEW" as const,
+        region: { left: 27, top: 9, width: 12, height: 10 } },
+    ];
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    await expect(reviewMockupCandidate({
+      ...input, spec: { ...input.spec, composition },
+      expectedElements: expectedElements.slice(0, 1),
+      fetcher: fetcher as typeof fetch,
+    })).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    expect(fetcher).not.toHaveBeenCalled();
+    const result = await reviewMockupCandidate({
+      ...input, spec: { ...input.spec, composition }, expectedElements,
+      fetcher: fetcher as typeof fetch,
+    });
+    expect(result.verdict).toBe("PASS");
+    const body = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    const parts = body.contents[0].parts;
+    expect(parts[0].text).toContain("a check is PASS only if every applicable element passes");
+    expect(parts[0].text).toContain('"ledColor":"#eeeeee"');
+    expect(parts[0].text).toContain('"role":"NEW"');
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("ELEMENT_1_SOURCE_ARTWORK_DETAIL:");
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("ELEMENT_2_SOURCE_ARTWORK_DETAIL:");
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("ELEMENT_2_NIGHT_DETAIL:");
+  });
+
+  it("compares retained signs with the prior full frame during an incremental addition", async () => {
+    const input = await fixture();
+    const priorDay = input.day;
+    const priorNight = input.night;
+    const expectedElements = [
+      { kind: "artwork" as const, id: "old", role: "EXISTING" as const,
+        region: { left: 8, top: 9, width: 12, height: 10 } },
+      { kind: "artwork" as const, id: "new", role: "NEW" as const,
+        region: { left: 27, top: 9, width: 12, height: 10 } },
+    ];
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    await expect(reviewMockupCandidate({
+      ...input, expectedElements, fetcher: fetcher as typeof fetch,
+    })).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    const result = await reviewMockupCandidate({
+      ...input, expectedElements,
+      prior: { day: priorDay, night: priorNight,
+        hashes: { day: hash(priorDay), night: hash(priorNight!) } },
+      fetcher: fetcher as typeof fetch,
+    });
+    expect(result.verdict).toBe("PASS");
+    const body = JSON.parse(String(fetcher.mock.calls.at(-1)![1]?.body));
+    const parts = body.contents[0].parts;
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("PRIOR_DAY_FULL_FRAME:");
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("ELEMENT_1_PRIOR_NIGHT_DETAIL:");
+    expect(parts[0].text).toContain("do not treat a prior sign as an old sign to remove");
+  });
+
+  it("reviews a new text composition alongside an inherited Artwork layer", async () => {
+    const input = await fixture();
+    const composition = {
+      version: 1 as const,
+      artworkHash: hash(input.artwork),
+      widthPixels: 16,
+      heightPixels: 8,
+      textLines: [{
+        id: "line-new", text: "New", signType: "Channel Letters" as const,
+        fontFamily: "Inter" as const, fontWeight: 400 as const,
+        outline: 0, spacing: 0, lighting: "Halo" as const,
+        mount: "Flush Mount" as const, material: "Acrylic" as const,
+        faceColor: "#ffffff", returnColor: "#dddddd", ledColor: "#eeeeee",
+        placement: input.placement, fontHash: "b".repeat(64), pathHash: "c".repeat(64),
+        bounds: { x: 0, y: 0, width: 1, height: 1 },
+      }],
+      artworkElements: [],
+    };
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    const result = await reviewMockupCandidate({
+      ...input,
+      spec: { ...input.spec, composition },
+      expectedElements: [
+        { kind: "artwork", id: "old", role: "EXISTING",
+          region: { left: 6, top: 8, width: 12, height: 10 } },
+        { kind: "text", id: "line-new", role: "NEW",
+          region: { left: 28, top: 9, width: 12, height: 10 } },
+      ],
+      prior: { day: input.day, night: input.night,
+        hashes: { day: input.hashes.day, night: input.hashes.night } },
+      fetcher: fetcher as typeof fetch,
+    });
+    expect(result.verdict).toBe("PASS");
+    const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).contents[0].parts;
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("ELEMENT_2_SOURCE_ARTWORK_DETAIL:");
+    expect(parts.map((part: { text?: string }) => part.text)).not.toContain("ELEMENT_1_SOURCE_ARTWORK_DETAIL:");
+    expect(parts.map((part: { text?: string }) => part.text)).toContain("ELEMENT_1_PRIOR_DAY_DETAIL:");
+  });
+
+  it("reviews two frozen Artwork elements from their original SVG composition", async () => {
+    const input = await fixture();
+    const square = await sharp({ create: {
+      width: 4, height: 4, channels: 4, background: "#ef2020ff",
+    } }).png().toBuffer();
+    const artwork = new Uint8Array(Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><image x="0" y="0" width="8" height="8" href="data:image/png;base64,${square.toString("base64")}"/><image x="8" y="0" width="8" height="8" href="data:image/png;base64,${square.toString("base64")}"/></svg>`,
+    ));
+    const elements = ["52", "53"].map((artworkVersionId, index) => ({
+      artworkVersionId, sourceHash: hash(square), placement: input.placement,
+      bounds: { x: index / 2, y: 0, width: 0.5, height: 1 },
+      spec: input.spec,
+    }));
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    const result = await reviewMockupCandidate({
+      ...input, artwork, hashes: { ...input.hashes, artwork: hash(artwork) },
+      spec: { ...input.spec, composition: {
+        version: 1, artworkHash: hash(artwork), widthPixels: 16,
+        heightPixels: 8, textLines: [], artworkElements: elements,
+      } },
+      expectedElements: elements.map((element, index) => ({
+        kind: "artwork" as const, id: element.artworkVersionId,
+        role: "NEW" as const,
+        region: { left: 8 + index * 20, top: 9, width: 12, height: 10 },
+      })),
+      fetcher: fetcher as typeof fetch,
+    });
+    expect(result.verdict).toBe("PASS");
+    const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).contents[0].parts;
+    expect(parts[4].inlineData.mimeType).toBe("image/png");
+    expect(await sharp(Buffer.from(parts[4].inlineData.data, "base64")).metadata())
+      .toMatchObject({ format: "png", width: 16, height: 8 });
+    expect(parts.map((part: { text?: string }) => part.text))
+      .toContain("ELEMENT_2_SOURCE_ARTWORK_DETAIL:");
+  });
+
+  it("reviews a pure text SVG without changing the frozen input hash", async () => {
+    const input = await fixture();
+    const artwork = new Uint8Array(Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><path d="M2 1h12v6H2z" fill="#fff"/></svg>',
+    ));
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    const result = await reviewMockupCandidate({
+      ...input, artwork, hashes: { ...input.hashes, artwork: hash(artwork) },
+      spec: { ...input.spec, composition: {
+        version: 1, artworkHash: hash(artwork), widthPixels: 16,
+        heightPixels: 8,
+        textLines: [{
+          id: "line-one", text: "A", signType: "Channel Letters",
+          fontFamily: "Inter", fontWeight: 400, outline: 0, spacing: 0,
+          lighting: "Halo", mount: "Flush Mount", material: "Acrylic",
+          faceColor: "#ffffff", returnColor: "#dddddd", ledColor: "#eeeeee",
+          placement: input.placement, fontHash: "b".repeat(64),
+          pathHash: "c".repeat(64),
+          bounds: { x: 0, y: 0, width: 1, height: 1 },
+        }],
+        artworkElements: [],
+      } },
+      expectedElements: [{ kind: "text", id: "line-one", role: "NEW",
+        region: { left: 8, top: 9, width: 12, height: 10 } }],
+      fetcher: fetcher as typeof fetch,
+    });
+    expect(result.verdict).toBe("PASS");
+    const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).contents[0].parts;
+    expect(parts[4].inlineData.mimeType).toBe("image/png");
+    expect(result.inputHash).toMatch(/^[0-9a-f]{64}$/);
+    await expect(reviewMockupCandidate({
+      ...input, artwork,
+      hashes: input.hashes,
+      fetcher: fetcher as typeof fetch,
+    })).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("reviews an uploaded SVG with local fill styles without changing its format or hash", async () => {
+    const input = await fixture();
+    const artwork = new Uint8Array(Buffer.from(
+      '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><style>.mark{fill:#fff}</style><path class="mark" d="M2 1h12v6H2z"/></svg>',
+    ));
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    const result = await reviewMockupCandidate({
+      ...input, artwork, hashes: { ...input.hashes, artwork: hash(artwork) },
+      fetcher: fetcher as typeof fetch,
+    });
+
+    expect(result.verdict).toBe("PASS");
+    expect(fetcher).toHaveBeenCalledOnce();
+    const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).contents[0].parts;
+    expect(parts[4].inlineData.mimeType).toBe("image/png");
+    expect(Buffer.from(artwork).toString()).toContain("<style>");
+  });
+
+  it("rejects SVG external references before sending any image", async () => {
+    const input = await fixture();
+    const artwork = new Uint8Array(Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><image href="https://example.com/private.png" width="16" height="8"/></svg>',
+    ));
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    await expect(reviewMockupCandidate({
+      ...input, artwork, hashes: { ...input.hashes, artwork: hash(artwork) },
+      fetcher: fetcher as typeof fetch,
+    })).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects external CSS resources in an otherwise local SVG", async () => {
+    const input = await fixture();
+    const artwork = new Uint8Array(Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><style>.mark{fill:url(https://example.com/pattern.svg)}</style><path class="mark" d="M2 1h12v6H2z"/></svg>',
+    ));
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response());
+    await expect(reviewMockupCandidate({
+      ...input, artwork, hashes: { ...input.hashes, artwork: hash(artwork) },
+      fetcher: fetcher as typeof fetch,
+    })).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -243,7 +614,7 @@ describe("mockup visual review provider", () => {
     expect(rejected.verdict).toBe("REJECT");
   });
 
-  it("requires every check and a high confidence before PASS", async () => {
+  it("requires every check and retains low-confidence PASS only for the durable selection path", async () => {
     const input = await fixture();
     await expect(
       reviewMockupCandidate({
@@ -257,12 +628,20 @@ describe("mockup visual review provider", () => {
         ) as typeof fetch,
       }),
     ).rejects.toThrow("MOCKUP_REVIEW_OUTPUT_INVALID");
+    const fetcher = vi.fn(async () =>
+      response({ verdict: "PASS", confidence: 0.8, checks: passingChecks }),
+    ) as typeof fetch;
+    const legacy = await reviewMockupCandidate({
+      ...input,
+      fetcher,
+    });
+    expect(legacy.verdict).toBe("UNCERTAIN");
     const lowConfidence = await reviewMockupCandidate({
       ...input,
-      fetcher: vi.fn(async () =>
-        response({ verdict: "PASS", confidence: 0.8, checks: passingChecks }),
-      ) as typeof fetch,
+      selectionMode: "COLLECT_ALL_PASS",
+      fetcher,
     });
-    expect(lowConfidence.verdict).toBe("UNCERTAIN");
+    expect(lowConfidence.verdict).toBe("PASS");
+    expect(lowConfidence.confidence).toBe(0.8);
   });
 });

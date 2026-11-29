@@ -15,6 +15,7 @@ import {
   prepareNightOnlySignRegion,
   promptForDayFromNightSignRegion,
   promptForIndependentNightSignRegion,
+  promptForLocalSignRegion,
 } from "./mockup-night-sign-region";
 
 const width = 100;
@@ -565,9 +566,40 @@ describe("night-source sign region stages", () => {
     expect(prompt).toContain("#FF8800");
     expect(prompt).toContain("#00CCFF");
     expect(prompt).toContain("fade smoothly through near and middle zones");
+    expect(prompt).toContain("including all bottom small text");
+    expect(prompt).toContain("no black wall patch behind no-backer letters");
     expect(prompt).toContain("Placement center: (0.5, 0.5) normalized");
     expect(prompt).toContain(
       "For Flush Mount, seat the rear mounting interface",
+    );
+  });
+
+  it("instructs paired NIGHT to light small text and leave no black backer", () => {
+    const prompt = promptForLocalSignRegion(
+      buildMockupPrompt(spec, placement, "NIGHT").text,
+      placement,
+      width,
+      height,
+      { left: 34, top: 24, width: 32, height: 24 },
+      "NIGHT",
+    );
+    expect(prompt).toContain("including the bottom small text");
+    expect(prompt).toContain("no rectangular black patch");
+    expect(prompt).toContain("Read the CLEAN_PLATE facade lines");
+    expect(prompt).toContain("local wall plane");
+    expect(prompt).toContain("vanishing directions");
+    expect(prompt).toContain("FINAL IMAGE SELF-CHECK");
+    expect(prompt).toContain(
+      "flat 2D guide for location and approximate occupied area",
+    );
+    expect(prompt).toContain(
+      "Do not copy its unprojected pixel silhouette onto an oblique wall",
+    );
+    expect(prompt).toContain(
+      "Follow PLACEMENT_REFERENCE for location and approximate footprint",
+    );
+    expect(prompt).not.toContain(
+      "Match its exact front-face artwork silhouette",
     );
   });
 
@@ -609,6 +641,10 @@ describe("night-source sign region stages", () => {
     expect(prompt).toContain("#FF8800");
     expect(prompt).toContain("#00CCFF");
     expect(prompt).toContain("Placement center: (0.5, 0.5) normalized");
+    expect(prompt).toContain("already wall-projected front-face silhouette");
+    expect(prompt).toContain(
+      "do not flatten the sign to its unprojected 2D guide",
+    );
   });
 });
 

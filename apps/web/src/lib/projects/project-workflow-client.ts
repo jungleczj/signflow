@@ -2,6 +2,7 @@ import type {
   ProjectWorkflowAction,
   ProjectWorkflowResult,
 } from "./supabase-project-port";
+import { publishProjectArtifactChange } from "./project-artifacts-events";
 
 export async function submitProjectWorkflowAction(input: Readonly<{
   projectId: string;
@@ -32,5 +33,6 @@ export async function submitProjectWorkflowAction(input: Readonly<{
   if (!response.ok || !body.result) {
     throw new Error(body.code ?? "PROJECT_WORKFLOW_REQUEST_FAILED");
   }
+  publishProjectArtifactChange(input.projectId);
   return body.result;
 }

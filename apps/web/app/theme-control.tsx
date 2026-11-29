@@ -2,41 +2,78 @@
 
 import { useEffect, useState } from "react";
 
-type ThemePreference = "light" | "dark" | "system";
+export type SiteTheme = "light" | "dark";
+const STORAGE_KEY = "signflow-theme";
 
-const LABELS: Record<ThemePreference, string> = {
-  light: "Light theme",
-  dark: "Dark theme",
-  system: "System theme",
-};
+export function resolveSiteTheme(saved: string | null, systemDark: boolean): SiteTheme {
+  return saved === "light" || saved === "dark"
+    ? saved
+    : systemDark
+      ? "dark"
+      : "light";
+}
 
-export function ThemeControl() {
-  const [preference, setPreference] = useState<ThemePreference>("system");
+export function oppositeSiteTheme(theme: SiteTheme): SiteTheme {
+  return theme === "dark" ? "light" : "dark";
+}
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem("signflow-theme");
-    const next = saved === "light" || saved === "dark" ? saved : "system";
-    setPreference(next);
-    applyTheme(next);
-  }, []);
-
-  function cycle() {
-    const next = preference === "system" ? "light" : preference === "light" ? "dark" : "system";
-    setPreference(next);
-    window.localStorage.setItem("signflow-theme", next);
-    applyTheme(next);
+function savedTheme(): SiteTheme {
+  let saved: string | null = null;
+  try {
+    saved = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // The switch still works for this page when storage is unavailable.
   }
-
-  return (
-    <button className="icon-button theme-control" type="button" onClick={cycle} aria-label={`${LABELS[preference]}. Change theme`} title={LABELS[preference]}>
-      <span aria-hidden="true">{preference === "dark" ? "☾" : preference === "light" ? "☀" : "◐"}</span>
-    </button>
+  return resolveSiteTheme(
+    saved,
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false,
   );
 }
 
-function applyTheme(preference: ThemePreference) {
-  const resolved = preference === "system"
-    ? window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-    : preference;
-  document.documentElement.dataset.theme = resolved;
+function applyTheme(theme: SiteTheme) {
+  document.documentElement.dataset.theme = theme;
+}
+
+export function ThemeControl() {
+  const [theme, setTheme] = useState<SiteTheme>("light");
+
+  useEffect(() => {
+    const sync = () => {
+      const next = savedTheme();
+      setTheme(next);
+      applyTheme(next);
+    };
+    const system = window.matchMedia?.("(prefers-color-scheme: dark)");
+    sync();
+    window.addEventListener("storage", sync);
+    system?.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      system?.removeEventListener("change", sync);
+    };
+  }, []);
+
+  function toggle() {
+    const next = oppositeSiteTheme(theme);
+    setTheme(next);
+    applyTheme(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Keep the selected theme until this page closes.
+    }
+  }
+
+  const next = oppositeSiteTheme(theme);
+  return (
+    <button
+      className="icon-button theme-control"
+      type="button"
+      onClick={toggle}
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+    >
+      <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+    </button>
+  );
 }

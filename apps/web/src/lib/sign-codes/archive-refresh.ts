@@ -16,6 +16,31 @@ type ReadResult = Readonly<{
   [key: string]: unknown;
 }>;
 
+const activeChecks = new Map<string, Promise<OfficialSourceCheck>>();
+
+function checkOnce(
+  projectId: string,
+  key: string,
+  dependencies: ArchiveRefreshDependencies,
+): Promise<OfficialSourceCheck> {
+  const taskKey = `${projectId}:${key}`;
+  const current = activeChecks.get(taskKey);
+  if (current) return current;
+  const task = (async () => {
+    // Publish the in-flight promise before a dependency can fail synchronously.
+    await Promise.resolve();
+    try {
+      const check = await dependencies.checkSources(key);
+      await dependencies.recordCheck(projectId, key, check);
+      return check;
+    } finally {
+      activeChecks.delete(taskKey);
+    }
+  })();
+  activeChecks.set(taskKey, task);
+  return task;
+}
+
 function discovery(
   value: unknown,
 ): { nextCheckAt: string; checkedAt: string | null } | null {
@@ -73,8 +98,7 @@ export async function checkArchiveOnlineIfNeeded(
         { ...result, onlineCheck: "RECENTLY_CHECKED" },
         { status: 200, headers: archiveResponse.headers },
       );
-    const check = await dependencies.checkSources(key);
-    await dependencies.recordCheck(projectId, key, check);
+    const check = await checkOnce(projectId, key, dependencies);
     return Response.json(
       { ...result, onlineCheck: check.outcome, checkedAt: check.checkedAt },
       { status: 200, headers: archiveResponse.headers },

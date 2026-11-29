@@ -60,7 +60,7 @@ export function createGooglePlacesAddressProvider(input: Readonly<{
         {
           method: "POST",
           headers: headers(
-            "suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat",
+            "suggestions.placePrediction.placeId,suggestions.placePrediction.text,suggestions.placePrediction.structuredFormat,suggestions.placePrediction.types",
           ),
           body: JSON.stringify({
             input: query.input,
@@ -103,6 +103,10 @@ export function parseGoogleAddressSuggestions(value: unknown): readonly ProjectA
     const placeId = text(prediction?.placeId);
     const label = text(record(prediction?.text)?.text);
     if (!placeId || !label) return [];
+    const types = Array.isArray(prediction?.types)
+      ? prediction.types.filter((type): type is string => typeof type === "string")
+      : [];
+    if (types.length && types.every(isNonAddressPlaceType)) return [];
     const format = record(prediction?.structuredFormat);
     return [{
       placeId,
@@ -111,6 +115,10 @@ export function parseGoogleAddressSuggestions(value: unknown): readonly ProjectA
       secondaryText: text(record(format?.secondaryText)?.text),
     }];
   }).slice(0, 5);
+}
+
+function isNonAddressPlaceType(type: string): boolean {
+  return /^(?:administrative_area_level_\d+|sublocality(?:_level_\d+)?|locality|postal_town|postal_code(?:_prefix|_suffix)?|political|country|continent|colloquial_area|archipelago|neighborhood|route|intersection|geocode|natural_feature|plus_code)$/.test(type);
 }
 
 export function parseGoogleResolvedAddress(value: unknown): ResolvedProjectAddress | null {

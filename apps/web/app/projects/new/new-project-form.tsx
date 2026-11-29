@@ -275,7 +275,6 @@ export function NewProjectForm({
       access={resolvedAccess}
       accountIdentity={accountIdentity}
       signInNext="/projects/new"
-      forceLight
     >
       <main className="project-page new-project-page">
         <Link className="back-link" href="/projects">

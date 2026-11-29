@@ -120,13 +120,12 @@ CleanupJobOutput: cleanAssetId, differenceAssetId,
 
 ### Step 7 — Night render
 
-- 背景只做 exposure/tone curve，不重新生成。
+- NIGHT 以原始整张场景照片、冻结 Artwork、Placement 和已接受的 DAY 招牌几何为同一次图像模型请求的输入；模型在一张完整结果中统一完成全场景夜间曝光、立体招牌、全部大小字发光、墙面反射与接触阴影。不得预先用程序单独压暗背景、裁切夜景招牌区域后拼接，也不得在生成后补画光晕。
 - **场景一致性硬约束：** DAY/NIGHT 必须沿用同一 clean plate 的相机、构图、建筑细节、可见物件数量、轮廓、位置、比例与遮挡关系。NIGHT 只允许改变曝光、色温、反射、已选招牌灯光和受光衰减；不得删除、添加、替换或移动窗、门、植物、车辆、墙缝、屋檐等非目标内容。
-- light mask：内核 + 多尺度 Gaussian bloom；face 保留 logo/path 轮廓。
-- front-lit face 亮度、halo（未来 back-lit）分别参数化。
+- 灯光需求在结构化 SignSpec/Prompt 中给出，全部可见大小字由同一次模型生成；Face 保留 Logo/path 轮廓。程序仅对完整候选做结构、背板、光照和 AI 视觉 QA，不修改候选像素。
 - 不把建筑窗户自动全部点亮，除非用户选择。
 
-建议多尺度 bloom：对同一 LED alpha mask 生成 3 个 Gaussian blur 半径并按权重合成；front-lit face、halo、ambient spill 使用三个独立 mask/强度。Refine 只改这些 effect params，不修改 artwork path/placement。
+Refine 保留冻结 Artwork path、Placement 与场景来源；生成完整新候选并验收，不把局部夜景贴回旧图。
 
 ### Step 8 — Drawings
 
@@ -140,7 +139,7 @@ CleanupJobOutput: cleanAssetId, differenceAssetId,
 - 输出宽高与 SignSpec 误差 <0.1%。
 - 参考尺寸 round-trip 误差 ≤2% 才标 `FIELD_CALIBRATED`。
 - 检查 projected polygon 在图内、alpha 边缘、异常透视、建筑差异区域。
-- DAY/NIGHT 与 clean plate 比较非招牌区域的边缘结构及局部覆盖；发现环境轮廓新增、缺失或位移时拒绝结果。Night 曝光变化允许通过，不要求亮度逐像素相等。
+- DAY/NIGHT 与 clean plate 比较非招牌区域的边缘结构及局部覆盖；发现环境轮廓新增、缺失或位移时拒绝结果。Night 曝光变化允许通过，不要求亮度逐像素相等。若原图墙面几乎无可比较边缘，单招牌 NIGHT 必须交给独立 AI 复核场景一致性；没有复核能力时不能发布。
 - Cleanup 输出由累计 remove mask 限制可变像素；mask 外逐 RGBA 通道与原始基线完全相同。目标识别/遮罩不得吞并邻近环境物件。
 - Cleanup/Refine 的 outside-allowed-mask difference 超阈值时进入 `NEEDS_REVIEW`。
 - 非 Visual Only 的 concept 保存 reprojection error、reference round-trip error、第二参考尺寸 error；>2% 警告，>5% 阻止 Firm quote。

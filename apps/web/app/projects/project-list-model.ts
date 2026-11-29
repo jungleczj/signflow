@@ -49,6 +49,7 @@ const STAGES = new Set([
   "SURVEY_IN_PROGRESS",
   "SURVEY_COMPLETE",
   "IN_DESIGN",
+  "PROPOSAL_READY",
   "COMPLETED",
   "DEAL_WON",
   "DEAL_LOST",
@@ -142,35 +143,29 @@ function matchesProjectStatus(item: ProjectListItem, status: string): boolean {
   return projectFilterStatus(item) === status;
 }
 
-export function projectFilterStatus(item: ProjectListItem): string {
-  if (item.dealOutcome === "LOST") return "DEAL_LOST";
-  if (item.currentMilestone === "handoff_released") return "COMPLETED";
-  if (
-    item.dealOutcome === "WON" ||
-    item.currentMilestone === "agreement_executed"
-  ) {
-    return "DEAL_WON";
-  }
-  if (
-    item.surveyStatus &&
-    item.surveyStatus !== "SURVEY_COMPLETE" &&
-    isUnpublishedDownstreamMilestone(item.currentMilestone)
-  ) {
-    return item.surveyStatus;
-  }
-  if (
-    item.currentMilestone === "concept_selected" ||
-    item.currentMilestone === "pricing_frozen" ||
-    item.currentMilestone === "proposal_published"
-  ) {
-    return "IN_DESIGN";
-  }
-  if (item.hasCurrentMockup && item.surveyStatus === "SURVEY_COMPLETE")
-    return "IN_DESIGN";
-  if (item.surveyStatus) return item.surveyStatus;
-  if (item.currentMilestone === "survey_complete") return "SURVEY_COMPLETE";
-  if (item.currentMilestone === "codes_ready") return "SURVEY_IN_PROGRESS";
-  return "NEEDS_SURVEY";
+export type ProjectStatusInput = Pick<
+  ProjectListItem,
+  "currentMilestone" | "surveyStatus" | "hasCurrentMockup" | "dealOutcome"
+>;
+
+export function projectFilterStatus(item: ProjectStatusInput): string {
+  const label = projectStatusPresentation(
+    item.currentMilestone,
+    item.dealOutcome,
+    item.surveyStatus,
+    item.hasCurrentMockup,
+  ).label;
+  const codes: Record<string, string> = {
+    "Needs Survey": "NEEDS_SURVEY",
+    "Survey in Progress": "SURVEY_IN_PROGRESS",
+    "Survey Complete": "SURVEY_COMPLETE",
+    "In Design": "IN_DESIGN",
+    "Proposal Ready": "PROPOSAL_READY",
+    "Deal Won": "DEAL_WON",
+    Completed: "COMPLETED",
+    "Deal Lost": "DEAL_LOST",
+  };
+  return codes[label] ?? "NEEDS_SURVEY";
 }
 
 function safeTimestamp(value: string): number {
@@ -227,6 +222,36 @@ export function projectStatusPresentation(
     return { label: "Survey in Progress", tone: "survey" };
   }
   return { label: "Needs Survey", tone: "survey" };
+}
+
+// The workspace computes its live Survey projection from the same facts that
+// projects_page uses for survey_status. Keep the header and list on one label
+// map even when the persisted lifecycle milestone lags current evidence.
+export function projectStatusFromEvidence(input: Readonly<{
+  milestone: string;
+  signCount: number;
+  readySignCount: number;
+  activePhotoCount: number;
+  checkedCount: number;
+  checklistCount: number;
+  hasCurrentMockup: boolean;
+  dealOutcome?: ProjectListItem["dealOutcome"];
+}>): ProjectStatusPresentation {
+  const surveyStatus: NonNullable<ProjectListItem["surveyStatus"]> =
+    input.signCount > 0 &&
+    input.checklistCount > 0 &&
+    input.readySignCount === input.signCount &&
+    input.checkedCount === input.checklistCount
+      ? "SURVEY_COMPLETE"
+      : input.activePhotoCount > 0 || input.checkedCount > 0
+        ? "SURVEY_IN_PROGRESS"
+        : "NEEDS_SURVEY";
+  return projectStatusPresentation(
+    input.milestone,
+    input.dealOutcome,
+    surveyStatus,
+    input.hasCurrentMockup,
+  );
 }
 
 function isUnpublishedDownstreamMilestone(milestone: string): boolean {

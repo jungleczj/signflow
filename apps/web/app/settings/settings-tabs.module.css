@@ -45,19 +45,3 @@
   outline: 2px solid var(--text-primary);
   outline-offset: -2px;
 }
-
-@media (max-width: 950px) {
-  .tabs {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-  .tabs a {
-    flex: 1 0 calc(25% - 3px);
-  }
-}
-
-@media (max-width: 480px) {
-  .tabs a {
-    flex-basis: calc(50% - 3px);
-  }
-}

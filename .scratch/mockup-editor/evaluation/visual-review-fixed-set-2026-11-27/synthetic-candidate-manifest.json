@@ -1,0 +1,15 @@
+{
+  "sourceFixtureStatus": "SYNTHETIC_SPIKE_ONLY",
+  "qualifiesAsProductionEvaluation": false,
+  "provenance": "The day source is the August 2026 synthetic storefront spike. This manifest's derived PNGs are deterministic diagnostic illustrations from build-synthetic-pairs.mjs, not provider outputs or field captures.",
+  "spec": {
+    "signType": "Channel Letters",
+    "lighting": "Halo",
+    "mounting": "Flush Mount",
+    "face": { "enabled": true, "color": { "source": "CUSTOM", "srgb": "#FFFFFF" } },
+    "return": { "enabled": true, "color": { "source": "CUSTOM", "srgb": "#35313D" } },
+    "led": { "enabled": true, "color": { "source": "CUSTOM", "srgb": "#E56DFF" } },
+    "backer": { "enabled": false }
+  },
+  "placement": { "centerX": 0.5, "centerY": 0.3, "widthRatio": 0.36, "rotationDegrees": 0 }
+}

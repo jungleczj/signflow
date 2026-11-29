@@ -147,6 +147,9 @@ const NIGHT_WALL_MOUNTING_RULES: Readonly<
     "For Backer Mount, keep the selected backer seated against and aligned to the wall plane, then attach the sign to that backer; neither component may float independently.",
 };
 
+const VISUAL_REVIEW_SELF_CHECK =
+  "FINAL IMAGE SELF-CHECK, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails. sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Correct any visible failure in the image before returning it. In a separate text part return compact JSON {\"confidence\":0..1,\"checks\":{artworkIdentity,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance}} with each check PASS, FAIL or UNCERTAIN. Score honestly; this self-check is advisory and must never appear inside the image.";
+
 function oneLine(value: string, field: string, maxLength = 240): string {
   const normalized = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
   if (!normalized || normalized.length > maxLength)
@@ -219,6 +222,8 @@ function buildCompositionPrompt(
     })),
   ];
   const nightModes = new Set<MockupPromptSpec["lighting"]>();
+  const illuminatedElementIds: string[] = [];
+  const noBackerElementIds: string[] = [];
   for (const element of elements) {
     const { spec, bounds, placement } = element;
     const enabledLight =
@@ -228,7 +233,21 @@ function buildCompositionPrompt(
       : renderMode === "DAY"
         ? `${spec.lighting}; LED OFF in DAY; no emission, halo or spill; NIGHT LED=${colorDescription(spec.led.color)}`
         : `${spec.lighting}; LED=${colorDescription(spec.led.color)}; local emission strongest at source, fading continuously through near/middle/far wall zones`;
-    if (enabledLight && renderMode === "NIGHT") nightModes.add(spec.lighting);
+    if (renderMode === "NIGHT") {
+      if (enabledLight) {
+        nightModes.add(spec.lighting);
+        illuminatedElementIds.push(element.id);
+      }
+    }
+    if (
+      !spec.backer.enabled &&
+      [
+        "Channel Letters",
+        "Channel Shape (Beta)",
+        "Dimensional Letters",
+      ].includes(spec.signType)
+    )
+      noBackerElementIds.push(element.id);
     lines.push(
       `ELEMENT kind=${element.kind} id=${element.id} index=${element.index}; bounds=(${bounds.x},${bounds.y},${bounds.width},${bounds.height}); photoPlacement=(${placement.centerX},${placement.centerY},${placement.widthRatio},${placement.heightRatio ?? "derive-from-frozen-contours"},${placement.rotationDegrees}deg).`,
       `SPEC ${element.id}: ${spec.signType}; material=${spec.material}; mounting=${spec.mounting}; face=${spec.face.enabled ? colorDescription(spec.face.color) : "disabled"}; return=${spec.return.enabled ? colorDescription(spec.return.color) : "disabled"}; trim=${spec.trim?.enabled ? colorDescription(spec.trim.color) : "disabled"}; backer=${spec.backer.enabled ? `enabled, color=${colorDescription(spec.backer.color)}` : "disabled"}; lighting=${illumination}.`,
@@ -241,9 +260,21 @@ function buildCompositionPrompt(
       `LIGHTING CONSTRUCTION ${mode}: ${LIGHTING_RULES[mode as keyof typeof LIGHTING_RULES]}`,
     );
   }
+  if (renderMode === "NIGHT") {
+    if (illuminatedElementIds.length) {
+      lines.push(
+        `COMPLETE ARTWORK LIGHTING: For illuminated elements ${illuminatedElementIds.join(", ")}, build the selected light effect around every visible glyph and logo part in that element, including all small lower text and taglines; do not light only the large headline. Use that element's own SPEC lighting mode and LED color for every glyph: Halo keeps front faces opaque and unlit while each glyph, including each small tagline character, casts its own soft rear glow onto the wall; Front-lit lights each face; Combination does both. Never replace a row of small characters with one glowing bar or shared backer. Other elements keep their own selected lighting, including OFF. Preserve every glyph's original size and position.`,
+      );
+    }
+  }
+  if (noBackerElementIds.length) {
+    lines.push(
+      `NO-BACKER WALL — DAY AND NIGHT: Elements ${noBackerElementIds.join(", ")} have no backer. Construct only their individual letters or logo shapes and selected mounting hardware directly on the existing wall. The transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Show the CLEAN_PLATE wall texture between and around every glyph at the requested scene exposure. Do not invent a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view. Only the physical glyphs, narrow contact shadows and selected local NIGHT lighting may cover the wall.`,
+    );
+  }
   lines.push(
     "PERSPECTIVE AND INSTALLATION: Read CLEAN_PLATE facade lines, joints and opening edges for the local wall plane, outward normal, camera perspective and vanishing directions. Photo placement fixes position, scale and in-plane roll; do not treat 2D rotation as wall perspective or invent measured dimensions. Project each intact element onto its receiving surface with the correct foreshortening and converging baselines. For near-frontal walls keep subtle depth without inventing a dramatic angle. Dimensional faces project forward along the wall normal; their returns connect to the mounted rear, with plausible extrusion depth, directional contact shadows and real mounting contacts. Flush Mount uses direct contact or only minimal physically necessary halo standoffs; Raceway Mount seats its raceway on the wall; Backer Mount seats its selected panel on the wall. No floating gap, shifted face duplicate, screen-space return outline, unselected support or flat decal substitute for dimensional construction. Flat types stay flat. Freestanding and vehicle/window elements follow their actual receiving surface.",
-    "2D/DAY/NIGHT REGISTRATION: Every element's front-face silhouette, bounds, center, width, height, baseline, orientation and per-glyph coordinates must stay pixel-registered to the frozen ARTWORK, photo placement and PLACEMENT_REFERENCE, and identically registered between DAY and NIGHT. Keep the same element inventory, geometry, material assignments and colors. Paired DAY CURRENT_RENDER locks the installed sign geometry for NIGHT; do not redraw, move, resize, rotate or recolor any element. The neutral placement guide is only a coordinate guide: remove every guide mark, and reconstruct physically installed objects rather than copying flat guide color.",
+    "2D/DAY/NIGHT REGISTRATION: PLACEMENT_REFERENCE is a flat 2D guide for location and approximate occupied area, not a perspective-correct sign face. Keep every element's identity, inventory, spacing and ARTWORK topology, then project each intact element through its own receiving wall plane and vanishing directions. Do not copy its unprojected pixel silhouette onto an oblique wall. The projected front-face silhouette, baseline, foreshortening, depth and mounting contacts must match the local facade perspective. DAY and NIGHT sign faces must match each other at the same projected silhouette and per-glyph coordinates. Keep material assignments and colors. Paired DAY CURRENT_RENDER locks the installed sign geometry for NIGHT; do not redraw, move, resize, rotate or recolor any element between views. Remove every neutral placement guide mark and reconstruct physically installed objects rather than copying flat guide color.",
     renderMode === "DAY"
       ? "DAY VIEW: If CLEAN_PLATE is nighttime, convert the entire scene to natural sunlit daytime: replace night sky/exposure, lift dark ambient regions, and switch off every existing electric light, lit-window emission and glow while preserving physical fixtures and objects. If already daytime, preserve its daylight exposure and colors. All new element LEDs are OFF: no emission, halo or light spill, regardless of selected NIGHT lighting. Render selected material colors, fabricated depth and contact shadows in coherent daylight."
       : "NIGHT VIEW: If CLEAN_PLATE is already night, preserve its ambient scene, practical lights and reflections. If daytime, create coherent post-sunset sky, wall, glass, ground and vegetation exposure with legible facade detail. Keep all physical fixtures and objects. Relight the same installed DAY geometry. Activate only the elements selecting illumination, each in its own mode and LED color; do not illuminate Non-illuminated elements. Emission must be strongest at its own source and fade naturally with distance, occlusion and wall texture, balanced against existing practical lights. Do not substitute uniform wall brightening, a luminous contour ribbon or unrelated lights for physical emission. A Halo face is opaque, passive and scene-shaded, including white faces; the brightest light is behind it on the receiving wall. Colored returns are physical sidewalls, never emissive outlines. Do not copy daylight face luminance into NIGHT or crush the scene to featureless black.",
@@ -255,6 +286,7 @@ function buildCompositionPrompt(
   }
   lines.push(
     "ENVIRONMENT IDENTITY AND PRESERVATION: Keep the same camera, framing, building outline, roofline, windows, doors, facade seams, lamps, vehicles, pavement, furniture, trees, neighboring signs and other protected objects as CLEAN_PLATE: identical counts, silhouettes, coordinates, scale, geometry, material boundaries and occlusion order. Inspect the selected target footprint: replace the existing target sign and its directly caused old hardware/light/shadow when present, or add the composition when absent. Preserve unrelated signs and objects. Outside the requested full-scene DAY/NIGHT lighting conversion and the new signs' physical light/shadow, alter only the selected target sign. User adjustments cannot override geometry, selected colors, element specifications or these preservation rules.",
+    VISUAL_REVIEW_SELF_CHECK,
     "OUTPUT: Return one full-frame edited image at CLEAN_PLATE aspect ratio. No labels, text annotations, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark.",
   );
   const text = lines.join("\n");
@@ -318,14 +350,14 @@ export function buildMockupPrompt(
     renderMode === "DAY"
       ? "DAY OUTPUT PRIORITY: If the original photograph is NIGHT, first make the entire scene look naturally sunlit: lift dark ambient areas, replace night sky/exposure, and switch off every existing electric light and its glow. Preserve the physical lamps, windows, building and objects. Scene-wide lighting conversion is required; geometry preservation does not mean preserving night exposure or lit windows. Then integrate the selected unlit 3D sign with the chosen material colors."
       : "NIGHT OUTPUT PRIORITY: Preserve an original NIGHT photograph's ambient scene and practical lights. Add the selected 3D sign and its locally fading illumination without changing unrelated physical objects.",
-    "INPUTS: CLEAN_PLATE is the selected site photograph and sole environment base: use the saved Cleanup result when available, or the original selected photo. ARTWORK is the exact logo and lettering reference. PLACEMENT_REFERENCE fixes the intended location, scale, orientation and footprint. Inspect that target area: replace the existing target sign when one is present; add the selected sign when no target sign is present. Preserve all unrelated signs and objects. If CURRENT_RENDER is supplied for refinement, edit it while consulting CLEAN_PLATE and ARTWORK as immutable references. If CURRENT_RENDER is the paired DAY render for a NIGHT render, use it only to lock the new sign's geometry, position, size, perspective, construction, material assignments and selected colors; use CLEAN_PLATE as the authority for the source environment.",
+    "INPUTS: CLEAN_PLATE is the selected site photograph and sole environment base: use the saved Cleanup result when available, or the original selected photo. ARTWORK is the exact logo and lettering reference. PLACEMENT_REFERENCE fixes the intended location and approximate scale, orientation and footprint before wall-plane projection. Inspect that target area: replace the existing target sign when one is present; add the selected sign when no target sign is present. Preserve all unrelated signs and objects. If CURRENT_RENDER is supplied for refinement, edit it while consulting CLEAN_PLATE and ARTWORK as immutable references. If CURRENT_RENDER is the paired DAY render for a NIGHT render, use it only to lock the new sign's geometry, position, size, perspective, construction, material assignments and selected colors; use CLEAN_PLATE as the authority for the source environment.",
     "SOURCE SCENE — AUTO: Use SOURCE_SCENE_LABEL when supplied; it is the image model's saved DAY or NIGHT classification of the original uploaded photograph. Do not reclassify the cleaned plate; do not ask the user to choose a source mode. If no saved label is supplied, classify CLEAN_PLATE visually from the photographed sky, ambient exposure and existing practical lights. Keep every building, fixture, window, vehicle, tree and other non-target object in place. A sign already in the selected placement is the replacement target, not an unrelated object.",
     "SPECIFICATION:",
     `- Sign type: ${spec.signType}. ${signRule}`,
     `- Fabrication: ${oneLine(spec.fabrication, "FABRICATION")}. Material: ${spec.material}. Mounting: ${spec.mounting}.`,
     `- Material behavior: ${MATERIAL_RULES[spec.material]}`,
     `- Installation: ${MOUNTING_RULES[spec.mounting]}`,
-    `- Placement center: (${placement.centerX}, ${placement.centerY}) normalized. Width: ${placement.widthRatio} of image width.${placement.heightRatio === undefined ? " Preserve the exact uploaded artwork aspect ratio; derive height from ARTWORK." : ` Height: ${placement.heightRatio} of image height.`} Rotation: ${placement.rotationDegrees} degrees. Follow PLACEMENT_REFERENCE exactly; do not guess physical dimensions.`,
+    `- Placement center: (${placement.centerX}, ${placement.centerY}) normalized. Width: ${placement.widthRatio} of image width.${placement.heightRatio === undefined ? " Preserve the exact uploaded artwork proportions before wall projection; derive approximate height from ARTWORK." : ` Height: ${placement.heightRatio} of image height.`} Rotation: ${placement.rotationDegrees} degrees. Follow PLACEMENT_REFERENCE for location and approximate footprint; derive wall perspective from CLEAN_PLATE and do not guess physical dimensions.`,
     `- Face: ${spec.face.enabled ? colorDescription(spec.face.color) : "disabled; do not add a separately fabricated face"}.`,
   ];
 
@@ -347,7 +379,7 @@ export function buildMockupPrompt(
 
   if (WALL_MOUNTED_DIMENSIONAL_TYPES.has(spec.signType)) {
     lines.push(
-      "PLACEMENT GUIDE: The neutral contour in PLACEMENT_REFERENCE is only a coordinate guide, not an installed sign, emitting edge, decal or material sample. Reconstruct a physically mounted dimensional object inside that same footprint from ARTWORK and SPECIFICATION; remove every guide mark from the final photograph. Do not copy a flat, uniformly filled face from any reference image. Preserve the rear wall contact, visible return and natural surface shading.",
+      "PLACEMENT GUIDE: The neutral contour in PLACEMENT_REFERENCE is only a coordinate guide for the approximate footprint, not an installed sign, perspective-correct face, emitting edge, decal or material sample. Reconstruct a physically mounted dimensional object in the same intended wall region from ARTWORK and SPECIFICATION, allowing the local wall perspective to foreshorten its projected face; remove every guide mark from the final photograph. Do not copy a flat, uniformly filled face from any reference image. Preserve the rear wall contact, visible return and natural surface shading.",
     );
   }
   lines.push(
@@ -407,11 +439,22 @@ export function buildMockupPrompt(
   if (illuminated && renderMode === "NIGHT") {
     lines.push(
       `LIGHTING CONSTRUCTION: ${LIGHTING_RULES[spec.lighting as keyof typeof LIGHTING_RULES]}`,
+      `COMPLETE ARTWORK LIGHTING: Every visible glyph and logo part in ARTWORK, including all small lower text and taglines, is part of this sign and receives the selected ${spec.lighting} mode using ${colorDescription(spec.led.color)} LED light; do not light only the large headline. In Halo mode every front face stays opaque and unlit while each glyph, including each small tagline character, casts its own soft rear glow onto the wall. In Front-lit mode each face lights; Combination does both. Never turn a row of small characters into one glowing bar or shared backer. Preserve the original size and position of each glyph.`,
+    );
+  }
+  if (
+    !spec.backer.enabled &&
+    ["Channel Letters", "Channel Shape (Beta)", "Dimensional Letters"].includes(
+      spec.signType,
+    )
+  ) {
+    lines.push(
+      "NO-BACKER WALL — DAY AND NIGHT: Construct only the individual letters or logo shapes and selected mounting hardware directly on the existing wall. Transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Preserve the CLEAN_PLATE wall texture between and around every glyph at the requested scene exposure. Do not add a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view; only physically local NIGHT light spill and narrow contact shadows may affect the wall.",
     );
   }
 
   lines.push(
-    "2D/DAY/NIGHT REGISTRATION — HARD REQUIREMENT: Treat the placed 2D artwork defined by PLACEMENT_REFERENCE as the canonical image-space anchor. The 3D DAY and NIGHT sign faces must be pixel-registered to the 2D placement and to each other. The front-face artwork silhouette must exactly match the 2D placement: identical image-space center, silhouette coordinates, outer bounds, width, height, scale, baseline, orientation and per-glyph positions. Use the exact normalized PLACEMENT center, width and rotation and the same local receiving-plane perspective for both 3D views. Keep dimensional returns, mounting depth and light spill physically plausible without shifting or scaling the front-face artwork. Do not translate, resize, rotate or reshape the sign between views; do not change letter spacing or glyph geometry. Only environment lighting, exposure and the selected light emission may change. NIGHT must preserve the DAY sign's exact projected placement and size. If a paired DAY render is supplied, use its sign-face silhouette and placement as the fixed reference while matching the 2D artwork; do not infer a new placement from the darker NIGHT scene.",
+    "2D/DAY/NIGHT REGISTRATION — HARD REQUIREMENT: PLACEMENT_REFERENCE is a flat 2D guide for location and approximate occupied area, not a perspective-correct sign face. Its normalized PLACEMENT center, width and in-plane rotation anchor the intended wall region; do not use that rotation as wall perspective. Do not copy its unprojected pixel silhouette onto an oblique wall. Project the intact ARTWORK through the same local wall-plane perspective in both 3D views, preserving glyph identity, spacing and topology while allowing the visible foreshortening and converging baseline required by the photographed facade. Keep the installed sign inside its selected wall region and the requested approximate footprint; do not enlarge or move it to a different surface. DAY and NIGHT sign faces must match each other at the same projected silhouette, image-space center, bounds, baseline, orientation and per-glyph positions. Keep dimensional returns, mounting depth and light spill physically plausible along the wall normal. Do not translate, resize, rotate or reshape the sign between views; do not change letter spacing or glyph geometry except for the shared wall-plane projection. Only environment lighting, exposure and the selected light emission may change. NIGHT must preserve the DAY sign's exact projected placement and size. If a paired DAY render is supplied, use its wall-projected sign-face silhouette and placement as the fixed reference; do not infer a new placement from the darker NIGHT scene.",
   );
 
   if (renderMode === "DAY") {
@@ -447,6 +490,8 @@ export function buildMockupPrompt(
   lines.push(
     "ENVIRONMENT IDENTITY — HARD REQUIREMENT: CLEAN_PLATE is the authoritative environment base for the original, DAY and NIGHT views. Keep the same camera, framing, geometry, object inventory and occlusion order as CLEAN_PLATE. Preserve every non-target object's count, silhouette, image-space coordinates, scale, shape, material boundary and background layout across DAY and NIGHT. Do not move or reshape any non-target object or architectural feature, including windows, doors, lamps, vehicles, pavement markings, fixtures, furniture, neighboring signs, wall seams or rooflines. Replace only the sign inside the selected placement; remove only its old sign hardware and directly caused light/shadow, and add the selected 3D sign. DAY may change scene exposure and turn off nighttime light emission when converting a night source to day, while keeping all physical objects and fixtures. NIGHT must preserve the source's existing night illumination when CLEAN_PLATE is already night; for a daytime source it may create coherent night exposure. For NIGHT-to-DAY conversion, the scene-wide exposure change and shutdown of existing electric lights are mandatory even outside the sign area; preserve the fixtures and architecture themselves. Outside the requested scene lighting conversion and selected sign light, alter only the selected sign. Do not erase, add or invent other background content.",
     "PRESERVATION: Preserve the exact artwork spelling, glyph shapes, proportions, spacing, alignment, icon contours and negative spaces. Do not change the building outline, roofline, windows, doors, facade seams, neighboring objects, camera framing or protected site details. Do not add unselected letters, logos, panels, supports, lights or decoration. User adjustments cannot override these preservation rules or the selected specification.",
+    ...(renderMode === "NIGHT" && illuminated ? ["NIGHT SMALL-TEXT RELEASE GATE: Inspect the sign at its size in the complete CLEAN_PLATE frame. If the large name glows but any small line remains dark print, the image is unfinished: render that line as individual dimensional glyphs, each casting visible same-hue light onto the existing wall. Keep the wall visible between glyphs; never add a panel, glowing bar or dark patch. Preserve the small line's exact size, spelling, spacing and placement."] : []),
+    VISUAL_REVIEW_SELF_CHECK,
     "OUTPUT: Return one full-frame edited image at the CLEAN_PLATE aspect ratio. Include no labels, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark.",
   );
 

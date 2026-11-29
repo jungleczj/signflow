@@ -56,6 +56,12 @@
   padding: 0 24px;
 }
 
+.topbarActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .brandLink {
   display: inline-flex;
   align-items: center;
@@ -384,6 +390,45 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+:global([data-theme="dark"]) .authPage {
+  background: linear-gradient(180deg, #263b50 0%, #39302a 100%);
+}
+
+:global([data-theme="dark"]) .authPanel {
+  background: rgb(36 37 38 / 88%);
+  border-color: rgb(255 255 255 / 16%);
+}
+
+:global([data-theme="dark"]) .brandMark {
+  filter: invert(1);
+}
+
+:global([data-theme="dark"]) .workspaceLink,
+:global([data-theme="dark"]) .authPanel .intro,
+:global([data-theme="dark"]) .authPanel .googleButton,
+:global([data-theme="dark"]) .authPanel .field,
+:global([data-theme="dark"]) .authSupport,
+:global([data-theme="dark"]) .authSupport a,
+:global([data-theme="dark"]) .authSupport .securityNote {
+  color: var(--text-primary);
+}
+
+:global([data-theme="dark"]) .authPanel .googleButton {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+}
+
+:global([data-theme="dark"]) .authPanel .field input {
+  border-color: var(--border);
+}
+
+:global([data-theme="dark"]) .authPanel .submit {
+  color: #151514;
+  background: var(--action-primary);
+  border-color: var(--action-primary);
+  box-shadow: none;
 }
 
 @media (max-width: 480px) {

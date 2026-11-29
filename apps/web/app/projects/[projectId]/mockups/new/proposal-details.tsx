@@ -111,6 +111,35 @@ export function deriveReferencedDimensions(
   return { widthInches, heightInches };
 }
 
+type ProposalElement = NonNullable<ProposalDetailsProps["elements"]>[number];
+
+function elementArtworkUrl(
+  element: ProposalElement,
+  inheritedUrl: string | null | undefined,
+) {
+  return element.artworkUrl === undefined
+    ? !element.artworkCrop && element.textLabel
+      ? null
+      : inheritedUrl
+    : element.artworkUrl;
+}
+
+export function referencedElementDimensions(
+  element: ProposalElement,
+  inheritedUrl: string | null | undefined,
+  decoded: { source: string; ratio: number } | undefined,
+  hasReferenceScale: boolean,
+) {
+  const source = elementArtworkUrl(element, inheritedUrl);
+  return deriveReferencedDimensions(
+    element.widthInches,
+    element.heightInches,
+    hasReferenceScale && source && decoded?.source === source
+      ? decoded.ratio
+      : null,
+  );
+}
+
 export function ProposalDetails(props: ProposalDetailsProps) {
   return (
     <ProposalDetailsContent
@@ -153,13 +182,11 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     const decoded = decodedRatios[element.id];
     return {
       ...element,
-      ...deriveReferencedDimensions(
-        element.widthInches,
-        element.heightInches,
-        input.hasReferenceScale === true &&
-          decoded?.source === element.artworkUrl
-          ? decoded.ratio
-          : null,
+      ...referencedElementDimensions(
+        element,
+        input.artworkUrl,
+        decoded,
+        input.hasReferenceScale === true,
       ),
     };
   });
@@ -227,20 +254,13 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     ["Mounting", props.mounting],
   ];
   const multiple = (props.elements?.length ?? 0) > 1;
-  const frontProps = (
-    element: NonNullable<ProposalDetailsProps["elements"]>[number],
-  ) => ({
+  const frontProps = (element: ProposalElement) => ({
     ...props,
     signName: element.label,
     signType: element.signType || props.signType,
     widthInches: element.widthInches,
     heightInches: element.heightInches,
-    artworkUrl:
-      element.artworkUrl === undefined
-        ? !element.artworkCrop && element.textLabel
-          ? null
-          : props.artworkUrl
-        : element.artworkUrl,
+    artworkUrl: elementArtworkUrl(element, props.artworkUrl),
     artworkFallbackUrl:
       element.artworkFallbackUrl === undefined
         ? props.artworkFallbackUrl
@@ -249,14 +269,15 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     textLabel: element.textLabel ?? null,
     artworkCrop: element.artworkCrop,
     onArtworkAspectRatio: (ratio: number) => {
-      if (!element.artworkUrl) return;
+      const source = elementArtworkUrl(element, props.artworkUrl);
+      if (!source) return;
       setDecodedRatios((current) => {
         const previous = current[element.id];
-        if (previous?.source === element.artworkUrl && previous.ratio === ratio)
+        if (previous?.source === source && previous.ratio === ratio)
           return current;
         return {
           ...current,
-          [element.id]: { source: element.artworkUrl!, ratio },
+          [element.id]: { source, ratio },
         };
       });
     },

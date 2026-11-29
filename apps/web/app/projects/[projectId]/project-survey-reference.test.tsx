@@ -41,6 +41,7 @@ it("shows Ready for a current core Height measurement despite downstream calibra
   const html = renderToStaticMarkup(
     React.createElement(ProjectSurveyReference, {
       projectName: "Main storefront",
+      projectStatusLabel: "Proposal Ready",
       projectId: "41",
       address: "100 Main St",
       signs: [
@@ -106,6 +107,7 @@ it("shows Ready for a current core Height measurement despite downstream calibra
   );
 
   expect(html).toContain(">Ready</span>");
+  expect(html).toContain("Project status: Proposal Ready");
   expect(html).toContain("1<small>/1</small>");
   expect(html).not.toContain("Calibration review required");
 });

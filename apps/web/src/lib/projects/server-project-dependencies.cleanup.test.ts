@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { createSignedUrl, storageFrom } = vi.hoisted(() => ({
+const { createSignedUrl, download, storageFrom } = vi.hoisted(() => ({
   createSignedUrl: vi.fn(),
+  download: vi.fn(),
   storageFrom: vi.fn(),
 }));
 
@@ -13,7 +15,7 @@ vi.mock("../supabase/server", () => ({
     from: vi.fn(),
     rpc: vi.fn(),
     storage: {
-      from: storageFrom.mockImplementation(() => ({ createSignedUrl })),
+      from: storageFrom.mockImplementation(() => ({ createSignedUrl, download })),
     },
   })),
 }));
@@ -24,6 +26,7 @@ vi.mock("../supabase/server-secret", () => ({
 import {
   createCleanupSessionServerDependencies,
   createMockupServerDependencies,
+  createProjectAssetReadServerDependencies,
 } from "./server-project-dependencies";
 
 describe("Cleanup session credential capability", () => {
@@ -77,6 +80,53 @@ describe("Cleanup session credential capability", () => {
       600,
       { transform: { width: 1600, quality: 82 } },
     );
+  });
+
+  it("reads an authorized image directly when signed URL creation fails", async () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    const assetHash = createHash("sha256").update(bytes).digest("hex");
+    createSignedUrl.mockReset();
+    download.mockReset();
+    createSignedUrl.mockResolvedValueOnce({
+      data: null,
+      error: new Error("SIGNING_UNAVAILABLE"),
+    });
+    download.mockResolvedValueOnce({
+      data: new Blob([bytes], { type: "image/png" }),
+      error: null,
+    });
+    const dependencies = await createProjectAssetReadServerDependencies();
+
+    const image = await dependencies.downloadAsset?.({
+      organizationId: "7",
+      assetHash,
+    });
+
+    expect(image).toBeInstanceOf(Blob);
+    expect(new Uint8Array(await image!.arrayBuffer())).toEqual(bytes);
+    expect(download).toHaveBeenCalledWith(`7/project-assets/${assetHash}`);
+  });
+
+  it("rejects direct Storage fallback if its bytes do not match the asset hash", async () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    createSignedUrl.mockReset();
+    download.mockReset();
+    createSignedUrl.mockResolvedValueOnce({
+      data: null,
+      error: new Error("SIGNING_UNAVAILABLE"),
+    });
+    download.mockResolvedValueOnce({
+      data: new Blob([bytes], { type: "image/png" }),
+      error: null,
+    });
+    const dependencies = await createProjectAssetReadServerDependencies();
+
+    await expect(
+      dependencies.downloadAsset?.({
+        organizationId: "7",
+        assetHash: "a".repeat(64),
+      }),
+    ).rejects.toThrow("PROJECT_ASSET_HASH_INVALID");
   });
 
   it("fails closed without the Gemini credential", async () => {

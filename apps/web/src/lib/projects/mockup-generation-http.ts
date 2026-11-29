@@ -39,6 +39,12 @@ export type MockupGenerationStatus = Readonly<{
   status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "MANUAL_REVIEW";
   dayUrl: string | null;
   nightUrl: string | null;
+  /** Read-only candidate while the job runs; never the published result. */
+  preview?: Readonly<{
+    candidateId: string;
+    dayUrl: string;
+    nightUrl: string | null;
+  }> | null;
   placement?: MockupPromptPlacement | null;
   spec?: MockupPromptSpec;
   nightView?: boolean;
@@ -46,6 +52,8 @@ export type MockupGenerationStatus = Readonly<{
   cardTextLines?: readonly MockupTextLineInput[];
   cardTextGeometry?: readonly MockupCardTextGeometry[];
   cardTextArtworkVersionIds?: readonly string[];
+  renderedArtworkVersionIds?: readonly string[];
+  renderedTextLineIds?: readonly string[];
   errorCode: string | null;
 }>;
 
@@ -403,7 +411,10 @@ export async function handleMockupGenerationStart(
       status: "ok",
       startedAt: stageStartedAt,
     });
-    if (!started.replayed || started.scheduleRequired)
+    if (
+      started.status === "QUEUED" &&
+      (!started.replayed || started.scheduleRequired)
+    )
       d.scheduleJob(started.id, traceId);
     else
       logMockupGenerationStage({

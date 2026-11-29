@@ -19,8 +19,13 @@ const QUALITY_FAILURES = new Set([
   "MOCKUP_NIGHT_SCENE_UNCHANGED",
   "MOCKUP_NIGHT_SIGN_NOT_LIT",
   "MOCKUP_NIGHT_LIGHT_NOT_LOCALIZED",
+  "MOCKUP_NIGHT_BACKER_INVENTED",
   "MOCKUP_SIGN_FACE_COLOR_MISMATCH",
 ]);
+
+export function isMockupQualityFailure(error: unknown): error is Error {
+  return error instanceof Error && QUALITY_FAILURES.has(error.message);
+}
 
 function nonnegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -75,8 +80,7 @@ export function createMockupQualityRetry(input: Input) {
         return await action();
       } catch (error) {
         if (
-          !(error instanceof Error) ||
-          !QUALITY_FAILURES.has(error.message) ||
+          !isMockupQualityFailure(error) ||
           !permitted(mode, reserveRequests)
         )
           throw error;

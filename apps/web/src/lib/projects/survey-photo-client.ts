@@ -3,6 +3,7 @@ import type {
   SurveyPhotoDetail,
   SurveyPhotoMeasurementInput,
 } from "../../../app/projects/[projectId]/survey-photo-dialog";
+import { publishProjectArtifactChange } from "./project-artifacts-events";
 
 export type SurveyPhotoDetailRecord = Readonly<{
   stateVersion: number;
@@ -195,6 +196,7 @@ async function request(
       `${code}${typeof payload?.traceId === "string" ? ` · Trace ${payload.traceId}` : ""}`,
     );
   }
+  if (method !== "GET") publishProjectArtifactChange(projectId);
   return payload;
 }
 

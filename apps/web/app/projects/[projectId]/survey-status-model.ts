@@ -1,14 +1,23 @@
 import type { CheckResponse } from "@signflow/workflow-core";
-import type { MockupMeasurement, MockupSign } from "../../../src/lib/projects/mockup-read-model";
+import type {
+  MockupMeasurement,
+  MockupSign,
+} from "../../../src/lib/projects/mockup-read-model";
 
 export type SurveySignStatus = "Needs photo" | "Needs calibration" | "Ready";
 
-export function currentCoreMeasurementForPhoto(
+export type CurrentCoreMeasurements = Readonly<{
+  width: MockupMeasurement | null;
+  height: MockupMeasurement | null;
+}>;
+
+export function currentCoreMeasurementsForPhoto(
   sign: MockupSign | undefined,
   photoId: string,
-): MockupMeasurement | null {
-  if (!sign?.photos.some((photo) => photo.id === photoId)) return null;
-  return sign.measurements.find(
+): CurrentCoreMeasurements {
+  if (!sign?.photos.some((photo) => photo.id === photoId))
+    return { width: null, height: null };
+  const valid = sign.measurements.filter(
     (measurement) =>
       measurement.photoVersionId === photoId &&
       (measurement.dimensionKind === "WIDTH" ||
@@ -20,7 +29,23 @@ export function currentCoreMeasurementForPhoto(
       measurement.realLengthInches > 0 &&
       Number.isFinite(measurement.pixelsPerInch) &&
       measurement.pixelsPerInch > 0,
-  ) ?? null;
+  );
+  return {
+    width:
+      valid.find((measurement) => measurement.dimensionKind === "WIDTH") ??
+      null,
+    height:
+      valid.find((measurement) => measurement.dimensionKind === "HEIGHT") ??
+      null,
+  };
+}
+
+export function currentCoreMeasurementForPhoto(
+  sign: MockupSign | undefined,
+  photoId: string,
+): MockupMeasurement | null {
+  const measurements = currentCoreMeasurementsForPhoto(sign, photoId);
+  return measurements.width ?? measurements.height;
 }
 
 export function isSurveyPhotoReady(

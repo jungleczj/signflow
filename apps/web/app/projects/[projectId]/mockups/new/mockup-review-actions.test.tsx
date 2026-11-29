@@ -12,7 +12,7 @@ it.each([
   "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED",
   "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED",
   "MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED",
-])("removes the requested review copy and controls for %s", (errorCode) => {
+])("shows a safe quality-check status without candidate controls for %s", (errorCode) => {
   const html = renderToStaticMarkup(
     <MockupGenerateActions
       onGenerate={() => {}}
@@ -32,7 +32,9 @@ it.each([
   expect(html).not.toContain("Review DAY candidate");
   expect(html).not.toContain("Review NIGHT candidate");
   expect(html).not.toContain("Save reviewed mockup");
-  expect(html).not.toMatch(/needs review|review is required|pending/i);
+  expect(html).toContain('role="alert"');
+  expect(html).toContain("stopped for a quality check");
+  expect(html).toContain("No new image was saved");
   expect(html).toContain("Update Mockup");
 });
 
@@ -50,6 +52,27 @@ it("keeps unrelated failures visible", () => {
   );
   expect(html).toContain('role="alert"');
   expect(html).toContain("Connection lost. Try again.");
+});
+
+it("includes a reference ID for a stopped generation without displaying candidates", () => {
+  const html = renderToStaticMarkup(
+    <MockupGenerateActions
+      onGenerate={() => {}}
+      busy={false}
+      hasSavedMockup={true}
+      error={mockupGenerationFailureMessage(
+        "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED",
+        "trace-sign5",
+        "MANUAL_REVIEW",
+      )}
+      canRestoreArchived={false}
+      restoreBusy={false}
+      onRestore={() => {}}
+    />,
+  );
+  expect(html).toContain("Reference ID: trace-sign5");
+  expect(html).not.toContain("candidate/day");
+  expect(html).not.toContain("candidate/night");
 });
 
 it.each([

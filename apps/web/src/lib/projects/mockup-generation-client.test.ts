@@ -44,6 +44,89 @@ const command = {
 };
 
 describe("mockup generation browser client", () => {
+  it("keeps only validated published element identities for additive edits", async () => {
+    const fetcher = async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "SUCCEEDED",
+          cleanupVersionId: "42",
+          dayUrl: "https://example.test/day.png",
+          nightUrl: null,
+          errorCode: null,
+          renderedArtworkVersionIds: ["41", "42"],
+          renderedTextLineIds: ["headline"],
+        },
+      });
+    const { job } = await loadMockupGenerationJob("11", "83", { fetcher });
+    expect(job.renderedArtworkVersionIds).toEqual(["41", "42"]);
+    expect(job.renderedTextLineIds).toEqual(["headline"]);
+
+    const malformed = async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "SUCCEEDED",
+          cleanupVersionId: "42",
+          dayUrl: "https://example.test/day.png",
+          nightUrl: null,
+          errorCode: null,
+          renderedArtworkVersionIds: ["../private"],
+          renderedTextLineIds: ["headline", "headline"],
+        },
+      });
+    const invalid = await loadMockupGenerationJob("11", "83", {
+      fetcher: malformed,
+    });
+    expect(invalid.job.renderedArtworkVersionIds).toBeUndefined();
+    expect(invalid.job.renderedTextLineIds).toBeUndefined();
+  });
+
+  it("reads an unsaved running preview without treating it as the published image", async () => {
+    const fetcher = async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "RUNNING",
+          cleanupVersionId: "42",
+          dayUrl: null,
+          nightUrl: null,
+          preview: {
+            candidateId: "candidate-1",
+            dayUrl: "https://example.test/temporary-day.png",
+            nightUrl: "https://example.test/temporary-night.png",
+          },
+          errorCode: null,
+        },
+      });
+    const { job } = await loadMockupGenerationJob("11", "83", { fetcher });
+    expect(job.dayUrl).toBeNull();
+    expect(job.nightUrl).toBeNull();
+    expect(job.preview).toEqual({
+      candidateId: "candidate-1",
+      dayUrl: "https://example.test/temporary-day.png",
+      nightUrl: "https://example.test/temporary-night.png",
+    });
+  });
+
+  it("rejects a malformed temporary preview", async () => {
+    const fetcher = async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "RUNNING",
+          cleanupVersionId: "42",
+          dayUrl: null,
+          nightUrl: null,
+          preview: { candidateId: "../private", dayUrl: "", nightUrl: null },
+          errorCode: null,
+        },
+      });
+    await expect(
+      loadMockupGenerationJob("11", "83", { fetcher }),
+    ).rejects.toMatchObject({ code: "MOCKUP_GENERATION_RESPONSE_INVALID" });
+  });
+
   it("keeps only validated public card geometry from a job response", async () => {
     const bounds = { x: 0.1, y: 0.2, width: 0.6, height: 0.4 };
     const responseJob = {

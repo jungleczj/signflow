@@ -15,8 +15,10 @@ export function proposalDetailsForMockup(
     signName: string;
     photo: MockupAsset;
     measurement: MockupMeasurement | null;
+    measurements?: readonly MockupMeasurement[];
     artwork: MockupAsset | null;
     artworks?: readonly MockupAsset[];
+    photoArtworks?: readonly MockupAsset[];
     generation: MockupGenerationJob | null;
     savedAt?: string | null;
   }>,
@@ -25,12 +27,44 @@ export function proposalDetailsForMockup(
   const job =
     input.generation?.status === "SUCCEEDED" ? input.generation : null;
   const spec = job?.spec;
+  const measurementCandidates = (
+    input.measurements ?? [input.measurement]
+  ).filter(
+    (measurement): measurement is MockupMeasurement =>
+      measurement?.photoVersionId === photo.id &&
+      positive(measurement.pixelsPerInch) &&
+      positive(measurement.realLengthInches) &&
+      measurement.coreMeasurement === true &&
+      (measurement.accuracy === "FIELD_CALIBRATED" ||
+        measurement.accuracy === "CALIBRATION_REVIEW_REQUIRED"),
+  );
+  const widthMeasurement = measurementCandidates.find(
+    (measurement) => measurement.dimensionKind === "WIDTH",
+  );
+  const heightMeasurement = measurementCandidates.find(
+    (measurement) => measurement.dimensionKind === "HEIGHT",
+  );
+  const sharedMeasurement = measurementCandidates.find(
+    (measurement) => measurement.dimensionKind === null,
+  );
+  const widthPpi =
+    widthMeasurement?.pixelsPerInch ??
+    sharedMeasurement?.pixelsPerInch ??
+    heightMeasurement?.pixelsPerInch ??
+    null;
+  const heightPpi =
+    heightMeasurement?.pixelsPerInch ??
+    sharedMeasurement?.pixelsPerInch ??
+    widthMeasurement?.pixelsPerInch ??
+    null;
   const measurement =
-    input.measurement?.photoVersionId === photo.id &&
-    positive(input.measurement.pixelsPerInch)
-      ? input.measurement
-      : null;
-  const ppi = measurement?.pixelsPerInch;
+    measurementCandidates.find(
+      (candidate) => candidate.accuracy === "CALIBRATION_REVIEW_REQUIRED",
+    ) ??
+    widthMeasurement ??
+    heightMeasurement ??
+    sharedMeasurement ??
+    null;
   const aspect =
     artwork && positive(artwork.widthPixels) && positive(artwork.heightPixels)
       ? artwork.widthPixels / artwork.heightPixels
@@ -56,8 +90,8 @@ export function proposalDetailsForMockup(
       placedHeightPixels ??
       (placedWidthPixels && ratio ? placedWidthPixels / ratio : null);
     return {
-      widthInches: widthPixels && ppi ? widthPixels / ppi : null,
-      heightInches: heightPixels && ppi ? heightPixels / ppi : null,
+      widthInches: widthPixels && widthPpi ? widthPixels / widthPpi : null,
+      heightInches: heightPixels && heightPpi ? heightPixels / heightPpi : null,
     };
   }
   const textLines = job?.cardTextLines ?? spec?.composition?.textLines ?? [];
@@ -78,6 +112,26 @@ export function proposalDetailsForMockup(
             asset.photoVersionId === photo.id,
         ) ?? null)
       : null;
+  function crop(
+    bounds: { x: number; y: number; width: number; height: number } | undefined,
+  ) {
+    if (
+      !bounds ||
+      !positive(bounds.width) ||
+      !positive(bounds.height) ||
+      bounds.x < 0 ||
+      bounds.y < 0 ||
+      bounds.x + bounds.width > 1.000001 ||
+      bounds.y + bounds.height > 1.000001
+    )
+      return undefined;
+    return {
+      left: bounds.x,
+      top: bounds.y,
+      width: bounds.width,
+      height: bounds.height,
+    };
+  }
   function frozenAspect(
     bounds: { width: number; height: number } | undefined,
     pixels:
@@ -97,12 +151,20 @@ export function proposalDetailsForMockup(
   const elements: NonNullable<ProposalDetailsProps["elements"]>[number][] = [
     ...textLines.map((line, index) => {
       const frozen = composition?.textLines.find((item) => item.id === line.id);
-      const source = frozen ? artwork : inheritedSource;
+      const source = frozen
+        ? artwork?.hash === composition?.artworkHash
+          ? artwork
+          : null
+        : inheritedSource;
       const bounds =
         frozen?.bounds ??
         (source
           ? job?.cardTextGeometry?.find((item) => item.id === line.id)?.bounds
           : undefined);
+      const sourceCrop =
+        source && (frozen || source.id === job?.artworkVersionId)
+          ? crop(bounds)
+          : undefined;
       const pixels = frozen
         ? composition
         : source &&
@@ -120,12 +182,12 @@ export function proposalDetailsForMockup(
         letterCount: Array.from(line.text).filter((character) =>
           /\S/u.test(character),
         ).length,
-        // Composition bounds locate this line in the combined scene; they
-        // are not a crop rectangle inside the standalone artwork asset.
-        artworkCrop: undefined,
+        // Frozen text bounds are normalized inside the hash-matched combined
+        // composition asset, so each row must show only its own line.
+        artworkCrop: sourceCrop,
         artworkUrl: assetUrl(source),
         artworkFallbackUrl: source?.assetUrl ?? null,
-        textLabel: null,
+        textLabel: frozen && !source ? line.text : null,
         ...dimensions(line.placement, frozenAspect(bounds, pixels)),
       };
     }),
@@ -156,6 +218,19 @@ export function proposalDetailsForMockup(
       };
     }),
   ];
+  if (!elements.length && (input.photoArtworks?.length ?? 0) > 1) {
+    elements.push(
+      ...input.photoArtworks!.map((asset, index) => ({
+        id: `artwork:${asset.id}`,
+        label: `Artwork ${index + 1}`,
+        artworkUrl: assetUrl(asset),
+        artworkFallbackUrl: asset.assetUrl,
+        ...(job?.artworkVersionId === asset.id
+          ? dimensions(job.placement)
+          : { widthInches: null, heightInches: null }),
+      })),
+    );
+  }
   if (
     textLines.length &&
     !composition &&
@@ -191,7 +266,7 @@ export function proposalDetailsForMockup(
     signType: spec?.signType ?? "Sign type not specified",
     ...dimensions(job?.placement),
     accuracy: measurement?.accuracy ?? "VISUAL_ONLY",
-    hasReferenceScale: Boolean(ppi),
+    hasReferenceScale: Boolean(widthPpi || heightPpi),
     artworkUrl: assetUrl(artwork),
     artworkFallbackUrl: artwork?.assetUrl ?? null,
     artworkAspectRatio: aspect,
@@ -221,7 +296,15 @@ export function proposalDetailsForMockup(
     },
     elements: elements.length
       ? elements
-      : [{ id: photo.id, label: "Artwork", ...dimensions(job?.placement) }],
+      : [
+          {
+            id: photo.id,
+            label: "Artwork",
+            artworkUrl: assetUrl(artwork),
+            artworkFallbackUrl: artwork?.assetUrl ?? null,
+            ...dimensions(job?.placement),
+          },
+        ],
     createdAt: photo.createdAt,
     savedAt: input.savedAt ?? null,
     generationSeconds: null,

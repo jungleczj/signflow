@@ -48,25 +48,21 @@ it("shows three concise Fontana values with conditions and folds the full rules 
   expect(html.slice(detailsAt)).toContain("Official sign code sources");
 });
 
-it("does not display previous city values while refreshing, in error, or when location is missing", () => {
-  for (const status of [
-    { loading: true, error: null },
-    { loading: false, error: "Could not refresh the project location." },
-  ]) {
-    const html = renderToStaticMarkup(
-      React.createElement(LocalSignCodesCardView, {
-        codes: resolveLocalSignCodes({
-          ...location,
-          signType: "Channel Shape (Beta)",
-        }),
-        availability: "PUBLISHED",
-        ...status,
-        onRefresh() {},
+it("does not display previous city values before a new location's archive is read", () => {
+  const loading = renderToStaticMarkup(
+    React.createElement(LocalSignCodesCardView, {
+      codes: resolveLocalSignCodes({
+        ...location,
+        signType: "Channel Shape (Beta)",
       }),
-    );
-    expect(html).not.toContain("$105");
-    expect(html).not.toContain("1 sq ft / frontage ft");
-  }
+      availability: "PUBLISHED",
+      loading: true,
+      error: null,
+      onRefresh() {},
+    }),
+  );
+  expect(loading).not.toContain("$105");
+  expect(loading).not.toContain("1 sq ft / frontage ft");
   const missing = renderToStaticMarkup(
     React.createElement(LocalSignCodesCardView, {
       codes: null,
@@ -97,4 +93,38 @@ it("labels a curated fallback when the reviewed archive RPC is not installed", (
     "Dated reference shown until reviewed rules are archived.",
   );
   expect(html).toContain("1 sq ft / frontage ft");
+});
+
+it("keeps the dated reference visible while a new official source check runs", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(LocalSignCodesCardView, {
+      codes: resolveLocalSignCodes({
+        ...location,
+        signType: "Channel Letters",
+      }),
+      availability: "CURATED_REFERENCE_FALLBACK",
+      onlineCheck: "CHECKING",
+      loading: false,
+      error: null,
+      onRefresh() {},
+    }),
+  );
+  expect(html).toContain("Fetching the latest local sign rules");
+  expect(html).toContain('aria-busy="true"');
+  expect(html).toContain("Dated reference shown until reviewed rules are archived.");
+  expect(html).toContain("1 sq ft / frontage ft");
+});
+
+it("keeps an already read reference visible when the source check times out", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(LocalSignCodesCardView, {
+      codes: resolveLocalSignCodes({ ...location, signType: "Channel Letters" }),
+      availability: "CURATED_REFERENCE_FALLBACK",
+      loading: false,
+      error: "Local sign rule check is taking longer. Refresh to retry.",
+      onRefresh() {},
+    }),
+  );
+  expect(html).toContain("1 sq ft / frontage ft");
+  expect(html).toContain("Local sign rule check is taking longer");
 });

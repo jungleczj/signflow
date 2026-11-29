@@ -124,4 +124,34 @@ describe("online archive check", () => {
     expect((await result.json()).onlineCheck).toBe("RECENTLY_CHECKED");
     expect(dependencies.checkSources).not.toHaveBeenCalled();
   });
+
+  it("coalesces creation and page checks running for the same project", async () => {
+    const dependencies = deps();
+    let release!: (value: typeof check) => void;
+    dependencies.checkSources.mockImplementationOnce(
+      () =>
+        new Promise<typeof check>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const first = checkArchiveOnlineIfNeeded(
+      request(true),
+      response(),
+      "11",
+      dependencies,
+    );
+    const second = checkArchiveOnlineIfNeeded(
+      request(),
+      response(),
+      "11",
+      dependencies,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(dependencies.checkSources).toHaveBeenCalledOnce();
+    release(check);
+    const [a, b] = await Promise.all([first, second]);
+    expect((await a.json()).onlineCheck).toBe("PENDING_REVIEW");
+    expect((await b.json()).onlineCheck).toBe("PENDING_REVIEW");
+    expect(dependencies.recordCheck).toHaveBeenCalledOnce();
+  });
 });

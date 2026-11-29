@@ -192,14 +192,14 @@ export function promptForLocalSignRegion(
     sourceHeight,
     region,
   );
-  const placementLine = `- Placement center: (${local.centerX}, ${local.centerY}) normalized. Width: ${local.widthRatio} of image width.${local.heightRatio === undefined ? " Preserve the exact uploaded artwork aspect ratio; derive height from ARTWORK." : ` Height: ${local.heightRatio} of image height.`} Rotation: ${local.rotationDegrees} degrees. Follow PLACEMENT_REFERENCE exactly; do not guess physical dimensions.`;
+  const placementLine = `- Placement center: (${local.centerX}, ${local.centerY}) normalized. Width: ${local.widthRatio} of image width.${local.heightRatio === undefined ? " Preserve the exact uploaded artwork proportions before wall projection; derive approximate height from ARTWORK." : ` Height: ${local.heightRatio} of image height.`} Rotation: ${local.rotationDegrees} degrees. Follow PLACEMENT_REFERENCE for location and approximate footprint; derive wall perspective from CLEAN_PLATE and do not guess physical dimensions.`;
   const placementPattern = /^- Placement center: .*$/m;
   if (!placementPattern.test(fullPrompt))
     throw new Error("MOCKUP_SIGN_REGION_PROMPT_INVALID");
   const stageRule =
     mode === "DAY"
       ? "LOCAL DAY STAGE: CLEAN_PLATE is the supplied daylight crop. Do not reclassify or relight it. Replace only the target sign at PLACEMENT_REFERENCE, keeping all other daylight pixels and structures fixed. Make the sign photorealistic and unlit."
-      : "LOCAL NIGHT STAGE: CLEAN_PLATE is the original NIGHT crop. Preserve its ambient exposure, surrounding practical lights and reflections. Replace the old target sign at PLACEMENT_REFERENCE, or add the sign if none exists. CURRENT_RENDER is the paired generated DAY sign crop: keep its geometry, depth, selected Face and Return colors and placement, then render the specified LED illumination with smooth near-to-far falloff. Do not paste daylight sign pixels into the NIGHT output.";
+      : "LOCAL NIGHT STAGE: CLEAN_PLATE is the original NIGHT crop. Preserve its ambient exposure, surrounding practical lights and reflections. Replace the old target sign at PLACEMENT_REFERENCE, or add the sign if none exists. CURRENT_RENDER is the paired generated DAY sign crop: keep its geometry, depth, selected Face and Return colors and placement, then render the specified LED illumination with smooth near-to-far falloff. If the sign has no backer, preserve the visible wall between individual glyphs: no rectangular black patch, dark panel or uniform shadow behind the lettering. Illuminate every artwork element selected for lighting, including the bottom small text; it is part of the sign. Do not paste daylight sign pixels into the NIGHT output.";
   const localized = fullPrompt
     .replace(placementPattern, placementLine)
     .replace(
@@ -290,13 +290,13 @@ export function promptForLocalComposition(
         : "CURRENT_RENDER IS NOT SUPPLIED. Install each sign independently from the frozen ARTWORK and PLACEMENT_REFERENCE.";
   const lighting = day
     ? "Keep all sign LEDs off with no emission, halo or spill. Render the selected materials and contact shadows in the supplied daylight."
-    : "Use each element's selected illumination and LED hue. Keep non-illuminated elements unlit. Keep Halo faces opaque and passive, with reflected wall light strongest near the emitting surfaces and fading naturally with distance. Preserve texture and avoid a uniform luminous outline.";
+    : "Use each element's selected illumination and LED hue. Keep non-illuminated elements unlit. Illuminate all selected artwork contours, including bottom small text; it is part of the sign and must not disappear into the night wall. Keep Halo faces opaque and passive, with reflected wall light strongest near the emitting surfaces and fading naturally with distance. For no-backer channel letters, preserve the wall between every glyph: no rectangular black patch, dark panel or uniform shadow behind the lettering. Preserve texture and avoid a uniform luminous outline.";
   const localized = rewritePromptLines(elements.join("\n"), {
     "TASK:":
       "TASK: Create one photorealistic installed-sign composition inside the supplied local crop.",
-    "INPUTS:": `INPUTS: ${source} ARTWORK is the exact frozen compound reference. PLACEMENT_REFERENCE locks the footprint and the position of each element. Element photoPlacement is normalized to this crop. ${paired}`,
+    "INPUTS:": `INPUTS: ${source} ARTWORK is the exact frozen compound reference. PLACEMENT_REFERENCE fixes each element's intended wall region and approximate footprint before wall projection. Element photoPlacement is normalized to this crop. ${paired}`,
     "2D/DAY/NIGHT REGISTRATION:":
-      "2D/DAY/NIGHT REGISTRATION: Match every element to its frozen glyph outlines, ARTWORK bounds and crop-relative PLACEMENT_REFERENCE. Preserve inventory, spacing, scale, orientation, mounting, colors and depth. Remove placement guide marks from the result.",
+      "2D/DAY/NIGHT REGISTRATION: PLACEMENT_REFERENCE is a flat crop-relative location and approximate size guide, not a perspective-correct silhouette. Preserve each ARTWORK element, glyph spacing and intended wall region while projecting the sign through the visible local wall plane and facade vanishing directions. On an oblique wall, foreshorten the sign and align its baseline, returns and mounting contacts to that same wall; do not copy the flat guide shape pixel for pixel. Keep the resulting projected geometry identical between DAY and NIGHT. Preserve inventory, material colors and depth; remove placement guide marks.",
     [day ? "DAY VIEW:" : "NIGHT VIEW:"]:
       `${day ? "DAY VIEW:" : "NIGHT VIEW:"} ${lighting}`,
     "ENVIRONMENT IDENTITY AND PRESERVATION:":
@@ -327,9 +327,9 @@ export function promptForControlledNightSignRegion(
     "SOURCE SCENE — AUTO:":
       "SOURCE_SCENE_LABEL: DAY. The original upload was classified DAY. CLEAN_PLATE is a derived, already darkened NIGHT environment crop, not the original DAY exposure. Preserve this supplied night environment; do not reclassify it or relight the full scene.",
     "LOCAL NIGHT STAGE:":
-      "LOCAL NIGHT STAGE: CLEAN_PLATE already has the requested dark NIGHT exposure. Keep its wall texture, architectural edges and surrounding exposure. CURRENT_RENDER is the paired DAY sign crop: use it only for matching geometry, mounting contact, depth, placement and selected material assignments. Follow the selected illumination on this dark base; when illumination is none, keep LED emission and wall glow OFF. Do not paste the bright DAY pixels.",
+      "LOCAL NIGHT STAGE: CLEAN_PLATE already has the requested dark NIGHT exposure. Keep its wall texture, architectural edges and surrounding exposure. CURRENT_RENDER is the paired DAY sign crop: use it only for matching geometry, mounting contact, depth, placement and selected material assignments. Follow the selected illumination on this dark base, including all bottom small text; when illumination is none, keep LED emission and wall glow OFF. No rectangular black patch or panel behind no-backer letters. Do not paste the bright DAY pixels.",
     "NIGHT VIEW:":
-      "NIGHT VIEW: Preserve the supplied dark environment and physical fixtures. Follow the - Illumination specification exactly: when lighting is disabled or Non-illuminated, keep the whole sign unlit with no emission, halo or wall spill; otherwise render only the selected Front-lit, Halo or Combination construction using its specified LED color. For Halo only, keep opaque faces non-emissive. Seat the sign rear against the mounting plane with narrow contact occlusion; use bounded wall reflections strongest near the emitter, smoothly fading with distance. Preserve wall texture through the reflected light. No uniform neon outline, detached shadow, luminous ribbon or light painted over the face. Keep the same silhouette, perspective, depth and position as CURRENT_RENDER. Do not repaint the environment outside the sign and nearby reflected light.",
+      "NIGHT VIEW: Preserve the supplied dark environment and physical fixtures. Follow the - Illumination specification exactly: when lighting is disabled or Non-illuminated, keep the whole sign unlit with no emission, halo or wall spill; otherwise render only the selected Front-lit, Halo or Combination construction using its specified LED color. Every selected artwork contour must illuminate, including bottom small text. For Halo only, keep opaque faces non-emissive. Seat the sign rear against the mounting plane with narrow contact occlusion; use bounded wall reflections strongest near the emitter, smoothly fading with distance. Preserve wall texture through the reflected light. No uniform neon outline, detached shadow, luminous ribbon, light painted over the face, or rectangular black backdrop behind a no-backer sign. Keep the same silhouette, perspective, depth and position as CURRENT_RENDER. Do not repaint the environment outside the sign and nearby reflected light.",
   });
 }
 
@@ -358,10 +358,10 @@ export function promptForIndependentNightSignRegion(
     "SOURCE SCENE — AUTO:":
       "SOURCE SCENE: The original uploaded photograph was classified NIGHT. CLEAN_PLATE is its NIGHT crop. Preserve the surrounding night exposure, practical lights and reflections; do not reclassify this crop or relight the environment.",
     "2D/DAY/NIGHT REGISTRATION — HARD REQUIREMENT:":
-      "2D SIGN REGISTRATION — HARD REQUIREMENT: PLACEMENT_REFERENCE is the canonical image-space anchor. Match its exact front-face artwork silhouette, center, outer bounds, scale, baseline, rotation, glyph positions and perspective. Keep the fabricated return and mounting depth attached to that face. Do not invent a second sign or alter unrelated building geometry.",
+      "2D SIGN REGISTRATION — HARD REQUIREMENT: PLACEMENT_REFERENCE fixes the intended wall region and approximate size, not an already projected silhouette. Preserve ARTWORK glyph identity and spacing while projecting the complete sign onto the same local wall plane and facade vanishing directions as CLEAN_PLATE. On an oblique wall, allow the necessary foreshortening and converging baseline; do not copy the flat guide pixel for pixel. Keep fabricated returns and mounting depth attached along the wall normal. If CURRENT_RENDER is supplied, match its already projected front-face silhouette exactly between DAY and NIGHT. Do not invent a second sign or alter unrelated building geometry.",
     "NIGHT PAIRED INPUT — HARD REQUIREMENT:": null,
     "NIGHT VIEW:":
-      "NIGHT VIEW: Build one physically attached sign from ARTWORK at the exact PLACEMENT_REFERENCE, with every enabled component's selected material color. Preserve the original NIGHT exposure, ambient hue, nearby practical lights, windows, reflections and shadows. Replace only the old target sign and its directly caused light. When the selected specification enables LED lighting, make its emitter brightest at the sign, then fade smoothly through near and middle zones into the far environment; match nearby practical lights without overpowering them. Use the selected LED hue for emitted light, never as a replacement for the selected Face or Return material colors. Start the glow at the actual emitting surfaces, not at the crop border or a rectangular backdrop; no uniform bright wall, concentric brightness steps or abrupt halo cutoff. Otherwise keep the sign unlit. Do not move windows, doors, lamps or other non-target objects.",
+      "NIGHT VIEW: Build one physically attached sign from ARTWORK in the intended PLACEMENT_REFERENCE wall region, projecting its face, returns and mounts along the local facade perspective rather than copying the flat guide silhouette. Preserve the original NIGHT exposure, ambient hue, nearby practical lights, windows, reflections and shadows. Replace only the old target sign and its directly caused light. When the selected specification enables LED lighting, illuminate every selected contour, including all bottom small text; make each emitter brightest at the sign, then fade smoothly through near and middle zones into the far environment. Match nearby practical lights without overpowering them. Use the selected LED hue for emitted light, never as a replacement for the selected Face or Return material colors. Start the glow at the actual emitting surfaces, not at the crop border or a rectangular backdrop; no black wall patch behind no-backer letters, uniform bright wall, concentric brightness steps or abrupt halo cutoff. Otherwise keep the sign unlit. Do not move windows, doors, lamps or other non-target objects.",
     ...(wallLine
       ? {
           "NIGHT WALL INSTALLATION:": wallLine
@@ -371,7 +371,7 @@ export function promptForIndependentNightSignRegion(
             )
             .replace(
               "Preserve the same wall-relative footprint and foreshortening as DAY.",
-              "Preserve the wall-relative footprint and foreshortening fixed by PLACEMENT_REFERENCE.",
+              "Use the approximate footprint fixed by PLACEMENT_REFERENCE, then derive foreshortening from the CLEAN_PLATE wall plane and vanishing directions.",
             ),
         }
       : {}),
@@ -406,7 +406,7 @@ export function promptForDayFromNightSignRegion(
     "SOURCE SCENE — AUTO:":
       "SOURCE SCENE: The uploaded original was classified NIGHT, but CLEAN_PLATE has already been independently converted to an accepted DAY scene. Do not reclassify or relight this crop. Its accepted daylight and existing scene lighting are authoritative; this sign-only stage must not change them.",
     "2D/DAY/NIGHT REGISTRATION — HARD REQUIREMENT:":
-      "2D SIGN REGISTRATION — HARD REQUIREMENT: Match the NIGHT sign in CURRENT_RENDER and the 2D PLACEMENT_REFERENCE at the same exact front-face silhouette, center, outer bounds, scale, baseline, rotation, glyph positions, perspective, fabrication and selected material-color assignments. Do not move or redraw the sign. Keep LED emission and night light spill switched off in DAY.",
+      "2D SIGN REGISTRATION — HARD REQUIREMENT: CURRENT_RENDER fixes the NIGHT sign's already wall-projected front-face silhouette, center, bounds, baseline, glyph positions, perspective, fabrication and material-color assignments; match it exactly in DAY. PLACEMENT_REFERENCE fixes only the intended wall region and approximate size, so do not flatten the sign to its unprojected 2D guide. Preserve the local facade vanishing directions, foreshortening, wall-normal returns and mounting contacts. Do not move or redraw the sign between views. Keep LED emission and night light spill switched off in DAY.",
     "DAY VIEW:":
       "DAY VIEW: Integrate the same 3D sign into the natural daylight CLEAN_PLATE. Preserve the accepted daylight exposure, daytime wall and window lighting, existing practical fixtures and unchanged architecture. Use CURRENT_RENDER only for sign geometry, construction, selected material colors and placement. The LED system must be OFF: no emission, halo, colored spill or night reflection. Keep plausible daylight material shading and contact shadows.",
     "ENVIRONMENT IDENTITY — HARD REQUIREMENT:":

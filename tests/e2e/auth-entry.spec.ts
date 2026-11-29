@@ -62,26 +62,28 @@ test("magic-link submission confirms delivery without revealing account existenc
   );
 });
 
-test("Google authentication leaves the embedded surface through the approved callback", async ({
+test("Google authentication leaves the embedded surface before starting PKCE", async ({
   page,
 }) => {
-  let authorizationUrl: URL | null = null;
-  await page.route("**/auth/v1/authorize?**", async (route) => {
-    authorizationUrl = new URL(route.request().url());
+  await page.route("**/auth/google/start?**", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "text/html",
-      body: "<!doctype html><title>Google authorization request captured</title>",
+      body: "<!doctype html><title>Top-level Google sign-in start captured</title>",
     });
   });
-  await page.goto(`${baseUrl}/login?next=%2Fopportunities`);
-  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await page.goto(`${baseUrl}/`);
+  await page
+    .locator("a[data-access-open]")
+    .filter({ hasText: "Sign in" })
+    .click();
+  await page
+    .frameLocator("#access-frame")
+    .getByRole("button", { name: "Continue with Google" })
+    .click();
 
-  await expect
-    .poll(() => authorizationUrl?.searchParams.get("provider") ?? null)
-    .toBe("google");
-  expect(authorizationUrl?.searchParams.get("redirect_to")).toBe(
-    `${baseUrl}/auth/callback?next=%2Fopportunities`,
+  await expect(page).toHaveURL(
+    `${baseUrl}/auth/google/start?next=%2Fopportunities`,
   );
 });
 
@@ -89,9 +91,9 @@ test("invalid authentication callbacks return to the login surface without expos
   page,
 }) => {
   await page.goto(`${baseUrl}/auth/callback?next=https://malicious.example`);
-  await expect(page).toHaveURL(/\/login\?authError=google$/);
+  await expect(page).toHaveURL(/\/login\?authError=google-no-code$/);
   await expect(page.locator('p[role="alert"]')).toContainText(
-    "That sign-in link could not be completed",
+    "Google sign-in could not be completed",
   );
 
   await page.goto(`${baseUrl}/auth/confirm?token_hash=secret&type=unsupported`);

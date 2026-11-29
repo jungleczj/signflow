@@ -3,6 +3,7 @@ import type {
   CheckUpdate,
   ChecklistSnapshot,
 } from "@signflow/workflow-core";
+import { publishProjectArtifactChange } from "./project-artifacts-events";
 
 export type ChecklistSaveResult = Readonly<{
   projectId: string;
@@ -115,7 +116,7 @@ export async function saveSurveyCheck(
   signal?: AbortSignal,
   fetcher: ChecklistFetcher = fetch,
 ): Promise<ChecklistSaveResult> {
-  return perform(
+  const result = await perform(
     `/api/projects/${encodeURIComponent(command.projectId)}/survey-checklist`,
     {
       method: "PATCH",
@@ -134,6 +135,8 @@ export async function saveSurveyCheck(
     fetcher,
     (body) => parseChecklistSave(body.result, command),
   );
+  publishProjectArtifactChange(command.projectId);
+  return result;
 }
 
 async function perform<T>(

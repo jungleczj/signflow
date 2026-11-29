@@ -35,7 +35,7 @@ export async function ensurePhotoSceneClassification(
   photoVersionId: string,
   originalBytes?: Uint8Array,
   fetcher: typeof fetch = fetch,
-): Promise<PhotoScene> {
+): Promise<PhotoScene | null> {
   const client = createServerSecretSupabaseClient();
   const { data, error } = await client.rpc("claim_photo_scene", {
     p_photo_version_id: photoVersionId,
@@ -58,7 +58,7 @@ export async function ensurePhotoSceneClassification(
   )
     return claimed.scene;
   if (claimed?.state === "AMBIGUOUS")
-    throw new Error("PHOTO_SCENE_PAID_SUBMISSION_AMBIGUOUS");
+    return resolveAmbiguousScene(client, photoVersionId);
   if (claimed?.state === "IN_PROGRESS") {
     for (let attempt = 0; attempt < 20; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -73,7 +73,7 @@ export async function ensurePhotoSceneClassification(
       )
         return row.scene;
       if (row?.state === "AMBIGUOUS")
-        throw new Error("PHOTO_SCENE_PAID_SUBMISSION_AMBIGUOUS");
+        return resolveAmbiguousScene(client, photoVersionId);
     }
     throw new Error("PHOTO_SCENE_IN_PROGRESS");
   }
@@ -137,6 +137,19 @@ export async function ensurePhotoSceneClassification(
   }
 }
 
+async function resolveAmbiguousScene(
+  client: ReturnType<typeof createServerSecretSupabaseClient>,
+  photoVersionId: string,
+): Promise<null> {
+  // Only a stored low-confidence model response is a known outcome. A timeout,
+  // transport failure or worker crash remains blocked to avoid paid retries.
+  const outcome = await client.rpc("read_photo_scene_uncertain_outcome", {
+    p_photo_version_id: photoVersionId,
+  });
+  if (!outcome.error && outcome.data === true) return null;
+  throw new Error("PHOTO_SCENE_PAID_SUBMISSION_AMBIGUOUS");
+}
+
 function parseContext(value: unknown): SceneContext {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error("PHOTO_SCENE_CONTEXT_INVALID");
@@ -178,6 +191,59 @@ function parseContext(value: unknown): SceneContext {
   return row as SceneContext;
 }
 
+/** Resize a diagnostic thumbnail without changing its raster encoding or alpha. */
+export async function preparePhotoSceneModelInput(
+  bytes: Uint8Array,
+  maxInputBytes: number,
+): Promise<
+  Readonly<{
+    bytes: Buffer;
+    mimeType: "image/png" | "image/jpeg" | "image/webp";
+  }>
+> {
+  try {
+    const metadata = await sharp(bytes, {
+      failOn: "error",
+      limitInputPixels: 40_000_000,
+    }).metadata();
+    if (
+      (metadata.pages ?? 1) !== 1 ||
+      !["png", "jpeg", "webp"].includes(metadata.format)
+    )
+      throw new Error("PHOTO_SCENE_INPUT_INVALID");
+    const mimeType =
+      metadata.format === "jpeg"
+        ? "image/jpeg"
+        : metadata.format === "webp"
+          ? "image/webp"
+          : "image/png";
+    for (const size of [1024, 768, 512, 384]) {
+      const image = sharp(bytes, {
+        failOn: "error",
+        limitInputPixels: 40_000_000,
+      })
+        .rotate()
+        .resize({
+          width: size,
+          height: size,
+          fit: "inside",
+          withoutEnlargement: true,
+        });
+      const output =
+        metadata.format === "jpeg"
+          ? await image.jpeg({ quality: 78 }).toBuffer()
+          : metadata.format === "webp"
+            ? await image.webp({ lossless: true }).toBuffer()
+            : await image.png({ compressionLevel: 9 }).toBuffer();
+      if (output.length > 0 && output.length <= maxInputBytes)
+        return { bytes: output, mimeType };
+    }
+  } catch {
+    throw new Error("PHOTO_SCENE_INPUT_INVALID");
+  }
+  throw new Error("PHOTO_SCENE_INPUT_INVALID");
+}
+
 async function classifyPhotoScene(
   bytes: Uint8Array,
   profile: SceneProfile,
@@ -186,21 +252,7 @@ async function classifyPhotoScene(
   beginCall: () => Promise<void>,
 ): Promise<Readonly<{ scene: PhotoScene; confidence: number }>> {
   if (!apiKey) throw new Error("PHOTO_SCENE_CREDENTIAL_MISSING");
-  const input = await sharp(bytes, {
-    failOn: "error",
-    limitInputPixels: 40_000_000,
-  })
-    .rotate()
-    .resize({
-      width: 1024,
-      height: 1024,
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({ quality: 78 })
-    .toBuffer();
-  if (!input.length || input.length > profile.maxInputBytes)
-    throw new Error("PHOTO_SCENE_INPUT_INVALID");
+  const input = await preparePhotoSceneModelInput(bytes, profile.maxInputBytes);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), profile.timeoutMs);
   let response: Response;
@@ -221,8 +273,8 @@ async function classifyPhotoScene(
                 { text: PHOTO_SCENE_CLASSIFICATION_PROMPT },
                 {
                   inlineData: {
-                    mimeType: "image/jpeg",
-                    data: input.toString("base64"),
+                    mimeType: input.mimeType,
+                    data: input.bytes.toString("base64"),
                   },
                 },
               ],

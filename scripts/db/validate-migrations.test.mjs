@@ -40,3 +40,26 @@ test("accepts additive schema changes with bounded data updates", async () => {
     [],
   );
 });
+
+test("does not treat semicolons inside a dollar-quoted prompt as statement boundaries", async () => {
+  const { validateMigrationSql } = await loadSubject();
+  const bounded = `update private.ai_model_registry
+    set prompt_template = $prompt$Keep the logo; reject a new backer.$prompt$
+    where route_key = 'image.mockup.visual_review';`;
+  assert.deepEqual(validateMigrationSql("prompt.sql", bounded), []);
+  const unbounded = bounded.replace(
+    "where route_key = 'image.mockup.visual_review'",
+    "",
+  );
+  assert.equal(
+    validateMigrationSql("prompt.sql", unbounded)[0]?.code,
+    "UNBOUNDED_UPDATE",
+  );
+  assert.equal(
+    validateMigrationSql(
+      "prompt.sql",
+      "update private.ai_model_registry set prompt_template = $prompt$Where is the sign; keep the wall.$prompt$;",
+    )[0]?.code,
+    "UNBOUNDED_UPDATE",
+  );
+});

@@ -105,9 +105,9 @@ export async function prepareMockupTextComposition(
     input.photoHeight < 1 ||
     input.photoWidth > 30000 ||
     input.photoHeight > 30000 ||
-    input.textLines.length < 1 ||
     input.textLines.length > 20 ||
-    input.artworkElements.length > 20
+    input.artworkElements.length > 20 ||
+    input.textLines.length + input.artworkElements.length < 1
   )
     invalid();
   const linePreviews = [];
@@ -194,7 +194,10 @@ export async function prepareMockupTextComposition(
     heightRatio: heightPixels / scale / input.photoHeight,
     rotationDegrees: 0,
   };
-  const spec = { ...mockupTextLineSpec(input.textLines[0]!), composition };
+  const primarySpec = input.textLines.length
+    ? mockupTextLineSpec(input.textLines[0]!)
+    : input.artworkElements[0]!.spec;
+  const spec = { ...primarySpec, composition };
   buildMockupPrompt(spec, placement, "DAY");
   buildMockupPrompt(spec, placement, "NIGHT");
   return { svg, composition, placement, spec, linePreviews };
@@ -234,9 +237,9 @@ export async function handleMockupTextPreparation(
       !id(body.photoVersionId) ||
       !Array.isArray(body.textLines) ||
       !Array.isArray(body.artworkElements) ||
-      body.textLines.length < 1 ||
       body.textLines.length > 20 ||
-      body.artworkElements.length > 20
+      body.artworkElements.length > 20 ||
+      body.textLines.length + body.artworkElements.length < 1
     )
       invalid();
     const lines = (body.textLines as unknown[]).map(

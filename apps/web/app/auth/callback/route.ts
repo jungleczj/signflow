@@ -5,11 +5,16 @@ import { createServerSupabaseClient } from "../../../src/lib/supabase/server";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const code = request.nextUrl.searchParams.get("code");
-  if (!code) return authError(request, "google");
+  if (!code) return authError(request, "google-no-code");
 
   const supabase = await createServerSupabaseClient();
   const exchange = await supabase.auth.exchangeCodeForSession(code);
-  if (exchange.error) return authError(request, "google");
+  if (exchange.error) {
+    console.warn("[auth/google] Code exchange failed", {
+      code: exchange.error.code ?? "unknown",
+    });
+    return authError(request, "google-exchange");
+  }
 
   return NextResponse.redirect(
     new URL(

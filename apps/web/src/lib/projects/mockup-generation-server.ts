@@ -5,6 +5,10 @@ import {
   readMockupCardTextLines,
 } from "./mockup-card-update";
 import { readMockupCardTextGeometry } from "./mockup-card-text-geometry";
+import {
+  readRenderedArtworkVersionIds,
+  readRenderedTextLineIds,
+} from "./mockup-rendered-elements";
 import { createMockupTextPreparationDependencies } from "./mockup-text-prepare-server";
 
 import { createHash } from "node:crypto";
@@ -30,7 +34,12 @@ import {
 } from "./mockup-generation-worker";
 import { logMockupGenerationStage } from "./mockup-generation-http";
 import { ensurePhotoSceneClassification } from "./photo-scene-classification";
-import type { MockupVisualReviewProfile } from "./mockup-visual-review-provider";
+import { runMockupWithLocalContinuation } from "./mockup-local-continuation";
+import type {
+  MockupVisualReviewProfile,
+  MockupVisualReviewResult,
+} from "./mockup-visual-review-provider";
+import type { MockupModelProfile } from "./mockup-generation-provider";
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -40,6 +49,114 @@ function record(value: unknown): Record<string, unknown> {
 
 function string(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+const REVIEW_CHECKS = [
+  "artworkIdentity",
+  "oldSignRemoved",
+  "dayLightsOff",
+  "nightSignPresent",
+  "sceneConsistency",
+  "returnAppearance",
+] as const;
+
+const PREVIOUS_QA_FAILURES = new Set([
+  "MOCKUP_OUTPUT_ASPECT_INVALID",
+  "MOCKUP_OUTPUT_INVALID",
+  "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+  "MOCKUP_DAY_SCENE_NOT_TRANSFORMED",
+  "MOCKUP_NIGHT_SCENE_UNCHANGED",
+  "MOCKUP_NIGHT_SIGN_NOT_LIT",
+  "MOCKUP_NIGHT_LIGHT_NOT_LOCALIZED",
+  "MOCKUP_NIGHT_BACKER_INVENTED",
+  "MOCKUP_SIGN_FACE_COLOR_MISMATCH",
+]);
+
+function previousQaFailure(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string" || !PREVIOUS_QA_FAILURES.has(value))
+    throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
+  return value;
+}
+
+function storageHttpStatus(error: unknown): number | null {
+  const value = record(error);
+  const status = value.status;
+  return typeof status === "number" &&
+    Number.isInteger(status) &&
+    status >= 100 &&
+    status <= 599
+    ? status
+    : null;
+}
+
+function retryableStorageUpload(error: unknown): boolean {
+  const status = storageHttpStatus(error);
+  if (status !== null) return status === 429 || status >= 500;
+  const value = record(error);
+  const cause = record(value.originalError ?? value.cause ?? error);
+  // Only known pre-connection errors qualify. An ambiguous timeout or reset
+  // may have reached Storage; it must not trigger an automatic second upload.
+  return ["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED"].includes(
+    String(cause.code),
+  );
+}
+
+function previousAttemptReview(
+  value: unknown,
+):
+  | (Pick<MockupVisualReviewResult, "checks" | "confidence"> &
+      Partial<
+        Pick<
+          MockupVisualReviewResult,
+          "verdict" | "inputHash" | "outputHash" | "modelId"
+        >
+      > &
+      Readonly<{ attemptNo?: number }>)
+  | null {
+  if (value === null || value === undefined) return null;
+  const row = record(value);
+  const checks = record(row.checks);
+  if (
+    typeof row.confidence !== "number" ||
+    !Number.isFinite(row.confidence) ||
+    row.confidence < 0 ||
+    row.confidence > 1 ||
+    Object.keys(checks).length !== REVIEW_CHECKS.length ||
+    REVIEW_CHECKS.some(
+      (name) => !["PASS", "FAIL", "UNCERTAIN"].includes(String(checks[name])),
+    ) ||
+    (row.verdict != null &&
+      !["PASS", "REJECT", "UNCERTAIN"].includes(String(row.verdict))) ||
+    (row.inputHash != null &&
+      (typeof row.inputHash !== "string" ||
+        !/^[a-f0-9]{64}$/.test(row.inputHash))) ||
+    (row.outputHash != null &&
+      (typeof row.outputHash !== "string" ||
+        !/^[a-f0-9]{64}$/.test(row.outputHash))) ||
+    (row.modelId != null &&
+      (typeof row.modelId !== "string" ||
+        !/^[A-Za-z0-9._:/-]{1,160}$/.test(row.modelId))) ||
+    (row.attemptNo != null &&
+      (typeof row.attemptNo !== "number" ||
+        !Number.isInteger(row.attemptNo) ||
+        row.attemptNo < 1 ||
+        row.attemptNo > 4))
+  )
+    throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
+  return {
+    confidence: row.confidence,
+    checks: Object.fromEntries(
+      REVIEW_CHECKS.map((name) => [name, checks[name]]),
+    ) as MockupVisualReviewResult["checks"],
+    ...(row.verdict != null
+      ? { verdict: row.verdict as MockupVisualReviewResult["verdict"] }
+      : {}),
+    ...(row.inputHash != null ? { inputHash: row.inputHash as string } : {}),
+    ...(row.outputHash != null ? { outputHash: row.outputHash as string } : {}),
+    ...(row.modelId != null ? { modelId: row.modelId as string } : {}),
+    ...(row.attemptNo != null ? { attemptNo: row.attemptNo as number } : {}),
+  };
 }
 
 function existingReviewAsset(value: unknown): {
@@ -203,6 +320,19 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           throw new Error("MOCKUP_APPROVED_DAY_SCENE_STORE_FAILED");
         }
       }
+      if (row.status === "QUEUED") {
+        // A durable dispatcher may only see a job after all external source
+        // bytes have been stored. Replays can recover an interrupted upload.
+        const ready = await workerSupabase.rpc("mark_mockup_generation_ready", {
+          p_job_id: string(row.id),
+          p_organization_id: string(row.organizationId),
+          p_actor_user_id: input.actorUserId,
+          p_idempotency_key: input.idempotencyKey,
+          p_command_hash: input.commandHash,
+        });
+        if (ready.error) throw new Error(safeMockupDbCode(ready.error));
+        if (ready.data !== true) throw new Error("MOCKUP_JOB_NOT_READY");
+      }
       return {
         id: string(row.id),
         status: string(row.status),
@@ -255,6 +385,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         status === "MANUAL_REVIEW" &&
         typeof row.errorCode === "string" &&
         row.errorCode.startsWith("MOCKUP_DAY_FAILED_");
+      let signingFailed = false;
       const sign = async (hash: unknown): Promise<string | null> => {
         if (
           (status !== "SUCCEEDED" &&
@@ -266,12 +397,21 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         if (!/^[a-f0-9]{64}$/.test(hash))
           throw new Error("MOCKUP_ASSET_INVALID");
         const path = projectAssetObjectPath(string(row.organizationId), hash);
-        const signed = await supabase.storage
-          .from(PROJECT_ASSET_BUCKET)
-          .createSignedUrl(path, 600);
-        if (signed.error || !signed.data?.signedUrl)
-          throw new Error("MOCKUP_ASSET_SIGN_FAILED");
-        return signed.data.signedUrl;
+        try {
+          const signed = await supabase.storage
+            .from(PROJECT_ASSET_BUCKET)
+            .createSignedUrl(path, 600);
+          if (signed.error || !signed.data?.signedUrl)
+            throw new Error("MOCKUP_ASSET_SIGN_FAILED");
+          return signed.data.signedUrl;
+        } catch {
+          signingFailed = true;
+          // The project asset route rechecks membership and asset ownership.
+          // Keep the terminal job readable even if Storage signing is down.
+          return status === "SUCCEEDED"
+            ? `/api/projects/${encodeURIComponent(input.projectId)}/assets/${hash}?download=1`
+            : null;
+        }
       };
       let dayUrl: string | null;
       let nightUrl: string | null;
@@ -296,13 +436,67 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           traceId: input.traceId,
           jobId: string(row.id),
           stage: "read_sign",
-          status: "ok",
+          status: signingFailed ? "failed" : "ok",
           startedAt: signStartedAt,
+          ...(signingFailed ? { code: "MOCKUP_ASSET_SIGN_FAILED" } : {}),
         });
+      let preview: MockupGenerationStatus["preview"] = null;
+      if (status === "QUEUED" || status === "RUNNING") {
+        const candidate = await supabase.rpc("read_mockup_generation_preview", {
+          p_project_id: input.projectId,
+          p_job_id: input.jobId,
+        });
+        // An older database can still serve authoritative job status while the
+        // additive preview RPC is awaiting deployment.
+        if (candidate.error && candidate.error.code !== "PGRST202")
+          throw new Error(safeMockupDbCode(candidate.error));
+        const rawPreview = record(candidate.data);
+        if (candidate.data) {
+          const dayHash = string(rawPreview.dayHash);
+          const nightHash = rawPreview.nightHash;
+          if (
+            string(rawPreview.organizationId) !== string(row.organizationId) ||
+            !/^[a-f0-9]{32}$/.test(string(rawPreview.candidateId)) ||
+            !/^[a-f0-9]{64}$/.test(dayHash) ||
+            (nightHash !== null &&
+              (typeof nightHash !== "string" ||
+                !/^[a-f0-9]{64}$/.test(nightHash)))
+          )
+            throw new Error("MOCKUP_PREVIEW_INVALID");
+          const signPreview = async (hash: string): Promise<string | null> => {
+            const path = projectAssetObjectPath(
+              string(row.organizationId),
+              hash,
+            );
+            const signed = await supabase.storage
+              .from(PROJECT_ASSET_BUCKET)
+              .createSignedUrl(path, 600);
+            return signed.error ? null : (signed.data?.signedUrl ?? null);
+          };
+          const [previewDayUrl, previewNightUrl] = await Promise.all([
+            signPreview(dayHash),
+            typeof nightHash === "string"
+              ? signPreview(nightHash)
+              : Promise.resolve(null),
+          ]);
+          if (previewDayUrl)
+            preview = {
+              candidateId: string(rawPreview.candidateId),
+              dayUrl: previewDayUrl,
+              nightUrl: previewNightUrl,
+            };
+        }
+      }
       const cardTextLines = readMockupCardTextLines(row.cardTextLines);
       const cardTextGeometry = readMockupCardTextGeometry(row.cardTextLines);
       const cardTextArtworkVersionIds = readMockupCardTextArtworkVersionIds(
         row.cardTextArtworkVersionIds,
+      );
+      const renderedArtworkVersionIds = readRenderedArtworkVersionIds(
+        row.renderedArtworkVersionIds,
+      );
+      const renderedTextLineIds = readRenderedTextLineIds(
+        row.renderedTextLineIds,
       );
       return {
         id: string(row.id),
@@ -311,6 +505,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         status: status as MockupGenerationStatus["status"],
         dayUrl,
         nightUrl,
+        ...(status === "QUEUED" || status === "RUNNING" ? { preview } : {}),
         placement: mockupPlacement(row.placement),
         ...(row.spec && typeof row.spec === "object" && !Array.isArray(row.spec)
           ? { spec: row.spec as MockupPromptSpec }
@@ -325,6 +520,8 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         ...(cardTextLines ? { cardTextLines } : {}),
         ...(cardTextGeometry ? { cardTextGeometry } : {}),
         ...(cardTextArtworkVersionIds ? { cardTextArtworkVersionIds } : {}),
+        ...(renderedArtworkVersionIds ? { renderedArtworkVersionIds } : {}),
+        ...(renderedTextLineIds ? { renderedTextLineIds } : {}),
         errorCode: typeof row.errorCode === "string" ? row.errorCode : null,
       };
     },
@@ -332,11 +529,26 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
       after(async () => {
         const startedAt = Date.now();
         try {
-          const status = await executeMockupGenerationJob(
+          const status = await runMockupWithLocalContinuation({
             jobId,
             traceId,
-            createMockupGenerationWorkerDependencies(),
-          );
+            development: process.env.NODE_ENV === "development",
+            execute: (queuedJobId, queuedTraceId) =>
+              executeMockupGenerationJob(
+                queuedJobId,
+                queuedTraceId,
+                createMockupGenerationWorkerDependencies(),
+              ),
+            onError: (error) =>
+              logMockupGenerationStage({
+                traceId,
+                jobId,
+                stage: "local_continuation",
+                status: "failed",
+                startedAt: Date.now(),
+                code: safeMockupDbCode(error),
+              }),
+          });
           logMockupGenerationStage({
             traceId,
             jobId,
@@ -377,6 +589,91 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
   }
   return {
     apiKey: process.env.GEMINI_API_KEY ?? "",
+    async prepareAttempt(jobId, leaseToken, traceId) {
+      const value = await rpc("prepare_mockup_generation_attempt", {
+        p_job_id: jobId,
+        p_lease_token: leaseToken,
+        p_trace_id: traceId,
+      });
+      const row = record(value);
+      if (row.state === "TERMINAL") {
+        if (row.status !== "SUCCEEDED" && row.status !== "MANUAL_REVIEW")
+          throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
+        return { state: "TERMINAL", status: row.status };
+      }
+      if (
+        row.state !== "READY" ||
+        !Number.isInteger(row.attemptNo) ||
+        typeof row.attemptNo !== "number" ||
+        row.attemptNo < 1 ||
+        row.attemptNo > 4 ||
+        (row.phase !== "PRIMARY" && row.phase !== "FALLBACK") ||
+        !Number.isSafeInteger(row.remainingBudgetMicros) ||
+        !Number.isSafeInteger(row.reservedCostMicros) ||
+        !record(row.profile).modelId
+      )
+        throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
+      const priorReview = previousAttemptReview(row.previousReview);
+      const priorQaFailure = previousQaFailure(row.previousQaFailure);
+      if (
+        row.attemptNo === 1 &&
+        (priorReview !== null || priorQaFailure !== null)
+      )
+        throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
+      if (
+        priorReview?.attemptNo !== undefined &&
+        priorReview.attemptNo !== row.attemptNo - 1
+      )
+        throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
+      return {
+        state: "READY",
+        attemptNo: row.attemptNo,
+        phase: row.phase,
+        profile: row.profile as MockupModelProfile,
+        remainingBudgetMicros: row.remainingBudgetMicros as number,
+        reservedCostMicros: row.reservedCostMicros as number,
+        previousReview: priorReview,
+        previousQaFailure: priorQaFailure,
+      };
+    },
+    async completeAttempt(input) {
+      const value = await rpc("complete_mockup_generation_attempt", {
+        p_job_id: input.jobId,
+        p_lease_token: input.leaseToken,
+        p_attempt_no: input.attemptNo,
+        p_day: input.day,
+        p_night: input.night,
+        p_review: input.review,
+        p_generation_cost_micros: input.generationCostMicros,
+        p_trace_id: input.traceId,
+      });
+      const status = string(record(value).status);
+      if (
+        status !== "QUEUED" &&
+        status !== "SUCCEEDED" &&
+        status !== "MANUAL_REVIEW"
+      )
+        throw new Error("MOCKUP_ATTEMPT_COMPLETE_INVALID");
+      return status;
+    },
+    async failAttempt(input) {
+      const value = await rpc("fail_mockup_generation_attempt", {
+        p_job_id: input.jobId,
+        p_lease_token: input.leaseToken,
+        p_attempt_no: input.attemptNo,
+        p_error_code: input.errorCode,
+        p_generation_cost_micros: input.generationCostMicros,
+        p_trace_id: input.traceId,
+      });
+      const status = string(record(value).status);
+      if (
+        status !== "QUEUED" &&
+        status !== "SUCCEEDED" &&
+        status !== "MANUAL_REVIEW"
+      )
+        throw new Error("MOCKUP_ATTEMPT_COMPLETE_INVALID");
+      return status;
+    },
     async loadReviewProfile(jobId, leaseToken) {
       const value = await rpc("mockup_ai_review_profile", {
         p_job_id: jobId,
@@ -485,25 +782,56 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       return new Uint8Array(await data.arrayBuffer());
     },
     async storeBlob(path, bytes) {
-      const result = await bucket.upload(path, bytes, {
-        contentType: "image/png",
-        cacheControl: "31536000",
-        upsert: false,
+      const upload = async () => {
+        try {
+          return await bucket.upload(path, bytes, {
+            contentType: "image/png",
+            cacheControl: "31536000",
+            upsert: false,
+          });
+        } catch (error) {
+          return { error };
+        }
+      };
+      const existingState = async (): Promise<
+        "MATCH" | "ABSENT" | "UNKNOWN"
+      > => {
+        try {
+          const existing = await bucket.download(path);
+          if (existing.data && !existing.error) {
+            if (existing.data.size > 12 * 1024 * 1024) return "UNKNOWN";
+            const hash = createHash("sha256")
+              .update(new Uint8Array(await existing.data.arrayBuffer()))
+              .digest("hex");
+            return path.endsWith(`/${hash}`) ? "MATCH" : "UNKNOWN";
+          }
+          return storageHttpStatus(existing.error) === 404
+            ? "ABSENT"
+            : "UNKNOWN";
+        } catch {
+          return "UNKNOWN";
+        }
+      };
+      const first = await upload();
+      if (!first.error) return;
+      const firstRead = await existingState();
+      if (firstRead === "MATCH") return;
+      const retryable =
+        firstRead === "ABSENT" && retryableStorageUpload(first.error);
+      console.warn("mockup.storage.upload_failed", {
+        status: storageHttpStatus(first.error),
+        readback: firstRead,
+        retryable,
       });
-      if (!result.error) return;
-      // Content-addressed paths may already exist after a lost response.
-      const existing = await bucket.download(path);
-      if (
-        existing.error ||
-        !existing.data ||
-        existing.data.size > 12 * 1024 * 1024
-      )
-        throw new Error("MOCKUP_ASSET_WRITE_FAILED");
-      const hash = createHash("sha256")
-        .update(new Uint8Array(await existing.data.arrayBuffer()))
-        .digest("hex");
-      if (!path.endsWith(`/${hash}`))
-        throw new Error("MOCKUP_ASSET_WRITE_FAILED");
+      if (!retryable) throw new Error("MOCKUP_ASSET_WRITE_FAILED");
+      const second = await upload();
+      if (!second.error || (await existingState()) === "MATCH") return;
+      console.warn("mockup.storage.upload_failed", {
+        status: storageHttpStatus(second.error),
+        readback: "UNCONFIRMED",
+        retryable: false,
+      });
+      throw new Error("MOCKUP_ASSET_WRITE_FAILED");
     },
     async completeJob(input) {
       await rpc("complete_mockup_generation", {

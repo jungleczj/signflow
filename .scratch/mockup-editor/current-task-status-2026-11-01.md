@@ -1781,20 +1781,376 @@
 - **97 估价保存（IN_REVIEW）**：本地闭环已实现。新增 schema `114_proposal_budget_estimates.sql` + migration `20261124110000_proposal_budget_estimates.sql`（字节一致），表按组织/项目/sign/photo/generation 唯一，存 pricing_book_version、input_hash（SHA-256 规格+版本）、estimate_json 与 actor/idempotency；RPC `read/save_proposal_budget_estimate` 走 active membership、整数 cents 子项和一致性校验、幂等冲突与跨项目拒绝。新增 `GET/PUT /api/projects/[projectId]/budget-estimate`、客户端 `proposal-budget-persistence.ts`（Calculate 后保存、打开时按当前规格重算 hash 比对，规格或价目表变化即失效，读回金额不采信 DB 值）。定向测试 32/32、DB 契约 6/6、`pnpm db:validate`、Web typecheck、目标 ESLint、`git diff --check` 均退出 0。仍未执行 remote dry-run/部署迁移（历史漂移未清）、未做真实租户页面保存与刷新读回，故不标记 DONE；下一动作：清 dry-run 清单后仅推审查过的迁移，再真实 Calculate→刷新→读回验收。
 - **98 生成溢出（保持 IN_REVIEW）**：worker/server 回归 117/117，冻结候选复核链已接；仍无正式保存读回，必须随 101 的模型评测批准与受控迁移后再验收，不重复付费生成。
 
-## 2026-11-26 编号 125 左侧菜单跳转回归检查（追加）
+## 2026-11-24 Codex 分支与 #90/#100 生产只读诊断（追加）
 
-- Owner Codex / IN_PROGRESS。负责人要求验证左侧 Home、Opportunities、Projects、Artwork、Templates、Settings、Help & support 是否均能正常跳转；若异常，定位并修复，不改变已批准的菜单目录或未明示页面内容。验收：每个菜单的 href/点击事件、目标路由响应、选中态和受保护路由未授权行为均有证据；修复后完成定向测试及五视口无溢出/console error 核对。下一动作：先审查共享 ApplicationShell 的链接映射，再用浏览器逐项验证并记录异常边界。
+- Owner Codex。按负责人要求从 `workbuddy/开发分支` 切到新建 `codex/priority-90-plus-20261124`，切换前后未提交文件均为 51，HEAD `a297e36` 未变，没有清理工作树或 push。三条已分派的独立任务包随后遇到代理用量限制，主代理接回关键路径。
+- **90/100 / IN_PROGRESS / OBSERVED**：在应用已链接的唯一生产项目执行限定只读 SELECT：`app.sign_code_reference_snapshots` 表和 `api.read_sign_code_reference` 存在，但 `US:CA:FONTANA:COMMERCIAL_WALL`、`US:CA:FONTANA:GENERAL`、`US:CA:STATE` 三个 key 均为 0 行；项目详情无法从库里取得 Fontana 三值是实际数据缺口，不能只改前端 Loading。`api.publish_reviewed_sign_code_reference` 存在，但当前函数不支持 `source_sha256` 为 null；`supabase_migrations.schema_migrations` 不存在。新迁移 112 的仓库 SQL 本身含未闭合正则与重复尾段，不能拿它做生产发布。没有执行 DML/DDL。
+- 影响：#90 项目详情和 #100 三值归档均无法真实完成；解除条件是修复前滚 SQL、取得仅含已审迁移且无历史漂移的 remote dry-run 清单，或用现有已审且来源哈希完整的发布契约；下一验证先核官方条文/费用来源、明确可核验的单辖区发布输入，再做限定数据库写入及项目 11 页面读回。不得伪造来源 hash 或 migration history。
 
-- **125 / DONE / 2026-11-26**：OBSERVED：共享壳层六项菜单的 href 分别为 `/dashboard`、`/opportunities`、`/projects`、`/artwork`、`/proposal-templates`、`/settings`；Help & support 为 `mailto:support@signflow.app`。Chrome 1440px 对六项逐项点击后 URL 与唯一 `aria-current=page` 均正确、无 pageerror；1440/1280/768/390/360 五视口导航可见且零横向溢出；无登录时六目标页仍为 Public workspace，租户页面显示登录/只读提示，未发出写请求。`sidebar-navigation-125.spec.ts` 3/3、共享菜单静态单测 12/12、目标 ESLint、Web typecheck 退出 0。曾有一次 `/dashboard` 首次 404，但同一 3000 实例 12 次直连全部 200、浏览器复跑和本轮完整复验 3/3，路由和编译产物存在；该开发服务瞬态现象没有复现，保留为环境风险，不据此修改菜单。任务仅新增回归测试，菜单和页面未改；下一动作：Product Owner 在使用中若再见 404，记录响应时间与浏览器错误以定位运行实例。
+## 2026-11-25 编号 90/91/93/95/100 续验（追加）
+
+- Owner Codex；并行预检：#90/#100 共享法规归档、读取与生产迁移状态，串行核对；#91 的 Sign 6 素材显示与上述文件无重叠，独立推进；#93/#95 只读追踪 Survey 参考线，不并发写生产库。所有生产查询限定项目 11 或三条法规 key；无云端写入、无付费调用、无 push。
+- **90 / IN_PROGRESS / OBSERVED**：项目详情法规请求增加 12 秒上限并在超时后结束 Loading、给出重试提示。相关归档读取/刷新/项目页测试 19/19、Web typecheck、定向 ESLint 退出 0；真实登录页面尚未验收。
+- **100 / IN_PROGRESS / OBSERVED**：修复尚未部署的 schema 112 中未闭合正则和重复 SQL，重新机械生成对应 migration；数据库合同测试 8/8 与 `pnpm db:validate` 退出 0。生产 `supabase db push --linked --dry-run` 退出 0，但清单含 2026-09 至今约 80 条历史迁移，而非仅已审 112/113/114；项目约束禁止伪造迁移历史或直接改生产 schema，因此没有执行 push。官方 Legistar 条例索引与 Fontana 费用表再次只读核验，条例附件直接下载超时，未取得完整来源字节 hash；候选仍非 PUBLISHED。下一动作：取得无历史漂移的受控前滚路径后由代理执行并读回，无需负责人手动跑 SQL。
+- **91 / IN_REVIEW / OBSERVED**：生产项目 11 的 Sign ID 40 正式 job 5 引用 Artwork ID 1（归属 Sign ID 31），本 Sign 自有 Artwork ID 4；两者内容 hash 相等，自有 Artwork 4 为当前照片可用的唯一 legacy 素材。规格页现改为优先展示本 Sign 的唯一素材；遇到跨 Sign 旧引用时不沿用该 job 尺寸，避免错配。三个新选择测试加规格页原测试共 25/25，Web typecheck、定向 ESLint 退出 0。真实 Sign 6 页面需目视并读回后才可 DONE。
+- **93/95 / IN_PROGRESS / OBSERVED**：生产只读核对项目 11 最新 Survey 事件：Sign ID 31 同时有 WIDTH/HEIGHT；ID 36、38、39、40 仅有 WIDTH。项目中旧 `measurement_versions` 的计数不能代表新 Survey 参考线，新事件经 `api.project_mockup_workspace` 投影给前端。高度必须由当前照片标尺和各自 Artwork 可解码宽高比推算；没有宽高比或当前照片标尺时保持未测量。下一动作：登录态复核 Sign 4 实际资源解码与规格页计算，不借其他 Sign 的标尺。
+- #91 后检：旧跨 Sign job 不再作为预算估价或制作草稿的 generation key，避免把回退素材绑定到错误的价格/草稿版本。最终规格相关测试 25/25、Web typecheck、`git diff --check` 退出 0；未执行生产数据修正。
+- **97 / IN_REVIEW / OBSERVED**：生产只读检查 `app.proposal_budget_estimates` 表及 `api.read/save_proposal_budget_estimate` 均不存在，当前本地保存实现不能在生产持久化。它与 #100 共用同一历史漂移迁移阻断；下一动作是取得仅含已审 migration 的安全 dry-run，再由代理执行前滚并做真实 Calculate→刷新→读回。不得把本地单测通过写成生产已存档。
+- **98/101 / IN_PROGRESS / OBSERVED**：生产只读检查 `signage.mockup_ai_visual_reviews`、`signage.mockup_ai_review_claims` 均不存在，Model Registry 的 `image.mockup.visual_review` 尚非 APPROVED；已有 job 71 仍为 `MANUAL_REVIEW`。故本地后台复核接线尚不能在生产自动审查、正式保存或完成 3D 生成，不能把两张候选图算作正式成果。下一动作：固定评测及审批、清迁移 dry-run 历史漂移，再由代理发布 113 并对 job 71 做受控复核与正式读回；按负责人要求候选图仍不在页面显示。
+- **95 / IN_REVIEW / OBSERVED（2026-11-25）**：生产限定只读核对 Sign ID 38 / photo ID 19：当前照片 858×1066、有效 WIDTH 标尺 22.81892871 px/in、正式 job 12 的 `widthRatio=0.44814180365647566`，但 Artwork ID 3 没有已存 `widthPixels/heightPixels`。发现单张 Artwork 的 Front View 使用根 `artworkUrl` 解码，而比例回调只接受元素自身 `artworkUrl`，导致已取得的可见像素比例未进入高度计算。已统一解析有效素材 URL，让同照片标尺宽度与本素材解码比例计算高度；无标尺、来源不匹配继续保持未测量。先运行定向测试得到预期失败（`referencedElementDimensions is not a function`），修复后规格/数据两文件 23/23、Web typecheck、定向 ESLint、Prettier、`git diff --check` 均退出 0。浏览器清单返回 “Local browser access is unavailable for this chat”；真实登录页面的 Sign 4 高度、正面尺寸线和表格一致性尚未目视验收。下一动作：可用登录态浏览器复核 Sign 4 解码结果及宽高显示；验收前不标 DONE、不做该任务完成提交。
+
+## 2026-11-25 编号 110 多招牌尺寸不得合并（追加）
+
+- Owner Codex / IN_PROGRESS。用户截图显示 `Line 1: test` 预览把顶部 Artwork“eTravel”和底部文字“test”包进同一个红色边界，并只标一个合并尺寸；用户指出多个招牌/元素必须各自测量。验收：每个独立招牌、Artwork 和文字行分别显示自己的边界、长度与高度；各自只使用该元素在当前照片上的边界/placement 和同一张照片的有效 Survey 标尺换算，不把多个元素的 union bounds 或其中一个元素的尺寸复用给其他元素；无有效参考仍标未测量。下一动作：比较当前实现与之前可用版本，定位组合边界或元素关联数据回退，先补失败合同，再恢复逐元素尺寸计算并验证预览与规格表一致。与 #93/#95 共享测量数据路径，主代理串行修改；不做跨招牌标尺复用。
+
+## 2026-11-25 编号 101/110 生成链路审阅底稿（追加）
+
+- Owner Codex / IN_PROGRESS。用户要求先审阅完整 Generate Mockup 链路，再共同决定后续修复；本轮只做代码与既有生产记录核对，未调用图像/审核模型、未触发新生成、未写生产库。OBSERVED：常规生成与 Artwork/Text 单卡更新均走 `POST /api/projects/:projectId/mockup/generation`、共享 `executeMockupGenerationJob`，但卡片更新用不同 start RPC。Job 创建返回 202 后通过 Next `after()` 调用 worker；worker 对夜景原片、文本/Artwork composition、单卡更新、DAY/NIGHT 及颜色/光照 QA 有分支。人工审核状态仅对部分分支尝试 `image.mockup.visual_review`；该 Model Registry 路由仍 `PENDING_EVALUATION`，composition/cardUpdate 不调用该 AI，已存在 `reviewExistingMockupJob` 没有生产调用点。AI 返回非 PASS 时仍写成 `MANUAL_REVIEW`；用户要求不做人工复核。前端状态 GET 每 2.5 秒轮询，连续 3 次读失败即清掉页面 pending 状态，但 sessionStorage 保留 job id，因而 UI 停止等待不能证明 server job 已终止。最新受限生产只读记录中 Sign 5 job 75 为 `MANUAL_REVIEW`、错误 `MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED`，有未正式发布候选，没有正式资产哈希；无 Build Proposal 阶段锁定。下一动作：Product Owner 审阅流程/阻断点并确认优先修复方向；之后先补状态可观测与耐久调度/AI 复核可达性，再做 #110 逐元素规格图修复。未获确认前不改生成工作流或触发付费生成。
+
+## 2026-11-26 编号 110 逐元素尺寸实现进度（追加）
+
+- Owner Codex / IN_REVIEW。恢复冻结组合稿的单行裁切，但仅当当前 Artwork hash 与 composition.artworkHash 相同才作为该行的图源；组合稿来源不匹配时退回文字标签，不复用其他素材。每个文字行与 Artwork 仍依据自身 placement、各自像素宽高比和当前照片 Survey 标尺计算；独立素材不使用组合稿裁切边界。定向测试命令 `pnpm --filter @signflow/web exec vitest run 'app/projects/[projectId]/mockups/new/proposal-details-data.test.ts' 'app/projects/[projectId]/mockups/new/proposal-details.test.tsx'` 退出 0（2 文件/26 测试）；`pnpm --filter @signflow/web typecheck`、目标 Prettier 检查、目标 `git diff --check` 均退出 0。`curl --max-time 2 -sS -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:3000/projects/11/mockups/new?signId=39'` 无本地服务（退出 7），故当前未做真实 Sign 页面/五视口验收；UI 页面仍待 Product Owner 目视确认，不标 DONE、不提交任务。
+
+## 2026-11-26 编号 90/97/100/110 阻断复核（追加）
+
+- Owner Codex / #90、#97、#100 仍 IN_PROGRESS/IN_REVIEW。只读核对 `docs/project-management/stage-gates/G1-migration-history-alignment.md`：官方 migration history 修复流程仅列明首批 10 个经完整结构检查的时间戳；当前本地共有 80 条 migration，最近一次 remote dry-run 列出约 80 条待推。前 10 条的对齐流程不能证明剩余迁移已在生产部署；仍需逐迁移部署证据和只含已审目标项的 dry-run，不能批量标记 applied 或直接 `db push`。未执行云端写入。
+- #110 / IN_REVIEW。本机普通沙箱启动 `pnpm dev` 因 `listen EPERM 0.0.0.0:3000` 退出；获准的本地服务运行环境中启动成功，项目 11 Mockup URL 只读 GET 返回 HTTP 200。未带登录态的 HTML 仅包含 `Loading project` 等初始内容，因此该 HTTP 200 不证明实际 Sign 3/4/6 的 Artwork 和逐元素尺寸已在已登录页面正确呈现。下一动作仍是有登录态的真实页面与五视口验收；不把 fixture 或 200 状态替代用户验收。
+
+## 2026-11-26 编号 90/97/100 远端迁移历史实测（追加）
+
+- Owner Codex / OBSERVED。只读执行 `pnpm exec supabase migration list --project-ref cqgahycxekkmjgowwldo`，输出存于本机临时文件并解析：80 条本地 migration 中 `local_only=80`、`matched=0`、`remote_only=0`。这只证明远端 migration history 未登记这些版本，不能证明对应 schema 全部未部署。#90/#97/#100 的数据库发布仍需逐项核对实际结构与已部署证据、排除历史漂移，再取得仅含已审前滚迁移的 remote dry-run；本轮未修复历史、未推送或写入生产库。
+
+## 2026-11-26 编号 115 生成链路复现与流程核对（追加）
+
+- Owner Codex / IN_PROGRESS。用户要求：（1）评估前端是否应同步等待生成结果；（2）实际触发生成并定位失败阶段；（3）给出覆盖所有分支的图例流程图；（4）列出涉及的提示词模板。验收：以当前代码和一次受控真实任务的 job/trace/阶段记录为证据，区分请求受理、后台执行、质量门、AI 复核和前端状态；图中覆盖文字/Artwork/组合、单卡修改、DAY/NIGHT、不同原片、失败与重试；模板注明实际代码来源和动态参数。下一动作：先核权限、配额、部署与可用入口，再受控触发；流程与模板只读并行梳理；不覆盖已保存图片或绕过 QA。#115 是新编号任务，未完成前不提交。
+
+- **115 / OBSERVED（实跑）**：本机未登录 API 探针按预期返回 `401 AUTHENTICATION_REQUIRED`，没有触发模型。用户在北京时间 10:36 从已登录 Sign 5 页面点击后，受限只读 SQL 查到项目 11 / sign_id 39 的新 job 76：trace `def58005-0bb0-4acd-ad81-0daa9d6f58ce`，UTC 02:36:37 创建、02:36:38 开始、02:37:24 结束，`MANUAL_REVIEW` / `MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED`；原片分类 NIGHT，请求 DAY+NIGHT，非 cardUpdate、非 composition，两个候选均有元数据，正式 current 指针为空。代码中 NIGHT 原片且无 cardBase 会强制视觉复核；生产 `private.mockup_ai_review_profile` 和 AI 复核表不存在，故自动 AI 复核不能把结果提升为 SUCCEEDED。不能把这次归因于按钮、排队、上传或 Build Proposal 锁；逐阶段日志仅在应用 console，数据库无法回查具体内部分支。用户随后见到该 trace 的质量检查提示。未写库、未调用新的模型。
+- **90/97/100/101 / OBSERVED（远端结构）**：本机 `supabase db dump` 因 Docker daemon 不可用在导出前退出。改用现有 libpq `psql`，在进程内读取既有非池化连接配置，核对唯一生产项目 ref，并设置只读事务与 5 秒语句上限；仅查 pg_catalog，退出 0。`api.read_sign_code_reference` 存在；`app.proposal_budget_estimates`、`api.read/save_proposal_budget_estimate`、`signage.mockup_ai_visual_reviews/claims`、`private.mockup_ai_review_profile` 均不存在。未输出连接串、凭据或数据行，未云端写入。下一动作仍需逐 migration 核对实际结构与历史，再取得安全前滚 dry-run。
+
+## 2026-11-26 编号 115 交付审阅材料（追加）
+
+- Owner Codex / IN_REVIEW。已在 `.scratch/mockup-editor/task-115-generation-flow-2026-11-26.md` 记录实跑 job 76、共用入口及分支 Mermaid、前端状态语义、全部模型提示词构造点与 AI 复核模板原文。代码核对表明：2.5 秒轮询在读到 QUEUED/RUNNING 时无限继续；“3 次”只计连续读取异常，读失败时 sessionStorage job ID 留存供刷新恢复。当前 job 76 已明确停在 NIGHT 原片强制视觉复核且生产缺 AI 复核契约的边界；候选未发布、旧图不变。文档/回答待 Product Owner 审阅；本项是调查与方案说明，未实施 3D 工作流改动，未做付费重试或数据库写入。下一动作：按审阅意见确定生成调度、视觉复核和前端持续跟踪的修复范围，再做受控端到端验收。
+
+## 2026-11-26 编号 115 前端状态读取续改（追加）
+
+- Owner Codex / IN_REVIEW。针对用户追问“三次后是否结束”，最小修复 `mockup-editor.tsx` 的状态读取异常分支：前两次仍按 2.5 秒重试；第三次起每 10 秒继续读取同一 job，保持 `pendingJobId` 和生成覆盖层，并显示带 Reference ID 的连接中断提示。下一次成功读取自动清除该临时提示并恢复正常 2.5 秒轮询；只有服务端真实终态才清除 pending。没有增加模型请求、重启任务或替换正式图。定向 Mockup 测试 37/37、Web typecheck、目标 ESLint、Prettier、`git diff --check` 退出 0。现有单测不覆盖浏览器网络故障的 effect；登录态真实页面中断/恢复验收尚未完成，故不标 DONE、不提交完成版本。
+
+## 2026-11-26 编号 101/115 AI 复核迁移前置依赖（追加）
+
+- Owner Codex / OBSERVED。#113 schema 与对应 migration 字节一致，但受限只读生产 `pg_catalog` 查询发现：模型注册表、生成任务表、当前指针、照片/Artwork/Cleanup 版本表、`private.complete_mockup_generation`、来源有效性函数等已存在；#113 新增的 AI 复核表/函数不存在，且其引用的前置 `private.require_mockup_card_parent`、`private.require_mockup_card_result_layers` 也不存在。故不能只发布 #113 或把现状当作单一缺表；须核对 #106 已部署结构并以前滚迁移补齐缺失契约，且先排除 80 条 migration history 漂移。即使结构补齐，#113 路由初值仍为 `PENDING_EVALUATION`，正式生成要求固定评测后 `APPROVED`/`evaluated_at`；job 76 已终态，还需明确调用 existing-review worker，SQL 不会自动复核旧候选。只读查询退出 0，无数据行/凭据输出，无云端写入或付费调用。
+
+- **101/115 依赖限定**：后续只读核对 `api.start_mockup_generation` 存在，而 `api.start_mockup_card_generation` 和两项 card helper 不存在；这证明“所有分支”在生产未齐备。对普通 Sign 5 job 76，这些 card helper 不在已观察到的 normal-job 路径内，不能把它们直接说成 job 76 的失败原因。job 76 的已证实阻断仍是 NIGHT 原片要求复核、AI 复核契约未部署且路由未评测批准。
+
+## 2026-11-26 编号 116 生成分支复杂性分析（追加）
+
+- Owner Codex / IN_PROGRESS。用户要求先分析 Generate Mockup 整体分支过多、含义不清是否有优化空间；本项只做代码/合同/真实 job 76 证据审阅，不修改工作流或触发付费模型。验收：列出必要产品维度、实现层分支和安全门；指出可合并与必须保留的路径、简化方案的成本/风险/顺序，并解释对现有 Sign 5 NIGHT→DAY+NIGHT、自动 AI 复核、单卡修改、组合素材的影响。下一动作：对照 worker/API 与架构约束形成简短可讨论的方案，交 Product Owner 审阅后再选实施范围。与 #101 发布依赖核验独立，当前不写云端。
+
+- **116 / IN_REVIEW**：分析已归档于 `.scratch/mockup-editor/task-116-generation-simplification-2026-11-26.md`。OBSERVED：分支多来自正交产品维度交织在单个约 1400 行 worker 中；NIGHT 源图与普通路径存在重复的局部渲染/合成/QA，Sign 5 正常至少 3 次模型调用；AI 复核仅覆盖非组合、非 cardUpdate；当前 `after()` 非持久队列。OUR DESIGN：统一冻结 RenderPlan、明确场景准备/招牌渲染/受保护合成/确定性 QA/AI QA/原子发布阶段，随后改持久队列和持久阶段记录；不得删除 NIGHT 几何参照、扩大可改区域或跳过多元素/兄弟招牌保护。已与 `docs/templates/mockup-pipeline-spec.md` 和 `ARCHITECTURE.md` 对照；未实施改动、无付费调用/云端写入。下一动作：Product Owner 审阅取舍后分最小修复与结构收敛两步实施。
+
+- **116 / IN_REVIEW（流程图补充）**：用户明确要求优化后的完整流程而非现状图。已在同一分析文档追加目标 Mermaid：统一 RenderPlan/持久队列，保留新建与改单卡、DAY 与 NIGHT 源图、有无批准 DAY 母版、目标是否含 NIGHT、确定性 QA 的有限重试、已评测 AI 复核/fallback、原子发布、失败保留旧图及前端持续查询分支。该图标注 OUR DESIGN，尚未实施或验收；下一动作是按 Product Owner 对目标流程的反馈决定实施范围。
+
+## 2026-11-26 编号 117 按优化目标流程调整（追加）
+
+- Owner Codex / IN_PROGRESS。用户明确授权按 #116 的优化目标流程调整 Generate Mockup。验收：所有招牌共用冻结 RenderPlan 与持久任务入口；新建/改单卡、文字/Artwork/组合、DAY/NIGHT 原片及输出均走明确阶段；同一受保护局部合成和确定性 QA；经已评测 AI 视觉复核后才原子发布；失败保留正式图；前端持续跟踪同一 job；阶段和有限重试可回查。下一动作：先核对 worker/API/DB/现有队列与 90+ 任务共享文件，建立最薄可运行合同和 failing check，再分文件实施并在真实 Sign 5 及其他分支验收。生产结构和 migration history 目前漂移，云端写入先守住 remote dry-run 门；本轮不把目标图当作已实现。
+
+## 2026-11-26 编号 118 优化流程对既有四处问题的影响（追加）
+
+- Owner Codex / IN_PROGRESS。用户要求先确认 #118：#117 目标流程能否改善此前分析的四个问题。验收：从现有 #115/#116 证据识别原四处具体问题，逐项区分“设计上改善”与“当前实现/生产尚未解决”，列出独立验收证据，不把流程图视为修复。下一动作：回查相关分析、worker/API、job 76 和生产迁移结构，先给用户明确对照结论；#117 实施暂不推进到写入。
+
+- **118 / IN_REVIEW（对照结论）**：已向 Product Owner 明确四个可验证面向：（1）RenderPlan/阶段合同减少文字、Artwork、组合、改单卡重复分支；（2）持久队列与阶段记录改善 `after()` 中断及不可回查；（3）统一确定性 QA + AI 视觉复核覆盖现有组合/改单卡缺口，但 Sign 5 仍另需生产 AI 复核契约和已评测模型；（4）前端持续查同一 job、短暂网络错误后恢复，需成功/失败/断网/刷新实测。以上是预期改善而非当前已修复证据。下一动作：#117 实施后逐项验收，并复核生产迁移门。
+
+- **117 / IN_PROGRESS（前端完成通知方案）**：用户讨论后台任务完成后异步通知前端加载图片。OUR DESIGN：正式状态以持久 job/current 指针和已授权读取 API 为准；完成事务提交后通过租户授权的私有 Realtime Broadcast 仅发送 jobId/版本/终态信号，前端收到信号立即重新读取同一 job 并加载正式图片；初次打开、重连、页面恢复及通知丢失时仍用低频状态查询兜底。通知不携带图片 URL 或模型候选，不替代队列、QA 或原子发布。Supabase 官方文档说明 Broadcast 相对 Postgres Changes 更适合扩展，Realtime 事件不保证逐条送达；因此不能改为仅靠通知的单一通道。下一动作：将该边界并入 #117 任务合同，按生产 RLS/迁移门实施并验证通知与兜底。
+
+## 2026-11-26 编号 117/97 并行实现和生产 SQL 门（追加）
+
+- **117 / IN_PROGRESS / OBSERVED**：前端已订阅私有 `mockup-job:<jobId>` 的 `terminal` 信号，只以同一授权 Job GET 为状态与图片事实源，断线/重连/页面恢复时查询兜底；数据库 115 的终态 trigger 和 active membership 订阅策略、队列 116 的 ready_at/定时恢复、Worker 的逐元素 RenderPlan 已在本地实现。当前 diff 定向 RenderPlan+Worker 测试 94/94、Web typecheck 退出 0；前端包 32/32、DB 115 合同 3/3、队列包 22/22 与 DB 116 合同 3/3 由并行代理在共享工作区执行并报告通过。最终集成/登录态/生产 Cron 与模型复核验收仍未完成，不标 DONE。
+- **117 / OBSERVED（远端检查）**：负责人在唯一项目 SQL Editor 只读核对 `signage.mockup_generation_jobs`、`realtime.messages`、`realtime.send`、`realtime.topic` 存在；`supabase_migrations.schema_migrations` 与 AI 复核函数/表不存在。生产 `private.start/claim/read_mockup_generation` 函数体 MD5 分别对应本地 schema 104/104/92，不能直接执行以 106/107 为基线的 116。进一步检查 `api.upload_artwork_to_photo` 对应 schema 90，卡片 helper、模型回退 helper 不存在。故依赖次序限定为 105→106→107→113→115→116。由这六份已审 migration 机械合并的 `.scratch/mockup-editor/task-117-sql-dry-run-2026-11-26.sql` 经负责人反馈在同一生产项目 SQL Editor 成功执行并 ROLLBACK；正式 apply 脚本主体已逐字比对一致，现待负责人执行/回读。113 的模型仍 PENDING_EVALUATION，生产部署后不能据此宣称 AI QA 已启用。
+- **97 / IN_REVIEW / OBSERVED**：负责人反馈价格归档 `114` 的事务 dry-run 和正式 migration 均执行成功。此前同项目只读检查 `app.proposal_budget_estimates` 为 false，故须重新查询表、函数、权限及实际保存/重开读回，不能仅凭 SQL Editor 成功视作验收。下一动作：正式对象回读与按已登录项目计算一笔预算并刷新验证；只读/幂等验证不得创建伪造租户或价格。
+
+## 2026-11-26 编号 119 新项目地址选择错误（追加）
+
+- Owner Codex / IN_PROGRESS。负责人截图显示 `/projects/new` 的 Project Address 输入 `st` 时 Google Maps 建议存在，但列表顶部出现 “That address could not be confirmed. Continue typing or choose another result.”；负责人报告选择地址时出现该提示。验收：确认建议选择→地址详情/格式化→表单状态的实际失败边界；有效完整地址可选中并正常用于创建项目，失败提示只在真实确认失败时出现且不污染后续输入；不降低服务端地址/租户校验。下一动作：核对地址组件、API、Google 回包与现有测试，先做失败用例，再最小修复和定向验证；保留现有未提交改动，不触碰 #117/110/100 共享文件。
+
+- **119 / IN_REVIEW / 2026-11-26**：OBSERVED：Google Autocomplete 返回 `St. Louis`、`St. Augustine`、`Stockton` 等城市预测，现有 Resolve 要求完整美国街号、街道、城市、州、邮编；选城市自然返回 422，并保留提示。OUR DESIGN：请求 Google `placePrediction.types`，筛去仅属于城市、行政区、道路等非完整地址类型的预测，保留街道地址和实体商铺；服务端校验不变。先有失败用例后修复，本地地址 adapter/client 7/7、Web typecheck、目标 ESLint、diff --check 退出 0；代理报告三文件 12/12。限制：无登录态 Google 实际回包/地址选择浏览器验收，仍待负责人复核；下一动作：选择一条完整街址和商铺候选确认能填充项目地址。
+
+## 2026-11-26 编号 120 首页已登录却要求再次登录（追加）
+
+- Owner Codex / IN_PROGRESS。负责人截图显示 Home 左栏已有当前用户姓名/邮箱，同时顶部仍为 `Checking workspace`，主区显示 `Sign in to create` 和要求 `Sign in` 的空状态。验收：分清 session 已登录、工作区成员资格加载中/无成员/请求失败三种状态；已登录且有 active membership 时加载真实指标和项目，不显示再次登录 CTA；未确认授权时仍不得暴露租户数据。下一动作：检查首页 auth/membership API 与状态映射，做失败用例、最小修复和定向验证；不改未明示的其他页面。
+
+- **120 / IN_REVIEW / 2026-11-26**：OBSERVED：原 Dashboard SSR 仅从 cookie 得到 `SESSION_PENDING`，却用 `access === MEMBER` 判定登录；该页从未查询租户 API，导致有账号姓名时永久出现 `Sign in`。OUR DESIGN：Dashboard 客户端读取既有受保护 `/api/projects`，200 且项目数组有效才进入 MEMBER、401→PUBLIC、403→NO_WORKSPACE、其余/网络失败→ERROR；待确认/错误时不显示再次登录 CTA，也不展示租户数据。已接入项目总数（最多 100，分页时显示 `+`）和最近三项，未具备事实源的金额等仍显示 `—`。本地定向 Vitest 11/11、Web typecheck 和目标 ESLint 退出 0；尚缺已登录浏览器真实 200 读回与五视口核对，不能标 DONE。下一动作：集成 #121 壳层后做登录态验证、视觉门与回读。
+
+- **120 / LOCAL COMMIT**：`b4c384b`，集成 #121/#123 后定向 Vitest 12/12、目标 ESLint 退出 0；仅提交 Dashboard 状态与相关测试，未 push。已登录浏览器的真实成员权限与数据显示仍待验收。
+
+## 2026-11-26 编号 121 全站左侧菜单与背景统一（追加）
+
+- Owner Codex / IN_PROGRESS。负责人要求所有涉及左侧菜单的页面统一为截图一的目录（Home、Opportunities、Projects、Artwork、Templates，底部 Settings、Help & support、用户信息），背景及其余版面采用截图二的浅色风格。验收：已登录应用页共用同一目录、导航状态和浅色背景；页面主要内容不被重排，移动端和项目详情页无溢出或导航回归。下一动作：对照 Vuely 证据和现有两个 ApplicationShell variant，先做失败用例，再限定在共享壳层及相关样式中修复和定向验证；不得改冻结的 `/` 落地页。与 #120 共享壳层读权限但文件写入分离，集成时统一回归。
+
+- **121 / IN_REVIEW / 2026-11-26**：OBSERVED：已在共享 ApplicationShell 合并 default/project-reference 左侧目录，并将两种页面改为图 2 的白侧栏/浅蓝灰画布；未改 `/` 落地页。定向 4 份 Vitest 14/14、Web typecheck、ESLint、diff --check 退出 0。本地浏览器 `/dashboard`、`/projects/11`、`/projects/11/mockups/new?signId=39&photoId=20` 各跑 375/768/1024/1280/1440 共 15 个视口：均 HTTP 200、横向溢出 0、console/page error 0；截图在 `/private/tmp/signflow-121-*.png`。限制：浏览器无用户会话，仅验证共享壳层，登录态内容与 Product Owner 视觉验收仍待完成。下一动作：集成 #120/#122 后用已登录页面复核并请负责人验收。
+
+- **121 / LOCAL COMMIT**：`63a31ed`，仅包含共享壳层、全局浅色 token 和对应测试；未 push，任务仍待已登录视觉验收。
+
+## 2026-11-26 编号 122 设置页签改为顶部导航（追加）
+
+- Owner Codex / IN_PROGRESS。负责人要求 Settings 的各页签菜单均采用截图中位于内容顶部的横向页签（Organization、Preferences、Survey、Sign Codes、Diagrams、Pricing、Billing、Account），切换时保留当前页签语义、内容和保存功能。验收：所有设置入口和页签统一使用顶部导航，选中态清晰，窄屏可操作且无横向页面溢出；不重排页签内部表单。下一动作：核对现有 Settings 导航/路由/样式与 Vuely 证据，按 #121 共享样式文件所有权拆包，实现并做定向回归。
+
+## 2026-11-26 编号 123 左侧菜单跳转响应慢（追加）
+
+- Owner Codex / IN_PROGRESS。负责人反馈左侧菜单点击响应慢，要求定位原因并修复。验收：量化菜单点击到路由响应的瓶颈，不能把开发服务器冷编译误认为产品问题；在既有导航/权限合同内缩短真实等待或及时给出可见导航反馈，Home/Opportunities/Projects/Artwork/Templates/Settings 往返可用；不绕过授权或预加载租户私密数据。下一动作：检查共享 Link、路由 SSR/数据依赖和本地加载时间，做可复现失败检查，限定瓶颈最小修复并做多路由回归。#121 正改 ApplicationShell，若需同文件修改须先协调文件所有权。
+
+- **123 / IN_REVIEW / 2026-11-26**：OBSERVED：本地 `localhost:3000` 冷首次 `/projects` 路由约 6.97 秒，预热后六个菜单目标服务端响应约 0.06–0.14 秒，主慢点是开发服务器首次编译；Next.js 15 官方文档说明开发模式不会自动 Link 预取。OUR DESIGN：左侧主菜单与 Settings Link 内接入 `useLinkStatus`，跳转等待期间即时显示 `Opening page` 状态，不主动预取或绕过受保护 API。先做失败单测，修复后定向 Vitest 8/8、Web typecheck、目标 ESLint 和 `git diff --check` 退出 0；Playwright 在 `/projects` RSC 人为延迟 1.2 秒时验证点击后状态即时出现、路由完成后消失（1/1）。限制：此改动改善响应反馈，不能消除开发模式冷编译本身；生产真实性能仍需部署环境量测。下一动作：复核与 #121/#122 集成后提交本任务独立版本，后续用真实已登录会话观测导航延迟。
+
+- **123 / LOCAL COMMIT**：`3f18b43`，仅含共享菜单加载反馈与定向单测/E2E；未 push，生产延迟与已登录浏览器仍待实测。
+
+## 2026-11-26 编号 124 登录页排版错乱（追加）
+
+- Owner Codex / IN_PROGRESS。负责人截图显示从落地页打开的登录弹窗内字体、链接、Google 图标和安全登录链接按钮退回原生样式并严重错位。验收：查明登录 iframe 页面样式/资源加载失败或选择器回归，恢复已批准的登录页布局、图标尺寸和输入/按钮对齐；弹窗内滚动与窄屏无溢出，不修改已验收的落地页外观或添加新入口。下一动作：检查 `/login` 资源、落地页 iframe URL 和 CSS 加载状态，做失败复现与最小修复，5 视口验证。
+
+- **124 / IN_REVIEW / 2026-11-26**：OBSERVED：旧 3000 实例的 `/login` HTML 引用了 `/_next/static/css/app/login/page.css`，但 `.next-dev` 构建清单缺少 `/login/page` 且只保留 layout CSS，导致样式退回原生并偶发 404/500；登录页源码选择器无回归。修复：开发服务启动前检查 `.next-dev/app-build-manifest.json` 的 CSS 产物，缺失时清理生成目录，让 Next 重建；未改登录源码、落地页或数据库。验证：Node 自愈测试 2/2；全新 3000 实例浏览器检查 `login/page.css` HTTP 200、登录标题和链接存在；Playwright `auth-entry.spec.ts --grep "login remains accessible"` 五视口 1/1 通过，横向溢出/console error/焦点链路通过。限制：运行中的旧实例需重启后才会加载自愈逻辑；下一动作：负责人刷新/重启 3000 开发服务确认本地页面恢复。
 
 ## 2026-11-26 编号 126 创建项目失败（追加）
 
 - Owner Codex / IN_PROGRESS。负责人报告创建项目提示 `Project was not created. Your entries are still here. Trace unavailable.`。验收：定位创建提交的真实失败阶段和安全错误码；有效手工创建仍通过统一 `createProject(command)`，表单输入在失败时保留，成功后项目可读回；不得绕过认证、组织成员资格、地址确认或幂等约束。下一动作：检查新建项目表单/API/服务层日志与现有测试，先补可复现失败用例，再做最小修复和定向验证。
 
+## 2026-11-26 编号 125 左侧菜单跳转回归检查（追加）
+
+- Owner Codex / IN_PROGRESS。负责人要求验证左侧 Home、Opportunities、Projects、Artwork、Templates、Settings、Help & support 是否均能正常跳转；若异常，定位并修复，不改变已批准的菜单目录或未明示页面内容。验收：每个菜单的 href/点击事件、目标路由响应、选中态和受保护路由未授权行为均有证据；修复后完成定向测试及五视口无溢出/console error 核对。下一动作：先审查共享 ApplicationShell 的链接映射，再用浏览器逐项验证并记录异常边界。
+
 - **126 / IN_PROGRESS / 2026-11-26**：OBSERVED：原始 `Trace unavailable` 文案来自 `new-project-form.tsx` 中未分类异常的兜底渲染；正常 API 的 401 会携带 `x-trace-id` 和 JSON 错误码。新增网络失败、非 JSON、JSON `null` 的定向用例；`null` 用例先失败为未分类 `TypeError`，修复后转为带 HTTP 状态和 trace 的 `PROJECT_CREATE_RESPONSE_INVALID`；地图上传同样处理。未知异常现在标出 DETAILS/MAP_UPLOAD/COMMAND_ASSEMBLY/API_REQUEST 阶段；路由跳转从创建请求的 `try/catch` 移出，避免创建已成功却误报未创建。`project-client/project-http/project-creation-feedback` 44/44、Web typecheck、目标 ESLint、模拟创建的 Playwright 1/1 退出 0。**未完成真实用户登录态的创建及读回验证**；下一动作：取得新错误码/Trace 后定位对应阶段并完成真实创建读回，不将模拟 API 通过作为完成证据。
 
+- **125 / DONE / 2026-11-26**：OBSERVED：共享壳层六项菜单的 href 分别为 `/dashboard`、`/opportunities`、`/projects`、`/artwork`、`/proposal-templates`、`/settings`；Help & support 为 `mailto:support@signflow.app`。Chrome 1440px 对六项逐项点击后 URL 与唯一 `aria-current=page` 均正确、无 pageerror；1440/1280/768/390/360 五视口导航可见且零横向溢出；无登录时六目标页仍为 Public workspace，租户页面显示登录/只读提示，未发出写请求。`sidebar-navigation-125.spec.ts` 3/3、共享菜单静态单测 12/12、目标 ESLint、Web typecheck 退出 0。曾有一次 `/dashboard` 首次 404，但同一 3000 实例 12 次直连全部 200、浏览器复跑和本轮完整复验 3/3，路由和编译产物存在；该开发服务瞬态现象没有复现，保留为环境风险，不据此修改菜单。任务仅新增回归测试，菜单和页面未改；下一动作：Product Owner 在使用中若再见 404，记录响应时间与浏览器错误以定位运行实例。
+
+- **125 / LOCAL COMMIT / 2026-11-26**：`3e15d75`，仅含 #125 菜单合同、浏览器回归与本台账的 #125 条目，未 push。
 - **126 / IN_REVIEW / 2026-11-26**：Product Owner 在刷新后回复“已经能创建”，说明本机手工创建动作已恢复；当前仍缺新项目 URL、刷新后读回和具体旧异常原因。浏览器回归 `project-create-error-126.spec.ts` 使用模拟 502 JSON `null`，已验证错误码/Trace 显示且表单保留，1/1 通过；该模拟不代替真实读回。下一动作：按负责人新项目 URL 只读核验重新打开，再定向提交 #126 代码和证据。
 
 - **126 / DONE / 2026-11-26**：Product Owner 提供新项目 `/projects/12?stage=details` 并确认可创建。对唯一已核对生产项目的限定只读 SQL 返回 `app.projects.id=12`、`origin=MANUAL`、关联 `site_count=1`；证明创建命令持久化及站点可关联，未输出完整地址或身份。前端错误分类修复覆盖网络、非 JSON、JSON `null` 和地图上传，成功路由跳转不再被创建失败 catch 误报；44/44 定向单测、Web typecheck、目标 ESLint、模拟成功/异常浏览器各 1/1 通过。旧异常的精确运行时原因因当时无 Trace 无法追溯，保留诊断限制；本次真实重试和数据库读回满足手工创建验收，未执行额外生产写入。
 
+- **126 / LOCAL COMMIT / 2026-11-26**：`e3e5075`，仅含 #126 创建错误分类、定向测试与本台账的 #126 条目，未 push。
+
+## 2026-11-26 编号 127 Artwork 去背景与裁切后重试（追加）
+
+- Owner Codex / IN_PROGRESS。负责人截图显示裁切中的 `Nitegut` 图有残余棋盘格/文字噪点，点击 Remove Background 提示 `No removable edge background was found in this crop.`；要求准确彻底移除背景，并支持裁切后对结果再次去背景。验收：当前裁切范围内的背景和残留噪点可被去除且白色 Logo 主体/透明孔洞保持；保存裁切图后重新打开可再次执行 Remove Background；无可判定背景时不错误覆盖原图，保存失败可重试，其他照片不受影响。下一动作：核对 Task 43 既有验收与像素算法，制作最小失败样例，限定 Artwork 编辑器和图像处理器修复，定向单测及浏览器上传 PNG 像素回归；不修改其他页面。
+
+## 2026-11-26 编号 128 Mockup 付费提交结果不确定（追加）
+
+- Owner Codex / IN_PROGRESS。负责人报告 3D 生成失败 `MOCKUP_PHOTO_SCENE_PAID_SUBMISSION_AMBIGUOUS`，Reference ID `487f827a-b7b6-42b1-b1d2-110952e7483f`，已保存图未变。验收：按该 ID 核查任务和提交阶段，识别是否已送达付费模型，避免盲目重试/重复扣费；在可确定的失败路径给出可恢复结果，并用同一生成路径定向回归，不覆盖旧图。下一动作：只读核对数据库状态和应用日志，建立失败用例，再由独立代理在 mockup worker/dispatch 范围修复；主代理统一复核与独立提交。
+
+## 2026-11-27 编号 129 创建项目后异步检查 Local Sign Codes（追加）
+
+- Owner Codex / IN_PROGRESS。负责人要求选好地址并成功创建项目后，后台立即创建 Local Sign Codes 检查任务：已有可用本地归档时直接加载；未命中时实时检索官方政策来源，页面先显示“正在拉取最新招牌规则”状态，完成后回读归档。验收：手工创建成功与检查任务幂等解耦，定位城市/州并限定项目/组织；命中归档无需联网，未命中有可观察任务状态、有限重试和错误结果；仅经来源核验与审查门发布规则，不把抓取候选当作批准限额；页面从占位变为归档或明确失败状态。下一动作：核对现有创建服务、归档查询、来源检查和后台队列契约，拆出无共享副作用的最薄纵向链路，再做定向回归。#127 仅动 Artwork，#128 仅动 Mockup 生成，#129 拥有 Local Sign Codes 与创建成功挂钩文件；云端 schema/队列须先审查。
+
+- **127 / IN_REVIEW / 2026-11-27**：OBSERVED：原算法只从边界连续背景填充；透明外框内的残余底色会得到 0 像素并报错。已增加裁切内点击残余色块的连通区域去除及透明预览/确认，裁切保存后可重新打开继续去除。先有失败像素用例，再验证 Vitest 12/12、Web typecheck、目标 ESLint、`git diff --check`、Chrome 定向三项 3/3，上传 PNG 像素断言白色主体保留、灰色残余透明。限制：截图原图尚未取得；已向负责人请求原图或项目/Sign 链接，用真实素材核验彻底性和主体边缘后再收尾。
+
+- **128 / IN_PROGRESS / 2026-11-27**：OBSERVED：指定 Reference ID 对应生产 job 77、project 12、sign 41、photo 23；job 在付费渲染前 1.15 秒失败。photo 23 原场景判定已有 `PHOTO_SCENE_UNCERTAIN` 明确低置信度结果，`source_scene_call_started_at` 留存，旧代码一律报 `PHOTO_SCENE_PAID_SUBMISSION_AMBIGUOUS`。OUR DESIGN：只读 DB 函数仅在相同根照片、明确低置信度、无活跃 claim 时允许 worker 使用已有 null 场景路径；真正超时/提交不明仍阻断，绝不自动重付。失败用例后 Vitest 2/2、Web typecheck、schema/migration 内容相同、远端 BEGIN/ROLLBACK dry-run 成功；生产唯一项目精准命中照片 1 行、函数未安装。**尚未发布/真实重试**：CLI migration list 把全部本地迁移列为 remote 空白，远端无 migration history；按本仓库迁移门禁止推送或手工修改生产 schema。下一动作：先核准历史漂移的前滚发布路径，部署单独已审迁移并回读函数；然后在已登录 Sign 41 触发一笔生成并检查任务终态/保存结果。
+
+- **129 / IN_PROGRESS / 2026-11-27**：OBSERVED：原 GET 只异步检查且首包不返回检查状态，创建 POST 完全不触发；Fort Worth 城市无来源清单，退为州级泛化文案。OUR DESIGN 局部实现：创建成功后用 `after()` 调用相同授权 Local Sign Codes 路径进行在线检查，创建失败不触发；已发布市级归档直接 DB 读回；未命中显示 `CHECKING`，项目页最多 12 次间隔 2 秒查询同一项目状态并显示“Fetching the latest local sign rules…”；Fort Worth 市府许可页/条例页按 HTTPS 获取原文哈希，结果仍仅为待审核候选。`app/api/projects` + Local Sign Codes 路由 + 来源定向 Vitest 合计 15/15、Web typecheck 退出 0。**未达到 DONE**：`after()` 不是持久任务队列，跨实例可能重复检查，未知城市缺官方来源发现器，抓取正文尚未提炼成已审核的三个限额并入库；需持久任务合同、城市来源发现/提炼、生产登录态项目创建和刷新读回验证。下一动作：在不绕过法律来源审查门的前提下补持久任务/去重与官方城市来源发现，再实测项目 12 与新项目。
+
+- **129 / IN_PROGRESS（网络实测）**：2026-11-27 从当前运行环境只读请求 Fort Worth 市府许可页、官方条例页以及三份市府 PDF 均返回 HTTP 403；Web 搜索可读取市府公开页面摘要，但应用服务端不能据此声称实时抓取成功，也不能绕过站点技术限制。抓取结果将明确为 `SOURCE_UNAVAILABLE`，已修正文案避免“saved rules remain”误导。相关路由/创建/来源/状态测试 19/19、Web typecheck、目标 ESLint、diff --check 退出 0；未以 mock 成功代替线上抓取验收。下一动作：寻找市府允许程序化获取的官方数据/API 或经许可的来源，并完成持久队列及规则审核归档；现阶段 UI 仅能给出检查中及明确不可用状态。
+
+- **129 / IN_PROGRESS（权限核对）**：本机 `localhost:3001` 对未带会话的 `/api/projects/12/local-sign-codes?status=1` 返回 HTTP 401；状态轮询未暴露租户规则或项目数据。官方 Next.js `after` 文档确认 Route Handler 的回调可以读取请求 cookies，但仍受平台执行时长约束，不能充当持久队列。新增长时间 `CHECKING` 只显示限时占位，24 秒后给出刷新指引；实际登录态创建/来源回读未验证。
+
+- **129 / IN_PROGRESS（集成复核）**：项目页及新建 Mockup 页的 Local Sign Codes 卡片均在 `CHECKING` 时显示明确占位，归档命中直接展示；同一服务实例内项目/辖区的同时请求合并，来源只记录一次。定向 Vitest 25/25、Web typecheck、目标 ESLint、`git diff --check`、`pnpm --filter @signflow/web build` 均退出 0。build 有一条预存 `proposal-details-diagrams.tsx` hook 依赖警告，与当前 Local Sign Codes 路径无关；未修改该文件。仍需持久任务队列、可用官方来源与真实登录态验收，故不标 DONE。
+
+## 2026-11-27 编号 127/128/129 并行复核与收尾（追加）
+
+- **127 / IN_REVIEW / OBSERVED**：负责人提供真实 `nitenyt-logo.jpg`（605×605，白色 Logo 与小字、黑底）。限定该原图的灰度去底处理后，343,298 像素全透明、8,241 像素部分透明、14,486 像素不透明；本机预览 `/private/tmp/nitenyt-background-preview.png` 保留主字和小字。新增小面积彩色内容保护，像素单测 14/14、Web typecheck 退出 0；编辑器裁切保存后重开并再次去背景的五视口浏览器回归 5/5，零横向溢出、零 console/page error。限制：该效果只证明这张原图，复杂照片仍需其他分割/抠图方案；待负责人视觉验收后按编号提交独立版本。
+- **128 / IN_PROGRESS / OBSERVED**：负责人新 Reference ID `e4de814c-812e-4740-b8cc-aa1ab50a8089` 对应生产 job 79、project 12、sign 41、photo 23；状态为 `MANUAL_REVIEW`，DAY/NIGHT 候选已生成，AI review 记录为 0，registry 路由仍 `PENDING_EVALUATION`。此前负责人仅授权的 `20261127010000_photo_scene_known_uncertain.sql` 已精准应用到唯一生产项目并只读回查函数和照片，未重试付费生成或修改已保存图。OUR DESIGN：来源场景低置信度时渲染前检查 AI reviewer 审批，新增仅接收特定 jobId 的内部恢复入口，使用现有候选 AI 复核链路且不再生成图片；`119` schema/migration 字节一致且远端事务 dry-run 退出 0，尚未正式部署。Worker/Provider/恢复入口等定向测试 103+3、Web typecheck 退出 0。真实评测会向 Gemini 发送私有照片、Artwork 与候选图，自动审批拒绝了这次外传，未调用模型；已向负责人请求针对 job 79 的明确授权，且固定评测集与正式模型批准仍未完成。下一动作：收到明确授权后按评测门核验模型，再按无历史漂移/授权门部署 119，仅对现有候选执行一次受控复核并读回正式状态；未获授权不得绕过或宣称已修复。
+- **129 / IN_PROGRESS / OBSERVED**：新增项目/辖区限定的 durable job、幂等键、领取租约、两次上限、超时恢复、60 秒刷新限流和 1 分钟 cron；项目创建成功后先持久入队，已命中发布归档则直接读库，未命中返回 `CHECKING`。为覆盖 `localhost` 不执行 Vercel cron 的情况，入队后 `after()` 立即唤醒该 job，cron 只作恢复；租户 Scoped RPC 与 service role 领取原子互斥。schema 118 与 migration 机械一致，远端 BEGIN/ROLLBACK dry-run 通过，生产尚未部署。队列合同测试 2/2、相关 Route 8/8、Web typecheck、ESLint 与 diff check 退出 0。限制：市府官方端点当前返回 403，未知城市无通用官方来源发现，候选来源不自动发布三个法定数值；实际登录态创建和结果读回尚未验收。下一动作：在不绕过源站限制的前提下取得可程序化官方来源，完成受审提炼与归档，并解决迁移历史门后限定发布 118。
+
+## 2026-11-27 编号 128/129 明确授权后的执行（追加）
+
+- **129 / IN_PROGRESS / OBSERVED**：负责人明确授权仅执行 `20261127020000_sign_code_discovery_queue.sql`。在唯一生产 ref `cqgahycxekkmjgowwldo` 执行该文件 exit 0；只读回查 `app.sign_code_discovery_jobs`、enqueue/read/claim/complete 四函数全部存在，任务行数 0。原 migration history 仍缺失，未伪造。补充本地入队后 `after()` 直接唤醒指定任务，Cron 作中断恢复；迁移尚未执行时归档 GET 保留明确的旧结果而不报 503。定向接口 12/12、DB 合同 2/2、Web typecheck 和 diff check 退出 0。下一动作：真实登录创建一个项目时确认入队→检查终态→页面读回；当前市府 403 仍会记录 `SOURCE_UNAVAILABLE`，尚非完成三项法定数值提炼。
+- **128 / IN_PROGRESS / OBSERVED**：负责人明确授权仅针对 job 79 将私有来源图、Artwork 与冻结 DAY/NIGHT 候选发送 Gemini 一次评测，已交独立执行包；目前无新的模型结果或正式发布证据。新增受 CRON_SECRET 保护的内部单任务既有候选复核入口，避免把已有候选当新生成；修正本地载入失败先于模型 CALL_STARTED 的顺序，载入失败不会永久锁死付费调用。已有候选复核/入口 7/7、Web typecheck exit 0。下一动作：核对实际 AI 评测结果、固定评测门和 #119 SQL 发布条件，受控处理 job 79 后刷新读取正式图。
+- **128 / IN_PROGRESS（单次真实评测结果）**：仅 job 79 的四张冻结图片从私有 Storage 只读下载且 SHA-256 全部匹配，向 `gemini-3.8-flash` 发起且仅发起一次评测调用。约 16 秒后 `fetch` 抛异常，产品层安全错误码 `MOCKUP_REVIEW_PROVIDER_REQUEST_FAILED`；未收到 verdict 或 usage，不能判断提供方是否收到请求。独立不携带图片/密钥/提示词的 Gemini 主机连通性探测同样超时。无数据库写、无候选发布、无再次付费尝试；脱敏诊断记录 `/private/tmp/mockup-job79-eval-evidence.json`。模型仍 `PENDING_EVALUATION`，需要网络恢复后按调用状态核验及固定评测集再决定是否可启动新一次调用，不可把本次超时当作评测通过。
+- **127 / IN_REVIEW（实际透明成品补充）**：负责人指出灰色合成预览不能展示实际去底文件，已将去背景成品以原生 RGBA PNG 保存至 `.scratch/mockup-editor/evaluation/nitenyt-transparent-task127.png`。Sharp 读回 605×605、4 通道、左上角 alpha=0，343,298 像素全透明，8,241 半透明边缘，14,486 不透明字形；在白色图片查看器中白色字形可能不可见，需下载后叠在深色底上检查。该文件未叠灰色或黑色底。
+- **127 / IN_REVIEW（2026-11-27 可见效果）**：实际透明 PNG 已直接提供；应用白底查看器将白色字形显示为近乎空白，另输出 `.scratch/mockup-editor/evaluation/nitenyt-transparent-on-navy-task127.png` 作为深蓝色对照预览。对照图仅用于检查字形，交付透明文件仍是 `nitenyt-transparent-task127.png`。待负责人确认视觉效果。
+- **128 / IN_PROGRESS（2026-11-27 传输诊断）**：现有与普通生成两条 AI 复核路径均记录脱敏传输类别（DNS、连接超时、TLS、Socket、未知），保留原有公共错误码，不记录图片、提示词、URL 或密钥；新增连接超时安全单测。Provider/既有候选/Worker 定向 105/105、Web typecheck、目标 ESLint、`git diff --check` 全部 exit 0。真实 job 79 的首次付费请求仍无可判定结果，未重复外发或发布候选；AI 路由仍待固定评测与批准。
 - **127 / DONE / 2026-11-27（负责人验收）**：负责人明确确认真实 `nitenyt-logo.jpg` 去背效果可接受。交付原生 RGBA 透明 PNG 及深蓝对照预览；裁切后重新打开、点选残余底色、预览确认再保存的五视口浏览器用例均通过（首轮 4/5，768px 遇 Next.js dev 模块热更新错误，单例复跑 1/1），像素单测 7/7、Web typecheck、目标 ESLint、diff check exit 0。真实租户 Storage 写回未单独执行；浏览器用例拦截写入并验证上传 PNG 的 alpha。下一次真实编辑可作生产读回观察，不影响已验收的去背效果。
+- **127 / LOCAL COMMIT / 2026-11-27**：`9f5cd36`，仅含 #127 去背景实现、像素/浏览器定向用例、透明 PNG 与验收台账条目；未 push。
+- **128 / IN_PROGRESS（新真实失败）**：Reference ID `c2de61dd-de98-4562-86fb-7ec616ed2200` 对应唯一生产库 job 80 / organization 25 / project 12 / sign 41 / photo 23；`FAILED`、`MOCKUP_REVIEW_MODEL_NOT_APPROVED`，DAY/NIGHT 候选均不存在，review 记录 0。Registry 的 `image.mockup.visual_review` 为 `PENDING_EVALUATION`、`evaluated_at=null`。该 job 在 `review_profile_preflight` 先于付费图像生成失败；不是图像 Provider 随机失败。已确认本机代理可达 Gemini 主机（不携带凭据/图片的 HEAD 返回 404，0.3 秒）。负责人另授权一次仅用 job 79 冻结四图做模型评测；先只读核对模型存在，再限定单次 POST，绝不自动重发/发布。下一动作：读取脱敏评测结果，完成固定评测与正式审批门后，复用 job 79 既有候选图进行 AI 复核，不再盲目触发新一轮付费生成。
+
+- **128 / IN_PROGRESS（2026-11-27 夜景提示词与黑底修正）**：OBSERVED：job 79 经负责人限定授权的第二次 Gemini 评测返回 `REJECT`、置信度 0.72，Artwork 一致性、夜景招牌呈现、场景一致性未通过；只读图像确认 NIGHT 候选有覆盖招牌区域的矩形暗底，底部小字缺少照明；未发布/重发图片。OUR DESIGN：单招牌及组合夜景提示词要求主字与底部小字按各自 LED/模式完整发光，无背板时保留墙面纹理、禁止矩形黑底；局部夜景提示词各分支同步要求。无背板 Channel Letters 的局部合成在已有无旧招牌 clean plate 上按真实 Artwork alpha 字形距离恢复异常变暗的墙面，仅保留字形、窄接触阴影与正向光晕；worker 两个夜景合成入口共用这一限定规则。AI 复核请求增加 `backer` 事实，待评测 prompt 明确逐项检查小字发光及矩形暗底。定向 Vitest 183/183、Web typecheck、目标 ESLint、`git diff --check` exit 0。限制：目前仅有合成像素回归，未以新提示词实际生成并通过 AI 固定评测；registry 仍 `PENDING_EVALUATION`，不把已拒收的 job 79 或无候选的 job 80 误记为成功。下一动作：审查新 prompt 的受控前滚与固定评测集，在批准前保持自动发布关闭，再用新 job 验证真实夜景及小字。
+
+- **117 / IN_REVIEW（2026-11-27 Realtime 三步复核）**：OBSERVED：生产只读回报曾确认 terminal Broadcast trigger 与 `realtime.messages` 私有 topic 策略存在；代码已有 `mockup-job:<id>` 私有 Broadcast 订阅，收到 terminal 提示后按授权 API 回读同 job，并在 SUBSCRIBED、断线、online/可见性变化时唤醒，15 秒/2.5 秒轮询兜底。通知/派发定向测试 6/6 exit 0；已安装 supabase-js 的 Auth 变化会向 Realtime 设置 token。Supabase Dashboard Inspector 的 `Start listening` 仅用于人工调试，不控制应用订阅。未有登录浏览器实际收到终态事件并加载图片的端到端证据，故继续 IN_REVIEW。下一动作：在登录会话触发一笔完成任务，观察 channel SUBSCRIBED、trigger terminal 事件和同 job 授权读回，不以 Inspector 默认三步页面判故障。
+
+- **128 / IN_PROGRESS（2026-11-27 黑底来源核查）**：OBSERVED：job 79 冻结 Artwork 是 412×136 RGBA PNG，33,101 像素 alpha=0、22,931 像素 alpha=255，左上角 alpha=0；主字/小字与透明底在像素级可区分。Provider 请求按 PNG inlineData 发送 Artwork；发送前 `colorizeCustomFaceArtwork` 将非透明字形改为选定 Face 色、保留 alpha，不会因白字无法区分而需要底板。INFERRED：模型可能在 NIGHT patch 内添加矩形暗底，而旧合成的满权重选区会把它复制到最终图；原始 Provider patch 未独立留存，不能把“模型添加”记作已观察。新方案按字形 alpha 距离恢复非物理暗底，保留字形附近的安装阴影和正向 Halo，模型/复核提示词均明确无背板不出黑框。下一动作：用新提示词和实际场景出一笔新 NIGHT 候选并检查模型原图与合成图、底部小字、质量门；AI 路由仍需固定评测批准。
+
+- **129 / IN_PROGRESS（2026-11-27 来源边界与读回）**：OBSERVED：未知城市的市级 jurisdiction key 原可静默回退州级来源，St. Louis 等城市标点导致市级键生成失败；Project Overview/Mockup Card 收到 `CHECKING` 时也会隐藏接口同包返回的已发布归档或标明日期的参考，并可持续约 100 秒。OUR DESIGN：仅精确州级 key 使用州级目录，未知市级 key 返回 `NO_SOURCE_FOUND`；城市名 NFKD 规范化并保留市级查询；两个页面在检查期间立即显示同包的 `PUBLISHED`、`STATE_REFERENCE_FALLBACK` 或 `CURATED_REFERENCE_FALLBACK`，另显后台检查提示，不展示未审核候选。相关定向 Vitest 25/25、Web typecheck、目标 ESLint exit 0（UI displayableCodes 限定后待复跑）。限制：Fort Worth 市府来源本机 HTTP 403，未提炼或发布三个市级限额；本会话生产只读 CLI 缺 access token，project 11/12 远端归档状态未实证。下一动作：复跑定向检查，取得可用官方来源与生产读回后做登录浏览器项目页验收；目前不可将州级参考称为市级适用规则。
+
+- **129 / IN_PROGRESS（2026-11-27 定向回归复跑）**：`displayableCodes` 限定后 Project Overview/Mockup Card/归档键/官方来源四文件 Vitest 25/25、Web typecheck、`git diff --check` 均 exit 0。浏览器端项目 11/12 实际归档回读与官方来源仍未完成，保留 IN_PROGRESS；独立子包没有云端写或提交。
+
+- **128 / IN_PROGRESS（2026-11-27 黑底首次出现边界复核）**：OBSERVED：job 79 的 DAY 候选只有独立立体字与原墙面，NIGHT 候选才出现与招牌选区相近的矩形暗边；冻结 Artwork 为真 RGBA 透明，输入 `backer.enabled=false` 的 Prompt 表达无背板。当前代码的 Halo `addNightSignGlow` 直接返回原图，`applyNightExposure` 逐像素整体调暗，不会画矩形；局部 NIGHT provider 输出会在 `mergeGeneratedNightSignRegion` 的矩形 editBounds 内合成，原始 provider patch 未留存，故无法证明矩形是模型输出本身还是局部曝光不一致的合成接缝。该局部 NIGHT 路径在 `32b11ab`（2026-11-24）引入，不能据此断言当时就产生了缺陷。OUR DESIGN：把无背板及“透明像素为空、白色像素为实心字”的强约束放进 DAY 和 NIGHT 单招牌/组合生成提示词，避免 DAY 源头带背板再被 NIGHT 继承；局部合成只允许字形、窄接触阴影和有色光晕覆盖墙面，禁止整块中性明暗变化通过。以现有拒收图和清洁底图做离线对照，改进合成后矩形暗边可消失，但底部小字仍未发光，所以该旧图继续拒收。Prompt/Worker/局部合成/复核 provider 定向 Vitest 183/183、Web typecheck、目标 ESLint exit 0；未以新提示词运行真实生成，评测模型未批准，不宣称 #128 完成。下一动作：保留下一笔 NIGHT 原始模型 patch 与合成结果的可核验阶段证据，确定矩形首次出现点；完成固定评测与审批后进行真实生成，验收无背板及小字独立发光。
+
+- **128 / IN_PROGRESS（2026-11-27 负责人纠正后收敛）**：负责人明确要求黑底和底部小字发光必须在一次 AI 生成里处理，不允许本地像素修补。已撤回本轮新增的 Artwork 字形距离修补与合成回归用例，并从生产生成链路移除 `addNightSignGlow` 本地 LED 合成；Front-lit/Combination 的光效现在须来自模型，QA 改为相对生成底图检查实际模型输出，Halo 保持可视复核门。单招牌与组合 Prompt 的 DAY/NIGHT 都明确无背板及 alpha 语义，NIGHT 要求全部小字同主字按选定模式发光；AI 复核 Prompt 拒收黑底和未发光小字。旧 job 79 的小字仍未发光且继续拒收。相关 Vitest 179/179、Web typecheck、`git diff --check` exit 0；尚未做新的真实 AI 图像生成，Registry 仍 `PENDING_EVALUATION`，#128 不能标 DONE。下一动作：完成固定评测并批准复核路由后，使用新 Prompt 生成一组 DAY/NIGHT，保留模型原图与合成图的阶段证据，核验小字照明和无背板，再决定是否发布。
+
+- **128 / IN_PROGRESS（2026-11-27 提示词末轮收紧）**：NIGHT 单招牌/组合 Prompt 进一步要求 Halo 的每个底部小字分别产生背光，禁止把小字行变成一道发光横条或共享背板；对应 Prompt 62/62 exit 0，`git diff --check` exit 0。再次确认 `addNightSignGlow` 和本轮新增的黑底修补在生产路径均无调用；生成图仍须通过已批准的 AI 复核，未运行新的付费生成，也未改变旧候选或已保存图。
+
+- **128 / IN_PROGRESS（2026-11-27 复核输入与评测启动）**：OBSERVED：复核适配器原将透明 Artwork PNG 压成 JPEG，实测透明像素丢失 alpha 并显示黑底，可能误导复核但不能证明 job 79 NIGHT 黑框源于该转换。已改成复核各输入保持 PNG/JPEG 原格式，透明 Artwork alpha 保留；新增透明白字和 JPEG 保真回归，定向 Vitest 9/9、Web typecheck、目标 ESLint 均 exit 0。已冻结一条非私有合成负例（DAY 出现紫色 Halo），有来源/素材/prompt hash 与 gold `dayLightsOff=FAIL` 的离线评分入口；尚未获得新模型响应，单条负例不满足固定评测批准。Owner：Mockup；影响：review route 继续 PENDING_EVALUATION，低置信场景生成仍会在付费前拒绝。下一动作：仅用非私有冻结样本做有上限的一次真实候选评测，扩展经复核的正负固定集，再按门批准 Registry，最后运行新 Prompt DAY/NIGHT 验收黑底和小字照明。
+
+- **129 / IN_PROGRESS（2026-11-27 来源跳转修正）**：OBSERVED：现有官网抓取把正常同域 HTTPS 跳转直接判不可用；已限制最多两次同域 HTTPS 301/302/303/307/308，跨域、不安全和 403 继续拒绝。定向 Vitest 14/14、Web typecheck、目标 ESLint 与 diff check exit 0。另发现已部署入队函数对带标点城市键的规范化与应用不一致，可能返回 503；需新的事实源 schema/前滚迁移及远端审查，不能只改前端。Fort Worth 官方来源运行环境仍不可达或 403，市级三值未提炼发布；Owner：Sign Codes；下一动作：修复键规范化的前滚 SQL 并做 scoped remote dry-run，取得可核验官方内容后提炼、归档、登录态读回。
+
+- **128 / IN_PROGRESS（2026-11-27 首条真实固定候选评测）**：OBSERVED：首次无代理执行在本机 DNS ENOTFOUND 前失败，保留独占 attempt 标记；无凭据 HEAD 经本机代理返回 HTTP 404，证明主机可达。随后经代理仅向 Gemini 发送一次冻结非私有合成负例，18,887 ms 收到结构化结果：`gemini-3.8-flash` 判 `REJECT`、置信度 0.82、`dayLightsOff=FAIL`，与预先冻结 gold 一致；usage prompt 3925、candidate 49、total 4411 tokens，输入/输出 hash 和脱敏结果保存于 `evaluation/visual-review-fixed-set-2026-11-27/`。评分 1/1，`approvalEligible=false`，不能把单个负例当成固定评测通过。用户要求整个过程中保持图片格式，复核输入现保持 PNG/JPEG/WebP 各自格式及 PNG/WebP alpha；定向 Vitest 10/10、Web typecheck、ESLint exit 0。Owner：Mockup；下一动作：扩大冻结正负样本覆盖并真实评测，满足批准门后才改变 Registry 状态，再以新 Prompt 做真实 DAY/NIGHT 生成、无背板/小字照明/保存读回验收。
+
+- **128 / IN_PROGRESS（2026-11-27 固定缺陷复核与格式边界）**：OBSERVED：另两条冻结非私有负例各只调用 Gemini 一次。黑背板得到 `REJECT`/0.80、`sceneConsistency=FAIL`；底部小字不发光得到 `REJECT`/0.82、`nightSignPresent=FAIL`；两者均与预先冻结 gold 相符，结果与一次性 paid-attempt 标记保存在 `evaluation/visual-review-fixed-set-2026-11-27/`。合成临时正例尚未独立审查/调用；这三条负例远不足以满足固定评测门，Registry 保持 `PENDING_EVALUATION`，真实 3D 图片仍未重新生成或发布。格式核查发现复核输入原把透明 PNG 变 JPEG，当前工作树已保留 PNG/JPEG/WebP 并回归测试；生成 worker 将原始 JPG 照片变成 PNG 局部裁切以做像素级 QA，保留原始 blob/hash、不修改已存图片；Artwork 的 WebP 在到达生成模型时保持 WebP。`mockup-generation-worker`/复核/provider 定向 Vitest 122/122、Web typecheck、目标 ESLint、`git diff --check` exit 0。Owner：Mockup；下一动作：建立足够可信的正负固定集及评测批准，再验证真实 DAY/NIGHT 的无背板、小字发光、保存回读；另对 composition/cardUpdate 的 AI 复核缺口做前滚修复。
+
+- **129 / IN_PROGRESS（2026-11-27 城市键前滚准备）**：OBSERVED：前端对 `St. Louis` 等标点城市规范为 `ST_LOUIS`，已部署入队 SQL 仅替换空白导致市级匹配失败。新增事实源 schema 121、机械生成的前滚 migration `20261127110000_sign_code_city_key_normalization.sql` 和静态合同测试；保持项目/组织/站点/active member 与幂等检查不变。`node --test scripts/db/sign-code-city-key-normalization-contract.test.mjs` 2/2、`git diff --check` exit 0。尚未做远端 dry-run 或部署，生产未修复；市级规则三值也未完成来源审核/归档。Owner：Sign Codes；下一动作：在唯一生产项目核对迁移历史与待推送清单，只推审查过的前滚迁移并读回；官方来源可核验后再提炼归档。
+
+- **128 / IN_PROGRESS（2026-11-27 分类缩略图格式修正）**：OBSERVED：photo-scene 分类原把 PNG/WebP/JPEG 都编码为 JPEG，透明素材会丢 alpha。当前工作树按实际输入格式缩放并保留 alpha，按 1024→768→512→384 尺寸有界压缩到已批准的输入字节上限；不改原 blob、hash 或已保存图片。Artwork 进入生成 provider 时同样保持原始 raster MIME；生成局部裁切和发布图目前仍为 PNG，这是现有像素级 QA 与 DB 发布合同的格式边界，未宣称全过程同格式。photo-scene 定向 Vitest 6/6、Web typecheck、目标 ESLint exit 0。Owner：Mockup；下一动作：补齐真实输入格式和回读验收，在不破坏结构/alpha QA 的前提下决定局部派生图格式合同；#128 仍未通过固定 AI 评测或真实 3D 验收。
+
+- **129 / IN_PROGRESS（2026-11-27 远端迁移预检受限）**：`supabase` 全局 CLI 2.98.2 无法解析仓库 `local_smtp` 配置；改用仓库 `pnpm exec supabase` 2.115.0 执行只读 `migration list --linked`，返回 `LegacyPlatformAuthRequiredError`（本会话没有 `SUPABASE_ACCESS_TOKEN`），`SUPABASE_DB_PASSWORD` 也未提供。连接器仅列出另一个 inactive 项目，不可作为唯一生产 ref `cqgahycxekkmjgowwldo` 的替代。未运行生产 SQL，未伪造迁移历史、未绕过审查门。Owner：Sign Codes；影响：城市标点键的前滚迁移和生产读回暂不可执行；下一动作：获得唯一生产项目的 CLI 授权后先核对迁移历史/remote dry-run/精确待推清单，符合门再推送，任何历史漂移保持未发布。
+
+- **128 / IN_PROGRESS（2026-11-27 migration 安全门恢复）**：`pnpm db:validate` 原误把 AI 复核提示词 `$prompt$...$prompt$` 中的分号切成 SQL 语句，错误报 `[UNBOUNDED_UPDATE]`，即使 registry 更新带明确 `WHERE`。已用测试先复现，再让 SQL 验证器只在字符串/美元引用之外识别语句分号和 `WHERE`，同时保留对真正无条件 UPDATE 的拒绝；validator 3/3 与仓库 `pnpm db:validate` exit 0。未执行生产迁移，#128 仍受固定评测和生产读回门约束。Owner：Mockup；下一动作：完成评测、迁移审查与新图真实验收。
+
+- **129 / IN_PROGRESS（2026-11-27 Fort Worth 市级来源候选）**：OBSERVED：市府 Sign Permits 页和其链接的费用表、2026 当前 §6.408 可读，已在 `evaluation/fort-worth-sign-code-candidate-2026-11-27.md` 提炼带适用条件的三卡候选：E–K 区附着式招牌的面积上限、由申请/面积/高度/电力组成的费用、屋顶招牌与墙面招牌不同的高度规则。项目实际 zoning/招牌类型仍需核对；应用 worker 对这些来源曾收到 403，数据库归档未写。Owner：Sign Codes；下一动作：来源和项目条件核验、生产迁移 dry-run 后按审核合同归档，重新打开页面从库读取；不得用候选当作已适用的法定限额。
+
+- **129 / IN_PROGRESS（2026-11-27 来源与 UI 定向回归）**：`archive-read`、`archive-refresh`、`official-source-check`、Local Sign Codes 卡片四个文件 Vitest 33/33 exit 0；schema 121 的城市键合同 2/2，仓库 `pnpm db:validate` exit 0。实际生产读回和登录浏览器核验仍缺失；本地测试不等于项目 12 页面已取得市级规则。Owner：Sign Codes；下一动作：生产授权恢复后做远端预检、单项迁移及读回。
+
+- **117 / IN_REVIEW（2026-11-27 通知复核）**：广播触发器、私有主题策略、前端 `mockup-job:<id>` 自动订阅和 GET 兜底均在代码中；Supabase Inspector 的 Start listening 只是调试按钮，不控制应用。Web 通知/派发 6/6、SQL 静态合同 3/3 exit 0；仍缺登录态真实 `SUBSCRIBED → 终态消息 → 同 job 图片 URL 读回`，不标 DONE。Owner：Mockup；下一动作：生产部署/登录态 E2E。
+
+- **128 / IN_PROGRESS（2026-11-27 负责人调整复核规则）**：Product Owner 明确决定本轮不准备 100 张固定评测样本，而让每组图直接接受六项 AI 视觉检查；同一生成模型最多三组，明确质量拒收才重试，提交状态不明不得自动重发。0.95 改为优先目标：任一六项全 PASS 且置信度 >=0.95 可立即选定；三组结束后若存在六项全 PASS 的候选，选其中置信度最高者；六项有 FAIL/UNCERTAIN 或确定性结构/权限 QA 失败不得凭高置信度放行，无可用候选才考虑已配置备用模型。此决定取代交付计划对本轮 #128 的 100 例量化门，仍需留存可审计输入/输出、有限预算和实际用户图读回；现有 Registry、DB CHECK、worker 的 0.95/一次复核/单 job 单记录合同尚未更新，绝不声称已自动放行。Owner：Mockup；下一动作：形成持久 attempt 与择优/回退合同、前滚 SQL、定向测试和真实验收。
+
+- **128 / IN_PROGRESS（2026-11-27 角度与提示词核查）**：现有单图和组合生成主提示词都要求从立面线推断墙面平面、消失方向及字面透视，局部 DAY/NIGHT 分支保留该段；新加局部路径回归断言，1/1 exit 0。六项审核要求已加入单图/组合生成提示词的最终自查段，要求模型在一次出图里纠正缺失小字、旧招牌、DAY 亮灯、NIGHT 小字不亮、黑背板/墙面改变、Return 不符，禁止输出清单或本地补图；Prompt 64/64 exit 0。审核模型的 `sceneConsistency` 仍需在下一前滚提示词中明确拒收斜墙上正面平贴、基线/厚度不随墙面透视的图。Owner：Mockup；下一动作：复核新提示词长度/类型/差异，并更新审核 Registry 源及迁移；真实图像生成尚未运行。
+
+- **128 / IN_PROGRESS（2026-11-27 正例诊断网络受限）**：非私有冻结正例唯一一次本机沙箱调用在 DNS 前失败，独占 paid-attempt 标记已保留，不把这次算作 AI 评测；无凭据 `curl` 直接 DNS 失败，显式本机代理的只读 HEAD 经授权网络执行返回 HTTP 404，证明代理主机可达。没有自动重发、没有私有图片外发、没有 Registry/数据库写入。Owner：Mockup；下一动作：仅在可证明未送达且预算/授权门满足时对冻结正例做一次受控诊断；产品决策不要求 100 例。
+
+- **129 / IN_PROGRESS（2026-11-27 三卡原子入库阻断）**：队列 worker 目前只保存官方 URL/内容哈希，`complete_sign_code_discovery_job` 把 `candidate_payload` 固定写为 NULL，故即使能抓取正文也无法在同一次幂等完成操作中保存三卡候选。调用旧 record RPC 再完成队列会双写且最新空记录遮蔽候选，不采用。定向队列/归档读取 30/30 exit 0；Owner：Sign Codes；下一动作：新增经审前滚原子 completion 参数、限定正文解析与候选条件/来源绑定，403 保持 SOURCE_UNAVAILABLE，不自动发布未审数值。
+
+- **128 / IN_PROGRESS（2026-11-27 斜墙透视与重试成本）**：OBSERVED：`PLACEMENT_REFERENCE` 由平面 Artwork 缩放、2D 旋转并叠到照片上，没有墙面投影；主生成提示词虽要求遵循墙面消失方向，另一段却要求生成轮廓与平面引导像素完全重合，二者在斜墙上互相矛盾。单图、组合、局部 DAY/NIGHT 路径已改为以引导图定位和近似占位、以 `CLEAN_PLATE` 墙线推断透视，DAY/NIGHT 仅彼此锁定投影后的几何；六项自查中的 `sceneConsistency` 明示斜墙上的正面平贴/悬浮为失败。审核 Registry 新增 append-only schema 122 和机械迁移，按六项中 `sceneConsistency`/`returnAppearance` 检查墙面消失方向、缩短、接触和侧板法线；提示词变动使原审核资格回到待评测，尚未发布生产。新任务在服务端提交时构建提示词，旧 job 的已保存提示词不变。测试先失败再修复；Prompt/局部 83/83、schema 合同 2/2、`pnpm db:validate`、Web typecheck、Prettier 均 exit 0。Owner：Mockup；下一动作：核验真实斜墙输入与生成/复核结果，完成审核模型短评测与有限尝试持久合同；在生产发布前不得宣称 3D 生成稳定。
+
+- **128 / IN_PROGRESS（2026-11-27 正例诊断回读）**：非私有冻结“完整发光”合成候选经显式本地代理的受控 Gemini 调用返回 `REJECT`/0.82，`nightSignPresent=FAIL`；该候选原本只是未经独立确认的 provisional 正例，底部小字可见发光证据不足，因此不把结果算作误杀或审核模型通过。三条冻结负例仍按预期拒收；没有重新生成或发布用户图片。Owner：Mockup；下一动作：使用清晰可判的正例和斜墙错误例校准六项审核，单次限额并保留输入输出哈希。
+
+- **128 / IN_PROGRESS（2026-11-27 负责人明确三轮早停规则）**：首轮六项全 PASS 且置信度 ≥0.95，立即发布；若首轮不足，第二轮达到 ≥0.95 即立即发布；第三轮同理。三轮均未达到时，在六项全 PASS 且确定性 QA 合格的候选中取置信度最高者发布；REJECT 的高置信度说明拒收判断强，不能作为优秀图入选。无合格候选才进入已评测备用模型/终态处理。选择器已有第 1/2 轮早停、三轮择优和高置信拒收回归；review provider 为持久重试路径 opt-in 保留低于 0.95 的 PASS，旧单轮发布路径仍降为 UNCERTAIN，避免旧数据库约束错误。定向 Vitest 16/16 exit 0。Owner：Mockup；下一动作：集成持久 attempt RPC 与 worker，验证一次真实完整链路。
+
+- **128 / IN_PROGRESS（2026-11-27 提示词自查与独立复核接线）**：六项验收标准已作为生成 Prompt 的末尾自查，不能取代生成后对实际 DAY/NIGHT 图像的独立 AI 视觉复核。当前工作树将单招牌的每轮完整候选接入 `prepare/complete/fail` 持久 attempt RPC；六项全 PASS 且 ≥0.95 的结果立即返回发布状态，低于阈值的 PASS 保留供下一轮择优，确定性 QA 拒收进入有界下一轮；完成 RPC 响应丢失时不做冲突的第二次终态写入。生成 worker 95/95、审核/择优/质量重试合计 173/173、Web typecheck、`git diff --check` exit 0。尚未对唯一生产库做 remote dry-run/迁移或登录态真实 DAY/NIGHT 验收，composition/cardUpdate 仍走旧合同；审核 Registry 未批准，#128 不标 DONE。Owner：Mockup；下一动作：审查 SQL/worker 费用与幂等边界，补端到端数据库合同证据；获取唯一生产项目授权后按迁移门发布并真实验证。
+
+- **128 / IN_PROGRESS（2026-11-27 已知 QA 拒收与生产访问复核）**：新增实际图片返回后确定性画面检查失败的回归，验证一次有费用记录的候选只调用 `failAttempt`、返回 `QUEUED`，不调用旧终态写入；响应丢失用例验证不再做相冲突的终态写。相关 Vitest 174/174、SQL 静态合同 5/5、Web typecheck、目标 ESLint、`pnpm db:validate` 均 exit 0。再次用 Supabase 连接器列项目，仅列出无关 inactive ref `ozadnqxfccuqwckpvqod`，唯一生产 ref `cqgahycxekkmjgowwldo` 不在授权列表；没有对错误项目执行 SQL，也没有把本地静态检查当作远端 dry-run。Owner：Mockup；下一动作：继续检查调度/幂等边界；生产访问恢复后先做远端迁移清单/事务演练，再按门部署并完成真实生成验收。
+
+- **128 / IN_PROGRESS（2026-11-27 图片比例拒收成本边界）**：发现模型 HTTP 200 返回完整图片但比例不合格时，provider 原把该次调用记成费用未知，使有界三轮无法重试；现只对完整响应后的 `MOCKUP_OUTPUT_ASPECT_INVALID` 记 Registry 单次费用，网络/响应体不明仍不自动重发。新增 provider 回归验证费用和 HTTP 200 证据；生成 provider/worker/审核/择优/质量重试五文件 Vitest 195/195、Web typecheck、目标 ESLint、`git diff --check` exit 0。生产 SQL 未推送，唯一生产 Supabase ref 仍无连接器权限。Owner：Mockup；下一动作：核对本地重排队列的实际调度与生产部署计划，再做远端数据库演练和真实图片验收。
+
+- **128 / IN_PROGRESS（2026-11-27 本地单 job 续跑）**：OBSERVED：首轮 `after()` worker 返回 `QUEUED` 后，本地 `next dev` 不运行 Vercel Cron，已排队的第二/三轮没有自动领取者。曾评估从开发启动器轮询全局队列，但唯一生产库中会领取无关租户任务，已撤回且未留下该实现。OUR DESIGN：仅在 `NODE_ENV=development`、仅对这次 Generate 已创建的 job，在上一轮明确返回 `QUEUED` 后延迟五秒续跑，最多本地四次调用（含已评测备用模型）；仍由 DB 的状态/租约防重复，生产继续使用原 Cron。新 helper 与 server 定向 Vitest 20/20、Web typecheck、目标 ESLint、`git diff --check` exit 0。未用已登录浏览器实际触发，本地进程重启仍需生产调度或用户重新进入；#128 仍未完成远端迁移与真实图验收。Owner：Mockup；下一动作：在限定 job 上做实际本地触发，核对 QUEUED→RUNNING→终态及图像读回。
+
+- **128 / IN_PROGRESS（2026-11-28 本地续跑集成核对）**：本地续跑接在 `scheduleJob` 的同一显式 job id/trace 上；独立 helper 证明重排三次后最多运行第四轮且生产回调不启用，server/helper 20/20、Web typecheck、目标 ESLint 均 exit 0。现有生产 Cron 配置为每分钟，但当前没有可核验的 Vercel 项目方案/部署状态；Vercel CLI 只读身份查询受本机缓存目录权限和网络限制失败，不把 Cron 配置文件当作已启动证据。Owner：Mockup；下一动作：登录态真实 job 验证本地续跑，并核实生产部署的调度方案；若生产调度不可用，需换可靠队列执行器。
+
+- **128 / IN_PROGRESS（2026-11-28 审核结论与置信度解耦）**：OBSERVED：生成 Prompt 的单招牌和组合路径已经在末尾加入六项自查；独立审核 Prompt 却仍写有“总体 PASS 需置信度 ≥0.95”，与三轮均低于阈值时从六项全 PASS 候选中择优的数据库合同冲突。OUR DESIGN：新增 `125_mockup_review_confidence_separation.sql` 前滚源与机械生成迁移，把六项可见结果与置信度分开：六项全 PASS 可以低于 0.95，0.95 仅用作提前发布阈值；任何 FAIL/UNCERTAIN 仍不得 PASS。相关 SQL 合同 9/9、`pnpm db:validate`、`git diff --check` exit 0。该迁移未在唯一生产库做 remote dry-run 或部署，审核 Registry 仍未批准，尚无真实图像验收；#128 保持 IN_PROGRESS。Owner：Mockup；下一动作：按唯一生产库迁移门完成 dry-run/部署与复核模型实图评测，再触发登录态完整生成验证。
+
+- **128 / IN_PROGRESS（2026-11-28 审核 Prompt 链验证与生产访问复核）**：动态合同测试从 `120` 基础审核提示词顺序应用 `122` 斜墙透视与 `125` 置信度解耦替换，确认旧的“PASS 必须 ≥0.95”被移除、斜墙规则保留且最终长度在 Registry 上限内；新合同 3/3、`pnpm db:validate`、`git diff --check` exit 0。Supabase 连接器再次仅列出无关且 inactive 的 `ozadnqxfccuqwckpvqod`，对唯一生产项目 `cqgahycxekkmjgowwldo` 的只读 `get_project` 返回 permission denied，故没有对错误项目执行 SQL 或声称迁移已部署。并行子智能体当前返回使用额度错误，主智能体继续本地关键路径。Owner：Mockup；下一动作：恢复唯一生产项目访问后核对远端迁移清单/事务演练，再部署、评测审核路由并以登录态真实图验收。
+
+- **128 / IN_PROGRESS（2026-11-28 Gemini 直接使用决定与并行集成）**：Product Owner 明确取消此看图模型的事先固定评测资格门，批准当前 Gemini 路由直接按六项规则执行；这不是声称它通过了 100 例或任何合格正例评测。生成侧在同次请求中试取 IMAGE+TEXT 和六项自评分，缺失/无效文字仍保留图，自评分仅作诊断，自动发布仍按独立六项看图与确定性 QA；复核 TS 接受准确路由 `APPROVED/evaluatedAt=null`。新增前滚 `126` 以精确 `approval_basis=PRODUCT_OWNER_DIRECT_USE_2026_11_28` 放行五处数据库审核门，`evaluated_at` 保持 NULL，其他六项、成本、来源与权限门不变。唯一生产库已通过独立临时 Supabase CLI 配置安全连通并只读确认：审核路由为 PENDING/null，重试 attempt 表与 RPC 不存在，Fontana 三个归档 key 均无快照；同一事务 120→122→124→125→126 远端 dry-run exit 0 后 ROLLBACK，未持久写入。当前 `supabase_migrations.schema_migrations` 不存在，仓库旧迁移历史漂移，正式发布仍须选符合迁移门的限定路径。定向 Web 132/132、Prompt 64/64、owner-direct-use SQL 合同 2/2、`pnpm db:validate`、`git diff --check` exit 0；尚无真实新图读回，故不标 DONE。Owner：Mockup；下一动作：审核仅含已审前滚的迁移执行路径，部署并验证 Registry/函数读回，再用登录态真实 job 检查 DAY/NIGHT 六项结果。
+- **128 / IN_PROGRESS（2026-11-28 数据库核验）**：OBSERVED：通过唯一生产 ref `cqgahycxekkmjgowwldo` 的既有连接只读核对，`supabase_migrations.schema_migrations` 尚不存在；旧版 AI 复核函数存在，三次候选表及对应 prepare/complete 函数不存在，reviewer registry 为 `gemini-3.8-flash`、`PENDING_EVALUATION`、`evaluated_at=NULL`。在同一生产事务对已审 120→122→124→125→126 SQL 执行 BEGIN/ROLLBACK，exit 0，事务内候选表与 owner-direct-use reviewer 条件均成立；无持久写入。临时最小 Supabase 项目 `db push --dry-run` exit 0，待推清单恰为上述五个迁移。Fontana 的三种归档 jurisdiction key 当前无已发布快照。下一动作：汇合确认迁移历史缺失的门和 CLI 执行路径后，仅推这五个前滚迁移并只读回查；绝不伪造既往 history 或重复执行 119。
+- **128 / IN_PROGRESS（2026-11-28 限定生产部署）**：OBSERVED：Product Owner 针对迁移历史缺失一次性批准临时最小 Supabase CLI 路径，仅部署五份已审查前滚迁移。部署前本地文件逐字节一致、唯一生产 ref 校验与 `db push --dry-run` 恰好五文件；正式 `supabase db push --yes --db-url` exit 0，实际应用 120→122→124→125→126。只读回查 history 恰有五个对应版本、候选尝试表存在且 RLS/FORCE 均启用、selected_attempt_no 与 prepare/complete/publish_best 函数存在；reviewer `gemini-3.8-flash` 为 `APPROVED`、`evaluated_at=NULL`、精确 `approval_basis=PRODUCT_OWNER_DIRECT_USE_2026_11_28`，五个相关函数均认该 basis，提示词含小字发光、斜墙、无黑底和低于 0.95 PASS 规则。无付费模型调用或新图片。下一动作：真实受控生成并读回 AI 复核/候选评分/保存状态；已有旧迁移未登记 history 的治理需独立处理，不可伪造。
+
+- **128 / IN_PROGRESS（2026-11-28 真实失败 `e6ccad3d-e893-4474-8790-df1c4ba7de33`）**：OBSERVED：生产 job 83 为 `MANUAL_REVIEW/MOCKUP_AI_REVIEW_NO_ELIGIBLE_CANDIDATE`，候选尝试 0、DAY/NIGHT 结果均无；网页把所有 `MANUAL_REVIEW` 误写成“模型可能收到请求”。根因是 `image.mockup.generate` 的 Registry `unit_cost_micros=NULL`，而新三轮函数要求非空预留。新增事实源 `127_mockup_generation_cost_reserve.sql` 和逐字相同前滚迁移；以唯一生产 ref、唯一 route/model、NULL 旧值和 8 美元预算为精确范围，远端 BEGIN/ROLLBACK 演练 `UPDATE 1` 后执行限定 DML 并读回单次估值 500000 micros、首轮预留 2900000 micros。生产事务回滚演练 `start→ready→claim→prepare` 得 `READY/attempt 1/2900000`，无模型调用。前端加入真实错误码文案回归，failing test 先复现误报，再通过。为了实际出图创建了同一冻结输入的 job 84；自动审批拒绝向 Gemini 外发这次私有照片/Artwork 并付费生成，说明此前授权只覆盖特定旧 Reference ID 的评测；job 84 只读确认仍 `QUEUED`、尝试 0 后精确标记 `FAILED/MOCKUP_AUTHORIZATION_REQUIRED`、移出队列，避免意外调用。Owner：Mockup；影响：模型调用前链路已通，但真实图像、独立 AI 复核与保存读回未验收，不能标 DONE。解除条件：负责人明确授权 job 84 同一项目素材的新一次受控付费生成（需新 job），再追踪完整出图、QA 与页面读回；自动审批拒绝不得间接绕过。
+
+- **128 / IN_PROGRESS（2026-11-28 定向回归）**：OBSERVED：四个 Mockup 测试文件 172/172 通过，Web `tsc --noEmit`、目标 ESLint、`pnpm db:validate` 和 `git diff --check` 均 exit 0；页面误报用例先红后绿。Registry 数据修正已生效，`127` 的前滚脚本仅在仓库、尚未登记到远端 migration history；该待登记事项不等同于实际出图验收。Owner：Mockup；下一动作：待明确授权私有照片/Artwork 送 Gemini 的新受控生成后，用一条任务实际观察 DAY/NIGHT、六项看图评审、候选选择、保存及页面重新打开读回。
+
+- **128 / IN_PROGRESS（2026-11-28 模型连通与生成后读回预检）**：OBSERVED：唯一生产库中生成路由单次预留为 500000 micros、审核路由为 `APPROVED`；`prepare/complete/review_profile` 三个函数均含负责人直接使用的精确授权条件。真实 job 83 是非组合、非卡片更新、需要 DAY/NIGHT 的单招牌，job 84 已终止且候选数为 0。Gemini 两个精确模型 ID 的非付费元数据 GET 均 HTTP 200 且支持 `generateContent`，未发送私有图。并行审查发现成功任务若 Storage 签发任一图失败，旧 `Promise.all` 会把状态读回变成 500；当前工作树已为 DAY 加现有鉴权图片接口回退，NIGHT 签发失败时仍返回 DAY 和 `SUCCEEDED`，定向测试 35/35、Web typecheck、目标 ESLint 通过。另新增 `128_mockup_previous_review_feedback.sql` 本地前滚候选，使第二/三轮可拿到上一轮六项结果；生产函数 body MD5 与候选前滚的精确基线一致，静态合同 10/10、`pnpm db:validate` 通过，但该 migration 尚未远端演练/部署。INFERRED：前三轮均消耗完整预算时备用模型不一定有预留额度，且当前三个 fallback 路由都未批准；这不影响首轮生成，需按真实复核结果决定后续修复。Owner：Mockup；下一动作：完成这组私有素材的明确付费生成授权后，新建受控 job，实际追踪模型响应、六项复核、保存和重新打开页面读回；若自动审批继续拒绝，不绕路触发。
+
+- **128 / IN_PROGRESS（2026-11-28 重试反馈演练）**：OBSERVED：`128_mockup_previous_review_feedback.sql` 已在唯一生产库事务中 BEGIN→前滚→验证 `previousReview` 存在→ROLLBACK，退出 0；随后只读核对生产函数 body MD5 与演练前一致，未持久改生产 schema。当前正式 migration history 仅登记此前获批的 5 个前滚版本，旧版本仍缺失，不能把本次演练当作已发布。当前 diff 的读回测试 35/35、反馈 SQL 合同 3/3、`pnpm db:validate` 均退出 0。Owner：Mockup；影响：真实图仍未生成，第二轮提示词目前还拿不到前一轮六项结果；下一动作：按正式迁移门处理反馈前滚，并以明确授权的一次真实 3D job 验证至保存和读回。
+
+- **128 / IN_PROGRESS（2026-11-28 图片读回独立通道）**：OBSERVED：成功 job 的 DAY 签名链接失败时，前端新回退 URL 指向已鉴权的 Project Asset 下载入口，但该入口原先同样先签名，存在同因失效。现仅在签名失败时改由同一用户会话的 Supabase Storage `download` 直接读取，仍经过入口的 active membership 与资产归属检查，并在返回前核对 12 MiB 上限和 SHA-256 内容 hash；签名成功时保留原有分段下载路径。测试先红（2/5），实现后服务端/生成读回定向 Vitest 40/40、Web typecheck、目标 ESLint 与 `git diff --check` 退出 0。该代码尚未在登录态真实生成图上验证，不能当作 #128 完成。Owner：Mockup；下一动作：用户授权实际模型调用后观察保存图能通过页面及备用读回路径显示。
+
+- **128 / IN_PROGRESS（2026-11-28 旧图 Storage 读回）**：OBSERVED：对唯一生产库已存在的 job 79 DAY 候选，仅在内存中按精确 job/project/sign/photo 范围读取哈希与路径，再向同项目私有 Storage 发起只读下载；HTTP 200、PNG、低于 12 MiB、下载字节 SHA-256 与库中哈希一致。没有输出图像内容、对外发送私有图片或触发模型。此证据证明存储对象存在且可读取，不证明浏览器用户会话鉴权或新的 3D 图通过复核。Owner：Mockup；下一动作：新 job 的真实 DAY/NIGHT 生成、复核、保存和登录态读回仍待执行。
+
+- **128 / IN_PROGRESS（2026-11-28 NIGHT 读回补齐）**：OBSERVED：上一条成功 job 读回修复最初只给 DAY 签名失败时提供鉴权下载回退；进一步以先红后绿用例确认 NIGHT 签名失败也需要返回同样受鉴权/哈希校验的图片 URL。当前两张图各自独立签名、独立回退，任一失败不让成功 job 永远显示为生成中；相关 Vitest 40/40、Web typecheck 退出 0。旧测试/代码关于 NIGHT 返回 null 的行为已由本条更新；尚无新生成图的浏览器实测。Owner：Mockup；下一动作：实际生成后检查 DAY/NIGHT 在页面分别可显示。
+
+- **129 / IN_PROGRESS（2026-11-28 项目 12 生产只读核对）**：OBSERVED：在唯一生产 ref 的只读事务中，项目 12 / Fort Worth 的市级已发布归档为 0，州级已发布归档为 0；同城市发现任务有 2 条，均以 `SUCCEEDED/SOURCE_UNAVAILABLE/OFFICIAL_SOURCE_UNAVAILABLE` 结束，来源检查也有 2 条 `SOURCE_UNAVAILABLE`。因此页面显示的 `State reference · Local limits not established` 只是代码兜底，不能声称从数据库加载了市级规则。当前 migration history 未登记 118/121/123 对应版本。Owner：Local Sign Codes；影响：项目创建后的队列动作已发生，但官方来源不可用、三值未归档；下一动作：核对线上函数/任务时间与失败显示合同，改进页面对来源不可用的明确反馈，找到可核验官方源后再按审查门发布，禁止编造当地限额。
+
+- **128 / IN_PROGRESS（2026-11-28 夜景统一生成纠偏）**：OBSERVED：受控 job 86 三轮分别为两次六项 AI 复核 REJECT（0.72、0.85，黑色局部暗框与小字未发光）和一次整图候选的确定性 `MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT`；第三轮原始候选未留存，不能断言建筑真的改变。第三轮原始洁净墙在结构 QA 的非招牌区可检测边缘少于 12，旧检查可能把新增夜景纹理误判为结构变化。三轮授权已耗尽，唯一生产库精确回查 job 86/organization 25/project 12/sign 41/photo 23 为 QUEUED 且尝试 3，随即以同一限定范围和已完成三轮条件精确转为 `FAILED/MOCKUP_AUTHORIZED_ROUNDS_EXHAUSTED`，回读 `ready=NO/attempts=3`，阻止第四次付费调用；保存图未变。Product Owner 明确禁止程序独立压暗背景或局部拼接夜景，要求原始整图、Artwork、位置参考在一次图像模型调用中统一形成夜景、立体字、大小字光照与墙面反射。当前工作树已改普通、源夜景和 card 分支的 NIGHT 输入/输出为整图模型结果，移除运行时 `applyNightExposure` 和夜景局部合成调用，保留 DAY 现有路径；相关产品规格同步改写。Web typecheck/目标 ESLint 曾 exit 0，测试仍在更新旧的局部夜景断言；未做新付费生成或登录态读回，不能标 DONE。Owner：Mockup；影响：夜景统一链路仍需测试全绿和新的受控真实验收，尤其平滑墙面结构 QA、已有 card 的整图保护。下一动作：完成定向回归、QA 差异审查与 diff 审查，再在新的明确授权额度内真实生成一组并由独立 AI 复核，确认无黑框、小字发光、保存和页面读回。
+
+- **128 / IN_PROGRESS（2026-11-28 夜景统一生成定向验证）**：OBSERVED：同一工作树的 NIGHT 普通、源夜景、卡片路径均发送原始整张场景给模型并直接接收整张夜景；运行时没有 `applyNightExposure` 或 `mergeGeneratedNightSignRegion` 调用。仅当非组合、非卡片且存在独立 AI 复核时，低纹理原图无法提供可比较结构边缘的 NIGHT 候选才交给 AI 判 `sceneConsistency`；有结构边缘仍执行原有确定性门，无 AI 复核仍拒收。回归同时覆盖有/无复核两种结果。Web 定向 Vitest 7 文件 244/244、`tsc --noEmit`、目标 ESLint、`git diff --check` 均 exit 0，未做付费生成。唯一生产项目只读查 job 86 所用 Artwork 22 为 428×143 PNG；读取私有对象后仅在内存校验 SHA-256 和透明通道，透明像素约 62.9%、不透明黑像素 0、左上角 alpha 0，故黑底不是冻结 Artwork 自带。无法仅凭已保存候选区分旧模型原始输出与旧局部合成各自的贡献；新流程需再次真实出图验证。Owner：Mockup；影响：当前代码和定向测试已就绪，但旧授权三轮已耗尽，job 86 已终止，尚无新 DAY/NIGHT 的 AI 复核、保存与浏览器读回证据。解除条件：在新的明确付费生成授权下对同一冻结素材新建有界 job，核验无黑框、大小字发光、六项结果、保存和重新打开读回；若失败按精确阶段码继续修正，不把代码通过视为任务 DONE。
+
+- **128 / IN_PROGRESS（2026-11-28 受控真实生成 job 87 网络边界）**：OBSERVED：负责人明确授权对 organization 25/project 12/sign 41/photo 23/透明 Artwork 22 新建一次最多三轮、总预算不超 8 美元的受控生成。精确生产预检确认 job 86 已终止、无其他活动任务、照片与 Artwork 仍为冻结当前版本；按现有 `start_mockup_generation`/`mark_mockup_generation_ready` 契约创建 job 87。首轮在 provider 请求处以 `MOCKUP_PROVIDER_REQUEST_FAILED` 结束，job 为 `MANUAL_REVIEW`；尝试表只有第 1 轮 `CALL_STARTED`，预留 2,900,000 micros，实际生成/复核费用均未确认，DAY/NIGHT 结果为空，保存指针未变。只读核对首轮 11.57 秒结束；同一本机 Node 直连 Gemini 的无费用模型目录 GET 约 12 秒以 `UND_ERR_CONNECT_TIMEOUT` 失败，而设置 Node `--use-env-proxy` 并经本机代理的同一 GET 返回 HTTP 200。INFERRED：本地 worker 缺少代理配置是这次请求失败的强烈候选原因；由于首轮 provider 诊断日志未留存，不能证明付费 POST 一定未送达，禁止盲目重发或将预留费用当作实扣。OUR DESIGN：下一次真实执行先记录安全的 FETCH/RESPONSE_BODY 与网络分类，确保 Node 进程使用已验证代理，再按唯一任务及预算边界决定是否恢复；不得把此网络错误记为图像质量不合格或宣称 #128 完成。Owner：Mockup；影响：仍无新的 DAY/NIGHT 图及页面读回；解除条件：查清首轮送达/费用状态，完成有界生成、独立 AI 复核、保存与登录态页面读回。
+
+- **128 / IN_PROGRESS（2026-11-28 失败阶段可读回修正）**：OUR DESIGN：worker 现把 provider 传输失败的阶段 `FETCH/RESPONSE_BODY` 和安全分类 `DNS/CONNECT/TLS/SOCKET/UNKNOWN` 写进终态错误码，页面仍显示网络可达性提示；不记录密钥、URL、提示词或用户素材。这样下次 Reference ID 可在数据库直接区分“连接前失败”与“已收到响应但响应体失败”，避免过去仅有 `MOCKUP_PROVIDER_REQUEST_FAILED` 导致盲目重试。当前工作树定向 Vitest provider+worker 123/123、Web `tsc --noEmit`、目标 ESLint、`git diff --check` 全部退出 0；job 87 的旧错误码不被追改，不能据此声称其送达状态已查明。Owner：Mockup；下一动作：在明确付费授权及可达代理下完成实际模型图、六项 AI 复核、保存及浏览器回读。
+
+- **128 / IN_PROGRESS（2026-11-28 连接失败终态澄清）**：OBSERVED：现有 worker 因“已有尝试”把任意 provider 传输错误都标为 `MANUAL_REVIEW`，即使 DNS/连接/TLS 握手未建立、根本没有候选图；这会在项目摘要形成错误的“需复核”状态。OUR DESIGN：仅 `FETCH` 的 `DNS/CONNECT/TLS` 类别且无图时终态为 `FAILED`，并持久化具体阶段码；已送达后响应体丢失、socket 断开和其他未知传输继续保持不确定状态，不自动重试。先补该分支回归，worker Vitest 101/101、Web typecheck/目标 ESLint/diff check 退出 0。旧 job 87 的 `MANUAL_REVIEW` 未追改，因为其原始网络类别未留存；本次改动不改变已保存图。Owner：Mockup；下一动作：按明确授权及代理可达性取得新图，验证终态、AI 复核和读回。
+
+- **97 / IN_REVIEW（2026-11-28 生产归档对象复核）**：OBSERVED：唯一生产项目只读核对 `app.proposal_budget_estimates`、`api.read_proposal_budget_estimate`、`api.save_proposal_budget_estimate` 均已存在，纠正 2026-11-25 的旧“表不存在”结论；organization 25 的项目 11/12 当前已归档估价数为 0。迁移部署成功只证明持久化能力已就绪，尚不能证明“算完后保存、重新打开即读回”的真实用户路径；没有为验收伪造估价或触发金额写入。Owner：Pricing；下一动作：已登录用户对真实 Sign 计算一次价格，按项目/Sign/照片/生成版本精确回读归档，再刷新页面确认直接加载。
+
+- **128 / IN_PROGRESS（2026-11-28 代理边界补充更正）**：OBSERVED：仓库已有 `scripts/dev-with-local-proxy.mjs`，`pnpm --dir apps/web dev` 会给 Next 子进程设置 `NODE_USE_ENV_PROXY=1` 与本机代理回退；我创建 job 87 后从独立 Vitest 验证进程直接调用 worker，该进程没有经过 dev wrapper，也没有设置代理。按 wrapper 的 `NODE_USE_ENV_PROXY=1` 和同一代理做不收费 Gemini 模型目录 GET 返回 HTTP 200；无代理则 `UND_ERR_CONNECT_TIMEOUT`。因此 job 87 的故障边界是本次独立验证运行方式的缺陷，不能据此推断正常 `pnpm dev` 服务必然不能连 Gemini。仍因原始 POST 网络类别未留存，无法证明 job 87 一定未送达或未计费；保留 `MANUAL_REVIEW` 历史事实，下一次经负责人明确授权的真实验证必须从启动前继承 wrapper 等效代理配置并记录安全阶段诊断。Owner：Mockup；下一动作：等待限定付费重试答复，随后按有界预算执行并核验图像。
+
+- **129 / IN_PROGRESS（2026-11-28 官方来源网络边界复核）**：OBSERVED：Fort Worth 市府公开 Sign Permits 页面直连返回 HTTP 403，经已有本机代理返回 200；市府公开费用表 PDF 经代理返回 200；当前 American Legal Publishing §6.408 页面经同一代理仍返回 403。公开搜索索引能看到条文，市府另有 2015 年条例 PDF，但均不等于工作进程已取得并哈希核验现行官方条文字节。INFERRED：来源不可用至少包含运行网络路径与法典站点拒绝访问两层，不能仅靠重试同一 URL 解决。Owner：Local Sign Codes；影响：项目 12 的市级三卡仍不能作为已审现行规则入库。下一动作：寻找市府公开且可正常读取的现行条文文件或其他正式分发源，保留引用日期/条件；在来源校验、迁移审查和项目 zoning 确认前继续显示明确不可用状态，禁止把州级占位当成本地限额。
+
+- **110 / IN_REVIEW（2026-11-28 多招牌独立预览回归）**：OBSERVED：本轮对当前共享工作树复跑尺寸/Front View 三文件时，31 项中 1 项失败：旧版单卡保存的文字和其他 Artwork 共用组合图，文字行的 `cardTextGeometry.bounds` 存在，但 `artworkCrop` 为空，导致该行预览可能把邻近招牌一起显示；尺寸数字仍按该行的 placement/Survey 标尺单独计算。已限定仅当文字行源图片就是该 job 的组合 Artwork（或当前冻结 composition）时按该行 bounds 裁切；独立继承的文字素材不裁切。修复后三文件 Vitest 31/31、Web typecheck、目标 ESLint、`git diff --check` 退出 0。Owner：Dimensions；影响：代码回归消除，但已登录项目 11 的 Sign 3/4 等真实可视预览和尺寸还未验收，继续 IN_REVIEW；下一动作：登录态核对同一照片多元素的各自宽高、裁切和前视图，不把本地单测替代页面验收。
+
+- **130 / IN_PROGRESS（2026-11-28 已审核 3D 图命中复用）**：用户要求相同招牌的已审核 3D 效果在重复生成请求时直接从本地数据库读取，不再向 Gemini 付费请求。Owner：Mockup；验收：同一 organization/project/sign/photo、冻结 Cleanup/Artwork、规格、placement、DAY/NIGHT、Prompt 版本和输出版本完全相同且 `SUCCEEDED`/六项审核合格时，重复请求返回同一已存图与状态、模型调用数不增加；任一输入改变则不能误命中。下一动作：先检查现有 idempotency 与 command hash，再补命中合同和定向测试。
+
+- **131 / IN_PROGRESS（2026-11-28 逐轮失败反馈）**：用户要求每轮未通过的审核项或确定性检查项，下一轮提示词必须针对失败项加强，不能原样重试。Owner：Mockup；验收：上一轮 FAIL/UNCERTAIN 和可重试 QA 错误按 DAY/NIGHT 传到下一轮生成提示词；六项均 PASS 但低于提前发布阈值时也给出明确改进重点；费用、输入 hash 与提示词版本可追溯；定向测试证明提示词改变。下一动作：扩展持久上一轮结果合同，修复 worker 反馈生成并验证。
+
+- **133 / IN_PROGRESS（2026-11-28 同图多 3D 招牌）**：用户要求同一照片一次生成多个 Artwork、Artwork+文字或全是文字；已有 3D 图上再次新增文本或 Artwork 时保留旧招牌并生成新招牌。Owner：Mockup；验收：三种首次组合输入均生成同一张完整图且各元素保留独立位置/规格；增量新增路径保留已验收旧元素、仅加入新元素，DAY/NIGHT 一致且独立审核与保存可读回。下一动作：先补纯多 Artwork 组合入口，检查 cardUpdate 对旧图/新元素的源和发布合同，再做定向回归与真实图验收。
+
+- **134 / IN_PROGRESS（2026-11-28 项目全局状态一致）**：用户要求项目进入报价或其他阶段后，所有页面展示同一项目状态。Owner：Workflow；验收：Project、Survey、Mockup、Pricing、Proposal 等入口均读取同一持久化项目状态与阶段进度，相关产物或状态改变后各入口同步刷新；不得用页面本地缓存或单一旧字段显示互相矛盾的阶段。下一动作：盘点状态事实源、各页面读模型及事件订阅，补统一投影/失效合同与定向回归，再在登录态跨页面核对。
+
+- **134 / IN_REVIEW（2026-11-28 状态映射与跨页刷新）**：OBSERVED：项目列表已有 `projectStatusPresentation`，详情标题却直接显示 `current_milestone` 的标题化文本，状态菜单还用大小写敏感的旧值猜测选中项；项目列表的 `Proposal Ready` 徽章在筛选时又归入 `In Design`。OUR DESIGN：详情标题从与列表同一映射计算当前 Survey/Mockup 证据，列表徽章和筛选共用该映射；Pricing/Proposal 进入 `Proposal Ready` 筛选；工作流、项目资料、Sign、Survey checklist/照片写入成功后发布项目 ID 失效消息，已打开的列表/详情跨页重新读取。定向 Vitest 39/39、Web TypeScript、目标 ESLint、diff check 均 exit 0。Owner：Workflow；剩余：未拿到登录态跨页截图/读回，无法声称生产页面验收；下一动作：用有权限的会话依次打开 Projects 和同一项目详情，在 Survey/Mockup/Proposal 写入后核对徽章、标题和筛选即时一致。未变更生产 schema。
+
+- **134 / IN_REVIEW（2026-11-28 首页 Pipeline 汇合）**：OBSERVED：首页 Pipeline 旧算法只看持久化 milestone，把 `pricing_frozen` 归进 In progress，而列表徽章显示 Proposal Ready；首页也未订阅项目失效消息。OUR DESIGN：首页从与列表相同的状态映射计数，报价与已发布提案都进入 Proposal ready，终态含 Won/Lost/Handoff 归 Closed，并订阅同一跨页刷新消息。定向 Dashboard/Projects/Workflow Vitest 18/18、Web TypeScript、目标 ESLint、diff check 退出 0。Owner：Workflow；登录态跨页读回和 Product Owner UI 验收仍待执行。
+
+- **134 / IN_REVIEW（2026-11-28 Survey 页面状态与本地回归）**：OBSERVED：Survey 详情页使用独立标题，原来没有项目状态；在其他阶段项目标题被隐藏。OUR DESIGN：Survey 标题现在显示同一项目状态映射结果，沿用父项目工作区的实时状态，不另设可编辑状态。Projects/Dashboard/Workflow/Survey 定向 Vitest 20/20、Web TypeScript 退出 0。另一个 Mockup HTTP 测试原来把无效组合规格误认为卡片更新错误，现断言实际规格校验错误；HTTP Vitest 36/36。Owner：Workflow；影响：当前代码可在本地复核，但登录态跨页读回、五视口和 Product Owner UI 验收仍未完成；下一动作：取得已登录浏览器与唯一生产项目访问后，按同一项目在列表、详情、Survey、Mockup、Pricing/Proposal 顺序核对状态并留截图。当前 Supabase 连接器对 `cqgahycxekkmjgowwldo` 返回无权限，本机 CLI 无 token，因此没有执行生产 SQL 或真实用户读回。
+
+- **134 / IN_REVIEW（2026-11-28 汇合门复核）**：OBSERVED：Web 目标 ESLint、`git diff --check`、数据库 migration 验证均 exit 0；Mockup 生成 HTTP 36/36，持久反馈/复用/临时预览 SQL 合同 8/8。当前 3001 进程虽监听，本机只读 HTTP 请求在沙盒内无法连接，提权后 12 秒仍无响应，不能据此冒充登录态 UI 验收；未进行生产写入或付费调用。Owner：Workflow；下一动作：解决本机服务响应与唯一生产项目访问后完成真实跨页核对，获得 Product Owner 验收后才标 `DONE` 并为 #134 单独提交本地版本。
+
+- **134 / IN_REVIEW（2026-11-28 生产状态字段缺失与限定迁移）**：OBSERVED：使用仓库本地既有连接配置、只读连接经项目 ref 核对的唯一生产库，项目 12 `app.projects.current_milestone=details_complete`，`api.projects_page` 投影给出 `SURVEY_COMPLETE`，却完全没有 `has_current_mockup` 字段；因此列表无法与详情按当前 3D Mockup 产物显示同一状态。生产迁移历史表存在，仅登记 7 个近期版本；完整仓库 remote dry-run 列出 91 份旧迁移，违反本轮 AGENTS.md“待推送清单仅含已审查迁移且无历史漂移”门。OUR DESIGN：从既有 schema 111 机械生成唯一前滚迁移 `20261128180000_projects_page_consistent_status.sql`，只替换原有 `api.projects_page`、返回当前 Mockup 活动字段；限定工作目录 remote dry-run 只列这一份。SQL 合同 2/2、`pnpm db:validate`、Web typecheck、diff check 退出 0；未执行生产 schema 写入，已向负责人请求这一次限定部署例外。Owner：Workflow；影响：部署前 #134 在真实列表和详情仍可能不一致；解除条件：获得明确例外授权后按限定 CLI 前滚、只读核对投影字段与项目 12，再做登录态页面读回和 Product Owner UI 验收。
+
+- **134 / IN_REVIEW（2026-11-28 本机可运行服务核对）**：OBSERVED：现有 3000/3001 开发进程对只读 HTTP 均 10–12 秒无响应；独立在本机 127.0.0.1:3002 启动当前 diff 后，`HEAD /projects/12?stage=details` 返回 HTTP 200，Next 编译 `/projects/[projectId]` 成功；临时进程已停，临时构建目录已清除，Next 自动改写的 tsconfig 已恢复原内容。此项仅证明公开页面编译/响应，不证明登录态状态一致。Owner：Workflow；下一动作：等待限定迁移决定，部署后用已登录浏览器核对实际状态。
+
+- **134 / IN_REVIEW（2026-11-28 项目 12 差异确证）**：OBSERVED：同一只读生产事务中，项目 12 的列表投影为 `survey_status=SURVEY_COMPLETE` 且缺少 `has_current_mockup`；现有 `private.current_mockup_activity_by_project(25)` 对该项目确实返回当前已保存 Mockup。因此当前前端列表会显示 Survey Complete，详情统一算法会显示 In Design，这是实际数据可复现的跨页差异，而非仅理论风险。Owner：Workflow；解除条件：限定前滚迁移让列表返回该 Mockup 活动字段，并登录态核对列表、详情与首页。
+
+- **134 / IN_REVIEW（2026-11-29 限定生产迁移完成）**：Product Owner 明确授权仅部署 `20261128180000_projects_page_consistent_status.sql`、保留旧历史原样。部署前再次核对唯一生产 ref `cqgahycxekkmjgowwldo`，限定 `supabase db push --dry-run` 清单恰好这一份；正式 CLI apply 退出 0。部署后只读回查迁移历史此版本恰好 1 行，项目 12 的 `api.projects_page` 返回 `current_milestone=details_complete`、`survey_status=SURVEY_COMPLETE`、`has_current_mockup=true`，消除了该项目列表缺字段造成的跨页差异。CLI 后续 cache catalog 警告仅因本机 Docker 未运行，迁移与回读均成功。Owner：Workflow；影响：DB 事实源已就绪，登录态页面的列表/详情/Survey/首页实测与 Product Owner 视觉验收尚需完成，故仍为 IN_REVIEW；下一动作：刷新已登录页面核对同一项目状态，完成后独立提交本地 #134 版本（不混入其他未完成任务）。
+
+- **128 / IN_PROGRESS（2026-11-29 夜间小字与审核输入查证）**：OBSERVED：唯一生产库组织 25／项目 12／Sign 41 的 job 89 三次 AI 复核都只有 `nightSignPresent` 为 FAIL，置信度分别 0.75、0.72、0.78。第三轮 NIGHT 私有 PNG 只读下载后哈希与库记录一致；整图及细节目视确认大字有粉色光晕，下方小字暗且无逐字墙面光晕，故本轮拒收不是审核误判。job 88/89 的保存提示词均已有“全部小字发光”要求，说明基础文字要求仍不足以让模型稳定完成。发现审核服务把 2275px 宽的整图缩为 1024px，降低了小字的可辨性；工作树现同时发送整图和位置附近的 DAY/NIGHT 细节图，仅用于 AI 审核，不修改生成/保存图片，并把细节版本计入审核输入哈希。审核 provider 定向 Vitest 13/13、Web typecheck、目标 ESLint、diff check 退出 0；未做新付费审核或生成。Owner：Mockup；下一动作：在可授权的实际任务中验证 AI 能据细节准确判断小字与墙面；用户本轮明确选择暂不运行新的付费生成，故实际出图仍未验收。
+
+- **131 / IN_PROGRESS（2026-11-29 小字失败定向反馈）**：OUR DESIGN：在上一轮 `nightSignPresent` FAIL 时，下一轮 NIGHT 提示明确要求 Artwork 若含小字，则把每个小字做成独立立体字并在原墙面形成可在整图看见的同色 Halo，禁止共享光条或背板；首轮 NIGHT 生成提示末尾也增加同一完成检查，DAY 不添加此要求。回归新增“上一轮夜景失败实际进入下一轮 NIGHT 请求”的用例；worker Vitest 104/104、prompt Vitest 64/64、Web typecheck、目标 ESLint、diff check 退出 0。Owner：Mockup；影响：代码路径和提示词传递已验证，但没有新模型结果证明效果，不能标 DONE；下一动作：待新的受控生成授权后看真实小字发光与六项审核。
+
+- **130 / IN_REVIEW（2026-11-29 限定生产迁移完成）**：Product Owner 明确授权仅部署 `20261128160000_mockup_approved_result_reuse.sql`。部署前核对唯一生产 ref、函数原 body MD5 `ee79cc25aadf157f83938d73bd43eb3d` 与迁移精确基线一致，合同测试 2/2，隔离目录远端 dry-run 只列这一份；正式 `supabase db push --include-all --yes` 仅应用这一份且退出 0。部署后只读回查迁移历史恰好 1 行、函数已包含当前精选审核、六项 PASS、完整提示词与输入匹配门，未更改旧迁移历史。Owner：Mockup；影响：数据库复用能力已就绪，尚无登录态重复点击且模型调用数不增加的真实验收，故仍 IN_REVIEW；下一动作：在已登录项目对相同冻结输入重复请求，核对返回同一 job/图和无新付费调用，随后为 #130 单独提交已验证改动。
+
+- **130 / IN_REVIEW（2026-11-29 同输入生产事务回滚验收）**：OBSERVED：在唯一生产库以现有成功 job 88 的冻结素材、规格、位置、DAY/NIGHT 提示词和当前审核通过记录构造一次新 idempotency key，请求由原活跃组织成员身份经 `private.start_mockup_generation` 执行，整个验证包在 BEGIN/ROLLBACK 内；返回原 job 88、`SUCCEEDED/replayed=true`，任务行数不变，没有队列提交或 Gemini 调用，事务回滚退出 0。HTTP 层只在非 replay 或需补调度时启动 worker，故该结果可沿现有接口返回原图。Owner：Mockup；影响：已证实数据库真实命中与无新任务，浏览器实际显示和用户验收仍待；下一动作：登录态从同一页面请求完全相同的当前已审核输入，确认直接读回图。
+- **2026-11-29 #131 / IN_REVIEW（逐轮失败反馈生产部署）**：OBSERVED：负责人单独批准仅部署 `20261129010000_mockup_previous_review_verdict.sql`。唯一生产 ref `cqgahycxekkmjgowwldo` 已核对；隔离 CLI remote dry-run 退出 0、清单仅该迁移；正式 `supabase db push` 退出 0。只读回查 `api.prepare_mockup_generation_attempt` 函数 MD5 为 `c9829cd816344add528efc7e6f1808dc`，函数同时含 `previousReview`、`previousQaFailure`，审核结论查询限定 `attempt.attempt_no=v_attempt_no-1`，不会越过紧邻的 QA 失败轮次拿更早结果。静态合同 3/3、worker 107/107、Web typecheck、目标 ESLint、`git diff --check` 通过。下一动作：不启动用户已拒绝的付费生成；待自然产生的下一次真实多轮任务，核验审查失败项在下一轮 DAY/NIGHT 提示中的持久传递，再收尾验收。
+- **2026-11-29 #133 / IN_PROGRESS（组合结果层和增量读回）**：OBSERVED：首次 composition 结果原先没有 `cardLayers`，旧多元素 NIGHT 父图在新增卡片时抛 `MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED`；页面新增元素判定原先也拿不到保存结果中的元素 ID。当前工作树已为首次组合 DAY/NIGHT 保存每个元素独立区域；旧组合父图按冻结的组合尺寸和 placement 恢复旧元素区域，仅在新增卡片时保留完整父图；服务端→HTTP→浏览器严格读回已发布 Artwork/Text ID。定向 worker 107/107（含旧组合上增添 Artwork 的无付费模拟）、前端读回链 85/85、Web typecheck、目标 ESLint、diff check 通过。生产读函数 MD5 `a154d9e95963728ba2e882bc83806014` 与待审 schema133 基线一致。下一动作：审查 #133 前滚并完成限定 remote dry-run；部署仍须单独授权；其后验证一次多 Artwork、Artwork+文字、纯文字以及旧图新增元素的已登录真实 DAY/NIGHT 流程和独立 AI 审核，未做付费生成前不标完成。
+- **2026-11-29 #133 / IN_PROGRESS（限定部署与双 Artwork 模拟）**：负责人单独批准仅部署 `20261129020000_mockup_rendered_elements_readback.sql`；重新 remote dry-run 清单仅该份，正式 push 退出 0，生产 migration history 确认 `20261129020000` 一行。生产 `private.read_mockup_generation` MD5 `345f49d7e390eeabd272eb12bf7b44cd`，已含两个 ID 数组与 `cardLayers` 优先分支。未经登录的直接 RPC 按预期返回 `AUTHENTICATION_REQUIRED`，没有绕过成员校验；待已登录页面验收。新增双 Artwork 首次生成模拟验证每项单独记录层区域，worker 108/108、静态 SQL 合同 2/2、Web typecheck 通过。仍缺生产已登录读回与真实 AI 审核/发布，不标 DONE。
+- **2026-11-29 #133 / IN_REVIEW（组合／追加元素 AI 审核前滚）**：OBSERVED：负责人单独批准仅部署 `20261129030000_mockup_composition_reviewed_attempts.sql`。唯一生产 ref `cqgahycxekkmjgowwldo` 核对通过，生产函数基线 MD5 与前滚守卫相符；事务回滚演练退出 0，隔离 CLI remote dry-run 只列该迁移，正式 push 退出 0。只读回查迁移历史恰有 1 行，`prepare_mockup_generation_attempt` MD5 `5a76d91d5f000dcd61d3aa8c64a429e6`，`publish_best_mockup_generation_attempt` MD5 `9beb67918e3f75f1cdf1e588eaeafce1`，素材/父图和首组合图层守卫存在。工作器改为组合／追加招牌共用审核尝试，AI 逐元素看原稿、候选图和已有图；旧组合父图位置改用算术恢复，避免创建等大透明占位图。定向 Web 五文件 210/210、SQL 合同 8/8、Web typecheck、`pnpm db:validate`、diff check 通过。未触发用户已拒绝的新付费生成，也未取得已登录生产页面读回；真实多招牌图质量、自动发布和页面展示仍待验收，故不标 DONE、不提交任务完成 commit。下一动作：在既有自然生成或新授权素材上验证多 Artwork／混合／纯文字和已有图追加的 DAY/NIGHT 审核、选优、保存及读回。
+- **2026-11-29 #130 / IN_REVIEW（已批准结果生产复用验证）**：OBSERVED：唯一生产库项目 12／Sign 41／照片 23 的当前 job 88 为 `SUCCEEDED`，selected attempt 1 的六项审核全部 PASS。针对同一冻结 manifest、提示词和源版本，以新幂等键在生产库 `BEGIN/ROLLBACK` 事务内调用现有 `private.start_mockup_generation`，返回原 job 88、状态 `SUCCEEDED`、`replayed=true`；事务回滚退出 0，没有新任务或模型调用。HTTP/客户端定向合同 `mockup-approved-result-reuse-flow.test.ts` 验证终态不调度且页面从原 job 读取 DAY/NIGHT。实际登录浏览器点击和读回因本机 3001 服务请求超时尚未完成；Owner：Mockup。下一动作：恢复本地页面响应后用同一冻结输入重复点击并观察原 job/原图片以及无新生成任务，完成用户验收后单独提交 #130 版本。
+- **2026-11-29 #130 / IN_REVIEW（本机页面恢复）**：OBSERVED：运行超过一天的 3001 `next-server` 监听但首页和项目页 HEAD 请求分别 5/8 秒无响应；本轮停止旧进程并用仓库既有代理启动器重启本机 3001。重启后首页 HEAD HTTP 200／约 2.15 秒，`/projects/12/mockups/new?signId=41` HEAD HTTP 200／约 4.92 秒。仍缺已登录浏览器同输入重复点击、页面原 DAY/NIGHT 读回及生产 job 行数前后对比，故保持 IN_REVIEW。Owner：Mockup；下一动作：在已有登录会话中做无付费复用验收，只有确认输入与 job 88 完全相同时才可点击。
+- **2026-11-29 #133 / IN_REVIEW（组合 SVG 审核输入修复）**：OBSERVED：组合素材保持 SVG 原始 hash，但审核入口只接受 PNG/JPEG/WebP，导致双 Artwork、纯文字或混合组合在模型审核前必然报 `MOCKUP_REVIEW_INPUT_INVALID`。现已在审核入口对冻结 SVG 做本地资源限制与像素上限校验，再仅将送审副本栅格化为 PNG；原始 hash 校验和生成素材不变，外部资源 URL 在送审前拒绝。真实嵌入 PNG 的双 Artwork SVG 与纯文字 SVG 定向测试通过；审核 provider + worker 127/127、Web typecheck、目标 ESLint 均退出 0。Owner：Mockup；影响：解除确定性审核阻断，但用户拒绝本轮新增付费生成，仍缺生产真实多招牌质量/保存/读回验收；下一动作：自然任务或新授权出现后验证完整 DAY/NIGHT 链路。
+- **2026-11-29 #129 / IN_PROGRESS（现行条文提取边界）**：OBSERVED：Fort Worth 现行 §6.408 使用 `four feet` 描述屋顶招牌高度，原提取器只识别数字 `4 feet`；现已扩展识别英文数词，并保留该限制仅适用于屋顶招牌的条件说明。candidate + official-source-check 测试 13/13、目标 ESLint 退出 0。同机市府许可页 HTTP 200，但当前 AmLegal 条文页 HTTP 403；2015 市府 PDF 不能冒充现行条例，故项目 12 仍为 `SOURCE_UNAVAILABLE`，没有发布数值或写数据库。Owner：Sign Codes；下一动作：寻找可由应用合法直接获取的现行官方条文入口，再以真实来源 hash 验证三字段候选及入库。
+- **2026-11-29 #133 / IN_REVIEW（SVG 原素材兼容）**：OBSERVED：用户明确要求 SVG 图片可用且输入格式不被改写。上传入口原先把带标准 XML 声明的有效 SVG 错拒为 400；已仅在安全检查和尺寸读取的临时文本视图中剥离标准 XML 声明，存储和 hash 仍使用原始字节。原始 SVG 上传、组合准备、审核位图副本三处定向 Vitest 51/51；Web 目标 ESLint 与 `git diff --check` 退出 0。仍未执行用户拒绝的付费生成，真实生产多元素结果仍待验收。Owner：Mockup；下一动作：用授权后的实际 SVG 素材验证 DAY/NIGHT 生成、六项 AI 审核、保存和再次读回。
+- **2026-11-29 #128 / IN_REVIEW（生产审核状态复核）**：OBSERVED：唯一生产项目 `cqgahycxekkmjgowwldo` 的 `image.mockup.visual_review` 模型状态为 `APPROVED`，`approval_basis=PRODUCT_OWNER_DIRECT_USE_2026_11_28`；已知 job 88 当前为 `SUCCEEDED`、3 次尝试、精选第 1 次。查询均只读，未读取私有图像或触发付费模型。该证据仅确认旧任务状态，不证明新 SVG/多招牌链路真实生成成功；Owner：Mockup；下一动作：在允许付费验证后检查新的生成、AI 审核、保存与页面读回。
+- **2026-11-29 #133 / IN_REVIEW（常见 SVG 样式兼容）**：OBSERVED：部分有效 SVG 使用本地 `<style>` 定义颜色，上传允许但审核原先拒绝。审核入口现允许不引用外部资源的本地样式，并继续拒绝外部 `href`、CSS `url(...)`、`@import` 等；XML 声明和原始 SVG hash 保持不变。审核 provider 20/20、上传/组合/审核合计 52/52、Web typecheck、目标 ESLint 退出 0；没有触发付费模型。Owner：Mockup；下一动作：真实授权素材进入时验证 SVG 生成、审核及持久结果。
+- **2026-11-29 #133 / IN_REVIEW（文字入口与保存版本读回）**：OBSERVED：项目页 `Generate Mockup` 原先在有文字草稿时直接报“文字生成不可用”，阻止进入实际可处理组合的编辑器；已改为沿用相同照片/Sign 的草稿键正常跳转，空态文案允许纯文字。另修复 Artwork 颜色在切到新保存版本或明确恢复时仍显示旧草稿的问题，同时保留同版本的未保存编辑和旧缓存颜色。原回归先有 2 项失败，修后项目组合交互 15/15，组合页面 6/6；综合上传、组合、审核、worker 定向测试 183/183，Web typecheck、目标 ESLint（无警告）、diff check 均退出 0。含 SVG 输入的 worker→候选→六项审核→完成模拟通过；尚无用户授权的生产付费生成/页面实图验收，保持 IN_REVIEW，不做任务完成提交。Owner：Mockup；下一动作：对真实多 Artwork、Artwork+文字、纯文字和已保存图追加逐项验证 DAY/NIGHT 与持久读回。
+
+## 2026-11-29 编号 90 以上任务状态同步（追加）
+
+以下是唯一台账中 30 个已登记编号的当前研发状态快照。旧记录保留为各时点证据；本表不把本地测试、数据库对象存在或旧 job 成功等同于当前用户流程验收。Owner 仍以各任务原条目为准。
+
+| 编号 | 当前状态 | 已有进度与主要验收缺口 / 下一动作 |
+| --- | --- | --- |
+| 90 | IN_PROGRESS | 项目详情法规请求已有限时与错误反馈；项目 11 从已发布规则读回、切地址与登录态首屏仍待验。 |
+| 91 | IN_REVIEW | 同 Sign 唯一 Artwork 优先选择及跨 Sign 旧引用防串值已通过定向测试；Sign 6 真实 Front View 仍待目视读回。 |
+| 93 | IN_PROGRESS | Survey 同照片标尺与逐元素尺寸合同已梳理；所有 Artwork／文字各自宽高的真实页面联动仍待验。 |
+| 94 | IN_PROGRESS | 已定位 Sign 3 独立 Artwork 被组合坐标误裁；台账未见后续独立修复、真实页面验收或完成提交。 |
+| 95 | IN_REVIEW | 已修正单 Artwork URL 解码比例回调，高度仅由本图标尺与本素材比例推算；Sign 4 高度线及表格的登录态实测仍待。 |
+| 97 | IN_REVIEW | 预算估价归档表、RPC、API 已部署；本轮核对项目 12 已有 1 条保存估价，2026-11-28 所记项目 11/12 均为 0 是旧时点记录。真实 Calculate→关闭重开直接读回及规格改变失效仍待验。 |
+| 98 | IN_REVIEW | `MOCKUP_SIGN_PATCH_SPILLOVER` 边界回归已过；旧 Reference ID 对应场景未以正式 DAY/NIGHT 保存读回验收，依赖 #128 核心链路。 |
+| 100 | IN_PROGRESS | Fontana 墙面条件三值及读取类型接线已有本地测试；官方来源字节/hash 与适用条件未形成 PUBLISHED 归档，不能把 dated fallback 当已入库结果。 |
+| 101 | IN_PROGRESS | Sign 5 普通生成入口已定位 NIGHT 强制复核等故障；旧候选未正式发布，仍需在现行 #128 链路下实际生成、审核、保存与读回。 |
+| 102 | DONE | Generate 期间上传按钮不再误显示 `Uploading…`；真实页面与定向回归通过，独立本地提交 `83c7662`。 |
+| 110 | IN_REVIEW | 多元素 Front View 已按各自 placement／标尺计算并修复文字行串入邻近图的裁切；真实同图多招牌各自宽高与预览仍待登录态核对。 |
+| 115 | IN_REVIEW | 真实 job 76、全分支流程图、提示词来源与前端轮询语义已归档；登录态断网恢复及后续工作流改动不属于已验收调查成果。 |
+| 116 | IN_REVIEW | 优化后完整目标流程图与分支分析已归档并标为设计；流程图本身不证明 #117 已实现。 |
+| 117 | IN_REVIEW | 持久任务、终态 Broadcast、私有主题策略、前端自动订阅与 GET 兜底已接；仍缺登录态 `SUBSCRIBED → 终态事件 → 同 job 正式图片读回` 实测。Supabase Inspector 的 Start listening 仅供调试。 |
+| 118 | IN_REVIEW | 四处问题的预期改善与独立验收条件已对照；实际是否改善取决于 #117/#128 的真实流程验收。 |
+| 119 | IN_REVIEW | 地址建议已筛去纯城市／行政区／道路类型，服务端完整地址校验保留；登录态选完整街址或商铺并创建项目仍待浏览器验收。 |
+| 120 | IN_REVIEW | 首页已改用受保护项目 API 区分成员、未登录和错误态，避免已登录却出现 Sign in CTA；真实登录态首页数据及五视口仍待验。 |
+| 121 | IN_REVIEW | 共享左栏目录和浅色页面风格已本地多视口验证、提交 `63a31ed`；已登录全站视觉验收仍待。 |
+| 122 | IN_PROGRESS | 台账仅有顶部 Settings 页签的需求和验收条件；未见后续实现、测试或页面验收记录。 |
+| 123 | IN_REVIEW | 点击菜单已有即时 Opening page 反馈、提交 `3f18b43`；开发服务冷编译和生产已登录导航时延仍待量测。 |
+| 124 | IN_PROGRESS | 曾记录登录 CSS 构建产物自愈及五视口通过，但负责人随后明确反馈布局仍凌乱；该用户复现覆盖旧验收结论，需重新在当前登录弹窗定位并目视验收。 |
+| 125 | DONE | 六个主菜单与 Help 链接、选中态和五视口跳转已测，独立本地提交 `3e15d75`。 |
+| 126 | DONE | 负责人确认项目可创建，项目 12 手工创建及站点关联已生产只读读回；错误分类修复独立本地提交 `e3e5075`。旧无 Trace 异常的精确原因不可追溯。 |
+| 127 | DONE | 负责人认可真实 Logo 去背效果；透明 PNG、裁切后再次去背及五视口回归已验，独立本地提交 `9f5cd36`。 |
+| 128 | IN_REVIEW | Gemini 六项审核路由已按负责人决定可直接使用，旧 job 88 为 SUCCEEDED；后续 job 89 三轮因夜景小字未发光被拒。新细节审核输入及提示词仅本地验证，尚无新受控生成的质量、保存和页面读回验收。 |
+| 129 | IN_PROGRESS | 项目创建后规则发现队列已部署并真实入队；项目 12 的 Fort Worth 市级任务以 `SOURCE_UNAVAILABLE` 结束，现行官方条文入口仍 403，三项市级数值未归档。 |
+| 130 | IN_REVIEW | 已批准同输入在生产事务回滚验证中复用 job 88、无新任务或模型调用；登录浏览器重复点击读回原 DAY/NIGHT 尚待验。 |
+| 131 | IN_REVIEW | 上轮审核结论前滚 SQL 已部署，下一轮针对失败项增强提示词的定向测试通过；真实多轮输入传递与最终质量尚待验。 |
+| 133 | IN_REVIEW | 两份组合/读回前滚 SQL 已部署；多 Artwork、文字、SVG 与已有图追加路径的本地测试通过，尚缺真实 DAY/NIGHT AI 审核、保存和已登录页面读回。 |
+| 134 | IN_PROGRESS | 项目 12 列表已读到当前 Mockup，但本轮发现它已有保存预算估价而持久里程碑仍为 `details_complete`，跨页状态仍未统一。负责人明确要求此时所有页面显示 `Proposal Ready／提案就绪`；正在修统一映射与跨页读回，未完成前滚验收或独立提交。 |
+
+未编号事项不新建任务号：Google 登录在 `localhost:3002` 已由负责人确认恢复；登录后左栏用户名显示仍在处理，须以当前登录态页面读回验收。

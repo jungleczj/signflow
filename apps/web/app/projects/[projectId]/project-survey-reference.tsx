@@ -27,6 +27,7 @@ import { isSurveyPhotoReady } from "./survey-status-model";
 
 type Props = Readonly<{
   projectName: string;
+  projectStatusLabel?: string;
   projectId: string;
   address: string;
   signs: readonly SignAppearance[];
@@ -52,6 +53,7 @@ type Props = Readonly<{
 
 export function ProjectSurveyReference({
   projectName,
+  projectStatusLabel,
   projectId,
   address,
   signs,
@@ -314,6 +316,9 @@ export function ProjectSurveyReference({
         </button>
         <h1>Edit Survey</h1>
         <strong>{projectName}</strong>
+        {projectStatusLabel ? (
+          <p className={styles.projectStatus}>Project status: {projectStatusLabel}</p>
+        ) : null}
         <p className={styles.address}>
           <Icon name="location" />
           {address || "Project address not provided"}

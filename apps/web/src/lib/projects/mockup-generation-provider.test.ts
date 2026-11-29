@@ -113,6 +113,41 @@ describe("Gemini mockup image provider", () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
+  it("accounts for a complete paid image response rejected for its aspect ratio", async () => {
+    const cleanPlate: MockupProviderImage = {
+      bytes: new Uint8Array(await sharp({
+        create: { width: 500, height: 397, channels: 3, background: "#ffffff" },
+      }).png().toBuffer()),
+      mimeType: "image/png",
+    };
+    const wrongAspect = await sharp({
+      create: { width: 1000, height: 806, channels: 3, background: "#ffffff" },
+    }).png().toBuffer();
+    const fetcher = vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [{ inlineData: {
+        mimeType: "image/png", data: wrongAspect.toString("base64"),
+      } }] } }],
+    })) as typeof fetch;
+    const costState = { estimatedCostMicros: 0, hasUnknownCost: false };
+    const onAttempt = vi.fn();
+
+    await expect(generateSceneRelightImage({
+      profile,
+      apiKey: "test-key",
+      prompt: "Convert the scene to daylight",
+      cleanPlate,
+      fetcher,
+      costState,
+      onAttempt,
+    })).rejects.toThrow("MOCKUP_OUTPUT_ASPECT_INVALID");
+    expect(costState.estimatedCostMicros).toBe(profile.unitCostMicros);
+    expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({
+      status: "FAILED",
+      httpStatus: 200,
+      estimatedCostMicros: profile.unitCostMicros,
+    }));
+  });
+
   it("submits the frozen prompt and three images to the approved route", async () => {
     const source = await image();
     const fetcher = vi.fn(
@@ -155,6 +190,91 @@ describe("Gemini mockup image provider", () => {
       { text: "PLACEMENT_REFERENCE image:" },
       { inlineData: { mimeType: "image/png", data: expect.any(String) } },
     ]);
+    expect(payload.generationConfig.responseModalities).toEqual(["TEXT", "IMAGE"]);
+  });
+
+  it("parses the image model's advisory six-check score without changing the image", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [
+        { inlineData: {
+          mimeType: "image/png",
+          data: Buffer.from(source.bytes).toString("base64"),
+        } },
+        { text: JSON.stringify({ confidence: 0.96, checks: {
+          artworkIdentity: "PASS", oldSignRemoved: "PASS",
+          dayLightsOff: "PASS", nightSignPresent: "PASS",
+          sceneConsistency: "PASS", returnAppearance: "PASS",
+        } }) },
+      ] } }],
+    })) as typeof fetch;
+
+    const result = await generateMockupImage(await input(fetcher));
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.selfAssessment).toEqual({ confidence: 0.96, checks: {
+      artworkIdentity: "PASS", oldSignRemoved: "PASS",
+      dayLightsOff: "PASS", nightSignPresent: "PASS",
+      sceneConsistency: "PASS", returnAppearance: "PASS",
+    } });
+  });
+
+  it("keeps a generated image when its optional self-score is malformed", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [
+        { text: '{"confidence": 1, "checks": {"artworkIdentity": "PASS"}}' },
+        { inlineData: {
+          mimeType: "image/png",
+          data: Buffer.from(source.bytes).toString("base64"),
+        } },
+      ] } }],
+    })) as typeof fetch;
+
+    const result = await generateMockupImage(await input(fetcher));
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.selfAssessment).toBeNull();
+  });
+
+  it("keeps each model input in its supplied PNG, JPEG or WebP format", async () => {
+    const source = await image();
+    const cleanPlate: MockupProviderImage = {
+      bytes: new Uint8Array(await sharp(source.bytes).jpeg().toBuffer()),
+      mimeType: "image/jpeg",
+    };
+    const artwork: MockupProviderImage = {
+      bytes: new Uint8Array(
+        await sharp(source.bytes).ensureAlpha().webp().toBuffer(),
+      ),
+      mimeType: "image/webp",
+    };
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+    );
+    await generateMockupImage({
+      ...(await input(fetcher as typeof fetch)),
+      cleanPlate,
+      artwork,
+    });
+    const payload = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(payload.contents[0].parts[2].inlineData.mimeType).toBe("image/jpeg");
+    expect(payload.contents[0].parts[4].inlineData.mimeType).toBe("image/webp");
+    expect(payload.contents[0].parts[6].inlineData.mimeType).toBe("image/png");
   });
 
   it("submits prompts longer than 12,000 characters without modifying them", async () => {

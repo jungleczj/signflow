@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { LoginForm } from "./login-form";
+import { ThemeControl } from "../theme-control";
 import styles from "./login.module.css";
 
 export default function LoginPage() {
@@ -26,12 +27,15 @@ export default function LoginPage() {
             />
             <span>signflow</span>
           </Link>
-          <Link
-            className={styles.workspaceLink}
-            href="/login?next=%2Fonboarding"
-          >
-            Start a workspace
-          </Link>
+          <div className={styles.topbarActions}>
+            <Link
+              className={styles.workspaceLink}
+              href="/login?next=%2Fonboarding"
+            >
+              Start a workspace
+            </Link>
+            <ThemeControl />
+          </div>
         </div>
       </header>
 

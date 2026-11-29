@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { repairMissingDevCss } from "./dev-next-css-integrity.mjs";
@@ -16,8 +17,7 @@ if (explicitLocalProxy) {
   env.HTTP_PROXY = explicitLocalProxy;
   env.HTTPS_PROXY = explicitLocalProxy;
 } else {
-  const configuredProxy =
-    env.HTTPS_PROXY || env.ALL_PROXY || env.HTTP_PROXY;
+  const configuredProxy = env.HTTPS_PROXY || env.ALL_PROXY || env.HTTP_PROXY;
   if (configuredProxy) {
     env.HTTP_PROXY ||= configuredProxy;
     env.HTTPS_PROXY ||= configuredProxy;
@@ -42,12 +42,34 @@ const noProxy = new Set(
     .filter(Boolean),
 );
 for (const host of ["localhost", "127.0.0.1", "::1"]) noProxy.add(host);
+try {
+  const localEnvironment = readFileSync(
+    path.join(webRoot, ".env.local"),
+    "utf8",
+  );
+  const configuredUrl =
+    env.NEXT_PUBLIC_SUPABASE_URL ??
+    localEnvironment
+      .match(/^NEXT_PUBLIC_SUPABASE_URL\s*=\s*(.+)\s*$/m)?.[1]
+      ?.trim()
+      .replace(/^['"]|['"]$/g, "");
+  if (configuredUrl) noProxy.add(new URL(configuredUrl).hostname);
+} catch {
+  // A missing or malformed local environment file keeps the existing proxy setup.
+}
 env.NO_PROXY = [...noProxy].join(",");
 env.no_proxy = env.NO_PROXY;
 env.http_proxy = env.HTTP_PROXY;
 env.https_proxy = env.HTTPS_PROXY;
 
-const nextCli = path.join(webRoot, "node_modules", "next", "dist", "bin", "next");
+const nextCli = path.join(
+  webRoot,
+  "node_modules",
+  "next",
+  "dist",
+  "bin",
+  "next",
+);
 if (!env.NEXT_DIST_DIR) repairMissingDevCss(webRoot);
 const child = spawn(
   process.execPath,

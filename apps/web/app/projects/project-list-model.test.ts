@@ -5,6 +5,7 @@ import {
   formatProjectRecency,
   projectFilterStatus,
   projectStatusPresentation,
+  projectStatusFromEvidence,
   normalizeProjectListControls,
   type ProjectListControls,
   type ProjectListItem,
@@ -41,6 +42,7 @@ describe("Project list controls", () => {
       "SURVEY_IN_PROGRESS",
       "SURVEY_COMPLETE",
       "IN_DESIGN",
+      "PROPOSAL_READY",
       "COMPLETED",
       "DEAL_WON",
       "DEAL_LOST",
@@ -198,7 +200,8 @@ describe("Project list controls", () => {
 
     expect(matching("SURVEY_IN_PROGRESS")).toEqual(["design-stale"]);
     expect(matching("NEEDS_SURVEY")).toEqual(["pricing-stale"]);
-    expect(matching("IN_DESIGN")).toEqual(["published"]);
+    expect(matching("PROPOSAL_READY")).toEqual(["published"]);
+    expect(matching("IN_DESIGN")).toEqual([]);
     expect(
       projectStatusPresentation(
         "concept_selected",
@@ -271,6 +274,43 @@ describe("Project list controls", () => {
       label: "Deal Lost",
       tone: "lost",
     });
+  });
+
+  it("uses the same global status for a list row and workspace evidence at every lifecycle milestone", () => {
+    for (const milestone of [
+      "details_complete",
+      "codes_ready",
+      "survey_complete",
+      "concept_selected",
+      "pricing_frozen",
+      "proposal_published",
+      "agreement_executed",
+      "handoff_released",
+    ]) {
+      for (const surveyStatus of [
+        "NEEDS_SURVEY",
+        "SURVEY_IN_PROGRESS",
+        "SURVEY_COMPLETE",
+      ] as const) {
+        const evidence = {
+          milestone,
+          signCount: 1,
+          readySignCount: surveyStatus === "SURVEY_COMPLETE" ? 1 : 0,
+          activePhotoCount: surveyStatus === "NEEDS_SURVEY" ? 0 : 1,
+          checkedCount: surveyStatus === "SURVEY_COMPLETE" ? 1 : 0,
+          checklistCount: 1,
+          hasCurrentMockup: surveyStatus === "SURVEY_COMPLETE",
+        };
+        expect(projectStatusFromEvidence(evidence)).toEqual(
+          projectStatusPresentation(
+            milestone,
+            undefined,
+            surveyStatus,
+            evidence.hasCurrentMockup,
+          ),
+        );
+      }
+    }
   });
 
   it("formats deterministic project recency for the card and list surfaces", () => {

@@ -204,6 +204,8 @@ export function ProjectOverview({
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
+    const timeout = window.setTimeout(() => controller.abort(), 115_000);
     setCodesLoading(true);
     setCodes(null);
     setCodeMessage("Loading sign code references…");
@@ -213,24 +215,25 @@ export function ProjectOverview({
       referenceType: "COMMERCIAL_WALL",
     });
     if (manualRefresh) codeParams.set("refresh", "1");
-    void fetch(
-      `/api/projects/${encodeURIComponent(workspace.project.id)}/local-sign-codes?${codeParams}`,
-      {
-        credentials: "same-origin",
-        cache: "no-store",
-        signal: controller.signal,
-      },
-    )
-      .then(async (response) => {
-        if (!response.ok) throw new Error("SIGN_CODES_ARCHIVE_UNAVAILABLE");
-        return response.json() as Promise<{
-          codes?: LocalSignCodesResult | null;
-          availability?: string;
-          onlineCheck?: string;
-        }>;
-      })
-      .then((result) => {
-        if (controller.signal.aborted) return;
+    const read = async (params: URLSearchParams) => {
+      const response = await fetch(
+        `/api/projects/${encodeURIComponent(workspace.project.id)}/local-sign-codes?${params}`,
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: controller.signal,
+        },
+      );
+      if (!response.ok) throw new Error("SIGN_CODES_ARCHIVE_UNAVAILABLE");
+      return response.json() as Promise<{
+        codes?: LocalSignCodesResult | null;
+        availability?: string;
+        onlineCheck?: string;
+      }>;
+    };
+    void (async () => {
+      let result = await read(codeParams);
+      if (result.onlineCheck === "CHECKING") {
         setCodes(
           result.availability === "PUBLISHED" ||
             result.availability === "STATE_REFERENCE_FALLBACK" ||
@@ -238,12 +241,43 @@ export function ProjectOverview({
             ? (result.codes ?? null)
             : null,
         );
-        setCodeMessage(
-          result.onlineCheck === "PENDING_REVIEW"
-            ? "Official sources checked; rule update awaits review."
+        setCodeMessage("Fetching the latest local sign rules…");
+        const statusParams = new URLSearchParams(codeParams);
+        statusParams.set("status", "1");
+        for (let attempt = 0; attempt < 20 && active; attempt += 1) {
+          await new Promise((resolve) => window.setTimeout(resolve, 5_000));
+          if (!active || controller.signal.aborted) return;
+          result = await read(statusParams);
+          if (
+            result.codes &&
+            (result.availability === "PUBLISHED" ||
+              result.availability === "STATE_REFERENCE_FALLBACK" ||
+              result.availability === "CURATED_REFERENCE_FALLBACK")
+          )
+            setCodes(result.codes);
+          if (result.onlineCheck !== "CHECKING") break;
+        }
+      }
+      if (!active) return;
+      if (result.onlineCheck === "CHECKING") {
+        setCodeMessage("Local sign rule check is taking longer. Try Refresh.");
+        return;
+      }
+      setCodes(
+        result.availability === "PUBLISHED" ||
+          result.availability === "STATE_REFERENCE_FALLBACK" ||
+          result.availability === "CURATED_REFERENCE_FALLBACK"
+          ? (result.codes ?? null)
+          : null,
+      );
+      setCodeMessage(
+        result.onlineCheck === "PENDING_REVIEW"
+          ? "Official sources found; local limits await review."
+          : result.onlineCheck === "NO_SOURCE_FOUND"
+            ? "No official local source was found yet. Try Refresh."
             : result.onlineCheck === "SOURCE_UNAVAILABLE" ||
                 result.onlineCheck === "CHECK_UNAVAILABLE"
-              ? "Online source check unavailable; saved rules remain."
+              ? "Latest local source check is unavailable. Try Refresh."
               : result.availability === "SIGN_LOCATION_REQUIRED"
                 ? "Add one complete project site with city and state."
                 : result.availability === "UNSUPPORTED_LOCATION"
@@ -254,16 +288,21 @@ export function ProjectOverview({
                         result.availability === "STATE_REFERENCE_FALLBACK"
                       ? ""
                       : "No published reference is available for this location.",
-        );
-      })
+      );
+    })()
       .catch(() => {
-        if (!controller.signal.aborted)
+        if (active)
           setCodeMessage("Sign code archive is unavailable. Try Refresh.");
       })
       .finally(() => {
-        if (!controller.signal.aborted) setCodesLoading(false);
+        window.clearTimeout(timeout);
+        if (active) setCodesLoading(false);
       });
-    return () => controller.abort();
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [
     workspace.project.id,
     workspace.location.addressLine1,

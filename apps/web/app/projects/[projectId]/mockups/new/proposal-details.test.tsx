@@ -2,9 +2,16 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { ProposalDetails, type ProposalDetailsProps } from "./proposal-details";
+import {
+  ProposalDetails,
+  referencedElementDimensions,
+  type ProposalDetailsProps,
+} from "./proposal-details";
 import { formatProposalDimension } from "./proposal-details-model";
-import { readProposalArtwork } from "./proposal-details-diagrams";
+import {
+  isWhiteArtworkOnTransparent,
+  readProposalArtwork,
+} from "./proposal-details-diagrams";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
@@ -143,6 +150,40 @@ it("formats dimensions deterministically without foot/inch overflow or missing-d
   expect(formatProposalDimension(Number.NaN)).toBe("Not measured");
 });
 
+it("derives the missing height of a single artwork from its decoded image and the survey-calibrated width", () => {
+  const element = {
+    id: "artwork",
+    label: "Artwork",
+    widthInches: 16.85,
+    heightInches: null,
+  };
+  const inheritedUrl = "/api/projects/11/assets/authorized-artwork";
+  expect(
+    referencedElementDimensions(
+      element,
+      inheritedUrl,
+      { source: inheritedUrl, ratio: 2 },
+      true,
+    ),
+  ).toEqual({ widthInches: 16.85, heightInches: 8.425 });
+  expect(
+    referencedElementDimensions(
+      element,
+      inheritedUrl,
+      { source: inheritedUrl, ratio: 2 },
+      false,
+    ).heightInches,
+  ).toBeNull();
+  expect(
+    referencedElementDimensions(
+      element,
+      inheritedUrl,
+      { source: "/different-artwork", ratio: 2 },
+      true,
+    ).heightInches,
+  ).toBeNull();
+});
+
 it("shows only supplied section depth and height, never a guessed thickness or sign width on the section", () => {
   const supplied = renderToStaticMarkup(
     React.createElement(ProposalDetails, { ...props, depthInches: 5 }),
@@ -165,7 +206,7 @@ afterEach(() => {
 function installArtworkDecoder() {
   const data = new Uint8ClampedArray(8 * 4 * 4);
   for (let y = 1; y < 3; y++)
-    for (let x = 2; x < 6; x++) data[(y * 8 + x) * 4 + 3] = 255;
+    for (let x = 2; x < 6; x++) data.set([255, 255, 255, 255], (y * 8 + x) * 4);
   vi.stubGlobal("window", {
     location: { origin: "http://app.test" },
     Image: class {
@@ -189,6 +230,28 @@ function installArtworkDecoder() {
   return vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 }
 
+it("uses a checkerboard only for visible white ink on a transparent artwork", () => {
+  const whiteLogo = new Uint8ClampedArray(10 * 10 * 4);
+  for (let y = 2; y < 8; y++)
+    for (let x = 2; x < 8; x++) {
+      const pixel = (y * 10 + x) * 4;
+      whiteLogo.set([255, 255, 255, 255], pixel);
+    }
+  expect(isWhiteArtworkOnTransparent(whiteLogo, 10, 10)).toBe(true);
+
+  const darkLetter = whiteLogo.slice();
+  darkLetter.set([80, 80, 80, 255], (3 * 10 + 3) * 4);
+  expect(isWhiteArtworkOnTransparent(darkLetter, 10, 10)).toBe(false);
+
+  const opaqueWhite = whiteLogo.slice();
+  for (let i = 0; i < opaqueWhite.length; i += 4)
+    opaqueWhite.set([255, 255, 255, 255], i);
+  expect(isWhiteArtworkOnTransparent(opaqueWhite, 10, 10)).toBe(false);
+  expect(isWhiteArtworkOnTransparent(new Uint8ClampedArray(7), 10, 10)).toBe(
+    false,
+  );
+});
+
 it("decodes an authorized CORS-readable image response through a Blob before reading alpha pixels", async () => {
   const revoked = installArtworkDecoder();
   const fetcher = vi.fn(
@@ -204,6 +267,7 @@ it("decodes an authorized CORS-readable image response through a Blob before rea
   expect(result).toMatchObject({
     url: "blob:authorized-artwork",
     ratio: 2,
+    whiteOnTransparent: true,
     ink: { left: 0.25, top: 0.25, width: 0.5, height: 0.5 },
   });
   expect(fetcher).toHaveBeenCalledWith(

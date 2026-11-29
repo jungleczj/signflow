@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { checkProgress, type ChecklistSnapshot } from "@signflow/workflow-core";
 
 import { ApplicationShell } from "../../application-shell";
+import { projectStatusFromEvidence } from "../project-list-model";
 import type { WorkspaceAccess } from "../../../src/lib/auth/workspace-access";
 import type { AccountIdentity } from "../../../src/lib/auth/account-presentation";
 import {
@@ -49,6 +50,7 @@ import { ProjectOverview } from "./project-overview";
 import { SignPinIcon, type SignAppearance } from "../sign-map-editor";
 import {
   currentOverviewMockupCount,
+  currentSignMockupDisplay,
   currentMockupSignCoverage,
   currentPricingReadyConcepts,
   currentSurveyOverviewEvidence,
@@ -130,7 +132,10 @@ const PROJECT_STATUS_OPTIONS = [
   "Survey in Progress",
   "Survey Complete",
   "In Design",
+  "Proposal Ready",
+  "Deal Won",
   "Completed",
+  "Deal Lost",
 ] as const;
 
 export function ProjectBackLink() {
@@ -379,6 +384,27 @@ export function ProjectWorkspaceScreen({
       })
     : null;
   const surveyComplete = surveyCard?.complete ?? false;
+  const projectStatus =
+    workspace &&
+    mockupWorkspace &&
+    surveyChecklist &&
+    surveyPhotoDetails?.projectId === projectId
+      ? projectStatusFromEvidence({
+          milestone: workspace.project.currentMilestone,
+          signCount: visibleSigns.length,
+          readySignCount: currentSurveyEvidence.readySignCount,
+          activePhotoCount: surveyPhotoCount,
+          checkedCount: checkProgress(surveyChecklist.items).completed,
+          checklistCount: surveyChecklist.items.length,
+          hasCurrentMockup: mockupWorkspace.signs.some(
+            (sign) =>
+              currentSignMockupDisplay(
+                { ...sign, concepts: [] },
+                currentSurveyEvidence,
+              ).count > 0,
+          ),
+        })
+      : null;
   const currentPricingReady =
     mockupWorkspace?.signs.some(
       (sign) =>
@@ -568,7 +594,6 @@ export function ProjectWorkspaceScreen({
         action: action.type,
         payload: workflowPayload(action),
       });
-      setRefreshKey((value) => value + 1);
     } catch (error) {
       setWorkflowState("ERROR");
       setWorkflowError(
@@ -757,9 +782,10 @@ export function ProjectWorkspaceScreen({
                           }
                         >
                           <span>
-                            {formatMilestone(
-                              workspace.project.currentMilestone,
-                            )}
+                            {projectStatus?.label ??
+                              (surveyChecklistError
+                                ? "Status unavailable"
+                                : "Loading status…")}
                           </span>
                           <span aria-hidden="true">⌄</span>
                         </button>
@@ -783,9 +809,7 @@ export function ProjectWorkspaceScreen({
                               >
                                 <span>{status}</span>
                                 {status ===
-                                projectHeaderStatus(
-                                  workspace.project.currentMilestone,
-                                ) ? (
+                                projectStatus?.label ? (
                                   <span aria-hidden="true">✓</span>
                                 ) : null}
                               </button>
@@ -1009,6 +1033,7 @@ export function ProjectWorkspaceScreen({
               onSignAppearanceChange={handleSignAppearanceChange}
               onMockupWorkspaceChange={handleMockupWorkspaceChange}
               mockupWorkspace={mockupWorkspace}
+              projectStatusLabel={projectStatus?.label ?? "Loading status…"}
               currentSurveyEvidence={currentSurveyEvidence}
               surveyCard={surveyCard}
               surveyChecklistError={surveyChecklistError}
@@ -1294,6 +1319,7 @@ function StagePanelContent({
   onSignAppearanceChange,
   onMockupWorkspaceChange,
   mockupWorkspace,
+  projectStatusLabel,
   currentSurveyEvidence,
   surveyCard,
   surveyChecklistError,
@@ -1318,6 +1344,7 @@ function StagePanelContent({
   onSignAppearanceChange: (signs: readonly SignAppearance[]) => void;
   onMockupWorkspaceChange: (workspace: MockupWorkspace | null) => void;
   mockupWorkspace: MockupWorkspace | null;
+  projectStatusLabel: string;
   currentSurveyEvidence: CurrentSurveyOverviewEvidence;
   surveyCard: ProjectSurveyCardState | null;
   surveyChecklistError: string | null;
@@ -1443,6 +1470,7 @@ function StagePanelContent({
           clientName: workspace.clientName,
           name: workspace.project.name,
         })}
+        projectStatusLabel={projectStatusLabel}
         address={workspace.address}
         signs={workspace.signs}
         expectedProjectVersion={workspace.project.version}
@@ -1892,28 +1920,6 @@ function workflowPayload(
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function projectHeaderStatus(
-  value: string,
-): (typeof PROJECT_STATUS_OPTIONS)[number] {
-  if (
-    value.includes("COMPLETE") &&
-    (value.includes("PROJECT") ||
-      value.includes("HANDOFF") ||
-      value.includes("AGREEMENT"))
-  )
-    return "Completed";
-  if (
-    value.includes("MOCKUP") ||
-    value.includes("DESIGN") ||
-    value.includes("PROPOSAL")
-  )
-    return "In Design";
-  if (value.includes("SURVEY") && value.includes("COMPLETE"))
-    return "Survey Complete";
-  if (value.includes("SURVEY")) return "Survey in Progress";
-  return "Needs Survey";
 }
 
 function ProjectHeaderMenuIcon({

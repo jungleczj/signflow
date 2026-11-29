@@ -42,17 +42,38 @@ export async function readServerWorkspaceSessionContext(): Promise<ServerWorkspa
   try {
     const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.auth.getClaims();
-    if (error) return fallback;
-    const actorUserId = data?.claims?.sub;
+    const claims = error
+      ? null
+      : (data?.claims as Readonly<Record<string, unknown>> | undefined);
+    let actorUserId = typeof claims?.sub === "string" ? claims.sub : null;
+    let account = accountIdentityFromClaims(claims);
+
+    // Some valid sessions have no display name in their JWT claims. Use the
+    // verified Auth user for presentation, never for workspace authorization.
+    if (!actorUserId || !account?.name) {
+      try {
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        const user = userError ? null : userData.user;
+        if (user && (!actorUserId || user.id === actorUserId)) {
+          actorUserId = user.id;
+          account =
+            accountIdentityFromClaims({
+              email: user.email,
+              user_metadata: user.user_metadata,
+            }) ?? account;
+        }
+      } catch {
+        // A profile lookup failure must not discard otherwise valid claims.
+      }
+    }
+
+    if (!actorUserId) return fallback;
     return {
       session: {
         access,
-        account: accountIdentityFromClaims(
-          data?.claims as Readonly<Record<string, unknown>> | undefined,
-        ),
+        account,
       },
-      identity:
-        typeof actorUserId === "string" ? { supabase, actorUserId } : null,
+      identity: { supabase, actorUserId },
     };
   } catch {
     return fallback;

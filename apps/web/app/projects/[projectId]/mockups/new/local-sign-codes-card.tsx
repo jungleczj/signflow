@@ -10,6 +10,14 @@ type ArchiveResponse = Readonly<{
   onlineCheck?: string;
 }>;
 
+function displayableCodes(result: ArchiveResponse): LocalSignCodesResult | null {
+  return result.availability === "PUBLISHED" ||
+    result.availability === "STATE_REFERENCE_FALLBACK" ||
+    result.availability === "CURATED_REFERENCE_FALLBACK"
+    ? (result.codes ?? null)
+    : null;
+}
+
 export function LocalSignCodesCard({
   projectId,
   signId,
@@ -42,36 +50,77 @@ export function LocalSignCodesCard({
     const params = new URLSearchParams({ signId });
     if (signType) params.set("signType", signType);
     if (manualRefreshToken === refreshToken) params.set("refresh", "1");
-    const url = `/api/projects/${encodeURIComponent(projectId)}/local-sign-codes?${params}`;
-    void fetch(url, {
-      signal: controller.signal,
-      credentials: "same-origin",
-      cache: "no-store",
-    })
-      .then(async (response): Promise<ArchiveResponse> => {
-        if (!response.ok) throw new Error("ARCHIVE_READ_FAILED");
-        return (await response.json()) as ArchiveResponse;
-      })
-      .then((result) => {
-        if (controller.signal.aborted) return;
+    const readArchive = async (
+      query: URLSearchParams,
+    ): Promise<ArchiveResponse> => {
+      const response = await fetch(
+        `/api/projects/${encodeURIComponent(projectId)}/local-sign-codes?${query}`,
+        {
+          signal: controller.signal,
+          credentials: "same-origin",
+          cache: "no-store",
+        },
+      );
+      if (!response.ok) throw new Error("ARCHIVE_READ_FAILED");
+      return (await response.json()) as ArchiveResponse;
+    };
+    void (async () => {
+      let result = await readArchive(params);
+      if (result.onlineCheck === "CHECKING") {
         setRead({
           key: requestKey,
-          codes: result.codes ?? null,
-          availability: result.availability ?? "ARCHIVE_UNAVAILABLE",
-          onlineCheck: result.onlineCheck ?? null,
+          codes: displayableCodes(result),
+          availability: result.availability ?? "",
+          onlineCheck: "CHECKING",
           error: null,
         });
-      })
-      .catch(() => {
-        if (controller.signal.aborted) return;
+        const statusParams = new URLSearchParams(params);
+        statusParams.delete("refresh");
+        statusParams.set("status", "1");
+        for (let attempt = 0; attempt < 20; attempt += 1) {
+          await new Promise((resolve) => window.setTimeout(resolve, 5_000));
+          if (controller.signal.aborted) return;
+          result = await readArchive(statusParams);
+          if (displayableCodes(result)) {
+            setRead({
+              key: requestKey,
+              codes: displayableCodes(result),
+              availability: result.availability ?? "",
+              onlineCheck: result.onlineCheck ?? null,
+              error: null,
+            });
+          }
+          if (result.onlineCheck !== "CHECKING") break;
+        }
+      }
+      if (controller.signal.aborted) return;
+      if (result.onlineCheck === "CHECKING") {
         setRead({
           key: requestKey,
-          codes: null,
-          availability: "",
+          codes: displayableCodes(result),
+          availability: result.availability ?? "",
           onlineCheck: null,
-          error: "Archived sign rules could not be loaded. Refresh to retry.",
+          error: "Local sign rule check is taking longer. Refresh to retry.",
         });
+        return;
+      }
+      setRead({
+        key: requestKey,
+        codes: displayableCodes(result),
+        availability: result.availability ?? "ARCHIVE_UNAVAILABLE",
+        onlineCheck: result.onlineCheck ?? null,
+        error: null,
       });
+    })().catch(() => {
+      if (controller.signal.aborted) return;
+      setRead({
+        key: requestKey,
+        codes: null,
+        availability: "",
+        onlineCheck: null,
+        error: "Archived sign rules could not be loaded. Refresh to retry.",
+      });
+    });
     return () => controller.abort();
   }, [
     manualRefreshToken,
@@ -113,27 +162,36 @@ export function LocalSignCodesCardView({
   error: string | null;
   onRefresh: () => void;
 }>) {
+  const checking = onlineCheck === "CHECKING";
   return (
     <section
       className={styles.card}
       aria-labelledby="local-sign-codes-title"
-      aria-busy={loading}
-      data-state-code={!loading && !error ? (codes?.stateCode ?? "") : ""}
+      aria-busy={loading || checking}
+      data-state-code={
+        !loading && !checking && !error ? (codes?.stateCode ?? "") : ""
+      }
     >
       <header className={styles.header}>
         <h2 id="local-sign-codes-title">Local Sign Codes</h2>
-        <button type="button" onClick={onRefresh} disabled={loading}>
-          {loading ? "Refreshing…" : "Refresh"}
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading || checking}
+        >
+          {loading || checking ? "Refreshing…" : "Refresh"}
         </button>
       </header>
-      {onlineCheck === "PENDING_REVIEW" ? (
-        <p role="status">
-          Official sources checked; rule update awaits review.
-        </p>
+      {!checking && onlineCheck === "PENDING_REVIEW" ? (
+        <p role="status">Official sources found; local limits await review.</p>
       ) : onlineCheck === "SOURCE_UNAVAILABLE" ||
         onlineCheck === "CHECK_UNAVAILABLE" ? (
         <p role="status">
-          Online source check unavailable; saved rules remain.
+          Latest local source check is unavailable. Try Refresh.
+        </p>
+      ) : onlineCheck === "NO_SOURCE_FOUND" ? (
+        <p role="status">
+          No official local source was found yet. Try Refresh.
         </p>
       ) : null}
       {availability === "CURATED_REFERENCE_FALLBACK" && codes ? (
@@ -141,9 +199,17 @@ export function LocalSignCodesCardView({
           Dated reference shown until reviewed rules are archived.
         </p>
       ) : null}
-      {loading ? (
-        <p role="status">Loading archived sign rules…</p>
-      ) : error ? (
+      {checking && codes ? (
+        <p role="status">Fetching the latest local sign rules…</p>
+      ) : null}
+      {error && codes ? <p role="status">{error}</p> : null}
+      {loading || (checking && !codes) ? (
+        <p role="status">
+          {checking
+            ? "Fetching the latest local sign rules…"
+            : "Loading archived sign rules…"}
+        </p>
+      ) : error && !codes ? (
         <p role="alert">{error}</p>
       ) : !codes ? (
         <p role="status">

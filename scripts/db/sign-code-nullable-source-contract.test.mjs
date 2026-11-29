@@ -15,7 +15,26 @@ test("nullable-source publication is generated from the new forward schema", asy
 
 test("missing source-byte baseline is explicit while publication stays authorized and append-only", async () => {
   const sql = await readFile(`supabase/schemas/${schemaFile}`, "utf8");
-  assert.match(sql, /p_source_sha256 is not null and p_source_sha256 !~/);
+  assert.match(
+    sql,
+    /if \(p_source_sha256 is not null and p_source_sha256 !~ '\^\[0-9a-f\]\{64\}\$'\)/,
+  );
+  assert.equal(
+    (
+      sql.match(
+        /create or replace function api\.publish_reviewed_sign_code_reference\(/g,
+      ) ?? []
+    ).length,
+    1,
+  );
+  assert.equal(
+    (
+      sql.match(
+        /revoke all on function api\.publish_reviewed_sign_code_reference\(/g,
+      ) ?? []
+    ).length,
+    1,
+  );
   assert.match(sql, /membership\.user_id = p_actor_user_id/);
   assert.match(sql, /membership\.status = 'active'/);
   assert.match(sql, /insert into app\.sign_code_reference_snapshots/);

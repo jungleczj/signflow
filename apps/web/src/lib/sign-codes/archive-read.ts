@@ -36,7 +36,12 @@ const record = (value: unknown): Record<string, unknown> | null =>
 const nonempty = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
 const cityArchiveKey = (state: string, city: string): string | null => {
-  const normalized = city.trim().toUpperCase().replace(/\s+/g, "_");
+  const normalized = city
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z]+/g, "_")
+    .replace(/^_+|_+$/g, "");
   return /^[A-Z][A-Z_]{1,79}$/.test(normalized)
     ? `US:${state}:CITY:${normalized}:GENERAL`
     : null;

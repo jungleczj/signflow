@@ -74,6 +74,16 @@ function dependencies(overrides: Partial<Parameters<typeof reviewExistingMockupJ
   };
 }
 
+function frozenClaimFor(bytes: Uint8Array): ExistingMockupReviewClaim {
+  const digest = hash(bytes);
+  const asset = {
+    path: `1/project-assets/${digest}`,
+    hash: digest,
+    mimeType: "image/png",
+  };
+  return { ...claim, cleanPlate: asset, artwork: asset, day: asset };
+}
+
 describe("existing mockup AI review", () => {
   it("never starts a model call for an ambiguous, in-progress or completed claim", async () => {
     for (const state of ["COMPLETE", "AMBIGUOUS", "IN_PROGRESS"] as const) {
@@ -89,8 +99,24 @@ describe("existing mockup AI review", () => {
     }
   });
 
-  it("keeps the candidate held when the claim cannot be started", async () => {
+  it("keeps a failed asset load recoverable without starting the model call", async () => {
     const d = dependencies({
+      loadBlob: vi.fn(async () => {
+        throw new Error("STORAGE_TEMPORARY_FAILURE");
+      }),
+    });
+    await expect(reviewExistingMockupJob("71", "trace-storage", d)).resolves.toBe(
+      "MANUAL_REVIEW",
+    );
+    expect(d.beginExistingReview).not.toHaveBeenCalled();
+    expect(d.completeExistingReview).not.toHaveBeenCalled();
+  });
+
+  it("keeps the candidate held when the claim cannot be started", async () => {
+    const bytes = new Uint8Array([1]);
+    const d = dependencies({
+      claimExistingReview: vi.fn(async () => frozenClaimFor(bytes)),
+      loadBlob: vi.fn(async () => bytes),
       beginExistingReview: vi.fn(async () => {
         throw new Error("MOCKUP_REVIEW_CLAIM_STALE");
       }),
@@ -98,7 +124,7 @@ describe("existing mockup AI review", () => {
     await expect(reviewExistingMockupJob("71", "trace-2", d)).resolves.toBe(
       "MANUAL_REVIEW",
     );
-    expect(d.loadBlob).not.toHaveBeenCalled();
+    expect(d.loadBlob).toHaveBeenCalledTimes(3);
     expect(d.completeExistingReview).not.toHaveBeenCalled();
   });
 
@@ -110,25 +136,7 @@ describe("existing mockup AI review", () => {
         .png()
         .toBuffer(),
     );
-    const digest = hash(bytes);
-    const frozenClaim: ExistingMockupReviewClaim = {
-      ...claim,
-      cleanPlate: {
-        path: `1/project-assets/${digest}`,
-        hash: digest,
-        mimeType: "image/png",
-      },
-      artwork: {
-        path: `1/project-assets/${digest}`,
-        hash: digest,
-        mimeType: "image/png",
-      },
-      day: {
-        path: `1/project-assets/${digest}`,
-        hash: digest,
-        mimeType: "image/png",
-      },
-    };
+    const frozenClaim = frozenClaimFor(bytes);
     const fetcher = vi.fn(async () =>
       Response.json({
         candidates: [

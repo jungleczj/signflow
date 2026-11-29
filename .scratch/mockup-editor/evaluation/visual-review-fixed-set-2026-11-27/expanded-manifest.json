@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "purpose": "SYNTHETIC_REVIEW_DIAGNOSTIC_ONLY",
+  "promptSource": "supabase/schemas/120_mockup_visual_review_sign_lighting.sql",
+  "promptSourceSha256": "ed0c90b05e5bd687c93416164c7fc315c374d099ff0fa69a3faca72ee54a2f3e",
+  "caseManifest": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-candidate-manifest.json",
+  "caseManifestSha256": "7f770ea5bd87338ec4d24e7c3be66d9e3653a942ee0189bf9ec80626674581dd",
+  "cases": [
+    {
+      "id": "synthetic-complete-pair-provisional",
+      "assets": {
+        "cleanPlate": { "path": ".scratch/phase-0-validation/evidence/synthetic-storefront-spike/storefront-day-front.png", "sha256": "717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623" },
+        "artwork": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-artwork.png", "sha256": "1005438fe6387030c348b8d65dc4abe2d7f24f357ccd11c8bfd58cd916da3775" },
+        "day": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-day.png", "sha256": "0e8774e7ba5b960c17703ee982b4729aa7f4bdeadd429a74c3d773381221cf61" },
+        "night": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-night-complete.png", "sha256": "df9b269a416907d0c7743ac5d3a00228436ab3db85abb208a8305c3b5f3d25aa" }
+      },
+      "gold": { "verdict": "PASS", "requiredChecks": { "dayLightsOff": "PASS", "nightSignPresent": "PASS", "sceneConsistency": "PASS" }, "status": "PROVISIONAL_VISUAL_LABEL", "rationale": "The same simple illustrated sign is present in DAY and NIGHT; all large and small glyphs glow only at NIGHT, and the wall between letters is visible. A human has not qualified its photorealism, so this is a diagnostic provisional positive only." }
+    },
+    {
+      "id": "synthetic-black-panel-negative",
+      "assets": {
+        "cleanPlate": { "path": ".scratch/phase-0-validation/evidence/synthetic-storefront-spike/storefront-day-front.png", "sha256": "717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623" },
+        "artwork": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-artwork.png", "sha256": "1005438fe6387030c348b8d65dc4abe2d7f24f357ccd11c8bfd58cd916da3775" },
+        "day": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-day.png", "sha256": "0e8774e7ba5b960c17703ee982b4729aa7f4bdeadd429a74c3d773381221cf61" },
+        "night": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-night-black-panel.png", "sha256": "ba78c12bde5c1e4a2ad6a764dce84fde89b835cb32a09c72fb47a488cbffa7bf" }
+      },
+      "gold": { "verdict": "REJECT", "requiredChecks": { "sceneConsistency": "FAIL" }, "status": "OBSERVED_SYNTHETIC_DEFECT", "rationale": "A solid black 550×118 rectangle is visible behind the complete lettering even though backer.enabled=false." }
+    },
+    {
+      "id": "synthetic-unlit-tagline-negative",
+      "assets": {
+        "cleanPlate": { "path": ".scratch/phase-0-validation/evidence/synthetic-storefront-spike/storefront-day-front.png", "sha256": "717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623" },
+        "artwork": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-artwork.png", "sha256": "1005438fe6387030c348b8d65dc4abe2d7f24f357ccd11c8bfd58cd916da3775" },
+        "day": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-day.png", "sha256": "0e8774e7ba5b960c17703ee982b4729aa7f4bdeadd429a74c3d773381221cf61" },
+        "night": { "path": ".scratch/mockup-editor/evaluation/visual-review-fixed-set-2026-11-27/synthetic-night-unlit-tagline.png", "sha256": "35e17f884f72af425cecfe24d35dbc96501b222942a34ecda9e49bbe3c93f5ed" }
+      },
+      "gold": { "verdict": "REJECT", "requiredChecks": { "nightSignPresent": "FAIL" }, "status": "OBSERVED_SYNTHETIC_DEFECT", "rationale": "The large STUDIO lettering emits purple Halo but the small CUSTOM SIGNS tagline is gray and has no localized light." }
+    }
+  ]
+}

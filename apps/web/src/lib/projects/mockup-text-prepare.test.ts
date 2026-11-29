@@ -47,7 +47,7 @@ const input = {
   textLines: [line],
   artworkElements: [],
 };
-function dependencies(): MockupTextPreparationDependencies {
+function dependencies(artworks: readonly unknown[] = []): MockupTextPreparationDependencies {
   return {
     verifiedActorUserId: async () => "actor",
     findActiveMembership: async () => ({
@@ -73,7 +73,7 @@ function dependencies(): MockupTextPreparationDependencies {
             },
           ],
           measurements: [],
-          artworks: [],
+          artworks,
           cleanups: [],
           concepts: [],
         },
@@ -149,6 +149,84 @@ it("embeds normalized artwork bytes with text, never an external asset URL", asy
   expect(
     (await sharp(Buffer.from(result.svg)).png().toBuffer()).length,
   ).toBeGreaterThan(0);
+});
+it("freezes multiple independent Artworks without requiring a text line", async () => {
+  const first = await sharp({
+    create: { width: 80, height: 40, channels: 4, background: "#cc4411" },
+  }).png().toBuffer();
+  const second = await sharp({
+    create: { width: 50, height: 50, channels: 4, background: "#2244cc" },
+  }).png().toBuffer();
+  const firstSpec = mockupTextLineSpec(line);
+  const secondSpec = mockupTextLineSpec({ ...line, faceColor: "#2244cc" });
+  const prepared = await prepareMockupTextComposition({
+    photoWidth: 1000,
+    photoHeight: 600,
+    textLines: [],
+    artworkElements: [
+      {
+        artworkVersionId: "12",
+        sourceHash: createHash("sha256").update(first).digest("hex"),
+        placement: { ...line.placement, centerX: 0.3, centerY: 0.5, widthRatio: 0.2 },
+        spec: firstSpec,
+        bytes: first,
+        mimeType: "image/png",
+      },
+      {
+        artworkVersionId: "13",
+        sourceHash: createHash("sha256").update(second).digest("hex"),
+        placement: { ...line.placement, centerX: 0.7, centerY: 0.5, widthRatio: 0.2 },
+        spec: secondSpec,
+        bytes: second,
+        mimeType: "image/png",
+      },
+    ],
+  });
+  expect(prepared.composition.textLines).toEqual([]);
+  expect(prepared.linePreviews).toEqual([]);
+  expect(prepared.composition.artworkElements.map((item) => item.artworkVersionId)).toEqual(["12", "13"]);
+  expect(prepared.composition.artworkElements.map((item) => item.spec.face.color)).toEqual([
+    firstSpec.face.color,
+    secondSpec.face.color,
+  ]);
+  expect(prepared.spec).toMatchObject({ ...firstSpec, composition: prepared.composition });
+  expect((await sharp(Buffer.from(prepared.svg)).png().toBuffer()).length).toBeGreaterThan(0);
+});
+it("authorizes and prepares an artwork-only pair through the shared composition route", async () => {
+  const first = await sharp({
+    create: { width: 80, height: 40, channels: 4, background: "#cc4411" },
+  }).png().toBuffer();
+  const second = await sharp({
+    create: { width: 50, height: 50, channels: 4, background: "#2244cc" },
+  }).png().toBuffer();
+  const hashes = [first, second].map((bytes) => createHash("sha256").update(bytes).digest("hex"));
+  const d = dependencies(hashes.map((hash, index) => ({
+    id: String(index + 12),
+    photo_version_id: "19",
+    content_hash: hash,
+    mime_type: "image/png",
+    width_pixels: index === 0 ? 80 : 50,
+    height_pixels: index === 0 ? 40 : 50,
+    created_at: "2026-11-01T00:02:00Z",
+  })));
+  d.downloadAsset = vi.fn(async ({ assetHash }) =>
+    new Blob([new Uint8Array(assetHash === hashes[0] ? first : second)]),
+  );
+  const response = await handleMockupTextPreparation(request({
+    ...input,
+    textLines: [],
+    artworkElements: hashes.map((sourceHash, index) => ({
+      artworkVersionId: String(index + 12),
+      sourceHash,
+      placement: { ...line.placement, centerX: index === 0 ? 0.3 : 0.7, centerY: 0.5, widthRatio: 0.2 },
+      spec: mockupTextLineSpec(line),
+    })),
+  }), "42", d);
+  expect(response.status).toBe(200);
+  const body = await response.json();
+  expect(body.prepared.composition.textLines).toEqual([]);
+  expect(body.prepared.composition.artworkElements).toHaveLength(2);
+  expect(d.downloadAsset).toHaveBeenCalledTimes(2);
 });
 it("rejects font mismatch, bad source hash, or off-photo geometry before publication", async () => {
   await expect(

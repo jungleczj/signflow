@@ -51,7 +51,7 @@ export interface ProjectAssetHttpDependencies {
   classifyPhoto?: (
     photoVersionId: string,
     bytes: Uint8Array,
-  ) => Promise<"DAY" | "NIGHT">;
+  ) => Promise<"DAY" | "NIGHT" | null>;
   traceId?: () => string;
 }
 
@@ -305,8 +305,15 @@ function imageDimensions(
   return null;
 }
 
+function svgRootSource(bytes: Uint8Array) {
+  // A standard declaration is metadata, not part of the artwork. Parse a
+  // temporary view so the original SVG bytes and content hash stay intact.
+  return new TextDecoder().decode(bytes).trim()
+    .replace(/^<\?xml\s+[^<>?]*\?>\s*/i, "");
+}
+
 function svgDimensions(bytes: Uint8Array) {
-  const source = new TextDecoder().decode(bytes).trim();
+  const source = svgRootSource(bytes);
   const rootAttributes = /^<svg\b([^>]*)>/i.exec(source)?.[1];
   if (!rootAttributes) return null;
 
@@ -384,7 +391,7 @@ function jpegDimensions(bytes: Uint8Array) {
 }
 
 function safeSvg(bytes: Uint8Array) {
-  const text = new TextDecoder().decode(bytes).trim();
+  const text = svgRootSource(bytes);
   const resources = text
     .replace(/\b(?:href|src)\s*=\s*["']#[\w:.-]+["']/gi, "")
     .replace(/url\(\s*#[\w:.-]+\s*\)/gi, "");

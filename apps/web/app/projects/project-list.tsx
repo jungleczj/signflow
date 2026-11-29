@@ -191,6 +191,7 @@ export function ProjectList({
                 <option value="SURVEY_IN_PROGRESS">Survey in Progress</option>
                 <option value="SURVEY_COMPLETE">Survey Complete</option>
                 <option value="IN_DESIGN">In Design</option>
+                <option value="PROPOSAL_READY">Proposal Ready</option>
                 <option value="COMPLETED">Completed</option>
                 <option value="DEAL_WON">Deal Won</option>
                 <option value="DEAL_LOST">Deal Lost</option>

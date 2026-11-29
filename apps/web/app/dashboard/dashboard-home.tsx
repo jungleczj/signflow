@@ -6,16 +6,24 @@ import { useEffect, useState } from "react";
 
 import { ApplicationShell } from "../application-shell";
 import { projectDisplayName } from "../projects/project-ui-model";
+import { subscribeProjectArtifactChanges } from "../../src/lib/projects/project-artifacts-events";
+import type { ProjectStatusInput } from "../projects/project-list-model";
 import type { ServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
-import { dashboardAccessFromProjectResponse, initialDashboardAccess, type DashboardAccess } from "./dashboard-state";
+import { dashboardAccessFromProjectResponse, dashboardPipelineCounts, initialDashboardAccess, type DashboardAccess } from "./dashboard-state";
 
-type DashboardProject = Readonly<{ id: string; name: string; milestone: string }>;
+type DashboardProject = ProjectStatusInput & Readonly<{ id: string; name: string }>;
 type ProjectPage = Readonly<{ projects: readonly Record<string, unknown>[]; nextCursor?: unknown }>;
 
 export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSession }>) {
   const [access, setAccess] = useState<DashboardAccess>(() => initialDashboardAccess(session.access));
   const [projects, setProjects] = useState<readonly DashboardProject[]>([]);
   const [hasMore, setHasMore] = useState(false);
+  const [refreshRevision, setRefreshRevision] = useState(0);
+
+  useEffect(() => {
+    if (session.access === "PUBLIC" || session.access === "SIGNED_IN_NO_WORKSPACE") return;
+    return subscribeProjectArtifactChanges(null, () => setRefreshRevision((value) => value + 1));
+  }, [session.access]);
 
   useEffect(() => {
     if (session.access === "PUBLIC" || session.access === "SIGNED_IN_NO_WORKSPACE") return;
@@ -38,7 +46,15 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
               clientName: typeof row.clientName === "string" ? row.clientName : typeof row.client_name === "string" ? row.client_name : null,
               name: typeof row.name === "string" ? row.name : "Untitled project",
             }),
-            milestone: String(row.current_milestone ?? row.currentMilestone ?? "details_complete"),
+            currentMilestone: String(row.current_milestone ?? row.currentMilestone ?? "details_complete"),
+            surveyStatus:
+              row.survey_status === "NEEDS_SURVEY" ||
+              row.survey_status === "SURVEY_IN_PROGRESS" ||
+              row.survey_status === "SURVEY_COMPLETE"
+                ? row.survey_status
+                : undefined,
+            hasCurrentMockup: row.has_current_mockup === true,
+            dealOutcome: row.deal_outcome === "WON" || row.deal_outcome === "LOST" ? row.deal_outcome : null,
           })));
           setHasMore(Boolean(page.nextCursor));
         }
@@ -49,18 +65,13 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
     }
     void loadWorkspace();
     return () => controller.abort();
-  }, [session.access]);
+  }, [session.access, refreshRevision]);
 
   const member = access === "MEMBER";
   const shellAccess = access === "MEMBER" ? "MEMBER" : access === "NO_WORKSPACE" ? "SIGNED_IN_NO_WORKSPACE" : access === "PUBLIC" ? "PUBLIC" : "SESSION_PENDING";
   const createHref = member ? "/projects/new" : access === "NO_WORKSPACE" ? "/onboarding" : "/login?next=%2Fprojects%2Fnew";
   const createLabel = member ? "New Project" : access === "PUBLIC" ? "Sign in to create" : access === "NO_WORKSPACE" ? "Create workspace" : "Checking workspace…";
-  const pipeline = member && !hasMore ? [
-    projects.filter((project) => project.milestone === "details_complete" || project.milestone === "codes_ready").length,
-    projects.filter((project) => project.milestone === "survey_complete" || project.milestone === "concept_selected" || project.milestone === "pricing_frozen").length,
-    projects.filter((project) => project.milestone === "proposal_published").length,
-    projects.filter((project) => project.milestone === "agreement_executed" || project.milestone === "handoff_released").length,
-  ] : null;
+  const pipeline = member && !hasMore ? dashboardPipelineCounts(projects) : null;
 
   return (
     <ApplicationShell active="dashboard" organizationName="SignFlow" organizationRole={member ? "member" : "read only"} breadcrumb={["Home"]} access={shellAccess} accountIdentity={session.account} signInNext="/dashboard">
@@ -78,7 +89,7 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
 
         <section className="quick-actions" aria-labelledby="quick-actions-title"><div className="section-heading"><div><h2 id="quick-actions-title">Quick actions</h2><p>Start from the work you need to complete.</p></div></div><div className="quick-action-grid"><Link href={member ? "/projects/new" : createHref}><span className="action-glyph">＋</span><span><strong>New Project</strong><small>Create manually or link an Opportunity later</small></span><b>→</b></Link><Link href="/projects"><span className="action-glyph">⌁</span><span><strong>Start Survey</strong><small>Open a project and capture site evidence</small></span><b>→</b></Link><Link href="/projects"><span className="action-glyph">✦</span><span><strong>Generate Mockup</strong><small>Continue from a measured storefront photo</small></span><b>→</b></Link></div></section>
 
-        <div className="dashboard-columns"><section className="product-panel recent-projects"><div className="section-heading"><div><h2>Recent Projects</h2><p>Your latest active work.</p></div><Link href="/projects">View all</Link></div>{member && projects.length ? <ul>{projects.slice(0, 3).map((project) => <li key={project.id}><Link href={`/projects/${encodeURIComponent(project.id)}`}>{project.name}</Link></li>)}</ul> : <EmptyPanel title={access === "PENDING" ? "Checking workspace" : access === "ERROR" ? "Projects unavailable" : "No live projects available"} detail={member ? "Create your first Project to begin the delivery workflow." : access === "PUBLIC" ? "Sign in to load Projects from your workspace." : "Projects appear after workspace access is confirmed."} actionHref={member ? "/projects/new" : access === "PUBLIC" ? "/login?next=%2Fdashboard" : access === "NO_WORKSPACE" ? "/onboarding" : undefined} actionLabel={member ? "Create Project" : access === "PUBLIC" ? "Sign in" : access === "NO_WORKSPACE" ? "Create workspace" : undefined} />}</section><section className="product-panel pipeline-panel"><div className="section-heading"><div><h2>Pipeline</h2><p>Projects by current milestone.</p></div></div><div className="pipeline-bar" aria-label="Project pipeline"><span /><span /><span /><span /></div>{['Needs survey','In progress','Proposal','Executed'].map((label, index) => <div className="pipeline-row" key={label}><span className="pipeline-dot" /><span>{label}</span><strong>{pipeline ? pipeline[index] : '—'}</strong></div>)}</section><section className="product-panel activity-panel"><div className="section-heading"><div><h2>Recent Activity</h2><p>Versioned project events.</p></div></div><EmptyPanel title="No recent activity" detail="Project events will appear here as your team works." /></section></div>
+        <div className="dashboard-columns"><section className="product-panel recent-projects"><div className="section-heading"><div><h2>Recent Projects</h2><p>Your latest active work.</p></div><Link href="/projects">View all</Link></div>{member && projects.length ? <ul>{projects.slice(0, 3).map((project) => <li key={project.id}><Link href={`/projects/${encodeURIComponent(project.id)}`}>{project.name}</Link></li>)}</ul> : <EmptyPanel title={access === "PENDING" ? "Checking workspace" : access === "ERROR" ? "Projects unavailable" : "No live projects available"} detail={member ? "Create your first Project to begin the delivery workflow." : access === "PUBLIC" ? "Sign in to load Projects from your workspace." : "Projects appear after workspace access is confirmed."} actionHref={member ? "/projects/new" : access === "PUBLIC" ? "/login?next=%2Fdashboard" : access === "NO_WORKSPACE" ? "/onboarding" : undefined} actionLabel={member ? "Create Project" : access === "PUBLIC" ? "Sign in" : access === "NO_WORKSPACE" ? "Create workspace" : undefined} />}</section><section className="product-panel pipeline-panel"><div className="section-heading"><div><h2>Pipeline</h2><p>Projects by current status.</p></div></div><div className="pipeline-bar" aria-label="Project pipeline"><span /><span /><span /><span /></div>{['Survey work','Survey complete / design','Proposal ready','Closed'].map((label, index) => <div className="pipeline-row" key={label}><span className="pipeline-dot" /><span>{label}</span><strong>{pipeline ? pipeline[index] : '—'}</strong></div>)}</section><section className="product-panel activity-panel"><div className="section-heading"><div><h2>Recent Activity</h2><p>Versioned project events.</p></div></div><EmptyPanel title="No recent activity" detail="Project events will appear here as your team works." /></section></div>
       </main>
     </ApplicationShell>
   );

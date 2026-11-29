@@ -48,7 +48,6 @@ export function ApplicationShell({
   accountIdentity,
   signInNext,
   variant = "default",
-  forceLight = false,
   topbarContent,
   children,
 }: Readonly<{
@@ -61,7 +60,6 @@ export function ApplicationShell({
   accountIdentity: AccountIdentity | null;
   signInNext: string;
   variant?: "default" | "project-reference";
-  forceLight?: boolean;
   topbarContent?: ReactNode;
   children: ReactNode;
 }>) {
@@ -73,7 +71,7 @@ export function ApplicationShell({
   );
   const hasWorkspace = access === "MEMBER";
   return (
-    <div className={`app-shell${variant === "project-reference" ? " project-reference-shell" : ""}${forceLight ? " force-light-theme" : ""}`}>
+    <div className={`app-shell${variant === "project-reference" ? " project-reference-shell" : ""}`}>
       <aside className="sidebar" aria-label="Primary navigation">
         <Link className="brand" href="/" aria-label="Back to SignFlow home">
           <Image className="brand-mark" src="/brand/signflow-mark.svg" alt="" width={30} height={30} priority />
@@ -122,20 +120,16 @@ export function ApplicationShell({
       <div className="app-column">
         <header className={`topbar${topbarContent ? " topbar-custom" : ""}`}>
           {topbarContent ?? (
-            <>
-              <div className="breadcrumb">
-                {breadcrumb.map((item, index) => (
-                  <span key={`${item}-${index}`}>
-                    {index > 0 ? <span aria-hidden="true"> / </span> : null}
-                    {index === breadcrumb.length - 1 ? <strong>{item}</strong> : item}
-                  </span>
-                ))}
-              </div>
-              <div className="topbar-actions">
-                {variant === "project-reference" ? null : <ThemeControl />}
-              </div>
-            </>
+            <div className="breadcrumb">
+              {breadcrumb.map((item, index) => (
+                <span key={`${item}-${index}`}>
+                  {index > 0 ? <span aria-hidden="true"> / </span> : null}
+                  {index === breadcrumb.length - 1 ? <strong>{item}</strong> : item}
+                </span>
+              ))}
+            </div>
           )}
+          <div className="topbar-actions"><ThemeControl /></div>
         </header>
         {children}
       </div>

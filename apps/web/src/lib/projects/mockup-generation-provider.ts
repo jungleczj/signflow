@@ -44,7 +44,61 @@ export type MockupProviderImage = Readonly<{
 export type MockupProviderResult = Readonly<{
   bytes: Uint8Array;
   usage: Readonly<Record<string, number>>;
+  /** Advisory only: the generator cannot independently verify its own image. */
+  selfAssessment?: MockupGenerationSelfAssessment | null;
 }>;
+
+export type MockupGenerationSelfAssessment = Readonly<{
+  confidence: number;
+  checks: Readonly<Record<
+    | "artworkIdentity"
+    | "oldSignRemoved"
+    | "dayLightsOff"
+    | "nightSignPresent"
+    | "sceneConsistency"
+    | "returnAppearance",
+    "PASS" | "FAIL" | "UNCERTAIN"
+  >>;
+}>;
+
+const SELF_ASSESSMENT_CHECKS = [
+  "artworkIdentity",
+  "oldSignRemoved",
+  "dayLightsOff",
+  "nightSignPresent",
+  "sceneConsistency",
+  "returnAppearance",
+] as const;
+
+function parseGeneratorSelfAssessment(parts: unknown[]): MockupGenerationSelfAssessment | null {
+  const textParts = parts
+    .map((part) => asRecord(part))
+    .filter((part) => part.thought !== true && typeof part.text === "string")
+    .map((part) => part.text as string);
+  if (textParts.length !== 1 || textParts[0]!.length > 2048) return null;
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = asRecord(JSON.parse(textParts[0]!));
+  } catch {
+    return null;
+  }
+  const checks = asRecord(parsed.checks);
+  if (
+    typeof parsed.confidence !== "number" ||
+    !Number.isFinite(parsed.confidence) ||
+    parsed.confidence < 0 ||
+    parsed.confidence > 1 ||
+    SELF_ASSESSMENT_CHECKS.some(
+      (name) => !["PASS", "FAIL", "UNCERTAIN"].includes(String(checks[name])),
+    )
+  ) return null;
+  return {
+    confidence: parsed.confidence,
+    checks: Object.fromEntries(
+      SELF_ASSESSMENT_CHECKS.map((name) => [name, checks[name]]),
+    ) as MockupGenerationSelfAssessment["checks"],
+  };
+}
 
 export type MockupProviderTransportDiagnostic = Readonly<{
   failurePoint: "FETCH" | "RESPONSE_BODY";
@@ -119,7 +173,7 @@ export async function generateMockupImage(
     ...(input.currentRender
       ? [{ label: "CURRENT_RENDER", image: input.currentRender }]
       : []),
-  ]);
+  ], true);
 }
 
 /** Relight the source scene without supplying artwork or sign-placement cues. */
@@ -150,6 +204,7 @@ async function generateImageRequest(
   inputs: ReadonlyArray<
     Readonly<{ label: string; image: MockupProviderImage }>
   >,
+  requestSelfAssessment = false,
 ): Promise<MockupProviderResult> {
   const { profile } = input;
   const fallbacks = profile.fallbackProfiles ?? [];
@@ -223,18 +278,31 @@ async function generateImageRequest(
           },
         },
         inputs,
+        requestSelfAssessment,
       );
     } catch (error) {
       const httpStatus = mockupProviderHttpStatus(error);
+      // A complete HTTP 200 image with the wrong aspect ratio is a known
+      // paid result. Account for it so the durable quality retry can spend
+      // its next reserved attempt; transport errors remain cost-ambiguous.
+      const completedQualityResponse =
+        error instanceof Error &&
+        error.message === "MOCKUP_OUTPUT_ASPECT_INVALID";
+      if (completedQualityResponse) {
+        if (candidate.unitCostMicros === null) costState.hasUnknownCost = true;
+        else costState.estimatedCostMicros += candidate.unitCostMicros;
+      }
       input.onAttempt?.({
         routeKey: candidate.routeKey,
         provider: candidate.provider,
         modelId: candidate.modelId,
         status: httpStatus === 429 ? "RATE_LIMITED" : "FAILED",
-        httpStatus,
+        httpStatus: completedQualityResponse ? 200 : httpStatus,
         elapsedMs: Date.now() - startedAt,
         usage: {},
-        estimatedCostMicros: null,
+        estimatedCostMicros: completedQualityResponse
+          ? candidate.unitCostMicros
+          : null,
       });
       if (httpStatus !== 429) throw error;
       unavailable.add(candidate.modelId);
@@ -270,6 +338,7 @@ async function generateSingleImageRequest(
   inputs: ReadonlyArray<
     Readonly<{ label: string; image: MockupProviderImage }>
   >,
+  requestSelfAssessment: boolean,
 ): Promise<MockupProviderResult> {
   const { profile } = input;
   if (
@@ -394,7 +463,7 @@ async function generateSingleImageRequest(
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
         generationConfig: {
-          responseModalities: ["IMAGE"],
+          responseModalities: requestSelfAssessment ? ["TEXT", "IMAGE"] : ["IMAGE"],
           ...(usesCanvas
             ? { imageConfig: { aspectRatio: canvas.aspectRatio } }
             : {}),
@@ -533,6 +602,9 @@ async function generateSingleImageRequest(
   const usage = asRecord(body.usageMetadata);
   return {
     bytes: outputBytes,
+    ...(requestSelfAssessment
+      ? { selfAssessment: parseGeneratorSelfAssessment(responseParts) }
+      : {}),
     usage: Object.fromEntries(
       ["promptTokenCount", "candidatesTokenCount", "totalTokenCount"]
         .filter(

@@ -253,6 +253,10 @@
   overflow: visible;
 }
 
+:global([data-theme="dark"]) .diagram [data-transparent-artwork-grid] {
+  display: none;
+}
+
 .emptyDiagram {
   margin: 0;
   padding: 24px;

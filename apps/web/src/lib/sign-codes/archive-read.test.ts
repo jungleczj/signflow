@@ -174,6 +174,28 @@ describe("archived Local Sign Codes", () => {
     ]);
   });
 
+  it("keeps punctuation in a city name from collapsing discovery to state only", async () => {
+    const readPublished = vi.fn(async () => null);
+    const result = await readArchivedLocalSignCodes(
+      request(""),
+      "11",
+      dependencies({
+        loadProject: async () => ({
+          ...workspace,
+          sites: [{ ...workspace.sites[0], city: "St. Louis", region: "MO" }],
+        }),
+        readPublished,
+      }),
+    );
+    expect(await result.json()).toMatchObject({
+      discoveryKey: "US:MO:CITY:ST_LOUIS:GENERAL",
+    });
+    expect(readPublished.mock.calls[0]).toEqual([
+      "11",
+      "US:MO:CITY:ST_LOUIS:GENERAL",
+    ]);
+  });
+
   it("does not read archive for another project's sign or without identity", async () => {
     const deps = dependencies();
     expect(

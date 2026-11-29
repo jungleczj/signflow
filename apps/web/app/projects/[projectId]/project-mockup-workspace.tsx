@@ -47,6 +47,7 @@ type Props = Readonly<{
   expectedProjectVersion: number;
   mode: "survey" | "mockups";
   projectName?: string;
+  projectStatusLabel?: string;
   address?: string;
   signs?: readonly SignAppearance[];
   draft: ProjectStageDraft;
@@ -232,6 +233,7 @@ export function ProjectMockupWorkspace(props: Props) {
       <ProjectSurveyReference
         projectId={projectId}
         projectName={props.projectName ?? "Project"}
+        projectStatusLabel={props.projectStatusLabel ?? "Loading status…"}
         address={props.address ?? ""}
         signs={props.signs ?? []}
         assets={workspace}

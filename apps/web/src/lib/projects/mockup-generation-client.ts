@@ -16,6 +16,10 @@ import type {
   MockupPromptPlacement,
   MockupPromptSpec,
 } from "@signflow/vertical-signage";
+import {
+  readRenderedArtworkVersionIds,
+  readRenderedTextLineIds,
+} from "./mockup-rendered-elements";
 
 type FetchMockupGeneration = typeof fetch;
 
@@ -51,6 +55,12 @@ export type MockupGenerationJob = Readonly<{
   cleanupVersionId: string | null;
   dayUrl: string | null;
   nightUrl: string | null;
+  /** Unsaved candidate for this running job; it is never the current result. */
+  preview?: Readonly<{
+    candidateId: string;
+    dayUrl: string;
+    nightUrl: string | null;
+  }> | null;
   placement?: MockupPromptPlacement | null;
   /** Frozen generation input, available on reads from the composition readback migration. */
   spec?: MockupPromptSpec;
@@ -59,6 +69,8 @@ export type MockupGenerationJob = Readonly<{
   cardTextLines?: readonly MockupTextLineInput[];
   cardTextGeometry?: readonly MockupCardTextGeometry[];
   cardTextArtworkVersionIds?: readonly string[];
+  renderedArtworkVersionIds?: readonly string[];
+  renderedTextLineIds?: readonly string[];
   errorCode: string | null;
 }>;
 
@@ -264,6 +276,7 @@ function parseJob(
   const status = generationStatus(rawJob.status);
   const dayUrl = assetUrl(rawJob.dayUrl);
   const nightUrl = assetUrl(rawJob.nightUrl);
+  const preview = mockupGenerationPreview(rawJob.preview);
   const placement = mockupPromptPlacement(rawJob.placement);
   const spec =
     rawJob.spec === undefined || rawJob.spec === null
@@ -286,6 +299,12 @@ function parseJob(
   const cardTextArtworkVersionIds = readMockupCardTextArtworkVersionIds(
     rawJob.cardTextArtworkVersionIds,
   );
+  const renderedArtworkVersionIds = readRenderedArtworkVersionIds(
+    rawJob.renderedArtworkVersionIds,
+  );
+  const renderedTextLineIds = readRenderedTextLineIds(
+    rawJob.renderedTextLineIds,
+  );
   if (
     !id ||
     (rawJob.cleanupVersionId !== null && !cleanupVersionId) ||
@@ -293,6 +312,7 @@ function parseJob(
     !status ||
     dayUrl === undefined ||
     nightUrl === undefined ||
+    (rawJob.preview !== undefined && preview === undefined) ||
     (rawJob.placement !== undefined && placement === undefined) ||
     (rawJob.spec !== undefined && rawJob.spec !== null && spec === undefined) ||
     nightView === null ||
@@ -314,6 +334,7 @@ function parseJob(
     cleanupVersionId,
     dayUrl,
     nightUrl,
+    ...(rawJob.preview !== undefined ? { preview } : {}),
     ...(rawJob.placement !== undefined ? { placement } : {}),
     ...(spec ? { spec } : {}),
     ...(nightView !== undefined ? { nightView } : {}),
@@ -321,8 +342,26 @@ function parseJob(
     ...(cardTextLines ? { cardTextLines } : {}),
     ...(cardTextGeometry ? { cardTextGeometry } : {}),
     ...(cardTextArtworkVersionIds ? { cardTextArtworkVersionIds } : {}),
+    ...(renderedArtworkVersionIds ? { renderedArtworkVersionIds } : {}),
+    ...(renderedTextLineIds ? { renderedTextLineIds } : {}),
     errorCode,
   };
+}
+
+function mockupGenerationPreview(
+  value: unknown,
+): MockupGenerationJob["preview"] | undefined {
+  if (value === undefined || value === null) return value;
+  const candidate = record(value);
+  const candidateId =
+    typeof candidate.candidateId === "string" &&
+    /^[A-Za-z0-9._:-]{1,128}$/.test(candidate.candidateId)
+      ? candidate.candidateId
+      : null;
+  const dayUrl = assetUrl(candidate.dayUrl);
+  const nightUrl = assetUrl(candidate.nightUrl);
+  if (!candidateId || !dayUrl || nightUrl === undefined) return undefined;
+  return { candidateId, dayUrl, nightUrl };
 }
 
 function mockupPromptSpec(value: unknown): MockupPromptSpec | undefined {

@@ -24,6 +24,7 @@
 .back:hover { color: var(--survey-accent); }
 .pageHeader h1 { margin: 0; font-size: 30px; line-height: 1.2; letter-spacing: -.025em; font-weight: 700; }
 .pageHeader strong { font-size: 14px; font-weight: 600; }
+.projectStatus { margin: 0; color: var(--survey-muted); font-size: 12px; line-height: 1.5; }
 .address { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 0; color: var(--survey-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .address svg { width: 14px; height: 14px; margin-top: 2px; color: #94a3b8; }
 

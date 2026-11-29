@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import type { MockupSign } from "../../../src/lib/projects/mockup-read-model";
 import {
   currentCoreMeasurementForPhoto,
+  currentCoreMeasurementsForPhoto,
   isSurveyPhotoReady,
   surveySignStatus,
   surveyEvidenceCounts,
@@ -68,17 +69,21 @@ it("counts only current Signs with a real core Width or Height on a still-associ
   const blockedCalibration = {
     ...ready,
     id: "blocked-calibration",
-    measurements: [{ ...ready.measurements[0]!, accuracy: "CALIBRATION_BLOCKED" as const }],
+    measurements: [
+      { ...ready.measurements[0]!, accuracy: "CALIBRATION_BLOCKED" as const },
+    ],
   };
   const accuracyOnly = {
     ...ready,
     id: "accuracy-only",
-    measurements: [{
-      ...ready.measurements[0]!,
-      accuracy: "FIELD_CALIBRATED" as const,
-      dimensionKind: null,
-      coreMeasurement: false,
-    }],
+    measurements: [
+      {
+        ...ready.measurements[0]!,
+        accuracy: "FIELD_CALIBRATED" as const,
+        dimensionKind: null,
+        coreMeasurement: false,
+      },
+    ],
   };
   for (const [sign, expectedReady] of [
     [ready, 1],
@@ -107,12 +112,14 @@ it("counts only current Signs with a real core Width or Height on a still-associ
 it("marks a current core Height measurement ready for Survey", () => {
   const height: MockupSign = {
     ...ready,
-    measurements: [{
-      ...ready.measurements[0]!,
-      dimensionKind: "HEIGHT",
-      realLengthInches: 33,
-      coreMeasurement: true,
-    }],
+    measurements: [
+      {
+        ...ready.measurements[0]!,
+        dimensionKind: "HEIGHT",
+        realLengthInches: 33,
+        coreMeasurement: true,
+      },
+    ],
   };
   expect(isSurveyPhotoReady(height, photo.id)).toBe(true);
   expect(currentCoreMeasurementForPhoto(height, photo.id)).toMatchObject({
@@ -124,7 +131,24 @@ it("marks a current core Height measurement ready for Survey", () => {
   });
   expect(currentCoreMeasurementForPhoto(height, "older-photo")).toBeNull();
   expect(surveySignStatus(height)).toBe("Ready");
-  expect(surveyEvidenceCounts([{ id: height.id }], [height])).toEqual({ ready: 1, total: 1 });
+  expect(surveyEvidenceCounts([{ id: height.id }], [height])).toEqual({
+    ready: 1,
+    total: 1,
+  });
+});
+it("keeps current same-photo width and height references as separate scales", () => {
+  const height = {
+    ...ready.measurements[0]!,
+    id: "height-measurement",
+    dimensionKind: "HEIGHT" as const,
+    pixelsPerInch: 2,
+  };
+  expect(
+    currentCoreMeasurementsForPhoto(
+      { ...ready, measurements: [ready.measurements[0]!, height] },
+      photo.id,
+    ),
+  ).toEqual({ width: ready.measurements[0], height });
 });
 it("combines checklist and evidence counts without creating a survey completion state", () => {
   expect(
