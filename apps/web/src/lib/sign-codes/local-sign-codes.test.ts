@@ -284,4 +284,75 @@ describe("official sign-code references", () => {
       pylon.sources.some((source) => source.title.includes("Fontana")),
     ).toBe(true);
   });
+
+  it("shows Fort Worth's conditional three-field rules from reviewed official sources", () => {
+    const result = resolveLocalSignCodes({
+      state: "TX",
+      city: "Fort Worth",
+      signType: "channel-letters",
+    });
+    expect(result.scope).toBe("MUNICIPAL_CONDITIONAL");
+    expect(result.status).toBe("MUNICIPAL_REFERENCE");
+    expect(result.jurisdictionText).toBe("Fort Worth, TX");
+    expect(result.maxArea).toContain("10%");
+    expect(result.maxArea).toContain("500 sq ft");
+    expect(result.height).toContain("4 ft above roof");
+    expect(result.permit).toContain("$33");
+    expect(result.reviewedAt).toBe("2026-11-27");
+    expect(result.summary).toEqual({
+      applicability:
+        "Fort Worth attached signs · Confirm zone, classification & exceptions",
+      maxArea: {
+        value: "10% facade; cap 500 sq ft",
+        condition: "E–K districts; >15 ft: 1.5 sq ft/ft; 1,340 sq ft tenant cap",
+      },
+      permit: {
+        value: "$33 + area/height/electrical",
+        condition: "Separate permit per sign; total needs dimensions & amps",
+      },
+      height: {
+        value: "Roof: max 4 ft above roof",
+        condition: "No single wall height; check frontage, 3 ft projection",
+      },
+    });
+    expect(
+      result.sources.some((source) =>
+        source.url.includes("amlegal.com/codes/ftworth"),
+      ),
+    ).toBe(true);
+    expect(
+      result.sources.some((source) =>
+        source.url.includes("fortworthtexas.gov/departments/development-services/permits/sign"),
+      ),
+    ).toBe(true);
+    expect(result.limitations.join(" ")).toMatch(/not a permit approval|neither a permit approval/i);
+    expect(result.limitations.join(" ")).toMatch(/zoning district/i);
+  });
+
+  it("matches Fort Worth only by explicit Texas city, never by address text or another city", () => {
+    const otherCity = resolveLocalSignCodes({
+      state: "TX",
+      city: "Dallas",
+      signType: "channel-letters",
+    });
+    const otherState = resolveLocalSignCodes({
+      state: "OK",
+      city: "Fort Worth",
+      signType: "channel-letters",
+    });
+    const noCity = resolveLocalSignCodes({
+      state: "TX",
+      address: "100 Main St, Fort Worth, TX",
+      signType: "channel-letters",
+    });
+    for (const result of [otherCity, otherState, noCity])
+      expect(result.scope).toBe("STATE_REFERENCE_ONLY");
+    const normalized = resolveLocalSignCodes({
+      state: "Texas",
+      city: "  fort   worth  ",
+      signType: "channel-letters",
+    });
+    expect(normalized.scope).toBe("MUNICIPAL_CONDITIONAL");
+    expect(normalized.jurisdictionText).toBe("Fort Worth, TX");
+  });
 });

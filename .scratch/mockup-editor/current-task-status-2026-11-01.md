@@ -2154,3 +2154,10 @@
 | 134 | IN_PROGRESS | 项目 12 列表已读到当前 Mockup，但本轮发现它已有保存预算估价而持久里程碑仍为 `details_complete`，跨页状态仍未统一。负责人明确要求此时所有页面显示 `Proposal Ready／提案就绪`；正在修统一映射与跨页读回，未完成前滚验收或独立提交。 |
 
 未编号事项不新建任务号：Google 登录在 `localhost:3002` 已由负责人确认恢复；登录后左栏用户名显示仍在处理，须以当前登录态页面读回验收。
+
+## 2026-11-29 #100/#129 Local Sign Codes 地址→三档主链路（追加）
+
+- **100/129 / IN_PROGRESS / OBSERVED**：负责人明确目标不是只处理 #129，而是让"用户输入地址 → 找到该地址官方招牌要求 → 提炼三档指标（Max area / Permit / Height）"整条链路可用。诊断根因：`archive-read.ts` 从项目结构化 site（state/city/country）构造辖区键，UI 只显示 PUBLISHED 归档三档，否则回退州级 `Local review required`；此前仅 Fontana（`fontana.ts`）有条件化三档，Fort Worth 三档停留在未发布候选，其余城市无三档。Fort Worth 两个官方来源（市府 permit 页、AmLegal §6.408）本机直连与经既有代理均为 HTTP 403，按项目规则不绕过技术控制，故不走实时抓取。
+- OUR DESIGN（最薄、合规闭环）：把已核验候选证据 `.scratch/mockup-editor/evaluation/fort-worth-sign-code-candidate-2026-11-27.md`（含官方来源 URL、§6.408 三档与费用项）做成与 Fontana 同构的**条件化策展三档** `apps/web/src/lib/sign-codes/fort-worth.ts`，并在 `resolveLocalSignCodes`（`index.ts`）按显式 `TX + Fort Worth` 接入。归档未命中时 `archive-read.ts` 返回 `CURATED_REFERENCE_FALLBACK` + 三档，UI 卡片 stats 区渲染；三档明确标注 `MUNICIPAL_CONDITIONAL`、reviewedAt `2026-11-27`、"非许可决定/非报价"，**不冒充 PUBLISHED 法定值、不写云端归档**。仍只按显式 state+city 匹配，不从地址字符串推断州。
+- 定向验证：sign-codes 全部 Vitest 63/63（含新增 Fort Worth 三档 2 例与归档读取端到端 1 例）、Web `tsc --noEmit`、目标 ESLint（0 警告）、`git diff --check` 均退出 0。
+- Owner：Sign Codes / Mockup；影响：本地代码与测试链路已通，但官方来源仍 403、PUBLISHED 归档仍为空，尚未做登录态生产页面读回与负责人验收，故 #100/#129 保持 IN_PROGRESS、不标完成。下一动作：由负责人对 Fort Worth 条件化三档内容作书面确认；确认后再决定是否经审查门把该三档发布为归档快照，并在登录态页面验收地址→三档展示。

@@ -4,6 +4,7 @@ import {
   type SignCodeSource,
 } from "./catalog";
 import { fontanaSignConditions } from "./fontana";
+import { fortWorthSignConditions } from "./fort-worth";
 
 export { STATE_SIGN_CODE_REFERENCES } from "./catalog";
 
@@ -126,6 +127,17 @@ export function resolveLocalSignCodes(
       stateName: reference.stateName,
       jurisdictionText: "Fontana, CA",
       ...fontanaSignConditions(input.signType),
+    };
+  }
+  if (
+    reference.stateCode === "TX" &&
+    city?.toUpperCase().replace(/\s+/g, " ") === "FORT WORTH"
+  ) {
+    return {
+      stateCode: reference.stateCode,
+      stateName: reference.stateName,
+      jurisdictionText: "Fort Worth, TX",
+      ...fortWorthSignConditions(),
     };
   }
   return {

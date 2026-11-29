@@ -300,4 +300,34 @@ describe("archived Local Sign Codes", () => {
     });
     expect(deps.readPublished).not.toHaveBeenCalled();
   });
+
+  it("returns Fort Worth's curated three fields when its archive is empty", async () => {
+    const emptyRead = vi.fn(async () => null);
+    const deps = dependencies({
+      loadProject: async () => ({
+        ...workspace,
+        sites: [
+          { ...row, id: 13, city: "Fort Worth", region: "TX", country_code: "US" },
+        ],
+      }),
+      readPublished: emptyRead,
+    });
+    const response = await readArchivedLocalSignCodes(request(), "11", deps);
+    expect(response.status).toBe(200);
+    expect(emptyRead).toHaveBeenCalledWith("11", "US:TX:CITY:FORT_WORTH:GENERAL");
+    expect(await response.json()).toMatchObject({
+      availability: "CURATED_REFERENCE_FALLBACK",
+      discoveryKey: "US:TX:CITY:FORT_WORTH:GENERAL",
+      codes: {
+        jurisdictionText: "Fort Worth, TX",
+        status: "MUNICIPAL_REFERENCE",
+        scope: "MUNICIPAL_CONDITIONAL",
+        summary: {
+          maxArea: { value: "10% facade; cap 500 sq ft" },
+          permit: { value: "$33 + area/height/electrical" },
+          height: { value: "Roof: max 4 ft above roof" },
+        },
+      },
+    });
+  });
 });
