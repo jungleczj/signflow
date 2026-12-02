@@ -34,6 +34,23 @@ function applyTheme(theme: SiteTheme) {
   document.documentElement.dataset.theme = theme;
 }
 
+/** Apply an Appearance preference ("system" resolves from the OS setting). */
+export function setSiteAppearance(appearance: "light" | "dark" | "system") {
+  const theme =
+    appearance === "system"
+      ? window.matchMedia?.("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
+      : appearance;
+  applyTheme(theme);
+  try {
+    if (appearance === "system") window.localStorage.removeItem(STORAGE_KEY);
+    else window.localStorage.setItem(STORAGE_KEY, appearance);
+  } catch {
+    // Keep the in-page theme when storage is unavailable.
+  }
+}
+
 export function ThemeControl() {
   const [theme, setTheme] = useState<SiteTheme>("light");
 

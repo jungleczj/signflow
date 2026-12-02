@@ -1,0 +1,783 @@
+.layout {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  padding: 24px 26px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+}
+
+.card + .card {
+  margin-top: 0;
+}
+
+.cardHeader {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.cardHeader h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: #111827;
+}
+
+.cardHeader p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.sectionTitle {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #111827;
+}
+
+.sectionHint {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+
+.sectionDivider {
+  height: 1px;
+  margin: 24px 0;
+  background: #eef0f3;
+}
+
+.emptyNote {
+  padding: 28px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6b7280;
+  background: #fafafa;
+  border: 1px dashed #d9dde3;
+  border-radius: 10px;
+}
+
+/* ---- form fields ---- */
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.fieldLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.required .fieldLabel::after {
+  content: " *";
+  color: #dc2626;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #111827;
+  background: #fff;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #9ca3af;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 12%);
+}
+
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  color: #9ca3af;
+  background: #f9fafb;
+  cursor: not-allowed;
+}
+
+.textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+/* ---- brand color ---- */
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.colorSwatch {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.colorSwatch input {
+  width: 140%;
+  height: 140%;
+  margin: -20%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.logoPreview {
+  display: grid;
+  place-items: center;
+  min-width: 88px;
+  height: 56px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.logoPreview img {
+  max-width: 120px;
+  max-height: 40px;
+  object-fit: contain;
+}
+
+.logoPreview span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.smallButton,
+.smallButtonDanger {
+  min-height: 34px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.smallButton {
+  color: #374151;
+  background: #fff;
+  border: 1px solid #d9dde3;
+}
+
+.smallButton:hover {
+  background: #f9fafb;
+}
+
+.smallButtonDanger {
+  color: #dc2626;
+  background: #fff;
+  border: 1px solid #fecaca;
+}
+
+.smallButtonDanger:hover {
+  background: #fef2f2;
+}
+
+.smallButton:disabled,
+.smallButtonDanger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- save bar ---- */
+.saveBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #eef0f3;
+}
+
+.saveStatus {
+  font-size: 12px;
+}
+
+.saveOk {
+  color: #16845b;
+}
+
+.saveNote {
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: #16845b;
+}
+
+.saveErr {
+  color: #dc2626;
+}
+
+.primaryButton {
+  min-height: 38px;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #fff;
+  background: #171717;
+  border: 1px solid #171717;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.primaryButton:hover {
+  background: #292524;
+}
+
+.primaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- choice cards (appearance / language / units) ---- */
+.choiceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.choiceGridTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choiceCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 16px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.choiceCard:hover {
+  border-color: #c7cad0;
+}
+
+.choiceCard.selected {
+  background: #f9fafb;
+  border-color: #111827;
+  box-shadow: 0 0 0 1px #111827;
+}
+
+.choiceIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+  color: #4b5563;
+  background: #f3f4f6;
+  border-radius: 50%;
+}
+
+.choiceCard.selected .choiceIcon {
+  background: #e5e7eb;
+}
+
+.choiceCheck {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.choiceTitle {
+  font-size: 13px;
+  font-weight: 650;
+  color: #111827;
+}
+
+.choiceSubtitle {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+.choiceLeft {
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* ---- toggle ---- */
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.toggleTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.toggleHint {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #6b7280;
+}
+
+.switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  background: #d1d5db;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch.on {
+  background: #111827;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+
+.switch.on::after {
+  transform: translateX(18px);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- checklist ---- */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checklistItem {
+  padding: 16px;
+  background: #fafafa;
+  border: 1px solid #e9ebef;
+  border-radius: 10px;
+  transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.checklistItem.dragging {
+  opacity: 0.45;
+}
+
+.checklistItem.dropTarget {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgb(99 102 241 / 14%);
+}
+
+.checklistItemHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dragHandle {
+  flex: none;
+  font-size: 14px;
+  color: #9ca3af;
+  cursor: grab;
+}
+
+.checklistLabelInput {
+  flex: 1;
+  min-height: 38px;
+  padding: 8px 11px;
+  font-size: 13px;
+  color: #111827;
+  background: #fff;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  outline: none;
+}
+
+.checklistLabelInput:focus {
+  border-color: #6366f1;
+}
+
+.checklistFields {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 12px;
+  margin-left: 24px;
+}
+
+.checklistFieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.requiredNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0 24px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.addItemButton {
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  background: #fff;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.addItemButton:hover {
+  background: #f9fafb;
+}
+
+.iconButton {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #dc2626;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: #fef2f2;
+}
+
+/* ---- diagrams ---- */
+.diagramList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.diagramItem {
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.diagramItemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.diagramName {
+  font-size: 13px;
+  font-weight: 650;
+  color: #111827;
+}
+
+.diagramDropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 18px;
+  text-align: center;
+  color: #9ca3af;
+  background: #fafafa;
+  border: 1px dashed #d9dde3;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.diagramDropzone:hover {
+  border-color: #6366f1;
+  background: #f9fafb;
+}
+
+.diagramDropzoneIcon {
+  font-size: 22px;
+}
+
+.diagramDropzoneText {
+  font-size: 12px;
+}
+
+.diagramPreview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 96px;
+  padding: 12px;
+  background: #fafafa;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.diagramPreview img {
+  max-width: 180px;
+  max-height: 72px;
+  object-fit: contain;
+}
+
+.diagramFileName {
+  font-size: 12px;
+  color: #4b5563;
+}
+
+/* ---- team / account ---- */
+.memberList {
+  display: flex;
+  flex-direction: column;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.memberRow:last-child {
+  border-bottom: 0;
+}
+
+.memberAvatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 650;
+  color: #fff;
+  background: #7c3aed;
+  border-radius: 50%;
+}
+
+.memberInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.memberName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.memberMeta {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.roleBadge {
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  background: #f3f4f6;
+  border-radius: 999px;
+}
+
+.memberSelect {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #374151;
+  background: #fff;
+  border: 1px solid #d9dde3;
+  border-radius: 8px;
+}
+
+.inviteRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid #eef0f3;
+}
+
+.inviteForm {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 14px;
+  background: #fafafa;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.inviteForm .input,
+.inviteForm .select {
+  flex: 1;
+}
+
+.errorNote {
+  margin-bottom: 14px;
+  padding: 10px 13px;
+  font-size: 12px;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.profileRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.profileLabel {
+  width: 150px;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.profileValue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #111827;
+}
+
+.badgePrimary {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #374151;
+  background: #f3f4f6;
+  border-radius: 999px;
+}
+
+.linkButton {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f46e5;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.loadingNote {
+  padding: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+@media (max-width: 720px) {
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choiceGrid,
+  .choiceGridTwo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .checklistFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

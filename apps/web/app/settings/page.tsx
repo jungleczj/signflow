@@ -1,6 +1,6 @@
 import { ApplicationShell } from "../application-shell";
 import { readServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
-import { SettingsPanel } from "./settings-panel";
+import { SettingsPanelV2 } from "./settings-panel-v2";
 
 export default async function SettingsPage({
   searchParams,
@@ -22,9 +22,10 @@ export default async function SettingsPage({
       signInNext="/settings"
     >
       <main className="product-page settings-page">
-        <SettingsPanel
+        <SettingsPanelV2
           activeTab={query.tab ?? "organization"}
           member={member}
+          account={session.account}
         />
       </main>
     </ApplicationShell>

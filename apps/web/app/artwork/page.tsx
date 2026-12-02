@@ -1,7 +1,7 @@
 import { readServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
-import { ArtworkLibrary } from "./artwork-library";
+import { ArtworkLibraryClient } from "./artwork-library-client";
 
 export default async function ArtworkPage() {
   const session = await readServerWorkspaceSession();
-  return <ArtworkLibrary access={session.access} account={session.account} />;
+  return <ArtworkLibraryClient access={session.access} account={session.account} />;
 }
