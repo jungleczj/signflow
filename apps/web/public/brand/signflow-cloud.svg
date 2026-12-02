@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#cloud)">
+    <ellipse cx="180" cy="230" rx="170" ry="78"/>
+    <ellipse cx="300" cy="180" rx="120" ry="92"/>
+    <ellipse cx="430" cy="225" rx="150" ry="72"/>
+    <ellipse cx="470" cy="270" rx="160" ry="58"/>
+    <ellipse cx="140" cy="275" rx="150" ry="55"/>
+  </g>
+</svg>

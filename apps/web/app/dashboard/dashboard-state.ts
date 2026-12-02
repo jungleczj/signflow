@@ -16,21 +16,33 @@ export function dashboardAccessFromProjectResponse(status: number, body: unknown
   return Array.isArray((body as { projects?: unknown }).projects) ? "MEMBER" : "ERROR";
 }
 
+export type DashboardPipelineCounts = readonly [number, number, number, number, number];
+
 export function dashboardPipelineCounts(
   projects: readonly ProjectStatusInput[],
-): readonly [number, number, number, number] {
-  const counts: [number, number, number, number] = [0, 0, 0, 0];
+): DashboardPipelineCounts {
+  const counts: [number, number, number, number, number] = [0, 0, 0, 0, 0];
   for (const project of projects) {
     const status = projectFilterStatus(project);
     const group =
-      status === "NEEDS_SURVEY" || status === "SURVEY_IN_PROGRESS"
+      status === "NEEDS_SURVEY"
         ? 0
-        : status === "SURVEY_COMPLETE" || status === "IN_DESIGN"
+        : status === "SURVEY_IN_PROGRESS"
           ? 1
-          : status === "PROPOSAL_READY"
+          : status === "SURVEY_COMPLETE" || status === "IN_DESIGN"
             ? 2
-            : 3;
+            : status === "PROPOSAL_READY"
+              ? 3
+              : 4;
     counts[group] += 1;
   }
   return counts;
 }
+
+export const DASHBOARD_PIPELINE_STAGES = [
+  { label: "Needs Survey", tone: "slate" },
+  { label: "Survey in Progress", tone: "orange" },
+  { label: "Survey Complete", tone: "blue" },
+  { label: "Proposal Ready", tone: "purple" },
+  { label: "Deal Won", tone: "green" },
+] as const;

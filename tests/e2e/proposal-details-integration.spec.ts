@@ -445,183 +445,67 @@ async function openProposal(page: Page, label = "Build Proposal") {
   await expect(page.locator("[data-proposal-details]")).toHaveCount(0);
   await trigger.focus();
   await page.keyboard.press("Enter");
-  const panel = page.locator("#mockup-proposal-details");
-  await expect(panel).toBeVisible();
-  await expect(panel).toBeFocused();
+  await expect(page).toHaveURL(
+    new RegExp(`/projects/${projectId}/proposal\\?signId=8&photoId=72$`),
+  );
   await expect(
-    panel.locator("svg").getByText("Illumination: Halo", { exact: true }),
+    page.getByRole("heading", { name: "Proposal Editor" }),
   ).toBeVisible();
-  return panel;
 }
 
-test("Calculate uses the saved price book for a text-only channel letter budget", async ({ page }) => {
-  const fixture = await installFixture(page, false, true, true);
-  const panel = await openProposal(page);
-  const calculate = panel.getByRole("button", { name: "Calculate", exact: true });
-  await expect(calculate).toBeEnabled();
-  await calculate.click();
-  await expect(panel).toContainText("Budgetary estimate from saved pricing");
-  await expect(panel.getByRole("button", { name: "View details" })).toBeVisible();
-  await panel.getByRole("button", { name: "View details" }).click();
-  await expect(panel.getByRole("dialog", { name: "Pricing details" })).toContainText(
-    "pricing book v2",
+test("Build Proposal opens the editor where pricing overrides update the total", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page);
+  await openProposal(page);
+  await expect(page.getByText("Total: $0.00", { exact: true })).toBeVisible();
+  await page.getByLabel("Materials", { exact: true }).fill("1200.50");
+  await expect(
+    page.getByText("Total: $1200.50", { exact: true }),
+  ).toBeVisible();
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("the editor builds concepts from generated mockups without business writes", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page);
+  await openProposal(page);
+  await expect(page.getByText(/3 selected mockups/)).toBeVisible();
+  await expect(
+    page.getByText("Concept A", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Main storefront", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.locator('img[alt="Day mockup"]')).toHaveAttribute(
+    "src",
+    new RegExp(`/api/projects/${projectId}/assets/`),
   );
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
 
-test("Calculate includes configured artwork in the channel sign budget", async ({ page }) => {
-  const fixture = await installFixture(page, false, true);
-  const panel = await openProposal(page);
-  await panel.getByRole("button", { name: "Calculate", exact: true }).click();
-  await expect(panel).toContainText("Budgetary estimate from saved pricing");
-  await panel.getByRole("button", { name: "View details" }).click();
-  await expect(panel.getByRole("dialog", { name: "Pricing details" })).toContainText(
-    "Each artwork is priced as one fabrication unit.",
-  );
-  expect(fixture.writes).toEqual([]);
-});
-
-test("proposal cards follow real selected specs and project-state refresh without business writes", async ({
+test("Build Proposal preserves the selected sign and photo", async ({
   page,
 }) => {
   const fixture = await installFixture(page);
-  const panel = await openProposal(page);
-  await expect(
-    panel.getByText("5 ft W × 1 ft 8 in H", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    panel.getByText("FIELD_CALIBRATED", { exact: true }),
-  ).toBeVisible();
-  await expect(panel.locator("[data-sign-outline]")).toBeVisible();
-  await expect(
-    panel.locator('[data-dimension-lines="front"] path'),
-  ).toHaveCount(2);
-  await expect(
-    panel.locator('[data-dimension-lines="section"] path'),
-  ).toHaveCount(1);
-  expect(
-    await panel
-      .locator("[data-proposal-details] > section")
-      .evaluateAll((sections) =>
-        sections.map((section) =>
-          section.querySelector("h2")?.textContent?.trim(),
-        ),
-      ),
-  ).toEqual([
-    "Sign Specifications",
-    "Price estimate",
-    "Local Sign Codes",
-    "Details",
-  ]);
-  await expect(
-    panel
-      .getByRole("img", { name: "Front view of Main storefront" })
-      .locator("image"),
-  ).toHaveAttribute(
-    "data-artwork-source",
-    new RegExp(`${inputs[0].artworkHash}\\?download=1`),
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=8&photoId=73`,
+  );
+  await page
+    .getByRole("button", { name: "Build Proposal", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`/projects/${projectId}/proposal\\?signId=8&photoId=73$`),
   );
   await expect(
-    panel
-      .getByRole("img", { name: "Front view of Main storefront" })
-      .locator("image"),
-  ).toHaveAttribute("href", /^blob:/);
-  expect(fixture.artworkReads).toContain("?download=1");
-  await expect(
-    panel.getByText("Price estimate unavailable", { exact: true }),
+    page.getByRole("heading", { name: "Proposal Editor" }),
   ).toBeVisible();
   await expect(
-    panel.getByRole("button", { name: "Calculate", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Build Proposal", exact: true }),
+    page.getByText("Concept B", { exact: true }).first(),
   ).toBeVisible();
-  const codes = panel.locator("[data-state-code]");
-  await expect(codes).toHaveAttribute("data-state-code", "TX");
-  await expect(codes).toContainText("Austin, TX");
-  const reads = fixture.state.reads;
-  fixture.state.region = "PA";
-  fixture.state.city = "Pittsburgh";
-  await codes.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect.poll(() => fixture.state.onlineRefreshes).toBeGreaterThan(0);
-  await expect(codes).toHaveAttribute("data-state-code", "PA");
-  await expect(codes).toContainText("Pittsburgh, PA");
-  await expect(codes).not.toContainText("Austin, TX");
-  expect(fixture.state.reads).toBeGreaterThan(reads);
-  await page
-    .getByRole("button", { name: "View Main storefront, photo 2", exact: true })
-    .click();
-  await expect(
-    panel
-      .locator("svg")
-      .getByText("Illumination: Non-illuminated", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    panel.getByText("1 ft 8 in W × 1 ft 3 in H", { exact: true }),
-  ).toBeVisible();
-  await expect(codes).toHaveAttribute("data-state-code", "PA");
-  await page
-    .getByRole("button", { name: "View Side entrance, photo 1", exact: true })
-    .click();
-  await expect(
-    panel.locator("svg").getByText("Mounting: Backer Mount", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    panel.getByText("1 ft 8 in W × 9 in H", { exact: true }),
-  ).toBeVisible();
-  await expect(codes).toHaveAttribute("data-state-code", "PA");
-  fixture.state.region = "";
-  await codes.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect(codes).toHaveAttribute("data-state-code", "");
-  await expect(codes).toContainText("Sign location required");
-  await expect(codes.getByRole("link")).toHaveCount(0);
-  fixture.state.region = "NY";
-  fixture.state.city = "Albany";
-  fixture.state.status = 500;
-  await codes.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect(codes.getByRole("alert")).toContainText(
-    "Archived sign rules could not be loaded",
-  );
-  await expect(codes).toHaveAttribute("data-state-code", "");
-  await expect(codes.getByRole("link")).toHaveCount(0);
-  fixture.state.status = 200;
-  await codes.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect(codes).toHaveAttribute("data-state-code", "NY");
-  await expect(codes).toContainText("Albany, NY");
-  const readsBeforeFocus = fixture.state.reads;
-  fixture.state.region = "UT";
-  fixture.state.city = "Salt Lake City";
-  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-  await expect(codes).toHaveAttribute("data-state-code", "UT");
-  await expect(codes).toContainText("Salt Lake City, UT");
-  await expect(codes).not.toContainText("Albany, NY");
-  expect(fixture.state.reads).toBeGreaterThan(readsBeforeFocus);
-  fixture.state.region = "CA";
-  fixture.state.city = "Fontana";
-  await codes.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect(codes).toHaveAttribute("data-state-code", "CA");
-  await expect(codes).toContainText("Fontana, CA");
-  await expect(codes).not.toContainText("Local review required");
-  await expect(codes).toContainText("100");
-  await expect(codes).toContainText("150");
-  expect(
-    await codes
-      .locator("details")
-      .evaluate((element) => (element as HTMLDetailsElement).open),
-  ).toBe(false);
-  await codes.screenshot({
-    path: ".scratch/local-sign-codes-research/concise-fontana-2026-11-22.png",
-  });
-  await codes.getByText("Rules & official sources", { exact: true }).click();
-  await expect(
-    codes.getByRole("link", { name: /Fontana/ }).first(),
-  ).toBeVisible();
-  await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Build Proposal", exact: true }),
-  ).toBeVisible();
-  await expect(page.locator("[data-proposal-details]")).toHaveCount(0);
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
@@ -630,77 +514,34 @@ test("only an existing persisted proposal shows Edit Proposal", async ({
   page,
 }) => {
   const fixture = await installFixture(page, true);
-  const panel = await openProposal(page, "Edit Proposal");
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
   await expect(
-    panel.getByRole("heading", { name: "Sign Specifications", exact: true }),
+    page.getByRole("button", { name: "Edit Proposal", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Build Proposal", exact: true }),
   ).toHaveCount(0);
+  await openProposal(page, "Edit Proposal");
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
 
-test("measures each sign separately and preserves only its scoped fabrication draft", async ({
+test("the editor renders concept specs and honors specification toggles", async ({
   page,
 }) => {
   const fixture = await installFixture(page, false, true);
-  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
-  await page
-    .getByRole("button", { name: "Build Proposal", exact: true })
-    .click();
-  const panel = page.locator("#mockup-proposal-details");
-  await expect(panel.locator("[data-sign-outline]")).toHaveCount(2);
+  await openProposal(page);
   await expect(
-    panel.getByText("3 ft W × 5.4 in H", { exact: true }),
+    page.getByText("Concept A", { exact: true }).first(),
   ).toBeVisible();
-  await expect(
-    panel.getByText("5 ft W × 8 in H", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    panel.getByText("5 ft W × 1 ft 8 in H", { exact: true }),
-  ).toHaveCount(0);
-  const crops = await panel
-    .locator('svg[role="img"] > svg')
-    .evaluateAll((svgs) => svgs.map((svg) => svg.getAttribute("viewBox")));
-  expect(new Set(crops).size).toBe(2);
-  const depth = panel.getByRole("textbox", { name: "Depth (in)", exact: true });
-  const material = panel.getByRole("textbox", {
-    name: "Return material",
-    exact: true,
-  });
-  await expect(
-    panel.getByRole("img", { name: /Construction section/ }),
-  ).toContainText("CHANNEL SHAPE (BETA)");
-  await depth.fill("6");
-  await material.fill("Aluminum");
-  await expect(
-    panel.getByText("Saved in this browser", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    panel.getByRole("img", { name: /Construction section/ }),
-  ).toContainText("6 in");
-  await expect(
-    panel.getByRole("img", { name: /Construction section/ }),
-  ).toContainText("Aluminum");
-  await page.reload();
-  await page
-    .getByRole("button", { name: "Build Proposal", exact: true })
-    .click();
-  await expect(depth).toHaveValue("6");
-  await expect(material).toHaveValue("Aluminum");
-  await page
-    .getByRole("button", { name: "View Main storefront, photo 2", exact: true })
-    .click();
-  await expect(depth).toHaveValue("");
-  await expect(material).toHaveValue("");
-  await page
-    .getByRole("button", { name: "View Main storefront, photo 1", exact: true })
-    .click();
-  await expect(depth).toHaveValue("6");
-  await depth.fill("-2");
-  await expect(depth).toHaveAttribute("aria-invalid", "true");
-  await expect(panel.getByRole("alert")).toContainText("positive depth");
+  const options = page.getByRole("switch", { name: "Options", exact: true });
+  await expect(options).toHaveAttribute("aria-checked", "false");
+  await options.click();
+  await expect(options).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Flush", { exact: true })).toBeVisible();
+  const notes = page.getByRole("textbox", { name: "Notes / terms" });
+  await notes.fill("Net 30");
+  await expect(notes).toHaveValue("Net 30");
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
@@ -712,7 +553,7 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ] as const) {
-  test(`proposal integration stays usable at ${width}x${height}`, async ({
+  test(`proposal editor stays usable at ${width}x${height}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -723,27 +564,20 @@ for (const [width, height] of [
       if (message.type() === "error") errors.push(message.text());
     });
     const fixture = await installFixture(page, false, true);
-    const panel = await openProposal(page);
-    await expect(panel.locator("[data-sign-outline]")).toHaveCount(2);
-    await expect(panel.locator("[data-sign-outline]").first()).toBeVisible();
-    await expect(panel.locator("[data-state-code]")).toHaveAttribute(
-      "data-state-code",
-      "TX",
-    );
+    await openProposal(page);
+    await expect(
+      page.getByRole("heading", { name: "Proposal Editor" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("complementary", { name: "Proposal Controls" }),
+    ).toBeVisible();
+    await expect(page.locator('img[alt="Day mockup"]')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page.evaluate(() =>
         Math.max(0, document.documentElement.scrollWidth - innerWidth),
       ),
     ).toBe(0);
-    const nav = page.locator(width >= 768 ? ".sidebar" : ".mobile-nav");
-    const before = await nav.boundingBox();
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-    const after = await nav.boundingBox();
-    expect(after?.y).toBe(before?.y);
-    if (width < 768)
-      expect(Math.round((after?.y ?? 0) + (after?.height ?? 0))).toBe(height);
-    await page.evaluate(() => scrollTo(0, 0));
     await mkdir(".scratch/proposal-builder-preview/implementation", {
       recursive: true,
     });
@@ -751,11 +585,6 @@ for (const [width, height] of [
       path: `.scratch/proposal-builder-preview/implementation/proposal-${width}x${height}.png`,
       fullPage: true,
     });
-    const refresh = panel
-      .locator("[data-state-code]")
-      .getByRole("button", { name: "Refresh", exact: true });
-    await refresh.focus();
-    await expect(refresh).toBeFocused();
     expect(
       await page.evaluate(
         () => matchMedia("(prefers-reduced-motion: reduce)").matches,

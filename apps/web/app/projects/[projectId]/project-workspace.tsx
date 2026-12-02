@@ -20,11 +20,6 @@ import {
   type ProjectWorkspaceView,
 } from "../project-ui-model";
 import {
-  linkProjectOpportunity,
-  projectOpportunityLinkKey,
-  unlinkProjectOpportunity,
-} from "../../../src/lib/projects/project-link-http";
-import {
   retainActiveProjectMapId,
   type ProjectMapLocation,
 } from "../project-map-model";
@@ -38,6 +33,7 @@ import {
 import { submitProjectWorkflowAction } from "../../../src/lib/projects/project-workflow-client";
 import { loadMockupWorkspace } from "../../../src/lib/projects/mockup-client";
 import { subscribeProjectArtifactChanges } from "../../../src/lib/projects/project-artifacts-events";
+import { subscribeProjectRealtimeChange } from "../../../src/lib/projects/project-realtime-events";
 import {
   loadSurveyPhotoDetail,
   type SurveyPhotoDetailRecord,
@@ -45,7 +41,6 @@ import {
 import { loadSurveyChecklist } from "../../../src/lib/projects/survey-checklist-client";
 import { ProjectMockupWorkspace } from "./project-mockup-workspace";
 import type { MockupWorkspace } from "../../../src/lib/projects/mockup-read-model";
-import { ProjectSignForm } from "./project-sign-form";
 import { ProjectOverview } from "./project-overview";
 import { SignPinIcon, type SignAppearance } from "../sign-map-editor";
 import {
@@ -134,7 +129,6 @@ const PROJECT_STATUS_OPTIONS = [
   "In Design",
   "Proposal Ready",
   "Deal Won",
-  "Completed",
   "Deal Lost",
 ] as const;
 
@@ -181,14 +175,18 @@ export function ProjectWorkspaceScreen({
   );
   const [activeMapId, setActiveMapId] = useState("satellite");
   const [traceId, setTraceId] = useState<string | null>(null);
-  const [linkState, setLinkState] = useState<"IDLE" | "SAVING" | "ERROR">(
-    "IDLE",
-  );
-  const [linkError, setLinkError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     if (!canLoadTenantData) return;
     return subscribeProjectArtifactChanges(projectId, () =>
+      setRefreshKey((value) => value + 1),
+    );
+  }, [canLoadTenantData, projectId]);
+  useEffect(() => {
+    if (!canLoadTenantData) return;
+    // A client can sign from a different browser or device. The database
+    // publishes a private Realtime hint when the project milestone changes.
+    return subscribeProjectRealtimeChange(projectId, () =>
       setRefreshKey((value) => value + 1),
     );
   }, [canLoadTenantData, projectId]);
@@ -604,85 +602,15 @@ export function ProjectWorkspaceScreen({
     }
   }
 
-  async function changeOpportunityLink(
-    action: "LINK" | "UNLINK",
-    opportunityId: string,
-  ) {
-    if (!workspace || preview || linkState === "SAVING") return;
-    setLinkState("SAVING");
-    setLinkError(null);
-    try {
-      const expectedVersion = workspace.project.version;
-      const key = projectOpportunityLinkKey(
-        action,
-        workspace.project.id,
-        opportunityId,
-        expectedVersion,
-      );
-      const result =
-        action === "LINK"
-          ? await linkProjectOpportunity(
-              workspace.project.id,
-              opportunityId,
-              expectedVersion,
-              key,
-            )
-          : await unlinkProjectOpportunity(
-              workspace.project.id,
-              opportunityId,
-              expectedVersion,
-              key,
-            );
-      setWorkspace((current) => {
-        if (!current) return current;
-        const opportunityLinks =
-          action === "LINK"
-            ? [
-                ...current.opportunityLinks,
-                {
-                  id: `related-${opportunityId}`,
-                  opportunityId,
-                  businessName: `Opportunity ${opportunityId}`,
-                  role: "RELATED" as const,
-                },
-              ]
-            : current.opportunityLinks.filter(
-                (link) => link.opportunityId !== opportunityId,
-              );
-        return {
-          ...current,
-          project: { ...current.project, version: result.resultingVersion },
-          opportunityLinks,
-        };
-      });
-      setLinkState("IDLE");
-    } catch (error) {
-      const code =
-        error instanceof Error ? error.message : "PROJECT_LINK_UNEXPECTED";
-      setLinkError(`${code}. Refresh the Project and try again.`);
-      setLinkState("ERROR");
-    }
-  }
-
   function openProjectAdministration() {
     setHeaderMenu(null);
     setActiveStage("details");
-    router.replace(
-      `${projectStageHref(projectId, "details")}#project-administration`,
-      { scroll: false },
-    );
-    window.requestAnimationFrame(() => {
-      const administration = document.getElementById(
-        "project-administration",
-      ) as HTMLDetailsElement | null;
-      if (!administration) return;
-      administration.open = true;
-      administration.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "start",
-      });
+    router.replace(projectStageHref(projectId, "details"), { scroll: false });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
     });
   }
 
@@ -808,8 +736,7 @@ export function ProjectWorkspaceScreen({
                                 }}
                               >
                                 <span>{status}</span>
-                                {status ===
-                                projectStatus?.label ? (
+                                {status === projectStatus?.label ? (
                                   <span aria-hidden="true">✓</span>
                                 ) : null}
                               </button>
@@ -912,7 +839,7 @@ export function ProjectWorkspaceScreen({
                   >
                     <button
                       type="button"
-                      className={`${activeStage === stage.key ? "active " : ""}stage-${stage.status.toLocaleLowerCase("en-US")}`}
+                      className={`${activeStage === stage.key ? "active " : ""}stage-${stage.status.toLocaleLowerCase("en-US")}${stage.key === "proposal" && stageDraft.proposal.executed ? " stage-executed" : ""}`}
                       aria-current={
                         activeStage === stage.key ? "step" : undefined
                       }
@@ -936,14 +863,12 @@ export function ProjectWorkspaceScreen({
                                   ? "Sign Mockups"
                                   : stage.label}
                           </span>
-                          {stage.key !== "handoff" ? (
-                            <span
-                              className="project-stage-chevron"
-                              aria-hidden="true"
-                            >
-                              ⌄
-                            </span>
-                          ) : null}
+                          <span
+                            className="project-stage-chevron"
+                            aria-hidden="true"
+                          >
+                            ⌄
+                          </span>
                         </strong>
                         <small>
                           {stage.key === "details"
@@ -960,21 +885,20 @@ export function ProjectWorkspaceScreen({
                         </small>
                       </span>
                     </button>
-                    {stage.key !== "handoff" ? (
-                      <ProjectStageMenu
-                        stage={stage.key}
-                        signs={visibleSigns.filter((sign) =>
-                          workspace.signs.some((saved) => saved.id === sign.id),
-                        )}
-                        surveyComplete={surveyComplete}
-                        onChoose={selectStage}
-                        onNewMockup={(signId) =>
-                          router.push(
-                            `/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(signId)}`,
-                          )
-                        }
-                      />
-                    ) : null}
+                    <ProjectStageMenu
+                      projectId={projectId}
+                      stage={stage.key}
+                      signs={visibleSigns.filter((sign) =>
+                        workspace.signs.some((saved) => saved.id === sign.id),
+                      )}
+                      surveyComplete={surveyComplete}
+                      onChoose={selectStage}
+                      onNewMockup={(signId) =>
+                        router.push(
+                          `/projects/${encodeURIComponent(projectId)}/mockups/new?signId=${encodeURIComponent(signId)}`,
+                        )
+                      }
+                    />
                     {index < stages.length - 1 ? (
                       <span
                         className={`project-stage-connector ${stage.status === "COMPLETE" || stage.key === "details" ? "complete" : ""}`}
@@ -1020,10 +944,6 @@ export function ProjectWorkspaceScreen({
               workspace={workspace}
               activeMapId={activeMapId}
               onMapChange={setActiveMapId}
-              canChangeOpportunityLinks={!preview}
-              linkState={linkState}
-              linkError={linkError}
-              onOpportunityLinkChange={changeOpportunityLink}
               draft={visibleStageDraft}
               onDraftAction={(action) => void applyStageAction(action)}
               workflowState={workflowState}
@@ -1038,37 +958,6 @@ export function ProjectWorkspaceScreen({
               surveyCard={surveyCard}
               surveyChecklistError={surveyChecklistError}
             />
-
-            <div hidden={activeStage === "survey"}>
-              <section
-                className="recent-changes"
-                aria-labelledby="recent-changes-title"
-              >
-                <div>
-                  <h2 id="recent-changes-title">Recent changes</h2>
-                  <p>Project activity stays inline with the work.</p>
-                </div>
-                {workspace.stageEvents.length ? (
-                  <ol>
-                    {[...workspace.stageEvents]
-                      .reverse()
-                      .map((event, index) => (
-                        <li key={`${event.milestone}-${index}`}>
-                          <span className="activity-dot" />
-                          <div>
-                            <strong>{formatMilestone(event.milestone)}</strong>
-                            <small>Persisted workflow checkpoint</small>
-                          </div>
-                        </li>
-                      ))}
-                  </ol>
-                ) : (
-                  <p className="read-only-note">
-                    No persisted workflow activity yet.
-                  </p>
-                )}
-              </section>
-            </div>
           </>
         ) : null}
       </main>
@@ -1077,18 +966,21 @@ export function ProjectWorkspaceScreen({
 }
 
 function ProjectStageMenu({
+  projectId,
   stage,
   signs,
   surveyComplete,
   onChoose,
   onNewMockup,
 }: Readonly<{
-  stage: Exclude<ProjectStageKey, "handoff">;
+  projectId: string;
+  stage: ProjectStageKey;
   signs: readonly SignAppearance[];
   surveyComplete: boolean;
   onChoose: (stage: ProjectStageKey) => void;
   onNewMockup: (signId: string) => void;
 }>) {
+  const router = useRouter();
   const menuClassName = `project-stage-menu stage-menu-${stage}`;
   const choose = () => onChoose(stage);
 
@@ -1190,7 +1082,12 @@ function ProjectStageMenu({
         role="menu"
         aria-label="Proposal actions"
       >
-        <StageMenuButton icon="file" onClick={choose}>
+        <StageMenuButton
+          icon="file"
+          onClick={() =>
+            router.push(`/projects/${encodeURIComponent(projectId)}/proposal`)
+          }
+        >
           Open Proposal
         </StageMenuButton>
       </div>
@@ -1306,10 +1203,6 @@ function StagePanelContent({
   workspace,
   activeMapId,
   onMapChange,
-  canChangeOpportunityLinks,
-  linkState,
-  linkError,
-  onOpportunityLinkChange,
   draft,
   onDraftAction,
   workflowState,
@@ -1328,13 +1221,6 @@ function StagePanelContent({
   workspace: WorkspaceScreenData;
   activeMapId: string;
   onMapChange: (mapId: string) => void;
-  canChangeOpportunityLinks: boolean;
-  linkState: "IDLE" | "SAVING" | "ERROR";
-  linkError: string | null;
-  onOpportunityLinkChange: (
-    action: "LINK" | "UNLINK",
-    opportunityId: string,
-  ) => void;
   draft: ProjectStageDraft;
   onDraftAction: (action: ProjectDraftAction) => void;
   workflowState: "IDLE" | "SAVING" | "ERROR";
@@ -1364,101 +1250,7 @@ function StagePanelContent({
           surveyCard={surveyCard}
           surveyChecklistError={surveyChecklistError}
         />
-        <details
-          className="project-overview-administration"
-          id="project-administration"
-        >
-          <summary>Project administration</summary>
-          <section className="workspace-detail-grid">
-            <div className="workspace-detail-column">
-              <ProjectSignManager
-                workspace={workspace}
-                canChange={canChangeOpportunityLinks}
-                onSaved={onProjectRefresh}
-              />
-              <OpportunityAttribution
-                workspace={workspace}
-                canChange={canChangeOpportunityLinks}
-                state={linkState}
-                error={linkError}
-                onChange={onOpportunityLinkChange}
-              />
-              <article className="project-card">
-                <div className="project-card-heading">
-                  <div>
-                    <h2>Contacts</h2>
-                    <p>Primary and additional contacts.</p>
-                  </div>
-                </div>
-                {workspace.contacts.map((contact) => (
-                  <div
-                    key={`${contact.name}-${contact.email}`}
-                    className="contact-summary"
-                  >
-                    <span className="avatar">{contact.name.charAt(0)}</span>
-                    <span>
-                      <strong>{contact.name}</strong>
-                      <small>
-                        {contact.role} · {contact.email}
-                      </small>
-                    </span>
-                  </div>
-                ))}
-              </article>
-            </div>
-          </section>
-        </details>
       </>
-    );
-  }
-
-  if (stage === "handoff") {
-    return (
-      <section className="stage-result-panel">
-        <div>
-          <span className="eyebrow-row">
-            <span className="eyebrow-dot" /> Persisted Project artifacts
-          </span>
-          <h2>Production handoff</h2>
-          <p>
-            The executed agreement, selected concept, frozen pricing, maps and
-            Sign placements are released as one production package.
-          </p>
-        </div>
-        <div className="artifact-list">
-          <span>Executed agreement</span>
-          <span>
-            {draft.mockup.selectedConcept || "Selected concept missing"}
-          </span>
-          <span>
-            {draft.proposal.priceCents
-              ? `$${(draft.proposal.priceCents / 100).toFixed(2)} frozen price`
-              : "Frozen pricing missing"}
-          </span>
-          <span>Project maps and Sign placements</span>
-        </div>
-        <button
-          className="button primary"
-          type="button"
-          disabled={
-            !draft.handoff.ready ||
-            draft.handoff.released ||
-            workflowState === "SAVING"
-          }
-          onClick={() => onDraftAction({ type: "RELEASE_HANDOFF" })}
-        >
-          {draft.handoff.released
-            ? "Handoff released"
-            : workflowState === "SAVING"
-              ? "Releasing…"
-              : "Release handoff"}
-        </button>
-        {workflowError ? (
-          <p className="form-message error" role="alert">
-            {workflowError}
-          </p>
-        ) : null}
-      </section>
     );
   }
 
@@ -1520,52 +1312,6 @@ function StagePanelContent({
   return null;
 }
 
-function ProjectSignManager({
-  workspace,
-  canChange,
-  onSaved,
-}: Readonly<{
-  workspace: WorkspaceScreenData;
-  canChange: boolean;
-  onSaved: () => void;
-}>) {
-  return (
-    <article className="project-card project-sign-manager">
-      <div className="project-card-heading">
-        <div>
-          <h2>Signs</h2>
-          <p>Each site photo, Artwork and Mockup belongs to a real Sign.</p>
-        </div>
-        <span className="stage-chip">{workspace.signs.length}</span>
-      </div>
-      {workspace.signs.length ? (
-        <ul className="project-sign-list">
-          {workspace.signs.map((sign) => (
-            <li key={sign.id}>
-              <span className="map-pin with-border">
-                {sign.name.slice(0, 1).toUpperCase()}
-              </span>
-              <strong>{sign.name}</strong>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="read-only-note">
-          No Sign has been added yet. Add the first real Sign to unlock Survey
-          uploads.
-        </p>
-      )}
-      {canChange ? (
-        <ProjectSignForm
-          projectId={workspace.project.id}
-          expectedVersion={workspace.project.version}
-          onSaved={onSaved}
-        />
-      ) : null}
-    </article>
-  );
-}
-
 type StageActionProps = Readonly<{
   draft: ProjectStageDraft;
   onAction: (action: ProjectDraftAction) => void;
@@ -1581,7 +1327,10 @@ function ProposalStage({
   workflowState,
   workflowError,
 }: StageActionProps) {
-  if (!draft.proposal.ready && !draft.proposal.published)
+  // Once the proposal is published, the long-form Proposal page is the single
+  // source of truth; the in-workspace artifact card is intentionally removed.
+  if (draft.proposal.published) return null;
+  if (!draft.proposal.ready)
     return (
       <section className="stage-result-panel">
         <div>
@@ -1613,157 +1362,43 @@ function ProposalStage({
           fabricates them.
         </p>
       </div>
-      {draft.proposal.published ? (
-        <div className="artifact-list">
-          <span>
-            {draft.proposal.priceCents
-              ? `$${(draft.proposal.priceCents / 100).toFixed(2)} frozen price`
-              : "Frozen price unavailable"}
-          </span>
-          <span>
-            {draft.proposal.executed
-              ? "Seller and client signatures verified"
-              : "Awaiting verified seller and client signatures"}
-          </span>
+      <form
+        className="stage-work-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const dollars = Number(data.get("price"));
+          onAction({
+            type: "PUBLISH_PROPOSAL",
+            priceCents: Number.isFinite(dollars)
+              ? Math.round(dollars * 100)
+              : 0,
+            published: true,
+          });
+        }}
+      >
+        <label>
+          Frozen price (USD)
+          <input name="price" required min="0.01" step="0.01" type="number" />
+        </label>
+        <div className="stage-form-actions">
+          <button
+            className="button primary"
+            type="submit"
+            disabled={workflowState === "SAVING"}
+          >
+            {workflowState === "SAVING"
+              ? "Publishing…"
+              : "Freeze price & publish"}
+          </button>
         </div>
-      ) : (
-        <form
-          className="stage-work-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            const dollars = Number(data.get("price"));
-            onAction({
-              type: "PUBLISH_PROPOSAL",
-              priceCents: Number.isFinite(dollars)
-                ? Math.round(dollars * 100)
-                : 0,
-              published: true,
-            });
-          }}
-        >
-          <label>
-            Frozen price (USD)
-            <input name="price" required min="0.01" step="0.01" type="number" />
-          </label>
-          <div className="stage-form-actions">
-            <button
-              className="button primary"
-              type="submit"
-              disabled={workflowState === "SAVING"}
-            >
-              {workflowState === "SAVING"
-                ? "Publishing…"
-                : "Freeze price & publish"}
-            </button>
-          </div>
-        </form>
-      )}
+      </form>
       {workflowError ? (
         <p className="form-message error" role="alert">
           {workflowError}
         </p>
       ) : null}
     </section>
-  );
-}
-
-function OpportunityAttribution({
-  workspace,
-  canChange,
-  state,
-  error,
-  onChange,
-}: Readonly<{
-  workspace: WorkspaceScreenData;
-  canChange: boolean;
-  state: "IDLE" | "SAVING" | "ERROR";
-  error: string | null;
-  onChange: (action: "LINK" | "UNLINK", opportunityId: string) => void;
-}>) {
-  const [opportunityId, setOpportunityId] = useState("");
-  const origin = workspace.opportunityLinks.find(
-    (link) => link.role === "ORIGIN",
-  );
-  const related = workspace.opportunityLinks.filter(
-    (link) => link.role === "RELATED",
-  );
-  return (
-    <article className="project-card opportunity-attribution">
-      <div className="project-card-heading">
-        <div>
-          <h2>Opportunity attribution</h2>
-          <p>Attribution only; it never changes Project capabilities.</p>
-        </div>
-      </div>
-      <dl className="detail-definition-list">
-        <div>
-          <dt>Created from</dt>
-          <dd>
-            {origin
-              ? `${origin.businessName} · ${origin.opportunityId}`
-              : workspace.project.origin
-                  .replaceAll("_", " ")
-                  .toLocaleLowerCase("en-US")}
-          </dd>
-        </div>
-        {related.map((link) => (
-          <div key={link.id}>
-            <dt>Related</dt>
-            <dd className="opportunity-link-row">
-              <span>
-                {link.businessName} · {link.opportunityId}
-              </span>
-              {canChange ? (
-                <button
-                  className="text-button"
-                  type="button"
-                  disabled={state === "SAVING"}
-                  onClick={() => onChange("UNLINK", link.opportunityId)}
-                >
-                  Unlink
-                </button>
-              ) : null}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {canChange ? (
-        <form
-          className="opportunity-link-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const nextId = opportunityId.trim();
-            if (!nextId) return;
-            onChange("LINK", nextId);
-            setOpportunityId("");
-          }}
-        >
-          <label>
-            <span>Confirmed Opportunity ID</span>
-            <input
-              value={opportunityId}
-              onChange={(event) => setOpportunityId(event.target.value)}
-              placeholder="Enter Opportunity ID"
-            />
-          </label>
-          <button
-            className="button secondary"
-            type="submit"
-            disabled={state === "SAVING" || !opportunityId.trim()}
-          >
-            {state === "SAVING" ? "Saving…" : "Link"}
-          </button>
-        </form>
-      ) : (
-        <p className="read-only-note">Preview is read only.</p>
-      )}
-      {error ? (
-        <p className="inline-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </article>
   );
 }
 
@@ -1955,13 +1590,4 @@ function ProjectHeaderMenuIcon({
       {path}
     </svg>
   );
-}
-
-function formatMilestone(value: string): string {
-  return value
-    .split("_")
-    .map(
-      (part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`,
-    )
-    .join(" ");
 }

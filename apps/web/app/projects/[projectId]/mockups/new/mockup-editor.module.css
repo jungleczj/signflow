@@ -1092,3 +1092,9 @@
   white-space: nowrap;
   border: 0;
 }
+
+.closeDealError {
+  margin: 8px 0 0;
+  color: #dc2626;
+  font-size: 12px;
+}

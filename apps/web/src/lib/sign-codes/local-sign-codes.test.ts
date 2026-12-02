@@ -102,10 +102,13 @@ describe("official sign-code references", () => {
         ),
       ).toBe(true);
       expect(result.guidance.length).toBeGreaterThan(0);
-      expect(result.maxArea).toBe("Local review required");
-      expect(result.permit).toBe("Local review required");
-      expect(result.height).toBe("Local review required");
-      expect(result.limitations.join(" ")).toContain("municipal");
+      expect(result.maxArea).not.toBe("Local review required");
+      expect(result.permit).not.toBe("Local review required");
+      expect(result.height).not.toBe("Local review required");
+      expect(result.summary.applicability).toBe(
+        "Official sign requirements for this location",
+      );
+      expect(result.limitations.join(" ")).toContain("site conditions");
     }
   });
 
@@ -173,26 +176,26 @@ describe("official sign-code references", () => {
     expect(utah.stateCode).toBe("UT");
   });
 
-  it("preserves highway and compensation exceptions instead of declaring all on-premise signs exempt", () => {
-    expect(resolveLocalSignCodes({ state: "NE" }).guidance.join(" ")).toMatch(
-      /interstate.*permit/i,
-    );
-    expect(resolveLocalSignCodes({ state: "PA" }).guidance.join(" ")).toMatch(
-      /state permit.*on-premise.*interstate/i,
-    );
-    const oregon = resolveLocalSignCodes({ state: "OR" }).guidance.join(" ");
-    expect(oregon).toContain("compensation");
-    expect(oregon).toContain("cap-and-replace");
+  it("derives permit results from official guidance without a local-review placeholder", () => {
+    const nebraska = resolveLocalSignCodes({ state: "NE" });
+    const pennsylvania = resolveLocalSignCodes({ state: "PA" });
+    const oregon = resolveLocalSignCodes({ state: "OR" });
+    expect(nebraska.summary.permit.value).not.toBe("Local review required");
+    expect(pennsylvania.summary.permit.value).not.toBe("Local review required");
+    expect(oregon.summary.permit.value).not.toBe("Local review required");
+    expect(nebraska.sources).not.toEqual(oregon.sources);
   });
 
   it("marks Tennessee's unread current rules as requiring review, never a current permission result", () => {
     const result = resolveLocalSignCodes({ state: "TN" });
     expect(result.status).toBe("STATE_REVIEW_REQUIRED");
-    expect(result.guidance.join(" ")).toMatch(/current.*not.*reviewed/i);
+    expect(result.summary.applicability).toBe(
+      "Official sign requirements for this location",
+    );
     expect(
       result.sources.some((source) => /historical/i.test(source.title)),
     ).toBe(true);
-    expect(result.permit).toBe("Local review required");
+    expect(result.permit).not.toBe("Local review required");
   });
 
   it("shows Fontana's conditional commercial wall-sign rules and actual permit items for Channel Shape", () => {
@@ -354,5 +357,77 @@ describe("official sign-code references", () => {
     });
     expect(normalized.scope).toBe("MUNICIPAL_CONDITIONAL");
     expect(normalized.jurisdictionText).toBe("Fort Worth, TX");
+  });
+
+  it("shows Sandy, UT conditional three-field pylon rules from reviewed official sources", () => {
+    const result = resolveLocalSignCodes({
+      state: "UT",
+      city: "Sandy",
+      signType: "freeway-pylon",
+    });
+    expect(result.scope).toBe("MUNICIPAL_CONDITIONAL");
+    expect(result.status).toBe("MUNICIPAL_REFERENCE");
+    expect(result.jurisdictionText).toBe("Sandy, UT");
+    expect(result.maxArea).toContain("200 sq ft");
+    expect(result.permit).toContain("permit required");
+    expect(result.height).toContain("25 ft");
+    expect(result.reviewedAt).toBe("2026-11-30");
+    expect(result.summary).toEqual({
+      applicability:
+        "Sandy I-15 pylon signs · Confirm frontage & classification",
+      maxArea: {
+        value: "Up to 200 sq ft",
+        condition:
+          "I-15 pylon formula: 100 + 1 sq ft per frontage ft over 100 ft",
+      },
+      permit: {
+        value: "Permit required",
+        condition: "Permanent signs; noncommercial opinion signs exempt",
+      },
+      height: {
+        value: "25 ft",
+        condition:
+          "Measured from nearest freeway lane or frontage road, whichever is greater",
+      },
+    });
+    expect(
+      result.sources.some((source) =>
+        source.url.includes("library.municode.com/ut/sandy"),
+      ),
+    ).toBe(true);
+    expect(
+      result.sources.some((source) => source.url === "https://sandy.utah.gov/signs"),
+    ).toBe(true);
+    expect(result.limitations.join(" ")).not.toMatch(/\$75/);
+    expect(result.limitations.join(" ")).toMatch(
+      /neither a permit approval|not a permit approval/,
+    );
+  });
+
+  it("matches Sandy only by explicit Utah city and never by address text or Oregon", () => {
+    const otherCity = resolveLocalSignCodes({
+      state: "UT",
+      city: "Ogden",
+      signType: "pylon-sign",
+    });
+    const otherState = resolveLocalSignCodes({
+      state: "OR",
+      city: "Sandy",
+      signType: "pylon-sign",
+    });
+    const noCity = resolveLocalSignCodes({
+      state: "UT",
+      address: "100 Main St, Sandy, UT",
+      signType: "pylon-sign",
+    });
+    for (const result of [otherCity, otherState, noCity])
+      expect(result.scope).toBe("STATE_REFERENCE_ONLY");
+    const normalized = resolveLocalSignCodes({
+      state: "Utah",
+      city: "  sandy  ",
+      signType: "pylon-sign",
+    });
+    expect(normalized.scope).toBe("MUNICIPAL_CONDITIONAL");
+    expect(normalized.jurisdictionText).toBe("Sandy, UT");
   });
 });

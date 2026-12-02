@@ -1,0 +1,1641 @@
+.page {
+  padding: 24px 32px 64px;
+  color: var(--text-primary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.titleRow h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.titleRow p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.textButton {
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.saveState {
+  margin-right: 4px;
+  color: var(--success);
+  font-size: 12px;
+}
+
+.iconButton,
+.headerButton,
+.exportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.exportButton {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: #fff;
+  border-radius: 8px 0 0 8px;
+}
+
+.exportMenuTrigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--action-primary);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: var(--action-primary);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.signatureMenu {
+  position: relative;
+  display: inline-flex;
+}
+
+.signatureButton,
+.signatureMenuTrigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.signatureButton {
+  padding: 0 12px;
+  border-radius: 8px 0 0 8px;
+}
+
+.signatureMenuTrigger {
+  padding: 0 8px;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.signatureMenuPanel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 6px;
+  min-width: 210px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.signatureMenuPanel button {
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.signatureMenuPanel button:disabled {
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.signatureMenuPanel span {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.signatureMenuPanel .exportSignedPdfError {
+  color: var(--danger, #dc2626);
+}
+
+.saveBlock {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.saveStatus {
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.saveErrorMessage {
+  margin: 0;
+  color: var(--danger, #dc2626);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.saveButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--action-primary);
+  border-radius: 8px;
+  background: var(--action-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.controls {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.controlHeader {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 14px;
+}
+
+.controlBlock {
+  display: grid;
+  gap: 10px;
+}
+
+.label {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.segmented button {
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.segmented .segmentActive {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.controls textarea,
+.controls select,
+.controls input[type="text"],
+.controls input:not([type]) {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.controls textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.accentRow {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+}
+
+.accentRow input[type="color"] {
+  width: 44px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.accentRow input:not([type]) {
+  border-radius: 8px;
+}
+
+.mapCard,
+.conceptCard {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.mapCard > strong {
+  font-size: 13px;
+}
+
+.cardIntro {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.mapCardInner {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.mapToggleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mapToggleCopy strong,
+.mapToggleCopy small {
+  display: block;
+}
+
+.mapToggleCopy strong {
+  font-size: 12px;
+}
+
+.mapToggleCopy small {
+  margin-top: 4px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.mapSelectedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.linkButton {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.conceptHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.conceptHeader strong,
+.conceptHeader span {
+  display: block;
+}
+
+.conceptHeader strong {
+  font-size: 13px;
+}
+
+.conceptHeader span {
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.editButton {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.logoChoices,
+.imageChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.logoChoice,
+.logoChoiceActive,
+.imageChoice,
+.imageChoiceActive {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.logoChoiceActive,
+.imageChoiceActive {
+  border-color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--text-primary);
+}
+
+.logoThumb,
+.imageThumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--surface-subtle);
+}
+
+.logoThumb img,
+.imageThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logoThumbPlaceholder,
+.imageThumbPlaceholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.choiceCheck {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--surface);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.logoChoice small,
+.imageChoice small {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.specList {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pricingCard {
+  display: grid;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.paymentRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.paymentRow label > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.percentInput {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.percentInput input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toggleRow strong,
+.toggleRow small {
+  display: block;
+}
+
+.toggleRow strong {
+  font-size: 12px;
+}
+
+.toggleRow small {
+  margin-top: 3px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.switch,
+.switchOn {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+}
+
+.switchOn {
+  background: var(--text-primary);
+}
+
+.switch span,
+.switchOn span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms ease;
+}
+
+.switchOn span {
+  transform: translateX(16px);
+}
+
+.preview {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  overflow: auto;
+  max-height: calc(100vh - 150px);
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+
+.previewToolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  box-shadow: var(--shadow-xs);
+}
+
+.reportPage {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 940px;
+  padding: 56px 60px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #111827;
+}
+
+.reportKicker {
+  margin: 0 0 12px;
+  color: var(--proposal-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.reportPage h2 {
+  margin: 0 0 14px;
+  font-size: 28px;
+  letter-spacing: -0.6px;
+}
+
+.reportPage h3 {
+  margin: 22px 0 10px;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+
+.reportLead {
+  margin: 0 0 14px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.reportPage > p:not(.reportKicker):not(.reportLead):not(.pdfSectionLabel) {
+  margin: 0 0 12px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.reportCallout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 18px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--proposal-accent);
+  background: #f8fafc;
+}
+
+.reportCallout strong {
+  color: #0f172a;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.reportCallout span {
+  color: #475569;
+  font-size: 12px;
+}
+
+.reportCards,
+.phaseGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.termsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.reportCards > div,
+.phaseGrid > div,
+.termsGrid > div {
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.reportCards strong,
+.phaseGrid strong,
+.termsGrid strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.reportCards p,
+.phaseGrid span,
+.termsGrid p {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.numberedList {
+  margin: 0;
+  padding-left: 20px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.numberedList li + li {
+  margin-top: 6px;
+}
+
+.pricingBreakdown {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.pricingBreakdown h2 {
+  margin: 0 0 18px;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pricingBreakdown dl {
+  margin: 0;
+}
+
+.pricingBreakdownRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 7px;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.pricingBreakdownRow dt {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.pricingBreakdownRow dt::after {
+  content: "";
+  flex: 1;
+  min-width: 24px;
+  margin-left: 8px;
+  border-bottom: 1px dotted #cbd5e1;
+  transform: translateY(-2px);
+}
+
+.pricingBreakdownRow dd {
+  flex: none;
+  margin: 0;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.pricingBreakdownTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.pricingBreakdownTotal strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricingFinePrint {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.pricingEmpty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.pricingEmpty strong {
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.pricingEmpty span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.termsNotes {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.termsNotes strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #0f172a;
+  font-size: 11px;
+}
+
+.termsNotes p {
+  margin: 0;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.signatureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: auto;
+  padding-top: 36px;
+}
+
+.signatureGrid > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.signatureLine {
+  border-top: 1px solid #94a3b8;
+}
+
+.signatureGrid span,
+.signatureGrid small {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.signatureGrid span {
+  margin-top: 10px;
+}
+
+.signatureGrid small {
+  margin-top: 28px;
+}
+
+/* 签名悬浮在横线上方，不占据布局高度，保证两栏横线及下方内容始终对齐。 */
+.sellerSignatureImage {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 44px;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+.pdfSectionLabel {
+  margin: 22px 0 8px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.pdfMapLabel {
+  margin: 0;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pdfSpecList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  color: #334155;
+  font-size: 12px;
+}
+
+.pdfSpecList li {
+  display: flex;
+  align-items: flex-start;
+}
+
+.pdfSpecList li > span:first-child {
+  flex: none;
+  margin: 1px 6px 0 0;
+  line-height: 1.2;
+}
+
+.specChecked {
+  color: var(--proposal-accent);
+}
+
+.specUnchecked {
+  color: #94a3b8;
+}
+
+.specItemBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.specItemLabel {
+  line-height: 1.4;
+}
+
+.specInlineDiagram,
+.specInlineSectionDiagram {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.specInlineDiagram > div,
+.specInlineSectionDiagram > div {
+  width: 100%;
+  max-width: 720px;
+  height: 260px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.specInlineSectionDiagram > div {
+  height: 300px;
+}
+
+.specInlineDiagram svg,
+.specInlineSectionDiagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.specInlineTable {
+  width: 100%;
+  margin: 0 auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.specTableRowHead,
+.specTableRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  font-size: 11px;
+}
+
+.specTableRowHead > span,
+.specTableRow > span {
+  text-align: center;
+}
+
+.specTableRowHead {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.specTableRow {
+  border-top: 1px solid #e5e7eb;
+}
+
+.specInlineColors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px 24px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.specInlineColors > div {
+  display: grid;
+  grid-template-columns: 12px auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+}
+
+.specColorSwatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: 50%;
+}
+
+.specInlineColors small {
+  grid-column: 2;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.siteMapPage {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 940px;
+  padding: 56px 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-rows: 1fr auto;
+  gap: 28px;
+  background: #fff;
+  color: #111827;
+}
+
+.siteMapDetails {
+  min-width: 0;
+}
+
+.siteMapDetails h3 {
+  margin: 8px 0 6px;
+  font-size: 24px;
+}
+
+.siteMapIntro {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.siteMapDetails dl {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.siteMapDetails dt {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.siteMapDetails dd {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.siteMapImage {
+  min-width: 0;
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.siteMapImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.siteMapPage .paperFooterLine {
+  grid-column: 1 / -1;
+}
+
+.paper {
+  width: min(100%, 720px);
+  min-height: 940px;
+  background: #fff;
+  color: #111827;
+  box-shadow: var(--shadow-sm);
+}
+
+.cover,
+.conceptPage {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 940px;
+  padding: 56px 60px;
+  display: flex;
+  flex-direction: column;
+}
+
+.coverLogo {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  text-align: center;
+  word-break: break-word;
+}
+
+.accentLine {
+  flex: none;
+  height: 2px;
+  margin: 18px 0 24px;
+  background: var(--proposal-accent);
+}
+
+.coverKicker,
+.conceptKicker {
+  margin: 0;
+  color: var(--proposal-accent);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.clientLogo {
+  min-width: 0;
+  margin: 36px 0 8px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.clientLogo img {
+  display: block;
+  max-width: 100%;
+  max-height: 90px;
+  object-fit: contain;
+}
+
+.clientLogo span {
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.smallLabel,
+.preparedFor,
+.address,
+.date {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 12px;
+}
+
+.preparedFor {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.conceptPage h3 {
+  margin: 8px 0 20px;
+  font-size: 20px;
+}
+
+.conceptColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 18px;
+  align-items: start;
+}
+
+.images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.images figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.images figcaption {
+  display: block;
+  margin-bottom: 6px;
+  color: #6b7280;
+  font-size: 10px;
+}
+
+.images img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+}
+
+.projectMapFigure {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.projectMapFigure figcaption {
+  color: #6b7280;
+  font-size: 10px;
+}
+
+.projectMapSurface {
+  position: relative;
+  width: 100%;
+  height: 360px;
+}
+
+.projectMapFigure img,
+.projectMapFrame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #f3f4f6;
+  object-fit: cover;
+}
+
+.projectMapPins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 与原项目 .new-project-sign-locations .map-pin.sign-map-pin 保持同一锚点与尺寸，
+   视觉（形状/颜色/字体/文本）全部由全局 SignPinIcon 提供，不在 Proposal 里重造样式。 */
+.projectMapPin {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 44px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.projectMapPin :global(.sign-map-pin-marker) {
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.projectMapEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 360px;
+  padding: 28px;
+  border: 1px dashed #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.projectMapEmpty strong {
+  color: #374151;
+  font-size: 13px;
+}
+
+.designDetails {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.designDetails p {
+  margin: 0 0 12px;
+  color: var(--proposal-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.designDetails dl {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.designDetails dt {
+  color: #9ca3af;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+.designDetails dd {
+  margin: 0 0 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.pagePricing {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 12px;
+  border-top: 1px solid var(--proposal-accent);
+  font-size: 12px;
+}
+
+.paperFooterLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--proposal-accent);
+  color: #6b7280;
+  font-size: 9px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 18px 16px 48px;
+  }
+
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    max-height: none;
+  }
+
+  .cover,
+  .conceptPage,
+  .reportPage {
+    min-height: 560px;
+    padding: 36px 28px;
+  }
+}
+
+@media print {
+  .page {
+    padding: 0;
+  }
+
+  .titleRow,
+  .controls,
+  .previewToolbar {
+    display: none;
+  }
+
+  .editorGrid {
+    display: block;
+  }
+
+  .preview {
+    display: block;
+    overflow: visible;
+    max-height: none;
+    padding: 0;
+    background: #fff;
+  }
+
+  /* Letter 纸张在 96 CSS px/in 下为 816 × 1056 px。固定每页高度，
+     避免 100vh 随浏览器视口变化造成内容跨页、页脚悬空与空白页。 */
+  .paper {
+    box-sizing: border-box;
+    width: 816px;
+    height: 1056px;
+    min-height: 0;
+    overflow: hidden;
+    break-after: page;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  /* 最后一页后不再强制分页，否则浏览器会额外打出一张纯空白页 */
+  .paper:last-child {
+    break-after: auto;
+  }
+
+  .cover,
+  .conceptPage,
+  .reportPage,
+  .siteMapPage {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* 页脚始终贴在本页底部，且不允许被拆到下一页 */
+  .paperFooterLine {
+    margin-top: auto;
+    break-inside: avoid;
+    break-before: avoid;
+  }
+
+  /* Concept 页内容最多：收紧留白、图和图表，避免溢出到下一页造成重叠 */
+  .conceptPage {
+    padding: 32px 44px;
+  }
+  .conceptPage h3 {
+    margin: 2px 0 6px;
+    font-size: 16px;
+  }
+  .pdfSectionLabel {
+    margin: 8px 0 4px;
+  }
+  .pdfMapLabel {
+    font-size: 12px;
+  }
+  .conceptColumns {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 10px;
+  }
+  .images {
+    gap: 6px;
+  }
+  .images figcaption {
+    margin-bottom: 3px;
+    font-size: 8px;
+  }
+  .images img {
+    max-height: 104px;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+  .designDetails p,
+  .designDetails dl {
+    font-size: 9px;
+  }
+  .designDetails dt,
+  .designDetails dd {
+    margin: 2px 0;
+  }
+  .pdfSpecList {
+    gap: 5px;
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+  .specItemBody {
+    gap: 4px;
+  }
+  .specInlineDiagram > div {
+    height: 126px;
+  }
+  .specInlineSectionDiagram > div {
+    height: 146px;
+  }
+  .specTableRowHead,
+  .specTableRow {
+    padding: 5px 10px;
+    font-size: 9px;
+  }
+  .specInlineColors {
+    gap: 8px 16px;
+  }
+  .specInlineColors small {
+    font-size: 9px;
+  }
+}
+
+/* Mirror the print layout for client-side PDF capture so the frozen signing
+   document matches what Export PDF produces. */
+:global(html[data-proposal-capture]) .page {
+  padding: 0;
+}
+:global(html[data-proposal-capture]) .titleRow,
+:global(html[data-proposal-capture]) .controls,
+:global(html[data-proposal-capture]) .previewToolbar {
+  display: none;
+}
+:global(html[data-proposal-capture]) .editorGrid {
+  display: block;
+}
+:global(html[data-proposal-capture]) .preview {
+  display: block;
+  overflow: visible;
+  max-height: none;
+  padding: 0;
+  background: #ffffff;
+}
+:global(html[data-proposal-capture]) .paper {
+  box-sizing: border-box;
+  width: 816px;
+  height: 1056px;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+:global(html[data-proposal-capture]) .cover,
+:global(html[data-proposal-capture]) .conceptPage,
+:global(html[data-proposal-capture]) .reportPage,
+:global(html[data-proposal-capture]) .siteMapPage {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+:global(html[data-proposal-capture]) .paperFooterLine {
+  margin-top: auto;
+}
+:global(html[data-proposal-capture]) .conceptPage {
+  padding: 32px 44px;
+}
+:global(html[data-proposal-capture]) .conceptPage h3 {
+  margin: 2px 0 6px;
+  font-size: 16px;
+}
+:global(html[data-proposal-capture]) .pdfSectionLabel {
+  margin: 8px 0 4px;
+}
+:global(html[data-proposal-capture]) .pdfMapLabel {
+  font-size: 12px;
+}
+:global(html[data-proposal-capture]) .conceptColumns {
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 10px;
+}
+:global(html[data-proposal-capture]) .images {
+  gap: 6px;
+}
+:global(html[data-proposal-capture]) .images figcaption {
+  margin-bottom: 3px;
+  font-size: 8px;
+}
+:global(html[data-proposal-capture]) .images img {
+  max-height: 104px;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+:global(html[data-proposal-capture]) .designDetails p,
+:global(html[data-proposal-capture]) .designDetails dl {
+  font-size: 9px;
+}
+:global(html[data-proposal-capture]) .designDetails dt,
+:global(html[data-proposal-capture]) .designDetails dd {
+  margin: 2px 0;
+}
+:global(html[data-proposal-capture]) .pdfSpecList {
+  gap: 5px;
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+:global(html[data-proposal-capture]) .specItemBody {
+  gap: 4px;
+}
+:global(html[data-proposal-capture]) .specInlineDiagram > div {
+  height: 126px;
+}
+:global(html[data-proposal-capture]) .specInlineSectionDiagram > div {
+  height: 146px;
+}
+:global(html[data-proposal-capture]) .specTableRowHead,
+:global(html[data-proposal-capture]) .specTableRow {
+  padding: 5px 10px;
+  font-size: 9px;
+}
+:global(html[data-proposal-capture]) .specInlineColors {
+  gap: 8px 16px;
+}
+:global(html[data-proposal-capture]) .specInlineColors small {
+  font-size: 9px;
+}

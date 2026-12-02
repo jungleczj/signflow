@@ -4,6 +4,7 @@ import {
   readArchivedLocalSignCodes,
   type ArchiveReadDependencies,
 } from "./archive-read";
+import type { LocalSignCodesResult } from "./index";
 
 const org = "12";
 const row = { organization_id: org };
@@ -23,21 +24,21 @@ const payload = {
   stateCode: "CA",
   stateName: "California",
   jurisdictionText: "Fontana, CA",
-  status: "MUNICIPAL_REFERENCE",
+  status: "STATE_REFERENCE",
   reviewedAt: "2026-11-22",
   sources: [],
   guidance: [],
   maxArea: "Rule",
   permit: "Rule",
   height: "Rule",
-  scope: "MUNICIPAL_CONDITIONAL",
-  limitations: [],
   summary: {
-    applicability: "Commercial wall signs",
-    maxArea: { value: "1 sq ft / frontage ft", condition: "conditional" },
-    permit: { value: "$105 + $71", condition: "extra fees" },
-    height: { value: "At/below eave line", condition: "letter-height" },
+    applicability: "Official sign requirements for this location",
+    maxArea: { value: "No fixed area cap in cited source", condition: "source" },
+    permit: { value: "Permit conditions in cited official source", condition: "source" },
+    height: { value: "No fixed height cap in cited source", condition: "source" },
   },
+  scope: "STATE_REFERENCE_ONLY",
+  limitations: [],
 };
 const envelope = {
   payload,
@@ -47,6 +48,26 @@ const envelope = {
   nextReviewAt: "2026-12-22T00:00:00Z",
   publishedAt: "2026-11-22T00:00:00Z",
   snapshotId: "1",
+};
+const liveCodes: LocalSignCodesResult = {
+  stateCode: "CA",
+  stateName: "California",
+  jurisdictionText: "Fontana, CA",
+  status: "MUNICIPAL_REFERENCE",
+  reviewedAt: "2026-11-30",
+  sources: [{ title: "Live official source", url: "https://official.example/sign" }],
+  guidance: ["Area: live excerpt", "Permit: live excerpt", "Height: live excerpt"],
+  maxArea: "500 sq ft — source",
+  permit: "Permit required — source",
+  height: "4 ft — source",
+  summary: {
+    applicability: "Fontana live official-source parse",
+    maxArea: { value: "500 sq ft", condition: "source" },
+    permit: { value: "Permit required", condition: "source" },
+    height: { value: "4 ft", condition: "source" },
+  },
+  scope: "MUNICIPAL_CONDITIONAL",
+  limitations: ["Live parsed; confirm before use."],
 };
 function dependencies(overrides: Partial<ArchiveReadDependencies> = {}) {
   return {
@@ -65,116 +86,118 @@ const request = (search = "signId=31&signType=Channel+Letters") =>
   new Request(`http://localhost/api/projects/11/local-sign-codes?${search}`);
 
 describe("archived Local Sign Codes", () => {
-  it("reads only the published Fontana wall snapshot after project authorization", async () => {
-    const deps = dependencies();
+  it("reads the published city snapshot before any live check", async () => {
+    const deps = dependencies({
+      readMunicipalSources: vi.fn(() => {
+        throw new Error("SHOULD_NOT_RUN");
+      }),
+    });
     const response = await readArchivedLocalSignCodes(request(), "11", deps);
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       availability: "PUBLISHED",
-      codes: { summary: { permit: { value: "$105 + $71" } } },
+      jurisdictionKey: "US:CA:CITY:FONTANA:GENERAL",
+      codes: { summary: { permit: { value: "Permit conditions in cited official source" } } },
       archive: { sourceSha256: null },
     });
     expect(deps.readPublished).toHaveBeenCalledWith(
       "11",
-      "US:CA:FONTANA:COMMERCIAL_WALL",
+      "US:CA:CITY:FONTANA:GENERAL",
     );
-    expect(response.headers.get("cache-control")).toBe("no-store");
   });
 
-  it("reads the project-level general snapshot without a sign", async () => {
-    const deps = dependencies({
-      loadProject: async () => ({ ...workspace, signs: [] }),
-    });
-    const response = await readArchivedLocalSignCodes(request(""), "11", deps);
+  it("parses live official sources when the city snapshot is missing", async () => {
+    const readPublished = vi.fn(async (_project: string, _key: string) => null);
+    const readMunicipalSources = vi.fn(async () => [
+      "https://official.example/sign",
+    ]);
+    const liveParse = vi.fn(async () => liveCodes);
+    const deps = dependencies({ readPublished, readMunicipalSources, liveParse });
+    const response = await readArchivedLocalSignCodes(request(), "11", deps);
     expect(response.status).toBe(200);
-    expect(deps.readPublished).toHaveBeenCalledWith(
+    expect(readPublished.mock.calls.map(([, key]) => key)).toEqual([
+      "US:CA:CITY:FONTANA:GENERAL",
+    ]);
+    expect(readMunicipalSources).toHaveBeenCalledWith(
       "11",
-      "US:CA:FONTANA:GENERAL",
+      "US:CA:CITY:FONTANA:GENERAL",
     );
+    expect(liveParse).toHaveBeenCalledWith("US:CA:CITY:FONTANA:GENERAL", [
+      "https://official.example/sign",
+    ]);
+    expect(await response.json()).toMatchObject({
+      availability: "LIVE_CITY_PARSE",
+      jurisdictionKey: "US:CA:CITY:FONTANA:GENERAL",
+      codes: { summary: { maxArea: { value: "500 sq ft" } } },
+    });
   });
 
-  it("reads a scoped commercial-wall reference for the Fontana project card", async () => {
-    const readPublished = vi.fn(async () => null);
-    const deps = dependencies({ readPublished });
-    const response = await readArchivedLocalSignCodes(
-      request("referenceType=COMMERCIAL_WALL"),
-      "11",
-      deps,
+  it("falls back to the state snapshot when live parsing finds nothing", async () => {
+    const stateEnvelope = {
+      ...envelope,
+      ruleScope: "STATE",
+      primarySourceUrl: "https://dot.ca.gov/signs",
+      primarySourceAccessible: true,
+      primarySourceHttpStatus: 200,
+      primarySourceCheckedAt: "2026-11-30T02:03:30.068Z",
+      payload: { ...payload, stateCode: "CA", stateName: "California" },
+    };
+    const readPublished = vi.fn(async (_project: string, key: string) =>
+      key === "US:CA:STATE" ? stateEnvelope : null,
     );
-    expect(readPublished).toHaveBeenCalledWith(
-      "11",
-      "US:CA:FONTANA:COMMERCIAL_WALL",
-    );
-    expect(await response.json()).toMatchObject({
-      availability: "CURATED_REFERENCE_FALLBACK",
-      codes: {
-        summary: {
-          applicability: "Commercial wall signs · Confirm zone / sign program",
-          maxArea: { value: "1 sq ft / frontage ft" },
-          permit: { value: "$105 + $71" },
-          height: { value: "At/below eave line" },
-        },
+    const deps = dependencies({
+      readPublished,
+      readMunicipalSources: vi.fn(async () => []),
+      liveParse: vi.fn(async () => null),
+    });
+    const response = await readArchivedLocalSignCodes(request(), "11", deps);
+    const body = await response.json();
+    expect(body).toMatchObject({
+      availability: "STATE_REFERENCE_FALLBACK",
+      jurisdictionKey: "US:CA:STATE",
+      codes: { jurisdictionText: "Fontana, CA" },
+      archive: {
+        ruleScope: "STATE",
+        primarySourceUrl: "https://dot.ca.gov/signs",
+        primarySourceAccessible: true,
+        primarySourceHttpStatus: 200,
+        primarySourceCheckedAt: "2026-11-30T02:03:30.068Z",
       },
     });
-  });
-
-  it("does not apply the wall reference without a sign or outside Fontana", async () => {
-    const emptyRead = vi.fn(async () => null);
-    await readArchivedLocalSignCodes(
-      request("referenceType=COMMERCIAL_WALL"),
-      "11",
-      dependencies({
-        loadProject: async () => ({ ...workspace, signs: [] }),
-        readPublished: emptyRead,
-      }),
-    );
-    expect(emptyRead).toHaveBeenCalledWith("11", "US:CA:FONTANA:GENERAL");
-
-    const austinRead = vi.fn(async () => null);
-    await readArchivedLocalSignCodes(
-      request("referenceType=COMMERCIAL_WALL"),
-      "11",
-      dependencies({
-        loadProject: async () => ({
-          ...workspace,
-          sites: [{ ...workspace.sites[0], city: "Austin", region: "TX" }],
-        }),
-        readPublished: austinRead,
-      }),
-    );
-    expect(austinRead).toHaveBeenCalledWith("11", "US:TX:CITY:AUSTIN:GENERAL");
-  });
-
-  it("tries the city archive before a state-only fallback", async () => {
-    const readPublished = vi.fn(async (_project: string, key: string) =>
-      key === "US:TX:STATE"
-        ? {
-            ...envelope,
-            payload: { ...payload, stateCode: "TX", stateName: "Texas" },
-          }
-        : null,
-    );
-    const deps = dependencies({
-      loadProject: async () => ({
-        ...workspace,
-        sites: [{ ...workspace.sites[0], city: "Austin", region: "TX" }],
-      }),
-      readPublished,
-    });
-    const result = await readArchivedLocalSignCodes(request(""), "11", deps);
-    expect(await result.json()).toMatchObject({
-      availability: "STATE_REFERENCE_FALLBACK",
-      jurisdictionKey: "US:TX:STATE",
-      discoveryKey: "US:TX:CITY:AUSTIN:GENERAL",
-      codes: { jurisdictionText: "Austin, TX" },
-    });
     expect(readPublished.mock.calls.map(([, key]) => key)).toEqual([
-      "US:TX:CITY:AUSTIN:GENERAL",
-      "US:TX:STATE",
+      "US:CA:CITY:FONTANA:GENERAL",
+      "US:CA:STATE",
     ]);
   });
 
-  it("keeps punctuation in a city name from collapsing discovery to state only", async () => {
+  it("does not load codes when neither the city nor the state has values", async () => {
+    const deps = dependencies({
+      readPublished: vi.fn(async () => null),
+      readMunicipalSources: vi.fn(async () => []),
+      liveParse: vi.fn(async () => null),
+    });
+    const response = await readArchivedLocalSignCodes(request(), "11", deps);
+    expect(await response.json()).toMatchObject({
+      codes: null,
+      availability: "NO_SIGN_CODE_FOUND",
+      jurisdictionKey: "US:CA:CITY:FONTANA:GENERAL",
+    });
+  });
+
+  it("still parses live sources when the archive RPC is unavailable", async () => {
+    const deps = dependencies({
+      readPublished: vi.fn(async () => ARCHIVE_SCHEMA_UNAVAILABLE),
+      readMunicipalSources: vi.fn(async () => ["https://official.example/sign"]),
+      liveParse: vi.fn(async () => liveCodes),
+    });
+    const response = await readArchivedLocalSignCodes(request(), "11", deps);
+    expect(await response.json()).toMatchObject({
+      availability: "LIVE_CITY_PARSE",
+      codes: { summary: { permit: { value: "Permit required" } } },
+    });
+  });
+
+  it("keeps punctuation in a city name from collapsing the city key", async () => {
     const readPublished = vi.fn(async () => null);
     const result = await readArchivedLocalSignCodes(
       request(""),
@@ -185,10 +208,14 @@ describe("archived Local Sign Codes", () => {
           sites: [{ ...workspace.sites[0], city: "St. Louis", region: "MO" }],
         }),
         readPublished,
+        readMunicipalSources: vi.fn(async () => []),
+        liveParse: vi.fn(async () => null),
       }),
     );
     expect(await result.json()).toMatchObject({
-      discoveryKey: "US:MO:CITY:ST_LOUIS:GENERAL",
+      codes: null,
+      availability: "NO_SIGN_CODE_FOUND",
+      jurisdictionKey: "US:MO:CITY:ST_LOUIS:GENERAL",
     });
     expect(readPublished.mock.calls[0]).toEqual([
       "11",
@@ -224,59 +251,7 @@ describe("archived Local Sign Codes", () => {
     expect(deps.readPublished).not.toHaveBeenCalled();
   });
 
-  it("serves a dated vetted Fontana reference and queues discovery on a published-snapshot miss", async () => {
-    const deps = dependencies({ readPublished: async () => null });
-    const response = await readArchivedLocalSignCodes(request(), "11", deps);
-    expect(await response.json()).toMatchObject({
-      availability: "CURATED_REFERENCE_FALLBACK",
-      discoveryKey: "US:CA:FONTANA:COMMERCIAL_WALL",
-      codes: {
-        status: "MUNICIPAL_REFERENCE",
-        summary: { maxArea: { value: "1 sq ft / frontage ft" } },
-      },
-    });
-  });
-
-  it("does not invent city numeric limits for an uncatalogued city on a miss", async () => {
-    const deps = dependencies({
-      loadProject: async () => ({
-        ...workspace,
-        sites: [{ ...workspace.sites[0], city: "Austin", region: "TX" }],
-      }),
-      readPublished: async () => null,
-    });
-    const response = await readArchivedLocalSignCodes(request(""), "11", deps);
-    expect(await response.json()).toMatchObject({
-      availability: "CURATED_REFERENCE_FALLBACK",
-      discoveryKey: "US:TX:CITY:AUSTIN:GENERAL",
-      codes: {
-        scope: "STATE_REFERENCE_ONLY",
-        summary: {
-          maxArea: { value: "Local review required" },
-          permit: { value: "Local review required" },
-          height: { value: "Local review required" },
-        },
-      },
-    });
-  });
-
-  it("uses dated curated references only when the archive RPC is not installed", async () => {
-    const deps = dependencies({
-      readPublished: async () => ARCHIVE_SCHEMA_UNAVAILABLE,
-    });
-    const response = await readArchivedLocalSignCodes(request(), "11", deps);
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({
-      availability: "CURATED_REFERENCE_FALLBACK",
-      codes: {
-        jurisdictionText: "Fontana, CA",
-        status: "MUNICIPAL_REFERENCE",
-        summary: { maxArea: { value: expect.any(String) } },
-      },
-    });
-  });
-
-  it("does not turn an arbitrary archive failure into a curated value", async () => {
+  it("does not turn an arbitrary archive failure into a value", async () => {
     const response = await readArchivedLocalSignCodes(
       request(),
       "11",
@@ -289,7 +264,7 @@ describe("archived Local Sign Codes", () => {
     expect(response.status).toBe(503);
   });
 
-  it("requires one known sign site before selecting state snapshots", async () => {
+  it("requires one known sign site before selecting snapshots", async () => {
     const deps = dependencies({
       loadProject: async () => ({ ...workspace, sites: [] }),
     });
@@ -299,35 +274,5 @@ describe("archived Local Sign Codes", () => {
       codes: null,
     });
     expect(deps.readPublished).not.toHaveBeenCalled();
-  });
-
-  it("returns Fort Worth's curated three fields when its archive is empty", async () => {
-    const emptyRead = vi.fn(async () => null);
-    const deps = dependencies({
-      loadProject: async () => ({
-        ...workspace,
-        sites: [
-          { ...row, id: 13, city: "Fort Worth", region: "TX", country_code: "US" },
-        ],
-      }),
-      readPublished: emptyRead,
-    });
-    const response = await readArchivedLocalSignCodes(request(), "11", deps);
-    expect(response.status).toBe(200);
-    expect(emptyRead).toHaveBeenCalledWith("11", "US:TX:CITY:FORT_WORTH:GENERAL");
-    expect(await response.json()).toMatchObject({
-      availability: "CURATED_REFERENCE_FALLBACK",
-      discoveryKey: "US:TX:CITY:FORT_WORTH:GENERAL",
-      codes: {
-        jurisdictionText: "Fort Worth, TX",
-        status: "MUNICIPAL_REFERENCE",
-        scope: "MUNICIPAL_CONDITIONAL",
-        summary: {
-          maxArea: { value: "10% facade; cap 500 sq ft" },
-          permit: { value: "$33 + area/height/electrical" },
-          height: { value: "Roof: max 4 ft above roof" },
-        },
-      },
-    });
   });
 });

@@ -15,10 +15,7 @@ create table app.sign_code_reference_snapshots (
   created_at timestamptz not null default now(),
   constraint sign_code_snapshot_jurisdiction_check check (
     jurisdiction_key ~ '^US:[A-Z]{2}:STATE$'
-    or jurisdiction_key ~ '^US:[A-Z]{2}:CITY:[A-Z][A-Z_]{1,79}:GENERAL$'
-    or jurisdiction_key in (
-      'US:CA:FONTANA:COMMERCIAL_WALL', 'US:CA:FONTANA:GENERAL'
-    )
+    or jurisdiction_key ~ '^US:[A-Z]{2}:CITY:[A-Z][A-Z_]{1,79}:[A-Z][A-Z_]{1,39}$'
   ),
   constraint sign_code_snapshot_payload_check check (
     jsonb_typeof(payload) = 'object'

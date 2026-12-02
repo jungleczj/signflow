@@ -1,11 +1,6 @@
 import type { ProjectMilestone } from "@signflow/workflow-core";
 
-export type ProjectStageKey =
-  | "details"
-  | "survey"
-  | "mockups"
-  | "proposal"
-  | "handoff";
+export type ProjectStageKey = "details" | "survey" | "mockups" | "proposal";
 
 export function projectDisplayName(project: Readonly<{
   clientName: string | null | undefined;
@@ -19,7 +14,6 @@ const PROJECT_STAGE_KEYS: readonly ProjectStageKey[] = [
   "survey",
   "mockups",
   "proposal",
-  "handoff",
 ];
 
 export function projectStageFromValue(value: string | null | undefined): ProjectStageKey {
@@ -34,6 +28,17 @@ export function projectStageHref(projectId: string, stage: ProjectStageKey): str
 
 export function projectMockupsOverviewHref(projectId: string): string {
   return `${projectStageHref(projectId, "details")}#mockups`;
+}
+
+export function projectProposalHref(
+  projectId: string,
+  selection: Readonly<{ signId?: string; photoId?: string }> = {},
+): string {
+  const query = new URLSearchParams();
+  if (selection.signId) query.set("signId", selection.signId);
+  if (selection.photoId) query.set("photoId", selection.photoId);
+  const suffix = query.toString();
+  return `/projects/${encodeURIComponent(projectId)}/proposal${suffix ? `?${suffix}` : ""}`;
 }
 
 export type ProjectWorkspaceView = Readonly<{
@@ -106,7 +111,7 @@ const BASE_STAGES = [
   { key: "details", label: "Details", completion: "details_complete" },
   { key: "survey", label: "Survey", completion: "survey_complete" },
   { key: "mockups", label: "Mockups", completion: "concept_selected" },
-  { key: "proposal", label: "Proposal", completion: "agreement_executed" },
+  { key: "proposal", label: "Proposal Build", completion: "agreement_executed" },
 ] as const;
 
 export function projectVisibleStages(
@@ -116,19 +121,8 @@ export function projectVisibleStages(
   const currentIndex = MILESTONE_ORDER.indexOf(
     workspace.project.currentMilestone,
   );
-  const visible =
-    currentIndex >= MILESTONE_ORDER.indexOf("agreement_executed")
-      ? [
-          ...BASE_STAGES,
-          {
-            key: "handoff",
-            label: "Handoff",
-            completion: "handoff_released",
-          } as const,
-        ]
-      : BASE_STAGES;
 
-  return visible.map((stage) => {
+  return BASE_STAGES.map((stage) => {
     const completionIndex = MILESTONE_ORDER.indexOf(stage.completion);
     if (stage.key === "survey" && artifacts) {
       if (artifacts.surveyReady) {

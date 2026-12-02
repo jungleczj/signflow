@@ -29,13 +29,14 @@
 .authPage::before {
   left: -320px;
   aspect-ratio: 2048 / 1117;
-  background-image: url("https://vuely.app/clouds/left_cloud.avif");
+  background-image: url("/brand/signflow-cloud.svg");
 }
 
 .authPage::after {
   right: -320px;
   aspect-ratio: 2531 / 1380;
-  background-image: url("https://vuely.app/clouds/right_cloud.avif");
+  background-image: url("/brand/signflow-cloud.svg");
+  transform: scaleX(-1);
 }
 
 .topbar {

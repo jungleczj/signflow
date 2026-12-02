@@ -798,19 +798,34 @@ it("renders the thumbnail action row as enabled, non-submitting controls", () =>
   expect(html).toContain('role="group" aria-label="Mockup actions"');
   for (const label of [
     "Download",
-    "Close Deal",
     "Share",
     "Edit Proposal",
-    "Hide Editor",
+    "Show Editor",
     "Refine",
     "New Mockup",
     "Delete",
   ]) {
     expect(html).toContain(`aria-label="${label}"`);
   }
-  expect(html.match(/<button\b/g) ?? []).toHaveLength(8);
-  expect(html.match(/type="button"/g)).toHaveLength(8);
+  expect(html).not.toContain("Close Deal");
+  expect(html.match(/<button\b/g) ?? []).toHaveLength(7);
+  expect(html.match(/type="button"/g)).toHaveLength(7);
   expect(html).not.toContain("disabled");
+});
+
+it("toggles the editor button label from Hide Editor to Show Editor", () => {
+  const expanded = renderToStaticMarkup(
+    <MockupPhotoActionBar proposalExpanded />,
+  );
+  const collapsed = renderToStaticMarkup(
+    <MockupPhotoActionBar proposalExpanded={false} />,
+  );
+  expect(expanded).toContain('aria-label="Hide Editor"');
+  expect(expanded).toContain('aria-expanded="true"');
+  expect(expanded).not.toContain('aria-label="Show Editor"');
+  expect(collapsed).toContain('aria-label="Show Editor"');
+  expect(collapsed).toContain('aria-expanded="false"');
+  expect(collapsed).not.toContain('aria-label="Hide Editor"');
 });
 
 describe("image service billing errors", () => {

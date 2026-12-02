@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 import type { MockupWorkspace } from "../../../src/lib/projects/mockup-read-model";
 import {
@@ -16,7 +22,11 @@ import {
   submitProjectSignDetails,
   submitProjectSignPlacement,
 } from "../../../src/lib/projects/project-sign-client";
-import { projectMapSurface, type ProjectStageKey } from "../project-ui-model";
+import {
+  projectMapSurface,
+  projectProposalHref,
+  type ProjectStageKey,
+} from "../project-ui-model";
 import {
   applyOptimisticMapPlacements,
   applySignMetadataIntents,
@@ -26,6 +36,8 @@ import {
   currentSignMockupDisplay,
   currentSurveyOverviewEvidence,
   projectOverviewSummary,
+  proposalCoverPreview,
+  proposalReadyMockupCount,
   projectSurveyCardWithCurrentEvidence,
   recordDraftMapPlacementChanges,
   recordSignMetadataIntent,
@@ -55,6 +67,13 @@ import type { WorkspaceScreenData } from "./project-workspace";
 import { ProjectDetailsDialog } from "./project-details-dialog";
 import { SurveyPhotoWithMeasurements } from "./survey-photo-dialog";
 import type { LocalSignCodesResult } from "../../../src/lib/sign-codes";
+import {
+  DEFAULT_PROPOSAL_EDITOR_DRAFT,
+  proposalConceptsFromWorkspace,
+  type ProposalEditorDraft,
+} from "./proposal/proposal-editor-model";
+import { readProposalPreferenceColors } from "./mockups/new/proposal-preference-colors";
+import { useFaceColoredLogo } from "./proposal/use-transparent-logo";
 
 type ProjectDetailsDisplay = Readonly<{
   address: string;
@@ -116,6 +135,83 @@ export function ProjectOverview({
   );
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [coverDateLabel, setCoverDateLabel] = useState("");
+  const [coverLogoUrl, setCoverLogoUrl] = useState<string | null>(null);
+  const [coverLogoFaceColor, setCoverLogoFaceColor] = useState<string | null>(
+    null,
+  );
+  const coverLogoResolved = useFaceColoredLogo(coverLogoUrl, coverLogoFaceColor);
+  const [coverShowLogo, setCoverShowLogo] = useState(true);
+  const [coverAccentColor, setCoverAccentColor] = useState(
+    DEFAULT_PROPOSAL_EDITOR_DRAFT.accentColor,
+  );
+  const [coverPageLabel, setCoverPageLabel] = useState("Page 1 of 7");
+  useEffect(() => {
+    setCoverDateLabel(new Date().toLocaleDateString("en-US"));
+  }, []);
+  // The overview thumbnail must mirror the cover rendered by the Proposal
+  // editor, including the seller's saved accent colour, logo choice and page
+  // count. Those preferences live in the editor's localStorage draft.
+  useEffect(() => {
+    const projectId = String(workspace.project.id);
+    let logoChoice = DEFAULT_PROPOSAL_EDITOR_DRAFT.companyLogoChoice;
+    let includeMaps = DEFAULT_PROPOSAL_EDITOR_DRAFT.includeMaps;
+    let includePricing = DEFAULT_PROPOSAL_EDITOR_DRAFT.pricing.include;
+    let accentColor = DEFAULT_PROPOSAL_EDITOR_DRAFT.accentColor;
+    try {
+      const storedAccent = window.localStorage.getItem(
+        `signflow:proposal-editor-accent:${projectId}`,
+      );
+      if (storedAccent && /^#[0-9a-fA-F]{6}$/.test(storedAccent)) {
+        accentColor = storedAccent;
+      }
+      const prefix = `signflow:proposal-editor:${projectId}:`;
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (!key?.startsWith(prefix)) continue;
+        const parsed = JSON.parse(
+          window.localStorage.getItem(key) ?? "{}",
+        ) as Partial<ProposalEditorDraft>;
+        if (parsed.companyLogoChoice) logoChoice = parsed.companyLogoChoice;
+        if (typeof parsed.includeMaps === "boolean") {
+          includeMaps = parsed.includeMaps;
+        }
+        if (typeof parsed.pricing?.include === "boolean") {
+          includePricing = parsed.pricing.include;
+        }
+        if (parsed.accentColor && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor)) {
+          accentColor = parsed.accentColor;
+        }
+        break;
+      }
+    } catch {
+      // Ignore unavailable or malformed local preferences.
+    }
+    const concepts = proposalConceptsFromWorkspace(mockupWorkspace, projectId);
+    const logoConcept =
+      logoChoice === "secondary" ? concepts[1] : concepts[0];
+    // Mirror the Proposal cover: use the uploaded artwork (not the day
+    // mockup photo) and recolor it only when the face is a custom colour.
+    // "From artwork" leaves the artwork's own colour untouched.
+    const logoFaceColor = logoConcept
+      ? /^#[0-9a-f]{6}$/i.test(logoConcept.faceColor)
+        ? logoConcept.faceColor
+        : readProposalPreferenceColors({
+            projectId,
+            signId: logoConcept.signId,
+            photoId: logoConcept.photoId,
+          }).face
+      : null;
+    setCoverLogoUrl(
+      logoChoice === "none" ? null : logoConcept?.artworkUrl ?? null,
+    );
+    setCoverLogoFaceColor(logoFaceColor);
+    setCoverShowLogo(logoChoice !== "none" && Boolean(logoConcept));
+    setCoverAccentColor(accentColor);
+    const totalPages =
+      6 + (includeMaps ? 1 : 0) + (includePricing ? 1 : 0);
+    setCoverPageLabel(`Page 1 of ${totalPages}`);
+  }, [mockupWorkspace, workspace.project.id]);
   const allPhotos = useMemo(
     () => mockupWorkspace?.signs.flatMap((sign) => sign.photos) ?? [],
     [mockupWorkspace],
@@ -156,6 +252,20 @@ export function ProjectOverview({
         count + currentPricingReadyConcepts(sign, currentSurveyEvidence).length,
       0,
     ) ?? 0;
+  const readyProposalCount = proposalReadyMockupCount({
+    pricingReadyConceptCount,
+    proposalPublished: draft.proposal.published,
+  });
+  const coverPreview = proposalCoverPreview({
+    clientName: workspace.clientName,
+    projectName: String(workspace.project.name ?? ""),
+    address: workspace.address,
+    dateLabel: coverDateLabel,
+    logoUrl: coverLogoUrl,
+    showLogo: coverShowLogo,
+    accentColor: coverAccentColor,
+    pageLabel: coverPageLabel,
+  });
   const mockupSignCoverage = currentMockupSignCoverage(
     mapEditorSigns,
     mockupWorkspace?.signs ?? [],
@@ -237,7 +347,7 @@ export function ProjectOverview({
         setCodes(
           result.availability === "PUBLISHED" ||
             result.availability === "STATE_REFERENCE_FALLBACK" ||
-            result.availability === "CURATED_REFERENCE_FALLBACK"
+            result.availability === "LIVE_CITY_PARSE"
             ? (result.codes ?? null)
             : null,
         );
@@ -252,7 +362,7 @@ export function ProjectOverview({
             result.codes &&
             (result.availability === "PUBLISHED" ||
               result.availability === "STATE_REFERENCE_FALLBACK" ||
-              result.availability === "CURATED_REFERENCE_FALLBACK")
+              result.availability === "LIVE_CITY_PARSE")
           )
             setCodes(result.codes);
           if (result.onlineCheck !== "CHECKING") break;
@@ -266,7 +376,7 @@ export function ProjectOverview({
       setCodes(
         result.availability === "PUBLISHED" ||
           result.availability === "STATE_REFERENCE_FALLBACK" ||
-          result.availability === "CURATED_REFERENCE_FALLBACK"
+          result.availability === "LIVE_CITY_PARSE"
           ? (result.codes ?? null)
           : null,
       );
@@ -282,8 +392,8 @@ export function ProjectOverview({
                 ? "Add one complete project site with city and state."
                 : result.availability === "UNSUPPORTED_LOCATION"
                   ? "U.S. state references are unavailable for this site."
-                  : result.availability === "CURATED_REFERENCE_FALLBACK"
-                    ? "Dated reference shown until reviewed rules are archived."
+                  : result.availability === "LIVE_CITY_PARSE"
+                    ? "Live official-source parse shown; confirm before use."
                     : result.availability === "PUBLISHED" ||
                         result.availability === "STATE_REFERENCE_FALLBACK"
                       ? ""
@@ -786,7 +896,7 @@ export function ProjectOverview({
             onSignDelete={commitSignDelete}
             usedSignIds={usedSignIds}
             canDeleteSign={() =>
-              !draft.proposal.published && !draft.handoff.released
+              !draft.proposal.published && !draft.proposal.executed
             }
             showHeader={false}
             showOverviewControls
@@ -826,28 +936,40 @@ export function ProjectOverview({
           </button>
         </div>
         <div className="project-code-message">
-          <strong>{codes?.jurisdictionText ?? "Jurisdiction review"}</strong>
+          <div className="project-code-summary">
+            <strong>{codes?.jurisdictionText ?? "Jurisdiction review"}</strong>
+            {codes ? <span>{codes.summary.applicability}</span> : null}
+          </div>
           {codes ? (
             <>
-              <span>{codes.summary.applicability}</span>
-              <span>
-                Max area: {codes.summary.maxArea.value} ·{" "}
-                {codes.summary.maxArea.condition}
-              </span>
-              <span>
-                Permit: {codes.summary.permit.value} ·{" "}
-                {codes.summary.permit.condition}
-              </span>
-              <span>
-                Height limit: {codes.summary.height.value} ·{" "}
-                {codes.summary.height.condition}
-              </span>
-              {codeMessage ? <span role="status">{codeMessage}</span> : null}
+              <dl className="project-code-metrics">
+                {[
+                  { label: "Max area", metric: codes.summary.maxArea },
+                  { label: "Permit", metric: codes.summary.permit },
+                  { label: "Height limit", metric: codes.summary.height },
+                ].map(({ label, metric }) => (
+                  <div className="project-code-metric" key={label}>
+                    <dt>{label}</dt>
+                    <dd>
+                      <strong>{metric.value}</strong>
+                      <span>{metric.condition}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {codeMessage ? (
+                <div className="project-code-status" role="status">
+                  {codeMessage}
+                </div>
+              ) : null}
             </>
           ) : (
-            <span role={codesLoading ? "status" : undefined}>
+            <div
+              className="project-code-status"
+              role={codesLoading ? "status" : undefined}
+            >
               {codeMessage}
-            </span>
+            </div>
           )}
         </div>
       </section>
@@ -1124,17 +1246,74 @@ export function ProjectOverview({
       >
         <h2 id="proposal-overview-title">Proposals</h2>
         <div className="project-overview-card reference-proposal-card">
-          <div>
-            <h3>
-              {pricingReadyConceptCount} proposal-ready mockup
-              {pricingReadyConceptCount === 1 ? "" : "s"}
-            </h3>
-            <p>Build a client-ready proposal from completed mockups.</p>
+          <div className="reference-proposal-cover-group">
+            <div className="reference-proposal-copy">
+              <h3>
+                {readyProposalCount} proposal-ready mockup
+                {readyProposalCount === 1 ? "" : "s"}
+              </h3>
+              <p>Build a client-ready proposal from completed mockups.</p>
+            </div>
+            <button
+              className="reference-proposal-cover"
+              type="button"
+              aria-label="Open Proposal"
+              style={
+                {
+                  "--proposal-accent": coverPreview.accentColor,
+                } as CSSProperties
+              }
+              onClick={() =>
+                router.push(projectProposalHref(String(workspace.project.id)))
+              }
+            >
+              <strong className="reference-proposal-cover-title">
+                {coverPreview.title}
+              </strong>
+              <span className="reference-proposal-cover-rule" />
+              <span className="reference-proposal-cover-kicker">
+                {coverPreview.kicker}
+              </span>
+              {coverPreview.showLogo ? (
+                <span className="reference-proposal-cover-logo">
+                  {coverPreview.logoUrl ? (
+                    // Client-side recolored data URL; next/image cannot optimize it.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={coverLogoResolved ?? coverPreview.logoUrl} alt="" />
+                  ) : (
+                    <span>{coverPreview.title}</span>
+                  )}
+                </span>
+              ) : null}
+              <span className="reference-proposal-cover-label">
+                Prepared for:
+              </span>
+              <strong className="reference-proposal-cover-name">
+                {coverPreview.preparedFor}
+              </strong>
+              {coverPreview.address ? (
+                <span className="reference-proposal-cover-address">
+                  {coverPreview.address}
+                </span>
+              ) : null}
+              {coverPreview.date !== "Date: " ? (
+                <span className="reference-proposal-cover-date">
+                  {coverPreview.date}
+                </span>
+              ) : null}
+              <span className="reference-proposal-cover-rule reference-proposal-cover-rule-bottom" />
+              <span className="reference-proposal-cover-footer">
+                <span>{coverPreview.footerContact}</span>
+                <span>{coverPreview.pageLabel}</span>
+              </span>
+            </button>
           </div>
           <button
             className="button primary"
             type="button"
-            onClick={() => onStageChange("proposal")}
+            onClick={() =>
+              router.push(projectProposalHref(String(workspace.project.id)))
+            }
           >
             {draft.proposal.published ? "Open Proposal" : "Build Proposal"}
           </button>

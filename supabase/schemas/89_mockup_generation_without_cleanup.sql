@@ -380,6 +380,13 @@ begin
           'currentJobId', current_job.id::text,
           'currentCleanupVersionId', current_job.cleanup_version_id::text,
           'currentAt', case when current_job.id is null then null else current_pointer.updated_at end,
+          'faceColor', case
+            when current_job.id is null then null
+            when current_job.manifest->'spec'->'face'->'color'->>'source' = 'CUSTOM'
+              and current_job.manifest->'spec'->'face'->'color'->>'srgb' ~ '^#[0-9A-Fa-f]{6}$'
+              then current_job.manifest->'spec'->'face'->'color'->>'srgb'
+            else null
+          end,
           'dayAsset', case when current_job.id is null then null else jsonb_build_object(
             'contentHash', current_job.day_result->>'hash',
             'mimeType', current_job.day_result->>'mimeType',

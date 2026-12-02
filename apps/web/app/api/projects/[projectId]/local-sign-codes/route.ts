@@ -7,6 +7,11 @@ import {
   readArchivedLocalSignCodes,
 } from "../../../../../src/lib/sign-codes/archive-read";
 import { executeSignCodeDiscoveryJob } from "../../../../../src/lib/sign-codes/discovery-worker";
+import { checkKnownOfficialSources } from "../../../../../src/lib/sign-codes/official-source-check";
+import {
+  liveCandidateToCodes,
+  officialSourceFetch,
+} from "../../../../../src/lib/sign-codes/live-source-codes";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -49,6 +54,41 @@ export async function GET(
           return ARCHIVE_SCHEMA_UNAVAILABLE;
         if (error) throw error;
         return data;
+      },
+      async readMunicipalSources(id, jurisdictionKey) {
+        const { data, error } = await supabase.rpc(
+          "read_municipal_source_registry",
+          {
+            p_project_id: id,
+            p_jurisdiction_key: jurisdictionKey,
+          },
+        );
+        if (error) return [];
+        const registry = data as {
+          sources?: readonly {
+            url?: unknown;
+            isOfficial?: unknown;
+            isAccessible?: unknown;
+          }[];
+        } | null;
+        return (registry?.sources ?? []).flatMap((source) =>
+          typeof source.url === "string" &&
+          source.isOfficial === true &&
+          source.isAccessible === true
+            ? [source.url]
+            : [],
+        );
+      },
+      async liveParse(jurisdictionKey, sourceUrls) {
+        const check = await checkKnownOfficialSources(
+          jurisdictionKey,
+          officialSourceFetch,
+          new Date(),
+          sourceUrls,
+        );
+        return check.candidatePayload
+          ? liveCandidateToCodes(check.candidatePayload)
+          : null;
       },
     });
     if (!archived.ok) return archived;

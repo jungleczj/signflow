@@ -15,7 +15,6 @@ export type ProjectStageDraft = Readonly<{
     published: boolean;
     executed: boolean;
   }>;
-  handoff: Readonly<{ ready: boolean; released: boolean }>;
 }>;
 
 export type ProjectDraftAction =
@@ -29,8 +28,7 @@ export type ProjectDraftAction =
       type: "PUBLISH_PROPOSAL";
       priceCents: number;
       published: true;
-    }>
-  | Readonly<{ type: "RELEASE_HANDOFF" }>;
+    }>;
 
 export type ProjectStageEvent = Readonly<{
   milestone: string;
@@ -54,7 +52,6 @@ export const emptyProjectStageDraft: ProjectStageDraft = Object.freeze({
     published: false,
     executed: false,
   }),
-  handoff: Object.freeze({ ready: false, released: false }),
 });
 
 export function gateProjectStageDraft(
@@ -92,7 +89,6 @@ export function projectStageDraftFromEvents(
       : latestConceptEvent?.metadata;
   const proposal = latest("proposal_published")?.metadata;
   const executed = Boolean(latest("agreement_executed"));
-  const released = Boolean(latest("handoff_released"));
   const measurementReference = readString(survey, "measurementReference");
   const conditions = readString(survey, "conditions");
   const selectedConcept = readString(concept, "conceptName");
@@ -118,7 +114,6 @@ export function projectStageDraftFromEvents(
       published: Boolean(proposal),
       executed,
     }),
-    handoff: Object.freeze({ ready: executed, released }),
   });
 }
 

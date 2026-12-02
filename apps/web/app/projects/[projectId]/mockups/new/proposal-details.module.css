@@ -110,6 +110,12 @@
   cursor: not-allowed;
 }
 
+.cadExportError {
+  margin: 6px 0 0;
+  color: var(--danger, #dc2626);
+  font-size: 11px;
+}
+
 .button:focus-visible,
 .close:focus-visible,
 .priceUnavailable a:focus-visible {
@@ -495,11 +501,118 @@
   text-underline-offset: 3px;
 }
 
+.estimateValue {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.estimateTotalRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .estimateTotal {
-  margin-left: auto;
   font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.estimateTotalRow button,
+.priceEditActions button,
+.estimateActions > button:first-child {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.estimateTotalRow button svg,
+.priceEditActions button svg,
+.estimateActions svg {
+  width: 15px;
+  height: 15px;
+}
+
+.priceEditRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.priceInput {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--text-primary);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.priceInput input {
+  width: 92px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.priceEditActions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.priceEditActions button:first-child {
+  color: var(--success);
+}
+
+.priceBreakdown,
+.priceRange {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.priceRange {
+  color: var(--text-tertiary);
+}
+
+.estimateActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.rangeToggle {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.rangeToggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .metadata {

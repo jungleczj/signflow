@@ -10,6 +10,10 @@ import {
   validProposalDimension,
 } from "./proposal-details-model";
 import {
+  canExportProposalDxf,
+  downloadProposalDxf,
+} from "./proposal-cad-export";
+import {
   ProposalFrontView,
   ProposalSectionView,
 } from "./proposal-details-diagrams";
@@ -153,6 +157,8 @@ export function ProposalDetails(props: ProposalDetailsProps) {
 }
 
 function ProposalDetailsContent(input: ProposalDetailsProps) {
+  const [exportingCad, setExportingCad] = useState(false);
+  const [cadExportError, setCadExportError] = useState<string | null>(null);
   const [decodedRatios, setDecodedRatios] = useState<
     Record<string, { source: string; ratio: number }>
   >({});
@@ -239,6 +245,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
   const dimensions =
     validProposalDimension(props.widthInches) &&
     validProposalDimension(props.heightInches);
+  const canExportDxf = canExportProposalDxf(props);
   const area = dimensions
     ? Math.round(((props.widthInches! * props.heightInches!) / 144) * 100) / 100
     : null;
@@ -336,13 +343,34 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
           </div>
           <button
             className={styles.button}
-            disabled
+            disabled={!canExportDxf || exportingCad}
             type="button"
-            title="CAD export is not connected"
+            title={
+              canExportDxf
+                ? "Download a DXF outline of this sign"
+                : "Add dimensions before exporting CAD"
+            }
+            onClick={() => {
+              setExportingCad(true);
+              setCadExportError(null);
+              // Yield one frame so the busy label paints before the sync work.
+              window.setTimeout(() => {
+                void downloadProposalDxf(input)
+                  .catch(() =>
+                    setCadExportError("Could not export CAD. Try again."),
+                  )
+                  .finally(() => setExportingCad(false));
+              }, 0);
+            }}
           >
             <SmallIcon kind="download" />
-            Export CAD
+            {exportingCad ? "Exporting…" : "Export CAD"}
           </button>
+          {cadExportError ? (
+            <p className={styles.cadExportError} role="alert">
+              {cadExportError}
+            </p>
+          ) : null}
         </div>
         <div className={styles.diagramGrid}>
           <div>
@@ -594,6 +622,9 @@ function PriceEstimate({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [range, setRange] = useState(false);
+  const [editingPrice, setEditingPrice] = useState(false);
+  const [priceDraft, setPriceDraft] = useState("");
+  const [overrideCents, setOverrideCents] = useState<number | null>(null);
   const [calculated, setCalculated] =
     useState<ChannelLetterBudgetResult | null>(null);
   const [loadingSaved, setLoadingSaved] = useState(Boolean(onLoadBudget));
@@ -637,6 +668,19 @@ function PriceEstimate({
         ["Subtotal", currentEstimate.subtotalCents],
       ] as const)
     : [];
+  const displayCents =
+    overrideCents ?? (available ? currentEstimate.totalCents : 0);
+  const beginPriceEdit = () => {
+    setPriceDraft((displayCents / 100).toFixed(2));
+    setEditingPrice(true);
+  };
+  const commitPriceEdit = () => {
+    const parsed = Number.parseFloat(priceDraft.replace(/[^0-9.]/g, ""));
+    setOverrideCents(
+      Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 100) : null,
+    );
+    setEditingPrice(false);
+  };
   return (
     <section
       className={`${styles.card} ${styles.estimate}`}
@@ -659,17 +703,100 @@ function PriceEstimate({
       </div>
       {available ? (
         <>
-          <strong className={styles.estimateTotal}>
-            {formatProposalMoney(currentEstimate.totalCents)}
-          </strong>
-          <button
-            className={styles.button}
-            ref={trigger}
-            type="button"
-            onClick={() => dialog.current?.showModal()}
-          >
-            View details
-          </button>
+          <div className={styles.estimateValue}>
+            {editingPrice ? (
+              <div className={styles.priceEditRow}>
+                <label className={styles.priceInput}>
+                  <span aria-hidden="true">$</span>
+                  <input
+                    autoFocus
+                    inputMode="decimal"
+                    aria-label="Price estimate amount"
+                    value={priceDraft}
+                    onChange={(event) => setPriceDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") commitPriceEdit();
+                      if (event.key === "Escape") setEditingPrice(false);
+                    }}
+                  />
+                </label>
+                <div className={styles.priceEditActions}>
+                  <button
+                    type="button"
+                    aria-label="Confirm price estimate"
+                    onClick={commitPriceEdit}
+                  >
+                    <SmallIcon kind="check" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Cancel price estimate edit"
+                    onClick={() => setEditingPrice(false)}
+                  >
+                    <SmallIcon kind="close" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.estimateTotalRow}>
+                <strong className={styles.estimateTotal}>
+                  {formatProposalMoney(displayCents)}
+                </strong>
+                <button
+                  type="button"
+                  aria-label="Edit price estimate"
+                  onClick={beginPriceEdit}
+                >
+                  <SmallIcon kind="pencil" />
+                </button>
+              </div>
+            )}
+            <p className={styles.priceBreakdown}>
+              Materials: {formatProposalMoney(currentEstimate.materialsCents)}
+              <span> · </span>
+              Labor: {formatProposalMoney(currentEstimate.laborCents)}
+              <span> · </span>
+              Install: {formatProposalMoney(currentEstimate.installationCents)}
+            </p>
+            {range && hasRange ? (
+              <p className={styles.priceRange}>
+                Range: {formatProposalMoney(currentEstimate.rangeLowCents!)} –{" "}
+                {formatProposalMoney(currentEstimate.rangeHighCents!)}
+              </p>
+            ) : null}
+          </div>
+          <div className={styles.estimateActions}>
+            <button
+              type="button"
+              aria-label="Recalculate price estimate"
+              title="Restore the saved price breakdown"
+              onClick={() => {
+                setOverrideCents(null);
+                setEditingPrice(false);
+                setRange(false);
+              }}
+            >
+              <SmallIcon kind="refresh" />
+            </button>
+            <button
+              type="button"
+              className={styles.rangeToggle}
+              aria-pressed={range}
+              disabled={!hasRange}
+              onClick={() => setRange((value) => !value)}
+            >
+              <SmallIcon kind="eye" />
+              <span>{range ? "Hide range" : "Show range"}</span>
+            </button>
+            <button
+              className={styles.button}
+              ref={trigger}
+              type="button"
+              onClick={() => dialog.current?.showModal()}
+            >
+              View details
+            </button>
+          </div>
           <dialog
             ref={dialog}
             className={styles.pricingDialog}
@@ -726,7 +853,7 @@ function PriceEstimate({
                   <dd>
                     {range && hasRange
                       ? `${formatProposalMoney(currentEstimate.rangeLowCents!)} – ${formatProposalMoney(currentEstimate.rangeHighCents!)}`
-                      : formatProposalMoney(currentEstimate.totalCents)}
+                      : formatProposalMoney(displayCents)}
                   </dd>
                 </div>
               </dl>
@@ -799,24 +926,52 @@ function PriceEstimate({
 
 function SmallIcon({
   kind,
-}: Readonly<{ kind: "ruler" | "download" | "calculator" }>) {
+}: Readonly<{
+  kind:
+    | "ruler"
+    | "download"
+    | "calculator"
+    | "pencil"
+    | "refresh"
+    | "eye"
+    | "check"
+    | "close";
+}>) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
     >
       {kind === "ruler" ? (
         <path d="M3 21 21 3v18zM9 16l2 2m2-6 2 2m2-6 2 2" />
       ) : kind === "download" ? (
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
-      ) : (
+      ) : kind === "calculator" ? (
         <>
           <rect x="5" y="2" width="14" height="20" rx="2" />
           <path d="M8 6h8M8 10h1m3 0h1m3 0h.1M8 14h1m3 0h1m3 0h.1M8 18h1m3 0h1m3 0h.1" />
         </>
+      ) : kind === "pencil" ? (
+        <path d="M4 20h4l11-11-4-4L4 16v4Zm9-13 4 4" />
+      ) : kind === "refresh" ? (
+        <>
+          <path d="M20 7v5h-5" />
+          <path d="M19 12a7 7 0 1 1-2.2-5.1L20 10" />
+        </>
+      ) : kind === "eye" ? (
+        <>
+          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="2.5" />
+        </>
+      ) : kind === "check" ? (
+        <path d="m5 12 4 4L19 6" />
+      ) : (
+        <path d="M6 6l12 12M18 6 6 18" />
       )}
     </svg>
   );

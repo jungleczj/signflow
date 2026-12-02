@@ -156,12 +156,16 @@ async function main() {
   const out = option("--out");
   if (!out)
     throw new Error("Usage: check-sources.mjs --out FILE [--baseline FILE]");
-  const [{ STATE_SIGN_CODE_REFERENCES }, { fontanaSignConditions }] =
-    await Promise.all([
-      import("../../apps/web/src/lib/sign-codes/catalog.ts"),
-      import("../../apps/web/src/lib/sign-codes/fontana.ts"),
-    ]);
-  const fontanaSources = fontanaSignConditions(null).sources;
+  const [
+    { STATE_SIGN_CODE_REFERENCES },
+    { municipalReferenceForJurisdictionKey },
+  ] = await Promise.all([
+    import("../../apps/web/src/lib/sign-codes/catalog.ts"),
+    import("../../apps/web/src/lib/sign-codes/municipal-reference-catalog.ts"),
+  ]);
+  const fontanaSources =
+    municipalReferenceForJurisdictionKey("US:CA:FONTANA:GENERAL")?.sources ??
+    [];
   const entries = catalogSourceEntries(
     STATE_SIGN_CODE_REFERENCES,
     fontanaSources,

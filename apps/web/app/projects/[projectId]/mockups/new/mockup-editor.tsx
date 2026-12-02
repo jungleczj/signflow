@@ -23,6 +23,7 @@ import type {
 } from "@signflow/vertical-signage";
 
 import { ApplicationShell } from "../../../../application-shell";
+import { projectProposalHref } from "../../../project-ui-model";
 import type { AccountIdentity } from "../../../../../src/lib/auth/account-presentation";
 import type { WorkspaceAccess } from "../../../../../src/lib/auth/workspace-access";
 import {
@@ -100,6 +101,7 @@ import {
   proposalProjectContext,
   type ProposalProjectContext,
 } from "./proposal-context";
+import { submitProjectWorkflowAction } from "../../../../../src/lib/projects/project-workflow-client";
 import { LocalSignCodesCard } from "./local-sign-codes-card";
 import { localSignCodeTypeForMockup } from "./local-sign-codes-sign-type";
 
@@ -659,13 +661,20 @@ function ActionIcon({
 export function MockupPhotoActionBar({
   proposalExists = false,
   onOpenProposal,
+  onToggleProposal,
+  onNewMockup,
   proposalExpanded = false,
+  newMockupBusy = false,
 }: Readonly<{
   proposalExists?: boolean;
   onOpenProposal?: () => void;
+  onToggleProposal?: () => void;
+  onNewMockup?: () => void;
   proposalExpanded?: boolean;
+  newMockupBusy?: boolean;
 }> = {}) {
   const proposalLabel = proposalExists ? "Edit Proposal" : "Build Proposal";
+  const editorLabel = proposalExpanded ? "Hide Editor" : "Show Editor";
   return (
     <div
       className={styles.photoActionBar}
@@ -680,14 +689,6 @@ export function MockupPhotoActionBar({
         <ActionIcon name="download" />
         <span>Download</span>
         <span className={styles.photoActionChevron} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className={`${styles.photoActionButton} ${styles.photoActionCloseDeal}`}
-        aria-label="Close Deal"
-      >
-        <ActionIcon name="close" />
-        <span>Close Deal</span>
       </button>
       <button
         type="button"
@@ -712,10 +713,13 @@ export function MockupPhotoActionBar({
       <button
         type="button"
         className={`${styles.photoActionButton} ${styles.photoActionHideEditor}`}
-        aria-label="Hide Editor"
+        aria-label={editorLabel}
+        aria-expanded={proposalExpanded}
+        aria-controls="mockup-proposal-details"
+        onClick={onToggleProposal}
       >
         <ActionIcon name="editor" />
-        <span>Hide Editor</span>
+        <span>{editorLabel}</span>
       </button>
       <button
         type="button"
@@ -729,9 +733,11 @@ export function MockupPhotoActionBar({
         type="button"
         className={styles.photoActionButton}
         aria-label="New Mockup"
+        disabled={newMockupBusy}
+        onClick={onNewMockup ?? (() => {})}
       >
         <ActionIcon name="refresh" />
-        <span>New Mockup</span>
+        <span>{newMockupBusy ? "Starting…" : "New Mockup"}</span>
       </button>
       <button
         type="button"
@@ -763,7 +769,9 @@ function artworkPreferencesStorageKey(
   return `signflow:mockup-artwork-preferences:${projectId}:${signId}:${photoVersionId}`;
 }
 
-function savedArtworkPreferences(value: unknown): Record<string, MockupCompositionValues> {
+function savedArtworkPreferences(
+  value: unknown,
+): Record<string, MockupCompositionValues> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return Object.fromEntries(
     Object.entries(value).filter(
@@ -1047,12 +1055,15 @@ export function MockupCompositionPanel({
   }, [artworkPreferencesKey]);
   useEffect(() => {
     if (!artworkPreferencesLoaded || !savedComposition) return;
-    const elements = savedComposition.spec.composition?.artworkElements ??
+    const elements =
+      savedComposition.spec.composition?.artworkElements ??
       (savedComposition.artworkVersionId
-        ? [{
-            artworkVersionId: savedComposition.artworkVersionId,
-            spec: savedComposition.spec,
-          }]
+        ? [
+            {
+              artworkVersionId: savedComposition.artworkVersionId,
+              spec: savedComposition.spec,
+            },
+          ]
         : []);
     if (!elements.length) return;
     const newerGeneration =
@@ -1062,12 +1073,18 @@ export function MockupCompositionPanel({
       forceArtworkSelectionGenerationId === savedComposition.generationId &&
       forcedArtworkGenerationId.current !== savedComposition.generationId;
     let legacyStandaloneChoice = false;
-    if (!savedComposition.spec.composition && !newerGeneration && !forceRestore &&
-      restoredArtworkGenerationId.current === null) {
+    if (
+      !savedComposition.spec.composition &&
+      !newerGeneration &&
+      !forceRestore &&
+      restoredArtworkGenerationId.current === null
+    ) {
       try {
-        legacyStandaloneChoice = Boolean(window.localStorage.getItem(
-          mockupCompositionStorageKey(projectId, { signId, photoVersionId }),
-        ));
+        legacyStandaloneChoice = Boolean(
+          window.localStorage.getItem(
+            mockupCompositionStorageKey(projectId, { signId, photoVersionId }),
+          ),
+        );
       } catch {
         // Use the in-memory saved spec when storage cannot be read.
       }
@@ -1075,8 +1092,7 @@ export function MockupCompositionPanel({
     let changed = false;
     const next = { ...artworkPreferencesRef.current };
     for (const element of elements) {
-      if (legacyStandaloneChoice && !next[element.artworkVersionId])
-        continue;
+      if (legacyStandaloneChoice && !next[element.artworkVersionId]) continue;
       if (next[element.artworkVersionId] && !newerGeneration && !forceRestore)
         continue;
       next[element.artworkVersionId] =
@@ -1233,10 +1249,13 @@ export function MockupCompositionPanel({
       (!artworkSelectionDirty.current || forceArtworkSelection)
     ) {
       if (selectionWasPersisted.current && !forceArtworkSelection) return;
-      const ids = (savedArtworkVersionIds ??
-        composition?.artworkElements.map((artwork) => artwork.artworkVersionId) ??
-        [])
-        .filter((id) => artworks.some((artwork) => artwork.id === id));
+      const ids = (
+        savedArtworkVersionIds ??
+        composition?.artworkElements.map(
+          (artwork) => artwork.artworkVersionId,
+        ) ??
+        []
+      ).filter((id) => artworks.some((artwork) => artwork.id === id));
       selectionWasPersisted.current = true;
       setActiveArtworkIds(ids);
       persistPhotoArtworkSelection(
@@ -1910,10 +1929,11 @@ export function selectMockupPreviewJob(
 }
 
 type MockupAdditiveTarget = Readonly<{ kind: "artwork" | "text"; id: string }>;
-type SavedElementReadback = MockupGenerationJob & Readonly<{
-  renderedArtworkVersionIds?: readonly string[];
-  renderedTextLineIds?: readonly string[];
-}>;
+type SavedElementReadback = MockupGenerationJob &
+  Readonly<{
+    renderedArtworkVersionIds?: readonly string[];
+    renderedTextLineIds?: readonly string[];
+  }>;
 
 /** Only append when the saved image's complete element inventory is known. */
 export function additiveMockupTargetForSavedGeneration(
@@ -1926,9 +1946,7 @@ export function additiveMockupTargetForSavedGeneration(
     return "READBACK_UNAVAILABLE";
   const existingArtworkIds = new Set(saved.renderedArtworkVersionIds);
   const existingTextLineIds = new Set(saved.renderedTextLineIds);
-  const additions: MockupAdditiveTarget[] = [
-    ...new Set(artworkIds).values(),
-  ]
+  const additions: MockupAdditiveTarget[] = [...new Set(artworkIds).values()]
     .filter((id) => !existingArtworkIds.has(id))
     .map((id) => ({ kind: "artwork" as const, id }));
   additions.push(
@@ -1970,9 +1988,7 @@ export function mockupGenerationFailureMessage(
   } else if (errorCode === "MOCKUP_AI_REVIEW_NO_ELIGIBLE_CANDIDATE") {
     message =
       "No 3D image was available to publish. Your saved image is unchanged.";
-  } else if (
-    errorCode === "MOCKUP_PAID_SUBMISSION_AMBIGUOUS"
-  ) {
+  } else if (errorCode === "MOCKUP_PAID_SUBMISSION_AMBIGUOUS") {
     message =
       "The image request may have reached the provider, but completion was not confirmed. Do not retry yet; use the Reference ID to check its status. Your saved image is unchanged.";
   } else if (errorCode === "MOCKUP_CARD_REGION_OVERLAP") {
@@ -1989,7 +2005,9 @@ export function mockupGenerationFailureMessage(
       "Mockup generation is waiting for the photo scene classification update. The image provider was not called. Your saved image is unchanged.";
   } else if (
     errorCode === "MOCKUP_PROVIDER_REQUEST_FAILED" ||
-    /^MOCKUP_PROVIDER_(FETCH|RESPONSE_BODY)_(DNS|CONNECT|TLS|SOCKET|UNKNOWN)$/.test(errorCode ?? "") ||
+    /^MOCKUP_PROVIDER_(FETCH|RESPONSE_BODY)_(DNS|CONNECT|TLS|SOCKET|UNKNOWN)$/.test(
+      errorCode ?? "",
+    ) ||
     errorCode === "MOCKUP_PROVIDER_TIMEOUT"
   ) {
     message =
@@ -2196,13 +2214,61 @@ export function MockupEditor({
     useState<ProposalProjectContext | null>(null);
   const [proposalOpen, setProposalOpen] = useState(false);
   const [metadataRefresh, setMetadataRefresh] = useState(0);
-  const proposalPanel = useRef<HTMLDivElement>(null);
+  const [closeDealError, setCloseDealError] = useState<string | null>(null);
+  const [newMockupBusy, setNewMockupBusy] = useState(false);
+
+  const startNewMockup = useCallback(async () => {
+    if (newMockupBusy) return;
+    const version = proposalContext?.version;
+    if (!version) {
+      setCloseDealError(
+        "Project version is unavailable. Refresh and try again.",
+      );
+      return;
+    }
+    setNewMockupBusy(true);
+    setCloseDealError(null);
+    try {
+      await submitProjectWorkflowAction({
+        projectId,
+        expectedVersion: version,
+        action: "SELECT_CONCEPT",
+        payload: { conceptName: "New Mockup" },
+      });
+      setMetadataRefresh((value) => value + 1);
+    } catch (error) {
+      setCloseDealError(
+        error instanceof Error
+          ? `${error.message}. Refresh and try again.`
+          : "Could not start a new mockup.",
+      );
+    } finally {
+      setNewMockupBusy(false);
+    }
+  }, [newMockupBusy, proposalContext?.version, projectId]);
+
+  useEffect(() => {
+    if (canRead && signId) setProposalOpen(true);
+  }, [canRead, signId]);
+
   const [signAppearances, setSignAppearances] = useState<
     Record<string, SignAppearance>
   >({});
   const [status, setStatus] = useState<EditorStatus>(
     canRead && !initialWorkspace ? "LOADING" : "READY",
   );
+
+  useEffect(() => {
+    if (!proposalOpen || status !== "READY") return;
+    requestAnimationFrame(() => {
+      document.getElementById("mockup-proposal-details")?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    });
+  }, [proposalOpen, status, workspace]);
   const [error, setError] = useState<string | null>(null);
   const [artworkUploadBusy, setArtworkUploadBusy] = useState(false);
   const [artworkUploadError, setArtworkUploadError] = useState<string | null>(
@@ -3651,8 +3717,7 @@ export function MockupEditor({
                 ? candidate
                 : null;
             if (
-              current.temporaryPreview?.candidateId ===
-                nextPreview?.candidateId
+              current.temporaryPreview?.candidateId === nextPreview?.candidateId
             )
               return current;
             return {
@@ -3863,7 +3928,9 @@ export function MockupEditor({
               : [];
           artworksToGenerate =
             addition.kind === "artwork"
-              ? currentPreviewArtworks.filter((asset) => asset.id === addition.id)
+              ? currentPreviewArtworks.filter(
+                  (asset) => asset.id === addition.id,
+                )
               : [];
           generatesText = textLinesToGenerate.length > 0;
           needsComposition = generatesText;
@@ -3980,13 +4047,13 @@ export function MockupEditor({
           setTextPreview((current) => ({
             key: currentTextKey,
             artworks:
-              generationTarget?.kind === "text" && current?.key === currentTextKey
+              generationTarget?.kind === "text" &&
+              current?.key === currentTextKey
                 ? [
                     ...new Map(
-                      [...current.artworks, ...preparedPreviews].map((asset) => [
-                        asset.id,
-                        asset,
-                      ]),
+                      [...current.artworks, ...preparedPreviews].map(
+                        (asset) => [asset.id, asset],
+                      ),
                     ).values(),
                   ]
                 : preparedPreviews,
@@ -4074,17 +4141,17 @@ export function MockupEditor({
       generationStartRef.current = false;
       fail(
         error instanceof Error &&
-        error.message === "MOCKUP_MULTIPLE_CARD_ADDITIONS_UNSUPPORTED"
+          error.message === "MOCKUP_MULTIPLE_CARD_ADDITIONS_UNSUPPORTED"
           ? "Generate one new artwork or text sign at a time so your saved signs stay in place."
           : error instanceof Error &&
               error.message === "MOCKUP_CARD_ELEMENT_READBACK_UNAVAILABLE"
             ? "Could not verify every sign in the saved mockup. Refresh this page before updating it."
             : needsComposition
-          ? textGenerationError(error)
-          : error instanceof Error &&
-              error.message === "MOCKUP_BACKER_SPEC_REQUIRED"
-            ? "Choose another mount before generating this mockup."
-            : "Check the selected mockup settings and try again.",
+              ? textGenerationError(error)
+              : error instanceof Error &&
+                  error.message === "MOCKUP_BACKER_SPEC_REQUIRED"
+                ? "Choose another mount before generating this mockup."
+                : "Check the selected mockup settings and try again.",
       );
       return;
     }
@@ -5427,28 +5494,30 @@ export function MockupEditor({
           <MockupPhotoActionBar
             proposalExists={proposalContext?.proposalExists ?? false}
             proposalExpanded={proposalOpen}
+            newMockupBusy={newMockupBusy}
+            onNewMockup={() => void startNewMockup()}
             onOpenProposal={() => {
-              setProposalOpen(true);
-              requestAnimationFrame(() => {
-                proposalPanel.current?.focus({ preventScroll: true });
-                proposalPanel.current?.scrollIntoView({
-                  block: "start",
-                  behavior: window.matchMedia(
-                    "(prefers-reduced-motion: reduce)",
-                  ).matches
-                    ? "instant"
-                    : "smooth",
-                });
-              });
+              window.location.assign(
+                projectProposalHref(projectId, {
+                  signId: selectedSign?.id,
+                  photoId: selectedPhoto?.id,
+                }),
+              );
             }}
+            onToggleProposal={() => setProposalOpen((open) => !open)}
           />
+        ) : null}
+        {closeDealError ? (
+          <p className={styles.closeDealError} role="alert">
+            {closeDealError}
+          </p>
         ) : null}
         {proposalOpen &&
         status === "READY" &&
         selectedSign &&
         selectedPhoto &&
         proposalDetails ? (
-          <div id="mockup-proposal-details" ref={proposalPanel} tabIndex={-1}>
+          <div id="mockup-proposal-details">
             <ProposalDetails
               key={`${selectedSign.id}:${selectedPhoto.id}`}
               fabricationDraftKey={

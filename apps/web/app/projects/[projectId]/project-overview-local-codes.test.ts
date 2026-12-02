@@ -16,10 +16,11 @@ describe("Project overview code archive", () => {
     expect(overview).toContain('cache: "no-store"');
     expect(overview).toContain('result.availability === "PUBLISHED"');
     expect(overview).toContain(
-      'result.availability === "CURATED_REFERENCE_FALLBACK"',
+      'result.availability === "STATE_REFERENCE_FALLBACK"',
     );
+    expect(overview).toContain('result.availability === "LIVE_CITY_PARSE"');
     expect(overview).toContain(
-      "Dated reference shown until reviewed rules are archived.",
+      "Live official-source parse shown; confirm before use.",
     );
   });
 });

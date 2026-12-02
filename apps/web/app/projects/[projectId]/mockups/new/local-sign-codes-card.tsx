@@ -13,7 +13,7 @@ type ArchiveResponse = Readonly<{
 function displayableCodes(result: ArchiveResponse): LocalSignCodesResult | null {
   return result.availability === "PUBLISHED" ||
     result.availability === "STATE_REFERENCE_FALLBACK" ||
-    result.availability === "CURATED_REFERENCE_FALLBACK"
+    result.availability === "LIVE_CITY_PARSE"
     ? (result.codes ?? null)
     : null;
 }

@@ -15,7 +15,7 @@ function nextMonthlyReview(reviewedAt) {
 
 export function buildArchiveCandidates(
   references,
-  fontanaConditions,
+  municipalConditions,
   reviewedAt,
 ) {
   const stateRows = Object.values(references).map((reference) => {
@@ -64,9 +64,9 @@ export function buildArchiveCandidates(
       reviewStatus: "CANDIDATE_REQUIRES_APPROVAL",
     };
   });
-  const fontanaRows = [
-    ["COMMERCIAL_WALL", fontanaConditions("Channel Letters")],
-    ["GENERAL", fontanaConditions(null)],
+  const municipalRows = [
+    ["COMMERCIAL_WALL", municipalConditions("Channel Letters")],
+    ["GENERAL", municipalConditions(null)],
   ].map(([suffix, conditions]) => {
     const payload = {
       stateCode: "CA",
@@ -84,7 +84,7 @@ export function buildArchiveCandidates(
       reviewStatus: "CANDIDATE_REQUIRES_APPROVAL",
     };
   });
-  return [...stateRows, ...fontanaRows].sort((a, b) =>
+  return [...stateRows, ...municipalRows].sort((a, b) =>
     a.jurisdictionKey.localeCompare(b.jurisdictionKey),
   );
 }
@@ -107,13 +107,33 @@ async function main() {
   const outIndex = process.argv.indexOf("--out");
   const out = outIndex < 0 ? null : process.argv[outIndex + 1];
   if (!out) throw new Error("Usage: build-archive-candidates.mjs --out FILE");
-  const [catalog, fontana] = await Promise.all([
+  const [catalog, municipal] = await Promise.all([
     import("../../apps/web/src/lib/sign-codes/catalog.ts"),
-    import("../../apps/web/src/lib/sign-codes/fontana.ts"),
+    import("../../apps/web/src/lib/sign-codes/municipal-reference-catalog.ts"),
   ]);
+  const municipalConditions = (signType) => {
+    const result = municipal.municipalReferenceForJurisdictionKey(
+      signType
+        ? "US:CA:FONTANA:COMMERCIAL_WALL"
+        : "US:CA:FONTANA:GENERAL",
+    );
+    if (!result) return null;
+    return {
+      status: result.status,
+      scope: result.scope,
+      reviewedAt: result.reviewedAt,
+      sources: result.sources,
+      maxArea: result.maxArea,
+      permit: result.permit,
+      height: result.height,
+      summary: result.summary,
+      guidance: result.guidance,
+      limitations: result.limitations,
+    };
+  };
   const candidates = buildArchiveCandidates(
     catalog.STATE_SIGN_CODE_REFERENCES,
-    fontana.fontanaSignConditions,
+    municipalConditions,
     catalog.SIGN_CODE_REFERENCE_REVIEWED_AT,
   );
   await writeFile(out, JSON.stringify({ candidates }, null, 2) + "\n");

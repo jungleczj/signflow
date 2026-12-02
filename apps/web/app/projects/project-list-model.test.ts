@@ -116,8 +116,9 @@ describe("Project list controls", () => {
     expect(ids("SURVEY_IN_PROGRESS")).toEqual(["progress"]);
     expect(ids("SURVEY_COMPLETE")).toEqual(["survey"]);
     expect(ids("IN_DESIGN")).toEqual(["design"]);
-    expect(ids("DEAL_WON")).toEqual(["won"]);
-    expect(ids("COMPLETED")).toEqual(["complete"]);
+    // Handoff is no longer a status: legacy released projects fold into Deal Won.
+    expect(ids("DEAL_WON")).toEqual(expect.arrayContaining(["won", "complete"]));
+    expect(ids("COMPLETED")).toEqual([]);
     expect(ids("DEAL_LOST")).toEqual(["lost"]);
   });
 
@@ -267,8 +268,8 @@ describe("Project list controls", () => {
       tone: "accepted",
     });
     expect(projectStatusPresentation("handoff_released")).toEqual({
-      label: "Completed",
-      tone: "handoff",
+      label: "Deal Won",
+      tone: "accepted",
     });
     expect(projectStatusPresentation("concept_selected", "LOST")).toEqual({
       label: "Deal Lost",

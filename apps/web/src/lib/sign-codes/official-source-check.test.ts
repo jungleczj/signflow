@@ -17,8 +17,12 @@ describe("official source check", () => {
     );
     expect(result.outcome).toBe("PENDING_REVIEW");
     expect(result.sourceUrls).toHaveLength(2);
-    expect(result.sourceUrls[0]).toContain("fortworthtexas.gov");
-    expect(result.sourceUrls[1]).toContain("ftworth");
+    expect(
+      result.sourceUrls.some((url) => url.includes("fortworthtexas.gov")),
+    ).toBe(true);
+    expect(
+      result.sourceUrls.some((url) => url.includes("codelibrary.amlegal.com")),
+    ).toBe(true);
     expect(result.candidatePayload).toBeNull();
   });
 

@@ -6,6 +6,7 @@ import type {
 } from "../../../src/lib/projects/mockup-read-model";
 import type { SurveyPhotoDetailRecord } from "../../../src/lib/projects/survey-photo-client";
 import type { SurveyPhotoMeasurement } from "./survey-photo-dialog";
+import { DEFAULT_PROPOSAL_EDITOR_DRAFT } from "./proposal/proposal-editor-model";
 
 export type ProjectOverviewSummary = Readonly<{
   details: string;
@@ -701,6 +702,59 @@ export function applyOptimisticMapPlacements<
 
 function sameCoordinate(left: number, right: number): boolean {
   return Math.abs(left - right) <= 0.000001;
+}
+
+/**
+ * 概览页 "proposal-ready mockups" 计数。
+ * - 未发布 proposal：沿用 pricing-ready concept 数。
+ * - 已发布（Proposal Ready）：至少计入 1 份已发布的 proposal，并与
+ *   pricing-ready concept 数取较大值，保证状态切换后数字立刻跟着变化。
+ */
+export function proposalReadyMockupCount(input: {
+  pricingReadyConceptCount: number;
+  proposalPublished: boolean;
+}): number {
+  const ready = Math.max(0, Math.floor(input.pricingReadyConceptCount) || 0);
+  return input.proposalPublished ? Math.max(1, ready) : ready;
+}
+
+/** 概览页 Proposal 封面缩略图的数据，字段与真实 Proposal 封面保持一致。 */
+export function proposalCoverPreview(input: Readonly<{
+  clientName: string;
+  projectName: string;
+  address: string;
+  dateLabel: string;
+  logoUrl?: string | null;
+  showLogo?: boolean;
+  accentColor?: string;
+  pageLabel?: string;
+}>): Readonly<{
+  title: string;
+  kicker: string;
+  preparedFor: string;
+  address: string;
+  date: string;
+  logoUrl: string | null;
+  showLogo: boolean;
+  accentColor: string;
+  footerContact: string;
+  pageLabel: string;
+}> {
+  const title =
+    input.clientName.trim() || input.projectName.trim() || "Project";
+  return {
+    title,
+    kicker: "SIGN PROPOSAL",
+    preparedFor: title,
+    address: input.address.trim(),
+    date: `Date: ${input.dateLabel}`,
+    logoUrl: input.logoUrl?.trim() || null,
+    showLogo: input.showLogo ?? Boolean(input.logoUrl?.trim()),
+    accentColor:
+      input.accentColor?.trim() || DEFAULT_PROPOSAL_EDITOR_DRAFT.accentColor,
+    footerContact: "Signflow: support@signflow.app",
+    pageLabel: input.pageLabel?.trim() || "Page 1 of 7",
+  };
 }
 
 export function projectOverviewSummary(

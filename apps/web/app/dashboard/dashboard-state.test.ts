@@ -22,10 +22,11 @@ describe("dashboard workspace access", () => {
 it("counts pricing and proposal projects in the same status group as the Projects badge", () => {
   expect(dashboardPipelineCounts([
     { currentMilestone: "details_complete", surveyStatus: "NEEDS_SURVEY" },
+    { currentMilestone: "codes_ready", surveyStatus: "SURVEY_IN_PROGRESS" },
     { currentMilestone: "survey_complete", surveyStatus: "SURVEY_COMPLETE" },
     { currentMilestone: "concept_selected", surveyStatus: "SURVEY_COMPLETE" },
     { currentMilestone: "pricing_frozen", surveyStatus: "SURVEY_COMPLETE" },
     { currentMilestone: "proposal_published", surveyStatus: "SURVEY_COMPLETE" },
     { currentMilestone: "agreement_executed", surveyStatus: "SURVEY_COMPLETE" },
-  ])).toEqual([1, 2, 2, 1]);
+  ])).toEqual([1, 1, 2, 2, 1]);
 });

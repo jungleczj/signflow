@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -192,7 +193,6 @@ export function ProjectList({
                 <option value="SURVEY_COMPLETE">Survey Complete</option>
                 <option value="IN_DESIGN">In Design</option>
                 <option value="PROPOSAL_READY">Proposal Ready</option>
-                <option value="COMPLETED">Completed</option>
                 <option value="DEAL_WON">Deal Won</option>
                 <option value="DEAL_LOST">Deal Lost</option>
               </select>
@@ -409,6 +409,36 @@ function ProjectCard({
         <span>Location</span>
         <p>{project.address || "Location not added"}</p>
       </div>
+      {project.recentMockups?.length ? (
+        <div className="project-card-mockups">
+          <span>Recent Mockups</span>
+          <div className="project-card-mockup-row">
+            {project.recentMockups.slice(0, 3).map((thumbnail) => (
+              <Link
+                key={thumbnail.hash}
+                href={`/projects/${project.id}?stage=mockups`}
+                title="Open recent mockup"
+              >
+                <Image
+                  src={thumbnail.url}
+                  alt=""
+                  width={54}
+                  height={54}
+                  unoptimized
+                />
+              </Link>
+            ))}
+            {(project.recentMockupCount ?? project.recentMockups.length) > 3 ? (
+              <Link
+                className="project-card-mockup-more"
+                href={`/projects/${project.id}?stage=mockups`}
+              >
+                +more
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       <div className="project-card-footer">
         <span className={`project-recency is-${recency.tone}`}>
           <span aria-hidden="true">◷</span> Updated {recency.label}
@@ -534,6 +564,10 @@ function projectListItem(value: Record<string, unknown>): ProjectListItem {
         : undefined,
     hasCurrentMockup:
       value.has_current_mockup === true || value.hasCurrentMockup === true,
+    recentMockups: parseRecentMockups(value, String(value.id)),
+    recentMockupCount: Number(
+      value.recent_mockup_count ?? value.recentMockupCount ?? 0,
+    ),
     address: [value.address_line_1, value.city, value.region, value.postal_code]
       .filter(Boolean)
       .join(", "),
@@ -544,4 +578,25 @@ function projectListItem(value: Record<string, unknown>): ProjectListItem {
     dealOutcome:
       dealOutcome === "WON" || dealOutcome === "LOST" ? dealOutcome : null,
   };
+}
+
+function parseRecentMockups(
+  value: Record<string, unknown>,
+  projectId: string,
+): readonly { hash: string; url: string }[] {
+  const raw = value.recent_mockups ?? value.recentMockups;
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((candidate) => {
+    if (typeof candidate !== "object" || candidate === null) return [];
+    const hash = String(
+      (candidate as Record<string, unknown>).hash ??
+        (candidate as Record<string, unknown>).contentHash ??
+        "",
+    );
+    if (!/^[0-9a-f]{64}$/.test(hash)) return [];
+    return [{
+      hash,
+      url: `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}?variant=thumbnail`,
+    }];
+  }).slice(0, 3);
 }

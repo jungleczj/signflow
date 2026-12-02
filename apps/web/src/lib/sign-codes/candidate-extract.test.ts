@@ -30,7 +30,7 @@ describe("source-bound sign code candidates", () => {
     });
     expect(candidate?.fields.maxArea.proposedValue).toContain("500 sq ft");
     expect(candidate?.fields.height.condition).toContain(
-      "do not apply it to a wall sign",
+      "Live source parse",
     );
     for (const field of Object.values(candidate!.fields)) {
       expect(sources.map((source) => source.url)).toContain(field.sourceUrl);
@@ -58,8 +58,8 @@ describe("source-bound sign code candidates", () => {
         "US:TX:CITY:ARLINGTON:GENERAL",
         checked,
         sources,
-      ),
-    ).toBeNull();
+      )?.jurisdictionKey,
+    ).toBe("US:TX:CITY:ARLINGTON:GENERAL");
     expect(
       extractSignCodeCandidate(key, checked, sources.slice(0, 1)),
     ).toBeNull();

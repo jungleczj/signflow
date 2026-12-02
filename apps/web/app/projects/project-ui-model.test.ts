@@ -41,7 +41,7 @@ describe("Project UI model", () => {
 
   it("normalizes stable Project stage URL state", () => {
     expect(projectStageFromValue("mockups")).toBe("mockups");
-    expect(projectStageFromValue("handoff")).toBe("handoff");
+    expect(projectStageFromValue("handoff")).toBe("details");
     expect(projectStageFromValue("unknown")).toBe("details");
     expect(projectStageHref("p 41", "proposal")).toBe(
       "/projects/p%2041?stage=proposal",
@@ -50,9 +50,9 @@ describe("Project UI model", () => {
       "/projects/p%2041?stage=details#mockups",
     );
   });
-  it("shows four stages before agreement execution and reveals Handoff after it", () => {
+  it("always shows the same four stages, including after agreement execution", () => {
     expect(projectVisibleStages(workspace).map((stage) => stage.label)).toEqual(
-      ["Details", "Survey", "Mockups", "Proposal"],
+      ["Details", "Survey", "Mockups", "Proposal Build"],
     );
     expect(
       projectVisibleStages({
@@ -62,7 +62,7 @@ describe("Project UI model", () => {
           currentMilestone: "agreement_executed",
         },
       }).map((stage) => stage.label),
-    ).toEqual(["Details", "Survey", "Mockups", "Proposal", "Handoff"]);
+    ).toEqual(["Details", "Survey", "Mockups", "Proposal Build"]);
   });
 
   it("keeps Survey available once the Project details artifact exists", () => {

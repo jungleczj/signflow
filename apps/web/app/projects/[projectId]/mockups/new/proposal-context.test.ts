@@ -64,3 +64,17 @@ it("does not read a state abbreviation out of a freeform address", () => {
   });
   expect(proposalSignLocation(context, "8")?.state).toBeNull();
 });
+
+it("carries the project version for workflow actions", () => {
+  expect(
+    proposalProjectContext({ project: { version: 132 }, sites: [], signs: [] })
+      .version,
+  ).toBe(132);
+  expect(
+    proposalProjectContext({ project: { version: "9" }, sites: [], signs: [] })
+      .version,
+  ).toBe(9);
+  expect(
+    proposalProjectContext({ project: {}, sites: [], signs: [] }).version,
+  ).toBeNull();
+});

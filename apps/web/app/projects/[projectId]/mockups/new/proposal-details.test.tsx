@@ -92,6 +92,12 @@ it("only exposes price detail when a supplied integer-cents breakdown is valid",
     React.createElement(ProposalDetails, { ...props, estimate }),
   );
   expect(valid).toContain("$100.00");
+  expect(valid).toContain("Materials: $40.00");
+  expect(valid).toContain("Labor: $10.00");
+  expect(valid).toContain("Install: $25.00");
+  expect(valid).toContain('aria-label="Edit price estimate"');
+  expect(valid).toContain('aria-label="Recalculate price estimate"');
+  expect(valid).toContain("Show range");
   expect(valid).toContain("View details");
   const invalid = renderToStaticMarkup(
     React.createElement(ProposalDetails, {

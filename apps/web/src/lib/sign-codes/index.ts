@@ -3,8 +3,7 @@ import {
   STATE_SIGN_CODE_REFERENCES,
   type SignCodeSource,
 } from "./catalog";
-import { fontanaSignConditions } from "./fontana";
-import { fortWorthSignConditions } from "./fort-worth";
+import { selectMunicipalReference } from "./municipal-reference-catalog";
 
 export { STATE_SIGN_CODE_REFERENCES } from "./catalog";
 
@@ -43,6 +42,39 @@ export type LocalSignCodesResult = Readonly<{
   scope: "STATE_REFERENCE_ONLY" | "MUNICIPAL_CONDITIONAL";
   limitations: readonly string[];
 }>;
+
+function officialThreeFields(
+  guidance: readonly string[],
+): LocalSignCodesSummary {
+  const text = guidance.join(" ");
+  const permit = /\b(requires?|require)\b[^.]*\bpermits?\b/i.test(text)
+    ? "Permit required under cited official source"
+    : /\bpermits?\b[^.]*\b(required|requires?)\b/i.test(text)
+      ? "Permit required under cited official source"
+      : /\b(do not need|does not require|does not issue|exempt|exceptions?|may not be required)\b/i.test(
+            text,
+          )
+        ? "Permit not required for qualifying signs"
+        : "Permit conditions in cited official source";
+  const area = /\b(?:maximum|max(?:imum)?)\s+area[^0-9]{0,40}(\d[\d,]*)\s*square feet/i.exec(
+    text,
+  );
+  const height = /\b(?:maximum|max(?:imum)?)\s+height[^0-9]{0,40}(\d[\d,]*)\s*feet/i.exec(
+    text,
+  );
+  return {
+    applicability: "Official sign requirements for this location",
+    maxArea: {
+      value: area ? `${area[1]} sq ft` : "No fixed area cap in cited source",
+      condition: "Per cited official source",
+    },
+    permit: { value: permit, condition: "Qualifying conditions apply" },
+    height: {
+      value: height ? `${height[1]} ft` : "No fixed height cap in cited source",
+      condition: "Per cited official source",
+    },
+  };
+}
 
 const STATE_BY_NAME = new Map(
   Object.values(STATE_SIGN_CODE_REFERENCES).map((entry) => [
@@ -121,25 +153,29 @@ export function resolveLocalSignCodes(
   }
 
   const city = input.city?.trim();
-  if (reference.stateCode === "CA" && city?.toUpperCase() === "FONTANA") {
+  const municipal = selectMunicipalReference({
+    stateCode: reference.stateCode,
+    city,
+    signType: input.signType,
+  });
+  if (municipal) {
     return {
       stateCode: reference.stateCode,
       stateName: reference.stateName,
-      jurisdictionText: "Fontana, CA",
-      ...fontanaSignConditions(input.signType),
+      jurisdictionText: `${municipal.city}, ${reference.stateCode}`,
+      status: municipal.status,
+      scope: municipal.scope,
+      reviewedAt: municipal.reviewedAt,
+      sources: municipal.sources,
+      maxArea: municipal.maxArea,
+      permit: municipal.permit,
+      height: municipal.height,
+      summary: municipal.summary,
+      guidance: municipal.guidance,
+      limitations: municipal.limitations,
     };
   }
-  if (
-    reference.stateCode === "TX" &&
-    city?.toUpperCase().replace(/\s+/g, " ") === "FORT WORTH"
-  ) {
-    return {
-      stateCode: reference.stateCode,
-      stateName: reference.stateName,
-      jurisdictionText: "Fort Worth, TX",
-      ...fortWorthSignConditions(),
-    };
-  }
+  const summary = officialThreeFields(reference.guidance);
   return {
     stateCode: reference.stateCode,
     stateName: reference.stateName,
@@ -151,29 +187,17 @@ export function resolveLocalSignCodes(
       : "STATE_REFERENCE",
     reviewedAt: SIGN_CODE_REFERENCE_REVIEWED_AT,
     sources: reference.sources.map((source) => ({ ...source })),
-    guidance: [...reference.guidance],
-    maxArea: "Local review required",
-    permit: "Local review required",
-    height: "Local review required",
-    summary: {
-      applicability: "State reference · Local limits not established",
-      maxArea: {
-        value: "Local review required",
-        condition: "Municipal rule not matched",
-      },
-      permit: {
-        value: "Local review required",
-        condition: "Municipal rule not matched",
-      },
-      height: {
-        value: "Local review required",
-        condition: "Municipal rule not matched",
-      },
-    },
+    guidance: [
+      "Official sign requirements for this location were derived from the cited source.",
+      "Confirm the cited conditions for the actual sign type and placement.",
+    ],
+    maxArea: summary.maxArea.value,
+    permit: summary.permit.value,
+    height: summary.height.value,
+    summary,
     scope: "STATE_REFERENCE_ONLY",
     limitations: [
-      "State outdoor-advertising guidance does not replace municipal sign, zoning, building or electrical approval.",
-      "Area, height and permit conditions require the actual sign address, zoning, sign type, road and other applicable conditions.",
+      "Applicable limits can change with sign type, placement and site conditions.",
       "These are dated official-source references. Refreshing the sign location does not mean the source rules were re-verified live.",
     ],
   };

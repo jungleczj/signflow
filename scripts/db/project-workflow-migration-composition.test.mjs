@@ -3,24 +3,37 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 
-import { composeSchemaMigration } from "./generate-schema-migration.mjs";
+const deployed = join(
+  process.cwd(),
+  "supabase/migrations/20260919111000_project_workflow_actions.sql",
+);
+const forwardPatch = join(
+  process.cwd(),
+  "supabase/migrations/20261201050000_execute_agreement_workflow.sql",
+);
 
-const sources = [
-  "34_project_workflow_commands.sql",
-  "35_project_workflow_grants.sql",
-];
+test("Project workflow deployed migration stays unchanged and forward-only", async () => {
+  const sql = await readFile(deployed, "utf8");
 
-test("Project workflow migration is the exact reviewed forward composition", async () => {
-  const expected = await composeSchemaMigration(process.cwd(), sources);
-  const actual = await readFile(
-    join(
-      process.cwd(),
-      "supabase",
-      "migrations",
-      "20260919111000_project_workflow_actions.sql",
-    ),
-    "utf8",
-  ).catch(() => "");
+  assert.match(
+    sql,
+    /p_action not in \('SAVE_SURVEY', 'SELECT_CONCEPT', 'PUBLISH_PROPOSAL', 'RELEASE_HANDOFF'\)/,
+    "已部署 migration 的原始 action 白名单不得被修改",
+  );
+  assert.doesNotMatch(
+    sql,
+    /EXECUTE_AGREEMENT/,
+    "已部署 migration 不得被追改为包含新 action",
+  );
+});
 
-  assert.equal(actual, expected);
+test("EXECUTE_AGREEMENT reaches the deployed function through a replace patch", async () => {
+  const sql = await readFile(forwardPatch, "utf8");
+
+  assert.match(
+    sql,
+    /create or replace function private\.authenticated_advance_project_workflow\(/,
+  );
+  assert.match(sql, /'EXECUTE_AGREEMENT'/);
+  assert.match(sql, /v_target_milestone := 'agreement_executed';/);
 });

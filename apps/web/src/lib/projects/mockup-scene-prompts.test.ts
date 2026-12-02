@@ -41,7 +41,7 @@ describe("shared photo scene prompts", () => {
       "utf8",
     );
     expect(classifier).toContain("text: PHOTO_SCENE_CLASSIFICATION_PROMPT");
-    expect(worker).toContain("prompt: NIGHT_TO_DAY_SCENE_PROMPT");
+    expect(worker).toContain("NIGHT_TO_DAY_SCENE_PROMPT");
     for (const prompt of [
       PHOTO_SCENE_CLASSIFICATION_PROMPT,
       NIGHT_TO_DAY_SCENE_PROMPT,

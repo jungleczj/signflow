@@ -265,13 +265,10 @@ export function OpportunityWorkspace({
       accountIdentity={accountIdentity}
       signInNext="/opportunities"
     >
-      <main className="opportunity-page" data-testid="opportunity-workspace">
-          <header className="page-header">
+      <main className="opportunity-page product-page" data-testid="opportunity-workspace">
+          <header className="product-heading">
             <div>
-              <div className="eyebrow-row">
-                <span className="eyebrow-dot" />
-                Opportunity intelligence
-              </div>
+              <span className="product-kicker">Opportunity intelligence</span>
               <h1>Opportunities</h1>
               <p>Review nearby business signals before the window closes.</p>
             </div>

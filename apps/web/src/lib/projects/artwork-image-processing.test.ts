@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   cropArtworkRgba,
+  extractChromaticLogoForeground,
   removeEdgeConnectedBackground,
   removeSampledBackground,
   type ArtworkRgbaImage,
@@ -149,5 +150,51 @@ describe("artwork image processing", () => {
 
     expect(pixel(result.image, 50, 50)).toEqual([255, 0, 0, 255]);
     expect(pixel(result.image, 0, 0)[3]).toBe(0);
+  });
+});
+
+describe("extractChromaticLogoForeground", () => {
+  it("isolates a saturated foreground hue from a textured background", () => {
+    const width = 40;
+    const height = 20;
+    const data = new Uint8ClampedArray(width * height * 4);
+    const setPixel = (x: number, y: number, r: number, g: number, b: number) => {
+      const offset = (y * width + x) * 4;
+      data[offset] = r;
+      data[offset + 1] = g;
+      data[offset + 2] = b;
+      data[offset + 3] = 255;
+    };
+    // Varied textured background (several low-saturation browns/grays).
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const shade = 70 + ((x + y) % 5) * 6;
+        setPixel(x, y, shade, shade - 8, shade - 16);
+      }
+    }
+    // A pink horizontal stroke (hue ~330) as the logo foreground.
+    for (let x = 8; x < 32; x += 1) {
+      for (let y = 8; y < 12; y += 1) setPixel(x, y, 230, 40, 160);
+    }
+    const result = extractChromaticLogoForeground({ width, height, data });
+    expect(result.removedPixelCount).toBeGreaterThan(0);
+    const strokeOffset = (10 * width + 20) * 4;
+    expect(result.image.data[strokeOffset + 3]).toBeGreaterThan(0);
+    const bgOffset = (2 * width + 2) * 4;
+    expect(result.image.data[bgOffset + 3]).toBe(0);
+  });
+
+  it("returns no removal when there is no saturated foreground", () => {
+    const width = 10;
+    const height = 10;
+    const data = new Uint8ClampedArray(width * height * 4).fill(255);
+    for (let i = 0; i < width * height; i += 1) {
+      data[i * 4] = 120;
+      data[i * 4 + 1] = 120;
+      data[i * 4 + 2] = 120;
+    }
+    expect(
+      extractChromaticLogoForeground({ width, height, data }).removedPixelCount,
+    ).toBe(0);
   });
 });

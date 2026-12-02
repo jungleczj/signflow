@@ -144,8 +144,10 @@ test("View Project opens the complete Project overview and its real stage action
   });
 
   await page.getByRole("button", { name: "Build Proposal" }).click();
-  await expect(page).toHaveURL(/stage=proposal/);
-  await expect(page.getByRole("heading", { name: "Proposal" })).toBeVisible();
+  await expect(page).toHaveURL(/\/projects\/41\/proposal$/);
+  await expect(
+    page.getByRole("heading", { name: "Proposal Editor" }),
+  ).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
 

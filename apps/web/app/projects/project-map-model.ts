@@ -14,7 +14,7 @@ export function retainActiveProjectMapId(
 ): string {
   return maps.some((map) => map.id === currentId)
     ? currentId
-    : maps[0]?.id ?? "satellite";
+    : (maps[0]?.id ?? "satellite");
 }
 
 export function projectLocationQuery(location: ProjectMapLocation): string {
@@ -38,10 +38,21 @@ export function buildProjectGoogleMapsEmbedUrl(
   apiKey: string | undefined,
   location: ProjectMapLocation,
 ): string {
-  const query = projectLocationQuery(location);
+  return buildGoogleMapsSatelliteEmbedUrl(
+    apiKey,
+    projectLocationQuery(location),
+  );
+}
+
+export function buildGoogleMapsSatelliteEmbedUrl(
+  apiKey: string | undefined,
+  query: string,
+): string {
+  const trimmedQuery = query.trim();
+  if (!trimmedQuery) throw new Error("PROJECT_MAP_QUERY_REQUIRED");
   if (!apiKey) {
     const fallbackUrl = new URL("https://www.google.com/maps");
-    fallbackUrl.searchParams.set("q", query);
+    fallbackUrl.searchParams.set("q", trimmedQuery);
     fallbackUrl.searchParams.set("z", "18");
     fallbackUrl.searchParams.set("t", "k");
     fallbackUrl.searchParams.set("output", "embed");
@@ -49,7 +60,7 @@ export function buildProjectGoogleMapsEmbedUrl(
   }
   const url = new URL("https://www.google.com/maps/embed/v1/place");
   url.searchParams.set("key", apiKey);
-  url.searchParams.set("q", query);
+  url.searchParams.set("q", trimmedQuery);
   url.searchParams.set("zoom", "18");
   url.searchParams.set("maptype", "satellite");
   return url.toString();

@@ -1628,6 +1628,16 @@ test("Task 41 keeps all photo action labels on one row at supported viewports", 
         `${width}px ${measurements[index].text} has a visible keyboard focus`,
       ).toBe(true);
       await page.keyboard.press("Enter");
+      if (measurements[index].text === "Build Proposal") {
+        await expect(page).toHaveURL(
+          new RegExp(
+            `/projects/${projectId}/proposal\\?signId=${signId}&photoId=${photoAId}$`,
+          ),
+        );
+        await page.goBack();
+        await expect(actionBar).toBeVisible();
+        await actionBar.getByRole("button", { name: "Build Proposal" }).focus();
+      }
     }
     expect(writes).toEqual([]);
     expect(fixture.writes).toEqual([]);

@@ -23,7 +23,22 @@ type AddressLookupState =
   | "AUTH_REQUIRED"
   | "WORKSPACE_REQUIRED"
   | "CONFIGURATION"
-  | "QUOTA";
+  | "QUOTA"
+  | "RATE_LIMITED";
+
+export const ADDRESS_LOOKUP_STATE_MESSAGES: Readonly<Record<AddressLookupState, string>> = {
+  IDLE: "",
+  LOADING: "Searching addresses…",
+  READY: "No matching US addresses. Continue typing the complete address.",
+  RESOLVING: "Loading address…",
+  ERROR: "That address could not be confirmed. Continue typing or choose another result.",
+  UNAVAILABLE: "Address suggestions are unavailable. You can still enter the complete address manually.",
+  AUTH_REQUIRED: "Sign in to search Google addresses. You can still enter the complete address manually.",
+  WORKSPACE_REQUIRED: "Join an organization workspace to search addresses.",
+  CONFIGURATION: "Google Places API (New) is not enabled or allowed for this key. Enable it in Google Cloud, then retry.",
+  QUOTA: "The Google Places quota is currently exhausted. Enter the complete address manually or retry later.",
+  RATE_LIMITED: "Too many address searches. Please wait a moment and try again. You can still enter the complete address manually.",
+};
 
 export function ProjectAddressAutocomplete({
   id,
@@ -178,15 +193,9 @@ export function ProjectAddressAutocomplete({
       />
       {open ? (
         <span className="project-address-menu" id={listboxId} role="listbox" aria-label="Project address suggestions">
-          {state === "LOADING" ? <span className="project-address-state" role="status">Searching addresses…</span> : null}
-          {state === "RESOLVING" ? <span className="project-address-state" role="status">Loading address…</span> : null}
-          {state === "READY" && suggestions.length === 0 ? <span className="project-address-state" role="status">No matching US addresses. Continue typing the complete address.</span> : null}
-          {state === "ERROR" ? <span className="project-address-state" role="status">That address could not be confirmed. Continue typing or choose another result.</span> : null}
-          {state === "UNAVAILABLE" ? <span className="project-address-state" role="status">Address suggestions are unavailable. You can still enter the complete address manually.</span> : null}
-          {state === "AUTH_REQUIRED" ? <span className="project-address-state" role="status">Sign in to search Google addresses. You can still enter the complete address manually.</span> : null}
-          {state === "WORKSPACE_REQUIRED" ? <span className="project-address-state" role="status">Join an organization workspace to search addresses.</span> : null}
-          {state === "CONFIGURATION" ? <span className="project-address-state" role="status">Google Places API (New) is not enabled or allowed for this key. Enable it in Google Cloud, then retry.</span> : null}
-          {state === "QUOTA" ? <span className="project-address-state" role="status">The Google Places quota is currently exhausted. Enter the complete address manually or retry later.</span> : null}
+          {state !== "IDLE" && (state !== "READY" || suggestions.length === 0) ? (
+            <span className="project-address-state" role="status">{ADDRESS_LOOKUP_STATE_MESSAGES[state]}</span>
+          ) : null}
           {suggestions.map((suggestion, index) => (
             <button
               id={`${listboxId}-${index}`}
@@ -209,8 +218,9 @@ export function ProjectAddressAutocomplete({
   );
 }
 
-function addressLookupFailureState(error: unknown): AddressLookupState {
+export function addressLookupFailureState(error: unknown): AddressLookupState {
   if (!(error instanceof ProjectAddressClientError)) return "ERROR";
+  if (error.status === 429 || error.code === "ADDRESS_REQUEST_RATE_LIMITED") return "RATE_LIMITED";
   if (error.status === 401) return "AUTH_REQUIRED";
   if (error.status === 403) return "WORKSPACE_REQUIRED";
   if (error.code === "ADDRESS_AUTOCOMPLETE_PROVIDER_NOT_CONFIGURED") return "CONFIGURATION";

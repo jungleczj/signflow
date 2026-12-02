@@ -277,7 +277,7 @@ export function ProposalFrontView(
         </p>
       ) : (
         <svg
-          viewBox="0 0 480 290"
+          viewBox="35 20 410 255"
           role="img"
           aria-label={`Front view of ${props.signName}`}
         >
@@ -424,7 +424,7 @@ export function ProposalSectionView(props: ProposalDetailsProps) {
   return (
     <div className={styles.diagram}>
       <svg
-        viewBox="0 0 480 290"
+        viewBox="45 18 425 262"
         role="img"
         aria-label={`Construction section for ${props.signName}, not to scale`}
       >
@@ -457,10 +457,10 @@ export function ProposalSectionView(props: ProposalDetailsProps) {
           />
         ) : null}
         <g className={styles.sectionDimensions} data-dimension-lines="section">
-          <path d="M143 65h92M143 65l6-3m-6 3 6 3M235 65l-6-3m6 3-6 3M80 93v115M80 93l-3 6m3-6 3 6M80 208l-3-6m3 6 3-6M143 235h92M143 235l6-3m-6 3 6 3M235 235l-6-3m6 3-6 3" />
+          <path d="M131 65h106M131 65l6-3m-6 3 6 3M237 65l-6-3m6 3-6 3M80 93v115M80 93l-3 6m3-6 3 6M80 208l-3-6m3 6 3-6M131 235h106M131 235l6-3m-6 3 6 3M237 235l-6-3m6 3-6 3" />
         </g>
         <g className={styles.sectionDimensionLabels}>
-          <text x="190" y="55" textAnchor="middle">
+          <text x="184" y="55" textAnchor="middle">
             {`DEPTH: ${depth}`}
           </text>
           <text
@@ -471,7 +471,7 @@ export function ProposalSectionView(props: ProposalDetailsProps) {
           >
             {`HEIGHT: ${props.heightInches && Number.isFinite(props.heightInches) && props.heightInches > 0 ? formatProposalDimension(props.heightInches) : "Not specified"}`}
           </text>
-          <text x="188" y="253" textAnchor="middle">
+          <text x="184" y="253" textAnchor="middle">
             {`SECTION DEPTH: ${depth}`}
           </text>
         </g>

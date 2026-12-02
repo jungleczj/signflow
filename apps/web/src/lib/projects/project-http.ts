@@ -1177,6 +1177,7 @@ function workflowAction(value: unknown): ProjectWorkflowAction | null {
   return value === "SAVE_SURVEY" ||
     value === "SELECT_CONCEPT" ||
     value === "PUBLISH_PROPOSAL" ||
+    value === "EXECUTE_AGREEMENT" ||
     value === "RELEASE_HANDOFF"
     ? value
     : null;
@@ -1205,6 +1206,12 @@ function workflowPayload(
     return priceCents && payload.published === true
       ? { priceCents, published: true }
       : null;
+  }
+  if (action === "EXECUTE_AGREEMENT") {
+    if (!hasOnlyKeys(payload, ["ceremonyId", "contentHash"])) return null;
+    const ceremonyId = text(payload.ceremonyId);
+    const contentHash = text(payload.contentHash);
+    return ceremonyId && contentHash ? { ceremonyId, contentHash } : null;
   }
   return Object.keys(payload).length === 0 ? {} : null;
 }

@@ -1,3 +1,8 @@
+export type ProjectMockupThumbnail = Readonly<{
+  hash: string;
+  url: string;
+}>;
+
 export type ProjectListItem = Readonly<{
   id: string;
   clientName: string;
@@ -5,6 +10,8 @@ export type ProjectListItem = Readonly<{
   currentMilestone: string;
   surveyStatus?: "NEEDS_SURVEY" | "SURVEY_IN_PROGRESS" | "SURVEY_COMPLETE";
   hasCurrentMockup?: boolean;
+  recentMockups?: readonly ProjectMockupThumbnail[];
+  recentMockupCount?: number;
   address: string;
   signCount: number;
   mapCount: number;
@@ -162,7 +169,6 @@ export function projectFilterStatus(item: ProjectStatusInput): string {
     "In Design": "IN_DESIGN",
     "Proposal Ready": "PROPOSAL_READY",
     "Deal Won": "DEAL_WON",
-    Completed: "COMPLETED",
     "Deal Lost": "DEAL_LOST",
   };
   return codes[label] ?? "NEEDS_SURVEY";
@@ -182,10 +188,13 @@ export function projectStatusPresentation(
   if (dealOutcome === "LOST") {
     return { label: "Deal Lost", tone: "lost" };
   }
-  if (milestone === "handoff_released") {
-    return { label: "Completed", tone: "handoff" };
-  }
-  if (dealOutcome === "WON" || milestone === "agreement_executed") {
+  // Agreement execution is the terminal milestone. Legacy projects that were
+  // released to handoff before this stage was removed still map to Deal Won.
+  if (
+    dealOutcome === "WON" ||
+    milestone === "agreement_executed" ||
+    milestone === "handoff_released"
+  ) {
     return { label: "Deal Won", tone: "accepted" };
   }
   if (

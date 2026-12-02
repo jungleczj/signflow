@@ -15,15 +15,86 @@ export type SignCodeCandidate = Readonly<{
   fields: Readonly<{ maxArea: Field; permit: Field; height: Field }>;
 }>;
 
-function excerpt(text: string, needle: RegExp): string | null {
-  const match = needle.exec(text);
+const NUMBER_WORDS: Readonly<Record<string, string>> = {
+  one: "1",
+  two: "2",
+  three: "3",
+  four: "4",
+  five: "5",
+  six: "6",
+  seven: "7",
+  eight: "8",
+  nine: "9",
+  ten: "10",
+  eleven: "11",
+  twelve: "12",
+  fifteen: "15",
+  twenty: "20",
+  twentyfive: "25",
+  thirty: "30",
+  fifty: "50",
+  hundred: "100",
+  twohundred: "200",
+};
+
+const NUMBER =
+  "(?:\\d[\\d,]*(?:\\.\\d+)?|" + Object.keys(NUMBER_WORDS).join("|") + ")";
+
+const AREA_PATTERN = new RegExp(
+  `(?:maximum|max(?:imum)?|no more than|not exceed|cap(?:ped)? at|limited to)[^.]{0,180}?(${NUMBER})\\s*(?:square feet|sq\\.?\\s*ft)`,
+  "i",
+);
+const HEIGHT_PATTERN = new RegExp(
+  `(?:maximum|max(?:imum)?|no more than|not exceed|limited to|extend(?:s)?)[^.]{0,180}?(${NUMBER})\\s*(?:feet|ft)\\b`,
+  "i",
+);
+const PERMIT_REQUIRED_PATTERN =
+  /(?:sign\s+permits?|permits?)[^.]{0,100}?\b(?:required|must be obtained)\b/i;
+const PERMIT_EXEMPT_PATTERN =
+  /(?:no|not)\s+(?:sign\s+)?permit\s+required|exempt(?:ed)?\s+from\s+(?:a\s+)?(?:sign\s+)?permit/i;
+
+const CONDITION =
+  "Live source parse; confirm jurisdiction, zoning, sign classification and current code before use.";
+
+function normalizeNumber(value: string): string {
+  const lower = value.toLowerCase().replace(/[\s,]/g, "");
+  return NUMBER_WORDS[lower] ?? lower;
+}
+
+function excerpt(text: string, pattern: RegExp): string | null {
+  const match = pattern.exec(text);
   if (!match || match.index === undefined) return null;
   const start = Math.max(0, match.index - 110);
   const end = Math.min(text.length, match.index + match[0].length + 250);
-  return text.slice(start, end).trim().slice(0, 900);
+  return text.slice(start, end).replace(/\s+/g, " ").trim().slice(0, 900);
 }
 
-/** Narrow, source-bound extraction. A candidate is never a published rule. */
+type Extracted = Readonly<{
+  proposedValue: string;
+  excerpt: string;
+  sourceUrl: string;
+}>;
+
+function firstMatch(
+  sources: readonly SourceText[],
+  pattern: RegExp,
+  value: (match: RegExpExecArray) => string,
+): Extracted | null {
+  for (const source of sources) {
+    const match = pattern.exec(source.text);
+    if (!match || match.index === undefined) continue;
+    const localExcerpt = excerpt(source.text, pattern);
+    if (!localExcerpt || localExcerpt.length < 20) continue;
+    return {
+      proposedValue: value(match),
+      excerpt: localExcerpt,
+      sourceUrl: source.url,
+    };
+  }
+  return null;
+}
+
+/** Source-bound extraction for any city. A candidate is never a published rule. */
 export function extractSignCodeCandidate(
   key: string,
   check: Pick<
@@ -33,67 +104,48 @@ export function extractSignCodeCandidate(
   sources: readonly SourceText[],
 ): SignCodeCandidate | null {
   if (
-    key !== "US:TX:CITY:FORT_WORTH:GENERAL" ||
     check.outcome !== "PENDING_REVIEW" ||
     !check.allSourcesFetched ||
-    !check.sourceSha256
+    !check.sourceSha256 ||
+    !sources.length
   )
     return null;
-  const permit = sources.find(
-    (source) =>
-      source.url ===
-      "https://www.fortworthtexas.gov/departments/development-services/permits/sign",
+
+  const area = firstMatch(sources, AREA_PATTERN, (match) =>
+    `${normalizeNumber(match[1]!)} sq ft`,
   );
-  const code = sources.find(
-    (source) =>
-      source.url ===
-      "https://codelibrary.amlegal.com/codes/ftworth/latest/ftworth_tx/0-0-0-38831",
+  const height = firstMatch(sources, HEIGHT_PATTERN, (match) =>
+    `${normalizeNumber(match[1]!)} ft`,
   );
-  if (!permit || !code) return null;
-  const permitExcerpt = excerpt(permit.text, /sign permits?/i);
-  const areaExcerpt = excerpt(
-    code.text,
-    /(?:10\s*(?:%|percent)).{0,300}?(?:500\s*(?:square\s*feet|sq\.?\s*ft))/i,
-  );
-  const heightExcerpt = excerpt(
-    code.text,
-    /(?:roof\s+signs?|signs?\s+may\s+be\s+installed\s+upon\s+the\s+roof).{0,500}?(?:4|four)\s*(?:feet|ft)/i,
-  );
-  if (
-    !permitExcerpt ||
-    permitExcerpt.length < 20 ||
-    !areaExcerpt ||
-    areaExcerpt.length < 20 ||
-    !heightExcerpt ||
-    heightExcerpt.length < 20
-  )
-    return null;
+  const permit =
+    firstMatch(sources, PERMIT_REQUIRED_PATTERN, () => "Permit required") ??
+    firstMatch(sources, PERMIT_EXEMPT_PATTERN, () =>
+      "Permit not required for qualifying signs",
+    );
+  if (!area || !height || !permit) return null;
+
   return {
     status: "UNREVIEWED",
     jurisdictionKey: key,
     sourceSha256: check.sourceSha256,
     fields: {
       maxArea: {
-        proposedValue: "10% of facade; cap 500 sq ft per facade",
-        condition:
-          "Only attached on-premise signs under the cited Fort Worth section; verify zoning and exceptions, including the tall-building alternative.",
-        excerpt: areaExcerpt,
-        sourceUrl: code.url,
+        proposedValue: area.proposedValue,
+        condition: CONDITION,
+        excerpt: area.excerpt,
+        sourceUrl: area.sourceUrl,
       },
       permit: {
-        proposedValue: "City sign permit; fees vary by sign",
-        condition:
-          "Check the current city fee schedule and the sign's area, height and electrical details before quoting a fee.",
-        excerpt: permitExcerpt,
-        sourceUrl: permit.url,
+        proposedValue: permit.proposedValue,
+        condition: CONDITION,
+        excerpt: permit.excerpt,
+        sourceUrl: permit.sourceUrl,
       },
       height: {
-        proposedValue:
-          "Roof sign: up to 4 ft above roof; wall sign height varies",
-        condition:
-          "Roof-sign condition only; do not apply it to a wall sign. Check frontage, projection and zoning separately.",
-        excerpt: heightExcerpt,
-        sourceUrl: code.url,
+        proposedValue: height.proposedValue,
+        condition: CONDITION,
+        excerpt: height.excerpt,
+        sourceUrl: height.sourceUrl,
       },
     },
   };

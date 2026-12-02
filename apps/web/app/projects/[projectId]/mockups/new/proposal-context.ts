@@ -9,6 +9,7 @@ export type ProposalProjectContext = Readonly<{
   sites: readonly ProposalSite[];
   signIds: readonly string[];
   proposalExists: boolean;
+  version: number | null;
 }>;
 const object = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value)
@@ -24,6 +25,16 @@ const id = (value: unknown) =>
 
 export function proposalProjectContext(value: unknown): ProposalProjectContext {
   const root = object(value);
+  const project = object(root.project);
+  const rawVersion = project.version ?? root.version;
+  const version =
+    typeof rawVersion === "number" &&
+    Number.isInteger(rawVersion) &&
+    rawVersion > 0
+      ? rawVersion
+      : typeof rawVersion === "string" && /^[1-9]\d*$/.test(rawVersion)
+        ? Number.parseInt(rawVersion, 10)
+        : null;
   const sites = (Array.isArray(root.sites) ? root.sites : []).flatMap((raw) => {
     const site = object(raw),
       siteId = id(site.id);
@@ -48,7 +59,7 @@ export function proposalProjectContext(value: unknown): ProposalProjectContext {
   const proposalExists = (
     Array.isArray(root.stageEvents) ? root.stageEvents : []
   ).some((event) => object(event).milestone === "proposal_published");
-  return { sites, signIds, proposalExists };
+  return { sites, signIds, proposalExists, version };
 }
 
 export function proposalSignLocation(

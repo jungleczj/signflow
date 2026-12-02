@@ -1,0 +1,1019 @@
+{
+  "scanned": 637,
+  "rows": [
+    {
+      "jurisdictionKey": "US:OH:CITY:MENDON:GENERAL",
+      "gnis": "2399312",
+      "city": "Mendon",
+      "state": "OH",
+      "sourceUrls": [
+        "https://www.villageofmendon.com/files/zoning/zoning_code%20original.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "~ Zoning Code",
+            "url": "https://www.villageofmendon.com/files/zoning/zoning_code%20original.pdf"
+          }
+        ],
+        "maxArea": "20 sq ft \u2014 a nonconforming use shall be permitted on the same premises of such use, provided the area of such sign does not exceed 20 square feet.",
+        "height": "40 ft \u2014 (H) Free-standing signs shall not be over 40 feet in height, shall have its base located off the street right-of-way line, shall be at least 14 feet above the s",
+        "permit": "Permit required \u2014 (A) A separate permit shall be required for the erection of signs regulated in this chapter, except that no permit shall be required for marquee sign",
+        "summary": {
+          "applicability": "Mendon, OH official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "20 sq ft",
+            "condition": "a nonconforming use shall be permitted on the same premises of such use, provided the area of such sign does not exceed 20 square feet."
+          },
+          "height": {
+            "value": "40 ft",
+            "condition": "(H) Free-standing signs shall not be over 40 feet in height, shall have its base located off the street right-of-way line, shall be at least 14 feet above the sidewalk;"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "(A) A separate permit shall be required for the erection of signs regulated in this chapter, except that no permit shall be required for marquee sign"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Mendon, OH"
+      },
+      "payloadSha256": "d164a368bad210326d855838d54742f33ea83f87ef5090a50f23341a6d644cd7",
+      "sourceSha256": "53261978d6afdde0a0b6fb63f597bc142f727fb9bb3d5c148d98fbf867a6f424",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:OK:CITY:WARNER:GENERAL",
+      "gnis": "2413450",
+      "city": "Warner",
+      "state": "OK",
+      "sourceUrls": [
+        "https://warnernh.gov/tow/downloads/ordinances/BuildingCodeOrdinance.pdf",
+        "https://warnernh.gov/tow/downloads/FD-Bylaws.pdf",
+        "https://warnernh.gov/tow/downloads/hac/hac-charter.pdf",
+        "https://warnernh.gov/tow/downloads/zoning/Zoning_Ordinance.pdf",
+        "https://warnernh.gov/tow/downloads/DrivewayRegulations.pdf",
+        "https://warnernh.gov/tow/downloads/Subdivision_Regulations.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://warnernh.gov/tow/downloads/ordinances/BuildingCodeOrdinance.pdf"
+          },
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://warnernh.gov/tow/downloads/FD-Bylaws.pdf"
+          },
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://warnernh.gov/tow/downloads/hac/hac-charter.pdf"
+          },
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://warnernh.gov/tow/downloads/zoning/Zoning_Ordinance.pdf"
+          }
+        ],
+        "maxArea": "64% of facade \u2014 The maximum total sign area per primary business building shall be not more than 5% of a building\u2019s total front side wall area up to 64 square feet per primary ",
+        "height": "15 ft \u2014 ly in B-1, C1 & Int districts additional sign when lot is for sale, lease or rent 1 at16 SF 1 at 16 SF top at 15 feet high when a business is open 1 at 5 SF* wh",
+        "permit": "Permit required \u2014 Sign Permit Process: a.",
+        "summary": {
+          "applicability": "Warner, OK official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "64% of facade",
+            "condition": "The maximum total sign area per primary business building shall be not more than 5% of a building\u2019s total front side wall area up to 64 square feet per primary building."
+          },
+          "height": {
+            "value": "15 ft",
+            "condition": "ly in B-1, C1 & Int districts additional sign when lot is for sale, lease or rent 1 at16 SF 1 at 16 SF top at 15 feet high when a business is open 1 at 5 SF* while for sale, lease or rent additional sign(s) when there is a construct"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Sign Permit Process: a."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Warner, OK"
+      },
+      "payloadSha256": "a1dd4d85b5f63ca70a7b7bbd2ea88acf9d0fe0cfd3248a2c7d53487d36f7ca57",
+      "sourceSha256": "6aad9474826d0da3b7c60448c79471308024df42907029b0aabb7dba7bbb2bca",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MD:CITY:PORTDEPOSIT:GENERAL",
+      "gnis": "2391367",
+      "city": "Port Deposit",
+      "state": "MD",
+      "sourceUrls": [
+        "https://www.portdeposit.org/ordinances",
+        "https://www.portdeposit.org/_files/ugd/94e3df_060154c3d0264171aad225d951e0f363.pdf",
+        "https://www.portdeposit.org/_files/ugd/94e3df_077b4750948f4dd9a929a37e9b9b2649.pdf",
+        "https://www.portdeposit.org/_files/ugd/94e3df_8008610a817640e197d598f2b7a2db0f.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://www.portdeposit.org/ordinances"
+          },
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://www.portdeposit.org/_files/ugd/94e3df_060154c3d0264171aad225d951e0f363.pdf"
+          },
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://www.portdeposit.org/_files/ugd/94e3df_077b4750948f4dd9a929a37e9b9b2649.pdf"
+          },
+          {
+            "title": "Zoning Ordinance",
+            "url": "https://www.portdeposit.org/_files/ugd/94e3df_8008610a817640e197d598f2b7a2db0f.pdf"
+          }
+        ],
+        "maxArea": "100 sq ft \u2014 The allowable total sign area of this sign shall not exceed a maximum size of 100 square feet.",
+        "height": "40 ft \u2014 No person shall erect any ground sign the total height of which is greater than 40 feet above the level of the street upon which the sign faces, or above the ad",
+        "permit": "Permit required \u2014 Sign Permit Required ....................................................................................................",
+        "summary": {
+          "applicability": "Port Deposit, MD official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "100 sq ft",
+            "condition": "The allowable total sign area of this sign shall not exceed a maximum size of 100 square feet."
+          },
+          "height": {
+            "value": "40 ft",
+            "condition": "No person shall erect any ground sign the total height of which is greater than 40 feet above the level of the street upon which the sign faces, or above the adjoining ground level if such ground l"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Sign Permit Required ...................................................................................................."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Port Deposit, MD"
+      },
+      "payloadSha256": "4670a8a2f55f9a6edf2ccb12060c1c473285dd8386fd03a35cd38f78f4d14a65",
+      "sourceSha256": "eb6cd5243e8bcacd3ce624945f16c047d40f7d7906f6ecc067729e4901475688",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:GA:CITY:PENDERGRASS:GENERAL",
+      "gnis": "2407095",
+      "city": "Pendergrass",
+      "state": "GA",
+      "sourceUrls": [
+        "https://cityofpendergrass.net/wp-content/uploads/2026/01/Pendergrass-LUMC-Adopted-12-30-25.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "2025 Land Use Management Code",
+            "url": "https://cityofpendergrass.net/wp-content/uploads/2026/01/Pendergrass-LUMC-Adopted-12-30-25.pdf"
+          }
+        ],
+        "maxArea": "16 sq ft \u2014 A sign permit shall be required for the following: (a) Any sign greater than 16 square feet in area; and (b) Any monument sign, regardless of area; and (c) Any ",
+        "height": "8 ft \u2014 The maximum height of a temporary sign shall be 8 feet.",
+        "permit": "Permit required \u2014 Sign permit required.",
+        "summary": {
+          "applicability": "Pendergrass, GA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "16 sq ft",
+            "condition": "A sign permit shall be required for the following: (a) Any sign greater than 16 square feet in area; and (b) Any monument sign, regardless of area; and (c) Any sign requiring an electrical connection."
+          },
+          "height": {
+            "value": "8 ft",
+            "condition": "The maximum height of a temporary sign shall be 8 feet."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Sign permit required."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Pendergrass, GA"
+      },
+      "payloadSha256": "734f10e8e46f92159211fa0b46d2a82bc85241b01ba4f97b6381b6d33fbe3a07",
+      "sourceSha256": "4f9a321dd77dd75a1d9f62452ada900e2590a6c1515cf053dc4055d47e98a309",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MI:CITY:BEAVERTON:GENERAL",
+      "gnis": "1625903",
+      "city": "Beaverton",
+      "state": "MI",
+      "sourceUrls": [
+        "https://beavertonmi.org/planning-zoning-ordinances/",
+        "https://beavertonmi.org/wp-content/uploads/2023/11/City-Ordinances-LinkstoPages-10242022.pdf",
+        "https://beavertonmi.org/wp-content/uploads/2023/11/Planning_Commission.pdf",
+        "https://beavertonmi.org/wp-content/uploads/2023/11/Hands_Free_Ordinance.pdf",
+        "https://beavertonmi.org/wp-content/uploads/2026/02/Parks-Ordinances.pdf",
+        "https://beavertonmi.org/wp-content/uploads/2023/12/Original-Zoning-Ordinance-Adopted-Oct-2022-003q.pdf",
+        "https://beavertonmi.org/wp-content/uploads/2023/11/Land_Division_Ordinance.pdf",
+        "https://beavertonmi.org/wp-content/uploads/2026/02/Ordinance-2021-1-Fair-Housing-Ordinance.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://beavertonmi.org/wp-content/uploads/2023/11/City-Ordinances-LinkstoPages-10242022.pdf",
+            "url": "https://beavertonmi.org/planning-zoning-ordinances/"
+          },
+          {
+            "title": "https://beavertonmi.org/wp-content/uploads/2023/11/City-Ordinances-LinkstoPages-10242022.pdf",
+            "url": "https://beavertonmi.org/wp-content/uploads/2023/11/City-Ordinances-LinkstoPages-10242022.pdf"
+          },
+          {
+            "title": "https://beavertonmi.org/wp-content/uploads/2023/11/City-Ordinances-LinkstoPages-10242022.pdf",
+            "url": "https://beavertonmi.org/wp-content/uploads/2023/11/Planning_Commission.pdf"
+          },
+          {
+            "title": "https://beavertonmi.org/wp-content/uploads/2023/11/City-Ordinances-LinkstoPages-10242022.pdf",
+            "url": "https://beavertonmi.org/wp-content/uploads/2023/11/Hands_Free_Ordinance.pdf"
+          }
+        ],
+        "maxArea": "16 sq ft \u2014 , no single \u2022 Max area of all temp \u2022 Max area of all temp signs 16 sq. ft. sign greater than 32 sq.",
+        "height": "6 ft \u2014 A ground sign shall not exceed 6 feet in height.",
+        "permit": "Permit required \u2014 (a) A zoning permit shall be required for the erection and construction of all permanent signs except those exempted by Section 5.105.6:.",
+        "summary": {
+          "applicability": "Beaverton, MI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "16 sq ft",
+            "condition": ", no single \u2022 Max area of all temp \u2022 Max area of all temp signs 16 sq. ft. sign greater than 32 sq."
+          },
+          "height": {
+            "value": "6 ft",
+            "condition": "A ground sign shall not exceed 6 feet in height."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "(a) A zoning permit shall be required for the erection and construction of all permanent signs except those exempted by Section 5.105.6:."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Beaverton, MI"
+      },
+      "payloadSha256": "f3816b488376fd61aee9f1c0e01bd300b5293f8b10961f37a3b2260a84f28daa",
+      "sourceSha256": "4ef3de681d3b593c4d0fd325c35d8afb266e618350332f1ff5d872c80bcbfed4",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:PA:CITY:SAEGERTOWN:GENERAL",
+      "gnis": "1215139",
+      "city": "Saegertown",
+      "state": "PA",
+      "sourceUrls": [
+        "https://saegertownpa.com/borough-government/ordinances/",
+        "https://saegertownpa.com/wp-content/uploads/2019/07/Ch.1-Part-A-Repeal-all-pre-1893-ord..pdf",
+        "https://saegertownpa.com/wp-content/uploads/2019/07/Ch.5-Part-D-Curfew.pdf",
+        "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.10-Part-D-Skill-Games.pdf",
+        "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.18-Part-A-Zoning.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.18-Part-A-Zoning.pdf",
+            "url": "https://saegertownpa.com/borough-government/ordinances/"
+          },
+          {
+            "title": "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.18-Part-A-Zoning.pdf",
+            "url": "https://saegertownpa.com/wp-content/uploads/2019/07/Ch.1-Part-A-Repeal-all-pre-1893-ord..pdf"
+          },
+          {
+            "title": "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.18-Part-A-Zoning.pdf",
+            "url": "https://saegertownpa.com/wp-content/uploads/2019/07/Ch.5-Part-D-Curfew.pdf"
+          },
+          {
+            "title": "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.18-Part-A-Zoning.pdf",
+            "url": "https://saegertownpa.com/wp-content/uploads/2025/12/Codified-Ch.10-Part-D-Skill-Games.pdf"
+          }
+        ],
+        "maxArea": "16 sq ft \u2014 provided that the area of such sign shall not exceed 16 square feet and provided, that such sign shall be removed upon completion of the work, but in no event s",
+        "height": "14 ft \u2014 These signs are placed at least 14 feet high.",
+        "permit": "Permit required \u2014 the proposed location be provided with the application, and/or provide evidence of having obtained a Penn DOT sign permit.",
+        "summary": {
+          "applicability": "Saegertown, PA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "16 sq ft",
+            "condition": "provided that the area of such sign shall not exceed 16 square feet and provided, that such sign shall be removed upon completion of the work, but in no event shall the signs re"
+          },
+          "height": {
+            "value": "14 ft",
+            "condition": "These signs are placed at least 14 feet high."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "the proposed location be provided with the application, and/or provide evidence of having obtained a Penn DOT sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Saegertown, PA"
+      },
+      "payloadSha256": "d2bcd365f86100be4eb1015701eebc14732ae28baade4bc84d0e5206e172f258",
+      "sourceSha256": "efff1dac6da054e8b1d89be21a8b93708ea9cedf144202d8864bbc82ba00096f",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:IL:CITY:NEWMILFORD:GENERAL",
+      "gnis": "2399477",
+      "city": "New Milford",
+      "state": "IL",
+      "sourceUrls": [
+        "https://villageofnewmilford.org/code-of-ordinances/",
+        "https://villageofnewmilford.org/residents/health-ordinances/",
+        "https://villageofnewmilford.org/residents/raffles/",
+        "https://villageofnewmilford.org/do-business/alcoholic-beverage-ordinances/",
+        "https://villageofnewmilford.org/do-business/tattoo-and-piercing-ordinances/",
+        "https://villageofnewmilford.org/do-business/video-gaming-terminal-ordinances/",
+        "https://villageofnewmilford.org/wp-content/uploads/2024/06/Table-of-Contents.CODE-OF-ORDINANCES.pdf",
+        "https://villageofnewmilford.org/wp-content/uploads/2024/06/04.19.2024-Code-Book-Thumb-Drive.pdf",
+        "https://villageofnewmilford.org/wp-content/uploads/2022/07/New-Milford-Code-of-Ordinances-September-2021.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://villageofnewmilford.org/wp-content/uploads/2022/07/New-Milford-Code-of-Ordinances-September-2021.pdf",
+            "url": "https://villageofnewmilford.org/code-of-ordinances/"
+          },
+          {
+            "title": "https://villageofnewmilford.org/wp-content/uploads/2022/07/New-Milford-Code-of-Ordinances-September-2021.pdf",
+            "url": "https://villageofnewmilford.org/residents/health-ordinances/"
+          },
+          {
+            "title": "https://villageofnewmilford.org/wp-content/uploads/2022/07/New-Milford-Code-of-Ordinances-September-2021.pdf",
+            "url": "https://villageofnewmilford.org/residents/raffles/"
+          },
+          {
+            "title": "https://villageofnewmilford.org/wp-content/uploads/2022/07/New-Milford-Code-of-Ordinances-September-2021.pdf",
+            "url": "https://villageofnewmilford.org/do-business/alcoholic-beverage-ordinances/"
+          }
+        ],
+        "maxArea": "600 sq ft \u2014 All billboards shall be limited to 600 square feet of sign area per face, plus 50 square feet area for extensions or cutout.",
+        "height": "15 ft \u2014 tion are displayed on or attached to a building occupied by fewer than three commercial occupants, one ground sign may be displayed on the premises on which the",
+        "permit": "Permit required \u2014 Sign permit and certificate of appropriateness Sec.",
+        "summary": {
+          "applicability": "New Milford, IL official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "600 sq ft",
+            "condition": "All billboards shall be limited to 600 square feet of sign area per face, plus 50 square feet area for extensions or cutout."
+          },
+          "height": {
+            "value": "15 ft",
+            "condition": "tion are displayed on or attached to a building occupied by fewer than three commercial occupants, one ground sign may be displayed on the premises on which the building is located, provided that such ground sign, together with its stand, s"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Sign permit and certificate of appropriateness Sec."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "New Milford, IL"
+      },
+      "payloadSha256": "974a210b31ac328073f9b0538c46b3e969f2fdbfe93bae946da493e463130535",
+      "sourceSha256": "b8380bdf82e92b19552d77a3ecad2a20d255507bd140071912f2f6f711d2a2a6",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CO:CITY:YAMPA:GENERAL",
+      "gnis": "2413518",
+      "city": "Yampa",
+      "state": "CO",
+      "sourceUrls": [
+        "https://www.townofyampa.com/index.asp?SEC=331FB986-6B77-431F-A0D0-90620BE6AA6D&DE=72F3F038-317F-44BC-9183-65DC3FB7A155&Type=B_BASIC",
+        "https://www.townofyampa.com/vertical/sites/%7B23C43B37-68F4-4698-8614-E6D418B8FFB3%7D/uploads/Title_6_LAND_DEVELOPMENT_CODE.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://www.townofyampa.com/vertical/sites/%7B23C43B37-68F4-4698-8614-E6D418B8FFB3%7D/uploads/Title_6_LAND_DEVELOPMENT_CODE.pdf",
+            "url": "https://www.townofyampa.com/index.asp?SEC=331FB986-6B77-431F-A0D0-90620BE6AA6D&DE=72F3F038-317F-44BC-9183-65DC3FB7A155&Type=B_BASIC"
+          },
+          {
+            "title": "https://www.townofyampa.com/vertical/sites/%7B23C43B37-68F4-4698-8614-E6D418B8FFB3%7D/uploads/Title_6_LAND_DEVELOPMENT_CODE.pdf",
+            "url": "https://www.townofyampa.com/vertical/sites/%7B23C43B37-68F4-4698-8614-E6D418B8FFB3%7D/uploads/Title_6_LAND_DEVELOPMENT_CODE.pdf"
+          }
+        ],
+        "maxArea": "16 sq ft \u2014 mum 8 feet calculation calculation (\u00a76-8-8(K)a) Drive-Through Sign 2 per drive-through service 16 square feet Maximum 7 feet (\u00a76-8-8(K)b) lane 113 Town of Yampa",
+        "height": "8 ft \u2014 Table T-8.6 \u2013 Standards for Sign Types Number of Signs Sign Area Per Sign, Sign Type Sign Height Permitted, Maximum Maximum Awning, canopy, or Considered wall s",
+        "permit": "Permit required \u2014 (5) Sign Permit: One (1) year (6) Other administrative permits: as provided in the permit.",
+        "summary": {
+          "applicability": "Yampa, CO official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "16 sq ft",
+            "condition": "mum 8 feet calculation calculation (\u00a76-8-8(K)a) Drive-Through Sign 2 per drive-through service 16 square feet Maximum 7 feet (\u00a76-8-8(K)b) lane 113 Town of Yampa Title 6 Land Development Code October 10, 2025 Electronic Message Considered a "
+          },
+          "height": {
+            "value": "8 ft",
+            "condition": "Table T-8.6 \u2013 Standards for Sign Types Number of Signs Sign Area Per Sign, Sign Type Sign Height Permitted, Maximum Maximum Awning, canopy, or Considered wall sign for Considered wall sign for marquee Minimum 8 feet calculation calculation "
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "(5) Sign Permit: One (1) year (6) Other administrative permits: as provided in the permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Yampa, CO"
+      },
+      "payloadSha256": "0f4bae76fde80139013449ed7fc9c072c4489eead8f92a35b1753180ce5d9536",
+      "sourceSha256": "03bc84b85b2382c8fa6fe697f5e16f7e62a186595d365af7e0d4766e7e1a3b7f",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MI:CITY:BLENDON:GENERAL",
+      "gnis": "1625946",
+      "city": "Blendon",
+      "state": "MI",
+      "sourceUrls": [
+        "https://www.blendontownship-mi.gov/forms-ordinances/",
+        "https://www.blendontownship-mi.gov/wp-content/uploads/2025/02/Complete-Ordinance-Amended-Through-February-2025.pdf",
+        "https://www.blendontownship-mi.gov/wp-content/uploads/2023/12/08-02-2017_3-32-34_Township_Cemetery_Ordinance_091311.pdf",
+        "https://www.blendontownship-mi.gov/wp-content/uploads/2023/12/08-02-2017_3-33-01_Cemetery-Ordinance-amendment-67-2011A.pdf",
+        "https://www.blendontownship-mi.gov/wp-content/uploads/2023/12/08-02-2017_3-35-25_Floodplain-Management-Ordinance-No-94-2012.pdf",
+        "https://www.blendontownship-mi.gov/wp-content/uploads/2023/12/06-26-2018_3-28-14_39A-2018-Burning-ordinance-public-notice.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://www.blendontownship-mi.gov/wp-content/uploads/2025/02/Complete-Ordinance-Amended-Through-February-2025.pdf",
+            "url": "https://www.blendontownship-mi.gov/forms-ordinances/"
+          },
+          {
+            "title": "https://www.blendontownship-mi.gov/wp-content/uploads/2025/02/Complete-Ordinance-Amended-Through-February-2025.pdf",
+            "url": "https://www.blendontownship-mi.gov/wp-content/uploads/2025/02/Complete-Ordinance-Amended-Through-February-2025.pdf"
+          },
+          {
+            "title": "https://www.blendontownship-mi.gov/wp-content/uploads/2025/02/Complete-Ordinance-Amended-Through-February-2025.pdf",
+            "url": "https://www.blendontownship-mi.gov/wp-content/uploads/2023/12/08-02-2017_3-32-34_Township_Cemetery_Ordinance_091311.pdf"
+          },
+          {
+            "title": "https://www.blendontownship-mi.gov/wp-content/uploads/2025/02/Complete-Ordinance-Amended-Through-February-2025.pdf",
+            "url": "https://www.blendontownship-mi.gov/wp-content/uploads/2023/12/08-02-2017_3-33-01_Cemetery-Ordinance-amendment-67-2011A.pdf"
+          }
+        ],
+        "maxArea": "125 sq ft \u2014 greater than 100 feet 125 sq ft. plus .5 additional sq ft of sign area for each lineal feet of building in excess of 100 feet Section 10.09 Po",
+        "height": "15 ft \u2014 Section 10.14.01 \u2013 Permitted Signs in the EAG, AG and R-1 districts Number Sign Type Land use Maximum area Location Maximum Height Permitted Political sign All ",
+        "permit": "Permit required \u2014 t of sign area for each lineal feet of building in excess of 100 feet Section 10.09 Portable signs 10.09.01 A permit is required prior to the placement of a por",
+        "summary": {
+          "applicability": "Blendon, MI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "125 sq ft",
+            "condition": "greater than 100 feet 125 sq ft. plus .5 additional sq ft of sign area for each lineal feet of building in excess of 100 feet Section 10.09 Po"
+          },
+          "height": {
+            "value": "15 ft",
+            "condition": "Section 10.14.01 \u2013 Permitted Signs in the EAG, AG and R-1 districts Number Sign Type Land use Maximum area Location Maximum Height Permitted Political sign All permitted and 1 per issue or 6 square feet At least 15 feet from any side 6 feet"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "t of sign area for each lineal feet of building in excess of 100 feet Section 10.09 Portable signs 10.09.01 A permit is required prior to the placement of a portable sign."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Blendon, MI"
+      },
+      "payloadSha256": "9eaa887859bd9b96d9b5d8ac2bad52a440cd8bb3e46e3eee0acfffd330244b2f",
+      "sourceSha256": "d68099b65c4547bd7a89407a79960c109ec52952b9106a4a10d0e09f2f0b2cf3",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:AL:CITY:MARGARET:GENERAL",
+      "gnis": "2406094",
+      "city": "Margaret",
+      "state": "AL",
+      "sourceUrls": [
+        "https://margaretal.gov/ordinances/",
+        "https://margaretal.gov/wp-content/uploads/2025/11/Margaret-Organizational-Resolutions.pdf",
+        "https://margaretal.gov/wp-content/uploads/2024/07/ORDINANCE-NO.-07-619-Amended.pdf",
+        "https://margaretal.gov/wp-content/uploads/2026/03/Ordinance-2026-003-Animal-Control.pdf",
+        "https://margaretal.gov/wp-content/uploads/2026/03/Margaret-Firearms-Ordinance-2026_signed.pdf",
+        "https://margaretal.gov/wp-content/uploads/2026/03/Ordinance-2026-002-Public-Nusiance.pdf",
+        "https://margaretal.gov/wp-content/uploads/2026/03/Ordinance-2026-001-Parking.pdf",
+        "https://margaretal.gov/wp-content/uploads/2026/06/Ordinance-2026-010-Sign-Regulations_signed.pdf",
+        "https://margaretal.gov/wp-content/uploads/2026/08/Microsoft-Word-Accounts-Payable-Ordinance.docx.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://margaretal.gov/wp-content/uploads/2026/06/Ordinance-2026-010-Sign-Regulations_signed.pdf",
+            "url": "https://margaretal.gov/ordinances/"
+          },
+          {
+            "title": "https://margaretal.gov/wp-content/uploads/2026/06/Ordinance-2026-010-Sign-Regulations_signed.pdf",
+            "url": "https://margaretal.gov/wp-content/uploads/2025/11/Margaret-Organizational-Resolutions.pdf"
+          },
+          {
+            "title": "https://margaretal.gov/wp-content/uploads/2026/06/Ordinance-2026-010-Sign-Regulations_signed.pdf",
+            "url": "https://margaretal.gov/wp-content/uploads/2024/07/ORDINANCE-NO.-07-619-Amended.pdf"
+          },
+          {
+            "title": "https://margaretal.gov/wp-content/uploads/2026/06/Ordinance-2026-010-Sign-Regulations_signed.pdf",
+            "url": "https://margaretal.gov/wp-content/uploads/2026/03/Ordinance-2026-003-Animal-Control.pdf"
+          }
+        ],
+        "maxArea": "16 sq ft \u2014 the frontage on a public right-of-way is: >50'- >100'- >200'- >300'- <=50' <=100' <=200' <=300' <=400' >400' Maximum number of signs L t L 1 2 3 Maximum total s",
+        "height": "30 ft \u2014 developed parcel subject to the following limitations: Building signs shall be limited to a maximum height of 30 feet above grade, except that on a building of ",
+        "permit": "Permit required \u2014 enumerated in this section shall be subject to all the terms of this article including the requirement that a sign permit be obtained prior to erection of any s",
+        "summary": {
+          "applicability": "Margaret, AL official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "16 sq ft",
+            "condition": "the frontage on a public right-of-way is: >50'- >100'- >200'- >300'- <=50' <=100' <=200' <=300' <=400' >400' Maximum number of signs L t L 1 2 3 Maximum total sign area 16 sq. ft. 32 sq."
+          },
+          "height": {
+            "value": "30 ft",
+            "condition": "developed parcel subject to the following limitations: Building signs shall be limited to a maximum height of 30 feet above grade, except that on a building of more than 30 feet in height, a single sign is allowed above 30 feet on each side"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "enumerated in this section shall be subject to all the terms of this article including the requirement that a sign permit be obtained prior to erection of any sign in excess of one (1) sign on a parcelor a total sign face area of s"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Margaret, AL"
+      },
+      "payloadSha256": "c036b0adff4af3fed3115171c1ffe730aae105e6d65e1dffaba2286d8ea429f0",
+      "sourceSha256": "7f56cccc1fd90bb035c75a4e113359c64ba0a2040b15a9c68110e56a60c5726c",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:NH:CITY:MOULTONBOROUGH:GENERAL",
+      "gnis": "873671",
+      "city": "Moultonborough",
+      "state": "NH",
+      "sourceUrls": [
+        "https://www.moultonboroughnh.gov/232/Ordinances-Policies",
+        "https://www.moultonboroughnh.gov/DocumentCenter/View/2684/-Moultonborough-Zoning-Ordinance-2026?bidId="
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://www.moultonboroughnh.gov/DocumentCenter/View/2684/-Moultonborough-Zoning-Ordinance-2026?bidId=",
+            "url": "https://www.moultonboroughnh.gov/232/Ordinances-Policies"
+          },
+          {
+            "title": "https://www.moultonboroughnh.gov/DocumentCenter/View/2684/-Moultonborough-Zoning-Ordinance-2026?bidId=",
+            "url": "https://www.moultonboroughnh.gov/DocumentCenter/View/2684/-Moultonborough-Zoning-Ordinance-2026?bidId="
+          }
+        ],
+        "maxArea": "5 sq ft \u2014 5.3.3 Each commercial site is allowed one (1) double faced marquee sign, not to exceed 5 square feet, affixed to the main signboard.",
+        "height": "20 ft \u2014 5.2.4 The height of any free-standing sign shall not exceed 20 feet above surrounding road grade or two (2) feet above the roof ridge of any building to which i",
+        "permit": "Permit required \u2014 6 Temporary Signs, Banners, Flags and Posters:.........................................................27 5.7 Sign Permit Procedures and Enforcement.",
+        "summary": {
+          "applicability": "Moultonborough, NH official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "5 sq ft",
+            "condition": "5.3.3 Each commercial site is allowed one (1) double faced marquee sign, not to exceed 5 square feet, affixed to the main signboard."
+          },
+          "height": {
+            "value": "20 ft",
+            "condition": "5.2.4 The height of any free-standing sign shall not exceed 20 feet above surrounding road grade or two (2) feet above the roof ridge of any building to which it is affixed."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "6 Temporary Signs, Banners, Flags and Posters:.........................................................27 5.7 Sign Permit Procedures and Enforcement."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Moultonborough, NH"
+      },
+      "payloadSha256": "e99a11e07839fb7358ee17e06c385d501c33c83cfd52d77bc621bbf37d42c5d6",
+      "sourceSha256": "a137e103c0fce3b1737b3ddd8d20cd892ffcc7fb49e5c495512ab0abe0b37020",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MI:CITY:ROSS:GENERAL",
+      "gnis": "1627009",
+      "city": "Ross",
+      "state": "MI",
+      "sourceUrls": [
+        "https://rosstownshipmi.gov/ordinances/",
+        "https://rosstownshipmi.gov/wp-content/uploads/2024/09/Ord-230-Uniform-Fire-Code.pdf",
+        "https://rosstownshipmi.gov/wp-content/uploads/2025/09/ZO-through-Ord-242-August-6-2025.pdf",
+        "https://rosstownshipmi.gov/wp-content/uploads/2025/01/ZO-thru-ord-241-effective-Nov-6-2024.pdf",
+        "https://rosstownshipmi.gov/wp-content/uploads/2023/11/ROSS-TOWNSHIP-BURNING-ORDINANCE-EXPLANATION.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://rosstownshipmi.gov/wp-content/uploads/2025/09/ZO-through-Ord-242-August-6-2025.pdf",
+            "url": "https://rosstownshipmi.gov/ordinances/"
+          },
+          {
+            "title": "https://rosstownshipmi.gov/wp-content/uploads/2025/09/ZO-through-Ord-242-August-6-2025.pdf",
+            "url": "https://rosstownshipmi.gov/wp-content/uploads/2024/09/Ord-230-Uniform-Fire-Code.pdf"
+          },
+          {
+            "title": "https://rosstownshipmi.gov/wp-content/uploads/2025/09/ZO-through-Ord-242-August-6-2025.pdf",
+            "url": "https://rosstownshipmi.gov/wp-content/uploads/2025/09/ZO-through-Ord-242-August-6-2025.pdf"
+          },
+          {
+            "title": "https://rosstownshipmi.gov/wp-content/uploads/2025/09/ZO-through-Ord-242-August-6-2025.pdf",
+            "url": "https://rosstownshipmi.gov/wp-content/uploads/2025/01/ZO-thru-ord-241-effective-Nov-6-2024.pdf"
+          }
+        ],
+        "maxArea": "12 sq ft \u2014 Temporary signs shall not exceed 12 square feet in total area or 4 feet in height per sign, and may not be placed in a prohibited sign area.",
+        "height": "6 ft \u2014 Temporary signs shall not exceed 32 square feet in total area or 6 feet in height per sign, and may not be placed in a prohibited sign area.",
+        "permit": "Permit required \u2014 Sign Permit Required.",
+        "summary": {
+          "applicability": "Ross, MI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "12 sq ft",
+            "condition": "Temporary signs shall not exceed 12 square feet in total area or 4 feet in height per sign, and may not be placed in a prohibited sign area."
+          },
+          "height": {
+            "value": "6 ft",
+            "condition": "Temporary signs shall not exceed 32 square feet in total area or 6 feet in height per sign, and may not be placed in a prohibited sign area."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Sign Permit Required."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Ross, MI"
+      },
+      "payloadSha256": "83966a4f3b2e346fe2418b71b74f0c95e0dd71226dd32cd0c7078c68a121f40e",
+      "sourceSha256": "a9cd550c4147b1084e7504351ea7c877c77d8ab306fc6293084012d68107bcbc",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MI:CITY:LONDON:GENERAL",
+      "gnis": "1626639",
+      "city": "London",
+      "state": "MI",
+      "sourceUrls": [
+        "https://londontwpmi.gov/resources/",
+        "https://londontwpmi.gov/wp-content/uploads/2023/04/Full-Ordinance.pdf",
+        "https://londontwpmi.gov/wp-content/uploads/2023/04/Blight-Ordinance-15a.pdf",
+        "https://londontwpmi.gov/wp-content/uploads/2023/04/Approved-Pond-Ordinance-12-10-18.pdf",
+        "https://londontwpmi.gov/wp-content/uploads/2023/08/Solar-Ordinace-London-August-7-2023_.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://londontwpmi.gov/wp-content/uploads/2023/04/Full-Ordinance.pdf",
+            "url": "https://londontwpmi.gov/resources/"
+          },
+          {
+            "title": "https://londontwpmi.gov/wp-content/uploads/2023/04/Full-Ordinance.pdf",
+            "url": "https://londontwpmi.gov/wp-content/uploads/2023/04/Full-Ordinance.pdf"
+          },
+          {
+            "title": "https://londontwpmi.gov/wp-content/uploads/2023/04/Full-Ordinance.pdf",
+            "url": "https://londontwpmi.gov/wp-content/uploads/2023/04/Blight-Ordinance-15a.pdf"
+          },
+          {
+            "title": "https://londontwpmi.gov/wp-content/uploads/2023/04/Full-Ordinance.pdf",
+            "url": "https://londontwpmi.gov/wp-content/uploads/2023/04/Approved-Pond-Ordinance-12-10-18.pdf"
+          }
+        ],
+        "maxArea": "40 sq ft \u2014 Maximum Minimum Sign Setback Maximum Number Maximum Sign Ground Sign from Buildings and Road of Ground Signs Area Height Rights-of-Way per Zoning Lot 10 feet eq",
+        "height": "10 ft \u2014 Maximum Minimum Sign Setback Maximum Number Maximum Sign Ground Sign from Buildings and Road of Ground Signs Area Height Rights-of-Way per Zoning Lot 10 feet eq",
+        "permit": "Permit required \u2014 ed Signs..................................................................................9 - 10 Section 9.09 Sign Permit ......................................",
+        "summary": {
+          "applicability": "London, MI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "40 sq ft",
+            "condition": "Maximum Minimum Sign Setback Maximum Number Maximum Sign Ground Sign from Buildings and Road of Ground Signs Area Height Rights-of-Way per Zoning Lot 10 feet equal to actual sign height 40 square feet 1 1."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "Maximum Minimum Sign Setback Maximum Number Maximum Sign Ground Sign from Buildings and Road of Ground Signs Area Height Rights-of-Way per Zoning Lot 10 feet equal to actual sign height 40 square feet 1 1."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "ed Signs..................................................................................9 - 10 Section 9.09 Sign Permit .........................................................................................9 - 11 Section 9.10"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "London, MI"
+      },
+      "payloadSha256": "e3f9f2dbb0469809b8c4b21d0e4461316bb325b2e38e5428130fa36e850d20c3",
+      "sourceSha256": "a6f67189c77ab12f6703815a9adc7f3fc259b7baa7e49da078358713f6e7c4c6",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MI:CITY:LITTLETRAVERSE:GENERAL",
+      "gnis": "1626631",
+      "city": "Little Traverse",
+      "state": "MI",
+      "sourceUrls": [
+        "https://www.littletraversetwpmi.gov/9/Ordinances",
+        "https://www.littletraversetwpmi.gov/DocumentCenter/View/225/Little-Traverse-Township-Zoning-Ordinance-PDF"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://www.littletraversetwpmi.gov/DocumentCenter/View/225/Little-Traverse-Township-Zoning-Ordinance-PDF",
+            "url": "https://www.littletraversetwpmi.gov/9/Ordinances"
+          },
+          {
+            "title": "https://www.littletraversetwpmi.gov/DocumentCenter/View/225/Little-Traverse-Township-Zoning-Ordinance-PDF",
+            "url": "https://www.littletraversetwpmi.gov/DocumentCenter/View/225/Little-Traverse-Township-Zoning-Ordinance-PDF"
+          }
+        ],
+        "maxArea": "18 sq ft \u2014 Page 72 1308.2 SIGNS AUTHORIZED REQUIRING A PERMIT R-1, R-2 and RR FF-1 and FF-2 B-1, B-2, I-1 and I-2 Numbe Maximum size Numbe Maximum Size Numbe Maximum Size ",
+        "height": "10 ft \u2014 be longer Required for that (4) times in new signs width Shall not be longer than four (4) times its 10 ft in height width 10 ft. in height AND/OR OR AND/OR Wal",
+        "permit": "Permit required \u2014 responsibility for compliance with other local, state or federal sign regulations, nor does the issuance of a Sign Permit grant permission to the applicant to p",
+        "summary": {
+          "applicability": "Little Traverse, MI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "18 sq ft",
+            "condition": "Page 72 1308.2 SIGNS AUTHORIZED REQUIRING A PERMIT R-1, R-2 and RR FF-1 and FF-2 B-1, B-2, I-1 and I-2 Numbe Maximum size Numbe Maximum Size Numbe Maximum Size r allowed r allowed r allowed allowed allowed allowed Freestandin 1 18 sq. ft. 1"
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "be longer Required for that (4) times in new signs width Shall not be longer than four (4) times its 10 ft in height width 10 ft. in height AND/OR OR AND/OR Wall- 1 8 sq."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "responsibility for compliance with other local, state or federal sign regulations, nor does the issuance of a Sign Permit grant permission to the applicant to place signs on any property, including road rights-of-way, other than pr"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Little Traverse, MI"
+      },
+      "payloadSha256": "f6cebca501dd3e3345025665a44a33c52e9dd2ac7adf1497114c08e33bceec27",
+      "sourceSha256": "695c550e413c3a9bd81d92e6b58ee22d5600877ad02f77c8ddeda3502651a039",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MI:CITY:CLARK:GENERAL",
+      "gnis": "1626088",
+      "city": "Clark",
+      "state": "MI",
+      "sourceUrls": [
+        "https://clarktwpmi.gov/forms-ordinances/",
+        "https://clarktwpmi.gov/wp-content/uploads/2026/01/Clark-Township-Zoning-Ordinance-1-14-26.pdf",
+        "https://clarktwpmi.gov/wp-content/uploads/2023/11/ClarkArticleVEnforcement.pdf",
+        "https://clarktwpmi.gov/wp-content/uploads/2024/05/SKM_C300i24052007550.pdf",
+        "https://clarktwpmi.gov/wp-content/uploads/2024/09/SKM_C300i24092409471.pdf",
+        "https://clarktwpmi.gov/wp-content/uploads/2024/04/Burn-Ordinance_Nov15_2023.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://clarktwpmi.gov/wp-content/uploads/2026/01/Clark-Township-Zoning-Ordinance-1-14-26.pdf",
+            "url": "https://clarktwpmi.gov/forms-ordinances/"
+          },
+          {
+            "title": "https://clarktwpmi.gov/wp-content/uploads/2026/01/Clark-Township-Zoning-Ordinance-1-14-26.pdf",
+            "url": "https://clarktwpmi.gov/wp-content/uploads/2026/01/Clark-Township-Zoning-Ordinance-1-14-26.pdf"
+          },
+          {
+            "title": "https://clarktwpmi.gov/wp-content/uploads/2026/01/Clark-Township-Zoning-Ordinance-1-14-26.pdf",
+            "url": "https://clarktwpmi.gov/wp-content/uploads/2023/11/ClarkArticleVEnforcement.pdf"
+          },
+          {
+            "title": "https://clarktwpmi.gov/wp-content/uploads/2026/01/Clark-Township-Zoning-Ordinance-1-14-26.pdf",
+            "url": "https://clarktwpmi.gov/wp-content/uploads/2024/05/SKM_C300i24052007550.pdf"
+          }
+        ],
+        "maxArea": "100 sq ft \u2014 Not (a) 1 per premises (a) 1 per frontage standing allowed sign (b) Not to exceed except (b) Not to exceed (b) Not to exceed 12 12 ft in height pursuant 100 sq.",
+        "height": "12 ft \u2014 Not (a) 1 per premises (a) 1 per frontage standing allowed sign (b) Not to exceed except (b) Not to exceed (b) Not to exceed 12 12 ft in height pursuant 100 sq.",
+        "permit": "Permit required \u2014 A sign permit shall be required for the erection, or alteration, or placing of all new permanent signs, unless otherwise no",
+        "summary": {
+          "applicability": "Clark, MI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "100 sq ft",
+            "condition": "Not (a) 1 per premises (a) 1 per frontage standing allowed sign (b) Not to exceed except (b) Not to exceed (b) Not to exceed 12 12 ft in height pursuant 100 sq. ft. in feet in height to 8.2.1g sign area (c) Not to exceed (c) Not to exceed 6"
+          },
+          "height": {
+            "value": "12 ft",
+            "condition": "Not (a) 1 per premises (a) 1 per frontage standing allowed sign (b) Not to exceed except (b) Not to exceed (b) Not to exceed 12 12 ft in height pursuant 100 sq."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "A sign permit shall be required for the erection, or alteration, or placing of all new permanent signs, unless otherwise no"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Clark, MI"
+      },
+      "payloadSha256": "b31bc0034a7d793f75d9a4ad0aef5562bebf54ee98fbacaf38db775ef82f7f5f",
+      "sourceSha256": "14f0ab6a85bb11366ad61de4cc20df5c6f1beb458a62d3c2fc46541dc5b24deb",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:WI:CITY:BOYCEVILLE:GENERAL",
+      "gnis": "1582848",
+      "city": "Boyceville",
+      "state": "WI",
+      "sourceUrls": [
+        "https://boyceville.gov/government/ordinances/",
+        "https://boyceville.gov/wp-content/uploads/2025/05/Title-1-General-Provisions.pdf",
+        "https://boyceville.gov/wp-content/uploads/2025/05/Title-2-Government-and-Administration.pdf",
+        "https://boyceville.gov/wp-content/uploads/2025/05/Title-3-Finance-and-Public-Records.pdf",
+        "https://boyceville.gov/wp-content/uploads/2025/05/Title-4-Administrative-Review-Procedures.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-5-Public-Safety.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-6-Public-Works.pdf",
+        "https://boyceville.gov/wp-content/uploads/2025/05/Title-7-Licensing-and-Regulation.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-8-Health-and-Sanitation.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-9-Public-Utilities.pdf",
+        "https://boyceville.gov/wp-content/uploads/2025/05/Title-10-Motor-Vehicles-and-Traffic.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-11-Offenses-and-Nuisances.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-12-Parks-and-Navigatible-Waters.pdf",
+        "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-13-Zoning.pdf",
+        "https://boyceville.gov/wp-content/uploads/2022/09/Ord-Title-15-Building-Code.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-13-Zoning.pdf",
+            "url": "https://boyceville.gov/government/ordinances/"
+          },
+          {
+            "title": "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-13-Zoning.pdf",
+            "url": "https://boyceville.gov/wp-content/uploads/2025/05/Title-1-General-Provisions.pdf"
+          },
+          {
+            "title": "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-13-Zoning.pdf",
+            "url": "https://boyceville.gov/wp-content/uploads/2025/05/Title-2-Government-and-Administration.pdf"
+          },
+          {
+            "title": "https://boyceville.gov/wp-content/uploads/2026/07/Ord-Title-13-Zoning.pdf",
+            "url": "https://boyceville.gov/wp-content/uploads/2025/05/Title-3-Finance-and-Public-Records.pdf"
+          }
+        ],
+        "maxArea": "6 sq ft \u2014 (b) Signs listed in this subsection do not require a sign permit: (1) Real estate signs that do not exceed 6 square feet in area, which advertise the sale, rent",
+        "height": "20 ft \u2014 (3) Ground signs shall not exceed 20 feet in height above the mean street grade centerline, shall meet all yard setback requirements for the district in which i",
+        "permit": "Permit required \u2014 If an occupational sign is displayed, a home occupation permit is required.",
+        "summary": {
+          "applicability": "Boyceville, WI official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "6 sq ft",
+            "condition": "(b) Signs listed in this subsection do not require a sign permit: (1) Real estate signs that do not exceed 6 square feet in area, which advertise the sale, rental, or lease of the premises upon which the signs are temporarily loca"
+          },
+          "height": {
+            "value": "20 ft",
+            "condition": "(3) Ground signs shall not exceed 20 feet in height above the mean street grade centerline, shall meet all yard setback requirements for the district in which it"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "If an occupational sign is displayed, a home occupation permit is required."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Boyceville, WI"
+      },
+      "payloadSha256": "45a0e88ca798f279f0383d023f4d2a375d224ddf5073019ebfa24723839ec85d",
+      "sourceSha256": "0e9ea187e84cf160771a43c6f9b24d524ed3f66e147537e8b4948f4ec3f36202",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    }
+  ]
+}

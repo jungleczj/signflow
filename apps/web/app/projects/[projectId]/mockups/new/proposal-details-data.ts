@@ -34,7 +34,6 @@ export function proposalDetailsForMockup(
       measurement?.photoVersionId === photo.id &&
       positive(measurement.pixelsPerInch) &&
       positive(measurement.realLengthInches) &&
-      measurement.coreMeasurement === true &&
       (measurement.accuracy === "FIELD_CALIBRATED" ||
         measurement.accuracy === "CALIBRATION_REVIEW_REQUIRED"),
   );
@@ -250,11 +249,10 @@ export function proposalDetailsForMockup(
   }
   const color = (
     part:
-      | { enabled: boolean; color: { source: string; srgb?: string } }
+      | { enabled?: boolean; color: { source: string; srgb?: string } }
       | undefined,
   ) =>
-    part?.enabled &&
-    part.color.source === "CUSTOM" &&
+    part?.color.source === "CUSTOM" &&
     /^#[0-9a-f]{6}$/i.test(part.color.srgb ?? "")
       ? part.color.srgb!
       : null;

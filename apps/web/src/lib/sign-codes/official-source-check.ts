@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { STATE_SIGN_CODE_REFERENCES } from "./catalog";
-import { fontanaSignConditions } from "./fontana";
+import { municipalCheckUrlsFor } from "./municipal-source-registry";
 import {
   extractSignCodeCandidate,
   type SignCodeCandidate,
@@ -10,12 +10,6 @@ import {
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 const MAX_REDIRECTS = 2;
-const CITY_OFFICIAL_SOURCES: Readonly<Record<string, readonly string[]>> = {
-  "US:TX:CITY:FORT_WORTH:GENERAL": [
-    "https://www.fortworthtexas.gov/departments/development-services/permits/sign",
-    "https://codelibrary.amlegal.com/codes/ftworth/latest/ftworth_tx/0-0-0-38831",
-  ],
-};
 
 export type OfficialSourceCheck = Readonly<{
   outcome: "PENDING_REVIEW" | "NO_SOURCE_FOUND" | "SOURCE_UNAVAILABLE";
@@ -28,10 +22,8 @@ export type OfficialSourceCheck = Readonly<{
 }>;
 
 function officialUrls(jurisdictionKey: string): readonly string[] {
-  if (CITY_OFFICIAL_SOURCES[jurisdictionKey])
-    return CITY_OFFICIAL_SOURCES[jurisdictionKey];
-  if (jurisdictionKey.startsWith("US:CA:FONTANA:"))
-    return fontanaSignConditions(null).sources.map((source) => source.url);
+  const municipal = municipalCheckUrlsFor(jurisdictionKey);
+  if (municipal.length) return municipal;
   // A statewide outdoor-advertising source cannot establish an unknown
   // municipality's wall-sign limits. Only state requests may use that catalog.
   const state = /^US:([A-Z]{2}):STATE$/.exec(jurisdictionKey)?.[1];
@@ -128,8 +120,11 @@ export async function checkKnownOfficialSources(
   jurisdictionKey: string,
   fetcher: typeof fetch = fetch,
   now = new Date(),
+  explicitSourceUrls?: readonly string[],
 ): Promise<OfficialSourceCheck> {
-  const sourceUrls = officialUrls(jurisdictionKey);
+  const sourceUrls = explicitSourceUrls?.length
+    ? [...explicitSourceUrls]
+    : officialUrls(jurisdictionKey);
   const checkedAt = now.toISOString();
   const nextCheckAt = new Date(
     now.getTime() + 24 * 60 * 60 * 1000,

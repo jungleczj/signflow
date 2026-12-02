@@ -186,6 +186,7 @@ export type ProjectWorkflowAction =
   | "SAVE_SURVEY"
   | "SELECT_CONCEPT"
   | "PUBLISH_PROPOSAL"
+  | "EXECUTE_AGREEMENT"
   | "RELEASE_HANDOFF";
 
 export type ProjectWorkflowCommand = Readonly<{

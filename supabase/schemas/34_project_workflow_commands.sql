@@ -36,7 +36,7 @@ begin
     raise exception using errcode = '42501', message = 'ACTIVE_MEMBERSHIP_REQUIRED';
   end if;
   if p_expected_version < 1
-     or p_action not in ('SAVE_SURVEY', 'SELECT_CONCEPT', 'PUBLISH_PROPOSAL', 'RELEASE_HANDOFF')
+     or p_action not in ('SAVE_SURVEY', 'SELECT_CONCEPT', 'PUBLISH_PROPOSAL', 'EXECUTE_AGREEMENT', 'RELEASE_HANDOFF')
      or p_payload is null or jsonb_typeof(p_payload) <> 'object'
      or btrim(coalesce(p_idempotency_key, '')) = ''
      or length(p_idempotency_key) > 200
@@ -135,6 +135,42 @@ begin
       v_actor_user_id, p_trace_id, p_payload
     );
     v_target_milestone := 'proposal_published';
+    insert into app.project_stage_events (
+      organization_id, project_id, milestone, actor_user_id, trace_id, metadata
+    ) values (
+      v_organization_id, p_project_id, v_target_milestone,
+      v_actor_user_id, p_trace_id, p_payload
+    ) returning id into v_event_id;
+  elsif p_action = 'EXECUTE_AGREEMENT' then
+    if v_current_milestone not in ('proposal_published', 'pricing_frozen')
+       or btrim(coalesce(p_payload ->> 'ceremonyId', '')) = ''
+       or btrim(coalesce(p_payload ->> 'contentHash', '')) = ''
+       or (p_payload ->> 'ceremonyId') !~ '^[0-9a-f-]{36}$'
+       or (p_payload ->> 'contentHash') !~ '^[0-9a-f]{64}$'
+       or not exists (
+         select 1
+         from app.signature_ceremonies as ceremony
+         where ceremony.id = (p_payload ->> 'ceremonyId')::uuid
+           and ceremony.organization_id = v_organization_id
+           and ceremony.project_id = p_project_id
+           and ceremony.status = 'COMPLETED'
+           and ceremony.content_hash = p_payload ->> 'contentHash'
+           and exists (
+             select 1 from app.signature_parties as party
+             where party.ceremony_id = ceremony.id
+               and party.role = 'SELLER'
+               and party.signature_sha256 ~ '^[0-9a-f]{64}$'
+           )
+           and exists (
+             select 1 from app.signature_parties as party
+             where party.ceremony_id = ceremony.id
+               and party.role = 'CLIENT'
+               and party.signature_sha256 ~ '^[0-9a-f]{64}$'
+           )
+       ) then
+      raise exception using errcode = '23514', message = 'EXECUTE_AGREEMENT_INVALID';
+    end if;
+    v_target_milestone := 'agreement_executed';
     insert into app.project_stage_events (
       organization_id, project_id, milestone, actor_user_id, trace_id, metadata
     ) values (

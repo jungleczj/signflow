@@ -89,6 +89,10 @@ export type GeneratedMockupGeneration = Readonly<{
   currentJobId: string | null;
   currentCleanupVersionId: string | null;
   currentAt: string | null;
+  /** Persisted custom face colour from the frozen generation spec, or null
+   * when the sign uses its original artwork colour. Optional for compatibility
+   * with older workspaces / test fixtures that predate this projection. */
+  faceColor?: string | null;
   dayAsset: GeneratedMockupAsset | null;
   nightAsset: GeneratedMockupAsset | null;
 }>;
@@ -266,6 +270,11 @@ function generatedMockupFromApi(
     currentJobId: nullableId(generation.currentJobId),
     currentCleanupVersionId: nullableId(generation.currentCleanupVersionId),
     currentAt: nullableIso(generation.currentAt),
+    faceColor:
+      typeof generation.faceColor === "string" &&
+      /^#[0-9a-f]{6}$/i.test(generation.faceColor)
+        ? generation.faceColor.toUpperCase()
+        : null,
     dayAsset: nullableGeneratedAsset(
       generation.dayAsset, projectId, displayAssetUrls,
     ),

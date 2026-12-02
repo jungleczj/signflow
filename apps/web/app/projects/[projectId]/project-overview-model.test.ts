@@ -15,6 +15,8 @@ import {
   currentRenderedConceptCount,
   projectOverviewSummary,
   projectSurveyCardState,
+  proposalCoverPreview,
+  proposalReadyMockupCount,
   recordDraftMapPlacementChanges,
   recordSignMetadataIntent,
   reconcilePersistedSignIds,
@@ -1326,5 +1328,89 @@ describe("Sign metadata intents", () => {
       { ...edited, placements: { "1": { x: 0.3, y: 0.4 } } },
       server[1],
     ]);
+  });
+});
+
+describe("proposalReadyMockupCount", () => {
+  it("keeps the pricing-ready count before publishing", () => {
+    expect(
+      proposalReadyMockupCount({
+        pricingReadyConceptCount: 0,
+        proposalPublished: false,
+      }),
+    ).toBe(0);
+    expect(
+      proposalReadyMockupCount({
+        pricingReadyConceptCount: 2,
+        proposalPublished: false,
+      }),
+    ).toBe(2);
+  });
+
+  it("counts at least one published proposal once status is Proposal Ready", () => {
+    expect(
+      proposalReadyMockupCount({
+        pricingReadyConceptCount: 0,
+        proposalPublished: true,
+      }),
+    ).toBe(1);
+    expect(
+      proposalReadyMockupCount({
+        pricingReadyConceptCount: 3,
+        proposalPublished: true,
+      }),
+    ).toBe(3);
+  });
+});
+
+describe("proposalCoverPreview", () => {
+  it("uses the client name, falling back to the project name", () => {
+    expect(
+      proposalCoverPreview({
+        clientName: "Acme Co",
+        projectName: "Store #12",
+        address: "75 W Center St",
+        dateLabel: "12/1/2026",
+      }),
+    ).toEqual({
+      title: "Acme Co",
+      kicker: "SIGN PROPOSAL",
+      preparedFor: "Acme Co",
+      address: "75 W Center St",
+      date: "Date: 12/1/2026",
+      logoUrl: null,
+      showLogo: false,
+      accentColor: "#90C1E7",
+      footerContact: "Signflow: support@signflow.app",
+      pageLabel: "Page 1 of 7",
+    });
+    expect(
+      proposalCoverPreview({
+        clientName: "  ",
+        projectName: "Store #12",
+        address: "",
+        dateLabel: "12/1/2026",
+      }).title,
+    ).toBe("Store #12");
+  });
+
+  it("mirrors the saved proposal cover accent, logo and page count", () => {
+    expect(
+      proposalCoverPreview({
+        clientName: "Acme Co",
+        projectName: "Store #12",
+        address: "",
+        dateLabel: "12/1/2026",
+        logoUrl: "https://example.test/logo.png",
+        showLogo: true,
+        accentColor: "#123456",
+        pageLabel: "Page 1 of 8",
+      }),
+    ).toMatchObject({
+      logoUrl: "https://example.test/logo.png",
+      showLogo: true,
+      accentColor: "#123456",
+      pageLabel: "Page 1 of 8",
+    });
   });
 });

@@ -88,7 +88,6 @@ describe("Project persisted stage artifacts", () => {
     expect(state.mockup.pricingReady).toBe(true);
     expect(state.proposal.priceCents).toBe(125000);
     expect(state.proposal.executed).toBe(false);
-    expect(state.handoff.ready).toBe(false);
   });
 
   it("does not treat a visual-only concept or legacy name field as firm-pricing evidence", () => {
@@ -107,12 +106,11 @@ describe("Project persisted stage artifacts", () => {
     expect(state.proposal.ready).toBe(false);
   });
 
-  it("requires an executed-agreement event before Handoff", () => {
+  it("marks the Proposal executed from an agreement_executed event", () => {
     const state = projectStageDraftFromEvents([
       { milestone: "agreement_executed", metadata: {} },
-      { milestone: "handoff_released", metadata: {} },
     ]);
-    expect(state.handoff).toEqual({ ready: true, released: true });
+    expect(state.proposal.executed).toBe(true);
   });
 
   it("revokes unpublished Proposal readiness when current Survey or firm-pricing evidence is lost", () => {
@@ -145,7 +143,7 @@ describe("Project persisted stage artifacts", () => {
     ).toBe(false);
   });
 
-  it("keeps a published Proposal and executed Handoff visible after current Survey evidence changes", () => {
+  it("keeps a published and executed Proposal visible after current Survey evidence changes", () => {
     const draft = projectStageDraftFromEvents([
       {
         milestone: "survey_complete",
@@ -174,6 +172,5 @@ describe("Project persisted stage artifacts", () => {
       published: true,
       executed: true,
     });
-    expect(gated.handoff.ready).toBe(true);
   });
 });

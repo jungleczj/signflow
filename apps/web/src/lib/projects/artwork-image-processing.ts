@@ -307,3 +307,155 @@ export function removeSampledBackground(
     removedPixelCount: tail,
   };
 }
+
+/**
+ * Extracts a single chromatic foreground (e.g. pink lettering) from a textured
+ * or varied background where edge-connected background removal cannot find a
+ * uniform border colour. It isolates the dominant saturated hue cluster, keeps
+ * pixels near that colour, drops tiny connected specks, and writes the rest
+ * transparent. Used for company-logo previews taken from sign mockups.
+ */
+export function extractChromaticLogoForeground(
+  image: ArtworkRgbaImage,
+  options: Readonly<{
+    saturationThreshold?: number;
+    hueTolerance?: number;
+  }> = {},
+): ArtworkBackgroundRemovalResult {
+  assertArtworkImage(image);
+  const pixelCount = image.width * image.height;
+  if (pixelCount > 16_000_000) throw new Error("ARTWORK_IMAGE_TOO_LARGE");
+
+  const saturationThreshold = clamp(options.saturationThreshold ?? 40, 0, 255);
+  const hueTolerance = clamp(options.hueTolerance ?? 24, 1, 180);
+  const data = image.data;
+  const pixelHue = new Int16Array(pixelCount); // -1 = unsaturated / excluded
+  const pixelSaturation = new Uint8Array(pixelCount);
+  const hueCounts = new Uint32Array(360);
+
+  const toHue = (red: number, green: number, blue: number): number => {
+    const max = Math.max(red, green, blue);
+    const min = Math.min(red, green, blue);
+    if (max === min) return -1;
+    const delta = max - min;
+    let hue: number;
+    if (max === red) hue = ((green - blue) / delta) % 6;
+    else if (max === green) hue = (blue - red) / delta + 2;
+    else hue = (red - green) / delta + 4;
+    hue *= 60;
+    return hue < 0 ? hue + 360 : hue;
+  };
+
+  for (let index = 0; index < pixelCount; index += 1) {
+    const offset = index * 4;
+    if (data[offset + 3] < 128) continue;
+    const red = data[offset];
+    const green = data[offset + 1];
+    const blue = data[offset + 2];
+    const max = Math.max(red, green, blue);
+    const min = Math.min(red, green, blue);
+    const saturation = max - min;
+    if (max < 40 || saturation < saturationThreshold) continue;
+    const hue = Math.round(toHue(red, green, blue));
+    if (hue < 0) continue;
+    pixelHue[index] = hue;
+    pixelSaturation[index] = saturation;
+    hueCounts[hue] += 1;
+  }
+
+  // Find the dominant hue with a circular sliding window.
+  let dominantHue = -1;
+  let dominantCount = 0;
+  for (let hue = 0; hue < 360; hue += 1) {
+    let window = 0;
+    for (let offset = -hueTolerance; offset <= hueTolerance; offset += 1) {
+      window += hueCounts[(hue + offset + 360) % 360];
+    }
+    if (window > dominantCount) {
+      dominantCount = window;
+      dominantHue = hue;
+    }
+  }
+  if (dominantHue < 0 || dominantCount < Math.max(6, pixelCount * 0.0004)) {
+    return {
+      image: { ...image, data: new Uint8ClampedArray(data) },
+      removedPixelCount: 0,
+    };
+  }
+
+  const hueDistance = (a: number, b: number): number => {
+    const direct = Math.abs(a - b);
+    return Math.min(direct, 360 - direct);
+  };
+  const isForeground = (index: number): boolean => {
+    if (pixelHue[index] < 0) return false;
+    return hueDistance(pixelHue[index], dominantHue) <= hueTolerance;
+  };
+
+  // Keep only connected components above a minimum size to drop specks from
+  // a textured background that happen to share the foreground hue.
+  const seen = new Uint8Array(pixelCount);
+  const keep = new Uint8Array(pixelCount);
+  const queue = new Uint32Array(pixelCount);
+  const minComponentPixels = Math.max(6, Math.floor(pixelCount * 0.0006));
+  for (let start = 0; start < pixelCount; start += 1) {
+    if (seen[start] || !isForeground(start)) continue;
+    let head = 0;
+    let tail = 0;
+    queue[tail] = start;
+    tail += 1;
+    seen[start] = 1;
+    const component: number[] = [];
+    while (head < tail) {
+      const index = queue[head];
+      head += 1;
+      component.push(index);
+      const x = index % image.width;
+      const y = Math.floor(index / image.width);
+      const neighbors = [
+        x > 0 ? index - 1 : -1,
+        x < image.width - 1 ? index + 1 : -1,
+        y > 0 ? index - image.width : -1,
+        y < image.height - 1 ? index + image.width : -1,
+      ];
+      for (const neighbor of neighbors) {
+        if (neighbor < 0 || seen[neighbor] || !isForeground(neighbor)) continue;
+        seen[neighbor] = 1;
+        queue[tail] = neighbor;
+        tail += 1;
+      }
+    }
+    if (component.length >= minComponentPixels) {
+      for (const index of component) keep[index] = 1;
+    }
+  }
+
+  let foregroundCount = 0;
+  for (let index = 0; index < pixelCount; index += 1) {
+    if (keep[index]) foregroundCount += 1;
+  }
+  if (foregroundCount < Math.max(6, pixelCount * 0.0006)) {
+    return {
+      image: { ...image, data: new Uint8ClampedArray(data) },
+      removedPixelCount: 0,
+    };
+  }
+
+  const output = new Uint8ClampedArray(pixelCount * 4);
+  for (let index = 0; index < pixelCount; index += 1) {
+    if (!keep[index]) continue;
+    const offset = index * 4;
+    output[offset] = data[offset];
+    output[offset + 1] = data[offset + 1];
+    output[offset + 2] = data[offset + 2];
+    output[offset + 3] = clamp(
+      Math.round((pixelSaturation[index] / 255) * 255 + 96),
+      0,
+      255,
+    );
+  }
+  return {
+    image: { width: image.width, height: image.height, data: output },
+    removedPixelCount: pixelCount - foregroundCount,
+  };
+}

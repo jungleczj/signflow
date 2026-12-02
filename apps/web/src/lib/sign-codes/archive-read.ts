@@ -1,11 +1,9 @@
 import {
   normalizeUsState,
-  resolveLocalSignCodes,
   type LocalSignCodesResult,
 } from "./index";
 import { normalizeProjectWorkspace } from "../projects/project-read-model";
 import type { ActiveProjectMembership } from "../projects/project-http";
-import { isFontanaWallSignCandidate } from "./fontana";
 
 type Snapshot = Readonly<{
   payload: LocalSignCodesResult;
@@ -15,6 +13,13 @@ type Snapshot = Readonly<{
   nextReviewAt: string;
   publishedAt: string;
   snapshotId: string;
+  // Optional for backward compatibility with snapshots published before the
+  // rule-tier columns existed. State-tier rows always carry these values.
+  ruleScope?: "STATE" | "MUNICIPAL";
+  primarySourceUrl?: string | null;
+  primarySourceAccessible?: boolean | null;
+  primarySourceHttpStatus?: number | null;
+  primarySourceCheckedAt?: string | null;
 }>;
 
 /** The reviewed archive RPC has not been installed in this environment yet. */
@@ -27,6 +32,14 @@ export type ArchiveReadDependencies = Readonly<{
   ): Promise<ActiveProjectMembership | null>;
   loadProject(actorUserId: string, projectId: string): Promise<unknown>;
   readPublished(projectId: string, jurisdictionKey: string): Promise<unknown>;
+  readMunicipalSources?(
+    projectId: string,
+    jurisdictionKey: string,
+  ): Promise<readonly string[]>;
+  liveParse?(
+    jurisdictionKey: string,
+    sourceUrls: readonly string[],
+  ): Promise<LocalSignCodesResult | null>;
 }>;
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -151,103 +164,87 @@ export async function readArchivedLocalSignCodes(
       );
     }
     const city = nonempty(site.city);
-    const fontana = state === "CA" && city?.toUpperCase() === "FONTANA";
     const cityKey = city ? cityArchiveKey(state, city) : null;
-    // The project card requests a conditional wall-sign reference. It does not
-    // determine the classification or zoning of every sign in the project.
-    const wallReference =
-      fontana &&
-      (signId !== null
-        ? isFontanaWallSignCandidate(signType)
-        : referenceType === "COMMERCIAL_WALL" && workspace.signs.length > 0);
-    const referenceSignType = wallReference
-      ? "Wall Sign"
-      : signId
-        ? signType
-        : null;
-    const key = fontana
-      ? `US:CA:FONTANA:${wallReference ? "COMMERCIAL_WALL" : "GENERAL"}`
-      : (cityKey ?? `US:${state}:STATE`);
-    const firstRead = await dependencies.readPublished(projectId, key);
-    if (firstRead === ARCHIVE_SCHEMA_UNAVAILABLE)
-      return Response.json(
+    const stateKey = `US:${state}:STATE`;
+    const locationLabel = city ? `${city}, ${state}` : state;
+
+    const published = (
+      found: Snapshot,
+      key: string,
+      availability: "PUBLISHED" | "STATE_REFERENCE_FALLBACK",
+    ) =>
+      Response.json(
         {
-          codes: resolveLocalSignCodes({
-            state,
-            city,
-            country,
-            signType: referenceSignType,
-          }),
-          availability: "CURATED_REFERENCE_FALLBACK",
+          codes: { ...found.payload, jurisdictionText: locationLabel },
+          availability,
           jurisdictionKey: key,
-          traceId,
-        },
-        { headers },
-      );
-    let found = snapshot(firstRead);
-    let publishedKey = key;
-    if (!found && cityKey && !fontana) {
-      publishedKey = `US:${state}:STATE`;
-      const stateRead = await dependencies.readPublished(
-        projectId,
-        publishedKey,
-      );
-      if (stateRead === ARCHIVE_SCHEMA_UNAVAILABLE)
-        return Response.json(
-          {
-            codes: resolveLocalSignCodes({
-              state,
-              city,
-              country,
-              signType: referenceSignType,
-            }),
-            availability: "CURATED_REFERENCE_FALLBACK",
-            jurisdictionKey: key,
-            traceId,
+          archive: {
+            snapshotId: found.snapshotId,
+            sourceSha256: found.sourceSha256,
+            payloadSha256: found.payloadSha256,
+            reviewedAt: found.reviewedAt,
+            nextReviewAt: found.nextReviewAt,
+            publishedAt: found.publishedAt,
+            ruleScope: found.ruleScope ?? "MUNICIPAL",
+            primarySourceUrl: found.primarySourceUrl ?? null,
+            primarySourceAccessible: found.primarySourceAccessible ?? null,
+            primarySourceHttpStatus: found.primarySourceHttpStatus ?? null,
+            primarySourceCheckedAt: found.primarySourceCheckedAt ?? null,
           },
-          { headers },
-        );
-      found = snapshot(stateRead);
-    }
-    if (!found) {
-      return Response.json(
-        {
-          codes: resolveLocalSignCodes({
-            state,
-            city,
-            country,
-            signType: referenceSignType,
-          }),
-          availability: "CURATED_REFERENCE_FALLBACK",
-          jurisdictionKey: key,
-          discoveryKey: key,
           traceId,
         },
         { headers },
       );
-    }
-    const locationLabel = city
-      ? `${city}, ${state}`
-      : (found.payload.stateName ?? state);
-    return Response.json(
-      {
-        codes: { ...found.payload, jurisdictionText: locationLabel },
-        availability:
-          publishedKey === key ? "PUBLISHED" : "STATE_REFERENCE_FALLBACK",
-        jurisdictionKey: publishedKey,
-        discoveryKey: key,
-        archive: {
-          snapshotId: found.snapshotId,
-          sourceSha256: found.sourceSha256,
-          payloadSha256: found.payloadSha256,
-          reviewedAt: found.reviewedAt,
-          nextReviewAt: found.nextReviewAt,
-          publishedAt: found.publishedAt,
+
+    const noLoad = () =>
+      Response.json(
+        {
+          codes: null,
+          availability: "NO_SIGN_CODE_FOUND",
+          jurisdictionKey: cityKey ?? stateKey,
+          traceId,
         },
-        traceId,
-      },
-      { headers },
-    );
+        { headers },
+      );
+
+    if (cityKey) {
+      const cityRead = await dependencies.readPublished(projectId, cityKey);
+      if (cityRead !== ARCHIVE_SCHEMA_UNAVAILABLE) {
+        const cityFound = snapshot(cityRead);
+        if (cityFound) return published(cityFound, cityKey, "PUBLISHED");
+      }
+      if (dependencies.readMunicipalSources && dependencies.liveParse) {
+        try {
+          const sourceUrls = await dependencies.readMunicipalSources(
+            projectId,
+            cityKey,
+          );
+          if (sourceUrls.length) {
+            const live = await dependencies.liveParse(cityKey, sourceUrls);
+            if (live)
+              return Response.json(
+                {
+                  codes: live,
+                  availability: "LIVE_CITY_PARSE",
+                  jurisdictionKey: cityKey,
+                  traceId,
+                },
+                { headers },
+              );
+          }
+        } catch {
+          // A failed live parse falls through to the state snapshot.
+        }
+      }
+    }
+
+    const stateRead = await dependencies.readPublished(projectId, stateKey);
+    if (stateRead !== ARCHIVE_SCHEMA_UNAVAILABLE) {
+      const stateFound = snapshot(stateRead);
+      if (stateFound)
+        return published(stateFound, stateKey, "STATE_REFERENCE_FALLBACK");
+    }
+    return noLoad();
   } catch {
     return error("SIGN_CODES_ARCHIVE_UNAVAILABLE", 503, traceId);
   }

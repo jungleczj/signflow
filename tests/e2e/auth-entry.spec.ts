@@ -208,12 +208,8 @@ test("login remains accessible and stable across the five approved viewports", a
     const expectedCloudWidth =
       viewport.width >= 1024 ? 465 : viewport.width >= 640 ? 415 : 350;
     const expectedCloudOffset = viewport.width >= 640 ? -256 : -320;
-    expect(left.backgroundImage).toContain(
-      "https://vuely.app/clouds/left_cloud.avif",
-    );
-    expect(right.backgroundImage).toContain(
-      "https://vuely.app/clouds/right_cloud.avif",
-    );
+    expect(left.backgroundImage).toContain("/brand/signflow-cloud.svg");
+    expect(right.backgroundImage).toContain("/brand/signflow-cloud.svg");
     expect(left.width).toBeCloseTo(expectedCloudWidth, 0);
     expect(right.width).toBeCloseTo(expectedCloudWidth, 0);
     expect(left.left).toBeCloseTo(expectedCloudOffset, 0);

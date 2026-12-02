@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildGoogleMapsSatelliteEmbedUrl,
   buildProjectGoogleMapsEmbedUrl,
   retainActiveProjectMapId,
   projectLocationQuery,
@@ -69,6 +70,16 @@ describe("Project Google map model", () => {
     expect(url.searchParams.get("q")).toBe(
       "1600 Pennsylvania Avenue NW, Washington, DC, 20500, US",
     );
+    expect(url.searchParams.get("t")).toBe("k");
+    expect(url.searchParams.get("output")).toBe("embed");
+  });
+
+  it("builds a satellite embed from a partial address fallback query", () => {
+    const url = new URL(
+      buildGoogleMapsSatelliteEmbedUrl(undefined, "Fort Worth, TX, 76164"),
+    );
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps");
+    expect(url.searchParams.get("q")).toBe("Fort Worth, TX, 76164");
     expect(url.searchParams.get("t")).toBe("k");
     expect(url.searchParams.get("output")).toBe("embed");
   });
