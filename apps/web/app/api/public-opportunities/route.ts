@@ -1,16 +1,23 @@
 import { handlePublicOpportunityList } from "../../../src/lib/sources/public-opportunity-http";
-import { createPublicOpportunityRuntime } from "../../../src/lib/sources/public-opportunity-runtime";
-import { loadPublicOpportunityBatch } from "../../../src/lib/sources/public-opportunity-service";
+import { loadPublicArchiveBatch } from "../../../src/lib/sources/public-archive-loader";
+import { createPublicArchiveClient } from "../../../src/lib/supabase/public-archive";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
+// OUR DESIGN: the no-login opportunities preview reads the shared public
+// research archive snapshot from the database, not a live source scrape. The
+// RPC is an explicit anonymous read surface returning display fields only;
+// no tenant data, contact values, raw payloads or write capabilities cross
+// this boundary. Response shape is unchanged so the workspace needs no edit.
 export async function GET(request: Request): Promise<Response> {
   return handlePublicOpportunityList(request, {
-    load: ({ snapshotAt, ...command }) =>
-      loadPublicOpportunityBatch(
-        command,
-        createPublicOpportunityRuntime(() => new Date(snapshotAt)),
-      ),
+    load: ({ traceId }) => {
+      const client = createPublicArchiveClient();
+      return loadPublicArchiveBatch(
+        { traceId },
+        { rpc: (name, args) => client.rpc(name, args) as never },
+      );
+    },
   });
 }
