@@ -1,0 +1,230 @@
+import { createHash } from "node:crypto";
+
+import { NextRequest } from "next/server";
+
+import { readPaddleSandboxConfig } from "../../../../src/lib/billing/paddle-config";
+import {
+  decideProjection,
+  PADDLE_ENVIRONMENT,
+  type WebhookEvent,
+} from "../../../../src/lib/billing/paddle-projection";
+import {
+  verifyPaddleWebhookSignature,
+  WebhookSignatureError,
+} from "../../../../src/lib/billing/paddle-signature";
+import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * Paddle sandbox webhook. Order is critical (ADR-0003 gate 3):
+ *   1. read the raw bytes unchanged
+ *   2. verify Paddle-Signature before parsing or any write
+ *   3. only then parse JSON and run the idempotent projection
+ * Invalid signatures produce zero writes and a non-success response.
+ */
+export async function POST(request: NextRequest) {
+  const raw = new Uint8Array(await request.arrayBuffer());
+  let config;
+  try {
+    config = readPaddleSandboxConfig();
+  } catch {
+    return Response.json({ code: "PADDLE_NOT_CONFIGURED" }, { status: 503 });
+  }
+
+  try {
+    verifyPaddleWebhookSignature(
+      raw,
+      request.headers.get("paddle-signature"),
+      config.webhookSecret,
+    );
+  } catch (error) {
+    const code =
+      error instanceof WebhookSignatureError
+        ? error.code
+        : "PADDLE_SIGNATURE_INVALID";
+    return Response.json({ code }, { status: 400 });
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(raw).toString("utf8"));
+  } catch {
+    return Response.json({ code: "PADDLE_PAYLOAD_INVALID" }, { status: 400 });
+  }
+
+  const event = normalizeEvent(parsed);
+  if (!event)
+    return Response.json({ code: "PADDLE_EVENT_INVALID" }, { status: 400 });
+
+  const admin = createAppAdminSupabaseClient();
+  const payloadHash = `sha256:${createHash("sha256").update(raw).digest("hex")}`;
+
+  try {
+    const action = await decideProjection(event, {
+      alreadyCommitted: async (eventId) => {
+        const { data, error } = await admin
+          .from("paddle_provider_events")
+          .select("provider_event_id")
+          .eq("environment", PADDLE_ENVIRONMENT)
+          .eq("provider_event_id", eventId)
+          .maybeSingle();
+        if (error) throw new Error("PADDLE_EVENT_LOOKUP_FAILED");
+        return data !== null;
+      },
+      resolveIntent: async (checkoutRef) => {
+        const { data, error } = await admin
+          .from("paddle_purchase_intents")
+          .select(
+            "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
+          )
+          .eq("checkout_ref", checkoutRef)
+          .maybeSingle();
+        if (error) throw new Error("PADDLE_INTENT_LOOKUP_FAILED");
+        if (!data) return null;
+        return {
+          checkoutRef: String(data.checkout_ref),
+          organizationId: String(data.organization_id),
+          priceId: String(data.price_id),
+          planKey: String(data.plan_key),
+          status: data.status as "PENDING" | "COMPLETED" | "EXPIRED",
+          providerTransactionId: data.provider_transaction_id
+            ? String(data.provider_transaction_id)
+            : null,
+        };
+      },
+    });
+
+    if (action.kind === "IGNORE")
+      return Response.json({ status: "ignored", reason: action.reason });
+
+    if (action.kind === "COMPLETE_TRANSACTION") {
+      // Action writes are individually idempotent (conditional update + unique
+      // upserts). The provider event is the commit marker written last.
+      const { error: intentError } = await admin
+        .from("paddle_purchase_intents")
+        .update({
+          status: "COMPLETED",
+          provider_transaction_id: action.providerTransactionId,
+          completed_at: new Date().toISOString(),
+        })
+        .eq("checkout_ref", action.checkoutRef)
+        .eq("status", "PENDING");
+      if (intentError) throw new Error("PADDLE_INTENT_UPDATE_FAILED");
+
+      const entitlementRows = Object.entries(action.quotaByMetric).map(
+        ([metricKey, quota]) => ({
+          organization_id: Number(action.organizationId),
+          environment: PADDLE_ENVIRONMENT,
+          metric_key: metricKey,
+          quota,
+          provider_subscription_id: action.providerTransactionId,
+          provider_event_id: action.providerEventId,
+        }),
+      );
+      const { error: entError } = await admin
+        .from("paddle_entitlements")
+        .upsert(entitlementRows, {
+          onConflict: "environment,organization_id,metric_key",
+        });
+      if (entError) throw new Error("PADDLE_ENTITLEMENT_WRITE_FAILED");
+    }
+
+    if (action.kind === "SYNC_SUBSCRIPTION") {
+      const { error: subError } = await admin
+        .from("paddle_subscriptions")
+        .upsert(
+          {
+            organization_id: Number(action.organizationId),
+            environment: PADDLE_ENVIRONMENT,
+            provider_subscription_id: action.providerSubscriptionId,
+            provider_customer_id: action.providerCustomerId,
+            price_id: action.priceId,
+            status: action.status,
+            current_period_end: action.currentPeriodEnd,
+            provider_event_id: action.providerEventId,
+          },
+          { onConflict: "environment,provider_subscription_id" },
+        );
+      if (subError) throw new Error("PADDLE_SUBSCRIPTION_WRITE_FAILED");
+    }
+
+    const { error: eventError } = await admin
+      .from("paddle_provider_events")
+      .upsert(
+        {
+          environment: PADDLE_ENVIRONMENT,
+          provider_event_id: event.eventId,
+          event_type: event.eventType,
+          payload_hash: payloadHash,
+          occurred_at: event.occurredAt,
+        },
+        { onConflict: "environment,provider_event_id", ignoreDuplicates: true },
+      );
+    if (eventError) throw new Error("PADDLE_EVENT_COMMIT_FAILED");
+
+    return Response.json({ status: "processed", action: action.kind });
+  } catch (error) {
+    const code =
+      error instanceof Error && error.message.startsWith("PADDLE_")
+        ? error.message
+        : "PADDLE_PROJECTION_FAILED";
+    // Non-2xx makes Paddle retry; idempotency keys prevent duplicate effects.
+    return Response.json({ code }, { status: 500 });
+  }
+}
+
+/** Normalize a Paddle webhook payload into the projection's neutral shape. */
+function normalizeEvent(payload: unknown): WebhookEvent | null {
+  if (!payload || typeof payload !== "object") return null;
+  const raw = payload as Record<string, unknown>;
+  const eventId = raw.event_id;
+  const eventType = raw.event_type;
+  const occurredAt = raw.occurred_at;
+  const data = raw.data;
+  if (
+    typeof eventId !== "string" ||
+    typeof eventType !== "string" ||
+    typeof occurredAt !== "string" ||
+    !data ||
+    typeof data !== "object"
+  )
+    return null;
+  const d = data as Record<string, unknown>;
+  const customData =
+    d.custom_data && typeof d.custom_data === "object"
+      ? (d.custom_data as Record<string, unknown>)
+      : undefined;
+  const items = Array.isArray(d.items)
+    ? d.items.map((item) => {
+        const i = item as Record<string, unknown>;
+        const price =
+          i.price && typeof i.price === "object"
+            ? (i.price as Record<string, unknown>)
+            : undefined;
+        const priceId =
+          (typeof price?.id === "string" ? price.id : null) ??
+          (typeof i.price_id === "string" ? i.price_id : undefined);
+        return { priceId, quantity: i.quantity as number | undefined };
+      })
+    : undefined;
+  const period =
+    d.current_billing_period && typeof d.current_billing_period === "object"
+      ? (d.current_billing_period as Record<string, unknown>)
+      : undefined;
+  return {
+    eventId,
+    eventType,
+    occurredAt,
+    data: {
+      id: typeof d.id === "string" ? d.id : undefined,
+      customData,
+      items,
+      status: typeof d.status === "string" ? d.status : undefined,
+      customerId: typeof d.customer_id === "string" ? d.customer_id : undefined,
+      currentPeriodEnd:
+        typeof period?.ends_at === "string" ? period.ends_at : undefined,
+    },
+  };
+}

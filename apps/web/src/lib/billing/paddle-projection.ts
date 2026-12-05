@@ -1,0 +1,196 @@
+/**
+ * Paddle webhook -> local projection decisions (ADR-0003).
+ *
+ * Pure logic: given a verified event and the current local state, decide the
+ * idempotent outcome. No IO, no network, no card data. The organization and
+ * entitlement quantities are NEVER read from client-controlled custom_data:
+ * the opaque checkoutRef resolves a server-created purchase intent, and the
+ * paid quantity comes from the provider-billed items matched against the
+ * server-configured price ID.
+ */
+
+export const PADDLE_ENVIRONMENT = "sandbox" as const;
+
+export type WebhookEvent = Readonly<{
+  eventId: string;
+  eventType: string;
+  occurredAt: string;
+  data: Readonly<{
+    id?: string;
+    customData?: Readonly<Record<string, unknown>>;
+    items?: readonly Readonly<{ priceId?: string; quantity?: number }>[];
+    status?: string;
+    customerId?: string;
+    currentPeriodEnd?: string;
+  }>;
+}>;
+
+export type PurchaseIntent = Readonly<{
+  checkoutRef: string;
+  organizationId: string;
+  priceId: string;
+  planKey: string;
+  status: "PENDING" | "COMPLETED" | "EXPIRED";
+  providerTransactionId: string | null;
+}>;
+
+export type ProjectionAction =
+  | Readonly<{ kind: "IGNORE"; reason: string }>
+  | Readonly<{
+      kind: "COMPLETE_TRANSACTION";
+      organizationId: string;
+      checkoutRef: string;
+      providerTransactionId: string;
+      providerEventId: string;
+      planKey: string;
+      priceId: string;
+      quotaByMetric: Readonly<Record<string, number>>;
+    }>
+  | Readonly<{
+      kind: "SYNC_SUBSCRIPTION";
+      organizationId: string;
+      providerSubscriptionId: string;
+      providerCustomerId: string;
+      priceId: string;
+      status: string;
+      currentPeriodEnd: string | null;
+      providerEventId: string;
+    }>;
+
+export class ProjectionError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = "ProjectionError";
+  }
+}
+
+/** Entitlement quotas are server-owned, keyed by the plan, never by the client. */
+export const PLAN_QUOTAS: Readonly<
+  Record<string, Readonly<Record<string, number>>>
+> = Object.freeze({
+  starter: Object.freeze({
+    shop_locations: 1,
+    seats: 3,
+    new_projects_per_month: 10,
+    ai_image_credits_per_month: 50,
+    raw_signals_per_month: 2000,
+    places_enrichments_per_month: 200,
+  }),
+  growth: Object.freeze({
+    shop_locations: 1,
+    seats: 10,
+    new_projects_per_month: 40,
+    ai_image_credits_per_month: 200,
+    raw_signals_per_month: 10000,
+    places_enrichments_per_month: 1000,
+  }),
+  scale: Object.freeze({
+    shop_locations: 3,
+    seats: 25,
+    new_projects_per_month: 120,
+    ai_image_credits_per_month: 600,
+    raw_signals_per_month: 50000,
+    places_enrichments_per_month: 3000,
+  }),
+});
+
+function checkoutRefOf(event: WebhookEvent): string | null {
+  const ref = event.data.customData?.checkoutRef;
+  return typeof ref === "string" && /^pci_[0-9a-f]{32}$/.test(ref) ? ref : null;
+}
+
+function onlyItemForPrice(event: WebhookEvent, priceId: string): number {
+  const matches = (event.data.items ?? []).filter(
+    (item) => item.priceId === priceId,
+  );
+  if (matches.length !== 1)
+    throw new ProjectionError("PADDLE_BILLED_ITEM_MISMATCH");
+  const quantity = matches[0].quantity;
+  // A plan checkout is exactly one subscription unit. A larger billed
+  // quantity is a different product shape and must not grant plan quotas.
+  if (quantity !== 1)
+    throw new ProjectionError("PADDLE_BILLED_QUANTITY_INVALID");
+  return quantity;
+}
+
+/**
+ * Decide the projection for a verified event. `alreadyCommitted` models the
+ * unique (environment, provider_event_id) gate: a replay resolves to IGNORE
+ * with no new business effect.
+ */
+export interface ProjectionDependencies {
+  resolveIntent: (checkoutRef: string) => Promise<PurchaseIntent | null>;
+  alreadyCommitted: (eventId: string) => Promise<boolean>;
+}
+
+export function decideProjection(
+  event: WebhookEvent,
+  dependencies: ProjectionDependencies,
+): Promise<ProjectionAction> {
+  const { resolveIntent, alreadyCommitted } = dependencies;
+  return (async () => {
+    if (!event.eventId || !/^evt_/.test(event.eventId))
+      throw new ProjectionError("PADDLE_EVENT_ID_INVALID");
+    if (await alreadyCommitted(event.eventId))
+      return { kind: "IGNORE", reason: "EVENT_ALREADY_COMMITTED" };
+
+    const ref = checkoutRefOf(event);
+    if (!ref) return { kind: "IGNORE", reason: "NO_CHECKOUT_REFERENCE" };
+
+    const intent = await resolveIntent(ref);
+    if (!intent)
+      return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
+    if (intent.status === "EXPIRED")
+      return { kind: "IGNORE", reason: "INTENT_EXPIRED" };
+    if (intent.priceId !== event.data.items?.[0]?.priceId)
+      throw new ProjectionError("PADDLE_PRICE_MISMATCH");
+
+    if (event.eventType === "transaction.completed") {
+      if (intent.status === "COMPLETED")
+        return { kind: "IGNORE", reason: "INTENT_ALREADY_COMPLETED" };
+      // Quantity is authoritative from the provider-billed line item, and must
+      // be exactly one subscription unit for a plan checkout.
+      onlyItemForPrice(event, intent.priceId);
+      const quotas = PLAN_QUOTAS[intent.planKey];
+      if (!quotas) throw new ProjectionError("PADDLE_PLAN_QUOTAS_MISSING");
+      const providerTransactionId = event.data.id;
+      if (!providerTransactionId || !/^txn_/.test(providerTransactionId))
+        throw new ProjectionError("PADDLE_TRANSACTION_ID_INVALID");
+      return {
+        kind: "COMPLETE_TRANSACTION",
+        organizationId: intent.organizationId,
+        checkoutRef: ref,
+        providerTransactionId,
+        providerEventId: event.eventId,
+        planKey: intent.planKey,
+        priceId: intent.priceId,
+        quotaByMetric: quotas,
+      };
+    }
+
+    if (
+      event.eventType === "subscription.created" ||
+      event.eventType === "subscription.updated" ||
+      event.eventType === "subscription.canceled"
+    ) {
+      const providerSubscriptionId = event.data.id;
+      if (!providerSubscriptionId || !/^sub_/.test(providerSubscriptionId))
+        throw new ProjectionError("PADDLE_SUBSCRIPTION_ID_INVALID");
+      const providerCustomerId = event.data.customerId;
+      if (!providerCustomerId || !/^ct_/.test(providerCustomerId))
+        throw new ProjectionError("PADDLE_CUSTOMER_ID_INVALID");
+      return {
+        kind: "SYNC_SUBSCRIPTION",
+        organizationId: intent.organizationId,
+        providerSubscriptionId,
+        providerCustomerId,
+        priceId: intent.priceId,
+        status: event.data.status ?? "UNKNOWN",
+        currentPeriodEnd: event.data.currentPeriodEnd ?? null,
+        providerEventId: event.eventId,
+      };
+    }
+
+    return { kind: "IGNORE", reason: "UNHANDLED_EVENT_TYPE" };
+  })();
+}
