@@ -3,6 +3,8 @@ import { syncEnabledSources } from "../../../../src/lib/sources/sync-service";
 import { createSourceSyncServerRuntime } from "../../../../src/lib/sources/server-runtime";
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 
+import { syncRecentSources } from "../../../../src/lib/sources/recent-sync-service";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
@@ -29,5 +31,6 @@ export async function POST(request: Request): Promise<Response> {
       return String(data.organization_id);
     },
     sync: (command) => syncEnabledSources(command, runtime),
+    recentSync: (command) => syncRecentSources(command, runtime),
   });
 }

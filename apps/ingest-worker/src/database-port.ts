@@ -26,7 +26,7 @@ export function createDatabaseIngestPorts(
         p_source_definition_id: input.sourceDefinitionId,
         p_source_key: input.sourceKey,
         p_records: toDatabaseRecords(input),
-        p_next_cursor: input.nextCursor,
+        p_next_cursor: input.nextCursor ?? null,
         p_idempotency_key: input.idempotencyKey,
         p_command_hash: input.commandHash,
         p_trace_id: input.traceId,

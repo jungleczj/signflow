@@ -88,6 +88,7 @@ describe("assembleOpportunityWorkspace", () => {
 
     expect(result.opportunities[0]).toMatchObject({
       id: "41",
+      signalDate: "2026-08-28T00:00:00.000Z",
       score: 76,
       bucket: "HOT",
       scorePolicyVersion: "phase1-v1",
@@ -211,7 +212,8 @@ describe("assembleOpportunityWorkspace", () => {
       source_key: "austin.sign_banner_permits",
       source_provider: "City of Austin",
       source_record_id: "13710051",
-      source_url: "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_number=13710051",
+      source_url:
+        "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_number=13710051",
       observed_at: "2026-09-04T08:00:00Z",
       raw_hash: "sha256:legacy",
       license_decision: "PUBLIC_DOMAIN",

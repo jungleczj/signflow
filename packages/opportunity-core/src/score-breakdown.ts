@@ -19,6 +19,17 @@ export type OpportunityScoreInput = Readonly<{
   finalOrInstalled: boolean;
   permanentlyClosed: boolean;
   duplicate: boolean;
+  signApplicationStatus?:
+    | "NO_MATCH_IN_SCOPE"
+    | "MATCH_FOUND"
+    | "NOT_CHECKED"
+    | "AMBIGUOUS"
+    | "SOURCE_UNAVAILABLE"
+    | "STALE"
+    | "NEEDS_REVIEW";
+  // Set CONFIRMED only from reviewed sign-work and local permit evidence.
+  // A restaurant/retail renovation alone leaves this UNKNOWN.
+  signageNeed?: "CONFIRMED" | "UNKNOWN" | "NOT_REQUIRED";
 }>;
 
 export type OpportunityScoreBreakdown = Readonly<{
@@ -61,11 +72,13 @@ export function calculateOpportunityScore(
       0,
     ),
   );
+  const renovationSignals = signals.filter(
+    (signal) => signal.signalType === "TENANT_IMPROVEMENT",
+  );
   const timing = Math.min(
-    20,
-    signals.reduce(
-      (maximum, signal) =>
-        Math.max(maximum, timingPoints(signal.effectiveAt, asOf)),
+    30,
+    (renovationSignals.length ? renovationSignals : signals).reduce(
+      (maximum, signal) => Math.max(maximum, timingPoints(signal, asOf)),
       0,
     ),
   );
@@ -91,13 +104,27 @@ export function calculateOpportunityScore(
       : sourceCount === 1
         ? policy.corroboration.singleSource
         : 0;
+  const signApplicationFiled =
+    input.signApplicationStatus === "MATCH_FOUND" ||
+    signals.some((signal) => signal.signalType === "SIGN_PERMIT");
   const penalties =
     (input.applicantIsSignCompany
       ? policy.penalties.applicantIsSignCompany
       : 0) +
     (input.finalOrInstalled ? policy.penalties.finalOrInstalled : 0) +
     (input.permanentlyClosed ? policy.penalties.permanentlyClosed : 0) +
-    (input.duplicate ? policy.penalties.duplicate : 0);
+    (input.duplicate ? policy.penalties.duplicate : 0) +
+    (signApplicationFiled ? policy.penalties.signApplicationFiled : 0) +
+    (renovationSignals.length &&
+    !signApplicationFiled &&
+    input.signApplicationStatus !== "NO_MATCH_IN_SCOPE"
+      ? policy.penalties.unverifiedSignCheck
+      : 0) +
+    (input.signageNeed === "NOT_REQUIRED"
+      ? 100
+      : input.signageNeed === "CONFIRMED"
+        ? 0
+        : policy.penalties.unverifiedSignageNeed);
   const total = clampInteger(
     intent + timing + fit + reachability + corroboration - penalties,
   );
@@ -116,19 +143,21 @@ export function calculateOpportunityScore(
   });
 }
 
-function timingPoints(value: string | undefined, asOf: number): number {
-  if (!value) return 0;
-  const effectiveAt = parseInstant(value, "SIGNAL_EFFECTIVE_AT_INVALID");
-  const days = Math.floor((effectiveAt - asOf) / 86_400_000);
-  if (days >= 0 && days <= 45) return 20;
-  if (days >= 46 && days <= 90) return 12;
-  if (days > 90) return 4;
-
-  const age = Math.abs(days);
-  if (age <= 14) return 20;
-  if (age <= 90) return Math.max(4, 20 - Math.floor((age - 14) / 5));
-  if (age <= 365) return Math.max(1, 4 - Math.floor((age - 90) / 92));
-  return 0;
+function timingPoints(signal: ScoreSignal, asOf: number): number {
+  if (!signal.effectiveAt) return 0;
+  const effectiveAt = parseInstant(
+    signal.effectiveAt,
+    "SIGNAL_EFFECTIVE_AT_INVALID",
+  );
+  if (effectiveAt > asOf) {
+    // A future opening estimate is not a future renovation application.
+    return signal.signalType === "FUTURE_OPENING" &&
+      effectiveAt - asOf <= 45 * 86400000
+      ? 30
+      : 0;
+  }
+  const age = Math.floor((asOf - effectiveAt) / 86400000);
+  return Math.max(0, 30 - age);
 }
 
 function parseInstant(value: string, error: string): number {

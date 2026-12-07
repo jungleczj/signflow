@@ -57,6 +57,23 @@ class Query {
 }
 
 describe("createSupabaseOpportunityQueryPort", () => {
+  it("hydrates discovery facts only through the tenant-scoped evidence view", async () => {
+    const queries: Query[] = [];
+    const port = createSupabaseOpportunityQueryPort({
+      from(table) {
+        const query = new Query(table, { data: [], error: null });
+        queries.push(query);
+        return query;
+      },
+      rpc: async () => ({ data: [], error: null }),
+    });
+    await port.loadDiscoveryEvidence?.("7", ["41"]);
+    expect(queries[0]?.table).toBe("opportunity_evidence");
+    expect(queries[0]?.operations).toContain("eq:organization_id:7");
+    expect(queries[0]?.operations).toContain("in:opportunity_id:41");
+    expect(queries[0]?.operations.join(" ")).toContain("effective_at");
+    expect(queries[0]?.operations.join(" ")).toContain(",evidence,");
+  });
   it("queries only approved Data API views with tenant predicates", async () => {
     const queries: Query[] = [];
     const rpcCalls: unknown[] = [];

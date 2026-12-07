@@ -59,8 +59,32 @@ OUR DESIGN；2026-12-05；状态 IN_REVIEW。把 `AGENTS.md`「商机与联系�
 ## 当前实例状态（OBSERVED，2026-12-05）
 
 - Austin 两条早期线索：Muse Coffee（1212 E 7th Unit 101，TABS2027003554）与 4410 William Cannon（2026-156125 PR）。两条均为「所查公开源内未匹配到招牌记录」，不是供应商未定的证明。
-- Muse 已归档：TDLR TENANT 为 Adryan Brown（政府源）+ WhatNow 采访 owner 为 Adryan Brown（独立新闻源）+ 官网店址佐证；身份交叉成立，但采购权限、电话可达、供应商状态仍 UNKNOWN。
+- Muse 已归档：TDLR TENANT具名租户（政府源）与开店采访中同名owner（独立新闻源），官网佐证新店地址；身份交叉成立，采购权限、电话可达与供应商选择仍UNKNOWN。
 - 4410 旧同址销售税经营者（Genesis Car Sales、Honduras Food Dos 等）与 2026 新餐厅无独立关联，未绑定本次租户或联系人。
 - 数据库实测：2 leads、27 contact 路径、52 次查找（46 NOT_RUN / 6 已查）、1 候选、4 证据。本规范与逐源回填的进展见 `private/discovery-contact-review-20261205/` 与来源注册表合同 `.scratch/us-source-registry-20261205/contract.md`。
 
 阶段最高 IN_REVIEW；逐源执行器与租户/页面接入未在本轮完成，不宣称自动多渠道覆盖或真实联系人已发布。
+
+## 2026-12-06 续轮实测与规则版本
+
+上述12/5状态为历史快照。当前[ADR-0015](../adr/0015-authoritative-contact-cross-verification.md)定义contact-multisource-v2：两组独立身份＋两组独立联系方式，无冲突、可信原始主来源、合格候选最高唯一，再过组织suppression。可信主来源可以是商户第一方或精确官方原始TENANT电话；物业OWNER、RAS、设计师不替代经营者。分数是证据充分程度排序，非成功率、可达性或采购概率。
+
+OBSERVED：Muse电话在TDLR具名租户与Roadtrippers/Yelp衍生品牌商家页同号；独立原采访确认同名经营者，并把现有truck与新店关联。采访原文与其转载只算一组；各Yelp镜像也只算一组，目录不是个人专线证据。数据库实际2候选比较后，个人候选为唯一合格最高，现有成员RPC返回1联系人；官网品牌邮箱仍为候选，非人物直邮。电话可达、招牌采购权限与供应商选择全部未知；不称已确认买方。4410仍未锁定本次新餐厅经营者，不能冒用旧同址商家。
+
+实际部署规则的只读合同验证双源正例、去掉目录后单源拒绝、镜像两种去重、无可信主来源拒绝、冲突拒绝、最高同分拒绝；成员认证与跨组织拒绝保持通过。匿名页面contacts恒空。完整当前计数和证据见 `.scratch/us-source-registry-20261206/contact-final-readback.json`、`two-lead-flow-report.md`；状态IN_REVIEW，CONTACT-1/2/3未因单个正例标DONE。没有付费、外联或自动全国来源执行器。
+
+继续穿测修正（OBSERVED）：真实Postgres DTO中的observedAt含微秒与+00:00，归档mapper原可接受，但下游Contacts仅接受毫秒Z，曾导致实际表格投影0条。已在联系人证据边界规范化同一UTC instant，原始records保持精确值/hash；失败回归→通过。真实DTO经production mapper、Contacts读取、表格文本渲染和CSV现均1条（member-projection-live.json），没有把真实值复制入fixture或保存HTML/CSV。仅有SQL返回一条不足以声称用户侧链路通过，此回归覆盖该边界。
+
+4410又按三个官方固定身份源查询：食品检查、工业排污permittee、食品许可关联环保合规名录。前两者所查范围无记录，第三者同址Mobile Food属于歧义线索，未建立2026餐厅关联，不认定新租户。ABC公开详情被Incapsula访问防护拦截，登记NOT_ALLOWED/PAUSED且不读取附件。新四来源/八查找状态实际入库；raw23全部hash有效。仍缺4410的新经营者与其多源联系人，未把来源数量增长等同买方验证完成。
+
+## 新目录渠道的读取合同
+
+OUR DESIGN：通过数据库 `contact-multisource-v2` 的新渠道不需要逐网站修改前端白名单。归档读取保留原始source key、claim type、first-party、source family、independence key、URL、观察时间、hash和读取许可；`archive.catalog_source`只是内部投影分类。缺失这些字段、非v2、无可信联系方式主来源、两组身份/联系方式不成立、同一上游镜像或许可来源域不一致，仍拒绝投影。组织suppression与匿名不返回contacts的数据库门保持原样。
+
+BUSINESS_CHANNEL没有人物姓名时，Contacts保持`name=null`；不得把店名当个人名或把门店电话叫本人直线。Project预填使用“商家名 (business contact)”并在现有notes说明采购权限未确认，保存原始联系方式与来源URL；不自动建立Project或发送消息。
+
+现有已部署RPC没有输出`candidate_kind`，因此本次商务候选保存`display_name=null`，与既有DTO推断合同一致；不能把非空商家展示名冒充人物。更完整的类型透出需要独立审查的前滚schema，不因本轮读取修复绕过迁移门。
+
+OBSERVED（2026-12-06）：Music City Thrift、3780 Nolensville Pike的[官方门店查询](https://buythrift.com/stores/)与[独立商家目录](https://www.thriftstores.net/store/9573/music-city-thrift/)公示同址同号。官方页发布的无需凭据/nonce的公开门店查询GET实读后归档；未调用Google地图key、登录接口或探测WhatsApp账户。两组IDENTITY、两组CONTACT_VALUE、第一方主来源，ROLE为0，实际数据库v2得90分并为该lead唯一合格最高。新目录渠道进入catalog为DISCOVERED，未自动ACTIVE。原始四份响应与两次FOUND查询保存在私有档案；仅发布商务门店渠道，人物、采购权限、电话可达性与供应商选择没有因此升级。
+
+真实两地区成员DTO→production mapper→Contacts文字渲染/CSV→Project字段/命令投影保留1名人物与1个商务渠道。证据：`.scratch/discovery-task-150/music-city-contact-readback.json`、`music-city-member-projection-live.json`；没有保存含真实联系方式的HTML/CSV、没有浏览器OAuth/真实Project写入证明。上述旧日期计数保留为历史观察，不作为最新总数。

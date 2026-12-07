@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./scoring": {
+      "types": "./src/scoring.ts",
+      "default": "./src/scoring.ts"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"

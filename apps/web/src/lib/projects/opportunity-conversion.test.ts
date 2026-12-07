@@ -79,6 +79,22 @@ describe("Opportunity conversion", () => {
     });
   });
 
+  it("parses both archived Austin storefront addresses", () => {
+    for (const address of [
+      "4410 E WILLIAM CANNON DR, Austin, TX 78744",
+      "1212 E 7TH ST UNIT 101, Austin, TX 78702",
+    ]) {
+      expect(
+        opportunityConversionInput({ ...opportunity, address }).site,
+      ).toMatchObject({
+        countryCode: "US",
+        region: "TX",
+        city: "Austin",
+        postalCode: address.slice(-5),
+      });
+    }
+  });
+
   it("refuses an unconfirmed Opportunity before the creation client", async () => {
     const createProject = vi.fn<ProjectCreationClient>();
 

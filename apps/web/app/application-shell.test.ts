@@ -98,7 +98,8 @@ describe("shared application shell", () => {
     expect(projects).toContain('organizationName="SignFlow"');
     expect(projects).toContain('signInNext="/projects"');
     expect(newProject).toContain('organizationName="SignFlow"');
-    expect(newProject).toContain('signInNext="/projects/new"');
+    expect(newProject).toContain('returnTo = "/projects/new"');
+    expect(newProject).toContain('signInNext={returnTo}');
   });
 
   it("never creates a sample Project from the public Opportunity feed", async () => {

@@ -63,6 +63,7 @@ export async function loadPublicOpportunityBatch(
   command: Readonly<{
     cursor: string | null;
     limit: number;
+    completeCandidates?: boolean;
     traceId: string;
     signal: AbortSignal;
   }>,
@@ -128,10 +129,23 @@ export async function loadPublicOpportunityBatch(
         degraded: degradedSources,
       })
     : null;
-  const qualified = buildQualifiedOpportunityRecords(
-    records,
-    dependencies.now().toISOString(),
-  );
+  const asOf = dependencies.now().toISOString();
+  const currentRecords = command.completeCandidates
+    ? records.filter((record) => {
+        try {
+          const effective = Date.parse(
+            mapSignageSourceRecord(record).effectiveAt ?? "",
+          );
+          return (
+            effective >= Date.parse(cursor.since) &&
+            effective <= Date.parse(asOf)
+          );
+        } catch {
+          return false;
+        }
+      })
+    : records;
+  const qualified = buildQualifiedOpportunityRecords(currentRecords, asOf);
   quarantined += qualified.mappingFailures;
 
   return Object.freeze({
@@ -142,7 +156,7 @@ export async function loadPublicOpportunityBatch(
             (right.score ?? -1) - (left.score ?? -1) ||
             right.signalDate.localeCompare(left.signalDate),
         )
-        .slice(0, command.limit),
+        .slice(0, command.completeCandidates ? undefined : command.limit),
     ),
     sourceCount: publicOpportunitySourceKeys.length,
     completedSources:
@@ -153,7 +167,8 @@ export async function loadPublicOpportunityBatch(
     quarantined,
     rawRecords: records.length,
     qualifiedRecords: qualified.qualifiedRecords,
-    filteredRecords: qualified.filteredRecords,
+    filteredRecords:
+      qualified.filteredRecords + records.length - currentRecords.length,
     nextCursor,
     traceId: command.traceId,
   });
@@ -167,10 +182,7 @@ function createInitialCursor(now: Date): PublicCursorPayload {
     since: since.toISOString(),
     pending: Object.freeze(
       Object.fromEntries(
-        publicOpportunitySourceKeys.map((sourceKey) => [
-          sourceKey,
-          null,
-        ]),
+        publicOpportunitySourceKeys.map((sourceKey) => [sourceKey, null]),
       ),
     ),
     degraded: Object.freeze([]),
@@ -184,7 +196,7 @@ type MappedRecord = Readonly<{
   intentKey: string;
 }>;
 
-function buildQualifiedOpportunityRecords(
+export function buildQualifiedOpportunityRecords(
   records: readonly SourceRecord[],
   asOf: string,
 ): Readonly<{
@@ -342,7 +354,8 @@ function toOpportunityRecord(
       corroboration: score.corroboration,
       penalty: score.penalties,
     }),
-    sourceCount: new Set(uniqueGroup.map(({ record }) => record.sourceKey)).size,
+    sourceCount: new Set(uniqueGroup.map(({ record }) => record.sourceKey))
+      .size,
     assigneeUserId: null,
     nextAction: null,
     nextActionDueAt: null,
@@ -591,7 +604,8 @@ function decodePublicCursor(value: string): PublicCursorPayload {
     ) {
       throw new Error();
     }
-    const pending: Partial<Record<PublicOpportunitySourceKey, string | null>> = {};
+    const pending: Partial<Record<PublicOpportunitySourceKey, string | null>> =
+      {};
     for (const [sourceKey, cursor] of Object.entries(parsed.pending)) {
       if (
         !isSourceKey(sourceKey) ||

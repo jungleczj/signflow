@@ -1,3 +1,5 @@
+import type { OpportunityContactCandidate } from "./contact-read-model";
+
 export type OpportunityScoreBucket =
   | "HOT"
   | "REVIEW"
@@ -94,6 +96,8 @@ export type SourceHealthApiRow = Readonly<{
 }>;
 
 export type OpportunityRecord = Readonly<{
+  contacts?: readonly OpportunityContactCandidate[];
+  contactEvidence?: readonly OpportunityContactCandidate["provenance"][];
   id: string;
   organizationId: string;
   businessName: string;
@@ -175,7 +179,24 @@ export function assembleOpportunityWorkspace(
         businessName: row.business_name,
         address: compactAddress(row),
         signal: humanizeSignal(row.primary_signal_type),
-        signalDate: row.updated_at,
+        signalDate:
+          evidenceRows
+            .map((item) => {
+              const facts = extractOpportunityEvidenceFacts({
+                sourceKey: item.source_key,
+                evidence: isRecord(item.evidence) ? item.evidence : {},
+                effectiveAt: item.effective_at,
+              });
+              const date = facts.publishedAt
+                ? new Date(facts.publishedAt)
+                : null;
+              return date && Number.isFinite(date.getTime())
+                ? date.toISOString()
+                : "";
+            })
+            .filter(Boolean)
+            .sort()
+            .at(-1) ?? "",
         distance: null,
         score: row.total_score,
         bucket: row.score_bucket ?? "UNSCORED",
@@ -194,7 +215,8 @@ export function assembleOpportunityWorkspace(
             sourceKey: item.source_key,
             evidence: isRecord(item.evidence) ? item.evidence : {},
             effectiveAt:
-              typeof item.effective_at === "string" || item.effective_at === null
+              typeof item.effective_at === "string" ||
+              item.effective_at === null
                 ? item.effective_at
                 : null,
           });

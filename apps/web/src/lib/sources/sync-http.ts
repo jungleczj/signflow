@@ -7,6 +7,9 @@ export type SourceSyncHttpDependencies = Readonly<{
   verifiedActorUserId: () => Promise<string | null>;
   findActiveOrganizationId: (actorUserId: string) => Promise<string | null>;
   sync: (command: SyncEnabledSourcesCommand) => Promise<SourceSyncResult>;
+  recentSync?: (
+    command: SyncEnabledSourcesCommand,
+  ) => Promise<SourceSyncResult>;
   traceId?: () => string;
 }>;
 
@@ -14,7 +17,7 @@ export async function handleSourceSync(
   request: Request,
   dependencies: SourceSyncHttpDependencies,
 ): Promise<Response> {
-  const traceId = (dependencies.traceId ?? crypto.randomUUID)();
+  const traceId = dependencies.traceId?.() ?? crypto.randomUUID();
   const headers = {
     "cache-control": "private, no-store",
     "x-trace-id": traceId,
@@ -38,11 +41,20 @@ export async function handleSourceSync(
       );
     }
 
-    const result = await dependencies.sync({
+    const mode = new URL(request.url).searchParams.get("mode");
+    if (mode && mode !== "recent")
+      return Response.json(
+        { code: "SOURCE_SYNC_MODE_INVALID", traceId },
+        { status: 400, headers },
+      );
+    const sync =
+      mode === "recent" ? dependencies.recentSync : dependencies.sync;
+    if (!sync) throw new Error("SOURCE_SYNC_MODE_UNAVAILABLE");
+    const result = await sync({
       organizationId,
       actorUserId,
-      limit: 100,
-      maxPagesPerSource: 1,
+      limit: mode === "recent" ? 500 : 100,
+      maxPagesPerSource: mode === "recent" ? 3 : 1,
       traceId,
       signal: request.signal,
     });

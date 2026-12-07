@@ -5,6 +5,7 @@ export type PublicOpportunityPage = Readonly<{
   items: readonly OpportunityRecord[];
   totalCount?: number;
   snapshotAt?: string;
+  scope?: "catalog";
   sourceCount: number;
   completedSources: number;
   degradedSources: readonly string[];

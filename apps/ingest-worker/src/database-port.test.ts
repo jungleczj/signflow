@@ -5,6 +5,33 @@ import type { PreparedIngestion } from "@signflow/opportunity-core";
 import { createDatabaseIngestPorts } from "./database-port";
 
 describe("database ingestion port", () => {
+  it("sends an explicit null checkpoint when a recent scan preserves an empty historic cursor", async () => {
+    const calls: Record<string, unknown>[] = [];
+    const execute = async (_name: string, args: Record<string, unknown>) => {
+      calls.push(args);
+      return [
+        {
+          logical_signals: 0,
+          opportunities_created: 0,
+          quarantined_count: 0,
+          replayed: false,
+        },
+      ];
+    };
+    await createDatabaseIngestPorts(execute).commitAtomically({
+      organizationId: "7",
+      actorUserId: "actor",
+      sourceDefinitionId: "1",
+      sourceKey: "austin.sign_banner_permits",
+      records: [],
+      quarantinedRecords: [],
+      quarantined: 0,
+      idempotencyKey: "recent",
+      commandHash: "sha256:command",
+      traceId: "trace",
+    });
+    expect(calls[0]?.p_next_cursor).toBeNull();
+  });
   it("calls the single transactional function with command identity and serialized records", async () => {
     const execute = vi.fn(async () => [
       {

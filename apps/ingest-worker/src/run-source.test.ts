@@ -7,6 +7,50 @@ import { runSource } from "./run-source";
 import { mapSignageSourceRecord } from "../../../packages/vertical-signage/src/signal-mapping";
 
 describe("source run orchestration", () => {
+  it("passes a recent descending window but preserves the historic write checkpoint", async () => {
+    const fetchPage = vi.fn(async () => ({
+      records: [],
+      quarantined: [],
+      nextCursor: "recent-next",
+    }));
+    const commitAtomically = vi.fn(async () => ({
+      logicalSignals: 0,
+      opportunitiesCreated: 0,
+      quarantined: 0,
+      replayed: false,
+    }));
+    const result = await runSource(
+      {
+        organizationId: "7",
+        actorUserId: "actor",
+        sourceDefinitionId: "1",
+        sourceKey: "austin.sign_banner_permits",
+        since: "2026-11-03T00:00:00Z",
+        direction: "desc",
+        preserveCursor: "history-checkpoint",
+        limit: 100,
+        idempotencyKey: "recent-check",
+        traceId: "trace",
+        signal: new AbortController().signal,
+      },
+      {
+        connector: { sourceKey: "austin.sign_banner_permits", fetchPage },
+        mapper: mapSignageSourceRecord,
+        commitAtomically,
+        telemetry: { record() {} },
+      },
+    );
+    expect(fetchPage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        since: "2026-11-03T00:00:00Z",
+        direction: "desc",
+      }),
+    );
+    expect(commitAtomically).toHaveBeenCalledWith(
+      expect.objectContaining({ nextCursor: "history-checkpoint" }),
+    );
+    expect(result.nextCursor).toBe("recent-next");
+  });
   it("commits valid and connector-quarantined evidence in one bounded page", async () => {
     const signal = new AbortController().signal;
     const rawEnvelope = Object.freeze({ unexpected: "shape" });

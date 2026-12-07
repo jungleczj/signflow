@@ -33,6 +33,10 @@ export interface OpportunityQueryPort {
     organizationId: string,
     limit: number,
   ): Promise<readonly OpportunityApiRow[]>;
+  loadDiscoveryEvidence?(
+    organizationId: string,
+    opportunityIds: readonly string[],
+  ): Promise<readonly OpportunityEvidenceApiRow[]>;
   listEvidence(
     organizationId: string,
     opportunityIds: readonly string[],

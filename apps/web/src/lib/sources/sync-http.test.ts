@@ -7,6 +7,37 @@ const request = new Request("https://signflow.test/api/sources/sync", {
 });
 
 describe("handleSourceSync", () => {
+  it("routes explicit recent mode once with authenticated context and bounded latest-first budget", async () => {
+    const sync = vi.fn(),
+      recentSync = vi.fn().mockResolvedValue({
+        hasMoreSources: 1,
+        traceId: "recent",
+        windowDays: 30,
+        failedSources: 0,
+      });
+    const response = await handleSourceSync(
+      new Request("https://signflow.test/api/sources/sync?mode=recent", {
+        method: "POST",
+      }),
+      {
+        verifiedActorUserId: async () => "actor",
+        findActiveOrganizationId: async () => "7",
+        sync,
+        recentSync,
+        traceId: () => "recent",
+      },
+    );
+    expect(sync).not.toHaveBeenCalled();
+    expect(recentSync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorUserId: "actor",
+        organizationId: "7",
+        limit: 500,
+        maxPagesPerSource: 3,
+      }),
+    );
+    expect(response.status).toBe(202);
+  });
   it("returns 401 without a verified actor", async () => {
     const response = await handleSourceSync(request, {
       verifiedActorUserId: async () => null,

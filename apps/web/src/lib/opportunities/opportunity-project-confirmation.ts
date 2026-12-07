@@ -23,6 +23,12 @@ export async function confirmOpportunityForProject(
   opportunity: OpportunityRecord,
   review: OpportunityProjectReviewClient = submitOpportunityProjectReview,
 ): Promise<OpportunityRecord> {
+  if (isReadOnlyArchiveOpportunity(opportunity)) {
+    // A research-archive projection has no durable app.opportunities row, so
+    // the review RPC cannot confirm it. Fail before the request instead of
+    // surfacing the downstream OPPORTUNITY_NOT_FOUND as a generic error.
+    throw new OpportunityProjectReviewError("ARCHIVE_READ_ONLY", null, 409);
+  }
   let current = opportunity;
   if (current.stage === "NEW") {
     current = await review(current, "START_REVIEW");
@@ -31,6 +37,18 @@ export async function confirmOpportunityForProject(
     current = await review(current, "CONFIRM");
   }
   return current;
+}
+
+export function isReadOnlyArchiveOpportunity(
+  opportunity: OpportunityRecord,
+): boolean {
+  if (!("discovery" in opportunity)) return false;
+  const discovery = (opportunity as { discovery?: unknown }).discovery;
+  return (
+    typeof discovery === "object" &&
+    discovery !== null &&
+    (discovery as { readOnly?: unknown }).readOnly === true
+  );
 }
 
 export async function submitOpportunityProjectReview(

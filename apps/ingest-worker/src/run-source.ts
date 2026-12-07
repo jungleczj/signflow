@@ -15,6 +15,9 @@ export type RunSourceCommand = Readonly<{
   sourceKey: string;
   cursor?: string;
   priorCursors?: readonly string[];
+  since?: string;
+  direction?: "asc" | "desc";
+  preserveCursor?: string | null;
   limit: number;
   idempotencyKey: string;
   traceId: string;
@@ -41,6 +44,8 @@ export async function runSource(
   }
   const page = await dependencies.connector.fetchPage({
     ...(command.cursor ? { cursor: command.cursor } : {}),
+    ...(command.since ? { since: command.since } : {}),
+    ...(command.direction ? { direction: command.direction } : {}),
     limit: command.limit,
     signal: command.signal,
   });
@@ -54,6 +59,10 @@ export async function runSource(
       throw new Error("SOURCE_CURSOR_DID_NOT_ADVANCE");
     }
   }
+  const checkpoint =
+    command.preserveCursor !== undefined
+      ? command.preserveCursor
+      : (page.nextCursor ?? command.cursor);
   const result = await ingestPage(
     {
       organizationId: command.organizationId,
@@ -62,9 +71,7 @@ export async function runSource(
       sourceKey: command.sourceKey,
       records: page.records,
       quarantinedRecords: page.quarantined,
-      ...((page.nextCursor ?? command.cursor)
-        ? { nextCursor: page.nextCursor ?? command.cursor }
-        : {}),
+      ...(checkpoint ? { nextCursor: checkpoint } : {}),
       idempotencyKey: command.idempotencyKey,
       traceId: command.traceId,
     },

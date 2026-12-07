@@ -28,6 +28,68 @@ const signalRecord = sourceRecord({
 });
 
 describe("loadPublicOpportunityBatch", () => {
+  it("enforces the event cutoff after normalization rather than trusting the source query lower bound", async () => {
+    const base = signPermitRecord({
+      sourceRecordId: "base",
+      addressLine1: "100 Example St",
+      description: "Example Store",
+    });
+    const old = {
+      ...base,
+      sourceRecordId: "boundary-old",
+      data: { ...base.data, inDate: "2026-08-14T00:00:00Z" },
+    };
+    const recent = {
+      ...base,
+      sourceRecordId: "boundary-recent",
+      data: { ...base.data, inDate: "2026-09-13T00:00:00Z" },
+    };
+    const result = await loadPublicOpportunityBatch(
+      {
+        cursor: null,
+        limit: 500,
+        completeCandidates: true,
+        traceId: "cutoff",
+        signal: new AbortController().signal,
+      },
+      {
+        now: () => new Date("2026-09-14T02:00:00Z"),
+        fetchPage: async (source) => ({
+          records: source === "austin.sign_banner_permits" ? [old, recent] : [],
+          quarantined: [],
+        }),
+      },
+    );
+    expect(
+      result.items.flatMap((item) => item.evidence.map((e) => e.recordId)),
+    ).toEqual(["boundary-recent"]);
+  });
+  it("retains all qualified candidates across a raw collection page when explicitly collecting a catalog", async () => {
+    const records = Array.from({ length: 60 }, (_, index) =>
+      signPermitRecord({
+        sourceRecordId: `catalog-${index}`,
+        addressLine1: `${1000 + index} Congress Ave`,
+        description: `Business ${index}`,
+      }),
+    );
+    const result = await loadPublicOpportunityBatch(
+      {
+        cursor: null,
+        limit: 50,
+        completeCandidates: true,
+        traceId: "catalog",
+        signal: new AbortController().signal,
+      },
+      {
+        now: () => new Date("2026-09-14T02:00:00Z"),
+        fetchPage: async (sourceKey) => ({
+          records: sourceKey === "austin.sign_banner_permits" ? records : [],
+          quarantined: [],
+        }),
+      },
+    );
+    expect(result.items).toHaveLength(60);
+  });
   it("reads all four public sources and returns real provenance without a tenant", async () => {
     const fetchPage = vi.fn(async (sourceKey: string) => ({
       records: sourceKey === signalRecord.sourceKey ? [signalRecord] : [],
@@ -62,8 +124,8 @@ describe("loadPublicOpportunityBatch", () => {
       organizationId: "public",
       address: "5501 N Lamar Blvd, Austin, TX 78751",
       signal: "Sign permit",
-      score: 48,
-      bucket: "NURTURE",
+      score: 0,
+      bucket: "ARCHIVE",
       latitude: 30.32316452,
       longitude: -97.72758391,
       sourceCount: 1,
@@ -72,7 +134,7 @@ describe("loadPublicOpportunityBatch", () => {
     expect(result.items[0]?.evidence[0]).toMatchObject({
       recordId: "13710051",
       sourceKey: "austin.sign_banner_permits",
-      publishedAt: "2026-05-26T04:09:20.000Z",
+      publishedAt: "2026-05-26T12:09:20.000Z",
       applicationDecision: "Pending review",
       recordStatus: "Internet Pending",
       permitNumber: "2026-066184 SB",
@@ -323,7 +385,7 @@ describe("loadPublicOpportunityBatch", () => {
     expect(together.items[0]?.scoreBreakdown?.intent).toBe(
       first.items[0]?.scoreBreakdown?.intent,
     );
-    expect(together.items[0]?.scoreBreakdown?.corroboration).toBe(4);
+    expect(together.items[0]?.scoreBreakdown?.corroboration).toBe(2);
   });
 
   it("falls back to project id when master is absent and attaches CO only to the matching primary project", async () => {
@@ -511,10 +573,12 @@ describe("loadPublicOpportunityBatch", () => {
   });
 
   it("starts from a bounded 30-day discovery window instead of scanning 180 days", async () => {
-    const fetchPage = vi.fn(async (_sourceKey: string, _input: FetchPageInput) => ({
-      records: [],
-      quarantined: [],
-    }));
+    const fetchPage = vi.fn(
+      async (_sourceKey: string, _input: FetchPageInput) => ({
+        records: [],
+        quarantined: [],
+      }),
+    );
     await loadPublicOpportunityBatch(
       {
         cursor: null,
@@ -553,8 +617,7 @@ describe("loadPublicOpportunityBatch", () => {
       {
         now: () => new Date("2026-09-14T02:00:00.000Z"),
         fetchPage: async (sourceKey) => ({
-          records:
-            sourceKey === "austin.sign_banner_permits" ? records : [],
+          records: sourceKey === "austin.sign_banner_permits" ? records : [],
           quarantined: [],
         }),
       },

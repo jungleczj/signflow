@@ -34,6 +34,12 @@ import {
 } from "../[projectId]/project-details-model";
 import { loadSurveyorRoster } from "../../../src/lib/surveyors/surveyor-roster-client";
 import type { SurveyorRosterEntry } from "../../../src/lib/surveyors/surveyor-roster-http";
+import type { DiscoveryArchiveOpportunity } from "../../../src/lib/opportunities/discovery-archive-model";
+import { createProjectFromArchive } from "../../../src/lib/opportunities/archive-project-creation";
+import { DiscoveryAdoptionError } from "../../../src/lib/opportunities/discovery-adoption";
+import { OpportunityProjectReviewError } from "../../../src/lib/opportunities/opportunity-project-confirmation";
+import { OpportunityConversionError } from "../../../src/lib/projects/opportunity-conversion";
+import { opportunityProjectFields } from "./opportunity-project-fields";
 
 const initialMaps: readonly DraftMap[] = [
   {
@@ -68,9 +74,15 @@ const initialDetails: ProjectDetailsDraft = {
 export function NewProjectForm({
   access,
   accountIdentity,
+  sourceOpportunity,
+  sourceError,
+  returnTo = "/projects/new",
 }: Readonly<{
   access: WorkspaceAccess;
   accountIdentity: AccountIdentity | null;
+  sourceOpportunity?: DiscoveryArchiveOpportunity;
+  sourceError?: string;
+  returnTo?: string;
 }>) {
   const [resolvedAccess, setResolvedAccess] = useState(access);
   const preview =
@@ -79,7 +91,13 @@ export function NewProjectForm({
   const idempotencyKey = useRef(createManualProjectIntentKey());
   const [maps, setMaps] = useState(initialMaps);
   const [signs, setSigns] = useState(initialSigns);
-  const [details, setDetails] = useState<ProjectDetailsDraft>(initialDetails);
+  const [details, setDetails] = useState<ProjectDetailsDraft>(() =>
+    sourceOpportunity
+      ? {
+          ...opportunityProjectFields(sourceOpportunity),
+        }
+      : initialDetails,
+  );
   const [detailsErrors, setDetailsErrors] =
     useState<ProjectDetailsValidationErrors>({});
   const [roster, setRoster] = useState<readonly SurveyorRosterEntry[]>([]);
@@ -138,12 +156,13 @@ export function NewProjectForm({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sourceError) return;
     const form = event.currentTarget;
     if (preview) {
       router.push(
         resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
-          ? "/onboarding?next=%2Fprojects%2Fnew"
-          : "/login?next=%2Fprojects%2Fnew",
+          ? `/onboarding?next=${encodeURIComponent(returnTo)}`
+          : `/login?next=${encodeURIComponent(returnTo)}`,
       );
       return;
     }
@@ -216,13 +235,30 @@ export function NewProjectForm({
         },
       };
       failureStage = "API_REQUEST";
-      const result = await submitProjectCreation(
-        manualProjectInput(capability),
-        idempotencyKey.current,
-      );
+      const result = sourceOpportunity
+        ? await createProjectFromArchive(sourceOpportunity, capability)
+        : await submitProjectCreation(
+            manualProjectInput(capability),
+            idempotencyKey.current,
+          );
       createdProjectId = result.projectId;
       setTraceId(result.traceId);
     } catch (error) {
+      if (
+        error instanceof DiscoveryAdoptionError ||
+        error instanceof OpportunityProjectReviewError
+      ) {
+        setTraceId(error.traceId);
+        if (error.status === 401) setResolvedAccess("PUBLIC");
+        setErrorMessage(
+          `Project was not created (${error.code}). Your entries are still here. Trace ${error.traceId ?? "unavailable"}.`,
+        );
+      }
+      if (error instanceof OpportunityConversionError) {
+        setErrorMessage(
+          `Project was not created (${error.code}). Return to Discover to review its current status.`,
+        );
+      }
       if (error instanceof ProjectCreationError) {
         setTraceId(error.traceId);
         if (error.status === 401) {
@@ -253,6 +289,9 @@ export function NewProjectForm({
       }
       if (
         !(error instanceof ProjectCreationError) &&
+        !(error instanceof DiscoveryAdoptionError) &&
+        !(error instanceof OpportunityProjectReviewError) &&
+        !(error instanceof OpportunityConversionError) &&
         !(error instanceof ProjectMapAssetUploadError)
       ) {
         setTraceId(null);
@@ -274,7 +313,7 @@ export function NewProjectForm({
       breadcrumb={["Projects", "New project"]}
       access={resolvedAccess}
       accountIdentity={accountIdentity}
-      signInNext="/projects/new"
+      signInNext={returnTo}
     >
       <main className="project-page new-project-page">
         <Link className="back-link" href="/projects">
@@ -283,8 +322,9 @@ export function NewProjectForm({
         <header className="project-form-title">
           <h1>New Project</h1>
           <p>
-            Create a new project to start capturing site surveys and generating
-            mockups.
+            {sourceOpportunity
+              ? "Review the Opportunity details and complete missing fields to create your Project."
+              : "Create a new project to start capturing site surveys and generating mockups."}
           </p>
         </header>
         <form
@@ -292,6 +332,11 @@ export function NewProjectForm({
           noValidate
           onSubmit={(event) => void submit(event)}
         >
+          {sourceError ? (
+            <p className="form-message error" role="alert">
+              {sourceError}
+            </p>
+          ) : null}
           <section
             className="project-card new-project-details-card"
             aria-labelledby="project-details-title"
@@ -354,8 +399,8 @@ export function NewProjectForm({
                 className="button primary"
                 href={
                   resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
-                    ? "/onboarding?next=%2Fprojects%2Fnew"
-                    : "/login?next=%2Fprojects%2Fnew"
+                    ? `/onboarding?next=${encodeURIComponent(returnTo)}`
+                    : `/login?next=${encodeURIComponent(returnTo)}`
                 }
               >
                 {resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
@@ -366,7 +411,7 @@ export function NewProjectForm({
               <button
                 className="button primary"
                 type="submit"
-                disabled={state === "SUBMITTING"}
+                disabled={state === "SUBMITTING" || Boolean(sourceError)}
               >
                 {state === "SUBMITTING" ? "Creating…" : "Create Project"}
               </button>

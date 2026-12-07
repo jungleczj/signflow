@@ -11,3 +11,6 @@ test-results/
 .env*.local
 .scratch/cleanup-sign-removal/*.local.sql
 .scratch/cleanup-sign-removal/*.local.jsonl
+/private/discovery-contact-review-20261205/
+/.scratch/us-source-registry-20261205/cli/
+/.scratch/us-source-registry-20261205/cli-reviewed/

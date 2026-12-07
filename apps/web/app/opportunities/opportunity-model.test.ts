@@ -33,6 +33,8 @@ describe("opportunity workspace model", () => {
   it("keeps every review control in shareable URL state", () => {
     expect(
       opportunityUrl({
+        tab: "discover",
+        market: "austin",
         view: "list",
         query: "Ritual",
         bucket: "HOT",
@@ -41,7 +43,7 @@ describe("opportunity workspace model", () => {
         selected: "41",
       }),
     ).toBe(
-      "/opportunities?view=list&q=Ritual&bucket=HOT&sort=score-desc&selected=41",
+      "/opportunities?market=austin&view=list&q=Ritual&bucket=HOT&sort=score-desc&selected=41",
     );
   });
 
@@ -53,6 +55,8 @@ describe("opportunity workspace model", () => {
         ),
       ),
     ).toEqual({
+      tab: "discover",
+      market: "US",
       view: "list",
       query: "Ritual",
       bucket: "HOT",

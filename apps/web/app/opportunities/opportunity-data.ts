@@ -1,3 +1,4 @@
+import { filterDiscoveryOpportunities } from "../../src/lib/opportunities/discovery-query";
 import type {
   OpportunityRecord,
   OpportunityScoreBucket,
@@ -12,38 +13,12 @@ export function filterAndSortOpportunities(
   records: readonly OpportunityRecord[],
   input: Readonly<{
     query: string;
+    signalType?: "SIGN_PERMIT" | "TENANT_IMPROVEMENT";
+    days?: 7 | 14 | 30;
+    asOf?: string;
     bucket: ScoreBucket | "ALL";
     sort: "score-desc" | "newest" | "distance";
   }>,
 ): readonly OpportunityRecord[] {
-  const query = input.query.trim().toLocaleLowerCase("en-US");
-  return [...records]
-    .filter(
-      (record) =>
-        (input.bucket === "ALL" || record.bucket === input.bucket) &&
-        (!query ||
-          `${record.businessName} ${record.address} ${record.signal}`
-            .toLocaleLowerCase("en-US")
-            .includes(query)),
-    )
-    .sort((left, right) => {
-      if (input.sort === "distance") {
-        return nullableNumber(left.distance) - nullableNumber(right.distance);
-      }
-      if (input.sort === "newest") {
-        return Date.parse(right.signalDate) - Date.parse(left.signalDate);
-      }
-      return (
-        nullableScore(right.score) - nullableScore(left.score) ||
-        left.businessName.localeCompare(right.businessName)
-      );
-    });
-}
-
-function nullableScore(value: number | null): number {
-  return value ?? -1;
-}
-
-function nullableNumber(value: number | null): number {
-  return value ?? Number.POSITIVE_INFINITY;
+  return filterDiscoveryOpportunities(records, input);
 }

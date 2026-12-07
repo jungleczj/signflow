@@ -16,21 +16,42 @@ import {
 } from "../../src/lib/projects/project-client";
 import {
   confirmOpportunityForProject,
+  isReadOnlyArchiveOpportunity,
   OpportunityProjectReviewError,
 } from "../../src/lib/opportunities/opportunity-project-confirmation";
 
 import { filterAndSortOpportunities } from "./opportunity-data";
-import { opportunitiesToCsv } from "./opportunity-export";
-import { OpportunityMap } from "./google-opportunity-map";
-import type { OpportunityPage } from "./load-all-pages";
+import { opportunitiesToCsv, contactsToCsv } from "./opportunity-export";
+import { ContactsPanel } from "./contacts-panel";
+import { OpportunityCards } from "./opportunity-cards";
+import { OpportunityInspector } from "./opportunity-inspector";
+import {
+  PublicContactLookup,
+  type PublicContactResult,
+} from "./public-contact-lookup";
+import {
+  readOpportunityContacts,
+  mergeContactCandidates,
+  type OpportunityContactCandidate,
+} from "../../src/lib/opportunities/contact-read-model";
+import { DiscoveryDetails } from "./discovery-details";
+import { OpportunityDiscoveryMap } from "./discovery-map";
+import styles from "./discovery-workspace.module.css";
+import { RegionPicker } from "./region-picker";
+import {
+  discoveryRegionKey,
+  discoveryRegionScope,
+  readRegionDirectory,
+  regionLabel,
+  type DiscoveryRegionDirectory,
+} from "../../src/lib/opportunities/discovery-regions";
 import type { PublicOpportunityPage } from "./load-public-opportunities";
-import {
-  classifyOpportunityAccessResponse,
-} from "./preview-data";
-import {
-  completeSourceSync,
-  type SourceSyncBatch,
-} from "./complete-source-sync";
+import { loadMemberDiscovery } from "./load-member-discovery";
+import { PermitContactsLookup } from "./permit-contacts-lookup";
+import { MerchantContactsLookup } from "./merchant-contacts-lookup";
+import { DirectoryContactsLookup } from "./directory-contacts-lookup";
+import { discoveryViewContacts } from "./discovery-contact-scope";
+import { classifyOpportunityAccessResponse } from "./preview-data";
 import type {
   OpportunityRecord,
   SourceHealthApiRow,
@@ -45,29 +66,64 @@ import { opportunityApiErrorDetail } from "./opportunity-api-error";
 export function OpportunityWorkspace({
   access,
   accountIdentity,
-}: Readonly<{ access: WorkspaceAccess; accountIdentity: AccountIdentity | null }>) {
+}: Readonly<{
+  access: WorkspaceAccess;
+  accountIdentity: AccountIdentity | null;
+}>) {
   const [resolvedAccess, setResolvedAccess] = useState(access);
+  const [contactSelection, setContactSelection] = useState<
+    ReadonlyMap<string, OpportunityContactCandidate>
+  >(new Map());
   const preview =
-    resolvedAccess === "PUBLIC" ||
-    resolvedAccess === "SIGNED_IN_NO_WORKSPACE";
+    resolvedAccess === "PUBLIC" || resolvedAccess === "SIGNED_IN_NO_WORKSPACE";
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlState = readOpportunityUrlState(searchParams);
   const stateRef = useRef(urlState);
   const pendingUrlRef = useRef<string | null>(null);
-  const publicPageCursors = useRef<Map<number, string | null>>(
-    new Map([[1, null]]),
-  );
-  const organizationPageCursors = useRef<
-    Map<number, OpportunityPage["nextCursor"]>
-  >(new Map([[1, null]]));
+  const automaticRefreshAttempted = useRef(false);
   const [state, setState] = useState(urlState);
+  const [inspectorId, setInspectorId] = useState<string | undefined>(
+    urlState.selected,
+  );
+  const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [contactQuery, setContactQuery] = useState("");
+  const [loadingPermitContacts, setLoadingPermitContacts] = useState(false);
+  const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [opportunities, setOpportunities] = useState<
     readonly OpportunityRecord[]
   >([]);
   const [sourceHealth, setSourceHealth] = useState<
     readonly SourceHealthApiRow[]
   >([]);
+  const [regionDirectory, setRegionDirectory] =
+    useState<DiscoveryRegionDirectory | null>(null);
+  const [regionDirectoryRefresh, setRegionDirectoryRefresh] = useState(0);
+  const regionKey = discoveryRegionKey(state.market);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/opportunities/regions", {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("REGION_DIRECTORY_UNAVAILABLE");
+        const body = await response.json();
+        const directory = readRegionDirectory(
+          body,
+          body.mode === "LIVE" ? "LIVE" : "SNAPSHOT",
+        );
+        if (!controller.signal.aborted) setRegionDirectory(directory);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setRegionDirectory(null);
+          setLoadState("ERROR");
+        }
+      });
+    return () => controller.abort();
+  }, [regionDirectoryRefresh]);
   const [organizationRole, setOrganizationRole] = useState(
     preview ? "read only" : "member",
   );
@@ -88,47 +144,91 @@ export function OpportunityWorkspace({
   const [apiErrorDetail, setApiErrorDetail] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [hasNextPage, setHasNextPage] = useState(false);
-  const [publicTotalCount, setPublicTotalCount] = useState(0);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
+  const [refreshNotice, setRefreshNotice] = useState<string | null>(null);
 
-  const update = useCallback((patch: Partial<OpportunityUrlState>) => {
-    const next = { ...stateRef.current, ...patch };
-    const nextUrl = opportunityUrl(next);
-    stateRef.current = next;
-    pendingUrlRef.current = nextUrl;
-    setState(next);
-    router.replace(nextUrl, { scroll: false });
-  }, [router]);
+  const update = useCallback(
+    (patch: Partial<OpportunityUrlState>) => {
+      const next = { ...stateRef.current, ...patch };
+      if (
+        patch.query !== undefined ||
+        patch.bucket !== undefined ||
+        patch.sort !== undefined ||
+        patch.market !== undefined
+      ) {
+        setInspectorId(undefined);
+      }
+      if (
+        patch.query !== undefined ||
+        patch.bucket !== undefined ||
+        patch.sort !== undefined ||
+        patch.market !== undefined ||
+        patch.page !== undefined
+      )
+        setContactSelection(new Map());
+      const nextUrl = opportunityUrl(next);
+      const keepHistory =
+        (patch.tab !== undefined && patch.tab !== stateRef.current.tab) ||
+        (patch.market !== undefined &&
+          patch.market !== stateRef.current.market) ||
+        (patch.page !== undefined && patch.page !== stateRef.current.page) ||
+        (patch.view !== undefined && patch.view !== stateRef.current.view);
+      stateRef.current = next;
+      pendingUrlRef.current = nextUrl;
+      setState(next);
+      if (keepHistory) router.push(nextUrl, { scroll: false });
+      else router.replace(nextUrl, { scroll: false });
+    },
+    [router],
+  );
 
   useEffect(() => {
+    setContactSelection(new Map());
+    setSavedIds(new Set());
+    setSavedOnly(false);
+    setContactQuery("");
+    setInspectorId(undefined);
+  }, [resolvedAccess, state.market]);
+  useEffect(() => {
     const controller = new AbortController();
+    const requestState = stateRef.current;
     async function load() {
+      setContactSelection(new Map());
+      if (!regionDirectory) return;
+      const registered = regionDirectory.regions.some(
+        (row) => row.key === discoveryRegionKey(requestState.market),
+      );
+      if (!registered) {
+        setOpportunities([]);
+        setSourceHealth([]);
+
+        setLoadState("EMPTY");
+        return;
+      }
       if (preview) {
         setLoadState("PUBLIC_LOADING");
         try {
-          const cursor = publicPageCursors.current.get(state.page);
-          if (state.page > 1 && cursor === undefined) {
-            update({ page: 1, selected: undefined });
-            return;
-          }
-          const query = new URLSearchParams({ limit: "20" });
-          if (cursor) query.set("cursor", cursor);
-          const response = await fetch(
-            `/api/public-opportunities?${query}`,
-            { cache: "no-store", signal: controller.signal },
-          );
+          const query = new URLSearchParams({
+            scope: "catalog",
+            region: discoveryRegionKey(requestState.market),
+          });
+          const response = await fetch(`/api/public-opportunities?${query}`, {
+            cache: "no-store",
+            signal: controller.signal,
+          });
           const body = (await response.json()) as PublicOpportunityPage;
-          setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
+          setTraceId(
+            response.headers.get("x-trace-id") ?? body.traceId ?? null,
+          );
           if (!response.ok || !Array.isArray(body.items)) {
             throw new Error("PUBLIC_OPPORTUNITY_PAGE_REQUEST_FAILED");
           }
           if (controller.signal.aborted) return;
           setOpportunities(body.items);
-          setPublicTotalCount(body.totalCount ?? body.items.length);
-          setHasNextPage(Boolean(body.nextCursor));
-          if (body.nextCursor) {
-            publicPageCursors.current.set(state.page + 1, body.nextCursor);
-          }
+
+          if (body.nextCursor || body.totalCount !== body.items.length)
+            throw new Error("DISCOVERY_CATALOG_INCOMPLETE");
+          setCheckedAt(body.snapshotAt ?? null);
           setOrganizationRole("read only");
           setLoadState(
             body.degradedSources.length ? "PUBLIC_DEGRADED" : "PUBLIC_READY",
@@ -143,39 +243,36 @@ export function OpportunityWorkspace({
       }
       setLoadState("LOADING");
       try {
-        const cursor = organizationPageCursors.current.get(state.page);
-        if (state.page > 1 && cursor === undefined) {
-          update({ page: 1, selected: undefined });
-          return;
-        }
-        const query = new URLSearchParams({
-          limit: "50",
-          revision: String(refreshKey),
-        });
-        if (cursor) {
-          query.set("afterCreatedAt", cursor.createdAt);
-          query.set("afterId", cursor.id);
-        }
-        const response = await fetch(`/api/opportunities?${query}`, {
-          cache: "no-store",
-          credentials: "same-origin",
-          signal: controller.signal,
-        });
-        const body = (await response.json()) as OpportunityApiResponse;
+        const { response, body, refreshNotice } = await loadMemberDiscovery(
+          fetch,
+          controller.signal,
+          {
+            regionKey: discoveryRegionKey(requestState.market),
+            allowRefresh: () => {
+              // Empty archive browsing is a read, not an Austin ingestion command.
+              return false;
+            },
+            onRefreshing: setIsSyncing,
+          },
+        );
         setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
-        setApiErrorDetail(response.ok ? null : opportunityApiErrorDetail(body));
-        const accessState = classifyOpportunityAccessResponse(response.status, body.code);
+        const accessState = classifyOpportunityAccessResponse(
+          response.status,
+          body.code,
+        );
         if (accessState) throw new OpportunityPageAccessError(accessState);
-        if (!response.ok || !Array.isArray(body.items)) {
-          throw new Error("OPPORTUNITY_PAGE_REQUEST_FAILED");
-        }
+        if (
+          !response.ok ||
+          !Array.isArray(body.items) ||
+          body.scope !== "discovery"
+        )
+          throw new Error("DISCOVERY_QUERY_FAILED");
         if (controller.signal.aborted) return;
         setOpportunities(body.items);
-        setHasNextPage(Boolean(body.nextCursor));
-        if (body.nextCursor) {
-          organizationPageCursors.current.set(state.page + 1, body.nextCursor);
-        }
+        if (refreshNotice !== undefined) setRefreshNotice(refreshNotice);
+
         setSourceHealth(body.sourceHealth ?? []);
+        setCheckedAt(body.snapshotAt ?? null);
         setOrganizationRole(body.organization?.role ?? "member");
         setResolvedAccess("MEMBER");
         setLoadState(body.state ?? "READY");
@@ -186,18 +283,20 @@ export function OpportunityWorkspace({
           setSourceHealth([]);
           setOrganizationRole("read only");
           setResolvedAccess(
-            error.state === "PREVIEW"
-              ? "PUBLIC"
-              : "SIGNED_IN_NO_WORKSPACE",
+            error.state === "PREVIEW" ? "PUBLIC" : "SIGNED_IN_NO_WORKSPACE",
           );
           return;
         }
+        setOpportunities([]);
+        setSourceHealth([]);
+        setContactSelection(new Map());
+
         setLoadState("ERROR");
       }
     }
     void load();
     return () => controller.abort();
-  }, [preview, refreshKey, state.page, update]);
+  }, [preview, refreshKey, state.market, update, regionDirectory]);
   useEffect(() => {
     const latestUrlState = readOpportunityUrlState(searchParams);
     const latestUrl = opportunityUrl(latestUrlState);
@@ -208,47 +307,216 @@ export function OpportunityWorkspace({
       setState(latestUrlState);
     }
   }, [searchParams]);
+  useEffect(() => {
+    const restoreHistory = () => {
+      pendingUrlRef.current = null;
+      const restored = readOpportunityUrlState(
+        new URLSearchParams(window.location.search),
+      );
+      stateRef.current = restored;
+      setState(restored);
+    };
+    window.addEventListener("popstate", restoreHistory);
+    return () => window.removeEventListener("popstate", restoreHistory);
+  }, []);
   const results = useMemo(
     () =>
       filterAndSortOpportunities(opportunities, {
         query: state.query,
         bucket: state.bucket,
         sort: state.sort,
+        signalType: state.signalType,
+        days: state.days,
+        asOf: checkedAt ?? undefined,
       }),
-    [opportunities, state.query, state.bucket, state.sort],
+    [
+      opportunities,
+      state.query,
+      state.bucket,
+      state.sort,
+      state.signalType,
+      state.days,
+      checkedAt,
+    ],
   );
-  const visibleResults = results;
+  const filteredResults = savedOnly
+    ? results.filter((record) => savedIds.has(record.id))
+    : results;
+  const visibleResults = filteredResults.slice(
+    (state.page - 1) * 20,
+    state.page * 20,
+  );
+  const pageContacts = discoveryViewContacts(
+    filteredResults,
+    new Set(visibleResults.map((item) => item.id)),
+  );
+  const visibleContacts = pageContacts.filter(
+    (contact) =>
+      !contactQuery.trim() ||
+      [
+        contact.name,
+        contact.role,
+        contact.email,
+        contact.phone,
+        contact.businessName,
+        contact.merchantName,
+        ...(contact.socialLinks ?? []).flatMap((link) => [
+          link.platform,
+          link.url,
+        ]),
+      ].some((value) =>
+        value?.toLowerCase().includes(contactQuery.trim().toLowerCase()),
+      ),
+  );
+  const displayResults = visibleResults;
+  const legacyResearchRecords = opportunities.filter(
+    (record) => !isReadOnlyArchiveOpportunity(record),
+  );
+  const visibleLegacyRecords = visibleResults.filter(
+    (record) => !isReadOnlyArchiveOpportunity(record),
+  );
+  const selectedContactIds = new Set(contactSelection.keys());
+  const exportableContacts = contactSelection.size
+    ? pageContacts.filter(
+        (contact) =>
+          contactSelection.has(contact.id) && contact.status !== "SUPPRESSED",
+      )
+    : visibleContacts;
+  const selectedRegion = regionDirectory?.regions.find(
+    (row) => row.key === regionKey,
+  );
+  const regionScope =
+    regionDirectory && selectedRegion
+      ? discoveryRegionScope(regionDirectory, regionKey)
+      : [];
+  const hasArchivedLeads =
+    regionDirectory?.regions.some(
+      (row) => regionScope.includes(row.key) && row.archivedLeadCount > 0,
+    ) ?? false;
+  const unsupported =
+    Boolean(regionDirectory) &&
+    (!selectedRegion ||
+      (!hasArchivedLeads &&
+        opportunities.length === 0 &&
+        !["LOADING", "PUBLIC_LOADING"].includes(loadState)));
+  const contactsActive = state.tab === "contacts";
+  const loading = loadState === "LOADING" || loadState === "PUBLIC_LOADING";
+  const delayed =
+    loadState === "PUBLIC_DEGRADED" ||
+    loadState === "SOURCE_DEGRADED" ||
+    loadState === "ERROR";
+  const selectedMarketLabel = selectedRegion
+    ? regionLabel(selectedRegion)
+    : "Selected region";
   const selected = opportunities.find(({ id }) => id === state.selected);
+  const inspected = opportunities.find(
+    ({ id }) => id === inspectorId && id === state.selected,
+  );
+  function inspect(id: string) {
+    setInspectorId(id);
+    update({ selected: id });
+  }
 
   function exportCurrentResults() {
-    const blob = new Blob([opportunitiesToCsv(results)], {
+    const csv = contactsActive
+      ? contactsToCsv(exportableContacts)
+      : opportunitiesToCsv(filteredResults);
+    const blob = new Blob(["\uFEFF", csv], {
       type: "text/csv;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `signflow-opportunities-page-${state.page}.csv`;
+    anchor.download = contactsActive
+      ? `signflow-contacts-${contactSelection.size ? "selected" : "page-" + state.page}.csv`
+      : "signflow-opportunities-filtered.csv";
     anchor.click();
     URL.revokeObjectURL(url);
   }
 
+  function receivePublicContacts(
+    record: OpportunityRecord,
+    result: PublicContactResult,
+  ): number {
+    const sourceKeys = new Set(
+      result.sourceKeys ?? ["cms.nppes.organizations"],
+    );
+    const contacts = readOpportunityContacts([
+      {
+        ...record,
+        contacts: result.contacts,
+        contactEvidence: result.contactEvidence,
+      },
+    ]);
+    setOpportunities((current) =>
+      current.map((item) =>
+        item.id === record.id &&
+        item.organizationId === record.organizationId &&
+        item.businessName === record.businessName &&
+        item.address === record.address
+          ? {
+              ...item,
+              contacts: mergeContactCandidates(item.contacts ?? [], contacts, [
+                ...sourceKeys,
+              ]),
+              contactEvidence: [
+                ...(item.contactEvidence ?? []).filter(
+                  (source) => !sourceKeys.has(source.sourceKey),
+                ),
+                ...result.contactEvidence,
+              ],
+            }
+          : item,
+      ),
+    );
+    setContactSelection((current) => {
+      const next = new Map(current);
+      for (const [id, contact] of current) {
+        if (
+          contact.opportunityId === record.id &&
+          sourceKeys.has(contact.provenance.sourceKey)
+        ) {
+          const updated = contacts.find((item) => item.id === id);
+          if (updated && contact.status !== "SUPPRESSED") next.set(id, updated);
+          else next.delete(id);
+        }
+      }
+      return next;
+    });
+    return contacts.length;
+  }
+
   async function syncSources() {
+    if (preview || regionKey !== "US:TX:CITY:AUSTIN") {
+      setRefreshKey((value) => value + 1);
+      return;
+    }
+    automaticRefreshAttempted.current = true;
     setIsSyncing(true);
+    setRefreshNotice(null);
     try {
-      const result = await completeSourceSync(async () => {
-        const response = await fetch("/api/sources/sync", {
-          method: "POST",
-          credentials: "same-origin",
-        });
-        const body = (await response.json()) as SourceSyncBatch;
-        setTraceId(response.headers.get("x-trace-id") ?? body.traceId);
-        if (!response.ok) throw new Error("SOURCE_SYNC_REQUEST_FAILED");
-        return body;
+      const response = await fetch("/api/sources/sync?mode=recent", {
+        method: "POST",
+        credentials: "same-origin",
       });
-      setTraceId(result.traceId);
+      const body = (await response.json()) as {
+        traceId?: string;
+        hasMoreSources?: number;
+        failedSources?: number;
+      };
+      setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
+      if (!response.ok) throw new Error("SOURCE_SYNC_REQUEST_FAILED");
+      setRefreshNotice(
+        body.hasMoreSources
+          ? "Recent records were checked, but some updates remain incomplete. Available results are shown; try refreshing later."
+          : "Recent records checked. Discover uses source event dates from the last 30 days.",
+      );
       setRefreshKey((value) => value + 1);
     } catch {
-      setLoadState("ERROR");
+      setRefreshNotice(
+        "Recent updates could not complete. Previously collected records remain visible with their original dates.",
+      );
+      setLoadState("SOURCE_DEGRADED");
     } finally {
       setIsSyncing(false);
     }
@@ -265,177 +533,608 @@ export function OpportunityWorkspace({
       accountIdentity={accountIdentity}
       signInNext="/opportunities"
     >
-      <main className="opportunity-page product-page" data-testid="opportunity-workspace">
-          <header className="product-heading">
-            <div>
-              <span className="product-kicker">Opportunity intelligence</span>
-              <h1>Opportunities</h1>
-              <p>Review nearby business signals before the window closes.</p>
-            </div>
-            <button
-              className="button primary"
-              disabled={!results.length}
-              onClick={() => {
-                const next =
-                  results.find((record) => record.bucket === "HOT") ??
-                  results[0];
-                if (next) update({ selected: next.id });
-              }}
-            >
-              View top opportunity
-            </button>
-          </header>
+      <main
+        className={`opportunity-page product-page ${styles.workspace}`}
+        data-testid="opportunity-workspace"
+      >
+        <header className={styles.heading}>
+          <div>
+            <h1>Opportunities</h1>
+            <p>Find the right storefront. Reach the right person.</p>
+          </div>
+          <button
+            className="button secondary"
+            type="button"
+            disabled={
+              unsupported ||
+              loading ||
+              (contactsActive
+                ? !exportableContacts.some(
+                    (contact) => contact.status !== "SUPPRESSED",
+                  )
+                : !displayResults.length)
+            }
+            onClick={exportCurrentResults}
+          >
+            {contactsActive
+              ? contactSelection.size
+                ? `Export ${exportableContacts.length} selected contacts`
+                : "Export contacts CSV"
+              : "Export filtered opportunities"}
+          </button>
+        </header>
 
+        <section className={styles.coverage} aria-label="Market coverage">
+          <RegionPicker
+            directory={regionDirectory}
+            value={state.market}
+            onChange={(key) =>
+              update({ market: key, page: 1, selected: undefined })
+            }
+            onRetry={() => setRegionDirectoryRefresh((value) => value + 1)}
+          />
+          <span className={styles.coverageStatus}>
+            {unsupported || !hasArchivedLeads
+              ? "Not connected"
+              : delayed
+                ? "Updates delayed"
+                : "Limited coverage"}
+          </span>
+          <span>
+            {!hasArchivedLeads
+              ? "Registered sources are listed for this area. Verified opportunity collection is not connected yet."
+              : `Collected public permit signals for ${selectedMarketLabel}. Coverage is limited to registered sources.`}
+          </span>
+          <details className={styles.coverageDetails}>
+            <summary>View coverage</summary>
+            <div>
+              <strong>
+                {selectedMarketLabel} ·{" "}
+                {hasArchivedLeads ? "limited coverage" : "sources registered"}
+              </strong>
+              <p>
+                {preview
+                  ? "Collected public records from the last 30 days are shown."
+                  : "Your workspace shows previously collected permit and registration signals; check each source date."}{" "}
+                A source record does not confirm that a business still needs a
+                sign supplier.
+              </p>
+              {regionDirectory ? (
+                <p>
+                  {
+                    regionDirectory.regions.filter(
+                      (row) => row.type === "STATE",
+                    ).length
+                  }{" "}
+                  states / DC and{" "}
+                  {
+                    regionDirectory.regions.filter(
+                      (row) => row.type === "CITY" || row.type === "COUNTY",
+                    ).length
+                  }{" "}
+                  registered cities / counties.{" "}
+                  {regionDirectory.mode === "SNAPSHOT"
+                    ? "Directory snapshot"
+                    : "Directory updated"}
+                  :{" "}
+                  {new Date(regionDirectory.capturedAt).toLocaleDateString(
+                    "en-US",
+                  )}
+                  .
+                </p>
+              ) : null}
+              <p>
+                {preview
+                  ? publicDataStatusLabel(loadState)
+                  : loadState === "SOURCE_DEGRADED"
+                    ? "Updates delayed — refresh recent records"
+                    : "Recent source records"}{" "}
+                ·{" "}
+                {preview
+                  ? "Public records, read only"
+                  : sourceHealthTimestamp(sourceHealth)}
+              </p>
+              <p>
+                Opening dates, supplier choice and decision-makers may be
+                unavailable. Uncovered cities are never reported as zero
+                opportunities.
+              </p>
+            </div>
+          </details>
+        </section>
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label="Opportunity workspace"
+        >
+          <button
+            role="tab"
+            id="discover-tab"
+            aria-selected={!contactsActive}
+            aria-controls="opportunity-tab-panel"
+            onClick={() => update({ tab: "discover" })}
+          >
+            <SignalIcon /> Discover
+          </button>
+          <button
+            role="tab"
+            id="contacts-tab"
+            aria-selected={contactsActive}
+            aria-controls="opportunity-tab-panel"
+            onClick={() => update({ tab: "contacts" })}
+          >
+            <ContactIcon /> Contacts
+          </button>
+        </div>
+        {refreshNotice ? (
+          <p className={styles.refreshNotice} role="status">
+            {refreshNotice}
+          </p>
+        ) : null}
+        {!unsupported && checkedAt ? (
+          <p className={styles.checkedAt}>
+            Checked {formatTimestamp(checkedAt)} · Events from the last 30 days
+            · Supplier availability unconfirmed
+          </p>
+        ) : null}
+        {!unsupported ? (
           <OperationalState
             state={loadState}
             traceId={traceId}
             apiErrorDetail={apiErrorDetail}
           />
+        ) : null}
 
-          <section
-            className={`source-health ${preview ? "preview" : ""}`}
-            aria-label="Opportunity list status"
-          >
-            <span className="status-dot" />
-            <strong>
-              {preview
-                ? publicDataStatusLabel(loadState)
-                : opportunityDataStatusLabel(sourceHealth)}
-            </strong>
-            <span>
-              {preview
-                ? `${publicTotalCount.toLocaleString("en-US")} prioritized opportunities`
-                : sourceHealthTimestamp(sourceHealth)}
-            </span>
-            <span className="source-health-spacer" />
-            {preview ? (
-              <span className="preview-access-note">
-                Qualified and duplicate-checked before pagination
-              </span>
-            ) : (
+        {!unsupported ? (
+          <>
+            <div className={styles.filters} aria-label="Opportunity controls">
+              <label className="search-control">
+                <SearchIcon />
+                <span className="sr-only">
+                  {contactsActive
+                    ? "Search found contacts"
+                    : "Search opportunities"}
+                </span>
+                <input
+                  type="search"
+                  maxLength={200}
+                  aria-label={
+                    contactsActive
+                      ? "Search found contacts"
+                      : "Search opportunities"
+                  }
+                  value={contactsActive ? contactQuery : state.query}
+                  placeholder={
+                    contactsActive
+                      ? "Search contact, email or phone…"
+                      : "Search business, address, signal…"
+                  }
+                  onChange={(event) => {
+                    if (contactsActive) setContactQuery(event.target.value);
+                    else
+                      update({
+                        query: event.target.value,
+                        page: 1,
+                        selected: undefined,
+                      });
+                  }}
+                />
+              </label>
+              <label className="select-control">
+                <span className="sr-only">Opportunity type</span>
+                <select
+                  aria-label="Opportunity type"
+                  value={state.signalType ?? "ALL"}
+                  onChange={(event) =>
+                    update({
+                      signalType:
+                        event.target.value === "ALL"
+                          ? undefined
+                          : (event.target
+                              .value as OpportunityUrlState["signalType"]),
+                      page: 1,
+                      selected: undefined,
+                    })
+                  }
+                >
+                  <option value="ALL">All opportunity types</option>
+                  <option value="TENANT_IMPROVEMENT">
+                    Storefront renovation
+                  </option>
+                  <option value="SIGN_PERMIT">Sign permit</option>
+                </select>
+              </label>
+              <label className="select-control">
+                <span className="sr-only">Signal date</span>
+                <select
+                  aria-label="Signal date"
+                  value={state.days ?? 30}
+                  onChange={(event) =>
+                    update({
+                      days: Number(event.target.value) as 7 | 14 | 30,
+                      page: 1,
+                      selected: undefined,
+                    })
+                  }
+                >
+                  <option value="30">Last 30 days</option>
+                  <option value="14">Last 14 days</option>
+                  <option value="7">Last 7 days</option>
+                </select>
+              </label>
+              <label className="select-control">
+                <span className="sr-only">Filter by score</span>
+                <select
+                  aria-label="Filter by score"
+                  value={state.bucket}
+                  onChange={(event) =>
+                    update({
+                      bucket: event.target
+                        .value as OpportunityUrlState["bucket"],
+                      page: 1,
+                      selected: undefined,
+                    })
+                  }
+                >
+                  <option value="ALL">All scores</option>
+                  <option value="HOT">Hot · 75+</option>
+                  <option value="REVIEW">Review · 55–74</option>
+                  <option value="NURTURE">Nurture · 35–54</option>
+                </select>
+              </label>
+              <label className="select-control">
+                <span className="sr-only">Sort opportunities</span>
+                <select
+                  aria-label="Sort opportunities"
+                  value={state.sort}
+                  onChange={(event) =>
+                    update({
+                      sort: event.target.value as OpportunityUrlState["sort"],
+                      page: 1,
+                      selected: undefined,
+                    })
+                  }
+                >
+                  <option value="score-desc">Top score</option>
+                  <option value="newest">Newest signal</option>
+                  <option value="distance">Nearest first</option>
+                </select>
+              </label>
               <button
-                className="text-button"
-                disabled={isSyncing}
-                onClick={() => void syncSources()}
-              >
-                {isSyncing ? "Refreshing…" : "Refresh opportunities"}
-              </button>
-            )}
-          </section>
-
-          <div className="toolbar" aria-label="Opportunity controls">
-            <label className="search-control">
-              <SearchIcon />
-              <span className="sr-only">Search opportunities</span>
-              <input
-                type="search"
-                aria-label="Search opportunities"
-                value={state.query}
-                placeholder="Search business, address, signal…"
-                onChange={(event) => update({ query: event.target.value, page: 1, selected: undefined })}
-              />
-            </label>
-            <label className="select-control">
-              <span className="sr-only">Filter by score</span>
-              <select
-                aria-label="Filter by score"
-                value={state.bucket}
-                onChange={(event) =>
-                  update({
-                    bucket: event.target.value as OpportunityUrlState["bucket"], page: 1, selected: undefined,
-                  })
+                className={styles.clear}
+                type="button"
+                disabled={
+                  !state.query &&
+                  !state.signalType &&
+                  !state.days &&
+                  state.bucket === "ALL" &&
+                  state.sort === "score-desc" &&
+                  !savedOnly &&
+                  !contactQuery
                 }
-              >
-                <option value="ALL">All scores</option>
-                <option value="HOT">Hot · 75+</option>
-                <option value="REVIEW">Review · 55–74</option>
-                <option value="NURTURE">Nurture · 35–54</option>
-              </select>
-            </label>
-            <label className="select-control">
-              <span className="sr-only">Sort opportunities</span>
-              <select
-                aria-label="Sort opportunities"
-                value={state.sort}
-                onChange={(event) =>
+                onClick={() => {
+                  setSavedOnly(false);
+                  setContactQuery("");
                   update({
-                    sort: event.target.value as OpportunityUrlState["sort"], page: 1, selected: undefined,
-                  })
-                }
+                    query: "",
+                    signalType: undefined,
+                    days: undefined,
+                    bucket: "ALL",
+                    sort: "score-desc",
+                    page: 1,
+                    selected: undefined,
+                  });
+                }}
               >
-                <option value="score-desc">Highest score</option>
-                <option value="newest">Newest signal</option>
-                <option value="distance">Nearest first</option>
-              </select>
-            </label>
-            <div className="view-switcher" role="group" aria-label="View">
-              <button
-                aria-label="Map view"
-                aria-pressed={state.view === "map"}
-                onClick={() => update({ view: "map" })}
-              >
-                <MapIcon /> Map
-              </button>
-              <button
-                aria-label="List view"
-                aria-pressed={state.view === "list"}
-                onClick={() => update({ view: "list" })}
-              >
-                <ListIcon /> List
+                <span className="sr-only">Clear filters</span>
+                <Icon>
+                  <path d="M4 5h16l-6 7v6l-4 2v-8ZM17 17l4 4m0-4-4 4" />
+                </Icon>
               </button>
             </div>
-            <button className="button secondary" type="button" disabled={!results.length} onClick={exportCurrentResults}>Export current page</button>
-          </div>
+            <div className={styles.resultsToolbar}>
+              <div
+                className={styles.quickFilters}
+                role="group"
+                aria-label="Opportunity selection"
+              >
+                <button
+                  aria-pressed={state.bucket === "HOT" && !savedOnly}
+                  onClick={() => {
+                    setSavedOnly(false);
+                    update({ bucket: "HOT", page: 1, selected: undefined });
+                  }}
+                >
+                  Priority
+                </button>
+                <button
+                  aria-pressed={state.bucket === "ALL" && !savedOnly}
+                  onClick={() => {
+                    setSavedOnly(false);
+                    update({ bucket: "ALL", page: 1, selected: undefined });
+                  }}
+                >
+                  All opportunities
+                </button>
+                {!contactsActive ? (
+                  <button
+                    aria-pressed={savedOnly}
+                    title="Saved for this visit"
+                    onClick={() => {
+                      setSavedOnly((value) => !value);
+                      update({ page: 1, selected: undefined });
+                    }}
+                  >
+                    Saved ·{" "}
+                    {results.filter((record) => savedIds.has(record.id)).length}
+                  </button>
+                ) : null}
+              </div>
+              <span className={styles.resultCount} aria-live="polite">
+                {loading
+                  ? "Loading…"
+                  : `${visibleResults.length} of ${filteredResults.length} opportunities · Page ${state.page}`}
+              </span>
+              {!contactsActive ? (
+                <div
+                  className={styles.displaySwitch}
+                  role="group"
+                  aria-label="View"
+                >
+                  <button
+                    aria-label="Map view"
+                    aria-pressed={state.view === "map"}
+                    onClick={() => update({ view: "map" })}
+                  >
+                    <MapIcon />
+                  </button>
+                  <button
+                    aria-label="List view"
+                    aria-pressed={state.view === "list"}
+                    onClick={() => update({ view: "list" })}
+                  >
+                    <ListIcon />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className={styles.clear}
+                  disabled={!contactSelection.size}
+                  onClick={() => setContactSelection(new Map())}
+                >
+                  Clear selection
+                  {contactSelection.size ? ` (${contactSelection.size})` : ""}
+                </button>
+              )}
+              {
+                <button
+                  className={styles.clear}
+                  disabled={isSyncing}
+                  onClick={() => void syncSources()}
+                >
+                  {isSyncing
+                    ? "Checking recent records…"
+                    : "Refresh opportunities"}
+                </button>
+              }
+            </div>
+            {!contactsActive && state.view === "map" ? (
+              <div
+                className={styles.mobileSwitch}
+                role="group"
+                aria-label="Mobile display mode"
+              >
+                <button
+                  aria-pressed={mobileView === "list"}
+                  onClick={() => setMobileView("list")}
+                >
+                  <ListIcon /> List
+                </button>
+                <button
+                  aria-pressed={mobileView === "map"}
+                  onClick={() => setMobileView("map")}
+                >
+                  <MapIcon /> Map
+                </button>
+              </div>
+            ) : null}
 
-          <section
-            className={`workspace-grid ${state.view === "list" ? "list-view" : ""}`}
-          >
-            <OpportunityList
-              records={visibleResults}
-              totalCount={opportunities.length}
-              page={state.page}
-              hasNextPage={hasNextPage}
-              selectedRecord={selected}
-              onSelect={(id) => update({ selected: id })}
-              onClose={() => update({ selected: undefined })}
-              onPreviousPage={() => update({ page: Math.max(1, state.page - 1), selected: undefined })}
-              onNextPage={() => update({ page: state.page + 1, selected: undefined })}
+            <div
+              id="opportunity-tab-panel"
+              role="tabpanel"
+              aria-labelledby={contactsActive ? "contacts-tab" : "discover-tab"}
+            >
+              {!preview &&
+              !loading &&
+              !unsupported &&
+              legacyResearchRecords.length > 0 ? (
+                <>
+                  <MerchantContactsLookup
+                    records={legacyResearchRecords}
+                    visibleRecords={visibleLegacyRecords}
+                    hidden={!contactsActive}
+                    onResult={receivePublicContacts}
+                    onOpenOpportunity={(id) => {
+                      update({ tab: "discover", selected: id });
+                      setInspectorId(id);
+                    }}
+                  />
+                  <DirectoryContactsLookup
+                    records={legacyResearchRecords}
+                    visibleRecords={visibleLegacyRecords}
+                    hidden={!contactsActive}
+                    onResult={receivePublicContacts}
+                    onOpenOpportunity={(id) => {
+                      update({ tab: "discover", selected: id });
+                      setInspectorId(id);
+                    }}
+                  />
+                </>
+              ) : null}
+              {contactsActive ? (
+                <>
+                  <ContactsPanel
+                    contacts={visibleContacts}
+                    opportunities={filteredResults}
+                    selectedIds={selectedContactIds}
+                    onSelectionChange={(id, checked) =>
+                      setContactSelection((current) => {
+                        const next = new Map(current);
+                        const contact = visibleContacts.find(
+                          (contact) => contact.id === id,
+                        );
+                        if (
+                          checked &&
+                          contact &&
+                          contact.status !== "SUPPRESSED"
+                        )
+                          next.set(id, contact);
+                        else next.delete(id);
+                        return next;
+                      })
+                    }
+                    onOpenOpportunity={(id) => {
+                      update({ tab: "discover", selected: id });
+                      setInspectorId(id);
+                    }}
+                    loading={loading || loadingPermitContacts}
+                    publicLookupAvailable
+                  />
+                  {!loading ? (
+                    <PermitContactsLookup
+                      records={visibleLegacyRecords}
+                      onResult={receivePublicContacts}
+                      onLoadingChange={setLoadingPermitContacts}
+                    />
+                  ) : null}
+                  <PublicContactLookup
+                    key={`${state.market}:${state.page}:${state.query}:${state.bucket}`}
+                    records={visibleLegacyRecords}
+                    onResult={receivePublicContacts}
+                  />
+                </>
+              ) : (
+                <section
+                  className={`workspace-grid ${styles.layout} ${state.view === "list" ? "list-view" : ""}`}
+                  data-mobile-view={mobileView}
+                >
+                  <OpportunityCards
+                    records={displayResults}
+                    selectedId={selected?.id}
+                    savedIds={savedIds}
+                    onSelect={inspect}
+                    onSave={(id) =>
+                      setSavedIds((current) => {
+                        const next = new Set(current);
+                        if (next.has(id)) next.delete(id);
+                        else next.add(id);
+                        return next;
+                      })
+                    }
+                  />
+                  {state.view === "map" ? (
+                    <OpportunityDiscoveryMap
+                      records={filteredResults}
+                      selectedId={selected?.id}
+                      onSelect={(id) => {
+                        if (id === state.selected) inspect(id);
+                        else
+                          update({
+                            selected: id,
+                            page:
+                              Math.floor(
+                                filteredResults.findIndex(
+                                  (record) => record.id === id,
+                                ) / 20,
+                              ) + 1,
+                          });
+                      }}
+                    />
+                  ) : null}
+                </section>
+              )}
+            </div>
+            <nav className={styles.pagination} aria-label="Opportunity pages">
+              <span>
+                {contactsActive
+                  ? "Merchant contacts across filtered opportunities · permit contacts from this page"
+                  : "Map shows all filtered opportunities"}
+              </span>
+              <button
+                className="button secondary"
+                disabled={loading || state.page === 1}
+                onClick={() =>
+                  update({
+                    page: Math.max(1, state.page - 1),
+                    selected: undefined,
+                  })
+                }
+              >
+                ← Previous
+              </button>
+              <span>Page {state.page}</span>
+              <button
+                className="button secondary"
+                disabled={
+                  loading || !(state.page * 20 < filteredResults.length)
+                }
+                onClick={() =>
+                  update({ page: state.page + 1, selected: undefined })
+                }
+              >
+                Next →
+              </button>
+            </nav>
+          </>
+        ) : (
+          <section className={styles.unavailable} role="status">
+            <h2>{selectedMarketLabel} is not connected yet</h2>
+            <p>
+              This is a coverage limit, not a claim that there are no
+              opportunities here.
+            </p>
+            <button
+              className="button secondary"
+              onClick={() =>
+                update({ market: "austin", page: 1, selected: undefined })
+              }
+            >
+              View Austin opportunities
+            </button>
+          </section>
+        )}
+        <OpportunityInspector
+          open={!!inspected}
+          title={inspected?.businessName ?? "Opportunity details"}
+          kicker={inspected?.signal}
+          subtitle={inspected?.address}
+          onClose={() => setInspectorId(undefined)}
+        >
+          {inspected ? (
+            <OpportunityDetail
+              key={inspected.id}
+              id={`opportunity-detail-${inspected.id}`}
+              record={inspected}
+              saved={savedIds.has(inspected.id)}
+              onSave={() =>
+                setSavedIds((current) => {
+                  const next = new Set(current);
+                  if (next.has(inspected.id)) next.delete(inspected.id);
+                  else next.add(inspected.id);
+                  return next;
+                })
+              }
               preview={preview}
-              workspaceSetupRequired={resolvedAccess === "SIGNED_IN_NO_WORKSPACE"}
-              livePublic={
-                loadState === "PUBLIC_LOADING" ||
-                loadState === "PUBLIC_READY" ||
-                loadState === "PUBLIC_DEGRADED"
+              workspaceSetupRequired={
+                resolvedAccess === "SIGNED_IN_NO_WORKSPACE"
               }
             />
-            {state.view === "map" ? (
-              <OpportunityMap
-                records={results}
-                selectedId={selected?.id}
-                preview={loadState === "PREVIEW"}
-                livePublic={
-                  loadState === "PUBLIC_LOADING" ||
-                  loadState === "PUBLIC_READY" ||
-                  loadState === "PUBLIC_DEGRADED"
-                }
-              />
-            ) : null}
-          </section>
+          ) : null}
+        </OpportunityInspector>
       </main>
     </ApplicationShell>
   );
 }
-
-type OpportunityApiResponse = Readonly<{
-  state?: "READY" | "EMPTY" | "SOURCE_DISABLED" | "SOURCE_DEGRADED";
-  organization?: Readonly<{ name: string; role: string }>;
-  items?: readonly OpportunityRecord[];
-  sourceHealth?: readonly SourceHealthApiRow[];
-  traceId?: string;
-  code?: string;
-  resource?: string;
-  nextCursor?: Readonly<{ createdAt: string; id: string }> | null;
-}>;
 
 class OpportunityPageAccessError extends Error {
   constructor(readonly state: "PREVIEW" | "PERMISSION_DENIED") {
@@ -499,7 +1198,9 @@ function OperationalState({
         aria-label="Public opportunity preview"
       >
         <strong>Sign in to load organization opportunities.</strong>
-        <span>No sample opportunities are substituted for unavailable tenant data.</span>
+        <span>
+          No sample opportunities are substituted for unavailable tenant data.
+        </span>
         <span className="operational-action preview-access-note">
           Live access starts from the landing page
         </span>
@@ -574,133 +1275,17 @@ function OperationalState({
   return null;
 }
 
-function OpportunityList({
-  records,
-  totalCount,
-  page,
-  hasNextPage,
-  selectedRecord,
-  onSelect,
-  onClose,
-  onPreviousPage,
-  onNextPage,
-  preview,
-  workspaceSetupRequired,
-  livePublic,
-}: Readonly<{
-  records: readonly OpportunityRecord[];
-  totalCount: number;
-  page: number;
-  hasNextPage: boolean;
-  selectedRecord?: OpportunityRecord;
-  onSelect: (id: string) => void;
-  onClose: () => void;
-  onPreviousPage: () => void;
-  onNextPage: () => void;
-  preview: boolean;
-  workspaceSetupRequired: boolean;
-  livePublic: boolean;
-}>) {
-  return (
-    <section className="opportunity-list" aria-label="Opportunity results">
-      <div className="list-heading">
-        <span>
-          <strong>{totalCount} opportunities on page {page}</strong>
-          <small>
-            {preview
-              ? livePublic
-                ? "Live public records · read only"
-                : "Offline public fallback"
-              : "Verified source records"}
-          </small>
-        </span>
-      </div>
-      {records.length ? (
-        <div className="list-scroll">
-          {records.map((record) => {
-            const isSelected = selectedRecord?.id === record.id;
-            const detailId = `opportunity-detail-${record.id}`;
-
-            return (
-              <div
-                key={record.id}
-                className={`opportunity-list-item ${isSelected ? "expanded" : ""}`}
-              >
-                <button
-                  className={`opportunity-row ${isSelected ? "selected" : ""}`}
-                  aria-label={`${record.businessName} opportunity`}
-                  aria-pressed={isSelected}
-                  aria-expanded={isSelected}
-                  aria-controls={detailId}
-                  onClick={() => onSelect(record.id)}
-                >
-                  <span
-                    className={`score-badge ${record.bucket.toLowerCase()}`}
-                  >
-                    <strong>{record.score ?? "—"}</strong>
-                    <small>{record.bucket}</small>
-                  </span>
-                  <span className="row-copy">
-                    <span className="row-title">
-                      <strong>{record.businessName}</strong>
-                      <span>
-                        {record.distance === null
-                          ? "Distance unavailable"
-                          : `${record.distance.toFixed(1)} mi`}
-                      </span>
-                    </span>
-                    <span className="row-address">{record.address}</span>
-                    <span className="row-meta">
-                      <span className="signal-chip">{record.signal}</span>
-                      <span>{formatTimestamp(record.signalDate)}</span>
-                      <span>
-                        {record.sourceCount}{" "}
-                        {record.sourceCount === 1 ? "source" : "sources"}
-                      </span>
-                    </span>
-                  </span>
-                  <ChevronIcon />
-                </button>
-                {isSelected ? (
-                  <OpportunityDetail
-                    key={record.id}
-                    id={detailId}
-                    record={record}
-                    onClose={onClose}
-                    preview={preview}
-                    workspaceSetupRequired={workspaceSetupRequired}
-                  />
-                ) : null}
-              </div>
-            );
-          })}
-          <div className="opportunity-pagination" aria-label="Opportunity pages">
-            <button className="button secondary" type="button" disabled={page === 1} onClick={onPreviousPage}>← Previous</button>
-            <span>Page {page}</span>
-            <button className="button secondary" type="button" disabled={!hasNextPage} onClick={onNextPage}>Next →</button>
-          </div>
-        </div>
-      ) : (
-        <div className="empty-state">
-          <SearchIcon />
-          <h2>No matching opportunities</h2>
-          <p>Clear a filter or search a different business name.</p>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function OpportunityDetail({
-  id,
   record,
-  onClose,
+  saved,
+  onSave,
   preview,
   workspaceSetupRequired,
 }: Readonly<{
   id: string;
   record: OpportunityRecord;
-  onClose: () => void;
+  saved: boolean;
+  onSave: () => void;
   preview: boolean;
   workspaceSetupRequired: boolean;
 }>) {
@@ -712,14 +1297,15 @@ function OpportunityDetail({
   const [conversionMessage, setConversionMessage] = useState<string | null>(
     null,
   );
-  const evidenceDialog = useRef<HTMLDialogElement>(null);
-  const evidenceTrigger = useRef<HTMLButtonElement>(null);
-  const evidenceClose = useRef<HTMLButtonElement>(null);
-
-  function openEvidence() {
-    evidenceDialog.current?.showModal();
-    requestAnimationFrame(() => evidenceClose.current?.focus());
-  }
+  const readOnlyArchive = isReadOnlyArchiveOpportunity(record);
+  const projectEntryPath = readOnlyArchive
+    ? `/projects/new?${new URLSearchParams({
+        discoveryLead: record.id,
+        region: (
+          record as OpportunityRecord & { discovery: { regionKey: string } }
+        ).discovery.regionKey,
+      })}`
+    : `/opportunities?${new URLSearchParams({ selected: record.id })}`;
 
   async function createOrOpenProject() {
     if (projectId) {
@@ -735,6 +1321,10 @@ function OpportunityDetail({
           ? "Create a workspace when you are ready to save this as a Project."
           : "Sign in to create a real Project. No sample Project was created.",
       );
+      return;
+    }
+    if (readOnlyArchive) {
+      router.push(projectEntryPath);
       return;
     }
     setConversionState("SUBMITTING");
@@ -765,120 +1355,90 @@ function OpportunityDetail({
           `Project was not created (${error.code}). Trace ${error.traceId ?? "unavailable"}.`,
         );
       } else if (error instanceof OpportunityProjectReviewError) {
-        setConversionMessage(
-          `Opportunity was not confirmed. Trace ${error.traceId ?? "unavailable"}.`,
-        );
+        if (error.code === "ARCHIVE_READ_ONLY") {
+          setConversionMessage(
+            "This is a read-only research archive. Adopt it into the workspace before creating a Project.",
+          );
+        } else {
+          setConversionMessage(
+            `Opportunity was not confirmed (${error.code}, ${error.status}). Trace ${error.traceId ?? "unavailable"}.`,
+          );
+        }
       } else {
-        setConversionMessage("Project was not created. Retry from this Opportunity.");
+        setConversionMessage(
+          "Project was not created. Retry from this Opportunity.",
+        );
       }
     }
   }
 
   return (
-    <aside
-      id={id}
-      className="detail-panel inline-detail"
-      aria-label="Opportunity detail"
-    >
-      <div className="detail-toolbar">
-        <span>Review details</span>
-        <button
-          className="icon-button"
-          aria-label="Close opportunity detail"
-          onClick={onClose}
-        >
-          ×
-        </button>
-      </div>
-      <div className="detail-scroll">
-        <section className="detail-section signal-summary">
-          <div className="section-title">
-            <h3>Why now</h3>
-            <span>{formatTimestamp(record.signalDate)}</span>
-          </div>
-          <div className="timeline-item">
-            <span className="timeline-icon">
-              <SignalIcon />
-            </span>
-            <div>
-              <strong>{record.signal}</strong>
-              <p>
-                This opportunity is backed by the source record shown below.
-                Missing source fields are never inferred.
-              </p>
-            </div>
-          </div>
-          <OpportunitySourceSummary record={record} />
-          <button
-            ref={evidenceTrigger}
-            className="button secondary full"
-            onClick={openEvidence}
-          >
-            View source evidence <span>{record.sourceCount}</span>
-          </button>
-        </section>
-        <section className="detail-section">
-          <div className="section-title">
-            <h3>Score</h3>
-            <span>Deterministic</span>
-          </div>
-          <div className="score-summary">
-            <span className={`score-ring ${record.bucket.toLowerCase()}`}>
-              <strong>{record.score ?? "—"}</strong>
-              <small>/100</small>
-            </span>
-            <span>
-              <strong>
-                {record.bucket === "HOT" ? "High intent" : "Needs review"}
-              </strong>
-              <small>Deterministic score</small>
-            </span>
-          </div>
-        </section>
-        <section className="detail-section project-conversion">
-          <div className="section-title">
-            <h3>Project</h3>
-            <span>One click</span>
-          </div>
-          <p className="project-conversion-copy">
-            Create a project with this business, location, and source evidence.
-            This click is the human confirmation.
-          </p>
+    <DiscoveryDetails
+      record={record}
+      saved={saved}
+      onSave={onSave}
+      projectAction={
+        <div>
+          {" "}
           <div className="project-conversion-actions">
-            <button
-              aria-label={
-                preview
+            {preview ? (
+              <a
+                className="button primary full"
+                href={`${workspaceSetupRequired ? "/onboarding" : "/login"}?next=${encodeURIComponent(projectEntryPath)}`}
+              >
+                {workspaceSetupRequired
+                  ? "Create workspace to save"
+                  : "Sign in to create a Project"}
+              </a>
+            ) : (
+              <button
+                aria-label={
+                  preview
+                    ? workspaceSetupRequired
+                      ? "Create a workspace to save this Project"
+                      : "Sign in to create a Project"
+                    : projectId
+                      ? "Open project"
+                      : readOnlyArchive
+                        ? "Create project"
+                        : record.stage === "CONFIRMED"
+                          ? "Create project"
+                          : "Confirm & create project"
+                }
+                className="button primary full"
+                disabled={
+                  conversionState === "SUBMITTING" ||
+                  preview ||
+                  (!preview &&
+                    !["NEW", "REVIEW", "CONFIRMED"].includes(record.stage))
+                }
+                onClick={() => void createOrOpenProject()}
+              >
+                {preview
                   ? workspaceSetupRequired
-                    ? "Create a workspace to save this Project"
+                    ? "Create workspace to save"
                     : "Sign in to create a Project"
                   : projectId
-                  ? "Open project"
-                  : record.stage === "CONFIRMED"
-                    ? "Create project"
-                    : "Confirm & create project"
-              }
-               className="button primary full"
-              disabled={
-                conversionState === "SUBMITTING" ||
-                preview ||
-                (!preview && !["NEW", "REVIEW", "CONFIRMED"].includes(record.stage))
-              }
-              onClick={() => void createOrOpenProject()}
-            >
-              {preview
-                ? workspaceSetupRequired
-                  ? "Create workspace to save"
-                  : "Sign in to create a Project"
-                : projectId
-                  ? "Open project"
-                : conversionState === "SUBMITTING"
-                  ? "Confirming & creating…"
-                  : record.stage === "CONFIRMED"
-                    ? "Create project"
-                    : "Confirm & create project"}
-            </button>
+                    ? "Open project"
+                    : readOnlyArchive
+                      ? conversionState === "SUBMITTING"
+                        ? "Adopting & creating…"
+                        : "Create project"
+                      : conversionState === "SUBMITTING"
+                        ? "Confirming & creating…"
+                        : record.stage === "CONFIRMED"
+                          ? "Create project"
+                          : "Confirm & create project"}
+              </button>
+            )}
+            {!preview && readOnlyArchive ? (
+              <p className="project-conversion-result" role="status">
+                Review the client and site details before creating your Project.
+              </p>
+            ) : null}
           </div>
-          {!preview && !["NEW", "REVIEW", "CONFIRMED"].includes(record.stage) ? (
+          {!preview &&
+          !["NEW", "REVIEW", "CONFIRMED"].includes(record.stage) ? (
             <p className="project-conversion-result" role="status">
               This Opportunity cannot be converted from its current state.
             </p>
@@ -892,165 +1452,10 @@ function OpportunityDetail({
               {conversionMessage}
             </p>
           ) : null}
-        </section>
-      </div>
-      <dialog
-        ref={evidenceDialog}
-        aria-label="Source evidence"
-        className="evidence-dialog"
-        onClose={() => evidenceTrigger.current?.focus()}
-        onCancel={(event) => {
-          event.preventDefault();
-          evidenceDialog.current?.close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            evidenceDialog.current?.close();
-          }
-        }}
-      >
-        <div className="dialog-header">
-          <div>
-            <span className="eyebrow-row">
-              <span className="eyebrow-dot" />
-              Immutable evidence
-            </span>
-            <h2>Source evidence</h2>
-          </div>
-          <button
-            ref={evidenceClose}
-            className="icon-button"
-            aria-label="Close evidence"
-            onClick={() => evidenceDialog.current?.close()}
-          >
-            ×
-          </button>
         </div>
-        <div className="evidence-list">
-          {record.evidence.length ? (
-            record.evidence.map((item) => (
-              <article key={item.signalId} className="evidence-card">
-                <div>
-                  <strong>{item.source}</strong>
-                  <span
-                    className={preview ? "preview-badge" : "verified-badge"}
-                  >
-                    {preview ? "Public source" : "Verified"}
-                  </span>
-                </div>
-                <dl>
-                  <div>
-                    <dt>Record ID</dt>
-                    <dd>{item.recordId}</dd>
-                  </div>
-                  <div>
-                    <dt>Observed</dt>
-                    <dd>{item.observedAt}</dd>
-                  </div>
-                  <div>
-                    <dt>Raw hash</dt>
-                    <dd>
-                      <code>{item.rawHash}</code>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>License</dt>
-                    <dd>{item.license}</dd>
-                  </div>
-                </dl>
-                <a href={item.url} target="_blank" rel="noreferrer">
-                  Open source data table ↗
-                </a>
-              </article>
-            ))
-          ) : (
-            <div className="empty-state">
-              <h3>No evidence attached</h3>
-              <p>
-                This opportunity cannot be confirmed until provenance is
-                complete.
-              </p>
-            </div>
-          )}
-        </div>
-      </dialog>
-    </aside>
+      }
+    />
   );
-}
-
-function OpportunitySourceSummary({
-  record,
-}: Readonly<{ record: OpportunityRecord }>) {
-  const primary =
-    record.evidence.find(
-      (item) =>
-        item.applicationDecision &&
-        item.applicationDecision !== "Not applicable" &&
-        item.applicationDecision !== "Source data did not provide",
-    ) ?? record.evidence[0];
-  const missing = "Source data did not provide";
-
-  return (
-    <div className="opportunity-source-summary" aria-label="Source status summary">
-      <dl>
-        <div>
-          <dt>Published / effective</dt>
-          <dd>{primary?.publishedAt ? formatTimestamp(primary.publishedAt) : missing}</dd>
-        </div>
-        <div>
-          <dt>Application decision</dt>
-          <dd>{primary?.applicationDecision ?? missing}</dd>
-        </div>
-        <div>
-          <dt>Source record status</dt>
-          <dd>{primary?.recordStatus ?? missing}</dd>
-        </div>
-        <div>
-          <dt>Opportunity workflow</dt>
-          <dd>{formatEnumValue(record.stage)}</dd>
-        </div>
-        <div>
-          <dt>Permit / application no.</dt>
-          <dd>{primary?.permitNumber ?? primary?.recordId ?? missing}</dd>
-        </div>
-        <div>
-          <dt>Source agency</dt>
-          <dd>{primary?.source ?? missing}</dd>
-        </div>
-        <div>
-          <dt>Last observed</dt>
-          <dd>{primary?.observedAt ? formatTimestamp(primary.observedAt) : missing}</dd>
-        </div>
-      </dl>
-      {primary?.url ? (
-        <a href={primary.url} target="_blank" rel="noreferrer">
-          Open original source ↗
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
-function formatEnumValue(value: string): string {
-  return value
-    .split("_")
-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`)
-    .join(" ");
-}
-
-function opportunityDataStatusLabel(rows: readonly SourceHealthApiRow[]): string {
-  if (!rows.length) return "Opportunity status unavailable";
-  const active = rows.filter(
-    (row) =>
-      row.source_status === "enabled" && row.license_decision !== "DISABLED",
-  );
-  const healthy = active.filter((row) => row.status === "HEALTHY").length;
-  if (!active.length) return "Opportunity updates paused";
-  if (healthy === active.length) {
-    return "Opportunities up to date";
-  }
-  return "Some opportunities may be delayed";
 }
 
 function publicDataStatusLabel(
@@ -1082,9 +1487,7 @@ function sourceHealthTimestamp(rows: readonly SourceHealthApiRow[]): string {
     ])
     .filter((value): value is string => Boolean(value))
     .sort((left, right) => Date.parse(right) - Date.parse(left))[0];
-  return latest
-    ? `Updated ${formatTimestamp(latest)}`
-    : "No update recorded";
+  return latest ? `Updated ${formatTimestamp(latest)}` : "No update recorded";
 }
 
 function formatTimestamp(value: string): string {
@@ -1148,10 +1551,11 @@ function SignalIcon() {
     </Icon>
   );
 }
-function ChevronIcon() {
+function ContactIcon() {
   return (
     <Icon>
-      <path d="m9 18 6-6-6-6" />
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5" />
     </Icon>
   );
 }

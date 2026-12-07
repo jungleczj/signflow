@@ -110,6 +110,17 @@ export function createSupabaseOpportunityQueryPort(
       return rows<OpportunityApiRow>("opportunities", result);
     },
 
+    async loadDiscoveryEvidence(organizationId, opportunityIds) {
+      const result = await client
+        .from("opportunity_evidence")
+        .select(
+          "organization_id,opportunity_id,signal_id,signal_type,business_name,source_key,source_provider,source_record_id,source_url,observed_at,effective_at,raw_hash,license_decision,license_url,address_line_1,city,state,postal_code,latitude,longitude,evidence,linked_at",
+        )
+        .eq("organization_id", organizationId)
+        .in("opportunity_id", opportunityIds)
+        .order("observed_at");
+      return rows<OpportunityEvidenceApiRow>("opportunity_evidence", result);
+    },
     async listEvidence(organizationId, opportunityIds) {
       const result = await client
         .from("opportunity_evidence")

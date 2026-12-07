@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "kind": "LOCAL_SAVED_EVIDENCE_REPLAY",
+  "organizationAuthorization": "UNVERIFIED_NOT_SIMULATED",
+  "databaseCalls": 0,
+  "networkCalls": 0,
+  "piiLoggedOrPersisted": false,
+  "projectedContactCount": 1,
+  "founderAndBusinessPhonePreserved": true,
+  "sourceTimestampFormatsAccepted": true,
+  "contactSourceClaims": 5,
+  "parentRenovationEvidenceRetained": true,
+  "confirmedBuyer": false,
+  "contactsPanelRendered": true,
+  "csvRows": 1,
+  "csvPhoneFormulaEscaped": true,
+  "unknownBuyerExplicit": true,
+  "projectDraftPrefillPreservesClientAddressAndContact": true,
+  "projectActuallyCreated": false
+}

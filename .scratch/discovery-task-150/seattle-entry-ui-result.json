@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-07T03:03:48.698Z",
+  "businessApisMocked": false,
+  "tilesIntercepted": true,
+  "piiOrCsvBodiesRetained": false,
+  "memberAuthorization": "UNVERIFIED_NOT_SIMULATED",
+  "writes": 0,
+  "defaultCountryCount": 11,
+  "seattleAndWashingtonCount": 3,
+  "otherRegionsUnchanged": true,
+  "anonymousContacts": 0,
+  "verifiedMerchantAndWebsiteWithOriginalFutureSite": true,
+  "signMatchesAmbiguousRetained": true,
+  "supplierUnknown": true,
+  "csvRows": 3,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    }
+  ],
+  "reducedMotion": true,
+  "consoleErrors": 0
+}

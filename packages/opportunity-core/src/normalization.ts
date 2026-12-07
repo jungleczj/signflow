@@ -42,7 +42,12 @@ export function normalizeWhitespace(value: string): string {
 }
 
 export function normalizeEffectiveAt(value: string): string {
-  const timestamp = new Date(value);
+  // Floating source timestamps use a deterministic nominal UTC encoding; the
+  // raw value is retained as evidence. Never inherit the worker's local timezone.
+  const encoded = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)
+    ? `${value}Z`
+    : value;
+  const timestamp = new Date(encoded);
   if (Number.isNaN(timestamp.valueOf())) {
     throw new Error("EFFECTIVE_AT_INVALID");
   }
