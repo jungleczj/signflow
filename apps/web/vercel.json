@@ -1,12 +1,3 @@
 {
-  "crons": [
-    {
-      "path": "/api/internal/mockup-generation/dispatch",
-      "schedule": "* * * * *"
-    },
-    {
-      "path": "/api/internal/sign-code-discovery/dispatch",
-      "schedule": "* * * * *"
-    }
-  ]
+  "crons": []
 }

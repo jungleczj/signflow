@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-07T07:20:38.488412+00:00",
+  "deploymentId": "dpl_3hXsc3EvVvgtnmjwf3Q1rAEAK7ru",
+  "target": "production",
+  "dnsVerified": true,
+  "connectionMode": "REGISTERED_VERCEL_IP_WITH_ORIGINAL_TLS_SNI",
+  "records": [
+    {
+      "path": "/",
+      "status": 200,
+      "bytes": 119729,
+      "signflowContent": true
+    },
+    {
+      "path": "/opportunities",
+      "status": 200,
+      "bytes": 25477
+    },
+    {
+      "path": "/api/public-opportunities?scope=catalog",
+      "status": 200,
+      "bytes": 45678,
+      "leadCount": 11,
+      "totalCount": 11,
+      "anonymousContacts": 0
+    }
+  ],
+  "normalLocalProxyConnection": "RESET",
+  "productionCrons": 0
+}
