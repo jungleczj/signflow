@@ -1,0 +1,50 @@
+{
+  "status": "FAIL",
+  "boundary": "REAL_COMPONENT_CONTROLLED_HTTP_AND_MAIL_TRANSPORT_NO_AUTH_OR_DB_WRITE",
+  "widths": [
+    {
+      "width": 1440,
+      "height": 900,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    }
+  ],
+  "consoleErrors": 0,
+  "sourceSyncRequests": 0,
+  "realWrites": 0,
+  "failure": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\\n' +\n+     '1. You might have mismatching versions of React and the renderer (such as React DOM)\\n' +\n+     '2. You might be breaking the Rules of Hooks\\n' +\n+     '3. You might have more than one copy of React in the same app\\n' +\n+     'See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.',\n+   'Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\\n' +\n+     '1. You might have mismatching versions of React and the renderer (such as React DOM)\\n' +\n+     '2. You might be breaking the Rules of Hooks\\n' +\n+     '3. You might have more than one copy of React in the same app\\n' +\n+     'See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.',\n+   \"Cannot read properties of null (reading 'useState')\"\n+ ]\n- []\n",
+  "errors": [
+    "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.",
+    "Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.",
+    "Cannot read properties of null (reading 'useState')"
+  ]
+}

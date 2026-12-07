@@ -1,0 +1,21 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/auth/passwordless-login.test.ts (6 tests) 8ms
+ ✓ src/lib/auth/session-boundary.test.ts (4 tests) 8ms
+ ✓ src/lib/auth/request-origin.test.ts (9 tests) 10ms
+ ✓ src/lib/onboarding/onboarding-client.test.ts (6 tests) 9ms
+ ✓ src/lib/sources/sync-http.test.ts (5 tests) 15ms
+ ✓ src/lib/onboarding/onboarding-http.test.ts (5 tests) 42ms
+ ✓ src/lib/auth/server-workspace-access.test.ts (5 tests) 5ms
+ ✓ app/auth/google/start/route.test.ts (3 tests) 15ms
+ ✓ app/auth/callback/route.test.ts (4 tests) 31ms
+ ✓ src/lib/auth/workspace-access.test.ts (2 tests) 3ms
+ ✓ src/lib/auth/post-auth-destination.test.ts (4 tests) 3ms
+ ✓ src/lib/auth/account-presentation.test.ts (2 tests) 3ms
+ ✓ src/lib/auth/require-active-membership.test.ts (3 tests) 4ms
+
+ Test Files  13 passed (13)
+      Tests  58 passed (58)
+   Start at  18:03:47
+   Duration  1.52s (transform 962ms, setup 0ms, collect 1.61s, tests 156ms, environment 3ms, prepare 1.90s)

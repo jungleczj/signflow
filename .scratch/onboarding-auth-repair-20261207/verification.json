@@ -1,0 +1,69 @@
+{
+  "status": "CODE_AND_PUBLIC_DEPLOYMENT_VERIFIED_USER_SESSION_RETEST_PENDING",
+  "date": "2026-12-07",
+  "deployment": {
+    "id": "dpl_Fk4Ye8WHrcgwDLWV6hDjDHgZn2Sv",
+    "target": "production",
+    "state": "READY",
+    "url": "https://signflow-4w2sqf5ul-signflow2.vercel.app",
+    "aliases": [
+      "https://signflow.cn",
+      "https://www.signflow.cn",
+      "https://signflow-gilt.vercel.app"
+    ],
+    "buildExit": 0,
+    "nextVersion": "15.5.29",
+    "authConfigurationChanged": false,
+    "databaseChanged": false,
+    "crons": []
+  },
+  "checks": [
+    {
+      "command": "vitest run app/auth/google/start/route.test.ts src/lib/onboarding/onboarding-client.test.ts",
+      "exit": 1,
+      "testsFailed": 4,
+      "testsPassed": 5,
+      "artifact": "tests-red.log"
+    },
+    {
+      "command": "vitest run src/lib/auth src/lib/onboarding src/lib/sources/sync-http.test.ts app/auth",
+      "exit": 0,
+      "testsPassed": 58,
+      "artifact": "tests-green.log"
+    },
+    {
+      "command": "tsc --noEmit",
+      "exit": 0,
+      "artifact": "typecheck.log"
+    },
+    {
+      "command": "eslint (11 repair TS/TSX files) --max-warnings=0",
+      "exit": 0,
+      "artifact": "lint.log"
+    },
+    {
+      "command": "node check-ui.mjs",
+      "exit": 0,
+      "artifact": "ui-result.json",
+      "boundary": "CONTROLLED_TRANSPORT_NOT_REAL_AUTH_OR_DB_WRITE"
+    },
+    {
+      "command": "node check-production-browser.mjs",
+      "exit": 0,
+      "artifact": "production-browser-final.json",
+      "boundary": "REAL_PUBLIC_DOMAIN_FORM_BUNDLE_AND_SAFE_OAUTH_START_NO_PROVIDER_COMPLETION"
+    }
+  ],
+  "realLocalReadback": {
+    "googleStartStatus": 307,
+    "callback": "http://localhost:3000/auth/callback?next=%2Fopportunities",
+    "callbackErrorOrigin": "http://localhost:3000",
+    "beforeCallback": "http://[::]:3000/auth/callback?next=%2Fopportunities"
+  },
+  "limits": {
+    "providerLoginAndRealWorkspaceEntry": "USER_SESSION_RETEST_REQUIRED",
+    "pythonPublicHttp": "403_FOR_PYTHON_CLIENT_NORMAL_BROWSER_PASS",
+    "protectedDeploymentCli": "AUTO_REVIEW_REJECTED_NOT_EXECUTED_PUBLIC_BROWSER_USED_INSTEAD"
+  },
+  "repairFileHashesMatchPublishedCopy": true
+}

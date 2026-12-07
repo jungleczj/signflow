@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { resolvePostAuthDestination } from "../../../src/lib/auth/post-auth-destination";
 import { createServerSupabaseClient } from "../../../src/lib/supabase/server";
+import { authRequestOrigin } from "../../../src/lib/auth/request-origin";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const code = request.nextUrl.searchParams.get("code");
@@ -21,13 +22,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       resolvePostAuthDestination({
         requestedPath: request.nextUrl.searchParams.get("next"),
       }),
-      request.nextUrl.origin,
+      authRequestOrigin(request),
     ),
   );
 }
 
 function authError(request: NextRequest, reason: string): NextResponse {
-  const destination = new URL("/login", request.nextUrl.origin);
+  const destination = new URL("/login", authRequestOrigin(request));
   destination.searchParams.set("authError", reason);
   return NextResponse.redirect(destination);
 }

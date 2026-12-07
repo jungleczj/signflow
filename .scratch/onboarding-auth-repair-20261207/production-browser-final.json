@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "boundary": "REAL_PUBLIC_BROWSER_NO_AUTH_OR_TENANT_WRITE_NO_PROTECTION_BYPASS",
+  "deploymentId": "dpl_Fk4Ye8WHrcgwDLWV6hDjDHgZn2Sv",
+  "onboardingStatus": 200,
+  "formVisible": true,
+  "deployedRepairBundle": true,
+  "googleRedirectOrigin": "https://cqgahycxekkmjgowwldo.supabase.co",
+  "googleRedirectPath": "/auth/v1/authorize",
+  "googleStartStatus": 307,
+  "callback": "https://signflow.cn/auth/callback?next=%2Fopportunities",
+  "pageErrors": 0,
+  "fullProviderLogin": "USER_SESSION_REQUIRED"
+}

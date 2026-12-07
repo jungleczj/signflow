@@ -4,8 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import styles from "../login/login.module.css";
-import { readSafeLoginDestination } from "../../src/lib/auth/passwordless-login";
-import { onboardingFailureMessage } from "../../src/lib/onboarding/onboarding-client";
+import { createWorkspace } from "../../src/lib/onboarding/onboarding-client";
 
 export function OnboardingForm() {
   const router = useRouter();
@@ -15,38 +14,21 @@ export function OnboardingForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     setError(null);
     setIsSubmitting(true);
     const formData = new FormData(event.currentTarget);
-    const response = await fetch("/api/onboarding", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({
-        name: String(formData.get("companyName") ?? ""),
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
-      }),
+    const result = await createWorkspace({
+      name: String(formData.get("companyName") ?? ""),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      next: searchParams.get("next"),
     });
-    if (!response.ok) {
-      const body = (await response.json().catch(() => null)) as {
-        code?: string;
-      } | null;
+    if (!result.ok) {
       setIsSubmitting(false);
-      setError(onboardingFailureMessage(response.status, body?.code));
+      setError(result.message);
       return;
     }
-    const sync = await fetch("/api/sources/sync", {
-      method: "POST",
-      credentials: "same-origin",
-    });
-    if (!sync.ok) {
-      setIsSubmitting(false);
-      setError(
-        "Workspace created, but the first source sync needs to be retried.",
-      );
-      return;
-    }
-    router.replace(readSafeLoginDestination(searchParams.get("next")));
+    router.replace(result.destination);
     router.refresh();
   }
 
@@ -62,9 +44,7 @@ export function OnboardingForm() {
         </p>
       ) : null}
       <button className={styles.submit} disabled={isSubmitting} type="submit">
-        {isSubmitting
-          ? "Finding opportunities…"
-          : "Create and find opportunities"}
+        {isSubmitting ? "Creating workspace…" : "Create and find opportunities"}
       </button>
     </form>
   );

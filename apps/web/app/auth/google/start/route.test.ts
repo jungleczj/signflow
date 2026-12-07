@@ -9,6 +9,29 @@ vi.mock("../../../../src/lib/supabase/server", () => ({
 }));
 
 describe("Google OAuth start", () => {
+  it("uses the browser localhost authority instead of the wildcard bind address", async () => {
+    const signInWithOAuth = vi.fn().mockResolvedValue({
+      data: { url: "https://example.supabase.co/auth/v1/authorize" },
+      error: null,
+    });
+    vi.mocked(createServerSupabaseClient).mockResolvedValue({
+      auth: { signInWithOAuth },
+    } as unknown as Awaited<ReturnType<typeof createServerSupabaseClient>>);
+    await GET(
+      new NextRequest(
+        "http://[::]:3000/auth/google/start?next=%2Fopportunities",
+        { headers: { host: "localhost:3000" } },
+      ),
+    );
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: "google",
+      options: {
+        redirectTo: "http://localhost:3000/auth/callback?next=%2Fopportunities",
+        skipBrowserRedirect: true,
+      },
+    });
+  });
+
   it("starts PKCE on the top-level origin with a safe callback", async () => {
     const signInWithOAuth = vi.fn().mockResolvedValue({
       data: { url: "https://example.supabase.co/auth/v1/authorize" },

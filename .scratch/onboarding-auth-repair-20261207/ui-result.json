@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "boundary": "REAL_COMPONENT_CONTROLLED_HTTP_AND_MAIL_TRANSPORT_NO_AUTH_OR_DB_WRITE",
+  "widths": [
+    {
+      "width": 1440,
+      "height": 900,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "horizontalOverflow": false,
+      "keyboardSubmit": true,
+      "bootstrapPosts": 1
+    }
+  ],
+  "consoleErrors": 0,
+  "sourceSyncRequests": 0,
+  "realWrites": 0,
+  "retryReenabled": true,
+  "idempotentReplayNavigation": true,
+  "emailUsesSafeCallback": true
+}

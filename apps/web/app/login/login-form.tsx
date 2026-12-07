@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   requestEmailMagicLink,
   readSafeLoginDestination,
+  buildOAuthCallbackUrl,
 } from "../../src/lib/auth/passwordless-login";
 import { createBrowserSupabaseClient } from "../../src/lib/supabase/browser";
 import styles from "./login.module.css";
@@ -58,7 +59,10 @@ export function LoginForm() {
     const result = await requestEmailMagicLink(
       {
         email: String(formData.get("email") ?? ""),
-        redirectTo: window.location.origin,
+        redirectTo: buildOAuthCallbackUrl(
+          window.location.origin,
+          searchParams.get("next"),
+        ),
       },
       {
         signInWithOtp: (credentials) =>

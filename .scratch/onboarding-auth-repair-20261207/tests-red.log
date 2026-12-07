@@ -1,0 +1,102 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/onboarding/onboarding-client.test.ts (6 tests | 3 failed) 11ms
+   × workspace creation navigation > enters the requested Project after bootstrap without requiring a source sync 7ms
+     → (0 , createWorkspace) is not a function
+   × workspace creation navigation > preserves successful idempotent replays and rejects external destinations 1ms
+     → (0 , createWorkspace) is not a function
+   × workspace creation navigation > does not navigate when bootstrap rejects the session or the network fails 1ms
+     → (0 , createWorkspace) is not a function
+   ✓ onboardingFailureMessage > asks for sign-in again only when the server rejects the session 1ms
+   ✓ onboardingFailureMessage > does not blame a valid login for a workspace RPC failure 0ms
+   ✓ onboardingFailureMessage > keeps malformed workspace input actionable 0ms
+ ❯ app/auth/google/start/route.test.ts (3 tests | 1 failed) 30ms
+   × Google OAuth start > uses the browser localhost authority instead of the wildcard bind address 24ms
+     → expected "spy" to be called with arguments: [ { provider: 'google', …(1) } ]
+
+Received:
+
+  1st spy call:
+
+  [
+    {
+      "options": {
+-       "redirectTo": "http://localhost:3000/auth/callback?next=%2Fopportunities",
++       "redirectTo": "http://[::]:3000/auth/callback?next=%2Fopportunities",
+        "skipBrowserRedirect": true,
+      },
+      "provider": "google",
+    },
+  ]
+
+
+Number of calls: 1
+
+   ✓ Google OAuth start > starts PKCE on the top-level origin with a safe callback 3ms
+   ✓ Google OAuth start > does not accept an external next destination 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/onboarding/onboarding-client.test.ts > workspace creation navigation > enters the requested Project after bootstrap without requiring a source sync
+TypeError: (0 , createWorkspace) is not a function
+ ❯ src/lib/onboarding/onboarding-client.test.ts:13:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/onboarding/onboarding-client.test.ts > workspace creation navigation > preserves successful idempotent replays and rejects external destinations
+TypeError: (0 , createWorkspace) is not a function
+ ❯ src/lib/onboarding/onboarding-client.test.ts:17:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/onboarding/onboarding-client.test.ts > workspace creation navigation > does not navigate when bootstrap rejects the session or the network fails
+TypeError: (0 , createWorkspace) is not a function
+ ❯ src/lib/onboarding/onboarding-client.test.ts:21:18
+     19|   it("does not navigate when bootstrap rejects the session or the netw…
+     20|     const input = { name: "Synthetic shop", timezone: "UTC", next: "/o…
+     21|     expect(await createWorkspace(input, async () => Response.json({ co…
+       |                  ^
+     22|     expect(await createWorkspace(input, async () => { throw new TypeEr…
+     23|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  app/auth/google/start/route.test.ts > Google OAuth start > uses the browser localhost authority instead of the wildcard bind address
+AssertionError: expected "spy" to be called with arguments: [ { provider: 'google', …(1) } ]
+
+Received:
+
+  1st spy call:
+
+  [
+    {
+      "options": {
+-       "redirectTo": "http://localhost:3000/auth/callback?next=%2Fopportunities",
++       "redirectTo": "http://[::]:3000/auth/callback?next=%2Fopportunities",
+        "skipBrowserRedirect": true,
+      },
+      "provider": "google",
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ app/auth/google/start/route.test.ts:18:29
+     16|     vi.mocked(createServerSupabaseClient).mockResolvedValue({ auth: { …
+     17|     await GET(new NextRequest("http://[::]:3000/auth/google/start?next…
+     18|     expect(signInWithOAuth).toHaveBeenCalledWith({ provider: "google",…
+       |                             ^
+     19|       redirectTo: "http://localhost:3000/auth/callback?next=%2Fopportu…
+     20|     } });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 5 passed (9)
+   Start at  17:38:32
+   Duration  1.43s (transform 246ms, setup 0ms, collect 336ms, tests 41ms, environment 0ms, prepare 274ms)
