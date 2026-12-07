@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "businessApisMocked": false,
+  "authenticatedContactReadback": "NOT_TESTED_NO_AUTHORIZED_BROWSER",
+  "screenshotsContainContactValues": false,
+  "publicLeadCount": 11,
+  "publicContacts": 0,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "detailKeyboardAndFocus": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "detailKeyboardAndFocus": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "detailKeyboardAndFocus": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "detailKeyboardAndFocus": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "detailKeyboardAndFocus": true
+    }
+  ],
+  "csvDownloaded": true,
+  "mapCardsUnchanged": true,
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "writes": 0
+}

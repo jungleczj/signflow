@@ -2,9 +2,68 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { OpportunityCards } from "./opportunity-cards";
-import { opportunityTestRecord } from "./opportunity.test-fixture";
+import {
+  opportunityTestRecord,
+  withTestContact,
+} from "./opportunity.test-fixture";
 
 describe("designed opportunity cards", () => {
+  function cards(
+    records: Parameters<typeof OpportunityCards>[0]["records"],
+    extra = {},
+  ) {
+    return renderToStaticMarkup(
+      createElement(OpportunityCards, {
+        records,
+        savedIds: new Set<string>(),
+        onSelect() {},
+        onSave() {},
+        showContactDetails: true,
+        ...extra,
+      }),
+    );
+  }
+  it("shows sourced phone, email and channel in the list contact area without claiming buyer authority", () => {
+    const html = cards([withTestContact(opportunityTestRecord("list"))]);
+    expect(html).toContain('aria-label="Contact details"');
+    expect(html).toContain("casey@example.com");
+    expect(html).toContain("+1 (512) 555-0100");
+    expect(html).toContain("WhatsApp");
+    expect(html).toContain("Unverified");
+    expect(html).not.toContain("Decision maker");
+    expect(html).not.toContain('href="mailto:');
+  });
+  it("keeps map cards unchanged and does not expose suppressed or mismatched contacts", () => {
+    const record = withTestContact(opportunityTestRecord("safe"));
+    expect(cards([record], { showContactDetails: false })).not.toContain(
+      "casey@example.com",
+    );
+    const suppressed = {
+      ...record,
+      contacts: record.contacts!.map((c) => ({
+        ...c,
+        status: "SUPPRESSED" as const,
+      })),
+    };
+    expect(cards([suppressed])).not.toContain("casey@example.com");
+    expect(cards([suppressed])).toContain("Contact not yet found");
+    expect(cards([{ ...record, id: "another-opportunity" }])).not.toContain(
+      "casey@example.com",
+    );
+    expect(
+      cards([
+        record,
+        { ...opportunityTestRecord("other-org"), organizationId: "other-org" },
+      ]),
+    ).not.toContain("casey@example.com");
+  });
+  it("distinguishes restricted contact access from a search with no result", () => {
+    const html = cards([opportunityTestRecord("guest")], {
+      contactAccess: "RESTRICTED",
+    });
+    expect(html).toContain("Contact details require workspace access");
+    expect(html).not.toContain("Contact not yet found");
+  });
   it("shows sourced signal and uncertain procurement/contact facts without fictional opening dates", () => {
     const html = renderToStaticMarkup(
       createElement(OpportunityCards, {

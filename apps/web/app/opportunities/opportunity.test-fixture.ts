@@ -47,6 +47,31 @@ export function opportunityTestRecord(
   };
 }
 
+/** Synthetic, evidence-linked contact for component and export checks only. */
+export function withTestContact(record: OpportunityRecord): OpportunityRecord {
+  return {
+    ...record,
+    contacts: [
+      {
+        id: `${record.id}-contact`,
+        opportunityId: record.id,
+        businessName: record.businessName,
+        address: record.address,
+        name: "Casey Example",
+        role: "Business contact",
+        email: "casey@example.com",
+        phone: "+1 (512) 555-0100",
+        status: "UNVERIFIED",
+        permission: "PUBLIC_SOURCE",
+        socialLinks: [
+          { platform: "WHATSAPP", url: "https://wa.me/15125550100" },
+        ],
+        provenance: { ...record.evidence[0]!, license: "APPROVED" },
+      },
+    ],
+  };
+}
+
 export const opportunityTestRecords: readonly OpportunityRecord[] = [
   {
     ...opportunityTestRecord("test-hot-1"),

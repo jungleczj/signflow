@@ -2,6 +2,7 @@ import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import { opportunitySourceNotice } from "../../src/lib/opportunities/source-attribution";
 import {
   readSocialLinks,
+  readOpportunityContacts,
   type OpportunityContactCandidate,
 } from "../../src/lib/opportunities/contact-read-model";
 
@@ -15,24 +16,75 @@ const columns = [
   "Sources",
   "Evidence URLs",
   "Source attribution",
+  "Contact names",
+  "Contact roles",
+  "Emails",
+  "Phones",
+  "Social channels",
+  "Social URLs",
+  "Contact status",
+  "Contact permission",
+  "Contact source URLs",
+  "Contact source keys",
+  "Contact observed at",
+  "Contact licenses",
+  "Contact verification",
+  "Contact raw hashes",
+  "Contact license URLs",
+  "Contact attribution",
 ] as const;
 
 export function opportunitiesToCsv(
   records: readonly OpportunityRecord[],
 ): string {
-  const rows = records.map((record) => [
-    record.businessName,
-    record.address,
-    record.signal,
-    record.signalDate,
-    record.score ?? "",
-    record.bucket,
-    record.sourceCount,
-    record.evidence.map(({ url }) => url).join(" "),
-    [
-      ...new Set(record.evidence.map(opportunitySourceNotice).filter(Boolean)),
-    ].join(" "),
-  ]);
+  const contacts = readOpportunityContacts(records).filter(
+    (contact) => contact.status !== "SUPPRESSED",
+  );
+  const rows = records.map((record) => {
+    const linked = contacts.filter(
+      (contact) => contact.opportunityId === record.id,
+    );
+    // One line per contact, in the same order in every column; preserve all
+    // sourced candidates without implying consent or purchasing authority.
+    const values = (
+      pick: (contact: OpportunityContactCandidate) => string | null | undefined,
+    ) => linked.map((contact) => csvSafeText(pick(contact) ?? "")).join("\n");
+    return [
+      record.businessName,
+      record.address,
+      record.signal,
+      record.signalDate,
+      record.score ?? "",
+      record.bucket,
+      record.sourceCount,
+      record.evidence.map(({ url }) => url).join(" "),
+      [
+        ...new Set(
+          record.evidence.map(opportunitySourceNotice).filter(Boolean),
+        ),
+      ].join(" "),
+      values((contact) => contact.name ?? contact.merchantName),
+      values((contact) => contact.role),
+      values((contact) => contact.email),
+      values((contact) => contact.phone),
+      values((contact) =>
+        (contact.socialLinks ?? []).map((link) => link.platform).join(" "),
+      ),
+      values((contact) =>
+        (contact.socialLinks ?? []).map((link) => link.url).join(" "),
+      ),
+      values((contact) => contact.status),
+      values((contact) => contact.permission),
+      values((contact) => contact.provenance.url),
+      values((contact) => contact.provenance.sourceKey),
+      values((contact) => contact.provenance.observedAt),
+      values((contact) => contact.provenance.license),
+      values((contact) => contact.verification?.state ?? "UNVERIFIED"),
+      values((contact) => contact.provenance.rawHash),
+      values((contact) => contact.provenance.licenseUrl),
+      values((contact) => contact.provenance.attribution),
+    ];
+  });
   return [columns, ...rows]
     .map((row) => row.map(csvCell).join(","))
     .join("\r\n");
@@ -112,7 +164,10 @@ function isProjectContact(contact: OpportunityContactCandidate): boolean {
 }
 
 function csvCell(value: string | number): string {
-  const raw = String(value);
-  const text = /^[\s\uFEFF]*[=+@-]/.test(raw) ? `'${raw}` : raw;
+  const text = csvSafeText(String(value));
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function csvSafeText(raw: string): string {
+  return /^[\s\uFEFF]*[=+@-]/.test(raw) ? `'${raw}` : raw;
 }

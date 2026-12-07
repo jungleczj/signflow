@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "fixtureOnly": true,
+  "authenticationSimulated": false,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "keyboardSelect": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "keyboardSelect": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "keyboardSelect": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "keyboardSelect": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "keyboardSelect": true
+    }
+  ],
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "csvDownload": true,
+  "mapUnchanged": true,
+  "restrictedAccess": true,
+  "reducedMotion": true
+}

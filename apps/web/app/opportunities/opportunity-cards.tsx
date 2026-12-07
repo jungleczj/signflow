@@ -14,19 +14,29 @@ export function OpportunityCards({
   savedIds,
   onSelect,
   onSave,
+  showContactDetails = false,
+  contactAccess = "AVAILABLE",
 }: Readonly<{
   records: readonly OpportunityRecord[];
   selectedId?: string;
   savedIds: ReadonlySet<string>;
   onSelect: (id: string) => void;
   onSave: (id: string) => void;
+  showContactDetails?: boolean;
+  contactAccess?: "AVAILABLE" | "RESTRICTED";
 }>) {
+  const availableContacts =
+    contactAccess === "AVAILABLE"
+      ? readOpportunityContacts(records).filter(
+          (contact) => contact.status !== "SUPPRESSED",
+        )
+      : [];
   return (
     <section className={styles.cards} aria-label="Opportunity results">
       {records.length ? (
         records.map((record) => {
-          const contacts = readOpportunityContacts([record]).filter(
-            (contact) => contact.status !== "SUPPRESSED",
+          const contacts = availableContacts.filter(
+            (contact) => contact.opportunityId === record.id,
           );
           const date = new Date(record.signalDate);
           const archive =
@@ -66,16 +76,94 @@ export function OpportunityCards({
                 aria-pressed={record.id === selectedId}
                 onClick={() => onSelect(record.id)}
               >
-                <span className={styles.cardTitle}>
-                  <strong>{record.businessName}</strong>
-                  <span
-                    className={styles.score}
-                    aria-label={`Signal score ${record.score ?? "unavailable"}`}
-                  >
-                    {record.score ?? "—"}
+                {showContactDetails ? (
+                  <span className={styles.cardHeading}>
+                    <span className={styles.cardIdentity}>
+                      <strong>{record.businessName}</strong>
+                      <span className={styles.cardAddress}>
+                        ⌖ {record.address}
+                      </span>
+                    </span>
+                    <span
+                      className={styles.cardContacts}
+                      role="group"
+                      aria-label="Contact details"
+                    >
+                      {contactAccess === "RESTRICTED" ? (
+                        <span className={styles.contactMeta}>
+                          Contact details require workspace access
+                        </span>
+                      ) : contacts.length ? (
+                        <>
+                          {contacts.slice(0, 2).map((contact) => (
+                            <span
+                              className={styles.cardContact}
+                              key={contact.id}
+                            >
+                              <span className={styles.contactName}>
+                                {contact.name ??
+                                  contact.merchantName ??
+                                  "Business contact"}
+                              </span>
+                              {contact.phone ? (
+                                <span>Phone: {contact.phone}</span>
+                              ) : null}
+                              {contact.email ? (
+                                <span>Email: {contact.email}</span>
+                              ) : null}
+                              {contact.socialLinks?.map((link) => (
+                                <span key={link.url}>
+                                  {link.platform === "WHATSAPP"
+                                    ? "WhatsApp"
+                                    : link.platform === "LINKEDIN"
+                                      ? "LinkedIn"
+                                      : link.platform}
+                                  : {link.url}
+                                </span>
+                              ))}
+                              <span className={styles.contactMeta}>
+                                {contact.role ? `${contact.role} · ` : ""}
+                                {contact.verification
+                                  ? "Multi-source matched"
+                                  : contact.status === "UNVERIFIED"
+                                    ? "Unverified"
+                                    : "Source provided"}
+                              </span>
+                            </span>
+                          ))}
+                          {contacts.length > 2 ? (
+                            <span className={styles.contactMeta}>
+                              +{contacts.length - 2} more in details
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span className={styles.contactMeta}>
+                          Contact not yet found
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className={styles.score}
+                      aria-label={`Signal score ${record.score ?? "unavailable"}`}
+                    >
+                      {record.score ?? "—"}
+                    </span>
                   </span>
-                </span>
-                <span className={styles.cardAddress}>⌖ {record.address}</span>
+                ) : (
+                  <span className={styles.cardTitle}>
+                    <strong>{record.businessName}</strong>
+                    <span
+                      className={styles.score}
+                      aria-label={`Signal score ${record.score ?? "unavailable"}`}
+                    >
+                      {record.score ?? "—"}
+                    </span>
+                  </span>
+                )}
+                {!showContactDetails ? (
+                  <span className={styles.cardAddress}>⌖ {record.address}</span>
+                ) : null}
                 <span className={styles.reason}>
                   {archive
                     ? `${archive.plannedUse}. ${archiveIdentityLabel(archive.identityStatus)}; ${archiveSupplierLabel(archive.supplierSelection)}.`
@@ -94,9 +182,11 @@ export function OpportunityCards({
                 </span>
                 <span className={styles.cardBottom}>
                   <span>
-                    {contacts.length
-                      ? `${contacts.length} sourced ${contacts.length === 1 ? "contact" : "contacts"}`
-                      : "Contact not yet found"}
+                    {contactAccess === "RESTRICTED" && showContactDetails
+                      ? "Contact details require workspace access"
+                      : contacts.length
+                        ? `${contacts.length} sourced ${contacts.length === 1 ? "contact" : "contacts"}`
+                        : "Contact not yet found"}
                   </span>
                   <span className={styles.detailsLink}>View details →</span>
                 </span>

@@ -1020,6 +1020,12 @@ export function OpportunityWorkspace({
                 >
                   <OpportunityCards
                     records={displayResults}
+                    showContactDetails={state.view === "list"}
+                    contactAccess={
+                      preview || resolvedAccess === "SESSION_PENDING"
+                        ? "RESTRICTED"
+                        : "AVAILABLE"
+                    }
                     selectedId={selected?.id}
                     savedIds={savedIds}
                     onSelect={inspect}

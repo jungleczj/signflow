@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import type { OpportunityContactCandidate } from "../../src/lib/opportunities/contact-read-model";
 import { opportunitiesToCsv, contactsToCsv } from "./opportunity-export";
+import {
+  opportunityTestRecord,
+  withTestContact,
+} from "./opportunity.test-fixture";
 
 const record = {
   id: "opportunity-1",
@@ -40,11 +44,68 @@ const record = {
 } satisfies OpportunityRecord;
 
 describe("Opportunity CSV export", () => {
+  it("includes same-opportunity contacts and their provenance in opportunity rows, with suppression and tenant boundaries", () => {
+    const row = withTestContact(opportunityTestRecord("contact-export"));
+    const csv = opportunitiesToCsv([row]);
+    expect(csv.split("\r\n")[0]).toContain(
+      "Contact names,Contact roles,Emails,Phones",
+    );
+    expect(csv).toContain("casey@example.com");
+    expect(csv).toContain("'+1 (512) 555-0100");
+    expect(csv).toContain("WHATSAPP");
+    expect(csv).toContain("https://wa.me/15125550100");
+    expect(csv).toContain("UNVERIFIED");
+    expect(csv).toContain(row.contacts![0]!.provenance.url);
+    expect(csv).toContain("PUBLIC_SOURCE");
+    expect(
+      opportunitiesToCsv([
+        {
+          ...row,
+          contacts: row.contacts!.map((c) => ({
+            ...c,
+            status: "SUPPRESSED" as const,
+          })),
+        },
+      ]),
+    ).not.toContain("casey@example.com");
+    expect(opportunitiesToCsv([{ ...row, id: "different" }])).not.toContain(
+      "casey@example.com",
+    );
+    expect(
+      opportunitiesToCsv([
+        row,
+        { ...opportunityTestRecord("other"), organizationId: "another-org" },
+      ]),
+    ).not.toContain("casey@example.com");
+  });
+  it("retains multiple contacts with distinct channels on a single opportunity row", () => {
+    const row = withTestContact(opportunityTestRecord("multi"));
+    const contact = row.contacts![0]!;
+    const csv = opportunitiesToCsv([
+      {
+        ...row,
+        contacts: [
+          contact,
+          {
+            ...contact,
+            id: "second",
+            name: "=EXAMPLE()",
+            email: "second@example.com",
+            phone: null,
+          },
+        ],
+      },
+    ]);
+    expect(csv).toContain("casey@example.com");
+    expect(csv).toContain("second@example.com");
+    expect(csv).toContain("=EXAMPLE()");
+  });
   it("exports the current result with escaped text and provenance URLs", () => {
     expect(opportunitiesToCsv([record])).toBe(
       [
-        "Business,Address,Signal,Signal date,Score,Bucket,Sources,Evidence URLs,Source attribution",
-        '"Acme ""Market"", LLC","100 Main St, Austin, TX",Sign permit,2026-09-01T00:00:00.000Z,72,REVIEW,1,https://data.austintexas.gov/example?id=1,',
+        "Business,Address,Signal,Signal date,Score,Bucket,Sources,Evidence URLs,Source attribution,Contact names,Contact roles,Emails,Phones,Social channels,Social URLs,Contact status,Contact permission,Contact source URLs,Contact source keys,Contact observed at,Contact licenses,Contact verification,Contact raw hashes,Contact license URLs,Contact attribution",
+        '"Acme ""Market"", LLC","100 Main St, Austin, TX",Sign permit,2026-09-01T00:00:00.000Z,72,REVIEW,1,https://data.austintexas.gov/example?id=1,' +
+          ",".repeat(16),
       ].join("\r\n"),
     );
   });

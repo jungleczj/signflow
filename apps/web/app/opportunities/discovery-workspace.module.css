@@ -527,6 +527,58 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+.cardHeading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 34%) auto;
+  align-items: start;
+  gap: 16px;
+  text-align: left;
+}
+.cardIdentity,
+.cardContacts,
+.cardContact {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardIdentity strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.cardContacts {
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.cardContact {
+  gap: 2px;
+}
+.contactName {
+  font-weight: 600;
+}
+.contactMeta {
+  color: var(--text-secondary);
+}
+@media (max-width: 900px) {
+  .cardHeading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .cardIdentity {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cardHeading > .score {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .cardContacts {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
 .score {
   flex-shrink: 0;
   padding: 1px 5px;
