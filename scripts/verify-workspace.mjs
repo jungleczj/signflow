@@ -60,6 +60,23 @@ function verifyDataApiSchemas(config) {
   }
 }
 
+function verifyDependencyBuildApprovals(config) {
+  let inApprovals = false;
+  for (const [index, line] of config.split(/\r?\n/).entries()) {
+    if (/^allowBuilds:\s*(?:#.*)?$/.test(line)) {
+      inApprovals = true;
+      continue;
+    }
+    if (!inApprovals || /^\s*(?:#.*)?$/.test(line)) continue;
+    if (/^\S/.test(line)) break;
+    if (!/^\s+[^:#]+:\s*(?:true|false)\s*(?:#.*)?$/.test(line)) {
+      fail(
+        `DEPENDENCY_BUILD_APPROVAL: pnpm-workspace.yaml:${index + 1} ${line.trim()} must use an explicit boolean true or false`,
+      );
+    }
+  }
+}
+
 export function verifyWorkspace({
   root = process.cwd(),
   nodeVersion = process.versions.node,
@@ -106,6 +123,8 @@ export function verifyWorkspace({
   if (!existsSync(resolve(root, "pnpm-lock.yaml"))) {
     fail("missing pnpm-lock.yaml");
   }
+
+  verifyDependencyBuildApprovals(readText(root, "pnpm-workspace.yaml"));
 
   verifyDataApiSchemas(readText(root, "supabase/config.toml"));
 }

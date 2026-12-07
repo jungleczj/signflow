@@ -40,6 +40,10 @@ async function makeWorkspace(overrides = {}) {
 
   await writeFile(join(root, "package.json"), JSON.stringify(rootPackage));
   await writeFile(join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+  await writeFile(
+    join(root, "pnpm-workspace.yaml"),
+    "packages:\n  - apps/*\n  - packages/*\nallowBuilds:\n  core-js: false\n  esbuild: true\n  sharp: true\n  unrs-resolver: true\n",
+  );
   await mkdir(join(root, "supabase"), { recursive: true });
   await writeFile(
     join(root, "supabase/config.toml"),
@@ -105,5 +109,33 @@ test("rejects private or Supabase-managed schemas exposed through the Data API",
   assert.throws(
     () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
     /FORBIDDEN_DATA_API_SCHEMA: private/,
+  );
+});
+
+test("rejects unresolved dependency build approvals before CI installation", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace();
+  await writeFile(
+    join(root, "pnpm-workspace.yaml"),
+    "packages:\n  - apps/*\nallowBuilds:\n  core-js: set this to true or false\n  sharp: true\n",
+  );
+
+  assert.throws(
+    () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
+    /DEPENDENCY_BUILD_APPROVAL: pnpm-workspace.yaml:4.*core-js.*true or false/,
+  );
+});
+
+test("rejects string booleans while preserving explicit build denials", async () => {
+  const { verifyWorkspace } = await loadSubject();
+  const root = await makeWorkspace();
+  await writeFile(
+    join(root, "pnpm-workspace.yaml"),
+    'packages:\n  - apps/*\nallowBuilds:\n  core-js: "false"\n',
+  );
+
+  assert.throws(
+    () => verifyWorkspace({ root, nodeVersion: "24.5.0" }),
+    /DEPENDENCY_BUILD_APPROVAL/,
   );
 });
