@@ -26,10 +26,11 @@ export async function POST(request: Request) {
   const actorUserId = claimsData.claims.sub as string;
 
   const { data: membership, error: membershipError } = await supabase
-    .from("organization_members")
+    .from("active_memberships")
     .select("organization_id, status")
     .eq("user_id", actorUserId)
     .eq("status", "active")
+    .order("organization_id")
     .limit(1)
     .maybeSingle();
   if (membershipError || !membership)
