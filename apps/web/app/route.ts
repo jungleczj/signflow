@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import {
+  formatDisplayPrice,
+  loadPlanPrices,
+} from "../src/lib/billing/plan-catalog";
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -12,13 +17,20 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const landingPath = join(process.cwd(), "public", "landing", "index.html");
   const acceptedLanding = await readFile(landingPath, "utf8");
+  // Display prices are server-owned: read the plan catalog and inject the
+  // values into the frozen artifact. A browser-only DOM edit changes nothing
+  // server-side, and checkout never trusts a client-supplied price.
+  const planPrices = await loadPlanPrices();
   const serverIntegratedLanding = integratePricingCheckout(
-    acceptedLanding
-      .replaceAll('src="assets/', 'src="/landing/assets/')
-      .replaceAll(
-        'href="http://127.0.0.1:3018/opportunities"',
-        'href="/opportunities"',
-      ),
+    injectCatalogPrices(
+      acceptedLanding
+        .replaceAll('src="assets/', 'src="/landing/assets/')
+        .replaceAll(
+          'href="http://127.0.0.1:3018/opportunities"',
+          'href="/opportunities"',
+        ),
+      planPrices,
+    ),
   );
 
   return new Response(serverIntegratedLanding, {
@@ -31,6 +43,44 @@ export async function GET() {
 
 function checkoutButton(plan: string, className: string): string {
   return `<button class="${className}" type="button" data-checkout-plan="${plan}">Get started</button>`;
+}
+
+/**
+ * Replace only the price tokens inside each plan card, leaving the frozen
+ * artifact's layout, copy, data attributes and toggle script untouched. Values
+ * come from the server-side catalog; the visible text defaults to the monthly
+ * price exactly as accepted.
+ */
+function injectCatalogPrices(
+  html: string,
+  plans: Awaited<ReturnType<typeof loadPlanPrices>>,
+): string {
+  let result = html;
+  for (const plan of ["starter", "growth", "scale"] as const) {
+    const monthly = formatDisplayPrice(plans[plan].displayMonthlyCents);
+    const annual = formatDisplayPrice(plans[plan].displayAnnualCents);
+    // Match the single/span price element that follows this plan's <h3>, up to
+    // the /mo label. Both the single-line and the wrapped artifact forms match.
+    // Capture the whitespace between the two data attributes so the frozen
+    // artifact's line breaks are preserved byte-for-byte when values match.
+    const planPricePattern = new RegExp(
+      `(<h3>${plan[0].toUpperCase()}${plan.slice(1)}</h3>\\s*<div class="price-line">\\s*<span\\s+class="price-value"\\s+data-monthly=")[^"]*(")(\\s+)data-annual="[^"]*"(\\s*>)[^<]*(</span)`,
+      "i",
+    );
+    result = result.replace(
+      planPricePattern,
+      (
+        _match,
+        p1: string,
+        p2: string,
+        gap: string,
+        p4: string,
+        p5: string,
+      ) =>
+        `${p1}${monthly}${p2}${gap}data-annual="${annual}"${p4}${monthly}${p5}`,
+    );
+  }
+  return result;
 }
 
 /**

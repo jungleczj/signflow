@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
+import { resolvePlanPriceId, type PlanKey } from "../../../../src/lib/billing/plan-catalog";
 import { readPaddleSandboxConfig } from "../../../../src/lib/billing/paddle-config";
 import { PADDLE_ENVIRONMENT } from "../../../../src/lib/billing/paddle-projection";
 
@@ -53,9 +54,14 @@ export async function POST(request: Request) {
     return Response.json({ code: "PADDLE_NOT_CONFIGURED" }, { status: 503 });
   }
 
-  // The price is server-configured (sandbox only); a single price ID is used
-  // for the minimum testable checkout. Plan-specific price IDs can be added
-  // as explicit env values later without changing the trust boundary.
+  // The price ID is resolved from the server-side plan catalog by plan key.
+  // The browser sends only a plan (allow-listed above); it never supplies a
+  // price or price ID. A missing catalog row fails closed instead of silently
+  // charging a shared/fallback price.
+  const serverPriceId = await resolvePlanPriceId(plan as PlanKey);
+  if (!serverPriceId)
+    return Response.json({ code: "PLAN_PRICE_UNAVAILABLE" }, { status: 503 });
+
   const checkoutRef = `pci_${randomBytes(16).toString("hex")}`;
   const admin = createAppAdminSupabaseClient();
   const { error: insertError } = await admin
@@ -64,7 +70,7 @@ export async function POST(request: Request) {
       organization_id: Number(membership.organization_id),
       environment: PADDLE_ENVIRONMENT,
       checkout_ref: checkoutRef,
-      price_id: config.priceId,
+      price_id: serverPriceId,
       plan_key: plan,
       status: "PENDING",
       created_by: actorUserId,
@@ -79,7 +85,7 @@ export async function POST(request: Request) {
   // any API key never leave the server.
   return Response.json({
     clientToken: config.clientToken,
-    priceId: config.priceId,
+    priceId: serverPriceId,
     checkoutRef,
     environment: PADDLE_ENVIRONMENT,
     plan,
