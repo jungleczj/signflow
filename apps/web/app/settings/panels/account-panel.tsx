@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import styles from "../workspace-settings.module.css";
+import { useEntitlements } from "../use-entitlements";
 
 export function AccountPanel({
   member,
@@ -18,6 +19,7 @@ export function AccountPanel({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const entitlements = useEntitlements(member);
 
   const name = displayName || account?.email?.split("@")[0] || "Account";
   const initial = name.slice(0, 1).toUpperCase() || "?";
@@ -63,6 +65,8 @@ export function AccountPanel({
   }
 
   return (
+    <>
+    <PlanUsageCard state={entitlements} member={member} />
     <section className={styles.card}>
       <div className={styles.cardHeader}>
         <h2>Profile details</h2>
@@ -127,6 +131,103 @@ export function AccountPanel({
           onClick={() => setMessage("Connected sign-in methods are managed by your identity provider.")}>
           Manage
         </button>
+      </div>
+    </section>
+    </>
+  );
+}
+
+const FEATURES: Readonly<{ key: string; label: string }>[] = [
+  { key: "opportunity_review_inbox", label: "Opportunity review" },
+  { key: "client_pages", label: "Client pages" },
+  { key: "e_signature", label: "E-signature" },
+  { key: "priority_onboarding", label: "Priority onboarding" },
+];
+
+function PlanUsageCard({
+  state,
+  member,
+}: Readonly<{ state: ReturnType<typeof useEntitlements>; member: boolean }>) {
+  if (!member) return null;
+
+  if (state.loading) {
+    return (
+      <section className={styles.card}>
+        <div className={styles.loadingNote}>Loading plan &amp; usage…</div>
+      </section>
+    );
+  }
+
+  if (!state.subscribed || !state.display) {
+    return (
+      <section className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2>Plan &amp; usage</h2>
+          <p>Subscribe to unlock your workspace quotas and features.</p>
+        </div>
+        <div className={styles.planTop}>
+          <div>
+            <div className={styles.planTopTitle}>No active plan</div>
+            <div className={styles.planTopHint}>
+              You are browsing with a workspace but no subscription yet.
+            </div>
+          </div>
+          <a className={styles.planCta} href="/#pricing">View plans →</a>
+        </div>
+      </section>
+    );
+  }
+
+  const { planLabel, rows, features } = state.display;
+
+  return (
+    <section className={styles.card}>
+      <div className={styles.cardHeader}>
+        <h2>Plan &amp; usage</h2>
+        <p>Your current plan and live usage. Limits reset each billing cycle.</p>
+      </div>
+      <div className={styles.planTop}>
+        <div>
+          <div className={styles.planTopTitle}>Current plan</div>
+          <div className={styles.planTopHint}>Quotas apply to your whole workspace.</div>
+        </div>
+        <span className={styles.planBadge}>{planLabel}</span>
+      </div>
+      <div className={styles.usageList}>
+        {rows.map((row) => (
+          <div className={styles.usageRow} key={row.metric}>
+            <div className={styles.usageRowHead}>
+              <span className={styles.usageLabel}>{row.label}</span>
+              <span className={styles.usageValue}>
+                {row.unlimited ? `${row.used} / Unlimited` : `${row.used} / ${row.limit}`}
+              </span>
+            </div>
+            {row.unlimited ? null : (
+              <div className={styles.usageTrack}>
+                <div
+                  className={`${styles.usageFill}${row.ratio >= 0.9 ? ` ${styles.usageFillWarn}` : ""}`}
+                  style={{ width: `${Math.round(row.ratio * 100)}%` }}
+                />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className={styles.featureList}>
+        {FEATURES.map((feature) => {
+          const enabled = features.has(feature.key);
+          return (
+            <span
+              className={`${styles.featureChip} ${enabled ? styles.featureChipOn : styles.featureChipOff}`}
+              key={feature.key}
+            >
+              {feature.label}
+            </span>
+          );
+        })}
+      </div>
+      <div style={{ marginTop: 14 }}>
+        <a className={styles.planCta} href="/#pricing">Compare plans &amp; upgrade →</a>
       </div>
     </section>
   );

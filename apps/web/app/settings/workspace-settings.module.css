@@ -758,15 +758,134 @@
   cursor: pointer;
 }
 
-.linkButton:hover {
-  text-decoration: underline;
-}
-
 .loadingNote {
   padding: 40px;
   text-align: center;
   font-size: 12px;
   color: #9ca3af;
+}
+
+.planBadge {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f46e5;
+  background: #eef2ff;
+  border: 1px solid #e0e7ff;
+  border-radius: 999px;
+}
+
+.planTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.planTopTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.planTopHint {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.usageList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 0 4px;
+}
+
+.usageRow {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.usageRowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.usageLabel {
+  font-size: 13px;
+  color: #374151;
+}
+
+.usageValue {
+  font-size: 12px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.usageTrack {
+  height: 6px;
+  background: #eef0f3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.usageFill {
+  height: 100%;
+  background: #4f46e5;
+  border-radius: 999px;
+}
+
+.usageFillWarn {
+  background: #f59e0b;
+}
+
+.planCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f46e5;
+  text-decoration: none;
+}
+
+.planCta:hover {
+  text-decoration: underline;
+}
+
+.featureList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+  margin-top: 4px;
+  border-top: 1px solid #eef0f3;
+}
+
+.featureChip {
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #374151;
+  background: #f3f4f6;
+  border-radius: 999px;
+}
+
+.featureChipOn {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.featureChipOff {
+  color: #9ca3af;
+  background: #f9fafb;
+  text-decoration: line-through;
 }
 
 @media (max-width: 720px) {

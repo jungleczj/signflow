@@ -45,6 +45,20 @@ export async function GET() {
     balances[metric] = await readBalance(ledger, { organizationId, metric });
   }
 
+  // Real usage counts (active seats, shop locations) exposed by a read-only
+  // RPC scoped to the session's active organization via auth.uid().
+  const { data: usageRows, error: usageError } = await supabase.rpc(
+    "workspace_usage",
+  );
+  const usageRow = Array.isArray(usageRows) ? usageRows[0] : null;
+  const usage = !usageError && usageRow && typeof usageRow === "object"
+    ? {
+        seats: Number((usageRow as Record<string, unknown>).seats) || 0,
+        shop_locations:
+          Number((usageRow as Record<string, unknown>).shop_locations) || 0,
+      }
+    : { seats: 0, shop_locations: 0 };
+
   return Response.json(
     {
       plan: snapshot.planKey,
@@ -52,6 +66,7 @@ export async function GET() {
       quotas: snapshot.quotas,
       features: [...snapshot.features],
       balances,
+      usage,
     },
     { headers: { "cache-control": "private, no-store" } },
   );
