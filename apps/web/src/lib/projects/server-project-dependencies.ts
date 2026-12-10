@@ -110,6 +110,24 @@ export async function createProjectServerDependencies(): Promise<ProjectHttpDepe
         role: String(data.role),
       };
     },
+    // New Project quota gate: subscriber plans are hard-limited at the plan's
+    // monthly project cap; unsubscribed users keep legacy no-lockout behaviour.
+    // A billing outage fails open (the handler also catches) so core Project
+    // creation never breaks. Imported lazily to avoid admin client on other paths.
+    async checkQuota({ organizationId }) {
+      const org = Number(organizationId);
+      if (!Number.isSafeInteger(org) || org < 1) return true;
+      const { createAccessControlDeps } = await import(
+        "../billing/access-control-server"
+      );
+      const { checkAccess } = await import("../billing/access-control");
+      const decision = await checkAccess(
+        createAccessControlDeps(),
+        { organizationId: org },
+        { metric: "new_projects_per_month", requested: 1 },
+      );
+      return decision.allowed;
+    },
     // New Project quota accounting (best-effort, shadow-safe). Imported lazily
     // so the billing/admin client is never created during unrelated requests.
     async onProjectCreated({ organizationId, projectId, idempotencyKey }) {

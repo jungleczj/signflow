@@ -51,6 +51,16 @@ export interface ProjectHttpDependencies {
     projectId: string;
     idempotencyKey: string;
   }) => Promise<void>;
+  /**
+   * Optional pre-create quota gate. Returning false blocks the Project with a
+   * quota response. Absent hook = legacy behaviour (never blocks). Kept out of
+   * workflow-core so deterministic creation stays billing-agnostic.
+   */
+  checkQuota?: (input: {
+    organizationId: string;
+    actorUserId: string;
+    idempotencyKey: string;
+  }) => Promise<boolean>;
 }
 
 const SERVER_FIELDS = new Set([
@@ -118,6 +128,21 @@ export async function handleCreateProject(
     const input = body && parseProjectInput(body);
     if (!input) {
       return json("PROJECT_BODY_INVALID", 400, traceId, headers);
+    }
+
+    if (typeof dependencies.checkQuota === "function") {
+      let allowed = true;
+      try {
+        allowed = await dependencies.checkQuota({
+          organizationId: membership.organizationId,
+          actorUserId,
+          idempotencyKey,
+        });
+      } catch {
+        // A billing outage must not block core Project creation.
+        console.warn("billing.project_quota_check_failed", { traceId });
+      }
+      if (!allowed) return json("PROJECT_QUOTA_EXCEEDED", 403, traceId, headers);
     }
 
     const command: CreateProjectCommand = {

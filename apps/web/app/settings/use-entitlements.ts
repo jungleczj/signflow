@@ -14,6 +14,8 @@ export type EntitlementsState = Readonly<{
   subscribed: boolean;
   planLabel: string;
   display: PlanDisplay | null;
+  /** Raw server payload, used by panels that need a specific quota/usage. */
+  raw: EntitlementUsageResponse | null;
 }>;
 
 const INITIAL: EntitlementsState = {
@@ -21,6 +23,7 @@ const INITIAL: EntitlementsState = {
   subscribed: false,
   planLabel: planLabel(null),
   display: null,
+  raw: null,
 };
 
 /** Loads server-authoritative entitlements for the Account tab, once per mount. */
@@ -44,6 +47,7 @@ export function useEntitlements(member: boolean): EntitlementsState {
         subscribed: body.subscribed === true,
         planLabel: planLabel(body.plan),
         display: buildPlanDisplay(body),
+        raw: body,
       });
     } catch {
       if (mounted.current)

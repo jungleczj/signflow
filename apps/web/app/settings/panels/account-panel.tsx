@@ -180,6 +180,7 @@ function PlanUsageCard({
   }
 
   const { planLabel, rows, features } = state.display;
+  const isStarter = state.raw?.plan === "starter";
 
   return (
     <section className={styles.card}>
@@ -198,7 +199,12 @@ function PlanUsageCard({
         {rows.map((row) => (
           <div className={styles.usageRow} key={row.metric}>
             <div className={styles.usageRowHead}>
-              <span className={styles.usageLabel}>{row.label}</span>
+              <span className={styles.usageLabel}>
+                {row.label}
+                {row.metric === "shop_locations" ? (
+                  <span className={styles.usageLabelNote}> (customer addresses, current count)</span>
+                ) : null}
+              </span>
               <span className={styles.usageValue}>
                 {row.unlimited ? `${row.used} / Unlimited` : `${row.used} / ${row.limit}`}
               </span>
@@ -227,6 +233,13 @@ function PlanUsageCard({
           );
         })}
       </div>
+      {isStarter ? (
+        <p className={styles.upgradeNote}>
+          Online signature ceremony and client pages are available on Growth.
+          You can keep using them for free for now, or export a PDF and sign
+          offline as an alternative.
+        </p>
+      ) : null}
       <div style={{ marginTop: 14 }}>
         <Link className={styles.planCta} href="/#pricing">Compare plans &amp; upgrade →</Link>
       </div>

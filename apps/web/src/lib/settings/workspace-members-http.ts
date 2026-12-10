@@ -39,6 +39,7 @@ export function isEmailAlreadyRegistered(error: unknown): boolean {
 function errorCode(error: unknown): string {
   const message = error instanceof Error ? error.message : "UNKNOWN";
   if (message.includes("ADMIN_ACCESS_REQUIRED")) return "ADMIN_ACCESS_REQUIRED";
+  if (message.includes("SEAT_LIMIT_REACHED")) return "SEAT_LIMIT_REACHED";
   if (message.includes("MEMBER_NOT_FOUND")) return "MEMBER_NOT_FOUND";
   if (message.includes("FORBIDDEN") || message.includes("LOCKED")) return "MEMBER_ACTION_FORBIDDEN";
   if (message.includes("INVALID")) return "MEMBER_REQUEST_INVALID";

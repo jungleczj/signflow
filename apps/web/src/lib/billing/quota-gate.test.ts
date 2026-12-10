@@ -22,6 +22,32 @@ describe("decideQuotaAccess", () => {
     expect(d.reason).toBe("NO_ENTITLEMENT");
   });
 
+  it("enforce_subscribers allows users without a subscription (no lockout)", () => {
+    const d = decideQuotaAccess({
+      metric, mode: "enforce_subscribers", quota: null, used: 0, reserved: 0, requested: 1,
+    });
+    expect(d.allowed).toBe(true);
+    expect(d.wouldBlock).toBe(true);
+    expect(d.reason).toBe("NO_ENTITLEMENT");
+  });
+
+  it("enforce_subscribers blocks subscribers who exceed quota", () => {
+    const d = decideQuotaAccess({
+      metric, mode: "enforce_subscribers", quota: 50, used: 50, reserved: 0, requested: 1,
+    });
+    expect(d.allowed).toBe(false);
+    expect(d.wouldBlock).toBe(true);
+    expect(d.reason).toBe("QUOTA_EXCEEDED");
+  });
+
+  it("enforce_subscribers allows subscribers within quota", () => {
+    const d = decideQuotaAccess({
+      metric, mode: "enforce_subscribers", quota: 50, used: 10, reserved: 0, requested: 1,
+    });
+    expect(d.allowed).toBe(true);
+    expect(d.reason).toBe("ALLOWED");
+  });
+
   it("quota exactly exhausted is allowed; one more is blocked in enforce", () => {
     const ok = decideQuotaAccess({
       metric, mode: "enforce", quota: 50, used: 49, reserved: 0, requested: 1,

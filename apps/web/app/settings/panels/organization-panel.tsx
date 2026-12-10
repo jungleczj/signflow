@@ -6,6 +6,8 @@ import { useState, type ReactNode } from "react";
 import styles from "../workspace-settings.module.css";
 import { useSiteLanguage, type TranslationKey } from "../../site-language";
 import type { SettingsHook } from "../settings-panel-v2";
+import { useEntitlements } from "../use-entitlements";
+import { UNLIMITED_SENTINEL } from "../../../src/lib/billing/entitlement-display";
 
 const ROLES = ["admin", "sales", "estimator", "designer", "surveyor", "viewer"] as const;
 
@@ -48,8 +50,21 @@ export function OrganizationPanel({
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<string>("viewer");
+  const entitlements = useEntitlements(member);
+
+  // Server RPC is the hard seat gate; this only disables the entry point and
+  // explains why. Unsubscribed workspaces (no quota) are never blocked here.
+  const seatsQuota = entitlements.raw?.quotas?.seats;
+  const seatsUsed = entitlements.raw?.usage?.seats ?? members.length;
+  const seatsLimited =
+    entitlements.subscribed &&
+    typeof seatsQuota === "number" &&
+    seatsQuota !== UNLIMITED_SENTINEL;
+  const seatsFull = seatsLimited && seatsUsed >= seatsQuota;
 
   function resolveMemberError(error: unknown, fallback: TranslationKey): string {
+    const code = error instanceof Error ? error.message : "";
+    if (code === "SEAT_LIMIT_REACHED") return t("seatsFull");
     return t(fallback);
   }
 
@@ -261,6 +276,9 @@ export function OrganizationPanel({
         ) : null}
         <h3 className={styles.sectionTitle}>{t("teamMembers")}</h3>
         <p className={styles.sectionHint}>{t("teamMembersHint")}</p>
+        {seatsFull ? (
+          <div className={styles.noticeNote}>{t("seatsFull")}</div>
+        ) : null}
         {memberError ? <div className={styles.errorNote}>{memberError}</div> : null}
         {memberNotice ? <div className={styles.noticeNote}>{memberNotice}</div> : null}
         <div className={styles.memberList}>
@@ -303,7 +321,8 @@ export function OrganizationPanel({
               <div className={styles.sectionTitle} style={{ marginBottom: 2 }}>{t("inviteTeamMembers")}</div>
               <div className={styles.toggleHint}>{t("inviteHint")}</div>
             </div>
-            <button type="button" className={styles.addItemButton} disabled={!member}
+            <button type="button" className={styles.addItemButton} disabled={!member || seatsFull}
+              title={seatsFull ? t("seatsFull") : undefined}
               onClick={() => setInviteOpen((v) => !v)}>{t("invite")}</button>
           </div>
         ) : (

@@ -140,6 +140,32 @@ describe("handleCreateProject", () => {
     });
   });
 
+  it("returns 403 PROJECT_QUOTA_EXCEEDED when the quota gate denies", async () => {
+    const deps = dependencies();
+    deps.checkQuota = async () => false;
+
+    const response = await handleCreateProject(request(), deps);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      code: "PROJECT_QUOTA_EXCEEDED",
+      traceId: "trace-project-create",
+    });
+    expect(deps.commands).toHaveLength(0);
+  });
+
+  it("fails open when the quota gate throws (billing outage)", async () => {
+    const deps = dependencies();
+    deps.checkQuota = async () => {
+      throw new Error("BILLING_DOWN");
+    };
+
+    const response = await handleCreateProject(request(), deps);
+
+    expect(response.status).toBe(201);
+    expect(deps.commands).toHaveLength(1);
+  });
+
   it.each([
     [null, "IDEMPOTENCY_KEY_REQUIRED"],
     ["x".repeat(201), "IDEMPOTENCY_KEY_INVALID"],

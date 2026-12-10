@@ -440,6 +440,8 @@ export async function handleMockupGenerationStart(
       startedAt: stageStartedAt,
       code,
     });
+    if (code === "MOCKUP_CREDIT_QUOTA_EXCEEDED")
+      return response(code, 403, traceId);
     if (
       code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
       code === "MOCKUP_MODEL_NOT_APPROVED" ||

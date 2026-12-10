@@ -4,19 +4,22 @@
  * Pure module: no IO, no network, no clock. It answers one question — may an
  * organization perform one more billable action? — from server-owned inputs.
  *
- * Two modes:
- *  - `shadow` (current rollout, commercial spec §6): record intended usage but
- *    never block. No organization has a verified subscription yet, so blocking
- *    would lock out every existing user — forbidden by the no-lockout rule.
- *  - `enforce`: a missing/insufficient entitlement blocks the action. Switched
- *    on only after the Product Owner confirms GA.
+ * Three modes:
+ *  - `shadow`: record intended usage but never block.
+ *  - `enforce_subscribers` (current): organizations WITH a verified subscription
+ *    are blocked when their quota is exceeded; organizations without one (or
+ *    with no entitlement for the metric) keep the legacy no-lockout behaviour
+ *    and are allowed. This lets paying plans be truly enforced without locking
+ *    out existing free/browsing users.
+ *  - `enforce`: a missing/insufficient entitlement blocks everyone. Reserved for
+ *    full GA after the no-lockout population has been migrated.
  *
  * Balances are derived from the append-only usage ledger, never from a mutable
  * counter. UNLIMITED (Scale seats) is a sentinel meaning "no cap".
  */
 import { UNLIMITED, type MetricKey } from "./plan-entitlements";
 
-export type GateMode = "shadow" | "enforce";
+export type GateMode = "shadow" | "enforce_subscribers" | "enforce";
 
 export type QuotaDecision = Readonly<{
   metric: MetricKey;
@@ -56,6 +59,17 @@ function normalizeCount(value: number): number | null {
 }
 
 /**
+ * Whether this mode denies an action that would otherwise be blocked.
+ * `enforce_subscribers` only denies organizations with a verified entitlement,
+ * preserving the no-lockout behaviour for free/browsing users.
+ */
+function modeBlocks(mode: GateMode, hasEntitlement: boolean): boolean {
+  if (mode === "shadow") return false;
+  if (mode === "enforce") return true;
+  return hasEntitlement; // enforce_subscribers
+}
+
+/**
  * Decide a single action. Never mutates inputs; identical inputs → identical
  * output. This function is the trust boundary: callers must pass a server-read
  * quota, never a client value.
@@ -82,11 +96,12 @@ export function decideQuotaAccess(input: QuotaInput): QuotaDecision {
     };
   }
 
-  // No verified subscription: shadow records and allows; enforce denies.
+  // No verified subscription: shadow and enforce_subscribers record and allow;
+  // full enforce denies.
   if (quota === null) {
     return {
       ...base,
-      allowed: mode === "shadow",
+      allowed: !modeBlocks(mode, false),
       wouldBlock: true,
       quota: UNLIMITED,
       remaining: 0,
@@ -122,7 +137,7 @@ export function decideQuotaAccess(input: QuotaInput): QuotaDecision {
   const exceeded = projected > cleanQuota;
   return {
     ...base,
-    allowed: exceeded ? mode === "shadow" : true,
+    allowed: exceeded ? !modeBlocks(mode, true) : true,
     wouldBlock: exceeded,
     quota: cleanQuota,
     remaining,

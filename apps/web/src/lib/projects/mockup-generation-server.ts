@@ -243,6 +243,46 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
             .digest("hex") !== approvedDayScene.hash)
       )
         throw new Error("MOCKUP_APPROVED_DAY_SCENE_INVALID");
+
+      // AI credits quota gate: subscriber plans are hard-limited at the plan's
+      // monthly credit cap; unsubscribed users keep the no-lockout behaviour.
+      // Fail open on a billing outage so a healthy generation is never blocked
+      // by telemetry. Imported lazily to avoid admin client on other paths.
+      try {
+        const { data: membership } = await supabase
+          .from("active_memberships")
+          .select("organization_id")
+          .eq("user_id", input.actorUserId)
+          .eq("status", "active")
+          .limit(1)
+          .maybeSingle();
+        const org = Number(membership?.organization_id);
+        if (Number.isSafeInteger(org) && org > 0) {
+          const { createAccessControlDeps } = await import(
+            "../billing/access-control-server"
+          );
+          const { checkAccess } = await import("../billing/access-control");
+          const decision = await checkAccess(
+            createAccessControlDeps(),
+            { organizationId: org },
+            { metric: "ai_image_credits_per_month", requested: 1 },
+          );
+          // Re-throw only the deliberate quota denial; swallow infra errors.
+          if (!decision.allowed && decision.reason === "QUOTA_EXCEEDED")
+            throw new Error("MOCKUP_CREDIT_QUOTA_EXCEEDED");
+        }
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === "MOCKUP_CREDIT_QUOTA_EXCEEDED"
+        )
+          throw error;
+        console.warn("billing.mockup_quota_check_failed", {
+          projectId: input.projectId,
+          traceId: input.traceId,
+        });
+      }
+
       const { data, error } = await workerSupabase.rpc(
         input.command.cardUpdate
           ? "start_mockup_card_generation"
