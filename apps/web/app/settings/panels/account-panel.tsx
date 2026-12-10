@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 import styles from "../workspace-settings.module.css";
 import { useEntitlements } from "../use-entitlements";
@@ -172,7 +173,7 @@ function PlanUsageCard({
               You are browsing with a workspace but no subscription yet.
             </div>
           </div>
-          <a className={styles.planCta} href="/#pricing">View plans →</a>
+          <Link className={styles.planCta} href="/#pricing">View plans →</Link>
         </div>
       </section>
     );
@@ -227,7 +228,7 @@ function PlanUsageCard({
         })}
       </div>
       <div style={{ marginTop: 14 }}>
-        <a className={styles.planCta} href="/#pricing">Compare plans &amp; upgrade →</a>
+        <Link className={styles.planCta} href="/#pricing">Compare plans &amp; upgrade →</Link>
       </div>
     </section>
   );
