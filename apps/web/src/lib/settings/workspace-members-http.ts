@@ -16,6 +16,26 @@ const ROLES = new Set([
   "owner", "admin", "sales", "estimator", "designer", "surveyor", "viewer",
 ]);
 
+/**
+ * Supabase Auth rejects an invite when the email is already a registered user.
+ * There is no typed error code exposed in all SDK versions, so recognize the
+ * known shapes: code/error_code `email_exists`, the canonical message, or the
+ * invite endpoint's 422 status.
+ */
+export function isEmailAlreadyRegistered(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const e = error as {
+    code?: unknown;
+    error_code?: unknown;
+    status?: unknown;
+    message?: unknown;
+  };
+  if (e.code === "email_exists" || e.error_code === "email_exists") return true;
+  if (typeof e.message === "string" && /already been registered/i.test(e.message))
+    return true;
+  return e.status === 422;
+}
+
 function errorCode(error: unknown): string {
   const message = error instanceof Error ? error.message : "UNKNOWN";
   if (message.includes("ADMIN_ACCESS_REQUIRED")) return "ADMIN_ACCESS_REQUIRED";

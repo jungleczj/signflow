@@ -4,6 +4,7 @@ import {
   handleChangeRole,
   handleInviteMember,
   handleRemoveMember,
+  isEmailAlreadyRegistered,
   type WorkspaceMembersDependencies,
 } from "./workspace-members-http";
 
@@ -85,5 +86,33 @@ describe("workspace member handlers", () => {
     );
     expect(res.status).toBe(200);
     expect(d.removeMember).toHaveBeenCalledWith("d".repeat(36));
+  });
+});
+
+describe("isEmailAlreadyRegistered", () => {
+  it("matches error_code email_exists", () => {
+    expect(isEmailAlreadyRegistered({ error_code: "email_exists", status: 422 })).toBe(true);
+  });
+
+  it("matches code email_exists", () => {
+    expect(isEmailAlreadyRegistered({ code: "email_exists" })).toBe(true);
+  });
+
+  it("matches canonical message", () => {
+    expect(
+      isEmailAlreadyRegistered({
+        message: "A user with this email address has already been registered",
+      }),
+    ).toBe(true);
+  });
+
+  it("matches 422 status fallback", () => {
+    expect(isEmailAlreadyRegistered({ status: 422, message: "Unprocessable" })).toBe(true);
+  });
+
+  it("does not match unrelated errors", () => {
+    expect(isEmailAlreadyRegistered(null)).toBe(false);
+    expect(isEmailAlreadyRegistered(new Error("network down"))).toBe(false);
+    expect(isEmailAlreadyRegistered({ status: 500, code: "server_error" })).toBe(false);
   });
 });

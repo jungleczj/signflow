@@ -4,6 +4,7 @@ import {
   handleChangeRole,
   handleInviteMember,
   handleRemoveMember,
+  isEmailAlreadyRegistered,
   type WorkspaceMembersDependencies,
 } from "../../../src/lib/settings/workspace-members-http";
 
@@ -35,15 +36,40 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
       return data;
     },
     async inviteMember({ email, role }) {
-      // Send the invite via the admin API, then attach the resulting user to
-      // the actor's organization through the member command RPC.
-      const { data: invited, error: inviteError } =
-        await admin.auth.admin.inviteUserByEmail(email, {
-          data: { invited_role: role },
+      // A person can already have an account (e.g. they signed up or were
+      // invited before) without being in this workspace. Reuse that account
+      // instead of sending a second invite, which Supabase rejects with
+      // `email_exists` (422) and previously aborted the whole flow before the
+      // membership was ever attached.
+      const findUserId = async (): Promise<string | null> => {
+        const { data, error } = await admin.auth.admin.listUsers({
+          page: 1,
+          perPage: 200,
         });
-      if (inviteError) throw inviteError;
-      const userId = invited.user?.id;
+        if (error) throw error;
+        const match = (data?.users ?? []).find(
+          (user) => (user.email ?? "").toLowerCase() === email,
+        );
+        return match?.id ?? null;
+      };
+
+      let userId: string | null = await findUserId();
+      if (!userId) {
+        const { data: invited, error: inviteError } =
+          await admin.auth.admin.inviteUserByEmail(email, {
+            data: { invited_role: role },
+          });
+        if (inviteError) {
+          // Race: account created between the lookup and the invite.
+          if (!isEmailAlreadyRegistered(inviteError)) throw inviteError;
+          userId = await findUserId();
+        } else {
+          userId = invited.user?.id ?? null;
+        }
+      }
       if (!userId) throw new Error("MEMBER_INVITE_NO_USER");
+
+      // Idempotent: re-adding an active member returns { reused: true }.
       const { data, error } = await supabase.rpc("add_workspace_member", {
         p_user_id: userId,
         p_role: role,
