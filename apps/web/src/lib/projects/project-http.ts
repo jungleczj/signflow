@@ -41,6 +41,16 @@ export interface ProjectHttpDependencies {
   projectProjectionPort?: ProjectProjectionPort;
   traceId?: () => string;
   hashCommand?: (canonicalCommand: string) => Promise<string>;
+  /**
+   * Optional post-create hook for quota accounting. Must never throw into the
+   * core create flow: billing telemetry is best-effort in shadow mode. Called
+   * only on a genuine CREATED result (not a replay).
+   */
+  onProjectCreated?: (input: {
+    organizationId: string;
+    projectId: string;
+    idempotencyKey: string;
+  }) => Promise<void>;
 }
 
 const SERVER_FIELDS = new Set([
@@ -119,6 +129,21 @@ export async function handleCreateProject(
       verticalKey: "SIGNAGE",
     };
     const result = await createProject(command, dependencies.projectCreationPort);
+    if (
+      result.status === "CREATED" &&
+      typeof dependencies.onProjectCreated === "function"
+    ) {
+      try {
+        await dependencies.onProjectCreated({
+          organizationId: membership.organizationId,
+          projectId: result.projectId,
+          idempotencyKey,
+        });
+      } catch {
+        // Billing telemetry must never fail a committed Project creation.
+        console.warn("billing.project_usage_record_failed", { traceId });
+      }
+    }
     return createResultResponse(result, traceId, headers);
   } catch (error) {
     if (error instanceof ProjectDatabaseError) {

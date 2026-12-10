@@ -110,6 +110,22 @@ export async function createProjectServerDependencies(): Promise<ProjectHttpDepe
         role: String(data.role),
       };
     },
+    // New Project quota accounting (best-effort, shadow-safe). Imported lazily
+    // so the billing/admin client is never created during unrelated requests.
+    async onProjectCreated({ organizationId, projectId, idempotencyKey }) {
+      const org = Number(organizationId);
+      if (!Number.isSafeInteger(org) || org < 1) return;
+      const { createAccessControlDeps } = await import(
+        "../billing/access-control-server"
+      );
+      const { recordActionUsage } = await import("../billing/access-control");
+      await recordActionUsage(createAccessControlDeps(), { organizationId: org }, {
+        metric: "new_projects_per_month",
+        quantity: 1,
+        idempotencyKey: `new_project:${idempotencyKey}`,
+        sourceObjectId: projectId,
+      });
+    },
   };
 }
 

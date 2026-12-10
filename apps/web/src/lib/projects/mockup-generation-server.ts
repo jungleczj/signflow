@@ -579,6 +579,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
 export function createMockupGenerationWorkerDependencies(): MockupGenerationWorkerDependencies {
   const supabase = createServerSecretSupabaseClient();
   const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
+  // jobId -> organizationId, captured at claim time for credit settlement.
+  // Never used to authorize anything; billing is best-effort and shadow-safe.
+  const claimedOrganizations = new Map<string, number>();
   async function rpc(
     name: string,
     args: Record<string, unknown>,
@@ -773,7 +776,11 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         !/^[0-9a-f-]{36}$/i.test(row.leaseToken)
       )
         throw new Error("MOCKUP_CLAIM_INVALID");
-      return row as MockupGenerationClaim;
+      const claim = row as MockupGenerationClaim;
+      const org = Number(claim.organizationId);
+      if (Number.isSafeInteger(org) && org > 0)
+        claimedOrganizations.set(jobId, org);
+      return claim;
     },
     async loadBlob(path) {
       const { data, error } = await bucket.download(path);
@@ -843,6 +850,33 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         p_error_code: input.errorCode,
         p_trace_id: input.traceId,
       });
+      // AI Image Credit accounting (ADR-0002): charge exactly one credit only
+      // for a successfully saved & QA-passed result (SUCCEEDED). FAILED and
+      // MANUAL_REVIEW are not accepted results and must not consume a credit.
+      // Billing is best-effort: a ledger outage never fails a committed job.
+      const org = claimedOrganizations.get(input.jobId);
+      claimedOrganizations.delete(input.jobId);
+      if (!org || input.status !== "SUCCEEDED") return;
+      try {
+        const { createAccessControlDeps } = await import(
+          "../billing/access-control-server"
+        );
+        const { recordActionUsage } = await import(
+          "../billing/access-control"
+        );
+        await recordActionUsage(createAccessControlDeps(), { organizationId: org }, {
+          metric: "ai_image_credits_per_month",
+          quantity: 1,
+          idempotencyKey: `mockup:${input.jobId}:credit`,
+          sourceObjectId: input.jobId,
+          providerCostCents: 24, // $0.22 provider + $0.02 worker/storage (ADR-0002)
+        });
+      } catch {
+        console.warn("billing.mockup_credit_record_failed", {
+          jobId: input.jobId,
+          traceId: input.traceId,
+        });
+      }
     },
   };
 }

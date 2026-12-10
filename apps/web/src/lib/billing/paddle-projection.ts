@@ -64,35 +64,35 @@ export class ProjectionError extends Error {
   }
 }
 
-/** Entitlement quotas are server-owned, keyed by the plan, never by the client. */
+/**
+ * Entitlement quotas are server-owned, keyed by the plan, never by the client.
+ * Re-exported from the single fact source (`plan-entitlements`) so the webhook
+ * projection and the consumption gate cannot drift. `UNLIMITED` is mapped to a
+ * non-negative integer here because `paddle_entitlements.quota` is `integer >= 0`.
+ */
+import {
+  PLAN_ENTITLEMENTS,
+  toStoredQuota,
+  type MetricKey,
+} from "./plan-entitlements";
+
 export const PLAN_QUOTAS: Readonly<
   Record<string, Readonly<Record<string, number>>>
-> = Object.freeze({
-  starter: Object.freeze({
-    shop_locations: 1,
-    seats: 3,
-    new_projects_per_month: 10,
-    ai_image_credits_per_month: 50,
-    raw_signals_per_month: 2000,
-    places_enrichments_per_month: 200,
-  }),
-  growth: Object.freeze({
-    shop_locations: 1,
-    seats: 10,
-    new_projects_per_month: 40,
-    ai_image_credits_per_month: 200,
-    raw_signals_per_month: 10000,
-    places_enrichments_per_month: 1000,
-  }),
-  scale: Object.freeze({
-    shop_locations: 3,
-    seats: 25,
-    new_projects_per_month: 120,
-    ai_image_credits_per_month: 600,
-    raw_signals_per_month: 50000,
-    places_enrichments_per_month: 3000,
-  }),
-});
+> = Object.freeze(
+  Object.fromEntries(
+    Object.entries(PLAN_ENTITLEMENTS).map(([plan, quotas]) => [
+      plan,
+      Object.freeze(
+        Object.fromEntries(
+          (Object.keys(quotas) as MetricKey[]).map((key) => [
+            key,
+            toStoredQuota(quotas[key]),
+          ]),
+        ),
+      ),
+    ]),
+  ),
+);
 
 function checkoutRefOf(event: WebhookEvent): string | null {
   const ref = event.data.customData?.checkoutRef;
