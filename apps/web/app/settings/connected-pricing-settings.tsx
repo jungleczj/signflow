@@ -19,7 +19,7 @@ export function ConnectedPricingSettings({
   settingsTabs,
 }: Readonly<{
   member: boolean;
-  settingsTabs: readonly Readonly<{ label: string; href: string }>[];
+  settingsTabs?: readonly Readonly<{ label: string; href: string }>[];
 }>) {
   const [loadRevision, setLoadRevision] = useState(0);
   const [state, setState] = useState<State>({ status: "LOADING" });

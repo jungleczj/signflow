@@ -33,7 +33,7 @@ export type PricingSettingsSnapshot = Readonly<{
   version: number;
 }>;
 export type PricingSettingsProps = Readonly<{
-  settingsTabs: readonly Readonly<{ label: string; href: string }>[];
+  settingsTabs?: readonly Readonly<{ label: string; href: string }>[];
   initialValues?: PricingSettingsValues;
   initialVersion?: number;
   loading?: boolean;
@@ -289,10 +289,12 @@ export function PricingSettings(props: PricingSettingsProps) {
   );
   return (
     <div className={styles.page} aria-busy={props.loading || saving}>
-      <SettingsTabs
-        tabs={props.settingsTabs}
-        activeHref="/settings?tab=pricing"
-      />
+      {props.settingsTabs ? (
+        <SettingsTabs
+          tabs={props.settingsTabs}
+          activeHref="/settings?tab=pricing"
+        />
+      ) : null}
       <header className={styles.heading}>
         <div>
           <h1>Pricing settings</h1>
