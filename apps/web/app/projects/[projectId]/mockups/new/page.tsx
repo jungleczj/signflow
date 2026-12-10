@@ -1,4 +1,5 @@
 import { readServerWorkspaceSessionContext } from "../../../../../src/lib/auth/server-workspace-access";
+import { displayRole } from "../../../../../src/lib/auth/role-capabilities";
 import { preloadMockupWorkspace } from "../../../../../src/lib/projects/mockup-http";
 import { createMockupServerDependencies } from "../../../../../src/lib/projects/server-project-dependencies";
 import { MockupEditor } from "./mockup-editor";
@@ -36,6 +37,8 @@ export default async function NewMockupPage({
       access={session.access}
       accountIdentity={session.account}
       initialWorkspace={initialWorkspace}
+      canGenerateMockups={session.capabilities?.generateMockups ?? true}
+      roleLabel={displayRole(session.role)}
     />
   );
 }

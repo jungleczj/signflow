@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 
+import {
+  capabilitiesForRole,
+  displayRole,
+  type Capabilities,
+} from "../../src/lib/auth/role-capabilities";
+import { useSiteLanguage, type TranslationKey } from "../site-language";
+
 import { ConnectedPricingSettings } from "./connected-pricing-settings";
 import { OrganizationSurveyorRoster } from "./organization-surveyor-roster";
 import { SettingsTabs } from "./settings-tabs";
@@ -25,67 +32,77 @@ const TABS = [
   "account",
 ] as const;
 
-const TAB_LABELS: Record<string, string> = {
-  organization: "Organization",
-  preferences: "Preferences",
-  survey: "Site Surveys",
-  "sign-codes": "Sign Codes",
-  diagrams: "Diagrams",
-  pricing: "Pricing",
-  billing: "Billing",
-  account: "Account",
+const TAB_LABEL_KEYS: Record<(typeof TABS)[number], TranslationKey> = {
+  organization: "tabOrganization",
+  preferences: "tabPreferences",
+  survey: "tabSiteSurveys",
+  "sign-codes": "tabSignCodes",
+  diagrams: "tabDiagrams",
+  pricing: "tabPricing",
+  billing: "tabBilling",
+  account: "tabAccount",
 };
 
 export function SettingsPanelV2({
   activeTab,
   member,
   account,
+  role,
+  capabilities,
 }: Readonly<{
   activeTab: string;
   member: boolean;
   account: { name: string | null; email: string } | null;
+  role?: string | null;
+  capabilities?: Capabilities;
 }>) {
   const selected = TABS.includes(activeTab as (typeof TABS)[number])
     ? activeTab
     : "organization";
+  const effectiveCapabilities = capabilities ?? capabilitiesForRole(role);
+  const { t } = useSiteLanguage();
   const tabs = TABS.map((tab) => ({
-    label: TAB_LABELS[tab] ?? tab,
+    label: t(TAB_LABEL_KEYS[tab]),
     href: `/settings?tab=${tab}`,
   }));
   const settings = useWorkspaceSettings(member);
 
   return (
     <div className={styles.layout}>
-      <SettingsTabs tabs={tabs} activeHref={`/settings?tab=${selected}`} />
+      <SettingsTabs tabs={tabs} activeHref={`/settings?tab=${selected}`} ariaLabel={t("settingsSections")} />
 
       {selected === "pricing" ? (
-        <ConnectedPricingSettings member={member} settingsTabs={tabs} />
+        <ConnectedPricingSettings member={member} />
       ) : selected === "billing" ? (
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h2>Billing</h2>
-            <p>Subscription, receipts, usage, and billing contacts.</p>
+            <h2>{t("billingTitle")}</h2>
+            <p>{t("billingDesc")}</p>
           </div>
           <div className={styles.emptyNote}>
-            Billing is managed by your workspace administrator. Contact support
-            for plan changes and invoices.
+            {t("billingNote")}
           </div>
         </div>
       ) : selected === "sign-codes" ? (
         <div className={styles.card}>
           <div className={styles.cardHeader}>
-            <h2>Sign Codes</h2>
-            <p>Local code sources and review defaults.</p>
+            <h2>{t("signCodesTitle")}</h2>
+            <p>{t("signCodesDesc")}</p>
           </div>
           <div className={styles.emptyNote}>
-            Sign-code sources are configured per project during survey. Workspace-level
-            code defaults are managed by your administrator.
+            {t("signCodesNote")}
           </div>
         </div>
       ) : (
         <>
           {selected === "organization" ? (
-            <OrganizationPanel settings={settings} member={member}>
+            <OrganizationPanel
+              settings={settings}
+              member={member}
+              role={role}
+              canManageMembers={effectiveCapabilities.manageMembers}
+              roleLabel={displayRole(role)}
+            >
               <OrganizationSurveyorRoster member={member} />
             </OrganizationPanel>
           ) : selected === "preferences" ? (

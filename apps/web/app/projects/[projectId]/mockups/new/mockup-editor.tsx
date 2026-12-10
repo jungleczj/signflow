@@ -2197,6 +2197,8 @@ export function MockupEditor({
   access,
   accountIdentity,
   initialWorkspace = null,
+  canGenerateMockups = true,
+  roleLabel,
 }: Readonly<{
   projectId: string;
   signId: string;
@@ -2204,6 +2206,8 @@ export function MockupEditor({
   access: WorkspaceAccess;
   accountIdentity: AccountIdentity | null;
   initialWorkspace?: MockupWorkspace | null;
+  canGenerateMockups?: boolean;
+  roleLabel?: string;
 }>) {
   const canRead = access === "MEMBER" || access === "SESSION_PENDING";
   const [workspace, setWorkspace] = useState<MockupWorkspace | null>(
@@ -5042,13 +5046,23 @@ export function MockupEditor({
     <ApplicationShell
       active="projects"
       organizationName="SignFlow"
-      organizationRole={access === "MEMBER" ? "member" : "read only"}
+      organizationRole={access === "MEMBER" ? (roleLabel ?? "member") : "read only"}
       breadcrumb={["Projects", projectName ?? "Project", "New mockup"]}
       access={access}
       accountIdentity={accountIdentity}
       signInNext={projectHref}
       variant="project-reference"
     >
+      {!canGenerateMockups ? (
+        <div className={styles.workspace} role="status">
+          <div className={styles.heading}>
+            <p>
+              Your role ({roleLabel ?? "Viewer"}) can view this project but cannot generate
+              mockups. Ask a workspace owner or admin to change your role.
+            </p>
+          </div>
+        </div>
+      ) : null}
       <main className={styles.workspace}>
         <header className={styles.heading}>
           <Link className={styles.backLink} href={projectHref}>
