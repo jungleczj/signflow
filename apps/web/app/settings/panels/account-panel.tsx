@@ -181,6 +181,11 @@ function PlanUsageCard({
 
   const { planLabel, rows, features } = state.display;
   const isStarter = state.raw?.plan === "starter";
+  const discoveryQuotas = state.raw?.quotas;
+  const rawSignals = discoveryQuotas?.raw_signals_per_month;
+  const placesEnrichments = discoveryQuotas?.places_enrichments_per_month;
+  const showDiscovery =
+    typeof rawSignals === "number" || typeof placesEnrichments === "number";
 
   return (
     <section className={styles.card}>
@@ -233,11 +238,25 @@ function PlanUsageCard({
           );
         })}
       </div>
+      {showDiscovery ? (
+        <div className={styles.discoveryQuotas}>
+          <div className={styles.discoveryTitle}>Discovery allowances (included with your plan)</div>
+          <div className={styles.discoveryRow}>
+            <span>Raw signals / month</span>
+            <span>{typeof rawSignals === "number" ? rawSignals.toLocaleString() : "—"}</span>
+          </div>
+          <div className={styles.discoveryRow}>
+            <span>Places enrichments / month</span>
+            <span>{typeof placesEnrichments === "number" ? placesEnrichments.toLocaleString() : "—"}</span>
+          </div>
+        </div>
+      ) : null}
       {isStarter ? (
         <p className={styles.upgradeNote}>
-          Online signature ceremony and client pages are available on Growth.
-          You can keep using them for free for now, or export a PDF and sign
-          offline as an alternative.
+          Growth adds client pages, online signature ceremony, priority onboarding
+          and higher quotas. You can keep using signature and client pages for free
+          for now, or export a PDF and sign offline. Upgrade when you need the
+          higher limits.
         </p>
       ) : null}
       <div style={{ marginTop: 14 }}>

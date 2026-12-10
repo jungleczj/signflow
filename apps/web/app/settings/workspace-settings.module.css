@@ -715,6 +715,33 @@
   border-radius: 8px;
 }
 
+.discoveryQuotas {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #eef0f3;
+}
+
+.discoveryTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.discoveryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #6b7280;
+  padding: 3px 0;
+}
+
+.discoveryRow span:last-child {
+  color: #374151;
+  font-weight: 500;
+}
+
 .upgradeNote {
   margin: 14px 0 0;
   padding: 10px 13px;
