@@ -19,16 +19,22 @@ function signature(body: string, ts: number = NOW, secret: string = SECRET) {
 describe("paddle-config", () => {
   const valid = {
     PADDLE_SANDBOX_CLIENT_TOKEN: "test_client",
-    PADDLE_SANDBOX_PRICE_ID: "pri_starter",
     PADDLE_SANDBOX_WEBHOOK_SECRET: SECRET,
   };
 
   it("reads sandbox credentials", () => {
     expect(readPaddleSandboxConfig(valid)).toMatchObject({
       clientToken: "test_client",
-      priceId: "pri_starter",
       webhookSecret: SECRET,
     });
+  });
+
+  it("does not read a price ID from the environment", () => {
+    const config = readPaddleSandboxConfig({
+      ...valid,
+      PADDLE_SANDBOX_PRICE_ID: "pri_should_be_ignored",
+    }) as Record<string, unknown>;
+    expect(config).not.toHaveProperty("priceId");
   });
 
   it.each([
@@ -39,10 +45,6 @@ describe("paddle-config", () => {
     [
       { ...valid, PADDLE_SANDBOX_CLIENT_TOKEN: "live_client" },
       "PADDLE_SANDBOX_CLIENT_TOKEN_INVALID",
-    ],
-    [
-      { ...valid, PADDLE_SANDBOX_PRICE_ID: "bad" },
-      "PADDLE_SANDBOX_PRICE_ID_INVALID",
     ],
     [
       { ...valid, PADDLE_SANDBOX_WEBHOOK_SECRET: "wrong" },

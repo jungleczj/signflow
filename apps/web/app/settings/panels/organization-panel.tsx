@@ -118,7 +118,7 @@ export function OrganizationPanel({
         <div className={styles.fieldGrid}>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>{t("organization")}</span>
-            <input className={styles.input} value={org.companyName} disabled={!member || loading}
+            <input className={styles.input} value={org.companyName} disabled={!member || !canManageMembers || loading}
               onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, companyName: e.target.value } }))} />
           </label>
           <label className={styles.field}>
@@ -142,7 +142,7 @@ export function OrganizationPanel({
             <div className={styles.fieldGrid}>
               <label className={`${styles.field} ${styles.required}`}>
                 <span className={styles.fieldLabel}>{t("companyName")}</span>
-                <input className={styles.input} value={org.companyName} disabled={!member}
+                <input className={styles.input} value={org.companyName} disabled={!member || !canManageMembers}
                   onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, companyName: e.target.value } }))} />
               </label>
               <label className={styles.field}>

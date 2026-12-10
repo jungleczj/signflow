@@ -89,6 +89,9 @@ export async function handleWorkspaceSettingsSave(
     if (message.includes("ACTIVE_MEMBERSHIP_REQUIRED")) {
       return json({ code: "ACTIVE_MEMBERSHIP_REQUIRED" }, 403);
     }
+    if (message.includes("ORGANIZATION_RENAME_FORBIDDEN")) {
+      return json({ code: "ORGANIZATION_RENAME_FORBIDDEN" }, 403);
+    }
     if (message.includes("INVALID")) {
       return json({ code: "WORKSPACE_SETTINGS_VALUES_INVALID" }, 400);
     }
