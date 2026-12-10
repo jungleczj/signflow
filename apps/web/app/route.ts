@@ -222,7 +222,16 @@ const CHECKOUT_SCRIPT = `<script>
               setStatus("Opening secure checkout…");
               return loadPaddle().then(function (paddle) {
                 paddle.Environment.set(intent.environment);
-                paddle.Initialize({ token: intent.clientToken });
+                paddle.Initialize({
+                  token: intent.clientToken,
+                  eventCallback: function (event) {
+                    // Paddle emits checkout.completed on successful payment.
+                    // Send the buyer straight to opportunity discovery.
+                    if (event && event.name === "checkout.completed") {
+                      window.location.assign("/opportunities");
+                    }
+                  },
+                });
                 paddle.Checkout.open({
                   items: [{ priceId: intent.priceId, quantity: 1 }],
                   // Only the opaque server-created reference crosses the
