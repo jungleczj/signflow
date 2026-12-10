@@ -9,7 +9,7 @@ model output. SQL independently rechecks the v2 unique-winner evidence gate.
 REGION_CHANNEL discovers a reusable search entry. MERCHANT_EVIDENCE appends a
 specific profile/contact URL to its existing parent channel, never a platform
 per shop. Positive access checks come from saved permitted readable DB sources;
-an explicit evidenced robots denial only removes access. Model scores, status,
+evidenced robots and HTTP denials only remove access. Model scores, status,
 permission and verification fields on discoveries are deliberately ignored.
 """
 from __future__ import annotations
@@ -229,8 +229,26 @@ def plan_discoveries(snapshot, discoveries, *, actor, idempotency_key):
                 raise ValueError('ROBOTS_DENIAL_WRONG_ORIGIN')
             cfg['restriction'] = {'kind': 'ROBOTS_DENIED', 'recordId': denial['id'],
                                   'rawHash': denial['rawHash'], 'url': canonical_url(denial['url'])}
+        if access.get('type') == 'HTTP_STATUS':
+            status = access.get('httpStatus')
+            if type(status) is not int or status not in (401, 403, 429):
+                raise ValueError('HTTP_ACCESS_STATUS_UNSUPPORTED')
+            if not isinstance(access.get('rawHash'), str) or not _HASH.fullmatch(access['rawHash']):
+                raise ValueError('HTTP_ACCESS_RAW_HASH_REQUIRED')
+            denial = _record(records, access.get('evidenceRecordId'), access['rawHash'])
+            if type(denial.get('httpStatus')) is not int or denial['httpStatus'] != status:
+                raise ValueError('HTTP_ACCESS_STATUS_EVIDENCE_REQUIRED')
+            if canonical_url(denial['url']) != url:
+                raise ValueError('HTTP_ACCESS_DENIAL_WRONG_URL')
+            cfg['restriction'] = {'kind': 'HTTP_ACCESS_DENIED', 'recordId': denial['id'],
+                                  'rawHash': denial['rawHash'], 'url': denial['url'],
+                                  'observedAt': denial['observedAt'], 'httpStatus': status}
         if base and (base['permission'] == 'NOT_ALLOWED' or base['status'] in ('PAUSED', 'REJECTED')):
-            cfg['restriction'] = {'kind': 'EXISTING_SOURCE_RESTRICTION'}
+            previous_restriction = _dynamic(base).get('restriction') or {}
+            if base['permission'] != 'NOT_ALLOWED' and previous_restriction.get('kind') == 'HTTP_ACCESS_DENIED':
+                cfg.setdefault('restriction', deepcopy(previous_restriction))
+            else:
+                cfg['restriction'] = {'kind': 'EXISTING_SOURCE_RESTRICTION'}
 
         sample_id = event.get('sampleRecordId')
         if sample_id is not None:
@@ -258,7 +276,8 @@ def plan_discoveries(snapshot, discoveries, *, actor, idempotency_key):
                 cfg['winnerCandidateIds'] = sorted(set(cfg['winnerCandidateIds'] + receipt_ids))
                 cfg['contactQualified'] = True
         if cfg.get('restriction'):
-            target.update(status='PAUSED', permission='NOT_ALLOWED', verification='UNVERIFIED', sampleReadable=False)
+            permission = 'REVIEW_REQUIRED' if cfg['restriction']['kind'] == 'HTTP_ACCESS_DENIED' else 'NOT_ALLOWED'
+            target.update(status='PAUSED', permission=permission, verification='UNVERIFIED', sampleReadable=False)
             cfg['contactQualified'] = False
         # A profile URL remains per-merchant evidence, not a reusable channel.
         if scope == 'MERCHANT_EVIDENCE' and not _dynamic(base or {}).get('contactQualified'):
@@ -380,6 +399,19 @@ def render_sql(plan):
         for record_id, digest in sorted(proofs):
             body.append(f"if not exists(select 1 from private.discovery_records where id={record_id} and raw_hash={_literal(digest)} "
                         "and permission_status in ('PUBLIC_READ','APPROVED')) then raise exception 'REGISTRY_RECORD_PROOF_CHANGED'; end if;")
+        restriction = cfg.get('restriction') or {}
+        if restriction.get('kind') == 'HTTP_ACCESS_DENIED':
+            status = restriction['httpStatus']
+            if type(status) is not int or status not in (401, 403, 429):
+                raise ValueError('HTTP_ACCESS_STATUS_UNSUPPORTED')
+            body.append(f"if not exists(select 1 from private.discovery_records where id={_positive_id(restriction['recordId'])} "
+                        f"and raw_hash={_literal(restriction['rawHash'])} "
+                        f"and source_url={_literal(restriction['url'])} "
+                        f"and observed_at={_literal(restriction['observedAt'])}::timestamptz "
+                        "and permission_status in ('PUBLIC_READ','APPROVED') "
+                        "and raw_payload->>'format'='HTTP_RESPONSE_BODY_BASE64_V1' "
+                        f"and raw_payload->'httpStatus'='{status}'::jsonb) "
+                        "then raise exception 'REGISTRY_HTTP_ACCESS_PROOF_CHANGED'; end if;")
         for provenance in cfg['discoveries']:
             if provenance.get('leadId') is not None:
                 body.append(f"if not exists(select 1 from private.discovery_leads l join private.discovery_regions r on r.id=l.region_id "
@@ -532,7 +564,11 @@ def snapshot_export_sql():
    from (select * from private.discovery_region_source_routes order by id limit 5000) r),'[]'::jsonb),
  'records',coalesce((select jsonb_agg(jsonb_build_object('id',r.id,'sourceId',r.source_id,'recordId',r.source_record_id,
    'url',r.source_url,'observedAt',r.observed_at,'rawHash',r.raw_hash,
-   'permission',r.permission_status,'permissionUrl',r.permission_url) order by r.id)
+   'permission',r.permission_status,'permissionUrl',r.permission_url,
+   'httpStatus',case when r.raw_payload->>'format'='HTTP_RESPONSE_BODY_BASE64_V1'
+     and jsonb_typeof(r.raw_payload->'httpStatus')='number'
+     and r.raw_payload->'httpStatus' in ('401'::jsonb,'403'::jsonb,'429'::jsonb)
+     then (r.raw_payload->>'httpStatus')::integer else null end) order by r.id)
    from (select * from private.discovery_records order by id limit 10000) r),'[]'::jsonb),
  'leads',coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'regionId',l.region_id) order by l.id)
    from (select * from private.discovery_leads order by id limit 2000) l),'[]'::jsonb),

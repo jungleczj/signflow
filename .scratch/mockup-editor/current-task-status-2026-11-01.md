@@ -2190,3 +2190,18 @@
 
 - **2026-12-10 #150 / IN_PROGRESS / OBSERVED**：前端新记录未显示定位为生产旧mapper；并修复未知店名时原件联系人与父展示名不一致的二次过滤。只以生产f0d6353＋4文件生成隔离源（不含后续billing或未提交UI）。243定向、2718 Web通过/4既有cloud skip；types/lint/格式/db:validate exit0；Vercel构建与promote exit0。新生产`dpl_ErGQeKdUf4CYXQkQKjguV7tn2A2U`已绑定signflow.cn，真实正式API全国24/Fargo1，含lead32，匿名contact0。
 - 本轮浏览器门：本地规定五视口PASS；正式域名五视口均显示新记录，零溢出/console error，但harness因9个未分类POST失败。自动审批拒绝再次访问，未绕过，已请求只打开一次记录方法/路径的批准；只读API/部署核验继续完成。不把POST归类为监测或业务写入，待证据。Fargo两原件仍因UNASSESSED隐藏，真实成员联系人UI未验。证据`frontend-data-release-20261210.json`及`primary-production-api-after-20261210.json`，Owner Codex；剩余原两Austin/全部登记城市原件回补与重复运行继续，#150不标DONE。
+
+- **2026-12-10 #150 发布版本归档**：本地独立可回退commit `95cc5fcc8c199d2e6d38566386a17cfed56432ad`，父为当前线上旧基线f0d6353；新分支`codex/discovery-primary-read-20261210`已推到jungleczj/signflow并ls-remote精确读回。通过独立索引生成，主HEAD668adaf、主索引与其它工作区修改保持；未夹带尚未发布billing提交。生产已是dpl_ErGQ...；成员联系人和浏览器POST分类待验不变。
+
+- **2026-12-10 #150 新轮预检**：上一轮为PROGRESS（生产读取修复/版本推送及读回），目标仍完整保留。本轮Root独占Muse最小字段数据库核验、真实原件响应补取、受审DML与最终汇合；并行A新增primary document runner及测试（注入transport/capture，不云写），B Seattle3条官方详情/Contacts/附件有界读取，C选择未拒绝的成熟平台补真实城市recipe。各自独立文件，不改UI、不重试待批准的生产浏览器，也不覆盖旧来源/快照。整行研究表导出被自动审批拒绝，未执行；已缩为ID/角色/状态/hash/精确匹配布尔值受控只读。
+
+- **2026-12-10 #150 原件链路进展**：Muse最小脱敏DB回读确认lead2/parent13803182/source120v1/tenant候选1精确姓名电话匹配且CLEAR保留，另3角色零匹配；未执行被拒绝的整行导出。正常GET新增robots200允许/政策200/同原件HTTP200，原件hash与12/5一致。实际primary_backfill重放5subjects/4PHONE/0EMAIL、原角色不变、源version2待审、原始日期不刷新；可拟精确1候选升级+3新增+12证据，不等于已入库。本轮新增primary_document_runner：18定向/247 contacts通过，暂无真实云写。Seattle详情未执行（robots302 Portal），Kansas源停2025-05-09，Denver按接收日期重判旧快照31条但缺店铺用途，均不冒充新商机或已跑通城市。接续关键动作：Muse受限DML审查/执行/幂等回读；再把新runner与现有受限transport和数据库recipe接线实跑，不以离线测试代全国验收。
+
+- **2026-12-10 #150 目标调整与本轮预检**：负责人将目标明确调整为全部51州级入口＋50登记代表城/县可重复发现、原件优先归档/缺字段外部比较，不再将原两Austin独立验收作为额外条目。Muse只作通用归档程序真实fixture。上轮子任务因quota未启动，当前额度时间已过后已恢复：A独占primary_archive_sql renderer/tests，B独占Cannon结构化原件样本，C独占DB驱动city_readiness队列/样本，Root独占最小云预检/DML与真实重复执行。核心仍全市recipe→发现→原件→联系人入库，阶段IN_PROGRESS/IN_REVIEW，不启动151或未批准浏览器重试。
+
+- **2026-12-10 #150 原件归档真实闭环（OBSERVED）**：新primary_archive_sql renderer在唯一ref精确执行Muse manifest，source120v1追加339v2/1Austin CONTACT route/3真实快照；1原租户候选CAS升级保留id1/CLEAR/旧confidence及7证据，另新增物业/RAS/设计师3条UNASSESSED；4PHONE原文、5subjects（APPLICANT仅姓名）与12新证据已入库，4private exact proofs，采购权限/可达均UNKNOWN。相同SQL/幂等键实际重跑exit0，第二次source/raw/candidate/evidence增量均0，除观察时刻外全部读回一致，旧原件未改。全库29leads/12candidates/111raw/198source版本，不等于12买方；真实成员API/UI仍未验。证据muse-primary-idempotency-result-20261210.json，SQLsha74f33374fabeffca4384bdd396c933cfad8133da1b2e1926902d0614f3f9ac4b。
+- 本轮程序接线：新增原件structured-row dispatcher保留Austin/NYC/Chicago/Seattle/LA原角色主体并核body/row/hash/record/address/unit，默认详情/Contacts/附件NOT_RUN阻止误fallback；当前contacts整套288tests通过，workspace/db验证exit0。city_readiness基于07:49当前DB snapshot，101地区169动作，5可扫描，NOLA真实2GET/56申请/3候选且完整分页；其余城市未就绪是工作项不是零商机。全国机会发现和联系人流程尚未全部固化，#150继续IN_PROGRESS。
+
+- **2026-12-10 #150 固化程序集成进展（OBSERVED）**：数据库recipe339v2驱动真实CLI：robots+原件2GET/4原文联系方式，严格地址参数首次缩写不匹配保留失败；换已核对的精确原文字段后成功。实际DBreceipt150核对URL/hash/subjects/phone角色/parent28/recipe全部相等后生成真实committed回执，再跑2GET得到UNCHANGED_ARCHIVED/0归档命令；当前代码在python -S无第三方包同样实测成功。来源读取/归档均未使用样例业务数据，旧SQL与快照不改。
+- Kansas新独立公开DataKC来源已真实保存为source340v1/1路由14字段4元数据快照，仍DISCOVERED/REVIEW_REQUIRED/autoRefreshfalse；最新申请2025-05-09随DB保存，队列新进程识别FIND_CURRENT_APPLICATION_SOURCE。当前199source版本、最新101地区170动作、5可扫描；Omaha普通公共search1POST获批200/45匹配仅10可读，真实detail403后停止，不称有效商机；原/脱敏hash分列不冒充原字节proof。
+- Root补齐name-only主体原件归档、robots真实404（不造200）、原件联系方式不可从tuple遗漏、source受限/失败/未执行不授权AI fallback，当前321 contacts通过；隔离包排除另行的directory worker/regions及其它UI/settings/billing。子代理最终审查受quota未启动，未称独审通过；Root已逐段审查且真实Muse当前SQLreplay exit0。下一门是已可运行来源的原件→联系人统一调度和剩余城市来源/字段/访问合同，任务150不标DONE。

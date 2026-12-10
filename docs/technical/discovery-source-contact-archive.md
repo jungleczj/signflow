@@ -75,3 +75,19 @@ OBSERVED：生产旧部署 `dpl_Fk4Ye8WHrcgwDLWV6hDjDHgZn2Sv` 的公开 API 全�
 状态IN_REVIEW，实际命令/退出状态与验收证据以[本轮报告](../../.scratch/us-source-registry-20261206/two-lead-flow-report.md)为准。Owner Codex；未闭合项为4410新租户、实际采购职责及负责人UI验收；下一动作继续本次入驻主体证据核验，不能将旧同址商家替代。
 
 OBSERVED / 2026-12-10 发布读回：隔离源已构建并推广为 `dpl_ErGQeKdUf4CYXQkQKjguV7tn2A2U`，CLI确认signflow.cn绑定，正式GET API全国24条、Fargo1条且包含lead32，匿名contacts0。本地五视口PASS；正式五视口均有新记录且零溢出/console error，但完整harness因未分类POST失败。自动审批拒绝再次加载，已请求一次方法/路径诊断的批准，未绕过。故已证实生产数据加载修复，不宣称所有浏览器门、成员联系人或#150通过。证据见[发布读回](../../.scratch/discovery-task-150/frontend-data-release-20261210.json)。
+
+## 2026-12-10 可重复来源队列与原件回补实测
+
+OUR DESIGN：`scripts/contacts/city_readiness.py` 从数据库目录的 source ID/version、地区路由及真实父州覆盖生成可执行或补缺队列；`run_discovery.py` 复用共同平台扫描器。`primary_row_dispatch.py` 以固定字段处理已捕获结构化原件，`primary_document_runner.py` 与 `run_primary_contacts.py` 读取已绑定原件/联系人栏/可见附件；`primary_archive_sql.py` 只生成受审、受限的私有归档命令。无原件电话邮箱时仍保存原角色姓名；未读、受限和字段为空分别保存，未读附件不算外部来源穷尽。新来源配置追加版本或复用当前版本，不每条记录自动升级配置；不自动外联或改组织禁止联系。
+
+OBSERVED：当前目录回读102节点（COUNTRY1/STATE51/CITY49/COUNTY1），配置快照07:49版本197；对应101地区169动作，仅5个来源满足当前执行门。NOLA source335/v1实际队列驱动2GET，56申请、3规则候选、分页完整。它们尚未完成同址招牌/经营主体/联系人验收，不能当三条已确认采购。其余缺入口/访问/日期/规则是待完成工作，不能当零商机。
+
+OBSERVED：Muse原件重新正常读取HTTP200，rawHash与12月5日相同，原观察时间分别保留。限定归档在唯一生产ref追加TDLR source339/v2、1Austin CONTACT route、3原始响应；精确升级旧租户候选id1并保留其CLEAR、旧confidence枚举及7旧证据，仅新增物业/RAS/设计师3条UNASSESSED。原件保存5角色（申请人只有姓名）和4电话/12新证据，4exact primary proofs，无联系人分数，无采购或可达性提升。重复完全相同SQL及幂等键后，全部source/raw/candidate/evidence增量0且原件/旧证据不变。共29leads/12candidates/111raw/198source版本，12不是有效买方数。
+
+原件直接归档证明来自[真实首次与重跑读回](../../.scratch/discovery-task-150/muse-primary-idempotency-result-20261210.json)。真实成员API/浏览器尚未验；新增UNASSESSED角色继续隐藏。296项本地联系人测试通过不能替代全城市实际读取或真实成员权限验收。所有登记城市的发现及联系人完整闭环仍未达到目标，任务150保持IN_PROGRESS。
+
+OBSERVED / 后续集成：通用CLI从DB实际source339/v2读取2GET，原件4联系方式与已归档record119/receipt150逐字段、hash、parent28和recipe完全匹配；使用该真实回执再跑，返回UNCHANGED_ARCHIVED与0重复归档命令。去除未声明certifi依赖后，系统严格TLS与python -S下真实复跑同样通过，无新依赖。
+
+OUR DESIGN：姓名原件可保存subjects且不虚构phone/email；该分支的receipt.result_count计原角色字段数，不是人数或可联系渠道数。robot文件实际404原样保存，不伪造200；已有原件联系方式不得从归档tuple遗漏。仅在固定允许来源实际查完后才考虑AI新候选，NOT_ALLOWED/UNAVAILABLE不作为穷尽证明。新增分支已单测；姓名-only真实云端样本尚未新增，不能宣称该实测完成。
+
+[本轮程序/实际证据/剩余门](../../.scratch/discovery-task-150/primary-repeatable-delivery-20261210.json)记录全国仍未完成；截至08:29元数据199来源版本/101地区170动作/5可执行申请源。Kansas新候选来源已入目录，因陈旧继续禁用。Omaha仅匿名search可读，detail403，不能通过cookie/参数重试绕过。

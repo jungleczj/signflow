@@ -77,11 +77,19 @@ def commit_checkpoint(scope,previous,plan,receipt):
 
 def contact_research_action(*,applicable_outcomes,has_qualified_contact,input_changed,cache_checked_at,now,suppressed=False,ai_configured=False):
     if suppressed:return 'SUPPRESSED'
+    if (not isinstance(applicable_outcomes,(list,tuple)) or any(outcome not in
+            ('FOUND','NOT_FOUND','NOT_RUN','NOT_ALLOWED','UNAVAILABLE','AMBIGUOUS') for outcome in applicable_outcomes)):
+        raise ValueError('RESEARCH_OUTCOME_INVALID')
     current=instant(now);checked=instant(cache_checked_at) if cache_checked_at else None
     if checked and checked>current:raise ValueError('RESEARCH_CACHE_IN_FUTURE')
     if input_changed:return 'RUN_FIXED_SOURCES'
     if has_qualified_contact:
         return 'REUSE_VERIFIED_CONTACT' if checked and current-checked<timedelta(days=7) else 'RUN_FIXED_SOURCES'
     if 'NOT_RUN' in applicable_outcomes:return 'RUN_FIXED_SOURCES'
+    # A failed or forbidden read is not exhausted allowed-source research.
+    # AI must never be selected as an alternative path around that boundary.
+    if 'NOT_ALLOWED' in applicable_outcomes:return 'NEEDS_ACCESS_REVIEW'
+    if 'UNAVAILABLE' in applicable_outcomes:return 'WAIT_SOURCE_RECOVERY'
+    if not applicable_outcomes:return 'NEEDS_RESEARCH_CONFIGURATION'
     if checked and current-checked<timedelta(days=7):return 'REUSE_CACHED_RESEARCH'
     return 'AI_SEARCH_FALLBACK' if ai_configured else 'NEEDS_RESEARCH_CONFIGURATION'
