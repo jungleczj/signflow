@@ -7,8 +7,6 @@ import {
   isEmailAlreadyRegistered,
   type WorkspaceMembersDependencies,
 } from "../../../src/lib/settings/workspace-members-http";
-import { loadEntitlementSnapshot } from "../../../src/lib/billing/entitlements";
-import { createEntitlementDeps } from "../../../src/lib/billing/entitlements-server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,31 +21,6 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
   };
   return {
     verifiedActorUserId: actorUserId,
-    async hasPaidSubscription() {
-      try {
-        const userId = await actorUserId();
-        if (!userId) return false;
-        const { data: membership, error } = await supabase
-          .from("active_memberships")
-          .select("organization_id")
-          .eq("user_id", userId)
-          .eq("status", "active")
-          .order("organization_id")
-          .limit(1)
-          .maybeSingle();
-        if (error || !membership) return false;
-        const organizationId = Number(membership.organization_id);
-        if (!Number.isSafeInteger(organizationId) || organizationId < 1)
-          return false;
-        const snapshot = await loadEntitlementSnapshot(
-          createEntitlementDeps(),
-          organizationId,
-        );
-        return snapshot.subscribed;
-      } catch {
-        return false;
-      }
-    },
     async changeRole(targetUserId, role) {
       const { data, error } = await supabase.rpc("update_workspace_member_role", {
         p_target_user_id: targetUserId,

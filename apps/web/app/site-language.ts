@@ -91,8 +91,7 @@ const DICTIONARY = {
     inviteFailed: "Could not send the invitation.",
     yourRole: "Your role",
     manageMembersRestricted:
-      "Only the workspace owner and admins on a paid plan can invite members or change roles.",
-    paidPlanRequired: "A paid plan is required to invite or manage members.",
+      "Only the workspace owner and admins can invite members or change roles.",
     joined: "Joined",
     appearance: "Appearance",
     appearanceDesc:
@@ -231,8 +230,7 @@ const DICTIONARY = {
     inviteFailed: "No se pudo enviar la invitación.",
     yourRole: "Tu rol",
     manageMembersRestricted:
-      "Solo el propietario y los administradores con plan de pago pueden invitar miembros o cambiar roles.",
-    paidPlanRequired: "Se necesita un plan de pago para invitar o gestionar miembros.",
+      "Solo el propietario y los administradores pueden invitar miembros o cambiar roles.",
     joined: "Se unió el",
     appearance: "Apariencia",
     appearanceDesc:

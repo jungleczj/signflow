@@ -49,8 +49,7 @@ export function OrganizationPanel({
   const [inviteRole, setInviteRole] = useState<string>("viewer");
 
   function resolveMemberError(error: unknown, fallback: TranslationKey): string {
-    const code = error instanceof Error ? error.message : "";
-    return code === "PAID_PLAN_REQUIRED" ? t("paidPlanRequired") : t(fallback);
+    return t(fallback);
   }
 
   async function changeRole(userId: string, role: string) {

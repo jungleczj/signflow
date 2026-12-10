@@ -8,7 +8,6 @@ import {
   type Capabilities,
 } from "../../src/lib/auth/role-capabilities";
 import { useSiteLanguage, type TranslationKey } from "../site-language";
-import { useEntitlements } from "./use-entitlements";
 
 import { ConnectedPricingSettings } from "./connected-pricing-settings";
 import { SettingsTabs } from "./settings-tabs";
@@ -60,14 +59,7 @@ export function SettingsPanelV2({
     ? activeTab
     : "organization";
   const { t } = useSiteLanguage();
-  const entitlements = useEntitlements(member);
-  const roleCapabilities = capabilities ?? capabilitiesForRole(role);
-  const effectiveCapabilities: Capabilities = {
-    ...roleCapabilities,
-    // Inviting and managing members is a paid-plan capability. Other role
-    // capabilities stay intact for invited members regardless of billing.
-    manageMembers: roleCapabilities.manageMembers && entitlements.subscribed,
-  };
+  const roleCapabilities: Capabilities = capabilities ?? capabilitiesForRole(role);
   const tabs = TABS.map((tab) => ({
     label: t(TAB_LABEL_KEYS[tab]),
     href: `/settings?tab=${tab}`,
@@ -107,7 +99,7 @@ export function SettingsPanelV2({
               settings={settings}
               member={member}
               role={role}
-              canManageMembers={effectiveCapabilities.manageMembers}
+              canManageMembers={roleCapabilities.manageMembers}
               roleLabel={displayRole(role)}
             />
           ) : selected === "preferences" ? (
