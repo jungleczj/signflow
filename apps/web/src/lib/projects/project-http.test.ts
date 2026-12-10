@@ -306,7 +306,7 @@ describe("handleUpdateProjectDetails", () => {
       phone: "(512) 555-0100",
       role: "PRIMARY",
     }],
-    surveyorRosterIds: ["8"],
+    surveyorUserIds: ["058f801f-9fb7-43c8-ae7f-e9eef2902afb"],
     notes: "Replace the monument face.",
   } as const;
 
@@ -358,7 +358,7 @@ describe("handleUpdateProjectDetails", () => {
     [{ ...detailBody, clientName: " " }],
     [{ ...detailBody, site: { ...detailBody.site, countryCode: "CR" } }],
     [{ ...detailBody, contacts: [{ ...detailBody.contacts[0], email: "invalid" }] }],
-    [{ ...detailBody, surveyorRosterIds: ["8", "8"] }],
+    [{ ...detailBody, surveyorUserIds: ["058f801f-9fb7-43c8-ae7f-e9eef2902afb", "058f801f-9fb7-43c8-ae7f-e9eef2902afb"] }],
   ])("rejects invalid or browser-owned fields", async (body) => {
     const { deps, updateDetails } = detailDependencies();
     const response = await handleUpdateProjectDetails(detailRequest(body), "41", deps);

@@ -98,7 +98,7 @@ export function opportunityProjectFields(
             phone: "",
           },
         ],
-    surveyorRosterIds: [],
+    surveyorUserIds: [],
     notes,
   };
 }

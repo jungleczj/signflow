@@ -67,7 +67,6 @@ export function AccountPanel({
 
   return (
     <>
-    <PlanUsageCard state={entitlements} member={member} />
     <section className={styles.card}>
       <div className={styles.cardHeader}>
         <h2>Profile details</h2>
@@ -134,6 +133,7 @@ export function AccountPanel({
         </button>
       </div>
     </section>
+    <PlanUsageCard state={entitlements} member={member} />
     </>
   );
 }

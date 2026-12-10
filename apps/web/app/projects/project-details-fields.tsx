@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
-import type { SurveyorRosterEntry } from "../../src/lib/surveyors/surveyor-roster-http";
+import type { SurveyorCandidate } from "../../src/lib/surveyors/surveyor-candidates-client";
 import type {
   ProjectDetailsDraft,
   ProjectDetailsValidationErrors,
@@ -14,32 +14,29 @@ export function ProjectDetailsFields({
   idPrefix,
   draft,
   errors = {},
-  roster,
-  rosterState = "READY",
+  surveyors,
+  surveyorsState = "READY",
   disabled = false,
-  legacySurveyorCount = 0,
   afterAddress = null,
   onChange,
 }: Readonly<{
   idPrefix: string;
   draft: ProjectDetailsDraft;
   errors?: ProjectDetailsValidationErrors;
-  roster: readonly SurveyorRosterEntry[];
-  rosterState?: "LOADING" | "READY" | "ERROR";
+  surveyors: readonly SurveyorCandidate[];
+  surveyorsState?: "LOADING" | "READY" | "ERROR";
   disabled?: boolean;
-  legacySurveyorCount?: number;
   afterAddress?: ReactNode;
   onChange: (draft: ProjectDetailsDraft) => void;
 }>) {
   const [surveyorMenuOpen, setSurveyorMenuOpen] = useState(false);
   const [locationMessage, setLocationMessage] = useState<string | null>(null);
-  const selectedRoster = draft.surveyorRosterIds.flatMap((id) => {
-    const entry = roster.find((candidate) => candidate.id === id);
+  const selectedSurveyors = draft.surveyorUserIds.flatMap((id) => {
+    const entry = surveyors.find((candidate) => candidate.userId === id);
     return entry ? [entry] : [];
   });
-  const availableRoster = roster.filter(
-    (entry) =>
-      entry.status === "active" && !draft.surveyorRosterIds.includes(entry.id),
+  const availableSurveyors = surveyors.filter(
+    (entry) => !draft.surveyorUserIds.includes(entry.userId),
   );
 
   function patch(next: Partial<ProjectDetailsDraft>) {
@@ -262,10 +259,10 @@ export function ProjectDetailsFields({
         <h3 id={`${idPrefix}-surveyors-title`}>
           Surveyors <span>(optional)</span>
         </h3>
-        {selectedRoster.length || legacySurveyorCount ? (
+        {selectedSurveyors.length ? (
           <ul className="project-selected-surveyors">
-            {selectedRoster.map((entry) => (
-              <li key={entry.id}>
+            {selectedSurveyors.map((entry) => (
+              <li key={entry.userId}>
                 <span>{entry.email}</span>
                 <button
                   type="button"
@@ -273,8 +270,8 @@ export function ProjectDetailsFields({
                   disabled={disabled}
                   onClick={() =>
                     patch({
-                      surveyorRosterIds: draft.surveyorRosterIds.filter(
-                        (id) => id !== entry.id,
+                      surveyorUserIds: draft.surveyorUserIds.filter(
+                        (id) => id !== entry.userId,
                       ),
                     })
                   }
@@ -283,15 +280,6 @@ export function ProjectDetailsFields({
                 </button>
               </li>
             ))}
-            {legacySurveyorCount ? (
-              <li>
-                <span>
-                  {legacySurveyorCount} existing member Surveyor
-                  {legacySurveyorCount === 1 ? "" : "s"}
-                </span>
-                <small>Read only</small>
-              </li>
-            ) : null}
           </ul>
         ) : null}
         <div className="project-surveyor-picker">
@@ -300,11 +288,11 @@ export function ProjectDetailsFields({
             type="button"
             aria-haspopup="listbox"
             aria-expanded={surveyorMenuOpen}
-            disabled={disabled || rosterState === "LOADING"}
+            disabled={disabled || surveyorsState === "LOADING"}
             onClick={() => setSurveyorMenuOpen((open) => !open)}
           >
             <ProjectFieldIcon name="plus" />{" "}
-            {rosterState === "LOADING" ? "Loading Surveyors…" : "Add Surveyor"}
+            {surveyorsState === "LOADING" ? "Loading Surveyors…" : "Add Surveyor"}
           </button>
           {surveyorMenuOpen ? (
             <div
@@ -312,21 +300,21 @@ export function ProjectDetailsFields({
               role="listbox"
               aria-label="Organization Surveyors"
             >
-              {rosterState === "ERROR" ? (
+              {surveyorsState === "ERROR" ? (
                 <p>Surveyors could not be loaded.</p>
               ) : null}
-              {rosterState === "READY" && availableRoster.length === 0 ? (
-                <p>No available Surveyors. Add one in Organization Settings.</p>
+              {surveyorsState === "READY" && availableSurveyors.length === 0 ? (
+                <p>No available Surveyors. Add a Surveyor in Organization Settings.</p>
               ) : null}
-              {availableRoster.map((entry) => (
+              {availableSurveyors.map((entry) => (
                 <button
-                  key={entry.id}
+                  key={entry.userId}
                   type="button"
                   role="option"
                   aria-selected="false"
                   onClick={() => {
                     patch({
-                      surveyorRosterIds: [...draft.surveyorRosterIds, entry.id],
+                      surveyorUserIds: [...draft.surveyorUserIds, entry.userId],
                     });
                     setSurveyorMenuOpen(false);
                   }}

@@ -10,7 +10,6 @@ import {
 import { useSiteLanguage, type TranslationKey } from "../site-language";
 
 import { ConnectedPricingSettings } from "./connected-pricing-settings";
-import { OrganizationSurveyorRoster } from "./organization-surveyor-roster";
 import { SettingsTabs } from "./settings-tabs";
 import styles from "./workspace-settings.module.css";
 import { useWorkspaceSettings } from "./use-workspace-settings";
@@ -102,9 +101,7 @@ export function SettingsPanelV2({
               role={role}
               canManageMembers={effectiveCapabilities.manageMembers}
               roleLabel={displayRole(role)}
-            >
-              <OrganizationSurveyorRoster member={member} />
-            </OrganizationPanel>
+            />
           ) : selected === "preferences" ? (
             <PreferencesPanel settings={settings} member={member} />
           ) : selected === "survey" ? (

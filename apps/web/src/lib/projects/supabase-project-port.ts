@@ -82,7 +82,7 @@ export type UpdateProjectDetailsCommand = Readonly<{
     phone: string | null;
     role: "PRIMARY" | "ADDITIONAL";
   }>[];
-  surveyorRosterIds: readonly string[];
+  surveyorUserIds: readonly string[];
   notes: string;
   idempotencyKey: string;
   commandHash: string;
@@ -426,7 +426,7 @@ export function createSupabaseProjectPort(
         clientName: input.clientName,
         site: input.site,
         contacts: input.contacts,
-        surveyorRosterIds: input.surveyorRosterIds,
+        surveyorUserIds: input.surveyorUserIds,
         notes: input.notes,
       };
       const row = firstRow(

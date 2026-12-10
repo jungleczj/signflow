@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+const TEST_SURVEYOR_ID = "058f801f-9fb7-43c8-ae7f-e9eef2902afb";
 
 import {
   parseUsProjectAddress,
@@ -20,7 +21,7 @@ const validDraft: ProjectDetailsDraft = {
     email: "jordan@example.test",
     phone: "(512) 555-0100",
   }],
-  surveyorRosterIds: ["8"],
+  surveyorUserIds: [TEST_SURVEYOR_ID],
   notes: "Replace the monument face.",
 };
 
@@ -95,8 +96,9 @@ describe("Project Details draft", () => {
       }],
       surveyors: [{
         id: "12",
-        kind: "ROSTER",
-        rosterId: "8",
+        kind: "MEMBER",
+        rosterId: null,
+        userId: TEST_SURVEYOR_ID,
         email: "field@example.test",
         assignedAt: "2026-09-20T00:00:00.000Z",
       }],
@@ -111,7 +113,7 @@ describe("Project Details draft", () => {
       latitude: 30,
       longitude: null,
       contacts: [{ ...validDraft.contacts[0], email: "not-an-email" }],
-      surveyorRosterIds: ["8", "8"],
+      surveyorUserIds: [TEST_SURVEYOR_ID, TEST_SURVEYOR_ID],
     })).toEqual({
       clientName: "Client Name is required.",
       address: "Enter a complete US address.",
@@ -164,7 +166,7 @@ describe("Project Details draft", () => {
           role: "ADDITIONAL",
         },
       ],
-      surveyorRosterIds: ["8"],
+      surveyorUserIds: [TEST_SURVEYOR_ID],
       notes: "Replace the monument face.",
     });
   });

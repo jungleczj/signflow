@@ -88,7 +88,7 @@ describe("seller review of source fields", () => {
           phone: "+1 512 555 0100",
         },
       ],
-      surveyorRosterIds: [],
+      surveyorUserIds: [],
     });
     expect(result.notes).toContain("Coffee storefront");
     expect(result.notes).toContain("https://fixture.example.test/");

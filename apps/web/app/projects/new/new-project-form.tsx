@@ -32,8 +32,8 @@ import {
   type ProjectDetailsDraft,
   type ProjectDetailsValidationErrors,
 } from "../[projectId]/project-details-model";
-import { loadSurveyorRoster } from "../../../src/lib/surveyors/surveyor-roster-client";
-import type { SurveyorRosterEntry } from "../../../src/lib/surveyors/surveyor-roster-http";
+import { loadSurveyorCandidates } from "../../../src/lib/surveyors/surveyor-candidates-client";
+import type { SurveyorCandidate } from "../../../src/lib/surveyors/surveyor-candidates-client";
 import type { DiscoveryArchiveOpportunity } from "../../../src/lib/opportunities/discovery-archive-model";
 import { createProjectFromArchive } from "../../../src/lib/opportunities/archive-project-creation";
 import { DiscoveryAdoptionError } from "../../../src/lib/opportunities/discovery-adoption";
@@ -67,7 +67,7 @@ const initialDetails: ProjectDetailsDraft = {
       phone: "",
     },
   ],
-  surveyorRosterIds: [],
+  surveyorUserIds: [],
   notes: "",
 };
 
@@ -100,7 +100,7 @@ export function NewProjectForm({
   );
   const [detailsErrors, setDetailsErrors] =
     useState<ProjectDetailsValidationErrors>({});
-  const [roster, setRoster] = useState<readonly SurveyorRosterEntry[]>([]);
+  const [roster, setRoster] = useState<readonly SurveyorCandidate[]>([]);
   const [rosterState, setRosterState] = useState<"LOADING" | "READY" | "ERROR">(
     "LOADING",
   );
@@ -132,7 +132,7 @@ export function NewProjectForm({
       return;
     }
     setRosterState("LOADING");
-    void loadSurveyorRoster()
+    void loadSurveyorCandidates()
       .then((entries) => {
         setRoster(entries);
         setRosterState("READY");
@@ -215,8 +215,8 @@ export function NewProjectForm({
           assetHash: map.assetHash,
         })),
         verticalPayload: {
-          surveyorUserIds: [],
-          surveyorRosterIds: projectDetails.surveyorRosterIds,
+          surveyorUserIds: projectDetails.surveyorUserIds,
+          surveyorRosterIds: [],
           signs: signs.map((sign) => ({
             clientSignId: sign.id,
             name: sign.name,
@@ -350,8 +350,8 @@ export function NewProjectForm({
               idPrefix="new-project"
               draft={details}
               errors={detailsErrors}
-              roster={roster}
-              rosterState={rosterState}
+              surveyors={roster}
+              surveyorsState={rosterState}
               disabled={state === "SUBMITTING"}
               afterAddress={
                 parsedAddress ? (

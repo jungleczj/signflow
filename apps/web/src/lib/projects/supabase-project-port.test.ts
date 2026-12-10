@@ -306,7 +306,7 @@ describe("Supabase Project port", () => {
         longitude: null,
       },
       contacts: [],
-      surveyorRosterIds: ["8"],
+      surveyorUserIds: ["058f801f-9fb7-43c8-ae7f-e9eef2902afb"],
       notes: "Updated",
     };
 

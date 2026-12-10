@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { OrganizationSurveyorRoster } from "./organization-surveyor-roster";
 import { ConnectedPricingSettings } from "./connected-pricing-settings";
 import { SettingsTabs } from "./settings-tabs";
 import styles from "./settings-tabs.module.css";
@@ -107,7 +106,6 @@ export function SettingsPanel({
                 </button>
               </div>
             </form>
-            <OrganizationSurveyorRoster member={member} />
           </>
         ) : (
           <SettingsPlaceholder tab={selected} member={member} />

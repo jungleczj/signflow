@@ -12,7 +12,7 @@ export type ProjectDetailsDraft = {
   latitude: number | null;
   longitude: number | null;
   contacts: ProjectDetailsContactDraft[];
-  surveyorRosterIds: string[];
+  surveyorUserIds: string[];
   notes: string;
 };
 
@@ -43,7 +43,7 @@ export type ProjectDetailsUpdateInput = {
     phone: string | null;
     role: "PRIMARY" | "ADDITIONAL";
   }>;
-  surveyorRosterIds: string[];
+  surveyorUserIds: string[];
   notes: string;
 };
 
@@ -132,8 +132,8 @@ export function projectDetailsDraftFromWorkspace(
       email: contact.email ?? "",
       phone: contact.phone ?? "",
     })),
-    surveyorRosterIds: workspace.surveyors.flatMap((surveyor) => (
-      surveyor.kind === "ROSTER" && surveyor.rosterId ? [surveyor.rosterId] : []
+    surveyorUserIds: workspace.surveyors.flatMap((surveyor) => (
+      surveyor.userId ? [surveyor.userId] : []
     )),
     notes: workspace.notes,
   };
@@ -161,7 +161,7 @@ export function validateProjectDetailsDraft(
   } else if (contacts.some((contact) => !contact.name.trim())) {
     errors.contacts = "Enter a contact name or remove the empty contact.";
   }
-  if (new Set(draft.surveyorRosterIds).size !== draft.surveyorRosterIds.length) {
+  if (new Set(draft.surveyorUserIds).size !== draft.surveyorUserIds.length) {
     errors.surveyors = "Each Surveyor can be assigned once.";
   }
 
@@ -195,7 +195,7 @@ export function projectDetailsUpdateInput(
       phone: contact.phone.trim() || null,
       role: index === 0 ? "PRIMARY" : "ADDITIONAL",
     })),
-    surveyorRosterIds: [...draft.surveyorRosterIds],
+    surveyorUserIds: [...draft.surveyorUserIds],
     notes: draft.notes.trim(),
   };
 }

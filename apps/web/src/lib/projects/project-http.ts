@@ -709,7 +709,7 @@ function parseProjectDetailsInput(body: Record<string, unknown>): ProjectDetails
     "clientName",
     "site",
     "contacts",
-    "surveyorRosterIds",
+    "surveyorUserIds",
     "notes",
   ])) return null;
   const expectedVersion = positiveInteger(body.expectedVersion);
@@ -744,7 +744,7 @@ function parseProjectDetailsInput(body: Record<string, unknown>): ProjectDetails
     (latitude === null) !== (longitude === null)
   ) return null;
 
-  if (!Array.isArray(body.contacts) || !Array.isArray(body.surveyorRosterIds)) return null;
+  if (!Array.isArray(body.contacts) || !Array.isArray(body.surveyorUserIds)) return null;
   const contacts = body.contacts.map(parseProjectDetailsContact);
   if (contacts.some((contact) => contact === null)) return null;
   const parsedContacts = contacts.filter(isPresent);
@@ -752,11 +752,13 @@ function parseProjectDetailsInput(body: Record<string, unknown>): ProjectDetails
   const persistedIds = parsedContacts.flatMap((contact) => contact.id ? [contact.id] : []);
   if (hasDuplicate(persistedIds)) return null;
 
-  const surveyorRosterIds = body.surveyorRosterIds.map((value) => (
-    typeof value === "string" && /^[1-9]\d*$/.test(value) ? value : null
+  const surveyorUserIds = body.surveyorUserIds.map((value) => (
+    typeof value === "string" && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value)
+      ? value
+      : null
   ));
-  if (surveyorRosterIds.some((id) => id === null)) return null;
-  const parsedSurveyorIds = surveyorRosterIds.filter(isPresent);
+  if (surveyorUserIds.some((id) => id === null)) return null;
+  const parsedSurveyorIds = surveyorUserIds.filter(isPresent);
   if (hasDuplicate(parsedSurveyorIds)) return null;
   if (typeof body.notes !== "string") return null;
 
@@ -773,7 +775,7 @@ function parseProjectDetailsInput(body: Record<string, unknown>): ProjectDetails
       longitude,
     },
     contacts: parsedContacts,
-    surveyorRosterIds: parsedSurveyorIds,
+    surveyorUserIds: parsedSurveyorIds,
     notes: body.notes.trim(),
   };
 }

@@ -2,11 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import {
-  loadSurveyorRoster,
-  SurveyorRosterClientError,
-} from "../../../src/lib/surveyors/surveyor-roster-client";
-import type { SurveyorRosterEntry } from "../../../src/lib/surveyors/surveyor-roster-http";
+import { loadSurveyorCandidates } from "../../../src/lib/surveyors/surveyor-candidates-client";
+import type { SurveyorCandidate } from "../../../src/lib/surveyors/surveyor-candidates-client";
 import {
   projectDetailsIntentKey,
   ProjectDetailsUpdateError,
@@ -39,7 +36,7 @@ export function ProjectDetailsDialog({
   );
   const [draft, setDraft] = useState<ProjectDetailsDraft>(() => editableDraft(workspace));
   const [errors, setErrors] = useState<ProjectDetailsValidationErrors>({});
-  const [roster, setRoster] = useState<readonly SurveyorRosterEntry[]>([]);
+  const [roster, setRoster] = useState<readonly SurveyorCandidate[]>([]);
   const [rosterState, setRosterState] = useState<"LOADING" | "READY" | "ERROR">("LOADING");
   const [state, setState] = useState<"IDLE" | "SAVING" | "ERROR">("IDLE");
   const [message, setMessage] = useState<string | null>(null);
@@ -63,7 +60,7 @@ export function ProjectDetailsDialog({
       workspace.project.version,
     );
     setRosterState("LOADING");
-    void loadSurveyorRoster()
+    void loadSurveyorCandidates()
       .then((entries) => {
         setRoster(entries);
         setRosterState("READY");
@@ -120,10 +117,6 @@ export function ProjectDetailsDialog({
     }
   }
 
-  const legacySurveyorCount = workspace.surveyors.filter(
-    (surveyor) => surveyor.kind !== "ROSTER",
-  ).length;
-
   return (
     <dialog
       ref={dialogRef}
@@ -150,10 +143,9 @@ export function ProjectDetailsDialog({
           idPrefix="edit-project"
           draft={draft}
           errors={errors}
-          roster={roster}
-          rosterState={rosterState}
+          surveyors={roster}
+          surveyorsState={rosterState}
           disabled={state === "SAVING"}
-          legacySurveyorCount={legacySurveyorCount}
           onChange={updateDraft}
         />
         <footer>
@@ -189,9 +181,6 @@ function updateErrorMessage(error: unknown): string {
     if (error.status === 401) return "Sign in again before saving this Project.";
     if (error.status === 403) return "You no longer have permission to update this Project.";
     return `Project details were not saved. Your entries are still here. Trace ${error.traceId ?? "unavailable"}.`;
-  }
-  if (error instanceof SurveyorRosterClientError) {
-    return `Surveyors could not be verified. Trace ${error.traceId ?? "unavailable"}.`;
   }
   return "Project details were not saved. Your entries are still here.";
 }
