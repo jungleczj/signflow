@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 
 import styles from "../workspace-settings.module.css";
-import { useSiteLanguage } from "../../site-language";
+import { useSiteLanguage, type TranslationKey } from "../../site-language";
 import type { SettingsHook } from "../settings-panel-v2";
 
 const ROLES = ["admin", "sales", "estimator", "designer", "surveyor", "viewer"] as const;
@@ -48,6 +48,11 @@ export function OrganizationPanel({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<string>("viewer");
 
+  function resolveMemberError(error: unknown, fallback: TranslationKey): string {
+    const code = error instanceof Error ? error.message : "";
+    return code === "PAID_PLAN_REQUIRED" ? t("paidPlanRequired") : t(fallback);
+  }
+
   async function changeRole(userId: string, role: string) {
     setMemberBusy(userId);
     setMemberError(null);
@@ -57,10 +62,13 @@ export function OrganizationPanel({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ targetUserId: userId, role }),
       });
-      if (!response.ok) throw new Error("ROLE_FAILED");
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { code?: string };
+        throw new Error(body.code ?? "ROLE_FAILED");
+      }
       await reload();
-    } catch {
-      setMemberError(t("roleUpdateFailed"));
+    } catch (error) {
+      setMemberError(resolveMemberError(error, "roleUpdateFailed"));
     } finally {
       setMemberBusy(null);
     }
@@ -75,10 +83,13 @@ export function OrganizationPanel({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ targetUserId: userId }),
       });
-      if (!response.ok) throw new Error("REMOVE_FAILED");
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { code?: string };
+        throw new Error(body.code ?? "REMOVE_FAILED");
+      }
       await reload();
-    } catch {
-      setMemberError(t("removeFailed"));
+    } catch (error) {
+      setMemberError(resolveMemberError(error, "removeFailed"));
     } finally {
       setMemberBusy(null);
     }
@@ -101,8 +112,8 @@ export function OrganizationPanel({
       setInviteEmail("");
       setInviteRole("viewer");
       await reload();
-    } catch {
-      setMemberError(t("inviteFailed"));
+    } catch (error) {
+      setMemberError(resolveMemberError(error, "inviteFailed"));
     } finally {
       setMemberBusy(null);
     }

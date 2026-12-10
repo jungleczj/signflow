@@ -13,6 +13,7 @@ const actor = async () => "actor-id";
 function deps(overrides: Partial<WorkspaceMembersDependencies> = {}): WorkspaceMembersDependencies {
   return {
     verifiedActorUserId: actor,
+    hasPaidSubscription: async () => true,
     changeRole: vi.fn(async () => ({ ok: true })),
     removeMember: vi.fn(async () => ({ ok: true })),
     inviteMember: vi.fn(async () => ({ ok: true })),
@@ -33,6 +34,31 @@ describe("workspace member handlers", () => {
     const d = deps({ verifiedActorUserId: async () => null });
     const res = await handleChangeRole(jsonRequest({ targetUserId: "x", role: "admin" }), d);
     expect(res.status).toBe(401);
+  });
+
+  it("requires a paid plan for member management", async () => {
+    const d = deps({ hasPaidSubscription: async () => false });
+    const invite = await handleInviteMember(
+      jsonRequest({ email: "a@b.com", role: "viewer" }),
+      d,
+    );
+    expect(invite.status).toBe(403);
+    expect(await invite.json()).toEqual({ code: "PAID_PLAN_REQUIRED" });
+    expect(d.inviteMember).not.toHaveBeenCalled();
+
+    const role = await handleChangeRole(
+      jsonRequest({ targetUserId: "b".repeat(36), role: "admin" }),
+      d,
+    );
+    expect(role.status).toBe(403);
+    expect(d.changeRole).not.toHaveBeenCalled();
+
+    const remove = await handleRemoveMember(
+      jsonRequest({ targetUserId: "d".repeat(36) }),
+      d,
+    );
+    expect(remove.status).toBe(403);
+    expect(d.removeMember).not.toHaveBeenCalled();
   });
 
   it("validates role changes", async () => {

@@ -1,5 +1,7 @@
 export type WorkspaceMembersDependencies = Readonly<{
   verifiedActorUserId(): Promise<string | null>;
+  /** Server-authoritative paid-plan check for the actor's active workspace. */
+  hasPaidSubscription(): Promise<boolean>;
   changeRole(targetUserId: string, role: string): Promise<unknown>;
   removeMember(targetUserId: string): Promise<unknown>;
   inviteMember(input: { email: string; role: string }): Promise<unknown>;
@@ -15,6 +17,14 @@ function json(body: unknown, status: number): Response {
 const ROLES = new Set([
   "owner", "admin", "sales", "estimator", "designer", "surveyor", "viewer",
 ]);
+
+async function requirePaidPlan(
+  dependencies: WorkspaceMembersDependencies,
+): Promise<Response | null> {
+  return (await dependencies.hasPaidSubscription())
+    ? null
+    : json({ code: "PAID_PLAN_REQUIRED" }, 403);
+}
 
 /**
  * Supabase Auth rejects an invite when the email is already a registered user.
@@ -52,6 +62,8 @@ export async function handleChangeRole(
   if (!(await dependencies.verifiedActorUserId())) {
     return json({ code: "AUTHENTICATION_REQUIRED" }, 401);
   }
+  const paidPlanError = await requirePaidPlan(dependencies);
+  if (paidPlanError) return paidPlanError;
   let body: unknown;
   try { body = await request.json(); } catch { return json({ code: "MEMBER_REQUEST_INVALID" }, 400); }
   const payload = body as Record<string, unknown>;
@@ -75,6 +87,8 @@ export async function handleRemoveMember(
   if (!(await dependencies.verifiedActorUserId())) {
     return json({ code: "AUTHENTICATION_REQUIRED" }, 401);
   }
+  const paidPlanError = await requirePaidPlan(dependencies);
+  if (paidPlanError) return paidPlanError;
   let targetUserId = "";
   try {
     const body = (await request.json()) as Record<string, unknown>;
@@ -98,6 +112,8 @@ export async function handleInviteMember(
   if (!(await dependencies.verifiedActorUserId())) {
     return json({ code: "AUTHENTICATION_REQUIRED" }, 401);
   }
+  const paidPlanError = await requirePaidPlan(dependencies);
+  if (paidPlanError) return paidPlanError;
   let body: unknown;
   try { body = await request.json(); } catch { return json({ code: "MEMBER_REQUEST_INVALID" }, 400); }
   const payload = body as Record<string, unknown>;

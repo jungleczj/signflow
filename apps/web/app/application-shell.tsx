@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -7,6 +9,7 @@ import type { AccountIdentity } from "../src/lib/auth/account-presentation";
 import { FeedbackDialog } from "./feedback-dialog";
 import { NavigationPending } from "./navigation-pending";
 import { ThemeControl } from "./theme-control";
+import { useSiteLanguage, type TranslationKey } from "./site-language";
 
 export type ApplicationSection =
   | "dashboard"
@@ -18,24 +21,24 @@ export type ApplicationSection =
 
 type NavigationItem = Readonly<{
   section: ApplicationSection;
-  label: string;
+  labelKey: TranslationKey;
   href: string;
   icon: "home" | "signal" | "folder" | "artwork" | "templates" | "settings";
 }>;
 
 const PRIMARY_NAVIGATION: readonly NavigationItem[] = [
-  { section: "dashboard", label: "Home", href: "/dashboard", icon: "home" },
-  { section: "opportunities", label: "Opportunities", href: "/opportunities", icon: "signal" },
-  { section: "projects", label: "Projects", href: "/projects", icon: "folder" },
-  { section: "artwork", label: "Artwork", href: "/artwork", icon: "artwork" },
-  { section: "templates", label: "Templates", href: "/proposal-templates", icon: "templates" },
+  { section: "dashboard", labelKey: "navHome", href: "/dashboard", icon: "home" },
+  { section: "opportunities", labelKey: "navOpportunities", href: "/opportunities", icon: "signal" },
+  { section: "projects", labelKey: "navProjects", href: "/projects", icon: "folder" },
+  { section: "artwork", labelKey: "navArtwork", href: "/artwork", icon: "artwork" },
+  { section: "templates", labelKey: "navTemplates", href: "/proposal-templates", icon: "templates" },
 ];
 
 const MOBILE_NAVIGATION: readonly NavigationItem[] = [
   PRIMARY_NAVIGATION[0],
   PRIMARY_NAVIGATION[1],
   PRIMARY_NAVIGATION[2],
-  { section: "settings", label: "More", href: "/settings", icon: "settings" },
+  { section: "settings", labelKey: "navMore", href: "/settings", icon: "settings" },
 ];
 
 export function ApplicationShell({
@@ -69,6 +72,7 @@ export function ApplicationShell({
     accountIdentity,
     organizationRole,
   );
+  const { t } = useSiteLanguage();
   const hasWorkspace = access === "MEMBER";
   return (
     <div className={`app-shell${variant === "project-reference" ? " project-reference-shell" : ""}`}>
@@ -79,10 +83,10 @@ export function ApplicationShell({
         </Link>
         <div className="org-switcher" aria-label="Current workspace">
           <span className="avatar">{hasWorkspace ? initials(organizationName) : "SF"}</span>
-          <span><strong>{hasWorkspace ? organizationName : "SignFlow"}</strong><small>{hasWorkspace ? "Active workspace" : access === "SESSION_PENDING" ? "Checking workspace" : access === "SIGNED_IN_NO_WORKSPACE" ? "No workspace yet" : "Public workspace"}</small></span>
+          <span><strong>{hasWorkspace ? organizationName : "SignFlow"}</strong><small>{hasWorkspace ? t("workspaceActive") : access === "SESSION_PENDING" ? t("workspaceChecking") : access === "SIGNED_IN_NO_WORKSPACE" ? t("workspaceNone") : t("workspacePublic")}</small></span>
         </div>
         <nav>
-          {PRIMARY_NAVIGATION.map((item) => <NavigationLink key={item.section} item={item} active={active} count={item.section === "opportunities" ? opportunityCount : undefined} />)}
+          {PRIMARY_NAVIGATION.map((item) => <NavigationLink key={item.section} item={item} label={t(item.labelKey)} active={active} count={item.section === "opportunities" ? opportunityCount : undefined} />)}
         </nav>
         <div className="sidebar-bottom">
           <Link
@@ -90,29 +94,46 @@ export function ApplicationShell({
             href="/settings"
             aria-current={active === "settings" ? "page" : undefined}
           >
-            <NavigationIcon name="settings" /> Settings <NavigationPending />
+            <NavigationIcon name="settings" /> {t("navSettings")} <NavigationPending />
           </Link>
           <a href="mailto:support@signflow.app">
-            <HelpIcon /> Help & support
+            <HelpIcon /> {t("navHelp")}
           </a>
           <div className="user-row">
             <span className="avatar dark">{account.avatar}</span>
             <span>
-              <strong>{account.label}</strong>
+              <strong>{account.label === "Public visitor" ? t("publicVisitor") : account.label}</strong>
               {account.email && account.email !== account.label ? (
                 <small className="account-email">{account.email}</small>
               ) : null}
-              <small>{account.detail}</small>
+              <small>
+                {account.detail === "Public visitor"
+                  ? t("publicVisitor")
+                  : account.detail === "Live public data"
+                    ? t("livePublicData")
+                    : account.detail === "No workspace yet"
+                      ? t("noWorkspaceYet")
+                      : account.detail === "Checking workspace"
+                        ? t("workspaceChecking")
+                        : account.detail}
+              </small>
             </span>
-            {account.action ? (
-              <Link className="user-action" href={account.action.href}>
-                {account.action.label}
-              </Link>
-            ) : hasWorkspace ? (
-              <form action="/auth/sign-out" method="post">
-                <button type="submit" aria-label="Sign out" title="Sign out"><Icon><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" /></Icon></button>
-              </form>
-            ) : null}
+            <div className="user-actions">
+              {account.action ? (
+                <Link className="user-action" href={account.action.href}>
+                  {account.action.label === "Sign in"
+                    ? t("signIn")
+                    : account.action.label === "Create workspace"
+                      ? t("createWorkspace")
+                      : account.action.label}
+                </Link>
+              ) : null}
+              {access !== "PUBLIC" ? (
+                <form action="/auth/sign-out" method="post">
+                  <button type="submit" aria-label="Sign out" title="Sign out"><Icon><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" /></Icon></button>
+                </form>
+              ) : null}
+            </div>
           </div>
         </div>
       </aside>
@@ -124,7 +145,9 @@ export function ApplicationShell({
               {breadcrumb.map((item, index) => (
                 <span key={`${item}-${index}`}>
                   {index > 0 ? <span aria-hidden="true"> / </span> : null}
-                  {index === breadcrumb.length - 1 ? <strong>{item}</strong> : item}
+                  {index === breadcrumb.length - 1
+                    ? <strong>{item === "Settings" ? t("navSettings") : item}</strong>
+                    : item === "Settings" ? t("navSettings") : item}
                 </span>
               ))}
             </div>
@@ -144,7 +167,7 @@ export function ApplicationShell({
             href={item.href}
             aria-current={active === item.section ? "page" : undefined}
           >
-            <NavigationIcon name={item.icon} /> <span>{item.label}</span>
+            <NavigationIcon name={item.icon} /> <span>{t(item.labelKey)}</span>
           </Link>
         ))}
       </nav>
@@ -154,10 +177,12 @@ export function ApplicationShell({
 
 function NavigationLink({
   item,
+  label,
   active,
   count,
 }: Readonly<{
   item: NavigationItem;
+  label: string;
   active: ApplicationSection;
   count?: number;
 }>) {
@@ -167,7 +192,7 @@ function NavigationLink({
       href={item.href}
       aria-current={active === item.section ? "page" : undefined}
     >
-      <NavigationIcon name={item.icon} /> {item.label}
+      <NavigationIcon name={item.icon} /> {label}
       {count === undefined ? null : <span className="nav-count">{count}</span>}
       <NavigationPending />
     </Link>
