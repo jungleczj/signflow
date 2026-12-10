@@ -60,4 +60,18 @@ schema157及前滚20261206030000按[ADR-0015](../adr/0015-authoritative-contact-
 
 最终回读：2 leads、2 candidates、10证据关联、20 raw records，全部hash有效。Muse个人候选为唯一合格最高；实际现有成员读取1条，品牌邮箱不发布。匿名contacts仍为0，采购权限/号码可达/供应商选择仍UNKNOWN。只读云端合同实测包括单源拒绝、同family与同原始组镜像拒绝、非权威主来源拒绝、冲突拒绝、同分拒绝、无登录及跨组织拒绝。没有创建Auth/租户/Project或外联。固定许可来源115，联系人/身份来源路径29（包含新地址参照），自动启用来源0；目录不等同持续自动采集。
 
+## 2026-12-10 原件直接归档与前端读取修复
+
+OUR DESIGN：负责人追加的原件优先规则取代上文 schema157 对原件联系人也要求第二外部来源的旧规则。原始申请、详情、联系人栏和公开附件明确记载的联系方式，使用 `PRIMARY_APPLICATION_RECORD`，不计算联系人分数；外部补充继续使用 `EXTERNAL_MULTISOURCE` 的交叉验证及无冲突唯一最高门。原件角色、采购权限、可达性与禁止联系状态分别保存，不能从原件权威性推出老板身份、可达性或外联许可。
+
+OBSERVED：schema162 / migration20261209105432 的 SHA256 为 `8b351745a5d872edb26ea24e8bca91bb7e3fda8800d623e2516a4b4684e876e0`，在唯一项目 `cqgahycxekkmjgowwldo` 完成限定 remote dry-run、前滚及读回；未带上其他七条待审 migration，未修改部署历史。私有证明核对原始字节 hash、申请/lead 关系、字段 selector、联系方式值、来源权限及角色；原件分数为 null。成员鉴权、组织 suppression、匿名 contacts 恒空仍保留。
+
+OBSERVED：Fargo 新建健身营业场所申请已归档为 lead32；原件两条联系方式均属于 CONTRACTOR，采购权限与可达性 UNKNOWN。归档共29 leads/9 contact candidate rows/108 raw records/197 source versions，不等于29条有效销售机会或9位采购人。Fargo两条原件的 archive suppression 仍为 UNASSESSED，成员读取继续隐藏；需要有依据的限定评估与真实成员回读，不能无依据改 CLEAR。
+
+OBSERVED：生产旧部署 `dpl_Fk4Ye8WHrcgwDLWV6hDjDHgZn2Sv` 的公开 API 全国返回23条、Fargo返回0；当前本地实际数据库 API 返回24条、Fargo1条。原因是旧 mapper 未接受已核验的 Fargo NEWC 分类。另新增回归修复未识别主体时父记录 plannedUse 展示名与原件 contact.businessName 不一致导致联系人二次读取被丢弃；merchantName 与业务身份 UNKNOWN 保持，不将用途名伪造成店名。
+
+发布合同：只在当前生产 commit `f0d6353a230b0706f7e287bef0e2ee8a1fa3ee26` 上叠加四个读取模型/测试文件，排除后续两项 billing/落地页变动及工作区未提交 UI。生产基线隔离副本243项定向、2718项 Web 回归通过，4项既有云测试门跳过；类型、lint、格式通过。本地真实页面五视口、零溢出/console error、键盘及 Reduced Motion 通过，无业务 mock 或写请求。生产发布后的实际回读另存 `frontend-data-production-20261210/result.json`；未生成该通过证据前，不视为线上修复完成。真实成员会话联系人视图仍未验，任务150总体未完成。
+
 状态IN_REVIEW，实际命令/退出状态与验收证据以[本轮报告](../../.scratch/us-source-registry-20261206/two-lead-flow-report.md)为准。Owner Codex；未闭合项为4410新租户、实际采购职责及负责人UI验收；下一动作继续本次入驻主体证据核验，不能将旧同址商家替代。
+
+OBSERVED / 2026-12-10 发布读回：隔离源已构建并推广为 `dpl_ErGQeKdUf4CYXQkQKjguV7tn2A2U`，CLI确认signflow.cn绑定，正式GET API全国24条、Fargo1条且包含lead32，匿名contacts0。本地五视口PASS；正式五视口均有新记录且零溢出/console error，但完整harness因未分类POST失败。自动审批拒绝再次加载，已请求一次方法/路径诊断的批准，未绕过。故已证实生产数据加载修复，不宣称所有浏览器门、成员联系人或#150通过。证据见[发布读回](../../.scratch/discovery-task-150/frontend-data-release-20261210.json)。

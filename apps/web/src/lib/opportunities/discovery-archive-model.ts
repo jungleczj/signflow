@@ -1,5 +1,8 @@
 import {
   readSocialLinks,
+  isPrimaryApplicationVerification,
+  matchesPrimaryApplicationEvidence,
+  type PrimaryApplicationVerification,
   type OpportunityContactCandidate,
 } from "./contact-read-model";
 import type { OpportunityRecord } from "./read-model";
@@ -45,16 +48,18 @@ type SignCheckStatus =
   | "MATCH_FOUND"
   | "AMBIGUOUS"
   | "SOURCE_UNAVAILABLE";
-type ContactVerification = Readonly<{
-  state: "CANDIDATE" | "VERIFIED_MULTI_SOURCE";
-  independentIdentityChannels: number;
-  independentContactChannels: number;
-  score: number;
-  ruleVersion: string;
-  hasFirstPartyContact?: boolean;
-  hasAuthoritativeGovernmentContact?: boolean;
-  hasConflict?: boolean;
-}>;
+type ContactVerification =
+  | PrimaryApplicationVerification
+  | Readonly<{
+      state: "CANDIDATE" | "VERIFIED_MULTI_SOURCE";
+      independentIdentityChannels: number;
+      independentContactChannels: number;
+      score: number;
+      ruleVersion: string;
+      hasFirstPartyContact?: boolean;
+      hasAuthoritativeGovernmentContact?: boolean;
+      hasConflict?: boolean;
+    }>;
 
 export type DiscoveryArchiveContact = Readonly<{
   id: string | number;
@@ -195,7 +200,7 @@ export function projectDiscoveryArchive(
         value.businessName === null || typeof value.businessName === "string"
       ) ||
       !text(value.qualificationVersion) ||
-      !storefront(value.plannedUse) ||
+      !text(value.plannedUse) ||
       !identity(value.identityStatus) ||
       !dateOnly(value.appliedOn) ||
       value.appliedOn < since ||
@@ -208,6 +213,9 @@ export function projectDiscoveryArchive(
       continue;
     const source = readProvenance(value.renovationEvidence, asOf);
     if (!source) continue;
+    const facts = readStorefrontFacts(value.facts);
+    const construction = archiveConstruction(value, facts, source);
+    if (!construction) continue;
     const id = `discovery:${value.id}`;
     if (seen.has(id)) throw new Error("DISCOVERY_ARCHIVE_DUPLICATE_ID");
     seen.add(id);
@@ -237,7 +245,6 @@ export function projectDiscoveryArchive(
         : null;
     // Planned use labels the opportunity; it does not establish a merchant.
     const businessName = identifiedBusinessName ?? value.plannedUse.trim();
-    const facts = readStorefrontFacts(value.facts);
     const street =
       value.unit &&
       !new RegExp(
@@ -264,6 +271,8 @@ export function projectDiscoveryArchive(
         contact,
         {
           id,
+          organizationId: scope.organizationId,
+          displayName: businessName,
           businessName: identifiedBusinessName ?? "Business not identified",
           address,
           renovationEvidence: source,
@@ -301,7 +310,10 @@ export function projectDiscoveryArchive(
       }),
     ]);
     const score =
-      facts?.permitNumber && facts.description && facts.industryLabel
+      construction === "TENANT_IMPROVEMENT" &&
+      facts?.permitNumber &&
+      facts.description &&
+      facts.industryLabel
         ? calculateOpportunityScore(
             {
               // Score calendar dates without claiming a precise source event time.
@@ -346,7 +358,10 @@ export function projectDiscoveryArchive(
         organizationId: scope.organizationId,
         businessName,
         address,
-        signal: "Tenant improvement",
+        signal:
+          construction === "NEW_BUILDING"
+            ? "New building"
+            : "Tenant improvement",
         // A source DATE is kept as a nominal date, never a fabricated instant.
         signalDate: value.appliedOn,
         distance: null,
@@ -513,6 +528,8 @@ function readArchiveContact(
   value: unknown,
   parent: Readonly<{
     id: string;
+    organizationId: string;
+    displayName: string;
     businessName: string;
     address: string;
     renovationEvidence: DiscoveryArchiveProvenance;
@@ -536,10 +553,84 @@ function readArchiveContact(
     !(value.name === null || text(value.name)) ||
     !(value.role === null || text(value.role)) ||
     !text(value.contactValue) ||
-    !verified(value.verification) ||
     !Array.isArray(value.evidenceProvenance)
   )
     return null;
+  if (isPrimaryApplicationVerification(value.verification)) {
+    const verification = value.verification;
+    const proof = readProvenance(verification.primaryRecord, asOf);
+    if (
+      !proof ||
+      parent.organizationId === "public" ||
+      value.role !== verification.sourceRole ||
+      !value.evidenceProvenance.some((source) =>
+        matchesPrimaryApplicationEvidence(verification.primaryRecord, source),
+      )
+    )
+      return null;
+    const phone =
+      value.channel === "PHONE" &&
+      /^\+?[\d() .-]{7,30}$/.test(value.contactValue) &&
+      /^\d{7,15}$/.test(value.contactValue.replace(/\D/g, ""))
+        ? value.contactValue
+        : null;
+    const email =
+      value.channel === "EMAIL" &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.contactValue)
+        ? value.contactValue
+        : null;
+    if (!phone && !email) return null;
+    const person =
+      value.contactKind === "PERSON" ||
+      (value.contactKind === undefined && value.name !== null);
+    if (person && !value.name) return null;
+    const provenance: ContactProvenance = Object.freeze({
+      sourceKey: proof.sourceKey,
+      recordId: proof.recordId,
+      url: proof.url,
+      observedAt: new Date(proof.observedAt).toISOString(),
+      rawHash: proof.rawHash,
+      license: "APPROVED",
+      licenseUrl: proof.permissionUrl,
+      sourcePermissionStatus: proof.permissionStatus,
+    });
+    const retainedVerification = Object.freeze({
+      ...verification,
+      primaryRecord: Object.freeze({ ...verification.primaryRecord }),
+    });
+    return Object.freeze({
+      id: `${parent.id}:contact:${value.id}`,
+      opportunityId: parent.id,
+      businessName: parent.displayName,
+      address: parent.address,
+      name: person ? (value.name as string) : null,
+      role: value.role as string,
+      phone,
+      email,
+      contactKind: person ? "PERSON" : "BUSINESS_CHANNEL",
+      merchantName: parent.businessName,
+      purchasingAuthority: "UNCONFIRMED",
+      status:
+        value.suppressionStatus === "SUPPRESSED"
+          ? "SUPPRESSED"
+          : value.suppressionStatus === "CLEAR"
+            ? "SOURCE_PROVIDED"
+            : "UNVERIFIED",
+      verification: retainedVerification,
+      permission: "PUBLIC_SOURCE",
+      provenance,
+      evidenceProvenance: Object.freeze([provenance]),
+      discovery: Object.freeze({
+        identityStatus: "VERIFIED",
+        buyerAuthority: "UNKNOWN",
+        reachability: "UNKNOWN",
+        suppressionStatus:
+          value.suppressionStatus as DiscoveryArchiveContact["suppressionStatus"],
+        verification: retainedVerification,
+      }),
+    });
+  }
+  if (!verified(value.verification)) return null;
   const verification = value.verification;
   const evidence = value.evidenceProvenance.flatMap((source) => {
     if (
@@ -893,6 +984,63 @@ function signStatus(value: unknown): value is SignCheckStatus {
       "SOURCE_UNAVAILABLE",
     ].includes(value)
   );
+}
+
+function archiveConstruction(
+  value: Record<string, unknown>,
+  facts: DiscoveryStorefrontFacts | null,
+  source: DiscoveryArchiveProvenance,
+): "NEW_BUILDING" | "TENANT_IMPROVEMENT" | null {
+  const fargoSource = "us-nd-fargo-commercial-plan-reviews";
+  const fargoRule = "fargo-open-commercial-storefront-v2";
+  const plannedUse = text(value.plannedUse) ? value.plannedUse.trim() : "";
+  const fargo =
+    source.sourceKey === fargoSource ||
+    String(value.qualificationVersion).startsWith(
+      "fargo-open-commercial-storefront-",
+    );
+  const declaredNewBuilding =
+    source.recordId.endsWith("-NEWC") ||
+    facts?.permitType === "New Building" ||
+    facts?.workClass === "New Building" ||
+    /\bbuilding\b/i.test(plannedUse);
+  if (fargo && declaredNewBuilding) {
+    // A NEWC record cannot fall through to the keyword-based renovation path.
+    // This is the already reviewed source rule, not a global fitness allowlist.
+    const use =
+      /^New (fitness venue|retail store|restaurant|coffee shop) building$/i.exec(
+        plannedUse,
+      );
+    const description = facts?.description?.replace(/\s+/g, " ") ?? "";
+    if (
+      value.qualificationVersion !== fargoRule ||
+      value.regionKey !== "US:ND:CITY:FARGO" ||
+      source.sourceKey !== fargoSource ||
+      new URL(source.url).origin !== "https://permits.fargond.gov" ||
+      !/^\d{4}-\d{4}-NEWC$/.test(source.recordId) ||
+      facts?.permitNumber !== source.recordId ||
+      facts.permitType !== "New Building" ||
+      facts.workClass !== "New Building" ||
+      !use ||
+      /\b(?:residential|dwelling|apartment|warehouse|office|repair|shell)\b/i.test(
+        description,
+      ) ||
+      /\b(?:no|not|without)\b.{0,80}\b(?:fitness|gym|basketball|retail|restaurant|coffee|cafe)\b/i.test(
+        description,
+      )
+    )
+      return null;
+    const customerUse =
+      use[1]!.toLowerCase() === "fitness venue"
+        ? /\b(?:fitness|gym|basketball facility)\b/i
+        : use[1]!.toLowerCase() === "coffee shop"
+          ? /\b(?:coffee shop|cafe)\b/i
+          : use[1]!.toLowerCase() === "restaurant"
+            ? /\brestaurant\b/i
+            : /\bretail(?: store| space)?\b/i;
+    return customerUse.test(description) ? "NEW_BUILDING" : null;
+  }
+  return storefront(plannedUse) ? "TENANT_IMPROVEMENT" : null;
 }
 
 function storefront(value: unknown): value is string {

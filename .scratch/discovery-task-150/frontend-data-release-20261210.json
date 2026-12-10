@@ -1,0 +1,172 @@
+{
+  "recordedAt": "2026-12-10T01:10:09.580490+00:00",
+  "status": "DATA_LOAD_RELEASED; BROWSER_POST_CLASSIFICATION_PENDING",
+  "baseCommit": "f0d6353a230b0706f7e287bef0e2ee8a1fa3ee26",
+  "deploymentId": "dpl_ErGQeKdUf4CYXQkQKjguV7tn2A2U",
+  "projectId": "prj_0oc4QarfoABD7I9OS5XbBjtl0GtG",
+  "domain": "https://signflow.cn",
+  "sources": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "sha256": "faa9546333abd13644a6e8a6af22c47bb6f2442bce31b14f672a85fbf94d9692"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "sha256": "092574e3966108d00d890b103fb27fd53ff6f9573a05b1ead040d0e80ac405cf"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.ts",
+      "sha256": "0d84a8fb65ed6a6f2f4d71df3b86e28af2d868a8927405bcf86ba27ceb98b120"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+      "sha256": "821b1e88dc1ce220de061ec8c58a4727b2bc89fed939c13efe13a120eec0fb17"
+    }
+  ],
+  "isolatedChecks": {
+    "targeted": 243,
+    "webPassed": 2718,
+    "existingCloudSkipped": 4,
+    "typecheck": 0,
+    "lint": 0,
+    "format": 0,
+    "remoteBuild": 0,
+    "dbValidate": 0
+  },
+  "productionReadback": {
+    "canonicalOrigin": "https://signflow-gilt.vercel.app",
+    "readMethod": "GET API only; no JS/browser",
+    "checks": [
+      {
+        "region": "US",
+        "http": 200,
+        "total": 24,
+        "hasNewRecord": true,
+        "anonymousContacts": 0
+      },
+      {
+        "region": "US:ND:CITY:FARGO",
+        "http": 200,
+        "total": 1,
+        "hasNewRecord": true,
+        "anonymousContacts": 0
+      }
+    ]
+  },
+  "localBrowser": {
+    "origin": "http://localhost:3000",
+    "purpose": "actual anonymous archive→API→page",
+    "businessDataMocked": false,
+    "memberContactView": "NOT_VERIFIED",
+    "outcome": "PASS",
+    "checks": [
+      {
+        "width": 1440,
+        "height": 900,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "cards": 1,
+        "horizontalOverflow": false
+      }
+    ],
+    "aggregates": [
+      {
+        "region": "US",
+        "status": 200,
+        "total": 24,
+        "hasNewRecord": true,
+        "contactValues": 0
+      },
+      {
+        "region": "US:ND:CITY:FARGO",
+        "status": 200,
+        "total": 1,
+        "hasNewRecord": true,
+        "contactValues": 0
+      }
+    ],
+    "keyboardFocus": true,
+    "reducedMotion": true,
+    "errors": [],
+    "writes": []
+  },
+  "productionBrowser": {
+    "origin": "https://signflow.cn",
+    "purpose": "actual anonymous archive→API→page",
+    "businessDataMocked": false,
+    "memberContactView": "NOT_VERIFIED",
+    "outcome": "FAIL",
+    "reason": "AssertionError",
+    "checks": [
+      {
+        "width": 1440,
+        "height": 900,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "cards": 1,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "cards": 1,
+        "horizontalOverflow": false
+      }
+    ],
+    "errors": [],
+    "writes": [
+      "POST",
+      "POST",
+      "POST",
+      "POST",
+      "POST",
+      "POST",
+      "POST",
+      "POST",
+      "POST"
+    ]
+  },
+  "remaining": [
+    "Production browser five viewports displayed record32 with no overflow/errors, but harness failed on unclassified POSTs. Further browser load rejected by auto-review; permission requested.",
+    "Real authenticated contact API/UI not verified; Fargo two contacts are UNASSESSED and withheld.",
+    "Task150 all-city fixed original-document backfill remains incomplete."
+  ]
+}

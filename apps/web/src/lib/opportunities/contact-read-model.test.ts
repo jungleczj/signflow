@@ -38,13 +38,125 @@ function record(contacts?: readonly unknown[]) {
 }
 
 describe("readOpportunityContacts", () => {
+  it("preserves a single exact official primary record and its unscored contractor method", () => {
+    const primaryRecord = {
+      sourceKey: "us-nd-fargo-commercial-plan-reviews",
+      recordId: "fixture-primary-detail",
+      url: "https://permits.fargond.gov/PrmtView.aspx?ref=FIXTURE",
+      observedAt: "2026-12-01T00:00:00Z",
+      rawHash: `sha256:${"d".repeat(64)}`,
+      permissionStatus: "PUBLIC_READ",
+      permissionUrl: "https://permits.fargond.gov/",
+      fieldSelector: "table[0] td:Contact Phone Number",
+    };
+    const source = {
+      sourceKey: primaryRecord.sourceKey,
+      recordId: primaryRecord.recordId,
+      url: primaryRecord.url,
+      observedAt: primaryRecord.observedAt,
+      rawHash: primaryRecord.rawHash,
+      license: "APPROVED" as const,
+      licenseUrl: primaryRecord.permissionUrl,
+      sourcePermissionStatus: "PUBLIC_READ" as const,
+    };
+    const original = {
+      ...candidate({
+        provenance: source,
+        role: "CONTRACTOR",
+        email: null,
+        phone: "+1 212 555 0140",
+      }),
+      verification: {
+        state: "PRIMARY_APPLICATION_RECORD",
+        ruleVersion: "primary-application-record-v1",
+        score: null,
+        method: "PRIMARY_APPLICATION_RECORD",
+        sourceRole: "CONTRACTOR",
+        hasConflict: false,
+        primaryRecord,
+      },
+      contactKind: "PERSON",
+    };
+    const current = { ...record([original]), contactEvidence: [source] };
+    const [actual] = readOpportunityContacts([current]);
+    expect(actual?.verification).toMatchObject({
+      state: "PRIMARY_APPLICATION_RECORD",
+      score: null,
+      sourceRole: "CONTRACTOR",
+    });
+    expect(actual?.role).toBe("CONTRACTOR");
+    expect(actual?.provenance).toMatchObject({
+      licenseUrl: source.licenseUrl,
+      sourcePermissionStatus: "PUBLIC_READ",
+    });
+    expect(
+      readOpportunityContacts([{ ...current, contactEvidence: [] }]),
+    ).toEqual([]);
+    expect(
+      readOpportunityContacts([
+        {
+          ...current,
+          contacts: [
+            {
+              ...original,
+              verification: { ...original.verification, score: 100 },
+            },
+          ],
+        },
+      ]),
+    ).toEqual([]);
+    expect(
+      readOpportunityContacts([
+        { ...current, contacts: [{ ...original, role: "TENANT" }] },
+      ]),
+    ).toEqual([]);
+    expect(
+      readOpportunityContacts([
+        { ...current, contacts: [{ ...original, phone: "not-a-phone" }] },
+      ]),
+    ).toEqual([]);
+  });
+
   it("accepts precise archived TDLR provenance while preserving the original read permission", () => {
-    const source = { sourceKey: "archive.tdlr_tabs", recordId: "TABS2026999999", url: "https://www.tdlr.texas.gov/TABS/Projects/TABS2026999999", observedAt: "2026-12-01T00:00:00Z", rawHash: `sha256:${"d".repeat(64)}`, license: "APPROVED" as const, licenseUrl: "https://www.tdlr.texas.gov/TABS/Projects/TABS2026999999", sourcePermissionStatus: "PUBLIC_READ" as const };
-    const contact = candidate({ provenance: source, email: null, phone: "+1 512 555 0101" });
-    const actual = readOpportunityContacts([{ ...record([contact]), contactEvidence: [source] }]);
+    const source = {
+      sourceKey: "archive.tdlr_tabs",
+      recordId: "TABS2026999999",
+      url: "https://www.tdlr.texas.gov/TABS/Projects/TABS2026999999",
+      observedAt: "2026-12-01T00:00:00Z",
+      rawHash: `sha256:${"d".repeat(64)}`,
+      license: "APPROVED" as const,
+      licenseUrl: "https://www.tdlr.texas.gov/TABS/Projects/TABS2026999999",
+      sourcePermissionStatus: "PUBLIC_READ" as const,
+    };
+    const contact = candidate({
+      provenance: source,
+      email: null,
+      phone: "+1 512 555 0101",
+    });
+    const actual = readOpportunityContacts([
+      { ...record([contact]), contactEvidence: [source] },
+    ]);
     expect(actual).toHaveLength(1);
-    expect(actual[0].provenance).toMatchObject({ sourcePermissionStatus: "PUBLIC_READ", licenseUrl: source.url });
-    expect(readOpportunityContacts([{ ...record([{ ...contact, provenance: { ...source, url: "https://example.com/TABS2026999999" } }]), contactEvidence: [source] }])).toHaveLength(0);
+    expect(actual[0].provenance).toMatchObject({
+      sourcePermissionStatus: "PUBLIC_READ",
+      licenseUrl: source.url,
+    });
+    expect(
+      readOpportunityContacts([
+        {
+          ...record([
+            {
+              ...contact,
+              provenance: {
+                ...source,
+                url: "https://example.com/TABS2026999999",
+              },
+            },
+          ]),
+          contactEvidence: [source],
+        },
+      ]),
+    ).toHaveLength(0);
   });
   it("preserves suppression when the same destination reappears under another source and ID", () => {
     const old = candidate({

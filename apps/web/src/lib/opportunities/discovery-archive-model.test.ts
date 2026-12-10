@@ -147,6 +147,439 @@ function catalogContact() {
 }
 
 describe("projectDiscoveryArchive", () => {
+  describe("direct official application contact records", () => {
+    function primaryContact(patch: Record<string, unknown> = {}) {
+      const proof = {
+        ...provenance({
+          sourceKey: "us-nd-fargo-commercial-plan-reviews",
+          recordId: "fixture-primary-permit-detail",
+          url: "https://permits.fargond.gov/PrmtView.aspx?ref=FIXTURE",
+          permissionUrl: "https://permits.fargond.gov/",
+        }),
+        fieldSelector: "table[0] td:Contact Phone Number",
+      };
+      return {
+        ...contact(),
+        role: "CONTRACTOR",
+        suppressionStatus: "CLEAR",
+        verification: {
+          state: "PRIMARY_APPLICATION_RECORD",
+          ruleVersion: "primary-application-record-v1",
+          score: null,
+          method: "PRIMARY_APPLICATION_RECORD",
+          sourceRole: "CONTRACTOR",
+          hasConflict: false,
+          primaryRecord: proof,
+        },
+        evidenceProvenance: [proof],
+        ...patch,
+      };
+    }
+
+    it.each(["PHONE", "EMAIL"])(
+      "carries one exact original %s proof into Contacts without a multisource score",
+      (channel) => {
+        const original = primaryContact({
+          channel,
+          contactValue:
+            channel === "PHONE" ? "+1 212 555 0140" : "gc@fixture.example",
+        });
+        const [record] = projectDiscoveryArchive(
+          envelope([item({ contacts: [original] })]),
+          scope,
+        );
+        expect(record?.contacts).toHaveLength(1);
+        const [actual] = readOpportunityContacts(record ? [record] : []);
+        expect(actual).toMatchObject({
+          role: "CONTRACTOR",
+          purchasingAuthority: "UNCONFIRMED",
+          status: "SOURCE_PROVIDED",
+          verification: {
+            state: "PRIMARY_APPLICATION_RECORD",
+            method: "PRIMARY_APPLICATION_RECORD",
+            score: null,
+            sourceRole: "CONTRACTOR",
+          },
+          provenance: { sourceKey: "us-nd-fargo-commercial-plan-reviews" },
+        });
+        expect(actual?.verification).not.toHaveProperty(
+          "independentContactChannels",
+        );
+      },
+    );
+
+    it("keeps an original contractor contact readable when business identity is unknown", () => {
+      const [record] = projectDiscoveryArchive(
+        envelope([
+          item({
+            businessName: null,
+            identityStatus: "UNKNOWN",
+            contacts: [primaryContact()],
+          }),
+        ]),
+        scope,
+      );
+      expect(record?.businessName).toBe("Restaurant finish-out");
+      expect(record?.discovery.identityStatus).toBe("UNKNOWN");
+      expect(record?.contacts).toHaveLength(1);
+      const [actual] = readOpportunityContacts(record ? [record] : []);
+      expect(actual).toMatchObject({
+        businessName: "Restaurant finish-out",
+        merchantName: "Business not identified",
+        role: "CONTRACTOR",
+        purchasingAuthority: "UNCONFIRMED",
+        verification: {
+          state: "PRIMARY_APPLICATION_RECORD",
+          sourceRole: "CONTRACTOR",
+          score: null,
+        },
+      });
+    });
+
+    it.each([
+      "MERCHANT_ORIGIN",
+      "WRONG_SOURCE_KEY",
+      "WRONG_PATH",
+      "PROOF_HASH",
+      "PROOF_RECORD",
+      "PROOF_PERMISSION",
+      "PROOF_FIELD",
+      "NO_EVIDENCE",
+      "ROLE_PROMOTION",
+      "FAKE_SCORE",
+      "CONFLICT",
+      "FAKE_FAMILIES",
+      "PROOF_TIME",
+      "PROOF_PERMISSION_URL",
+    ])("rejects an invalid primary proof: %s", (reason) => {
+      const original = primaryContact();
+      const verification: Record<string, unknown> = {
+        ...original.verification,
+      };
+      const proof = { ...original.verification.primaryRecord };
+      if (reason === "MERCHANT_ORIGIN")
+        proof.url = "https://merchant.example.com/PrmtView.aspx?ref=FIXTURE";
+      if (reason === "WRONG_SOURCE_KEY")
+        proof.sourceKey = "contact:merchant-website";
+      if (reason === "WRONG_PATH")
+        proof.url = "https://permits.fargond.gov/help";
+      if (reason === "PROOF_HASH") proof.rawHash = `sha256:${"e".repeat(64)}`;
+      if (reason === "PROOF_RECORD") proof.recordId = "another-primary-record";
+      if (reason === "PROOF_PERMISSION") proof.permissionStatus = "NOT_ALLOWED";
+      if (reason === "PROOF_FIELD") proof.fieldSelector = "";
+      if (reason === "ROLE_PROMOTION") verification.sourceRole = "TENANT";
+      if (reason === "FAKE_SCORE") verification.score = 100;
+      if (reason === "CONFLICT") verification.hasConflict = true;
+      if (reason === "FAKE_FAMILIES")
+        verification.independentContactChannels = 2;
+      if (reason === "PROOF_TIME") proof.observedAt = "2026-12-04T09:00:00Z";
+      if (reason === "PROOF_PERMISSION_URL")
+        proof.permissionUrl = "https://permits.fargond.gov/another-policy";
+      const [record] = projectDiscoveryArchive(
+        envelope([
+          item({
+            contacts: [
+              {
+                ...original,
+                verification: { ...verification, primaryRecord: proof },
+                ...(reason === "NO_EVIDENCE" ? { evidenceProvenance: [] } : {}),
+              },
+            ],
+          }),
+        ]),
+        scope,
+      );
+      expect(record?.contacts).toEqual([]);
+    });
+
+    it.each([
+      [
+        "contact:tdlr-tenant",
+        "TABS2026999999",
+        "https://www.tdlr.texas.gov/TABS/Projects/TABS2026999999",
+      ],
+      [
+        "us-la-new-orleans-submitted-building",
+        "fixture-case",
+        "https://onestopapp.nola.gov/PrmtView.aspx?ref=FIXTURE",
+      ],
+      [
+        "us-ny-nyc-dob-now-job-application-filings",
+        "fixture-case",
+        "https://data.cityofnewyork.us/resource/w9ak-ipjd.json",
+      ],
+      [
+        "us-il-chicago-issued-permits",
+        "fixture-case",
+        "https://data.cityofchicago.org/resource/ydr8-5enu.json",
+      ],
+      [
+        "WA-SEATTLE-BUILDING-PERMITS",
+        "fixture-case",
+        "https://data.seattle.gov/resource/76t5-zqzr.json",
+      ],
+    ])(
+      "accepts only the explicit original source contract: %s",
+      (sourceKey, recordId, url) => {
+        const original = primaryContact();
+        const primaryRecord = {
+          ...original.verification.primaryRecord,
+          sourceKey,
+          recordId,
+          url,
+          permissionUrl: new URL(url).origin + "/",
+        };
+        const [record] = projectDiscoveryArchive(
+          envelope([
+            item({
+              contacts: [
+                {
+                  ...original,
+                  role: "PROPERTY_OWNER",
+                  verification: {
+                    ...original.verification,
+                    sourceRole: "PROPERTY_OWNER",
+                    primaryRecord,
+                  },
+                  evidenceProvenance: [primaryRecord],
+                },
+              ],
+            }),
+          ]),
+          scope,
+        );
+        const [actual] = readOpportunityContacts(record ? [record] : []);
+        expect(actual?.role).toBe("PROPERTY_OWNER");
+        expect(actual?.verification?.score).toBeNull();
+      },
+    );
+
+    it("retains a primary suppression and keeps unknown permission rejected", () => {
+      const [suppressed] = projectDiscoveryArchive(
+        envelope([
+          item({
+            contacts: [primaryContact({ suppressionStatus: "SUPPRESSED" })],
+          }),
+        ]),
+        scope,
+      );
+      expect(
+        readOpportunityContacts(suppressed ? [suppressed] : [])[0]?.status,
+      ).toBe("SUPPRESSED");
+      const [denied] = projectDiscoveryArchive(
+        envelope([
+          item({
+            contacts: [primaryContact({ permissionStatus: "REVIEW_REQUIRED" })],
+          }),
+        ]),
+        scope,
+      );
+      expect(denied?.contacts).toEqual([]);
+    });
+
+    it("does not create contact rows for an anonymous public archive or a name-only original", () => {
+      const original = primaryContact();
+      const anonymous = projectDiscoveryArchive(
+        {
+          ...envelope([
+            item({ organizationId: "public", contacts: [original] }),
+          ]),
+        },
+        { ...scope, organizationId: "public" },
+      );
+      expect(anonymous[0]?.contacts).toEqual([]);
+      const [nameOnly] = projectDiscoveryArchive(
+        envelope([
+          item({ contacts: [primaryContact({ contactValue: null })] }),
+        ]),
+        scope,
+      );
+      expect(nameOnly?.contacts).toEqual([]);
+    });
+  });
+
+  describe("reviewed Fargo new customer-facing buildings", () => {
+    const fargoScope = {
+      organizationId: "7",
+      regionKey: "US:ND:CITY:FARGO",
+      asOf: "2026-12-09T08:00:00.000Z",
+    };
+    function newBuilding(patch: Record<string, unknown> = {}) {
+      return {
+        ...item(),
+        regionKey: fargoScope.regionKey,
+        address: "100 Fictional Fitness Ave",
+        unit: null,
+        businessName: null,
+        identityStatus: "UNKNOWN",
+        plannedUse: "New fitness venue building",
+        appliedOn: "2026-12-07",
+        qualificationVersion: "fargo-open-commercial-storefront-v2",
+        signCheckStatus: "NOT_CHECKED",
+        signCheckedAt: null,
+        signCheckEvidence: {},
+        contacts: [],
+        renovationEvidence: provenance({
+          sourceKey: "us-nd-fargo-commercial-plan-reviews",
+          recordId: "2612-9999-NEWC",
+          url: "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
+          permissionUrl: "https://permits.fargond.gov/",
+          observedAt: "2026-12-08T08:00:00.000Z",
+          permitNumber: "2612-9999-NEWC",
+          recordStatus: "Pending",
+        }),
+        facts: {
+          permitNumber: "2612-9999-NEWC",
+          permitType: "New Building",
+          workClass: "New Building",
+          description:
+            "New building for a customer-facing fitness venue; signage scope requires verification.",
+          industryLabel: "Fitness venue",
+          city: "Fargo",
+          stateCode: "ND",
+          sourceAgency: "City of Fargo",
+        },
+        ...patch,
+      };
+    }
+    function project(patch: Record<string, unknown> = {}) {
+      return projectDiscoveryArchive(
+        {
+          ...envelope([newBuilding(patch)]),
+          regionKey: fargoScope.regionKey,
+          checkedAt: fargoScope.asOf,
+        },
+        fargoScope,
+      );
+    }
+
+    it("preserves a sourced fitness NEWC without inventing renovation intent or contacts", () => {
+      const [record] = project();
+      expect(record).toMatchObject({
+        signal: "New building",
+        signalDate: "2026-12-07",
+        score: null,
+        bucket: "UNSCORED",
+        scorePolicyVersion: null,
+        scoreBreakdown: null,
+        contacts: [],
+        discovery: {
+          plannedUse: "New fitness venue building",
+          identityStatus: "UNKNOWN",
+          supplierSelection: "UNKNOWN",
+          qualificationVersion: "fargo-open-commercial-storefront-v2",
+          facts: {
+            permitNumber: "2612-9999-NEWC",
+            permitType: "New Building",
+            workClass: "New Building",
+          },
+          signCheck: { status: "NOT_CHECKED" },
+        },
+      });
+      expect(record?.evidence[0]).toMatchObject({
+        recordId: "2612-9999-NEWC",
+        rawHash: provenance().rawHash,
+        sourcePermissionStatus: "PUBLIC_READ",
+      });
+    });
+
+    it("uses actual building class for an already qualified retail NEWC too", () => {
+      const [record] = project({
+        plannedUse: "New retail store building",
+        facts: {
+          ...newBuilding().facts,
+          description: "New building for a customer-facing retail store.",
+          industryLabel: "Retail store",
+        },
+      });
+      expect(record?.signal).toBe("New building");
+      expect(record?.score).toBeNull();
+    });
+
+    it.each([
+      "New residential building with a fitness room.",
+      "Repair-only work for the fitness venue.",
+      "Commercial shell only; no fitness tenant established.",
+      "New office building with fitness equipment.",
+      "New warehouse building for fitness equipment storage.",
+      "New building, not a fitness venue.",
+      "New building with no gym or fitness venue.",
+    ])("rejects an incompatible or negated scope: %s", (description) => {
+      expect(
+        project({ facts: { ...newBuilding().facts, description } }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      { workClass: "Remodel / Repair" },
+      { permitType: "Remodel / Repair" },
+      { permitNumber: "2612-9998-NEWC" },
+      { workClass: null },
+      { description: null },
+    ])("requires compatible source-backed building facts: %j", (patch) => {
+      expect(project({ facts: { ...newBuilding().facts, ...patch } })).toEqual(
+        [],
+      );
+    });
+
+    it.each([
+      { qualificationVersion: "fargo-open-commercial-storefront-v1" },
+      { plannedUse: "New fitness venue building storefront" },
+      { appliedOn: "2026-10-01" },
+      { appliedOn: "2026-12-10" },
+      { appliedOn: "2026-02-30" },
+    ])("does not bypass qualification, use or date gates: %j", (patch) => {
+      expect(project(patch)).toEqual([]);
+    });
+
+    it.each([
+      { sourceKey: "unreviewed-government-source" },
+      { recordId: "2612-9999-REN" },
+      { permissionStatus: "NOT_ALLOWED" },
+      { rawHash: "sha256:invalid" },
+      { url: "https://unrelated.example.com/application" },
+    ])("requires exact permitted primary provenance: %j", (patch) => {
+      expect(
+        project({
+          renovationEvidence: {
+            ...newBuilding().renovationEvidence,
+            ...patch,
+          },
+        }),
+      ).toEqual([]);
+    });
+
+    it("keeps the contact publication gate for a qualified new building", () => {
+      const [record] = project({
+        contacts: [contact({ identityStatus: "CANDIDATE" })],
+      });
+      expect(record).toBeDefined();
+      expect(record?.contacts).toEqual([]);
+      expect(readOpportunityContacts(record ? [record] : [])).toEqual([]);
+    });
+
+    it("keeps actual Fargo renovation scoring and labels unchanged", () => {
+      const [record] = project({
+        plannedUse: "New restaurant tenant interior renovation",
+        renovationEvidence: {
+          ...newBuilding().renovationEvidence,
+          recordId: "2612-9998-REN",
+        },
+        facts: {
+          ...newBuilding().facts,
+          permitNumber: "2612-9998-REN",
+          permitType: "Remodel / Repair",
+          workClass: "Commercial interior renovation",
+          description: "Interior renovation for a new restaurant tenant.",
+          industryLabel: "Restaurant",
+        },
+      });
+      expect(record?.signal).toBe("Tenant improvement");
+      expect(record?.scorePolicyVersion).toBe("phase1-v3");
+      expect(record?.scoreBreakdown?.intent).toBe(40);
+    });
+  });
+
   function overtureContact() {
     const value = catalogContact();
     value.evidenceProvenance = value.evidenceProvenance.map((source, index) =>

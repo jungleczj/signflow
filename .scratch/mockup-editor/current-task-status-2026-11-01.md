@@ -2178,3 +2178,15 @@
 - 2026-11-30 地址联想修复：根因不是登录或限流，而是 Next dev 全局 HTTPS agent 走了不可用的本地代理（127.0.0.1:7897），服务端 `fetch` 抛 TLS disconnect。`server-project-address-dependencies.ts` 改用 `node:https` + `agent:false` 直连 Places API；同时保留轻量 sessionToken/IP 限流并允许公开访客使用。浏览器用 `sandy` 复验返回 200 与真实建议。全量 vitest 1957/1957、tsc/ESLint/diff check 全绿。
 - 2026-11-30 夜间地图标签：负责人指出夜间模式下地图白底 `Satellite map` 标签文字为灰色看不清。定位到 `.project-reference-shell .overview-map-tabs > button` 用 `--text-dark-alt`（暗色主题为浅色）覆盖白底；`globals.css` 新增 `[data-theme="dark"]` 精确覆盖，把地图白底标签/说明与 fullscreen 控件文字固定为 `#000`，同时覆盖 `.map-coordinate-note` 与 `.demo-map-label`。
 - 未编号事项（2026-11-30，不新建任务号）：负责人指定犹他州 Sandy 作为市级三档完工验证，并继续规模化收集。核验结论：截图中的 `$75–150` 属于俄勒冈州 Sandy，不适用于犹他州，未导入；犹他州可核验的三档是 I-15 pylon 条件场景的 200 sq ft、permit required、25 ft（Sandy 官方 sign 页 + Sandy City Code ch.21-26 Municode codification）。新增 `sandy.ts`、注册表两变体（`GENERAL` / `FREEWAY_PYLON`）、`index.ts` 按显式 `UT + Sandy` 接入，导入脚本映射两变体；Municode 直连 403，故来源仍按条件型参考，不冒充 PUBLISHED 法定值。真实核验报告与 19,469 辖区导入候选已生成至 `.scratch/local-sign-codes-research/municipal-source-verification-2026-11-30.{json,md}` 与 `municipal-registry-import-2026-11-30.{sql,json}`、`municipal-extracted-candidates-2026-11-30.json`（5 个候选，含两个 Sandy 变体）。Web 包 vitest 1959 passed / 4 skipped；node:test 4/4；tsc/ESLint/diff check 全绿。未做云端写入，#15 保持 IN_PROGRESS：19,469 城市的规模化官方来源收集远未完工。
+
+
+## 2026-12-10 #150 原件联系人优先与全地区可重复执行（追加）
+
+- Owner：Codex；状态 IN_PROGRESS，阶段 IN_REVIEW。按负责人最新完整AGENTS，此处作为后续编号状态唯一台账；`.scratch/us-source-registry-20261205/contract.md`保留此前历史及实现合同/证据，不再另行维护平行任务状态。
+- 验收范围保持：原两Austin端到端；51州级辖区＋50已登记代表城市/县的固定来源可重复运行；原始申请→详情→Contacts→公开附件，有原件联系直接入库且不计算置信度，缺失才外部多源比较；缺失、未执行、受限分开，不绕过技术控制。
+- 上轮为PROGRESS：schema162/20261209105432经精确remote dry-run唯一待推送后已前滚，新增原件验证method与私有证明读取分支。Fargo新申请入库lead32/GC电话邮箱2条，直接proof2且score null，29leads/9candidate/108raw/197source版本；本地真实匿名API及五视口返回1新建记录、0匿名contacts、0错误/溢出/写。Web2718通过/4既有skip，Python226通过。Cannon14raw及2source/2route/8真实attempt已云写并回读；当前经营者仍未知。
+- 发布前关键缺口：原件联系人实际成员API/浏览器尚未验；当前生产前端是否包含四文件读取更新需按实际部署核对。NYC仅5个原角色姓名且无电话邮箱；Seattle官方字段空但详情未展开；Chicago robots传输失败未查询；LA源无专用联系人，17经营主体匹配只是fallback。全国6个配置recipe不等于全链路完成。
+- 本轮预检：Root独占云写/发布/最终集成与此台账；拟并行包A准备只含当前已审代码的隔离发布副本，不部署；包B独立审原件SQL与DTO安全边界不改共享源码；包C继续Seattle官方详情固定路径只读及独立parser。各自文件目录隔离，云/部署串行；不改其它未提交UI/设置/Artwork。主目标继续，不启动151。
+
+- **2026-12-10 #150 / IN_PROGRESS / OBSERVED**：前端新记录未显示定位为生产旧mapper；并修复未知店名时原件联系人与父展示名不一致的二次过滤。只以生产f0d6353＋4文件生成隔离源（不含后续billing或未提交UI）。243定向、2718 Web通过/4既有cloud skip；types/lint/格式/db:validate exit0；Vercel构建与promote exit0。新生产`dpl_ErGQeKdUf4CYXQkQKjguV7tn2A2U`已绑定signflow.cn，真实正式API全国24/Fargo1，含lead32，匿名contact0。
+- 本轮浏览器门：本地规定五视口PASS；正式域名五视口均显示新记录，零溢出/console error，但harness因9个未分类POST失败。自动审批拒绝再次访问，未绕过，已请求只打开一次记录方法/路径的批准；只读API/部署核验继续完成。不把POST归类为监测或业务写入，待证据。Fargo两原件仍因UNASSESSED隐藏，真实成员联系人UI未验。证据`frontend-data-release-20261210.json`及`primary-production-api-after-20261210.json`，Owner Codex；剩余原两Austin/全部登记城市原件回补与重复运行继续，#150不标DONE。
