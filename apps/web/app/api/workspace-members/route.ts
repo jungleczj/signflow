@@ -21,6 +21,55 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
   };
   return {
     verifiedActorUserId: actorUserId,
+    // Seat pre-check for the "Invite" click. Everything is server-derived:
+    // the org comes from the session's active membership, the quota from the
+    // verified plan, and the used count from the read-only usage RPC. The
+    // authoritative DB RPC is still enforced inside inviteMember() below.
+    async checkSeatCapacity() {
+      const { data: membership, error: memberError } = await supabase
+        .from("active_memberships")
+        .select("organization_id")
+        .eq("user_id", (await actorUserId()) ?? "")
+        .eq("status", "active")
+        .order("organization_id")
+        .limit(1)
+        .maybeSingle();
+      if (memberError || !membership) throw new Error("SEAT_CHECK_NO_WORKSPACE");
+
+      const org = Number(membership.organization_id);
+      if (!Number.isSafeInteger(org) || org < 1) throw new Error("SEAT_CHECK_INVALID_WORKSPACE");
+
+      const { loadEntitlementSnapshot } = await import(
+        "../../../src/lib/billing/entitlements"
+      );
+      const { createEntitlementDeps } = await import(
+        "../../../src/lib/billing/entitlements-server"
+      );
+      const { UNLIMITED } = await import(
+        "../../../src/lib/billing/plan-entitlements"
+      );
+      const snapshot = await loadEntitlementSnapshot(
+        createEntitlementDeps(),
+        org,
+      );
+      // Unsubscribed workspaces keep legacy no-lockout behaviour.
+      if (!snapshot.subscribed || !snapshot.quotas)
+        return { allowed: true, used: 0, quota: UNLIMITED };
+
+      const quota = snapshot.quotas.seats;
+      if (quota === UNLIMITED)
+        return { allowed: true, used: 0, quota: UNLIMITED };
+
+      const { data: usageRows, error: usageError } = await supabase.rpc(
+        "workspace_usage",
+      );
+      if (usageError) throw new Error("SEAT_CHECK_USAGE_FAILED");
+      const row = Array.isArray(usageRows) ? usageRows[0] : null;
+      const used = row && typeof row === "object"
+        ? Number((row as Record<string, unknown>).seats) || 0
+        : 0;
+      return { allowed: used < quota, used, quota };
+    },
     async changeRole(targetUserId, role) {
       const { data, error } = await supabase.rpc("update_workspace_member_role", {
         p_target_user_id: targetUserId,

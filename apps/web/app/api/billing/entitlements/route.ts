@@ -3,7 +3,10 @@ import { loadEntitlementSnapshot } from "../../../../src/lib/billing/entitlement
 import { createEntitlementDeps } from "../../../../src/lib/billing/entitlements-server";
 import { readBalance } from "../../../../src/lib/billing/usage-ledger";
 import { createUsageLedgerDeps } from "../../../../src/lib/billing/usage-ledger-server";
-import { METRIC_KEYS } from "../../../../src/lib/billing/plan-entitlements";
+import {
+  METRIC_KEYS,
+  toStoredQuota,
+} from "../../../../src/lib/billing/plan-entitlements";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -59,11 +62,24 @@ export async function GET() {
       }
     : { seats: 0, shop_locations: 0 };
 
+  // Normalize the internal UNLIMITED sentinel (-1) to the stored/display
+  // sentinel (2147483647) so every consumer sees one representation. Scale's
+  // unlimited seats previously shipped as -1 while the UI compared against
+  // 2147483647, which wrongly disabled Invite on unlimited plans.
+  const publicQuotas = snapshot.quotas
+    ? Object.fromEntries(
+        Object.entries(snapshot.quotas).map(([key, value]) => [
+          key,
+          toStoredQuota(value),
+        ]),
+      )
+    : null;
+
   return Response.json(
     {
       plan: snapshot.planKey,
       subscribed: snapshot.subscribed,
-      quotas: snapshot.quotas,
+      quotas: publicQuotas,
       features: [...snapshot.features],
       balances,
       usage,

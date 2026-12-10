@@ -90,6 +90,49 @@ describe("workspace member handlers", () => {
     expect(await res.json()).toEqual({ email: "a@b.com", emailDelivery: "failed" });
   });
 
+  it("blocks a full plan at Invite time before any email/account side effect", async () => {
+    const d = deps({
+      checkSeatCapacity: vi.fn(async () => ({ allowed: false, used: 4, quota: 3 })),
+    });
+    const res = await handleInviteMember(
+      jsonRequest({ email: "a@b.com", role: "viewer" }),
+      d,
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      code: "SEAT_LIMIT_REACHED",
+      used: 4,
+      quota: 3,
+    });
+    expect(d.inviteMember).not.toHaveBeenCalled();
+  });
+
+  it("fails open to the RPC when the seat pre-check throws", async () => {
+    const d = deps({
+      checkSeatCapacity: vi.fn(async () => {
+        throw new Error("BILLING_DOWN");
+      }),
+    });
+    const res = await handleInviteMember(
+      jsonRequest({ email: "a@b.com", role: "viewer" }),
+      d,
+    );
+    expect(res.status).toBe(200);
+    expect(d.inviteMember).toHaveBeenCalled();
+  });
+
+  it("allows the invite when seats are available", async () => {
+    const d = deps({
+      checkSeatCapacity: vi.fn(async () => ({ allowed: true, used: 2, quota: 3 })),
+    });
+    const res = await handleInviteMember(
+      jsonRequest({ email: "a@b.com", role: "viewer" }),
+      d,
+    );
+    expect(res.status).toBe(200);
+    expect(d.inviteMember).toHaveBeenCalled();
+  });
+
   it("removes a member", async () => {
     const d = deps();
     const res = await handleRemoveMember(

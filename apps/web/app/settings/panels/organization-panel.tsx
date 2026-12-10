@@ -321,9 +321,18 @@ export function OrganizationPanel({
               <div className={styles.sectionTitle} style={{ marginBottom: 2 }}>{t("inviteTeamMembers")}</div>
               <div className={styles.toggleHint}>{t("inviteHint")}</div>
             </div>
-            <button type="button" className={styles.addItemButton} disabled={!member || seatsFull}
-              title={seatsFull ? t("seatsFull") : undefined}
-              onClick={() => setInviteOpen((v) => !v)}>{t("invite")}</button>
+            <button type="button" className={styles.addItemButton} disabled={!member}
+              onClick={() => {
+                // Intercept at the click: a full plan must give immediate,
+                // explicit feedback instead of silently doing nothing.
+                if (seatsFull) {
+                  setMemberError(t("seatsFull"));
+                  setInviteOpen(false);
+                  return;
+                }
+                setMemberError(null);
+                setInviteOpen((v) => !v);
+              }}>{t("invite")}</button>
           </div>
         ) : (
           <div className={styles.toggleHint} style={{ marginTop: 12 }}>

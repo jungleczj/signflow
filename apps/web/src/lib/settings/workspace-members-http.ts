@@ -1,8 +1,21 @@
+export type SeatCapacity = Readonly<{
+  allowed: boolean;
+  used: number;
+  quota: number;
+}>;
+
 export type WorkspaceMembersDependencies = Readonly<{
   verifiedActorUserId(): Promise<string | null>;
   changeRole(targetUserId: string, role: string): Promise<unknown>;
   removeMember(targetUserId: string): Promise<unknown>;
   inviteMember(input: { email: string; role: string }): Promise<unknown>;
+  /**
+   * Optional server-side seat pre-check. When supplied, it runs BEFORE any
+   * email/account side effect so an "Invite" click on a full plan fails fast
+   * with a clear SEAT_LIMIT_REACHED response. The DB RPC remains the final
+   * authoritative gate. Absent on a failure => fail open to the RPC.
+   */
+  checkSeatCapacity?: () => Promise<SeatCapacity>;
 }>;
 
 function json(body: unknown, status: number): Response {
@@ -108,6 +121,25 @@ export async function handleInviteMember(
     return json({ code: "MEMBER_REQUEST_INVALID" }, 400);
   }
   if (role === "owner") return json({ code: "MEMBER_REQUEST_INVALID" }, 400);
+
+  // Fail fast on a full plan BEFORE creating an auth account or sending mail.
+  // The RPC is still the authoritative gate; this only improves the UX of the
+  // "Invite" click and avoids orphaned accounts / stray emails.
+  if (dependencies.checkSeatCapacity) {
+    try {
+      const seat = await dependencies.checkSeatCapacity();
+      if (!seat.allowed) {
+        return json(
+          { code: "SEAT_LIMIT_REACHED", used: seat.used, quota: seat.quota },
+          409,
+        );
+      }
+    } catch {
+      // Pre-check is best-effort: a billing outage must not block inviting.
+      // Fall through to the RPC, which enforces the same rule authoritatively.
+    }
+  }
+
   try {
     const result = await dependencies.inviteMember({ email, role });
     return json(result, 200);
