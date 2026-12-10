@@ -267,6 +267,22 @@ function isUnpublishedDownstreamMilestone(milestone: string): boolean {
   return milestone === "concept_selected" || milestone === "pricing_frozen";
 }
 
+/**
+ * Absolute creation date for the list row and card. Created time does not
+ * change, so an absolute UTC date is clearer than another relative "ago"
+ * label that could be confused with the existing update recency.
+ */
+export function formatProjectCreatedAt(createdAt: string | undefined): string {
+  const created = createdAt ? Date.parse(createdAt) : NaN;
+  if (!Number.isFinite(created)) return "Creation date unavailable";
+  return `Created ${new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(created))}`;
+}
+
 export function formatProjectRecency(
   updatedAt: string,
   now = new Date(),

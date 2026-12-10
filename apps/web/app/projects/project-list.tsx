@@ -12,6 +12,7 @@ import { projectDisplayName } from "./project-ui-model";
 import { subscribeProjectArtifactChanges } from "../../src/lib/projects/project-artifacts-events";
 import {
   filterAndSortProjects,
+  formatProjectCreatedAt,
   formatProjectRecency,
   normalizeProjectListControls,
   projectFilterStatus,
@@ -385,6 +386,7 @@ function ProjectCard({
     project.hasCurrentMockup,
   );
   const recency = formatProjectRecency(project.updatedAt);
+  const createdAt = formatProjectCreatedAt(project.createdAt);
   return (
     <article className="replicated-project-card" role="listitem">
       <div className="project-card-topline">
@@ -440,9 +442,12 @@ function ProjectCard({
         </div>
       ) : null}
       <div className="project-card-footer">
-        <span className={`project-recency is-${recency.tone}`}>
-          <span aria-hidden="true">◷</span> Updated {recency.label}
-        </span>
+        <div className="project-card-times">
+          <span className="project-created-at">{createdAt}</span>
+          <span className={`project-recency is-${recency.tone}`}>
+            <span aria-hidden="true">◷</span> Updated {recency.label}
+          </span>
+        </div>
         <Link className="project-open-button" href={`/projects/${project.id}`}>
           View Project <span aria-hidden="true">→</span>
         </Link>
@@ -469,6 +474,7 @@ function ProjectListRow({
     project.hasCurrentMockup,
   );
   const recency = formatProjectRecency(project.updatedAt);
+  const createdAt = formatProjectCreatedAt(project.createdAt);
   return (
     <article className="replicated-project-row" role="listitem">
       <div className="project-row-content">
@@ -487,6 +493,7 @@ function ProjectListRow({
         </div>
         <div className="project-row-details">
           <span>{project.address || "Location not added"}</span>
+          <span className="project-created-at">{createdAt}</span>
           <span className={`project-recency is-${recency.tone}`}>
             <span aria-hidden="true">◷</span> {recency.label}
           </span>

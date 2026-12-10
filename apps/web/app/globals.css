@@ -1894,6 +1894,18 @@ select:focus-visible {
   padding-top: 18px;
   border-top: 1px solid var(--border-subtle);
 }
+.project-card-times {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.project-created-at {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
 .project-recency {
   display: inline-flex;
   align-items: center;

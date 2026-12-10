@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   filterAndSortProjects,
+  formatProjectCreatedAt,
   formatProjectRecency,
   projectFilterStatus,
   projectStatusPresentation,
@@ -312,6 +313,20 @@ describe("Project list controls", () => {
         );
       }
     }
+  });
+
+  it("formats an absolute UTC creation date for the card and list surfaces", () => {
+    expect(formatProjectCreatedAt("2026-09-17T10:00:00.000Z")).toBe(
+      "Created Sep 17, 2026",
+    );
+    expect(formatProjectCreatedAt("2026-12-10T23:30:00.000Z")).toBe(
+      "Created Dec 10, 2026",
+    );
+    expect(formatProjectCreatedAt(undefined)).toBe("Creation date unavailable");
+    expect(formatProjectCreatedAt("")).toBe("Creation date unavailable");
+    expect(formatProjectCreatedAt("not-a-date")).toBe(
+      "Creation date unavailable",
+    );
   });
 
   it("formats deterministic project recency for the card and list surfaces", () => {

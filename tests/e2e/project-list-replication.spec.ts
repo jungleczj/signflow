@@ -92,6 +92,9 @@ test("Projects grid and list reproduce the supplied interactive surfaces", async
 
   await page.goto(`${baseUrl}/projects?view=grid`);
   await expect(page.locator(".replicated-project-card")).toHaveCount(7);
+  await expect(
+    page.locator(".replicated-project-card .project-created-at").first(),
+  ).toHaveText("Created Sep 1, 2026");
   await page
     .getByRole("button", { name: "Actions for Riverside monument" })
     .click();
@@ -107,6 +110,9 @@ test("Projects grid and list reproduce the supplied interactive surfaces", async
   await page.getByRole("button", { name: "List view" }).click();
   await expect(page).not.toHaveURL(/view=grid/);
   await expect(page.locator(".replicated-project-row")).toHaveCount(7);
+  await expect(
+    page.locator(".replicated-project-row .project-created-at").first(),
+  ).toHaveText("Created Sep 1, 2026");
   await expect(
     page.getByRole("menuitem", { name: "Open Project" }),
   ).toHaveCount(0);
@@ -130,7 +136,7 @@ test("Projects grid and list reproduce the supplied interactive surfaces", async
     "Survey in Progress",
     "Survey Complete",
     "In Design",
-    "Completed",
+    "Proposal Ready",
     "Deal Won",
     "Deal Lost",
   ]);
@@ -265,6 +271,7 @@ function project(
     postal_code,
     sign_count: 2,
     map_count: 1,
+    created_at: "2026-09-01T10:00:00.000Z",
     updated_at,
   };
 }
