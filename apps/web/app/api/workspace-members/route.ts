@@ -40,8 +40,7 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
       // A person can already have an account (e.g. they signed up or were
       // invited before) without being in this workspace. Reuse that account
       // instead of sending a second invite, which Supabase rejects with
-      // `email_exists` (422) and previously aborted the whole flow before the
-      // membership was ever attached.
+      // `email_exists` (422).
       const findUserId = async (): Promise<string | null> => {
         const { data, error } = await admin.auth.admin.listUsers({
           page: 1,
@@ -55,28 +54,54 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
       };
 
       let userId: string | null = await findUserId();
+      let emailDelivery: "not_required" | "sent" | "failed" = "not_required";
+
       if (!userId) {
+        // Preferred path: Supabase creates the account and sends the
+        // activation link in one call. Try it first so the email goes out
+        // whenever the mail transport is healthy.
         const { data: invited, error: inviteError } =
           await admin.auth.admin.inviteUserByEmail(email, {
             data: { invited_role: role },
           });
-        if (inviteError) {
-          // Race: account created between the lookup and the invite.
-          if (!isEmailAlreadyRegistered(inviteError)) throw inviteError;
+        if (!inviteError) {
+          userId = invited.user?.id ?? null;
+          emailDelivery = "sent";
+        } else if (isEmailAlreadyRegistered(inviteError)) {
+          // Race: account created between the lookup and the invite. There is
+          // nothing to deliver; that account can already sign in.
           userId = await findUserId();
         } else {
-          userId = invited.user?.id ?? null;
+          // Mail transport failed (or the call failed for another reason).
+          // The account may still have been created before the mail step, so
+          // re-check. If not, create the account directly WITHOUT depending on
+          // email delivery, then report the failure to the owner so they can
+          // tell the invitee to reset their password.
+          emailDelivery = "failed";
+          userId = await findUserId();
+          if (!userId) {
+            const { data: created, error: createError } =
+              await admin.auth.admin.createUser({
+                email,
+                email_confirm: false,
+                app_metadata: { invited_role: role },
+              });
+            if (createError && !isEmailAlreadyRegistered(createError))
+              throw createError;
+            userId = created.user?.id ?? (await findUserId());
+          }
         }
       }
       if (!userId) throw new Error("MEMBER_INVITE_NO_USER");
 
+      // Core effect: membership is written regardless of email delivery.
       // Idempotent: re-adding an active member returns { reused: true }.
       const { data, error } = await supabase.rpc("add_workspace_member", {
         p_user_id: userId,
         p_role: role,
       });
       if (error) throw error;
-      return { ...(data as object), email };
+      return { ...(data as object), email, emailDelivery };
     },
   };
 }

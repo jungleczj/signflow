@@ -78,6 +78,18 @@ describe("workspace member handlers", () => {
     });
   });
 
+  it("passes through emailDelivery so the owner can be warned", async () => {
+    const d = deps({
+      inviteMember: vi.fn(async () => ({ email: "a@b.com", emailDelivery: "failed" })),
+    });
+    const res = await handleInviteMember(
+      jsonRequest({ email: "a@b.com", role: "viewer" }),
+      d,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ email: "a@b.com", emailDelivery: "failed" });
+  });
+
   it("removes a member", async () => {
     const d = deps();
     const res = await handleRemoveMember(

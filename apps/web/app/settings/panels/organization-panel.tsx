@@ -44,6 +44,7 @@ export function OrganizationPanel({
   const org = values.organization;
   const [memberBusy, setMemberBusy] = useState<string | null>(null);
   const [memberError, setMemberError] = useState<string | null>(null);
+  const [memberNotice, setMemberNotice] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<string>("viewer");
@@ -97,6 +98,7 @@ export function OrganizationPanel({
   async function invite() {
     setMemberBusy("invite");
     setMemberError(null);
+    setMemberNotice(null);
     try {
       const response = await fetch("/api/workspace-members", {
         method: "POST",
@@ -107,6 +109,13 @@ export function OrganizationPanel({
         const body = (await response.json().catch(() => ({}))) as { code?: string };
         throw new Error(body.code ?? "INVITE_FAILED");
       }
+      // The member is added even when the invitation email could not be sent.
+      // Surface that case as a notice so the owner can notify the teammate.
+      const result = (await response.json().catch(() => ({}))) as {
+        emailDelivery?: string;
+      };
+      if (result.emailDelivery === "failed")
+        setMemberNotice(t("inviteEmailFailed"));
       setInviteOpen(false);
       setInviteEmail("");
       setInviteRole("viewer");
@@ -253,6 +262,7 @@ export function OrganizationPanel({
         <h3 className={styles.sectionTitle}>{t("teamMembers")}</h3>
         <p className={styles.sectionHint}>{t("teamMembersHint")}</p>
         {memberError ? <div className={styles.errorNote}>{memberError}</div> : null}
+        {memberNotice ? <div className={styles.noticeNote}>{memberNotice}</div> : null}
         <div className={styles.memberList}>
           {members.map((m) => {
             const isOwner = m.role === "owner";

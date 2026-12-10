@@ -89,6 +89,8 @@ const DICTIONARY = {
     roleUpdateFailed: "Could not update the role.",
     removeFailed: "Could not remove the member.",
     inviteFailed: "Could not send the invitation.",
+    inviteEmailFailed:
+      "Teammate added, but the invitation email could not be delivered. Ask them to sign in with this email and use \"Forgot password\" to set access.",
     yourRole: "Your role",
     manageMembersRestricted:
       "Only the workspace owner and admins can invite members or change roles.",
@@ -228,6 +230,8 @@ const DICTIONARY = {
     roleUpdateFailed: "No se pudo actualizar el rol.",
     removeFailed: "No se pudo eliminar el miembro.",
     inviteFailed: "No se pudo enviar la invitación.",
+    inviteEmailFailed:
+      "Compañero añadido, pero no se pudo entregar el correo de invitación. Pídele que inicie sesión con este correo y use «Olvidé mi contraseña» para acceder.",
     yourRole: "Tu rol",
     manageMembersRestricted:
       "Solo el propietario y los administradores pueden invitar miembros o cambiar roles.",
