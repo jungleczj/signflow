@@ -22,6 +22,8 @@ export type WebhookEvent = Readonly<{
     status?: string;
     customerId?: string;
     currentPeriodEnd?: string;
+    /** Paddle subscription.created carries the causing transaction's id. */
+    transactionId?: string;
   }>;
 }>;
 
@@ -120,6 +122,10 @@ function onlyItemForPrice(event: WebhookEvent, priceId: string): number {
  */
 export interface ProjectionDependencies {
   resolveIntent: (checkoutRef: string) => Promise<PurchaseIntent | null>;
+  /** Resolve an intent by the provider transaction id a subscription was created from. */
+  resolveIntentByTransaction?: (
+    transactionId: string,
+  ) => Promise<PurchaseIntent | null>;
   alreadyCommitted: (eventId: string) => Promise<boolean>;
 }
 
@@ -127,23 +133,43 @@ export function decideProjection(
   event: WebhookEvent,
   dependencies: ProjectionDependencies,
 ): Promise<ProjectionAction> {
-  const { resolveIntent, alreadyCommitted } = dependencies;
+  const { resolveIntent, resolveIntentByTransaction, alreadyCommitted } =
+    dependencies;
   return (async () => {
     if (!event.eventId || !/^evt_/.test(event.eventId))
       throw new ProjectionError("PADDLE_EVENT_ID_INVALID");
     if (await alreadyCommitted(event.eventId))
       return { kind: "IGNORE", reason: "EVENT_ALREADY_COMMITTED" };
 
-    const ref = checkoutRefOf(event);
-    if (!ref) return { kind: "IGNORE", reason: "NO_CHECKOUT_REFERENCE" };
+    const isSubscriptionEvent =
+      event.eventType === "subscription.created" ||
+      event.eventType === "subscription.updated" ||
+      event.eventType === "subscription.canceled";
 
-    const intent = await resolveIntent(ref);
-    if (!intent)
-      return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
+    const ref = checkoutRefOf(event);
+    let intent: PurchaseIntent | null = null;
+    if (ref) {
+      intent = await resolveIntent(ref);
+    } else if (isSubscriptionEvent && resolveIntentByTransaction) {
+      // Paddle subscription events carry the causing transaction id instead of
+      // the checkout custom_data. Match it back to the intent recorded when the
+      // transaction completed. Unknown references are retried by Paddle.
+      const txnId = event.data.transactionId;
+      if (txnId && /^txn_/.test(txnId))
+        intent = await resolveIntentByTransaction(txnId);
+    }
+    if (!ref && !intent)
+      return { kind: "IGNORE", reason: "NO_CHECKOUT_REFERENCE" };
+    if (!intent) return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
     if (intent.status === "EXPIRED")
       return { kind: "IGNORE", reason: "INTENT_EXPIRED" };
-    if (intent.priceId !== event.data.items?.[0]?.priceId)
-      throw new ProjectionError("PADDLE_PRICE_MISMATCH");
+    // Subscription entities don't always echo the billed items. Only enforce
+    // the price match when items are actually present on the event.
+    const billedItems = event.data.items;
+    if (billedItems && billedItems.length > 0) {
+      if (intent.priceId !== billedItems[0]?.priceId)
+        throw new ProjectionError("PADDLE_PRICE_MISMATCH");
+    }
 
     if (event.eventType === "transaction.completed") {
       if (intent.status === "COMPLETED")
@@ -159,7 +185,7 @@ export function decideProjection(
       return {
         kind: "COMPLETE_TRANSACTION",
         organizationId: intent.organizationId,
-        checkoutRef: ref,
+        checkoutRef: intent.checkoutRef,
         providerTransactionId,
         providerEventId: event.eventId,
         planKey: intent.planKey,

@@ -94,6 +94,27 @@ export async function POST(request: NextRequest) {
             : null,
         };
       },
+      resolveIntentByTransaction: async (transactionId) => {
+        const { data, error } = await admin
+          .from("paddle_purchase_intents")
+          .select(
+            "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
+          )
+          .eq("provider_transaction_id", transactionId)
+          .maybeSingle();
+        if (error) throw new Error("PADDLE_INTENT_LOOKUP_FAILED");
+        if (!data) return null;
+        return {
+          checkoutRef: String(data.checkout_ref),
+          organizationId: String(data.organization_id),
+          priceId: String(data.price_id),
+          planKey: String(data.plan_key),
+          status: data.status as "PENDING" | "COMPLETED" | "EXPIRED",
+          providerTransactionId: data.provider_transaction_id
+            ? String(data.provider_transaction_id)
+            : null,
+        };
+      },
     });
 
     if (action.kind === "IGNORE")
@@ -225,6 +246,8 @@ function normalizeEvent(payload: unknown): WebhookEvent | null {
       customerId: typeof d.customer_id === "string" ? d.customer_id : undefined,
       currentPeriodEnd:
         typeof period?.ends_at === "string" ? period.ends_at : undefined,
+      transactionId:
+        typeof d.transaction_id === "string" ? d.transaction_id : undefined,
     },
   };
 }

@@ -41,6 +41,12 @@ function deps(
   return {
     resolveIntent: async () =>
       "intent" in overrides ? overrides.intent! : intent,
+    resolveIntentByTransaction: async (txnId: string) =>
+      txnId === "txn_1"
+        ? "intent" in overrides
+          ? overrides.intent!
+          : intent
+        : null,
     alreadyCommitted: async () => overrides.committed ?? false,
   };
 }
@@ -155,6 +161,44 @@ describe("decideProjection", () => {
       providerSubscriptionId: "sub_1",
       providerCustomerId: "ct_1",
       status: "active",
+    });
+  });
+
+  it("syncs a subscription via transaction_id when custom_data is absent", async () => {
+    const e = event({
+      eventType: "subscription.created",
+      data: {
+        id: "sub_2",
+        customerId: "ct_2",
+        status: "active",
+        transactionId: "txn_1",
+        currentPeriodEnd: "2027-01-10T08:00:00Z",
+      },
+    });
+    const action = await decideProjection(e, deps());
+    expect(action).toMatchObject({
+      kind: "SYNC_SUBSCRIPTION",
+      providerSubscriptionId: "sub_2",
+      providerCustomerId: "ct_2",
+      status: "active",
+      currentPeriodEnd: "2027-01-10T08:00:00Z",
+    });
+  });
+
+  it("ignores a subscription with no checkout reference and no known transaction", async () => {
+    const e = event({
+      eventType: "subscription.updated",
+      data: {
+        id: "sub_3",
+        customerId: "ct_3",
+        status: "active",
+        transactionId: "txn_unknown",
+      },
+    });
+    const action = await decideProjection(e, deps());
+    expect(action).toMatchObject({
+      kind: "IGNORE",
+      reason: "NO_CHECKOUT_REFERENCE",
     });
   });
 
