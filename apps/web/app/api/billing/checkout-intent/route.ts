@@ -5,6 +5,8 @@ import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-a
 import { resolvePlanPriceId, type PlanKey } from "../../../../src/lib/billing/plan-catalog";
 import { readPaddleSandboxConfig } from "../../../../src/lib/billing/paddle-config";
 import { PADDLE_ENVIRONMENT } from "../../../../src/lib/billing/paddle-projection";
+import { resolveCheckoutOrganization } from "../../../../src/lib/billing/checkout-organization";
+import { createSupabaseOrganizationBootstrapPort } from "../../../../src/lib/onboarding/supabase-onboarding-port";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,16 +28,30 @@ export async function POST(request: Request) {
     return Response.json({ code: "AUTHENTICATION_REQUIRED" }, { status: 401 });
   const actorUserId = claimsData.claims.sub as string;
 
-  const { data: membership, error: membershipError } = await supabase
-    .from("active_memberships")
-    .select("organization_id, status")
-    .eq("user_id", actorUserId)
-    .eq("status", "active")
-    .order("organization_id")
-    .limit(1)
-    .maybeSingle();
-  if (membershipError || !membership)
-    return Response.json({ code: "NO_ACTIVE_WORKSPACE" }, { status: 403 });
+  // A logged-in user without a workspace is bootstrapped into a minimal
+  // default workspace server-side. The RPC verifies auth.uid(), is idempotent
+  // per user, and makes the caller an active owner; we then re-read membership
+  // so the subscription is attributed to a verified active organization.
+  const organization = await resolveCheckoutOrganization(actorUserId, {
+    async findActiveOrganizationId(userId) {
+      const { data, error } = await supabase
+        .from("active_memberships")
+        .select("organization_id")
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .order("organization_id")
+        .limit(1)
+        .maybeSingle();
+      const id = data ? Number(data.organization_id) : Number.NaN;
+      return error || !Number.isFinite(id) ? null : id;
+    },
+    bootstrapOrganization: createSupabaseOrganizationBootstrapPort(supabase),
+  });
+  if (!organization.ok)
+    return Response.json(
+      { code: organization.code },
+      { status: organization.code === "NO_ACTIVE_WORKSPACE" ? 403 : 502 },
+    );
 
   let plan: Plan;
   try {
@@ -67,7 +83,7 @@ export async function POST(request: Request) {
   const { error: insertError } = await admin
     .from("paddle_purchase_intents")
     .insert({
-      organization_id: Number(membership.organization_id),
+      organization_id: organization.organizationId,
       environment: PADDLE_ENVIRONMENT,
       checkout_ref: checkoutRef,
       price_id: serverPriceId,

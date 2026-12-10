@@ -46,22 +46,14 @@ export async function handleOrganizationBootstrap(
       { status: 400, headers },
     );
   }
-  const slug = createOrganizationSlug(input.name, actorUserId);
-  const idempotencyKey = `organization-bootstrap:${actorUserId}`;
-  const commandHash = `sha256:${createHash("sha256")
-    .update(JSON.stringify([actorUserId, input.name, slug, input.timezone]))
-    .digest("hex")}`;
+  const command = buildOrganizationBootstrapCommand(
+    input,
+    actorUserId,
+    traceId,
+  );
 
   try {
-    const result = await dependencies.bootstrap({
-      actorUserId,
-      name: input.name,
-      slug,
-      timezone: input.timezone,
-      idempotencyKey,
-      commandHash,
-      traceId,
-    });
+    const result = await dependencies.bootstrap(command);
     return Response.json(
       { ...result, traceId },
       { status: result.replayed ? 200 : 201, headers },
@@ -72,6 +64,28 @@ export async function handleOrganizationBootstrap(
       { status: 502, headers },
     );
   }
+}
+
+/** Shared by onboarding and checkout so the slug, key and hash match exactly. */
+export function buildOrganizationBootstrapCommand(
+  input: Readonly<{ name: string; timezone: string }>,
+  actorUserId: string,
+  traceId: string,
+): OrganizationBootstrapCommand {
+  const slug = createOrganizationSlug(input.name, actorUserId);
+  const idempotencyKey = `organization-bootstrap:${actorUserId}`;
+  const commandHash = `sha256:${createHash("sha256")
+    .update(JSON.stringify([actorUserId, input.name, slug, input.timezone]))
+    .digest("hex")}`;
+  return {
+    actorUserId,
+    name: input.name,
+    slug,
+    timezone: input.timezone,
+    idempotencyKey,
+    commandHash,
+    traceId,
+  };
 }
 
 async function readInput(
