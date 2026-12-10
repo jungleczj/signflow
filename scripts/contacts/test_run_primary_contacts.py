@@ -1,0 +1,145 @@
+"""Control only external HTTP/DNS; exercise the CLI's real parser/captures."""
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import socket
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from run_primary_contacts import main, run_manifest
+
+URL='https://permits.fargond.gov/PrmtView.aspx?ref=FIXTURE'
+ROBOTS='https://permits.fargond.gov/robots.txt'
+BODY=b'<table><tr><td>Project Number</td><td>F-123</td></tr><tr><td>Address</td><td>100 Fictional St Unit 1</td></tr><tr><td>Contact Type</td><td>GC</td></tr><tr><td>Contact Name</td><td>Fixture Builder</td></tr><tr><td>Contact Phone Number</td><td>2125550140</td></tr></table>'
+
+
+def manifest():
+    return {'projectRef':'cqgahycxekkmjgowwldo','organization':'NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE',
+            'registry':{'sources':[{'id':339,'key':'fixture-db-source','version':2,'status':'VERIFIED',
+                'permission':'PUBLIC_READ','permissionUrl':'https://permits.fargond.gov/terms',
+                'configuration':{'primaryContactRecipe':{'kind':'FARGO_PERMIT','contacts':'EXPLICIT_MAIN_TABLE_FIELDS'}}}]},
+            'binding':{'sourceId':339,'sourceVersion':2,'leadId':1,'leadKey':'FIXTURE:LEAD','regionKey':'FIXTURE:REGION',
+                'renovationRecordId':10,'parentRecord':{'id':10,'recordId':'APPLICATION-123'},'url':URL,
+                'recordNeedle':'F-123','addressNeedle':'100 Fictional St','unitNeedle':'Unit 1','actorKey':'system:fixture'}}
+
+
+class Response:
+    def __init__(self, body=BODY, status=200, content_type='text/html'):
+        self.body=body; self.status=status; self.code=status; self.headers={'Content-Type':content_type}
+    def __enter__(self): return self
+    def __exit__(self,*args): return None
+    def read(self,limit): return self.body[:limit]
+
+
+class HTTP:
+    def __init__(self,pages=None):
+        self.pages=pages or {ROBOTS:Response(b'User-agent: *\nDisallow:\n',content_type='text/plain'),URL:Response()}
+        self.calls=[]
+    def open(self,request,timeout):
+        self.calls.append((request.full_url,timeout)); value=self.pages[request.full_url]
+        if isinstance(value,Exception): raise value
+        return value
+
+
+class RunPrimaryContactsTest(unittest.TestCase):
+    def run_controlled(self, data=None, http=None, receipt=None):
+        temp=tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
+        directory=Path(temp.name)/'private-run'; http=http or HTTP()
+        with patch('urllib.request.build_opener',return_value=http), patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]):
+            result=run_manifest(data or manifest(),directory,receipt=receipt)
+        return result,directory,http
+
+    def test_real_runner_extracts_after_robots_and_fsynced_private_capture(self):
+        result,directory,http=self.run_controlled()
+        self.assertEqual([u for u,_ in http.calls],[ROBOTS,URL])
+        self.assertEqual(result['transportRequests'],2); self.assertEqual(result['originalContactCount'],1)
+        command=result['archiveCommands'][0]
+        self.assertEqual(command['primaryExtraction']['contacts'][0]['role'],'CONTRACTOR')
+        self.assertTrue(command['captureReceipt']['captureCommitted'])
+        self.assertEqual(os.stat(directory).st_mode&0o777,0o700)
+        self.assertTrue(all(os.stat(p).st_mode&0o777==0o600 for p in directory.iterdir()))
+        self.assertEqual((directory/command['captureReceipt']['rawFile']).read_bytes(),BODY)
+
+    def test_denial_redirect_robots_and_login_never_produce_archive_commands(self):
+        for robots,detail,expected in ((Response(b'User-agent: *\nDisallow: /\n',content_type='text/plain'),Response(),'NOT_ALLOWED'),
+            (Response(b'redirect',302),Response(),'UNAVAILABLE'),
+            (Response(b'ok',404),Response(b'forbidden',403),'NOT_ALLOWED'),
+            (Response(b'ok',404),Response(b'<form><input type="password"></form>'),'NOT_ALLOWED'),
+            (Response(b'ok',404),Response(b'<div id="g-recaptcha">verify you are human</div>'),'NOT_ALLOWED'),
+            (Response(b'ok',404),Response(b'<div class="paywall">Protected records</div>'),'NOT_ALLOWED')):
+            with self.subTest(expected=expected):
+                result,_,http=self.run_controlled(http=HTTP({ROBOTS:robots,URL:detail}))
+                self.assertEqual(result['archiveCommands'],[])
+                self.assertEqual(result['attempts'][0]['outcome'],expected)
+                self.assertLessEqual(len(http.calls),2)
+
+    def test_registry_identity_current_version_scope_and_recipe_are_required_before_http(self):
+        for mutate in (lambda d:d.update(projectRef='other'),lambda d:d['binding'].update(sourceId=3),
+                       lambda d:d['binding'].update(sourceVersion=1),lambda d:d['registry']['sources'][0].update(configuration={}),
+                       lambda d:d['registry']['sources'].append({**d['registry']['sources'][0],'id':340,'version':3})):
+            data=manifest();mutate(data);http=HTTP()
+            with self.assertRaises(ValueError):self.run_controlled(data,http)
+            self.assertEqual(http.calls,[])
+
+    def test_private_dns_and_size_limits_stop_without_commands(self):
+        http=HTTP()
+        with tempfile.TemporaryDirectory() as temp, patch('urllib.request.build_opener',return_value=http), patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('127.0.0.1',443))]):
+            result=run_manifest(manifest(),Path(temp)/'run')
+            self.assertEqual(http.calls,[]);self.assertEqual(result['archiveCommands'],[])
+        result,_,http=self.run_controlled(http=HTTP({ROBOTS:Response(b'none',404),URL:Response(b'x'*1_000_001)}))
+        self.assertEqual(result['archiveCommands'],[]);self.assertLessEqual(len(http.calls),2)
+
+    def test_committed_receipt_suppresses_only_duplicate_commands(self):
+        first,_,_=self.run_controlled()
+        again,_,_=self.run_controlled(receipt={'archiveCommitted':True,'fingerprint':first['fingerprint']})
+        self.assertEqual(again['outcome'],'UNCHANGED_ARCHIVED');self.assertEqual(again['archiveCommands'],[])
+        self.assertEqual(again['missingFields'],['email']);self.assertTrue(again['needsExternalLookup'])
+        wrong,_,_=self.run_controlled(receipt={'archiveCommitted':False,'fingerprint':first['fingerprint']})
+        self.assertFalse(wrong['archiveCommitted']);self.assertEqual(len(wrong['archiveCommands']),1)
+
+    def test_cli_prints_counts_and_private_result_without_contact_values(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp=Path(temp);path=temp/'input.json';path.write_text(json.dumps(manifest()));out=StringIO();http=HTTP()
+            with patch('urllib.request.build_opener',return_value=http),patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]),redirect_stdout(out):
+                main(['--manifest',str(path),'--raw-directory',str(temp/'run')])
+            summary=json.loads(out.getvalue());self.assertEqual(summary['requests'],2)
+            self.assertNotIn('Fixture Builder',out.getvalue());self.assertNotIn('2125550140',out.getvalue())
+            self.assertTrue((temp/'run'/'result.private.json').exists())
+
+    def test_total_get_and_byte_budgets_include_robots_and_never_follow_redirects(self):
+        links=b''.join(('<a href="?ref=P%s">Details</a>'%i).encode() for i in range(9))
+        pages={ROBOTS:Response(b'not found',404),URL:Response(BODY+links)}
+        pages.update({URL.replace('FIXTURE','P'+str(i)):Response(BODY) for i in range(9)})
+        result,_,http=self.run_controlled(http=HTTP(pages))
+        self.assertEqual(len(http.calls),8);self.assertEqual(result['transportRequests'],8)
+        self.assertEqual(result['surfaceStatus'],'INCOMPLETE');self.assertTrue(all(t<=15 for _,t in http.calls))
+        for url in pages:
+            if url!=ROBOTS: pages[url]=Response((BODY+links).ljust(900_000,b' '))
+        result,_,http=self.run_controlled(http=HTTP(pages))
+        self.assertLessEqual(len(http.calls),6);self.assertEqual(result['surfaceStatus'],'INCOMPLETE')
+        result,_,http=self.run_controlled(http=HTTP({ROBOTS:Response(b'none',404),URL:Response(b'moved',302)}))
+        self.assertEqual(result['archiveCommands'],[]);self.assertEqual([u for u,_ in http.calls],[ROBOTS,URL])
+
+    def test_raw_is_preserved_before_rejecting_unsupported_html_structure(self):
+        invalid=b'<div>'*110+BODY+b'</div>'*110
+        with tempfile.TemporaryDirectory() as temp:
+            directory=Path(temp)/'run';http=HTTP({ROBOTS:Response(b'none',404),URL:Response(invalid)})
+            with patch('urllib.request.build_opener',return_value=http),patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]):
+                with self.assertRaises(ValueError):run_manifest(manifest(),directory)
+            self.assertTrue(any(p.read_bytes()==invalid for p in directory.glob('*.response')))
+
+
+class StandardLibraryStartupTest(unittest.TestCase):
+    def test_primary_cli_starts_without_undeclared_site_packages(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, '-S', str(Path(__file__).with_name('run_primary_contacts.py')), '--help'],
+                                capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('--manifest', result.stdout)
+
+
+if __name__=='__main__':unittest.main()

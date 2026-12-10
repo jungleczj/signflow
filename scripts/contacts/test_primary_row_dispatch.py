@@ -1,0 +1,133 @@
+"""Control rows and exact captured bodies; no real personal/contact data."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+from unittest import TestCase
+
+from primary_row_dispatch import dispatch_primary_row
+
+
+def inputs():
+    row={'folderrsn':'12345','project_name':'100 Fixture St','suite':'Suite 1',
+        'owner_full_name':'Fixture Owner','other_full_name':'Fixture Agent'}
+    source={'id':7,'key':'TX-AUSTIN-PLAN-REVIEW','version':3,'status':'VERIFIED',
+        'permission':'PUBLIC_READ','permissionUrl':'https://data.austintexas.gov/terms',
+        'endpoint':'https://data.austintexas.gov/resource/n8ck-xkda.json',
+        'configuration':{'primaryContactRecipe':{'kind':'AUSTIN_PLAN_REVIEW','idField':'folderrsn',
+            'addressFields':['project_name'],'unitField':'suite'}}}
+    record=record_for(source,row)
+    binding={'leadId':1,'applicationRecordId':'12345','address':'100 Fixture St','unit':'Suite 1'}
+    return source,record,row,binding
+
+
+def record_for(source,row,**patch):
+    body=json.dumps([row]).encode()
+    return {'id':12,'sourceId':source['id'],'sourceKey':source['key'],'sourceVersion':source['version'],
+        'recordId':next(row[k] for k in ('folderrsn','job_filing_number','permitnum','permit_','permit_nbr') if k in row),
+        'url':source['endpoint']+'?$limit=1','status':200,'body':body,'rowIndex':0,
+        'observedAt':'2026-12-08T08:00:00Z','rawHash':'sha256:'+sha256(body).hexdigest(),**patch}
+
+
+class PrimaryRowDispatchTest(TestCase):
+    def test_known_recipe_preserves_name_only_roles_with_complete_record_provenance(self):
+        s,r,row,b=inputs();result=dispatch_primary_row(s,r,row,binding=b)
+        self.assertEqual(result.get('outcome'),'EXTRACTED')
+        primary=result['primaryExtraction']
+        self.assertEqual([v['role'] for v in primary['subjects']],['PROPERTY_OWNER','PERMIT_CONTACT'])
+        self.assertEqual(primary['subjects'][1]['name'],'Fixture Agent')
+        self.assertEqual(primary['subjects'][1]['fieldSelectors']['name'],'$.other_full_name')
+        self.assertEqual(primary['contacts'],[]);self.assertEqual(primary['recordId'],'12345')
+        self.assertEqual(primary['provenance']['recordId'],12)
+        self.assertEqual(primary['provenance']['rowSelector'],'$[0]')
+        self.assertEqual(primary['provenance']['rawHash'],r['rawHash'])
+        self.assertEqual(result['pendingSurfaces'],['DETAIL','CONTACTS','ATTACHMENTS'])
+        self.assertEqual(result['missingFields'],[]);self.assertFalse(result['needsExternalLookup'])
+        self.assertNotIn('score',str(primary));self.assertFalse(primary['confidenceCalculated'])
+
+    def test_all_existing_adapter_kinds_select_actual_fixed_fields_and_never_description_contacts(self):
+        cases=[('NYC_DOB_NOW','us-ny-nyc-dob-now-job-application-filings','job_filing_number',
+                {'applicant_first_name':'Alex','applicant_last_name':'Fixture'},['APPLICANT']),
+            ('CHICAGO_PERMIT','us-il-chicago-issued-permits','permit_',
+                {'contact_1_type':'OWNER','contact_1_name':'Fixture Owner'},['PROPERTY_OWNER']),
+            ('SEATTLE_BUILDING','WA-SEATTLE-BUILDING-PERMITS','permitnum',
+                {'contractorcompanyname':'Fixture Builder LLC'},['CONTRACTOR']),
+            ('LOS_ANGELES_PERMIT','us-ca-los-angeles-submitted-building','permit_nbr',{},[])]
+        for kind,key,idfield,fields,roles in cases:
+            with self.subTest(kind=kind):
+                s,_,_,b=inputs();s['key']=key
+                s['configuration']['primaryContactRecipe'].update(kind=kind,idField=idfield)
+                row={idfield:'12345','project_name':'100 Fixture St','suite':'Suite 1',**fields,
+                    'phone':'2125550140','email':'help@example.invalid','description':'Call 2125550141'}
+                r=record_for(s,row);result=dispatch_primary_row(s,r,row,binding=b)
+                self.assertEqual(result.get('outcome'),'EXTRACTED')
+                self.assertEqual([v['role'] for v in result['primaryExtraction']['subjects']],roles)
+                self.assertEqual(result['primaryExtraction']['contacts'],[])
+                self.assertTrue(all(v['phone'] is None and v['email'] is None for v in result['primaryExtraction']['subjects']))
+
+    def test_unknown_kind_and_missing_recipe_are_explicitly_not_configured(self):
+        for config in ({},{'primaryContactRecipe':{'kind':'FUTURE_FEED'}}):
+            s,r,row,b=inputs();s['configuration']=config
+            result=dispatch_primary_row(s,r,row,binding=b)
+            self.assertEqual(result.get('outcome'),'NOT_CONFIGURED')
+            self.assertNotIn('primaryExtraction',result)
+            self.assertFalse(result['needsExternalLookup'])
+
+    def test_cross_source_key_id_version_and_wrong_id_field_cannot_bind_a_primary(self):
+        cases=[('source','key','wrong-source'),('source','id',True),('source','version',0),
+            ('record','sourceId',8),('record','sourceKey','wrong-source'),('record','sourceVersion',4),
+            ('record','id',True),('record','recordId','99999'),('binding','applicationRecordId','99999')]
+        for target,key,value in cases:
+            with self.subTest(target=target,key=key):
+                s,r,row,b=inputs();{'source':s,'record':r,'binding':b}[target][key]=value
+                with self.assertRaises(ValueError):dispatch_primary_row(s,r,row,binding=b)
+        s,r,row,b=inputs();s['configuration']['primaryContactRecipe']['idField']='other_full_name'
+        with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_ID_FIELD_MISMATCH'):dispatch_primary_row(s,r,row,binding=b)
+
+    def test_supplied_row_must_equal_exact_index_inside_real_hashed_json(self):
+        for patch in ({'rowIndex':1},{'rowIndex':True},{'rawHash':'sha256:'+'0'*64}):
+            s,r,row,b=inputs();r.update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):dispatch_primary_row(s,r,row,binding=b)
+        s,r,row,b=inputs();row['owner_full_name']='Spoofed Fixture'
+        with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):dispatch_primary_row(s,r,row,binding=b)
+
+    def test_address_and_unit_must_match_explicit_recipe_fields_not_description_text(self):
+        for patch in ({'address':'101 Fixture St'},{'unit':'Suite 2'},{'unit':'Suite 10'}):
+            s,r,row,b=inputs();b.update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):dispatch_primary_row(s,r,row,binding=b)
+        s,r,row,b=inputs();s['configuration']['primaryContactRecipe']['addressFields']=['description']
+        with self.assertRaises(ValueError):dispatch_primary_row(s,r,row,binding=b)
+
+    def test_recipe_without_unit_mapping_cannot_confirm_a_unit_binding(self):
+        s,r,row,b=inputs();del s['configuration']['primaryContactRecipe']['unitField']
+        with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_UNIT_BINDING_REQUIRED'):dispatch_primary_row(s,r,row,binding=b)
+
+    def test_source_permission_or_lifecycle_blocks_extraction_without_zero_contact_claim(self):
+        for patch in ({'permission':'NOT_ALLOWED'},{'permission':'REVIEW_REQUIRED'},{'status':'PAUSED'}):
+            s,r,row,b=inputs();s.update(patch)
+            result=dispatch_primary_row(s,r,row,binding=b)
+            self.assertEqual(result.get('outcome'),'NOT_ALLOWED');self.assertNotIn('primaryExtraction',result)
+            self.assertEqual(result['missingFields'],[]);self.assertFalse(result['needsExternalLookup'])
+
+    def test_only_feed_review_and_all_actual_surfaces_complete_can_enable_missing_field_work(self):
+        s,r,row,b=inputs();b['surfaces']={'DETAIL':'READ','CONTACTS':'READ','ATTACHMENTS':'NO_VISIBLE_LINKS'}
+        result=dispatch_primary_row(s,r,row,binding=b)
+        self.assertFalse(result['needsExternalLookup']);self.assertEqual(result['missingFields'],[])
+        s['configuration']['primaryContactRecipe']['feedFieldsReviewed']=True
+        result=dispatch_primary_row(s,r,row,binding=b)
+        self.assertEqual(result['missingFields'],['phone','email']);self.assertTrue(result['needsExternalLookup'])
+        self.assertEqual(result['primaryExtraction'].get('missingFields'),['phone','email'])
+        self.assertTrue(result['primaryExtraction'].get('needsExternalLookup'))
+        self.assertFalse(result['aiFallbackAllowed']);self.assertEqual(result['pendingSurfaces'],[])
+        for surface in b['surfaces']:
+            for status in ('NOT_RUN','UNAVAILABLE','NOT_ALLOWED'):
+                with self.subTest(surface=surface,status=status):
+                    patched=deepcopy(b);patched['surfaces'][surface]=status
+                    result=dispatch_primary_row(s,r,row,binding=patched)
+                    self.assertFalse(result['needsExternalLookup']);self.assertEqual(result['missingFields'],[])
+                    self.assertEqual(result['pendingSurfaces'],[surface])
+
+    def test_invalid_time_body_status_or_endpoint_provenance_is_not_accepted(self):
+        for patch in ({'observedAt':'2026-12-08T08:00:00'},{'status':403},
+                {'url':'https://attacker.invalid/rows.json'},{'body':b'not json'}):
+            s,r,row,b=inputs();r.update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):dispatch_primary_row(s,r,row,binding=b)

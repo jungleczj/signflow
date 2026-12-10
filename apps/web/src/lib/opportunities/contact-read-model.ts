@@ -1,5 +1,24 @@
 import type { OpportunityRecord } from "./read-model";
 
+export type PrimaryApplicationVerification = Readonly<{
+  state: "PRIMARY_APPLICATION_RECORD";
+  ruleVersion: "primary-application-record-v1";
+  method: "PRIMARY_APPLICATION_RECORD";
+  score: null;
+  sourceRole: string;
+  hasConflict: false;
+  primaryRecord: Readonly<{
+    sourceKey: string;
+    recordId: string;
+    url: string;
+    observedAt: string;
+    rawHash: string;
+    permissionStatus: "PUBLIC_READ" | "APPROVED";
+    permissionUrl: string;
+    fieldSelector: string;
+  }>;
+}>;
+
 export type OpportunityContactCandidate = {
   id: string;
   opportunityId: string;
@@ -26,13 +45,15 @@ export type OpportunityContactCandidate = {
   website?: string;
   contactKind?: "PERSON" | "BUSINESS_CHANNEL";
   purchasingAuthority?: "UNCONFIRMED";
-  verification?: Readonly<{
-    state: "VERIFIED_MULTI_SOURCE";
-    independentIdentityChannels: number;
-    independentContactChannels: number;
-    score: number;
-    ruleVersion: string;
-  }>;
+  verification?:
+    | PrimaryApplicationVerification
+    | Readonly<{
+        state: "VERIFIED_MULTI_SOURCE";
+        independentIdentityChannels: number;
+        independentContactChannels: number;
+        score: number;
+        ruleVersion: string;
+      }>;
   provenance: {
     sourceKey: string;
     recordId: string;
@@ -193,7 +214,38 @@ function readContact(
   if (source.license !== "PUBLIC_DOMAIN" && source.license !== "APPROVED")
     return null;
   const merchantSource = source.sourceKey.startsWith("merchant.");
-  const archiveSource = source.sourceKey.startsWith("archive.");
+  const primaryVerification = isPrimaryApplicationVerification(
+    value.verification,
+  )
+    ? value.verification
+    : null;
+  const primarySource = primaryVerification !== null;
+  if (
+    (primarySource || primarySourceKeys.has(source.sourceKey)) &&
+    (!primaryVerification ||
+      record.organizationId === "public" ||
+      value.permission !== "PUBLIC_SOURCE" ||
+      !role ||
+      role !== primaryVerification.sourceRole ||
+      (!phone && !email) ||
+      (phone &&
+        (!/^\+?[\d() .-]{7,30}$/.test(phone) ||
+          !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))) ||
+      Boolean(socialLinks?.length) ||
+      !matchesPrimaryApplicationEvidence(
+        primaryVerification.primaryRecord,
+        source,
+      ) ||
+      !(record.contactEvidence ?? []).some((item) =>
+        matchesPrimaryApplicationEvidence(
+          primaryVerification.primaryRecord,
+          item,
+        ),
+      ))
+  )
+    return null;
+  const archiveSource =
+    source.sourceKey.startsWith("archive.") || primarySource;
   if (archiveSource && !isApprovedContactEvidence(source)) return null;
   if (
     source.sourceKey === "archive.catalog_source" &&
@@ -313,15 +365,16 @@ function readContact(
       : {}),
     ...(archiveSource &&
     isObject(value.verification) &&
-    value.verification.state === "VERIFIED_MULTI_SOURCE" &&
-    Number.isInteger(value.verification.independentIdentityChannels) &&
-    Number(value.verification.independentIdentityChannels) >= 2 &&
-    Number.isInteger(value.verification.independentContactChannels) &&
-    Number(value.verification.independentContactChannels) >= 2 &&
-    Number.isInteger(value.verification.score) &&
-    Number(value.verification.score) >= 0 &&
-    Number(value.verification.score) <= 100 &&
-    nonBlank(value.verification.ruleVersion)
+    (primarySource ||
+      (value.verification.state === "VERIFIED_MULTI_SOURCE" &&
+        Number.isInteger(value.verification.independentIdentityChannels) &&
+        Number(value.verification.independentIdentityChannels) >= 2 &&
+        Number.isInteger(value.verification.independentContactChannels) &&
+        Number(value.verification.independentContactChannels) >= 2 &&
+        Number.isInteger(value.verification.score) &&
+        Number(value.verification.score) >= 0 &&
+        Number(value.verification.score) <= 100 &&
+        nonBlank(value.verification.ruleVersion)))
       ? {
           verification:
             value.verification as OpportunityContactCandidate["verification"],
@@ -333,6 +386,121 @@ function readContact(
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+const primarySourceKeys = new Set([
+  "contact:tdlr-tenant",
+  "us-nd-fargo-commercial-plan-reviews",
+  "us-la-new-orleans-submitted-building",
+  "us-ny-nyc-dob-now-job-application-filings",
+  "us-il-chicago-issued-permits",
+  "WA-SEATTLE-BUILDING-PERMITS",
+]);
+
+function officialPrimaryRecord(value: unknown): boolean {
+  if (
+    !isObject(value) ||
+    !nonBlank(value.sourceKey) ||
+    !primarySourceKeys.has(value.sourceKey) ||
+    !nonBlank(value.recordId) ||
+    !isPublicWebsite(value.url) ||
+    !isPublicWebsite(value.permissionUrl) ||
+    !["PUBLIC_READ", "APPROVED"].includes(String(value.permissionStatus)) ||
+    typeof value.rawHash !== "string" ||
+    !/^sha256:[a-f0-9]{64}$/.test(value.rawHash) ||
+    typeof value.observedAt !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(
+      value.observedAt,
+    ) ||
+    !Number.isFinite(Date.parse(value.observedAt))
+  )
+    return false;
+  const url = new URL(value.url);
+  if (url.hash || new URL(value.permissionUrl).origin !== url.origin)
+    return false;
+  switch (value.sourceKey) {
+    case "contact:tdlr-tenant":
+      return (
+        /^TABS\d{10}$/.test(value.recordId) &&
+        url.origin === "https://www.tdlr.texas.gov" &&
+        url.pathname === `/TABS/Projects/${value.recordId}` &&
+        !url.search
+      );
+    case "us-nd-fargo-commercial-plan-reviews":
+      return (
+        url.origin === "https://permits.fargond.gov" &&
+        url.pathname === "/PrmtView.aspx" &&
+        /^[A-Za-z0-9_-]+$/.test(url.searchParams.get("ref") ?? "")
+      );
+    case "us-la-new-orleans-submitted-building":
+      return (
+        url.origin === "https://onestopapp.nola.gov" &&
+        /^\/(?:PrmtView|LicView)\.aspx$/.test(url.pathname) &&
+        /^[A-Za-z0-9_-]+$/.test(url.searchParams.get("ref") ?? "")
+      );
+    case "us-ny-nyc-dob-now-job-application-filings":
+      return (
+        url.origin === "https://data.cityofnewyork.us" &&
+        url.pathname === "/resource/w9ak-ipjd.json"
+      );
+    case "us-il-chicago-issued-permits":
+      return (
+        url.origin === "https://data.cityofchicago.org" &&
+        url.pathname === "/resource/ydr8-5enu.json"
+      );
+    case "WA-SEATTLE-BUILDING-PERMITS":
+      return (
+        url.origin === "https://data.seattle.gov" &&
+        url.pathname === "/resource/76t5-zqzr.json"
+      );
+    default:
+      return false;
+  }
+}
+
+export function isPrimaryApplicationVerification(
+  value: unknown,
+): value is PrimaryApplicationVerification {
+  return (
+    isObject(value) &&
+    value.state === "PRIMARY_APPLICATION_RECORD" &&
+    value.ruleVersion === "primary-application-record-v1" &&
+    value.method === "PRIMARY_APPLICATION_RECORD" &&
+    value.score === null &&
+    value.independentIdentityChannels === undefined &&
+    value.independentContactChannels === undefined &&
+    value.hasConflict === false &&
+    nonBlank(value.sourceRole) &&
+    value.sourceRole.length <= 300 &&
+    !/[\u0000-\u001f\u007f]/.test(value.sourceRole) &&
+    officialPrimaryRecord(value.primaryRecord) &&
+    isObject(value.primaryRecord) &&
+    nonBlank(value.primaryRecord.fieldSelector) &&
+    value.primaryRecord.fieldSelector.length <= 4000 &&
+    !/[\u0000-\u001f\u007f]/.test(value.primaryRecord.fieldSelector)
+  );
+}
+
+export function matchesPrimaryApplicationEvidence(
+  primary: PrimaryApplicationVerification["primaryRecord"],
+  evidence: unknown,
+): boolean {
+  if (!officialPrimaryRecord(primary) || !isObject(evidence)) return false;
+  const permission =
+    evidence.permissionStatus ?? evidence.sourcePermissionStatus;
+  const permissionUrl = evidence.permissionUrl ?? evidence.licenseUrl;
+  return (
+    ["sourceKey", "recordId", "url", "rawHash"].every(
+      (key) => evidence[key] === primary[key as keyof typeof primary],
+    ) &&
+    typeof evidence.observedAt === "string" &&
+    Date.parse(evidence.observedAt) === Date.parse(primary.observedAt) &&
+    permission === primary.permissionStatus &&
+    permissionUrl === primary.permissionUrl &&
+    (evidence.fieldSelector === undefined ||
+      evidence.fieldSelector === primary.fieldSelector) &&
+    (evidence.license === undefined || evidence.license === "APPROVED")
+  );
 }
 
 function sameArchiveSource(left: unknown, right: unknown): boolean {
@@ -455,6 +623,19 @@ function isApprovedContactEvidence(
     !isObservedAt(value.observedAt)
   )
     return false;
+  if (
+    typeof value.sourceKey === "string" &&
+    primarySourceKeys.has(value.sourceKey)
+  ) {
+    return (
+      value.license === "APPROVED" &&
+      officialPrimaryRecord({
+        ...value,
+        permissionStatus: value.sourcePermissionStatus,
+        permissionUrl: value.licenseUrl,
+      })
+    );
+  }
   if (value.sourceKey === "archive.catalog_source") {
     const origin = value.archiveSource;
     return (

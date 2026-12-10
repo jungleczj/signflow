@@ -62,4 +62,21 @@ class IncrementalDiscoveryContract(unittest.TestCase):
         self.assertEqual(contact_research_action(**base),'RUN_FIXED_SOURCES')
         self.assertEqual(contact_research_action(**{**base,'has_qualified_contact':False,'input_changed':True}),'RUN_FIXED_SOURCES')
 
+class FixedSourceExhaustionTest(unittest.TestCase):
+    def test_restricted_or_unavailable_sources_do_not_authorize_ai_search(self):
+        base={'has_qualified_contact':False,'input_changed':False,'cache_checked_at':None,
+              'now':'2026-12-06T09:00:00Z','ai_configured':True}
+        for outcomes,action in [(['NOT_ALLOWED'],'NEEDS_ACCESS_REVIEW'),
+                                (['NOT_FOUND','NOT_ALLOWED'],'NEEDS_ACCESS_REVIEW'),
+                                (['UNAVAILABLE'],'WAIT_SOURCE_RECOVERY'),
+                                ([], 'NEEDS_RESEARCH_CONFIGURATION')]:
+            with self.subTest(outcomes=outcomes):
+                self.assertEqual(contact_research_action(applicable_outcomes=outcomes,**base),action)
+
+    def test_unrecognized_status_is_not_mistaken_for_exhausted_research(self):
+        with self.assertRaisesRegex(ValueError,'RESEARCH_OUTCOME_INVALID'):
+            contact_research_action(applicable_outcomes=['HTTP_200'],has_qualified_contact=False,
+                input_changed=False,cache_checked_at=None,now='2026-12-06T09:00:00Z',ai_configured=True)
+
+
 if __name__=='__main__':unittest.main()

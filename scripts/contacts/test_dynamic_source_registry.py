@@ -145,6 +145,132 @@ class DynamicRegistryContract(unittest.TestCase):
                                accessCheck={'type': 'HTML_TOKEN', 'allowed': False})
         self.assertEqual(self.plan(discoveries=[event])['sources'][0]['status'], 'DISCOVERED')
 
+    def test_archived_http_denials_pause_without_claiming_robots_prohibition(self):
+        for status in (401, 403, 429):
+            with self.subTest(status=status):
+                db = self.qualified()
+                db['records'].append({**db['records'][0], 'id': 33,
+                                      'url': 'https://new-channel.test/lookup',
+                                      'httpStatus': status})
+                event = self.discovery(sampleRecordId=31, accessCheck={
+                    'type': 'HTTP_STATUS', 'httpStatus': status,
+                    'evidenceRecordId': 33, 'rawHash': 'sha256:' + 'a' * 64,
+                })
+                source = self.plan(db, [event])['sources'][0]
+                self.assertEqual((source['status'], source['permission']),
+                                 ('PAUSED', 'REVIEW_REQUIRED'))
+                self.assertFalse(source['sampleReadable'])
+                self.assertFalse(source['configuration']['dynamicRegistry']['contactQualified'])
+                denial = source['configuration']['dynamicRegistry']['restriction']
+                self.assertEqual((denial['kind'], denial['httpStatus']), ('HTTP_ACCESS_DENIED', status))
+
+    def test_http_denial_requires_archived_exact_status_url_hash_and_utc(self):
+        invalid = [
+            ('missing', None), ('unknown_format', {}), ('different_status', {'httpStatus': 200}),
+            ('wrong_url', {'httpStatus': 403, 'url': 'https://new-channel.test/private'}),
+            ('wrong_origin', {'httpStatus': 403, 'url': 'https://other.test/lookup'}),
+            ('wrong_hash', {'httpStatus': 403, 'rawHash': 'sha256:' + 'b' * 64}),
+            ('non_utc', {'httpStatus': 403, 'observedAt': '2026-12-06T08:00:00+08:00'}),
+        ]
+        for label, change in invalid:
+            with self.subTest(case=label):
+                db = self.snapshot()
+                if change is not None:
+                    db['records'].append({**db['records'][0], 'id': 33,
+                                          'url': 'https://new-channel.test/lookup', **change})
+                event = self.discovery(accessCheck={
+                    'type': 'HTTP_STATUS', 'httpStatus': 403,
+                    'evidenceRecordId': 33, 'rawHash': 'sha256:' + 'a' * 64,
+                })
+                with self.assertRaises(ValueError):
+                    self.plan(db, [event])
+
+    def test_http_denial_does_not_relax_an_existing_not_allowed_source(self):
+        db = self.qualified()
+        db['sources'][-1].update(status='PAUSED', permission='NOT_ALLOWED')
+        db['records'].append({**db['records'][0], 'id': 33,
+                              'url': 'https://new-channel.test/lookup', 'httpStatus': 403})
+        event = self.discovery(accessCheck={
+            'type': 'HTTP_STATUS', 'httpStatus': 403,
+            'evidenceRecordId': 33, 'rawHash': 'sha256:' + 'a' * 64,
+        })
+        self.assertEqual(self.plan(db, [event])['sources'][0]['permission'], 'NOT_ALLOWED')
+
+    def test_http_pause_replay_preserves_review_required_permission(self):
+        db = self.snapshot()
+        db['records'].append({**db['records'][0], 'id': 33,
+                              'url': 'https://new-channel.test/lookup', 'httpStatus': 403})
+        event = self.discovery(accessCheck={
+            'type': 'HTTP_STATUS', 'httpStatus': 403,
+            'evidenceRecordId': 33, 'rawHash': 'sha256:' + 'a' * 64,
+        })
+        saved = self.plan(db, [event])['sources'][0]
+        saved['id'] = 11
+        db['sources'].append(saved)
+        repeated = self.plan(db, [event])['sources'][0]
+        self.assertEqual((repeated['version'], repeated['status'], repeated['permission']),
+                         (1, 'PAUSED', 'REVIEW_REQUIRED'))
+
+    def test_http_denial_rejects_missing_hash_or_unsupported_status(self):
+        for status, digest in [(200, 'sha256:' + 'a' * 64), (500, 'sha256:' + 'a' * 64),
+                               (True, 'sha256:' + 'a' * 64), (403, None)]:
+            with self.subTest(status=status, missing_hash=digest is None):
+                db = self.snapshot()
+                db['records'].append({**db['records'][0], 'id': 33,
+                                      'url': 'https://new-channel.test/lookup', 'httpStatus': 403})
+                event = self.discovery(accessCheck={
+                    'type': 'HTTP_STATUS', 'httpStatus': status,
+                    'evidenceRecordId': 33, 'rawHash': digest,
+                })
+                with self.assertRaises(ValueError):
+                    self.plan(db, [event])
+
+    def test_new_robots_denial_overrides_a_prior_temporary_http_pause(self):
+        db = self.snapshot()
+        db['records'].append({**db['records'][0], 'id': 33,
+                              'url': 'https://new-channel.test/lookup', 'httpStatus': 403})
+        first_event = self.discovery(accessCheck={
+            'type': 'HTTP_STATUS', 'httpStatus': 403,
+            'evidenceRecordId': 33, 'rawHash': 'sha256:' + 'a' * 64,
+        })
+        saved = self.plan(db, [first_event])['sources'][0]
+        saved['id'] = 11
+        db['sources'].append(saved)
+        db['records'].append({**db['records'][0], 'id': 34,
+                              'url': 'https://new-channel.test/robots.txt'})
+        event = self.discovery(accessCheck={
+            'type': 'ROBOTS', 'allowed': False,
+            'evidenceRecordId': 34, 'rawHash': 'sha256:' + 'a' * 64,
+        })
+        source = self.plan(db, [event])['sources'][0]
+        self.assertEqual(source['permission'], 'NOT_ALLOWED')
+        self.assertEqual(source['configuration']['dynamicRegistry']['restriction']['kind'], 'ROBOTS_DENIED')
+
+    def test_http_denial_sql_rechecks_original_response_proof(self):
+        db = self.snapshot()
+        db['records'].append({**db['records'][0], 'id': 33,
+                              'url': 'https://new-channel.test/lookup', 'httpStatus': 403})
+        event = self.discovery(accessCheck={
+            'type': 'HTTP_STATUS', 'httpStatus': 403,
+            'evidenceRecordId': 33, 'rawHash': 'sha256:' + 'a' * 64,
+        })
+        sql = render_sql(self.plan(db, [event]))
+        for proof in ["raw_payload->>'format'='HTTP_RESPONSE_BODY_BASE64_V1'",
+                      "raw_payload->'httpStatus'='403'::jsonb",
+                      "source_url='https://new-channel.test/lookup'",
+                      "observed_at='2026-12-06T00:00:00+00:00'::timestamptz",
+                      'REGISTRY_HTTP_ACCESS_PROOF_CHANGED']:
+            self.assertIn(proof, sql)
+        self.assertNotRegex(sql.lower(), r'\b(update|delete|truncate|drop|alter)\s')
+
+    def test_snapshot_http_status_is_an_explicit_format_whitelist(self):
+        query = snapshot_export_sql()
+        self.assertIn("'httpStatus',case when", query)
+        self.assertIn("r.raw_payload->>'format'='HTTP_RESPONSE_BODY_BASE64_V1'", query)
+        self.assertIn("jsonb_typeof(r.raw_payload->'httpStatus')='number'", query)
+        self.assertNotIn("'raw_payload',", query)
+        self.assertNotIn("'body',", query)
+
     def test_single_merchant_social_page_remains_evidence_under_parent(self):
         event = self.discovery(scope='MERCHANT_EVIDENCE', channelKey='social-profile',
                                entryUrl='https://new-social.test/fixture-business')
@@ -241,7 +367,8 @@ class DynamicRegistryContract(unittest.TestCase):
 
     def test_export_sql_omits_contact_values_and_raw_payload(self):
         query = snapshot_export_sql()
-        self.assertNotIn('raw_payload', query)
+        self.assertNotIn("'raw_payload',", query)
+        self.assertNotIn("'body',", query)
         self.assertNotIn('contact_value', query)
         self.assertNotIn('display_name', query)
         self.assertIn('private.discovery_source_catalog', query)
