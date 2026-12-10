@@ -150,6 +150,30 @@ export async function POST(request: NextRequest) {
           onConflict: "environment,organization_id,metric_key",
         });
       if (entError) throw new Error("PADDLE_ENTITLEMENT_WRITE_FAILED");
+
+      // A recurring checkout creates the subscription together with the
+      // completed transaction. Mirror it now, keyed by the provider
+      // subscription id, so paddle_subscriptions is populated even if the
+      // separate subscription.* event is never delivered successfully.
+      if (action.subscription) {
+        const { error: subError } = await admin
+          .from("paddle_subscriptions")
+          .upsert(
+            {
+              organization_id: Number(action.organizationId),
+              environment: PADDLE_ENVIRONMENT,
+              provider_subscription_id:
+                action.subscription.providerSubscriptionId,
+              provider_customer_id: action.subscription.providerCustomerId,
+              price_id: action.priceId,
+              status: action.subscription.status,
+              current_period_end: action.subscription.currentPeriodEnd,
+              provider_event_id: action.providerEventId,
+            },
+            { onConflict: "environment,provider_subscription_id" },
+          );
+        if (subError) throw new Error("PADDLE_SUBSCRIPTION_WRITE_FAILED");
+      }
     }
 
     if (action.kind === "SYNC_SUBSCRIPTION") {
@@ -248,6 +272,8 @@ function normalizeEvent(payload: unknown): WebhookEvent | null {
         typeof period?.ends_at === "string" ? period.ends_at : undefined,
       transactionId:
         typeof d.transaction_id === "string" ? d.transaction_id : undefined,
+      subscriptionId:
+        typeof d.subscription_id === "string" ? d.subscription_id : undefined,
     },
   };
 }

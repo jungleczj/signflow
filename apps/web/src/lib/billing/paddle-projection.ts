@@ -24,6 +24,8 @@ export type WebhookEvent = Readonly<{
     currentPeriodEnd?: string;
     /** Paddle subscription.created carries the causing transaction's id. */
     transactionId?: string;
+    /** transaction.completed echoes the subscription it created (recurring plans). */
+    subscriptionId?: string;
   }>;
 }>;
 
@@ -47,6 +49,13 @@ export type ProjectionAction =
       planKey: string;
       priceId: string;
       quotaByMetric: Readonly<Record<string, number>>;
+      /** Present when Paddle created a subscription for a recurring plan. */
+      subscription: Readonly<{
+        providerSubscriptionId: string;
+        providerCustomerId: string;
+        status: string;
+        currentPeriodEnd: string | null;
+      }> | null;
     }>
   | Readonly<{
       kind: "SYNC_SUBSCRIPTION";
@@ -160,7 +169,8 @@ export function decideProjection(
     }
     if (!ref && !intent)
       return { kind: "IGNORE", reason: "NO_CHECKOUT_REFERENCE" };
-    if (!intent) return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
+    if (!intent)
+      return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
     if (intent.status === "EXPIRED")
       return { kind: "IGNORE", reason: "INTENT_EXPIRED" };
     // Subscription entities don't always echo the billed items. Only enforce
@@ -182,6 +192,25 @@ export function decideProjection(
       const providerTransactionId = event.data.id;
       if (!providerTransactionId || !/^txn_/.test(providerTransactionId))
         throw new ProjectionError("PADDLE_TRANSACTION_ID_INVALID");
+      // Recurring checkouts make Paddle create a subscription alongside the
+      // completed transaction, and the transaction entity echoes its id and
+      // customer id. Persist it here so the subscription row exists even when
+      // a separate subscription.* event is never delivered/retried. One-time
+      // transactions have no subscription id and are intentionally skipped.
+      const txnSubscriptionId = event.data.subscriptionId;
+      const txnCustomerId = event.data.customerId;
+      const subscription =
+        txnSubscriptionId &&
+        /^sub_/.test(txnSubscriptionId) &&
+        txnCustomerId &&
+        /^ctm_/.test(txnCustomerId)
+          ? {
+              providerSubscriptionId: txnSubscriptionId,
+              providerCustomerId: txnCustomerId,
+              status: "active",
+              currentPeriodEnd: event.data.currentPeriodEnd ?? null,
+            }
+          : null;
       return {
         kind: "COMPLETE_TRANSACTION",
         organizationId: intent.organizationId,
@@ -191,6 +220,7 @@ export function decideProjection(
         planKey: intent.planKey,
         priceId: intent.priceId,
         quotaByMetric: quotas,
+        subscription,
       };
     }
 
@@ -203,7 +233,7 @@ export function decideProjection(
       if (!providerSubscriptionId || !/^sub_/.test(providerSubscriptionId))
         throw new ProjectionError("PADDLE_SUBSCRIPTION_ID_INVALID");
       const providerCustomerId = event.data.customerId;
-      if (!providerCustomerId || !/^ct_/.test(providerCustomerId))
+      if (!providerCustomerId || !/^ctm_/.test(providerCustomerId))
         throw new ProjectionError("PADDLE_CUSTOMER_ID_INVALID");
       return {
         kind: "SYNC_SUBSCRIPTION",

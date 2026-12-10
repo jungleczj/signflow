@@ -59,6 +59,27 @@ describe("decideProjection", () => {
     expect(action.organizationId).toBe("24");
     expect(action.providerTransactionId).toBe("txn_1");
     expect(action.quotaByMetric).toEqual(PLAN_QUOTAS.starter);
+    expect(action.subscription).toBeNull();
+  });
+
+  it("mirrors the subscription echoed by a recurring transaction.completed", async () => {
+    const e = event({
+      data: {
+        ...event().data,
+        subscriptionId: "sub_1",
+        customerId: "ctm_" + "d".repeat(26),
+        currentPeriodEnd: "2027-01-10T08:00:00Z",
+      },
+    });
+    const action = await decideProjection(e, deps());
+    expect(action.kind).toBe("COMPLETE_TRANSACTION");
+    if (action.kind !== "COMPLETE_TRANSACTION") return;
+    expect(action.subscription).toEqual({
+      providerSubscriptionId: "sub_1",
+      providerCustomerId: "ctm_" + "d".repeat(26),
+      status: "active",
+      currentPeriodEnd: "2027-01-10T08:00:00Z",
+    });
   });
 
   it("ignores a replayed event idempotently", async () => {
@@ -144,32 +165,66 @@ describe("decideProjection", () => {
     expect(action.quotaByMetric.seats).toBe(3);
   });
 
-  it("syncs a subscription with provider ids", async () => {
-    const e = event({
-      eventType: "subscription.created",
-      data: {
-        id: "sub_1",
-        customerId: "ct_1",
-        status: "active",
-        customData: { checkoutRef: REF },
-        items: [{ priceId: PRICE, quantity: 1 }],
-      },
-    });
-    const action = await decideProjection(e, deps());
-    expect(action).toMatchObject({
-      kind: "SYNC_SUBSCRIPTION",
-      providerSubscriptionId: "sub_1",
-      providerCustomerId: "ct_1",
-      status: "active",
-    });
-  });
+  it.each([
+    ["subscription.created", "active", "PENDING"],
+    ["subscription.updated", "active", "COMPLETED"],
+    ["subscription.canceled", "canceled", "COMPLETED"],
+  ] as const)(
+    "syncs %s with a Paddle ctm_ customer id",
+    async (eventType, status, intentStatus) => {
+      const e = event({
+        eventType,
+        data: {
+          id: "sub_1",
+          customerId: "ctm_" + "a".repeat(26),
+          status,
+          customData: { checkoutRef: REF },
+          items: [{ priceId: PRICE, quantity: 1 }],
+        },
+      });
+      const action = await decideProjection(
+        e,
+        deps({ intent: { ...intent, status: intentStatus } }),
+      );
+      expect(action).toMatchObject({
+        kind: "SYNC_SUBSCRIPTION",
+        providerSubscriptionId: "sub_1",
+        providerCustomerId: "ctm_" + "a".repeat(26),
+        organizationId: "24",
+        status,
+      });
+    },
+  );
+
+  it.each(["ct_1", "txn_1", "", undefined])(
+    "rejects invalid subscription customer id %s",
+    async (customerId) => {
+      await expect(
+        decideProjection(
+          event({
+            eventType: "subscription.created",
+            data: {
+              id: "sub_1",
+              customerId,
+              status: "active",
+              customData: { checkoutRef: REF },
+              items: [{ priceId: PRICE, quantity: 1 }],
+            },
+          }),
+          deps(),
+        ),
+      ).rejects.toThrowError(
+        expect.objectContaining({ code: "PADDLE_CUSTOMER_ID_INVALID" }),
+      );
+    },
+  );
 
   it("syncs a subscription via transaction_id when custom_data is absent", async () => {
     const e = event({
       eventType: "subscription.created",
       data: {
         id: "sub_2",
-        customerId: "ct_2",
+        customerId: "ctm_" + "b".repeat(26),
         status: "active",
         transactionId: "txn_1",
         currentPeriodEnd: "2027-01-10T08:00:00Z",
@@ -179,7 +234,7 @@ describe("decideProjection", () => {
     expect(action).toMatchObject({
       kind: "SYNC_SUBSCRIPTION",
       providerSubscriptionId: "sub_2",
-      providerCustomerId: "ct_2",
+      providerCustomerId: "ctm_" + "b".repeat(26),
       status: "active",
       currentPeriodEnd: "2027-01-10T08:00:00Z",
     });
@@ -190,7 +245,7 @@ describe("decideProjection", () => {
       eventType: "subscription.updated",
       data: {
         id: "sub_3",
-        customerId: "ct_3",
+        customerId: "ctm_" + "c".repeat(26),
         status: "active",
         transactionId: "txn_unknown",
       },
