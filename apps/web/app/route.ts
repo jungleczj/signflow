@@ -165,6 +165,34 @@ const CHECKOUT_SCRIPT = `<script>
           if (status) status.textContent = message;
         }
 
+        function checkoutDestination(plan) {
+          return "/?checkout=" + encodeURIComponent(plan) + "#pricing";
+        }
+
+        function readAutoAttempt() {
+          try {
+            return window.sessionStorage.getItem("signflow_auto_checkout_attempted");
+          } catch (error) {
+            return null;
+          }
+        }
+
+        function writeAutoAttempt(plan) {
+          try {
+            window.sessionStorage.setItem("signflow_auto_checkout_attempted", plan);
+          } catch (error) {
+            // Private browsing can disable storage; checkout still works.
+          }
+        }
+
+        function clearAutoAttempt() {
+          try {
+            window.sessionStorage.removeItem("signflow_auto_checkout_attempted");
+          } catch (error) {
+            // Nothing to clear when storage is unavailable.
+          }
+        }
+
         function startCheckout(plan, button) {
           setStatus("");
           button.disabled = true;
@@ -176,11 +204,11 @@ const CHECKOUT_SCRIPT = `<script>
           })
             .then(function (response) {
               if (response.status === 401) {
-                window.location.href = "/login?next=" + encodeURIComponent("/#pricing");
+                window.location.href = "/login?next=" + encodeURIComponent(checkoutDestination(plan));
                 return null;
               }
               if (response.status === 403) {
-                window.location.href = "/onboarding?next=" + encodeURIComponent("/#pricing");
+                window.location.href = "/onboarding?next=" + encodeURIComponent(checkoutDestination(plan));
                 return null;
               }
               return response.json().then(function (body) {
@@ -190,6 +218,7 @@ const CHECKOUT_SCRIPT = `<script>
             })
             .then(function (intent) {
               if (!intent) return;
+              clearAutoAttempt();
               setStatus("Opening secure checkout…");
               return loadPaddle().then(function (paddle) {
                 paddle.Environment.set(intent.environment);
@@ -217,5 +246,33 @@ const CHECKOUT_SCRIPT = `<script>
             startCheckout(button.getAttribute("data-checkout-plan"), button);
           });
         });
+
+        var autoPlan = new URLSearchParams(window.location.search).get("checkout");
+        if (autoPlan && ["starter", "growth", "scale"].indexOf(autoPlan) >= 0) {
+          var autoButton = null;
+          buttons.forEach(function (candidate) {
+            if (candidate.getAttribute("data-checkout-plan") === autoPlan) {
+              autoButton = candidate;
+            }
+          });
+          if (autoButton) {
+            var cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete("checkout");
+            window.history.replaceState(
+              null,
+              "",
+              cleanUrl.pathname + cleanUrl.search + cleanUrl.hash,
+            );
+            if (readAutoAttempt() === autoPlan) {
+              // A previous auto-attempt already bounced through login. Do not loop.
+              clearAutoAttempt();
+            } else {
+              writeAutoAttempt(autoPlan);
+              var pricingSection = document.getElementById("pricing");
+              if (pricingSection) pricingSection.scrollIntoView({ block: "start" });
+              startCheckout(autoPlan, autoButton);
+            }
+          }
+        }
       })();
     </script>`;
