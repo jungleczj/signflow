@@ -8,9 +8,11 @@ import styles from "./settings-tabs.module.css";
 export function SettingsTabs({
   tabs,
   activeHref,
+  ariaLabel = "Settings sections",
 }: Readonly<{
   tabs: readonly Readonly<{ label: string; href: string }>[];
   activeHref: string;
+  ariaLabel?: string;
 }>) {
   const navRef = useRef<HTMLElement>(null);
 
@@ -31,7 +33,7 @@ export function SettingsTabs({
   }, [activeHref]);
 
   return (
-    <nav ref={navRef} className={styles.tabs} aria-label="Settings sections">
+    <nav ref={navRef} className={styles.tabs} aria-label={ariaLabel}>
       {tabs.map((tab) => (
         <Link
           key={tab.href}
