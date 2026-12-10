@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import { readPaddleSandboxConfig } from "../../../../src/lib/billing/paddle-config";
 import {
   decideProjection,
+  mergeCurrentPeriodEnd,
   PADDLE_ENVIRONMENT,
   type WebhookEvent,
 } from "../../../../src/lib/billing/paddle-projection";
@@ -156,6 +157,21 @@ export async function POST(request: NextRequest) {
       // subscription id, so paddle_subscriptions is populated even if the
       // separate subscription.* event is never delivered successfully.
       if (action.subscription) {
+        // subscription.created may have been delivered first and already
+        // stored the authoritative billing period. A transaction entity has no
+        // current_billing_period, so preserve that stored value instead of
+        // overwriting it with null.
+        const { data: existingSub, error: subLookupError } = await admin
+          .from("paddle_subscriptions")
+          .select("current_period_end")
+          .eq("environment", PADDLE_ENVIRONMENT)
+          .eq(
+            "provider_subscription_id",
+            action.subscription.providerSubscriptionId,
+          )
+          .maybeSingle();
+        if (subLookupError) throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
+
         const { error: subError } = await admin
           .from("paddle_subscriptions")
           .upsert(
@@ -167,7 +183,12 @@ export async function POST(request: NextRequest) {
               provider_customer_id: action.subscription.providerCustomerId,
               price_id: action.priceId,
               status: action.subscription.status,
-              current_period_end: action.subscription.currentPeriodEnd,
+              current_period_end: mergeCurrentPeriodEnd(
+                action.subscription.currentPeriodEnd,
+                existingSub?.current_period_end
+                  ? String(existingSub.current_period_end)
+                  : null,
+              ),
               provider_event_id: action.providerEventId,
             },
             { onConflict: "environment,provider_subscription_id" },

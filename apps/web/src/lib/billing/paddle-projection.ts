@@ -76,6 +76,19 @@ export class ProjectionError extends Error {
 }
 
 /**
+ * A transaction entity carries no billing period; only subscription.* events
+ * do. When mirroring a subscription from a completed transaction, keep the
+ * period already stored by a preceding subscription.created/updated event
+ * instead of overwriting it with null.
+ */
+export function mergeCurrentPeriodEnd(
+  incoming: string | null | undefined,
+  existing: string | null | undefined,
+): string | null {
+  return incoming ?? existing ?? null;
+}
+
+/**
  * Entitlement quotas are server-owned, keyed by the plan, never by the client.
  * Re-exported from the single fact source (`plan-entitlements`) so the webhook
  * projection and the consumption gate cannot drift. `UNLIMITED` is mapped to a

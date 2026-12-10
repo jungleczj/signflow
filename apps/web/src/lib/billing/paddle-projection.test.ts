@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   decideProjection,
+  mergeCurrentPeriodEnd,
   PLAN_QUOTAS,
   type PurchaseIntent,
   type WebhookEvent,
@@ -271,5 +272,23 @@ describe("decideProjection", () => {
       kind: "IGNORE",
       reason: "UNHANDLED_EVENT_TYPE",
     });
+  });
+});
+
+describe("mergeCurrentPeriodEnd", () => {
+  const period = "2027-01-10T11:04:53Z";
+
+  it("uses the incoming period when present", () => {
+    expect(mergeCurrentPeriodEnd(period, "2026-12-10T00:00:00Z")).toBe(period);
+  });
+
+  it("keeps the stored period when a transaction has none", () => {
+    expect(mergeCurrentPeriodEnd(null, period)).toBe(period);
+    expect(mergeCurrentPeriodEnd(undefined, period)).toBe(period);
+  });
+
+  it("is null when neither source has a period", () => {
+    expect(mergeCurrentPeriodEnd(null, null)).toBeNull();
+    expect(mergeCurrentPeriodEnd(undefined, undefined)).toBeNull();
   });
 });
