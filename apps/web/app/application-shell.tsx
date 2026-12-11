@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import type { WorkspaceAccess } from "../src/lib/auth/workspace-access";
@@ -12,6 +13,7 @@ import { ThemeControl } from "./theme-control";
 import { useSiteLanguage, type TranslationKey } from "./site-language";
 import { useEntitlements } from "./settings/use-entitlements";
 import { UpgradeDialogProvider } from "./upgrade-dialog-context";
+import { pricingUrl } from "../src/lib/billing/upgrade-link";
 
 /**
  * Pure decision for the paid-nav soft gate. Only a signed-in member whose
@@ -90,6 +92,9 @@ export function ApplicationShell({
     organizationRole,
   );
   const { t } = useSiteLanguage();
+  // Carry the page that triggered the gate so checkout returns here after
+  // payment while still landing on the #pricing section.
+  const pathname = usePathname();
   const hasWorkspace = access === "MEMBER";
   // Soft gate: paid nav entries stay visible for everyone, but a signed-in
   // member without an active subscription gets an upgrade prompt on click.
@@ -231,9 +236,12 @@ export function ApplicationShell({
           <h2 id="upgrade-title">{t("upgradeRequiredTitle")}</h2>
           <p>{t("upgradeRequiredBody")}</p>
           <div className="upgrade-dialog-actions">
-            <Link className="upgrade-dialog-cta" href="https://signflow.cn/#pricing" onClick={closeUpgradeDialog}>
+            {/* Plain anchor: a same-origin absolute URL in next/link is
+                intercepted as a client-side push to /#pricing, which never
+                loads the served landing HTML or scrolls to the fragment. */}
+            <a className="upgrade-dialog-cta" href={pricingUrl(pathname)} onClick={closeUpgradeDialog}>
               {t("upgradeCta")}
-            </Link>
+            </a>
             <button className="upgrade-dialog-later" type="button" onClick={closeUpgradeDialog}>
               {t("upgradeLater")}
             </button>

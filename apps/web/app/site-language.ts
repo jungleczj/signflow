@@ -93,6 +93,8 @@ const DICTIONARY = {
       "Teammate added, but the invitation email could not be delivered. Ask them to sign in with this email.",
     seatsFull: "All team seats are in use. Remove a member to invite more, or upgrade your plan.",
     seatsFullUpgrade: "Compare plans & upgrade",
+    inviteRequiresPlan:
+      "Inviting teammates requires a paid plan. Your workspace is limited to one seat.",
     upgradeRequiredTitle: "Upgrade to continue",
     upgradeRequiredBody:
       "This feature is included in a paid plan. Upgrade your subscription to unlock it.",
@@ -241,6 +243,8 @@ const DICTIONARY = {
       "Compañero añadido, pero no se pudo entregar el correo de invitación. Pídele que inicie sesión con este correo.",
     seatsFull: "Todos los puestos están en uso. Elimina un miembro para invitar a más, o mejora tu plan.",
     seatsFullUpgrade: "Comparar planes y mejorar",
+    inviteRequiresPlan:
+      "Invitar compañeros requiere un plan de pago. Tu espacio está limitado a un puesto.",
     upgradeRequiredTitle: "Mejora para continuar",
     upgradeRequiredBody:
       "Esta función está incluida en un plan de pago. Mejora tu suscripción para desbloquearla.",

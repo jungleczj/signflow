@@ -53,9 +53,10 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
         createEntitlementDeps(),
         org,
       );
-      // Unsubscribed workspaces keep legacy no-lockout behaviour.
+      // A free workspace is limited to the owner's single seat. Existing
+      // memberships are not removed, but no additional invite may be created.
       if (!snapshot.subscribed || !snapshot.quotas)
-        return { allowed: true, used: 0, quota: UNLIMITED };
+        return { allowed: false, used: 1, quota: 1 };
 
       const quota = snapshot.quotas.seats;
       if (quota === UNLIMITED)

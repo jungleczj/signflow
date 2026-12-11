@@ -56,6 +56,10 @@ describe("shared application shell", () => {
     expect(shell).toContain("openUpgradeDialog()");
     expect(dashboard).toContain("useUpgradeDialog()");
     expect(dashboard).toContain("handlePaidAction");
+    expect(dashboard).toContain("<QuickActions");
+    // The opener must be read inside the provider's subtree, not in the
+    // page component that renders ApplicationShell (that yields a no-op).
+    expect(dashboard).toMatch(/function QuickActions\([\s\S]*useUpgradeDialog\(\)/);
     expect(dashboard).not.toContain("<dialog");
   });
 
@@ -65,10 +69,25 @@ describe("shared application shell", () => {
       readFile(new URL("./globals.css", import.meta.url), "utf8"),
     ]);
 
-    expect(shell).toContain('href="https://signflow.cn/#pricing"');
-    expect(shell).not.toContain('href={pricingUrl()');
+    expect(shell).toContain('<a className="upgrade-dialog-cta" href={pricingUrl(pathname)}');
+    expect(shell).toContain('import { usePathname } from "next/navigation"');
+    expect(shell).not.toContain('href="https://signflow.cn/#pricing"');
     expect(css).toContain('.upgrade-dialog-cta {');
     expect(css).toMatch(/\.upgrade-dialog-cta \{[^}]*background: #000;/);
+  });
+
+  it("gates team invites for free workspaces in the UI and on the server", async () => {
+    const [panel, route] = await Promise.all([
+      readFile(new URL("./settings/panels/organization-panel.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./api/workspace-members/route.ts", import.meta.url), "utf8"),
+    ]);
+
+    expect(panel).toContain("useUpgradeDialog()");
+    expect(panel).toContain("unsubscribedLocked");
+    expect(panel).toMatch(/if \(unsubscribedLocked\)[\s\S]*openUpgradeDialog\(\)/);
+    // The server must reject the invite even if the client gate is bypassed.
+    expect(route).toContain("if (!snapshot.subscribed || !snapshot.quotas)");
+    expect(route).toContain("return { allowed: false, used: 1, quota: 1 }");
   });
 
   it("uses a real local-session sign-out command in the replicated sidebar", async () => {

@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { pricingUrl } from "../../../src/lib/billing/upgrade-link";
 import styles from "../workspace-settings.module.css";
 import { useSiteLanguage, type TranslationKey } from "../../site-language";
+import { useUpgradeDialog } from "../../upgrade-dialog-context";
 import type { SettingsHook } from "../settings-panel-v2";
 import { useEntitlements } from "../use-entitlements";
 import { UNLIMITED_SENTINEL } from "../../../src/lib/billing/entitlement-display";
@@ -55,9 +56,14 @@ export function OrganizationPanel({
   const [inviteRole, setInviteRole] = useState<string>("viewer");
   const entitlements = useEntitlements(member);
   const pathname = usePathname();
+  const openUpgradeDialog = useUpgradeDialog();
+  // A free workspace is limited to the owner's single seat. The soft gate is
+  // the shared upgrade dialog; the server seat check is the hard gate.
+  const unsubscribedLocked =
+    member && !entitlements.loading && !entitlements.subscribed;
 
   // Server RPC is the hard seat gate; this only disables the entry point and
-  // explains why. Unsubscribed workspaces (no quota) are never blocked here.
+  // explains why.
   const seatsQuota = entitlements.raw?.quotas?.seats;
   // Take the larger of the API usage and the members actually rendered. If the
   // entitlements payload is stale/loading, the on-screen member count still
@@ -128,6 +134,10 @@ export function OrganizationPanel({
   }
 
   async function invite() {
+    if (unsubscribedLocked || seatsFull) {
+      openUpgradeDialog();
+      return;
+    }
     setMemberBusy("invite");
     setMemberError(null);
     setMemberNotice(null);
@@ -301,6 +311,14 @@ export function OrganizationPanel({
             </Link>
           </div>
         ) : null}
+        {unsubscribedLocked ? (
+          <div className={styles.noticeNote}>
+            {t("inviteRequiresPlan")}{" "}
+            <Link className={styles.inlineUpgradeLink} href={pricingUrl(pathname)}>
+              {t("seatsFullUpgrade")}
+            </Link>
+          </div>
+        ) : null}
         {visibleMemberError ? <div className={styles.errorNote}>{visibleMemberError}</div> : null}
         {memberNotice ? <div className={styles.noticeNote}>{memberNotice}</div> : null}
         <div className={styles.memberList}>
@@ -345,6 +363,12 @@ export function OrganizationPanel({
             </div>
             <button type="button" className={styles.addItemButton} disabled={!member}
               onClick={() => {
+                // Free workspaces get the same shared upgrade dialog as every
+                // other paid entry point; no invite form is ever opened.
+                if (unsubscribedLocked) {
+                  openUpgradeDialog();
+                  return;
+                }
                 // Intercept at the click: a full plan must give immediate,
                 // explicit feedback instead of silently doing nothing.
                 if (seatsFull) {

@@ -88,13 +88,6 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
   const member = access === "MEMBER";
   const entitlements = useEntitlements(member);
   const paidLocked = member && !entitlements.loading && !entitlements.subscribed;
-  const openUpgradeDialog = useUpgradeDialog();
-
-  function handlePaidAction(event: MouseEvent<HTMLAnchorElement>) {
-    if (!paidLocked) return;
-    event.preventDefault();
-    openUpgradeDialog();
-  }
 
   useEffect(() => {
     if (session.access === "PUBLIC" || session.access === "SIGNED_IN_NO_WORKSPACE") return;
@@ -203,29 +196,7 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
           })}
         </section>
 
-        <section className="quick-actions" aria-labelledby="quick-actions-title">
-          <div className="section-heading"><div><h2 id="quick-actions-title">Quick actions</h2><p>Start from the work you need to complete.</p></div></div>
-          <div className="quick-action-grid">
-            <Link className="quick-action-primary" href={createHref} onClick={handlePaidAction}>
-              <span className="action-glyph">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2l1.8 2h8A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" /></svg>
-              </span>
-              <span><strong>New Project</strong></span>
-            </Link>
-            <Link href="/projects" onClick={handlePaidAction}>
-              <span className="action-glyph">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v10H4z" /><circle cx="12" cy="13" r="3" /></svg>
-              </span>
-              <span><strong>Start Survey</strong><small>{demoProjectName}</small></span>
-            </Link>
-            <Link href="/projects" onClick={handlePaidAction}>
-              <span className="action-glyph">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 16 9-9 3 3-9 9-4 1z" /><path d="m14 7 2-2 3 3-2 2" /></svg>
-              </span>
-              <span><strong>Generate Mockup</strong><small>{demoProjectName}</small></span>
-            </Link>
-          </div>
-        </section>
+        <QuickActions createHref={createHref} demoProjectName={demoProjectName} paidLocked={paidLocked} />
 
         <div className="dashboard-columns">
           <section className="product-panel recent-projects">
@@ -296,6 +267,51 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
         </div>
       </main>
     </ApplicationShell>
+  );
+}
+
+/**
+ * Rendered inside ApplicationShell's children so the shared upgrade dialog
+ * context is available. Calling useUpgradeDialog() from DashboardHome itself
+ * would read above the provider and silently return a no-op.
+ */
+function QuickActions({
+  createHref,
+  demoProjectName,
+  paidLocked,
+}: Readonly<{ createHref: string; demoProjectName: string; paidLocked: boolean }>) {
+  const openUpgradeDialog = useUpgradeDialog();
+
+  function handlePaidAction(event: MouseEvent<HTMLAnchorElement>) {
+    if (!paidLocked) return;
+    event.preventDefault();
+    openUpgradeDialog();
+  }
+
+  return (
+    <section className="quick-actions" aria-labelledby="quick-actions-title">
+      <div className="section-heading"><div><h2 id="quick-actions-title">Quick actions</h2><p>Start from the work you need to complete.</p></div></div>
+      <div className="quick-action-grid">
+        <Link className="quick-action-primary" href={createHref} onClick={handlePaidAction}>
+          <span className="action-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2l1.8 2h8A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" /></svg>
+          </span>
+          <span><strong>New Project</strong></span>
+        </Link>
+        <Link href="/projects" onClick={handlePaidAction}>
+          <span className="action-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v10H4z" /><circle cx="12" cy="13" r="3" /></svg>
+          </span>
+          <span><strong>Start Survey</strong><small>{demoProjectName}</small></span>
+        </Link>
+        <Link href="/projects" onClick={handlePaidAction}>
+          <span className="action-glyph">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 16 9-9 3 3-9 9-4 1z" /><path d="m14 7 2-2 3 3-2 2" /></svg>
+          </span>
+          <span><strong>Generate Mockup</strong><small>{demoProjectName}</small></span>
+        </Link>
+      </div>
+    </section>
   );
 }
 
