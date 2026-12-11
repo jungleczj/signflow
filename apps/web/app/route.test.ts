@@ -23,4 +23,14 @@ describe("landing checkout script", () => {
     expect(script).toContain('fetch("/api/billing/checkout-intent"');
     expect(script).toContain("paddle.Checkout.open");
   });
+
+  it("tags the post-payment return so the app can refresh entitlements", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    const match = source.match(/const CHECKOUT_SCRIPT = `([\s\S]*?)`;/);
+    expect(match).not.toBeNull();
+    const script = match![1]!;
+
+    expect(script).toContain('set("billing_refresh", "1")');
+    expect(script).toContain("withRefreshMarker(readSafeReturn() || \"/opportunities\")");
+  });
 });

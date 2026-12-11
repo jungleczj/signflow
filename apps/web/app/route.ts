@@ -172,6 +172,15 @@ const CHECKOUT_SCRIPT = `<script>
           return dest + "#pricing";
         }
 
+        // Mark the post-payment return so the app keeps re-reading entitlements
+        // until Paddle's webhook has projected the payment. Without this the
+        // first read can race the webhook and leave paid features locked.
+        function withRefreshMarker(path) {
+          var target = new URL(path, window.location.origin);
+          target.searchParams.set("billing_refresh", "1");
+          return target.pathname + target.search + target.hash;
+        }
+
         // Only same-origin internal paths may be used as post-payment return
         // targets. Absolute / protocol-relative URLs are rejected so this
         // cannot become an open redirect.
@@ -257,7 +266,9 @@ const CHECKOUT_SCRIPT = `<script>
                     // Return to the page the buyer came from (safe, same-origin
                     // next param); otherwise fall back to discovery.
                     if (event && event.name === "checkout.completed") {
-                      window.location.assign(readSafeReturn() || "/opportunities");
+                      window.location.assign(
+                        withRefreshMarker(readSafeReturn() || "/opportunities"),
+                      );
                     }
                   },
                 });
