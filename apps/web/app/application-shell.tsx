@@ -94,9 +94,14 @@ export function ApplicationShell({
   // Soft gate: paid nav entries stay visible for everyone, but a signed-in
   // member without an active subscription gets an upgrade prompt on click.
   // PUBLIC visitors are unaffected (useEntitlements does not load for them).
-  const entitlements = useEntitlements(hasWorkspace);
+  // SESSION_PENDING is a signed-in candidate whose workspace is being
+  // re-resolved client-side; every consumer treats it as a member-in-waiting.
+  // Entitlements are loaded for both so the gate has real data; PUBLIC and
+  // SIGNED_IN_NO_WORKSPACE visitors are never gated.
+  const mayHaveWorkspace = hasWorkspace || access === "SESSION_PENDING";
+  const entitlements = useEntitlements(mayHaveWorkspace);
   const paidLocked = shouldGatePaidNav(
-    hasWorkspace,
+    mayHaveWorkspace,
     entitlements.loading,
     entitlements.subscribed,
   );
