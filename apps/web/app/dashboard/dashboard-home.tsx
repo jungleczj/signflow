@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 
 import { ApplicationShell } from "../application-shell";
+import { useUpgradeDialog } from "../upgrade-dialog-context";
+import { useEntitlements } from "../settings/use-entitlements";
 import { projectDisplayName } from "../projects/project-ui-model";
 import { subscribeProjectArtifactChanges } from "../../src/lib/projects/project-artifacts-events";
 import type { ProjectStatusInput } from "../projects/project-list-model";
@@ -84,6 +86,15 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
   const [hasMore, setHasMore] = useState(false);
   const [refreshRevision, setRefreshRevision] = useState(0);
   const member = access === "MEMBER";
+  const entitlements = useEntitlements(member);
+  const paidLocked = member && !entitlements.loading && !entitlements.subscribed;
+  const openUpgradeDialog = useUpgradeDialog();
+
+  function handlePaidAction(event: MouseEvent<HTMLAnchorElement>) {
+    if (!paidLocked) return;
+    event.preventDefault();
+    openUpgradeDialog();
+  }
 
   useEffect(() => {
     if (session.access === "PUBLIC" || session.access === "SIGNED_IN_NO_WORKSPACE") return;
@@ -195,19 +206,19 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
         <section className="quick-actions" aria-labelledby="quick-actions-title">
           <div className="section-heading"><div><h2 id="quick-actions-title">Quick actions</h2><p>Start from the work you need to complete.</p></div></div>
           <div className="quick-action-grid">
-            <Link className="quick-action-primary" href={createHref}>
+            <Link className="quick-action-primary" href={createHref} onClick={handlePaidAction}>
               <span className="action-glyph">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2l1.8 2h8A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" /></svg>
               </span>
               <span><strong>New Project</strong></span>
             </Link>
-            <Link href="/projects">
+            <Link href="/projects" onClick={handlePaidAction}>
               <span className="action-glyph">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v10H4z" /><circle cx="12" cy="13" r="3" /></svg>
               </span>
               <span><strong>Start Survey</strong><small>{demoProjectName}</small></span>
             </Link>
-            <Link href="/projects">
+            <Link href="/projects" onClick={handlePaidAction}>
               <span className="action-glyph">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 16 9-9 3 3-9 9-4 1z" /><path d="m14 7 2-2 3 3-2 2" /></svg>
               </span>

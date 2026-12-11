@@ -46,6 +46,19 @@ describe("shared application shell", () => {
     expect(source).toContain("{topbarContent ?? (");
   });
 
+  it("shares one upgrade dialog with nested paid actions", async () => {
+    const [shell, dashboard] = await Promise.all([
+      readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./dashboard/dashboard-home.tsx", import.meta.url), "utf8"),
+    ]);
+
+    expect(shell).toContain("UpgradeDialogProvider");
+    expect(shell).toContain("openUpgradeDialog()");
+    expect(dashboard).toContain("useUpgradeDialog()");
+    expect(dashboard).toContain("handlePaidAction");
+    expect(dashboard).not.toContain("<dialog");
+  });
+
   it("links the upgrade dialog to the canonical pricing URL with a black CTA", async () => {
     const [shell, css] = await Promise.all([
       readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),

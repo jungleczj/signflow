@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import type { WorkspaceAccess } from "../src/lib/auth/workspace-access";
 import type { AccountIdentity } from "../src/lib/auth/account-presentation";
@@ -11,6 +11,7 @@ import { NavigationPending } from "./navigation-pending";
 import { ThemeControl } from "./theme-control";
 import { useSiteLanguage, type TranslationKey } from "./site-language";
 import { useEntitlements } from "./settings/use-entitlements";
+import { UpgradeDialogProvider } from "./upgrade-dialog-context";
 
 /**
  * Pure decision for the paid-nav soft gate. Only a signed-in member whose
@@ -105,6 +106,9 @@ export function ApplicationShell({
     entitlements.subscribed,
   );
   const upgradeDialogRef = useRef<HTMLDialogElement>(null);
+  const openUpgradeDialog = useCallback(() => {
+    upgradeDialogRef.current?.showModal();
+  }, []);
 
   function handleNavClick(
     item: NavigationItem,
@@ -112,7 +116,7 @@ export function ApplicationShell({
   ) {
     if (item.paid && paidLocked) {
       event.preventDefault();
-      upgradeDialogRef.current?.showModal();
+      openUpgradeDialog();
     }
   }
 
@@ -121,6 +125,7 @@ export function ApplicationShell({
   }
 
   return (
+    <UpgradeDialogProvider open={openUpgradeDialog}>
     <div className={`app-shell${variant === "project-reference" ? " project-reference-shell" : ""}`}>
       <aside className="sidebar" aria-label="Primary navigation">
         <Link className="brand" href="/" aria-label="Back to SignFlow home">
@@ -250,6 +255,7 @@ export function ApplicationShell({
         ))}
       </nav>
     </div>
+    </UpgradeDialogProvider>
   );
 }
 
