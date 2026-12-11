@@ -1,0 +1,73 @@
+{
+  "evidenceLabel": "OBSERVED / single terminal public Range strategy",
+  "verifiedAt": "2026-12-11T03:17:26.310013+00:00",
+  "requests": 2,
+  "rangeResponses": 1,
+  "statuses": [
+    404,
+    200
+  ],
+  "reason": "RANGE_UNSUPPORTED_HTTP_200",
+  "receivedBytes": 66782,
+  "elapsedSeconds": 3.5484976669977186,
+  "validatedChunks": 0,
+  "documentHashPresent": false,
+  "rawProofReady": false,
+  "newPrefixMatchesOldPrefix": true,
+  "oldPrefixUnchanged": true,
+  "prefixIsTrustedCache": false,
+  "prefixHash": "sha256:bcceb4255bb6f489f2b56ede7e43e8b40fecaeae80190912612aaf0d2e565b31",
+  "fullPdfAvailable": false,
+  "pdfRolePhoneEmailExtraction": "NOT_RUN_NO_COMPLETE_VALIDATED_DOCUMENT",
+  "checks": [
+    {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_public_document_fetch.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nola-document-resume-20261211.targeted.txt"
+    },
+    {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nola-document-resume-20261211.contacts.txt"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/public_document_fetch.py",
+      "hash": "sha256:34525b4960a1835c32e2a3d20849caa0ddf917669a91736559e21b85ec4b6634"
+    },
+    {
+      "path": "scripts/contacts/test_public_document_fetch.py",
+      "hash": "sha256:9767acabf084c6a95b59216f2b416c6338e3dfb5efa44bc5123e66bdd8f678f3"
+    }
+  ],
+  "privateDocumentUrlInOwnedSourceOrSafeEvidence": false,
+  "captureMode0600": true,
+  "privateDirectory0700": true,
+  "networkCallsByVerifier": 0,
+  "priorJobRestarted": false,
+  "databaseCalls": 0,
+  "gitCalls": 0,
+  "paidCalls": 0,
+  "outreach": 0,
+  "archiveCommitted": false,
+  "contactsPublished": 0
+}

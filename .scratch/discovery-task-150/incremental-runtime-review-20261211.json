@@ -1,0 +1,174 @@
+{
+  "evidenceLabel": "OBSERVED / independent code review and synthetic HTTP transport integration; no external network",
+  "reviewedAt": "2026-12-11T08:43:05Z",
+  "verdict": "ONE_P1_FIXED_NO_REMAINING_P0_P1_WITHIN_SCOPED_LOCAL_REVIEW",
+  "scope": [
+    "scripts/contacts/run_incremental_discovery.py",
+    "scripts/contacts/test_run_incremental_discovery.py"
+  ],
+  "contractsRead": [
+    "AGENTS.md",
+    "CONTEXT.md",
+    "ARCHITECTURE.md",
+    "docs/PRODUCT_SENSE.md",
+    "docs/SECURITY.md",
+    "docs/RELIABILITY.md",
+    "docs/QUALITY_SCORE.md",
+    "docs/PLANS.md",
+    "docs/technical/discovery-source-contact-archive.md",
+    "scripts/contacts/discovery_checkpoint.py",
+    "scripts/contacts/incremental_search.py",
+    "scripts/contacts/fixed_source_scan.py",
+    "scripts/contacts/run_discovery.py"
+  ],
+  "baselineEvidence": ".scratch/discovery-task-150/incremental-runtime-20261211.evidence.json",
+  "parallelPrecheck": {
+    "rootOwns": "Real NOLA read, durable DML and integration; schema176 immutable",
+    "reviewerOwns": "Independent read/test review, then root-authorized CLI exit code fix only; two new review artifacts",
+    "sharedMutation": "No DB/Git/network writes. No other agent edits runner/test during fix.",
+    "joinGate": "Root replays actual NOLA and commits only reviewed task changes; this is evidence, not a second ledger"
+  },
+  "findings": [
+    {
+      "severity": "P1",
+      "status": "FIXED_LOCALLY_VERIFIED",
+      "file": "scripts/contacts/run_incremental_discovery.py",
+      "line": 218,
+      "rule": "docs/RELIABILITY.md: forbid false success; CLI status must expose failed/incomplete reads",
+      "trigger": ["HTTP403", "one full page exhausting budget"],
+      "before": {
+        "reportOutcomes": ["STOPPED", "PARTIAL_BUDGET"],
+        "exitCodes": [0, 0]
+      },
+      "after": {
+        "COMPLETE": 0,
+        "STOPPED": 2,
+        "PARTIAL_BUDGET": 2
+      },
+      "regression": "scripts/contacts/test_run_incremental_discovery.py:249",
+      "redFailures": 2,
+      "change": "One-line outcome-based exit code; raw capture and report generation unchanged",
+      "owner": "Codex independent reviewer; root integrates"
+    }
+  ],
+  "remainingP0": 0,
+  "remainingP1": 0,
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/run_incremental_discovery.py",
+      "before": "sha256:8cdc939789b1aee72f5f86ba093a13fb44e56064e4f3c3ae7a5ae71c1df72082",
+      "sha256": "sha256:8b6f1c48b2417e1606055b323b5189cdf05375f0f607fec06ad8683e194eb995"
+    },
+    {
+      "path": "scripts/contacts/test_run_incremental_discovery.py",
+      "before": "sha256:0d271413fd9c0307bcd807040cdcb96215f5c3014ca07cb9436c4ad5edd03b07",
+      "sha256": "sha256:5707b08257fafc2dabc3c08cdace280aa780112cc535e4edb8fe276c1787514b"
+    },
+    {
+      "path": "scripts/contacts/discovery_checkpoint.py",
+      "sha256": "sha256:33d7e710398589565cab229596687a53fb9676f16d46b267a5737ea51cff4f03"
+    },
+    {
+      "path": "scripts/contacts/incremental_search.py",
+      "sha256": "sha256:546b6641c93c63f1a572ec00a315114a81894c33c3442554a677a05a395ca150"
+    },
+    {
+      "path": "scripts/contacts/fixed_source_scan.py",
+      "sha256": "sha256:bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb"
+    }
+  ],
+  "checks": [
+    {
+      "name": "cli-red-before-fix",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_run_incremental_discovery.py -k test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads -v",
+      "chunk_id": "0b4f05",
+      "wall_time_seconds": 0.095553375,
+      "exit_code": 1,
+      "original_token_count": 575,
+      "output": "test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads) ... \n  test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads) (outcome='STOPPED') ... FAIL\n  test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads) (outcome='PARTIAL_BUDGET') ... FAIL\n\n======================================================================\nFAIL: test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads) (outcome='STOPPED')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py\", line 286, in test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads\n    self.assertEqual(stopped.exception.code,expected_code)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads) (outcome='PARTIAL_BUDGET')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py\", line 286, in test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads\n    self.assertEqual(stopped.exception.code,expected_code)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.049s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "name": "runtime-green",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_run_incremental_discovery.py -v",
+      "chunk_id": "2439fe",
+      "wall_time_seconds": 0.302635375,
+      "exit_code": 0,
+      "original_token_count": 839,
+      "output": "test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_exit_status_reports_complete_denied_and_incomplete_real_reads) ... ok\ntest_cli_starts_with_standard_library_only (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_starts_with_standard_library_only) ... ok\ntest_complete_zero_candidate_scan_keeps_real_empty_facts_and_body_proof (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_complete_zero_candidate_scan_keeps_real_empty_facts_and_body_proof) ... ok\ntest_daily_registered_delta_finishes_seven_slices_under_unchanged_budget (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_daily_registered_delta_finishes_seven_slices_under_unchanged_budget) ... ok\ntest_default_active_mode_does_not_implicitly_enable_verified_sources (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_default_active_mode_does_not_implicitly_enable_verified_sources) ... ok\ntest_denial_or_partial_budget_never_claims_archive_or_watermark_commit (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_denial_or_partial_budget_never_claims_archive_or_watermark_commit) ... ok\ntest_duplicate_checkpoint_or_config_hash_conflict_is_not_silently_ignored (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_duplicate_checkpoint_or_config_hash_conflict_is_not_silently_ignored) ... ok\ntest_durable_recent_checkpoint_produces_seven_day_delta_in_real_request_url (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_durable_recent_checkpoint_produces_seven_day_delta_in_real_request_url) ... ok\ntest_first_run_has_registered_application_thirty_day_baseline (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_first_run_has_registered_application_thirty_day_baseline) ... ok\ntest_full_db_export_wrapper_and_input_immutability (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_full_db_export_wrapper_and_input_immutability) ... ok\ntest_new_source_version_does_not_consume_an_older_scope_checkpoint (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_new_source_version_does_not_consume_an_older_scope_checkpoint) ... ok\ntest_nondurable_or_malformed_checkpoint_never_causes_http (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_nondurable_or_malformed_checkpoint_never_causes_http) ... ok\ntest_only_requested_source_is_read_even_with_other_same_origin_routes (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_only_requested_source_is_read_even_with_other_same_origin_routes) ... ok\ntest_source_permission_status_route_and_rule_gate_precede_network (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_source_permission_status_route_and_rule_gate_precede_network) ... ok\ntest_weekly_reconciliation_uses_thirty_actual_application_days (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_weekly_reconciliation_uses_thirty_actual_application_days) ... ok\ntest_wrong_project_and_future_times_are_rejected_before_requests (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_wrong_project_and_future_times_are_rejected_before_requests) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.259s\n\nOK\n"
+    },
+    {
+      "name": "incremental-and-runtime",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_*incremental*.py' -v",
+      "chunk_id": "3f2f9c",
+      "wall_time_seconds": 0.259429292,
+      "exit_code": 0,
+      "original_token_count": 1421,
+      "output": "test_restricted_or_unavailable_sources_do_not_authorize_ai_search (test_incremental_search.FixedSourceExhaustionTest.test_restricted_or_unavailable_sources_do_not_authorize_ai_search) ... ok\ntest_unrecognized_status_is_not_mistaken_for_exhausted_research (test_incremental_search.FixedSourceExhaustionTest.test_unrecognized_status_is_not_mistaken_for_exhausted_research) ... ok\ntest_actual_overlap_example_and_independent_streams (test_incremental_search.IncrementalDiscoveryContract.test_actual_overlap_example_and_independent_streams) ... ok\ntest_ai_only_for_uncached_exhausted_applicable_channels (test_incremental_search.IncrementalDiscoveryContract.test_ai_only_for_uncached_exhausted_applicable_channels) ... ok\ntest_changed_inputs_and_stale_verified_contact_return_to_fixed_sources (test_incremental_search.IncrementalDiscoveryContract.test_changed_inputs_and_stale_verified_contact_return_to_fixed_sources) ... ok\ntest_failed_truncated_or_not_durable_does_not_advance (test_incremental_search.IncrementalDiscoveryContract.test_failed_truncated_or_not_durable_does_not_advance) ... ok\ntest_future_full_reconciliation_timestamp_does_not_suppress_reconciliation (test_incremental_search.IncrementalDiscoveryContract.test_future_full_reconciliation_timestamp_does_not_suppress_reconciliation) ... ok\ntest_mistyped_success_flags_or_record_ids_do_not_advance (test_incremental_search.IncrementalDiscoveryContract.test_mistyped_success_flags_or_record_ids_do_not_advance) ... ok\ntest_old_batch_receipt_cannot_advance_a_newer_scan (test_incremental_search.IncrementalDiscoveryContract.test_old_batch_receipt_cannot_advance_a_newer_scan) ... ok\ntest_receipt_without_frozen_scan_boundary_is_not_accepted (test_incremental_search.IncrementalDiscoveryContract.test_receipt_without_frozen_scan_boundary_is_not_accepted) ... ok\ntest_resume_cannot_claim_a_scan_boundary_in_the_future (test_incremental_search.IncrementalDiscoveryContract.test_resume_cannot_claim_a_scan_boundary_in_the_future) ... ok\ntest_scope_utf8_encoding_matches_postgres_json_string_encoding (test_incremental_search.IncrementalDiscoveryContract.test_scope_utf8_encoding_matches_postgres_json_string_encoding) ... ok\ntest_sign_history_is_not_truncated_to_30_days (test_incremental_search.IncrementalDiscoveryContract.test_sign_history_is_not_truncated_to_30_days) ... ok\ntest_without_updated_field_weekly_full_scan_and_no_complete_change_claim (test_incremental_search.IncrementalDiscoveryContract.test_without_updated_field_weekly_full_scan_and_no_complete_change_claim) ... ok\ntest_cli_starts_with_standard_library_only (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_starts_with_standard_library_only) ... ok\ntest_complete_zero_candidate_scan_keeps_real_empty_facts_and_body_proof (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_complete_zero_candidate_scan_keeps_real_empty_facts_and_body_proof) ... ok\ntest_daily_registered_delta_finishes_seven_slices_under_unchanged_budget (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_daily_registered_delta_finishes_seven_slices_under_unchanged_budget) ... ok\ntest_default_active_mode_does_not_implicitly_enable_verified_sources (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_default_active_mode_does_not_implicitly_enable_verified_sources) ... ok\ntest_denial_or_partial_budget_never_claims_archive_or_watermark_commit (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_denial_or_partial_budget_never_claims_archive_or_watermark_commit) ... ok\ntest_duplicate_checkpoint_or_config_hash_conflict_is_not_silently_ignored (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_duplicate_checkpoint_or_config_hash_conflict_is_not_silently_ignored) ... ok\ntest_durable_recent_checkpoint_produces_seven_day_delta_in_real_request_url (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_durable_recent_checkpoint_produces_seven_day_delta_in_real_request_url) ... ok\ntest_first_run_has_registered_application_thirty_day_baseline (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_first_run_has_registered_application_thirty_day_baseline) ... ok\ntest_full_db_export_wrapper_and_input_immutability (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_full_db_export_wrapper_and_input_immutability) ... ok\ntest_new_source_version_does_not_consume_an_older_scope_checkpoint (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_new_source_version_does_not_consume_an_older_scope_checkpoint) ... ok\ntest_nondurable_or_malformed_checkpoint_never_causes_http (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_nondurable_or_malformed_checkpoint_never_causes_http) ... ok\ntest_only_requested_source_is_read_even_with_other_same_origin_routes (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_only_requested_source_is_read_even_with_other_same_origin_routes) ... ok\ntest_source_permission_status_route_and_rule_gate_precede_network (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_source_permission_status_route_and_rule_gate_precede_network) ... ok\ntest_weekly_reconciliation_uses_thirty_actual_application_days (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_weekly_reconciliation_uses_thirty_actual_application_days) ... ok\ntest_wrong_project_and_future_times_are_rejected_before_requests (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_wrong_project_and_future_times_are_rejected_before_requests) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 0.205s\n\nOK\n"
+    },
+    {
+      "name": "checkpoint",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_discovery_checkpoint.py' -v",
+      "chunk_id": "4d8db6",
+      "wall_time_seconds": 0.202298709,
+      "exit_code": 0,
+      "original_token_count": 1188,
+      "output": "test_arcgis_candidate_carries_exact_attributes_for_database_equivalence (test_discovery_checkpoint.DiscoveryCheckpointTest.test_arcgis_candidate_carries_exact_attributes_for_database_equivalence) ... ok\ntest_baseline_point_uses_actual_data_observation_not_future_date_bound (test_discovery_checkpoint.DiscoveryCheckpointTest.test_baseline_point_uses_actual_data_observation_not_future_date_bound) ... ok\ntest_candidate_binding_order_is_canonical_and_no_duplicate_lead_can_claim_two_records (test_discovery_checkpoint.DiscoveryCheckpointTest.test_candidate_binding_order_is_canonical_and_no_duplicate_lead_can_claim_two_records) ... ok\ntest_complete_empty_scan_archives_real_empty_page_and_advances_without_candidates (test_discovery_checkpoint.DiscoveryCheckpointTest.test_complete_empty_scan_archives_real_empty_page_and_advances_without_candidates) ... ok\ntest_daily_overlap_reuses_identical_raw_page_and_keeps_occurrence_in_checkpoint_context (test_discovery_checkpoint.DiscoveryCheckpointTest.test_daily_overlap_reuses_identical_raw_page_and_keeps_occurrence_in_checkpoint_context) ... ok\ntest_db_row_maps_to_existing_planner_without_side_effects (test_discovery_checkpoint.DiscoveryCheckpointTest.test_db_row_maps_to_existing_planner_without_side_effects) ... ok\ntest_delta_hash_ignores_equivalent_timestamp_format_and_unrelated_preflight_metadata (test_discovery_checkpoint.DiscoveryCheckpointTest.test_delta_hash_ignores_equivalent_timestamp_format_and_unrelated_preflight_metadata) ... ok\ntest_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight (test_discovery_checkpoint.DiscoveryCheckpointTest.test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight) ... ok\ntest_immutable_receipt_replays_history_before_current_checkpoint_cas (test_discovery_checkpoint.DiscoveryCheckpointTest.test_immutable_receipt_replays_history_before_current_checkpoint_cas) ... ok\ntest_immutable_source_and_raw_tables_are_not_locked_with_update_privilege (test_discovery_checkpoint.DiscoveryCheckpointTest.test_immutable_source_and_raw_tables_are_not_locked_with_update_privilege) ... ok\ntest_missing_duplicate_extra_or_deferred_candidate_bindings_fail_closed (test_discovery_checkpoint.DiscoveryCheckpointTest.test_missing_duplicate_extra_or_deferred_candidate_bindings_fail_closed) ... ok\ntest_packet_hash_source_permission_latest_and_region_are_pinned (test_discovery_checkpoint.DiscoveryCheckpointTest.test_packet_hash_source_permission_latest_and_region_are_pinned) ... ok\ntest_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices (test_discovery_checkpoint.DiscoveryCheckpointTest.test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices) ... ok\ntest_partial_scan_or_tampered_packet_never_advances (test_discovery_checkpoint.DiscoveryCheckpointTest.test_partial_scan_or_tampered_packet_never_advances) ... ok\ntest_previous_cas_and_delta_preserve_last_full_scan (test_discovery_checkpoint.DiscoveryCheckpointTest.test_previous_cas_and_delta_preserve_last_full_scan) ... ok\ntest_regression_wrong_scope_and_delta_without_previous_are_rejected (test_discovery_checkpoint.DiscoveryCheckpointTest.test_regression_wrong_scope_and_delta_without_previous_are_rejected) ... ok\ntest_same_idempotency_different_command_fails_before_rendering (test_discovery_checkpoint.DiscoveryCheckpointTest.test_same_idempotency_different_command_fails_before_rendering) ... ok\ntest_same_idempotency_has_stable_command_when_preflight_is_refreshed (test_discovery_checkpoint.DiscoveryCheckpointTest.test_same_idempotency_has_stable_command_when_preflight_is_refreshed) ... ok\ntest_sql_only_appends_data_pages_and_updates_checkpoint_after_all_candidate_proofs (test_discovery_checkpoint.DiscoveryCheckpointTest.test_sql_only_appends_data_pages_and_updates_checkpoint_after_all_candidate_proofs) ... ok\ntest_stable_page_has_canonical_body_and_no_intent_observation_or_packet_fields (test_discovery_checkpoint.DiscoveryCheckpointTest.test_stable_page_has_canonical_body_and_no_intent_observation_or_packet_fields) ... ok\ntest_stable_scope_changes_on_source_version_and_packet_ceiling_is_eight_megabytes (test_discovery_checkpoint.DiscoveryCheckpointTest.test_stable_scope_changes_on_source_version_and_packet_ceiling_is_eight_megabytes) ... ok\ntest_thirty_complete_daily_pages_are_accepted_beyond_legacy_ten_page_limit (test_discovery_checkpoint.DiscoveryCheckpointTest.test_thirty_complete_daily_pages_are_accepted_beyond_legacy_ten_page_limit) ... ok\ntest_watermark_uses_the_latest_actual_data_response (test_discovery_checkpoint.DiscoveryCheckpointTest.test_watermark_uses_the_latest_actual_data_response) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 0.150s\n\nOK\n"
+    },
+    {
+      "name": "scanner",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_fixed_source_scan.py' -v",
+      "chunk_id": "ef7e5a",
+      "wall_time_seconds": 0.000011,
+      "exit_code": 0,
+      "original_token_count": 986,
+      "output": "test_active_runtime_never_implicitly_enables_reviewed_or_unlicensed_source (test_fixed_source_scan.FixedSourceScanContract.test_active_runtime_never_implicitly_enables_reviewed_or_unlicensed_source) ... ok\ntest_arcgis_uses_original_date_and_integer_id_without_offset (test_fixed_source_scan.FixedSourceScanContract.test_arcgis_uses_original_date_and_integer_id_without_offset) ... ok\ntest_bad_schema_http_and_out_of_window_rows_fail_closed (test_fixed_source_scan.FixedSourceScanContract.test_bad_schema_http_and_out_of_window_rows_fail_closed) ... ok\ntest_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window (test_fixed_source_scan.FixedSourceScanContract.test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window) ... ok\ntest_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty (test_fixed_source_scan.FixedSourceScanContract.test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty) ... ok\ntest_daily_scan_finishes_same_day_keyset_and_empty_day_before_next_day (test_fixed_source_scan.FixedSourceScanContract.test_daily_scan_finishes_same_day_keyset_and_empty_day_before_next_day) ... ok\ntest_daily_source_response_cannot_leak_another_day_inside_the_full_window (test_fixed_source_scan.FixedSourceScanContract.test_daily_source_response_cannot_leak_another_day_inside_the_full_window) ... ok\ntest_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) ... ok\ntest_failed_daily_page_is_captured_and_stops_before_later_day (test_fixed_source_scan.FixedSourceScanContract.test_failed_daily_page_is_captured_and_stops_before_later_day) ... ok\ntest_missing_recipe_private_endpoint_and_sql_injection_are_rejected (test_fixed_source_scan.FixedSourceScanContract.test_missing_recipe_private_endpoint_and_sql_injection_are_rejected) ... ok\ntest_registry_does_not_guess_region_or_fall_back_from_a_new_unrouted_version (test_fixed_source_scan.FixedSourceScanContract.test_registry_does_not_guess_region_or_fall_back_from_a_new_unrouted_version) ... ok\ntest_registry_requires_application_kind_and_source_mapped_cursor_fields (test_fixed_source_scan.FixedSourceScanContract.test_registry_requires_application_kind_and_source_mapped_cursor_fields) ... ok\ntest_registry_selects_latest_explicit_region_route_without_changing_snapshot (test_fixed_source_scan.FixedSourceScanContract.test_registry_selects_latest_explicit_region_route_without_changing_snapshot) ... ok\ntest_repeated_page_or_backward_record_is_not_a_successful_empty_result (test_fixed_source_scan.FixedSourceScanContract.test_repeated_page_or_backward_record_is_not_a_successful_empty_result) ... ok\ntest_same_capture_replayed_twice_preserves_row_ids_and_raw_hashes (test_fixed_source_scan.FixedSourceScanContract.test_same_capture_replayed_twice_preserves_row_ids_and_raw_hashes) ... ok\ntest_same_source_id_after_daily_date_correction_is_captured_then_rejected (test_fixed_source_scan.FixedSourceScanContract.test_same_source_id_after_daily_date_correction_is_captured_then_rejected) ... ok\ntest_signs_never_reuse_application_window (test_fixed_source_scan.FixedSourceScanContract.test_signs_never_reuse_application_window) ... ok\ntest_socrata_numeric_ids_are_json_decimal_strings_but_cursor_comparison_is_numeric (test_fixed_source_scan.FixedSourceScanContract.test_socrata_numeric_ids_are_json_decimal_strings_but_cursor_comparison_is_numeric) ... ok\ntest_truncated_budget_is_explicit_and_cannot_advance_checkpoint (test_fixed_source_scan.FixedSourceScanContract.test_truncated_budget_is_explicit_and_cannot_advance_checkpoint) ... ok\ntest_two_full_pages_need_terminal_page_and_strict_keyset (test_fixed_source_scan.FixedSourceScanContract.test_two_full_pages_need_terminal_page_and_strict_keyset) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 0.004s\n\nOK\n"
+    },
+    {
+      "name": "contacts-full",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+      "initialOutput": "............................................................................................................................................................................................................................................................................................................................................................................................................",
+      "chunk_id": "83432b",
+      "wall_time_seconds": 0.000013834,
+      "exit_code": 0,
+      "original_token_count": 39,
+      "output": "......................................................\n----------------------------------------------------------------------\nRan 450 tests in 1.619s\n\nOK\n"
+    },
+    {
+      "name": "workspace",
+      "command": "node scripts/verify-workspace.mjs",
+      "chunk_id": "83b20b",
+      "wall_time_seconds": 0.00001575,
+      "exit_code": 0,
+      "original_token_count": 8,
+      "output": "Workspace verification passed.\n"
+    },
+    {
+      "name": "scoped-whitespace",
+      "command": "git diff --check -- scripts/contacts/run_incremental_discovery.py scripts/contacts/test_run_incremental_discovery.py",
+      "exit_code": 0
+    }
+  ],
+  "observedContracts": [
+    "Exact source/version/region/stream checkpoint binds to seven-day DELTA HTTP application-date predicate",
+    "Weekly RECONCILE uses thirty actual nominal application dates",
+    "403/partial preserve raw proof and failure outcome, now CLI exit2",
+    "Partial/tampered packet and incomplete candidate bindings reject checkpoint rendering",
+    "New source version ignores old scope checkpoint; newest unrouted source rejects without fallback",
+    "Zero candidate COMPLETE retains real empty body and saved facts"
+  ],
+  "inferredContracts": [
+    "Final DB source/current configuration/mapping/version and previous-checkpoint CAS prevent durable regression; SQL reviewed only, not executed"
+  ],
+  "limitations": [
+    "No live source requests, DB writes or durable checkpoint advancement by reviewer",
+    "durable_committed is reviewed snapshot provenance metadata, not cryptographic proof",
+    "Root owns actual NOLA delta/archive/CAS/readback; local tests do not close task150",
+    "Application-date semantics remain the existing reviewed recipe + exact packet validation contract; no new scope added"
+  ],
+  "realNetworkRequests": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "checkpointsAdvanced": 0,
+  "archiveCommitted": false,
+  "sourcesActivated": 0
+}

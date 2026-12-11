@@ -107,3 +107,14 @@ OBSERVED：`nola_license_fields.py` 固定营业执照字段补主体，复用�
 证据：[NOLA真实幂等](../../.scratch/discovery-task-150/nola-common-idempotency-20261211.json)、[NYC真实幂等](../../.scratch/discovery-task-150/nyc-common-idempotency-20261211.json)、[公开NOLA读取](../../.scratch/discovery-task-150/nola-common-public-api-20261211.after-cache.json)、[公开NYC读取](../../.scratch/discovery-task-150/nyc-common-public-api-20261211.json)、[NOLA许可原件门](../../.scratch/discovery-task-150/nola-primary-three-20261210.verification.json)、[外部历史电话地址门](../../.scratch/discovery-task-150/nola-license-address-gate-20261211.actual.json)。这些局部证据不代表所有51州级＋50城/县均已跑通；持久增量checkpoint、其余城市固定配方/权限/原件及有效联系人仍是完整任务150的未闭合门，状态IN_PROGRESS。
 
 OBSERVED / 固定渠道目录：New Orleans官方营业执照补充源343/v1已实际归档1CONTACT路由、15映射和1份robots原快照，复跑保持1/1/15/1；完整31列schema明确为DERIVED_SCHEMA_PROJECTION，原metadata的22列个人缓存未复制。它保持DISCOVERED/REVIEW_REQUIRED且自动执行关闭；未来读该源补出的联系人仍走EXTERNAL_MULTISOURCE，不因政府来源或同址而提升为本次租户。核验见[NOLA固定渠道回读](../../.scratch/discovery-task-150/nola-license-catalog-20261211.applied.json)。
+
+
+## 2026-12-11 持久增量实际接线（OUR DESIGN / OBSERVED）
+
+OUR DESIGN：`run_incremental_discovery.py` 从数据库已提交检查点快照选择精确来源/版本/地区，复用既有正常公开扫描器；无revision字段的来源采用七天重叠窗口、每周三十天复核，不声称完整变更流。`discovery_checkpoint.py` 只生成受审SQL；原始页完整、当前候选全部已归档且与原件行等价后才能前移。真实零候选仍归档完整查询页；失败、分页不全、候选缺绑定均不前移。CLI失败或部分结果退出2，完成退出0。来源配置版本不变；本轮无定时器启用或用户外联。
+
+OBSERVED：schema176与migration20261211032459的共同SHA256为`4ce0fecccff36d69ee8b5aca1b6a40be1dac4530a137963ddc5486c245fed92d`，经唯一项目限定remote dry-run仅一条后已前滚，新增private检查点与不可变回执，service_role范围与anon/auth拒绝已验证。实际NOLA source335/v1/region37基线页146、3已有候选绑定，首次新增1页/1检查点，同SQL重跑0/0；错误幂等、anon/auth读取、错页、缺回执五个真实拒绝门均通过。见[基线幂等](../../.scratch/discovery-task-150/checkpoint-nola-baseline-20261211.idempotency.json)、[拒绝合同](../../.scratch/discovery-task-150/checkpoint-negative-contracts-20261211.json)。
+
+OBSERVED：实际已提交基线驱动2026-12-05至12-12不含的DELTA查询，2GET读取14申请、0规则候选、分页完整；页147与第二不可变回执真实写入，检查点推进revision2，last_full_scan仍为2026-12-10T07:52:37.739157Z。原样重放DELTA新增0/0，之后重放旧基线也新增0/0并返回历史revision1回执，数据库当前点仍revision2，未回退。云端查询会话显式设UTC输出，不改变全局时区或数据。[增量实际回读](../../.scratch/discovery-task-150/nola-incremental-20261211.idempotency.json)。没有新增商机/联系人，不把本窗口零候选扩大为全城零商机。
+
+未闭合：其余登记地区的固定来源、申请日期语义、原件/Contacts/公开附件及买方身份仍需逐项验证；NYC新39/40首次扫描未请求原姓名字段，补读数据请求本轮URLError，不能标原件无联系人。Wichita/Sioux Falls本轮robots传输不可用、Phoenix robots返回维护HTML，均在读取记录前停止，不计零商机或已接通。独立运行时审查和450项合成回归不是全国真实验收，#150保持IN_PROGRESS。[运行时审查](../../.scratch/discovery-task-150/incremental-runtime-review-20261211.json)。

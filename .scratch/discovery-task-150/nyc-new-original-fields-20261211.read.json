@@ -1,0 +1,17 @@
+{
+  "sourceId": 331,
+  "sourceVersion": 3,
+  "regionId": 65,
+  "leadIds": [
+    39,
+    40
+  ],
+  "method": "GET",
+  "contactAbsenceEstablished": false,
+  "detailsStatus": "NOT_RUN",
+  "attachmentsStatus": "NOT_RUN",
+  "cloudWrites": 0,
+  "outcome": "STOPPED",
+  "reason": "URLError",
+  "requests": 2
+}

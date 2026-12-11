@@ -1,0 +1,12 @@
+{
+  "evidenceLabel": "OBSERVED",
+  "packetHash": "sha256:6d7514e11fd1be4ed7c4f9e234f95f835ee04a3b380f42b4605a4e2cbc567261",
+  "manifestHash": "sha256:52287824dcd0554f2fdd779a126370e6ec552d3c18f81f15a410e7a4c4bd2102",
+  "recordCount": 14,
+  "candidateCount": 0,
+  "mode": "DELTA",
+  "since": "2026-12-05",
+  "throughExclusive": "2026-12-12",
+  "complete": true,
+  "cloudWrites": 0
+}

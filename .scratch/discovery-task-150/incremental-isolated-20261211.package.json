@@ -1,0 +1,81 @@
+{
+  "baseCommit": "c19cd42d5ad74603a9f25cb22ac04448b062db72",
+  "isolatedPath": "/private/tmp/signflow-incremental-isolated-ph1rap3f",
+  "codePaths": [
+    "scripts/contacts/discovery_checkpoint.py",
+    "scripts/contacts/test_discovery_checkpoint.py",
+    "scripts/contacts/run_incremental_discovery.py",
+    "scripts/contacts/test_run_incremental_discovery.py",
+    "scripts/contacts/public_document_fetch.py",
+    "scripts/contacts/test_public_document_fetch.py",
+    "scripts/contacts/discovery_archive_sql.py",
+    "scripts/contacts/test_discovery_archive_sql.py",
+    "scripts/contacts/incremental_search.py",
+    "scripts/contacts/test_incremental_search.py",
+    "supabase/schemas/176_discovery_scan_checkpoints.sql",
+    "supabase/migrations/20261211032459_discovery_scan_checkpoints.sql",
+    "scripts/db/discovery-scan-checkpoints-contract.test.mjs"
+  ],
+  "checks": [
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/incremental-isolated-20261211.contacts.txt"
+    },
+    {
+      "check": "schema",
+      "command": [
+        "node",
+        "--test",
+        "scripts/db/discovery-scan-checkpoints-contract.test.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/incremental-isolated-20261211.schema.txt"
+    },
+    {
+      "check": "workspace",
+      "command": [
+        "node",
+        "scripts/verify-workspace.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/incremental-isolated-20261211.workspace.txt"
+    },
+    {
+      "check": "db",
+      "command": [
+        "node",
+        "scripts/db/validate-migrations.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/incremental-isolated-20261211.db.txt"
+    }
+  ],
+  "codeHashes": {
+    "scripts/contacts/discovery_checkpoint.py": "33d7e710398589565cab229596687a53fb9676f16d46b267a5737ea51cff4f03",
+    "scripts/contacts/test_discovery_checkpoint.py": "3e25da47d58ed51f4d8503d41e8585b279551915a5267b334294d0b71a2ead98",
+    "scripts/contacts/run_incremental_discovery.py": "8b6f1c48b2417e1606055b323b5189cdf05375f0f607fec06ad8683e194eb995",
+    "scripts/contacts/test_run_incremental_discovery.py": "5707b08257fafc2dabc3c08cdace280aa780112cc535e4edb8fe276c1787514b",
+    "scripts/contacts/public_document_fetch.py": "34525b4960a1835c32e2a3d20849caa0ddf917669a91736559e21b85ec4b6634",
+    "scripts/contacts/test_public_document_fetch.py": "9767acabf084c6a95b59216f2b416c6338e3dfb5efa44bc5123e66bdd8f678f3",
+    "scripts/contacts/discovery_archive_sql.py": "ba63a88a1aa840194cb6cf40f9e480df1a17ad5518fceb367d0e437146ee3c4d",
+    "scripts/contacts/test_discovery_archive_sql.py": "4daff07d9fcb40f117ea2cd3da82e0df4888783df844f075545643521b8440f0",
+    "scripts/contacts/incremental_search.py": "546b6641c93c63f1a572ec00a315114a81894c33c3442554a677a05a395ca150",
+    "scripts/contacts/test_incremental_search.py": "a3366acd8004c59fd5c14ba8e0cac13201d95dc7f96bb224a48af5fe6ca1d9a8",
+    "supabase/schemas/176_discovery_scan_checkpoints.sql": "4ce0fecccff36d69ee8b5aca1b6a40be1dac4530a137963ddc5486c245fed92d",
+    "supabase/migrations/20261211032459_discovery_scan_checkpoints.sql": "4ce0fecccff36d69ee8b5aca1b6a40be1dac4530a137963ddc5486c245fed92d",
+    "scripts/db/discovery-scan-checkpoints-contract.test.mjs": "bd666fc64f84b90eab5f4afefa8c7e7ede681aaaf7b2f3d6c0d9b628fdbcf8b9"
+  },
+  "primaryArchiveEditsExcluded": true,
+  "otherUserChangesExcluded": true
+}

@@ -23,6 +23,13 @@ def digest(value):
 
 
 class DiscoveryArchiveSqlTest(unittest.TestCase):
+    def test_checkpoint_validator_can_review_a_complete_empty_page_without_allowing_empty_archive(self):
+        from discovery_archive_sql import _validate_packet
+        helper=packet_fixture.ArchivePacketTest();helper.setUp();self.addCleanup(helper.doCleanups)
+        helper.capture(pages=[[]]);packet=helper.build()
+        with self.assertRaises(ValueError):_validate_packet(packet)
+        self.assertEqual(_validate_packet(packet,allow_empty_candidates=True,max_pages=60),{})
+
     def setUp(self):
         self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
         self.helper = packet_fixture.ArchivePacketTest()

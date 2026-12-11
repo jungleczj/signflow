@@ -1,0 +1,32 @@
+{
+  "evidenceLabel": "OUR DESIGN / reviewed command; NOT EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceId": 335,
+  "regionId": 37,
+  "organizationScope": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actorKey": "system:task150-checkpoint",
+  "idempotencyKey": "task150:nola-application-delta:20261211:v1",
+  "expectedRevision": 2,
+  "mode": "DELTA",
+  "completedThrough": "2026-12-11T08:38:30.666552+00:00",
+  "lastFullScan": "2026-12-10T07:52:37.739157+00:00",
+  "windowFrom": "2026-12-05",
+  "windowThrough": "2026-12-12",
+  "candidateCount": 0,
+  "pageCount": 1,
+  "expectedMaximumInserts": {
+    "raw": 1,
+    "checkpoint": 0,
+    "receipt": 1
+  },
+  "checkpointUpdates": 1,
+  "otherBusinessWrites": 0,
+  "sqlHash": "sha256:3656c7fcd562c502dee518da620bde4768a953df964591268ab30d2a21e63553",
+  "checks": {
+    "latestSource": true,
+    "exactPreviousRevision": 1,
+    "noMissingCandidateBindings": true,
+    "completeTerminalPage": true,
+    "samePriorFullScan": true
+  }
+}

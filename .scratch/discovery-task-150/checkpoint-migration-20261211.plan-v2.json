@@ -1,0 +1,15 @@
+{
+  "schema": "supabase/schemas/176_discovery_scan_checkpoints.sql",
+  "migration": "supabase/migrations/20261211032459_discovery_scan_checkpoints.sql",
+  "mechanicalCopy": true,
+  "sha256": "4ce0fecccff36d69ee8b5aca1b6a40be1dac4530a137963ddc5486c245fed92d",
+  "remotePendingReviewOnly": true,
+  "schemaWritesByGeneration": 0,
+  "productionProjectRef": "cqgahycxekkmjgowwldo",
+  "draftRevision": 2,
+  "tableCount": 2,
+  "immutableHistoricalReceipts": true,
+  "pageContextsStoredSeparately": true,
+  "immutableSourceRowLocksRemoved": true,
+  "firstDryRunSuperseded": true
+}

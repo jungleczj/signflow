@@ -1,0 +1,97 @@
+{
+  "evidenceLabel": "OBSERVED / actual service_role SQL execution and DB readback",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "checkedAt": "2026-12-11T08:44:20.696984+00:00",
+  "sourceId": 335,
+  "regionId": 37,
+  "checks": {
+    "firstAddedOnePageAndCheckpoint": true,
+    "repeatZeroDelta": true,
+    "sameDeltaReceiptIdentity": true,
+    "historicalReplayZero": true,
+    "currentNotRegressed": true,
+    "fullScanRetained": true,
+    "twoImmutableReceipts": true,
+    "durableCommitted": true,
+    "emptyCandidatesNotClaimedNewLead": true
+  },
+  "first": {
+    "checkpointDelta": 1,
+    "completedThrough": "2026-12-11T08:38:30.666552+00:00",
+    "leadIds": [],
+    "pageContexts": [
+      {
+        "observedAt": "2026-12-11T08:38:30.666552+00:00",
+        "pageIndex": 1,
+        "recordId": 147,
+        "sliceSince": null,
+        "sliceThrough": null,
+        "windowFrom": "2026-12-05",
+        "windowThrough": "2026-12-12"
+      }
+    ],
+    "rawDelta": 1,
+    "rawIds": [
+      147
+    ],
+    "revision": 2,
+    "scopeKey": "1572639a4afcb493f87fcbd55e1514a3279adb3bc45e2137cceaefc89cd5f30a"
+  },
+  "repeat": {
+    "checkpointDelta": 0,
+    "completedThrough": "2026-12-11T08:38:30.666552+00:00",
+    "leadIds": [],
+    "pageContexts": [
+      {
+        "observedAt": "2026-12-11T08:38:30.666552+00:00",
+        "pageIndex": 1,
+        "recordId": 147,
+        "sliceSince": null,
+        "sliceThrough": null,
+        "windowFrom": "2026-12-05",
+        "windowThrough": "2026-12-12"
+      }
+    ],
+    "rawDelta": 0,
+    "rawIds": [
+      147
+    ],
+    "revision": 2,
+    "scopeKey": "1572639a4afcb493f87fcbd55e1514a3279adb3bc45e2137cceaefc89cd5f30a"
+  },
+  "historicalReplay": {
+    "checkpointDelta": 0,
+    "completedThrough": "2026-12-10T07:52:37.739157+00:00",
+    "leadIds": [
+      34,
+      33,
+      35
+    ],
+    "pageContexts": [
+      {
+        "observedAt": "2026-12-10T07:52:37.739157+00:00",
+        "pageIndex": 1,
+        "recordId": 146,
+        "sliceSince": null,
+        "sliceThrough": null,
+        "windowFrom": "2026-11-11",
+        "windowThrough": "2026-12-11"
+      }
+    ],
+    "rawDelta": 0,
+    "rawIds": [
+      146
+    ],
+    "revision": 1,
+    "scopeKey": "1572639a4afcb493f87fcbd55e1514a3279adb3bc45e2137cceaefc89cd5f30a"
+  },
+  "finalRevision": 2,
+  "lastFullScan": "2026-12-10T07:52:37.739157+00:00",
+  "receiptCount": 2,
+  "tenantAuthContactWrites": 0,
+  "files": {
+    "snapshot": ".scratch/discovery-task-150/checkpoint-runtime-after-delta-20261211.json",
+    "packet": ".scratch/discovery-task-150/nola-incremental-20261211.packet.json",
+    "sqlReview": ".scratch/discovery-task-150/nola-incremental-20261211.dml-review.json"
+  }
+}

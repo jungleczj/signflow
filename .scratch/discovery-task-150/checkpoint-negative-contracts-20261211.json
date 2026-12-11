@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "name": "idempotency-drift",
+      "exitCode": 1,
+      "expected": "CHECKPOINT_IDEMPOTENCY_DRIFT",
+      "rejectedAsExpected": true,
+      "sqlState": [],
+      "checkpointScope": "335:37"
+    },
+    {
+      "name": "anonymous-read",
+      "exitCode": 1,
+      "expected": "permission denied",
+      "rejectedAsExpected": true,
+      "sqlState": [],
+      "checkpointScope": "335:37"
+    },
+    {
+      "name": "authenticated-read",
+      "exitCode": 1,
+      "expected": "permission denied",
+      "rejectedAsExpected": true,
+      "sqlState": [],
+      "checkpointScope": "335:37"
+    },
+    {
+      "name": "wrong-page-binding",
+      "exitCode": 1,
+      "expected": "CHECKPOINT_PAGE_BINDING",
+      "rejectedAsExpected": true,
+      "sqlState": [],
+      "checkpointScope": "335:37"
+    },
+    {
+      "name": "missing-receipt",
+      "exitCode": 1,
+      "expected": "CHECKPOINT_RECEIPT_REQUIRED",
+      "rejectedAsExpected": true,
+      "sqlState": [],
+      "checkpointScope": "335:37"
+    }
+  ],
+  "allExpectedRejections": true,
+  "tenantBusinessRowsCreated": 0
+}

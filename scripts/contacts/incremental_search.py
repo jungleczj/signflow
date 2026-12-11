@@ -24,7 +24,7 @@ class Scope:
     def key(self):
         if self.source_version<1 or self.stream not in ('APPLICATIONS','SIGNS','CONTACTS') or not self.source_key or not self.region_key:
             raise ValueError('CHECKPOINT_SCOPE_INVALID')
-        return sha256(json.dumps(self.__dict__,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        return sha256(json.dumps(self.__dict__,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 
 def plan_incremental_read(scope,checkpoint,now,updated_field=None,application_field=None):
     now=instant(now);key=scope.key()

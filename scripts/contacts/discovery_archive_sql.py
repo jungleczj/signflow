@@ -47,7 +47,8 @@ def _url(value):
         return False
 
 
-def _validate_packet(packet):
+def _validate_packet(packet, *, max_pages=10, allow_empty_candidates=False):
+    _check(type(max_pages) is int and 1 <= max_pages <= 60 and type(allow_empty_candidates) is bool, 'VALIDATOR_LIMITS')
     _check(isinstance(packet, dict) and packet.get('version') == 1 and packet.get('visibility') == 'PRIVATE'
            and packet.get('status') == 'PENDING_ARCHIVE_REVIEW', 'PRIVATE_COMPLETE_PACKET_REQUIRED')
     _check(packet.get('publishable') is False and packet.get('archiveCommitted') is False
@@ -66,8 +67,12 @@ def _validate_packet(packet):
     _check(since < through, 'WINDOW')
     mappings = _mappings({'fieldMappings': packet.get('fieldMappings', [])}, source, recipe)
     responses = packet.get('responses')
-    _check(isinstance(responses, list) and 2 <= len(responses) <= 11
-           and isinstance(packet.get('candidates'), list) and 1 <= len(packet['candidates']) <= 50
+    configured_pages = recipe.get('maxPages', 5)
+    configured_requests = recipe.get('requestLimit', 12)
+    _check(type(configured_pages) is int and 1 <= configured_pages <= 60
+           and type(configured_requests) is int and 2 <= configured_requests <= 64, 'SOURCE_RUNTIME_BUDGET')
+    _check(isinstance(responses, list) and 2 <= len(responses) <= min(max_pages, configured_pages, configured_requests - 1) + 1
+           and isinstance(packet.get('candidates'), list) and (0 if allow_empty_candidates else 1) <= len(packet['candidates']) <= 50
            and isinstance(packet.get('records'), list), 'LIMIT')
     bodies, batches, previous = [], [], None
     for i, response in enumerate(responses):

@@ -1,7 +1,13 @@
 import unittest
+from hashlib import sha256
 from incremental_search import Scope,plan_incremental_read,commit_checkpoint,contact_research_action
 
 class IncrementalDiscoveryContract(unittest.TestCase):
+    def test_scope_utf8_encoding_matches_postgres_json_string_encoding(self):
+        scope=Scope('official-caf\u00e9',1,'US:XX:CITY:FIXTURE','APPLICATIONS')
+        canonical='{"region_key":"US:XX:CITY:FIXTURE","source_key":"official-caf\u00e9","source_version":1,"stream":"APPLICATIONS"}'
+        self.assertEqual(scope.key(),sha256(canonical.encode('utf-8')).hexdigest())
+
     def setUp(self):
         self.scope=Scope('official-fixture',1,'US:TX:CITY:AUSTIN','APPLICATIONS')
         self.previous={'scope_key':self.scope.key(),'completed_through':'2026-12-06T08:00:00Z','last_full_scan':'2026-12-05T08:00:00Z'}

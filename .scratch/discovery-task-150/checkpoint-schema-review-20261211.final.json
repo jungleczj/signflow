@@ -1,0 +1,65 @@
+{
+  "evidenceLabel": "OBSERVED source/Node/Python; INFERRED SQL semantics and ACL applicability",
+  "reviewedAt": "2026-12-11T03:45:57.585492+00:00",
+  "sourceHashes": {
+    "supabase/schemas/176_discovery_scan_checkpoints.sql": "sha256:4ce0fecccff36d69ee8b5aca1b6a40be1dac4530a137963ddc5486c245fed92d",
+    "scripts/contacts/incremental_search.py": "sha256:546b6641c93c63f1a572ec00a315114a81894c33c3442554a677a05a395ca150",
+    "scripts/db/discovery-scan-checkpoints-contract.test.mjs": "sha256:bd666fc64f84b90eab5f4afefa8c7e7ede681aaaf7b2f3d6c0d9b628fdbcf8b9",
+    "supabase/schemas/149_discovery_source_contacts.sql": "sha256:441ffadd4a0b434191216b8767e056c8e6f9809fd51b91e3077347a898efbf54"
+  },
+  "snapshotStableDuringEvidenceRun": true,
+  "scopeChecks": [
+    {
+      "sourceKey": "fixture-source",
+      "pythonScopeKey": "0ee9f6c25bb43accf86f39d322a2d19e21b115e74f2c862de2ac24ce73c62a3e",
+      "modeledSqlFormatHash": "0ee9f6c25bb43accf86f39d322a2d19e21b115e74f2c862de2ac24ce73c62a3e",
+      "match": true
+    },
+    {
+      "sourceKey": "fixture-quote\"slash\\",
+      "pythonScopeKey": "f0ac6dd8e43167a023acafe25326414aee245d49f9793858688526af40d4475e",
+      "modeledSqlFormatHash": "f0ac6dd8e43167a023acafe25326414aee245d49f9793858688526af40d4475e",
+      "match": true
+    },
+    {
+      "sourceKey": "fixture-café",
+      "pythonScopeKey": "34bdc3b87801b52b2db14bdaf6be7b7050ebd652073e1cef8994f70ae337cf6d",
+      "modeledSqlFormatHash": "34bdc3b87801b52b2db14bdaf6be7b7050ebd652073e1cef8994f70ae337cf6d",
+      "match": true
+    }
+  ],
+  "asciiFixtureUnchanged": true,
+  "structuralTest": {
+    "command": [
+      "node",
+      "--test",
+      "scripts/db/discovery-scan-checkpoints-contract.test.mjs"
+    ],
+    "exitCode": 0,
+    "tests": 1,
+    "log": ".scratch/discovery-task-150/checkpoint-schema-review-20261211.final.tests.txt"
+  },
+  "staticReviewConclusion": {
+    "p0Found": false,
+    "p1BlockingCurrentNolaBaselineFound": false,
+    "immutableTableRowLocksRemoved": true,
+    "remainingLockedTablesHaveRepoServiceUpdateAcl": true,
+    "allPrivateHelperExecuteGrantedToServiceRole": true,
+    "zeroCandidateArrayAccepted": true,
+    "missingObservedAtOrReceiptRawDeltaRejects": true,
+    "receiptAppendOnlyAndRequiredAtCommit": true,
+    "candidateOldParentExactRowEqualityRetained": true,
+    "noPublicApiOrTenantCreation": true
+  },
+  "residualLimits": [
+    "Static review is not database authorization/runtime verification.",
+    "Candidate ID array remains bounded to 50; current 3-candidate baseline is within scope.",
+    "page_context nested extras are not schema-whitelisted; writer must continue safe ID/date-only generation.",
+    "Reader/renderer remains responsible for full source cursor/window/order semantics beyond terminal-row DB guard."
+  ],
+  "databaseCalls": 0,
+  "networkCalls": 0,
+  "gitCalls": 0,
+  "sharedFilesEdited": 0,
+  "migrationExecuted": false
+}
