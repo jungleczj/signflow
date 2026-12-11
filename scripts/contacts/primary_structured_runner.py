@@ -1,4 +1,4 @@
-"""One exact official NYC original-row read through injected safe IO adapters.
+"""One exact official NYC/Chicago original-row read through injected safe IO adapters.
 
 Inputs and results are PRIVATE. This module never opens a connection, executes
 SQL, logs original values, follows links, or claims to inspect original detail,
@@ -11,10 +11,10 @@ import json
 import re
 from urllib.parse import urlencode
 
-from primary_archive_sql import NYC_ENDPOINT, NYC_POLICY, NYC_RECIPE
+from primary_archive_sql import NYC_ENDPOINT, NYC_POLICY, NYC_RECIPE, STRUCTURED_SOURCES
 from primary_backfill import normalize
 from primary_row_dispatch import dispatch_primary_row
-from primary_source_rows import NYC
+from primary_source_rows import NYC, CHICAGO
 
 RULE='primary-structured-runner-v1'
 FIELDS=('job_filing_number','house_no','street_name','borough','bin','block','lot','work_on_floor','apt_condo_no_s',
@@ -22,6 +22,8 @@ FIELDS=('job_filing_number','house_no','street_name','borough','bin','block','lo
         'applicant_professional_title','applicants_middle_initial','filing_representative_business_name',
         'filing_representative_first_name','filing_representative_last_name','filing_representative_middle_initial',
         'owner_first_name','owner_last_name','owner_s_business_name','owner_type')
+CHICAGO_FIELDS=('permit_','street_number','street_direction','street_name','application_start_date','issue_date',
+    *(field for i in range(1,16) for field in ('contact_'+str(i)+'_type','contact_'+str(i)+'_name')))
 SURFACES={s:'NOT_RUN' for s in ('DETAIL','CONTACTS','ATTACHMENTS')}
 
 
@@ -40,8 +42,9 @@ def primary_row_request(source,binding):
     """Return the fixed exact-record public URL; binding.url may be unset here."""
     if not isinstance(source,dict) or not isinstance(binding,dict):raise ValueError('PRIMARY_STRUCTURED_INPUT_INVALID')
     recipe=source.get('configuration',{}).get('primaryContactRecipe') if isinstance(source.get('configuration'),dict) else None
-    if (source.get('key')!=NYC or source.get('endpoint')!=NYC_ENDPOINT or source.get('permissionUrl')!=NYC_POLICY
-            or recipe!=NYC_RECIPE or recipe.get('noConfidenceCalculation') is not True
+    contract=STRUCTURED_SOURCES.get(source.get('key'))
+    if (contract is None or source.get('endpoint')!=contract[0] or source.get('permissionUrl')!=contract[1]
+            or recipe!=contract[2] or recipe.get('noConfidenceCalculation') is not True
             or recipe.get('feedFieldsReviewed') is not True or not _id(source.get('id')) or not _id(source.get('version'))):
         raise ValueError('PRIMARY_STRUCTURED_SOURCE_RECIPE_INVALID')
     parent=binding.get('parentRecord')
@@ -61,8 +64,11 @@ def primary_row_request(source,binding):
     if (not normalize(address) or normalize(address)!=normalize(binding['addressNeedle'])
             or binding.get('unitNeedle') is not None and (unit is None or normalize(unit)!=normalize(binding['unitNeedle']))):
         raise ValueError('PRIMARY_STRUCTURED_SITE_BINDING_MISMATCH')
-    return NYC_ENDPOINT+'?'+urlencode({'$select':','.join(FIELDS),'$where':"job_filing_number = '"+parent['recordId']+"'",
-                                       '$order':'job_filing_number ASC','$limit':2})
+    if source['key']==CHICAGO and not parent['recordId'].isdigit():raise ValueError('PRIMARY_STRUCTURED_BINDING_INVALID')
+    fields=FIELDS if source['key']==NYC else CHICAGO_FIELDS
+    idfield=recipe['idField']
+    return contract[0]+'?'+urlencode({'$select':','.join(fields),'$where':idfield+" = '"+parent['recordId']+"'",
+                                      '$order':idfield+' ASC','$limit':2})
 
 
 def run_primary_rows(source,binding,*,transport,capture,receipt=None):
@@ -139,7 +145,7 @@ def run_primary_rows(source,binding,*,transport,capture,receipt=None):
     stable_binding={k:binding.get(k) for k in ('leadId','leadKey','regionKey','sourceId','sourceVersion','actorKey',
         'renovationRecordId','parentRecord','recordNeedle','addressNeedle','unitNeedle','structuredAddress','structuredUnit')}
     stable_binding['parentRecord']={'id':parent['id'],'recordId':parent['recordId']}
-    fingerprint=_hash({'runnerRule':RULE,'source':[source['id'],source['key'],source['version'],NYC_RECIPE,
+    fingerprint=_hash({'runnerRule':RULE,'source':[source['id'],source['key'],source['version'],STRUCTURED_SOURCES[source['key']][2],
         source['permission'],source['permissionUrl'],source['status']],'binding':stable_binding,
         'url':url,'status':status,'rawHash':digest,'rowIndex':0,'surfaces':SURFACES})
     committed=isinstance(receipt,dict) and receipt.get('archiveCommitted') is True and receipt.get('fingerprint')==fingerprint

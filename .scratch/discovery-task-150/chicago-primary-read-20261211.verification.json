@@ -1,0 +1,38 @@
+{
+  "sourceId": 312,
+  "sourceVersion": 2,
+  "recordIds": [
+    "101089416"
+  ],
+  "leadIds": [
+    11
+  ],
+  "cloudWrites": 0,
+  "contactDetails": "NOT_RUN",
+  "attachments": "NOT_RUN",
+  "publicationStage": "ISSUED_DATASET_NO_PENDING_COVERAGE",
+  "outcome": "COMPLETE",
+  "httpStatus": 200,
+  "rowCount": 1,
+  "rawHash": "sha256:35b7eadc4733833f4fecc2f8248efe885708c167282768c720d3c482e07376de",
+  "observedAt": "2026-12-11T09:43:34.937389+00:00",
+  "subjects": 7,
+  "contactChannels": 0,
+  "requests": 2,
+  "evidenceLabel": "OBSERVED / normal official source exact-record field read, not yet DB archived",
+  "rawHashesVerified": true,
+  "originalRoles": [
+    "PERMIT_CONTACT",
+    "PERMIT_CONTACT",
+    "PERMIT_CONTACT",
+    "PERMIT_CONTACT",
+    "PROPERTY_OWNER",
+    "PERMIT_CONTACT",
+    "PERMIT_CONTACT"
+  ],
+  "currentParentAddressUnitBinding": "PENDING_DB_PREFLIGHT",
+  "sourceRecipeStatus": "NOT_YET_EXTENDED_TO_COMMON_LIVE_RUNNER",
+  "contactCandidatesPublished": 0,
+  "newOpportunityClaim": false,
+  "sourceFreshnessScope": "ISSUED_ONLY; application_start_date does not imply pending coverage"
+}

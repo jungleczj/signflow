@@ -136,3 +136,14 @@ OUR DESIGN：`structured_primary_archive.py`将真实运行结果、原字节、
 OBSERVED：source345/v4实际2GET分别读取lead39/40，各3具名原角色、电话邮箱0。lead39首次因数据库展示地址带原行政区而被拒绝；增加明确NYC行政区合同后重放同份保存字节成功，无重取/放宽错址门。真实service_role归档新增4raw/2receipt，原source/route/maps与父140/141保持；两SQL原样重跑exit0，首次/重复元数据与计数完全相等。实际DB回执通过程序核验后，再正常2GET读取lead40，返回`UNCHANGED_ARCHIVED`和0归档命令。实际证据见[实时读取/归档/再读](../../.scratch/discovery-task-150/nyc-live-primary-20261211.actual.json)。6原角色不是6个采购人，没有新增可拨打/发邮件渠道；三种详情面仍NOT_RUN，外部/AI未触发。
 
 本轮独立复审因子代理usage limit未能启动，不称独审通过；Root完成代码/SQL边界、当前全contacts回归、隔离版本验证与真实读写重放。OKC三次官方组织目录查询permit/building/construction（27/50/15，均终端页）未识别建筑申请集，只是所查目录范围NOT_FOUND；Salt Lake City robots TLS EOF未读记录。全51州级＋50登记城县的固定路径、原件/公开附件与有效买方联系人仍不完整，#150保持IN_PROGRESS。
+
+
+## 2026-12-11 芝加哥固定原件字段接线（OBSERVED / OUR DESIGN）
+
+OUR DESIGN：共同JSON原件runner与受审归档器已显式支持Chicago的36个固定字段：原permit ID、街道组成、申请/签发日期及15组原角色/姓名。字段只按原文抽取，无电话邮箱列不猜测渠道；Details/Contacts/附件仍NOT_RUN。其政策在官方www.chicago.gov、数据在data.cityofchicago.org，跨域仅接受固定已审政策URL，不把任意外域授权为数据读取或外联依据。共同程序保留数据端robots、当前source/version与精确ID/地址/单元门。
+
+OBSERVED：source312/v2、lead11/parent57当前绑定已核。正常2GET读取7原角色后，实际service_role受审归档追加source346/v3、3raw/1receipt，精确复制原DISCOVER＋SIGN_EXCLUSION两路由与6映射、再加1CONTACT；同SQL实际重复exit0，完整元数据/计数首尾相等。原parent57/hash及capture312/v2、首次观察时刻保持，source_kind仍ISSUED_PERMIT，不升为pending/早期覆盖。7角色中1个原OWNER，其余保留原sourceRoleLabel并按既有固定规则归类；电话邮箱/候选新增0，没有新增采购人。
+
+OBSERVED：真实最新DB配方驱动统一run_primary_contacts CLI正常2GET，再次读取7角色；程序从真实归档回读验证首次追加版本的namespace、原件/父hash、角色数及幂等notes，再2GET实读返回UNCHANGED_ARCHIVED、0重复命令。版本追加复用保存的是原capture312/v2证据，没有将旧字节重新标成346/v3捕获。[实际全链路证据](../../.scratch/discovery-task-150/chicago-primary-20261211.actual.json)。Source自动刷新保持关闭，无UI/租户/Auth/Project/外联写入。独立复审资源仍因usage limit不可用，Root执行范围审查、合成回归、隔离包与实际service_role重放，不声称独审。
+
+全51州级＋50登记城县的申请来源/原件各面/有效买方联系方式仍未全部跑通；此次芝加哥只是原件字段路径，不增加一个完整早期申请扫描城市，#150继续IN_PROGRESS。

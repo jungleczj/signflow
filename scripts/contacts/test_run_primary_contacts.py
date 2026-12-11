@@ -188,6 +188,29 @@ class RunPrimaryContactsTest(unittest.TestCase):
         self.assertEqual((directory/command['captureReceipt']['rawFile']).read_bytes(),
                          json.dumps([row]).encode())
 
+    def test_chicago_uses_exact_registered_cross_origin_city_policy_only(self):
+        from primary_archive_sql import CHICAGO_ENDPOINT, CHICAGO_POLICY, CHICAGO_RECIPE
+        from primary_source_rows import CHICAGO
+        from primary_structured_runner import primary_row_request
+        data=manifest();s=data['registry']['sources'][0]
+        s.update(key=CHICAGO,endpoint=CHICAGO_ENDPOINT,permissionUrl=CHICAGO_POLICY)
+        s['configuration']['primaryContactRecipe']=dict(CHICAGO_RECIPE)
+        b=data['binding'];b.update(parentRecord={'id':10,'recordId':'100000001'},recordNeedle='100000001',
+            addressNeedle='100 S FICTIONAL ST',unitNeedle=None)
+        b['url']=primary_row_request(s,b)
+        robots='https://data.cityofchicago.org/robots.txt'
+        row={'permit_':'100000001','street_number':'100','street_direction':'S','street_name':'FICTIONAL ST',
+             'contact_1_type':'OWNER','contact_1_name':'Fixture Owner'}
+        http=HTTP({robots:Response(b'User-agent: *\nDisallow:\n',content_type='text/plain'),
+                   b['url']:Response(json.dumps([row]).encode(),content_type='application/json')})
+        result,_,_=self.run_controlled(data,http)
+        self.assertEqual(result['outcome'],'READY_TO_ARCHIVE')
+        self.assertEqual(result['originalContactCount'],0)
+        self.assertEqual(result['originalSubjectCount'],1)
+        s['permissionUrl']='https://other.invalid/terms';http=HTTP()
+        with self.assertRaises(ValueError):self.run_controlled(data,http)
+        self.assertEqual(http.calls,[])
+
 
 class StandardLibraryStartupTest(unittest.TestCase):
     def test_primary_cli_starts_without_undeclared_site_packages(self):

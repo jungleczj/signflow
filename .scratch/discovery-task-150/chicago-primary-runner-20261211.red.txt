@@ -1,0 +1,16 @@
+E
+======================================================================
+ERROR: test_chicago_fixed_role_columns_and_issued_record_binding (test_primary_structured_runner.PrimaryStructuredRunnerTest.test_chicago_fixed_role_columns_and_issued_record_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_structured_runner.py", line 62, in test_chicago_fixed_role_columns_and_issued_record_binding
+    b['url']=primary_row_request(s,b)
+             ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_structured_runner.py", line 46, in primary_row_request
+    raise ValueError('PRIMARY_STRUCTURED_SOURCE_RECIPE_INVALID')
+ValueError: PRIMARY_STRUCTURED_SOURCE_RECIPE_INVALID
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

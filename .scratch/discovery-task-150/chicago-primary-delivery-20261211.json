@@ -1,0 +1,116 @@
+{
+  "evidenceLabel": "OBSERVED / existing Chicago original read -> scoped archive -> live DB recipe -> unchanged repeat",
+  "branch": "codex/discovery-reviewed-20261207",
+  "baseCommit": "4e475e4954f510bdbd8a6a7fe1f202074548fe74",
+  "codePaths": [
+    "scripts/contacts/primary_archive_sql.py",
+    "scripts/contacts/test_primary_archive_sql.py",
+    "scripts/contacts/primary_structured_runner.py",
+    "scripts/contacts/test_primary_structured_runner.py",
+    "scripts/contacts/structured_primary_archive.py",
+    "scripts/contacts/test_structured_primary_archive.py",
+    "scripts/contacts/run_primary_contacts.py",
+    "scripts/contacts/test_run_primary_contacts.py",
+    "scripts/contacts/primary_row_dispatch.py",
+    "scripts/contacts/test_primary_row_dispatch.py"
+  ],
+  "codeHashes": {
+    "scripts/contacts/primary_archive_sql.py": "14330c139e0b88a640d6354ff2e8b300a41c4574cc74e696e04634e896621ee3",
+    "scripts/contacts/test_primary_archive_sql.py": "371c235aaccf07c705aaa04991630e2875beec711a068cae2a837764222fb912",
+    "scripts/contacts/primary_structured_runner.py": "bcc8af61a188d6727534918bca06313136ea4361e8f28b6112e98dc18eb5a87d",
+    "scripts/contacts/test_primary_structured_runner.py": "e2e914fe596d2a2565c72b7909804f8daaa40bbe8e8985a7beabd9e77fadd845",
+    "scripts/contacts/structured_primary_archive.py": "c6089b33d252463dc99829177e70c6705b072fc8cb9c92edc46fff07fc5033ed",
+    "scripts/contacts/test_structured_primary_archive.py": "cb70e764469fe81475cb57d537a3f156619c117f3b4c8bdedfbb7797ce4852b5",
+    "scripts/contacts/run_primary_contacts.py": "d6e6a57dcaa0f8b86e1fd9861172bced95df51db090271a5a8e87abaa6200e86",
+    "scripts/contacts/test_run_primary_contacts.py": "204c120ef89038bc27f5a159adb576ac41b20e4d9e86be61b1b374be5be1489d",
+    "scripts/contacts/primary_row_dispatch.py": "40788154f7e50243fded3fdea5cba51f697e1bf431768fcdb43ef6a022d17e6a",
+    "scripts/contacts/test_primary_row_dispatch.py": "8555a2e14f7a744450cba6bfac429c9e2daf5d6c68ab6ecbd5f27c22cb1352c3"
+  },
+  "isolatedContactsTests": 458,
+  "workspaceContactsTests": 488,
+  "checks": [
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/chicago-primary-20261211.isolated-contacts.txt"
+    },
+    {
+      "check": "workspace",
+      "command": [
+        "node",
+        "scripts/verify-workspace.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/chicago-primary-20261211.isolated-workspace.txt"
+    },
+    {
+      "check": "db",
+      "command": [
+        "node",
+        "scripts/db/validate-migrations.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/chicago-primary-20261211.isolated-db.txt"
+    }
+  ],
+  "actualProof": "chicago-primary-20261211.actual.json",
+  "sourceChange": "312/v2 ->346/v3; issued-only scope retained",
+  "originalRoleSubjects": 7,
+  "newPhoneEmail": 0,
+  "newEarlyApplicationCities": 0,
+  "tenantAuthOutreachWrites": 0,
+  "independentReview": "Unavailable due agent usage limit; root review + actual integration completed",
+  "task150Status": "IN_PROGRESS; all-region original/contact paths incomplete",
+  "newBranch": false,
+  "pushed": false,
+  "commitPaths": [
+    "scripts/contacts/primary_archive_sql.py",
+    "scripts/contacts/test_primary_archive_sql.py",
+    "scripts/contacts/primary_structured_runner.py",
+    "scripts/contacts/test_primary_structured_runner.py",
+    "scripts/contacts/structured_primary_archive.py",
+    "scripts/contacts/test_structured_primary_archive.py",
+    "scripts/contacts/run_primary_contacts.py",
+    "scripts/contacts/test_run_primary_contacts.py",
+    "scripts/contacts/primary_row_dispatch.py",
+    "scripts/contacts/test_primary_row_dispatch.py",
+    "docs/technical/discovery-source-contact-archive.md",
+    ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+    ".scratch/discovery-task-150/chicago-primary-read-20261211.py",
+    ".scratch/discovery-task-150/chicago-primary-read-20261211.json",
+    ".scratch/discovery-task-150/chicago-primary-read-20261211.verification.json",
+    ".scratch/discovery-task-150/chicago-primary-archive-20261211.dml-review.json",
+    ".scratch/discovery-task-150/chicago-primary-20261211.actual.json",
+    ".scratch/discovery-task-150/chicago-primary-20261211.after-first.json",
+    ".scratch/discovery-task-150/chicago-primary-20261211.after-repeat.json",
+    ".scratch/discovery-task-150/chicago-primary-20261211.integrated.txt",
+    ".scratch/discovery-task-150/chicago-primary-20261211.isolated.json",
+    ".scratch/discovery-task-150/chicago-primary-20261211.isolated-contacts.txt",
+    ".scratch/discovery-task-150/chicago-primary-20261211.isolated-workspace.txt",
+    ".scratch/discovery-task-150/chicago-primary-20261211.isolated-db.txt",
+    ".scratch/discovery-task-150/chicago-primary-archive-20261211.red.txt",
+    ".scratch/discovery-task-150/chicago-primary-archive-20261211.green-v2.txt",
+    ".scratch/discovery-task-150/chicago-primary-runner-20261211.red.txt",
+    ".scratch/discovery-task-150/chicago-primary-runner-20261211.green.txt",
+    ".scratch/discovery-task-150/chicago-primary-entry-20261211.red.txt",
+    ".scratch/discovery-task-150/chicago-primary-entry-20261211.green.txt",
+    ".scratch/discovery-task-150/chicago-primary-adapter-20261211.red.txt",
+    ".scratch/discovery-task-150/chicago-primary-adapter-20261211.green.txt",
+    ".scratch/discovery-task-150/chicago-append-receipt-20261211.red.txt",
+    ".scratch/discovery-task-150/chicago-append-receipt-20261211.green.txt",
+    ".scratch/discovery-task-150/chicago-existing-capture-20261211.red.txt",
+    ".scratch/discovery-task-150/chicago-existing-capture-20261211.green.txt",
+    ".scratch/discovery-task-150/chicago-primary-readback-20261211.sql",
+    ".scratch/discovery-task-150/chicago-primary-20261211.privacy.json"
+  ]
+}

@@ -7,7 +7,7 @@ import re
 import unittest
 
 from primary_archive_sql import render_primary_archive_sql
-from primary_source_rows import NYC, parse_source_row
+from primary_source_rows import NYC, CHICAGO, parse_source_row
 
 
 def manifest():
@@ -69,7 +69,44 @@ def nyc_manifest():
     return data
 
 
+def chicago_manifest():
+    data=nyc_manifest();endpoint='https://data.cityofchicago.org/resource/ydr8-5enu.json'
+    policy='https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html'
+    row={'permit_':'100000001','street_number':'100','street_direction':'S','street_name':'FICTIONAL ST',
+         'contact_1_type':'OWNER','contact_1_name':'Fixture Owner',
+         'contact_2_type':'GENERAL CONTRACTOR','contact_2_name':'Fixture Builder'}
+    data['source'].update(key=CHICAGO,endpoint=endpoint,permissionUrl=policy)
+    data['permission']['url']=policy
+    data['lead'].update(address='100 S FICTIONAL ST',parentSourceRecordId=row['permit_'],regionId=27)
+    data['recipe']={'kind':'CHICAGO_PERMIT','ruleVersion':'primary-application-fields-v1',
+        'noConfidenceCalculation':True,'idField':'permit_',
+        'addressFields':['street_number','street_direction','street_name'],'unitField':None,'feedFieldsReviewed':True}
+    data['discoveryCopy']['regionId']=27
+    data['discoveryCopy']['routes']=[{'regionId':27,'purpose':purpose,'priority':10,
+        'coverageScope':'Fixture Chicago captured scope'} for purpose in ('DISCOVER','SIGN_EXCLUSION')]
+    data['discoveryCopy']['fieldMappings'][0]['sourceField']='permit_'
+    body=json.dumps([row],sort_keys=True).encode()
+    data['records'][0].update(recordId=row['permit_'],url=endpoint+'?$limit=2',bodyBase64=base64.b64encode(body).decode(),
+        rawHash='sha256:'+sha256(body).hexdigest(),subjects=parse_source_row(CHICAGO,row)['subjects'])
+    data['records'][1]['url']='https://data.cityofchicago.org/robots.txt'
+    data['records'][2]['url']=policy
+    return data
+
+
 class PrimaryArchiveSQLTest(unittest.TestCase):
+    def test_chicago_original_preserves_issued_scope_roles_and_both_existing_routes(self):
+        data=chicago_manifest();sql=render_primary_archive_sql(data)
+        self.assertIn('"CHICAGO_PERMIT"',sql)
+        self.assertIn('"PROPERTY_OWNER"',sql);self.assertIn('"CONTRACTOR"',sql)
+        self.assertIn('"SIGN_EXCLUSION"',sql)
+        self.assertIn('PRIMARY_CAPTURE_SOURCE_DRIFT',sql)
+        self.assertIn('PRIMARY_DISCOVERY_COPY_DRIFT',sql)
+        for mutate in (lambda d:d['source'].update(permissionUrl='https://other.invalid/terms'),
+                       lambda d:d['records'][2].update(url='https://data.cityofchicago.org/terms'),
+                       lambda d:d['records'][0]['subjects'][0].update(name='Other Fixture'),
+                       lambda d:d['discoveryCopy']['routes'][1].update(purpose='OTHER')):
+            invalid=copy.deepcopy(data);mutate(invalid)
+            with self.subTest(mutation=mutate),self.assertRaises(ValueError):render_primary_archive_sql(invalid)
     def test_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings(self):
         sql=render_primary_archive_sql(nyc_manifest())
         for fact in ('PRIMARY_DISCOVERY_COPY_DRIFT','insert into private.discovery_field_mappings',

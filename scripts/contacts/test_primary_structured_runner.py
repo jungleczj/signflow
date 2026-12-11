@@ -6,7 +6,7 @@ from unittest import TestCase
 from urllib.parse import parse_qs, urlsplit
 
 from primary_archive_sql import NYC_ENDPOINT, NYC_POLICY, NYC_RECIPE
-from primary_source_rows import NYC
+from primary_source_rows import NYC, CHICAGO
 from primary_structured_runner import primary_row_request, run_primary_rows
 
 
@@ -50,6 +50,28 @@ class IO:
 
 
 class PrimaryStructuredRunnerTest(TestCase):
+    def test_chicago_fixed_role_columns_and_issued_record_binding(self):
+        s=source();s.update(key=CHICAGO,endpoint='https://data.cityofchicago.org/resource/ydr8-5enu.json',
+            permissionUrl='https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html')
+        s['configuration']['primaryContactRecipe']={'kind':'CHICAGO_PERMIT',
+            'ruleVersion':'primary-application-fields-v1','noConfidenceCalculation':True,
+            'idField':'permit_','addressFields':['street_number','street_direction','street_name'],
+            'unitField':None,'feedFieldsReviewed':True}
+        b=binding();b['parentRecord']['recordId']='100000001';b.update(recordNeedle='100000001',
+            addressNeedle='100 S FICTIONAL ST');b.pop('url')
+        b['url']=primary_row_request(s,b)
+        q=parse_qs(urlsplit(b['url']).query)
+        self.assertEqual(q['$where'],["permit_ = '100000001'"])
+        self.assertEqual(len(q['$select'][0].split(',')),36)
+        self.assertIn('contact_15_name',q['$select'][0]);self.assertNotIn('>=',q['$where'][0])
+        row={'permit_':'100000001','street_number':'100','street_direction':'S','street_name':'FICTIONAL ST',
+            'contact_1_type':'OWNER','contact_1_name':'Fixture Owner',
+            'contact_2_type':'GENERAL CONTRACTOR','contact_2_name':'Fixture Builder'}
+        io=IO(response([row]));result=run_primary_rows(s,b,transport=io.transport,capture=io.capture)
+        self.assertEqual(result['outcome'],'READY_TO_ARCHIVE');self.assertEqual(result['originalSubjectCount'],2)
+        self.assertEqual([x['role'] for x in result['archiveCommands'][0]['primaryExtraction']['subjects']],
+                         ['PROPERTY_OWNER','CONTRACTOR'])
+        self.assertFalse(result['needsExternalLookup']);self.assertEqual(result['originalContactCount'],0)
     def test_exact_fixed_request_has_one_id_and_no_date_filter_or_unbounded_fields(self):
         query=parse_qs(urlsplit(binding()['url']).query)
         self.assertEqual(set(query),{'$select','$where','$order','$limit'})

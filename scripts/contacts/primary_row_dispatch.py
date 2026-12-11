@@ -41,7 +41,8 @@ def dispatch_primary_row(source,record,row,*,binding):
         and isinstance(record.get('rawHash'),str) and receipt.get('rawHash')==record['rawHash']
         and receipt.get('rawFile')==record['rawHash'][7:]+'.response'
         and isinstance(receipt.get('metadataFile'),str)
-        and re.fullmatch(r'capture-[1-9][0-9]*\.json',receipt['metadataFile']) is not None)
+        and (receipt['metadataFile']=='manifest.json' or
+             re.fullmatch(r'capture-[1-9][0-9]*\.json',receipt['metadataFile']) is not None))
     archived=(type(record.get('id')) is int and record['id']>0
         and 'captureReceipt' not in record and 'parentRecordId' not in record)
     if (source.get('key')!=key or any(type(v) is not int or v<1 for v in

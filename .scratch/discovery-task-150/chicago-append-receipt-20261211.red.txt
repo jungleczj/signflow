@@ -1,0 +1,21 @@
+E
+======================================================================
+ERROR: test_committed_receipt_requires_exact_actual_archive_readback (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_committed_receipt_requires_exact_actual_archive_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 147, in test_committed_receipt_requires_exact_actual_archive_readback
+    receipt=archive.receipt_from_readback(appended,current_result,p,run_manifest=run)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 102, in receipt_from_readback
+    _check(run_manifest.get('projectRef')==PROJECT_REF and run_manifest.get('organization')==SCOPE
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and len(matches)==1,'READ_RESULT')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 19, in _check
+    if not ok:raise ValueError('STRUCTURED_ARCHIVE_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: STRUCTURED_ARCHIVE_READ_RESULT
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (errors=1)

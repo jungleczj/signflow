@@ -1,0 +1,81 @@
+{
+  "evidenceLabel": "OBSERVED / real source read, actual service_role archive, same SQL replay and actual common CLI reread",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "leadId": 11,
+  "archiveSourceId": 346,
+  "archiveVersion": 3,
+  "capturedSource": {
+    "id": 312,
+    "version": 2
+  },
+  "checks": {
+    "hashAndLiteralRolesVerified": true,
+    "sameSqlRepeatReadbackIdentical": true,
+    "parentHashUnchanged": true,
+    "bothDiscoveryAndSignRoutesPreserved": true,
+    "sixFieldMappingsPreserved": true,
+    "issuedScopeNotPromotedToApplicationCoverage": true,
+    "actualDbRecipeDrivesLiveCli": true,
+    "exactArchivedProofSupportsUnchangedReread": true,
+    "captureVersionAndFirstObservationNotRelabeled": true
+  },
+  "originalRoleSubjects": 7,
+  "newPhoneEmail": 0,
+  "sourceRowCounts": {
+    "maps": 6,
+    "newCandidates": 0,
+    "raw": 3,
+    "receipts": 1,
+    "routes": 3,
+    "sourceVersions": 3
+  },
+  "original": {
+    "actorKey": "system:task150-chicago-primary",
+    "attachmentsStatus": "NOT_RUN",
+    "capturedSource": {
+      "id": 312,
+      "version": 2
+    },
+    "confidenceCalculated": false,
+    "contacts": 0,
+    "contactsStatus": "NOT_RUN",
+    "detailsStatus": "NOT_RUN",
+    "hashValid": true,
+    "leadId": 11,
+    "observedAt": "2026-12-11T09:43:34.937389+00:00",
+    "outcome": "FOUND",
+    "parentRecordId": "57",
+    "rawHash": "sha256:35b7eadc4733833f4fecc2f8248efe885708c167282768c720d3c482e07376de",
+    "rawRecordId": 160,
+    "receiptKey": "task150:chicago-primary:20261211:lead11:PRIMARY",
+    "receiptNotesHash": "sha256:69817a07e019930a4e0aa1a3b95b4877276f2d3dc2a297cbe7d7b556177309d2",
+    "resultCount": 7,
+    "roles": [
+      "PERMIT_CONTACT",
+      "PERMIT_CONTACT",
+      "PERMIT_CONTACT",
+      "PERMIT_CONTACT",
+      "PROPERTY_OWNER",
+      "PERMIT_CONTACT",
+      "PERMIT_CONTACT"
+    ],
+    "rowSelector": "$[0]",
+    "sourceId": 346,
+    "subjects": 7
+  },
+  "realReread": {
+    "outcome": "UNCHANGED_ARCHIVED",
+    "transportRequests": 2,
+    "archiveCommitted": true,
+    "originalSubjectCount": 7,
+    "originalContactCount": 0,
+    "surfaces": {
+      "ATTACHMENTS": "NOT_RUN",
+      "CONTACTS": "NOT_RUN",
+      "DETAIL": "NOT_RUN"
+    }
+  },
+  "newTenantAuthOutreachWrites": 0,
+  "allRegionsComplete": false,
+  "independentReview": "UNAVAILABLE_AGENT_USAGE_LIMIT; root performed scoped review and actual verification"
+}

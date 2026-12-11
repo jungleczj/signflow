@@ -1,4 +1,4 @@
-"""Turn an exact private NYC original run into the existing reviewed SQL input.
+"""Turn an exact private structured original run into the existing reviewed SQL input.
 
 No connection or SQL execution. The caller supplies fresh metadata-only DB
 preflight and real robots/policy captures; final source/lead CAS stays in SQL.
@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from primary_archive_sql import NYC_RECIPE, PROJECT_REF, SCOPE, render_primary_archive_sql
+from primary_archive_sql import STRUCTURED_SOURCES, PROJECT_REF, SCOPE, render_primary_archive_sql
 from primary_structured_runner import run_primary_rows
 
 
@@ -31,12 +31,15 @@ def build_archive_manifest(run_manifest,result,*,original_body,preflight,permiss
              and s.get('version')==b.get('sourceVersion')]
     _check(len(matches)==1,'SOURCE')
     source=matches[0]
+    contract=STRUCTURED_SOURCES.get(source.get('key'))
+    _check(contract is not None,'SOURCE')
+    recipe=contract[2]
     _check(not any(s.get('key')==source['key'] and s.get('version',0)>source['version']
                    for s in run_manifest['registry']['sources']),'SOURCE_DRIFT')
     _check(isinstance(preflight,dict) and preflight.get('projectRef')==PROJECT_REF,'PREFLIGHT_SCOPE')
     current=preflight.get('source');lead=preflight.get('lead')
     _check(isinstance(current,dict) and isinstance(lead,dict) and current.get('latest') is True
-           and current.get('primaryRecipe')==NYC_RECIPE,'CURRENT_RECIPE')
+           and current.get('primaryRecipe')==recipe,'CURRENT_RECIPE')
     keys={'id':'id','key':'key','version':'version','endpoint':'endpoint','status':'status',
           'permissionStatus':'permission','permissionUrl':'permissionUrl'}
     _check(all(current.get(a)==source.get(v) for a,v in keys.items()),'SOURCE_DRIFT')
@@ -72,7 +75,7 @@ def build_archive_manifest(run_manifest,result,*,original_body,preflight,permiss
         'permission':{'url':source['permissionUrl'],'basis':
             'Exact official original API role fields only; no outreach permission. Detail, Contacts and attachments remain NOT_RUN.',
             'robotsRecordId':robots['recordId'],'policyRecordId':policy['recordId']},
-        'recipe':deepcopy(NYC_RECIPE),'records':[original,*records],'tuples':[],
+        'recipe':deepcopy(recipe),'records':[original,*records],'tuples':[],
         'discoveryCopy':deepcopy(preflight.get('discoveryCopy'))}
     render_primary_archive_sql(item)  # Existing deterministic literal/provenance/CAS contract.
     return item
@@ -94,8 +97,19 @@ def receipt_from_readback(manifest,result,readback,*,run_manifest):
     original=next(r for r in manifest['records'] if r['kind']=='ORIGINAL')
     lead=manifest['lead'];source=manifest['source']
     binding=run_manifest['binding']
-    matches=[s for s in run_manifest['registry']['sources'] if s.get('id')==source['id']
-             and s.get('version')==source['version']]
+    archive_source=source
+    if manifest.get('sourceMode','APPEND_REVIEWED_VERSION')=='APPEND_REVIEWED_VERSION':
+        catalog=readback.get('archiveSource') if isinstance(readback,dict) else None
+        _check(isinstance(catalog,dict) and type(catalog.get('id')) is int and catalog['id']>0
+               and catalog['id']!=source['id'] and catalog.get('version')==source['version']+1
+               and all(catalog.get(k)==source.get(k) for k in
+                   ('key','endpoint','status','permissionStatus','permissionUrl'))
+               and catalog.get('primaryRecipe')==manifest['recipe']
+               and catalog.get('actorKey')==manifest['actorKey'] and catalog.get('latest') is True,
+               'READBACK_SOURCE_VERSION')
+        archive_source=catalog
+    matches=[s for s in run_manifest['registry']['sources'] if s.get('id')==archive_source['id']
+             and s.get('version')==archive_source['version']]
     _check(run_manifest.get('projectRef')==PROJECT_REF and run_manifest.get('organization')==SCOPE
            and len(matches)==1,'READ_RESULT')
     metadata=command['record']
@@ -121,7 +135,7 @@ def receipt_from_readback(manifest,result,readback,*,run_manifest):
     canonical=json.dumps(normalized,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()
     archive_hash='sha256:'+sha256(canonical).hexdigest()
     notes_hash='sha256:'+sha256(('PRIMARY_ARCHIVE_V1:'+archive_hash).encode()).hexdigest()
-    expected={'sourceId':source['id'],'receiptKey':manifest['intentKey']+':PRIMARY',
+    expected={'sourceId':archive_source['id'],'receiptKey':manifest['intentKey']+':PRIMARY',
         'receiptNotesHash':notes_hash,'resultCount':len(original['subjects']),'outcome':'FOUND',
         'actorKey':manifest['actorKey'],'rawHash':original['rawHash'],'parentRecordId':str(lead['parentRecordId']),
         'capturedSource':original['capturedSource'],'rowSelector':'$[0]',

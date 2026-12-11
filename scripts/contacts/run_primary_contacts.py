@@ -123,13 +123,14 @@ def run_manifest(manifest,directory,*,receipt=None):
     if not binding.get('actorKey','').startswith('system:'): raise ValueError('PRIMARY_SYSTEM_ACTOR_REQUIRED')
     runner=run_primary_documents
     recipe=source.get('configuration',{}).get('primaryContactRecipe')
-    if isinstance(recipe,dict) and recipe.get('kind')=='NYC_DOB_NOW':
+    if isinstance(recipe,dict) and recipe.get('kind') in ('NYC_DOB_NOW','CHICAGO_PERMIT'):
         binding=dict(binding)
         requested=primary_row_request(source,binding)
         if 'url' not in binding:binding['url']=requested
         runner=run_primary_rows
     runner({**source,'permission':'NOT_ALLOWED'},binding,transport=None,capture=None)
-    if urllib.parse.urlsplit(source['permissionUrl']).netloc!=urllib.parse.urlsplit(binding['url']).netloc:
+    if (runner is not run_primary_rows and
+            urllib.parse.urlsplit(source['permissionUrl']).netloc!=urllib.parse.urlsplit(binding['url']).netloc):
         raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
     transport=PublicOriginalTransport(directory,source,binding)
     result=runner(source,binding,transport=transport,capture=transport.capture,receipt=receipt)

@@ -36,6 +36,28 @@ def inputs():
 
 
 class StructuredPrimaryArchiveTest(TestCase):
+    def test_same_adapter_builds_chicago_original_with_its_exact_policy_and_routes(self):
+        from test_primary_archive_sql import chicago_manifest
+        from primary_structured_runner import primary_row_request
+        a=chicago_manifest();s={'id':500,'version':3,'key':a['source']['key'],'endpoint':a['source']['endpoint'],
+            'status':'VERIFIED','permission':'PUBLIC_READ','permissionUrl':a['source']['permissionUrl'],
+            'configuration':{'primaryContactRecipe':a['recipe']}}
+        lead=a['lead'];b={'sourceId':500,'sourceVersion':3,'leadId':lead['id'],'leadKey':lead['key'],
+            'regionKey':'US:IL:CITY:CHICAGO','renovationRecordId':lead['parentRecordId'],
+            'parentRecord':{'id':lead['parentRecordId'],'recordId':lead['parentSourceRecordId']},
+            'recordNeedle':lead['parentSourceRecordId'],'addressNeedle':lead['address'],
+            'unitNeedle':lead['unit'],'actorKey':a['actorKey']}
+        b['url']=primary_row_request(s,b)
+        run={'projectRef':a['projectRef'],'organization':a['organization'],'registry':{'sources':[s]},'binding':b}
+        body=base64.b64decode(a['records'][0]['bodyBase64']);io=IO()
+        io.value={'status':200,'body':body,'contentType':'application/json','observedAt':'2026-12-11T08:00:00Z'}
+        r=run_primary_rows(s,b,transport=io.transport,capture=io.capture)
+        p={'projectRef':a['projectRef'],'source':{**a['source'],'id':500,'version':3,'latest':True,
+            'primaryRecipe':a['recipe']},'lead':{**lead,'regionKey':b['regionKey']},'discoveryCopy':a['discoveryCopy']}
+        result=archive.build_archive_manifest(run,r,original_body=body,preflight=p,
+            permission_records=a['records'][1:],intent_key='fixture:chicago:1')
+        self.assertEqual(result['recipe'],a['recipe']);self.assertEqual(result['sourceMode'],'REUSE_CURRENT_VERSION')
+        self.assertEqual(result['tuples'],[]);self.assertEqual(len(result['discoveryCopy']['routes']),2)
     def build(self,values=None):
         m,r,body,p,permissions=inputs() if values is None else values
         return archive.build_archive_manifest(m,r,original_body=body,preflight=p,
@@ -106,3 +128,27 @@ class StructuredPrimaryArchiveTest(TestCase):
         changed=deepcopy(result);changed['fingerprint']='sha256:'+'0'*64
         with self.assertRaises(ValueError):
             archive.receipt_from_readback(item,changed,proof,run_manifest=inputs()[0])
+
+        # Initial source onboarding archives the honest old capture into the
+        # new reviewed version. A later identical read may reuse that proof;
+        # it must preserve the old capturedSource rather than relabel bytes.
+        appended=deepcopy(item);appended['sourceMode']='APPEND_REVIEWED_VERSION'
+        canonical=deepcopy(appended);canonical['sourceOffset']=1
+        fp='sha256:'+sha256(json.dumps(canonical,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+        current=source();current.update(id=500,version=5)
+        current_binding=binding();current_binding.update(sourceId=500,sourceVersion=5)
+        run=inputs()[0];run['registry']['sources']=[current];run['binding']=current_binding
+        io=IO();current_result=run_primary_rows(current,current_binding,transport=io.transport,capture=io.capture)
+        p=deepcopy(proof);p['originals'][0].update(sourceId=500,
+            receiptNotesHash='sha256:'+sha256(('PRIMARY_ARCHIVE_V1:'+fp).encode()).hexdigest())
+        p['archiveSource']={'id':500,'version':5,'key':current['key'],'endpoint':current['endpoint'],
+            'status':current['status'],'permissionStatus':current['permission'],'permissionUrl':current['permissionUrl'],
+            'primaryRecipe':NYC_RECIPE,'actorKey':appended['actorKey'],'latest':True}
+        receipt=archive.receipt_from_readback(appended,current_result,p,run_manifest=run)
+        self.assertEqual(receipt['fingerprint'],current_result['fingerprint'])
+        self.assertEqual(p['originals'][0]['capturedSource'],{'id':345,'version':4})
+        for patch in ({'version':6},{'id':345},{'latest':False},{'primaryRecipe':{}},
+                      {'permissionStatus':'REVIEW_REQUIRED'},{'actorKey':'system:other'}):
+            wrong=deepcopy(p);wrong['archiveSource'].update(patch)
+            with self.subTest(catalog=patch),self.assertRaises(ValueError):
+                archive.receipt_from_readback(appended,current_result,wrong,run_manifest=run)

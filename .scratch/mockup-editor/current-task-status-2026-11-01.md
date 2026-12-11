@@ -2245,3 +2245,15 @@
 
 
 - **2026-12-11 #150 NYC实时原件主链路（OBSERVED，IN_PROGRESS）**：固定source345/v4的JSON路径已接入既有run_primary_contacts入口，原申请精确ID/23字段/no30天截断；新捕获DBid=null与真实父id分开，原件回执/字节绑定。实际39/40各2GET→3具名角色，共6、phone/email0；39初次行政区地址格式拒绝后按原borough字段合同重放同字节成功，错行政区仍拒绝。通用structured_primary_archive从私有结果/字节/预检准备受审命令，service_role实际新增4raw/2receipt，两SQL重跑exit0，首/重复readback完全相等。新程序从真实DB回读验证receipt（修复首次遗漏renderer sourceOffset的回执hash计算，红绿测试＋真实比对），再2GET读取40返回UNCHANGED_ARCHIVED/0commands。483 workspace contacts通过；独审因usage limit不可用，未伪称通过。原三surface NOT_RUN、0外部/AI/外联/租户Auth写。OKC官方目录三终端查询27/50/15仅在所查范围未识别constructionAPPLICATION源，SLC TLS EOF未读，不计0商机；完整150仍未验收，不标DONE。
+
+
+- **2026-12-11 #150 实时原件子闭环本地版本**：既有reviewed分支提交`9daf86e204edc9479c5e4ac09e95714aa2e4a3e4`（39paths/8程序测试＋脱敏实际证据/文档台账）。453隔离contacts与workspace/db/标准库CLI门退出0，当前483contacts通过；两条NYC共6原角色实际入库且重跑相同，真实回执驱动重读0重复命令。12真实个人/商务姓名字面值扫描0泄漏；共享索引clean、不新建分支、不push、不混入其它用户修改。全登记地区/三原件面/有效电话邮箱及采购身份目标仍IN_PROGRESS。
+
+
+- **2026-12-11 #150 下一城市原件进展（OBSERVED）**：芝加哥既有source312/v2官方SODA源此前URLError（非403），本轮正常robots＋精确既有permit101089416字段读取2GET/HTTP200，取得7个原角色姓名、0电话邮箱，原字节hash35b7eadc...已私有保存并离线验证；未改来源/未入库/未发布候选。此源仅已签发，application_start_date不证明pending覆盖，不能冒充早期申请源。下一步先当前DB lead11/parent57/街道与单元预检，再让共同结构化原件runner/归档器显式支持其固定字段和官方跨域政策路径；不得以本次临时capture助手冒充全城市固化完成。子代理仍因usage limit不可用，Root继续关键路径。150保持IN_PROGRESS。
+
+
+- **2026-12-11 #150 芝加哥续轮预检（19:07 CST，IN_PROGRESS）**：上一轮PROGRESS为NYC实时原件闭环9daf86e；当前分支reviewed、索引空，不新分支/不push。Root已限定只读核对source312/v2 PUBLIC_READ/最新、lead11→parent57/原permit、街道/单元与既有2路由(DISCOVER+SIGN_EXCLUSION)/6映射。核心包为共同JSON原件runner及归档器显式支持芝加哥固定36字段、精确ID/店面/跨域官方政策；source追加仅新v3，不改已部署版本、旧原件或装修日期。必须保留两路由/字段及已签发/未证明pending的范围，7原角色不提升为买方。现有子代理均因usage limit不可用（此前返回明确时间），不伪称并行；Root独占相关程序、云写、集成，独立包暂不启动。先红绿合同→同真实原件离线重放→受审归档/幂等→最新DB配方正常实读；其它UI/directory/用户修改保持。完整150依然IN_PROGRESS。
+
+
+- **2026-12-11 #150 芝加哥原件真实闭环（OBSERVED，IN_PROGRESS）**：当前DB source312/v2/lead11-parent57绑定已核，正常2GET捕获36固定字段/7原角色/0phone-email。受审service_role追加346/v3、3raw/1receipt，保留2DISCOVER/SIGN_EXCLUSION路由和6映射、加1CONTACT；同SQL重跑exit0且首/重复scope全部相等，旧父hash、捕获312/v2与原观察时刻不改，source仍ISSUED_PERMIT，不虚增早期申请覆盖。最新真实DB配方经共同CLI2GET实读；版本追加的实际归档证明已通过程序核验，再2GET返回UNCHANGED_ARCHIVED/0重复命令。488 workspace contacts通过，隔离包另记isolated.json；无新电话邮箱/采购人，无UI/租户Auth外联，独审资源因usage limit不可用、Root实际复核，不伪称全国完成。下一优先是剩余城市可用申请源与原件渠道；150继续IN_PROGRESS。

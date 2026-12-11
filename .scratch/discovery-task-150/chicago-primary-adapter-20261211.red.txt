@@ -1,0 +1,22 @@
+E
+======================================================================
+ERROR: test_same_adapter_builds_chicago_original_with_its_exact_policy_and_routes (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_same_adapter_builds_chicago_original_with_its_exact_policy_and_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 57, in test_same_adapter_builds_chicago_original_with_its_exact_policy_and_routes
+    result=archive.build_archive_manifest(run,r,original_body=body,preflight=p,
+        permission_records=a['records'][1:],intent_key='fixture:chicago:1')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 38, in build_archive_manifest
+    _check(isinstance(current,dict) and isinstance(lead,dict) and current.get('latest') is True
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and current.get('primaryRecipe')==NYC_RECIPE,'CURRENT_RECIPE')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 19, in _check
+    if not ok:raise ValueError('STRUCTURED_ARCHIVE_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: STRUCTURED_ARCHIVE_CURRENT_RECIPE
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (errors=1)

@@ -1,0 +1,24 @@
+E
+======================================================================
+ERROR: test_chicago_uses_exact_registered_cross_origin_city_policy_only (test_run_primary_contacts.RunPrimaryContactsTest.test_chicago_uses_exact_registered_cross_origin_city_policy_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 206, in test_chicago_uses_exact_registered_cross_origin_city_policy_only
+    result,_,_=self.run_controlled(data,http)
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 53, in run_controlled
+    result=run_manifest(data or manifest(),directory,receipt=receipt)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/run_primary_contacts.py", line 131, in run_manifest
+    runner({**source,'permission':'NOT_ALLOWED'},binding,transport=None,capture=None)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_document_runner.py", line 45, in run_primary_documents
+    extract_application_fields(b'',page_url=start,kind=recipe['kind'])
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_application_fields.py", line 149, in extract_application_fields
+    raise ValueError('PRIMARY_SOURCE_URL_INVALID')
+ValueError: PRIMARY_SOURCE_URL_INVALID
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (errors=1)

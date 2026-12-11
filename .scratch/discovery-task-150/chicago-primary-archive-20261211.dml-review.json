@@ -1,0 +1,33 @@
+{
+  "evidenceLabel": "OUR DESIGN / reviewed private DML prepared, NOT EXECUTED",
+  "sourceId": 312,
+  "versionBefore": 2,
+  "versionAfter": 3,
+  "leadId": 11,
+  "regionId": 27,
+  "parentRecordId": 57,
+  "sourceKindPreserved": "ISSUED_PERMIT",
+  "originalSubjects": 7,
+  "phoneEmailChannels": 0,
+  "capturedSource": {
+    "id": 312,
+    "version": 2
+  },
+  "originalHash": "sha256:35b7eadc4733833f4fecc2f8248efe885708c167282768c720d3c482e07376de",
+  "policyHash": "sha256:315d8a0b0f46d38402b7cf66427b15f3b870264cf888b7b4ccb4002c285dffca",
+  "maxNewRows": {
+    "sourceVersion": 1,
+    "preservedRoutes": 2,
+    "contactRoute": 1,
+    "fieldMappings": 6,
+    "rawRecords": 3,
+    "searchReceipt": 1,
+    "contactCandidates": 0
+  },
+  "actor": "system:task150-chicago-primary",
+  "idempotencyKey": "task150:chicago-primary:20261211:lead11:PRIMARY",
+  "sqlHash": "sha256:876131b11e797f82c8b69c163962b12f712bbe3e073e8a0d7cc3d5677a4ee7ff",
+  "tenantAuthOutreachWrites": 0,
+  "serviceRoleSqlHash": "sha256:be8f80bd36daa9742c6e92806ec8b6c97802433df69cc2a6e565150a893d9da3",
+  "review": "Root exact source/lead/body/policy/routing scope reviewed; 487 tests PASS; independent reviewer unavailable due usage limit"
+}

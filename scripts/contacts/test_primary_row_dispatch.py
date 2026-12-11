@@ -74,6 +74,16 @@ class PrimaryRowDispatchTest(TestCase):
         self.assertEqual(result['pendingSurfaces'],['DETAIL','CONTACTS','ATTACHMENTS'])
         self.assertFalse(result['needsExternalLookup'])
 
+    def test_existing_scanner_manifest_can_prove_its_real_unarchived_capture(self):
+        source,record,row,binding=inputs()
+        record.update(id=None,parentRecordId=12,captureReceipt={
+            'captureCommitted':True,'rawHash':record['rawHash'],
+            'rawFile':record['rawHash'][7:]+'.response','metadataFile':'manifest.json'})
+        binding['parentRecordId']=12
+        result=dispatch_primary_row(source,record,row,binding=binding)
+        self.assertEqual(result['primaryExtraction']['provenance']['captureReceipt']['metadataFile'],'manifest.json')
+        self.assertIsNone(result['primaryExtraction']['provenance']['recordId'])
+
     def test_arcgis_row_cannot_be_replaced_by_same_id_different_fields(self):
         source,record,row,binding=self.nashville_inputs()
         row['Purpose']='POC: Different Fixture 212-555-0141'
