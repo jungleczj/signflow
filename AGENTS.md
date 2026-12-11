@@ -109,6 +109,7 @@
 - 所有写操作携带 organization、actor 和 idempotency key；migration forward 可测并有 roll-forward 策略。
 - 不新增依赖/供应商，除非记录动机、许可、安全、成本、替代方案和 ADR。
 - 不执行 destructive git/file 操作，不覆盖用户未提交修改，不 push、发布或迁移生产，除非用户明确授权；数据库云端操作遵守上文授权范围与阶段门。
+- 未经负责人明确允许，不得自行创建 Git 分支；默认在当前已授权分支推进，创建 worktree 也不得借机新建分支。
 - 计划、决策、进度和验证必须进入仓库；聊天、个人笔记和代理记忆不是事实源。
 
 完整任务合同、并行汇合与自动门规则见 `docs/agents/harness-engineering.md`；计划与状态规则见 `docs/PLANS.md`。

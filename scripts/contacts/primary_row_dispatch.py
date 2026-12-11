@@ -14,10 +14,12 @@ from urllib.parse import urlsplit
 from austin_primary_fields import parse_austin_primary_row, SOURCE_KEY as AUSTIN
 from primary_backfill import normalize
 from primary_source_rows import parse_source_row, IDENTIFIERS, NYC, CHICAGO, SEATTLE, LA
+from nashville_primary_fields import parse_nashville_primary_row
 
 ADAPTERS={'AUSTIN_PLAN_REVIEW':(AUSTIN,'folderrsn'),'NYC_DOB_NOW':(NYC,IDENTIFIERS[NYC]),
     'CHICAGO_PERMIT':(CHICAGO,IDENTIFIERS[CHICAGO]),'SEATTLE_BUILDING':(SEATTLE,IDENTIFIERS[SEATTLE]),
-    'LOS_ANGELES_PERMIT':(LA,IDENTIFIERS[LA])}
+    'LOS_ANGELES_PERMIT':(LA,IDENTIFIERS[LA]),
+    'NASHVILLE_APPLICATION':('TN-NASHVILLE-APPLICATIONS','Permit__')}
 SURFACES=('DETAIL','CONTACTS','ATTACHMENTS')
 
 
@@ -45,8 +47,11 @@ def dispatch_primary_row(source,record,row,*,binding):
         raise ValueError('PRIMARY_ROW_CAPTURE_INVALID')
     try:
         rows=json.loads(body)
+        if recipe['kind']=='NASHVILLE_APPLICATION':
+            if not isinstance(rows,dict) or 'error' in rows or not isinstance(rows.get('features'),list):raise ValueError()
+            rows=[feature['attributes'] for feature in rows['features']]
         if not isinstance(rows,list) or index>=len(rows) or rows[index]!=row:raise ValueError()
-    except (ValueError,UnicodeError):raise ValueError('PRIMARY_ROW_CAPTURE_MISMATCH') from None
+    except (ValueError,UnicodeError,KeyError,TypeError):raise ValueError('PRIMARY_ROW_CAPTURE_MISMATCH') from None
     try:
         observed=datetime.fromisoformat(record['observedAt'].replace('Z','+00:00'))
         if observed.tzinfo is None or observed.utcoffset().total_seconds()!=0 or observed>datetime.now(timezone.utc):raise ValueError()
@@ -70,16 +75,20 @@ def dispatch_primary_row(source,record,row,*,binding):
             ('READ','NO_VISIBLE_LINKS','NOT_RUN','UNAVAILABLE','NOT_ALLOWED') for s in actual.values())):
         raise ValueError('PRIMARY_ROW_SURFACES_INVALID')
     surfaces={s:actual.get(s,'NOT_RUN') for s in SURFACES}
-    parsed=parse_austin_primary_row(row) if key==AUSTIN else parse_source_row(key,row)
+    if key==AUSTIN:parsed=parse_austin_primary_row(row)
+    elif recipe['kind']=='NASHVILLE_APPLICATION':parsed=parse_nashville_primary_row(row)
+    else:parsed=parse_source_row(key,row)
     contacts=[{'subjectIndex':i,'role':s['role'],'name':s.get('name'),'channel':channel,'contactValue':s[field],
         'fieldSelector':s['fieldSelectors'][field],'verificationMethod':'PRIMARY_APPLICATION_RECORD',
-        'buyerAuthority':'UNKNOWN','reachability':'UNKNOWN'} for i,s in enumerate(parsed['subjects'])
+        'buyerAuthority':'UNKNOWN','reachability':'UNKNOWN',
+        **({'fieldSpan':s['fieldSpans'][field]} if field in s.get('fieldSpans',{}) else {})} for i,s in enumerate(parsed['subjects'])
         for field,channel in (('phone','PHONE'),('email','EMAIL')) if s.get(field)]
     pending=[s for s in SURFACES if surfaces[s] not in ('READ','NO_VISIBLE_LINKS')]
     missing=[f for f,c in (('phone','PHONE'),('email','EMAIL')) if not any(v['channel']==c for v in contacts)] if recipe.get('feedFieldsReviewed') is True and not pending else []
     provenance={'recordId':record['id'],'sourceKey':key,'sourceId':source['id'],'sourceVersion':source['version'],
         'sourceRecordId':identity,'url':record['url'],'observedAt':record['observedAt'],'rawHash':record['rawHash'],
-        'rowSelector':'$['+str(index)+']','permissionStatus':source['permission'],'permissionUrl':source['permissionUrl']}
+        'rowSelector':('$.features['+str(index)+'].attributes' if recipe['kind']=='NASHVILLE_APPLICATION' else '$['+str(index)+']'),
+        'permissionStatus':source['permission'],'permissionUrl':source['permissionUrl']}
     return {**base,'outcome':'EXTRACTED','pendingSurfaces':pending,'surfaces':surfaces,
         'missingFields':missing,'needsExternalLookup':bool(missing),'primaryExtraction':{**parsed,'contacts':contacts,
             'leadId':binding['leadId'],'applicationRecordId':identity,'provenance':provenance,

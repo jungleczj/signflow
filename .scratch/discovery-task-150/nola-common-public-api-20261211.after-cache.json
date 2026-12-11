@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-11T01:59:16.827227+00:00",
+  "url": "https://signflow-gilt.vercel.app/api/public-opportunities?scope=catalog&region=US%3ALA%3ACITY%3ANEW_ORLEANS",
+  "status": 200,
+  "cache": {
+    "Age": "161",
+    "Cache-Control": "public",
+    "X-Vercel-Cache": "STALE"
+  },
+  "totalCount": 3,
+  "items": [
+    {
+      "id": "discovery:35",
+      "score": 48,
+      "signalDate": "2026-12-02",
+      "contacts": 0,
+      "hasIndustry": true
+    },
+    {
+      "id": "discovery:34",
+      "score": 40,
+      "signalDate": "2026-11-24",
+      "contacts": 0,
+      "hasIndustry": true
+    },
+    {
+      "id": "discovery:33",
+      "score": 32,
+      "signalDate": "2026-11-16",
+      "contacts": 0,
+      "hasIndustry": true
+    }
+  ]
+}

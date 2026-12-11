@@ -91,3 +91,19 @@ OBSERVED / 后续集成：通用CLI从DB实际source339/v2读取2GET，原件4�
 OUR DESIGN：姓名原件可保存subjects且不虚构phone/email；该分支的receipt.result_count计原角色字段数，不是人数或可联系渠道数。robot文件实际404原样保存，不伪造200；已有原件联系方式不得从归档tuple遗漏。仅在固定允许来源实际查完后才考虑AI新候选，NOT_ALLOWED/UNAVAILABLE不作为穷尽证明。新增分支已单测；姓名-only真实云端样本尚未新增，不能宣称该实测完成。
 
 [本轮程序/实际证据/剩余门](../../.scratch/discovery-task-150/primary-repeatable-delivery-20261210.json)记录全国仍未完成；截至08:29元数据199来源版本/101地区170动作/5可执行申请源。Kansas新候选来源已入目录，因陈旧继续禁用。Omaha仅匿名search可读，detail403，不能通过cookie/参数重试绕过。
+
+## 2026-12-11 通用扫描归档与原件联系人检查
+
+OUR DESIGN：`discovery_archive_packet.py` 对数据库精确 source ID/version、路由、原始 manifest/hash/UTC/URL/分页及当前确定性规则逐项重放；默认比较保存的私有候选事实，旧城市调度未保存该文件时，只能显式 `RECOMPUTE_FROM_CAPTURE`，不补写历史文件。`city_readiness.py` 已修复为以后每次真实扫描保存0600的 candidate-facts。`discovery_archive_sql.py` 只生成限定、插入式受审SQL，稳定线索键使用 source key＋region key＋原记录号，跨来源版本不重复建线索；已有记录的新观测进入待审，不覆盖旧原件。来源、配置hash、字段映射与权限漂移均拒绝。它不是完整的持久增量调度器。
+
+OBSERVED：New Orleans source335/v1 的真实56条申请重放出3条候选，已归档lead33/34/35、raw126/127/128；同SQL/actor/幂等键实际第二次新增均0。原行业字段遗漏使评分为空，固定规则行业前滚仅补3列值、其它字段逐项不变，重复补全0修改；公开API已显示3条，分数48/40/32。NYC source331/v3此前503在新日一次恢复读取成功：2请求、95条、3候选，其中1条已有，新增lead39/40两条，实际重跑新增均0；公开API读到两条，因原规则缺独立行业字段保持UNSCORED。两地均只证明近期门店工程候选，招牌需求、同店招牌检查、采购权限及供应商选择仍UNKNOWN/NOT_CHECKED。
+
+OBSERVED：LA当前332/v2历史抓取260条/17候选精确重放，当前30天范围14条均在旧326/v1下已归档，新增0；不改标捕获版本，也不把12月8日至12日未扫描尾部说成已覆盖。Philadelphia新增Carto角色补充源341/v1、CONTACT路由1、映射15及4份非个人研究快照，真实入库/重放/回读保持DISCOVERED/REVIEW_REQUIRED；完整48字段没有申请日、电话或邮箱，不能用permitissuedate冒充早期装修申请。
+
+OBSERVED：`nashville_primary_fields.py` 和结构化dispatcher已支持原件明确POC标签与字段字符位置；23历史行提取4电话，源PAUSED/缺HTTP状态且不是当前3条lead，未伪造归档。`nola_public_search.py` 固化正常公开搜索及实际发布跳转/Contacts/附件控件；24次预算内3详情精确绑定、仅2原CONTRACTOR主体、显式电话/邮箱0。隐藏state不落盘，脱敏字节与原响应hash分列，rawProofReady=false。1公开附件读取不完整、最后下载失败，继续NOT_RUN_INCOMPLETE_DOCUMENT，不称原件已查完。
+
+OBSERVED：`nola_license_fields.py` 固定营业执照字段补主体，复用两地址4份历史执照，得到3个商务电话研究候选；第三地址两种正常查询均未匹配。源记录同址/历史开业日不证明本次租户，3号码未获当前门店、多源、采购或可达性核验，未发布。地址不匹配或suite冲突不生成目标联系方式候选；原件直接提取与此EXTERNAL_MULTISOURCE补充方法继续分开。
+
+证据：[NOLA真实幂等](../../.scratch/discovery-task-150/nola-common-idempotency-20261211.json)、[NYC真实幂等](../../.scratch/discovery-task-150/nyc-common-idempotency-20261211.json)、[公开NOLA读取](../../.scratch/discovery-task-150/nola-common-public-api-20261211.after-cache.json)、[公开NYC读取](../../.scratch/discovery-task-150/nyc-common-public-api-20261211.json)、[NOLA许可原件门](../../.scratch/discovery-task-150/nola-primary-three-20261210.verification.json)、[外部历史电话地址门](../../.scratch/discovery-task-150/nola-license-address-gate-20261211.actual.json)。这些局部证据不代表所有51州级＋50城/县均已跑通；持久增量checkpoint、其余城市固定配方/权限/原件及有效联系人仍是完整任务150的未闭合门，状态IN_PROGRESS。
+
+OBSERVED / 固定渠道目录：New Orleans官方营业执照补充源343/v1已实际归档1CONTACT路由、15映射和1份robots原快照，复跑保持1/1/15/1；完整31列schema明确为DERIVED_SCHEMA_PROJECTION，原metadata的22列个人缓存未复制。它保持DISCOVERED/REVIEW_REQUIRED且自动执行关闭；未来读该源补出的联系人仍走EXTERNAL_MULTISOURCE，不因政府来源或同址而提升为本次租户。核验见[NOLA固定渠道回读](../../.scratch/discovery-task-150/nola-license-catalog-20261211.applied.json)。

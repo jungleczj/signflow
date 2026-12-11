@@ -1,0 +1,60 @@
+{
+  "status": "IN_PROGRESS",
+  "branch": "codex/discovery-reviewed-20261207",
+  "newBranchCreated": false,
+  "pushed": false,
+  "evidenceLabel": "OBSERVED for bounded DB/API/replay results; OUR DESIGN for reusable programs",
+  "newRenovationCandidates": 5,
+  "newLeadIds": [
+    33,
+    34,
+    35,
+    39,
+    40
+  ],
+  "repeatCandidateDelta": 0,
+  "repeatRawDelta": 0,
+  "laExistingRecentCandidatesDeferred": 14,
+  "newValidatedBuyers": 0,
+  "newPublishedContacts": 0,
+  "sharedResearchCounts": {
+    "contactCandidates": 12,
+    "leads": 34,
+    "records": 125,
+    "regions": 102,
+    "routes": 196,
+    "sourceVersions": 201
+  },
+  "countCheckedAt": "2026-12-11T02:29:20.896006+00:00",
+  "originalNolaDetailsRead": 3,
+  "originalContractorSubjects": 2,
+  "mappedOriginalPhoneEmail": 0,
+  "attachmentStatus": "NOT_RUN_INCOMPLETE_DOCUMENT",
+  "historicalPhoneCandidates": 3,
+  "currentTenantVerified": false,
+  "newSourceIds": [
+    341,
+    343
+  ],
+  "newSourcesStillReviewRequired": true,
+  "tests": {
+    "workspace": 396,
+    "isolatedOwnedPackage": 366,
+    "workspaceVerification": "PASS",
+    "migrationStaticValidation": "PASS"
+  },
+  "privacy": {
+    "actualValuesCompared": 9,
+    "deliveryFilesChecked": 37,
+    "leakPaths": 0
+  },
+  "limits": [
+    "All51state/DC and50registeredcities/counties not yet runnable.",
+    "Existing leads new captures defer; durable incremental checkpoints and worker integration remain.",
+    "NYC two new candidates have no independent source industry; UNSCORED.",
+    "Redacted HTML not claimed as exact primary proof.",
+    "Historical phones not verified as this renovation tenant; external comparison and WhatsApp/LinkedIn NOT_RUN.",
+    "No new UI acceptance, outreach, paid model calls, tenant/Auth/project writes or production deploy.",
+    "Private raw values, capture bodies and SQL excluded from Git."
+  ]
+}

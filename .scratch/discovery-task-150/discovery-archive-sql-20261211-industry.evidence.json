@@ -1,0 +1,88 @@
+{
+  "evidenceLabel": "OBSERVED / local template projection tests; no cloud write",
+  "verifiedAt": "2026-12-11T01:53:38.355945+00:00",
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_discovery_archive_sql.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/discovery-archive-sql-20261211-industry.targeted.txt"
+    },
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/discovery-archive-sql-20261211-industry.contacts.txt"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/discovery_archive_sql.py",
+      "sha256": "sha256:aa88db8bb43c1774ba03080771e7a6aa88e036c5d0fab88702d3a71cd1cbe398"
+    },
+    {
+      "path": "scripts/contacts/test_discovery_archive_sql.py",
+      "sha256": "sha256:4586617cabff2e85aedb219fa1e7644c5dff0462c0f0ef0f3a76b719728c0254"
+    }
+  ],
+  "syntaxAndWhitespaceExitCode": 0,
+  "selectedCandidates": 3,
+  "fixedIndustryCounts": {
+    "Coffee shop": 1,
+    "Restaurant": 1,
+    "Retail shop": 1
+  },
+  "rawPayloadAndCommandProof": [
+    {
+      "rawPayloadHash": "sha256:d74e9ede45e5046c8ccf53a7d8db9bfcf0bd20f8171c47afd9720b3e3d88c407",
+      "commandHashUnchanged": true
+    },
+    {
+      "rawPayloadHash": "sha256:07481bc673911b683c4f8529d161ff92056bacef1ee6c2f91fd42f6711bb7602",
+      "commandHashUnchanged": true
+    },
+    {
+      "rawPayloadHash": "sha256:786ceec6f0bc06ab51f6eb973f42996d01977b8fb64947c842b5f584f8a9594c",
+      "commandHashUnchanged": true
+    }
+  ],
+  "rawPayloadAllUnchanged": true,
+  "commandHashUnchanged": true,
+  "frozenSqlHash": "sha256:fee60fa092939b534b6fe65eb664d71b18949b268055a86bb8531d63d17e830a",
+  "frozenSqlUnchanged": true,
+  "newSqlWritten": false,
+  "newRendererSqlHash": "sha256:59ec33dc3675a975e81994f3a3c427c7712437c92e5d910dad34bd43b1434f72",
+  "newRendererSqlBytes": 188008,
+  "changedProjection": [
+    "lead.industry_label INSERT",
+    "industry_label immutable compare",
+    "industryLabel readback"
+  ],
+  "unknownIndustryBehavior": "NULL; never copies raw description or sourcedBusinessName",
+  "limitations": [
+    "No DB execution; root owns exact forward-only update/readback of leads33/34/35.",
+    "Frozen historical SQL remains unchanged; renderer does not mutate existing leads."
+  ],
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "contactsWritten": 0
+}

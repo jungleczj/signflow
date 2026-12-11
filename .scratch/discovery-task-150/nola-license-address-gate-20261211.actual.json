@@ -1,0 +1,30 @@
+{
+  "rule": "nola-license-address-gate-v1",
+  "sourceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+  "historicalObservedAt": "2026-12-09T07:27:33.032701+00:00",
+  "rows": 4,
+  "targets": [
+    {
+      "sourceRecordId": "1125714",
+      "matchedHistoricalRows": 0,
+      "phoneCandidates": 0,
+      "mismatchedRowsDoNotAssociate": true
+    },
+    {
+      "sourceRecordId": "1125686",
+      "matchedHistoricalRows": 3,
+      "phoneCandidates": 2,
+      "mismatchedRowsDoNotAssociate": true
+    },
+    {
+      "sourceRecordId": "1127554",
+      "matchedHistoricalRows": 1,
+      "phoneCandidates": 1,
+      "mismatchedRowsDoNotAssociate": true
+    }
+  ],
+  "currentTenantVerified": false,
+  "contactsPublished": 0,
+  "networkReads": 0,
+  "cloudWrites": 0
+}

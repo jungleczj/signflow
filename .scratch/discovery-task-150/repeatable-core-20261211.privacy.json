@@ -1,0 +1,7 @@
+{
+  "method": "Exact values from captured license rows and typed permit subjects; metadata selectors/status enums excluded",
+  "actualContactValuesCompared": 9,
+  "ownedFilesChecked": 14,
+  "leakPaths": [],
+  "falsePositiveFromUnscopedMetadataScanCorrected": true
+}

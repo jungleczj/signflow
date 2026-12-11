@@ -1,0 +1,52 @@
+{
+  "evidenceLabel": "OBSERVED / private local rendering after root current DB preflight; no SQL execution",
+  "verifiedAt": "2026-12-11T02:06:32.330407+00:00",
+  "sourceId": 332,
+  "sourceVersion": 2,
+  "regionId": 11,
+  "preflight": ".scratch/discovery-task-150/la-common-archive-20261211.preflight.json",
+  "preflightHash": "sha256:342e794239231bdcec8919ecf0269ffde08b61034c93123dd06db4a9c8416c18",
+  "preflightCheckedAt": "2026-12-11T02:03:30.71174+00:00",
+  "sourceStatus": "VERIFIED",
+  "permission": "PUBLIC_READ",
+  "permissionUrl": "https://data.lacity.org/terms-of-use",
+  "latest": true,
+  "packetHash": "sha256:f5129239b44627f0c23ca151d78fecacff725d5f9fe125f9e2e16329b71f4e21",
+  "selectionHash": "sha256:9e4e675f24c4a38bd58793ac75693592c81b451a76e6a7db13b670f96a30ee0e",
+  "captureWindow": {
+    "since": "2026-11-08",
+    "throughExclusive": "2026-12-08"
+  },
+  "currentWindow": {
+    "since": "2026-11-12",
+    "throughExclusive": "2026-12-12"
+  },
+  "unscannedTail": {
+    "since": "2026-12-08",
+    "throughExclusive": "2026-12-12"
+  },
+  "savedCandidateCount": 17,
+  "oldOutsideWindow": 3,
+  "currentWindowEligible": 14,
+  "newItems": 0,
+  "deferredExisting": 14,
+  "privatePlan": "private/discovery-contact-review-20261205/task150-common-archive-la-20261211/archive-plan.private.json",
+  "planHash": "sha256:699d20e813214e42325f0768e33d6269dc08b42fa9f8467aa8ff09216578b708",
+  "privateSql": null,
+  "sqlHash": null,
+  "sqlBytes": 0,
+  "sqlMode": null,
+  "allPublicBusinessNamesNull": true,
+  "allIndustrySafeTemplatesPresent": true,
+  "coordinatesProjected": 0,
+  "postalCodesProjected": 0,
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "limitations": [
+    "Only historical captured bytes; current 12-08..12-12 tail was NOT_RUN.",
+    "No current-window completeness, original contact absence, sign permit absence or supplier claim.",
+    "Existing logical source-record leads are deferred; no overwrite or reparenting.",
+    "Root must review/execute/read back; runtime zero-delta proof is pending."
+  ]
+}

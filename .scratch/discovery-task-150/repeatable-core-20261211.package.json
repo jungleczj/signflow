@@ -1,0 +1,65 @@
+{
+  "baseHead": "8901b58173599f59ae9635935fcf908019b40442",
+  "branch": "codex/discovery-reviewed-20261207",
+  "newBranchCreated": false,
+  "packageDirectory": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211",
+  "paths": [
+    {
+      "path": "scripts/contacts/city_readiness.py",
+      "sha256": "a0647abfa6ccd8397d466eacdf996598b3ddb462c97920e6e85512c204b942db"
+    },
+    {
+      "path": "scripts/contacts/primary_row_dispatch.py",
+      "sha256": "74e055e93c3de41f1a7dc9d7db41bb6ede4d53b2c389ce3193f3c74858c87a22"
+    },
+    {
+      "path": "scripts/contacts/test_primary_row_dispatch.py",
+      "sha256": "b94f0ec6da439b8f526f3e7007e318f591c6989c541b4094b41d677c463136ca"
+    },
+    {
+      "path": "scripts/contacts/test_city_readiness_runtime.py",
+      "sha256": "4e661c169bba862b8e0b0d8ef241d0a1ff863ccd7fa35834894a006c71cc2bb1"
+    },
+    {
+      "path": "scripts/contacts/nashville_primary_fields.py",
+      "sha256": "33bb1a82de82150c869dbc1f2865a9639d6684b8637f9fb016895e90074cc342"
+    },
+    {
+      "path": "scripts/contacts/test_nashville_primary_fields.py",
+      "sha256": "0fdd424ebf2eceb11bfc49cb0123457b420f42a5f0e2b40ed977d396ad74bc0a"
+    },
+    {
+      "path": "scripts/contacts/discovery_archive_packet.py",
+      "sha256": "99876dcca75f77cdbf21896bb657fb59da65190b21b5aaaef7712015b2cddd1b"
+    },
+    {
+      "path": "scripts/contacts/test_discovery_archive_packet.py",
+      "sha256": "c1d52ba6fb8a0cd96949de8f9a3429442e8b6b973bf8e46a1a885a957c226a52"
+    },
+    {
+      "path": "scripts/contacts/discovery_archive_sql.py",
+      "sha256": "aa88db8bb43c1774ba03080771e7a6aa88e036c5d0fab88702d3a71cd1cbe398"
+    },
+    {
+      "path": "scripts/contacts/test_discovery_archive_sql.py",
+      "sha256": "4586617cabff2e85aedb219fa1e7644c5dff0462c0f0ef0f3a76b719728c0254"
+    },
+    {
+      "path": "scripts/contacts/nola_public_search.py",
+      "sha256": "e34a90c447d49a078590ed965bdb129cbeadf92f40a224efc27c357055e32181"
+    },
+    {
+      "path": "scripts/contacts/test_nola_public_search.py",
+      "sha256": "48ef40c113d2a46e1a6759e23d1cf701917d627c44c99d9462f77676247dd71b"
+    },
+    {
+      "path": "scripts/contacts/nola_license_fields.py",
+      "sha256": "b0b57d97014c7be3a596db9e6aa1337c5a2e66e41952f5b26cab55fa97a538ec"
+    },
+    {
+      "path": "scripts/contacts/test_nola_license_fields.py",
+      "sha256": "fc6a322b3ea6d9eef7a852088b40840718ed9e117b89d790c62652bceff041e3"
+    }
+  ],
+  "excluded": "unrelated directory worker/regions, directory review, LA business registry, web UI/billing and private source values"
+}

@@ -1,0 +1,91 @@
+{
+  "first": {
+    "checkpointsAdvanced": 0,
+    "contactsWritten": 0,
+    "idempotencyKey": "task150:nola-common-scan-archive:20261210:v1",
+    "itemCount": 3,
+    "items": [
+      {
+        "appliedOn": "2026-11-16",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "leadId": 33,
+        "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+        "recordId": 126,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "appliedOn": "2026-11-24",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "leadId": 34,
+        "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+        "recordId": 127,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "appliedOn": "2026-12-02",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "leadId": 35,
+        "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+        "recordId": 128,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      }
+    ],
+    "leadDelta": 3,
+    "packetHash": "sha256:3b2f543b459cc782318d22b18fd6c4d7cb0b41c7402341eb05223a64e7366d81",
+    "recordDelta": 3,
+    "regionId": 37,
+    "sourceId": 335
+  },
+  "repeat": {
+    "checkpointsAdvanced": 0,
+    "contactsWritten": 0,
+    "idempotencyKey": "task150:nola-common-scan-archive:20261210:v1",
+    "itemCount": 3,
+    "items": [
+      {
+        "appliedOn": "2026-11-16",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "leadId": 33,
+        "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+        "recordId": 126,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "appliedOn": "2026-11-24",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "leadId": 34,
+        "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+        "recordId": 127,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "appliedOn": "2026-12-02",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "leadId": 35,
+        "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+        "recordId": 128,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      }
+    ],
+    "leadDelta": 0,
+    "packetHash": "sha256:3b2f543b459cc782318d22b18fd6c4d7cb0b41c7402341eb05223a64e7366d81",
+    "recordDelta": 0,
+    "regionId": 37,
+    "sourceId": 335
+  },
+  "sameItems": true,
+  "oldSqlImmutable": true,
+  "outcome": "ARCHIVED_IDEMPOTENT_CANDIDATES_ONLY"
+}

@@ -1,0 +1,73 @@
+{
+  "first": {
+    "checkpointsAdvanced": 0,
+    "contactsWritten": 0,
+    "idempotencyKey": "task150:nyc-common-scan-archive:20261211:v1",
+    "itemCount": 2,
+    "items": [
+      {
+        "appliedOn": "2026-11-23",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "industryLabel": null,
+        "leadId": 39,
+        "rawHash": "sha256:0402999d8ebf200a4755d1c819b3783348ef74507703dcab583109b2ac183654",
+        "recordId": 140,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "appliedOn": "2026-11-25",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "industryLabel": null,
+        "leadId": 40,
+        "rawHash": "sha256:0402999d8ebf200a4755d1c819b3783348ef74507703dcab583109b2ac183654",
+        "recordId": 141,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      }
+    ],
+    "leadDelta": 2,
+    "packetHash": "sha256:614c9e48721a63d5ad31e632e264464391d897cbe82860d0f12579df868ec725",
+    "recordDelta": 2,
+    "regionId": 65,
+    "sourceId": 331
+  },
+  "repeat": {
+    "checkpointsAdvanced": 0,
+    "contactsWritten": 0,
+    "idempotencyKey": "task150:nyc-common-scan-archive:20261211:v1",
+    "itemCount": 2,
+    "items": [
+      {
+        "appliedOn": "2026-11-23",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "industryLabel": null,
+        "leadId": 39,
+        "rawHash": "sha256:0402999d8ebf200a4755d1c819b3783348ef74507703dcab583109b2ac183654",
+        "recordId": 140,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "appliedOn": "2026-11-25",
+        "contactSurfaces": "NOT_RUN",
+        "identityStatus": "UNKNOWN",
+        "industryLabel": null,
+        "leadId": 40,
+        "rawHash": "sha256:0402999d8ebf200a4755d1c819b3783348ef74507703dcab583109b2ac183654",
+        "recordId": 141,
+        "signCheckStatus": "NOT_CHECKED",
+        "supplierSelection": "UNKNOWN"
+      }
+    ],
+    "leadDelta": 0,
+    "packetHash": "sha256:614c9e48721a63d5ad31e632e264464391d897cbe82860d0f12579df868ec725",
+    "recordDelta": 0,
+    "regionId": 65,
+    "sourceId": 331
+  },
+  "sameItems": true
+}

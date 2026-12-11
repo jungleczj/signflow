@@ -1,0 +1,49 @@
+{
+  "evidenceType": "OBSERVED",
+  "capturedInput": "private/discovery-contact-review-20261205/task150-nashville-qualified/pending-remodels.response",
+  "rawHash": "sha256:d7a47d41a304629942638773b3bdbc9bfad0b9a517fda5556001a86c9bcf45ee",
+  "counts": {
+    "rows": 23,
+    "explicitPocRows": 4,
+    "subjects": 4,
+    "phones": 4,
+    "exactSpanChecks": 12
+  },
+  "allMappedFieldsAreExactOriginalSubstrings": true,
+  "confidenceCalculated": false,
+  "networkCalls": 0,
+  "databaseCalls": 0,
+  "gitCalls": 0,
+  "currentSourceState": "PAUSED_ROBOTS_403",
+  "archiveAuthorizedByParsing": false,
+  "validation": [
+    {
+      "command": "python3 -m unittest discover -s scripts/contacts -p test_nashville_primary_fields.py",
+      "beforeImplementationExit": 1,
+      "beforeImplementationFailuresIncludingSubtests": 23,
+      "afterImplementationExit": 0,
+      "tests": 13
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/contacts",
+      "exit": 0,
+      "tests": 338
+    },
+    {
+      "command": "python3 -S -m unittest discover -s scripts/contacts -p test_nashville_primary_fields.py",
+      "exit": 0,
+      "tests": 13
+    }
+  ],
+  "safeFileReview": {
+    "files": 4,
+    "originalPrivateValuesCompared": 8,
+    "leaks": 0,
+    "pythonSyntaxAndTrailingWhitespace": "PASS"
+  },
+  "limitations": [
+    "Offline parsing only; no current permission, HTTP status, parent/address/unit binding, archiving, UI or member publication proof.",
+    "Current Nashville leads do not bind these four labelled original records.",
+    "Reviewed grammar maps literal same-line POC labels and dot/hyphen phones; email and other phone formats are not extracted."
+  ]
+}

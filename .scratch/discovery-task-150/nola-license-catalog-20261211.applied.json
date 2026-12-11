@@ -1,0 +1,26 @@
+{
+  "status": "ARCHIVED_CANDIDATE_ONLY",
+  "source": {
+    "autoRefresh": false,
+    "earlyLeadReady": false,
+    "externalMethod": "EXTERNAL_MULTISOURCE",
+    "id": 343,
+    "intent": "task150:nola-occupational-license-catalog:20261211:v1",
+    "key": "us-la-new-orleans-occupational-business-licenses",
+    "kind": "IDENTITY",
+    "permission": "REVIEW_REQUIRED",
+    "schemaColumnCount": 31,
+    "schemaFormat": "DERIVED_SCHEMA_PROJECTION",
+    "status": "DISCOVERED",
+    "version": 1
+  },
+  "routeCount": 1,
+  "mappingCount": 15,
+  "rawCount": 1,
+  "hashesValid": true,
+  "sameSqlReplayExitCode": 0,
+  "sourceActivated": false,
+  "personalLicenseRowsArchived": 0,
+  "contactsPublished": 0,
+  "noTenantAuthProjectWrites": true
+}

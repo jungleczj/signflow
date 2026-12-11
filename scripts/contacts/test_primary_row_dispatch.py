@@ -29,6 +29,58 @@ def record_for(source,row,**patch):
 
 
 class PrimaryRowDispatchTest(TestCase):
+    def nashville_inputs(self):
+        source={'id':299,'key':'TN-NASHVILLE-APPLICATIONS','version':2,'status':'VERIFIED',
+            'permission':'PUBLIC_READ','permissionUrl':'https://www.nashville.gov/terms',
+            'endpoint':'https://services2.arcgis.com/Fixture/arcgis/rest/services/Applications/FeatureServer/0/query',
+            'configuration':{'primaryContactRecipe':{'kind':'NASHVILLE_APPLICATION','idField':'Permit__',
+                'addressFields':['Address']}}}
+        row={'Permit__':'T2026000001','Address':'100 Fixture St',
+             'Purpose':'Interior buildout for a new restaurant. POC: Alex Fixture 212-555-0140'}
+        body=json.dumps({'features':[{'attributes':row}]}).encode()
+        record={'id':42,'sourceId':299,'sourceKey':source['key'],'sourceVersion':2,
+            'recordId':row['Permit__'],'url':source['endpoint']+'?f=json','status':200,'body':body,
+            'rowIndex':0,'observedAt':'2026-12-08T08:00:00Z','rawHash':'sha256:'+sha256(body).hexdigest()}
+        binding={'leadId':3,'applicationRecordId':row['Permit__'],'address':row['Address'],'unit':None}
+        return source,record,row,binding
+
+    def test_arcgis_original_poc_binds_exact_feature_and_keeps_unknown_authority(self):
+        source,record,row,binding=self.nashville_inputs()
+        result=dispatch_primary_row(source,record,row,binding=binding)
+        self.assertEqual(result.get('outcome'),'EXTRACTED')
+        primary=result['primaryExtraction']
+        self.assertEqual(primary['provenance']['rowSelector'],'$.features[0].attributes')
+        self.assertEqual(primary['subjects'][0]['role'],'PERMIT_CONTACT')
+        self.assertEqual(primary['subjects'][0]['phone'],'212-555-0140')
+        self.assertEqual(primary['subjects'][0]['buyerAuthority'],'UNKNOWN')
+        self.assertEqual(primary['contacts'][0]['verificationMethod'],'PRIMARY_APPLICATION_RECORD')
+        self.assertFalse(primary['confidenceCalculated'])
+        self.assertEqual(result['pendingSurfaces'],['DETAIL','CONTACTS','ATTACHMENTS'])
+        self.assertFalse(result['needsExternalLookup'])
+
+    def test_arcgis_row_cannot_be_replaced_by_same_id_different_fields(self):
+        source,record,row,binding=self.nashville_inputs()
+        row['Purpose']='POC: Different Fixture 212-555-0141'
+        with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+            dispatch_primary_row(source,record,row,binding=binding)
+
+    def test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence(self):
+        for payload in ({'error':{'code':403},'features':[]},[],{'features':{}},
+                        {'features':[{'attributes':None}]},{'features':[{'other':{}}]}):
+            source,record,row,binding=self.nashville_inputs()
+            body=json.dumps(payload).encode();record.update(body=body,rawHash='sha256:'+sha256(body).hexdigest())
+            with self.subTest(payload=payload),self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+                dispatch_primary_row(source,record,row,binding=binding)
+
+    def test_historical_arcgis_without_observed_status_and_current_paused_source_are_not_publishable(self):
+        source,record,row,binding=self.nashville_inputs();record.pop('status')
+        with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_INVALID'):
+            dispatch_primary_row(source,record,row,binding=binding)
+        source,record,row,binding=self.nashville_inputs();source['status']='PAUSED'
+        result=dispatch_primary_row(source,record,row,binding=binding)
+        self.assertEqual(result['outcome'],'NOT_ALLOWED')
+        self.assertNotIn('primaryExtraction',result);self.assertFalse(result['needsExternalLookup'])
+
     def test_known_recipe_preserves_name_only_roles_with_complete_record_provenance(self):
         s,r,row,b=inputs();result=dispatch_primary_row(s,r,row,binding=b)
         self.assertEqual(result.get('outcome'),'EXTRACTED')

@@ -1,0 +1,73 @@
+{
+  "evidenceLabel": "OBSERVED / actual anonymous reads plus local verification",
+  "verifiedAt": "2026-12-11T02:04:26.310616+00:00",
+  "requests": 24,
+  "remainingBudget": 0,
+  "responseCount": 22,
+  "transportFailureCount": 2,
+  "detailTargetsRead": 3,
+  "subjectRoles": [
+    "CONTRACTOR",
+    "CONTRACTOR"
+  ],
+  "phoneFieldsInMappedOriginalDetails": 0,
+  "emailFieldsInMappedOriginalDetails": 0,
+  "detailOriginalProofReady": false,
+  "attachmentContactVerification": "NOT_RUN_INCOMPLETE_DOCUMENT",
+  "prefixBytes": 4000001,
+  "prefixHasPdfEof": false,
+  "prefixPdfinfoExit": 1,
+  "prefixFirstThreePagesTextExit": 1,
+  "lastAttemptErrorType": "IncompleteRead",
+  "correctionPreservesPrefixBytes": true,
+  "opaqueHiddenStatePersisted": 0,
+  "capturePermissions0600": true,
+  "checks": [
+    {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_nola_public_search.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nola-primary-three-20261210.targeted.txt"
+    },
+    {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nola-primary-three-20261210.contacts.txt"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/nola_public_search.py",
+      "hash": "sha256:e34a90c447d49a078590ed965bdb129cbeadf92f40a224efc27c357055e32181"
+    },
+    {
+      "path": "scripts/contacts/test_nola_public_search.py",
+      "hash": "sha256:48ef40c113d2a46e1a6759e23d1cf701917d627c44c99d9462f77676247dd71b"
+    }
+  ],
+  "actualPrivateNamesInOwnedSourceOrSafeEvidence": false,
+  "databaseCalls": 0,
+  "gitCalls": 0,
+  "paidCalls": 0,
+  "outreach": 0,
+  "networkCallsByThisVerifier": 0,
+  "externalSources": "NOT_RUN",
+  "archiveCommitted": false
+}

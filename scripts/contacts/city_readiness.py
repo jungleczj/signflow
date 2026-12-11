@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import argparse
 import json
+import os
 
 from fixed_source_scan import ScanError, registered_source, _recipe
 from source_dispatch import discovery_plan, RULES
@@ -265,8 +266,15 @@ def main():
                     read=transport.read, capture=transport.capture, mode=mode, page_size=100,
                     max_pages=min(recipe.get('maxPages', 5), remaining - transport.requests))
                 classifier = REVIEWERS[source['configuration']['candidateRule']]
-                count = sum(classifier(row, since, through) is not None for row in scan['records'])
-                return {k: scan[k] for k in ('outcome', 'recordCount', 'allPagesComplete')} | {'candidateCount': count, 'requests': transport.requests}
+                candidates = [{'recordId': row[recipe['idField']], 'facts': facts}
+                    for row in scan['records'] if (facts := classifier(row, since, through)) is not None]
+                # Preserve the same PRIVATE derived artifact as run_discovery;
+                # aggregate counts alone cannot feed reviewed archive replay.
+                with os.fdopen(os.open(path / 'candidate-facts.json',
+                        os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as handle:
+                    json.dump(candidates, handle)
+                    handle.flush(); os.fsync(handle.fileno())
+                return {k: scan[k] for k in ('outcome', 'recordCount', 'allPagesComplete')} | {'candidateCount': len(candidates), 'requests': transport.requests}
             except Exception as error:
                 return {'outcome': 'STOPPED', 'reason': str(error) if isinstance(error, ScanError) else type(error).__name__, 'requests': transport.requests}
             finally:

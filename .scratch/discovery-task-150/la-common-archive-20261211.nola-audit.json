@@ -1,0 +1,70 @@
+{
+  "evidenceLabel": "OBSERVED / independent read-only saved SQL/scope/receipt/source-packet audit",
+  "verifiedAt": "2026-12-11T02:08:00.018980+00:00",
+  "result": "PASS_EXACT_THREE_ROW_EXECUTION_EVIDENCE",
+  "firstChanged": 3,
+  "repeatChanged": 0,
+  "sameReadbackItems": true,
+  "onlyUpdatedColumn": "industry_label",
+  "insertDeleteSchemaContactTenantAuthSourceWrites": 0,
+  "rows": [
+    {
+      "leadId": 33,
+      "recordId": 126,
+      "industryLabel": "Coffee shop",
+      "sourceHashMatches": true,
+      "applicationDayMatches": true,
+      "otherFieldsUnchanged": true
+    },
+    {
+      "leadId": 34,
+      "recordId": 127,
+      "industryLabel": "Restaurant",
+      "sourceHashMatches": true,
+      "applicationDayMatches": true,
+      "otherFieldsUnchanged": true
+    },
+    {
+      "leadId": 35,
+      "recordId": 128,
+      "industryLabel": "Retail shop",
+      "sourceHashMatches": true,
+      "applicationDayMatches": true,
+      "otherFieldsUnchanged": true
+    }
+  ],
+  "sourceId": 335,
+  "regionId": 37,
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "inputs": [
+    {
+      "path": ".scratch/discovery-task-150/nola-industry-forward-20261211.sql",
+      "sha256": "sha256:3f2b0986eba20982764b01a24bf24851509352a98371ca401515cf883ba786ef"
+    },
+    {
+      "path": ".scratch/discovery-task-150/nola-industry-forward-20261211.first.json",
+      "sha256": "sha256:7c44a0e6f5efb42ab0a77ac9b3c48ca9367b59550251760b79520156f85d1949"
+    },
+    {
+      "path": ".scratch/discovery-task-150/nola-industry-forward-20261211.repeat.json",
+      "sha256": "sha256:13d6ae7ba733c4e8da51bbf46893b60b2f9bdfefed96bd660e4a68989a295b06"
+    },
+    {
+      "path": ".scratch/discovery-task-150/nola-common-archive-reviewed-preflight-20261211.json",
+      "sha256": "sha256:2509c56ae622bf4ebadf932aab76e436354cf5ed54f80537cec49698f887b230"
+    },
+    {
+      "path": "private/discovery-contact-review-20261205/task150-common-archive-nola-20261210/packet.private.json",
+      "sha256": "sha256:3b2f543b459cc782318d22b18fd6c4d7cb0b41c7402341eb05223a64e7366d81"
+    }
+  ],
+  "sqlUnchangedDuringAudit": true,
+  "limits": [
+    "Execution location is taken from root saved preflight/execution evidence; this subtask made no DB call.",
+    "Frozen exact-three SQL uses <> for some nullable guards; actual first changed=3 and non-null correct readback prove this execution, not a general reusable null-safe repair contract.",
+    "No claim of contact qualification, current sign search or procurement authority."
+  ],
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0
+}

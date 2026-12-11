@@ -1,0 +1,25 @@
+{
+  "status": "ARCHIVED_CANDIDATE_ONLY",
+  "source": {
+    "applicationDateField": null,
+    "autoRefresh": false,
+    "earlyLeadReady": false,
+    "id": 341,
+    "key": "us-pa-philadelphia-issued-permits-carto",
+    "kind": "ISSUED_PERMIT",
+    "permission": "REVIEW_REQUIRED",
+    "permissionReviewPending": true,
+    "reviewIntent": "task150:philadelphia-issued-permits-carto:20261211:v1",
+    "status": "DISCOVERED",
+    "version": 1
+  },
+  "routeCount": 1,
+  "mappingCount": 15,
+  "rawCount": 4,
+  "hashesValid": true,
+  "sameSqlReplayExitCode": 0,
+  "sourceActivated": false,
+  "personalLicenseRowsArchived": 0,
+  "contactsPublished": 0,
+  "noTenantAuthProjectWrites": true
+}

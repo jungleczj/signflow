@@ -1,0 +1,102 @@
+{
+  "evidenceLabel": "OBSERVED / one new-day authorized public recovery read plus offline exact-byte replay",
+  "verifiedAt": "2026-12-11T02:12:59.441468+00:00",
+  "sourceId": 331,
+  "sourceVersion": 3,
+  "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+  "regionId": 65,
+  "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+  "mode": "REVIEW",
+  "window": {
+    "since": "2026-11-12",
+    "throughExclusive": "2026-12-12"
+  },
+  "dateField": "filing_date",
+  "dateSemantics": "SOURCE_INITIAL_FILING_DAY",
+  "qualifier": "nyc-initial-storefront-v2",
+  "snapshot": ".scratch/discovery-task-150/source-config-final-20261210.json",
+  "snapshotHash": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+  "configurationNote": "Final DB snapshot331/v3 has no daily slicing/maxPages/requestLimit; unchanged original broad keyset recipe used with runtime defaults5/12. No local-v4 relabeling.",
+  "requestCount": 2,
+  "responseBytes": 61868,
+  "firstObservedAt": "2026-12-11T02:11:46.411619+00:00",
+  "lastObservedAt": "2026-12-11T02:11:53.422186+00:00",
+  "capturedResponseSpanSeconds": 7.010567,
+  "captures": [
+    {
+      "status": 200,
+      "observedAt": "2026-12-11T02:11:46.411619+00:00",
+      "rawHash": "sha256:0cb268a68e4fc210b4b7391392a87b19ac4c79e59704c6276620c5ec0efa0cde",
+      "bytes": 1752,
+      "kind": "ROBOTS"
+    },
+    {
+      "status": 200,
+      "observedAt": "2026-12-11T02:11:53.422186+00:00",
+      "rawHash": "sha256:0402999d8ebf200a4755d1c819b3783348ef74507703dcab583109b2ac183654",
+      "bytes": 60116,
+      "kind": "APPLICATION_PAGE"
+    }
+  ],
+  "outcome": "COMPLETE",
+  "recordCount": 95,
+  "candidateCount": 3,
+  "capturedApplicationPages": 1,
+  "terminalPageRecordCount": 95,
+  "allPagesComplete": true,
+  "rowLimit": 100,
+  "candidateApplicationDayRange": {
+    "first": "2026-11-23",
+    "last": "2026-12-03"
+  },
+  "fieldCoverage": {
+    "applicationDay": 3,
+    "sourceRecordId": 3,
+    "verbatimSiteComponents": 3,
+    "permitNumber": 3,
+    "safeScope": 3,
+    "plannedUse": 3,
+    "explicitIndustryLabel": 0,
+    "mappedCoordinatePair": 0
+  },
+  "manifest": "private/discovery-contact-review-20261205/task150-nyc-recovery-20261211/a6ef3c394b2a0d8a9488bd83/manifest.json",
+  "manifestHash": "sha256:b2245bd1a52a4fef58cf298b62ad8493d7918e7c876fce1e757a2c895c704d84",
+  "candidateFactsOrigin": "SAVED_CAPTURE_FACTS",
+  "candidateFactsHash": "sha256:77abd81fe1e182646e64a8aa1966a54eb0a67358f5e569e935b871560b4a3993",
+  "privatePacket": "private/discovery-contact-review-20261205/task150-nyc-recovery-20261211/packet.private.json",
+  "packetHash": "sha256:614c9e48721a63d5ad31e632e264464391d897cbe82860d0f12579df868ec725",
+  "packetBytes": 384309,
+  "privatePacketMode": "0600",
+  "result": ".scratch/discovery-task-150/nyc-recovery-20261211.result.json",
+  "resultHash": "sha256:00a2582daaa97b0fdfaa78af573ad24a013e507801e15a1289eebc205b3115fa",
+  "sources": [
+    {
+      "path": "scripts/contacts/run_discovery.py",
+      "sha256": "sha256:fe57015d77260b387cc76393f457f286f5db9614c351e5718870eb37adfb76e0"
+    },
+    {
+      "path": "scripts/contacts/fixed_source_scan.py",
+      "sha256": "sha256:bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb"
+    },
+    {
+      "path": "scripts/contacts/discovery_archive_packet.py",
+      "sha256": "sha256:99876dcca75f77cdbf21896bb657fb59da65190b21b5aaaef7712015b2cddd1b"
+    }
+  ],
+  "limitations": [
+    "Complete only for this registered source recipe/window, not all NYC jobs or nationwide coverage.",
+    "Source status remains VERIFIED/review; no source activation, DB archive or checkpoint.",
+    "Current NYC reviewer has no explicit industryLabel, current mappings no canonical coordinates; do not infer extra fields from descriptions.",
+    "No detail/contact/attachment/sign-scope requests; NOT_RUN/NOT_CHECKED/UNKNOWN preserved.",
+    "Prior503 remains historical availability evidence; this run proves current normal response, not infrastructure cause."
+  ],
+  "networkRunExitCode": 0,
+  "offlineVerificationExitCode": 0,
+  "retryCount": 0,
+  "contactsRequests": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "contactValuesInPublicOutput": false
+}

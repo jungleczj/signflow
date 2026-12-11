@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-11T02:23:53.934286+00:00",
+  "status": 200,
+  "totalCount": 3,
+  "items": [
+    {
+      "id": "discovery:8",
+      "score": 49,
+      "signalDate": "2026-12-03",
+      "contacts": 0
+    },
+    {
+      "id": "discovery:40",
+      "score": null,
+      "signalDate": "2026-11-25",
+      "contacts": 0
+    },
+    {
+      "id": "discovery:39",
+      "score": null,
+      "signalDate": "2026-11-23",
+      "contacts": 0
+    }
+  ]
+}

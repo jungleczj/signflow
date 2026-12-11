@@ -1,0 +1,104 @@
+{
+  "evidenceLabel": "OBSERVED / fixed official license candidates; no current tenant inference",
+  "checkedAt": "2026-12-11T02:11:03.116959+00:00",
+  "sourceDatasetId": "hjcd-grvu",
+  "requestsUsed": 3,
+  "requestLimit": 5,
+  "stopReason": null,
+  "http": [
+    {
+      "sequence": 1,
+      "kind": "ROBOTS",
+      "status": 200,
+      "state": "RESPONSE",
+      "rawHash": "sha256:068c7e8be20b86ec47b432cc8ed37f94c32254f66e4f527aa5140190fb1b08c2",
+      "bodyComplete": true
+    },
+    {
+      "sequence": 2,
+      "kind": "EXACT_ADDRESS",
+      "status": 200,
+      "state": "RESPONSE",
+      "rawHash": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bodyComplete": true
+    },
+    {
+      "sequence": 3,
+      "kind": "PUBLISHED_STREET_FIELDS",
+      "status": 200,
+      "state": "RESPONSE",
+      "rawHash": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bodyComplete": true
+    }
+  ],
+  "targets": [
+    {
+      "recordId": "1125714",
+      "searchStatus": "NOT_FOUND_IN_TWO_QUERIES",
+      "rowCount": 0,
+      "phoneCandidates": 0,
+      "businessStartedOn": [],
+      "siteMatchStates": [],
+      "originalEvidenceObservedAt": "2026-12-11T02:11:03.114347+00:00",
+      "originalEvidenceHash": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "unselectedFieldCount": 0,
+      "currentTenantBinding": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN",
+      "reachability": "UNKNOWN",
+      "whatsapp": "NOT_RUN",
+      "linkedin": "NOT_RUN"
+    },
+    {
+      "recordId": "1125686",
+      "searchStatus": "REUSED_SAVED_ADDRESS_RESULTS",
+      "rowCount": 3,
+      "phoneCandidates": 2,
+      "businessStartedOn": [
+        "2023-05-01",
+        "2014-01-03",
+        "1987-07-01"
+      ],
+      "siteMatchStates": [
+        "ADDRESS_MATCH_UNIT_NOT_PROVEN",
+        "ADDRESS_MATCH_UNIT_NOT_PROVEN",
+        "ADDRESS_MATCH_UNIT_NOT_PROVEN"
+      ],
+      "originalEvidenceObservedAt": "2026-12-09T07:27:33.032701+00:00",
+      "originalEvidenceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+      "unselectedFieldCount": 3,
+      "currentTenantBinding": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN",
+      "reachability": "UNKNOWN",
+      "whatsapp": "NOT_RUN",
+      "linkedin": "NOT_RUN"
+    },
+    {
+      "recordId": "1127554",
+      "searchStatus": "REUSED_SAVED_ADDRESS_RESULTS",
+      "rowCount": 1,
+      "phoneCandidates": 1,
+      "businessStartedOn": [
+        "2014-10-16"
+      ],
+      "siteMatchStates": [
+        "ADDRESS_MATCH_UNIT_NOT_PROVEN"
+      ],
+      "originalEvidenceObservedAt": "2026-12-09T07:27:33.032701+00:00",
+      "originalEvidenceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+      "unselectedFieldCount": 3,
+      "currentTenantBinding": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN",
+      "reachability": "UNKNOWN",
+      "whatsapp": "NOT_RUN",
+      "linkedin": "NOT_RUN"
+    }
+  ],
+  "sourceIndependentFamily": "CITY_OF_NEW_ORLEANS_OFFICIAL_LICENSE",
+  "contactPublication": "NOT_VERIFIED",
+  "databaseCalls": 0,
+  "gitCalls": 0,
+  "outreach": 0,
+  "sourceActivation": 0,
+  "noBusinessHistoryDateCutoff": true,
+  "oneStopAttachmentStateUnchanged": "NOT_RUN_INCOMPLETE_DOCUMENT"
+}
