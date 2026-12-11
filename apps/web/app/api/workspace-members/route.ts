@@ -1,5 +1,6 @@
 import { createServerSupabaseClient } from "../../../src/lib/supabase/server";
 import { createServerSecretSupabaseClient } from "../../../src/lib/supabase/server-secret";
+import { parseWorkspaceUsage } from "../../../src/lib/billing/workspace-usage";
 import {
   handleChangeRole,
   handleInviteMember,
@@ -60,14 +61,13 @@ async function dependencies(): Promise<WorkspaceMembersDependencies> {
       if (quota === UNLIMITED)
         return { allowed: true, used: 0, quota: UNLIMITED };
 
-      const { data: usageRows, error: usageError } = await supabase.rpc(
+      const { data: usageData, error: usageError } = await supabase.rpc(
         "workspace_usage",
       );
       if (usageError) throw new Error("SEAT_CHECK_USAGE_FAILED");
-      const row = Array.isArray(usageRows) ? usageRows[0] : null;
-      const used = row && typeof row === "object"
-        ? Number((row as Record<string, unknown>).seats) || 0
-        : 0;
+      // workspace_usage() returns a single jsonb OBJECT, not an array. Parsing
+      // it as an array made `used` always 0 and silently bypassed this gate.
+      const used = parseWorkspaceUsage(usageData).seats;
       return { allowed: used < quota, used, quota };
     },
     async changeRole(targetUserId, role) {

@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { loadEntitlementSnapshot } from "../../../../src/lib/billing/entitlements";
 import { createEntitlementDeps } from "../../../../src/lib/billing/entitlements-server";
+import { parseWorkspaceUsage } from "../../../../src/lib/billing/workspace-usage";
 import { readBalance } from "../../../../src/lib/billing/usage-ledger";
 import { createUsageLedgerDeps } from "../../../../src/lib/billing/usage-ledger-server";
 import {
@@ -50,16 +51,14 @@ export async function GET() {
 
   // Real usage counts (active seats, shop locations) exposed by a read-only
   // RPC scoped to the session's active organization via auth.uid().
-  const { data: usageRows, error: usageError } = await supabase.rpc(
+  const { data: usageData, error: usageError } = await supabase.rpc(
     "workspace_usage",
   );
-  const usageRow = Array.isArray(usageRows) ? usageRows[0] : null;
-  const usage = !usageError && usageRow && typeof usageRow === "object"
-    ? {
-        seats: Number((usageRow as Record<string, unknown>).seats) || 0,
-        shop_locations:
-          Number((usageRow as Record<string, unknown>).shop_locations) || 0,
-      }
+  // workspace_usage() returns a single jsonb OBJECT, not an array. The old
+  // array-only parse reported seats=0 everywhere, so the UI never saw a full
+  // plan and the Account usage card always showed zero seats/locations.
+  const usage = !usageError
+    ? parseWorkspaceUsage(usageData)
     : { seats: 0, shop_locations: 0 };
 
   // Normalize the internal UNLIMITED sentinel (-1) to the stored/display

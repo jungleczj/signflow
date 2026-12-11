@@ -55,7 +55,13 @@ export function OrganizationPanel({
   // Server RPC is the hard seat gate; this only disables the entry point and
   // explains why. Unsubscribed workspaces (no quota) are never blocked here.
   const seatsQuota = entitlements.raw?.quotas?.seats;
-  const seatsUsed = entitlements.raw?.usage?.seats ?? members.length;
+  // Take the larger of the API usage and the members actually rendered. If the
+  // entitlements payload is stale/loading, the on-screen member count still
+  // reflects reality, so a full plan can never be mistaken for an open one.
+  const seatsUsed = Math.max(
+    entitlements.raw?.usage?.seats ?? 0,
+    members.length,
+  );
   const seatsLimited =
     entitlements.subscribed &&
     typeof seatsQuota === "number" &&
