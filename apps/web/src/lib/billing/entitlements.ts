@@ -24,7 +24,23 @@ export type EntitlementSnapshot = Readonly<{
 export type EntitlementDeps = Readonly<{
   /** Latest COMPLETED intent plan_key in the sandbox environment, or null. */
   readCompletedPlan: (organizationId: number) => Promise<string | null>;
+  /**
+   * Latest subscription status for the org, or null when no subscription has
+   * ever been recorded. Optional so legacy/one-time callers keep the original
+   * intent-only behaviour (no lockout). A canceled / past_due subscription
+   * revokes the paid snapshot; a missing record stays subscribed.
+   */
+  readSubscriptionStatus?: (
+    organizationId: number,
+  ) => Promise<string | null>;
 }>;
+
+const REVOKED_SUBSCRIPTION_STATUSES = new Set(["canceled", "past_due", "paused"]);
+
+export function subscriptionGrantsAccess(status: string | null): boolean {
+  if (status === null) return true; // no subscription record => no-lockout
+  return !REVOKED_SUBSCRIPTION_STATUSES.has(status.trim().toLowerCase());
+}
 
 const NO_QUOTAS = Object.freeze(
   Object.fromEntries(
@@ -37,7 +53,14 @@ export async function loadEntitlementSnapshot(
   organizationId: number,
 ): Promise<EntitlementSnapshot> {
   const rawPlan = await deps.readCompletedPlan(organizationId);
-  const planKey = rawPlan && isPlanKey(rawPlan) ? rawPlan : null;
+  const requestedPlan = rawPlan && isPlanKey(rawPlan) ? rawPlan : null;
+  const status = deps.readSubscriptionStatus
+    ? await deps.readSubscriptionStatus(organizationId)
+    : null;
+  // A canceled subscription must not keep granting paid quotas even while the
+  // COMPLETED intent row remains as the purchase audit trail.
+  const active = requestedPlan !== null && subscriptionGrantsAccess(status);
+  const planKey = active ? requestedPlan : null;
   return {
     planKey,
     quotas: planKey ? PLAN_ENTITLEMENTS[planKey] : NO_QUOTAS,

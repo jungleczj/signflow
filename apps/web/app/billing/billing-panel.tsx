@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useEntitlements } from "../settings/use-entitlements";
+
 type CheckoutIntent = Readonly<{
   clientToken: string;
   priceId: string;
@@ -60,8 +62,11 @@ const PLANS = [
 export function BillingPanel({ member }: { member: boolean }) {
   const [intent, setIntent] = useState<CheckoutIntent | null>(null);
   const [status, setStatus] = useState("idle");
+  const [portalBusy, setPortalBusy] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
   const intentRef = useRef<CheckoutIntent | null>(null);
   intentRef.current = intent;
+  const entitlements = useEntitlements(member);
 
   const prepare = useCallback(
     async (plan: string) => {
@@ -112,6 +117,38 @@ export function BillingPanel({ member }: { member: boolean }) {
     }
   }, []);
 
+  const openPortal = useCallback(async () => {
+    setPortalBusy(true);
+    setPortalError(null);
+    try {
+      const response = await fetch("/api/billing/portal-session", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        url?: string;
+        code?: string;
+      };
+      if (!response.ok || !body.url) {
+        throw new Error(body.code ?? "PORTAL_SESSION_FAILED");
+      }
+      // Paddle-hosted, authenticated deep link. Never cached or stored.
+      window.location.assign(body.url);
+    } catch (error) {
+      const code =
+        error instanceof Error ? error.message : "PORTAL_SESSION_FAILED";
+      setPortalError(
+        code === "PADDLE_API_KEY_MISSING"
+          ? "Subscription management is not configured yet. Please contact support."
+          : code === "NO_ACTIVE_SUBSCRIPTION"
+            ? "There is no active subscription to manage."
+            : "Could not open subscription management. Please try again.",
+      );
+    } finally {
+      setPortalBusy(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (intent?.plan) void openCheckout();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,6 +174,21 @@ export function BillingPanel({ member }: { member: boolean }) {
       <p role="status" aria-live="polite" data-status={status}>
         {status}
       </p>
+      {entitlements.subscribed ? (
+        <div style={{ marginTop: 24, borderTop: "1px solid #e5e7eb", paddingTop: 18 }}>
+          <h2 style={{ fontSize: 15, marginBottom: 6 }}>Manage your subscription</h2>
+          <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 12 }}>
+            Update payment details or cancel your subscription. Cancellation takes effect at the end of the current billing period.
+          </p>
+          <button type="button" onClick={() => void openPortal()} disabled={portalBusy}
+            style={{ padding: "9px 15px", fontSize: 13, fontWeight: 600, cursor: portalBusy ? "not-allowed" : "pointer", borderRadius: 8, border: "1px solid #d1d5db", background: "#fff" }}>
+            {portalBusy ? "Opening…" : "Manage or cancel subscription →"}
+          </button>
+          {portalError ? (
+            <p role="alert" style={{ marginTop: 10, fontSize: 12, color: "#dc2626" }}>{portalError}</p>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -149,6 +149,40 @@ function PlanUsageCard({
   state,
   member,
 }: Readonly<{ state: ReturnType<typeof useEntitlements>; member: boolean }>) {
+  const [portalBusy, setPortalBusy] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
+
+  async function manageSubscription() {
+    setPortalBusy(true);
+    setPortalError(null);
+    try {
+      const response = await fetch("/api/billing/portal-session", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+      const body = (await response.json().catch(() => ({}))) as {
+        url?: string;
+        code?: string;
+      };
+      if (!response.ok || !body.url) {
+        throw new Error(body.code ?? "PORTAL_SESSION_FAILED");
+      }
+      // Paddle-hosted, authenticated deep link. Never cached or stored.
+      window.location.assign(body.url);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "PORTAL_SESSION_FAILED";
+      setPortalError(
+        code === "PADDLE_API_KEY_MISSING"
+          ? "Subscription management is not configured yet. Please contact support."
+          : code === "NO_ACTIVE_SUBSCRIPTION"
+            ? "There is no active subscription to manage."
+            : "Could not open subscription management. Please try again.",
+      );
+    } finally {
+      setPortalBusy(false);
+    }
+  }
+
   if (!member) return null;
 
   if (state.loading) {
@@ -259,8 +293,13 @@ function PlanUsageCard({
           higher limits.
         </p>
       ) : null}
-      <div style={{ marginTop: 14 }}>
+      {portalError ? <div className={styles.errorNote}>{portalError}</div> : null}
+      <div style={{ marginTop: 14, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
         <Link className={styles.planCta} href="/#pricing">Compare plans &amp; upgrade →</Link>
+        <button type="button" className={styles.linkButton} disabled={portalBusy}
+          onClick={() => void manageSubscription()}>
+          {portalBusy ? "Opening…" : "Manage or cancel subscription →"}
+        </button>
       </div>
     </section>
   );
