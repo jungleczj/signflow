@@ -118,3 +118,10 @@ OBSERVED：schema176与migration20261211032459的共同SHA256为`4ce0fecccff36d6
 OBSERVED：实际已提交基线驱动2026-12-05至12-12不含的DELTA查询，2GET读取14申请、0规则候选、分页完整；页147与第二不可变回执真实写入，检查点推进revision2，last_full_scan仍为2026-12-10T07:52:37.739157Z。原样重放DELTA新增0/0，之后重放旧基线也新增0/0并返回历史revision1回执，数据库当前点仍revision2，未回退。云端查询会话显式设UTC输出，不改变全局时区或数据。[增量实际回读](../../.scratch/discovery-task-150/nola-incremental-20261211.idempotency.json)。没有新增商机/联系人，不把本窗口零候选扩大为全城零商机。
 
 未闭合：其余登记地区的固定来源、申请日期语义、原件/Contacts/公开附件及买方身份仍需逐项验证；NYC新39/40首次扫描未请求原姓名字段，补读数据请求本轮URLError，不能标原件无联系人。Wichita/Sioux Falls本轮robots传输不可用、Phoenix robots返回维护HTML，均在读取记录前停止，不计零商机或已接通。独立运行时审查和450项合成回归不是全国真实验收，#150保持IN_PROGRESS。[运行时审查](../../.scratch/discovery-task-150/incremental-runtime-review-20261211.json)。
+
+
+## 2026-12-11 NYC 结构化原件姓名归档（OBSERVED / OUR DESIGN）
+
+OUR DESIGN：`primary_archive_sql.py` 增加NYC固定JSON原件分支，通过既有`primary_row_dispatch`重放原字节、唯一job ID、行位置、地址/单元和原角色字段，再生成受审命令。新版本追加必须精确继承原DISCOVER路由和字段映射，先核对来源快照再复制并验目标；不为不可变来源表增加UPDATE授权或使用其行锁。原件具名角色不计算联系人置信度，缺电话邮箱不虚构候选。
+
+OBSERVED：真实service_role归档lead8/9，source331/v3追加345/v4后第二条复用v4；4份原快照（2 ORIGINAL＋ROBOTS＋POLICY）、2回执，共5原角色，phone/email/联系人候选新增0。原capture308/v2、parent48/49及hash保持，三surface仍NOT_RUN。两SQL原样重放exit0，第二条首次/重复元数据及计数完全一致；新DB快照经既有扫描器选中v4，1DISCOVER路由＋6映射逐字段与前版相等。[实际归档和重复比对](../../.scratch/discovery-task-150/nyc-original-name-backfill-20261211.idempotency.json)、[扫描连续性](../../.scratch/discovery-task-150/nyc-v4-continuity-20261211.json)、[独立审查](../../.scratch/discovery-task-150/nyc-original-archive-review-20261211.json)。本轮只打通结构化原件归档，HTML实时runner尚不支持该JSON配方，新39/40补读未成功，不宣称所有联系人自动化或#150完成。

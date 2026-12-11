@@ -1,0 +1,26 @@
+{
+  "evidenceLabel": "OUR DESIGN / reviewed pending command; NOT EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "leadId": 9,
+  "parentRecordId": 49,
+  "sourceId": 345,
+  "sourceVersion": 4,
+  "capturedSource": 308,
+  "capturedSourceVersion": 2,
+  "originalRoleSubjectCount": 3,
+  "mode": "REUSE_CURRENT_VERSION",
+  "expectedMaximumNewRows": {
+    "rawRecords": 1,
+    "searchReceipt": 1,
+    "sourceVersions": 0,
+    "routes": 0,
+    "fieldMappings": 0,
+    "contactCandidates": 0
+  },
+  "confidenceCalculated": false,
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "reviewSqlHash": "sha256:cc3980cec2b607681f81942603b1a9ec7a9eccc257dc87e1704aca0695eea076",
+  "serviceRoleSqlHash": "sha256:1e85cae1b96ce1280eaa524fa42e421b6b03495b1e5c7afdae3587aca0f0390d",
+  "otherBusinessWrites": 0
+}

@@ -1,0 +1,24 @@
+{
+  "baseCommit": "c35e15e47582c5ea2705881db52d91221cf5c28b",
+  "codePaths": [
+    "scripts/contacts/primary_archive_sql.py",
+    "scripts/contacts/test_primary_archive_sql.py"
+  ],
+  "hashes": {
+    "scripts/contacts/primary_archive_sql.py": "ebc0ef65938155afb792a014c28e5344aa4a3db5ed4adde41e56e85c6c8fcfa6",
+    "scripts/contacts/test_primary_archive_sql.py": "b88329ea1b46627a6ad5633a944adeb8111dafc527c33a278636ae4d36c4635a"
+  },
+  "command": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/contacts",
+    "-p",
+    "test_*.py"
+  ],
+  "exitCode": 0,
+  "log": ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.isolated-tests.txt",
+  "otherUncommittedChangesExcluded": true
+}

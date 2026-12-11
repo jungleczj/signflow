@@ -1,0 +1,106 @@
+{
+  "evidenceLabel": "OBSERVED / actual service_role archival, same SQL replay and database readback",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "leadIds": [
+    8,
+    9
+  ],
+  "sourceId": 345,
+  "sourceVersion": 4,
+  "capturedSource": {
+    "id": 308,
+    "version": 2
+  },
+  "originals": [
+    {
+      "attachmentsStatus": "NOT_RUN",
+      "confidenceCalculated": false,
+      "contacts": 0,
+      "contactsStatus": "NOT_RUN",
+      "detailsStatus": "NOT_RUN",
+      "hashValid": true,
+      "id": 148,
+      "parentRecordId": 48,
+      "rawHash": "sha256:e0856432d56f988776878a55f06d5fc2cb23e5d8b852330dc93020ab19fcc24b",
+      "roles": [
+        "APPLICANT",
+        "PROPERTY_OWNER"
+      ],
+      "sourceId": 345,
+      "structuredRow": {
+        "addressFields": [
+          "house_no",
+          "street_name"
+        ],
+        "capturedSource": {
+          "id": 308,
+          "version": 2
+        },
+        "idField": "job_filing_number",
+        "rowSelector": "$[0]",
+        "ruleVersion": "official-structured-primary-fields-v1",
+        "unitField": "apt_condo_no_s"
+      },
+      "subjects": 2,
+      "subjectsWithEmail": 0,
+      "subjectsWithPhone": 0
+    },
+    {
+      "attachmentsStatus": "NOT_RUN",
+      "confidenceCalculated": false,
+      "contacts": 0,
+      "contactsStatus": "NOT_RUN",
+      "detailsStatus": "NOT_RUN",
+      "hashValid": true,
+      "id": 151,
+      "parentRecordId": 49,
+      "rawHash": "sha256:e0856432d56f988776878a55f06d5fc2cb23e5d8b852330dc93020ab19fcc24b",
+      "roles": [
+        "APPLICANT",
+        "FILING_REPRESENTATIVE",
+        "PROPERTY_OWNER"
+      ],
+      "sourceId": 345,
+      "structuredRow": {
+        "addressFields": [
+          "house_no",
+          "street_name"
+        ],
+        "capturedSource": {
+          "id": 308,
+          "version": 2
+        },
+        "idField": "job_filing_number",
+        "rowSelector": "$[1]",
+        "ruleVersion": "official-structured-primary-fields-v1",
+        "unitField": "apt_condo_no_s"
+      },
+      "subjects": 3,
+      "subjectsWithEmail": 0,
+      "subjectsWithPhone": 0
+    }
+  ],
+  "archiveRowCounts": {
+    "maps": 6,
+    "raw": 4,
+    "receipts": 2,
+    "routes": 2,
+    "sources": 4
+  },
+  "checks": {
+    "sameSqlReplayCountsAndMetadataUnchanged": true,
+    "sourceVersionReusedOnSecondLead": true,
+    "allBodyHashesValid": true,
+    "fiveOriginalRolesRetained": true,
+    "originalParentHashesUnchanged": true,
+    "noCandidatesOrContactChannelsInvented": true,
+    "confidenceNotCalculated": true,
+    "unreadSurfacesRemainNotRun": true,
+    "runtimeDiscoveryContinuityReadback": true
+  },
+  "contactCandidatesAdded": 0,
+  "phoneEmailAdded": 0,
+  "tenantAuthOutreachWrites": 0,
+  "sourceContinuityEvidence": "nyc-v4-continuity-20261211.json",
+  "limitation": "structured-row archive verified; HTML live runner does not handle this JSON recipe, and all-region discovery/contact goal remains incomplete"
+}

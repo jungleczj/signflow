@@ -2230,3 +2230,9 @@
 
 
 - **2026-12-11 #150 持久增量真实闭环（OBSERVED，IN_PROGRESS）**：schema176/20261211032459已remote唯一前滚（hash4ce0fecc...），private检查点与不可变回执不暴露。NOLA基线page146/revision1真实首次1/1、重复0/0；增量读取2GET/14申请/0候选后page147/revision2实际1/1、重复0/0，旧基线历史重放0/0且数据库revision2不回退，原last_full_scan保留。五真实拒绝门通过。运行时独审发现STOPPED/PARTIAL CLI原退出0，先红后最小修复为2；16定向/450全套contacts、workspace/db静态通过。NYC新39/40原姓名栏本轮正常补读URLError无数据，保留NOT_RUN而非无联系人；旧8/9姓名原件正在按结构化路径补齐。Wichita/Sioux robots传输未读、Phoenix维护HTML均止于记录前。无新增有效买方/无租户Auth外联/无push，全部已登记地区目标未完成，不标DONE。证据nola-incremental-20261211.idempotency.json与incremental-runtime-review-20261211.json。
+
+
+- **2026-12-11 #150 增量子闭环本地版本**：当前既有reviewed分支创建`3591054f3c608e33ef0cb6304a8a68c24f2f5d44`，43受审路径/13程序与schema合同/真实脱敏证据。隔离当前HEAD＋仅本包420contacts、schema/workspace/db验证退出0；独审工作区450contacts通过，不夹带其它directory/primary_archive/UI/billing工作。标准Git仅提交显式路径、共享索引clean、无新分支、无push。完整150继续IN_PROGRESS，下一步NYC原件具名角色归档与其它地区固定路径。
+
+
+- **2026-12-11 #150 NYC原件角色真实回补（OBSERVED，IN_PROGRESS）**：Root service_role实际归档并原样重复lead8/9；source331/v3→345/v4后第二条复用，4raw/2receipt，共5原始角色、0phone/email/候选/评分，capture308v2与旧parent48/49hash保持。source追加前发现的immutable源FORSHARE与新version丢DISCOVER/字段映射两问题已先红后最小修复；真实最新v4经原扫描器可选，1DISCOVER＋6maps精确继承，另1CONTACT。第二条首次与重复scope所有元数据/计数相等。独审无P0/P1、458workspace contacts；只覆盖本包的隔离测试另存isolated.json，不夹带其它directory/UI/billing。JSON实时runner/39、40原件细读及Details/Contacts/附件仍未完成，5角色不等于买方或可拨联系人。DC新增仅签发补充源研究提案（官方元数据无申请日；未入库/激活），全51州级＋50登记城县目标仍未完成，不标DONE。

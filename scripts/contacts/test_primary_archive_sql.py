@@ -2,9 +2,12 @@
 import base64
 import copy
 from hashlib import sha256
+import json
+import re
 import unittest
 
 from primary_archive_sql import render_primary_archive_sql
+from primary_source_rows import NYC, parse_source_row
 
 
 def manifest():
@@ -39,7 +42,111 @@ def manifest():
                         'channel': 'PHONE', 'value': '2125550140', 'fieldSelector': 'tenant/phone'}]}
 
 
+def nyc_manifest():
+    data=manifest();host='https://data.cityofnewyork.us'
+    row={'job_filing_number':'F01400000-I1','house_no':'100','street_name':'Fictional St',
+         'applicant_first_name':'Fixture','applicant_last_name':'Architect',
+         'applicant_professional_title':'RA','owner_s_business_name':'Fixture Property LLC'}
+    data['lead']['parentSourceRecordId']=row['job_filing_number']
+    data['lead']['regionId']=65
+    data['discoveryCopy']={'regionId':65,'routes':[{'regionId':65,'purpose':'DISCOVER','priority':10,
+        'coverageScope':'Fixture NYC discovery scope'}], 'fieldMappings':[{'sourceField':'job_filing_number',
+        'canonicalField':'permit_number','dataType':'text','semantics':'Fixture original permit identifier'}]}
+    data['source'].update(key=NYC,permissionStatus='PUBLIC_READ',permissionUrl=host+'/stories/s/Terms-of-Use/k9k7-3cje',
+                          endpoint=host+'/resource/w9ak-ipjd.json')
+    data['permission']['url']=data['source']['permissionUrl']
+    data['recipe']={'kind':'NYC_DOB_NOW','ruleVersion':'primary-application-fields-v1','noConfidenceCalculation':True,
+                    'idField':'job_filing_number','addressFields':['house_no','street_name'],
+                    'unitField':'apt_condo_no_s','feedFieldsReviewed':True}
+    body=json.dumps([row],sort_keys=True).encode();original=data['records'][0]
+    original.update(recordId=row['job_filing_number'],url=data['source']['endpoint']+'?$limit=1',rowIndex=0,
+                    bodyBase64=base64.b64encode(body).decode(),rawHash='sha256:'+sha256(body).hexdigest(),
+                    subjects=parse_source_row(NYC,row)['subjects'],capturedSource={'id':9,'version':1},
+                    surfaces={s:'NOT_RUN' for s in ('DETAIL','CONTACTS','ATTACHMENTS')})
+    data['records'][1]['url']=host+'/robots.txt'
+    data['records'][2]['url']=data['permission']['url']
+    data['tuples']=[]
+    return data
+
+
 class PrimaryArchiveSQLTest(unittest.TestCase):
+    def test_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings(self):
+        sql=render_primary_archive_sql(nyc_manifest())
+        for fact in ('PRIMARY_DISCOVERY_COPY_DRIFT','insert into private.discovery_field_mappings',
+                     'insert into private.discovery_region_source_routes',"purpose='DISCOVER'"):
+            self.assertTrue(fact in sql,fact+' must preserve current NYC scanner readiness')
+        for patch in ({'routes':[]},{'regionId':66},{'fieldMappings':[]},
+                      {'routes':[{'regionId':65,'purpose':'CONTACT','priority':10,'coverageScope':'Wrong route'}]}):
+            data=nyc_manifest();data['discoveryCopy'].update(patch)
+            with self.subTest(patch=patch),self.assertRaisesRegex(ValueError,'NYC_DISCOVERY_COPY'):
+                render_primary_archive_sql(data)
+
+    def test_service_role_never_row_locks_immutable_source_record_or_receipt_tables(self):
+        for data in (manifest(),nyc_manifest()):
+            sql=render_primary_archive_sql(data)
+            for table in ('source_catalog','records','contact_searches'):
+                locked=re.search(r'from private\.discovery_'+table+r'\b[^;]*\bfor\s+(share|update)\b',sql,re.I)
+                self.assertFalse(bool(locked),table+' is immutable; use advisory lock and CAS')
+            self.assertIn('perform pg_advisory_xact_lock',sql)
+            self.assertIn('perform 1 from private.discovery_leads',sql)
+
+    def test_nyc_original_json_roles_are_byte_bound_archival_subjects_with_preserved_capture_version(self):
+        data=nyc_manifest();before=copy.deepcopy(data);sql=render_primary_archive_sql(data)
+        self.assertEqual(data,before);self.assertEqual(sql,render_primary_archive_sql(before))
+        for fact in ('Fixture Architect','Fixture Property LLC','"rowSelector":"$[0]"',
+                     '"capturedSource":{"id":9,"version":1}', 'PRIMARY_CAPTURE_SOURCE_DRIFT',
+                     '"detailsStatus":"NOT_RUN"','"contactsStatus":"NOT_RUN"',
+                     '"attachmentsStatus":"NOT_RUN"','"confidenceCalculated":false'):
+            self.assertIn(fact,sql)
+        self.assertIn('insert into private.discovery_source_catalog',sql)
+        self.assertNotIn('"channel":"PHONE"',sql);self.assertNotIn('"channel":"EMAIL"',sql)
+
+    def test_nyc_refuses_changed_literal_roles_names_selectors_or_invented_contact(self):
+        for patch in ({'name':'Other Fixture'},{'role':'TENANT'},{'phone':'2125550140'},
+                      {'fieldSelectors':{'name':'$.description'}},{'confidence':100}):
+            data=nyc_manifest();data['records'][0]['subjects'][0].update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):render_primary_archive_sql(data)
+
+    def test_nyc_requires_exact_row_identifier_site_unit_and_unread_surface_proof(self):
+        for target,patch in (('lead',{'parentSourceRecordId':'OTHER-I1'}),('lead',{'address':'101 Fictional St'}),
+                             ('lead',{'unit':'Suite 2'}),('original',{'rowIndex':True}),
+                             ('original',{'rowIndex':1}),('original',{'capturedSource':{'id':0,'version':1}}),
+                             ('original',{'surfaces':{'DETAIL':'READ','CONTACTS':'READ','ATTACHMENTS':'READ'}})):
+            data=nyc_manifest();(data['lead'] if target=='lead' else data['records'][0]).update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):render_primary_archive_sql(data)
+
+    def test_nyc_refuses_other_datasets_non_public_source_and_unreviewed_recipe_mapping(self):
+        for target,patch in (('original',{'url':'https://data.cityofnewyork.us/resource/other.json'}),
+                             ('source',{'permissionStatus':'REVIEW_REQUIRED'}),
+                             ('recipe',{'idField':'other_id'}),('recipe',{'addressFields':['job_description']}),
+                             ('recipe',{'unitField':'work_on_floor'}),('recipe',{'feedFieldsReviewed':False})):
+            data=nyc_manifest();(data['records'][0] if target=='original' else data[target]).update(patch)
+            with self.subTest(patch=patch),self.assertRaises(ValueError):render_primary_archive_sql(data)
+
+    def test_nyc_rejects_ambiguous_duplicate_ids_invalid_envelope_and_unread_original(self):
+        for payload in ({'error':'unavailable'},[],[None],
+                        [dict(job_filing_number='F01400000-I1',house_no='100',street_name='Fictional St')]*2):
+            data=nyc_manifest();body=json.dumps(payload).encode();data['records'][0].update(
+                bodyBase64=base64.b64encode(body).decode(),rawHash='sha256:'+sha256(body).hexdigest())
+            with self.subTest(payload=payload),self.assertRaises(ValueError):render_primary_archive_sql(data)
+        data=nyc_manifest();data['records'][0]['httpStatus']=503
+        with self.assertRaises(ValueError):render_primary_archive_sql(data)
+
+    def test_nyc_exact_unit_binding_and_reviewed_version_reuse_do_not_rewrite_source(self):
+        data=nyc_manifest();original=data['records'][0]
+        rows=json.loads(base64.b64decode(original['bodyBase64']));rows[0]['apt_condo_no_s']='Suite 4'
+        body=json.dumps(rows).encode();original.update(bodyBase64=base64.b64encode(body).decode(),
+            rawHash='sha256:'+sha256(body).hexdigest())
+        data['lead']['unit']='Suite 4';data['sourceMode']='REUSE_CURRENT_VERSION'
+        sql=render_primary_archive_sql(data)
+        self.assertNotIn('insert into private.discovery_source_catalog',sql)
+        self.assertIn('PRIMARY_REUSE_RECIPE_DRIFT',sql)
+        self.assertIn('PRIMARY_CAPTURE_SOURCE_DRIFT',sql)
+        data['records']=[data['records'][1],data['records'][2],original]
+        self.assertIn('PRIMARY_CAPTURE_SOURCE_DRIFT',render_primary_archive_sql(data))
+        data['lead']['unit']='Suite 5'
+        with self.assertRaisesRegex(ValueError,'UNIT_BINDING'):render_primary_archive_sql(data)
+
     def test_renders_deterministically_without_mutating_reviewed_input(self):
         data = manifest(); before = copy.deepcopy(data)
         sql = render_primary_archive_sql(data)

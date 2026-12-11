@@ -1,0 +1,30 @@
+{
+  "evidenceLabel": "OUR DESIGN / reviewed pending command; NOT EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "leadId": 8,
+  "regionId": 65,
+  "sourceBefore": 331,
+  "sourceVersionBefore": 3,
+  "sourceVersionAfter": 4,
+  "capturedSource": 308,
+  "capturedSourceVersion": 2,
+  "organizationScope": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "expectedMaximumInserts": {
+    "sourceVersion": 1,
+    "discoverRoute": 1,
+    "contactRoute": 1,
+    "fieldMappings": 6,
+    "rawRecords": 3,
+    "searchReceipt": 1,
+    "contactCandidates": 0
+  },
+  "originalRoleSubjectCount": 2,
+  "confidenceCalculated": false,
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "sourceSqlHash": "sha256:a15ed6292a7f67c34f77f5bd88e582c23470fcbee2a7f8afdfd2081d8f6f4451",
+  "serviceRoleSqlHash": "sha256:95418dd09ec53d662987aabdb07e1d9f615834f004449f824ed3e7ef48f45036",
+  "sourceContinuityPreflight": ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.discovery-contract.json",
+  "otherBusinessWrites": 0,
+  "reviewPending": true
+}

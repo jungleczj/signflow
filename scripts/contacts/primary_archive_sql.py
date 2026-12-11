@@ -10,6 +10,9 @@ originalRoleMapping. APPEND_REVIEWED_VERSION is the default; REUSE_CURRENT_VERSI
 requires an already permitted source with exactly the reviewed recipe. Optional
 route adds at most one exact CONTACT route for lead.regionId. No existing raw
 snapshot, source version, suppression, confidence or prior evidence is rewritten.
+NYC uses its exact official JSON array row and fixed role/name fields, not the
+HTML adapter. It preserves the historical capture source and unread surfaces;
+name-only subjects create no contact candidates.
 """
 import base64
 import copy
@@ -19,13 +22,21 @@ import json
 import re
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
+from primary_row_dispatch import dispatch_primary_row
+from primary_source_rows import NYC
 
 PROJECT_REF = 'cqgahycxekkmjgowwldo'
 SCOPE = 'NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE'
 RULE = 'primary-application-fields-v1'
 SOURCES = {'contact:tdlr-tenant': ('TDLR_TABS', 'www.tdlr.texas.gov'),
            'us-nd-fargo-commercial-plan-reviews': ('FARGO_PERMIT', 'permits.fargond.gov'),
-           'us-la-new-orleans-submitted-building': ('NOLA_PERMIT', 'onestopapp.nola.gov')}
+           'us-la-new-orleans-submitted-building': ('NOLA_PERMIT', 'onestopapp.nola.gov'),
+           NYC: ('NYC_DOB_NOW', 'data.cityofnewyork.us')}
+NYC_ENDPOINT = 'https://data.cityofnewyork.us/resource/w9ak-ipjd.json'
+NYC_POLICY = 'https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje'
+NYC_RECIPE = {'kind': 'NYC_DOB_NOW', 'ruleVersion': RULE, 'noConfidenceCalculation': True,
+              'idField': 'job_filing_number', 'addressFields': ['house_no', 'street_name'],
+              'unitField': 'apt_condo_no_s', 'feedFieldsReviewed': True}
 
 
 def _check(ok, rule):
@@ -51,6 +62,58 @@ def _url(value, host):
         return p.scheme == 'https' and p.netloc == host and not p.fragment and not p.username and not p.password
     except (TypeError, ValueError):
         return False
+
+
+def _nyc_primary(data, original):
+    """Replay one exact JSON row; capture version and unread surfaces stay facts."""
+    source, lead = data['source'], data['lead']
+    captured = original.get('capturedSource')
+    copied = data.get('discoveryCopy')
+    _check(isinstance(copied, dict) and _id(lead.get('regionId')) and copied.get('regionId') == lead['regionId']
+           and isinstance(copied.get('routes'), list) and len(copied['routes']) == 1
+           and isinstance(copied.get('fieldMappings'), list) and 1 <= len(copied['fieldMappings']) <= 30,
+           'NYC_DISCOVERY_COPY')
+    route = copied['routes'][0]
+    _check(isinstance(route, dict) and set(route) == {'regionId','purpose','priority','coverageScope'}
+           and route['regionId'] == lead['regionId'] and route['purpose'] == 'DISCOVER'
+           and type(route['priority']) is int and 0 <= route['priority'] <= 100
+           and _text(route['coverageScope'], 4000), 'NYC_DISCOVERY_COPY')
+    for mapping in copied['fieldMappings']:
+        _check(isinstance(mapping, dict) and set(mapping) == {'sourceField','canonicalField','dataType','semantics'}
+               and all(_text(mapping[k], 4000) for k in mapping), 'NYC_DISCOVERY_COPY')
+    _check(copied['fieldMappings'] == sorted(copied['fieldMappings'],key=lambda m:m['sourceField'])
+           and len({m['sourceField'] for m in copied['fieldMappings']}) == len(copied['fieldMappings']),
+           'NYC_DISCOVERY_COPY')
+    _check(data['recipe'] == NYC_RECIPE and source.get('endpoint') == NYC_ENDPOINT
+           and source['permissionStatus'] == 'PUBLIC_READ' and source['permissionUrl'] == NYC_POLICY
+           and data['permission']['url'] == NYC_POLICY, 'NYC_SOURCE_RECIPE')
+    _check(isinstance(captured, dict) and set(captured) == {'id', 'version'}
+           and all(_id(captured.get(k)) for k in ('id', 'version')), 'NYC_CAPTURE_SOURCE')
+    _check(original.get('surfaces') == {s: 'NOT_RUN' for s in ('DETAIL', 'CONTACTS', 'ATTACHMENTS')},
+           'NYC_SURFACES')
+    body = base64.b64decode(original['bodyBase64'], validate=True)
+    try:
+        rows = json.loads(body); index = original.get('rowIndex')
+        _check(isinstance(rows, list) and type(index) is int and 0 <= index < len(rows)
+               and all(isinstance(row, dict) for row in rows), 'NYC_ROW')
+        row = rows[index]
+        _check(sum(r.get('job_filing_number') == original['recordId'] for r in rows) == 1
+               and original['recordId'] == lead['parentSourceRecordId'], 'NYC_RECORD_ID')
+        parsed = dispatch_primary_row(
+            {'id': captured['id'], 'version': captured['version'], 'key': NYC,
+             'endpoint': NYC_ENDPOINT, 'permission': 'PUBLIC_READ', 'status': source['status'],
+             'permissionUrl': NYC_POLICY, 'configuration': {'primaryContactRecipe': data['recipe']}},
+            {'id': lead['parentRecordId'], 'sourceId': captured['id'], 'sourceVersion': captured['version'],
+             'sourceKey': NYC, 'recordId': original['recordId'], 'url': original['url'], 'status': original['httpStatus'],
+             'body': body, 'rowIndex': index, 'observedAt': original['observedAt'], 'rawHash': original['rawHash']},
+            row, binding={'leadId': lead['id'], 'applicationRecordId': lead['parentSourceRecordId'],
+                          'address': lead['address'], 'unit': lead['unit'], 'surfaces': original['surfaces']})
+    except (KeyError, TypeError, UnicodeError, json.JSONDecodeError):
+        raise ValueError('PRIMARY_ARCHIVE_NYC_ROW') from None
+    primary = parsed.get('primaryExtraction', {})
+    _check(parsed.get('outcome') == 'EXTRACTED' and original['subjects'] == primary.get('subjects')
+           and not primary.get('contacts') and not data['tuples'], 'NYC_LITERAL_SUBJECTS')
+    return primary
 
 
 def _validate(data):
@@ -114,13 +177,16 @@ def _validate(data):
             and p.path == '/TABS/Projects/' + original['recordId'] and not p.query)
            or (kind in ('FARGO_PERMIT', 'NOLA_PERMIT') and p.path in
                (('/PrmtView.aspx',) if kind == 'FARGO_PERMIT' else ('/PrmtView.aspx', '/LicView.aspx'))
-               and re.fullmatch(r'ref=[A-Za-z0-9]+', p.query)), 'ORIGINAL_URL')
+               and re.fullmatch(r'ref=[A-Za-z0-9]+', p.query))
+           or (kind == 'NYC_DOB_NOW' and p.path == '/resource/w9ak-ipjd.json'), 'ORIGINAL_URL')
     subjects = original.get('subjects')
     _check(isinstance(subjects, list) and 1 <= len(subjects) <= 20, 'SUBJECTS')
     for subject in subjects:
         _check(isinstance(subject, dict) and _text(subject.get('role'), 300)
                and (subject.get('name') is None or _text(subject['name'], 1000))
                and isinstance(subject.get('fieldSelectors'), dict), 'SUBJECT')
+    if kind == 'NYC_DOB_NOW':
+        _nyc_primary(data, original)
     expected_contacts = {(i, field.upper(), s.get(field), s['fieldSelectors'].get(field))
                          for i, s in enumerate(subjects) for field in ('phone', 'email') if s.get(field)}
     actual_contacts = {(t.get('subjectIndex'), t.get('channel'), t.get('value'), t.get('fieldSelector')) for t in tuples}
@@ -187,6 +253,13 @@ def render_primary_archive_sql(manifest):
                     for t in data['tuples'] if t['mode'] == 'UPGRADE'],
                 'subjects': record['subjects'], 'contacts': [{'channel': t['channel'], 'contactValue': t['value'],
                     'role': t['role'], 'name': t['name'], 'fieldSelector': t['fieldSelector']} for t in data['tuples']]}
+            if data['source']['key'] == NYC:
+                primary = _nyc_primary(data, record)
+                record['payload']['primaryExtraction'].update(
+                    confidenceCalculated=False, detailsStatus='NOT_RUN', contactsStatus='NOT_RUN', attachmentsStatus='NOT_RUN',
+                    structuredRow={'ruleVersion': primary['ruleVersion'], 'capturedSource': record['capturedSource'],
+                                   'rowSelector': primary['provenance']['rowSelector'], 'idField': 'job_filing_number',
+                                   'addressFields': ['house_no', 'street_name'], 'unitField': 'apt_condo_no_s'})
     literal = "'" + json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=True).replace("'", "''") + "'::jsonb"
     delimiter = '$primary_' + fingerprint[7:23] + '$'
     _check(delimiter not in literal, 'DELIMITER')
@@ -202,6 +275,7 @@ def render_primary_archive_sql(manifest):
 SQL_BODY = r""" s private.discovery_source_catalog%rowtype; ns private.discovery_source_catalog%rowtype;
  r private.discovery_records%rowtype; c private.discovery_contact_candidates%rowtype;
  receipt private.discovery_contact_searches%rowtype; x jsonb; t jsonb; e jsonb; claim text;
+ copy_source_id bigint; copy_count integer; copy_contract jsonb;
  original_id bigint; v_candidate_id bigint; n integer; receipt_count integer; replay boolean; proof jsonb;
 begin
  -- A name-only original still archives subjects; result_count then counts
@@ -209,17 +283,25 @@ begin
  receipt_count:=coalesce(nullif(jsonb_array_length(j->'tuples'),0),
    (select jsonb_array_length(value->'subjects') from jsonb_array_elements(j->'records') where value->>'kind'='ORIGINAL'));
  perform pg_advisory_xact_lock(hashtextextended(j#>>'{source,key}',0));
- select * into strict s from private.discovery_source_catalog where id=(j#>>'{source,id}')::bigint for share;
+ select * into strict s from private.discovery_source_catalog where id=(j#>>'{source,id}')::bigint;
  if s.source_key<>j#>>'{source,key}' or s.source_version<>(j#>>'{source,version}')::integer
  or s.status<>j#>>'{source,status}' or s.permission_status<>j#>>'{source,permissionStatus}'
  or s.permission_url is distinct from j#>>'{source,permissionUrl}'
  or 'sha256:'||encode(sha256(convert_to(s.configuration::text,'UTF8')),'hex')<>j#>>'{source,configurationHash}'
  or exists(select 1 from private.discovery_source_catalog z where z.source_key=s.source_key and z.source_version>s.source_version+(j->>'sourceOffset')::integer)
  then raise exception 'PRIMARY_SOURCE_DRIFT'; end if;
+ if j#>>'{recipe,kind}'='NYC_DOB_NOW' then
+ select value into strict x from jsonb_array_elements(j->'records') where value->>'kind'='ORIGINAL';
+ if s.api_endpoint is distinct from 'https://data.cityofnewyork.us/resource/w9ak-ipjd.json'
+ or not exists(select 1 from private.discovery_source_catalog z where z.id=(x#>>'{capturedSource,id}')::bigint
+ and z.source_version=(x#>>'{capturedSource,version}')::integer and z.source_key=s.source_key
+ and z.api_endpoint=s.api_endpoint and z.status in ('VERIFIED','ACTIVE') and z.permission_status='PUBLIC_READ'
+ and z.permission_url=j#>>'{permission,url}') then raise exception 'PRIMARY_CAPTURE_SOURCE_DRIFT'; end if;
+ end if;
  if not exists(select 1 from private.discovery_leads l join private.discovery_records p on p.id=l.renovation_record_id
  where l.id=(j#>>'{lead,id}')::bigint and l.lead_key=j#>>'{lead,key}' and p.id=(j#>>'{lead,parentRecordId}')::bigint
  and p.raw_hash=j#>>'{lead,parentRecordHash}' and p.source_record_id=j#>>'{lead,parentSourceRecordId}'
- and (not (j ? 'route') or l.region_id=(j#>>'{lead,regionId}')::bigint)
+ and (not (j ? 'route' or j ? 'discoveryCopy') or l.region_id=(j#>>'{lead,regionId}')::bigint)
  and l.address=j#>>'{lead,address}' and l.unit is not distinct from j#>>'{lead,unit}')
  then raise exception 'PRIMARY_LEAD_DRIFT'; end if;
  perform 1 from private.discovery_leads where id=(j#>>'{lead,id}')::bigint for share;
@@ -247,6 +329,34 @@ begin
  s.publication_stage,s.update_frequency,s.verification,s.early_lead_ready,s.limitations)
  then raise exception 'PRIMARY_SOURCE_DRIFT'; end if;
  -- SOURCE_BINDING_END
+ if j#>>'{recipe,kind}'='NYC_DOB_NOW' then
+ -- Preserve the current NYC scanner's exact registered route and field contract.
+ -- Check the source before copying, then the destination, including replay/reuse.
+ foreach copy_source_id in array array[s.id,ns.id] loop
+ if copy_source_id=ns.id and ns.id<>s.id and not replay then
+ insert into private.discovery_region_source_routes(region_id,source_id,purpose,priority,coverage_scope,actor_key)
+ select region_id,ns.id,purpose,priority,coverage_scope,j->>'actorKey'
+ from private.discovery_region_source_routes where source_id=s.id
+ and region_id=(j#>>'{discoveryCopy,regionId}')::bigint and purpose='DISCOVER'
+ on conflict(region_id,source_id,purpose) do nothing;
+ insert into private.discovery_field_mappings(source_id,source_field,canonical_field,data_type,semantics,actor_key)
+ select ns.id,source_field,canonical_field,data_type,semantics,j->>'actorKey'
+ from private.discovery_field_mappings where source_id=s.id on conflict(source_id,source_field) do nothing;
+ end if;
+ select count(*),coalesce(jsonb_agg(jsonb_build_object('regionId',region_id,
+ 'purpose',purpose,'priority',priority,'coverageScope',coverage_scope) order by purpose),'[]'::jsonb)
+ into copy_count,copy_contract from private.discovery_region_source_routes where source_id=copy_source_id
+ and region_id=(j#>>'{discoveryCopy,regionId}')::bigint and purpose='DISCOVER';
+ if copy_count<>jsonb_array_length(j#>'{discoveryCopy,routes}') or copy_contract is distinct from j#>'{discoveryCopy,routes}'
+ then raise exception 'PRIMARY_DISCOVERY_COPY_DRIFT'; end if;
+ select count(*),coalesce(jsonb_agg(jsonb_build_object(
+ 'sourceField',source_field,'canonicalField',canonical_field,'dataType',data_type,'semantics',semantics)
+ order by source_field),'[]'::jsonb) into copy_count,copy_contract
+ from private.discovery_field_mappings where source_id=copy_source_id;
+ if copy_count<>jsonb_array_length(j#>'{discoveryCopy,fieldMappings}') or copy_contract is distinct from j#>'{discoveryCopy,fieldMappings}'
+ then raise exception 'PRIMARY_DISCOVERY_COPY_DRIFT'; end if;
+ end loop;
+ end if;
  if j ? 'route' then
  if not replay then
  insert into private.discovery_region_source_routes(region_id,source_id,purpose,priority,coverage_scope,actor_key)

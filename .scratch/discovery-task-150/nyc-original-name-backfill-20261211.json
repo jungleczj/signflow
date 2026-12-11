@@ -1,0 +1,122 @@
+{
+  "evidenceLabel": "OBSERVED / local original-byte replay; no cloud or network IO",
+  "status": "IN_REVIEW",
+  "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+  "sourceId": 331,
+  "sourceVersion": 3,
+  "capturedSource": {
+    "id": 308,
+    "version": 2
+  },
+  "leads": [
+    {
+      "leadId": 8,
+      "parentRecordId": 48,
+      "parentRecordHash": "sha256:c94e3272fdfa2e629fc062fd7867e9fd7557c06f5fd8677de6a50a97ca304545",
+      "originalRawHash": "sha256:e0856432d56f988776878a55f06d5fc2cb23e5d8b852330dc93020ab19fcc24b",
+      "rowIndex": 0,
+      "subjects": 2,
+      "roles": [
+        "APPLICANT",
+        "PROPERTY_OWNER"
+      ],
+      "fieldSelectors": [
+        {
+          "name": [
+            "$.applicant_first_name",
+            "$.applicant_last_name"
+          ],
+          "businessName": "$.applicant_business_name",
+          "sourceRoleLabel": "$.applicant_professional_title"
+        },
+        {
+          "name": [
+            "$.owner_first_name",
+            "$.owner_last_name"
+          ],
+          "businessName": "$.owner_s_business_name",
+          "sourceRoleLabel": "$.owner_type"
+        }
+      ],
+      "inputHash": "sha256:5bf281d9d9113ee3fdfa39dfc7202350cda3e19ed576b027eb6ecbc80b7eb0f0"
+    },
+    {
+      "leadId": 9,
+      "parentRecordId": 49,
+      "parentRecordHash": "sha256:edb6c27e78258c74add7cfc0da3fe2b4fba7ecd98abe0aa531d85cd7b2d6a761",
+      "originalRawHash": "sha256:e0856432d56f988776878a55f06d5fc2cb23e5d8b852330dc93020ab19fcc24b",
+      "rowIndex": 1,
+      "subjects": 3,
+      "roles": [
+        "APPLICANT",
+        "FILING_REPRESENTATIVE",
+        "PROPERTY_OWNER"
+      ],
+      "fieldSelectors": [
+        {
+          "name": [
+            "$.applicant_first_name",
+            "$.applicant_last_name"
+          ],
+          "businessName": "$.applicant_business_name",
+          "sourceRoleLabel": "$.applicant_professional_title"
+        },
+        {
+          "name": [
+            "$.filing_representative_first_name",
+            "$.filing_representative_last_name"
+          ],
+          "businessName": "$.filing_representative_business_name"
+        },
+        {
+          "name": [
+            "$.owner_first_name",
+            "$.owner_last_name"
+          ],
+          "businessName": "$.owner_s_business_name",
+          "sourceRoleLabel": "$.owner_type"
+        }
+      ],
+      "inputHash": "sha256:7c1ebfbc14867f1a483a80961861f41467c562996e43a783531415504b3ae956"
+    }
+  ],
+  "originalRoleSubjects": 5,
+  "phoneTuples": 0,
+  "emailTuples": 0,
+  "confidenceCalculated": false,
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "detailsStatus": "NOT_RUN",
+  "contactsStatus": "NOT_RUN",
+  "attachmentsStatus": "NOT_RUN",
+  "sourceExhausted": false,
+  "externalLookupEnabled": false,
+  "newLeads": [
+    {
+      "leadId": 39,
+      "originalSubjectFields": "NOT_REQUESTED_IN_DISCOVERY_CAPTURE",
+      "detailsStatus": "NOT_RUN",
+      "contactsStatus": "NOT_RUN",
+      "attachmentsStatus": "NOT_RUN"
+    },
+    {
+      "leadId": 40,
+      "originalSubjectFields": "NOT_REQUESTED_IN_DISCOVERY_CAPTURE",
+      "detailsStatus": "NOT_RUN",
+      "contactsStatus": "NOT_RUN",
+      "attachmentsStatus": "NOT_RUN"
+    }
+  ],
+  "privatePreflight": "private/discovery-contact-review-20261205/nyc-original-name-backfill-20261211/preflight.v4.private.sql",
+  "sqlRenderedForExecution": true,
+  "cloudNameOnlySampleVerified": false,
+  "renderedLead": 9,
+  "sourceMode": "REUSE_CURRENT_VERSION",
+  "privateSql": "private/discovery-contact-review-20261205/nyc-original-name-backfill-20261211/lead9.sourcev4.v4.review.private.sql",
+  "sqlHash": "sha256:cc3980cec2b607681f81942603b1a9ec7a9eccc257dc87e1704aca0695eea076",
+  "sqlBytes": 40891,
+  "preflightHash": "sha256:f1182845853a458e9b3fa20ab3a82a2382936fa203239b40998979be1e25acad",
+  "preflightCheckedAt": "2026-12-11T09:00:12.006783+00:00",
+  "discoveryContractHash": "sha256:98f8e546909643cb7559e977bd98846d6c6a4e29b3d9ef2bcf7dc26a14d403e1"
+}

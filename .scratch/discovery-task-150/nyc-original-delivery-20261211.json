@@ -1,0 +1,48 @@
+{
+  "evidenceLabel": "OBSERVED / scoped code, independent review, actual service-role archive and repeat",
+  "branch": "codex/discovery-reviewed-20261207",
+  "baseCommit": "c35e15e47582c5ea2705881db52d91221cf5c28b",
+  "codePaths": [
+    "scripts/contacts/primary_archive_sql.py",
+    "scripts/contacts/test_primary_archive_sql.py"
+  ],
+  "codeHashes": {
+    "scripts/contacts/primary_archive_sql.py": "ebc0ef65938155afb792a014c28e5344aa4a3db5ed4adde41e56e85c6c8fcfa6",
+    "scripts/contacts/test_primary_archive_sql.py": "b88329ea1b46627a6ad5633a944adeb8111dafc527c33a278636ae4d36c4635a"
+  },
+  "isolatedTestsPassed": 428,
+  "workspaceTestsAtReview": 458,
+  "actualArchiveProof": "nyc-original-name-backfill-20261211.idempotency.json",
+  "scope": "original named-role archive only; no new phone/email/buyer contact; full task150 incomplete",
+  "task150Status": "IN_PROGRESS",
+  "sourceCatalogDcProposalApplied": false,
+  "push": false,
+  "newBranch": false,
+  "commitPaths": [
+    "scripts/contacts/primary_archive_sql.py",
+    "scripts/contacts/test_primary_archive_sql.py",
+    "docs/technical/discovery-source-contact-archive.md",
+    ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.py",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.md",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.preflight.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.preflight-v4.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.discovery-contract.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.lead8-dml-review.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.lead9-dml-review.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.after-lead8.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.after-lead9-first.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.after-lead9-repeat.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.idempotency.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.isolated.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.isolated-tests.txt",
+    ".scratch/discovery-task-150/nyc-v4-continuity-20261211.json",
+    ".scratch/discovery-task-150/nyc-original-archive-review-20261211.md",
+    ".scratch/discovery-task-150/nyc-original-archive-review-20261211.json",
+    ".scratch/discovery-task-150/dc-fixed-source-20261211.md",
+    ".scratch/discovery-task-150/dc-fixed-source-20261211.json",
+    ".scratch/discovery-task-150/dc-fixed-source-20261211.source-proposal.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.privacy.json"
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "label": "OBSERVED",
+  "objective": "DC official construction/alteration application fixed source; original contacts if available",
+  "observedAt": "2026-12-11T08:59:55.561932+00:00",
+  "registryPath": ".scratch/discovery-task-150/source-config-20261211.json",
+  "registryFileHash": "sha256:db8810b6d676797233c95e3906f3753268cb99ead4a73d18f9a6bd6c97d23246",
+  "region": {
+    "id": 102,
+    "key": "US:DC",
+    "type": "STATE",
+    "separateCityRegistered": false
+  },
+  "existingSources": [
+    {
+      "id": 114,
+      "key": "DC-DOB-SCOUT",
+      "version": 1
+    },
+    {
+      "id": 115,
+      "key": "DC-DOB-APPLICATION-DIRECTORY",
+      "version": 1
+    }
+  ],
+  "priorEvidence": [
+    ".scratch/discovery-task-150/source-matrix.json",
+    ".scratch/us-source-registry-20261205/contract.md:191"
+  ],
+  "priorOutcome": "DC Scout/directory entry200, no records; maps2 robots unavailable but no recorded403/429; prior layer18 issue/system-date-only warning preserved.",
+  "requests": [
+    {
+      "sequence": 1,
+      "name": "maps2-robots",
+      "url": "https://maps2.dcgis.dc.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-11T08:54:29.829743+00:00",
+      "outcome": "UNAVAILABLE",
+      "blocked": true,
+      "reason": "TRANSPORT_UNAVAILABLE",
+      "errorType": "URLError",
+      "transportCauseType": "SSLEOFError",
+      "safeTransportCause": "UNCLASSIFIED_TRANSPORT_ERROR",
+      "durationSeconds": 5.324,
+      "bytes": 0
+    },
+    {
+      "sequence": 2,
+      "name": "hub-robots",
+      "url": "https://opendata.dc.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-11T08:55:12.123209+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 2.454,
+      "bytes": 192,
+      "rawHash": "sha256:60606fa66e0d52aaee6950e445aa91e956fb27438daa0ac324df5aa4dc400fb8",
+      "storedHash": "sha256:60606fa66e0d52aaee6950e445aa91e956fb27438daa0ac324df5aa4dc400fb8",
+      "redactedHiddenState": false,
+      "rawFile": "hub-robots.response"
+    },
+    {
+      "sequence": 3,
+      "name": "federal-robots",
+      "url": "https://catalog.data.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-11T08:56:21.311158+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 1.5357,
+      "bytes": 157,
+      "rawHash": "sha256:8c5ed3bd234a802efe10349b17749c514dd58315d5b7c1a8197cd589af93517d",
+      "storedHash": "sha256:8c5ed3bd234a802efe10349b17749c514dd58315d5b7c1a8197cd589af93517d",
+      "redactedHiddenState": false,
+      "rawFile": "federal-robots.response"
+    },
+    {
+      "sequence": 4,
+      "name": "federal-catalog",
+      "url": "https://catalog.data.gov/dataset/building-permits-in-2026",
+      "kind": "CATALOG",
+      "method": "GET",
+      "observedAt": "2026-12-11T08:56:50.651538+00:00",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 2.167,
+      "bytes": 158192,
+      "rawHash": "sha256:e036cd8c0c2ede8238da170b45f745f93576a68baf21be4e7928f6e07c76aa2a",
+      "storedHash": "sha256:0c61c6d88225dafb189b2dbe3e96a74c210fb8c3230adb36ee3932bf1ca3164f",
+      "redactedHiddenState": true,
+      "rawFile": "federal-catalog.response"
+    },
+    {
+      "sequence": 5,
+      "name": "federal-harvest",
+      "url": "https://catalog.data.gov/harvest_record/041f8946-065f-44e7-a852-e9d16c889b01/raw",
+      "kind": "METADATA",
+      "method": "GET",
+      "observedAt": "2026-12-11T08:57:39.590698+00:00",
+      "status": 200,
+      "contentType": "application/json",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 1.7974,
+      "bytes": 3332,
+      "rawHash": "sha256:b5c17208838436c4d49a4169b183dc50fc354e149b70197f27b54d1b64a14cac",
+      "storedHash": "sha256:b5c17208838436c4d49a4169b183dc50fc354e149b70197f27b54d1b64a14cac",
+      "redactedHiddenState": false,
+      "rawFile": "federal-harvest.response"
+    }
+  ],
+  "preHttpStops": [
+    {
+      "url": "https://opendata.dc.gov/datasets/7296e6392349498bb6ba6ba3db836644_18",
+      "outcome": "NOT_RUN_CRAWL_DELAY_EXCEEDS_PACKAGE_TIME_BUDGET",
+      "robotsSequence": 2,
+      "requiredCrawlDelaySeconds": 60,
+      "error": "TIME_BUDGET",
+      "httpRequestEmitted": false
+    }
+  ],
+  "transportDiagnostic": {
+    "sequence": 1,
+    "outerException": "URLError",
+    "underlyingException": "SSLEOFError",
+    "capturedClassifier": "UNCLASSIFIED_TRANSPORT_ERROR",
+    "derivedSafeCause": "TLS_EOF_FROM_SSL_SSLEOFERROR_TYPE",
+    "httpStatus": null,
+    "notPolicyDenial": true,
+    "originStopped": true,
+    "sameOriginRetries": 0
+  },
+  "officialCatalogMetadata": {
+    "@type": "dcat:Dataset",
+    "title": "Building Permits in 2026",
+    "identifier": "https://www.arcgis.com/home/item.html?id=7296e6392349498bb6ba6ba3db836644&sublayer=18",
+    "landingPage": "https://opendata.dc.gov/datasets/7296e6392349498bb6ba6ba3db836644_18",
+    "license": "https://creativecommons.org/licenses/by/4.0",
+    "issued": "2025-12-29T14:14:32.000Z",
+    "modified": "2026-12-08T10:35:21.000Z",
+    "accessLevel": "public",
+    "publisher": {
+      "name": "Department of Buildings"
+    },
+    "distribution": [
+      {
+        "title": "ArcGIS GeoService",
+        "format": "ArcGIS GeoServices REST API",
+        "accessURL": "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/FeatureServer/18",
+        "mediaType": "application/json"
+      },
+      {
+        "title": "CSV",
+        "format": "CSV",
+        "accessURL": "https://opendata.dc.gov/api/download/v1/items/7296e6392349498bb6ba6ba3db836644/csv?layers=18",
+        "mediaType": "text/csv"
+      },
+      {
+        "title": "File Geodatabase",
+        "format": "ZIP",
+        "accessURL": "https://opendata.dc.gov/api/download/v1/items/7296e6392349498bb6ba6ba3db836644/filegdb?layers=18",
+        "mediaType": "application/zip"
+      },
+      {
+        "title": "GeoJSON",
+        "format": "GeoJSON",
+        "accessURL": "https://opendata.dc.gov/api/download/v1/items/7296e6392349498bb6ba6ba3db836644/geojson?layers=18",
+        "mediaType": "application/vnd.geo+json"
+      },
+      {
+        "title": "KML",
+        "format": "KML",
+        "accessURL": "https://opendata.dc.gov/api/download/v1/items/7296e6392349498bb6ba6ba3db836644/kml?layers=18",
+        "mediaType": "application/vnd.google-earth.kml+xml"
+      },
+      {
+        "title": "Shapefile",
+        "format": "ZIP",
+        "accessURL": "https://opendata.dc.gov/api/download/v1/items/7296e6392349498bb6ba6ba3db836644/shapefile?layers=18",
+        "mediaType": "application/zip"
+      },
+      {
+        "title": "ArcGIS Hub Dataset",
+        "format": "Web Page",
+        "accessURL": "https://opendata.dc.gov/datasets/7296e6392349498bb6ba6ba3db836644_18",
+        "mediaType": "text/html"
+      }
+    ]
+  },
+  "officialSchema": {
+    "label": "OBSERVED",
+    "method": "OFFICIAL_WEB_DOCUMENT_READ_NOT_NORMAL_RAW_CAPTURE",
+    "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/MapServer/18",
+    "fieldCount": 43,
+    "fields": [
+      "DCRAINTERNALNUMBER",
+      "ISSUE_DATE",
+      "PERMIT_ID",
+      "PERMIT_TYPE_NAME",
+      "PERMIT_SUBTYPE_NAME",
+      "PERMIT_CATEGORY_NAME",
+      "APPLICATION_STATUS_NAME",
+      "FULL_ADDRESS",
+      "DESC_OF_WORK",
+      "SSL",
+      "ZONING",
+      "PERMIT_APPLICANT",
+      "FEE_TYPE",
+      "FEES_PAID",
+      "OWNER_NAME",
+      "CITY",
+      "STATE",
+      "LATITUDE",
+      "LONGITUDE",
+      "XCOORD",
+      "YCOORD",
+      "ZIPCODE",
+      "MARADDRESSREPOSITORYID",
+      "DCSTATADDRESSKEY",
+      "DCSTATLOCATIONKEY",
+      "WARD",
+      "ANC",
+      "SMD",
+      "DISTRICT",
+      "PSA",
+      "NEIGHBORHOODCLUSTER",
+      "HOTSPOT2006NAME",
+      "HOTSPOT2005NAME",
+      "HOTSPOT2004NAME",
+      "BUSINESSIMPROVEMENTDISTRICT",
+      "LASTMODIFIEDDATE",
+      "SHAPE",
+      "GLOBALID",
+      "CREATED_USER",
+      "CREATED_DATE",
+      "LAST_EDITED_USER",
+      "LAST_EDITED_DATE",
+      "OBJECTID"
+    ],
+    "dateFields": [
+      "ISSUE_DATE",
+      "LASTMODIFIEDDATE",
+      "CREATED_DATE",
+      "LAST_EDITED_DATE"
+    ],
+    "applicationDateField": null,
+    "receivedOrFilingDateField": null,
+    "systemDatesRejectedForApplicationFreshness": true,
+    "roleFields": {
+      "PERMIT_APPLICANT": "APPLICANT",
+      "OWNER_NAME": "OWNER"
+    },
+    "descriptionField": "DESC_OF_WORK",
+    "recordIdField": "PERMIT_ID",
+    "addressField": "FULL_ADDRESS",
+    "unitField": null,
+    "dedicatedPhoneFields": [],
+    "dedicatedEmailFields": [],
+    "literalRoleValues": "NOT_RUN",
+    "freeformApplicantPhoneEmailContent": "NOT_RUN",
+    "hasAttachments": false,
+    "supportsPagination": true,
+    "supportsStatistics": true,
+    "maxRecordCount": 2000,
+    "rawSchemaProofReady": false
+  },
+  "readingBoundary": {
+    "records": "NOT_RUN",
+    "currentApplicationDateSemantics": "NOT_AVAILABLE_IN_OBSERVED_FULL_SCHEMA",
+    "recordFreshness": "NOT_RUN_METADATA_MODIFIED_IS_NOT_APPLICATION_DATE",
+    "storefrontScope": "NOT_RUN",
+    "originalRoles": "NOT_RUN",
+    "originalContactValues": "NOT_RUN",
+    "originalDetails": "NOT_RUN",
+    "externalAttachments": "NOT_RUN",
+    "sameSiteUnitSignMatch": "NOT_CHECKED",
+    "externalSupplementation": "NOT_RUN",
+    "whatsapp": "NOT_RUN",
+    "linkedin": "NOT_RUN"
+  },
+  "recordCount": null,
+  "recentApplicationCount": null,
+  "storefrontCandidateCount": null,
+  "originalContactCount": null,
+  "budget": {
+    "maxOrdinaryHttp": 12,
+    "ordinaryHttpUsed": 5,
+    "maxHttpAndMandatoryDelaySeconds": 60,
+    "measuredHttpSeconds": 13.2781,
+    "mandatoryDelayActuallyWaitedSeconds": 20,
+    "measuredHttpAndMandatoryDelaySeconds": 33.2781,
+    "maxWebSearchQueries": 4,
+    "webSearchQueriesUsed": 4,
+    "webSearchCalls": 2,
+    "webDocumentOpens": 2
+  },
+  "effects": {
+    "cloudWrites": 0,
+    "dbWrites": 0,
+    "authWrites": 0,
+    "gitWrites": 0,
+    "uiWrites": 0,
+    "sharedProgramEdits": 0,
+    "sourcesActivated": 0,
+    "contactsPublished": 0,
+    "outreach": 0,
+    "paidCalls": 0
+  },
+  "primaryProofReady": false,
+  "newEarlyApplicationPathAccepted": false,
+  "readyForLeadPublication": false,
+  "verification": {
+    "outcome": "PASS",
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/dc-fixed-source-20261211.verify.py",
+    "exitCode": 0,
+    "checks": [
+      "Exact saved DC state/route identity",
+      "Five requests and stopped maps2 origin",
+      "Four persisted response hashes and0700/0600 modes",
+      "Raw/redacted catalog distinction and hidden-state removal",
+      "Hub60-second delay prevented request; federal10-second delays honored",
+      "Public harvest publisher/item/layer/license and metadata hash",
+      "Web-only43-field schema rejects issue/system application freshness",
+      "Inactive source proposal, null counts and zero side effects",
+      "JSON/AST/whitespace/public-email-pattern checks"
+    ]
+  }
+}

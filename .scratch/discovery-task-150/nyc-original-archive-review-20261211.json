@@ -1,0 +1,123 @@
+{
+  "evidenceLabel": "OBSERVED / independent read-only code, private original-byte replay, synthetic SQL contracts; no cloud execution",
+  "reviewedAt": "2026-12-11T08:59:52.982Z",
+  "verdict": "NO_P0_OR_P1_IN_PINNED_FINAL_SCOPE",
+  "reviewedScope": [
+    "scripts/contacts/primary_archive_sql.py",
+    "scripts/contacts/test_primary_archive_sql.py",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.py"
+  ],
+  "finalHashesConfirmedWithImplementer": true,
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/primary_archive_sql.py",
+      "sha256": "sha256:ebc0ef65938155afb792a014c28e5344aa4a3db5ed4adde41e56e85c6c8fcfa6"
+    },
+    {
+      "path": "scripts/contacts/test_primary_archive_sql.py",
+      "sha256": "sha256:b88329ea1b46627a6ad5633a944adeb8111dafc527c33a278636ae4d36c4635a"
+    },
+    {
+      "path": ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.py",
+      "sha256": "sha256:0676cc505f1c1d584ceee1c2a87b8eca8572f1a1f4d1428621a8461fb9e643f4"
+    }
+  ],
+  "finalSql": {
+    "path": "private/discovery-contact-review-20261205/nyc-original-name-backfill-20261211/lead8.sourcev3.v4.review.private.sql",
+    "sha256": "sha256:a15ed6292a7f67c34f77f5bd88e582c23470fcbee2a7f8afdfd2081d8f6f4451",
+    "bytes": 41608,
+    "reRenderedByteIdentical": true
+  },
+  "supersededSql": "Earlier unrevisioned and .v2 SQL were explicitly excluded; final verdict binds .v4 only",
+  "inputEvidencePaths": [
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.preflight.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.discovery-contract.json",
+    "docs/technical/discovery-source-contact-archive.md"
+  ],
+  "parallelOwnership": {
+    "implementer": "Renderer/test/replay preparation only",
+    "reviewer": "Read-only review plus two new review evidence files only",
+    "root": "Fresh production preflight, scoped DB execution and readback"
+  },
+  "findings": [],
+  "remainingP0": 0,
+  "remainingP1": 0,
+  "observed": [
+    "Original HTTP200 bytes hash is pinned and replayed against exact NYC array row index and unique job_filing_number",
+    "Lead8/9 bind to original parent48/49 and capturedSource308/v2; address/unit hashes equal safe preflight",
+    "Original literal role fields replay to two plus three subjects without emitting values",
+    "No phone/email tuples, no confidence calculation, no reachability or buyer authority upgrade",
+    "DETAIL/CONTACTS/ATTACHMENTS remain NOT_RUN; new lead39/40 are not relabeled as inspected",
+    "Final current source331/v3 appends one immutable v4 and carries exact DISCOVER route1 plus fieldMappings6 from root DB export",
+    "Final SQL compares source copy contract before copy and destination after copy; replay/reuse also compare",
+    "Second-lead synthetic v4 REUSE renders no source catalog insertion",
+    "Source/record/contact_searches have no FOR SHARE/FOR UPDATE; existing source SELECT and route/mapping INSERT privileges are sufficient; lead FOR SHARE uses table with existing UPDATE grant"
+  ],
+  "inferred": [
+    "Serializable/advisory-lock, source hash/metadata checks, exact original/lead guards and receipt fingerprints cause drift or replay mismatch to abort rather than rewrite immutable observations",
+    "Name-only tuple[] makes generic candidate/evidence/proof-function loops execute zero iterations; no candidate or confidence SQL mutation occurs for this exact bound command"
+  ],
+  "limitations": [
+    "No cloud or service_role SQL behavior was executed by reviewer; root must use fresh preflight and verify committed records/routes/mappings/receipts",
+    "Only lead8 final append SQL exists and is byte-pinned here; second-lead actual current-v4 SQL requires a new fresh DB preflight and separate root review",
+    "Role-field count5 is not distinct people, valid contacts or buyers",
+    "No Auth, tenant, outreach, source activation, migration or checkpoint write is authorized by this review",
+    "Source latest-version append changes future scanner scope by existing versioned-source contract; old captured version remains308/v2"
+  ],
+  "checks": [
+    {
+      "name": "final-primary-archive-contracts",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_primary_archive_sql.py -v",
+      "chunk_id": "ad07f4",
+      "wall_time_seconds": 0.009921042,
+      "exit_code": 0,
+      "original_token_count": 1159,
+      "output": "test_exact_contact_route_is_bounded_and_previous_upgrade_facts_are_archived (test_primary_archive_sql.PrimaryArchiveSQLTest.test_exact_contact_route_is_bounded_and_previous_upgrade_facts_are_archived) ... ok\ntest_generated_sql_guards_drift_cas_receipt_and_postconditions (test_primary_archive_sql.PrimaryArchiveSQLTest.test_generated_sql_guards_drift_cas_receipt_and_postconditions) ... ok\ntest_name_only_original_subjects_are_archived_without_inventing_channel_candidates (test_primary_archive_sql.PrimaryArchiveSQLTest.test_name_only_original_subjects_are_archived_without_inventing_channel_candidates) ... ok\ntest_nyc_exact_unit_binding_and_reviewed_version_reuse_do_not_rewrite_source (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_exact_unit_binding_and_reviewed_version_reuse_do_not_rewrite_source) ... ok\ntest_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings) ... ok\ntest_nyc_original_json_roles_are_byte_bound_archival_subjects_with_preserved_capture_version (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_original_json_roles_are_byte_bound_archival_subjects_with_preserved_capture_version) ... ok\ntest_nyc_refuses_changed_literal_roles_names_selectors_or_invented_contact (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_refuses_changed_literal_roles_names_selectors_or_invented_contact) ... ok\ntest_nyc_refuses_other_datasets_non_public_source_and_unreviewed_recipe_mapping (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_refuses_other_datasets_non_public_source_and_unreviewed_recipe_mapping) ... ok\ntest_nyc_rejects_ambiguous_duplicate_ids_invalid_envelope_and_unread_original (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_rejects_ambiguous_duplicate_ids_invalid_envelope_and_unread_original) ... ok\ntest_nyc_requires_exact_row_identifier_site_unit_and_unread_surface_proof (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_requires_exact_row_identifier_site_unit_and_unread_surface_proof) ... ok\ntest_original_contact_fields_cannot_be_silently_dropped_from_archive_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_original_contact_fields_cannot_be_silently_dropped_from_archive_commands) ... ok\ntest_real_missing_robots_file_is_preserved_as_404_and_does_not_become_a_fake_200 (test_primary_archive_sql.PrimaryArchiveSQLTest.test_real_missing_robots_file_is_preserved_as_404_and_does_not_become_a_fake_200) ... ok\ntest_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) ... ok\ntest_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) ... ok\ntest_rejects_duplicate_subject_channels_and_denied_original_robots (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_duplicate_subject_channels_and_denied_original_robots) ... ok\ntest_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) ... ok\ntest_renders_deterministically_without_mutating_reviewed_input (test_primary_archive_sql.PrimaryArchiveSQLTest.test_renders_deterministically_without_mutating_reviewed_input) ... ok\ntest_requires_exact_permission_records_and_current_source_fingerprint (test_primary_archive_sql.PrimaryArchiveSQLTest.test_requires_exact_permission_records_and_current_source_fingerprint) ... ok\ntest_reuses_a_reviewed_source_without_rendering_source_insert (test_primary_archive_sql.PrimaryArchiveSQLTest.test_reuses_a_reviewed_source_without_rendering_source_insert) ... ok\ntest_service_role_never_row_locks_immutable_source_record_or_receipt_tables (test_primary_archive_sql.PrimaryArchiveSQLTest.test_service_role_never_row_locks_immutable_source_record_or_receipt_tables) ... ok\ntest_sql_literal_cannot_close_the_dollar_block (test_primary_archive_sql.PrimaryArchiveSQLTest.test_sql_literal_cannot_close_the_dollar_block) ... ok\ntest_supports_only_an_exact_explicit_original_role_mapping (test_primary_archive_sql.PrimaryArchiveSQLTest.test_supports_only_an_exact_explicit_original_role_mapping) ... ok\ntest_upgrade_requires_exact_old_tuple_suppression_and_confidence (test_primary_archive_sql.PrimaryArchiveSQLTest.test_upgrade_requires_exact_old_tuple_suppression_and_confidence) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 0.012s\n\nOK\n"
+    },
+    {
+      "name": "row-dispatch",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_primary_row_dispatch.py -v",
+      "chunk_id": "860afe",
+      "wall_time_seconds": 0.30786875,
+      "exit_code": 0,
+      "original_token_count": 750,
+      "output": "test_address_and_unit_must_match_explicit_recipe_fields_not_description_text (test_primary_row_dispatch.PrimaryRowDispatchTest.test_address_and_unit_must_match_explicit_recipe_fields_not_description_text) ... ok\ntest_all_existing_adapter_kinds_select_actual_fixed_fields_and_never_description_contacts (test_primary_row_dispatch.PrimaryRowDispatchTest.test_all_existing_adapter_kinds_select_actual_fixed_fields_and_never_description_contacts) ... ok\ntest_arcgis_error_or_wrong_envelope_cannot_become_original_evidence (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence) ... ok\ntest_arcgis_original_poc_binds_exact_feature_and_keeps_unknown_authority (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_original_poc_binds_exact_feature_and_keeps_unknown_authority) ... ok\ntest_arcgis_row_cannot_be_replaced_by_same_id_different_fields (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_row_cannot_be_replaced_by_same_id_different_fields) ... ok\ntest_cross_source_key_id_version_and_wrong_id_field_cannot_bind_a_primary (test_primary_row_dispatch.PrimaryRowDispatchTest.test_cross_source_key_id_version_and_wrong_id_field_cannot_bind_a_primary) ... ok\ntest_historical_arcgis_without_observed_status_and_current_paused_source_are_not_publishable (test_primary_row_dispatch.PrimaryRowDispatchTest.test_historical_arcgis_without_observed_status_and_current_paused_source_are_not_publishable) ... ok\ntest_invalid_time_body_status_or_endpoint_provenance_is_not_accepted (test_primary_row_dispatch.PrimaryRowDispatchTest.test_invalid_time_body_status_or_endpoint_provenance_is_not_accepted) ... ok\ntest_known_recipe_preserves_name_only_roles_with_complete_record_provenance (test_primary_row_dispatch.PrimaryRowDispatchTest.test_known_recipe_preserves_name_only_roles_with_complete_record_provenance) ... ok\ntest_only_feed_review_and_all_actual_surfaces_complete_can_enable_missing_field_work (test_primary_row_dispatch.PrimaryRowDispatchTest.test_only_feed_review_and_all_actual_surfaces_complete_can_enable_missing_field_work) ... ok\ntest_recipe_without_unit_mapping_cannot_confirm_a_unit_binding (test_primary_row_dispatch.PrimaryRowDispatchTest.test_recipe_without_unit_mapping_cannot_confirm_a_unit_binding) ... ok\ntest_source_permission_or_lifecycle_blocks_extraction_without_zero_contact_claim (test_primary_row_dispatch.PrimaryRowDispatchTest.test_source_permission_or_lifecycle_blocks_extraction_without_zero_contact_claim) ... ok\ntest_supplied_row_must_equal_exact_index_inside_real_hashed_json (test_primary_row_dispatch.PrimaryRowDispatchTest.test_supplied_row_must_equal_exact_index_inside_real_hashed_json) ... ok\ntest_unknown_kind_and_missing_recipe_are_explicitly_not_configured (test_primary_row_dispatch.PrimaryRowDispatchTest.test_unknown_kind_and_missing_recipe_are_explicitly_not_configured) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.020s\n\nOK\n"
+    },
+    {
+      "name": "fixed-source-fields",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_primary_source_rows.py -v",
+      "chunk_id": "aa6cc1",
+      "wall_time_seconds": 0.09652825,
+      "exit_code": 0,
+      "original_token_count": 532,
+      "output": "test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction (test_primary_source_rows.StructuredPrimarySourceContract.test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction) ... ok\ntest_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) ... ok\ntest_chicago_missing_type_does_not_borrow_adjacent_slot_role (test_primary_source_rows.StructuredPrimarySourceContract.test_chicago_missing_type_does_not_borrow_adjacent_slot_role) ... ok\ntest_chicago_pairs_same_index_role_and_name_through_slot_15 (test_primary_source_rows.StructuredPrimarySourceContract.test_chicago_pairs_same_index_role_and_name_through_slot_15) ... ok\ntest_exact_original_name_spelling_and_role_are_preserved_without_recency_filter (test_primary_source_rows.StructuredPrimarySourceContract.test_exact_original_name_spelling_and_role_are_preserved_without_recency_filter) ... ok\ntest_generic_footer_help_and_source_header_data_are_not_original_contacts (test_primary_source_rows.StructuredPrimarySourceContract.test_generic_footer_help_and_source_header_data_are_not_original_contacts) ... ok\ntest_la_business_unit_is_not_a_contact_or_business_name (test_primary_source_rows.StructuredPrimarySourceContract.test_la_business_unit_is_not_a_contact_or_business_name) ... ok\ntest_nyc_combines_only_original_name_parts_and_keeps_three_distinct_roles (test_primary_source_rows.StructuredPrimarySourceContract.test_nyc_combines_only_original_name_parts_and_keeps_three_distinct_roles) ... ok\ntest_nyc_org_only_owner_is_retained_without_inventing_a_person (test_primary_source_rows.StructuredPrimarySourceContract.test_nyc_org_only_owner_is_retained_without_inventing_a_person) ... ok\ntest_seattle_contractor_company_is_business_only_without_person_or_phone_guess (test_primary_source_rows.StructuredPrimarySourceContract.test_seattle_contractor_company_is_business_only_without_person_or_phone_guess) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "name": "final-private-input-sql-and-reuse-replay",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 - <<'PY'\nfrom pathlib import Path\nfrom hashlib import sha256\nimport importlib.util,json,re,sys\nsys.path.insert(0,'scripts/contacts')\nfrom primary_archive_sql import render_primary_archive_sql\nroot=Path('private/discovery-contact-review-20261205/nyc-original-name-backfill-20261211')\npaths={'scripts/contacts/primary_archive_sql.py':'ebc0ef65938155afb792a014c28e5344aa4a3db5ed4adde41e56e85c6c8fcfa6','scripts/contacts/test_primary_archive_sql.py':'b88329ea1b46627a6ad5633a944adeb8111dafc527c33a278636ae4d36c4635a','.scratch/discovery-task-150/nyc-original-name-backfill-20261211.py':'0676cc505f1c1d584ceee1c2a87b8eca8572f1a1f4d1428621a8461fb9e643f4'}\nfor path,expected in paths.items():assert sha256(Path(path).read_bytes()).hexdigest()==expected,'FINAL_SOURCE_HASH_DRIFT'\nsql_path=root/'lead8.sourcev3.v4.review.private.sql';input_path=root/'lead8.sourcev3.v4.reviewed-input.private.json'\nsql_bytes=sql_path.read_bytes();sql=sql_bytes.decode();manifest=json.loads(input_path.read_bytes())\nassert sha256(sql_bytes).hexdigest()=='a15ed6292a7f67c34f77f5bd88e582c23470fcbee2a7f8afdfd2081d8f6f4451','FINAL_SQL_HASH_DRIFT'\nassert render_primary_archive_sql(manifest).encode()==sql_bytes,'FINAL_SQL_RENDER_DRIFT'\ncontract=json.loads(Path('.scratch/discovery-task-150/nyc-original-name-backfill-20261211.discovery-contract.json').read_bytes())['rows'][0]['scope']\nassert manifest['discoveryCopy']=={'regionId':65,'routes':contract['routes'],'fieldMappings':contract['fieldMappings']},'COPY_CONTRACT_MISMATCH'\nassert len(contract['routes'])==1 and len(contract['fieldMappings'])==6\nassert all(contract[k] is True for k in ('serviceMappingInsert','serviceRouteInsert','serviceSourceSelect'))\nassert contract['serviceSourceUpdate'] is False\nfor table in ('source_catalog','records','contact_searches'):\n    assert not re.search(r'from private\\.discovery_'+table+r'\\b[^;]*\\bfor\\s+(share|update)\\b',sql,re.I),'IMMUTABLE_ROW_LOCK'\nassert 'perform 1 from private.discovery_leads' in sql and 'for share' in sql\nscript=Path('.scratch/discovery-task-150/nyc-original-name-backfill-20261211.py')\nspec=importlib.util.spec_from_file_location('review_nyc_final_inputs',script);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\nitems=module.inputs(manifest['discoveryCopy']);assert items[0]==manifest,'ROOT_INPUT_REPLAY_MISMATCH'\nassert [x['lead']['id'] for x in items]==[8,9]\ncounts=[]\nfor item in items:\n    record=next(x for x in item['records'] if x['kind']=='ORIGINAL')\n    assert item['tuples']==[] and record['capturedSource']=={'id':308,'version':2}\n    assert not any(s.get('phone') or s.get('email') for s in record['subjects'])\n    counts.append(len(record['subjects']))\nassert counts==[2,3]\nsecond=items[1];second['sourceMode']='REUSE_CURRENT_VERSION';second['source'].update(id=9999,version=4,configurationHash='sha256:'+'0'*64)\nreuse=render_primary_archive_sql(second)\nassert 'insert into private.discovery_source_catalog' not in reuse\nassert 'PRIMARY_REUSE_RECIPE_DRIFT' in reuse and 'PRIMARY_DISCOVERY_COPY_DRIFT' in reuse\nassert second['tuples']==[]\nprint(json.dumps({'finalHashesMatch':True,'sqlBytes':len(sql_bytes),'exactSavedSqlReplay':True,'currentSourceId':331,'currentSourceVersion':3,'destinationVersion':4,'copiedDiscoverRoutes':1,'copiedFieldMappings':6,'contactRouteRegion':manifest['route']['purpose']+':65','contactRoutePriority':manifest['route']['priority'],'leadIds':[8,9],'parentIds':[48,49],'capturedSource':{'id':308,'version':2},'subjectsPerLead':counts,'phoneTuples':0,'emailTuples':0,'secondLeadSyntheticReuseHasNoSourceInsert':True,'serviceSourceUpdateRequired':False,'privateValuesEmitted':False,'networkRequests':0,'cloudWrites':0},indent=2))\nPY",
+      "chunk_id": "64dbe2",
+      "wall_time_seconds": 0.00001325,
+      "exit_code": 0,
+      "original_token_count": 168,
+      "output": "{\n  \"finalHashesMatch\": true,\n  \"sqlBytes\": 41608,\n  \"exactSavedSqlReplay\": true,\n  \"currentSourceId\": 331,\n  \"currentSourceVersion\": 3,\n  \"destinationVersion\": 4,\n  \"copiedDiscoverRoutes\": 1,\n  \"copiedFieldMappings\": 6,\n  \"contactRouteRegion\": \"CONTACT:65\",\n  \"contactRoutePriority\": 10,\n  \"leadIds\": [\n    8,\n    9\n  ],\n  \"parentIds\": [\n    48,\n    49\n  ],\n  \"capturedSource\": {\n    \"id\": 308,\n    \"version\": 2\n  },\n  \"subjectsPerLead\": [\n    2,\n    3\n  ],\n  \"phoneTuples\": 0,\n  \"emailTuples\": 0,\n  \"secondLeadSyntheticReuseHasNoSourceInsert\": true,\n  \"serviceSourceUpdateRequired\": false,\n  \"privateValuesEmitted\": false,\n  \"networkRequests\": 0,\n  \"cloudWrites\": 0\n}\n"
+    },
+    {
+      "name": "full-contacts",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+      "initialOutput": "....................................................................................................................................................................................................................................................................................................................................................................................................................",
+      "chunk_id": "cd0f5e",
+      "wall_time_seconds": 0.000023208,
+      "exit_code": 0,
+      "original_token_count": 39,
+      "output": "......................................................\n----------------------------------------------------------------------\nRan 458 tests in 1.664s\n\nOK\n"
+    }
+  ],
+  "privateValuesEmitted": false,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "sharedCodeWrites": 0,
+  "checkpointsAdvanced": 0,
+  "archiveCommitted": false,
+  "sourcesActivated": 0
+}

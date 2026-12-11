@@ -1,0 +1,37 @@
+{
+  "evidenceLabel": "OBSERVED / actual database v4 readback and existing runtime planner",
+  "sourceId": 345,
+  "sourceVersion": 4,
+  "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+  "regionId": 65,
+  "discoverRoutesExactCopy": true,
+  "fieldMappingsExactCopy": true,
+  "discoverRouteCount": 1,
+  "fieldMappingCount": 6,
+  "dateField": "filing_date",
+  "primaryKind": "NYC_DOB_NOW",
+  "autoRefresh": false,
+  "readMode": "REVIEW",
+  "plannerResult": {
+    "regionCount": 1,
+    "readyTargets": 1,
+    "allRegionsRunnable": true,
+    "mode": "REVIEW",
+    "regions": [
+      {
+        "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+            "sourceVersion": 4,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      }
+    ]
+  },
+  "networkRequests": 0,
+  "allRegionsCompleted": false
+}
