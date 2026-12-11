@@ -182,6 +182,7 @@ export async function POST(request: NextRequest) {
                 action.subscription.providerSubscriptionId,
               provider_customer_id: action.subscription.providerCustomerId,
               price_id: action.priceId,
+              plan_key: action.planKey,
               status: action.subscription.status,
               current_period_end: mergeCurrentPeriodEnd(
                 action.subscription.currentPeriodEnd,
@@ -207,6 +208,7 @@ export async function POST(request: NextRequest) {
             provider_subscription_id: action.providerSubscriptionId,
             provider_customer_id: action.providerCustomerId,
             price_id: action.priceId,
+            plan_key: action.planKey,
             status: action.status,
             current_period_end: action.currentPeriodEnd,
             provider_event_id: action.providerEventId,

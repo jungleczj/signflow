@@ -66,6 +66,8 @@ export type ProjectionAction =
       providerSubscriptionId: string;
       providerCustomerId: string;
       priceId: string;
+      /** Server-owned plan key, mirrored onto the subscription row. */
+      planKey: string;
       status: string;
       currentPeriodEnd: string | null;
       providerEventId: string;
@@ -259,6 +261,7 @@ export function decideProjection(
         providerSubscriptionId,
         providerCustomerId,
         priceId: intent.priceId,
+        planKey: intent.planKey,
         status: event.data.status ?? "UNKNOWN",
         currentPeriodEnd: event.data.currentPeriodEnd ?? null,
         providerEventId: event.eventId,

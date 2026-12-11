@@ -59,6 +59,7 @@ describe("decideProjection", () => {
     if (action.kind !== "COMPLETE_TRANSACTION") return;
     expect(action.organizationId).toBe("24");
     expect(action.providerTransactionId).toBe("txn_1");
+    expect(action.planKey).toBe("starter");
     expect(action.quotaByMetric).toEqual(PLAN_QUOTAS.starter);
     expect(action.subscription).toBeNull();
   });
@@ -242,6 +243,7 @@ describe("decideProjection", () => {
     const action = await decideProjection(e, deps());
     expect(action).toMatchObject({
       kind: "SYNC_SUBSCRIPTION",
+      planKey: "starter",
       managementUrls: urls,
     });
   });
