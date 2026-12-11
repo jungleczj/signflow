@@ -22,12 +22,20 @@ function httpsLink(value: unknown): string | null {
     : null;
 }
 
+/** Sandbox-only, token-free cancel link derived from the subscription id. */
+function derivedCancelLink(subscriptionId: string): string | null {
+  return /^sub_[a-z\d]{26}$/.test(subscriptionId)
+    ? `https://sandbox-buyer-portal.paddle.com/subscriptions/${subscriptionId}/cancel`
+    : null;
+}
+
 export type PortalSessionDeps = Readonly<{
   currentOrgId: () => Promise<number | null>;
-  /** Stored management_urls for the caller's active subscription, if any. */
-  findManagementUrls: (
-    organizationId: number,
-  ) => Promise<Readonly<Record<string, unknown>> | null>;
+  /** The caller's active subscription: id plus any stored management_urls. */
+  findSubscription: (organizationId: number) => Promise<{
+    subscriptionId: string;
+    managementUrls: Readonly<Record<string, unknown>> | null;
+  } | null>;
 }>;
 
 export async function handlePortalSession(
@@ -37,8 +45,17 @@ export async function handlePortalSession(
   if (organizationId === null)
     return json({ code: "NO_ACTIVE_WORKSPACE" }, 403);
 
-  const urls = await deps.findManagementUrls(organizationId);
-  const cancel = httpsLink(urls?.cancel);
+  const subscription = await deps.findSubscription(organizationId);
+  if (!subscription)
+    return json({ code: "NO_ACTIVE_SUBSCRIPTION" }, 404);
+
+  const urls = subscription.managementUrls;
+  const storedCancel = httpsLink(urls?.cancel);
+  // Prefer the link Paddle returned verbatim; fall back to the deterministic
+  // sandbox buyer-portal URL, which redirects to the customer portal. This
+  // keeps legacy subscriptions (no stored URLs) cancellable without an API key.
+  const cancel =
+    storedCancel ?? derivedCancelLink(subscription.subscriptionId);
   if (!cancel)
     return json({ code: "CANCEL_LINK_UNAVAILABLE" }, 404);
 

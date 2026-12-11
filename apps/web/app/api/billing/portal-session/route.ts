@@ -35,12 +35,12 @@ function productionDeps(): PortalSessionDeps {
 
   return {
     currentOrgId,
-    async findManagementUrls(organizationId) {
-      // Only the caller's active subscription; latest event wins. The cancel
+    async findSubscription(organizationId) {
+      // Only the caller's active subscription; latest event wins. The stored
       // link was captured by the verified webhook, never from client input.
       const { data, error } = await admin
         .from("paddle_subscriptions")
-        .select("status, management_urls")
+        .select("status, management_urls, provider_subscription_id")
         .eq("environment", PADDLE_ENVIRONMENT)
         .eq("organization_id", organizationId)
         .order("provider_event_id", { ascending: false });
@@ -50,9 +50,13 @@ function productionDeps(): PortalSessionDeps {
       );
       if (!latest) return null;
       const urls = latest.management_urls;
-      return urls && typeof urls === "object"
-        ? (urls as Record<string, unknown>)
-        : null;
+      return {
+        subscriptionId: String(latest.provider_subscription_id ?? ""),
+        managementUrls:
+          urls && typeof urls === "object"
+            ? (urls as Record<string, unknown>)
+            : null,
+      };
     },
   };
 }
