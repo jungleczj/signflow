@@ -34,3 +34,24 @@ describe("landing checkout script", () => {
     expect(script).toContain("withRefreshMarker(readSafeReturn() || \"/opportunities\")");
   });
 });
+
+describe("SignFlow favicon", () => {
+  it("ships an ICO file at the site root", async () => {
+    const ico = await readFile(new URL("../public/favicon.ico", import.meta.url));
+    expect(ico.byteLength).toBeGreaterThan(0);
+    expect(Array.from(ico.subarray(0, 4))).toEqual([0, 0, 1, 0]);
+  });
+
+  it("links the favicon from the landing page head", async () => {
+    const html = await readFile(
+      new URL("../public/landing/index.html", import.meta.url),
+      "utf8",
+    );
+    expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
+  });
+
+  it("links the favicon from the app layout head", async () => {
+    const source = await readFile(new URL("./layout.tsx", import.meta.url), "utf8");
+    expect(source).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
+  });
+});
