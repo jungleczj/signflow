@@ -30,8 +30,23 @@ def dispatch_primary_row(source,record,row,*,binding):
     config=source.get('configuration',{});recipe=config.get('primaryContactRecipe') if isinstance(config,dict) else None
     if not isinstance(recipe,dict) or recipe.get('kind') not in ADAPTERS:return base
     key,idfield=ADAPTERS[recipe['kind']]
+    receipt=record.get('captureReceipt')
+    transient=('id' in record and record['id'] is None
+        and type(record.get('parentRecordId')) is int and record['parentRecordId']>0
+        and type(binding.get('parentRecordId')) is int
+        and record['parentRecordId']==binding.get('parentRecordId')
+        and isinstance(receipt,dict)
+        and set(receipt)=={'captureCommitted','rawHash','rawFile','metadataFile'}
+        and receipt.get('captureCommitted') is True
+        and isinstance(record.get('rawHash'),str) and receipt.get('rawHash')==record['rawHash']
+        and receipt.get('rawFile')==record['rawHash'][7:]+'.response'
+        and isinstance(receipt.get('metadataFile'),str)
+        and re.fullmatch(r'capture-[1-9][0-9]*\.json',receipt['metadataFile']) is not None)
+    archived=(type(record.get('id')) is int and record['id']>0
+        and 'captureReceipt' not in record and 'parentRecordId' not in record)
     if (source.get('key')!=key or any(type(v) is not int or v<1 for v in
-            (source.get('id'),source.get('version'),record.get('id'),binding.get('leadId')))
+            (source.get('id'),source.get('version'),binding.get('leadId')))
+            or not (transient or archived)
             or record.get('sourceKey')!=key or record.get('sourceId')!=source['id']
             or type(record.get('sourceId')) is not int or type(record.get('sourceVersion')) is not int
             or record['sourceVersion']!=source['version']):raise ValueError('PRIMARY_ROW_SOURCE_BINDING_MISMATCH')
@@ -60,10 +75,20 @@ def dispatch_primary_row(source,record,row,*,binding):
                 for p in (endpoint,url,permission)) or (url.netloc,url.path)!=(endpoint.netloc,endpoint.path)):raise ValueError()
     except (KeyError,AttributeError,TypeError,ValueError):raise ValueError('PRIMARY_ROW_PROVENANCE_INVALID') from None
     fields=recipe.get('addressFields')
+    site_addresses=set()
+    if (isinstance(fields,list) and fields and
+            all(isinstance(field,str) and isinstance(row.get(field),str) for field in fields)):
+        street=' '.join(row[field] for field in fields)
+        site_addresses.add(normalize(street))
+        # New NYC archive entries use the published street + borough. Legacy
+        # entries store only the street. Both require exact original components.
+        if key==NYC and fields==['house_no','street_name'] and row.get('borough') in (
+                'Manhattan','Bronx','Brooklyn','Queens','Staten Island'):
+            site_addresses.add(normalize(street+', '+row['borough']))
     if (not isinstance(fields,list) or not 1<=len(fields)<=8 or any(not isinstance(f,str)
             or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,100}',f) or not isinstance(row.get(f),str) for f in fields)
             or not isinstance(binding.get('address'),str) or not normalize(binding['address'])
-            or normalize(' '.join(row[f] for f in fields))!=normalize(binding['address'])):
+            or normalize(binding['address']) not in site_addresses):
         raise ValueError('PRIMARY_ROW_ADDRESS_BINDING_MISMATCH')
     if binding.get('unit') is not None:
         field=recipe.get('unitField')
@@ -89,6 +114,8 @@ def dispatch_primary_row(source,record,row,*,binding):
         'sourceRecordId':identity,'url':record['url'],'observedAt':record['observedAt'],'rawHash':record['rawHash'],
         'rowSelector':('$.features['+str(index)+'].attributes' if recipe['kind']=='NASHVILLE_APPLICATION' else '$['+str(index)+']'),
         'permissionStatus':source['permission'],'permissionUrl':source['permissionUrl']}
+    if transient:
+        provenance.update(parentRecordId=record['parentRecordId'],captureReceipt=dict(receipt))
     return {**base,'outcome':'EXTRACTED','pendingSurfaces':pending,'surfaces':surfaces,
         'missingFields':missing,'needsExternalLookup':bool(missing),'primaryExtraction':{**parsed,'contacts':contacts,
             'leadId':binding['leadId'],'applicationRecordId':identity,'provenance':provenance,

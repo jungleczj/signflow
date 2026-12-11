@@ -1,0 +1,21 @@
+usage: structured_primary_archive.py [-h] --run-manifest RUN_MANIFEST
+                                     --run-result RUN_RESULT
+                                     --capture-directory CAPTURE_DIRECTORY
+                                     --preflight PREFLIGHT
+                                     --permission-records PERMISSION_RECORDS
+                                     --intent-key INTENT_KEY
+                                     --output-directory OUTPUT_DIRECTORY
+
+Turn an exact private NYC original run into the existing reviewed SQL input.
+No connection or SQL execution. The caller supplies fresh metadata-only DB
+preflight and real robots/policy captures; final source/lead CAS stays in SQL.
+
+options:
+  -h, --help            show this help message and exit
+  --run-manifest RUN_MANIFEST
+  --run-result RUN_RESULT
+  --capture-directory CAPTURE_DIRECTORY
+  --preflight PREFLIGHT
+  --permission-records PERMISSION_RECORDS
+  --intent-key INTENT_KEY
+  --output-directory OUTPUT_DIRECTORY

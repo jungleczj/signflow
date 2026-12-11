@@ -1,0 +1,502 @@
+{
+  "label": "OBSERVED",
+  "objective": "Current original city application date + storefront rows/contacts, not issued-only catalog",
+  "observedAt": "2026-12-11T09:18:04.292876+00:00",
+  "registryPath": ".scratch/discovery-task-150/source-config-after-nyc-v4-20261211.json",
+  "registryFileHash": "sha256:07db0299edecb74fe45e63e3ede7d6316e24c83a76c60e60c338c34ffe96d286",
+  "registeredRegions": [
+    {
+      "id": 73,
+      "key": "US:OK:CITY:OKLAHOMA_CITY",
+      "sourceId": 81,
+      "sourceVersion": 1
+    },
+    {
+      "id": 89,
+      "key": "US:UT:CITY:SALT_LAKE_CITY",
+      "sourceId": 321,
+      "sourceVersion": 2
+    }
+  ],
+  "selection": {
+    "raleigh": "REJECTED_PRIOR_ROBOTS403_ON_ACTUAL_SERVICES_ARCGIS_ORIGIN; no retry or alternative dataset host",
+    "boston": "REJECTED_PRIOR403",
+    "denver": "REJECTED_PRIOR_SERVICES1_ROBOTS403",
+    "portland": "REPEATED_TRANSPORT_FAILURE_AVOIDED",
+    "oklahomaCity": "Independent official Open Data portal promoted for metadata acquisition; no prior denied data origin",
+    "saltLakeCity": "Registered AppliedDate/UNIT/WorkDescription/ApplicantPhone/ApplicantEmail schema; paused transport-only; one canonical robots recheck stopped on TLS_EOF"
+  },
+  "priorRaleighDenial": {
+    "manifest": "private/discovery-contact-review-20261205/task150-raleigh-fixed-review-20261207/1/manifest.json",
+    "url": "https://services.arcgis.com/robots.txt",
+    "status": 403,
+    "rawHash": "sha256:82e45382e7d625da9fd553fe7ffad1cc3723573f619e00b822f856bfa7919749"
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "name": "okc-robots",
+      "url": "https://data.okc.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:12:41.772235+00:00",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 2.5696,
+      "bytes": 189,
+      "rawHash": "sha256:ed88ebd2f54a95bb2c858e20c871203df0f4ec4ecf274c87bd1ce390162118ca",
+      "storedHash": "sha256:ed88ebd2f54a95bb2c858e20c871203df0f4ec4ecf274c87bd1ce390162118ca",
+      "redactedHiddenState": false,
+      "rawFile": "okc-robots.response"
+    },
+    {
+      "sequence": 2,
+      "name": "slc-robots",
+      "url": "https://maps.slc.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:13:26.204024+00:00",
+      "outcome": "UNAVAILABLE",
+      "blocked": true,
+      "reason": "TRANSPORT_UNAVAILABLE",
+      "errorType": "URLError",
+      "transportCauseType": "SSLEOFError",
+      "safeTransportCause": "TLS_EOF",
+      "durationSeconds": 6.3759,
+      "bytes": 0
+    },
+    {
+      "sequence": 3,
+      "name": "okc-catalog",
+      "url": "https://data.okc.gov/",
+      "kind": "CATALOG",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:14:43.782059+00:00",
+      "requiredCrawlDelaySeconds": 60,
+      "crawlWaitSeconds": 0.0,
+      "elapsedSincePackageStartSeconds": 122.0098,
+      "budgetAuthority": "ROOT_ADJUSTMENT_12HTTP_60HTTPSECONDS_240WALLSECONDS",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 2.0971,
+      "bytes": 33659,
+      "rawHash": "sha256:da2d25810c4f4133cfff9acf051d95652c1d72e19183c03710ac4b8effe8b723",
+      "storedHash": "sha256:da2d25810c4f4133cfff9acf051d95652c1d72e19183c03710ac4b8effe8b723",
+      "redactedHiddenState": false,
+      "rawFile": "okc-catalog.response"
+    },
+    {
+      "sequence": 4,
+      "name": "okc-portal-robots",
+      "url": "https://okc.maps.arcgis.com/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:15:52.373417+00:00",
+      "requiredCrawlDelaySeconds": 0,
+      "crawlWaitSeconds": 0,
+      "elapsedSincePackageStartSeconds": 190.6012,
+      "budgetAuthority": "ROOT_ADJUSTMENT_12HTTP_60HTTPSECONDS_240WALLSECONDS",
+      "status": 200,
+      "contentType": "text/plain",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 1.6866,
+      "bytes": 61,
+      "rawHash": "sha256:d9da31493f06281ceebc4eaff54a0ba0cd4bc00f01217e6dbec7f084b263730d",
+      "storedHash": "sha256:d9da31493f06281ceebc4eaff54a0ba0cd4bc00f01217e6dbec7f084b263730d",
+      "redactedHiddenState": false,
+      "rawFile": "okc-portal-robots.response"
+    },
+    {
+      "sequence": 5,
+      "name": "okc-permit-catalog",
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20permit&num=100",
+      "kind": "METADATA",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:16:13.923669+00:00",
+      "requiredCrawlDelaySeconds": 1,
+      "crawlWaitSeconds": 0.0,
+      "elapsedSincePackageStartSeconds": 212.1515,
+      "budgetAuthority": "ROOT_ADJUSTMENT_12HTTP_60HTTPSECONDS_240WALLSECONDS",
+      "status": 200,
+      "contentType": "application/json;charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 1.5374,
+      "bytes": 47227,
+      "rawHash": "sha256:f10e386c84a7aee834ade503646fe1b3eb3f95acde9106093b27581550761d79",
+      "storedHash": "sha256:f10e386c84a7aee834ade503646fe1b3eb3f95acde9106093b27581550761d79",
+      "redactedHiddenState": false,
+      "rawFile": "okc-permit-catalog.response"
+    },
+    {
+      "sequence": 6,
+      "name": "okc-building-catalog",
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20building&num=100",
+      "kind": "METADATA",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:18:37.362667+00:00",
+      "requiredCrawlDelaySeconds": 1,
+      "crawlWaitSeconds": 0.0,
+      "elapsedSincePackageStartSeconds": 355.5904,
+      "budgetAuthority": "ROOT_FINAL_EXTENSION_TWO_OKC_CATALOG_GETS_120SECONDS",
+      "status": 200,
+      "contentType": "application/json;charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 1.2946,
+      "bytes": 78841,
+      "rawHash": "sha256:2f62be624ec03628339e7eaf0fe14c4e388398a6475e5c6635bb05b76f8b7ea8",
+      "storedHash": "sha256:2f62be624ec03628339e7eaf0fe14c4e388398a6475e5c6635bb05b76f8b7ea8",
+      "redactedHiddenState": false,
+      "rawFile": "okc-building-catalog.response"
+    },
+    {
+      "sequence": 7,
+      "name": "okc-construction-catalog",
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20construction&num=100",
+      "kind": "METADATA",
+      "method": "GET",
+      "observedAt": "2026-12-11T09:18:52.821865+00:00",
+      "requiredCrawlDelaySeconds": 1,
+      "crawlWaitSeconds": 0.0,
+      "elapsedSincePackageStartSeconds": 371.0496,
+      "budgetAuthority": "ROOT_FINAL_EXTENSION_TWO_OKC_CATALOG_GETS_120SECONDS",
+      "status": 200,
+      "contentType": "application/json;charset=utf-8",
+      "outcome": "READ",
+      "blocked": false,
+      "durationSeconds": 1.0181,
+      "bytes": 24058,
+      "rawHash": "sha256:7e00bceb52d3954448481ec66dd5ed57b7552000a026e633805b8b6df6ea234f",
+      "storedHash": "sha256:7e00bceb52d3954448481ec66dd5ed57b7552000a026e633805b8b6df6ea234f",
+      "redactedHiddenState": false,
+      "rawFile": "okc-construction-catalog.response"
+    }
+  ],
+  "budget": {
+    "maxOrdinaryHttp": 12,
+    "ordinaryHttpUsed": 7,
+    "maxHttpSeconds": 60,
+    "measuredHttpSeconds": 16.5793,
+    "originalWallClockSeconds": 60,
+    "rootAdjustedWallClockSeconds": 240,
+    "firstRequestAt": "2026-12-11T09:12:41.772235+00:00",
+    "lastRequestAt": "2026-12-11T09:18:52.821865+00:00",
+    "lastResponseFinishedElapsedSeconds": 213.6888,
+    "actualCrawlWaitSeconds": 0.0,
+    "okcRobotsToCatalogIntervalSeconds": 119.4402,
+    "webSearchQueriesUsed": 4,
+    "webSearchCalls": 2,
+    "webDocumentOpens": 1
+  },
+  "rootAdjustment": "Honor normal60s crawl delay;12HTTP,60HTTPseconds,240wallseconds; never retry robots or denial origins.",
+  "preHttpStops": [
+    {
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20building&num=100",
+      "outcome": "NOT_RUN_TOTAL_WALL_BUDGET_EXPIRED",
+      "httpRequestEmitted": false,
+      "commandExitCode": 1
+    }
+  ],
+  "okcCatalogBinding": {
+    "officialHomepage": "https://data.okc.gov/",
+    "canonicalOrgPortal": "https://okc.maps.arcgis.com",
+    "orgId": "2mOVdIcRtNH2JsSF",
+    "publicCatalogGroup": "faa956a16d65492eb9fa86009ac8123d",
+    "bindingMethod": "Published Hub homepage encoded initialization state; no script execution, login or hidden API",
+    "catalogPolicyLink": "https://data.okc.gov/pages/okc-disclaimer/",
+    "policyStatus": "NOT_RUN_BUDGET_EXPIRED",
+    "orgPermitMetadataQuery": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20permit&num=100",
+    "total": 27,
+    "returned": 27,
+    "nextStart": -1,
+    "constructionApplicationDatasetIdentified": false,
+    "notExhaustiveForAllCityDatasets": true,
+    "items": [
+      {
+        "id": "9b521ac7f3e14e0d9fc6b2136b6e2516",
+        "title": "Garage Sale Finder",
+        "type": "Web Experience",
+        "url": "https://experience.arcgis.com/experience/9b521ac7f3e14e0d9fc6b2136b6e2516",
+        "access": "public"
+      },
+      {
+        "id": "f06bed755a3147569e39d6e7ab4ff271",
+        "title": "Parks Special Events Permit Survey _form",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/survey123_7f0c375eccb74b14a73964127dc60add_form/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "026a9465f551495f979049051b560d17",
+        "title": "PIM Assembly Event Permit Survey",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "f01b97118e6147ed9c0910343f117df7",
+        "title": "Parks Athletic Event Permit Survey",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "0e80ca78e0f94c1fba36f51fa857593c",
+        "title": "OCWUT Boat Stalls Map",
+        "type": "Web Map",
+        "url": "",
+        "access": "public"
+      },
+      {
+        "id": "b8634e9ec68648b0917c699d6e161b81",
+        "title": "PIM Activity Permit For Film Survey",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "35ce01830e8c4ef4ba118afd2e37b424",
+        "title": "Parks Film Permit Survey",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "7f0c375eccb74b14a73964127dc60add",
+        "title": "Parks Special Events Permit Survey ",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "73959b275daf47799aa58649d615abd5",
+        "title": "Parks Special Events Permit Survey  - Copy",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "16509e71a14a4c359dcb29d58cc292e6",
+        "title": "Special Event Survey Dashboard",
+        "type": "Dashboard",
+        "url": "",
+        "access": "public"
+      },
+      {
+        "id": "85fb092d567f4983b707fd1289310b15",
+        "title": "Field Rentals Info Sheet",
+        "type": "PDF",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "703596db10be4939800476e802ea5471",
+        "title": "Special Event Satisfaction Survey ",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "ea097d83f7dd485b825eb3a94b545a1b",
+        "title": "Permit Manager - NEW",
+        "type": "Web Mapping Application",
+        "url": "https://okc.maps.arcgis.com/apps/instant/manager/index.html?appid=ea097d83f7dd485b825eb3a94b545a1b",
+        "access": "public"
+      },
+      {
+        "id": "6439e36915c44199a93b991bcf536812",
+        "title": "Hunting Season Survey Dashboard",
+        "type": "Dashboard",
+        "url": "",
+        "access": "public"
+      },
+      {
+        "id": "9c52772565b4483e84397f3ff28026fb",
+        "title": "Parks Athletic Event Permit Survey_form",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/survey123_f01b97118e6147ed9c0910343f117df7_form/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "8b3bafc955ce4f459d4b891ecd172652",
+        "title": "PIM Assembly Event Permit Survey_form",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/survey123_026a9465f551495f979049051b560d17_form/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "397d6f34461a497996305c5364221c12",
+        "title": "Parks Film Permit Survey_form",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/survey123_35ce01830e8c4ef4ba118afd2e37b424_form/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "3e6611b0d5834132a25a1dcc9ba20223",
+        "title": "PIM Activity Permit For Film Survey_form",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/survey123_b8634e9ec68648b0917c699d6e161b81_form/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "1101fba8cf764089b6bf19422fbe6b7d",
+        "title": "Road Closure Dashboard",
+        "type": "Dashboard",
+        "url": "",
+        "access": "public"
+      },
+      {
+        "id": "eda74e8fa36f4d32b3e9cfbb1132afa1",
+        "title": "OKC Mortgage Burden_WFL1",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/OKC_Mortgage_Burden_WFL1/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "9dc9db497108416dbabb931c03e52f5a",
+        "title": "River Trails Homeless Encampment Clean_up_WFL1",
+        "type": "Feature Service",
+        "url": "https://services5.arcgis.com/2mOVdIcRtNH2JsSF/arcgis/rest/services/River_Trails_Homeless_Encampment_Clean_up_WFL1/FeatureServer",
+        "access": "public"
+      },
+      {
+        "id": "a2b13b6db7804ea98482ca085e2783db",
+        "title": "Garage Sales",
+        "type": "Feature Service",
+        "url": "https://utility.arcgis.com/usrsvcs/servers/a2b13b6db7804ea98482ca085e2783db/rest/services/OpenData/Licensing_Permits/FeatureServer/0",
+        "access": "public"
+      },
+      {
+        "id": "fa03e3b486464658a7975ed47960462f",
+        "title": "OCWUT Boat Stalls",
+        "type": "Feature Service",
+        "url": "https://utility.arcgis.com/usrsvcs/servers/fa03e3b486464658a7975ed47960462f/rest/services/OpenData/Utilities/FeatureServer/0",
+        "access": "public"
+      },
+      {
+        "id": "ead80c5e4e4e4c719359217f704a0c4c",
+        "title": "Work Zones",
+        "type": "Feature Service",
+        "url": "https://utility.arcgis.com/usrsvcs/servers/ead80c5e4e4e4c719359217f704a0c4c/rest/services/OpenData/Transportation/FeatureServer/5",
+        "access": "public"
+      },
+      {
+        "id": "5b3b9f7bfc5b4a208f1eea5f1ab16514",
+        "title": "Special Event Permit-Public_Deprecated",
+        "type": "Form",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "076bf9a617f34b2f91b1d5fd328f2255",
+        "title": "Right_of_Way Permits 1",
+        "type": "PDF",
+        "url": null,
+        "access": "public"
+      },
+      {
+        "id": "1520a36dd71f4a46a073665a8ce2db45",
+        "title": "Right_of_Way Permits",
+        "type": "PDF",
+        "url": null,
+        "access": "public"
+      }
+    ]
+  },
+  "slcObservedWebSchemaOnly": {
+    "url": "https://maps.slc.gov/server/rest/services/Accela/Accela_Permits_v2/MapServer/1",
+    "applicationDateField": "AppliedDate",
+    "unitField": "UNIT",
+    "descriptionField": "WorkDescription",
+    "originalRoleFields": [
+      "Applicant",
+      "Owner"
+    ],
+    "dedicatedPhoneField": "ApplicantPhone",
+    "dedicatedEmailField": "ApplicantEmail",
+    "currentNormalSchemaRead": "NOT_RUN_ROBOTS_TLS_EOF",
+    "currentRecordRead": "NOT_RUN",
+    "permission": "REVIEW_REQUIRED",
+    "existingStatus": "PAUSED",
+    "sourceChanged": false
+  },
+  "sourcePolicyOrLicense": "NOT_RUN_NO_CONSTRUCTION_DATASET_IDENTIFIED; no PUBLIC_READ/reuse/contact permission inferred",
+  "applicationDateSemantics": "NOT_VERIFIED_FOR_OKC_DATASET",
+  "recordCount": null,
+  "currentApplicationCount": null,
+  "storefrontCandidateCount": null,
+  "originalRoleCount": null,
+  "originalContactCount": null,
+  "gaps": {
+    "actualCurrentApplicationRows": "NOT_RUN",
+    "constructionDatasetSchema": "NOT_RUN",
+    "applicationDateSemantics": "NOT_RUN",
+    "sourcePolicyTerms": "NOT_RUN",
+    "storefrontUse": "NOT_RUN",
+    "exactRecordId": "NOT_RUN",
+    "exactAddressUnit": "NOT_RUN",
+    "originalRoleValues": "NOT_RUN",
+    "originalContactValues": "NOT_RUN",
+    "details": "NOT_RUN",
+    "contactTabs": "NOT_RUN",
+    "publicAttachments": "NOT_RUN",
+    "sameSiteUnitSignMatch": "NOT_RUN",
+    "externalSupplementation": "NOT_RUN",
+    "whatsapp": "NOT_RUN",
+    "linkedin": "NOT_RUN"
+  },
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "primaryProofReady": false,
+  "usableApplicationRecipeProduced": false,
+  "effects": {
+    "cloudWrites": 0,
+    "dbWrites": 0,
+    "authWrites": 0,
+    "gitWrites": 0,
+    "uiWrites": 0,
+    "sharedProgramEdits": 0,
+    "sourceActivations": 0,
+    "contactsPublished": 0,
+    "outreach": 0,
+    "paidCalls": 0
+  },
+  "verification": {
+    "outcome": "PASS",
+    "method": "Root offline verifies seven actual request records, every saved raw hash and three terminal catalog pagination totals; no new network",
+    "rawFilesVerified": 6,
+    "constructionApplicationClaim": false
+  },
+  "finalApprovedExtension": "Two further same official-org catalog requests; no construction application dataset identified in complete permit/building/construction query result scopes.",
+  "finalCatalogQueries": {
+    "permit": {
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20permit&num=100",
+      "rawHash": "sha256:f10e386c84a7aee834ade503646fe1b3eb3f95acde9106093b27581550761d79",
+      "total": 27,
+      "returned": 27,
+      "nextStart": -1
+    },
+    "building": {
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20building&num=100",
+      "rawHash": "sha256:2f62be624ec03628339e7eaf0fe14c4e388398a6475e5c6635bb05b76f8b7ea8",
+      "total": 50,
+      "returned": 50,
+      "nextStart": -1
+    },
+    "construction": {
+      "url": "https://okc.maps.arcgis.com/sharing/rest/search?f=json&q=orgid%3A2mOVdIcRtNH2JsSF%20construction&num=100",
+      "rawHash": "sha256:7e00bceb52d3954448481ec66dd5ed57b7552000a026e633805b8b6df6ea234f",
+      "total": 15,
+      "returned": 15,
+      "nextStart": -1
+    }
+  },
+  "constructionCatalogOutcome": "NOT_FOUND_IN_QUERIED_CATALOG"
+}

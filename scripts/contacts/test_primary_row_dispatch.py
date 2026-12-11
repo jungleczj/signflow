@@ -29,6 +29,22 @@ def record_for(source,row,**patch):
 
 
 class PrimaryRowDispatchTest(TestCase):
+    def test_nyc_published_borough_suffix_matches_exact_structured_site(self):
+        source,_,_,binding=inputs()
+        source.update(key='us-ny-nyc-dob-now-job-application-filings',
+                      endpoint='https://data.cityofnewyork.us/resource/w9ak-ipjd.json')
+        source['configuration']['primaryContactRecipe'].update(kind='NYC_DOB_NOW',
+            idField='job_filing_number',addressFields=['house_no','street_name'])
+        row={'job_filing_number':'12345','house_no':'100','street_name':'Fictional St',
+             'borough':'Manhattan','applicant_first_name':'Alex','applicant_last_name':'Fixture',
+             'suite':'Suite 1'}
+        binding.update(address='100 Fictional St, Manhattan')
+        result=dispatch_primary_row(source,record_for(source,row),row,binding=binding)
+        self.assertEqual(result['outcome'],'EXTRACTED')
+        binding['address']='100 Fictional St, Brooklyn'
+        with self.assertRaisesRegex(ValueError,'ADDRESS_BINDING_MISMATCH'):
+            dispatch_primary_row(source,record_for(source,row),row,binding=binding)
+
     def nashville_inputs(self):
         source={'id':299,'key':'TN-NASHVILLE-APPLICATIONS','version':2,'status':'VERIFIED',
             'permission':'PUBLIC_READ','permissionUrl':'https://www.nashville.gov/terms',
@@ -95,6 +111,41 @@ class PrimaryRowDispatchTest(TestCase):
         self.assertEqual(result['pendingSurfaces'],['DETAIL','CONTACTS','ATTACHMENTS'])
         self.assertEqual(result['missingFields'],[]);self.assertFalse(result['needsExternalLookup'])
         self.assertNotIn('score',str(primary));self.assertFalse(primary['confidenceCalculated'])
+
+    def test_private_unarchived_capture_never_borrows_parent_as_new_record_id(self):
+        source,record,row,binding=inputs()
+        record.update(id=None,parentRecordId=12,captureReceipt={
+            'captureCommitted':True,'rawHash':record['rawHash'],
+            'rawFile':record['rawHash'][7:]+'.response','metadataFile':'capture-3.json'})
+        binding['parentRecordId']=12
+        result=dispatch_primary_row(source,record,row,binding=binding)
+        proof=result['primaryExtraction']['provenance']
+        self.assertIsNone(proof['recordId'])
+        self.assertEqual(proof['parentRecordId'],12)
+        self.assertEqual(proof['captureReceipt'],record['captureReceipt'])
+        self.assertEqual(proof['rawHash'],record['rawHash'])
+        self.assertFalse(result['needsExternalLookup'])
+
+    def test_transient_capture_requires_same_parent_and_actual_receipt_hash(self):
+        from copy import deepcopy
+        source,record,row,binding=inputs()
+        record.update(id=None,parentRecordId=12,captureReceipt={
+            'captureCommitted':True,'rawHash':record['rawHash'],
+            'rawFile':record['rawHash'][7:]+'.response','metadataFile':'capture-3.json'})
+        binding['parentRecordId']=12
+        mutations=[lambda r,b:r.pop('captureReceipt'),
+            lambda r,b:r['captureReceipt'].update(captureCommitted=False),
+            lambda r,b:r['captureReceipt'].update(rawHash='sha256:'+'0'*64),
+            lambda r,b:r['captureReceipt'].update(rawFile='../outside.response'),
+            lambda r,b:r['captureReceipt'].update(metadataFile='../outside.json'),
+            lambda r,b:b.update(parentRecordId=13),
+            lambda r,b:(r.update(parentRecordId=1),b.update(parentRecordId=True)),
+            lambda r,b:r.update(parentRecordId=True),
+            lambda r,b:r.update(id=12)]
+        for mutate in mutations:
+            r,b=deepcopy(record),deepcopy(binding);mutate(r,b)
+            with self.subTest(mutation=mutate),self.assertRaises(ValueError):
+                dispatch_primary_row(source,r,row,binding=b)
 
     def test_all_existing_adapter_kinds_select_actual_fixed_fields_and_never_description_contacts(self):
         cases=[('NYC_DOB_NOW','us-ny-nyc-dob-now-job-application-filings','job_filing_number',

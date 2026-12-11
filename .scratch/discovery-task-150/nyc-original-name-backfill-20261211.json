@@ -110,7 +110,7 @@
   ],
   "privatePreflight": "private/discovery-contact-review-20261205/nyc-original-name-backfill-20261211/preflight.v4.private.sql",
   "sqlRenderedForExecution": true,
-  "cloudNameOnlySampleVerified": false,
+  "cloudNameOnlySampleVerified": true,
   "renderedLead": 9,
   "sourceMode": "REUSE_CURRENT_VERSION",
   "privateSql": "private/discovery-contact-review-20261205/nyc-original-name-backfill-20261211/lead9.sourcev4.v4.review.private.sql",
@@ -118,5 +118,20 @@
   "sqlBytes": 40891,
   "preflightHash": "sha256:f1182845853a458e9b3fa20ab3a82a2382936fa203239b40998979be1e25acad",
   "preflightCheckedAt": "2026-12-11T09:00:12.006783+00:00",
-  "discoveryContractHash": "sha256:98f8e546909643cb7559e977bd98846d6c6a4e29b3d9ef2bcf7dc26a14d403e1"
+  "discoveryContractHash": "sha256:98f8e546909643cb7559e977bd98846d6c6a4e29b3d9ef2bcf7dc26a14d403e1",
+  "rootExecutedEvidence": {
+    "evidenceLabel": "OBSERVED / root actual service_role and saved safe readback",
+    "readback": ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.after-lead9-repeat.json",
+    "readbackHash": "sha256:f8ee0b04a44b650fa5e03029b16534c214967128066a45a705b0d6cafbdc60a2",
+    "sourceId": 345,
+    "sourceVersion": 4,
+    "originals": 2,
+    "roleSubjects": 5,
+    "contactTuples": 0,
+    "candidatesWritten": 0,
+    "receipts": 2,
+    "allOriginalHashesValid": true,
+    "capturedSourcePreserved": true,
+    "archiveCommittedBy": "root"
+  }
 }

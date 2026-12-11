@@ -125,3 +125,14 @@ OBSERVED：实际已提交基线驱动2026-12-05至12-12不含的DELTA查询，2
 OUR DESIGN：`primary_archive_sql.py` 增加NYC固定JSON原件分支，通过既有`primary_row_dispatch`重放原字节、唯一job ID、行位置、地址/单元和原角色字段，再生成受审命令。新版本追加必须精确继承原DISCOVER路由和字段映射，先核对来源快照再复制并验目标；不为不可变来源表增加UPDATE授权或使用其行锁。原件具名角色不计算联系人置信度，缺电话邮箱不虚构候选。
 
 OBSERVED：真实service_role归档lead8/9，source331/v3追加345/v4后第二条复用v4；4份原快照（2 ORIGINAL＋ROBOTS＋POLICY）、2回执，共5原角色，phone/email/联系人候选新增0。原capture308/v2、parent48/49及hash保持，三surface仍NOT_RUN。两SQL原样重放exit0，第二条首次/重复元数据及计数完全一致；新DB快照经既有扫描器选中v4，1DISCOVER路由＋6映射逐字段与前版相等。[实际归档和重复比对](../../.scratch/discovery-task-150/nyc-original-name-backfill-20261211.idempotency.json)、[扫描连续性](../../.scratch/discovery-task-150/nyc-v4-continuity-20261211.json)、[独立审查](../../.scratch/discovery-task-150/nyc-original-archive-review-20261211.json)。本轮只打通结构化原件归档，HTML实时runner尚不支持该JSON配方，新39/40补读未成功，不宣称所有联系人自动化或#150完成。
+
+
+## 2026-12-11 NYC 固定原件实时入口（OUR DESIGN / OBSERVED）
+
+OUR DESIGN：`run_primary_contacts.py`现在依据当前数据库配方选择NYC JSON路径或既有HTML路径。`primary_structured_runner.py`只请求当前父申请ID的23个固定原字段，`$limit=2`用于拒绝重复ID，不套装修30天窗口；记录/街道/行政区/单元逐项验证。新私有捕获在入库前`recordId=null`，父记录ID单独保存；捕获回执和hash必须精确匹配，不借父ID冒充新原件。NYC新归档地址的“街道＋原行政区”与旧街道格式均按原字段精确核对，不接受不同行政区。CLI不可用/不完整结果退出2，真实已查空字段可单独表示；不把字段读取当Details/Contacts/附件已查完。
+
+OUR DESIGN：`structured_primary_archive.py`将真实运行结果、原字节、权限快照和当前source/lead预检重放为既有受审SQL输入；复用当前来源版本，0自动云写。`receipt_from_readback`核对实际数据库原件/父hash、角色数、来源配置、actor及幂等回执，再给下次读取使用；本地SQL或捕获本身不能成为已提交回执。准备命令的文件皆为私有，真实姓名不得复制到安全报告/源码/fixture。
+
+OBSERVED：source345/v4实际2GET分别读取lead39/40，各3具名原角色、电话邮箱0。lead39首次因数据库展示地址带原行政区而被拒绝；增加明确NYC行政区合同后重放同份保存字节成功，无重取/放宽错址门。真实service_role归档新增4raw/2receipt，原source/route/maps与父140/141保持；两SQL原样重跑exit0，首次/重复元数据与计数完全相等。实际DB回执通过程序核验后，再正常2GET读取lead40，返回`UNCHANGED_ARCHIVED`和0归档命令。实际证据见[实时读取/归档/再读](../../.scratch/discovery-task-150/nyc-live-primary-20261211.actual.json)。6原角色不是6个采购人，没有新增可拨打/发邮件渠道；三种详情面仍NOT_RUN，外部/AI未触发。
+
+本轮独立复审因子代理usage limit未能启动，不称独审通过；Root完成代码/SQL边界、当前全contacts回归、隔离版本验证与真实读写重放。OKC三次官方组织目录查询permit/building/construction（27/50/15，均终端页）未识别建筑申请集，只是所查目录范围NOT_FOUND；Salt Lake City robots TLS EOF未读记录。全51州级＋50登记城县的固定路径、原件/公开附件与有效买方联系人仍不完整，#150保持IN_PROGRESS。

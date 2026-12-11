@@ -1,0 +1,53 @@
+{
+  "evidenceLabel": "OUR DESIGN / exact reviewed limited DML; NOT EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organizationScope": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "commands": [
+    {
+      "leadId": 39,
+      "sourceId": 345,
+      "sourceVersion": 4,
+      "parentRecordId": 140,
+      "capturedSource": {
+        "id": 345,
+        "version": 4
+      },
+      "originalSubjects": 3,
+      "contactCandidates": 0,
+      "confidenceCalculated": false,
+      "actorKey": "system:task150-nyc-live-primary",
+      "idempotencyKey": "task150:nyc-live-primary:20261211:lead39:PRIMARY",
+      "sourceSqlHash": "sha256:dd4488ef6aff36e04540e977917ace47aba6df0987bd73ac7c147940264f5abc",
+      "serviceRoleSqlHash": "sha256:01b913b7c1aa99b7f7e33a9146ec31bf1ce98c8f413c8b74357b6093ae160f75",
+      "originalHash": "sha256:0db43b02e3c2fecdf3b179bc4a2e44f6fa39e0701eba4b809ebbb961390808bc",
+      "maxNewRecords": 3,
+      "maxNewReceipts": 1,
+      "sourceRouteMapChanges": 0,
+      "otherBusinessWrites": 0
+    },
+    {
+      "leadId": 40,
+      "sourceId": 345,
+      "sourceVersion": 4,
+      "parentRecordId": 141,
+      "capturedSource": {
+        "id": 345,
+        "version": 4
+      },
+      "originalSubjects": 3,
+      "contactCandidates": 0,
+      "confidenceCalculated": false,
+      "actorKey": "system:task150-nyc-live-primary",
+      "idempotencyKey": "task150:nyc-live-primary:20261211:lead40:PRIMARY",
+      "sourceSqlHash": "sha256:3b9fc5448aa2c3e594fab55bec841095595705c836f27c3055e8e36dda1b6625",
+      "serviceRoleSqlHash": "sha256:9f5c6cee0cb2ab3c63468b78d2e1a5c2273e56417319757565314e66ce170271",
+      "originalHash": "sha256:04a85cc6e8cac6536fb112a3dbc04b6c8c5e802993277e6784df680d4eed0c14",
+      "maxNewRecords": 1,
+      "maxNewReceipts": 1,
+      "sourceRouteMapChanges": 0,
+      "otherBusinessWrites": 0
+    }
+  ],
+  "independentReview": "UNAVAILABLE_AGENT_USAGE_LIMIT; root reviewed code/SQL and actual private byte replay",
+  "requiresReadbackAndReplay": true
+}

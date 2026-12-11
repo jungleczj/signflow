@@ -1,0 +1,115 @@
+{
+  "evidenceLabel": "OBSERVED / real source read, actual service-role archive, repeat SQL, verified receipt and real reread",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceId": 345,
+  "sourceVersion": 4,
+  "leadIds": [
+    39,
+    40
+  ],
+  "originals": [
+    {
+      "actorKey": "system:task150-nyc-live-primary",
+      "attachmentsStatus": "NOT_RUN",
+      "capturedSource": {
+        "id": 345,
+        "version": 4
+      },
+      "confidenceCalculated": false,
+      "contacts": 0,
+      "contactsStatus": "NOT_RUN",
+      "detailsStatus": "NOT_RUN",
+      "hashValid": true,
+      "leadId": 39,
+      "observedAt": "2026-12-11T09:24:32.22445+00:00",
+      "outcome": "FOUND",
+      "parentRecordId": "140",
+      "rawHash": "sha256:0db43b02e3c2fecdf3b179bc4a2e44f6fa39e0701eba4b809ebbb961390808bc",
+      "rawRecordId": 154,
+      "receiptKey": "task150:nyc-live-primary:20261211:lead39:PRIMARY",
+      "receiptNotesHash": "sha256:c20db541b1c0c97f502c3560cad704483cd5f08457eff0ed5189b571bd3fa936",
+      "resultCount": 3,
+      "roles": [
+        "APPLICANT",
+        "FILING_REPRESENTATIVE",
+        "PROPERTY_OWNER"
+      ],
+      "rowSelector": "$[0]",
+      "sourceId": 345,
+      "subjects": 3
+    },
+    {
+      "actorKey": "system:task150-nyc-live-primary",
+      "attachmentsStatus": "NOT_RUN",
+      "capturedSource": {
+        "id": 345,
+        "version": 4
+      },
+      "confidenceCalculated": false,
+      "contacts": 0,
+      "contactsStatus": "NOT_RUN",
+      "detailsStatus": "NOT_RUN",
+      "hashValid": true,
+      "leadId": 40,
+      "observedAt": "2026-12-11T09:26:22.798483+00:00",
+      "outcome": "FOUND",
+      "parentRecordId": "141",
+      "rawHash": "sha256:04a85cc6e8cac6536fb112a3dbc04b6c8c5e802993277e6784df680d4eed0c14",
+      "rawRecordId": 157,
+      "receiptKey": "task150:nyc-live-primary:20261211:lead40:PRIMARY",
+      "receiptNotesHash": "sha256:000d1b4e459bca02e9a7543a62363f480f77bd4b8a6a865456ef40d2dd51ab5d",
+      "resultCount": 3,
+      "roles": [
+        "APPLICANT",
+        "FILING_REPRESENTATIVE",
+        "PROPERTY_OWNER"
+      ],
+      "rowSelector": "$[0]",
+      "sourceId": 345,
+      "subjects": 3
+    }
+  ],
+  "sourceRowCounts": {
+    "maps": 6,
+    "newCandidates": 0,
+    "raw": 8,
+    "receipts": 4,
+    "routes": 2
+  },
+  "checks": {
+    "actualHttpBothOriginalsRead": true,
+    "allHashesValid": true,
+    "twoSqlCommandsReplayedExitZero": true,
+    "firstAndRepeatReadbackIdentical": true,
+    "parentBindingsUnchanged": true,
+    "noContactChannelsInvented": true,
+    "exactOriginalRolesNoConfidence": true,
+    "verifiedReceiptFromActualReadback": true,
+    "realUnchangedReadProducesNoCommands": true,
+    "transientDatabaseIdNeverInvented": true
+  },
+  "actualReadRerun": {
+    "outcome": "UNCHANGED_ARCHIVED",
+    "transportRequests": 2,
+    "transportBytes": 2368,
+    "archiveCommitted": true,
+    "originalSubjectCount": 3,
+    "originalContactCount": 0,
+    "surfaces": {
+      "ATTACHMENTS": "NOT_RUN",
+      "CONTACTS": "NOT_RUN",
+      "DETAIL": "NOT_RUN"
+    }
+  },
+  "contactsAdded": 0,
+  "subjectsAdded": 6,
+  "sourceVersionsAdded": 0,
+  "tenantAuthOutreachWrites": 0,
+  "initialLead39Outcome": "PRIMARY_REVIEW_PENDING: address display included published borough; fixed exact borough composition and replayed saved original bytes without refetch",
+  "limitations": [
+    "Only fixed NYC JSON fields checked; detail, Contacts and attachments remain NOT_RUN",
+    "No new buyer phone/email",
+    "No independent review this slice due agent usage limit; root scope review and regression performed",
+    "All registered state/city paths not yet complete"
+  ]
+}

@@ -1,0 +1,23 @@
+E
+======================================================================
+ERROR: test_committed_receipt_requires_exact_actual_archive_readback (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_committed_receipt_requires_exact_actual_archive_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 98, in test_committed_receipt_requires_exact_actual_archive_readback
+    receipt=archive.receipt_from_readback(item,result,proof,run_manifest=inputs()[0])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 127, in receipt_from_readback
+    _check(all(row.get(k)==v for k,v in expected.items()) and row.get('hashValid') is True
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and row.get('confidenceCalculated') is False and type(row.get('rawRecordId')) is int
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and row['rawRecordId']>0,'READBACK_ARCHIVE')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 19, in _check
+    if not ok:raise ValueError('STRUCTURED_ARCHIVE_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: STRUCTURED_ARCHIVE_READBACK_ARCHIVE
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (errors=1)

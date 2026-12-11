@@ -1,0 +1,123 @@
+{
+  "evidenceLabel": "OBSERVED / actual original read -> archive -> verified receipt -> repeated read",
+  "branch": "codex/discovery-reviewed-20261207",
+  "baseCommit": "da7d3ee0284f744682b00d9e857a66e965251c80",
+  "codePaths": [
+    "scripts/contacts/primary_structured_runner.py",
+    "scripts/contacts/test_primary_structured_runner.py",
+    "scripts/contacts/structured_primary_archive.py",
+    "scripts/contacts/test_structured_primary_archive.py",
+    "scripts/contacts/primary_row_dispatch.py",
+    "scripts/contacts/test_primary_row_dispatch.py",
+    "scripts/contacts/run_primary_contacts.py",
+    "scripts/contacts/test_run_primary_contacts.py"
+  ],
+  "codeHashes": {
+    "scripts/contacts/primary_structured_runner.py": "65a5623a2034719d5ec2fb5face2e2f5e3cfcbdc3f1e9dd40a9b933e99603df9",
+    "scripts/contacts/test_primary_structured_runner.py": "79ebb61b397e95129fcbdbf05d4b5f17fa872603559c38a525f02428414c7009",
+    "scripts/contacts/structured_primary_archive.py": "56eba2c7fa33bd2293a1c8d72dad263358c9178254fd7ea68a48cb5332fe2a10",
+    "scripts/contacts/test_structured_primary_archive.py": "ad6aac336e8d780b2a293e204664e4830627f3916dd9a86e92830e65d1f4beb3",
+    "scripts/contacts/primary_row_dispatch.py": "c10616bc8d759bd54ca6eb925ea457a81d0f41b18bc902b6536da1bc457776af",
+    "scripts/contacts/test_primary_row_dispatch.py": "ba947bf1dd3b4c54cba59a3d7018ccc0adb30d5aed72fa857dec60d1eed10e3f",
+    "scripts/contacts/run_primary_contacts.py": "1e8b02fc815674c308539bae07ddcf61c6a8a03618091f3d6c9e147a1c4d1735",
+    "scripts/contacts/test_run_primary_contacts.py": "42f7bed24a0384234911a3f95987cafcd694d430fa6678927869d3aa13f81658"
+  },
+  "isolatedContactsTests": 453,
+  "currentWorkspaceContactsTests": 483,
+  "checks": [
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-contacts.txt"
+    },
+    {
+      "check": "workspace",
+      "command": [
+        "node",
+        "scripts/verify-workspace.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-workspace.txt"
+    },
+    {
+      "check": "db",
+      "command": [
+        "node",
+        "scripts/db/validate-migrations.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-db.txt"
+    },
+    {
+      "check": "cli-standard-library",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-S",
+        "scripts/contacts/structured_primary_archive.py",
+        "--help"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-cli-standard-library.txt"
+    }
+  ],
+  "actualProof": "nyc-live-primary-20261211.actual.json",
+  "independentReview": "Not performed: agent usage limit; root scoped code/SQL review and actual integration completed",
+  "sourceScope": "NYC345/v4 existing leads39/40",
+  "sourceVersionsAdded": 0,
+  "roleSubjectsAdded": 6,
+  "phoneEmailAdded": 0,
+  "tenantAuthOutreachWrites": 0,
+  "task150Status": "IN_PROGRESS; remaining regions/original surfaces/external validated buyers incomplete",
+  "newBranch": false,
+  "push": false,
+  "commitPaths": [
+    "scripts/contacts/primary_structured_runner.py",
+    "scripts/contacts/test_primary_structured_runner.py",
+    "scripts/contacts/structured_primary_archive.py",
+    "scripts/contacts/test_structured_primary_archive.py",
+    "scripts/contacts/primary_row_dispatch.py",
+    "scripts/contacts/test_primary_row_dispatch.py",
+    "scripts/contacts/run_primary_contacts.py",
+    "scripts/contacts/test_run_primary_contacts.py",
+    "docs/technical/discovery-source-contact-archive.md",
+    ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.json",
+    ".scratch/discovery-task-150/nyc-original-name-backfill-20261211.md",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.actual.json",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.after-first.json",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.after-repeat.json",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.dml-review.json",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.full-green.txt",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.final-tests.txt",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated.json",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-contacts.txt",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-workspace.txt",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-db.txt",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.isolated-cli-standard-library.txt",
+    ".scratch/discovery-task-150/nyc-live-entry-20261211.red.txt",
+    ".scratch/discovery-task-150/nyc-live-entry-20261211.failure-status-red.txt",
+    ".scratch/discovery-task-150/nyc-live-entry-20261211.failure-status-green.txt",
+    ".scratch/discovery-task-150/nyc-live-borough-binding-20261211.red.txt",
+    ".scratch/discovery-task-150/nyc-live-borough-binding-20261211.green.txt",
+    ".scratch/discovery-task-150/nyc-transient-original-20261211.red.txt",
+    ".scratch/discovery-task-150/nyc-transient-original-20261211.green.txt",
+    ".scratch/discovery-task-150/nyc-live-archive-adapter-20261211.red.txt",
+    ".scratch/discovery-task-150/nyc-live-archive-adapter-20261211.green-v2.txt",
+    ".scratch/discovery-task-150/nyc-live-receipt-20261211.canonical-red.txt",
+    ".scratch/discovery-task-150/nyc-live-receipt-20261211.canonical-green.txt",
+    ".scratch/discovery-task-150/nyc-live-primary-readback-20261211.sql",
+    ".scratch/discovery-task-150/next-city-application-20261211c.json",
+    ".scratch/discovery-task-150/next-city-application-20261211c.md",
+    ".scratch/discovery-task-150/nyc-live-primary-20261211.privacy.json"
+  ]
+}

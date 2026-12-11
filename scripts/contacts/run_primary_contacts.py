@@ -20,6 +20,7 @@ import urllib.request
 import urllib.robotparser
 from primary_application_fields import Document
 from primary_document_runner import run_primary_documents
+from primary_structured_runner import primary_row_request, run_primary_rows
 
 UA='SignFlow-public-source-review/1.0'
 
@@ -65,7 +66,7 @@ class PublicOriginalTransport:
             addresses=socket.getaddrinfo(p.hostname,443,type=socket.SOCK_STREAM)
             if not addresses or any(not ipaddress.ip_address(a[4][0]).is_global for a in addresses):
                 raise OSError('PRIMARY_NONPUBLIC_DNS')
-            req=urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'text/html,application/pdf,text/plain'})
+            req=urllib.request.Request(url,headers={'User-Agent':UA,'Accept':'application/json,text/html,application/pdf,text/plain'})
             try: response=self.opener.open(req,timeout=min(timeout,15))
             except urllib.error.HTTPError as error: response=error
             with response:
@@ -120,11 +121,18 @@ def run_manifest(manifest,directory,*,receipt=None):
     source=matches[0]
     if any(s.get('key')==source['key'] and s.get('version',0)>source['version'] for s in sources): raise ValueError('PRIMARY_REGISTRY_SOURCE_DRIFT')
     if not binding.get('actorKey','').startswith('system:'): raise ValueError('PRIMARY_SYSTEM_ACTOR_REQUIRED')
-    run_primary_documents({**source,'permission':'NOT_ALLOWED'},binding,transport=None,capture=None)
+    runner=run_primary_documents
+    recipe=source.get('configuration',{}).get('primaryContactRecipe')
+    if isinstance(recipe,dict) and recipe.get('kind')=='NYC_DOB_NOW':
+        binding=dict(binding)
+        requested=primary_row_request(source,binding)
+        if 'url' not in binding:binding['url']=requested
+        runner=run_primary_rows
+    runner({**source,'permission':'NOT_ALLOWED'},binding,transport=None,capture=None)
     if urllib.parse.urlsplit(source['permissionUrl']).netloc!=urllib.parse.urlsplit(binding['url']).netloc:
         raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
     transport=PublicOriginalTransport(directory,source,binding)
-    result=run_primary_documents(source,binding,transport=transport,capture=transport.capture,receipt=receipt)
+    result=runner(source,binding,transport=transport,capture=transport.capture,receipt=receipt)
     result.update(transportRequests=transport.requests,transportBytes=transport.total,sourceId=source['id'],cloudWrites=0)
     transport.save('result.private.json',json.dumps(result,sort_keys=True).encode())
     return result
@@ -142,6 +150,8 @@ def main(argv=None):
     print(json.dumps({'outcome':result['outcome'],'requests':result['transportRequests'],
         'archiveCommandCount':len(result['archiveCommands']),'originalContactCount':result.get('originalContactCount',0),
         'archiveCommitted':result['archiveCommitted'],'cloudWrites':0}))
+    if result['outcome'] not in ('READY_TO_ARCHIVE','UNCHANGED_ARCHIVED','NOT_FOUND_ORIGINAL_FIELDS'):
+        raise SystemExit(2)
 
 
 if __name__=='__main__': main()

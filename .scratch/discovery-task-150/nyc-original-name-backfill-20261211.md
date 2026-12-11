@@ -32,7 +32,7 @@ SQL保留source advisory lock、source/config/lead/hash/recipe/receipt CAS和lea
 
 ## 未闭合边界
 
-归档门包括独立审查、真实service_role限定执行、同SQL重跑、私有安全读回及真实v4发现路由验证；实际通过范围见下一节，lead9仍待root执行。本子包不把本地SQL生成当云端成功。
+归档门包括独立审查、真实service_role限定执行、同SQL重跑、私有安全读回及真实v4发现路由验证；两条旧NYC线索的实际通过范围见下一节。本子包不把本地SQL生成当云端成功。
 
 `NYC_DOB_NOW`现仅走结构化原件/离线归档路径；`primary_document_runner`仍是HTML路径，不支持NYC，不声称`run_primary_contacts`已统一自动执行。Details/Contacts/Attachments、外部固定渠道、有效联系方式/采购权限/可达性仍未完成。新39/40原件字段仍待可正常读取。没有UI变化，Vuely视觉验收不适用于此次无UI增量；没有候选发布、真实租户采用、自动Project或外联。
 
@@ -42,7 +42,9 @@ root已完成lead8真实service_role首次及同SQL重复执行，两次exit0；
 
 [真实v4连续性](nyc-v4-continuity-20261211.json)确认既有registered_source/_recipe/discovery_plan从实际数据库选择source345/v4；region65 DISCOVER route1与6个映射精确copy，申请日仍为filing_date、autoRefresh=false、mode=REVIEW，无额外HTTP。它不证明全国完成，也不证明HTML原件runner已支持NYC。
 
-用root新的[09:00 UTC预检](nyc-original-name-backfill-20261211.preflight-v4.json)已生成lead9真实REUSE_CURRENT_VERSION命令`lead9.sourcev4.v4.review.private.sql`，40891bytes，`sha256:cc3980cec2b607681f81942603b1a9ec7a9eccc257dc87e1704aca0695eea076`。其source345/v4、parent49、row1、3个原角色均已本地复核；无source INSERT，copy分支ns=s不写路由/映射，旧robots/policy原样复用。预期仅新增1份原件和1个回执、0个候选。实际执行与重复读回由root继续完成，不能提前把本地预期计为云端事实。
+用root新的[09:00 UTC预检](nyc-original-name-backfill-20261211.preflight-v4.json)已生成lead9真实REUSE_CURRENT_VERSION命令`lead9.sourcev4.v4.review.private.sql`，40891bytes，`sha256:cc3980cec2b607681f81942603b1a9ec7a9eccc257dc87e1704aca0695eea076`。其source345/v4、parent49、row1、3个原角色均已本地复核；无source INSERT，copy分支ns=s不写路由/映射，旧robots/policy原样复用。
+
+root已完成lead9真实service_role首次与原样重复，两次exit0。[最终重复读回](nyc-original-name-backfill-20261211.after-lead9-repeat.json)与首次scope逐字段相同；实际source345/v4下raw4、routes2、maps6、receipts2，其中2份原件共5个原角色subject、contact/candidate0，全部原件hash有效，capturedSource308/v2及旧parent48/49的hash保持不变。实际两次归档与重跑证据见root的`nyc-original-name-backfill-20261211.idempotency.json`；不以这两条姓名归档样本宣称获得采购人或全城市完成。
 
 
 ## Root 最终实际归档（2026-12-11，OBSERVED）

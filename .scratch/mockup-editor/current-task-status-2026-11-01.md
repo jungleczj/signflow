@@ -2236,3 +2236,12 @@
 
 
 - **2026-12-11 #150 NYC原件角色真实回补（OBSERVED，IN_PROGRESS）**：Root service_role实际归档并原样重复lead8/9；source331/v3→345/v4后第二条复用，4raw/2receipt，共5原始角色、0phone/email/候选/评分，capture308v2与旧parent48/49hash保持。source追加前发现的immutable源FORSHARE与新version丢DISCOVER/字段映射两问题已先红后最小修复；真实最新v4经原扫描器可选，1DISCOVER＋6maps精确继承，另1CONTACT。第二条首次与重复scope所有元数据/计数相等。独审无P0/P1、458workspace contacts；只覆盖本包的隔离测试另存isolated.json，不夹带其它directory/UI/billing。JSON实时runner/39、40原件细读及Details/Contacts/附件仍未完成，5角色不等于买方或可拨联系人。DC新增仅签发补充源研究提案（官方元数据无申请日；未入库/激活），全51州级＋50登记城县目标仍未完成，不标DONE。
+
+
+- **2026-12-11 #150 NYC原件子闭环本地版本**：既有reviewed分支提交`d8c8e41d58f623c820a58a233d2c464cd8c19f2c`（26paths/2程序及测试＋实际脱敏证据/技术合同/台账），标准Git显式路径提交；隔离428contacts通过、实际service_role首/重复及新v4连续性已核验，5真实原件姓名泄漏扫描0。未新建分支、未push、共享索引clean，repeatable程序分支仍可从当前HEAD追溯。全地区/实时结构化原件读取/采购联系人目标保持IN_PROGRESS。
+
+
+- **2026-12-11 #150 结构化实时原件续轮预检（17:09 CST，IN_PROGRESS）**：上一轮PROGRESS为实际增量checkpoint和NYC原件5角色归档，完整目标仍未完成。当前reviewed/d8c8e41，另有用户已暂存apps/web/app/layout.tsx，保持不动、不并入本任务。核心：DBsource345/v4固定recipe→按原申请ID正常公开读取JSON原件→同ID/地址/单元literal roles→受审归档/已提交回执重放；此轮补现HTML runner不支持NYC JSON的实际缺口，不扩UI。A独占新增primary_structured_runner.py及合成测试；Root独占run_primary_contacts入口/测试、正常公开读实测、云写和集成；B独占下一登记城市固定申请源实读证据，不触碰旧403/robots限制；C后续只读独审。无共享写，云串行；归档与外联分离，原件空/未读/不可用分别保留，不计算原件置信度。不新建分支、不push，不启动151。
+
+
+- **2026-12-11 #150 NYC实时原件主链路（OBSERVED，IN_PROGRESS）**：固定source345/v4的JSON路径已接入既有run_primary_contacts入口，原申请精确ID/23字段/no30天截断；新捕获DBid=null与真实父id分开，原件回执/字节绑定。实际39/40各2GET→3具名角色，共6、phone/email0；39初次行政区地址格式拒绝后按原borough字段合同重放同字节成功，错行政区仍拒绝。通用structured_primary_archive从私有结果/字节/预检准备受审命令，service_role实际新增4raw/2receipt，两SQL重跑exit0，首/重复readback完全相等。新程序从真实DB回读验证receipt（修复首次遗漏renderer sourceOffset的回执hash计算，红绿测试＋真实比对），再2GET读取40返回UNCHANGED_ARCHIVED/0commands。483 workspace contacts通过；独审因usage limit不可用，未伪称通过。原三surface NOT_RUN、0外部/AI/外联/租户Auth写。OKC官方目录三终端查询27/50/15仅在所查范围未识别constructionAPPLICATION源，SLC TLS EOF未读，不计0商机；完整150仍未验收，不标DONE。

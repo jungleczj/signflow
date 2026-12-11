@@ -1,0 +1,28 @@
+F.......E..
+======================================================================
+ERROR: test_registry_identity_current_version_scope_and_recipe_are_required_before_http (test_run_primary_contacts.RunPrimaryContactsTest.test_registry_identity_current_version_scope_and_recipe_are_required_before_http)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 86, in test_registry_identity_current_version_scope_and_recipe_are_required_before_http
+    with self.assertRaises(ValueError):self.run_controlled(data,http)
+                                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 53, in run_controlled
+    result=run_manifest(data or manifest(),directory,receipt=receipt)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/run_primary_contacts.py", line 125, in run_manifest
+    if source.get('configuration',{}).get('primaryContactRecipe',{}).get('kind')=='NYC_DOB_NOW':
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+======================================================================
+FAIL: test_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report (test_run_primary_contacts.RunPrimaryContactsTest.test_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 119, in test_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report
+    with self.assertRaises(SystemExit) as stopped:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.960s
+
+FAILED (failures=1, errors=1)

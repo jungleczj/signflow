@@ -1,0 +1,25 @@
+EF
+======================================================================
+ERROR: test_private_unarchived_capture_never_borrows_parent_as_new_record_id (test_primary_row_dispatch.PrimaryRowDispatchTest.test_private_unarchived_capture_never_borrows_parent_as_new_record_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 105, in test_private_unarchived_capture_never_borrows_parent_as_new_record_id
+    result=dispatch_primary_row(source,record,row,binding=binding)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_row_dispatch.py", line 37, in dispatch_primary_row
+    or record['sourceVersion']!=source['version']):raise ValueError('PRIMARY_ROW_SOURCE_BINDING_MISMATCH')
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_ROW_SOURCE_BINDING_MISMATCH
+
+======================================================================
+FAIL: test_transient_capture_requires_same_parent_and_actual_receipt_hash (test_primary_row_dispatch.PrimaryRowDispatchTest.test_transient_capture_requires_same_parent_and_actual_receipt_hash) (mutation=<function PrimaryRowDispatchTest.test_transient_capture_requires_same_parent_and_actual_receipt_hash.<locals>.<lambda> at 0x1084ffa00>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 130, in test_transient_capture_requires_same_parent_and_actual_receipt_hash
+    with self.subTest(mutation=mutate),self.assertRaises(ValueError):
+                                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+FAILED (failures=1, errors=1)

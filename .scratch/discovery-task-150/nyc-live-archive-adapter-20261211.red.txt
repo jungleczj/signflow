@@ -1,0 +1,38 @@
+FFF
+======================================================================
+FAIL: test_body_source_parent_and_literal_result_cannot_drift (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_body_source_parent_and_literal_result_cannot_drift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 58, in test_body_source_parent_and_literal_result_cannot_drift
+    self.assertTrue(callable(getattr(archive,'build_archive_manifest',None)),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    'LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED
+
+======================================================================
+FAIL: test_failed_or_already_committed_read_does_not_create_another_command (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_failed_or_already_committed_read_does_not_create_another_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 74, in test_failed_or_already_committed_read_does_not_create_another_command
+    self.assertTrue(callable(getattr(archive,'build_archive_manifest',None)),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    'LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED
+
+======================================================================
+FAIL: test_private_live_capture_uses_actual_literals_and_reuses_current_source (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_private_live_capture_uses_actual_literals_and_reuses_current_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 42, in test_private_live_capture_uses_actual_literals_and_reuses_current_source
+    self.assertTrue(callable(getattr(archive,'build_archive_manifest',None)),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    'LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=3)

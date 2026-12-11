@@ -8,6 +8,7 @@ import socket
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from run_primary_contacts import main, run_manifest
 
@@ -79,6 +80,7 @@ class RunPrimaryContactsTest(unittest.TestCase):
     def test_registry_identity_current_version_scope_and_recipe_are_required_before_http(self):
         for mutate in (lambda d:d.update(projectRef='other'),lambda d:d['binding'].update(sourceId=3),
                        lambda d:d['binding'].update(sourceVersion=1),lambda d:d['registry']['sources'][0].update(configuration={}),
+                       lambda d:d['registry']['sources'][0]['configuration'].update(primaryContactRecipe=None),
                        lambda d:d['registry']['sources'].append({**d['registry']['sources'][0],'id':340,'version':3})):
             data=manifest();mutate(data);http=HTTP()
             with self.assertRaises(ValueError):self.run_controlled(data,http)
@@ -109,6 +111,17 @@ class RunPrimaryContactsTest(unittest.TestCase):
             self.assertNotIn('Fixture Builder',out.getvalue());self.assertNotIn('2125550140',out.getvalue())
             self.assertTrue((temp/'run'/'result.private.json').exists())
 
+    def test_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp=Path(temp);path=temp/'input.json';path.write_text(json.dumps(manifest()));out=StringIO()
+            http=HTTP({ROBOTS:Response(b'not found',404),URL:Response(b'forbidden',403)})
+            with patch('urllib.request.build_opener',return_value=http),patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]),redirect_stdout(out):
+                with self.assertRaises(SystemExit) as stopped:
+                    main(['--manifest',str(path),'--raw-directory',str(temp/'run')])
+            self.assertEqual(stopped.exception.code,2)
+            self.assertEqual(json.loads(out.getvalue())['archiveCommandCount'],0)
+            self.assertTrue((temp/'run'/'result.private.json').is_file())
+
     def test_total_get_and_byte_budgets_include_robots_and_never_follow_redirects(self):
         links=b''.join(('<a href="?ref=P%s">Details</a>'%i).encode() for i in range(9))
         pages={ROBOTS:Response(b'not found',404),URL:Response(BODY+links)}
@@ -130,6 +143,50 @@ class RunPrimaryContactsTest(unittest.TestCase):
             with patch('urllib.request.build_opener',return_value=http),patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]):
                 with self.assertRaises(ValueError):run_manifest(manifest(),directory)
             self.assertTrue(any(p.read_bytes()==invalid for p in directory.glob('*.response')))
+
+    def test_registered_nyc_recipe_reads_original_json_fields_through_existing_cli(self):
+        from copy import deepcopy
+        endpoint='https://data.cityofnewyork.us/resource/w9ak-ipjd.json'
+        data=manifest();data['registry']['sources'][0].update(id=7,version=4,
+            key='us-ny-nyc-dob-now-job-application-filings',endpoint=endpoint,
+            permissionUrl='https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje',
+            configuration={'primaryContactRecipe':{'kind':'NYC_DOB_NOW',
+                'ruleVersion':'primary-application-fields-v1','noConfidenceCalculation':True,
+                'idField':'job_filing_number','addressFields':['house_no','street_name'],
+                'unitField':'apt_condo_no_s','feedFieldsReviewed':True}})
+        binding=data['binding'];binding.update(sourceId=7,sourceVersion=4,
+            parentRecord={'id':10,'recordId':'M00000001-I1'},recordNeedle='M00000001-I1',
+            addressNeedle='100 Fictional St',unitNeedle='Unit 1')
+        binding.pop('url')
+        before=deepcopy(data)
+        row={'job_filing_number':'M00000001-I1','house_no':'100','street_name':'Fictional St',
+             'apt_condo_no_s':'Unit 1','applicant_first_name':'Alex','applicant_last_name':'Fixture',
+             'owner_s_business_name':'Fixture Property LLC'}
+        class NYCRead:
+            def __init__(self):self.calls=[]
+            def open(self,request,timeout):
+                self.calls.append((request.full_url,timeout))
+                if urlsplit(request.full_url).path=='/robots.txt':
+                    return Response(b'User-agent: *\nDisallow:\n',content_type='text/plain')
+                return Response(json.dumps([row]).encode(),content_type='application/json')
+        http=NYCRead();result,directory,_=self.run_controlled(data,http)
+        self.assertEqual(data,before)
+        self.assertEqual(result['outcome'],'READY_TO_ARCHIVE')
+        self.assertEqual(result['transportRequests'],2)
+        self.assertEqual(result['originalContactCount'],0)
+        self.assertFalse(result['needsExternalLookup']);self.assertFalse(result['aiFallbackAllowed'])
+        command,=result['archiveCommands']
+        self.assertEqual([s['role'] for s in command['primaryExtraction']['subjects']],
+                         ['APPLICANT','PROPERTY_OWNER'])
+        self.assertFalse(command['primaryExtraction']['confidenceCalculated'])
+        self.assertEqual(result['surfaces'],{'DETAIL':'NOT_RUN','CONTACTS':'NOT_RUN','ATTACHMENTS':'NOT_RUN'})
+        query=parse_qs(urlsplit(http.calls[1][0]).query)
+        self.assertEqual(query['$where'],["job_filing_number = 'M00000001-I1'"])
+        self.assertEqual(query['$limit'],['2'])
+        self.assertIn('applicant_first_name',query['$select'][0])
+        self.assertNotIn('filing_date',query['$where'][0])
+        self.assertEqual((directory/command['captureReceipt']['rawFile']).read_bytes(),
+                         json.dumps([row]).encode())
 
 
 class StandardLibraryStartupTest(unittest.TestCase):

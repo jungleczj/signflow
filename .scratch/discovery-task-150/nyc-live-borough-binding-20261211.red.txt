@@ -1,0 +1,15 @@
+E
+======================================================================
+ERROR: test_nyc_published_borough_suffix_matches_exact_structured_site (test_primary_row_dispatch.PrimaryRowDispatchTest.test_nyc_published_borough_suffix_matches_exact_structured_site)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 42, in test_nyc_published_borough_suffix_matches_exact_structured_site
+    result=dispatch_primary_row(source,record_for(source,row),row,binding=binding)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_row_dispatch.py", line 82, in dispatch_primary_row
+    raise ValueError('PRIMARY_ROW_ADDRESS_BINDING_MISMATCH')
+ValueError: PRIMARY_ROW_ADDRESS_BINDING_MISMATCH
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)
