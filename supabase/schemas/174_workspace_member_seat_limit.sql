@@ -17,7 +17,8 @@ create or replace function api.add_workspace_member(
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   v_organization_id bigint;
-  v_existing text;
+  v_existing_status text;
+  v_has_existing boolean;
   v_seat_quota integer;
   v_active_seats bigint;
 begin
@@ -27,12 +28,16 @@ begin
     raise exception using errcode = '22023', message = 'MEMBER_ROLE_INVALID';
   end if;
 
-  select member.status into v_existing
+  -- Capture existence deterministically. FOUND is deliberately NOT used:
+  -- later SELECT INTO statements (quota lookup, COUNT) would overwrite it
+  -- and make the INSERT below unreachable for brand-new invitees.
+  select member.status into v_existing_status
   from app.organization_members as member
   where member.organization_id = v_organization_id and member.user_id = p_user_id;
+  v_has_existing := v_existing_status is not null;
 
   -- Already active: idempotent reuse, does not consume a new seat.
-  if found and v_existing = 'active' then
+  if v_has_existing and v_existing_status = 'active' then
     return jsonb_build_object('userId', p_user_id::text, 'reused', true);
   end if;
 
@@ -56,7 +61,7 @@ begin
     end if;
   end if;
 
-  if found then
+  if v_has_existing then
     update app.organization_members as member
     set status = 'active', role = p_role, updated_at = now()
     where member.organization_id = v_organization_id and member.user_id = p_user_id;
