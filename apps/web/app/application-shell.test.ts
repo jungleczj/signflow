@@ -63,6 +63,22 @@ describe("shared application shell", () => {
     expect(dashboard).not.toContain("<dialog");
   });
 
+  it("opens the shared upgrade dialog when AI image credits are exhausted", async () => {
+    const [context, editor] = await Promise.all([
+      readFile(new URL("./upgrade-dialog-context.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./projects/[projectId]/mockups/new/mockup-editor.tsx", import.meta.url), "utf8"),
+    ]);
+
+    expect(context).toContain("export function UpgradeDialogBridge");
+    expect(context).toContain("useUpgradeDialog()");
+    // The editor renders ApplicationShell itself, so the opener must be read
+    // through a bridge inside the provider instead of a no-op hook in the page.
+    expect(editor).toContain("<UpgradeDialogBridge onReady={captureUpgradeDialog} />");
+    expect(editor).toContain('code === "MOCKUP_CREDIT_QUOTA_EXCEEDED"');
+    expect(editor).toContain("openUpgradeDialogRef.current?.()");
+    expect(editor).not.toContain('className="upgrade-dialog"');
+  });
+
   it("links the upgrade dialog to the canonical pricing URL with a black CTA", async () => {
     const [shell, css] = await Promise.all([
       readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),

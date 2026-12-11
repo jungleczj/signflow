@@ -23,6 +23,10 @@ import type {
 } from "@signflow/vertical-signage";
 
 import { ApplicationShell } from "../../../../application-shell";
+import {
+  UpgradeDialogBridge,
+  type OpenUpgradeDialog,
+} from "../../../../upgrade-dialog-context";
 import { projectProposalHref } from "../../../project-ui-model";
 import type { AccountIdentity } from "../../../../../src/lib/auth/account-presentation";
 import type { WorkspaceAccess } from "../../../../../src/lib/auth/workspace-access";
@@ -1966,6 +1970,11 @@ export function mockupGenerationFailureMessage(
   traceId: string | null,
   status: MockupGenerationJob["status"],
 ): string | null {
+  if (errorCode === "MOCKUP_CREDIT_QUOTA_EXCEEDED")
+    return withTraceReference(
+      "AI image credits are used up. Upgrade your plan to keep generating mockups. Your saved image is unchanged.",
+      traceId,
+    );
   if (errorCode === "MOCKUP_PHOTO_SCENE_REVIEW_REQUIRED")
     return withTraceReference(
       "Image candidates were generated, but automated quality review is not yet available. No new image was saved; your saved image is unchanged.",
@@ -2220,6 +2229,10 @@ export function MockupEditor({
   const [metadataRefresh, setMetadataRefresh] = useState(0);
   const [closeDealError, setCloseDealError] = useState<string | null>(null);
   const [newMockupBusy, setNewMockupBusy] = useState(false);
+  const openUpgradeDialogRef = useRef<OpenUpgradeDialog | null>(null);
+  const captureUpgradeDialog = useCallback((open: OpenUpgradeDialog) => {
+    openUpgradeDialogRef.current = open;
+  }, []);
 
   const startNewMockup = useCallback(async () => {
     if (newMockupBusy) return;
@@ -4206,17 +4219,21 @@ export function MockupEditor({
         error instanceof MockupGenerationClientError ? error.code : null;
       const traceId =
         error instanceof MockupGenerationClientError ? error.traceId : null;
+      if (code === "MOCKUP_CREDIT_QUOTA_EXCEEDED")
+        openUpgradeDialogRef.current?.();
       const message =
-        code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
-        code === "MOCKUP_MODEL_NOT_APPROVED"
-          ? "Mockup generation is not available yet. Your saved image is unchanged."
-          : code === "MOCKUP_JOB_ALREADY_RUNNING"
-            ? "A mockup is already being generated for this photo."
-            : code === "MOCKUP_PREVIOUS_RESULT_UNCONFIRMED"
-              ? "A previous mockup is still being checked. Your saved image is unchanged."
-              : code === "MOCKUP_COMMAND_INVALID"
-                ? "Mockup settings could not be accepted. Reload the page and retry; your saved image is unchanged."
-                : "Mockup could not be started. Your saved image is unchanged.";
+        code === "MOCKUP_CREDIT_QUOTA_EXCEEDED"
+          ? "AI image credits are used up. Upgrade your plan to keep generating mockups. Your saved image is unchanged."
+          : code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
+              code === "MOCKUP_MODEL_NOT_APPROVED"
+            ? "Mockup generation is not available yet. Your saved image is unchanged."
+            : code === "MOCKUP_JOB_ALREADY_RUNNING"
+              ? "A mockup is already being generated for this photo."
+              : code === "MOCKUP_PREVIOUS_RESULT_UNCONFIRMED"
+                ? "A previous mockup is still being checked. Your saved image is unchanged."
+                : code === "MOCKUP_COMMAND_INVALID"
+                  ? "Mockup settings could not be accepted. Reload the page and retry; your saved image is unchanged."
+                  : "Mockup could not be started. Your saved image is unchanged.";
       fail(withTraceReference(message, traceId));
     } finally {
       generationStartRef.current = false;
@@ -5053,6 +5070,7 @@ export function MockupEditor({
       signInNext={projectHref}
       variant="project-reference"
     >
+      <UpgradeDialogBridge onReady={captureUpgradeDialog} />
       {!canGenerateMockups ? (
         <div className={styles.workspace} role="status">
           <div className={styles.heading}>

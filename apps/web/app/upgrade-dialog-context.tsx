@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 
 export type OpenUpgradeDialog = () => void;
 
@@ -21,4 +21,19 @@ export function UpgradeDialogProvider({
 /** Returns the shell dialog opener; no-op when used outside the shell. */
 export function useUpgradeDialog(): OpenUpgradeDialog {
   return useContext(UpgradeDialogContext) ?? (() => {});
+}
+
+/**
+ * Registers the shell dialog opener for page components that render
+ * ApplicationShell themselves. Those ancestors are outside the provider, so
+ * this bridge must live in the provider's child subtree.
+ */
+export function UpgradeDialogBridge({
+  onReady,
+}: Readonly<{ onReady: (open: OpenUpgradeDialog) => void }>) {
+  const open = useUpgradeDialog();
+  useEffect(() => {
+    onReady(open);
+  }, [onReady, open]);
+  return null;
 }

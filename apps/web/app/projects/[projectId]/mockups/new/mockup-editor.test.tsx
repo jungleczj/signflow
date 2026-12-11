@@ -829,6 +829,17 @@ it("toggles the editor button label from Hide Editor to Show Editor", () => {
 });
 
 describe("image service billing errors", () => {
+  it("explains exhausted AI image credits without inviting a blind retry", () => {
+    const message = mockupGenerationFailureMessage(
+      "MOCKUP_CREDIT_QUOTA_EXCEEDED",
+      "trace-credits",
+      "FAILED",
+    );
+    expect(message).toContain("AI image credits are used up");
+    expect(message).toContain("Upgrade your plan");
+    expect(message).toContain("Your saved image is unchanged");
+    expect(message).toContain("Reference ID: trace-credits");
+  });
   it("does not claim a provider submission when no candidate attempt was created", () => {
     const message = mockupGenerationFailureMessage(
       "MOCKUP_AI_REVIEW_NO_ELIGIBLE_CANDIDATE",
