@@ -52,7 +52,7 @@ describe("shared application shell", () => {
       readFile(new URL("./globals.css", import.meta.url), "utf8"),
     ]);
 
-    expect(shell).toContain('href={PRICING_URL}');
+    expect(shell).toContain('href="https://signflow.cn/#pricing"');
     expect(shell).not.toContain('href={pricingUrl()');
     expect(css).toContain('.upgrade-dialog-cta {');
     expect(css).toMatch(/\.upgrade-dialog-cta \{[^}]*background: #000;/);
