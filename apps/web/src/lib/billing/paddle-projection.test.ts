@@ -80,6 +80,7 @@ describe("decideProjection", () => {
       providerCustomerId: "ctm_" + "d".repeat(26),
       status: "active",
       currentPeriodEnd: "2027-01-10T08:00:00Z",
+      managementUrls: null,
     });
   });
 
@@ -219,6 +220,31 @@ describe("decideProjection", () => {
       );
     },
   );
+
+  it("carries management_urls from a subscription event into the projection", async () => {
+    const urls = {
+      cancel:
+        "https://sandbox-customer-portal.paddle.com/cpl_x?action=cancel_subscription&subscription_id=sub_1",
+      view_subscription:
+        "https://sandbox-customer-portal.paddle.com/cpl_x?action=view_subscription&subscription_id=sub_1",
+    };
+    const e = event({
+      eventType: "subscription.created",
+      data: {
+        id: "sub_1",
+        customerId: "ctm_" + "a".repeat(26),
+        status: "active",
+        customData: { checkoutRef: REF },
+        items: [{ priceId: PRICE, quantity: 1 }],
+        managementUrls: urls,
+      },
+    });
+    const action = await decideProjection(e, deps());
+    expect(action).toMatchObject({
+      kind: "SYNC_SUBSCRIPTION",
+      managementUrls: urls,
+    });
+  });
 
   it("syncs a subscription via transaction_id when custom_data is absent", async () => {
     const e = event({

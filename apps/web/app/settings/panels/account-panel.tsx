@@ -172,8 +172,8 @@ function PlanUsageCard({
     } catch (error) {
       const code = error instanceof Error ? error.message : "PORTAL_SESSION_FAILED";
       setPortalError(
-        code === "PADDLE_API_KEY_MISSING"
-          ? "Subscription management is not configured yet. Please contact support."
+        code === "CANCEL_LINK_UNAVAILABLE"
+          ? "Your subscription's cancel link isn't available yet. Please contact support or try again after your next billing update."
           : code === "NO_ACTIVE_SUBSCRIPTION"
             ? "There is no active subscription to manage."
             : "Could not open subscription management. Please try again.",

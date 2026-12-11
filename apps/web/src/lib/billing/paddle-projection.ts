@@ -26,6 +26,8 @@ export type WebhookEvent = Readonly<{
     transactionId?: string;
     /** transaction.completed echoes the subscription it created (recurring plans). */
     subscriptionId?: string;
+    /** Paddle subscription management links (cancel / update / view). */
+    managementUrls?: Readonly<Record<string, string>>;
   }>;
 }>;
 
@@ -55,6 +57,7 @@ export type ProjectionAction =
         providerCustomerId: string;
         status: string;
         currentPeriodEnd: string | null;
+        managementUrls: Readonly<Record<string, string>> | null;
       }> | null;
     }>
   | Readonly<{
@@ -66,6 +69,7 @@ export type ProjectionAction =
       status: string;
       currentPeriodEnd: string | null;
       providerEventId: string;
+      managementUrls: Readonly<Record<string, string>> | null;
     }>;
 
 export class ProjectionError extends Error {
@@ -222,6 +226,7 @@ export function decideProjection(
               providerCustomerId: txnCustomerId,
               status: "active",
               currentPeriodEnd: event.data.currentPeriodEnd ?? null,
+              managementUrls: event.data.managementUrls ?? null,
             }
           : null;
       return {
@@ -257,6 +262,7 @@ export function decideProjection(
         status: event.data.status ?? "UNKNOWN",
         currentPeriodEnd: event.data.currentPeriodEnd ?? null,
         providerEventId: event.eventId,
+        managementUrls: event.data.managementUrls ?? null,
       };
     }
 
