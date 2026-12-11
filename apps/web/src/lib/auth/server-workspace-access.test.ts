@@ -140,4 +140,58 @@ describe("readServerWorkspaceSessionContext account presentation", () => {
     expect(result.session.account?.name).toBe("Alex Owner");
     expect(getUser).not.toHaveBeenCalled();
   });
+
+  function mockMembershipLookup(
+    result: { role: string } | null,
+    error: Error | null = null,
+  ) {
+    let chain: Record<string, ReturnType<typeof vi.fn>>;
+    chain = {
+      select: vi.fn(() => chain),
+      eq: vi.fn(() => chain),
+      order: vi.fn(() => chain),
+      limit: vi.fn(() => chain),
+      maybeSingle: vi.fn().mockResolvedValue({ data: result, error }),
+    };
+    mocks.createServerSupabaseClient.mockResolvedValue({
+      auth: {
+        getClaims: vi.fn().mockResolvedValue({
+          data: {
+            claims: {
+              sub: "user-1",
+              email: "owner@example.com",
+              user_metadata: { full_name: "Alex Owner" },
+            },
+          },
+          error: null,
+        }),
+      },
+      from: vi.fn(() => chain),
+    });
+  }
+
+  it("resolves a verified membership to MEMBER instead of Checking workspace", async () => {
+    mockMembershipLookup({ role: "owner" });
+
+    const result = await readServerWorkspaceSessionContext();
+
+    expect(result.session.access).toBe("MEMBER");
+    expect(result.session.role).toBe("owner");
+  });
+
+  it("resolves a signed-in user without membership to SIGNED_IN_NO_WORKSPACE", async () => {
+    mockMembershipLookup(null);
+
+    const result = await readServerWorkspaceSessionContext();
+
+    expect(result.session.access).toBe("SIGNED_IN_NO_WORKSPACE");
+  });
+
+  it("keeps SESSION_PENDING when membership lookup fails", async () => {
+    mockMembershipLookup(null, new Error("membership unavailable"));
+
+    const result = await readServerWorkspaceSessionContext();
+
+    expect(result.session.access).toBe("SESSION_PENDING");
+  });
 });

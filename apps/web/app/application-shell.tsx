@@ -11,7 +11,7 @@ import { NavigationPending } from "./navigation-pending";
 import { ThemeControl } from "./theme-control";
 import { useSiteLanguage, type TranslationKey } from "./site-language";
 import { useEntitlements } from "./settings/use-entitlements";
-import { pricingUrl } from "../src/lib/billing/upgrade-link";
+import { PRICING_URL } from "../src/lib/billing/upgrade-link";
 
 /**
  * Pure decision for the paid-nav soft gate. Only a signed-in member whose
@@ -227,7 +227,7 @@ export function ApplicationShell({
           <h2 id="upgrade-title">{t("upgradeRequiredTitle")}</h2>
           <p>{t("upgradeRequiredBody")}</p>
           <div className="upgrade-dialog-actions">
-            <Link className="upgrade-dialog-cta" href={pricingUrl()} onClick={closeUpgradeDialog}>
+            <Link className="upgrade-dialog-cta" href={PRICING_URL} onClick={closeUpgradeDialog}>
               {t("upgradeCta")}
             </Link>
             <button className="upgrade-dialog-later" type="button" onClick={closeUpgradeDialog}>

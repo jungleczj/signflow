@@ -33,7 +33,7 @@ type ServerWorkspaceSessionContext = Readonly<{
 
 export async function readServerWorkspaceSessionContext(): Promise<ServerWorkspaceSessionContext> {
   const cookieStore = await cookies();
-  const access = await resolveWorkspaceAccess({
+  let access = await resolveWorkspaceAccess({
     async hasSessionCredential() {
       return cookieStore
         .getAll()
@@ -85,6 +85,7 @@ export async function readServerWorkspaceSessionContext(): Promise<ServerWorkspa
     // server-authoritative value used to drive UI capabilities; RLS/RPCs
     // remain the enforcement layer. Least privilege if lookup fails.
     let role: string | null = null;
+    let membershipResolved = false;
     try {
       const { data: membership, error: roleError } = await supabase
         .from("active_memberships")
@@ -94,10 +95,21 @@ export async function readServerWorkspaceSessionContext(): Promise<ServerWorkspa
         .order("organization_id")
         .limit(1)
         .maybeSingle();
-      if (!roleError && membership && typeof membership.role === "string")
-        role = membership.role;
+      if (!roleError) {
+        membershipResolved = true;
+        if (membership && typeof membership.role === "string") role = membership.role;
+      }
     } catch {
       // Role lookup failure must not discard an otherwise valid session.
+    }
+
+    // The cookie-only resolver cannot know whether a workspace exists. The
+    // verified membership result is authoritative, so resolve it here instead
+    // of leaving signed-in owners stuck on "Checking workspace" forever.
+    if (role) {
+      access = "MEMBER";
+    } else if (membershipResolved && access === "SESSION_PENDING") {
+      access = "SIGNED_IN_NO_WORKSPACE";
     }
 
     return {

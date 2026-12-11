@@ -9,6 +9,7 @@ import {
 } from "../../src/lib/auth/role-capabilities";
 import { useSiteLanguage, type TranslationKey } from "../site-language";
 
+import { PlanUsageCard } from "../billing/plan-usage-card";
 import { ConnectedPricingSettings } from "./connected-pricing-settings";
 import { SettingsTabs } from "./settings-tabs";
 import styles from "./workspace-settings.module.css";
@@ -73,15 +74,18 @@ export function SettingsPanelV2({
       {selected === "pricing" ? (
         <ConnectedPricingSettings member={member} />
       ) : selected === "billing" ? (
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <h2>{t("billingTitle")}</h2>
-            <p>{t("billingDesc")}</p>
+        <>
+          <div className={styles.card}>
+            <div className={styles.cardHeader}>
+              <h2>{t("billingTitle")}</h2>
+              <p>{t("billingDesc")}</p>
+            </div>
+            {member ? null : (
+              <div className={styles.emptyNote}>{t("billingNote")}</div>
+            )}
           </div>
-          <div className={styles.emptyNote}>
-            {t("billingNote")}
-          </div>
-        </div>
+          <PlanUsageCard member={member} />
+        </>
       ) : selected === "sign-codes" ? (
         <div className={styles.card}>
           <div className={styles.cardHeader}>

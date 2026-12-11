@@ -46,6 +46,18 @@ describe("shared application shell", () => {
     expect(source).toContain("{topbarContent ?? (");
   });
 
+  it("links the upgrade dialog to the canonical pricing URL with a black CTA", async () => {
+    const [shell, css] = await Promise.all([
+      readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),
+      readFile(new URL("./globals.css", import.meta.url), "utf8"),
+    ]);
+
+    expect(shell).toContain('href={PRICING_URL}');
+    expect(shell).not.toContain('href={pricingUrl()');
+    expect(css).toContain('.upgrade-dialog-cta {');
+    expect(css).toMatch(/\.upgrade-dialog-cta \{[^}]*background: #000;/);
+  });
+
   it("uses a real local-session sign-out command in the replicated sidebar", async () => {
     const [shell, route] = await Promise.all([
       readFile(new URL("./application-shell.tsx", import.meta.url), "utf8"),
