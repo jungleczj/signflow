@@ -64,6 +64,7 @@ export function BillingPanel({ member }: { member: boolean }) {
   const [status, setStatus] = useState("idle");
   const [portalBusy, setPortalBusy] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
+  const [portalDone, setPortalDone] = useState(false);
   const intentRef = useRef<CheckoutIntent | null>(null);
   intentRef.current = intent;
   const entitlements = useEntitlements(member);
@@ -118,36 +119,43 @@ export function BillingPanel({ member }: { member: boolean }) {
   }, []);
 
   const openPortal = useCallback(async () => {
+    if (
+      portalBusy ||
+      !window.confirm(
+        "Cancel your subscription immediately? This cannot be undone.",
+      )
+    )
+      return;
     setPortalBusy(true);
     setPortalError(null);
+    setPortalDone(false);
     try {
       const response = await fetch("/api/billing/portal-session", {
         method: "POST",
         credentials: "same-origin",
       });
       const body = (await response.json().catch(() => ({}))) as {
-        url?: string;
+        ok?: boolean;
         code?: string;
       };
-      if (!response.ok || !body.url) {
-        throw new Error(body.code ?? "PORTAL_SESSION_FAILED");
+      if (!response.ok || !body.ok) {
+        throw new Error(body.code ?? "CANCEL_FAILED");
       }
-      // Paddle-hosted, authenticated deep link. Never cached or stored.
-      window.location.assign(body.url);
+      setPortalDone(true);
+      await entitlements.reload();
     } catch (error) {
-      const code =
-        error instanceof Error ? error.message : "PORTAL_SESSION_FAILED";
+      const code = error instanceof Error ? error.message : "CANCEL_FAILED";
       setPortalError(
-        code === "CANCEL_LINK_UNAVAILABLE"
-          ? "Your subscription's cancel link isn't available yet. Please contact support or try again after your next billing update."
-          : code === "NO_ACTIVE_SUBSCRIPTION"
-            ? "There is no active subscription to manage."
-            : "Could not open subscription management. Please try again.",
+        code === "NO_ACTIVE_SUBSCRIPTION"
+          ? "There is no active subscription to cancel."
+          : code.startsWith("PADDLE_")
+            ? "Subscription cancellation is not configured. Please contact support."
+            : "Could not cancel the subscription. Please try again.",
       );
     } finally {
       setPortalBusy(false);
     }
-  }, []);
+  }, [portalBusy, entitlements]);
 
   useEffect(() => {
     if (intent?.plan) void openCheckout();
@@ -178,14 +186,17 @@ export function BillingPanel({ member }: { member: boolean }) {
         <div style={{ marginTop: 24, borderTop: "1px solid #e5e7eb", paddingTop: 18 }}>
           <h2 style={{ fontSize: 15, marginBottom: 6 }}>Manage your subscription</h2>
           <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 12 }}>
-            Update payment details or cancel your subscription. Cancellation takes effect at the end of the current billing period.
+            Cancel your subscription immediately. This cannot be undone.
           </p>
           <button type="button" onClick={() => void openPortal()} disabled={portalBusy}
             style={{ padding: "9px 15px", fontSize: 13, fontWeight: 600, cursor: portalBusy ? "not-allowed" : "pointer", borderRadius: 8, border: "1px solid #d1d5db", background: "#fff" }}>
-            {portalBusy ? "Opening…" : "Manage or cancel subscription →"}
+            {portalBusy ? "Canceling…" : "Cancel subscription →"}
           </button>
           {portalError ? (
             <p role="alert" style={{ marginTop: 10, fontSize: 12, color: "#dc2626" }}>{portalError}</p>
+          ) : null}
+          {portalDone ? (
+            <p role="status" style={{ marginTop: 10, fontSize: 12, color: "#059669" }}>Your subscription has been canceled.</p>
           ) : null}
         </div>
       ) : null}

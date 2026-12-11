@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
 import { PADDLE_ENVIRONMENT } from "../../../../src/lib/billing/paddle-projection";
+import { createPaddleCancelPort } from "../../../../src/lib/billing/paddle-cancel";
 import {
   handlePortalSession,
   type PortalSessionDeps,
@@ -14,6 +15,7 @@ const ACTIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
 function productionDeps(): PortalSessionDeps {
   const supabasePromise = createServerSupabaseClient();
   const admin = createAppAdminSupabaseClient();
+  const cancelPort = createPaddleCancelPort();
 
   const currentOrgId = async (): Promise<number | null> => {
     const supabase = await supabasePromise;
@@ -36,11 +38,11 @@ function productionDeps(): PortalSessionDeps {
   return {
     currentOrgId,
     async findSubscription(organizationId) {
-      // Only the caller's active subscription; latest event wins. The stored
-      // link was captured by the verified webhook, never from client input.
+      // Only the caller's own active subscription; latest event wins. The id
+      // comes from the verified webhook projection, never from client input.
       const { data, error } = await admin
         .from("paddle_subscriptions")
-        .select("status, management_urls, provider_subscription_id")
+        .select("status, provider_subscription_id")
         .eq("environment", PADDLE_ENVIRONMENT)
         .eq("organization_id", organizationId)
         .order("provider_event_id", { ascending: false });
@@ -48,15 +50,18 @@ function productionDeps(): PortalSessionDeps {
       const latest = (data ?? []).find((row) =>
         ACTIVE_STATUSES.has(String(row.status ?? "").toLowerCase()),
       );
-      if (!latest) return null;
-      const urls = latest.management_urls;
-      return {
-        subscriptionId: String(latest.provider_subscription_id ?? ""),
-        managementUrls:
-          urls && typeof urls === "object"
-            ? (urls as Record<string, unknown>)
-            : null,
-      };
+      return latest ? String(latest.provider_subscription_id ?? "") || null : null;
+    },
+    async cancelSubscription(subscriptionId) {
+      await cancelPort.cancel(subscriptionId);
+      // Reflect the cancellation locally right away so entitlements update
+      // without waiting for the webhook. The webhook later writes the same
+      // status idempotently. Best-effort: Paddle cancel already succeeded.
+      await admin
+        .from("paddle_subscriptions")
+        .update({ status: "canceled" })
+        .eq("environment", PADDLE_ENVIRONMENT)
+        .eq("provider_subscription_id", subscriptionId);
     },
   };
 }

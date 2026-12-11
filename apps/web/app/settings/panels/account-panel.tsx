@@ -151,32 +151,41 @@ function PlanUsageCard({
 }: Readonly<{ state: ReturnType<typeof useEntitlements>; member: boolean }>) {
   const [portalBusy, setPortalBusy] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
+  const [portalDone, setPortalDone] = useState(false);
 
   async function manageSubscription() {
+    if (
+      portalBusy ||
+      !window.confirm(
+        "Cancel your subscription immediately? This cannot be undone.",
+      )
+    )
+      return;
     setPortalBusy(true);
     setPortalError(null);
+    setPortalDone(false);
     try {
       const response = await fetch("/api/billing/portal-session", {
         method: "POST",
         credentials: "same-origin",
       });
       const body = (await response.json().catch(() => ({}))) as {
-        url?: string;
+        ok?: boolean;
         code?: string;
       };
-      if (!response.ok || !body.url) {
-        throw new Error(body.code ?? "PORTAL_SESSION_FAILED");
+      if (!response.ok || !body.ok) {
+        throw new Error(body.code ?? "CANCEL_FAILED");
       }
-      // Paddle-hosted, authenticated deep link. Never cached or stored.
-      window.location.assign(body.url);
+      setPortalDone(true);
+      await state.reload();
     } catch (error) {
-      const code = error instanceof Error ? error.message : "PORTAL_SESSION_FAILED";
+      const code = error instanceof Error ? error.message : "CANCEL_FAILED";
       setPortalError(
-        code === "CANCEL_LINK_UNAVAILABLE"
-          ? "Your subscription's cancel link isn't available yet. Please contact support or try again after your next billing update."
-          : code === "NO_ACTIVE_SUBSCRIPTION"
-            ? "There is no active subscription to manage."
-            : "Could not open subscription management. Please try again.",
+        code === "NO_ACTIVE_SUBSCRIPTION"
+          ? "There is no active subscription to cancel."
+          : code.startsWith("PADDLE_")
+            ? "Subscription cancellation is not configured. Please contact support."
+            : "Could not cancel the subscription. Please try again.",
       );
     } finally {
       setPortalBusy(false);
@@ -294,11 +303,12 @@ function PlanUsageCard({
         </p>
       ) : null}
       {portalError ? <div className={styles.errorNote}>{portalError}</div> : null}
+      {portalDone ? <div className={styles.saveNote}>Your subscription has been canceled.</div> : null}
       <div style={{ marginTop: 14, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
         <Link className={styles.planCta} href="/#pricing">Compare plans &amp; upgrade →</Link>
         <button type="button" className={styles.linkButton} disabled={portalBusy}
           onClick={() => void manageSubscription()}>
-          {portalBusy ? "Opening…" : "Manage or cancel subscription →"}
+          {portalBusy ? "Canceling…" : "Cancel subscription →"}
         </button>
       </div>
     </section>
