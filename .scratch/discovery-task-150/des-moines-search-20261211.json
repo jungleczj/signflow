@@ -1,0 +1,24 @@
+{
+  "sourceId": 36,
+  "sourceVersion": 1,
+  "url": "https://css.dmgov.org/EnerGov_Prod/selfservice/api/energov/search/search",
+  "method": "POST_READ_ONLY_SEARCH",
+  "window": {
+    "since": "2026-11-12",
+    "throughInclusive": "2026-12-11",
+    "field": "ApplyDate"
+  },
+  "page": 1,
+  "pageSize": 50,
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "contactsPublished": 0,
+  "queryHash": "sha256:72d4e17e525516dfdd610df3ac642fcaed7b33d335774cabcc15bab696f8d565",
+  "httpStatus": 500,
+  "contentType": "application/json; charset=utf-8",
+  "observedAt": "2026-12-11T11:59:55.367093+00:00",
+  "bytes": 36,
+  "complete": true,
+  "rawHash": "sha256:149eaa4336ccd232538de8dacd6bc12c73fb341afae12d14352dbd2db60097ea",
+  "outcome": "STOPPED_HTTP_OR_BODY_LIMIT"
+}

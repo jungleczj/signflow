@@ -1,0 +1,3 @@
+.scratch/discovery-task-150/source-boundaries-20261211.md 34ms
+Checking formatting...
+All matched files use Prettier code style!

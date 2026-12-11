@@ -1,0 +1,80 @@
+{
+  "evidenceLabel": "OBSERVED / normal linked official CSV read",
+  "regionKey": "US:AR:CITY:LITTLE_ROCK",
+  "requests": [
+    {
+      "url": "https://littlerock.gov/robots.txt",
+      "kind": "robots",
+      "method": "GET",
+      "requestedAt": "2026-12-11T11:53:41.000214+00:00",
+      "maxBytes": 100000,
+      "httpStatus": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "observedAt": "2026-12-11T11:53:43.051630+00:00",
+      "lastModified": null,
+      "bytes": 328,
+      "rawHash": "sha256:2c0de2e09318afac3fffa96ba864ab3815261051d48b53513e6443b1ec40d5e3",
+      "complete": true,
+      "rawFile": "robots.response"
+    },
+    {
+      "url": "https://littlerock.gov/wp-content/uploads/Business_Licenses_20260430.csv",
+      "kind": "licenses",
+      "method": "GET",
+      "requestedAt": "2026-12-11T11:53:44.056586+00:00",
+      "maxBytes": 16000000,
+      "httpStatus": 200,
+      "contentType": "text/csv",
+      "observedAt": "2026-12-11T11:54:32.135975+00:00",
+      "lastModified": "Mon, 04 May 2026 16:10:49 GMT",
+      "bytes": 3551452,
+      "rawHash": "sha256:108b32c26be3f71ded044bcbeff61a24c5a75012a06c321dccae17d8fba040e8",
+      "complete": true,
+      "rawFile": "licenses.response"
+    }
+  ],
+  "files": [
+    {
+      "name": "licenses",
+      "url": "https://littlerock.gov/wp-content/uploads/Business_Licenses_20260430.csv",
+      "rawHash": "sha256:108b32c26be3f71ded044bcbeff61a24c5a75012a06c321dccae17d8fba040e8",
+      "observedAt": "2026-12-11T11:54:32.135975+00:00",
+      "complete": true,
+      "bytes": 3551452,
+      "rowCount": 14751,
+      "fields": [
+        "LICENSE TYPE",
+        "LICENSE CLASSIFICATION",
+        "LICENSE CATEGORY",
+        "LICENSE NUMBER",
+        "BUSINESS NAME",
+        "STREET ADDRESS",
+        "CITY",
+        "STATE",
+        "ZIP CODE",
+        "CONTACT NAME",
+        "GENDER",
+        "ETHNICITY",
+        "ACCOUNT START DATE",
+        "LOCATION"
+      ],
+      "dateFieldStats": {
+        "ACCOUNT START DATE": {
+          "validDateCount": 14751,
+          "unknownNonemptyCount": 0,
+          "minimum": "1987-01-01",
+          "maximum": "2026-04-29"
+        }
+      },
+      "contactFieldPopulatedCounts": {},
+      "roleValuesPublished": false,
+      "currentTenantVerified": false
+    }
+  ],
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "contactsPublished": 0,
+  "currentMerchantBinding": "NOT_RUN",
+  "applicationFreshnessVerified": false,
+  "outcome": "FILES_READ_PENDING_SEMANTICS_AND_PERMISSION"
+}

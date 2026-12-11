@@ -1,0 +1,41 @@
+...........EEEE.
+======================================================================
+ERROR: test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry (test_run_primary_contacts.RunPrimaryContactsTest.test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry) (error_class='gaierror', cause_class=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 115, in test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry
+    self.assertEqual(result['transportFailures'],[{'request':1 if stage=='ROBOTS' else 2,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transportFailures'
+
+======================================================================
+ERROR: test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry (test_run_primary_contacts.RunPrimaryContactsTest.test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry) (error_class='URLError', cause_class='SSLCertVerificationError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 115, in test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry
+    self.assertEqual(result['transportFailures'],[{'request':1 if stage=='ROBOTS' else 2,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transportFailures'
+
+======================================================================
+ERROR: test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry (test_run_primary_contacts.RunPrimaryContactsTest.test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry) (error_class='URLError', cause_class='SSLEOFError')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 115, in test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry
+    self.assertEqual(result['transportFailures'],[{'request':1 if stage=='ROBOTS' else 2,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transportFailures'
+
+======================================================================
+ERROR: test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry (test_run_primary_contacts.RunPrimaryContactsTest.test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry) (error_class='TimeoutError', cause_class=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 115, in test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry
+    self.assertEqual(result['transportFailures'],[{'request':1 if stage=='ROBOTS' else 2,
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'transportFailures'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.378s
+
+FAILED (errors=4)

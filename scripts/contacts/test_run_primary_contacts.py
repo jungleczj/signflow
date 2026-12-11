@@ -5,8 +5,10 @@ import json
 import os
 from pathlib import Path
 import socket
+import ssl
 import tempfile
 import unittest
+from urllib.error import URLError
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -93,6 +95,30 @@ class RunPrimaryContactsTest(unittest.TestCase):
             self.assertEqual(http.calls,[]);self.assertEqual(result['archiveCommands'],[])
         result,_,http=self.run_controlled(http=HTTP({ROBOTS:Response(b'none',404),URL:Response(b'x'*1_000_001)}))
         self.assertEqual(result['archiveCommands'],[]);self.assertLessEqual(len(http.calls),2)
+
+    def test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry(self):
+        secret='synthetic-private-value@example.invalid'
+        failures=(
+            (ROBOTS,socket.gaierror(-2,secret),'gaierror',None,'ROBOTS'),
+            (ROBOTS,URLError(ssl.SSLCertVerificationError(1,secret)),
+                'URLError','SSLCertVerificationError','ROBOTS'),
+            (URL,URLError(ssl.SSLEOFError(8,secret)),
+                'URLError','SSLEOFError','ORIGINAL'),
+            (URL,TimeoutError(secret),'TimeoutError',None,'ORIGINAL'),
+        )
+        for failed_url,error,error_class,cause_class,stage in failures:
+            with self.subTest(error_class=error_class,cause_class=cause_class):
+                pages={ROBOTS:Response(b'User-agent: *\nDisallow:\n',content_type='text/plain'),URL:Response()}
+                pages[failed_url]=error
+                result,directory,http=self.run_controlled(http=HTTP(pages))
+                self.assertEqual(result['archiveCommands'],[])
+                self.assertEqual(result['transportFailures'],[{'request':1 if stage=='ROBOTS' else 2,
+                    'stage':stage,'errorClass':error_class,'causeClass':cause_class}])
+                self.assertEqual(len(http.calls),1 if stage=='ROBOTS' else 2)
+                report=json.loads(next(directory.glob('failed-*.json')).read_text())
+                self.assertEqual(report['transportFailure'],result['transportFailures'][0])
+                self.assertNotIn(secret,json.dumps(result))
+                self.assertNotIn(secret,repr([p.read_bytes() for p in directory.iterdir()]))
 
     def test_committed_receipt_suppresses_only_duplicate_commands(self):
         first,_,_=self.run_controlled()

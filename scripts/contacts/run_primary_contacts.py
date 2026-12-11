@@ -33,6 +33,7 @@ class PublicOriginalTransport:
     def __init__(self,directory,source,binding):
         self.directory=Path(directory); self.directory.mkdir(mode=0o700,exist_ok=False)
         self.source=source; self.binding=binding; self.requests=0; self.total=0; self.stopped=False
+        self.failures=[]
         self.origin=urllib.parse.urlsplit(binding['url']).netloc; self.robots=None; self.captures=0; self.saved=set()
         self.limit=source['configuration']['primaryContactRecipe'].get('requestLimit',8)
         self.opener=urllib.request.build_opener(urllib.request.ProxyHandler(urllib.request.getproxies()),
@@ -78,9 +79,18 @@ class PublicOriginalTransport:
                 self.capture({**result,'truncated':True}); raise OSError('PRIMARY_BODY_BUDGET')
             if result['status'] in (301,302,303,307,308,401,403,429): self.stopped=True
             return result
-        except OSError:
+        except OSError as error:
             self.stopped=True
-            self.save('failed-'+str(self.requests)+'.json',json.dumps({'url':url,'outcome':'UNAVAILABLE','request':self.requests}).encode())
+            # Exception text may contain a URL, a contact value or credentials.
+            # Keep only Python exception types and the actual failing surface;
+            # no classification here authorizes a retry or weaker TLS checks.
+            cause=error.reason if isinstance(error,urllib.error.URLError) else None
+            failure={'request':self.requests,'stage':'ROBOTS' if p.path=='/robots.txt' else 'ORIGINAL',
+                     'errorClass':type(error).__name__,
+                     'causeClass':type(cause).__name__ if isinstance(cause,BaseException) else None}
+            self.failures.append(failure)
+            self.save('failed-'+str(self.requests)+'.json',json.dumps({'url':url,'outcome':'UNAVAILABLE',
+                'request':self.requests,'transportFailure':failure}).encode())
             raise
 
     def __call__(self,url,*,timeout_seconds,max_bytes,follow_redirects):
@@ -134,7 +144,8 @@ def run_manifest(manifest,directory,*,receipt=None):
         raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
     transport=PublicOriginalTransport(directory,source,binding)
     result=runner(source,binding,transport=transport,capture=transport.capture,receipt=receipt)
-    result.update(transportRequests=transport.requests,transportBytes=transport.total,sourceId=source['id'],cloudWrites=0)
+    result.update(transportRequests=transport.requests,transportBytes=transport.total,
+                  transportFailures=transport.failures,sourceId=source['id'],cloudWrites=0)
     transport.save('result.private.json',json.dumps(result,sort_keys=True).encode())
     return result
 
@@ -150,7 +161,7 @@ def main(argv=None):
         print(json.dumps({'outcome':'UNAVAILABLE','errorClass':type(error).__name__,'cloudWrites':0})); raise SystemExit(1) from None
     print(json.dumps({'outcome':result['outcome'],'requests':result['transportRequests'],
         'archiveCommandCount':len(result['archiveCommands']),'originalContactCount':result.get('originalContactCount',0),
-        'archiveCommitted':result['archiveCommitted'],'cloudWrites':0}))
+        'archiveCommitted':result['archiveCommitted'],'transportFailures':result['transportFailures'],'cloudWrites':0}))
     if result['outcome'] not in ('READY_TO_ARCHIVE','UNCHANGED_ARCHIVED','NOT_FOUND_ORIGINAL_FIELDS'):
         raise SystemExit(2)
 

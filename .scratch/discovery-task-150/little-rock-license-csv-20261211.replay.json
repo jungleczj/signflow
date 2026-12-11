@@ -1,0 +1,16 @@
+{
+  "evidenceLabel": "OBSERVED / complete private CSV replay, counts only",
+  "rawHash": "sha256:108b32c26be3f71ded044bcbeff61a24c5a75012a06c321dccae17d8fba040e8",
+  "rowCount": 14751,
+  "nonemptyRecordedContactNameRows": 14750,
+  "distinctLicenseNumbers": 14617,
+  "repeatedLicenseNumberCount": 120,
+  "emptyLicenseNumberRows": 0,
+  "noPhoneEmailColumns": true,
+  "rawMode": "0o600",
+  "rawRetainedPrivateOnly": true,
+  "currentTenantVerification": "NOT_RUN",
+  "sourceActivated": false,
+  "contactsPublished": 0,
+  "cloudWrites": 0
+}

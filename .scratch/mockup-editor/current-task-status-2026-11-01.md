@@ -2257,3 +2257,38 @@
 
 
 - **2026-12-11 #150 芝加哥原件真实闭环（OBSERVED，IN_PROGRESS）**：当前DB source312/v2/lead11-parent57绑定已核，正常2GET捕获36固定字段/7原角色/0phone-email。受审service_role追加346/v3、3raw/1receipt，保留2DISCOVER/SIGN_EXCLUSION路由和6映射、加1CONTACT；同SQL重跑exit0且首/重复scope全部相等，旧父hash、捕获312/v2与原观察时刻不改，source仍ISSUED_PERMIT，不虚增早期申请覆盖。最新真实DB配方经共同CLI2GET实读；版本追加的实际归档证明已通过程序核验，再2GET返回UNCHANGED_ARCHIVED/0重复命令。488 workspace contacts通过，隔离包另记isolated.json；无新电话邮箱/采购人，无UI/租户Auth外联，独审资源因usage limit不可用、Root实际复核，不伪称全国完成。下一优先是剩余城市可用申请源与原件渠道；150继续IN_PROGRESS。
+
+
+- **2026-12-11 #150 芝加哥原件子闭环本地版本**：当前reviewed分支提交`be75358fb3765e6dafe559aabec6e06c7b81aa9b`（39paths/10程序测试＋真实脱敏证据/文档台账）；458隔离contacts＋workspace/db门退出0，当前488contacts通过。7原角色实际归档/重放/DB配方实读与已提交回执重复执行已核，新增电话邮箱0、早期申请城市0；真实7姓名泄漏扫描0。未新分支/未push/共享索引clean。完整150继续IN_PROGRESS。
+
+- **2026-12-11 #150 下一申请源连接预检**：Root独占Salt Lake City source321/v2连接诊断及原字段/访问权限核查；现有源PAUSED是TLS/URLError而非已观察403，先仅正常robots，用标准curl替代重复失败的urllib路径，保持TLS验证、不改代理/hosts/证书、不换数据域名、不读记录或激活。若401/403/429/robots禁读即停止；只有正常恢复与许可/当前字段证明后才准备新来源版本/采集。子代理仍因usage limit不可用，记录资源限制，Root推进。原source/快照不可变，诊断不是新城市已接通。
+
+
+- **2026-12-11 #150 SLC连接诊断结果（OBSERVED）**：标准curl8.7.1以默认TLS验证正常GET同一maps.slc.gov/robots.txt，15.009976s超时/exit28/HTTP000、0字节及无HTTP头。与先前Python TLS EOF不同，不足以归因为Python代码问题或网站拒绝；未做网络/证书/代理/域名修改、不读记录、不激活旧PAUSED源、不实现未经证实的curl永久fallback。当前包停止重试，记录slc-connection-review-20261211.json；Root转向其它已登记城市独立官方申请源，完整目标继续IN_PROGRESS。
+
+
+- **2026-12-11 #150 余下来源复核（OBSERVED）**：Little Rock既有source9同域robots以标准curl正常读取，15s/exit28/HTTP无响应、0字节，在元数据与申请行之前停止，不计零商机；研究助手首次把换行写成字面\n，已保留first-serialization原件并修复JSON输出（不重取网络、不改抓取事实）。SLC/本源均未激活。另研究PermitStack免费替代：免费许可查询不含申请人/业主和电话邮箱，日期过滤也非纯申请日；未创建账户/新增供应商/付费或用其绕过受限源，结论与链接归档aggregate-source-free-review-20261211.md。完整150继续IN_PROGRESS，来源不可读/缺字段不是实现已完成。
+
+
+- **2026-12-11 #150 紧邻记录勘误**：上条有关“首次字面换行错误/保留first-serialization”的描述是预防性分支文案误写，并非实测结果。实际json.loads首次即成功，verification中serializationRepairedPreservingFirstArtifact=false，没有创建first-serialization文件；仅将研究脚本换行表达式改为chr(10)，无抓取事实或原字节修改。以little-rock-normal-metadata-20261211.verification.json为准。Little Rock真实结果仍为robots连接超时/0数据行，来源未激活。
+
+
+- **2026-12-11 #150 SLC代理差异核验（OBSERVED）**：只读Clash已知配置确认系统代理true、规则模式、mixed-port7897，而采集进程getproxies为空。仅本次请求走现有本地代理，未修改模式/节点/配置/证书/hosts；代理CONNECT200建立，但目标TLS握手失败（curl35/5.03s/最终HTTP000/0bytes），不是源站HTTP200。故不把代理未继承认定为已证实根因或问题已修复，本包停止SLC尝试、无记录读取/无来源激活。下一查询仅限Little Rock官方网页实际公布的独立SODA数据入口及日期字段，不为旧访问拒绝找代理旁路。
+
+
+- **2026-12-11 #150 Little Rock官方独立入口（OBSERVED）**：官方City of LR Data页面当前直接发布许可和Business Licenses两CSV下载链接（见little-rock-official-file-discovery-20261211.json），不是SODA入口；两文件名带20260430，仅为可能陈旧提示，不是实测最大申请日。web工具不支持CSV格式，未作普通HTTP/schema/原件行读取，不解释为站点拒绝或已接入。固定源9保留、CSV为研究候选，须先核robots、许可、真正申请日期/最新行与当前租户关系，不能用网页当前年份/抓取日/文件名刷新线索。未创建联系人/商机/来源激活或付费接入。
+
+
+- **2026-12-11 #150 Little Rock静态文件续轮合同（19:44 CST，IN_PROGRESS）**：上一轮PROGRESS为芝加哥原件固化及本地be75358，完整目标不变。Root独占官方CSV研究读取/字段时效统计及后续云预检；同一littlerock.gov域名robots→许可/执照文件按顺序，尊重crawl-delay，最多6GET/每文件16MB/总32MB/不跟未发布跳转/不关闭TLS，403/429/robots禁止立即停该域。不以文件名20260430、网页当前年份或抓取时点当最新数据；不把营业执照旧同址联系人当本次入驻。原CSV及个人字段仅private0700/0600，不进报告/源码/fixture/prompt；报告只字段/计数/date范围/hash。来源/候选默认不激活、无租户Auth/外联/Project/付费写。子代理此前usage limit仍未到恢复时间，本轮不伪称并行；Root先做可执行关键路径，不改其它未提交目录/UI/billing。不新分支、不push。
+
+
+- **2026-12-11 #150 续轮预检（20:00 CST，IN_PROGRESS）**：上轮为分支合并只读核验，未推进完整目标；本轮重新核验原进程9506句柄已不存在，读取终态报告确认Little Rock许可CSV仅取得16000001字节前缀/BODY_LIMIT_INCOMPLETE，未重启旧任务。Root关键路径独占官方文件字段/时效与来源接线；独立包为下一城市固定入口核验，子代理usage limit至21:34 CST之前仍不可用，Root继续必要独立读取，不伪报并行。Little Rock只允许独立已发布执照文件最多2GET/16MB，复用本日真实robots；不再次下载大许可文件或把截断前缀称为完整。Portland旧失败均为无HTTP的URLError而非403，今日web读取注册reports已返回正文，但仍须同源正常robots恢复证据后才可读菜单与公开导出。最多8GET/2MB单响应、保留原件/UTC/hash/字段；记录值仅private，来源默认不激活；无新分支/push/Auth/外联/UI改动。汇合门为实际申请日与当前字段、可重复读取程序及真实归档；已签发/旧记录不能充当近期申请。
+
+
+- **2026-12-11 #150 Des Moines协议边界核验（20:03 CST，IN_PROGRESS）**：原注册CSS正常robots404/入口200，两实际引用脚本HTTP200但energov脚本超1MB截断，未称完整。固定公开GET criteria成功且有ApplyDateFrom/To；SecondaryData返回Success=false/服务器NullReference，单次只读search POST HTTP500，无401/403/429或登录限制，均不计零商机。已在同日捕获前端HTTP interceptor明确观察到公开tenantId/tenantName/Tyler-TenantUrl路由头，当前研究请求缺该路由上下文；下一步只读实际发布shared脚本定位公共租户配置，最多另3GET＋1次修正后只读search，总预算11请求，不猜ID、不读Auth凭证、不提交申请。若实际禁止/修正后仍失败则停止该来源，保持REVIEW_REQUIRED。不得把协议推断写成已接通。
+
+
+- **2026-12-11 #150 当前失败边界固化合同（20:07 CST，IN_PROGRESS）**：Des Moines携带实际公开辖区路由后仍HTTP500，累计两次真实search失败，停止该城市协议试探，不计零商机；Charleston正常robots读取UNAVAILABLE/无HTTP，未读记录。现有PublicOriginalTransport把DNS/证书/EOF/超时均丢成通用UNAVAILABLE，妨碍剩余城市真实恢复；Root独占run_primary_contacts.py及同名test，最小追加私有失败类型/所在surface和CLI安全分类，不保存异常字符串/消息，不新增自动重试、代理、证书或来源状态变化。RED定向13测试中新增四类失败均因缺transportFailures报错（transport-failure-20261211.red.txt），其余12通过。GREEN须证明无archive命令、无重试、原来的访问门不变、合成敏感异常字符串不入任何输出/文件；汇合跑联系人全套与workspace静态门。未完成其它城市的全目标保持IN_PROGRESS。
+
+
+- **2026-12-11 #150 本轮实测收尾（OBSERVED，IN_PROGRESS）**：Little Rock执照完整14751行/14750个非空CONTACT NAME字段、没有电话邮箱列，账户开立最晚2026-04-29；14617个不同license number/120个号重复，未来不能按license number唯一吞并。来源尚待数据库候选目录登记/权限和当前租户多源核验，未声称新增有效联系人；大许可文件仅前缀，申请时效仍未验证。Des Moines公开ApplyDate搜索两次500已停、Charlestonrobots无HTTP、Wilmingtonrobots实际302已停（不是DNS错误）。producer故障分类红绿13项、工作区489项、隔离HEAD加仅两文件459项、workspace均exit0；修复不改变TLS/robots/重试/云端/外联，原始值全部private。Root自审diff已过，无独立子代理审查完成主张。证据source-boundaries-20261211.md及transport-failure-20261211.*。全150各城市申请来源/原件/有效联系人目标未完成，不写DONE；保持当前分支LOCAL_ONLY，不push。

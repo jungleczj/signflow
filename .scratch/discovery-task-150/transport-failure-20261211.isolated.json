@@ -1,0 +1,21 @@
+{
+  "evidenceLabel": "OBSERVED / isolated HEAD export plus two owned changed files",
+  "base": "be75358fb3765e6dafe559aabec6e06c7b81aa9b",
+  "path": "/private/tmp/signflow-transport-20261211-bbv0sc63",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/contacts",
+    "-p",
+    "test_*.py"
+  ],
+  "exitCode": 0,
+  "log": ".scratch/discovery-task-150/transport-failure-20261211.isolated.txt",
+  "ownedHashes": {
+    "scripts/contacts/run_primary_contacts.py": "sha256:77c8d512a3373041495d35698d097f8d0335a74c0cccf9eda73ce6a4850cb6f1",
+    "scripts/contacts/test_run_primary_contacts.py": "sha256:f321c22d2825e8e717035d57698536131d2de980f584be376aa42ad6572a2b11"
+  }
+}

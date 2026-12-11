@@ -1,0 +1,44 @@
+{
+  "evidenceLabel": "OBSERVED / normal linked official CSV read",
+  "regionKey": "US:AR:CITY:LITTLE_ROCK",
+  "requests": [
+    {
+      "url": "https://littlerock.gov/robots.txt",
+      "kind": "robots",
+      "method": "GET",
+      "requestedAt": "2026-12-11T11:46:20.455789+00:00",
+      "maxBytes": 100000,
+      "httpStatus": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "observedAt": "2026-12-11T11:46:23.150072+00:00",
+      "lastModified": null,
+      "bytes": 328,
+      "rawHash": "sha256:2c0de2e09318afac3fffa96ba864ab3815261051d48b53513e6443b1ec40d5e3",
+      "complete": true,
+      "rawFile": "robots.response"
+    },
+    {
+      "url": "https://littlerock.gov/wp-content/uploads/Planning_and_Development_Permits_-_January_2019_to_Year_to_Date_20260430.csv",
+      "kind": "permits",
+      "method": "GET",
+      "requestedAt": "2026-12-11T11:46:24.163396+00:00",
+      "maxBytes": 16000000,
+      "httpStatus": 200,
+      "contentType": "text/csv",
+      "observedAt": "2026-12-11T11:46:28.471210+00:00",
+      "lastModified": "Mon, 04 May 2026 18:05:39 GMT",
+      "bytes": 16000001,
+      "rawHash": "sha256:bc3c80c4864d5aa3ea8055aa5978771fb99444d2112f265ee0b2380d37bb4a33",
+      "complete": false,
+      "rawFile": "permits.response"
+    }
+  ],
+  "files": [],
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "contactsPublished": 0,
+  "currentMerchantBinding": "NOT_RUN",
+  "applicationFreshnessVerified": false,
+  "outcome": "STOPPED",
+  "reason": "BODY_LIMIT_INCOMPLETE"
+}
