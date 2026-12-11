@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { broadcastEntitlementsRefresh } from "../../src/lib/billing/entitlement-refresh";
 import { pricingUrl } from "../../src/lib/billing/upgrade-link";
 import styles from "../settings/workspace-settings.module.css";
 import { useEntitlements } from "../settings/use-entitlements";
@@ -48,7 +49,10 @@ export function PlanUsageCard({ member }: { member: boolean }) {
         throw new Error(body.code ?? "CANCEL_FAILED");
       }
       setPortalDone(true);
+      // Re-read in this panel and broadcast so every paid gate across the app
+      // re-fetches server state — no component keeps a stale entitlement.
       await state.reload();
+      broadcastEntitlementsRefresh();
     } catch (error) {
       const code = error instanceof Error ? error.message : "CANCEL_FAILED";
       setPortalError(

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { broadcastEntitlementsRefresh } from "../../src/lib/billing/entitlement-refresh";
 import { PlanUsageCard } from "./plan-usage-card";
 
 type CheckoutIntent = Readonly<{
@@ -107,7 +108,9 @@ export function BillingPanel({ member }: { member: boolean }) {
         token: current.clientToken,
         eventCallback: (event) => {
           if (event?.name === "checkout.completed") {
-            window.location.reload();
+            // Re-read server truth (no-store) in every gate rather than a
+            // blind reload that can race the webhook and stay locked.
+            broadcastEntitlementsRefresh(true);
           }
         },
       });

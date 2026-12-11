@@ -9,6 +9,7 @@ import {
   type PlanDisplay,
 } from "../../src/lib/billing/entitlement-display";
 import {
+  ENTITLEMENT_REFRESH_EVENT,
   ENTITLEMENT_REFRESH_PARAM,
   hasEntitlementRefreshMarker,
   shouldRetryEntitlementRead,
@@ -97,36 +98,56 @@ export function useEntitlements(member: boolean): EntitlementsState {
     };
   }, [member, load]);
 
-  // After checkout the landing page returns with a one-shot marker. Keep
-  // reading until the webhook has projected the payment into entitlements;
-  // otherwise the UI stays locked forever on a stale "not subscribed" state.
+  // Keep reading server truth until it matches the expected outcome, or until
+  // the bounded attempt limit is reached. Cancellation needs a single read;
+  // an upgrade may need several while Paddle's webhook catches up.
+  const refreshUntil = useCallback(
+    async (expectedSubscribed: boolean | undefined, isActive: () => boolean) => {
+      let attempts = 0;
+      for (;;) {
+        if (!isActive() || !mounted.current) return;
+        const subscribed = await load();
+        if (!isActive() || !mounted.current) return;
+        if (expectedSubscribed !== true || subscribed) return;
+        attempts += 1;
+        if (!shouldRetryEntitlementRead(false, attempts)) return;
+        await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      }
+    },
+    [load],
+  );
+
+  // Every billing change (checkout completion or cancellation) broadcasts.
+  // Each mounted gate re-reads server truth with no-store, so no component
+  // keeps a stale entitlement snapshot behind a paid gate.
+  useEffect(() => {
+    if (!member) return;
+    let cancelled = false;
+    function onRefresh(event: Event) {
+      const expected = (event as CustomEvent<{ expectedSubscribed?: boolean }>)
+        .detail?.expectedSubscribed;
+      void refreshUntil(expected, () => !cancelled);
+    }
+    window.addEventListener(ENTITLEMENT_REFRESH_EVENT, onRefresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(ENTITLEMENT_REFRESH_EVENT, onRefresh);
+    };
+  }, [member, refreshUntil]);
+
+  // After checkout from the landing page the app returns with a one-shot
+  // marker. Keep reading until the webhook has projected the payment.
   useEffect(() => {
     if (!member || !hasEntitlementRefreshMarker(window.location.search)) return;
 
     let cancelled = false;
-    let attempts = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    async function retry() {
-      if (cancelled || !mounted.current) return;
-      const subscribed = await load();
-      if (cancelled || !mounted.current) return;
-      if (subscribed) {
-        clearRefreshMarker();
-        return;
-      }
-      attempts += 1;
-      if (shouldRetryEntitlementRead(false, attempts))
-        timer = setTimeout(() => void retry(), RETRY_DELAY_MS);
-      else clearRefreshMarker();
-    }
-
-    timer = setTimeout(() => void retry(), RETRY_DELAY_MS);
+    void refreshUntil(true, () => !cancelled).then(() => {
+      if (!cancelled) clearRefreshMarker();
+    });
     return () => {
       cancelled = true;
-      if (timer) clearTimeout(timer);
     };
-  }, [member, load]);
+  }, [member, refreshUntil]);
 
   return state;
 }

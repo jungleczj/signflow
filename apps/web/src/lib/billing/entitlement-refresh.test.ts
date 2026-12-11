@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ENTITLEMENT_REFRESH_EVENT,
   ENTITLEMENT_REFRESH_MAX_ATTEMPTS,
+  broadcastEntitlementsRefresh,
   hasEntitlementRefreshMarker,
   shouldRetryEntitlementRead,
+  withEntitlementRefreshMarker,
 } from "./entitlement-refresh";
 
 describe("hasEntitlementRefreshMarker", () => {
@@ -29,5 +32,47 @@ describe("shouldRetryEntitlementRead", () => {
     expect(shouldRetryEntitlementRead(false, 0)).toBe(true);
     expect(shouldRetryEntitlementRead(false, ENTITLEMENT_REFRESH_MAX_ATTEMPTS - 1)).toBe(true);
     expect(shouldRetryEntitlementRead(false, ENTITLEMENT_REFRESH_MAX_ATTEMPTS)).toBe(false);
+  });
+});
+
+describe("broadcastEntitlementsRefresh", () => {
+  it("dispatches the refresh event with the expected subscription outcome", () => {
+    const original = globalThis.window;
+    const dispatched: CustomEvent[] = [];
+    // Minimal window stub: the helper only needs dispatchEvent + location.
+    (globalThis as { window: unknown }).window = {
+      dispatchEvent: (event: Event) => {
+        dispatched.push(event as CustomEvent);
+        return true;
+      },
+      location: { origin: "https://signflow.cn" },
+    };
+
+    try {
+      broadcastEntitlementsRefresh(true);
+      broadcastEntitlementsRefresh();
+      expect(dispatched).toHaveLength(2);
+      expect(dispatched[0]!.type).toBe(ENTITLEMENT_REFRESH_EVENT);
+      expect(dispatched[0]!.detail.expectedSubscribed).toBe(true);
+      expect(dispatched[1]!.detail.expectedSubscribed).toBeUndefined();
+    } finally {
+      (globalThis as { window: unknown }).window = original;
+    }
+  });
+});
+
+describe("withEntitlementRefreshMarker", () => {
+  it("appends the marker while preserving path, query and hash", () => {
+    const original = globalThis.window;
+    (globalThis as { window: unknown }).window = {
+      location: { origin: "https://signflow.cn" },
+    };
+    try {
+      expect(withEntitlementRefreshMarker("/dashboard?tab=main#top")).toBe(
+        "/dashboard?tab=main&billing_refresh=1#top",
+      );
+    } finally {
+      (globalThis as { window: unknown }).window = original;
+    }
   });
 });
