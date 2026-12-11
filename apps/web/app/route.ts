@@ -6,6 +6,8 @@ import {
   loadPlanPrices,
 } from "../src/lib/billing/plan-catalog";
 
+import { injectSeoHead } from "./landing-seo";
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -21,15 +23,17 @@ export async function GET() {
   // values into the frozen artifact. A browser-only DOM edit changes nothing
   // server-side, and checkout never trusts a client-supplied price.
   const planPrices = await loadPlanPrices();
-  const serverIntegratedLanding = integratePricingCheckout(
-    injectCatalogPrices(
-      acceptedLanding
-        .replaceAll('src="assets/', 'src="/landing/assets/')
-        .replaceAll(
-          'href="http://127.0.0.1:3018/opportunities"',
-          'href="/opportunities"',
-        ),
-      planPrices,
+  const serverIntegratedLanding = injectSeoHead(
+    integratePricingCheckout(
+      injectCatalogPrices(
+        acceptedLanding
+          .replaceAll('src="assets/', 'src="/landing/assets/')
+          .replaceAll(
+            'href="http://127.0.0.1:3018/opportunities"',
+            'href="/opportunities"',
+          ),
+        planPrices,
+      ),
     ),
   );
 

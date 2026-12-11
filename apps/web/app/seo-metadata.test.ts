@@ -1,0 +1,72 @@
+import { readFile } from "node:fs/promises";
+
+import { describe, expect, it } from "vitest";
+
+import robots from "./robots";
+import sitemap from "./sitemap";
+
+describe("app layout metadata", () => {
+  it("sets a canonical metadataBase, title template and noindex for product screens", async () => {
+    const source = await readFile(new URL("./layout.tsx", import.meta.url), "utf8");
+    expect(source).toContain('new URL("https://signflow.cn")');
+    expect(source).toContain("template: \"%s | SignFlow\"");
+    expect(source).toContain("index: false");
+    expect(source).toContain("follow: false");
+  });
+});
+
+describe("robots.txt", () => {
+  const configured = robots().rules;
+  const rules = Array.isArray(configured) ? configured[0]! : configured;
+
+  it("points crawlers at the canonical sitemap", () => {
+    expect(robots().sitemap).toBe("https://signflow.cn/sitemap.xml");
+  });
+
+  it("allows the two public surfaces", () => {
+    expect(rules.allow).toContain("/");
+    expect(rules.allow).toContain("/opportunities");
+  });
+
+  it("keeps brand assets crawlable so the logo is not blocked by /landing", () => {
+    const allow = Array.isArray(rules.allow) ? rules.allow : [rules.allow ?? ""];
+    const disallow = Array.isArray(rules.disallow)
+      ? rules.disallow
+      : [rules.disallow ?? ""];
+    expect(allow).toContain("/landing/assets/");
+    // "/landing" as a broad Disallow would prefix-match the logo path.
+    expect(disallow).not.toContain("/landing");
+    expect(disallow.some((path: string) => path === "/landing/assets/")).toBe(false);
+  });
+
+  it("blocks authenticated product screens and the API", () => {
+    expect(rules.disallow).toContain("/api/");
+    expect(rules.disallow).toContain("/dashboard");
+    expect(rules.disallow).toContain("/projects");
+    expect(rules.disallow).toContain("/settings");
+    expect(rules.disallow).toContain("/billing");
+  });
+});
+
+describe("sitemap.xml", () => {
+  const entries = sitemap();
+
+  it("uses the canonical origin with no trailing slash duplication", () => {
+    for (const entry of entries) {
+      expect(entry.url.startsWith("https://signflow.cn")).toBe(true);
+    }
+  });
+
+  it("includes only public, indexable surfaces", () => {
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toContain("https://signflow.cn");
+    expect(urls).toContain("https://signflow.cn/opportunities");
+    // Authenticated screens and API routes must never be submitted.
+    expect(urls.some((url) => url.includes("/api/"))).toBe(false);
+    expect(urls.some((url) => url.includes("/dashboard"))).toBe(false);
+  });
+
+  it("ranks the landing page as the highest priority", () => {
+    expect(entries[0]!.priority).toBe(1);
+  });
+});

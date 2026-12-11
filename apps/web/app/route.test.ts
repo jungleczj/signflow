@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
+import { injectSeoHead, LOGO_URL, SEO_HEAD_TOKEN } from "./landing-seo";
+
 describe("landing checkout script", () => {
   it("emits valid JavaScript so the pricing Get started buttons work", async () => {
     const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
@@ -53,5 +55,69 @@ describe("SignFlow favicon", () => {
   it("links the favicon from the app layout head", async () => {
     const source = await readFile(new URL("./layout.tsx", import.meta.url), "utf8");
     expect(source).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
+  });
+});
+
+describe("landing SEO head injection", () => {
+  const artifact = '<html><head>    <title>SignFlow</title>\n  </head><body></body></html>';
+  const injected = injectSeoHead(artifact);
+
+  it("injects canonical, Open Graph, Twitter and structured data before </head>", () => {
+    expect(injected).toContain('rel="canonical" href="https://signflow.cn/"');
+    expect(injected).toContain('name="robots" content="index, follow');
+    expect(injected).toContain('property="og:type" content="website"');
+    expect(injected).toContain('property="og:title" content="SignFlow');
+    expect(injected).toContain('property="og:image" content="https://signflow.cn/landing/assets/');
+    expect(injected).toContain('name="twitter:card" content="summary_large_image"');
+    expect(injected).toContain('type="application/ld+json"');
+    expect(injected).toContain('"@type":"SoftwareApplication"');
+    expect(injected).toContain('"@type":"Organization"');
+    expect(injected.indexOf('<script type="application/ld+json">')).toBeLessThan(
+      injected.indexOf("</head>"),
+    );
+  });
+
+  it("declares the logo so Google can crawl and recognize the brand mark", () => {
+    expect(LOGO_URL).toBe(
+      "https://signflow.cn/landing/assets/signflow-mark.svg?v=20260908-a06-compact-transparent",
+    );
+    expect(injected).toContain(`rel="image_src" href="${LOGO_URL}"`);
+    expect(injected).toContain(`"@type":"ImageObject"`);
+    expect(injected).toContain(`"url":"${LOGO_URL}"`);
+    expect(injected).toContain(`"contentUrl":"${LOGO_URL}"`);
+    // Organization.logo is the Google-recommended structured-data signal.
+    const graph = injected.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    );
+    expect(graph).not.toBeNull();
+    const data = JSON.parse(graph![1]!);
+    const org = data["@graph"].find((n: { "@type": string }) => n["@type"] === "Organization");
+    expect(org.logo["@type"]).toBe("ImageObject");
+    expect(org.logo.url).toBe(LOGO_URL);
+  });
+
+  it("is idempotent so a future artifact with SEO tags cannot duplicate them", () => {
+    expect(injectSeoHead(injected)).toBe(injected);
+  });
+
+  it("leaves the frozen artifact untouched when the head anchor is absent", () => {
+    expect(injectSeoHead("<!doctype html><html><body>noop</body></html>")).toBe(
+      "<!doctype html><html><body>noop</body></html>",
+    );
+  });
+
+  it("injects into the real frozen artifact and the route composes it", async () => {
+    const artifact = await readFile(
+      new URL("../public/landing/index.html", import.meta.url),
+      "utf8",
+    );
+    const served = injectSeoHead(artifact);
+    expect(served).toContain(`<!-- ${SEO_HEAD_TOKEN} -->`);
+    expect(served).toContain('rel="canonical" href="https://signflow.cn/"');
+    expect(served).toContain('"@type":"SoftwareApplication"');
+
+    // The route handler must actually apply the injection to what it serves.
+    const routeSource = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    expect(routeSource).toContain("injectSeoHead(");
   });
 });
