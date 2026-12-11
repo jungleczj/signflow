@@ -3,7 +3,9 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
+import { pricingUrl } from "../../../src/lib/billing/upgrade-link";
 import styles from "../workspace-settings.module.css";
 import { useSiteLanguage, type TranslationKey } from "../../site-language";
 import type { SettingsHook } from "../settings-panel-v2";
@@ -52,6 +54,7 @@ export function OrganizationPanel({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<string>("viewer");
   const entitlements = useEntitlements(member);
+  const pathname = usePathname();
 
   // Server RPC is the hard seat gate; this only disables the entry point and
   // explains why. Unsubscribed workspaces (no quota) are never blocked here.
@@ -293,7 +296,7 @@ export function OrganizationPanel({
         {seatsFull ? (
           <div className={styles.noticeNote}>
             {t("seatsFull")}{" "}
-            <Link className={styles.inlineUpgradeLink} href="/#pricing">
+            <Link className={styles.inlineUpgradeLink} href={pricingUrl(pathname)}>
               {t("seatsFullUpgrade")}
             </Link>
           </div>

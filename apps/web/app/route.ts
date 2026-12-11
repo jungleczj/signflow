@@ -166,7 +166,26 @@ const CHECKOUT_SCRIPT = `<script>
         }
 
         function checkoutDestination(plan) {
-          return "/?checkout=" + encodeURIComponent(plan) + "#pricing";
+          var next = readSafeReturn();
+          var dest = "/?checkout=" + encodeURIComponent(plan);
+          if (next) dest += "&next=" + encodeURIComponent(next);
+          return dest + "#pricing";
+        }
+
+        // Only same-origin internal paths may be used as post-payment return
+        // targets. Absolute / protocol-relative URLs are rejected so this
+        // cannot become an open redirect.
+        function readSafeReturn() {
+          var raw = new URLSearchParams(window.location.search).get("next");
+          if (!raw || raw.charAt(0) !== "/" || raw.indexOf("//") === 0) return null;
+          if (/[\x00-\x1f\\]/.test(raw)) return null;
+          try {
+            var parsed = new URL(raw, window.location.origin);
+            if (parsed.origin !== window.location.origin) return null;
+            return parsed.pathname + parsed.search + parsed.hash;
+          } catch (error) {
+            return null;
+          }
         }
 
         function readAutoAttempt() {
@@ -226,9 +245,10 @@ const CHECKOUT_SCRIPT = `<script>
                   token: intent.clientToken,
                   eventCallback: function (event) {
                     // Paddle emits checkout.completed on successful payment.
-                    // Send the buyer straight to opportunity discovery.
+                    // Return to the page the buyer came from (safe, same-origin
+                    // next param); otherwise fall back to discovery.
                     if (event && event.name === "checkout.completed") {
-                      window.location.assign("/opportunities");
+                      window.location.assign(readSafeReturn() || "/opportunities");
                     }
                   },
                 });

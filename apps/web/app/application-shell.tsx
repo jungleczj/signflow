@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import type { WorkspaceAccess } from "../src/lib/auth/workspace-access";
 import type { AccountIdentity } from "../src/lib/auth/account-presentation";
@@ -10,6 +10,21 @@ import { FeedbackDialog } from "./feedback-dialog";
 import { NavigationPending } from "./navigation-pending";
 import { ThemeControl } from "./theme-control";
 import { useSiteLanguage, type TranslationKey } from "./site-language";
+import { useEntitlements } from "./settings/use-entitlements";
+import { pricingUrl } from "../src/lib/billing/upgrade-link";
+
+/**
+ * Pure decision for the paid-nav soft gate. Only a signed-in member whose
+ * entitlement snapshot has finished loading and shows no active subscription
+ * is gated. PUBLIC visitors and loading/subscribed members are never gated.
+ */
+export function shouldGatePaidNav(
+  hasWorkspace: boolean,
+  entitlementsLoading: boolean,
+  subscribed: boolean,
+): boolean {
+  return hasWorkspace && !entitlementsLoading && !subscribed;
+}
 
 export type ApplicationSection =
   | "dashboard"
@@ -24,14 +39,16 @@ type NavigationItem = Readonly<{
   labelKey: TranslationKey;
   href: string;
   icon: "home" | "signal" | "folder" | "artwork" | "templates" | "settings";
+  /** Paid feature: visible to all, but clicking opens an upgrade prompt when unsubscribed. */
+  paid?: boolean;
 }>;
 
 const PRIMARY_NAVIGATION: readonly NavigationItem[] = [
   { section: "dashboard", labelKey: "navHome", href: "/dashboard", icon: "home" },
-  { section: "opportunities", labelKey: "navOpportunities", href: "/opportunities", icon: "signal" },
-  { section: "projects", labelKey: "navProjects", href: "/projects", icon: "folder" },
-  { section: "artwork", labelKey: "navArtwork", href: "/artwork", icon: "artwork" },
-  { section: "templates", labelKey: "navTemplates", href: "/proposal-templates", icon: "templates" },
+  { section: "opportunities", labelKey: "navOpportunities", href: "/opportunities", icon: "signal", paid: true },
+  { section: "projects", labelKey: "navProjects", href: "/projects", icon: "folder", paid: true },
+  { section: "artwork", labelKey: "navArtwork", href: "/artwork", icon: "artwork", paid: true },
+  { section: "templates", labelKey: "navTemplates", href: "/proposal-templates", icon: "templates", paid: true },
 ];
 
 const MOBILE_NAVIGATION: readonly NavigationItem[] = [
@@ -74,6 +91,31 @@ export function ApplicationShell({
   );
   const { t } = useSiteLanguage();
   const hasWorkspace = access === "MEMBER";
+  // Soft gate: paid nav entries stay visible for everyone, but a signed-in
+  // member without an active subscription gets an upgrade prompt on click.
+  // PUBLIC visitors are unaffected (useEntitlements does not load for them).
+  const entitlements = useEntitlements(hasWorkspace);
+  const paidLocked = shouldGatePaidNav(
+    hasWorkspace,
+    entitlements.loading,
+    entitlements.subscribed,
+  );
+  const upgradeDialogRef = useRef<HTMLDialogElement>(null);
+
+  function handleNavClick(
+    item: NavigationItem,
+    event: MouseEvent<HTMLAnchorElement>,
+  ) {
+    if (item.paid && paidLocked) {
+      event.preventDefault();
+      upgradeDialogRef.current?.showModal();
+    }
+  }
+
+  function closeUpgradeDialog() {
+    upgradeDialogRef.current?.close();
+  }
+
   return (
     <div className={`app-shell${variant === "project-reference" ? " project-reference-shell" : ""}`}>
       <aside className="sidebar" aria-label="Primary navigation">
@@ -86,7 +128,7 @@ export function ApplicationShell({
           <span><strong>{hasWorkspace ? organizationName : "SignFlow"}</strong><small>{hasWorkspace ? t("workspaceActive") : access === "SESSION_PENDING" ? t("workspaceChecking") : access === "SIGNED_IN_NO_WORKSPACE" ? t("workspaceNone") : t("workspacePublic")}</small></span>
         </div>
         <nav>
-          {PRIMARY_NAVIGATION.map((item) => <NavigationLink key={item.section} item={item} label={t(item.labelKey)} active={active} count={item.section === "opportunities" ? opportunityCount : undefined} />)}
+          {PRIMARY_NAVIGATION.map((item) => <NavigationLink key={item.section} item={item} label={t(item.labelKey)} active={active} count={item.section === "opportunities" ? opportunityCount : undefined} onClick={(event) => handleNavClick(item, event)} />)}
         </nav>
         <div className="sidebar-bottom">
           <Link
@@ -159,6 +201,37 @@ export function ApplicationShell({
 
       <FeedbackDialog />
 
+      <dialog
+        ref={upgradeDialogRef}
+        className="upgrade-dialog"
+        aria-labelledby="upgrade-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeUpgradeDialog();
+        }}
+      >
+        <div className="upgrade-dialog-content">
+          <button
+            className="upgrade-dialog-close"
+            type="button"
+            aria-label="Close"
+            onClick={closeUpgradeDialog}
+          >
+            ×
+          </button>
+          <h2 id="upgrade-title">{t("upgradeRequiredTitle")}</h2>
+          <p>{t("upgradeRequiredBody")}</p>
+          <div className="upgrade-dialog-actions">
+            <Link className="upgrade-dialog-cta" href={pricingUrl()} onClick={closeUpgradeDialog}>
+              {t("upgradeCta")}
+            </Link>
+            <button className="upgrade-dialog-later" type="button" onClick={closeUpgradeDialog}>
+              {t("upgradeLater")}
+            </button>
+          </div>
+        </div>
+      </dialog>
+
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {MOBILE_NAVIGATION.map((item) => (
           <Link
@@ -166,6 +239,7 @@ export function ApplicationShell({
             className={active === item.section ? "active" : undefined}
             href={item.href}
             aria-current={active === item.section ? "page" : undefined}
+            onClick={(event) => handleNavClick(item, event)}
           >
             <NavigationIcon name={item.icon} /> <span>{t(item.labelKey)}</span>
           </Link>
@@ -180,17 +254,20 @@ function NavigationLink({
   label,
   active,
   count,
+  onClick,
 }: Readonly<{
   item: NavigationItem;
   label: string;
   active: ApplicationSection;
   count?: number;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }>) {
   return (
     <Link
       className={active === item.section ? "active" : undefined}
       href={item.href}
       aria-current={active === item.section ? "page" : undefined}
+      onClick={onClick}
     >
       <NavigationIcon name={item.icon} /> {label}
       {count === undefined ? null : <span className="nav-count">{count}</span>}

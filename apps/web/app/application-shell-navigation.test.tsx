@@ -2,7 +2,29 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ApplicationShell, type ApplicationSection } from "./application-shell";
+import {
+  ApplicationShell,
+  shouldGatePaidNav,
+  type ApplicationSection,
+} from "./application-shell";
+
+describe("paid navigation soft gate", () => {
+  it("gates a signed-in member without an active subscription", () => {
+    expect(shouldGatePaidNav(true, false, false)).toBe(true);
+  });
+
+  it("never gates a subscribed member", () => {
+    expect(shouldGatePaidNav(true, false, true)).toBe(false);
+  });
+
+  it("never gates while entitlements are still loading", () => {
+    expect(shouldGatePaidNav(true, true, false)).toBe(false);
+  });
+
+  it("never gates public visitors, even though they have no subscription", () => {
+    expect(shouldGatePaidNav(false, false, false)).toBe(false);
+  });
+});
 
 const entries: readonly [ApplicationSection, string, string][] = [
   ["dashboard", "Home", "/dashboard"],

@@ -8460,6 +8460,75 @@ select:focus-visible {
   color: var(--text-primary);
   background: var(--surface-subtle);
 }
+.upgrade-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-overlay);
+}
+.upgrade-dialog::backdrop {
+  background: rgb(15 23 42 / 48%);
+  backdrop-filter: blur(2px);
+}
+.upgrade-dialog-content {
+  position: relative;
+  padding: 28px 28px 24px;
+}
+.upgrade-dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.upgrade-dialog-content h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.upgrade-dialog-content p {
+  margin: 0 0 22px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.upgrade-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.upgrade-dialog-cta {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #6d28d9;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.upgrade-dialog-cta:hover {
+  background: #5b21b6;
+}
+.upgrade-dialog-later {
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
 .feedback-dialog {
   width: min(640px, calc(100vw - 32px));
   max-height: min(92vh, 880px);
