@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 
 import styles from "../workspace-settings.module.css";
 import { useSiteLanguage, type TranslationKey } from "../../site-language";
@@ -67,6 +68,13 @@ export function OrganizationPanel({
     typeof seatsQuota === "number" &&
     seatsQuota !== UNLIMITED_SENTINEL;
   const seatsFull = seatsLimited && seatsUsed >= seatsQuota;
+  const seatFullText = t("seatsFull");
+  // Single source of truth for the full-seat notice. Never render the same
+  // message twice (e.g. a server 409 after the persistent notice is shown).
+  const visibleMemberError =
+    memberError && !(seatsFull && memberError === seatFullText)
+      ? memberError
+      : null;
 
   function resolveMemberError(error: unknown, fallback: TranslationKey): string {
     const code = error instanceof Error ? error.message : "";
@@ -283,9 +291,14 @@ export function OrganizationPanel({
         <h3 className={styles.sectionTitle}>{t("teamMembers")}</h3>
         <p className={styles.sectionHint}>{t("teamMembersHint")}</p>
         {seatsFull ? (
-          <div className={styles.noticeNote}>{t("seatsFull")}</div>
+          <div className={styles.noticeNote}>
+            {t("seatsFull")}{" "}
+            <Link className={styles.inlineUpgradeLink} href="/#pricing">
+              {t("seatsFullUpgrade")}
+            </Link>
+          </div>
         ) : null}
-        {memberError ? <div className={styles.errorNote}>{memberError}</div> : null}
+        {visibleMemberError ? <div className={styles.errorNote}>{visibleMemberError}</div> : null}
         {memberNotice ? <div className={styles.noticeNote}>{memberNotice}</div> : null}
         <div className={styles.memberList}>
           {members.map((m) => {
@@ -332,7 +345,9 @@ export function OrganizationPanel({
                 // Intercept at the click: a full plan must give immediate,
                 // explicit feedback instead of silently doing nothing.
                 if (seatsFull) {
-                  setMemberError(t("seatsFull"));
+                  // The persistent seat notice already explains this; do not
+                  // stack a second, identical error banner on top of it.
+                  setMemberError(null);
                   setInviteOpen(false);
                   return;
                 }

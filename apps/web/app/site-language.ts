@@ -91,7 +91,8 @@ const DICTIONARY = {
     inviteFailed: "Could not send the invitation.",
     inviteEmailFailed:
       "Teammate added, but the invitation email could not be delivered. Ask them to sign in with this email.",
-    seatsFull: "All team seats are in use. Remove a member or upgrade your plan to invite more.",
+    seatsFull: "All team seats are in use. Remove a member to invite more, or upgrade your plan.",
+    seatsFullUpgrade: "Compare plans & upgrade →",
     yourRole: "Your role",
     manageMembersRestricted:
       "Only the workspace owner and admins can invite members or change roles.",
@@ -233,7 +234,8 @@ const DICTIONARY = {
     inviteFailed: "No se pudo enviar la invitación.",
     inviteEmailFailed:
       "Compañero añadido, pero no se pudo entregar el correo de invitación. Pídele que inicie sesión con este correo.",
-    seatsFull: "Todos los puestos están en uso. Elimina un miembro o mejora tu plan para invitar a más.",
+    seatsFull: "Todos los puestos están en uso. Elimina un miembro para invitar a más, o mejora tu plan.",
+    seatsFullUpgrade: "Comparar planes y mejorar →",
     yourRole: "Tu rol",
     manageMembersRestricted:
       "Solo el propietario y los administradores pueden invitar miembros o cambiar roles.",

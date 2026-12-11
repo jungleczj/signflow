@@ -763,6 +763,18 @@
   border-radius: 8px;
 }
 
+.inlineUpgradeLink {
+  color: #92400e;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.inlineUpgradeLink:hover {
+  color: #78350f;
+}
+
 .profileRow {
   display: flex;
   align-items: center;
