@@ -178,7 +178,16 @@ const CHECKOUT_SCRIPT = `<script>
         function readSafeReturn() {
           var raw = new URLSearchParams(window.location.search).get("next");
           if (!raw || raw.charAt(0) !== "/" || raw.indexOf("//") === 0) return null;
-          if (/[\x00-\x1f\\]/.test(raw)) return null;
+          // Avoid regex escapes inside this template literal: a single hex
+          // escape is consumed at build time and ships an invalid regex to
+          // the browser, aborting the whole checkout script. Compare char
+          // codes instead; String.fromCharCode(92) is the backslash.
+          if (
+            raw.split("").some(function (c) {
+              return c.charCodeAt(0) < 32 || c === String.fromCharCode(92);
+            })
+          )
+            return null;
           try {
             var parsed = new URL(raw, window.location.origin);
             if (parsed.origin !== window.location.origin) return null;
