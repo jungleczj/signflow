@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { readServerWorkspaceSession } from "../../../src/lib/auth/server-workspace-access";
+import { displayRole } from "../../../src/lib/auth/role-capabilities";
 import { projectMockupsOverviewHref } from "../project-ui-model";
 import { ProjectWorkspaceScreen } from "./project-workspace";
 
@@ -21,6 +22,7 @@ export default async function ProjectWorkspacePage({
       projectId={projectId}
       access={session.access}
       accountIdentity={session.account}
+      roleLabel={displayRole(session.role)}
     />
   );
 }

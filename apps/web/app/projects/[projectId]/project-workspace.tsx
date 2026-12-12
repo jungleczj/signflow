@@ -144,10 +144,12 @@ export function ProjectWorkspaceScreen({
   projectId,
   access,
   accountIdentity,
+  roleLabel,
 }: Readonly<{
   projectId: string;
   access: WorkspaceAccess;
   accountIdentity: AccountIdentity | null;
+  roleLabel?: string;
 }>) {
   const [resolvedAccess, setResolvedAccess] = useState(access);
   const router = useRouter();
@@ -618,7 +620,9 @@ export function ProjectWorkspaceScreen({
     <ApplicationShell
       active="projects"
       organizationName="SignFlow"
-      organizationRole={resolvedAccess === "MEMBER" ? "member" : "read only"}
+      organizationRole={
+        resolvedAccess === "MEMBER" ? (roleLabel ?? "member") : "read only"
+      }
       breadcrumb={[
         "Projects",
         workspace
