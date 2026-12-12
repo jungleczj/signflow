@@ -309,6 +309,99 @@ export function removeSampledBackground(
 }
 
 /**
+ * Removes a textured/dark backdrop when no uniform border colour exists for
+ * edge-connected fill (e.g. metallic lettering on a stone or wood backdrop).
+ * The border samples estimate the backdrop luminance; only pixels that are
+ * clearly brighter become opaque foreground, with a soft ramp for antialiased
+ * edges. Returns an unchanged image when there is no usable contrast.
+ */
+export function extractLuminanceForeground(
+  image: ArtworkRgbaImage,
+): ArtworkBackgroundRemovalResult {
+  assertArtworkImage(image);
+  const pixelCount = image.width * image.height;
+  if (pixelCount > 16_000_000) throw new Error("ARTWORK_IMAGE_TOO_LARGE");
+
+  const luminance = new Uint8Array(pixelCount);
+  const toLuminance = (offset: number) =>
+    clamp(
+      Math.round(
+        image.data[offset] * 0.299 +
+          image.data[offset + 1] * 0.587 +
+          image.data[offset + 2] * 0.114,
+      ),
+      0,
+      255,
+    );
+  for (let index = 0; index < pixelCount; index += 1) {
+    luminance[index] = image.data[index * 4 + 3] < 16 ? 0 : toLuminance(index * 4);
+  }
+
+  const borderSamples: number[] = [];
+  const addBorder = (x: number, y: number) => {
+    const index = y * image.width + x;
+    if (luminance[index] > 0) borderSamples.push(luminance[index]);
+  };
+  for (let x = 0; x < image.width; x += 1) {
+    addBorder(x, 0);
+    if (image.height > 1) addBorder(x, image.height - 1);
+  }
+  for (let y = 1; y < image.height - 1; y += 1) {
+    addBorder(0, y);
+    if (image.width > 1) addBorder(image.width - 1, y);
+  }
+  if (borderSamples.length < 8) {
+    return {
+      image: { ...image, data: new Uint8ClampedArray(image.data) },
+      removedPixelCount: 0,
+    };
+  }
+  borderSamples.sort((a, b) => a - b);
+  const backgroundLuminance = borderSamples[Math.floor(borderSamples.length / 2)]!;
+
+  const brightSamples: number[] = [];
+  const contrastFloor = backgroundLuminance + 48;
+  for (let index = 0; index < pixelCount; index += 1) {
+    if (luminance[index] >= contrastFloor) brightSamples.push(luminance[index]);
+  }
+  if (brightSamples.length < Math.max(12, pixelCount * 0.004)) {
+    return {
+      image: { ...image, data: new Uint8ClampedArray(image.data) },
+      removedPixelCount: 0,
+    };
+  }
+  brightSamples.sort((a, b) => a - b);
+  const foregroundLuminance = brightSamples[Math.floor(brightSamples.length / 2)]!;
+  const range = foregroundLuminance - backgroundLuminance;
+  if (range < 32) {
+    return {
+      image: { ...image, data: new Uint8ClampedArray(image.data) },
+      removedPixelCount: 0,
+    };
+  }
+
+  const lower = backgroundLuminance + range * 0.25;
+  const upper = backgroundLuminance + range * 0.85;
+  const data = new Uint8ClampedArray(image.data);
+  let removedPixelCount = 0;
+  for (let index = 0; index < pixelCount; index += 1) {
+    const offset = index * 4;
+    if (image.data[offset + 3] < 16) continue;
+    const coverage = clamp(
+      Math.round(((luminance[index] - lower) / (upper - lower)) * 255),
+      0,
+      255,
+    );
+    data[offset + 3] = Math.min(image.data[offset + 3], coverage);
+    if (data[offset + 3] === 0) removedPixelCount += 1;
+  }
+  return {
+    image: { width: image.width, height: image.height, data },
+    removedPixelCount,
+  };
+}
+
+/**
  * Extracts a single chromatic foreground (e.g. pink lettering) from a textured
  * or varied background where edge-connected background removal cannot find a
  * uniform border colour. It isolates the dominant saturated hue cluster, keeps

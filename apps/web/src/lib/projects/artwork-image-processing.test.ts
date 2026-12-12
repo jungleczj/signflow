@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   cropArtworkRgba,
   extractChromaticLogoForeground,
+  extractLuminanceForeground,
   removeEdgeConnectedBackground,
   removeSampledBackground,
   type ArtworkRgbaImage,
@@ -61,6 +62,34 @@ describe("artwork image processing", () => {
     expect(pixel(result.image, 0, 0)[3]).toBe(0);
     expect(pixel(result.image, 2, 2)).toEqual([250, 250, 250, 255]);
     expect(pixel(result.image, 1, 1)).toEqual([20, 40, 80, 255]);
+  });
+
+  it("removes a textured dark backdrop around bright lettering", () => {
+    const size = 40;
+    const source = image(size, size, [70, 52, 38, 255]);
+    // Vary the backdrop so edge-connected fill cannot treat it as flat.
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const grain = (x * 7 + y * 11) % 5;
+        source.data.set(
+          [70 + grain, 52 + grain, 38 + grain, 255],
+          (y * size + x) * 4,
+        );
+      }
+    }
+    // Bright logo lettering band across the middle rows.
+    for (let y = 18; y <= 20; y += 1) {
+      for (let x = 10; x <= 30; x += 1) {
+        source.data.set([235, 228, 214, 255], (y * size + x) * 4);
+      }
+    }
+
+    const result = extractLuminanceForeground(source);
+
+    expect(result.removedPixelCount).toBeGreaterThan(source.width * source.height * 0.5);
+    expect(result.image.data[(19 * size + 20) * 4 + 3]).toBe(255);
+    expect(result.image.data[0]).toBe(70);
+    expect(result.image.data[3]).toBe(0);
   });
 
   it("leaves an already transparent artwork unchanged when no opaque edge background exists", () => {
