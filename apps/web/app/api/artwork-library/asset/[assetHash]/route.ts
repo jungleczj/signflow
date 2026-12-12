@@ -16,19 +16,29 @@ export async function GET(request: Request, context: Context): Promise<Response>
   }
   const supabase = await createServerSupabaseClient();
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
-  const userId = claimsError ? null : (claimsData?.claims?.sub as string | undefined);
+  let userId = claimsError ? null : (claimsData?.claims?.sub as string | undefined);
+  if (!userId) {
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (!userError && userData.user) userId = userData.user.id;
+    } catch {
+      // Keep the claims-only result when the profile lookup is unavailable.
+    }
+  }
   if (!userId) {
     return Response.json({ code: "AUTHENTICATION_REQUIRED" }, { status: 401, headers });
   }
+  // The server client is bound to the `api` schema; the exposed, RLS-enforced
+  // view is the authoritative membership source here.
   const { data: membership } = await supabase
-    .from("organization_members")
+    .from("active_memberships")
     .select("organization_id")
     .eq("user_id", userId)
     .eq("status", "active")
     .order("organization_id")
     .limit(1)
     .maybeSingle();
-  const organizationId = (membership as { organization_id?: number } | null)?.organization_id;
+  const organizationId = (membership as { organization_id?: number | string } | null)?.organization_id;
   if (!organizationId) {
     return Response.json({ code: "ACTIVE_MEMBERSHIP_REQUIRED" }, { status: 403, headers });
   }
