@@ -1,5 +1,6 @@
 import { ApplicationShell } from "../application-shell";
 import { readServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
+import { displayRole } from "../../src/lib/auth/role-capabilities";
 import { BillingPanel } from "./billing-panel";
 
 /**
@@ -15,7 +16,7 @@ export default async function BillingPage() {
     <ApplicationShell
       active="settings"
       organizationName="SignFlow"
-      organizationRole={member ? "member" : "read only"}
+      organizationRole={member ? displayRole(session.role) : "read only"}
       breadcrumb={["Settings", "Billing"]}
       access={session.access}
       accountIdentity={session.account}

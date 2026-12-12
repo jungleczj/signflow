@@ -67,6 +67,7 @@ type Props = Readonly<{
   photoId: string;
   access: WorkspaceAccess;
   accountIdentity: AccountIdentity | null;
+  roleLabel?: string;
 }>;
 
 type StoredSellerSignature = Readonly<{
@@ -135,6 +136,7 @@ export function ProposalEditorScreen({
   photoId,
   access,
   accountIdentity,
+  roleLabel,
 }: Props) {
   const router = useRouter();
   const [project, setProject] = useState<Readonly<
@@ -1185,7 +1187,7 @@ export function ProposalEditorScreen({
     <ApplicationShell
       active="projects"
       organizationName="SignFlow"
-      organizationRole={access === "MEMBER" ? "member" : "read only"}
+      organizationRole={access === "MEMBER" ? (roleLabel ?? "member") : "read only"}
       breadcrumb={["Projects", projectName, "Proposal"]}
       access={access}
       accountIdentity={accountIdentity}

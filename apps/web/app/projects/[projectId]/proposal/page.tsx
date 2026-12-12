@@ -1,4 +1,5 @@
 import { readServerWorkspaceSession } from "../../../../src/lib/auth/server-workspace-access";
+import { displayRole } from "../../../../src/lib/auth/role-capabilities";
 import { ProposalEditorScreen } from "./proposal-editor-screen";
 
 export default async function ProposalEditorPage({
@@ -20,6 +21,7 @@ export default async function ProposalEditorPage({
       photoId={query.photoId ?? ""}
       access={session.access}
       accountIdentity={session.account}
+      roleLabel={displayRole(session.role)}
     />
   );
 }

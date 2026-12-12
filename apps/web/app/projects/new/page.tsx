@@ -1,4 +1,5 @@
 import { readServerWorkspaceSessionContext } from "../../../src/lib/auth/server-workspace-access";
+import { displayRole } from "../../../src/lib/auth/role-capabilities";
 import { createServerSupabaseClient } from "../../../src/lib/supabase/server";
 import {
   projectDiscoveryArchive,
@@ -81,6 +82,7 @@ export default async function NewProjectPage({
       key={typeof requestedSource === "string" ? requestedSource : "manual"}
       access={access}
       accountIdentity={session.account}
+      roleLabel={displayRole(session.role)}
       sourceOpportunity={sourceOpportunity}
       sourceError={sourceError}
       returnTo={returnTo}

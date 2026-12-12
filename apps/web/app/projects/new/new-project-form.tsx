@@ -74,12 +74,14 @@ const initialDetails: ProjectDetailsDraft = {
 export function NewProjectForm({
   access,
   accountIdentity,
+  roleLabel,
   sourceOpportunity,
   sourceError,
   returnTo = "/projects/new",
 }: Readonly<{
   access: WorkspaceAccess;
   accountIdentity: AccountIdentity | null;
+  roleLabel?: string;
   sourceOpportunity?: DiscoveryArchiveOpportunity;
   sourceError?: string;
   returnTo?: string;
@@ -309,7 +311,7 @@ export function NewProjectForm({
     <ApplicationShell
       active="projects"
       organizationName="SignFlow"
-      organizationRole={preview ? "read only" : "member"}
+      organizationRole={preview ? "read only" : (roleLabel ?? "member")}
       breadcrumb={["Projects", "New project"]}
       access={resolvedAccess}
       accountIdentity={accountIdentity}

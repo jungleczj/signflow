@@ -19,9 +19,10 @@ import styles from "./artwork-library.module.css";
 type Props = Readonly<{
   access: WorkspaceAccess;
   account: AccountIdentity | null;
+  roleLabel?: string;
 }>;
 
-export function ArtworkLibraryClient({ access, account }: Props) {
+export function ArtworkLibraryClient({ access, account, roleLabel }: Props) {
   const [resolvedAccess, setResolvedAccess] = useState<WorkspaceAccess>(access);
   const [checking, setChecking] = useState(access !== "PUBLIC");
   const [items, setItems] = useState<ArtworkItem[]>([]);
@@ -103,7 +104,7 @@ export function ArtworkLibraryClient({ access, account }: Props) {
     <ApplicationShell
       active="artwork"
       organizationName="SignFlow"
-      organizationRole={role}
+      organizationRole={resolvedAccess === "MEMBER" ? (roleLabel ?? role) : "read only"}
       breadcrumb={["Artwork"]}
       access={resolvedAccess}
       accountIdentity={account}

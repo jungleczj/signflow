@@ -11,6 +11,7 @@ import { projectDisplayName } from "../projects/project-ui-model";
 import { subscribeProjectArtifactChanges } from "../../src/lib/projects/project-artifacts-events";
 import type { ProjectStatusInput } from "../projects/project-list-model";
 import type { ServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
+import { displayRole } from "../../src/lib/auth/role-capabilities";
 import {
   DASHBOARD_PIPELINE_STAGES,
   dashboardAccessFromProjectResponse,
@@ -167,7 +168,7 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
   const demoProjectName = projects[0]?.name ?? "Demo";
 
   return (
-    <ApplicationShell active="dashboard" organizationName="SignFlow" organizationRole={member ? "member" : "read only"} breadcrumb={["Home"]} access={shellAccess} accountIdentity={session.account} signInNext="/dashboard">
+    <ApplicationShell active="dashboard" organizationName="SignFlow" organizationRole={member ? displayRole(session.role) : "read only"} breadcrumb={["Home"]} access={shellAccess} accountIdentity={session.account} signInNext="/dashboard">
       <main className="product-page dashboard-page">
         <header className="product-heading">
           <div><span className="product-kicker">Workspace overview</span><h1>Welcome back{session.account?.name ? `, ${session.account.name.split(" ")[0]}` : ""}</h1><p>Keep projects moving from opportunity to production handoff.</p></div>

@@ -3,7 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../application-shell", () => ({
-  ApplicationShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  ApplicationShell: ({
+    children,
+    organizationRole,
+  }: {
+    children: React.ReactNode;
+    organizationRole?: string;
+  }) => <div data-role={organizationRole}>{children}</div>,
 }));
 
 import { DashboardHome } from "./dashboard-home";
@@ -17,6 +23,13 @@ describe("DashboardHome", () => {
     expect(html).not.toContain("Sign in to create");
     expect(html).not.toContain("Sign in to load Projects");
     expect(html).not.toContain('class="button primary"');
+  });
+
+  it("shows the server-resolved owner role in the sidebar", () => {
+    const html = renderToStaticMarkup(
+      <DashboardHome session={{ access: "MEMBER", account, role: "owner" }} />,
+    );
+    expect(html).toContain('data-role="Owner"');
   });
 
   it("retains sign-in for a public visitor without a header New Project button", () => {

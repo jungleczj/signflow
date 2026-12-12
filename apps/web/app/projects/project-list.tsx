@@ -23,9 +23,11 @@ import {
 export function ProjectList({
   access,
   accountIdentity,
+  roleLabel,
 }: Readonly<{
   access: WorkspaceAccess;
   accountIdentity: AccountIdentity | null;
+  roleLabel?: string;
 }>) {
   const [resolvedAccess, setResolvedAccess] = useState(access);
   const canLoadTenantData =
@@ -123,7 +125,9 @@ export function ProjectList({
     <ApplicationShell
       active="projects"
       organizationName="SignFlow"
-      organizationRole={resolvedAccess === "MEMBER" ? "member" : "read only"}
+      organizationRole={
+        resolvedAccess === "MEMBER" ? (roleLabel ?? "member") : "read only"
+      }
       breadcrumb={["Projects"]}
       access={resolvedAccess}
       accountIdentity={accountIdentity}
