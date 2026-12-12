@@ -111,3 +111,56 @@ it("shows Ready for a current core Height measurement despite downstream calibra
   expect(html).toContain("1<small>/1</small>");
   expect(html).not.toContain("Calibration review required");
 });
+
+it("offers camera or gallery on mobile instead of forcing the camera", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProjectSurveyReference, {
+      projectName: "Main storefront",
+      projectId: "41",
+      address: "100 Main St",
+      signs: [
+        {
+          id: "12",
+          name: "Wall sign",
+          color: "#2563eb",
+          shape: "WALL",
+          border: false,
+          pinLabel: "A",
+        },
+      ],
+      assets: {
+        projectId: "41",
+        organizationId: "7",
+        surveyPhotoCounts: {
+          activePhotos: 0,
+          measuredPhotos: 0,
+          coreMeasuredPhotos: 0,
+        },
+        imageCleanup: null,
+        signs: [
+          {
+            id: "12",
+            name: "Wall sign",
+            photos: [],
+            measurements: [],
+            artworks: [],
+            cleanups: [],
+            concepts: [],
+          },
+        ],
+      },
+      busy: false,
+      error: null,
+      onUpload: vi.fn(),
+      onOpenSign: vi.fn(),
+      onBack: vi.fn(),
+      onPhotoChanged: vi.fn(async () => undefined),
+    }),
+  );
+
+  expect(html).toContain("Take Photo");
+  expect(html).not.toContain("capture=");
+  expect(html).toContain("Take or choose a photo for Wall sign");
+  expect(html).toContain("Take or choose a general project photo");
+  expect(html.match(/type="file"/g)?.length).toBe(4);
+});

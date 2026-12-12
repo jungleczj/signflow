@@ -453,8 +453,7 @@ export function ProjectSurveyReference({
             type="file"
             accept="image/png,image/jpeg"
             disabled={busy}
-            capture="environment"
-            aria-label="Take a general project photo"
+            aria-label="Take or choose a general project photo"
             onChange={(event) => {
               chooseGeneralFiles(event.currentTarget.files ?? []);
               event.currentTarget.value = "";
@@ -768,8 +767,7 @@ function SurveySignCard({
           type="file"
           accept="image/png,image/jpeg"
           disabled={busy}
-          capture="environment"
-          aria-label={`Take a photo for ${sign.name}`}
+          aria-label={`Take or choose a photo for ${sign.name}`}
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
             if (files.length) onUpload(sign.id, files);
