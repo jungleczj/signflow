@@ -56,6 +56,13 @@ describe("SignFlow favicon", () => {
     const source = await readFile(new URL("./layout.tsx", import.meta.url), "utf8");
     expect(source).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
   });
+
+  it("does not ship an app icon file convention that overrides the layout link", async () => {
+    // Next.js auto-generates <link rel="icon" href="/icon.svg"> from
+    // app/icon.svg and de-dupes the handwritten /favicon.ico link in the
+    // layout, so authenticated pages would stop requesting the favicon.
+    await expect(readFile(new URL("./icon.svg", import.meta.url))).rejects.toThrow();
+  });
 });
 
 describe("landing SEO head injection", () => {
