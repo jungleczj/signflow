@@ -1,8 +1,9 @@
 "use client";
+import { phoneLabel } from "./phone-label";
 import * as React from "react";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import { opportunitySourceNotice } from "../../src/lib/opportunities/source-attribution";
-import { readOpportunityContacts } from "../../src/lib/opportunities/contact-read-model";
+import { readDiscoveryContacts } from "../../src/lib/opportunities/contact-read-model";
 import {
   archiveIdentityLabel,
   archiveSignLabel,
@@ -71,7 +72,7 @@ export function DiscoveryDetails({
   const [tab, setTab] = React.useState<"overview" | "contact" | "evidence">(
     "overview",
   );
-  const contacts = readOpportunityContacts([record]);
+  const contacts = readDiscoveryContacts([record]);
   const archive =
     "discovery" in record
       ? (record as DiscoveryArchiveOpportunity).discovery
@@ -91,13 +92,15 @@ export function DiscoveryDetails({
     .filter((item) => item.status !== "SUPPRESSED")
     .sort((left, right) => {
       const priority = (item: typeof left) =>
-        item.contactKind === "PERSON" && (item.phone || item.email)
-          ? 0
-          : item.contactKind === "BUSINESS_CHANNEL"
-            ? 1
-            : item.contactKind === "PERSON"
-              ? 2
-              : 3;
+        item.referenceOnly
+          ? 4
+          : item.contactKind === "PERSON" && (item.phone || item.email)
+            ? 0
+            : item.contactKind === "BUSINESS_CHANNEL"
+              ? 1
+              : item.contactKind === "PERSON"
+                ? 2
+                : 3;
       return priority(left) - priority(right);
     })[0];
   const assessment = discoveryAssessment(record);
@@ -123,16 +126,20 @@ export function DiscoveryDetails({
       <div>
         <strong>
           {contact.name ??
-            (contact.contactKind === "BUSINESS_CHANNEL"
-              ? "Business contact"
-              : "Name not provided")}
+            (contact.referenceOnly
+              ? phoneLabel(contact)
+              : contact.contactKind === "BUSINESS_CHANNEL"
+                ? "Business contact"
+                : "Name not provided")}
         </strong>
         <p>{contact.role ?? "Role not provided"}</p>
         <span className={styles.badge}>
           {contact.status === "SOURCE_PROVIDED" &&
           contact.verification?.ruleVersion === "contact-multisource-v2"
             ? "Identity & contact cross-checked"
-            : "Unverified contact"}
+            : contact.referenceOnly
+              ? "Reference only"
+              : "Unverified contact"}
         </span>
         {contact.purchasingAuthority === "UNCONFIRMED" ? (
           <p>Purchase authority for this sign is unconfirmed.</p>
@@ -347,7 +354,29 @@ export function DiscoveryDetails({
               {contactCard}
               <div className={styles.contactDetails}>
                 <span>Email: {contact?.email ?? "Not found"}</span>
-                <span>Phone: {contact?.phone ?? "Not provided"}</span>
+                <span>
+                  Phone: {contact?.phone ?? "Not provided"}
+                  {contact?.phone && ` · ${phoneLabel(contact)}`}
+                </span>
+                {contacts
+                  .filter(
+                    (other) =>
+                      other.id !== contact?.id &&
+                      other.phone &&
+                      other.status !== "SUPPRESSED",
+                  )
+                  .map((other) => (
+                    <span key={other.id}>
+                      {phoneLabel(other)} · {other.phone} ·{" "}
+                      <a
+                        href={other.provenance.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Source ↗
+                      </a>
+                    </span>
+                  ))}
                 <span>Role: {contact?.role ?? "Not provided"}</span>
                 {publicBusinessUrl(contact?.website) || websiteUrl ? (
                   <span>

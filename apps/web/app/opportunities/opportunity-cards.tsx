@@ -1,6 +1,7 @@
+import { phoneLabel } from "./phone-label";
 import * as React from "react";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
-import { readOpportunityContacts } from "../../src/lib/opportunities/contact-read-model";
+import { readDiscoveryContacts } from "../../src/lib/opportunities/contact-read-model";
 import {
   archiveIdentityLabel,
   archiveSupplierLabel,
@@ -27,7 +28,7 @@ export function OpportunityCards({
 }>) {
   const availableContacts =
     contactAccess === "AVAILABLE"
-      ? readOpportunityContacts(records).filter(
+      ? readDiscoveryContacts(records).filter(
           (contact) => contact.status !== "SUPPRESSED",
         )
       : [];
@@ -101,12 +102,18 @@ export function OpportunityCards({
                               key={contact.id}
                             >
                               <span className={styles.contactName}>
-                                {contact.name ??
-                                  contact.merchantName ??
-                                  "Business contact"}
+                                {contact.referenceOnly
+                                  ? phoneLabel(contact)
+                                  : (contact.name ??
+                                    contact.merchantName ??
+                                    "Business contact")}
                               </span>
                               {contact.phone ? (
-                                <span>Phone: {contact.phone}</span>
+                                <span>
+                                  Phone: {contact.phone}
+                                  {!contact.referenceOnly &&
+                                    ` · ${phoneLabel(contact)}`}
+                                </span>
                               ) : null}
                               {contact.email ? (
                                 <span>Email: {contact.email}</span>
@@ -123,11 +130,14 @@ export function OpportunityCards({
                               ))}
                               <span className={styles.contactMeta}>
                                 {contact.role ? `${contact.role} · ` : ""}
-                                {contact.verification
-                                  ? "Multi-source matched"
-                                  : contact.status === "UNVERIFIED"
-                                    ? "Unverified"
-                                    : "Source provided"}
+                                {contact.referenceOnly
+                                  ? "Reference only · Buyer unconfirmed"
+                                  : contact.verification?.state ===
+                                      "VERIFIED_MULTI_SOURCE"
+                                    ? "Multi-source matched"
+                                    : contact.status === "UNVERIFIED"
+                                      ? "Unverified"
+                                      : "Source provided"}
                               </span>
                             </span>
                           ))}

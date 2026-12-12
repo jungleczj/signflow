@@ -1,10 +1,23 @@
+import { phoneLabel } from "./phone-label";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import { opportunitySourceNotice } from "../../src/lib/opportunities/source-attribution";
 import {
   readSocialLinks,
-  readOpportunityContacts,
+  readDiscoveryContacts,
   type OpportunityContactCandidate,
 } from "../../src/lib/opportunities/contact-read-model";
+
+function exportRole(contact: OpportunityContactCandidate) {
+  if (!contact.phone || (!contact.verification && !contact.contactKind))
+    return contact.role;
+  return [
+    contact.role,
+    phoneLabel(contact),
+    contact.referenceOnly ? "Reference only" : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 const columns = [
   "Business",
@@ -37,7 +50,7 @@ const columns = [
 export function opportunitiesToCsv(
   records: readonly OpportunityRecord[],
 ): string {
-  const contacts = readOpportunityContacts(records).filter(
+  const contacts = readDiscoveryContacts(records).filter(
     (contact) => contact.status !== "SUPPRESSED",
   );
   const rows = records.map((record) => {
@@ -64,7 +77,7 @@ export function opportunitiesToCsv(
         ),
       ].join(" "),
       values((contact) => contact.name ?? contact.merchantName),
-      values((contact) => contact.role),
+      values(exportRole),
       values((contact) => contact.email),
       values((contact) => contact.phone),
       values((contact) =>
@@ -123,7 +136,7 @@ export function contactsToCsv(
     .map((contact) => [
       contact.name ?? "",
       contact.merchantName ?? contact.businessName,
-      contact.role ?? "",
+      exportRole(contact) ?? "",
       contact.email ?? "",
       contact.phone ?? "",
       contact.address,

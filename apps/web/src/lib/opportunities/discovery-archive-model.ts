@@ -281,6 +281,15 @@ export function projectDiscoveryArchive(
       );
       return result ? [result] : [];
     });
+    const phoneReferences =
+      scope.organizationId === "public"
+        ? []
+        : projectPhoneReferences(
+            value.phoneReferences,
+            { id, businessName, address, source, regionKey: scope.regionKey },
+            contacts,
+            asOf,
+          );
     const sourceFacts = object(value.renovationEvidence)
       ? value.renovationEvidence
       : {};
@@ -391,9 +400,13 @@ export function projectDiscoveryArchive(
         longitude: facts?.longitude ?? null,
         evidence,
         contacts: Object.freeze(contacts),
-        contactEvidence: Object.freeze(
-          contacts.flatMap((contact) => contact.evidenceProvenance),
-        ),
+        ...(phoneReferences.length
+          ? { phoneReferences: Object.freeze(phoneReferences) }
+          : {}),
+        contactEvidence: Object.freeze([
+          ...contacts.flatMap((contact) => contact.evidenceProvenance),
+          ...phoneReferences.map((ref) => ref.provenance),
+        ]),
         discovery: Object.freeze({
           readOnly: true,
           facts,
@@ -411,6 +424,111 @@ export function projectDiscoveryArchive(
     );
   }
   return Object.freeze(results);
+}
+
+function projectPhoneReferences(
+  input: unknown,
+  parent: {
+    id: string;
+    businessName: string;
+    address: string;
+    source: DiscoveryArchiveProvenance;
+    regionKey: string;
+  },
+  published: readonly OpportunityContactCandidate[],
+  asOf: number,
+): OpportunityContactCandidate[] {
+  if (!Array.isArray(input)) return [];
+  const numbers = new Set(
+    published.map((c) => c.phone?.replace(/\D/g, "").slice(-10)),
+  );
+  const refs: OpportunityContactCandidate[] = [];
+  for (const item of input) {
+    if (
+      !object(item) ||
+      !identifier(item.id) ||
+      `discovery:${item.leadId}` !== parent.id ||
+      item.applicationRecordId !== parent.source.recordId ||
+      item.use !== "REFERENCE_ONLY" ||
+      item.suppressionStatus !== "CLEAR" ||
+      !text(item.role) ||
+      !text(item.phone) ||
+      !/^\+?[0-9() .-]{10,30}$/.test(item.phone)
+    )
+      continue;
+    const digits = item.phone.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    if (
+      !/^[2-9]\d{9}$/.test(digits) ||
+      new Set(digits).size === 1 ||
+      numbers.has(digits)
+    )
+      continue;
+    const verification = {
+      state: "PRIMARY_APPLICATION_RECORD",
+      method: "PRIMARY_APPLICATION_RECORD",
+      ruleVersion: "primary-application-record-v1",
+      sourceRole: item.role,
+      score: null,
+      hasConflict: false,
+      primaryRecord: item.primaryRecord,
+    };
+    if (!isPrimaryApplicationVerification(verification)) continue;
+    const proof = verification.primaryRecord;
+    if (Date.parse(proof.observedAt) > asOf) continue;
+    if (proof.sourceKey === "TX-AUSTIN-PLAN-REVIEW") {
+      if (
+        parent.regionKey !== "US:TX:CITY:AUSTIN" ||
+        parent.source.sourceKey !== proof.sourceKey ||
+        proof.recordId !== parent.source.recordId ||
+        !["PUBLIC_BUSINESS", "REVIEW_REQUIRED"].includes(
+          String(item.permissionStatus),
+        ) ||
+        ![
+          ["APPLICANT", "$.applicant_phone"],
+          ["PROPERTY_OWNER", "$.owner_phone"],
+          ["PERMIT_CONTACT", "$.other_phone"],
+        ].some(
+          ([role, key]) => role === item.role && key === proof.fieldSelector,
+        )
+      )
+        continue;
+    } else if (
+      item.permissionStatus !== "PUBLIC_BUSINESS" ||
+      (proof.sourceKey !== "contact:tdlr-tenant" &&
+        proof.sourceKey !== parent.source.sourceKey)
+    )
+      continue;
+    const provenance: ContactProvenance = {
+      sourceKey: proof.sourceKey,
+      recordId: proof.recordId,
+      url: proof.url,
+      observedAt: new Date(proof.observedAt).toISOString(),
+      rawHash: proof.rawHash,
+      license: "APPROVED",
+      licenseUrl: proof.permissionUrl,
+      sourcePermissionStatus: proof.permissionStatus,
+    };
+    numbers.add(digits);
+    refs.push(
+      Object.freeze({
+        id: `${parent.id}:reference:${item.id}`,
+        opportunityId: parent.id,
+        businessName: parent.businessName,
+        address: parent.address,
+        name: null,
+        email: null,
+        phone: item.phone,
+        role: item.role,
+        referenceOnly: true as const,
+        purchasingAuthority: "UNCONFIRMED" as const,
+        status: "UNVERIFIED" as const,
+        permission: "PUBLIC_SOURCE" as const,
+        verification,
+        provenance,
+      }),
+    );
+  }
+  return refs;
 }
 
 function readStorefrontFacts(value: unknown): DiscoveryStorefrontFacts | null {

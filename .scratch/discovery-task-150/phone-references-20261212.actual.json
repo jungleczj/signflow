@@ -1,0 +1,176 @@
+{
+  "evidence": "OBSERVED",
+  "scope": "Dec 12 2026. Real shared research rows before any organization-specific exclusions. No authenticated user session.",
+  "before": {
+    "anon_member_access": false,
+    "applicants": 6,
+    "as_of": "2026-12-12",
+    "bad_reference": 0,
+    "contractors": 1,
+    "deployed_hash": "53aa2f2724f8ddb3e6ea25d302d3b8ce1bfca9e6a09fd81fc4a7e5e81b56e17f",
+    "distinct_refs": 6,
+    "input": 7,
+    "leads": 38,
+    "ordinary": 2,
+    "proofs": 7,
+    "refs": 7,
+    "suppressed_leaks": 0,
+    "unresolved_leaks": 0
+  },
+  "deployment": {
+    "migration": "20261212095500_discovery_member_phone_references.sql",
+    "sha256": "8ea3dcb40aaf366a877c2fd5a2ae7d1bb678e657450f443bcc5651508040070e",
+    "verifiedRemoteVersions": 137,
+    "otherPendingExcluded": 14,
+    "remoteDryRunOnly": [
+      "20261212095500_discovery_member_phone_references.sql"
+    ],
+    "after": {
+      "anon_read": "DENIED",
+      "deployed": "EXPECTED_BODY_AND_PRIVILEGES",
+      "missing_subject": "DENIED",
+      "public_projection": "NO_REFERENCES"
+    }
+  },
+  "replay": {
+    "records": 38,
+    "ordinary": 2,
+    "referenceOnly": 7,
+    "projection": "redacted 30-day research replay, no org suppressions",
+    "projectReferences": 0
+  },
+  "browser": {
+    "liveSession": "anonymous",
+    "memberBrowser": "NOT_RUN",
+    "interactionMode": "local anonymous browser with redacted SQL replay injected into data response",
+    "widths": [
+      {
+        "width": 1440,
+        "height": 900,
+        "page": 1,
+        "contacts": 9,
+        "allCsvRows": 9,
+        "applicants": 6,
+        "contractors": 1,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "page": 2,
+        "contacts": 9,
+        "allCsvRows": 9,
+        "applicants": 6,
+        "contractors": 1,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "page": 1,
+        "contacts": 9,
+        "allCsvRows": 9,
+        "applicants": 6,
+        "contractors": 1,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "page": 2,
+        "contacts": 9,
+        "allCsvRows": 9,
+        "applicants": 6,
+        "contractors": 1,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "page": 1,
+        "contacts": 9,
+        "allCsvRows": 9,
+        "applicants": 6,
+        "contractors": 1,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      }
+    ],
+    "errors": 0,
+    "writes": 0,
+    "liveAnonymous": {
+      "region": "Fargo",
+      "leads": 1,
+      "contacts": 0
+    }
+  },
+  "commands": [
+    [
+      "cd apps/web && ../../node_modules/.bin/vitest run app/opportunities/phone-references.test.ts",
+      1,
+      "before implementation 2 assertions failed, actual Fargo terms mismatch 1 failure before fix"
+    ],
+    [
+      "cd apps/web && ../../node_modules/.bin/vitest run app/opportunities/ src/lib/opportunities/ src/lib/sources/public-archive-loader.test.ts app/projects/new/opportunity-project-fields.test.ts",
+      0,
+      "655 passed, 52 files"
+    ],
+    [
+      "tsc --noEmit --incremental --tsBuildInfoFile <private>/contacts-ui.tsbuildinfo",
+      0
+    ],
+    [
+      "eslint <11 changed web files> --max-warnings=0",
+      0,
+      "Next.js pages directory configuration notice from repo root"
+    ],
+    [
+      "node scripts/db/validate-migrations.mjs",
+      0
+    ],
+    [
+      "supabase db push --linked --workdir <isolated matching history> --dry-run",
+      0
+    ],
+    [
+      "supabase db push --linked --workdir <isolated matching history> --yes",
+      0
+    ],
+    [
+      "supabase db query --linked -f phone-references-20261212.readback.sql",
+      0
+    ],
+    [
+      "node .scratch/discovery-task-150/phone-references-20261212.replay.cjs <private>",
+      0
+    ],
+    [
+      "node .scratch/discovery-task-150/phone-references-20261212.browser.cjs <redacted-replay>",
+      0
+    ]
+  ]
+}

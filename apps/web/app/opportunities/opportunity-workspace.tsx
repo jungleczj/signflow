@@ -22,6 +22,7 @@ import {
 
 import { filterAndSortOpportunities } from "./opportunity-data";
 import { opportunitiesToCsv, contactsToCsv } from "./opportunity-export";
+import { phoneLabel } from "./phone-label";
 import { ContactsPanel } from "./contacts-panel";
 import { OpportunityCards } from "./opportunity-cards";
 import { OpportunityInspector } from "./opportunity-inspector";
@@ -356,6 +357,7 @@ export function OpportunityWorkspace({
       [
         contact.name,
         contact.role,
+        contact.phone ? phoneLabel(contact) : null,
         contact.email,
         contact.phone,
         contact.businessName,

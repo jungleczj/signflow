@@ -28,6 +28,7 @@ export type OpportunityContactCandidate = {
   role: string | null;
   email: string | null;
   phone: string | null;
+  referenceOnly?: true;
   socialLinks?: readonly Readonly<{
     platform:
       | "FACEBOOK"
@@ -148,6 +149,30 @@ export function readOpportunityContacts(
     }
   }
   return Object.freeze(contacts);
+}
+
+// Only the browsing and export surfaces opt into permission-checked phone references.
+export function readDiscoveryContacts(records: readonly OpportunityRecord[]) {
+  return readOpportunityContacts(
+    records.map((record) => {
+      if (!record.phoneReferences?.length || record.organizationId === "public")
+        return record;
+      const references = record.phoneReferences.filter(
+        (ref) =>
+          ref.referenceOnly === true &&
+          ref.status === "UNVERIFIED" &&
+          ref.verification?.state === "PRIMARY_APPLICATION_RECORD" &&
+          ref.opportunityId === record.id &&
+          ref.phone &&
+          !ref.name &&
+          !ref.email,
+      );
+      return {
+        ...record,
+        contacts: [...(record.contacts ?? []), ...references],
+      };
+    }),
+  );
 }
 
 function readContact(
@@ -340,6 +365,14 @@ function readContact(
 
   return Object.freeze({
     id: value.id,
+    ...(value.referenceOnly === true &&
+    primarySource &&
+    value.status === "UNVERIFIED"
+      ? {
+          referenceOnly: true as const,
+          purchasingAuthority: "UNCONFIRMED" as const,
+        }
+      : {}),
     opportunityId: record.id,
     businessName: record.businessName,
     address: record.address,
@@ -389,6 +422,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 const primarySourceKeys = new Set([
+  "TX-AUSTIN-PLAN-REVIEW",
   "contact:tdlr-tenant",
   "us-nd-fargo-commercial-plan-reviews",
   "us-la-new-orleans-submitted-building",
@@ -416,7 +450,22 @@ function officialPrimaryRecord(value: unknown): boolean {
   )
     return false;
   const url = new URL(value.url);
-  if (url.hash || new URL(value.permissionUrl).origin !== url.origin)
+  if (value.sourceKey === "TX-AUSTIN-PLAN-REVIEW") {
+    return (
+      /^\d{1,20}$/.test(value.recordId) &&
+      value.permissionUrl === "https://data.austintexas.gov/d/n8ck-xkda" &&
+      value.url ===
+        `https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=${value.recordId}`
+    );
+  }
+  // Fargo publishes the license on the city site and serves permits on a subdomain.
+  const fargoTerms =
+    value.sourceKey === "us-nd-fargo-commercial-plan-reviews" &&
+    value.permissionUrl === "https://www.fargond.gov/terms-of-use";
+  if (
+    url.hash ||
+    (!fargoTerms && new URL(value.permissionUrl).origin !== url.origin)
+  )
     return false;
   switch (value.sourceKey) {
     case "contact:tdlr-tenant":

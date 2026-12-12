@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneLabel } from "./phone-label";
 import * as React from "react";
 
 import {
@@ -227,9 +228,11 @@ export function ContactsPanel({
                   const company = contact.merchantName ?? contact.businessName;
                   const name =
                     contact.name ||
-                    (contact.contactKind === "BUSINESS_CHANNEL"
-                      ? "Business contact"
-                      : "Name not provided");
+                    (contact.referenceOnly
+                      ? phoneLabel(contact)
+                      : contact.contactKind === "BUSINESS_CHANNEL"
+                        ? "Business contact"
+                        : "Name not provided");
                   const website = websiteUrl(contact.website);
                   const license = contact.provenance.licenseUrl
                     ? sourceUrl(contact.provenance.licenseUrl)
@@ -409,7 +412,17 @@ export function ContactsPanel({
                         )}
                       </td>
                       <td>
-                        {contact.phone || (
+                        {contact.phone && !suppressed ? (
+                          <>
+                            {contact.phone}
+                            <span className={styles.address}>
+                              {phoneLabel(contact)}
+                              {contact.referenceOnly
+                                ? " · Buyer unconfirmed"
+                                : ""}
+                            </span>
+                          </>
+                        ) : (
                           <span className={styles.missing}>Not provided</span>
                         )}
                       </td>
@@ -437,7 +450,9 @@ export function ContactsPanel({
                           contact.verification?.ruleVersion ===
                             "contact-multisource-v2"
                             ? "Identity & contact cross-checked"
-                            : statusLabels[contact.status]}
+                            : contact.referenceOnly
+                              ? "Reference only"
+                              : statusLabels[contact.status]}
                         </span>
                       </td>
                     </tr>

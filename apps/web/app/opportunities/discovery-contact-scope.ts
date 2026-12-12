@@ -1,5 +1,5 @@
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
-import { readOpportunityContacts } from "../../src/lib/opportunities/contact-read-model";
+import { readDiscoveryContacts } from "../../src/lib/opportunities/contact-read-model";
 import { isReadOnlyArchiveOpportunity } from "../../src/lib/opportunities/opportunity-project-confirmation";
 
 export function discoveryViewContacts(
@@ -11,7 +11,7 @@ export function discoveryViewContacts(
   const archived = new Set(
     records.filter(isReadOnlyArchiveOpportunity).map((record) => record.id),
   );
-  return readOpportunityContacts(records).filter(
+  return readDiscoveryContacts(records).filter(
     (contact) =>
       archived.has(contact.opportunityId) ||
       contact.provenance.sourceKey === "merchant.osm" ||

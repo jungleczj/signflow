@@ -97,6 +97,8 @@ export type SourceHealthApiRow = Readonly<{
 
 export type OpportunityRecord = Readonly<{
   contacts?: readonly OpportunityContactCandidate[];
+  /** Display-only manual leads, never input to scoring, project prefill or outreach. */
+  phoneReferences?: readonly OpportunityContactCandidate[];
   contactEvidence?: readonly OpportunityContactCandidate["provenance"][];
   id: string;
   organizationId: string;
