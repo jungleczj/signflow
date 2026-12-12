@@ -1,0 +1,129 @@
+{
+  "access": {
+    "austinDetailContactAndAttachmentSections": "NOT_RUN",
+    "austinLegacyLocator": "ROBOTS_301_STOPPED",
+    "austinWebsite": "BROWSER_NOT_VERIFIED",
+    "laDirectories": "ROBOTS_403"
+  },
+  "activeContactPermission": false,
+  "austin": {
+    "applicationSourceId": 330,
+    "applicationsWithPhone": 9,
+    "checks": {
+      "bound": 7,
+      "checked": 7,
+      "distinct_numbers": 6,
+      "evidence": 14,
+      "intact": 10,
+      "lead_ids": [
+        2,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "originals": 10,
+      "phone_fields": 17,
+      "role_fields": 21,
+      "searches": 8,
+      "unbound": 2
+    },
+    "confirmedPurchasingAuthority": 0,
+    "coordinates": {
+      "REFERENCE_MISSING": 2,
+      "WITHIN_60M": 4
+    },
+    "distinctNumbersAcrossAllApplications": 7,
+    "industries": {
+      "Coffee shop": 1,
+      "Restaurant": 1,
+      "Retail shop": 4
+    },
+    "newResearchCandidates": [
+      59,
+      60,
+      61,
+      62,
+      63,
+      64
+    ],
+    "noPrivateFieldsInPublicSnapshot": true,
+    "originalHash": "sha256:68ce9ecd651c06ad5bd682bd3e1119acfb5adcee0d3b01710f6cf6a3979504e3",
+    "phoneReviewStatus": "REVIEW_REQUIRED",
+    "repeatDeltas": {
+      "contacts": 0,
+      "evidence": 0,
+      "records": 0,
+      "searches": 0,
+      "sites": 0
+    },
+    "roleSqlHash": "sha256:6ed2566a39aadd925dc20d877ebf0fdee0f015b9d6e57fbcd6ecc6238160944d",
+    "scoredPrimaryPhones": 0,
+    "signApplicationStatus": "NOT_CHECKED",
+    "siteHash": "sha256:b85ce8788e595da57f77e1dae8c7b7b31c58ad3eb78d3c4027aabfae3cda2480",
+    "siteOnlySource": {
+      "configuration_hash": "sha256:45c26a9eaa279b7ac9319580c5b1321b3fe62364654e86d32661558a88e20cfd",
+      "early_lead_ready": false,
+      "id": 353,
+      "permission_status": "PUBLIC_READ",
+      "purpose": "IDENTITY",
+      "region_id": 87,
+      "source_version": 2,
+      "status": "VERIFIED"
+    },
+    "siteSqlHash": "sha256:a14ae6416dbf8f11152dfe69770e1283e2d15f1829ae7d8dc1fc4963005b6fa4"
+  },
+  "cohorts": [
+    {
+      "applications": 17,
+      "jurisdictionComplete": false,
+      "newLeads": {
+        "43": "NO_MATCH_IN_PUBLISHED_SCOPE",
+        "44": "AMBIGUOUS",
+        "45": "NO_MATCH_IN_PUBLISHED_SCOPE",
+        "46": "AMBIGUOUS",
+        "47": "NO_MATCH_IN_PUBLISHED_SCOPE",
+        "48": "AMBIGUOUS",
+        "49": "NO_MATCH_IN_PUBLISHED_SCOPE"
+      },
+      "proofs": [
+        "sha256:c79decdd6cb3a5a701d71f0099d19644e426bc26930fc9fbc9c6fcc066fb2f3b"
+      ],
+      "requests": 2,
+      "results": {
+        "AMBIGUOUS": 10,
+        "NO_MATCH_IN_PUBLISHED_SCOPE": 7
+      },
+      "sourceId": 332,
+      "status": "REVIEW_ONLY"
+    },
+    {
+      "applications": 4,
+      "jurisdictionComplete": false,
+      "newLeads": {
+        "50": "NO_MATCH_IN_PUBLISHED_SCOPE"
+      },
+      "proofs": [
+        "sha256:d0a5f73cfdb9eac49b3357dd1efa9264d1843a34971b38c7704c2377faa564ec",
+        "sha256:bf4a6770e662fdc7d687761a6714c9bb3819edf4d37067145691723e08259765",
+        "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      ],
+      "requests": 4,
+      "results": {
+        "AMBIGUOUS": 2,
+        "NO_MATCH_IN_PUBLISHED_SCOPE": 2
+      },
+      "sourceId": 345,
+      "status": "REVIEW_ONLY"
+    }
+  ],
+  "evidence": "OBSERVED",
+  "publicReadCounts": {
+    "US:CA:CITY:LOS_ANGELES": 17,
+    "US:NY:CITY:NEW_YORK_CITY": 4,
+    "US:TX:CITY:AUSTIN": 7
+  },
+  "scope": "shared public research only"
+}

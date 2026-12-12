@@ -174,3 +174,22 @@ OUR DESIGN：成功精确绑定的结构化原件即使映射角色字段为空�
 OUR DESIGN：REUSE_CURRENT_VERSION 可精确引用当前 PUBLIC_READ 来源的 ID/version/PG configuration hash/permission URL，并保留真实 robots 与原件；不重复下载政策页面、不新增权限。新来源或追加版本仍要求政策原件；错引用、旧配置、非 PUBLIC_READ 或把引用用于新版本均拒绝。本次已登记政策地址实际 302 后停止，没有跟随或冒充政策正文。归档和回执适配器与实际 CLI 一样，可以由精确数据库配方补齐未填写的 URL，不修改输入；错误的显式 URL 仍拒绝。
 
 OBSERVED：Seattle 当前全部 3 条已归档线索（12/13/14）经共同 CLI 实读固定字段，均无角色/电话/邮箱字面值。唯一生产项目新增 6 份真实原快照、3 条限定零结果回执；同 SQL 原样重跑及元数据回读相同，来源 350/v4、原父记录、路由/映射与 12 条既有联系人候选不变。三个实际 DB 回执均由程序核验；lead14 再正常两次 GET 返回 UNCHANGED_ARCHIVED/0 命令，12/13 未再作带回执的线上读取。详情/联系人栏/附件仍 NOT_RUN，未新增有效联系人，所有登记地区的完整流程未完成。见[本次真实归档](../../.scratch/discovery-task-150/empty-original-20261212.actual.json)。
+
+### 2026-12-12 Austin 原申请、同地块地址与电话
+
+OUR DESIGN：发现页的共享候选在 `private.discovery_leads`，原件在 `private.discovery_records`，人员渠道、证据和逐源回执分别在 `private.discovery_contact_candidates`、`private.discovery_contact_evidence`、`private.discovery_contact_searches`。公开读取走 `api.read_public_discovery_snapshot`，只有公司采纳后才通过现有业务入口生成 `app.opportunities` 和归因。缺少商务使用依据的原申请号码保留为 `PRIMARY_APPLICATION_RECORD`、`REVIEW_REQUIRED`、`UNASSESSED`。同一个申请人的同一个号码在两个栏目重复时保留两条字段定位和原始角色，只计一次电话。不同许可复用相同号码时不合并门店。
+
+复跑使用工作区私有目录、只读登记快照和当前申请包。以下命令中的 SHA 均从单独核实的原件清单传入。每批不超过 50 个不同申请，基于本轮申请包可只取增量。回补历史申请时增加 `--archive "$scope" --archive-hash "$scope_hash"`，生成两个计划时同时指定 `--include-archived`。每步使用新输出路径。地址源只用于历史地块和完整地址核验，缺楼栋、单元不符或坐标冲突均不创建新商机。有明确完整地址和同地块但历史坐标为空时，保留缺失状态，使用本次 PR 的原始点位。
+
+```sh
+python3 scripts/contacts/review_permit_cohort.py --registry "$registry" --packet "$packet" --packet-hash "$packet_hash" --output "$original"
+python3 scripts/contacts/austin_site_review.py --registry "$registry" --originals "$original" --original-hash "$original_response_hash" --output "$parcel"
+args=(--registry "$registry" --packet "$packet" --packet-hash "$packet_hash" --scope "$scope" --scope-hash "$scope_hash" --original "$original" --original-hash "$original_manifest_hash" --parcel "$parcel" --parcel-hash "$parcel_manifest_hash")
+python3 scripts/contacts/austin_pr_archive.py sites "${args[@]}" --output "$site_sql"
+# After reviewing and applying the site plan, read fresh parent IDs from the official scope.
+python3 scripts/contacts/austin_pr_archive.py roles "${args[@]}" --parents "$parents" --parents-hash "$parents_hash" --output "$role_sql"
+```
+
+这两个计划只生成本机私有 SQL。申请范围和关联前置读取分别用 [scope](../../.scratch/discovery-task-150/refresh-cohort-20261212.austin-scope.sql) 和 [parents](../../.scratch/discovery-task-150/refresh-cohort-20261212.check.sql)。执行前核对唯一项目、版本/配置、既有记录、actor、幂等键和预计增量，再逐项独立回读。未完成 portal 原件三面的申请不得借此开启外部补充或自动外联。
+
+OBSERVED：[真实回读与重放证据](../../.scratch/discovery-task-150/refresh-cohort-20261212.actual.json) 记录本次源 330 的 10 份原件、地址核验源 353、6 个新增候选、7 条电话绑定与重复增量为零。2 个单位地址未完整匹配，只留原件。申请人是否能决定供应商、号码是否可达、招牌是否已申请仍待核对。匿名接口能读取新增候选，电话不对匿名用户公开。[原始字段目录](https://data.austintexas.gov/d/n8ck-xkda) 和 [历史签发地址字段](https://data.austintexas.gov/d/3syk-w9eu) 分别对应两个输入。

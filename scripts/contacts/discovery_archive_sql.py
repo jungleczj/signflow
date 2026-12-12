@@ -173,6 +173,12 @@ def _coordinates(mapped):
 
 def build_archive_plan(packet_bytes, *, expected_packet_hash, preflight, actor_key, idempotency_key,
                        selected_record_ids=None):
+    return _build_archive_plan(packet_bytes,expected_packet_hash=expected_packet_hash,preflight=preflight,
+                               actor_key=actor_key,idempotency_key=idempotency_key,selected_record_ids=selected_record_ids)
+
+
+def _build_archive_plan(packet_bytes, *, expected_packet_hash, preflight, actor_key, idempotency_key,
+                        selected_record_ids=None, parcel_proofs=None):
     """Validate bytes + current private preflight; return a PRIVATE insert plan.
 
     Existing source-record leads are deferred; they are never overwritten.
@@ -216,6 +222,14 @@ def build_archive_plan(packet_bytes, *, expected_packet_hash, preflight, actor_k
                                  'parentRecordId': prior['parentRecordId'], 'status': 'PENDING_EXISTING_LEAD_REVIEW'})
             continue
         record, candidate, page, selector = bindings[identity]
+        proof = None
+        if parcel_proofs is not None:
+            proof = parcel_proofs[identity]
+            _check(source['key'] == 'TX-AUSTIN-PLAN-REVIEW' and region['key'] == 'US:TX:CITY:AUSTIN'
+                   and proof['siteStatus'] == 'EXACT_PARCEL_AND_COMPLETE_ADDRESS'
+                   and proof['address'] == record['rawPayload']['project_name']
+                   and proof['siteRule'] == 'austin-pr-parcel-site-v1' and proof['parcelSelectors'], 'SITE_BINDING')
+            candidate = {**candidate, 'address':proof['address'], 'unit':proof['unit']}
         _check(_text(candidate['address'], 1000), 'SITE_NOT_PROVEN')
         facts, mapped = candidate['facts'], record['mappedFields']
         # Only safe reviewer templates become public summaries. Name/description
@@ -224,7 +238,7 @@ def build_archive_plan(packet_bytes, *, expected_packet_hash, preflight, actor_k
         if scope is None and candidate['qualificationVersion'] == 'raleigh-first-tenant-fitout-v1':
             scope = 'Initial interior completion of a customer-facing storefront in a vacant commercial shell.'
         _check(_text(scope, 1000) and _text(facts.get('plannedUse'), 300), 'SAFE_TEMPLATE')
-        lat, lon = _coordinates(mapped)
+        lat, lon = _coordinates(proof or mapped)
         industry = facts.get('industryLabel')
         industry = industry if isinstance(industry, str) and industry in INDUSTRY_LABELS else None
         lead_key = 'discovery-scan-v1:' + sha256(_json_bytes([source['key'], region['key'], identity])).hexdigest()
@@ -242,6 +256,8 @@ def build_archive_plan(packet_bytes, *, expected_packet_hash, preflight, actor_k
                        'researchState': {'contactSurfaces': 'NOT_RUN', 'signCheckStatus': 'NOT_CHECKED',
                                          'signageNeed': 'UNKNOWN', 'buyerAuthority': 'UNKNOWN',
                                          'supplierSelection': 'UNKNOWN'}}
+        if proof:
+            raw_payload['siteProof'] = proof
         # Permit numbers are structured published identifiers, not source scope.
         number = mapped.get('permit_number')
         if number is not None and (not isinstance(number, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 -]{0,80}', number)):
@@ -271,21 +287,27 @@ def render_discovery_archive_sql(packet_bytes, *, expected_packet_hash, prefligh
                                  idempotency_key, selected_record_ids=None):
     plan = build_archive_plan(packet_bytes, expected_packet_hash=expected_packet_hash, preflight=preflight,
                               actor_key=actor_key, idempotency_key=idempotency_key, selected_record_ids=selected_record_ids)
+    return _render_plan(plan, SQL_BODY)
+
+
+def _render_plan(plan, body):
     _check(bool(plan['items']), 'NO_NEW_CANDIDATES')
     literal = "'" + _json_bytes(plan).decode().replace("'", "''") + "'::jsonb"
     delimiter = '$archive_' + sha256(_json_bytes(plan)).hexdigest()[:16] + '$'
     _check(delimiter not in literal, 'DELIMITER')
     return ("begin isolation level serializable;\nset local lock_timeout='5s';\nset local statement_timeout='45s';\n"
             "set local timezone='UTC';\nset local standard_conforming_strings=on;\ndo " + delimiter +
-            '\ndeclare\n j jsonb := ' + literal + ';\n' + SQL_BODY + '\n' + delimiter + ';\n'
+            '\ndeclare\n j jsonb := ' + literal + ';\n' + body + '\n' + delimiter + ';\n'
             "select current_setting('signflow.discovery_archive_receipt')::jsonb as receipt;\ncommit;\n")
 
 
-SQL_BODY = r""" s private.discovery_source_catalog%rowtype;
+def _archive_sql_body(*, extra_declarations='', before_bindings='', address_record='r.id'):
+    """Fixed SQL fragments from reviewed renderers only, never raw field values."""
+    return (r""" s private.discovery_source_catalog%rowtype;
  r private.discovery_records%rowtype; l private.discovery_leads%rowtype;
  x jsonb; v_mappings jsonb; n integer; record_delta integer:=0; lead_delta integer:=0;
  readback jsonb:='[]'::jsonb;
-begin
+""" + extra_declarations + r"""begin
  perform pg_advisory_xact_lock(hashtextextended(j#>>'{source,key}',0));
  -- Catalog versions and raw records are immutable, with SELECT/INSERT grants.
  -- PostgreSQL row locks would incorrectly require UPDATE permission on them.
@@ -323,7 +345,7 @@ begin
    and parent_source.source_key=s.source_key and parent.source_record_id=x->>'recordId' for share of old;
   if not found then raise exception 'DISCOVERY_ARCHIVE_EXISTING_SCOPE_DRIFT'; end if;
  end loop;
- -- All existing source-record bindings are checked before the first insert.
+""" + before_bindings + r""" -- All existing source-record bindings are checked before the first insert.
  for x in select value from jsonb_array_elements(j->'items') loop
   if exists(select 1 from private.discovery_leads old join private.discovery_records parent on parent.id=old.renovation_record_id
    join private.discovery_source_catalog parent_source on parent_source.id=parent.source_id
@@ -360,7 +382,7 @@ begin
    (x->>'appliedOn')::date,'NOT_CHECKED',null,jsonb_build_object('status','NOT_CHECKED','signageNeed','UNKNOWN',
    'buyerAuthority','UNKNOWN','contactSurfaces','NOT_RUN'),'UNKNOWN',x->>'qualificationVersion',j->>'actorKey',
    x->>'permitNumber',x->>'scopeDescription',x->>'city',x->>'stateCode',null,'UNKNOWN',
-   (x->>'latitude')::double precision,(x->>'longitude')::double precision,x->>'industryLabel',r.id,r.id)
+   (x->>'latitude')::double precision,(x->>'longitude')::double precision,x->>'industryLabel',r.id,""" + address_record + r""")
   on conflict(lead_key) do nothing;
   get diagnostics n = row_count; lead_delta:=lead_delta+n;
   select * into strict l from private.discovery_leads where lead_key=x->>'leadKey' for share;
@@ -372,7 +394,7 @@ begin
     is distinct from row(x->>'address',x->>'unit',x->>'plannedUse',(x->>'appliedOn')::date,'NOT_CHECKED'::text,
           null::timestamptz,'UNKNOWN'::text,x->>'qualificationVersion',j->>'actorKey',x->>'permitNumber',x->>'scopeDescription',
           x->>'city',x->>'stateCode',null::text,'UNKNOWN'::text,(x->>'latitude')::double precision,
-          (x->>'longitude')::double precision,x->>'industryLabel',r.id,r.id,null::bigint)
+          (x->>'longitude')::double precision,x->>'industryLabel',r.id,""" + address_record + r""",null::bigint)
    or l.sign_check_evidence is distinct from jsonb_build_object('status','NOT_CHECKED','signageNeed','UNKNOWN',
        'buyerAuthority','UNKNOWN','contactSurfaces','NOT_RUN')
   then raise exception 'DISCOVERY_ARCHIVE_LEAD_DRIFT'; end if;
@@ -385,7 +407,10 @@ begin
   'idempotencyKey',j->>'idempotencyKey','sourceId',s.id,'regionId',(j#>>'{region,id}')::bigint,
   'recordDelta',record_delta,'leadDelta',lead_delta,'itemCount',jsonb_array_length(j->'items'),
   'items',readback,'contactsWritten',0,'checkpointsAdvanced',0)::text,true);
-end;"""
+end;""")
+
+
+SQL_BODY = _archive_sql_body()
 
 
 def main():

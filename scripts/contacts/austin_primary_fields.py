@@ -2,14 +2,15 @@
 
 OWNER/OTHER are original column groups, not explicit job titles. OTHER remains
 PERMIT_CONTACT; it never implies applicant, tenant, business owner or buyer.
-Only known API fields are mapped. The row's lack of dedicated phone/email
-columns says nothing about the unread portal Contacts or public attachments.
+The legacy projection did not request phone columns. An empty API field
+says nothing about the unread portal Contacts or public attachments.
 """
 import re
 from urllib.parse import parse_qs, urlsplit
 from primary_source_rows import _subject
 
 RULE_VERSION='austin-pr-primary-fields-v1'
+PHONE_RULE='austin-pr-primary-fields-v2'
 SOURCE_KEY='TX-AUSTIN-PLAN-REVIEW'
 
 
@@ -42,3 +43,38 @@ def parse_austin_primary_row(row):
         'links':links,'linkState':state,'extractionMethod':'FIXED_ORIGINAL_API_FIELDS',
         'detailsStatus':'NOT_RUN','contactsStatus':'NOT_RUN','attachmentsStatus':'NOT_RUN',
         'missingFields':[],'needsExternalLookup':False,'confidenceCalculated':False}
+
+
+def parse_austin_phone_row(row):
+    """Parse only the reviewed expanded projection. Preserve the V1 receipt contract."""
+    result = parse_austin_primary_row(row)
+    roles = (('applicant', 'APPLICANT'), ('owner', 'PROPERTY_OWNER'), ('other', 'PERMIT_CONTACT'))
+    subjects, contacts, unusable = [], [], []
+    for group, role in roles:
+        key = group + '_phone'
+        value = row.get(key)
+        phone = value.strip() if isinstance(value, str) else ''
+        digits = re.sub(r'[^0-9]', '', phone)
+        if not (re.fullmatch(r'\+?[0-9() .-]{7,30}', phone)
+                and 7 <= len(digits) <= 15 and len(set(digits)) > 1):
+            if value is not None and (not isinstance(value, str) or phone):
+                unusable.append('$.' + key)
+            phone = None
+        item = _subject(row, role, names=(group + '_full_name',), business=group + '_organization_name')
+        if not item and not phone:
+            continue
+        if not item:
+            item = dict(role=role, sourceRoleLabel=None, name=None, businessName=None, email=None,
+                        buyerAuthority='UNKNOWN', reachability='UNKNOWN', fieldSelectors={})
+        item.update(sourceRoleGroup=group, roleBasis='ORIGINAL_FIELD_GROUP', phone=phone)
+        if phone:
+            selector = '$.' + key
+            item['fieldSelectors']['phone'] = selector
+            contacts.append(dict(subjectIndex=len(subjects), role=role, name=item['name'], channel='PHONE',
+                                 contactValue=phone, fieldSelector=selector, verificationMethod='PRIMARY_APPLICATION_RECORD',
+                                 buyerAuthority='UNKNOWN', reachability='UNKNOWN'))
+        subjects.append(item)
+    return {**result, 'ruleVersion': PHONE_RULE, 'subjects': subjects, 'contacts': contacts,
+            'mappedChannelFields': [group + '_phone' for group, _ in roles],
+            'unusableChannelSelectors': unusable, 'subjectState': 'FOUND' if subjects else 'NO_SUBJECT_FIELDS',
+            'contactState': 'FOUND' if contacts else 'UNUSABLE_FIELDS' if unusable else 'NO_CONTACT_FIELDS'}
