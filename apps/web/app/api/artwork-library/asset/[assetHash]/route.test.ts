@@ -66,6 +66,7 @@ describe("artwork asset route", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, max-age=300");
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(from).toHaveBeenCalledWith("active_memberships");
     expect(createSignedUrl).toHaveBeenCalledWith(
@@ -84,6 +85,7 @@ describe("artwork asset route", () => {
     );
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({ code: "ACTIVE_MEMBERSHIP_REQUIRED" });
     expect(createSignedUrl).not.toHaveBeenCalled();
   });

@@ -60,6 +60,12 @@ describe("artwork library model", () => {
     expect(assetUrl(item.contentHash)).toBe(
       `/api/artwork-library/asset/${item.contentHash}`,
     );
+    expect(assetUrl(item.contentHash, { version: "21" })).toBe(
+      `/api/artwork-library/asset/${item.contentHash}?v=21`,
+    );
+    expect(
+      assetUrl(item.contentHash, { version: "21", download: true }),
+    ).toBe(`/api/artwork-library/asset/${item.contentHash}?v=21&download=1`);
     expect(formatDate("not-a-date")).toBe("");
   });
 });

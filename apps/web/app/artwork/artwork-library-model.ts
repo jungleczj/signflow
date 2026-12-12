@@ -19,8 +19,18 @@ export interface SizePreset {
   height: string;
 }
 
-export function assetUrl(contentHash: string): string {
-  return `/api/artwork-library/asset/${contentHash}`;
+export function assetUrl(
+  contentHash: string,
+  options?: Readonly<{ version?: string; download?: boolean }>,
+): string {
+  const path = `/api/artwork-library/asset/${contentHash}`;
+  const params = new URLSearchParams();
+  // A version token busts browsers that cached an earlier error response for
+  // this content hash (e.g. before the membership-view fix shipped).
+  if (options?.version) params.set("v", options.version);
+  if (options?.download) params.set("download", "1");
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 export function isSvg(item: ArtworkItem): boolean {
@@ -92,15 +102,20 @@ export function parseArtworkResponse(body: unknown): ArtworkItem[] {
     .filter((item) => item.contentHash);
 }
 
-/** Apply the project's existing edge-connected background removal to an
- * uploaded raster image, returning a transparent PNG File. Reuses the same
- * processing routine as the mockup artwork crop dialog. */
+/** Remove the background of an uploaded raster image and return a transparent
+ * PNG File. A single algorithm is not enough: edge-connected fill works on
+ * flat backdrops but fails on textured stone/wood, while luminance separation
+ * handles light lettering on a dark backdrop and chromatic extraction handles
+ * saturated logos. Run all three on the original pixels and keep the result
+ * that removed a meaningful, plausible share of the image. */
 export async function removeBackgroundFromFile(
   file: File,
 ): Promise<{ file: File; removedPixelCount: number }> {
-  const { removeEdgeConnectedBackground } = await import(
-    "../../src/lib/projects/artwork-image-processing"
-  );
+  const {
+    removeEdgeConnectedBackground,
+    extractLuminanceForeground,
+    extractChromaticLogoForeground,
+  } = await import("../../src/lib/projects/artwork-image-processing");
   const objectUrl = URL.createObjectURL(file);
   try {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -116,11 +131,35 @@ export async function removeBackgroundFromFile(
     if (!context) throw new Error("CANVAS_UNAVAILABLE");
     context.drawImage(image, 0, 0);
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    const processed = removeEdgeConnectedBackground({
+    const source = {
       width: canvas.width,
       height: canvas.height,
       data: pixels.data,
-    });
+    };
+    const pixelCount = source.width * source.height;
+    const candidates = [
+      removeEdgeConnectedBackground(source),
+      extractLuminanceForeground(source),
+      extractChromaticLogoForeground(source),
+    ];
+    // A credible removal clears at least 8% but must leave enough opaque
+    // foreground for a logo (small lettering on a large backdrop is normal).
+    // Prefer the candidate with the largest credible removal.
+    const credible = (result: (typeof candidates)[number]) => {
+      const removed = result.removedPixelCount;
+      if (removed < pixelCount * 0.08) return false;
+      let opaque = 0;
+      for (let offset = 3; offset < result.image.data.length; offset += 4) {
+        if (result.image.data[offset] > 200) opaque += 1;
+      }
+      return opaque >= Math.max(8, pixelCount * 0.001);
+    };
+    const valid = candidates.filter(credible);
+    const processed = valid.length
+      ? valid.reduce((best, item) =>
+          item.removedPixelCount > best.removedPixelCount ? item : best,
+        )
+      : candidates[0]!;
     const output = context.createImageData(
       processed.image.width,
       processed.image.height,

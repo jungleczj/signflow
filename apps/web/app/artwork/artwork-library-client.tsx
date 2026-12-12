@@ -169,7 +169,7 @@ export function ArtworkLibraryClient({ access, account, roleLabel }: Props) {
               <button key={item.id} type="button" className={styles.card}
                 onClick={() => setSelected(item)}>
                 <div className={`${styles.thumb} ${isVector(item) ? styles.vectorThumb : ""}`}>
-                  <img src={assetUrl(item.contentHash)} alt={item.name} loading="lazy" />
+                  <img src={assetUrl(item.contentHash, { version: item.id })} alt={item.name} loading="lazy" />
                   <span className={styles.typeBadge}>{fileExtension(item)}</span>
                 </div>
                 <div className={styles.cardBody}>

@@ -10,10 +10,11 @@ vi.mock("../supabase/server", () => ({ createServerSupabaseClient }));
 
 import { createArtworkLibraryServerDependencies } from "./server-artwork-library-dependencies";
 
-function mockSupabase({ claims, user, membership }: {
+function mockSupabase({ claims, user, membership, projectError = null }: {
   claims?: { sub?: string } | null;
   user?: { id: string } | null;
   membership?: { organization_id: string | number } | null;
+  projectError?: unknown;
 }) {
   const maybeSingle = vi.fn().mockResolvedValue({ data: membership });
   const limit = vi.fn(() => ({ maybeSingle }));
@@ -22,8 +23,9 @@ function mockSupabase({ claims, user, membership }: {
   const from = vi.fn(() => ({ select }));
   const getClaims = vi.fn().mockResolvedValue({ data: { claims }, error: null });
   const getUser = vi.fn().mockResolvedValue({ data: { user }, error: null });
-  createServerSupabaseClient.mockResolvedValue({ auth: { getClaims, getUser }, from });
-  return { from, getClaims, getUser, maybeSingle };
+  const rpc = vi.fn().mockResolvedValue({ data: {}, error: projectError });
+  createServerSupabaseClient.mockResolvedValue({ auth: { getClaims, getUser }, from, rpc });
+  return { from, getClaims, getUser, maybeSingle, rpc };
 }
 
 describe("createArtworkLibraryServerDependencies", () => {
@@ -56,6 +58,33 @@ describe("createArtworkLibraryServerDependencies", () => {
 
     expect(await dependencies.verifiedActorUserId()).toBe("owner-user-id");
     expect(getUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks project association through the exposed RPC instead of app.projects", async () => {
+    const { rpc } = mockSupabase({
+      claims: { sub: "owner-user-id" },
+      membership: { organization_id: 24 },
+    });
+
+    const dependencies = await createArtworkLibraryServerDependencies();
+
+    expect(await dependencies.projectExists(BigInt(42))).toBe(true);
+    expect(rpc).toHaveBeenCalledWith("project_workspace", {
+      p_actor_user_id: "owner-user-id",
+      p_project_id: 42,
+    });
+  });
+
+  it("rejects project association when the projection RPC fails", async () => {
+    mockSupabase({
+      claims: { sub: "owner-user-id" },
+      membership: { organization_id: 24 },
+      projectError: new Error("ACTIVE_MEMBERSHIP_REQUIRED"),
+    });
+
+    const dependencies = await createArtworkLibraryServerDependencies();
+
+    expect(await dependencies.projectExists(BigInt(42))).toBe(false);
   });
 
   it("still rejects when neither claims nor Auth user identify a caller", async () => {

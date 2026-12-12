@@ -160,12 +160,16 @@ export async function createArtworkLibraryServerDependencies(): Promise<ArtworkL
       return !error && Boolean(data);
     },
     async projectExists(projectId) {
-      const { data, error } = await supabase
-        .from("projects")
-        .select("id")
-        .eq("id", Number(projectId))
-        .maybeSingle();
-      return !error && Boolean(data);
+      // app.projects is not exposed through the api schema. Use the RLS-
+      // enforced projection RPC so association is limited to the caller's
+      // own active workspace.
+      const userId = await verifiedUserId();
+      if (!userId) return false;
+      const { error } = await supabase.rpc("project_workspace", {
+        p_actor_user_id: userId,
+        p_project_id: Number(projectId),
+      });
+      return !error;
     },
     async imageDimensions(bytes, mimeType) {
       if (mimeType === "image/png") return parsePngDimensions(bytes);
