@@ -1,0 +1,207 @@
+{
+  "asOf": "2026-12-12T09:37:40.913Z",
+  "boundary": "Research aggregate before organization suppression, no member impersonation. Public rankings from the actual anon projection using projectDiscoveryArchive and filterAndSortOpportunities. No contact values read by the browser.",
+  "coverage": {
+    "as_of": "2026-12-12",
+    "business_review": 5,
+    "by_area": [
+      {
+        "any_receipt": 0,
+        "leads": 17,
+        "named": 0,
+        "permit_phone": 0,
+        "phone": 0,
+        "positive_or_negative_receipt": 0,
+        "region_key": "US:CA:CITY:LOS_ANGELES"
+      },
+      {
+        "any_receipt": 0,
+        "leads": 3,
+        "named": 0,
+        "permit_phone": 0,
+        "phone": 0,
+        "positive_or_negative_receipt": 0,
+        "region_key": "US:LA:CITY:NEW_ORLEANS"
+      },
+      {
+        "any_receipt": 1,
+        "leads": 1,
+        "named": 1,
+        "permit_phone": 1,
+        "phone": 1,
+        "positive_or_negative_receipt": 1,
+        "region_key": "US:ND:CITY:FARGO"
+      },
+      {
+        "any_receipt": 4,
+        "leads": 4,
+        "named": 0,
+        "permit_phone": 0,
+        "phone": 0,
+        "positive_or_negative_receipt": 4,
+        "region_key": "US:NY:CITY:NEW_YORK_CITY"
+      },
+      {
+        "any_receipt": 3,
+        "leads": 3,
+        "named": 3,
+        "permit_phone": 0,
+        "phone": 1,
+        "positive_or_negative_receipt": 1,
+        "region_key": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY"
+      },
+      {
+        "any_receipt": 7,
+        "leads": 7,
+        "named": 0,
+        "permit_phone": 6,
+        "phone": 6,
+        "positive_or_negative_receipt": 7,
+        "region_key": "US:TX:CITY:AUSTIN"
+      },
+      {
+        "any_receipt": 3,
+        "leads": 3,
+        "named": 1,
+        "permit_phone": 0,
+        "phone": 1,
+        "positive_or_negative_receipt": 3,
+        "region_key": "US:WA:CITY:SEATTLE"
+      }
+    ],
+    "confirmed_buyers": 0,
+    "distinct_phones": 8,
+    "distinct_primary": 6,
+    "external_only": 2,
+    "original_suppression_review": 1
+  },
+  "publicRanks": {
+    "asOf": "2026-12-12T09:37:40.913Z",
+    "regions": 102,
+    "records": 38,
+    "positions": [
+      {
+        "id": 6,
+        "region": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+        "byScore": 26,
+        "byDate": 30
+      },
+      {
+        "id": 14,
+        "region": "US:WA:CITY:SEATTLE",
+        "byScore": 32,
+        "byDate": 36
+      }
+    ],
+    "anonymousContactCount": 0
+  },
+  "localAnonymousApi": {
+    "scope": "US",
+    "records": 38,
+    "contacts": 0
+  },
+  "browser": {
+    "liveSession": "anonymous",
+    "memberBrowser": "NOT_RUN",
+    "interactionMode": "synthetic rows in browser only",
+    "widths": [
+      {
+        "width": 1440,
+        "height": 900,
+        "page": 1,
+        "contacts": 2,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "page": 2,
+        "contacts": 2,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "page": 1,
+        "contacts": 2,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "page": 2,
+        "contacts": 2,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "page": 1,
+        "contacts": 2,
+        "search": 1,
+        "csvRows": 1,
+        "overflow": false,
+        "keyboard": true,
+        "reducedMotion": true,
+        "discoverPagePreserved": true
+      }
+    ],
+    "errors": 0,
+    "writes": 0,
+    "liveAnonymous": {
+      "region": "Fargo",
+      "leads": 1,
+      "contacts": 0
+    }
+  },
+  "checks": [
+    [
+      "cd apps/web && ../../node_modules/.bin/vitest run app/opportunities/discovery-contact-scope.test.ts",
+      1,
+      "RED 2 failures"
+    ],
+    [
+      "cd apps/web && ../../node_modules/.bin/vitest run app/opportunities/ src/lib/opportunities/ src/lib/sources/public-archive-loader.test.ts",
+      0,
+      "646 passed, 50 files"
+    ],
+    [
+      "cd apps/web && ../../node_modules/.bin/tsc --noEmit --incremental --tsBuildInfoFile <private>/contacts-ui.tsbuildinfo",
+      0
+    ],
+    [
+      "cd apps/web && ../../node_modules/.bin/eslint app/opportunities/{discovery-contact-scope.test.ts,discovery-contact-scope.ts,opportunity-workspace.tsx} --max-warnings=0",
+      0
+    ],
+    [
+      "node .scratch/discovery-task-150/contacts-pagination-20261212.cjs",
+      0
+    ]
+  ],
+  "limitations": [
+    "Actual member browser unverified",
+    "No permissions changed, no deployment",
+    "A missing search receipt does not imply an absence of contacts",
+    "No confirmed purchasing authority"
+  ]
+}

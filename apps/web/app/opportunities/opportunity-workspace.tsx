@@ -346,11 +346,11 @@ export function OpportunityWorkspace({
     (state.page - 1) * 20,
     state.page * 20,
   );
-  const pageContacts = discoveryViewContacts(
+  const scopedContacts = discoveryViewContacts(
     filteredResults,
     new Set(visibleResults.map((item) => item.id)),
   );
-  const visibleContacts = pageContacts.filter(
+  const visibleContacts = scopedContacts.filter(
     (contact) =>
       !contactQuery.trim() ||
       [
@@ -375,9 +375,11 @@ export function OpportunityWorkspace({
   const visibleLegacyRecords = visibleResults.filter(
     (record) => !isReadOnlyArchiveOpportunity(record),
   );
+  const archiveContactsOnly =
+    state.tab === "contacts" && legacyResearchRecords.length === 0;
   const selectedContactIds = new Set(contactSelection.keys());
   const exportableContacts = contactSelection.size
-    ? pageContacts.filter(
+    ? scopedContacts.filter(
         (contact) =>
           contactSelection.has(contact.id) && contact.status !== "SUPPRESSED",
       )
@@ -428,7 +430,7 @@ export function OpportunityWorkspace({
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = contactsActive
-      ? `signflow-contacts-${contactSelection.size ? "selected" : "page-" + state.page}.csv`
+      ? `signflow-contacts-${contactSelection.size ? "selected" : archiveContactsOnly ? "filtered" : "page-" + state.page}.csv`
       : "signflow-opportunities-filtered.csv";
     anchor.click();
     URL.revokeObjectURL(url);
@@ -873,7 +875,9 @@ export function OpportunityWorkspace({
               <span className={styles.resultCount} aria-live="polite">
                 {loading
                   ? "Loading…"
-                  : `${visibleResults.length} of ${filteredResults.length} opportunities · Page ${state.page}`}
+                  : archiveContactsOnly
+                    ? `${filteredResults.length} ${filteredResults.length === 1 ? "opportunity" : "opportunities"}`
+                    : `${visibleResults.length} of ${filteredResults.length} opportunities · Page ${state.page}`}
               </span>
               {!contactsActive ? (
                 <div
@@ -1060,37 +1064,39 @@ export function OpportunityWorkspace({
                 </section>
               )}
             </div>
-            <nav className={styles.pagination} aria-label="Opportunity pages">
-              <span>
-                {contactsActive
-                  ? "Merchant contacts across filtered opportunities · permit contacts from this page"
-                  : "Map shows all filtered opportunities"}
-              </span>
-              <button
-                className="button secondary"
-                disabled={loading || state.page === 1}
-                onClick={() =>
-                  update({
-                    page: Math.max(1, state.page - 1),
-                    selected: undefined,
-                  })
-                }
-              >
-                ← Previous
-              </button>
-              <span>Page {state.page}</span>
-              <button
-                className="button secondary"
-                disabled={
-                  loading || !(state.page * 20 < filteredResults.length)
-                }
-                onClick={() =>
-                  update({ page: state.page + 1, selected: undefined })
-                }
-              >
-                Next →
-              </button>
-            </nav>
+            {!archiveContactsOnly && (
+              <nav className={styles.pagination} aria-label="Opportunity pages">
+                <span>
+                  {contactsActive
+                    ? "Merchant contacts across filtered opportunities · permit contacts from this page"
+                    : "Map shows all filtered opportunities"}
+                </span>
+                <button
+                  className="button secondary"
+                  disabled={loading || state.page === 1}
+                  onClick={() =>
+                    update({
+                      page: Math.max(1, state.page - 1),
+                      selected: undefined,
+                    })
+                  }
+                >
+                  ← Previous
+                </button>
+                <span>Page {state.page}</span>
+                <button
+                  className="button secondary"
+                  disabled={
+                    loading || !(state.page * 20 < filteredResults.length)
+                  }
+                  onClick={() =>
+                    update({ page: state.page + 1, selected: undefined })
+                  }
+                >
+                  Next →
+                </button>
+              </nav>
+            )}
           </>
         ) : (
           <section className={styles.unavailable} role="status">
