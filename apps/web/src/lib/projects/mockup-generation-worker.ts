@@ -95,6 +95,7 @@ type CardLayer = Readonly<{
 }>;
 
 type CardFrame = Readonly<{
+  original: Uint8Array;
   base: MockupProviderImage;
   layers: readonly CardLayer[];
 }>;
@@ -156,6 +157,12 @@ export interface MockupGenerationWorkerDependencies {
       traceId: string;
     }>,
   ): Promise<"QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW">;
+  recordDayPreview?(input: Readonly<{
+    jobId: string;
+    leaseToken: string;
+    attemptNo: number;
+    dayHash: string;
+  }>): Promise<void>;
   resolvePhotoScene?(photoVersionId: string): Promise<"DAY" | "NIGHT" | null>;
   loadBlob(path: string): Promise<Uint8Array>;
   storeBlob(path: string, bytes: Uint8Array): Promise<void>;
@@ -418,6 +425,7 @@ export async function executeMockupGenerationJob(
   jobId: string,
   traceId: string,
   d: MockupGenerationWorkerDependencies,
+  requestDeadlineAt = Number.POSITIVE_INFINITY,
 ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "FAILED" | "MANUAL_REVIEW"> {
   const runStage = async <T>(
     stage: string,
@@ -470,7 +478,7 @@ export async function executeMockupGenerationJob(
   let attemptImageBudgetMicros: number | null = null;
   const attemptCostState = { estimatedCostMicros: 0, hasUnknownCost: false };
   const workerStartedAt = Date.now();
-  const deadlineAt = Date.now() + WORKER_DEADLINE_MS;
+  const deadlineAt = Math.min(requestDeadlineAt, workerStartedAt + WORKER_DEADLINE_MS);
   const routingState = { rateLimitedModelIds: new Set<string>() };
   const costByMode = {
     DAY: { estimatedCostMicros: 0, hasUnknownCost: false },
@@ -601,13 +609,21 @@ export async function executeMockupGenerationJob(
     // transformed per-element masks rather than axis-aligned QA rectangles.
     if (composition && claim.placement.rotationDegrees !== 0)
       throw new Error("MOCKUP_TEXT_COMPOSITION_ROTATION_UNSUPPORTED");
-    // Production resolves the persisted AI label for the original photo. The
-    // resolver also classifies legacy photos before either paid render call.
-    const sourceScene = d.resolvePhotoScene
-      ? await runStage("source_scene", () =>
-          d.resolvePhotoScene!(claim.photoVersionId),
-        )
-      : null;
+    // After claim and path validation these reads are independent. Settle both
+    // before releasing the lease, including classification of legacy photos.
+    const [scene, sources] = await Promise.allSettled([
+      d.resolvePhotoScene
+        ? runStage("source_scene", () => d.resolvePhotoScene!(claim.photoVersionId))
+        : null,
+      runStage("blob_load", () =>
+        Promise.all([
+          d.loadBlob(claim.cleanPlate.path),
+          d.loadBlob(claim.artwork.path),
+        ]),
+      ),
+    ]);
+    if (scene.status === "rejected") throw scene.reason;
+    const sourceScene = scene.value;
     if (
       sourceScene !== null &&
       sourceScene !== "DAY" &&
@@ -636,12 +652,8 @@ export async function executeMockupGenerationJob(
     ) {
       throw new Error("MOCKUP_LED_COLOR_UNEMISSIVE");
     }
-    const [cleanBytes, artworkBytes] = await runStage("blob_load", () =>
-      Promise.all([
-        d.loadBlob(claim.cleanPlate.path),
-        d.loadBlob(claim.artwork.path),
-      ]),
-    );
+    if (sources.status === "rejected") throw sources.reason;
+    const [cleanBytes, artworkBytes] = sources.value;
     if (
       !validBytes(cleanBytes, claim.cleanPlate.hash) ||
       !validBytes(artworkBytes, claim.artwork.hash)
@@ -766,9 +778,9 @@ export async function executeMockupGenerationJob(
               parent.artworkVersionId,
             )
           : undefined;
-      for (const mode of ["DAY", "NIGHT"] as const) {
+      const loadParent = async (mode: "DAY" | "NIGHT") => {
         const result = mode === "DAY" ? parent.day : parent.night;
-        if (!result) continue;
+        if (!result) return;
         const legacyBase = cleanPlate;
         const frame = await loadCardFrame({
           claim,
@@ -789,7 +801,8 @@ export async function executeMockupGenerationJob(
           throw new Error("MOCKUP_CARD_REGION_OVERLAP");
         }
         cardFrames.set(mode, frame);
-      }
+      };
+      await Promise.all([loadParent("DAY"), loadParent("NIGHT")]);
     }
     const finishCard = async (
       mode: "DAY" | "NIGHT",
@@ -1131,7 +1144,8 @@ export async function executeMockupGenerationJob(
       if (
         !Number.isInteger(prepared.attemptNo) ||
         prepared.attemptNo < 1 ||
-        prepared.attemptNo > 4 ||
+        prepared.attemptNo > 3 ||
+        prepared.phase !== "PRIMARY" ||
         !Number.isSafeInteger(prepared.reservedCostMicros) ||
         prepared.reservedCostMicros <= 0 ||
         typeof prepared.profile.unitCostMicros !== "number" ||
@@ -1154,6 +1168,18 @@ export async function executeMockupGenerationJob(
         onRetry: retryNotice,
       });
     }
+    const recordDayPreview = async (dayHash: string) => {
+      const attemptNo = activeAttemptNo;
+      if (!d.recordDayPreview || attemptNo === null) return;
+      try {
+        await runStage("day_preview", () =>
+          d.recordDayPreview!({ jobId, leaseToken: claim.leaseToken, attemptNo, dayHash }),
+        );
+      } catch {
+        // runStage logged a sanitized error. The preview is optional and
+        // cannot invalidate a stored DAY or cause another paid image request.
+      }
+    };
     let nightGeometryReference: MockupProviderImage | undefined;
     // Without a trusted DAY base, keep NIGHT independent from a possibly
     // failing scene relight. With an approved DAY base, establish the installed
@@ -1760,6 +1786,7 @@ export async function executeMockupGenerationJob(
             ? { cardLayers: publishedDay.cardLayers }
             : {}),
         };
+        await recordDayPreview(dayHash);
         return mergedDay.day;
       });
       if (claim.nightPrompt && !night) {
@@ -1792,6 +1819,7 @@ export async function executeMockupGenerationJob(
     } else {
       const dayResult = await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"));
       day = dayResult.stored;
+      await recordDayPreview(day.hash);
       if (claim.nightPrompt) {
         // Use the accepted DAY render as a geometry reference so NIGHT retains
         // the same sign, placement and building while relighting the scene.
@@ -1833,15 +1861,16 @@ export async function executeMockupGenerationJob(
             ? "NEW" as const
             : card ? "EXISTING" as const : "NEW" as const,
         }));
+        // Review the verified parent pixels, never the underlay-restored edit base.
         const prior = card && parent
-          ? await runStage("review_prior_load", async () => ({
-              day: await d.loadBlob(parent.day.path),
-              night: parent.night ? await d.loadBlob(parent.night.path) : null,
+          ? {
+              day: cardFrames.get("DAY")!.original,
+              night: parent.night ? cardFrames.get("NIGHT")!.original : null,
               hashes: {
                 day: parent.day.hash,
                 night: parent.night?.hash ?? null,
               },
-            }))
+            }
           : undefined;
         const review = await runStage("ai_review", () =>
           reviewMockupCandidate({
@@ -2262,12 +2291,13 @@ async function loadCardFrame(
   const replaces = layers.find(
     (layer) => layer.kind === card.kind && layer.id === card.id,
   );
-  if (!replaces) return { base: { bytes, mimeType: "image/png" }, layers };
+  if (!replaces) return { original: bytes, base: { bytes, mimeType: "image/png" }, layers };
   if (input.mode === "NIGHT") {
     // A NIGHT card is a single full-frame model render. Removing its old
     // pixels with a local underlay would create an exposure seam; send the
     // complete prior NIGHT render back to the model as visual context.
     return {
+      original: bytes,
       base: { bytes, mimeType: "image/png" },
       layers: layers.filter((layer) => layer !== replaces),
     };
@@ -2315,6 +2345,7 @@ async function loadCardFrame(
     underlay,
   );
   return {
+    original: bytes,
     base: { bytes: restored, mimeType: "image/png" },
     layers: layers.filter((layer) => layer !== replaces),
   };

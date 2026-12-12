@@ -897,6 +897,212 @@ test("waits for saved Before and After fixture images to decode before switching
   ).toContain(secondCleanedHash);
 });
 
+test("pending mockup survives an expired saved image and shows a first DAY preview before publication", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.name));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text().slice(0, 120));
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const unexpected = await blockUnconfiguredApiRequests(page);
+  await page.route("**/api/billing/entitlements", (route) =>
+    route.fulfill({
+      json: {
+        plan: null,
+        subscribed: false,
+        quotas: null,
+        features: [],
+        balances: {},
+        usage: { seats: 1, shop_locations: 0 },
+      },
+    }),
+  );
+  await page.routeWebSocket(/\/realtime\/v1\/websocket/, () => {});
+  const image = (route: Route) =>
+    route.fulfill({ contentType: "image/svg+xml", body: svg("#16a34a") });
+  await installSavedCleanupFixture(page, image, undefined, false, true);
+  const asset = (digit: string) =>
+    `/api/projects/${projectId}/assets/${digit.repeat(64)}`;
+  await page.route(`**/api/projects/${projectId}/assets/*?variant=*`, image);
+  for (const digit of ["1", "3", "4", "5", "6"])
+    await page.route(`**${asset(digit)}`, image);
+  await page.route(`**${asset("2")}*`, (route) =>
+    route.fulfill({ contentType: "image/png", body: "expired" }),
+  );
+  await page.route(
+    `**/api/projects/${projectId}/local-sign-codes?**`,
+    (route) => route.fulfill({ json: { rules: [] } }),
+  );
+  await page.route(`**/api/projects/${projectId}/budget-estimate?**`, (route) =>
+    route.fulfill({ json: { estimate: null } }),
+  );
+  const saved = {
+    id: "88",
+    status: "SUCCEEDED",
+    cleanupVersionId,
+    artworkVersionId: "13",
+    renderedArtworkVersionIds: ["13"],
+    renderedTextLineIds: [],
+    dayUrl: asset("1"),
+    nightUrl: asset("2"),
+    errorCode: null,
+  };
+  let posts = 0;
+  let pendingReads = 0;
+  let publish = false;
+  let queued = false;
+  let resumed = 0;
+  const firstStatus = Promise.withResolvers<void>();
+  await page.route(
+    `**/api/projects/${projectId}/mockup/generation*`,
+    async (route) => {
+      if (route.request().method() === "POST") {
+        if (
+          new URL(route.request().url()).searchParams.get("resume") === "89"
+        ) {
+          expect(route.request().headers()["idempotency-key"]).toBe(
+            "resume:89",
+          );
+          resumed++;
+          queued = false;
+          return route.fulfill({ status: 202 });
+        }
+        posts++;
+        return route.fulfill({
+          status: 202,
+          json: { jobId: "89", status: "QUEUED" },
+        });
+      }
+      const jobId = new URL(route.request().url()).searchParams.get("jobId");
+      if (jobId === "88")
+        return route.fulfill({
+          json: { job: { ...saved, nightUrl: asset("3") } },
+        });
+      if (jobId !== "89") return route.fulfill({ json: { job: saved } });
+      pendingReads++;
+      await firstStatus.promise;
+      const job = publish
+        ? { ...saved, id: "89", dayUrl: asset("5"), nightUrl: asset("6") }
+        : {
+            id: "89",
+            status: queued ? "QUEUED" : "RUNNING",
+            canResume: queued,
+            cleanupVersionId,
+            errorCode: null,
+            dayUrl: null,
+            nightUrl: null,
+            preview: {
+              candidateId: "day-1",
+              dayUrl: asset("4"),
+              nightUrl: null,
+            },
+          };
+      return route.fulfill({ json: { job } });
+    },
+  );
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const after = page.locator('img[alt="After cleanup"]');
+  const overlay = page.getByTestId("mockup-generation-overlay");
+  const night = page.getByRole("button", { name: "Night", exact: true });
+  await expect(after).toHaveAttribute(
+    "src",
+    new URL(asset("1") + "?variant=display", baseUrl).href,
+  );
+  const sizes = [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ] as const;
+  const overflow = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+  const settleLayout = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  const baseline = new Map<number, number>();
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await settleLayout();
+    baseline.set(width, await overflow());
+  }
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page
+    .getByRole("button", { name: "Update Mockup", exact: true })
+    .click();
+  await expect.poll(() => pendingReads).toBe(1);
+  try {
+    await night.focus();
+    await expect(night).toBeFocused();
+    await night.press("Enter");
+    await expect(after).toHaveAttribute(
+      "src",
+      new URL(asset("3") + "?variant=display", baseUrl).href,
+    );
+  } finally {
+    firstStatus.resolve();
+  }
+  await expect(after).toHaveAttribute(
+    "src",
+    new URL(asset("4") + "?variant=display", baseUrl).href,
+  );
+  await expect(overlay).toContainText("Refining your mockup");
+  await expect(night).toBeDisabled();
+  queued = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => resumed).toBe(1);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect(overlay).toBeVisible();
+    await expect(after).toHaveAttribute(
+      "src",
+      new URL(asset("4") + "?variant=display", baseUrl).href,
+    );
+    await settleLayout();
+    await page.screenshot({
+      path: test.info().outputPath("first-day-" + width + ".png"),
+    });
+    // Measure the preview itself and compare the page with the same saved
+    // editor before generation. The separate whole-page gate covers Group.
+    const bounds = await overlay.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+    const pageOverflow = await overflow();
+    test.info().annotations.push({
+      type: "horizontal-overflow",
+      description: JSON.stringify({
+        width,
+        before: baseline.get(width),
+        preview: pageOverflow,
+      }),
+    });
+    expect(pageOverflow).toBeLessThanOrEqual(baseline.get(width)!);
+  }
+  publish = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(overlay).toHaveCount(0);
+  await expect(after).toHaveAttribute(
+    "src",
+    new URL(asset("6") + "?variant=display", baseUrl).href,
+  );
+  await expect(night).toBeEnabled();
+  expect(posts).toBe(1);
+  expect(resumed).toBe(1);
+  expect(unexpected).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("selects an artwork when dragging it so resize handles become available", async ({
   page,
 }) => {
@@ -1886,6 +2092,8 @@ test("ordinary generation honors DAY-only preference on an existing DAY/NIGHT re
             status: "SUCCEEDED",
             cleanupVersionId,
             artworkVersionId: "13",
+            renderedArtworkVersionIds: ["13"],
+            renderedTextLineIds: [],
             dayUrl: `/api/projects/${projectId}/assets/${savedHash}`,
             nightUrl: `/api/projects/${projectId}/assets/${savedHash}`,
             placement: {
@@ -2258,7 +2466,7 @@ test("generates on the saved clean plate and restores the latest mockup after A-
     .getByRole("button", { name: "Generate Mockup", exact: true })
     .click();
   await expect(
-    page.getByText("Select one uploaded artwork to generate a mockup.", {
+    page.getByText("Add artwork or text before generating a mockup.", {
       exact: true,
     }),
   ).toBeVisible();

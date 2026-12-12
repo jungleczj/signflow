@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -32,6 +33,7 @@ import {
   formatMockupDimensionLabel,
   keepArtworkAspectRatio,
   parseDimensionInputs,
+  type ArtworkEstimates,
   type MockupDisplayUnit,
   type PhysicalArtworkDimensions,
 } from "./mockup-dimensions";
@@ -607,6 +609,7 @@ function EditableDimensionMarker({
   dimensions,
   unit,
   pixelsPerInch,
+  heightPixelsPerInch = pixelsPerInch,
   artworkAspectRatio,
   placement,
   horizontalOffsetX,
@@ -619,6 +622,7 @@ function EditableDimensionMarker({
   dimensions: PhysicalArtworkDimensions;
   unit: MockupDisplayUnit;
   pixelsPerInch: number;
+  heightPixelsPerInch?: number;
   artworkAspectRatio: number;
   placement: "above" | "below";
   horizontalOffsetX: number;
@@ -643,14 +647,19 @@ function EditableDimensionMarker({
   const [error, setError] = useState<string | null>(null);
 
   const beginEdit = useCallback(() => {
-    const input = formatDimensionInputs(dimensions, unit, pixelsPerInch);
+    const input = formatDimensionInputs(
+      dimensions,
+      unit,
+      pixelsPerInch,
+      heightPixelsPerInch,
+    );
     setEditUnit(unit);
     setWidthInput(input.width);
     setHeightInput(input.height);
     setEditBaseline({ dimensions, ...input });
     setError(null);
     setEditing(true);
-  }, [dimensions, pixelsPerInch, unit]);
+  }, [dimensions, pixelsPerInch, heightPixelsPerInch, unit]);
 
   useEffect(() => {
     if (!editOnMount) return;
@@ -673,6 +682,7 @@ function EditableDimensionMarker({
       heightInput,
       editUnit,
       pixelsPerInch,
+      heightPixelsPerInch,
     );
     if (!parsed) {
       setError("Enter positive width and height values.");
@@ -709,16 +719,19 @@ function EditableDimensionMarker({
     heightInput,
     editUnit,
     pixelsPerInch,
+    heightPixelsPerInch,
   );
   const editingArea = formatMockupDimensionLabel(
     editingDimensions,
     editUnit,
     pixelsPerInch,
+    heightPixelsPerInch,
   )?.area;
   const displayDimension = formatMockupDimensionLabel(
     dimensions,
     unit,
     pixelsPerInch,
+    heightPixelsPerInch,
   );
 
   return (
@@ -903,6 +916,7 @@ function EditableAfterArtwork({
     dimensions: PhysicalArtworkDimensions;
     unit: MockupDisplayUnit;
     pixelsPerInch: number;
+    heightPixelsPerInch?: number;
     onOverallCollision: (overallPosition: "top" | "bottom") => void;
     onSave: (dimensions: PhysicalArtworkDimensions) => boolean;
   }>;
@@ -1450,8 +1464,12 @@ function EditableAfterArtwork({
               dimensions={dimension.dimensions}
               unit={dimension.unit}
               pixelsPerInch={dimension.pixelsPerInch}
+              heightPixelsPerInch={dimension.heightPixelsPerInch}
               artworkAspectRatio={
-                ratio * (selectionBounds.height / selectionBounds.width)
+                ratio *
+                (selectionBounds.height / selectionBounds.width) *
+                (dimension.pixelsPerInch /
+                  (dimension.heightPixelsPerInch ?? dimension.pixelsPerInch))
               }
               placement={dimensionMarkerPosition}
               horizontalOffsetX={dimensionMarkerOffsetX}
@@ -1536,6 +1554,8 @@ export function CleanupComparison({
   photoWidthPixels = null,
   photoHeightPixels = null,
   corePixelsPerInch = null,
+  coreHeightPixelsPerInch,
+  onArtworkEstimates,
   displayUnit = "IN",
   dimensionsStorageKey,
   position,
@@ -1562,6 +1582,8 @@ export function CleanupComparison({
   photoWidthPixels?: number | null;
   photoHeightPixels?: number | null;
   corePixelsPerInch?: number | null;
+  coreHeightPixelsPerInch?: number;
+  onArtworkEstimates?: (estimates: ArtworkEstimates | null) => void;
   displayUnit?: MockupDisplayUnit;
   dimensionsStorageKey?: string;
   position: number;
@@ -1623,6 +1645,35 @@ export function CleanupComparison({
     if (generatedArtworkId && initialGeneratedPlacement) {
       placements[generatedArtworkId] = initialGeneratedPlacement;
     }
+    // Freeze each initial 2D placement so adding a sibling won't resize it.
+    if (!generatedSignPlacement && onArtworkEstimates) {
+      afterArtworks.forEach((artwork, index) => {
+        if (
+          placements[artwork.id] ||
+          artwork.id.startsWith("text-line:") ||
+          (visibleArtworkIds && !visibleArtworkIds.includes(artwork.id))
+        )
+          return;
+        const count = afterArtworks.length;
+        const width = 0.62 / count;
+        const slots = afterArtworks.map(
+          (_, offset) => (((index + offset) % count) + 0.5) / count,
+        );
+        const x =
+          slots.find((center) =>
+            afterArtworks.every((item) => {
+              if (visibleArtworkIds && !visibleArtworkIds.includes(item.id))
+                return true;
+              const other = placements[item.id];
+              return (
+                !other ||
+                Math.abs(center - other.x) >= (width + other.width) / 2
+              );
+            }),
+          ) ?? slots[0]!;
+        placements[artwork.id] = { x, y: 0.35, width };
+      });
+    }
     artworkPlacementsRef.current = placements;
     setArtworkPlacements(placements);
     setLoadedPlacementKey(artworkPlacementKey ?? null);
@@ -1631,6 +1682,8 @@ export function CleanupComparison({
     afterArtworks,
     generatedSignPlacement,
     initialGeneratedPlacement,
+    visibleArtworkIds,
+    onArtworkEstimates,
   ]);
   useEffect(() => {
     if (!artworkPlacementKey || loadedPlacementKey !== artworkPlacementKey)
@@ -1727,13 +1780,17 @@ export function CleanupComparison({
         ?.artwork ??
       null);
   const measuredArtwork =
-    selectedArtwork ?? dimensionArtwork ?? visibleArtworks[0]?.artwork ?? null;
+    selectedArtwork ??
+    visibleArtworks.find(({ artwork }) => artwork.id === dimensionArtwork?.id)
+      ?.artwork ??
+    visibleArtworks[0]?.artwork ??
+    null;
   const measuredArtworkIndex = measuredArtwork
     ? afterArtworks.findIndex((artwork) => artwork.id === measuredArtwork.id)
     : -1;
   const measuredArtworkCount = Math.max(1, afterArtworks.length);
   const measuredPlacement = measuredArtwork
-    ? ((selectedArtwork ? null : dimensionPlacement) ??
+    ? ((generatedSignPlacement ? dimensionPlacement : null) ??
       artworkPlacements[measuredArtwork.id] ?? {
         x:
           measuredArtworkIndex >= 0
@@ -1752,38 +1809,66 @@ export function CleanupComparison({
         height: measuredArtwork.heightPixels ?? 400,
       })
     : null;
-  const estimatedDimensions =
-    measuredArtwork &&
-    measuredImageSize &&
-    measuredPlacement &&
-    measuredAlphaBounds &&
-    photoWidthPixels &&
-    corePixelsPerInch
-      ? estimatePhysicalArtworkDimensions(
-          estimateArtworkBounds({
-            photoWidthPixels,
-            placementWidthRatio:
-              measuredPlacement.width * measuredAlphaBounds.width,
-            artworkWidthPixels:
-              measuredImageSize.width * measuredAlphaBounds.width,
-            artworkHeightPixels:
-              measuredImageSize.height * measuredAlphaBounds.height,
-          }),
-          { pixelsPerInch: corePixelsPerInch },
-        )
-      : null;
+  // Measure every visible layer, including additions above a saved bitmap.
+  // Geometry is in original photo pixels, independent of viewport and zoom.
+  const estimates = useMemo(() => {
+    const result = new Map<string, PhysicalArtworkDimensions>();
+    if (!photoWidthPixels || !corePixelsPerInch || generatedSignPlacement)
+      return result;
+    for (const artwork of afterArtworks) {
+      if (visibleArtworkIds && !visibleArtworkIds.includes(artwork.id))
+        continue;
+      const ink = artworkAlphaBounds[artwork.id];
+      const size = artworkImageSizes[artwork.id];
+      if (!ink || !size) continue;
+      const width =
+        artworkPlacements[artwork.id]?.width ?? 0.62 / afterArtworks.length;
+      const dimensions = estimatePhysicalArtworkDimensions(
+        estimateArtworkBounds({
+          photoWidthPixels,
+          placementWidthRatio: width * ink.width,
+          artworkWidthPixels: size.width * ink.width,
+          artworkHeightPixels: size.height * ink.height,
+        }),
+        {
+          pixelsPerInch: corePixelsPerInch,
+          heightPixelsPerInch: coreHeightPixelsPerInch,
+        },
+      );
+      if (dimensions) result.set(artwork.id, dimensions);
+    }
+    return result;
+  }, [
+    afterArtworks,
+    visibleArtworkIds,
+    artworkAlphaBounds,
+    artworkImageSizes,
+    artworkPlacements,
+    corePixelsPerInch,
+    coreHeightPixelsPerInch,
+    photoWidthPixels,
+    generatedSignPlacement,
+  ]);
+  useLayoutEffect(() => {
+    onArtworkEstimates?.(estimates);
+    return () => onArtworkEstimates?.(null);
+  }, [estimates, onArtworkEstimates]);
   const dimensionOverrideForPhoto =
     dimensionsStorageKey &&
     dimensionOverride?.storageKey === dimensionsStorageKey
       ? dimensionOverride.dimensions
       : null;
-  const displayedDimensions = dimensionOverrideForPhoto ?? estimatedDimensions;
+  const displayedDimensions = measuredArtwork
+    ? (estimates.get(measuredArtwork.id) ??
+      (generatedSignPlacement ? dimensionOverrideForPhoto : null))
+    : null;
   const dimensionLabel =
     corePixelsPerInch && displayedDimensions
       ? formatMockupDimensionLabel(
           displayedDimensions,
           displayUnit,
           corePixelsPerInch,
+          coreHeightPixelsPerInch,
         )
       : null;
 
@@ -1940,6 +2025,7 @@ export function CleanupComparison({
                       dimensions: displayedDimensions,
                       unit: displayUnit,
                       pixelsPerInch: corePixelsPerInch,
+                      heightPixelsPerInch: coreHeightPixelsPerInch,
                       onOverallCollision: setOverallDimensionPosition,
                       onSave: saveDimensionOverride,
                     }

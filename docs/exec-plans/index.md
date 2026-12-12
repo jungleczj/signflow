@@ -18,6 +18,10 @@
 - [`MVP Phase 0–8 交付计划`](../superpowers/plans/2026-08-30-signflow-mvp-phase-delivery-plan.md)
 - [`MVP 文件级实施计划`](../superpowers/plans/2026-08-28-signflow-mvp.md)
 
+## 规划提案（未进入真实接入）
+
+- [机会发现与回复驱动外联分期计划](../superpowers/plans/2026-12-02-opportunity-outreach-phased-plan.md) — 独立 UI 原型收尾后的阶段范围与验收提案；邮箱、自动排程、AI 和真实发送尚未实施，自动冷外联仍须明确范围决定。该提案不改变主台账或已有阶段状态。
+
 ## 生命周期
 
 - `active/`：只有主台账明确标为正在执行的计划才可登记。
@@ -25,3 +29,5 @@
 - [`tech-debt-tracker.md`](./tech-debt-tracker.md)：跨任务、可验证、已有 owner 的技术债索引。
 
 执行计划必须带目标、spec、全局约束、文件范围、验收命令、进度与决策日志。阶段或范围变化仍须先走 Change Request/ADR。
+
+- [商机发现＋联系人第一阶段实现合同](./active/2026-12-03-discovery-contacts-rollout.md) — 2026-12-03 用户授权启动并批准本会话例外；Follow-ups 留第二阶段，免费公开联系人缺失真实呈现。状态 IN_REVIEW，实际 Discover/Contacts 可审阅，仅免费公开来源，Apollo 已延后，阶段验收未完成。

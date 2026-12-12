@@ -5,9 +5,53 @@ import type {
 import type { MockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
 import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 import type { ProposalDetailsProps } from "./proposal-details";
+import type { ArtworkEstimates } from "./mockup-dimensions";
 
 const positive = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
+
+function artworkUrl(asset: MockupAsset | null, projectId?: string) {
+  if (!asset) return null;
+  return projectId &&
+    /^[1-9]\d*$/.test(projectId) &&
+    /^[a-f0-9]{64}$/.test(asset.hash)
+    ? `/api/projects/${projectId}/assets/${asset.hash}?download=1`
+    : asset.assetUrl;
+}
+
+/** Only the editor receives draft estimates. Saved pricing and CAD use the original data. */
+export function withArtworkPreviews(
+  details: ProposalDetailsProps,
+  drafts: readonly MockupAsset[],
+  estimates: ArtworkEstimates | null,
+  hasSavedMockup: boolean,
+  projectId: string,
+): ProposalDetailsProps {
+  if (!drafts.length) return details;
+  // A layer re-added after a card edit can still be present in the frozen
+  // composition. Its active draft must have just one card and row.
+  const draftIds = new Set(drafts.map((asset) => `artwork:${asset.id}`));
+  const saved = hasSavedMockup
+    ? (details.elements ?? []).filter((item) => !draftIds.has(item.id))
+    : [];
+  const count = saved.filter((item) => !item.id.startsWith("text:")).length;
+  const additions = drafts.map((asset, index) => {
+    const size = details.hasReferenceScale ? estimates?.get(asset.id) : null;
+    return {
+      id: `artwork:${asset.id}`,
+      label:
+        !count && drafts.length === 1
+          ? "Artwork"
+          : `Artwork ${count + index + 1}`,
+      draftArtwork: true,
+      artworkUrl: artworkUrl(asset, projectId),
+      artworkFallbackUrl: asset.assetUrl,
+      widthInches: size?.widthInches ?? null,
+      heightInches: size?.heightInches ?? null,
+    };
+  });
+  return { ...details, elements: [...saved, ...additions] };
+}
 
 export function proposalDetailsForMockup(
   input: Readonly<{
@@ -96,13 +140,7 @@ export function proposalDetailsForMockup(
   const textLines = job?.cardTextLines ?? spec?.composition?.textLines ?? [];
   const composition = spec?.composition;
   const assetUrl = (asset: MockupAsset | null) =>
-    asset
-      ? input.projectId &&
-        /^[1-9]\d*$/.test(input.projectId) &&
-        /^[a-f0-9]{64}$/.test(asset.hash)
-        ? `/api/projects/${input.projectId}/assets/${asset.hash}?download=1`
-        : asset.assetUrl
-      : null;
+    artworkUrl(asset, input.projectId);
   const inheritedSource =
     job?.cardTextArtworkVersionIds?.length === 1
       ? (input.artworks?.find(

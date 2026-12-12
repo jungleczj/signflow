@@ -39,6 +39,7 @@ export type MockupGenerationStatus = Readonly<{
   status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "MANUAL_REVIEW";
   dayUrl: string | null;
   nightUrl: string | null;
+  canResume?: boolean;
   /** Read-only candidate while the job runs; never the published result. */
   preview?: Readonly<{
     candidateId: string;
@@ -95,6 +96,7 @@ export interface MockupGenerationHttpDependencies {
       jobId: string | null;
       signId: string | null;
       photoVersionId: string | null;
+      statusOnly?: boolean;
     }>,
   ): Promise<MockupGenerationStatus | null>;
   scheduleJob(jobId: string, traceId: string): void;
@@ -213,6 +215,23 @@ export async function handleMockupGenerationStart(
     const key = request.headers.get("idempotency-key")?.trim();
     if (!key || key.length > 200) return fail("IDEMPOTENCY_KEY_REQUIRED", 400);
     if (!isId(projectId)) return fail("MOCKUP_BODY_INVALID", 400);
+    const resumeId = new URL(request.url).searchParams.get("resume");
+    if (resumeId !== null) {
+      if (!isId(resumeId) || key !== `resume:${resumeId}`)
+        return fail("MOCKUP_BODY_INVALID", 400);
+      stage = "resume";
+      const job = await d.readJob({
+        actorUserId: actor, traceId, projectId, jobId: resumeId,
+        photoVersionId: null, signId: null, statusOnly: true,
+      });
+      if (!job || job.id !== resumeId) return fail("MOCKUP_JOB_NOT_FOUND", 404);
+      // This resumes an existing command. A competing callback can only win
+      // the same atomic QUEUED -> RUNNING lease, never create a second job.
+      if (job.status !== "QUEUED" || !job.canResume)
+        return new Response(null, { status: 204 });
+      d.scheduleJob(job.id, traceId);
+      return new Response(null, { status: 202 });
+    }
     let raw: string;
     let approvedFile: File | null = null;
     if (

@@ -65,6 +65,7 @@ export type ProposalDetailsProps = Readonly<{
   elements?: readonly Readonly<{
     id: string;
     label: string;
+    draftArtwork?: boolean;
     widthInches: number | null;
     heightInches: number | null;
     letterCount?: number | null;
@@ -184,7 +185,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     );
   }, [input.fabricationDraftKey]);
   const errors = validateFabricationDraft(draft);
-  const elements = input.elements?.map((element) => {
+  const allElements = input.elements?.map((element) => {
     const decoded = decodedRatios[element.id];
     return {
       ...element,
@@ -196,6 +197,13 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
       ),
     };
   });
+  // A logo keeps its card when it moves from the canvas into a saved version.
+  const separateCard = (element: ProposalElement, index: number) =>
+    index > 0 && (element.draftArtwork || element.id.startsWith("artwork:"));
+  const elements = allElements?.filter(
+    (element, index) => !separateCard(element, index),
+  );
+  const additions = allElements?.filter(separateCard);
   const props: ProposalDetailsProps = {
     ...input,
     elements,
@@ -238,17 +246,52 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
         : "UNAVAILABLE",
     );
   }
-  const measured =
-    props.accuracy === "FIELD_CALIBRATED" &&
-    validProposalDimension(props.widthInches) &&
-    validProposalDimension(props.heightInches);
-  const dimensions =
-    validProposalDimension(props.widthInches) &&
-    validProposalDimension(props.heightInches);
-  const canExportDxf = canExportProposalDxf(props);
-  const area = dimensions
-    ? Math.round(((props.widthInches! * props.heightInches!) / 144) * 100) / 100
-    : null;
+  const cadInput = {
+    ...input,
+    elements: input.elements?.filter((element) => !element.draftArtwork),
+  };
+  const canExportDxf =
+    !elements?.[0]?.draftArtwork && canExportProposalDxf(cadInput);
+  function sizeSummary(
+    width: number | null,
+    height: number | null,
+    preview: boolean,
+    hasArtwork: boolean,
+  ) {
+    const known =
+      validProposalDimension(width) && validProposalDimension(height);
+    const calibrated = props.accuracy === "FIELD_CALIBRATED";
+    const measured = calibrated && known && !preview;
+    let note = "Reference measurement required";
+    if (known) {
+      const area = Math.round((width * height * 100) / 144) / 100;
+      const reference = calibrated
+        ? "Reference measurement supplied"
+        : props.hasReferenceScale
+          ? "Calibration review required"
+          : "Configured dimensions; reference measurement required";
+      note = `${area} sq ft · ${reference}`;
+    } else if (props.hasReferenceScale) {
+      note = hasArtwork ? "Artwork dimensions unavailable" : "Artwork required";
+    }
+    return (
+      <>
+        <p className={styles.dimensions}>
+          {known
+            ? `${formatProposalDimension(width)} W × ${formatProposalDimension(height)} H`
+            : "Dimensions not available"}
+        </p>
+        <span className={measured ? styles.measured : styles.visualOnly}>
+          {preview && known
+            ? "2D estimate"
+            : measured
+              ? "FIELD_CALIBRATED"
+              : "VISUAL_ONLY"}
+        </span>
+        <p className={styles.area}>{note}</p>
+      </>
+    );
+  }
   const materials = [
     ["Face", props.faceMaterial],
     ["Return material", props.returnMaterial],
@@ -264,7 +307,9 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
   const frontProps = (element: ProposalElement) => ({
     ...props,
     signName: element.label,
-    signType: element.signType || props.signType,
+    signType:
+      element.signType ||
+      (element.draftArtwork ? "Sign type not specified" : props.signType),
     widthInches: element.widthInches,
     heightInches: element.heightInches,
     artworkUrl: elementArtworkUrl(element, props.artworkUrl),
@@ -275,20 +320,86 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     artworkAspectRatio: element.artworkAspectRatio ?? props.artworkAspectRatio,
     textLabel: element.textLabel ?? null,
     artworkCrop: element.artworkCrop,
-    onArtworkAspectRatio: (ratio: number) => {
-      const source = elementArtworkUrl(element, props.artworkUrl);
-      if (!source) return;
-      setDecodedRatios((current) => {
-        const previous = current[element.id];
-        if (previous?.source === source && previous.ratio === ratio)
-          return current;
-        return {
-          ...current,
-          [element.id]: { source, ratio },
-        };
-      });
-    },
+    onArtworkAspectRatio:
+      element.draftArtwork ||
+      !input.hasReferenceScale ||
+      validProposalDimension(element.widthInches) ===
+        validProposalDimension(element.heightInches)
+        ? undefined
+        : (ratio: number) => {
+            const source = elementArtworkUrl(element, props.artworkUrl);
+            if (!source) return;
+            setDecodedRatios((current) => {
+              const previous = current[element.id];
+              if (previous?.source === source && previous.ratio === ratio)
+                return current;
+              return {
+                ...current,
+                [element.id]: { source, ratio },
+              };
+            });
+          },
   });
+  const measuredGroup =
+    props.accuracy === "FIELD_CALIBRATED" &&
+    validProposalDimension(props.widthInches) &&
+    validProposalDimension(props.heightInches);
+  const elementDetails = (
+    <div className={styles.elementCard}>
+      <h3 className={styles.eyebrow}>Per-element dimensions</h3>
+      <div className={styles.tableWrap}>
+        <table>
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Width</th>
+              <th>Height</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allElements?.length ? (
+              allElements.map((element) => (
+                <tr key={element.id}>
+                  <td>{element.label}</td>
+                  <td>{formatProposalDimension(element.widthInches)}</td>
+                  <td>{formatProposalDimension(element.heightInches)}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={3}>Element dimensions not available</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <h3 className={styles.eyebrow}>Colors</h3>
+      <div className={styles.colors}>
+        {(
+          [
+            ["Face Color", props.colors?.face],
+            ["Return Color", props.colors?.return],
+            ["LED Color", props.colors?.led],
+          ] as const
+        ).map(([label, value]) => (
+          <Color key={label} label={label} value={value} />
+        ))}
+      </div>
+      <h3 className={styles.eyebrow}>Options</h3>
+      <dl className={styles.options}>
+        {[
+          ["Illumination Type", props.illumination],
+          ["Face Material", props.faceMaterial],
+          ["Mounting", props.mounting],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value || "Not specified"}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
   return (
     <div className={styles.details} data-proposal-details="true">
       <section className={styles.card} aria-label="Sign Specifications">
@@ -323,23 +434,28 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
                 <span className={styles.typeTag}>
                   {props.signType || "Sign type not specified"}
                 </span>
-                <p className={styles.dimensions}>
-                  {dimensions
-                    ? `${formatProposalDimension(props.widthInches)} W × ${formatProposalDimension(props.heightInches)} H`
-                    : "Dimensions not available"}
+                {sizeSummary(
+                  props.widthInches,
+                  props.heightInches,
+                  Boolean(elements?.[0]?.draftArtwork),
+                  Boolean(elements?.[0]?.artworkUrl || props.artworkUrl),
+                )}
+              </>
+            )}
+            {multiple && (
+              <>
+                <span
+                  className={
+                    measuredGroup ? styles.measured : styles.visualOnly
+                  }
+                >
+                  {measuredGroup ? "FIELD_CALIBRATED" : "VISUAL_ONLY"}
+                </span>
+                <p className={styles.area}>
+                  Each sign element is measured separately below.
                 </p>
               </>
             )}
-            <span className={measured ? styles.measured : styles.visualOnly}>
-              {measured ? "FIELD_CALIBRATED" : "VISUAL_ONLY"}
-            </span>
-            <p className={styles.area}>
-              {multiple
-                ? "Each sign element is measured separately below."
-                : area !== null
-                  ? `${area} sq ft · ${measured ? "Reference measurement supplied" : "Configured dimensions; reference measurement required"}`
-                  : "Reference measurement required"}
-            </p>
           </div>
           <button
             className={styles.button}
@@ -355,7 +471,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
               setCadExportError(null);
               // Yield one frame so the busy label paints before the sync work.
               window.setTimeout(() => {
-                void downloadProposalDxf(input)
+                void downloadProposalDxf(cadInput)
                   .catch(() =>
                     setCadExportError("Could not export CAD. Try again."),
                   )
@@ -470,61 +586,38 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
             </div>
           </div>
         </div>
-        <div className={styles.elementCard}>
-          <h3 className={styles.eyebrow}>Per-element dimensions</h3>
-          <div className={styles.tableWrap}>
-            <table>
-              <thead>
-                <tr>
-                  <th>Element</th>
-                  <th>Width</th>
-                  <th>Height</th>
-                </tr>
-              </thead>
-              <tbody>
-                {props.elements?.length ? (
-                  props.elements.map((element) => (
-                    <tr key={element.id}>
-                      <td>{element.label}</td>
-                      <td>{formatProposalDimension(element.widthInches)}</td>
-                      <td>{formatProposalDimension(element.heightInches)}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={3}>Element dimensions not available</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <h3 className={styles.eyebrow}>Colors</h3>
-          <div className={styles.colors}>
-            {(
-              [
-                ["Face Color", props.colors?.face],
-                ["Return Color", props.colors?.return],
-                ["LED Color", props.colors?.led],
-              ] as const
-            ).map(([label, value]) => (
-              <Color key={label} label={label} value={value} />
-            ))}
-          </div>
-          <h3 className={styles.eyebrow}>Options</h3>
-          <dl className={styles.options}>
-            {[
-              ["Illumination Type", props.illumination],
-              ["Face Material", props.faceMaterial],
-              ["Mounting", props.mounting],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value || "Not specified"}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        {!additions?.length && elementDetails}
       </section>
+      {additions?.map((element) => (
+        <section
+          key={element.id}
+          className={styles.card}
+          aria-label={`Sign Specifications · ${element.label}`}
+        >
+          <h2 className={styles.cardTitle}>
+            <SmallIcon kind="ruler" />
+            Sign Specifications · {element.label}
+          </h2>
+          <div className={styles.overview}>
+            <div>
+              {element.signType && (
+                <span className={styles.typeTag}>{element.signType}</span>
+              )}
+              {sizeSummary(
+                element.widthInches,
+                element.heightInches,
+                Boolean(element.draftArtwork),
+                Boolean(element.artworkUrl),
+              )}
+            </div>
+          </div>
+          <h3 className={styles.eyebrow}>Front view</h3>
+          <ProposalFrontView {...frontProps(element)} />
+        </section>
+      ))}
+      {additions?.length ? (
+        <div className={styles.card}>{elementDetails}</div>
+      ) : null}
       <PriceEstimate
         estimate={props.estimate}
         onCalculate={props.onCalculate}

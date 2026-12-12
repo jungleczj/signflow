@@ -705,3 +705,76 @@ describe("approved daylight background attachment", () => {
     expect(d.scheduleJob).toHaveBeenCalledOnce();
   });
 });
+
+describe("wake only a previously authorized queued job", () => {
+  const wake = () =>
+    new Request(
+      "https://signflow.test/api/projects/11/mockup/generation?resume=9",
+      {
+        method: "POST",
+        headers: { "idempotency-key": "resume:9" },
+      },
+    );
+  it.each([
+    ["QUEUED", true, 1],
+    ["QUEUED", false, 0],
+    ["RUNNING", true, 0],
+    ["MANUAL_REVIEW", true, 0],
+    ["SUCCEEDED", true, 0],
+    ["FAILED", true, 0],
+  ] as const)(
+    "only schedules when %s and the owner can resume (%s)",
+    async (status, canResume, times) => {
+      const d = deps();
+      d.readJob = vi.fn(async () => ({
+        id: "9",
+        status,
+        canResume,
+        cleanupVersionId: null,
+        dayUrl: null,
+        nightUrl: null,
+        errorCode: null,
+      }));
+      const r = await handleMockupGenerationStart(wake(), "11", d);
+      expect(r.status).toBe(times ? 202 : 204);
+      expect(d.readJob).toHaveBeenCalledWith(
+        expect.objectContaining({
+          projectId: "11",
+          jobId: "9",
+          actorUserId: "user-1",
+          statusOnly: true,
+        }),
+      );
+      expect(d.scheduleJob).toHaveBeenCalledTimes(times);
+      expect(d.startJob).not.toHaveBeenCalled();
+    },
+  );
+  it("does not accept a missing or mismatched job, invalid key or anonymous sender", async () => {
+    const d = deps();
+    const req = wake();
+    req.headers.set("idempotency-key", "wrong");
+    expect((await handleMockupGenerationStart(req, "11", d)).status).toBe(400);
+    d.readJob = async () => null;
+    expect((await handleMockupGenerationStart(wake(), "11", d)).status).toBe(
+      404,
+    );
+    d.readJob = async () => ({
+      id: "10",
+      canResume: true,
+      status: "QUEUED",
+      cleanupVersionId: null,
+      dayUrl: null,
+      nightUrl: null,
+      errorCode: null,
+    });
+    expect((await handleMockupGenerationStart(wake(), "11", d)).status).toBe(
+      404,
+    );
+    d.verifiedActorUserId = async () => null;
+    expect((await handleMockupGenerationStart(wake(), "11", d)).status).toBe(
+      401,
+    );
+    expect(d.scheduleJob).not.toHaveBeenCalled();
+    expect(d.startJob).not.toHaveBeenCalled();
+  });
+});

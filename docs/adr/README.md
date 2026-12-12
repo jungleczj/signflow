@@ -12,3 +12,5 @@
 - [ADR-0004：可移植 Workflow Core 与 Vertical Pack](./0004-portable-workflow-core-and-vertical-packs.md) — Accepted
 - [ADR-0005：单项目云端 Supabase，生产即测试](./0005-single-project-cloud-supabase.md) — Accepted
 - [ADR-0006：服务端受保护区域图像 QA](./0006-server-side-protected-region-image-qa.md) — Accepted
+- [ADR-0014：固定来源及公开商机联系人档案](./0014-public-discovery-source-contact-archive.md) — Accepted，限定本轮数据库档案，不含前端采用或外联
+- [ADR-0015：权威原始登记与独立渠道联系人核验](./0015-authoritative-contact-cross-verification.md) — Accepted，保留独立双源、唯一最高与禁止联系硬门；不代表采购权限或外联授权

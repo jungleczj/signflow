@@ -217,6 +217,19 @@ export function ArtworkDetailsDialog({
 
 /* ----------------------------- Upload dialog ---------------------------- */
 
+function friendlyUploadError(code: string): string {
+  if (code === "AUTHENTICATION_REQUIRED") {
+    return "Your session has expired. Please sign in again.";
+  }
+  if (code === "ACTIVE_MEMBERSHIP_REQUIRED") {
+    return "An active workspace membership is required to upload artwork.";
+  }
+  if (code === "BACKGROUND_REMOVAL_FAILED") {
+    return "The background could not be removed from this image.";
+  }
+  return code;
+}
+
 export function UploadArtworkDialog({
   member,
   onClose,
@@ -228,11 +241,13 @@ export function UploadArtworkDialog({
 }>) {
   const projects = useProjects();
   const [file, setFile] = useState<File | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [tags, setTags] = useState("");
   const [projectId, setProjectId] = useState("");
   const [backgroundRemoved, setBackgroundRemoved] = useState(false);
+  const [processingBackground, setProcessingBackground] = useState(false);
   const [presets, setPresets] = useState<SizePreset[]>([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -244,10 +259,37 @@ export function UploadArtworkDialog({
   }, [preview]);
 
   function selectFile(next: File | null) {
-    if (preview) URL.revokeObjectURL(preview);
+    setOriginalFile(next);
     setFile(next);
+    setBackgroundRemoved(false);
+    setError(null);
     setPreview(next ? URL.createObjectURL(next) : null);
     if (next && !name) setName(next.name.replace(/\.[^.]+$/, ""));
+  }
+
+  async function toggleBackground(enabled: boolean) {
+    if (!originalFile || processingBackground) return;
+    setError(null);
+    if (!enabled) {
+      setBackgroundRemoved(false);
+      setFile(originalFile);
+      setPreview(URL.createObjectURL(originalFile));
+      return;
+    }
+    setProcessingBackground(true);
+    try {
+      const processed = await removeBackgroundFromFile(originalFile);
+      setFile(processed.file);
+      setBackgroundRemoved(true);
+      setPreview(URL.createObjectURL(processed.file));
+    } catch {
+      setError("BACKGROUND_REMOVAL_FAILED");
+      setBackgroundRemoved(false);
+      setFile(originalFile);
+      setPreview(URL.createObjectURL(originalFile));
+    } finally {
+      setProcessingBackground(false);
+    }
   }
 
   async function upload() {
@@ -255,25 +297,22 @@ export function UploadArtworkDialog({
     setUploading(true);
     setError(null);
     try {
-      let uploadFile = file;
-      if (backgroundRemoved) {
-        const processed = await removeBackgroundFromFile(file);
-        uploadFile = processed.file;
-      }
+      const uploadFile = file;
       const form = new FormData();
       form.set("file", uploadFile);
-      form.set("name", name || file.name);
+      form.set("name", name || uploadFile.name);
       form.set("tags", tags);
       form.set("projectId", projectId);
       form.set("sizePresets", JSON.stringify(presets));
       form.set("backgroundRemoved", String(backgroundRemoved));
       const response = await fetch("/api/artwork-library", {
         method: "POST",
+        credentials: "same-origin",
         body: form,
       });
       if (!response.ok) {
         const body = (await response.json().catch(() => ({}))) as { code?: string };
-        throw new Error(body.code ?? "UPLOAD_FAILED");
+        throw new Error(friendlyUploadError(body.code ?? "UPLOAD_FAILED"));
       }
       onUploaded();
       onClose();
@@ -297,7 +336,7 @@ export function UploadArtworkDialog({
           <span className={styles.fieldLabel}>Artwork File</span>
           {file ? (
             <div className={styles.filePreviewBox}>
-              <div className={styles.fileThumb}>
+              <div className={`${styles.fileThumb} ${backgroundRemoved ? styles.transparentPreview : ""}`}>
                 {preview ? <img src={preview} alt="Preview" /> : <span>▧</span>}
               </div>
               <div className={styles.fileMeta}>
@@ -322,14 +361,25 @@ export function UploadArtworkDialog({
         </label>
 
         {file ? (
-          <label className={styles.toggleRow}>
+          <div className={styles.toggleRow}>
             <div>
               <div className={styles.toggleTitle}>Remove background</div>
-              <div className={styles.toggleHint}>Use our background removal tool before saving this artwork to your library.</div>
+              <div className={styles.toggleHint}>
+                {processingBackground
+                  ? "Removing the background from your image…"
+                  : "Use our background removal tool before saving this artwork to your library."}
+              </div>
             </div>
-            <input type="checkbox" className={styles.checkbox} checked={backgroundRemoved}
-              onChange={(e) => setBackgroundRemoved(e.target.checked)} />
-          </label>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={backgroundRemoved}
+              aria-label="Remove background"
+              className={`${styles.switch} ${backgroundRemoved ? styles.on : ""}`}
+              disabled={processingBackground}
+              onClick={() => void toggleBackground(!backgroundRemoved)}
+            />
+          </div>
         ) : null}
 
         <label className={styles.field}>
@@ -372,8 +422,8 @@ export function UploadArtworkDialog({
         {error ? <div className={styles.errorNote}>{error}</div> : null}
         <div className={styles.dialogFooter}>
           <button type="button" className={styles.smallButton} onClick={onClose}>Cancel</button>
-          <button type="button" className={styles.primaryButton} disabled={!file || !member || uploading}
-            onClick={() => void upload()}>{uploading ? "Uploading…" : "Upload Artwork"}</button>
+          <button type="button" className={styles.primaryButton} disabled={!file || !member || uploading || processingBackground}
+            onClick={() => void upload()}>{uploading ? "Uploading…" : processingBackground ? "Removing background…" : "Upload Artwork"}</button>
         </div>
       </div>
     </div>

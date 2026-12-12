@@ -1,7 +1,10 @@
 import { expect, it } from "vitest";
 import type { MockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
 import type { MockupAsset } from "../../../../../src/lib/projects/mockup-read-model";
-import { proposalArtworkForSign } from "./proposal-details-artwork";
+import {
+  draftArtworksForPhoto,
+  proposalArtworkForSign,
+} from "./proposal-details-artwork";
 
 const own: MockupAsset = {
   id: "4",
@@ -33,6 +36,26 @@ it("keeps the saved dimensions only when the job references this Sign's artwork"
   expect(
     proposalArtworkForSign({ ...saved, artworkVersionId: "4" }, [own], [own]),
   ).toEqual({ generation: { ...saved, artworkVersionId: "4" }, artwork: own });
+});
+
+it("only overlays current drafts beyond the published layer inventory", () => {
+  const first = { ...own, id: "1", photoVersionId: "20" };
+  const second = { ...own, id: "2", photoVersionId: "20" };
+  const third = { ...own, id: "3", photoVersionId: "20" };
+  const all = [first, second, third, own];
+  expect(draftArtworksForPhoto(saved, all)).toEqual([second, third]);
+  expect(
+    draftArtworksForPhoto(
+      { ...saved, renderedArtworkVersionIds: ["1", "2"] },
+      all,
+    ),
+  ).toEqual([third]);
+  expect(
+    draftArtworksForPhoto({ ...saved, renderedArtworkVersionIds: [] }, all),
+  ).toEqual([first, second, third]);
+  expect(
+    draftArtworksForPhoto({ ...saved, artworkVersionId: undefined }, all),
+  ).toEqual([]);
 });
 
 it("does not guess among multiple current artworks", () => {

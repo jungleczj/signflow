@@ -55,6 +55,7 @@ export type MockupGenerationJob = Readonly<{
   cleanupVersionId: string | null;
   dayUrl: string | null;
   nightUrl: string | null;
+  canResume?: boolean;
   /** Unsaved candidate for this running job; it is never the current result. */
   preview?: Readonly<{
     candidateId: string;
@@ -334,6 +335,7 @@ function parseJob(
     cleanupVersionId,
     dayUrl,
     nightUrl,
+    ...(status === "QUEUED" && rawJob.canResume === true ? { canResume: true } : {}),
     ...(rawJob.preview !== undefined ? { preview } : {}),
     ...(rawJob.placement !== undefined ? { placement } : {}),
     ...(spec ? { spec } : {}),

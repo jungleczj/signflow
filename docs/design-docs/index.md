@@ -17,6 +17,7 @@
 
 - [`完整技术规范`](../technical/complete-technical-specification.md)
 - [`Supabase 数据库 schema 规范`](../technical/supabase-database-schema-spec.md)
+- [`Discover 固定来源与联系人档案表合同`](../technical/discovery-source-contact-archive.md)
 - [`仓库脚手架与依赖边界`](../technical/supabase-repository-scaffold-spec.md)
 
 ## 设计变更

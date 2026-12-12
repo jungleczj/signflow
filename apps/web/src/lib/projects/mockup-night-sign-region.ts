@@ -71,19 +71,24 @@ export async function prepareNightSourceSignRegion(
       input.sourceHeight,
       prepared.region,
     ),
-    crop(
-      input.dayPlacementReference,
-      input.sourceWidth,
-      input.sourceHeight,
-      prepared.region,
-    ),
+    input.dayPlacementReference === input.nightPlacementReference
+      ? null
+      : crop(
+          input.dayPlacementReference,
+          input.sourceWidth,
+          input.sourceHeight,
+          prepared.region,
+        ),
   ]);
   return {
     region: prepared.region,
     nightBase: prepared.cleanPlate,
     dayScene: prepared.dayScene,
     nightPlacementReference,
-    dayPlacementReference,
+    dayPlacementReference: dayPlacementReference ?? {
+      ...nightPlacementReference,
+      bytes: nightPlacementReference.bytes.slice(),
+    },
   };
 }
 

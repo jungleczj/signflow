@@ -1,6 +1,7 @@
 "use client";
 
 import { setSiteAppearance } from "../../theme-control";
+import { setSiteLanguage, useSiteLanguage } from "../../site-language";
 import styles from "../workspace-settings.module.css";
 import type { SettingsHook } from "../settings-panel-v2";
 import type { Appearance, Language } from "../workspace-settings-model";
@@ -10,66 +11,78 @@ export function PreferencesPanel({
   member,
 }: Readonly<{ settings: SettingsHook; member: boolean }>) {
   const { values, patch, save, saveState } = settings;
+  const { t } = useSiteLanguage();
   const pref = values.preferences;
   const disabled = !member;
+
+  function selectLanguage(language: Language) {
+    if (disabled) return;
+    setSiteLanguage(language);
+    const next = {
+      ...values,
+      preferences: { ...pref, language },
+    };
+    patch(() => next);
+    void save(next);
+  }
 
   return (
     <>
       <section className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2>Appearance</h2>
-          <p>Choose how your workspace looks. This only affects your device.</p>
+          <h2>{t("appearance")}</h2>
+          <p>{t("appearanceDesc")}</p>
         </div>
         <div className={styles.choiceGrid}>
           <AppearanceCard
             value="light" selected={pref.appearance === "light"} disabled={disabled}
-            icon="☀" title="Light" subtitle="A clean, bright interface"
+            icon="☀" title={t("light")} subtitle={t("lightDesc")}
             onSelect={() => { setSiteAppearance("light"); patch((c) => ({ ...c, preferences: { ...c.preferences, appearance: "light" as Appearance } })); }} />
           <AppearanceCard
             value="dark" selected={pref.appearance === "dark"} disabled={disabled}
-            icon="☾" title="Dark" subtitle="Easy on the eyes in low light"
+            icon="☾" title={t("dark")} subtitle={t("darkDesc")}
             onSelect={() => { setSiteAppearance("dark"); patch((c) => ({ ...c, preferences: { ...c.preferences, appearance: "dark" as Appearance } })); }} />
           <AppearanceCard
             value="system" selected={pref.appearance === "system"} disabled={disabled}
-            icon="▣" title="System" subtitle="Follows your device settings"
+            icon="▣" title={t("system")} subtitle={t("systemDesc")}
             onSelect={() => { setSiteAppearance("system"); patch((c) => ({ ...c, preferences: { ...c.preferences, appearance: "system" as Appearance } })); }} />
         </div>
       </section>
 
       <section className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2>Language</h2>
-          <p>Choose the language your workspace uses for your experience.</p>
+          <h2>{t("language")}</h2>
+          <p>{t("languageDesc")}</p>
         </div>
         <div className={`${styles.choiceGrid} ${styles.choiceGridTwo}`}>
           <button type="button" className={`${styles.choiceCard} ${styles.choiceLeft} ${pref.language === "en" ? styles.selected : ""}`}
             disabled={disabled}
-            onClick={() => patch((c) => ({ ...c, preferences: { ...c.preferences, language: "en" as Language } }))}>
+            onClick={() => selectLanguage("en")}>
             {pref.language === "en" ? <span className={styles.choiceCheck}>✓</span> : null}
-            <span className={styles.choiceTitle}>English</span>
-            <span className={styles.choiceSubtitle}>English</span>
-            <span className={styles.choiceSubtitle}>Use English for app navigation and interface text.</span>
+            <span className={styles.choiceTitle}>{t("englishNative")}</span>
+            <span className={styles.choiceSubtitle}>{t("englishSub")}</span>
+            <span className={styles.choiceSubtitle}>{t("englishDesc")}</span>
           </button>
           <button type="button" className={`${styles.choiceCard} ${styles.choiceLeft} ${pref.language === "es" ? styles.selected : ""}`}
             disabled={disabled}
-            onClick={() => patch((c) => ({ ...c, preferences: { ...c.preferences, language: "es" as Language } }))}>
+            onClick={() => selectLanguage("es")}>
             {pref.language === "es" ? <span className={styles.choiceCheck}>✓</span> : null}
-            <span className={styles.choiceTitle}>Español</span>
-            <span className={styles.choiceSubtitle}>Spanish</span>
-            <span className={styles.choiceSubtitle}>Usar español para la navegación y los textos de la interfaz.</span>
+            <span className={styles.choiceTitle}>{t("spanishNative")}</span>
+            <span className={styles.choiceSubtitle}>{t("spanishSub")}</span>
+            <span className={styles.choiceSubtitle}>{t("spanishDesc")}</span>
           </button>
         </div>
       </section>
 
       <section className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2>Email</h2>
-          <p>Product updates we send to your inbox.</p>
+          <h2>{t("email")}</h2>
+          <p>{t("emailDesc")}</p>
         </div>
         <div className={styles.toggleRow}>
           <div>
-            <div className={styles.toggleTitle}>Vuely Weekly newsletter</div>
-            <div className={styles.toggleHint}>A short email when we ship new features. Unsubscribe anytime.</div>
+            <div className={styles.toggleTitle}>{t("newsletterTitle")}</div>
+            <div className={styles.toggleHint}>{t("newsletterDesc")}</div>
           </div>
           <button type="button" className={`${styles.switch} ${pref.weeklyNewsletter ? styles.on : ""}`}
             role="switch" aria-checked={pref.weeklyNewsletter} aria-label="Weekly newsletter" disabled={disabled}
@@ -78,11 +91,11 @@ export function PreferencesPanel({
       </section>
 
       <div className={styles.saveBar}>
-        {saveState === "saved" ? <span className={`${styles.saveStatus} ${styles.saveOk}`}>Saved</span> : null}
-        {saveState === "error" ? <span className={`${styles.saveStatus} ${styles.saveErr}`}>Save failed</span> : null}
+        {saveState === "saved" ? <span className={`${styles.saveStatus} ${styles.saveOk}`}>{t("saved")}</span> : null}
+        {saveState === "error" ? <span className={`${styles.saveStatus} ${styles.saveErr}`}>{t("saveFailed")}</span> : null}
         <button type="button" className={styles.primaryButton} disabled={disabled || saveState === "saving"}
           onClick={() => void save()}>
-          {saveState === "saving" ? "Saving…" : "Save changes"}
+          {saveState === "saving" ? t("saving") : t("saveChanges")}
         </button>
       </div>
     </>

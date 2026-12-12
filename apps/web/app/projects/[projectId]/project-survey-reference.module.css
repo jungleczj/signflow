@@ -70,7 +70,7 @@
 .dropzone strong, .signDropzone strong { color: #334155; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 .dropzone > span:last-child, .signDropzone > span:last-child { color: #94a3b8; font-size: 12px; }
 .dropzone button, .signDropzone button { padding: 0; border: 0; background: transparent; color: var(--survey-accent); font-size: 12px; font-weight: 700; }
-.dropzone button:hover:not(:disabled), .signDropzone button:hover:not(:disabled) { text-decoration: underline; }
+.dropzone button:hover:not(:disabled), .signDropzone button:hover:not(:disabled) { color: var(--survey-accent); }
 .helper { margin: -8px 0 0; color: var(--survey-muted); font-size: 12px; }
 
 .signsHeading { padding-top: 4px; }
@@ -84,7 +84,7 @@
 .signTitle :global(.sign-pin-icon) { width: 28px; height: 28px; }
 .signTitle h3 { min-width: 0; margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 .signTitle h3 button { padding: 0; border: 0; background: transparent; color: inherit; font-size: inherit; font-weight: inherit; text-align: left; overflow-wrap: anywhere; }
-.signTitle h3 button:hover { text-decoration: underline; }
+.signTitle h3 button:hover { opacity: 0.82; }
 .signStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--survey-muted); font-size: 12px; font-weight: 500; }
 .needsStatus, .readyStatus { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
 .needsStatus { border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; }

@@ -14,7 +14,7 @@ import type {
   CleanupOperation,
   CleanupCommandResult,
 } from "../../../../../src/lib/projects/cleanup-session-contract";
-import type { MockupDisplayUnit } from "./mockup-dimensions";
+import type { ArtworkEstimates, MockupDisplayUnit } from "./mockup-dimensions";
 import {
   originalProjectAssetUrl,
   projectAssetVariantUrl,
@@ -111,6 +111,8 @@ export type CleanupPhotoCanvasProps = {
   dimensionArtwork?: CleanupAfterArtwork | null;
   displayUnit?: MockupDisplayUnit;
   corePixelsPerInch?: number | null;
+  coreHeightPixelsPerInch?: number;
+  onArtworkEstimates?: (estimates: ArtworkEstimates | null) => void;
   dimensionsStorageKey?: string;
   onRemoveArtwork?: (artworkId: string) => void;
   generatedAfterUrl?: string | null;
@@ -171,6 +173,8 @@ export function CleanupPhotoCanvas({
   dimensionArtwork = null,
   displayUnit = "IN",
   corePixelsPerInch = null,
+  coreHeightPixelsPerInch,
+  onArtworkEstimates,
   dimensionsStorageKey,
   onRemoveArtwork,
   generatedAfterUrl = null,
@@ -1000,6 +1004,10 @@ export function CleanupPhotoCanvas({
               photoWidthPixels={width}
               photoHeightPixels={height}
               corePixelsPerInch={corePixelsPerInch}
+              coreHeightPixelsPerInch={coreHeightPixelsPerInch}
+              onArtworkEstimates={
+                editGeneratedPlacement ? undefined : onArtworkEstimates
+              }
               displayUnit={displayUnit}
               dimensionsStorageKey={dimensionsStorageKey}
               onRemoveArtwork={onRemoveArtwork}

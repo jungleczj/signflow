@@ -391,3 +391,20 @@ RiskOrIssueIds, Budget, ActualCost, Variance, NextAction, UpdatedAt
 - Stage Gate：Accountable 审查全部验收证据并签署 Go/Conditional/No-Go。
 - Baseline change：批准的 CR 才能修改里程碑日期、权重或 MVP 范围；保留旧基线版本。
 - Release：发布前从台账生成 release checklist；上线后 48 小时内登记实际结果和事故。
+
+
+## 2026-12-05 — Discover 第一阶段来源/联系人档案续轮
+
+状态 IN_REVIEW，Owner Codex。按负责人明确授权，已审查单条前滚 migration20261205090000并部署私有公开来源档案；不启动Follow-ups、不改UI、不建Project。细粒度编号联系人机制只在 `.scratch/us-source-registry-20261205/contract.md` 维护，阶段合同继续以 `docs/exec-plans/active/2026-12-03-discovery-contacts-rollout.md` 为准。表字典见 `docs/technical/discovery-source-contact-archive.md`，实际命令/计数/缺口见 `.scratch/us-source-registry-20261205/verification.md`。实际入库读回与拒绝路径已通过（cloud-contract-final.json）；下一门：独立来源链人工核验、4410经营主体识别及授权页面采用。界面/租户采用未完成，不宣称联系人端到端已交付。
+
+
+2026-12-06 Discover范围澄清：Product Owner要求先完成各州入口/代表城市首轮抽样和两条Austin链路穿测；全国每州全部地方辖区/城市来源全量覆盖DEFERRED。唯一后续待办及解除条件见 `.scratch/us-source-registry-20261205/contract.md` 的DISCOVERY-FULL-JURISDICTIONS；不另建重复台账。本轮不以新增城市名录替代实际两条线索核验。
+
+
+2026-12-06 Discover穿测进展：两条Austin申请/招牌排查与DB→公开API→详情/CSV/五视口链路已实测；多源比较后0有效联系人，Muse个人电话和官网邮箱保留2候选。50州入口＋代表市首轮补8个官方指南核验，未声称全国申请数据已接通。证据与唯一联系人任务状态见 `.scratch/us-source-registry-20261206/two-lead-flow-report.md` 及20261205合同；全量城市覆盖仍DEFERRED。阶段最高IN_REVIEW，联系人核验未完成。
+
+2026-12-06续轮字段补全：两条数据库商机的许可、装修范围、行业、城市与官方坐标已接至详情/地图/CSV；Muse官网、报道开业预期及ZIP冲突说明有来源。新增独立目录同号证据后，Muse个人通过多源唯一最高门，实际成员RPC1条、匿名0，4410新租户仍未知。2582web测试、SQL核心拒绝门、五视口交互通过；采购权限/可达性/供应商选择不升级。详细证据与唯一编号联系人状态仍引用上方报告与20261205合同，不另建台账。阶段IN_REVIEW待负责人验收。
+
+### 2026-12-06 Discovery 编号需求索引
+
+任务150“各州入口＋全部已登记代表城市的商机与联系人验证”的唯一任务状态和后续动作见[来源注册表合同](../../.scratch/us-source-registry-20261205/contract.md#任务150遍历各州入口及全部已登记代表城市)，不在本文件重复维护状态。[逐源矩阵](../../.scratch/discovery-task-150/source-matrix.md)与[本轮验证产物](../../.scratch/discovery-task-150/verification-20261206.json)为证据，不代替任务台账。当前商机确认错误的修复合同见[转换修复](../../.scratch/discovery-task-150/conversion-repair-contract.md)。

@@ -322,6 +322,26 @@ it("rejects expired or unreadable artwork instead of drawing a false red frame",
   ).rejects.toThrow("ARTWORK_DIMENSIONS_UNAVAILABLE");
 });
 
+it("keeps a separate card per saved logo when another 2D layer is added", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      hasReferenceScale: true,
+      elements: [1, 2, 3].map((number) => ({
+        id: `artwork:${number}`,
+        label: `Artwork ${number}`,
+        widthInches: number * 6,
+        heightInches: number * 3,
+        draftArtwork: number === 3,
+      })),
+    }),
+  );
+  expect(html.match(/aria-label="Sign Specifications/g)).toHaveLength(3);
+  expect(html.match(/2D estimate/g)).toHaveLength(1);
+  expect(html.match(/FIELD_CALIBRATED/g)).toHaveLength(2);
+  expect(html.match(/<td>Artwork /g)).toHaveLength(3);
+});
+
 it("renders separate sign measurements and front views for every composition element", () => {
   const html = renderToStaticMarkup(
     React.createElement(ProposalDetails, {

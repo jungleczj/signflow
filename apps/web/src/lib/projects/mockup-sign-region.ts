@@ -209,23 +209,23 @@ export async function makeSignRegionInputs(
   }>
 > {
   const region = regionFor(input.sourceWidth, input.sourceHeight, input.bounds);
-  const [clean, day] = await Promise.all([
-    rgb(input.cleanPlate, input.sourceWidth, input.sourceHeight),
-    rgb(input.dayScene, input.sourceWidth, input.sourceHeight),
-  ]);
+  const crop = async (bytes: Uint8Array) => {
+    const pixels = await rgb(bytes, input.sourceWidth, input.sourceHeight);
+    return png(
+      cropPixels(pixels, input.sourceWidth, region),
+      region.width,
+      region.height,
+    );
+  };
   const [cleanPlate, dayScene] = await Promise.all([
-    png(
-      cropPixels(clean, input.sourceWidth, region),
-      region.width,
-      region.height,
-    ),
-    png(
-      cropPixels(day, input.sourceWidth, region),
-      region.width,
-      region.height,
-    ),
+    crop(input.cleanPlate),
+    input.dayScene === input.cleanPlate ? null : crop(input.dayScene),
   ]);
-  return { region, cleanPlate, dayScene };
+  return {
+    region,
+    cleanPlate,
+    dayScene: dayScene ?? { ...cleanPlate, bytes: cleanPlate.bytes.slice() },
+  };
 }
 
 async function normalizedPatch(

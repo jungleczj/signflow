@@ -1,6 +1,25 @@
 import type { MockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
 import type { MockupAsset } from "../../../../../src/lib/projects/mockup-read-model";
 
+export function draftArtworksForPhoto(
+  saved: MockupGenerationJob | null,
+  active: readonly MockupAsset[],
+) {
+  if (!saved) return active;
+  const rendered =
+    saved.renderedArtworkVersionIds ??
+    saved.spec?.composition?.artworkElements?.map(
+      (item) => item.artworkVersionId,
+    ) ??
+    (saved.artworkVersionId ? [saved.artworkVersionId] : null);
+  // A saved bitmap without any layer identity cannot safely be overlaid again.
+  return rendered
+    ? active.filter(
+        (item) => item.photoVersionId != null && !rendered.includes(item.id),
+      )
+    : [];
+}
+
 /** A legacy saved job may point to an asset owned by another Sign. */
 export function proposalArtworkForSign(
   generation: MockupGenerationJob | null,

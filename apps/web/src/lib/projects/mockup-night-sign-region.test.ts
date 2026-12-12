@@ -13,6 +13,7 @@ import {
   mergeGeneratedNightSignRegion,
   placementInSignRegion,
   prepareNightOnlySignRegion,
+  prepareNightSourceSignRegion,
   promptForDayFromNightSignRegion,
   promptForIndependentNightSignRegion,
   promptForLocalSignRegion,
@@ -119,6 +120,32 @@ function localPatch(
 }
 
 describe("night-source sign region stages", () => {
+  it("crops a repeated DAY scene and guide once each without sharing mutable bytes", async () => {
+    const source = await image([20, 30, 40]);
+    const guide = await image([100, 110, 120]);
+    const input = {
+      sourceWidth: width, sourceHeight: height, bounds,
+      nightBase: source, dayScene: source,
+      nightPlacementReference: guide, dayPlacementReference: guide,
+    };
+    const independent = await prepareNightSourceSignRegion({
+      ...input, dayScene: source.slice(), dayPlacementReference: guide.slice(),
+    });
+    const buffers = vi.spyOn(sharp.prototype as sharp.Sharp, "toBuffer");
+    try {
+      const actual = await prepareNightSourceSignRegion(input);
+      // One RGB decode, one PNG encode and one placement guide crop.
+      expect(buffers).toHaveBeenCalledTimes(3);
+      expect(actual).toEqual(independent);
+      actual.dayScene.bytes.fill(0);
+      actual.dayPlacementReference.bytes.fill(0);
+      expect(actual.nightBase).toEqual(independent.nightBase);
+      expect(actual.nightPlacementReference).toEqual(independent.nightPlacementReference);
+    } finally {
+      buffers.mockRestore();
+    }
+  });
+
   it("accepts a large bounded sign while preserving every pixel outside its edit area", async () => {
     const base = await image([20, 20, 20]);
     const region = { left: 0, top: 0, width, height };

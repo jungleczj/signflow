@@ -11,6 +11,25 @@ import {
 } from "./mockup-dimensions";
 
 describe("mockup dimension readout", () => {
+  it("uses both Survey scales and round-trips the original pixel dimensions", () => {
+    const size = estimatePhysicalArtworkDimensions(
+      { widthPixels: 300, heightPixels: 100 },
+      { pixelsPerInch: 5, heightPixelsPerInch: 10 },
+    );
+    expect(size).toEqual({
+      widthInches: 60,
+      heightInches: 10,
+      areaSquareInches: 600,
+    });
+    expect(formatMockupDimensionLabel(size, "PX", 5, 10)).toMatchObject({
+      dimensions: "300px × 100px",
+      area: "30000 sq px",
+    });
+    const input = formatDimensionInputs(size!, "PX", 5, 10);
+    expect(
+      parseDimensionInputs(input.width, input.height, "PX", 5, 10),
+    ).toEqual(size);
+  });
   it("derives the on-photo artwork bounds and physical size from this photo's Core scale", () => {
     const pixels = estimateArtworkBounds({
       photoWidthPixels: 4000,

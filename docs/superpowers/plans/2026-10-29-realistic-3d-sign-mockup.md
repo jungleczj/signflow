@@ -53,6 +53,17 @@
 
 灯光映射覆盖 Front-lit、Halo、Combination、Non-illuminated；Mount 覆盖 Flush/Raceway/Backer；材料覆盖 Acrylic/Polycarbonate/Aluminum。Face/Return/LED 的开关与 “From artwork/Custom color” 来源先求出最终规范色值，再进入模板。Beta 类型也必须有独立受控映射与测试；某种组合若没有真实定义，提交前明确阻止并给可操作原因，不能悄悄生成另一种招牌。
 
+### Fabrication 颜色来源互斥与灯光联动（2026-12-12）
+
+**OBSERVED / 已观察**　当前编辑器选择 `Custom color` 会自动打开该行开关，切回 `From artwork` 不会自动关闭。生成时，Face、Return 的开关还决定是否单独制作面板或侧边，LED 开关决定是否发光。关闭部件与保留部件原色有不同效果。
+
+**OUR DESIGN / 修改计划，待确认交互**　仅调整当前 Artwork 的 Face、Return、LED 三行及其与 Lighting 的联动。三行各自独立，同一行的颜色来源互斥。
+
+- [ ] **Face / Return**　推荐取消重复的颜色开关，只保留 `From artwork` 与 `Custom color` 二选一。若保留现有布局，左侧开关只表示自定义改色。选原稿时关闭并锁定开关，不能直接打开。选自定义时自动开启，手动关闭即回到原稿。两种方案都要保留部件是否制作的独立语义，不能因切回原色而移除面板或侧边。
+- [ ] **色块**　仅在该行有效且选中自定义时允许编辑。切回原稿可记住上次自定义色，但不向生成或提案传递旧色值。
+- [ ] **LED**　保留发光开关。关闭时同步为 `Non-illuminated` 并禁用颜色选项与色块。开启时恢复上次有效灯型，允许原稿色或自定义灯色。选择 `Front-lit`、`Halo`、`Combination` 时同步开启，选择 `Non-illuminated` 时同步关闭。平面招牌按现有规则禁用 Return 和 LED。Night View 只控制是否生成夜景。
+- [ ] **验收**　Mockup 负责人先展示两种布局及部件启用方式，待产品负责人确认后实施。逐行验证切换、键盘操作、不同 Artwork 间切换、刷新和历史版本回读。对照界面、实际生成请求和提案用色，确认无残留改色、无错误发光、无部件丢失，且不追改已保存版本。
+
 ## 通用参数化提示词模板（英文，完整主提示词）
 
 以下是**模板**，不是包含示例颜色的硬编码提示词。服务端先从版本化 SignSpec 生成经过转义/校验的 `{{...}}` 字段；`{{OPTIONAL_*}}` 由确定性条件分支展开或整段省略。用户补充要求只能进入 `{{USER_REFINEMENT}}`，不得覆盖系统保真规则。

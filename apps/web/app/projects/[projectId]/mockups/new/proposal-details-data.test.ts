@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { proposalDetailsForMockup } from "./proposal-details-data";
+import {
+  proposalDetailsForMockup,
+  withArtworkPreviews,
+} from "./proposal-details-data";
 import type { MockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
 
 const photo = {
@@ -22,6 +25,46 @@ const measurement = {
   coreMeasurement: true,
   createdAt: photo.createdAt,
 };
+it("keeps the saved rows intact and assigns estimates to each new asset by ID only when calibrated", () => {
+  const saved = proposalDetailsForMockup({
+    signName: "Store",
+    photo,
+    measurement,
+    artwork: photo,
+    generation: null,
+  });
+  const drafts = ["8", "9"].map((id) => ({
+    ...photo,
+    id,
+    photoVersionId: photo.id,
+  }));
+  const estimates = new Map([
+    ["9", { widthInches: 10, heightInches: 4, areaSquareInches: 40 }],
+  ]);
+  const display = withArtworkPreviews(saved, drafts, estimates, true, "10");
+  expect(display.elements).toMatchObject([
+    { id: photo.id },
+    { id: "artwork:8", label: "Artwork 2", widthInches: null },
+    { id: "artwork:9", label: "Artwork 3", widthInches: 10, heightInches: 4 },
+  ]);
+  expect(saved.elements).toHaveLength(1);
+  expect(withArtworkPreviews(saved, [], estimates, true, "10")).toBe(saved);
+  expect(
+    withArtworkPreviews(display, drafts, estimates, true, "10").elements,
+  ).toEqual(display.elements);
+  const uncalibrated = withArtworkPreviews(
+    { ...saved, hasReferenceScale: false },
+    drafts,
+    estimates,
+    false,
+    "10",
+  );
+  expect(uncalibrated.elements).toMatchObject([
+    { id: "artwork:8", widthInches: null, heightInches: null },
+    { id: "artwork:9", widthInches: null, heightInches: null },
+  ]);
+});
+
 it("uses original-photo pixels and calibration, never resized generation output pixels", () => {
   const details = proposalDetailsForMockup({
     signName: "Real Sign",

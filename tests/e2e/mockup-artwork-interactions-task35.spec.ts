@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { expect, test, type Page, type Route } from "playwright/test";
@@ -96,6 +97,7 @@ async function installTask35Fixture(
     savedGenerationId?: string;
     legacyArtwork?: boolean;
     restoreSavedComposition?: boolean;
+    savedArtworkPlacement?: boolean;
     omitSavedArtworkRecord?: boolean;
     alphaPaddedArtwork?: boolean;
     staleArtworkDimensions?: boolean;
@@ -121,10 +123,22 @@ async function installTask35Fixture(
   const writes: string[] = [];
   const artworkUploads: Array<Record<string, string | boolean | null>> = [];
   const artworkUploadFiles: Buffer[] = [];
-  let latestUploadedFile: Buffer | null = null;
   let uploadedArtwork: Record<string, unknown> | null = null;
+  const appended: Record<string, unknown>[] = [];
+  const filesByHash = new Map<string, Buffer>();
+  await page.route("**/api/billing/entitlements", (route) =>
+    route.fulfill({
+      json: {
+        plan: null,
+        subscribed: false,
+        quotas: null,
+        features: [],
+        balances: {},
+        usage: { seats: 1, shop_locations: 0 },
+      },
+    }),
+  );
   let generationCleared = false;
-  const editedArtworkHash = "5".repeat(64);
   await page.route("**/api/projects/project-assets", async (route) => {
     const request = route.request();
     if (!options.allowArtworkUpload || request.method() !== "POST") {
@@ -154,16 +168,34 @@ async function installTask35Fixture(
     const uploadedFile = bodyBytes
       ? multipartFileBytes(bodyBytes, request.headers()["content-type"], "file")
       : null;
-    if (uploadedFile) {
-      artworkUploadFiles.push(uploadedFile);
-      latestUploadedFile = uploadedFile;
-    }
+    if (!uploadedFile)
+      throw new Error("Artwork fixture expected an uploaded file");
+    artworkUploadFiles.push(uploadedFile);
+    const hash = createHash("sha256").update(uploadedFile).digest("hex");
+    filesByHash.set(hash, uploadedFile);
     writes.push(`${request.method()} /api/projects/project-assets`);
+    if (upload.mode === "keep-current-append") {
+      const id = String(95 + appended.length);
+      appended.push({
+        id,
+        photo_version_id: photoAId,
+        content_hash: hash,
+        mime_type: "image/png",
+        width_pixels: 200,
+        height_pixels: 80,
+        created_at: "2026-11-03T00:00:00Z",
+      });
+      await route.fulfill({
+        status: 201,
+        json: { assetVersionId: id, assetHash: hash, contentType: "image/png" },
+      });
+      return;
+    }
     generationCleared = true;
     uploadedArtwork = {
       id: "95",
       photo_version_id: photoAId,
-      content_hash: editedArtworkHash,
+      content_hash: hash,
       mime_type: "image/png",
       width_pixels: 180,
       height_pixels: 70,
@@ -174,6 +206,7 @@ async function installTask35Fixture(
       contentType: "application/json",
       body: JSON.stringify({
         assetVersionId: "95",
+        assetHash: hash,
         assignmentId: `7:${projectId}:${signId}:${photoAId}:95`,
       }),
     });
@@ -193,6 +226,16 @@ async function installTask35Fixture(
         return;
       }
 
+      if (url.pathname.endsWith("/budget-estimate")) {
+        await route.fulfill({ json: { saved: null } });
+        return;
+      }
+      if (url.pathname.endsWith("/local-sign-codes")) {
+        await route.fulfill({
+          json: { codes: null, availability: "SIGN_LOCATION_REQUIRED" },
+        });
+        return;
+      }
       if (url.pathname === `/api/projects/${projectId}`) {
         await route.fulfill({
           status: 200,
@@ -325,6 +368,7 @@ async function installTask35Fixture(
                       created_at: "2026-11-01T00:04:00Z",
                     },
                     ...(uploadedArtwork ? [uploadedArtwork] : []),
+                    ...appended,
                   ],
                   cleanups: [
                     {
@@ -486,6 +530,19 @@ async function installTask35Fixture(
                       },
                       nightView: false,
                       artworkVersionId: "13",
+                      ...(options.savedArtworkPlacement
+                        ? {
+                            renderedArtworkVersionIds: ["13"],
+                            renderedTextLineIds: [],
+                            placement: {
+                              centerX: 0.5,
+                              centerY: 0.5,
+                              widthRatio: 0.3,
+                              heightRatio: 0.16,
+                              rotationDegrees: 0,
+                            },
+                          }
+                        : {}),
                     }
                   : {}),
                 errorCode: null,
@@ -499,6 +556,15 @@ async function installTask35Fixture(
         return;
       }
 
+      const addedFile = filesByHash.get(url.pathname.split("/").at(-1) ?? "");
+      if (addedFile) {
+        await route.fulfill({
+          status: 200,
+          contentType: "image/png",
+          body: addedFile,
+        });
+        return;
+      }
       const asset = new Map([
         [originalAHash, image("#dc2626")],
         [originalBHash, image("#d97706")],
@@ -518,15 +584,11 @@ async function installTask35Fixture(
                 : artworkImage(200, 80),
         ],
         [artworkBHash, artworkImage(240, 96)],
-        [editedArtworkHash, latestUploadedFile ?? image("#22c55e", 180, 70)],
       ]).get(url.pathname.split("/").at(-1) ?? "");
       if (asset) {
         await route.fulfill({
           status: 200,
-          contentType:
-            url.pathname.endsWith(editedArtworkHash) && latestUploadedFile
-              ? "image/png"
-              : "image/svg+xml",
+          contentType: "image/svg+xml",
           body: asset,
         });
         return;
@@ -1203,6 +1265,178 @@ test("Task 35 edits and removes 2D artwork only on the current photo", async ({
   expect(writes).toEqual([]);
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
+});
+
+test("2D logo updates specifications on upload and resize without generating a mockup", async ({
+  page,
+}) => {
+  const { writes } = await installTask35Fixture(page, {
+    allowArtworkUpload: true,
+    omitSavedArtworkRecord: true,
+  });
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const card = page.locator("[data-proposal-details]");
+  await expect(card).toContainText("No artwork available");
+  await page
+    .getByLabel("Upload Artwork")
+    .first()
+    .setInputFiles({
+      name: "logo.png",
+      mimeType: "image/png",
+      buffer: await sharp(staleMetadataPaddedArtworkImage()).png().toBuffer(),
+    });
+  const logo = page.locator('[data-artwork-id="95"]');
+  await expect(logo).toBeVisible();
+  await expect(page.locator("[data-overall-dimension-label]")).toContainText(
+    "14.9in × 2.5in",
+  );
+  await expect(card).toContainText("1 ft 2.88 in W × 2.48 in H");
+  await expect(card).toContainText("0.26 sq ft");
+  await expect(card.locator("[data-artwork-source]")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Export CAD" })).toBeDisabled();
+  await logo.dblclick();
+  const width = page.getByRole("spinbutton", { name: "Sign width (IN)" });
+  await width.fill("12");
+  await width.press("Enter");
+  await expect(card).toContainText("1 ft W × 2 in H");
+  await expect(card).toContainText("0.17 sq ft");
+  await page
+    .getByRole("button", { name: "View Main storefront, photo 2" })
+    .click();
+  await expect(card).toContainText("1 ft 8.67 in W × 8.27 in H");
+  await page
+    .getByRole("button", { name: "View Main storefront, photo 1" })
+    .click();
+  await expect(card).toContainText("1 ft W × 2 in H");
+  await page
+    .getByRole("button", { name: "Remove artwork", exact: true })
+    .click();
+  await expect(card).toContainText("No artwork available");
+  await expect(card).toContainText("Dimensions not available");
+  expect(writes).toEqual(["POST /api/projects/project-assets"]);
+});
+
+test("saved mockup keeps its size and adds a card and row per extra 2D logo", async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error")
+      errors.push(message.text() + " " + message.location().url);
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { writes, artworkUploads } = await installTask35Fixture(page, {
+    allowArtworkUpload: true,
+    savedGenerationId: "56",
+    jobIdOnlyReadback: true,
+    restoreSavedComposition: true,
+    savedArtworkPlacement: true,
+  });
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const details = page.locator("[data-proposal-details]");
+  const rows = details.locator("tbody tr");
+  const cards = details.getByRole("region", { name: /^Sign Specifications/ });
+  await expect(details).toContainText("1 ft W × 4.8 in H");
+  await expect(cards).toHaveCount(1);
+  const downloadCad = async () => {
+    const download = page.waitForEvent("download");
+    await details.getByRole("button", { name: "Export CAD" }).click();
+    return readFile(await (await download).path(), "utf8");
+  };
+  const originalCad = await downloadCad();
+  expect(originalCad).toContain("FRONT");
+  const append = async (file: Buffer) => {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Add another artwork" }).click();
+    await (
+      await chooser
+    ).setFiles({ name: "another.png", mimeType: "image/png", buffer: file });
+  };
+  await append(await sharp(paddedArtworkImage()).png().toBuffer());
+  await expect(page.locator('[data-artwork-id="13"]')).toHaveCount(0);
+  const second = page.locator('[data-artwork-id="95"]');
+  await expect(second).toBeVisible();
+  await expect(cards).toHaveCount(2);
+  await expect(rows).toHaveCount(2);
+  await expect(cards.nth(1)).toContainText("7.44 in W × 2.48 in H");
+  await expect(rows.nth(1)).toContainText("7.44 in");
+  await append(await sharp(artworkImage()).png().toBuffer());
+  await expect(cards).toHaveCount(3);
+  await expect(rows).toHaveCount(3);
+  await expect(cards.nth(2)).toContainText("8.27 in W × 3.31 in H");
+  await expect(rows.nth(0)).toContainText("4.8 in");
+  await expect(rows.nth(1)).toContainText("7.44 in");
+  await expect(details.locator("[data-artwork-source]")).toHaveCount(3);
+  expect(await downloadCad()).toEqual(originalCad);
+  const originalViewport = page.viewportSize()!;
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(cards.nth(2)).toBeVisible();
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await details.screenshot({
+      path: testInfo.outputPath(`specifications-${width}.png`),
+      animations: "disabled",
+    });
+  }
+  await page.setViewportSize(originalViewport);
+  await second.evaluate((node) =>
+    node.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  const third = page.locator('[data-artwork-id="96"]');
+  await third.focus();
+  await expect(third).toBeFocused();
+  await third.press("ArrowLeft");
+  await expect(rows.nth(2)).toContainText("8.27 in");
+  const [box2, box3] = await Promise.all([
+    second.boundingBox(),
+    third.boundingBox(),
+  ]);
+  expect(
+    Math.abs(box2!.x + box2!.width / 2 - box3!.x - box3!.width / 2),
+  ).toBeGreaterThanOrEqual((box2!.width + box3!.width) / 2);
+  await second.dblclick();
+  const width = page.getByRole("spinbutton", { name: "Sign width (IN)" });
+  await width.fill("6");
+  await width.press("Enter");
+  await expect(rows.nth(1)).toContainText("6 in");
+  await expect(rows.nth(2)).toContainText("8.27 in");
+  await page.reload();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(1)).toContainText("6 in");
+  await expect(cards).toHaveCount(3);
+  await page
+    .getByRole("button", { name: "Remove artwork", exact: true })
+    .nth(1)
+    .click();
+  await expect(cards).toHaveCount(2);
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("4.8 in");
+  await expect(rows.nth(1)).toContainText("8.27 in");
+  expect(
+    artworkUploads.map((x) => [x.mode, x.expectedCurrentGenerationId]),
+  ).toEqual([
+    ["keep-current-append", "56"],
+    ["keep-current-append", "56"],
+  ]);
+  expect(writes).toEqual(Array(2).fill("POST /api/projects/project-assets"));
+  expect(errors).toEqual([]);
 });
 
 test("Task 45 uses loaded artwork bounds for the blue size capsule and selection", async ({

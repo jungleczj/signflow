@@ -6,6 +6,7 @@ import {
   mergeWorkspaceSettings,
   type WorkspaceSettingsValues,
 } from "./workspace-settings-model";
+import { setSiteLanguage } from "../site-language";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -44,7 +45,9 @@ export function useWorkspaceSettings(member: boolean) {
       if (!response.ok) throw new Error("READ_FAILED");
       const body = (await response.json()) as ReadResponse;
       if (!mounted.current) return;
-      setValues(mergeWorkspaceSettings(body.values, body.organization?.name));
+      const merged = mergeWorkspaceSettings(body.values, body.organization?.name);
+      setValues(merged);
+      setSiteLanguage(merged.preferences.language);
       setVersion(typeof body.version === "number" ? body.version : 0);
       if (Array.isArray(body.members)) setMembers(body.members);
     } catch {
@@ -73,14 +76,14 @@ export function useWorkspaceSettings(member: boolean) {
     [],
   );
 
-  const save = useCallback(async () => {
+  const save = useCallback(async (nextValues?: WorkspaceSettingsValues) => {
     if (!member) return;
     setSaveState("saving");
     try {
       const response = await fetch("/api/workspace-settings", {
         method: "PUT",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ values, expectedVersion: version }),
+        body: JSON.stringify({ values: nextValues ?? values, expectedVersion: version }),
       });
       if (!response.ok) throw new Error(`SAVE_FAILED_${response.status}`);
       const body = (await response.json()) as { version?: number };

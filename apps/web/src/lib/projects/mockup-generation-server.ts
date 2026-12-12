@@ -215,6 +215,7 @@ function mockupPlacement(value: unknown): MockupPromptPlacement | null {
 }
 
 export async function createMockupGenerationServerDependencies(): Promise<MockupGenerationHttpDependencies> {
+  const requestStartedAt = Date.now();
   const supabase = await createServerSupabaseClient();
   const workerSupabase = createServerSecretSupabaseClient();
   return {
@@ -404,6 +405,19 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         )
       )
         throw new Error("MOCKUP_JOB_INVALID");
+      if (input.statusOnly) {
+        // The resume command only needs the authenticated lease eligibility.
+        // Do not fetch or sign images again while trying to wake the worker.
+        return {
+          id: string(row.id),
+          status: status as MockupGenerationStatus["status"],
+          canResume: status === "QUEUED" && row.canResume === true,
+          cleanupVersionId: row.cleanupVersionId === null ? null : string(row.cleanupVersionId),
+          dayUrl: null,
+          nightUrl: null,
+          errorCode: null,
+        };
+      }
       const terminal = ["SUCCEEDED", "FAILED", "MANUAL_REVIEW"].includes(
         status,
       );
@@ -508,10 +522,16 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
               string(row.organizationId),
               hash,
             );
-            const signed = await supabase.storage
-              .from(PROJECT_ASSET_BUCKET)
-              .createSignedUrl(path, 600);
-            return signed.error ? null : (signed.data?.signedUrl ?? null);
+            try {
+              const signed = await supabase.storage
+                .from(PROJECT_ASSET_BUCKET)
+                .createSignedUrl(path, 600);
+              return signed.error ? null : (signed.data?.signedUrl ?? null);
+            } catch {
+              // The next authorized poll can retry this optional preview.
+              // Never let a signing outage hide a recoverable queue.
+              return null;
+            }
           };
           const [previewDayUrl, previewNightUrl] = await Promise.all([
             signPreview(dayHash),
@@ -545,6 +565,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         status: status as MockupGenerationStatus["status"],
         dayUrl,
         nightUrl,
+        ...(status === "QUEUED" && row.canResume === true ? { canResume: true } : {}),
         ...(status === "QUEUED" || status === "RUNNING" ? { preview } : {}),
         placement: mockupPlacement(row.placement),
         ...(row.spec && typeof row.spec === "object" && !Array.isArray(row.spec)
@@ -569,25 +590,20 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
       after(async () => {
         const startedAt = Date.now();
         try {
+          const development = process.env.NODE_ENV === "development";
+          const deadlineAt = development ? Number.POSITIVE_INFINITY : requestStartedAt + 270_000;
           const status = await runMockupWithLocalContinuation({
             jobId,
             traceId,
-            development: process.env.NODE_ENV === "development",
+            development,
+            deadlineAt,
             execute: (queuedJobId, queuedTraceId) =>
               executeMockupGenerationJob(
                 queuedJobId,
                 queuedTraceId,
                 createMockupGenerationWorkerDependencies(),
+                deadlineAt,
               ),
-            onError: (error) =>
-              logMockupGenerationStage({
-                traceId,
-                jobId,
-                stage: "local_continuation",
-                status: "failed",
-                startedAt: Date.now(),
-                code: safeMockupDbCode(error),
-              }),
           });
           logMockupGenerationStage({
             traceId,
@@ -649,8 +665,8 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         !Number.isInteger(row.attemptNo) ||
         typeof row.attemptNo !== "number" ||
         row.attemptNo < 1 ||
-        row.attemptNo > 4 ||
-        (row.phase !== "PRIMARY" && row.phase !== "FALLBACK") ||
+        row.attemptNo > 3 ||
+        row.phase !== "PRIMARY" ||
         !Number.isSafeInteger(row.remainingBudgetMicros) ||
         !Number.isSafeInteger(row.reservedCostMicros) ||
         !record(row.profile).modelId
@@ -678,6 +694,18 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         previousReview: priorReview,
         previousQaFailure: priorQaFailure,
       };
+    },
+    async recordDayPreview(input) {
+      const { data, error } = await supabase
+        .rpc("record_mockup_day_preview", {
+          p_job_id: input.jobId,
+          p_lease_token: input.leaseToken,
+          p_attempt_no: input.attemptNo,
+          p_day_hash: input.dayHash,
+        })
+        .abortSignal(AbortSignal.timeout(1_500));
+      if (error) throw new Error(safeMockupDbCode(error));
+      if (data !== true) throw new Error("MOCKUP_PREVIEW_NOT_RECORDED");
     },
     async completeAttempt(input) {
       const value = await rpc("complete_mockup_generation_attempt", {

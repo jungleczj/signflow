@@ -93,8 +93,14 @@ import {
 } from "../../../../../src/lib/projects/project-artifacts-events";
 import { findClearLabelOffset } from "./mockup-label-collision";
 import { ProposalDetails } from "./proposal-details";
-import { proposalArtworkForSign } from "./proposal-details-artwork";
-import { proposalDetailsForMockup } from "./proposal-details-data";
+import {
+  draftArtworksForPhoto,
+  proposalArtworkForSign,
+} from "./proposal-details-artwork";
+import {
+  proposalDetailsForMockup,
+  withArtworkPreviews,
+} from "./proposal-details-data";
 import { calculateSavedProposalBudget } from "./proposal-price-client";
 import {
   loadPersistedBudget,
@@ -130,7 +136,8 @@ import {
   type CleanupSessionAdapter,
 } from "./cleanup-controls-session";
 import { isSignedStorageAssetUrl } from "./cleanup-controls";
-import type { MockupDisplayUnit } from "./mockup-dimensions";
+import { createPendingMockupRead } from "./mockup-pending-read";
+import type { ArtworkEstimates, MockupDisplayUnit } from "./mockup-dimensions";
 import {
   createMockupGenerationPreviewCache,
   type MockupGenerationPreviewCacheKey,
@@ -1438,6 +1445,10 @@ export function MockupCompositionPanel({
     return () => onRemoveArtworkActionChange?.(null);
   }, [onRemoveArtworkActionChange, removeArtworkFromCurrentPhoto]);
   const hasArtwork = activeArtworks.length > 0;
+  const firstLogoMode =
+    savedArtworkVersionIds?.length === 0 && savedTextSnapshot?.lines.length
+      ? "append"
+      : "replace";
   return (
     <section
       className={compositionStyles.composition}
@@ -1675,7 +1686,7 @@ export function MockupCompositionPanel({
                     disabled={artworkUploadBusy}
                     onChange={(event) => {
                       const file = event.currentTarget.files?.[0];
-                      if (file) void uploadArtwork(file, "replace");
+                      if (file) void uploadArtwork(file, firstLogoMode);
                       event.currentTarget.value = "";
                     }}
                   />
@@ -1683,7 +1694,7 @@ export function MockupCompositionPanel({
                 <button
                   type="button"
                   disabled={artworkUploadBusy}
-                  onClick={() => setLibraryPickerMode("replace")}
+                  onClick={() => setLibraryPickerMode(firstLogoMode)}
                 >
                   From Library
                 </button>
@@ -2437,7 +2448,6 @@ export function MockupEditor({
   const [generation, setGeneration] = useState<GenerationViewState | null>(
     null,
   );
-  const failedTemporaryPreviewIds = useRef(new Set<string>());
   const [failedWorkspacePreviewUrl, setFailedWorkspacePreviewUrl] = useState<
     string | null
   >(null);
@@ -2456,6 +2466,7 @@ export function MockupEditor({
     new Map<string, Promise<MockupGenerationJob | null>>(),
   );
   const savedMockupReadEpochByPhoto = useRef(new Map<string, number>());
+  const pendingMockupRead = useRef<ReturnType<typeof createPendingMockupRead> | null>(null);
   const failedMockupPreviewRefreshes = useRef(new Set<string>());
   const invalidateSavedMockupForPhoto = useCallback(
     (
@@ -2464,6 +2475,7 @@ export function MockupEditor({
       options?: { preserveSaved?: boolean },
     ) => {
       const photoKey = mockupPhotoKey(projectId, signId, photoVersionId);
+      pendingMockupRead.current?.invalidate(photoKey, options);
       savedMockupReadEpochByPhoto.current.set(
         photoKey,
         (savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0) + 1,
@@ -2910,8 +2922,13 @@ export function MockupEditor({
     selectedSign && selectedPhoto
       ? `${selectedSign.id}:${selectedPhoto.id}`
       : null;
-  const currentTextPreviews =
-    textPreview?.key === currentTextKey ? textPreview.artworks : [];
+  const canvasPreviewArtworks = useMemo(
+    () =>
+      textPreview?.key === currentTextKey
+        ? [...currentPreviewArtworks, ...textPreview.artworks]
+        : currentPreviewArtworks,
+    [currentPreviewArtworks, textPreview, currentTextKey],
+  );
   const reviewArtworkId =
     (currentTextKey && textAnchors[currentTextKey]) ||
     (currentPreviewArtworks.length === 1
@@ -2976,18 +2993,29 @@ export function MockupEditor({
   const temporaryPreviewVisible = Boolean(
     temporaryPreview && currentGeneration?.temporaryPreviewVisible,
   );
+  const draftArtworks = useMemo(
+    () => draftArtworksForPhoto(previewGeneration, currentPreviewArtworks),
+    [previewGeneration, currentPreviewArtworks],
+  );
+  const [artworkEstimates, setArtworkEstimates] =
+    useState<ArtworkEstimates | null>(null);
   const generatedOverlayArtworkIds = useMemo(
-    () =>
-      textDraftOverlayIds(
+    () => [
+      ...(previewGeneration && !temporaryPreview
+        ? draftArtworks.map((asset) => asset.id)
+        : []),
+      ...textDraftOverlayIds(
         textDraft?.key === currentTextKey ? textDraft.lines : [],
         previewGeneration?.cardTextLines ??
           previewGeneration?.spec?.composition?.textLines,
       ),
+    ],
     [
+      draftArtworks,
+      previewGeneration,
+      temporaryPreview,
       textDraft,
       currentTextKey,
-      previewGeneration?.cardTextLines,
-      previewGeneration?.spec?.composition?.textLines,
     ],
   );
   // The authorized workspace already identifies the current saved image.
@@ -3063,6 +3091,7 @@ export function MockupEditor({
       undefined);
   const placementEditAvailable =
     Boolean(previewGeneration && previewAfterImageUrl) &&
+    !draftArtworks.length &&
     currentPreviewArtworks.length === 1;
   const placementEditing =
     placementEditAvailable &&
@@ -3082,7 +3111,8 @@ export function MockupEditor({
   const refreshFailedMockupPreview = useCallback(() => {
     const key = generationPhotoKey;
     if (temporaryPreview && key) {
-      failedTemporaryPreviewIds.current.add(temporaryPreview.candidateId);
+      const failedUrl = previewMode === "NIGHT" ? temporaryPreview.nightUrl : temporaryPreview.dayUrl;
+      if (failedUrl) pendingMockupRead.current?.rejectPreview(temporaryPreview.candidateId, failedUrl);
       setGeneration((current) =>
         current?.photoKey === key &&
         current.temporaryPreview?.candidateId === temporaryPreview.candidateId
@@ -3689,16 +3719,15 @@ export function MockupEditor({
 
   useEffect(() => {
     const jobId = currentGeneration?.pendingJobId;
-    if (!generationPhotoKey || !jobId) return;
+    if (!generationPhotoKey || !jobId || !currentSignId || !currentPhotoId)
+      return;
     const key = generationPhotoKey;
-    const controller = new AbortController();
-    const photoKey =
-      currentSignId && currentPhotoId
-        ? mockupPhotoKey(projectId, currentSignId, currentPhotoId)
-        : null;
-    const photoReadEpoch = photoKey
-      ? (savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0)
-      : 0;
+    const controller = createPendingMockupRead(
+      projectId,
+      jobId,
+      mockupPhotoKey(projectId, currentSignId, currentPhotoId),
+    );
+    pendingMockupRead.current = controller;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let readFailures = 0;
     let connected = false;
@@ -3718,16 +3747,8 @@ export function MockupEditor({
     const read = async () => {
       readInFlight = true;
       try {
-        const { job } = await loadMockupGenerationJob(projectId, jobId, {
-          signal: controller.signal,
-        });
-        if (
-          controller.signal.aborted ||
-          (photoKey &&
-            (savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0) !==
-              photoReadEpoch)
-        )
-          return;
+        const { job } = await controller.read();
+        if (controller.signal.aborted) return;
         readFailures = 0;
         setGeneration((current) =>
           current?.photoKey === key &&
@@ -3755,11 +3776,7 @@ export function MockupEditor({
           setGeneration((current) => {
             if (current?.photoKey !== key || current.pendingJobId !== jobId)
               return current;
-            const nextPreview =
-              candidate &&
-              !failedTemporaryPreviewIds.current.has(candidate.candidateId)
-                ? candidate
-                : null;
+            const nextPreview = candidate ?? null;
             if (
               current.temporaryPreview?.candidateId === nextPreview?.candidateId
             )
@@ -3820,13 +3837,7 @@ export function MockupEditor({
             : current,
         );
       } catch {
-        if (
-          controller.signal.aborted ||
-          (photoKey &&
-            (savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0) !==
-              photoReadEpoch)
-        )
-          return;
+        if (controller.signal.aborted) return;
         readFailures += 1;
         if (readFailures >= 3) {
           setGeneration((current) =>
@@ -3868,6 +3879,7 @@ export function MockupEditor({
     wake();
     return () => {
       controller.abort();
+      if (pendingMockupRead.current === controller) pendingMockupRead.current = null;
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", wake);
@@ -4559,10 +4571,6 @@ export function MockupEditor({
   // Keep the saved image beneath new text drafts; unchanged generated text is
   // already part of that bitmap and needs no duplicate 2D overlay.
   const canvasGeneratedImageUrl = previewAfterImageUrl;
-  const canvasPreviewArtworks = [
-    ...currentPreviewArtworks,
-    ...currentTextPreviews,
-  ];
   const zoomBeforeImageUrl = selectedPhoto
     ? originalProjectAssetUrl(selectedPhoto.assetUrl)
     : null;
@@ -5064,7 +5072,11 @@ export function MockupEditor({
           signName: selectedSign.name,
           photo: selectedPhoto,
           artworks: selectedSign.artworks,
-          photoArtworks: currentPreviewArtworks,
+          photoArtworks: previewGeneration
+            ? currentPreviewArtworks.filter(
+                (asset) => !draftArtworks.includes(asset),
+              )
+            : currentPreviewArtworks,
           measurement: referenceMeasurement,
           measurements: [
             referenceMeasurements.width,
@@ -5339,6 +5351,10 @@ export function MockupEditor({
                   corePixelsPerInch={
                     referenceMeasurement?.pixelsPerInch ?? null
                   }
+                  coreHeightPixelsPerInch={
+                    referenceMeasurements.height?.pixelsPerInch
+                  }
+                  onArtworkEstimates={setArtworkEstimates}
                   dimensionsStorageKey={`signflow:mockup-dimensions:${projectId}:${selectedSign.id}:${selectedPhoto.id}`}
                   onRemoveArtwork={(id) => {
                     if (id.startsWith("text-line:"))
@@ -5361,8 +5377,8 @@ export function MockupEditor({
                     );
                   }}
                   onPhotoClick={openPhotoZoom}
-                  width={photoWidth}
-                  height={photoHeight}
+                  width={selectedPhoto.widthPixels ?? photoWidth}
+                  height={selectedPhoto.heightPixels ?? photoHeight}
                   signName={selectedSign.name}
                   adapter={CLEANUP_ADAPTER}
                   onImageLoad={(width, height) =>
@@ -5584,7 +5600,13 @@ export function MockupEditor({
                   ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${proposalArtwork?.generation?.id ?? "uncreated"}`
                   : undefined
               }
-              {...proposalDetails}
+              {...withArtworkPreviews(
+                proposalDetails,
+                draftArtworks,
+                artworkEstimates,
+                Boolean(previewGeneration),
+                projectId,
+              )}
               onCalculate={async () => {
                 const result =
                   await calculateSavedProposalBudget(proposalDetails);
@@ -5734,7 +5756,11 @@ export function MockupEditor({
                       cleanPlateId,
                       currentJobId,
                     ),
-                  selectedMockupSummary?.currentJobId,
+                  selectedMockupSummary?.currentJobId &&
+                    previewGeneration &&
+                    selectedMockupSummary.currentJobId !== previewGeneration.id
+                    ? undefined
+                    : selectedMockupSummary?.currentJobId,
                 );
               }}
             />

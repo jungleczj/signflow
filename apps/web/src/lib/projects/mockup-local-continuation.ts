@@ -1,26 +1,21 @@
 type Status = "SKIPPED" | "QUEUED" | "SUCCEEDED" | "FAILED" | "MANUAL_REVIEW";
 
-/** Keep one explicitly started job moving in next dev; production uses Cron. */
-export function runMockupWithLocalContinuation(input: Readonly<{
-  jobId: string;
-  traceId: string;
-  development: boolean;
-  execute: (jobId: string, traceId: string) => Promise<Status>;
-  onError: (error: unknown) => void;
-  schedule?: (callback: () => void, delayMs: number) => void;
-}>): Promise<Status> {
-  const schedule = input.schedule ?? ((callback, delayMs) => {
-    const timer = setTimeout(callback, delayMs);
-    timer.unref();
-  });
-  const run = async (attempt: number): Promise<Status> => {
+/** Keep after() alive for confirmed retries. Each execution must claim a new DB lease. */
+export async function runMockupWithLocalContinuation(
+  input: Readonly<{
+    jobId: string;
+    traceId: string;
+    development: boolean;
+    deadlineAt: number;
+    execute: (jobId: string, traceId: string) => Promise<Status>;
+  }>,
+): Promise<Status> {
+  for (let round = 1; round <= 3; round++) {
     const status = await input.execute(input.jobId, input.traceId);
-    if (input.development && status === "QUEUED" && attempt < 4) {
-      schedule(() => {
-        void run(attempt + 1).catch(input.onError);
-      }, 5_000);
-    }
-    return status;
-  };
-  return run(1);
+    if (status !== "QUEUED") return status;
+    // A longer round needs a new function invocation. The editor can wake
+    // just this job after 5s; never abandon a paid request mid-flight.
+    if (!input.development && input.deadlineAt - Date.now() < 180_000) break;
+  }
+  return "QUEUED";
 }

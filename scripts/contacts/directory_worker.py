@@ -109,6 +109,8 @@ def social_links(values):
 
 def candidates(feature, metadata, contact_state="NOT_REQUESTED"):
     properties = feature.get("properties") or {}
+    operating_status = properties.get('operating_status')
+    operating_status = operating_status.upper() if operating_status in ('open','temporarily_closed','permanently_closed') else 'UNKNOWN'
     provider = metadata["provider"]
     record_id = str(feature.get("id") or properties.get("id") or "")
     if not record_id:
@@ -154,6 +156,7 @@ def candidates(feature, metadata, contact_state="NOT_REQUESTED"):
         output.append({"provider": provider, "recordId": record_id, "recordUrl": url,
             "rawHash": source["rawHash"], "observedAt": metadata["observedAt"], "version": metadata["version"],
             "license": metadata.get("license", "source-specific-open-data"), "contactState": contact_state,
+            "operatingStatus": operating_status,
             "place": native, "channels": {"websites": websites, "phones": phone_values, "emails": email_values, "socialLinks": socials}})
     return output
 
@@ -210,7 +213,7 @@ def query_source(command):
         connection.execute("SET auto_fallback_to_full_download=false")
         connection.execute("SET enable_server_cert_verification=true")
         connection.execute("SET http_timeout=15"); connection.execute("SET http_retries=0")
-        projection = "id,websites,socials,emails,phones,sources,filename AS _sourceFile" if contacts else "id,names.primary AS name,addresses,bbox.xmin AS lon,bbox.ymin AS lat,filename AS _sourceFile"
+        projection = "id,websites,socials,emails,phones,sources,filename AS _sourceFile" if contacts else "id,names.primary AS name,addresses,operating_status,bbox.xmin AS lon,bbox.ymin AS lat,filename AS _sourceFile"
         sql = "SELECT to_json(t) FROM (SELECT " + projection + " FROM read_parquet(?,filename=true) WHERE bbox.xmin BETWEEN ? AND ? AND bbox.ymin BETWEEN ? AND ?"
         params = [files, xmin, xmax, ymin, ymax]
         name = command.get("name")
@@ -241,7 +244,8 @@ def query_source(command):
 
 
 class SourceBackend:
-    def __init__(self):
+    def __init__(self, bounds=AUSTIN):
+        self.bounds = source_bounds({"bounds": bounds})
         self.context = None
         self.atp_latest = None
         self.atp_spiders = None
@@ -250,7 +254,7 @@ class SourceBackend:
     def _query(self, ids=None):
         try:
             completed = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--source-child"],
-                input=json.dumps({"ids": ids, "context": self.context}), capture_output=True, text=True, timeout=105)
+                input=json.dumps({"ids": ids, "context": self.context, "bounds": self.bounds}), capture_output=True, text=True, timeout=105)
         except subprocess.TimeoutExpired:
             raise SourceError("SOURCE_PROCESS_DEADLINE") from None
         if completed.returncode != 0:
@@ -316,7 +320,7 @@ class SourceBackend:
                 bounded = []
                 for feature in data.get("features", []):
                     coords = (feature.get("geometry") or {}).get("coordinates") or []
-                    if len(coords) < 2 or not AUSTIN[0] <= coords[0] <= AUSTIN[2] or not AUSTIN[1] <= coords[1] <= AUSTIN[3]:
+                    if len(coords) < 2 or not self.bounds[0] <= coords[0] <= self.bounds[2] or not self.bounds[1] <= coords[1] <= self.bounds[3]:
                         continue
                     prop = feature.get("properties") or {}
                     identifier = feature.get("id") or prop.get("@id") or raw_hash(feature)
@@ -466,6 +470,51 @@ class Directory:
             return {**self._status(request_id), "results": results}
 
 
+class RegionalDirectories:
+    """Private protocol router: public source caches never change region in place."""
+    def __init__(self, factory=None, max_regions=8):
+        self.factory = factory or (lambda bounds: Directory(SourceBackend(bounds=bounds)))
+        self.max_regions = max(1, min(8, max_regions))
+        self.directories = {}
+
+    def handle(self, command):
+        request_id = command.get("id") if isinstance(command, dict) else None
+        def failed(code):
+            return {"id": request_id, "state": "FAILED", "errorCode": code, "results": []}
+        if not isinstance(command, dict) or command.get("op") not in {"warm", "status", "lookup"}:
+            return failed("INVALID_COMMAND")
+        if "bounds" not in command and command["op"] == "lookup":
+            sites = command.get("sites")
+            if not isinstance(sites, list) or not sites:
+                return failed("INVALID_LOOKUP_INPUT")
+            if any(not isinstance(site, dict) or str(site.get("city", "")).strip().upper() != "AUSTIN"
+                   or str(site.get("state", "")).strip().upper() != "TX" for site in sites):
+                return failed("SOURCE_REGION_REQUIRED")
+        try:
+            bounds = source_bounds(command)
+        except SourceError as error:
+            return failed(error.code)
+        if command["op"] == "lookup":
+            for site in command.get("sites", []) if isinstance(command.get("sites"), list) else []:
+                if not isinstance(site, dict): continue
+                point = (site.get("longitude"), site.get("latitude"))
+                if point == (None, None): continue
+                if (any(type(value) not in (int, float) or not math.isfinite(value) for value in point)
+                        or not bounds[0] <= point[0] <= bounds[2]
+                        or not bounds[1] <= point[1] <= bounds[3]):
+                    return failed("SOURCE_SITE_OUTSIDE_REGION")
+        if bounds not in self.directories:
+            # Only expired completed caches can be discarded. In-flight lookups
+            # keep their release/context and selected contact IDs until done.
+            for key, directory in list(self.directories.items()):
+                if directory.state == "READY" and 0 < directory.expires < time.time():
+                    del self.directories[key]
+            if len(self.directories) >= self.max_regions:
+                return failed("SOURCE_REGION_CAPACITY")
+            self.directories[bounds] = self.factory(bounds)
+        return self.directories[bounds].handle(command)
+
+
 def main():
     if sys.argv[1:] == ["--source-child"]:
         try:
@@ -477,7 +526,7 @@ def main():
             payload = {"errorCode": code}
         sys.stdout.write(json.dumps(payload, separators=(",", ":")))
         return
-    directory = Directory()
+    directory = RegionalDirectories()
     for line in sys.stdin:
         try:
             if len(line) > 500_000:

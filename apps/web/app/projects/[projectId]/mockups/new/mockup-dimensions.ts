@@ -11,6 +11,8 @@ export type PhysicalArtworkDimensions = Readonly<{
   areaSquareInches: number;
 }>;
 
+export type ArtworkEstimates = ReadonlyMap<string, PhysicalArtworkDimensions>;
+
 export type MockupDimensionLabel = Readonly<{
   dimensions: string;
   area: string;
@@ -47,6 +49,7 @@ function formatArea(
   areaSquareInches: number,
   pixelsPerInch: number | null,
   unit: MockupDisplayUnit,
+  heightPixelsPerInch = pixelsPerInch,
 ): string | null {
   if (!positiveFinite(areaSquareInches)) return null;
   switch (unit) {
@@ -59,8 +62,11 @@ function formatArea(
     case "M":
       return `${(areaSquareInches * 0.00064516).toFixed(2)} sq m`;
     case "PX":
-      return pixelsPerInch && positiveFinite(pixelsPerInch)
-        ? `${Math.round(areaSquareInches * pixelsPerInch ** 2)} sq px`
+      return pixelsPerInch &&
+        positiveFinite(pixelsPerInch) &&
+        heightPixelsPerInch &&
+        positiveFinite(heightPixelsPerInch)
+        ? `${Math.round(areaSquareInches * pixelsPerInch * heightPixelsPerInch)} sq px`
         : null;
   }
 }
@@ -103,10 +109,15 @@ export function formatDimensionInputs(
   dimensions: Pick<PhysicalArtworkDimensions, "widthInches" | "heightInches">,
   unit: MockupDisplayUnit,
   pixelsPerInch: number | null,
+  heightPixelsPerInch = pixelsPerInch,
 ): Readonly<{ width: string; height: string }> {
   const decimals = axisInputDecimals(unit);
   const width = displayAxisValue(dimensions.widthInches, unit, pixelsPerInch);
-  const height = displayAxisValue(dimensions.heightInches, unit, pixelsPerInch);
+  const height = displayAxisValue(
+    dimensions.heightInches,
+    unit,
+    heightPixelsPerInch,
+  );
   return {
     width: width === null ? "" : width.toFixed(decimals),
     height: height === null ? "" : height.toFixed(decimals),
@@ -146,6 +157,7 @@ export function parseDimensionInputs(
   heightValue: string,
   unit: MockupDisplayUnit,
   pixelsPerInch: number | null,
+  heightPixelsPerInch = pixelsPerInch,
 ): PhysicalArtworkDimensions | null {
   const widthInches = inchesFromDisplayValue(
     Number(widthValue),
@@ -155,7 +167,7 @@ export function parseDimensionInputs(
   const heightInches = inchesFromDisplayValue(
     Number(heightValue),
     unit,
-    pixelsPerInch,
+    heightPixelsPerInch,
   );
   if (!widthInches || !heightInches) return null;
   return {
@@ -245,19 +257,26 @@ export function estimateArtworkBounds(
 
 export function estimatePhysicalArtworkDimensions(
   bounds: ArtworkPixelBounds | null,
-  calibration: Readonly<{ pixelsPerInch: number }> | null,
+  calibration: Readonly<{
+    pixelsPerInch: number;
+    heightPixelsPerInch?: number;
+  }> | null,
 ): PhysicalArtworkDimensions | null {
+  const heightScale =
+    calibration?.heightPixelsPerInch ?? calibration?.pixelsPerInch;
   if (
     !bounds ||
     !positiveFinite(bounds.widthPixels) ||
     !positiveFinite(bounds.heightPixels) ||
     !calibration ||
-    !positiveFinite(calibration.pixelsPerInch)
+    !positiveFinite(calibration.pixelsPerInch) ||
+    !heightScale ||
+    !positiveFinite(heightScale)
   ) {
     return null;
   }
   const widthInches = bounds.widthPixels / calibration.pixelsPerInch;
-  const heightInches = bounds.heightPixels / calibration.pixelsPerInch;
+  const heightInches = bounds.heightPixels / heightScale;
   return {
     widthInches,
     heightInches,
@@ -269,6 +288,7 @@ export function formatMockupDimensionLabel(
   dimensions: PhysicalArtworkDimensions | null,
   unit: MockupDisplayUnit,
   pixelsPerInch: number | null,
+  heightPixelsPerInch = pixelsPerInch,
 ): MockupDimensionLabel | null {
   if (
     !dimensions ||
@@ -279,8 +299,13 @@ export function formatMockupDimensionLabel(
     return null;
   }
   const width = formatAxis(dimensions.widthInches, pixelsPerInch, unit);
-  const height = formatAxis(dimensions.heightInches, pixelsPerInch, unit);
-  const area = formatArea(dimensions.areaSquareInches, pixelsPerInch, unit);
+  const height = formatAxis(dimensions.heightInches, heightPixelsPerInch, unit);
+  const area = formatArea(
+    dimensions.areaSquareInches,
+    pixelsPerInch,
+    unit,
+    heightPixelsPerInch,
+  );
   if (!width || !height || !area) return null;
   const value = `${width} × ${height}`;
   return {

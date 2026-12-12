@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
         // overwriting it with null.
         const { data: existingSub, error: subLookupError } = await admin
           .from("paddle_subscriptions")
-          .select("current_period_end")
+          .select("current_period_end, management_urls")
           .eq("environment", PADDLE_ENVIRONMENT)
           .eq(
             "provider_subscription_id",
@@ -191,6 +191,12 @@ export async function POST(request: NextRequest) {
                   : null,
               ),
               provider_event_id: action.providerEventId,
+              // transaction.completed has no management_urls; keep any already
+              // stored by a subscription.* event instead of nulling it.
+              management_urls:
+                action.subscription.managementUrls ??
+                existingSub?.management_urls ??
+                null,
             },
             { onConflict: "environment,provider_subscription_id" },
           );
@@ -199,6 +205,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (action.kind === "SYNC_SUBSCRIPTION") {
+      const { data: existingSub, error: subLookupError } = await admin
+        .from("paddle_subscriptions")
+        .select("management_urls, current_period_end")
+        .eq("environment", PADDLE_ENVIRONMENT)
+        .eq("provider_subscription_id", action.providerSubscriptionId)
+        .maybeSingle();
+      if (subLookupError) throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
+
       const { error: subError } = await admin
         .from("paddle_subscriptions")
         .upsert(
@@ -210,8 +224,16 @@ export async function POST(request: NextRequest) {
             price_id: action.priceId,
             plan_key: action.planKey,
             status: action.status,
-            current_period_end: action.currentPeriodEnd,
+            current_period_end: mergeCurrentPeriodEnd(
+              action.currentPeriodEnd,
+              existingSub?.current_period_end
+                ? String(existingSub.current_period_end)
+                : null,
+            ),
             provider_event_id: action.providerEventId,
+            // Some events omit management_urls; never clear a stored link.
+            management_urls:
+              action.managementUrls ?? existingSub?.management_urls ?? null,
           },
           { onConflict: "environment,provider_subscription_id" },
         );
@@ -281,6 +303,15 @@ function normalizeEvent(payload: unknown): WebhookEvent | null {
     d.current_billing_period && typeof d.current_billing_period === "object"
       ? (d.current_billing_period as Record<string, unknown>)
       : undefined;
+  const managementUrls =
+    d.management_urls && typeof d.management_urls === "object"
+      ? Object.fromEntries(
+          Object.entries(d.management_urls as Record<string, unknown>).filter(
+            (entry): entry is [string, string] =>
+              typeof entry[1] === "string" && entry[1].startsWith("https://"),
+          ),
+        )
+      : undefined;
   return {
     eventId,
     eventType,
@@ -297,6 +328,7 @@ function normalizeEvent(payload: unknown): WebhookEvent | null {
         typeof d.transaction_id === "string" ? d.transaction_id : undefined,
       subscriptionId:
         typeof d.subscription_id === "string" ? d.subscription_id : undefined,
+      managementUrls,
     },
   };
 }
