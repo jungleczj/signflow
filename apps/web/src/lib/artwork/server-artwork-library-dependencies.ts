@@ -63,29 +63,44 @@ function parseSvgDimensions(text: string): { width: number; height: number } | n
 export async function createArtworkLibraryServerDependencies(): Promise<ArtworkLibraryDependencies> {
   const supabase = await createServerSupabaseClient();
 
-  async function actor(): Promise<{ userId: string; organizationId: string } | null> {
-    const { data, error } = await supabase.auth.getClaims();
-    const userId = error ? null : (data?.claims?.sub as string | undefined);
-    if (!userId) return null;
-    const { data: membership } = await supabase
-      .from("organization_members")
-      .select("organization_id")
-      .eq("user_id", userId)
-      .eq("status", "active")
-      .order("organization_id")
-      .limit(1)
-      .maybeSingle();
-    const organizationId = (membership as { organization_id?: number } | null)?.organization_id;
-    if (!organizationId) return null;
-    return { userId, organizationId: String(organizationId) };
+  // Resolve the authenticated user once per request. getClaims is the fast
+  // path; getUser refreshes a still-valid session when claims are stale.
+  let userIdPromise: Promise<string | null> | null = null;
+  function verifiedUserId(): Promise<string | null> {
+    userIdPromise ??= (async () => {
+      const { data, error } = await supabase.auth.getClaims();
+      let userId = error ? null : (data?.claims?.sub as string | undefined);
+      if (!userId) {
+        try {
+          const { data: userData, error: userError } = await supabase.auth.getUser();
+          if (!userError && userData.user) userId = userData.user.id;
+        } catch {
+          // Keep the claims-only result when the profile lookup is unavailable.
+        }
+      }
+      return userId ?? null;
+    })();
+    return userIdPromise;
   }
 
   return {
     async verifiedActorUserId() {
-      return (await actor())?.userId ?? null;
+      return verifiedUserId();
     },
     async activeOrganizationId() {
-      return (await actor())?.organizationId ?? null;
+      const userId = await verifiedUserId();
+      if (!userId) return null;
+      // The server client is bound to the `api` schema. organization_members
+      // lives in `app`; active_memberships is the exposed, RLS-enforced view.
+      const { data: membership } = await supabase
+        .from("active_memberships")
+        .select("organization_id")
+        .eq("user_id", userId)
+        .limit(1)
+        .maybeSingle();
+      const organizationId =
+        (membership as { organization_id?: string | number } | null)?.organization_id;
+      return organizationId ? String(organizationId) : null;
     },
     async readLibrary() {
       const { data, error } = await supabase.rpc("read_artwork_library");
