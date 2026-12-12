@@ -1,0 +1,14 @@
+...F...............
+======================================================================
+FAIL: test_cli_reports_failed_automatic_research_as_partial_with_nonzero_exit (test_run_primary_contacts.RunPrimaryContactsTest.test_cli_reports_failed_automatic_research_as_partial_with_nonzero_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 114, in test_cli_reports_failed_automatic_research_as_partial_with_nonzero_exit
+    with self.assertRaises(SystemExit) as stopped:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.454s
+
+FAILED (failures=1)

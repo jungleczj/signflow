@@ -94,6 +94,34 @@ def chicago_manifest():
 
 
 class PrimaryArchiveSQLTest(unittest.TestCase):
+    def test_seattle_original_company_is_contractor_not_a_named_buyer(self):
+        from primary_source_rows import SEATTLE
+        data=nyc_manifest();host='https://data.seattle.gov'
+        row={'permitnum':'7000000-CN','originaladdress1':'100 Fictional St',
+             'contractorcompanyname':'Fixture Construction LLC'}
+        data['source'].update(key=SEATTLE,endpoint=host+'/resource/76t5-zqzr.json',permissionUrl=host+'/d/76t5-zqzr')
+        data['permission']['url']=data['source']['permissionUrl']
+        data['recipe']={'kind':'SEATTLE_BUILDING','ruleVersion':'primary-application-fields-v1',
+            'noConfidenceCalculation':True,'idField':'permitnum','addressFields':['originaladdress1'],
+            'unitField':None,'feedFieldsReviewed':True}
+        data['lead'].update(parentSourceRecordId=row['permitnum'],regionId=95)
+        data['discoveryCopy']['regionId']=95
+        data['discoveryCopy']['routes'][0]['regionId']=95
+        data['discoveryCopy']['fieldMappings'][0]['sourceField']='permitnum'
+        body=json.dumps([row],sort_keys=True).encode()
+        data['records'][0].update(recordId=row['permitnum'],url=data['source']['endpoint']+'?$limit=2',
+            bodyBase64=base64.b64encode(body).decode(),rawHash='sha256:'+sha256(body).hexdigest(),
+            subjects=parse_source_row(SEATTLE,row)['subjects'])
+        data['records'][1]['url']=host+'/robots.txt';data['records'][2]['url']=data['permission']['url']
+        sql=render_primary_archive_sql(data)
+        self.assertIn('"SEATTLE_BUILDING"',sql);self.assertIn('"CONTRACTOR"',sql)
+        self.assertIn('PRIMARY_DISCOVERY_COPY_DRIFT',sql)
+        self.assertIn("in ('NYC_DOB_NOW','CHICAGO_PERMIT','SEATTLE_BUILDING') then",sql)
+        self.assertIn("in ('CHICAGO_PERMIT','SEATTLE_BUILDING') and purpose='SIGN_EXCLUSION'",sql)
+        self.assertEqual(data['tuples'],[])
+        bad=copy.deepcopy(data);bad['records'][0]['subjects'][0]['role']='TENANT'
+        with self.assertRaises(ValueError):render_primary_archive_sql(bad)
+
     def test_chicago_original_preserves_issued_scope_roles_and_both_existing_routes(self):
         data=chicago_manifest();sql=render_primary_archive_sql(data)
         self.assertIn('"CHICAGO_PERMIT"',sql)

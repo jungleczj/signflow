@@ -2313,3 +2313,15 @@
 
 
 - **2026-12-12 #150 恢复并行预检／检查点合同（IN_PROGRESS）**：当前codex/discovery-reviewed-20261207/HEAD c3536a8，较bea7c8c仅品牌提交且contacts tree完全相同；此前Git命令被自动审批额度失败拦截，未执行，索引空，33路径hash仍与验证快照相同。资源已恢复，A已独立只读审查6文件，499测试/workspace/实际HTTPError拒绝门通过、无P0/P1，发现P2 unit标签归一漏查；347/v1未启用，Root记录owner/启用前修复门，先冻结该已验证版本。A另独占新增primary_external_research模块/测试处理两个P1执行缺口，尚未接线且不混入当前检查点；B独占ME来源与网络诊断，正常入口TLS EOF无数据，停止；C独占NYC原件入口，robots403后全表面保持NOT_RUN，DOHMH因非餐饮证据不调用。Root独占Git/源配置预检/共享入口集成，无新分支、push、付费或外联，不触碰其它dirty目录/品牌/计费/UI。并行汇合门仍是真实原件→获准固定外部来源自动调用→未验证候选且证据/权限/唯一最高门保留，不用bool、mock或原件不完整冒充联系人缺失。
+
+
+- **2026-12-12 #150 核心联系人消费接线合同（IN_PROGRESS）**：A审查证实两项P1：旧primary missing/lookup与全surface完成耦合，且没有自动固定源消费者；保留原missing语义，但新增独立candidate-only固定研究计划与真正reader。A已独占新增primary_external_research/tests（16定向/515含新模块全套通过），Root接既有CLI与独立外部投影capture，不能用PublicOriginalTransport覆盖外部source身份，不能把Python配置hash冒充PG hash。Root先只读当前source324精确命名Seattle scope/route及既有Dahlia公开研究lead/site；若范围匹配才追加不扩权限的机器化scope版本，不允许改binding/用旧址冒充新址、用城市中心补坐标或泛跑全国。共享公开研究scope明确N/A组织，输出suppression UNASSESSED且无发布/外联；tenant仍需真实org禁止联系检查。C并行核验NYC DCWP许可身份来源，B并行核验Boise公开导航，Root仅云端/Git/共享CLI。原件/固定源拒绝继续硬停，NOT_RUN不当穷尽、AI始终false。此前v1检查点c509ecc已本地提交，未push；完整150仍未达到全国验收。
+
+
+- **2026-12-12 #150 10:22 CST 续轮预检（IN_PROGRESS）**：上一轮已核合并关系但尚未接通核心消费者；当前HEAD89dc387为其它workspace修复，contacts相关tracked未新增修改。三独立包再次均返回usage limit（至13:23），终态无活跃进程，不伪称正在并行；Root接回Seattle三字段结构化runner/原件SQL、固定研究消费者接线、当前DB版本核验和实际窄域重放。保留A两新文件、C两解析文件，用户dirty directory_worker/tests和其它UI/billing文件不碰。Root限定源325原许可＋324既有精确命名scope，追加机器配方须先新鲜CAS/actor/幂等且复制route/maps、不改旧版本；原件未读不等无联系人，独立固定结果仍CANDIDATE/EXTERNAL_MULTISOURCE/UNKNOWN，AI、外联、租户写与发布均关闭。不新分支、不push。验收须当前diff测试、真实原件读取、固定reader实际执行及独立provenance，不以构造fixture或bool替代。Boise/DCWP未完成包暂保留，优先核心接线。
+
+
+- **2026-12-12 #150 同命令原件→固定来源接线（OBSERVED，IN_PROGRESS）**：Root接回不可用代理包，Seattle结构化三字段runner/受审archive显式加入共同合同；固定研究真实消费者接入run_primary_contacts，分离source身份的私有capture，不再只产bool。定向红绿覆盖空字段已绑定读取、错记录/单元、外部capture/未知身份/失败非零、named scope；完整和隔离结果另附。唯一项目已service_role追加350/v4原件配方＋349/v2既有命名scope机器绑定，原样SQL重跑成功且回读相同，原source/状态/PUBLIC_READ权限/路由/映射/lead14-parent70/hash不改，无contact/lead/raw/Auth/外联云写。真实当前DB配方两GET HTTP200，原字段0subjects/0channels，三面仍NOT_RUN；固定reader自动调用1次后UNAVAILABLE，候选0、有效新增0、不算穷尽/无联系人。安全错误只有ValueError，不能断言唯一故障根因；已装DuckDB可复用但HTTPFS缺失，网络安装恢复被auto-review以未证明依赖授权拒绝，未执行或绕行403。新CLI部分失败exit2已定向验证，原真实运行旧exit0不冒充修复后实测。完整目标仍未达，LOCAL_ONLY不新分支不push；下一步原件空字段归档回执、免扩展固定官方渠道与其它城市路径，不能把当前局部接线当全国完成。证据seattle-consumer-20261212.actual.json。
+
+
+- **2026-12-12 #150 当前diff收尾验证**：8份明确程序/测试文件当前532联系人测试、排除其它dirty worker/NYC新模块的493隔离测试、workspace、标准库CLI启动与diff check均exit0；定向runner19/archive25/fixed17/CLI19红绿证据已保存。technical Markdown格式check为exit1，HEAD基线同样exit1，未借本轮重排既有文档；不宣称格式门通过。Root完成新模块/共享入口/SQL实际2版本幂等与原件hash自审；独审代理usage limit尚未恢复，不伪报独审。原件空字段DB归档与固定来源实读仍未闭合，150继续IN_PROGRESS。

@@ -1,0 +1,32 @@
+.....FE..........
+======================================================================
+ERROR: test_default_reader_uses_tracked_public_query_source_with_explicit_bounds_and_context (test_primary_external_research.ExternalResearchTest.test_default_reader_uses_tracked_public_query_source_with_explicit_bounds_and_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_external_research.py", line 216, in test_default_reader_uses_tracked_public_query_source_with_explicit_bounds_and_context
+    self.assertEqual(commands[0]['name'],'Fixture Cafe')
+                     ~~~~~~~~~~~^^^^^^^^
+KeyError: 'name'
+
+======================================================================
+FAIL: test_default_child_calls_only_tracked_query_function_with_pinned_manifest (test_primary_external_research.ExternalResearchTest.test_default_child_calls_only_tracked_query_function_with_pinned_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_external_research.py", line 257, in test_default_child_calls_only_tracked_query_function_with_pinned_manifest
+    self.assertEqual(query.call_args.args[0],{'bounds':command['bounds'],'context':{'version':RELEASE,'files':[URL]},'name':'Fixture Cafe'})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'bou[163 chars]e=places/type=place/fixture.parquet']}} != {'bou[163 chars]e=places/type=place/fixture.parquet']}, 'name': 'Fixture Cafe'}
+  {'bounds': [-122.38, 47.58, -122.27, 47.69],
+   'context': {'files': ['https://overturemaps-us-west-2.s3.amazonaws.com/release/2026-11-18.0/theme=places/type=place/fixture.parquet'],
+-              'version': '2026-11-18.0'}}
+?                                        ^
+
++              'version': '2026-11-18.0'},
+?                                        ^
+
++  'name': 'Fixture Cafe'}
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.093s
+
+FAILED (failures=1, errors=1)

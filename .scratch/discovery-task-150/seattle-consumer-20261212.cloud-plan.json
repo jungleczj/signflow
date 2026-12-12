@@ -1,0 +1,15 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150-fixed-pipeline-20261212",
+  "idempotency": "task150:primary-fixed-pipeline:20261212:v1",
+  "sourceVersions": 2,
+  "routesCopied": 2,
+  "mappingsCopied": 10,
+  "sourceStatusesUnchanged": true,
+  "permissionUnchanged": true,
+  "onlyExistingNamedLeadScope": true,
+  "leadContactAuthWrites": 0,
+  "sqlHash": "sha256:0c14bb6ba87e1e42f53c250102575211957a10073705fb4454a26aee160d5b9c",
+  "status": "PREPARED_NOT_EXECUTED"
+}

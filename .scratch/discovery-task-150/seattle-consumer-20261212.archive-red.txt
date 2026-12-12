@@ -1,0 +1,27 @@
+....................E....
+======================================================================
+ERROR: test_seattle_original_company_is_contractor_not_a_named_buyer (test_primary_archive_sql.PrimaryArchiveSQLTest.test_seattle_original_company_is_contractor_not_a_named_buyer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 116, in test_seattle_original_company_is_contractor_not_a_named_buyer
+    sql=render_primary_archive_sql(data)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 248, in render_primary_archive_sql
+    _validate(manifest)
+    ~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 149, in _validate
+    _check(_id(source.get('id')) and _id(source.get('version')) and source.get('key') in SOURCES
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and _hash(source.get('configurationHash')) and source.get('status') in ('VERIFIED', 'ACTIVE')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and source.get('permissionStatus') in ('REVIEW_REQUIRED', 'PUBLIC_READ', 'APPROVED')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and 'permissionUrl' in source, 'SOURCE')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 52, in _check
+    raise ValueError('PRIMARY_ARCHIVE_' + rule)
+ValueError: PRIMARY_ARCHIVE_SOURCE
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.015s
+
+FAILED (errors=1)

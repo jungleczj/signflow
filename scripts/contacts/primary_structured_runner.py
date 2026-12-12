@@ -1,4 +1,4 @@
-"""One exact official NYC/Chicago original-row read through injected safe IO adapters.
+"""One exact official NYC/Chicago/Seattle original-row read through safe IO adapters.
 
 Inputs and results are PRIVATE. This module never opens a connection, executes
 SQL, logs original values, follows links, or claims to inspect original detail,
@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 from primary_archive_sql import NYC_ENDPOINT, NYC_POLICY, NYC_RECIPE, STRUCTURED_SOURCES
 from primary_backfill import normalize
 from primary_row_dispatch import dispatch_primary_row
-from primary_source_rows import NYC, CHICAGO
+from primary_source_rows import NYC, CHICAGO, SEATTLE
 
 RULE='primary-structured-runner-v1'
 FIELDS=('job_filing_number','house_no','street_name','borough','bin','block','lot','work_on_floor','apt_condo_no_s',
@@ -24,6 +24,7 @@ FIELDS=('job_filing_number','house_no','street_name','borough','bin','block','lo
         'owner_first_name','owner_last_name','owner_s_business_name','owner_type')
 CHICAGO_FIELDS=('permit_','street_number','street_direction','street_name','application_start_date','issue_date',
     *(field for i in range(1,16) for field in ('contact_'+str(i)+'_type','contact_'+str(i)+'_name')))
+SEATTLE_FIELDS=('permitnum','originaladdress1','contractorcompanyname')
 SURFACES={s:'NOT_RUN' for s in ('DETAIL','CONTACTS','ATTACHMENTS')}
 
 
@@ -65,7 +66,7 @@ def primary_row_request(source,binding):
             or binding.get('unitNeedle') is not None and (unit is None or normalize(unit)!=normalize(binding['unitNeedle']))):
         raise ValueError('PRIMARY_STRUCTURED_SITE_BINDING_MISMATCH')
     if source['key']==CHICAGO and not parent['recordId'].isdigit():raise ValueError('PRIMARY_STRUCTURED_BINDING_INVALID')
-    fields=FIELDS if source['key']==NYC else CHICAGO_FIELDS
+    fields={NYC:FIELDS,CHICAGO:CHICAGO_FIELDS,SEATTLE:SEATTLE_FIELDS}[source['key']]
     idfield=recipe['idField']
     return contract[0]+'?'+urlencode({'$select':','.join(fields),'$where':idfield+" = '"+parent['recordId']+"'",
                                       '$order':idfield+' ASC','$limit':2})
@@ -137,6 +138,11 @@ def run_primary_rows(source,binding,*,transport,capture,receipt=None):
     try:parsed=dispatch_primary_row(source,record,rows[0],binding=site)
     except ValueError as error:return pending(str(error))
     if parsed.get('outcome')!='EXTRACTED':return pending('PRIMARY_ORIGINAL_NOT_EXTRACTED')
+    # A successful exact byte/record/site dispatch is distinct from an empty
+    # API response, unsupported structure, denied detail or a binding failure.
+    attempt['boundRowRead']={'leadId':binding['leadId'],'parentRecordId':parent['id'],
+        'applicationRecordId':parent['recordId'],'sourceId':source['id'],'sourceVersion':source['version'],
+        'rowIndex':0,'captureCommitted':True}
     primary=parsed['primaryExtraction']
     if not primary['subjects']:return pending('NO_LITERAL_ORIGINAL_SUBJECT_FIELDS','NOT_FOUND_ORIGINAL_FIELDS')
     # The dispatcher now proves the committed local capture with recordId=None;

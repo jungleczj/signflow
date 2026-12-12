@@ -1,0 +1,29 @@
+{
+  "targeted": {
+    "primaryRunner": 19,
+    "archive": 25,
+    "fixedReader": 17,
+    "cli": 19
+  },
+  "workspaceContacts": 532,
+  "isolatedContacts": 493,
+  "workspaceExit": 0,
+  "diffCheckExit": 0,
+  "standardLibraryCliHelpExit": 0,
+  "docsPrettierExit": 1,
+  "baselineDocsPrettierExit": 1,
+  "formatFailurePreexists": true,
+  "independentReview": "UNAVAILABLE_AGENT_USAGE_LIMIT; Root reviewed changed paths, actual SQL readback and isolated execution",
+  "uiEvidence": "NOT_APPLICABLE_NO_UI_CHANGE; prior Vuely UI contract untouched",
+  "specMapping": "AGENTS primary-first/independent provenance/unique external winner; docs/technical/discovery-source-contact-archive.md",
+  "codeHashes": {
+    "primary_archive_sql.py": "sha256:2368231504b8884d42ee02d38e782e620d806caf508c28d1e6d1ee6b2cde7a89",
+    "primary_structured_runner.py": "sha256:984bdb802c7595ebce7eac2960e19984de7f9c21945ac77c00ae1a80726f687f",
+    "run_primary_contacts.py": "sha256:cb4cf376d2b07e49bb61424296482189736d1c20b12006da0b8344702c4dc3d2",
+    "primary_external_research.py": "sha256:c1cb87599a134bbbfde12bc36afaa542de72c2ff076ce7c54ece124aa07493b7",
+    "test_primary_archive_sql.py": "sha256:2a277a3d7abadb29dda646c6daf0d3e26ff79ae47096b2980e1991658314263e",
+    "test_primary_structured_runner.py": "sha256:951f2ab0907aabf1ab20aa75148bfe0bbd272c1f7ed43b2447eccc9af0933ea3",
+    "test_run_primary_contacts.py": "sha256:9ad83e8ad1d276c1b4fb284aca9acdb03ef2dc9b5203170f27e3037be558e053",
+    "test_primary_external_research.py": "sha256:95d70315cc413c915a67f5e8119c3a10c2bb87797d1df526cfffa91919487a76"
+  }
+}

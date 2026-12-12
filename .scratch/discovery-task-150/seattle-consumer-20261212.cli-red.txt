@@ -1,0 +1,32 @@
+.....EE.......E...
+======================================================================
+ERROR: test_independent_reader_failure_preserves_original_capture_and_archive_command (test_run_primary_contacts.RunPrimaryContactsTest.test_independent_reader_failure_preserves_original_capture_and_archive_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 97, in test_independent_reader_failure_preserves_original_capture_and_archive_command
+    self.assertEqual(result['fixedExternalResearch']['searchOutcome'],'UNAVAILABLE')
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fixedExternalResearch'
+
+======================================================================
+ERROR: test_missing_site_does_not_guess_geometry_or_read_directory (test_run_primary_contacts.RunPrimaryContactsTest.test_missing_site_does_not_guess_geometry_or_read_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 82, in test_missing_site_does_not_guess_geometry_or_read_directory
+    self.assertEqual(result['fixedExternalResearch']['outcome'],'NOT_RUN')
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fixedExternalResearch'
+
+======================================================================
+ERROR: test_same_primary_command_automatically_consumes_registered_fixed_source (test_run_primary_contacts.RunPrimaryContactsTest.test_same_primary_command_automatically_consumes_registered_fixed_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 61, in test_same_primary_command_automatically_consumes_registered_fixed_source
+    research=result['fixedExternalResearch']
+             ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'fixedExternalResearch'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.450s
+
+FAILED (errors=3)

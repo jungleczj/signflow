@@ -2,6 +2,8 @@
 
 CLI manifest: projectRef, organization, registry.sources and binding containing
 sourceId/sourceVersion plus primary_document_runner's exact parent/site binding.
+Optional site plus registry.regions/routes enable permitted fixed-source candidate
+research after the primary attempt. It never changes primary absence or AI gates.
 """
 import argparse
 from datetime import datetime, timezone
@@ -21,12 +23,42 @@ import urllib.robotparser
 from primary_application_fields import Document
 from primary_document_runner import run_primary_documents
 from primary_structured_runner import primary_row_request, run_primary_rows
+from primary_external_research import run_fixed_external_research
 
 UA='SignFlow-public-source-review/1.0'
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
+
+
+class PrivateProjectionCapture:
+    """Keep derived external bytes under their own source, never the permit's.
+
+    Created lazily on the first actual reader result. No publication or SQL;
+    every file is exclusive/private, and hash collisions fail closed.
+    """
+    def __init__(self,directory):self.directory=Path(directory);self.count=0
+    def __call__(self,envelope):
+        body=envelope.get('body');digest=envelope.get('rawHash')
+        if (not isinstance(body,bytes) or len(body)>8_000_000
+                or digest!='sha256:'+sha256(body).hexdigest()):
+            raise ValueError('FIXED_CAPTURE_BYTES_REQUIRED')
+        if self.count==0:self.directory.mkdir(mode=0o700,exist_ok=False)
+        name=digest[7:]+'.projection.json'
+        def save(filename,value):
+            with os.fdopen(os.open(self.directory/filename,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as handle:
+                handle.write(value);handle.flush();os.fsync(handle.fileno())
+        if not (self.directory/name).exists():save(name,body)
+        elif (self.directory/name).read_bytes()!=body:raise ValueError('FIXED_CAPTURE_COLLISION')
+        self.count+=1;metadata='capture-'+str(self.count)+'.json'
+        item={k:v for k,v in envelope.items() if k!='body'}
+        item.update(rawFile=name,bytes=len(body),format='OVERTURE_PROJECTED_FEATURES_JSON_V1',notHttpOrParquetBytes=True)
+        save(metadata,json.dumps(item,sort_keys=True).encode())
+        fd=os.open(self.directory,os.O_RDONLY)
+        try:os.fsync(fd)
+        finally:os.close(fd)
+        return {'captureCommitted':True,'rawHash':digest,'rawFile':name,'metadataFile':metadata}
 
 
 class PublicOriginalTransport:
@@ -126,7 +158,7 @@ class PublicOriginalTransport:
         except (OSError,UnicodeError): self.stopped=True; return {'outcome':'UNAVAILABLE'}
 
 
-def run_manifest(manifest,directory,*,receipt=None):
+def run_manifest(manifest,directory,*,receipt=None,review_fixed_sources=False):
     if (manifest.get('projectRef')!='cqgahycxekkmjgowwldo' or manifest.get('organization')!='NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE'):
         raise ValueError('PRIMARY_REGISTRY_SCOPE')
     binding=manifest['binding']; sources=manifest['registry']['sources']
@@ -138,7 +170,7 @@ def run_manifest(manifest,directory,*,receipt=None):
     if not binding.get('actorKey','').startswith('system:'): raise ValueError('PRIMARY_SYSTEM_ACTOR_REQUIRED')
     runner=run_primary_documents
     recipe=source.get('configuration',{}).get('primaryContactRecipe')
-    if isinstance(recipe,dict) and recipe.get('kind') in ('NYC_DOB_NOW','CHICAGO_PERMIT'):
+    if isinstance(recipe,dict) and recipe.get('kind') in ('NYC_DOB_NOW','CHICAGO_PERMIT','SEATTLE_BUILDING'):
         binding=dict(binding)
         requested=primary_row_request(source,binding)
         if 'url' not in binding:binding['url']=requested
@@ -151,6 +183,13 @@ def run_manifest(manifest,directory,*,receipt=None):
     result=runner(source,binding,transport=transport,capture=transport.capture,receipt=receipt)
     result.update(transportRequests=transport.requests,transportBytes=transport.total,
                   transportFailures=transport.failures,transportStops=transport.stops,sourceId=source['id'],cloudWrites=0)
+    registry={**manifest['registry'],'projectRef':manifest['projectRef']}
+    research=run_fixed_external_research(registry,binding,result,manifest.get('site',{}),
+        capture=PrivateProjectionCapture(Path(directory)/'external'),review=review_fixed_sources,suppressed=False)
+    # The manifest scope and system actor were verified above. N/A is public
+    # research only, never an organization suppression-clearance receipt.
+    research['suppressionContext']='NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE'
+    result['fixedExternalResearch']=research
     transport.save('result.private.json',json.dumps(result,sort_keys=True).encode())
     return result
 
@@ -158,17 +197,26 @@ def run_manifest(manifest,directory,*,receipt=None):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--manifest',required=True,type=Path); parser.add_argument('--raw-directory',required=True,type=Path)
-    parser.add_argument('--receipt',type=Path); args=parser.parse_args(argv)
+    parser.add_argument('--receipt',type=Path)
+    parser.add_argument('--review-fixed-sources',action='store_true',
+        help='Research only the explicitly scoped permitted candidate sources; does not activate or publish them.')
+    args=parser.parse_args(argv)
     try:
         result=run_manifest(json.loads(args.manifest.read_text()),args.raw_directory,
-            receipt=json.loads(args.receipt.read_text()) if args.receipt else None)
+            receipt=json.loads(args.receipt.read_text()) if args.receipt else None,
+            review_fixed_sources=args.review_fixed_sources)
     except (OSError,ValueError,KeyError,TypeError) as error:
         print(json.dumps({'outcome':'UNAVAILABLE','errorClass':type(error).__name__,'cloudWrites':0})); raise SystemExit(1) from None
+    research=result['fixedExternalResearch']
     print(json.dumps({'outcome':result['outcome'],'requests':result['transportRequests'],
         'archiveCommandCount':len(result['archiveCommands']),'originalContactCount':result.get('originalContactCount',0),
         'archiveCommitted':result['archiveCommitted'],'transportFailures':result['transportFailures'],
-        'transportStops':result['transportStops'],'cloudWrites':0}))
-    if result['outcome'] not in ('READY_TO_ARCHIVE','UNCHANGED_ARCHIVED','NOT_FOUND_ORIGINAL_FIELDS'):
+        'transportStops':result['transportStops'],'fixedResearch':{
+            'outcome':research['outcome'],'searchOutcome':research['searchOutcome'],'reason':research['reason'],
+            'readerCalls':research['readerCalls'],'candidateCount':len(research['candidates'])},'cloudWrites':0}))
+    if (result['outcome'] not in ('READY_TO_ARCHIVE','UNCHANGED_ARCHIVED','NOT_FOUND_ORIGINAL_FIELDS')
+            or research['outcome']=='FIXED_SOURCE_CANDIDATE_RESEARCH'
+            and research['searchOutcome'] in ('UNAVAILABLE','NOT_ALLOWED','NOT_RUN')):
         raise SystemExit(2)
 
 

@@ -156,3 +156,12 @@ OBSERVED：source347/v1已在唯一项目归档为IDENTITY/DISCOVERED/REVIEW_REQ
 OUR DESIGN：`little_rock_license_fields.py`与`run_little_rock_license_review.py`固化完整捕获重放和门牌/城市/单元查询；真实CLI两次产生相同私有候选结果。CONTACT NAME是外部执照原标签，继续EXTERNAL_MULTISOURCE且当前租户/采购权限UNKNOWN，没有电话邮箱、未启用线上刷新或发布。源robots401/403/429硬拒绝现在与正文拒绝一致返回NOT_ALLOWED；跳转仍不自动跟随，原件失败不计零联系人。
 
 证据与准确边界：[程序、真实DML及未闭合门](../../.scratch/discovery-task-150/little-rock-license-program-20261211.md)。全国登记地区的可重复申请/原件/外部联系人全目标仍未通过，不用该局部身份源增加申请覆盖数。
+
+
+## 2026-12-12 原件与固定来源补查接线
+
+OUR DESIGN：`run_primary_contacts.py` 在同一命令内读取原许可，再按数据库版本、CONTACT 路由、精确 lead scope 和真实地点调用 `primary_external_research.py`。原件读取完整度与固定来源候选研究分别保存；未读详情、联系人栏或附件不变成“没有联系人”，不允许 AI 兜底或自动发布。原件与外部投影使用分开的私有 capture，外部 JSON 明确不是原 HTTP/Parquet 字节。普通执行仅接受 ACTIVE 固定源，显式 review 只读获准候选，不激活来源。
+
+OBSERVED：Seattle source350/v4 增加固定三字段原件配方，Overture source349/v2 将原有单条命名商机研究范围绑定到机器可读 lead key；原权限、状态、路由、映射、装修日期及旧原件均不改。真实 service_role 写入及同 SQL 原样重放已核，首次/重复回读完全相同。DB 配方驱动真实 CLI 两次 GET，精确记录原字段为空；之后默认固定 reader 被自动调用一次并返回 UNAVAILABLE，没有候选或有效联系人新增。原件详情三面仍 NOT_RUN；本轮没有将空字段原响应另存为 DB 原角色记录。
+
+未闭合：固定来源尚未成功实读，安全异常分类未证明唯一故障原因；本地已装 DuckDB 1.4.3，但签名 HTTPFS 扩展缺失，安装恢复被自动审批拒绝，未执行。部分失败的 CLI 退出码已补定向回归，不能将先前真实运行的旧退出码冒充修复后实测。全登记地区的申请/原件/有效联系人仍未完成，150 保持 IN_PROGRESS。见[真实读回与边界](../../.scratch/discovery-task-150/seattle-consumer-20261212.actual.json)。

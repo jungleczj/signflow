@@ -10,7 +10,7 @@ originalRoleMapping. APPEND_REVIEWED_VERSION is the default; REUSE_CURRENT_VERSI
 requires an already permitted source with exactly the reviewed recipe. Optional
 route adds at most one exact CONTACT route for lead.regionId. No existing raw
 snapshot, source version, suppression, confidence or prior evidence is rewritten.
-NYC and Chicago use exact official JSON array rows and fixed role/name fields, not the
+NYC, Chicago and Seattle use exact official JSON rows and fixed role fields, not the
 HTML adapter. It preserves the historical capture source and unread surfaces;
 name-only subjects create no contact candidates.
 """
@@ -23,7 +23,7 @@ import re
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 from primary_row_dispatch import dispatch_primary_row
-from primary_source_rows import NYC, CHICAGO
+from primary_source_rows import NYC, CHICAGO, SEATTLE
 
 PROJECT_REF = 'cqgahycxekkmjgowwldo'
 SCOPE = 'NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE'
@@ -32,7 +32,8 @@ SOURCES = {'contact:tdlr-tenant': ('TDLR_TABS', 'www.tdlr.texas.gov'),
            'us-nd-fargo-commercial-plan-reviews': ('FARGO_PERMIT', 'permits.fargond.gov'),
            'us-la-new-orleans-submitted-building': ('NOLA_PERMIT', 'onestopapp.nola.gov'),
            NYC: ('NYC_DOB_NOW', 'data.cityofnewyork.us'),
-           CHICAGO: ('CHICAGO_PERMIT', 'data.cityofchicago.org')}
+           CHICAGO: ('CHICAGO_PERMIT', 'data.cityofchicago.org'),
+           SEATTLE: ('SEATTLE_BUILDING', 'data.seattle.gov')}
 NYC_ENDPOINT = 'https://data.cityofnewyork.us/resource/w9ak-ipjd.json'
 NYC_POLICY = 'https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje'
 NYC_RECIPE = {'kind': 'NYC_DOB_NOW', 'ruleVersion': RULE, 'noConfidenceCalculation': True,
@@ -43,8 +44,13 @@ CHICAGO_POLICY = 'https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
 CHICAGO_RECIPE = {'kind':'CHICAGO_PERMIT','ruleVersion':RULE,'noConfidenceCalculation':True,
     'idField':'permit_','addressFields':['street_number','street_direction','street_name'],
     'unitField':None,'feedFieldsReviewed':True}
+SEATTLE_ENDPOINT = 'https://data.seattle.gov/resource/76t5-zqzr.json'
+SEATTLE_POLICY = 'https://data.seattle.gov/d/76t5-zqzr'
+SEATTLE_RECIPE = {'kind':'SEATTLE_BUILDING','ruleVersion':RULE,'noConfidenceCalculation':True,
+    'idField':'permitnum','addressFields':['originaladdress1'],'unitField':None,'feedFieldsReviewed':True}
 STRUCTURED_SOURCES = {NYC:(NYC_ENDPOINT,NYC_POLICY,NYC_RECIPE),
-                      CHICAGO:(CHICAGO_ENDPOINT,CHICAGO_POLICY,CHICAGO_RECIPE)}
+                      CHICAGO:(CHICAGO_ENDPOINT,CHICAGO_POLICY,CHICAGO_RECIPE),
+                      SEATTLE:(SEATTLE_ENDPOINT,SEATTLE_POLICY,SEATTLE_RECIPE)}
 
 
 def _check(ok, rule):
@@ -194,7 +200,8 @@ def _validate(data):
                (('/PrmtView.aspx',) if kind == 'FARGO_PERMIT' else ('/PrmtView.aspx', '/LicView.aspx'))
                and re.fullmatch(r'ref=[A-Za-z0-9]+', p.query))
            or (kind == 'NYC_DOB_NOW' and p.path == '/resource/w9ak-ipjd.json')
-           or (kind == 'CHICAGO_PERMIT' and p.path == '/resource/ydr8-5enu.json'), 'ORIGINAL_URL')
+           or (kind == 'CHICAGO_PERMIT' and p.path == '/resource/ydr8-5enu.json')
+           or (kind == 'SEATTLE_BUILDING' and p.path == '/resource/76t5-zqzr.json'), 'ORIGINAL_URL')
     subjects = original.get('subjects')
     _check(isinstance(subjects, list) and 1 <= len(subjects) <= 20, 'SUBJECTS')
     for subject in subjects:
@@ -306,7 +313,7 @@ begin
  or 'sha256:'||encode(sha256(convert_to(s.configuration::text,'UTF8')),'hex')<>j#>>'{source,configurationHash}'
  or exists(select 1 from private.discovery_source_catalog z where z.source_key=s.source_key and z.source_version>s.source_version+(j->>'sourceOffset')::integer)
  then raise exception 'PRIMARY_SOURCE_DRIFT'; end if;
- if j#>>'{recipe,kind}' in ('NYC_DOB_NOW','CHICAGO_PERMIT') then
+ if j#>>'{recipe,kind}' in ('NYC_DOB_NOW','CHICAGO_PERMIT','SEATTLE_BUILDING') then
  select value into strict x from jsonb_array_elements(j->'records') where value->>'kind'='ORIGINAL';
  if s.api_endpoint is distinct from j#>>'{source,endpoint}'
  or not exists(select 1 from private.discovery_source_catalog z where z.id=(x#>>'{capturedSource,id}')::bigint
@@ -345,7 +352,7 @@ begin
  s.publication_stage,s.update_frequency,s.verification,s.early_lead_ready,s.limitations)
  then raise exception 'PRIMARY_SOURCE_DRIFT'; end if;
  -- SOURCE_BINDING_END
- if j#>>'{recipe,kind}' in ('NYC_DOB_NOW','CHICAGO_PERMIT') then
+ if j#>>'{recipe,kind}' in ('NYC_DOB_NOW','CHICAGO_PERMIT','SEATTLE_BUILDING') then
  -- Preserve the structured source's reviewed discovery/sign routes and field contract.
  -- Check the source before copying, then the destination, including replay/reuse.
  foreach copy_source_id in array array[s.id,ns.id] loop
@@ -353,7 +360,7 @@ begin
  insert into private.discovery_region_source_routes(region_id,source_id,purpose,priority,coverage_scope,actor_key)
  select region_id,ns.id,purpose,priority,coverage_scope,j->>'actorKey'
  from private.discovery_region_source_routes where source_id=s.id
- and region_id=(j#>>'{discoveryCopy,regionId}')::bigint and (purpose='DISCOVER' or (j#>>'{recipe,kind}'='CHICAGO_PERMIT' and purpose='SIGN_EXCLUSION'))
+ and region_id=(j#>>'{discoveryCopy,regionId}')::bigint and (purpose='DISCOVER' or (j#>>'{recipe,kind}' in ('CHICAGO_PERMIT','SEATTLE_BUILDING') and purpose='SIGN_EXCLUSION'))
  on conflict(region_id,source_id,purpose) do nothing;
  insert into private.discovery_field_mappings(source_id,source_field,canonical_field,data_type,semantics,actor_key)
  select ns.id,source_field,canonical_field,data_type,semantics,j->>'actorKey'
@@ -362,7 +369,7 @@ begin
  select count(*),coalesce(jsonb_agg(jsonb_build_object('regionId',region_id,
  'purpose',purpose,'priority',priority,'coverageScope',coverage_scope) order by purpose),'[]'::jsonb)
  into copy_count,copy_contract from private.discovery_region_source_routes where source_id=copy_source_id
- and region_id=(j#>>'{discoveryCopy,regionId}')::bigint and (purpose='DISCOVER' or (j#>>'{recipe,kind}'='CHICAGO_PERMIT' and purpose='SIGN_EXCLUSION'));
+ and region_id=(j#>>'{discoveryCopy,regionId}')::bigint and (purpose='DISCOVER' or (j#>>'{recipe,kind}' in ('CHICAGO_PERMIT','SEATTLE_BUILDING') and purpose='SIGN_EXCLUSION'));
  if copy_count<>jsonb_array_length(j#>'{discoveryCopy,routes}') or copy_contract is distinct from j#>'{discoveryCopy,routes}'
  then raise exception 'PRIMARY_DISCOVERY_COPY_DRIFT'; end if;
  select count(*),coalesce(jsonb_agg(jsonb_build_object(

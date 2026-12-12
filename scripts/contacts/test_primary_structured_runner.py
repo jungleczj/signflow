@@ -50,6 +50,45 @@ class IO:
 
 
 class PrimaryStructuredRunnerTest(TestCase):
+    def test_seattle_exact_original_contractor_field_keeps_role_and_unread_surfaces(self):
+        from primary_source_rows import SEATTLE
+        s=source();s.update(key=SEATTLE,endpoint='https://data.seattle.gov/resource/76t5-zqzr.json',
+            permissionUrl='https://data.seattle.gov/d/76t5-zqzr')
+        s['configuration']['primaryContactRecipe']={'kind':'SEATTLE_BUILDING',
+            'ruleVersion':'primary-application-fields-v1','noConfidenceCalculation':True,
+            'idField':'permitnum','addressFields':['originaladdress1'],'unitField':None,'feedFieldsReviewed':True}
+        b=binding();b['parentRecord']['recordId']='7000000-CN'
+        b.update(recordNeedle='7000000-CN',addressNeedle='100 Fictional St');b.pop('url')
+        b['url']=primary_row_request(s,b)
+        query=parse_qs(urlsplit(b['url']).query)
+        self.assertEqual(query['$select'],['permitnum,originaladdress1,contractorcompanyname'])
+        self.assertEqual(query['$where'],["permitnum = '7000000-CN'"])
+        row={'permitnum':'7000000-CN','originaladdress1':'100 Fictional St',
+             'contractorcompanyname':'Fixture Construction LLC'}
+        io=IO(response([row]));result=run_primary_rows(s,b,transport=io.transport,capture=io.capture)
+        self.assertEqual(result['outcome'],'READY_TO_ARCHIVE')
+        self.assertEqual(result['originalSubjectCount'],1);self.assertEqual(result['originalContactCount'],0)
+        subject=result['archiveCommands'][0]['primaryExtraction']['subjects'][0]
+        self.assertEqual(subject['role'],'CONTRACTOR');self.assertIsNone(subject['name'])
+        self.assertEqual(subject['businessName'],'Fixture Construction LLC')
+        self.assertFalse(result['needsExternalLookup']);self.assertEqual(result['surfaces'],{s:'NOT_RUN' for s in ('DETAIL','CONTACTS','ATTACHMENTS')})
+        b['unitNeedle']='2';b['url']=primary_row_request(s,b)
+        rejected=run_primary_rows(s,b,transport=io.transport,capture=io.capture)
+        self.assertEqual(rejected['reason'],'PRIMARY_ROW_UNIT_BINDING_REQUIRED')
+        self.assertEqual(rejected['archiveCommands'],[])
+
+    def test_bound_empty_original_fields_prove_read_separately_from_record_not_returned(self):
+        io=IO(response([{'job_filing_number':ROW['job_filing_number'],'house_no':'100','street_name':'Fictional St'}]))
+        result=io.run()
+        self.assertEqual(result['outcome'],'NOT_FOUND_ORIGINAL_FIELDS')
+        proof=result['attempts'][0]['boundRowRead']
+        self.assertEqual(proof,{'leadId':39,'parentRecordId':140,'applicationRecordId':'F01400000-I1',
+            'sourceId':345,'sourceVersion':4,'rowIndex':0,'captureCommitted':True})
+        self.assertEqual(result['attempts'][0]['status'],200)
+        self.assertEqual(result['archiveCommands'],[])
+        absent=IO(response([])).run()
+        self.assertNotIn('boundRowRead',absent['attempts'][0])
+
     def test_chicago_fixed_role_columns_and_issued_record_binding(self):
         s=source();s.update(key=CHICAGO,endpoint='https://data.cityofchicago.org/resource/ydr8-5enu.json',
             permissionUrl='https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html')

@@ -1,0 +1,184 @@
+{
+  "evidenceLabel": "OBSERVED / independent mechanism review with synthetic execution; policy interpretation separately INFERRED/OUR DESIGN",
+  "reviewedAt": "2026-12-12T00:34:52Z",
+  "verdict": "TWO_P1_FUNCTIONAL_GAPS; NO_GLOBAL_EXTERNAL_QUERY_BAN; ORIGINAL_ABSENCE_AND_AI_GUARDS_MUST_REMAIN",
+  "task150Complete": false,
+  "scope": [
+    "scripts/contacts/primary_backfill.py",
+    "scripts/contacts/primary_document_runner.py",
+    "scripts/contacts/run_primary_contacts.py",
+    "scripts/contacts/primary_row_dispatch.py",
+    "scripts/contacts/primary_structured_runner.py",
+    "scripts/contacts/incremental_search.py",
+    "scripts/contacts/directory_review.py",
+    "scripts/contacts/city_readiness.py",
+    "scripts/contacts/nola_license_fields.py",
+    "scripts/contacts/little_rock_license_fields.py"
+  ],
+  "sourceHashes": {
+    "scripts/contacts/primary_backfill.py": "sha256:23c36cb0a5a8c51404b62fe7a121cf96dbea0cdc967e08c4bc480b10a53facda",
+    "scripts/contacts/primary_document_runner.py": "sha256:ceaed04433fe922ed1cb2d6fab360ca072d9e7032c7231e2a9a02afc54b54c08",
+    "scripts/contacts/primary_row_dispatch.py": "sha256:40788154f7e50243fded3fdea5cba51f697e1bf431768fcdb43ef6a022d17e6a",
+    "scripts/contacts/primary_structured_runner.py": "sha256:bcc8af61a188d6727534918bca06313136ea4361e8f28b6112e98dc18eb5a87d",
+    "scripts/contacts/incremental_search.py": "sha256:546b6641c93c63f1a572ec00a315114a81894c33c3442554a677a05a395ca150",
+    "scripts/contacts/run_primary_contacts.py": "sha256:075067187235b7d27ddef29a39359bd6cd80314c6f81e819e84f01634aac000f",
+    "scripts/contacts/directory_review.py": "sha256:6dcc5f565e2ffbb76f0efa3db9149d6d8f376edf0c92185a62e73a915fd3d7c0",
+    "scripts/contacts/nola_license_fields.py": "sha256:b0b57d97014c7be3a596db9e6aa1337c5a2e66e41952f5b26cab55fa97a538ec",
+    "scripts/contacts/little_rock_license_fields.py": "sha256:85514b20a6877f9e550bdcf629f605a294802fe88b5a21e2ce8d1aed67997beb"
+  },
+  "rules": [
+    {
+      "source": "AGENTS.md:61",
+      "meaning": "Primary first; archive exact primary values/roles without confidence; unknown/restricted is not no-contact; independent external identity/contact candidates need separate verification",
+      "interpretationLabel": "INFERRED",
+      "boundary": "The text does not explicitly authorize false absence or blanket bypass; neither does it explicitly say independent unverified fixed-source research is forbidden until every surface completes"
+    },
+    {
+      "source": "AGENTS.md:62,64,67",
+      "meaning": "Run applicable fixed channels with actual outcomes, database-versioned source routes and repeatable incremental execution; external candidates remain subject to multisource/unique-highest gate"
+    },
+    {
+      "source": "AGENTS.md:63",
+      "meaning": "AI is a separate stricter gate after allowed applicable channels truly checked; NOT_RUN/restrictions/failure cannot be turned into exhaustion"
+    },
+    {
+      "source": "docs/technical/discovery-source-contact-archive.md:81,91,103,105",
+      "meaning": "Unread attachments do not prove source exhaustion; observed NOLA incomplete attachment and separate occupational-license candidate research coexist"
+    },
+    {
+      "source": ".scratch/mockup-editor/current-task-status-2026-11-01.md:2214",
+      "meaning": "Historical agent execution contract said external only after actual primary completion; this is stricter implementation design, not explicit new Product Owner ban",
+      "caution": "Root should append an explicit scoped candidate-only execution contract before implementing this review proposal; do not rewrite history"
+    }
+  ],
+  "findings": [
+    {
+      "id": "P1-1",
+      "severity": "P1",
+      "type": "FUNCTIONAL_INFERRED_REQUIREMENT_GAP",
+      "locations": [
+        "scripts/contacts/primary_backfill.py:52",
+        "scripts/contacts/primary_document_runner.py:135",
+        "scripts/contacts/primary_row_dispatch.py:113"
+      ],
+      "title": "No separate fixed external research intent for attempted but incomplete primary surfaces",
+      "observed": "INCOMPLETE makes missingFields[] and needsExternalLookup=false for403/unparsedPDF/oversizedPDF; same committed receipt keeps false. Correct absence semantics are being used as the only downstream research signal.",
+      "impact": "An unchanged blocked/unimplemented primary surface cannot yield independent fixed-source candidate work from this interface, even when the current parent/record/site is valid and a different source is permitted.",
+      "notClaimed": "No global ban or literal permanent state; future source/recipe change may unblock, manual/separate tools still run; direct primary contacts remain retained.",
+      "owner": "Root/task150",
+      "minimalFix": "Add pure fixedExternalPlan with explicit primaryCoverage and unobtained fields/reason, bound lead/parent/source hashes; never change original missingFields, surface statuses, aiFallbackAllowed or primary archive receipt."
+    },
+    {
+      "id": "P1-2",
+      "severity": "P1",
+      "type": "OBSERVED_END_TO_END_EXECUTION_GAP",
+      "locations": [
+        "scripts/contacts/run_primary_contacts.py:151",
+        "scripts/contacts/city_readiness.py:156",
+        "scripts/contacts/directory_review.py:71"
+      ],
+      "title": "Primary result does not dispatch fixed external source work",
+      "observed": "Repository search across apps/packages/scripts finds needsExternalLookup/externalLookupRequired/contact_research_action definitions and output/tests but no production consumer that dispatches the primary result into contact-source adapters. Main stores private result then returns; discovery queue explicitly says SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED.",
+      "impact": "Even all-surfaces-complete missingFields does not automatically execute a registered external source. Flipping a flag or changing text alone will not deliver the task150 repeatable contact-discovery chain.",
+      "owner": "Root/task150",
+      "minimalFix": "Consume the additive fixedExternalPlan in one bounded private CLI/orchestrator call through one already allowed DB-routed source adapter; persist actual search attempt+candidates under existing reviewed archive contract. No new table or nationwide framework required."
+    }
+  ],
+  "correctExistingBehavior": [
+    "Primary missingFields remains[] for unread/restricted surfaces; do not fabricate NOT_FOUND",
+    "403 stops same original origin; large PDF capture failure remains UNAVAILABLE/incomplete, no retry/control bypass",
+    "Existing direct primary contact retains original role and PRIMARY_APPLICATION_RECORD, buyer/reachability UNKNOWN",
+    "Current AI planner already chooses RUN_FIXED_SOURCES with [NOT_ALLOWED,NOT_RUN] or [UNAVAILABLE,NOT_RUN], while blocked-only produces NEEDS_ACCESS_REVIEW/WAIT_SOURCE_RECOVERY; do not weaken",
+    "Separate directory tool can execute and return CANDIDATE_REQUIRES_CORROBORATION/qualifiedContacts0, proving absence of global external ban"
+  ],
+  "proposedInterface": {
+    "label": "OUR DESIGN / recommendation only, not implemented",
+    "function": "plan_fixed_external_research(context, primary_result, registry, prior_attempts, suppressed)",
+    "prerequisite": "Bound existing lead/parent/site/source plus real attempted primary evidence; entirely unattempted primary or invalid binding cannot skip ahead",
+    "output": {
+      "primaryCoverage": "Original immutable surface states/hash and absence=UNKNOWN when incomplete",
+      "requestedFields": ["operatorIdentity", "phone", "email"],
+      "reason": "PRIMARY_CONFIRMED_MISSING or PRIMARY_ATTEMPTED_INCOMPLETE_UNOBTAINED",
+      "fixedJobs": "Only current DB region CONTACT/IDENTITY routes with existing permission/lifecycle/mode; same denied origin not reused, no mirror/control workaround",
+      "verificationMethod": "EXTERNAL_MULTISOURCE",
+      "candidateStatus": "CANDIDATE_NOT_VERIFIED",
+      "aiFallbackAllowed": false
+    },
+    "execution": "One actual bounded adapter first; append real FOUND/NOT_FOUND/NOT_RUN/NOT_ALLOWED/UNAVAILABLE outcomes and immutable provenance to existing private records/searches contract; organization suppression fails closed; no outreach or activation",
+    "replay": "Original archive receipt skips only primary writes. External work uses independent source/input hash/receipt/cache; never marks primary complete.",
+    "publication": "No change to multisource dedupe, unique highest qualified candidate, current tenant/site binding, original roles, suppression, buyer authority or reachability",
+    "ai": "Keep current strict AI gate and apply all allowed channel-attempt outcomes; unknown/failed/forbidden primary cannot be relabeled exhausted or routed through AI"
+  },
+  "minimumAcceptance": [
+    "Before any primary attempt, or on invalid parent/site binding, no external work",
+    "Primary403 after valid binding => primaryUNKNOWN + originalstop; permitted independent fixed adapter executes once and returns only external candidate; AIfalse",
+    "Unsupported or too-large PDF keeps attachmentNOT_RUN/UNAVAILABLE; independent fixed attempt can run without pretending to parse PDF",
+    "Direct primary contact stays unchanged; independent candidates never overwrite it or promote role/buyer authority",
+    "Independent source permission denied/paused or organization suppression => no adapter read",
+    "Complete primary missing channel also reaches actual adapter, not only Boolean",
+    "Committed primary receipt does not suppress unfinished independent fixed work; actual external receipt/cache prevents repeats",
+    "New candidates retain current tenantUNKNOWN unless evidence proves it; sameaddress/history not enough; no phone-derived WhatsApp claims",
+    "NOT_RUN/notallowed/unavailable do not authorize AI, publication or exhaustion"
+  ],
+  "checks": [
+    {
+      "name": "primary-backfill",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_primary_backfill.py -v",
+      "chunk_id": "06c634",
+      "wall_time_seconds": 0.014190916,
+      "exit_code": 0,
+      "original_token_count": 453,
+      "output": "test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands (test_primary_backfill.PrimaryBackfillTest.test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands) ... ok\ntest_external_lookup_targets_only_the_channel_missing_from_complete_primary (test_primary_backfill.PrimaryBackfillTest.test_external_lookup_targets_only_the_channel_missing_from_complete_primary) ... ok\ntest_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete) ... ok\ntest_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked) ... ok\ntest_original_phone_is_direct_while_only_missing_email_requires_external_lookup (test_primary_backfill.PrimaryBackfillTest.test_original_phone_is_direct_while_only_missing_email_requires_external_lookup) ... ok\ntest_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) ... ok\ntest_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule (test_primary_backfill.PrimaryBackfillTest.test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule) ... ok\ntest_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) ... ok\ntest_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.010s\n\nOK\n"
+    },
+    {
+      "name": "primary-document-runner",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_primary_document_runner.py -v",
+      "chunk_id": "a1461e",
+      "wall_time_seconds": 0.107485083,
+      "exit_code": 0,
+      "original_token_count": 978,
+      "output": "test_captures_must_be_confirmed_before_archive_commands_are_returned (test_primary_document_runner.PrimaryDocumentRunnerTest.test_captures_must_be_confirmed_before_archive_commands_are_returned) ... ok\ntest_changed_body_or_parser_rule_requires_reprocessing (test_primary_document_runner.PrimaryDocumentRunnerTest.test_changed_body_or_parser_rule_requires_reprocessing) ... ok\ntest_committed_full_fingerprint_skips_archive_commands_but_keeps_missing_field_work (test_primary_document_runner.PrimaryDocumentRunnerTest.test_committed_full_fingerprint_skips_archive_commands_but_keeps_missing_field_work) ... ok\ntest_global_eight_request_budget_retains_unread_links_and_blocks_fallback (test_primary_document_runner.PrimaryDocumentRunnerTest.test_global_eight_request_budget_retains_unread_links_and_blocks_fallback) ... ok\ntest_http_denial_stops_origin_and_preserves_remaining_work_as_not_run (test_primary_document_runner.PrimaryDocumentRunnerTest.test_http_denial_stops_origin_and_preserves_remaining_work_as_not_run) ... ok\ntest_invalid_binding_recipe_and_denied_source_never_start_transport (test_primary_document_runner.PrimaryDocumentRunnerTest.test_invalid_binding_recipe_and_denied_source_never_start_transport) ... ok\ntest_malformed_response_metadata_and_oversize_body_are_rejected_without_archive (test_primary_document_runner.PrimaryDocumentRunnerTest.test_malformed_response_metadata_and_oversize_body_are_rejected_without_archive) ... ok\ntest_original_is_captured_exactly_and_only_missing_email_queues_external_work (test_primary_document_runner.PrimaryDocumentRunnerTest.test_original_is_captured_exactly_and_only_missing_email_queues_external_work) ... ok\ntest_pdf_attachment_is_captured_but_not_claimed_parsed_or_absent (test_primary_document_runner.PrimaryDocumentRunnerTest.test_pdf_attachment_is_captured_but_not_claimed_parsed_or_absent) ... ok\ntest_same_origin_visible_read_links_only_and_cycles_do_not_repeat_requests (test_primary_document_runner.PrimaryDocumentRunnerTest.test_same_origin_visible_read_links_only_and_cycles_do_not_repeat_requests) ... ok\ntest_timeout_is_unavailable_and_never_claims_missing_original_contacts (test_primary_document_runner.PrimaryDocumentRunnerTest.test_timeout_is_unavailable_and_never_claims_missing_original_contacts) ... ok\ntest_total_byte_and_elapsed_time_budgets_are_shared_across_all_links (test_primary_document_runner.PrimaryDocumentRunnerTest.test_total_byte_and_elapsed_time_budgets_are_shared_across_all_links) ... ok\ntest_transport_not_run_is_not_recorded_as_a_contact_search_with_zero_results (test_primary_document_runner.PrimaryDocumentRunnerTest.test_transport_not_run_is_not_recorded_as_a_contact_search_with_zero_results) ... ok\ntest_unconfigured_contacts_remains_not_run_even_when_detail_has_original_phone (test_primary_document_runner.PrimaryDocumentRunnerTest.test_unconfigured_contacts_remains_not_run_even_when_detail_has_original_phone) ... ok\ntest_unsupported_html_attachment_path_is_captured_without_fabricating_its_evidence_url (test_primary_document_runner.PrimaryDocumentRunnerTest.test_unsupported_html_attachment_path_is_captured_without_fabricating_its_evidence_url) ... ok\ntest_visible_detail_and_contacts_links_are_read_before_deciding_field_absence (test_primary_document_runner.PrimaryDocumentRunnerTest.test_visible_detail_and_contacts_links_are_read_before_deciding_field_absence) ... ok\ntest_visible_restricted_original_links_block_false_absence_without_being_requested (test_primary_document_runner.PrimaryDocumentRunnerTest.test_visible_restricted_original_links_block_false_absence_without_being_requested) ... ok\ntest_wrong_record_or_unit_on_linked_page_is_not_bound_to_the_parent (test_primary_document_runner.PrimaryDocumentRunnerTest.test_wrong_record_or_unit_on_linked_page_is_not_bound_to_the_parent) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.038s\n\nOK\n"
+    },
+    {
+      "name": "incremental-ai-fixed-gate",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_incremental_search.py -v",
+      "chunk_id": "507584",
+      "wall_time_seconds": 0.287488209,
+      "exit_code": 0,
+      "original_token_count": 661,
+      "output": "test_restricted_or_unavailable_sources_do_not_authorize_ai_search (test_incremental_search.FixedSourceExhaustionTest.test_restricted_or_unavailable_sources_do_not_authorize_ai_search) ... ok\ntest_unrecognized_status_is_not_mistaken_for_exhausted_research (test_incremental_search.FixedSourceExhaustionTest.test_unrecognized_status_is_not_mistaken_for_exhausted_research) ... ok\ntest_actual_overlap_example_and_independent_streams (test_incremental_search.IncrementalDiscoveryContract.test_actual_overlap_example_and_independent_streams) ... ok\ntest_ai_only_for_uncached_exhausted_applicable_channels (test_incremental_search.IncrementalDiscoveryContract.test_ai_only_for_uncached_exhausted_applicable_channels) ... ok\ntest_changed_inputs_and_stale_verified_contact_return_to_fixed_sources (test_incremental_search.IncrementalDiscoveryContract.test_changed_inputs_and_stale_verified_contact_return_to_fixed_sources) ... ok\ntest_failed_truncated_or_not_durable_does_not_advance (test_incremental_search.IncrementalDiscoveryContract.test_failed_truncated_or_not_durable_does_not_advance) ... ok\ntest_future_full_reconciliation_timestamp_does_not_suppress_reconciliation (test_incremental_search.IncrementalDiscoveryContract.test_future_full_reconciliation_timestamp_does_not_suppress_reconciliation) ... ok\ntest_mistyped_success_flags_or_record_ids_do_not_advance (test_incremental_search.IncrementalDiscoveryContract.test_mistyped_success_flags_or_record_ids_do_not_advance) ... ok\ntest_old_batch_receipt_cannot_advance_a_newer_scan (test_incremental_search.IncrementalDiscoveryContract.test_old_batch_receipt_cannot_advance_a_newer_scan) ... ok\ntest_receipt_without_frozen_scan_boundary_is_not_accepted (test_incremental_search.IncrementalDiscoveryContract.test_receipt_without_frozen_scan_boundary_is_not_accepted) ... ok\ntest_resume_cannot_claim_a_scan_boundary_in_the_future (test_incremental_search.IncrementalDiscoveryContract.test_resume_cannot_claim_a_scan_boundary_in_the_future) ... ok\ntest_scope_utf8_encoding_matches_postgres_json_string_encoding (test_incremental_search.IncrementalDiscoveryContract.test_scope_utf8_encoding_matches_postgres_json_string_encoding) ... ok\ntest_sign_history_is_not_truncated_to_30_days (test_incremental_search.IncrementalDiscoveryContract.test_sign_history_is_not_truncated_to_30_days) ... ok\ntest_without_updated_field_weekly_full_scan_and_no_complete_change_claim (test_incremental_search.IncrementalDiscoveryContract.test_without_updated_field_weekly_full_scan_and_no_complete_change_claim) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.003s\n\nOK\n"
+    },
+    {
+      "name": "directory-research",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p test_directory_review.py -v",
+      "chunk_id": "f299f3",
+      "wall_time_seconds": 0.058102875,
+      "exit_code": 0,
+      "original_token_count": 527,
+      "output": "test_a_directory_at_the_address_does_not_identify_the_new_tenant (test_directory_review.DirectoryReviewContracts.test_a_directory_at_the_address_does_not_identify_the_new_tenant) ... ok\ntest_city_coordinates_choose_a_small_local_window_never_austin_default (test_directory_review.DirectoryReviewContracts.test_city_coordinates_choose_a_small_local_window_never_austin_default) ... ok\ntest_conflicting_records_do_not_win_by_array_order (test_directory_review.DirectoryReviewContracts.test_conflicting_records_do_not_win_by_array_order) ... ok\ntest_default_mode_does_not_silently_activate_a_discovered_contact_source (test_directory_review.DirectoryReviewContracts.test_default_mode_does_not_silently_activate_a_discovered_contact_source) ... ok\ntest_different_suite_is_not_the_new_tenant_contact (test_directory_review.DirectoryReviewContracts.test_different_suite_is_not_the_new_tenant_contact) ... ok\ntest_latest_paused_source_blocks_the_older_readable_version (test_directory_review.DirectoryReviewContracts.test_latest_paused_source_blocks_the_older_readable_version) ... ok\ntest_missing_coordinates_is_unavailable_not_an_empty_source_read (test_directory_review.DirectoryReviewContracts.test_missing_coordinates_is_unavailable_not_an_empty_source_read) ... ok\ntest_missing_operating_status_does_not_assert_business_is_open (test_directory_review.DirectoryReviewContracts.test_missing_operating_status_does_not_assert_business_is_open) ... ok\ntest_permanently_closed_directory_business_cannot_be_the_new_tenant (test_directory_review.DirectoryReviewContracts.test_permanently_closed_directory_business_cannot_be_the_new_tenant) ... ok\ntest_source_failure_is_not_certified_as_no_contact (test_directory_review.DirectoryReviewContracts.test_source_failure_is_not_certified_as_no_contact) ... ok\ntest_two_cities_with_same_street_keep_source_context_and_contact_ids_separate (test_directory_review.DirectoryReviewContracts.test_two_cities_with_same_street_keep_source_context_and_contact_ids_separate) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.005s\n\nOK\n"
+    },
+    {
+      "name": "synthetic-cross-boundary-replay",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 - <<'PY'\nimport json,sys\nsys.path.insert(0,'scripts/contacts')\nfrom test_primary_document_runner import Adapters,URL,BODY,response\nfrom test_primary_backfill import job\nfrom primary_backfill import process_primary_document\nfrom test_run_primary_contacts import RunPrimaryContactsTest,HTTP,Response,URL as CLI_URL,ROBOTS,BODY as CLI_BODY\nfrom test_directory_review import registry,site,Backend\nfrom directory_review import review_sites\nfrom incremental_search import contact_research_action\n\ndef safe(r):\n    return {k:r.get(k) for k in ('outcome','surfaceStatus','surfaces','originalContactCount','missingFields','needsExternalLookup','aiFallbackAllowed','requests')}\nchecks={}\ncontact=URL.replace('ROOT','CONTACTS')\na=Adapters({URL:response(BODY+b'<a href=\"?ref=CONTACTS\">Contacts</a>'),contact:response(b'denied',status=403)})\nfirst=a.run();checks['contacts403']=safe(first)\nchecks['contacts403']['originalArchiveCommands']=len(first['archiveCommands'])\nsecond=Adapters(a.pages).run(receipt={'archiveCommitted':True,'fingerprint':first['fingerprint']})\nchecks['sameCommittedIncompleteReplay']=safe(second)\npdf='https://permits.fargond.gov/Documents/fixture.pdf'\np=Adapters({URL:response(BODY+b'<a href=\"/Documents/fixture.pdf\">Attachment</a>'),pdf:response(b'%PDF-fixture',contentType='application/pdf')})\nr=p.run();checks['fullyCapturedPdfUnsupported']=safe(r)\nchecks['fullyCapturedPdfUnsupported'].update(captures=len(p.captures),lastAttemptOutcome=r['attempts'][-1]['outcome'],lastAttemptReason=r['attempts'][-1]['reason'])\nhelper=RunPrimaryContactsTest();pdf_url='https://permits.fargond.gov/Documents/fixture.pdf'\ntry:\n    r,_,http=helper.run_controlled(http=HTTP({ROBOTS:Response(b'none',404),CLI_URL:Response(CLI_BODY+b'<a href=\"/Documents/fixture.pdf\">Attachment</a>'),pdf_url:Response(b'%PDF-'+b'x'*1_000_001,content_type='application/pdf')}))\n    checks['largePdfActualTransport']=safe(r)\n    checks['largePdfActualTransport'].update(transportRequests=r['transportRequests'],captureByteLimitStopped=bool(r['transportFailures']),originalArchiveCommands=len(r['archiveCommands']))\nfinally:helper.doCleanups()\ns=job()['surfaces'];s['CONTACTS']='NOT_ALLOWED'\nb=process_primary_document(job(surfaces=s),__import__('test_primary_backfill').BODY)\nchecks['backfillDirectOriginalStillRetained']={'surfaceStatus':b['surfaceStatus'],'missingFields':b['missingFields'],'needsExternalLookup':b['needsExternalLookup'],'directContactCount':len(b['contacts'])}\nreport=review_sites(registry(),[site()],backend_factory=Backend,capture=lambda *args:None,mode='REVIEW')\nchecks['independentFixedDirectoryStillExecutable']={'outcome':report['results'][0]['outcome'],'publicChannelCandidate':report['results'][0]['publicChannelCandidate'],'qualifiedContacts':report['qualifiedContacts'],'cloudWrites':report['cloudWrites']}\nbase=dict(has_qualified_contact=False,input_changed=False,cache_checked_at=None,now='2026-12-12T00:00:00Z',ai_configured=True)\nchecks['aiAndPendingFixedActions']={str(x):contact_research_action(applicable_outcomes=x,**base) for x in (['NOT_ALLOWED','NOT_RUN'],['UNAVAILABLE','NOT_RUN'],['NOT_ALLOWED'],['UNAVAILABLE'],['NOT_FOUND'])}\nassert checks['contacts403']['needsExternalLookup'] is False and checks['contacts403']['missingFields']==[]\nassert checks['fullyCapturedPdfUnsupported']['needsExternalLookup'] is False\nassert checks['largePdfActualTransport']['needsExternalLookup'] is False\nassert report['qualifiedContacts']==0\nprint(json.dumps({'syntheticBoundaryReplays':checks,'privateValuesEmitted':False,'externalNetworkRequests':0,'cloudWrites':0},indent=2))\nPY",
+      "chunk_id": "24235a",
+      "wall_time_seconds": 0.49587375,
+      "exit_code": 0,
+      "original_token_count": 653,
+      "output": "{\n  \"syntheticBoundaryReplays\": {\n    \"contacts403\": {\n      \"outcome\": \"READY_TO_ARCHIVE\",\n      \"surfaceStatus\": \"INCOMPLETE\",\n      \"surfaces\": {\n        \"DETAIL\": \"READ\",\n        \"CONTACTS\": \"NOT_ALLOWED\",\n        \"ATTACHMENTS\": \"NO_VISIBLE_LINKS\"\n      },\n      \"originalContactCount\": 1,\n      \"missingFields\": [],\n      \"needsExternalLookup\": false,\n      \"aiFallbackAllowed\": false,\n      \"requests\": 2,\n      \"originalArchiveCommands\": 1\n    },\n    \"sameCommittedIncompleteReplay\": {\n      \"outcome\": \"UNCHANGED_ARCHIVED\",\n      \"surfaceStatus\": \"INCOMPLETE\",\n      \"surfaces\": {\n        \"DETAIL\": \"READ\",\n        \"CONTACTS\": \"NOT_ALLOWED\",\n        \"ATTACHMENTS\": \"NO_VISIBLE_LINKS\"\n      },\n      \"originalContactCount\": 1,\n      \"missingFields\": [],\n      \"needsExternalLookup\": false,\n      \"aiFallbackAllowed\": false,\n      \"requests\": 2\n    },\n    \"fullyCapturedPdfUnsupported\": {\n      \"outcome\": \"READY_TO_ARCHIVE\",\n      \"surfaceStatus\": \"INCOMPLETE\",\n      \"surfaces\": {\n        \"DETAIL\": \"READ\",\n        \"CONTACTS\": \"READ\",\n        \"ATTACHMENTS\": \"NOT_RUN\"\n      },\n      \"originalContactCount\": 1,\n      \"missingFields\": [],\n      \"needsExternalLookup\": false,\n      \"aiFallbackAllowed\": false,\n      \"requests\": 2,\n      \"captures\": 2,\n      \"lastAttemptOutcome\": \"NOT_RUN\",\n      \"lastAttemptReason\": \"UNSUPPORTED_DOCUMENT\"\n    },\n    \"largePdfActualTransport\": {\n      \"outcome\": \"READY_TO_ARCHIVE\",\n      \"surfaceStatus\": \"INCOMPLETE\",\n      \"surfaces\": {\n        \"DETAIL\": \"READ\",\n        \"CONTACTS\": \"READ\",\n        \"ATTACHMENTS\": \"UNAVAILABLE\"\n      },\n      \"originalContactCount\": 1,\n      \"missingFields\": [],\n      \"needsExternalLookup\": false,\n      \"aiFallbackAllowed\": false,\n      \"requests\": 2,\n      \"transportRequests\": 3,\n      \"captureByteLimitStopped\": true,\n      \"originalArchiveCommands\": 1\n    },\n    \"backfillDirectOriginalStillRetained\": {\n      \"surfaceStatus\": \"INCOMPLETE\",\n      \"missingFields\": [],\n      \"needsExternalLookup\": false,\n      \"directContactCount\": 1\n    },\n    \"independentFixedDirectoryStillExecutable\": {\n      \"outcome\": \"CANDIDATE_REQUIRES_CORROBORATION\",\n      \"publicChannelCandidate\": true,\n      \"qualifiedContacts\": 0,\n      \"cloudWrites\": 0\n    },\n    \"aiAndPendingFixedActions\": {\n      \"['NOT_ALLOWED', 'NOT_RUN']\": \"RUN_FIXED_SOURCES\",\n      \"['UNAVAILABLE', 'NOT_RUN']\": \"RUN_FIXED_SOURCES\",\n      \"['NOT_ALLOWED']\": \"NEEDS_ACCESS_REVIEW\",\n      \"['UNAVAILABLE']\": \"WAIT_SOURCE_RECOVERY\",\n      \"['NOT_FOUND']\": \"AI_SEARCH_FALLBACK\"\n    }\n  },\n  \"privateValuesEmitted\": false,\n  \"externalNetworkRequests\": 0,\n  \"cloudWrites\": 0\n}\n"
+    }
+  ],
+  "limits": [
+    "No external requests, private source values, cloud/Git/ledger/code writes",
+    "No live end-to-end external handoff implemented; proposed interface is OUR DESIGN",
+    "52 existing tests passing characterize current behavior; they do not demonstrate fixed external dispatch or complete task150"
+  ],
+  "writes": {
+    "newReviewArtifacts": 2,
+    "code": 0,
+    "ledger": 0,
+    "cloud": 0,
+    "git": 0,
+    "network": 0
+  },
+  "privateValuesEmitted": false
+}

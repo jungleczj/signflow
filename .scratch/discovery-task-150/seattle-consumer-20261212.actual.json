@@ -1,0 +1,67 @@
+{
+  "evidenceLabel": "OBSERVED / actual service-role versions, same SQL replay, actual DB recipe CLI",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150-fixed-pipeline-20261212",
+  "idempotency": "task150:primary-fixed-pipeline:20261212:v1",
+  "cloudVersions": [
+    {
+      "id": 350,
+      "version": 4,
+      "key": "WA-SEATTLE-BUILDING-PERMITS",
+      "status": "VERIFIED",
+      "permission": "PUBLIC_READ"
+    },
+    {
+      "id": 349,
+      "version": 2,
+      "key": "contact:overture-places",
+      "status": "DISCOVERED",
+      "permission": "PUBLIC_READ"
+    }
+  ],
+  "sameSqlReplayIdentical": true,
+  "oldSourceVersionsUnchanged": true,
+  "routesAndMappingsPreserved": true,
+  "leadAndParentRawUnchanged": true,
+  "cloudRawContactLeadWrites": 0,
+  "newEffectiveContacts": 0,
+  "realCli": {
+    "leadId": 14,
+    "sourceId": 350,
+    "sourceVersion": 4,
+    "primaryHTTP": 200,
+    "primaryRequests": 2,
+    "mappedOriginalSubjects": 0,
+    "mappedOriginalContactChannels": 0,
+    "originalSurfaces": {
+      "ATTACHMENTS": "NOT_RUN",
+      "CONTACTS": "NOT_RUN",
+      "DETAIL": "NOT_RUN"
+    },
+    "fixedSourceId": 349,
+    "fixedSourceVersion": 2,
+    "readerCalls": 1,
+    "fixedSearchOutcome": "UNAVAILABLE",
+    "failureCause": "UNDETERMINED_FROM_SAFE_READER_ERROR",
+    "errorClass": "ValueError",
+    "qualifiedContacts": 0,
+    "sourceExhausted": false,
+    "aiFallbackAllowed": false,
+    "sourcesActivated": 0
+  },
+  "rawCaptureHashesVerified": 3,
+  "sqlHash": "sha256:0c14bb6ba87e1e42f53c250102575211957a10073705fb4454a26aee160d5b9c",
+  "limits": [
+    "Actual fixed-source read did not return data; not a successful contact retrieval.",
+    "Missing signed HTTPFS extension independently observed; safe reader error does not prove this was the only runtime failure.",
+    "Empty mapped fields do not prove empty detail, Contacts or public attachments.",
+    "Seattle empty original response captured privately, not archived as an original-subject DB record.",
+    "All 51 state/DC and 50 city/county discovery-contact flows remain incomplete.",
+    "First live CLI predated partial-exit fix; current code has directed regression proving exit2 on fixed reader failure; no claim of live exit2 verification."
+  ],
+  "publicationAndTenantAuthWrites": 0,
+  "uiChanges": 0,
+  "localOnly": true,
+  "task150Status": "IN_PROGRESS"
+}

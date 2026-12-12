@@ -48,6 +48,76 @@ class HTTP:
 
 
 class RunPrimaryContactsTest(unittest.TestCase):
+    def test_same_primary_command_automatically_consumes_registered_fixed_source(self):
+        from test_primary_external_research import registry,site,Reader
+        data=manifest();fixed=registry()
+        data['registry'].update({k:fixed[k] for k in ('regions','routes')})
+        data['registry']['sources']+=fixed['sources'];data['site']=site()
+        data['binding'].update(regionKey='US:XX:CITY:FIXTURE',addressNeedle='100 Example St',unitNeedle='Unit 2')
+        body=BODY.replace(b'100 Fictional St Unit 1',b'100 Example St Unit 2')
+        http=HTTP({ROBOTS:Response(b'none',404),URL:Response(body)})
+        with patch('primary_external_research.DirectoryReader',Reader):
+            result,directory,_=self.run_controlled(data,http)
+        research=result['fixedExternalResearch']
+        self.assertEqual(research['readerCalls'],2);self.assertEqual(research['searchOutcome'],'FOUND')
+        self.assertEqual(research['suppressionContext'],'NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE')
+        self.assertEqual(research['qualifiedContacts'],0);self.assertEqual(research['candidates'][0]['suppressionStatus'],'UNASSESSED')
+        original_metadata=json.loads((directory/result['archiveCommands'][0]['captureReceipt']['metadataFile']).read_text())
+        self.assertEqual(original_metadata['sourceId'],339)
+        captures=list((directory/'external').glob('capture-*.json'))
+        self.assertEqual(len(captures),2)
+        for path in captures:
+            metadata=json.loads(path.read_text())
+            self.assertEqual(metadata['sourceId'],10);self.assertEqual(metadata['sourceVersion'],2)
+            self.assertEqual(metadata['parentRecordId'],10)
+            projection=(directory/'external'/metadata['rawFile']).read_bytes()
+            self.assertEqual(metadata['rawHash'],'sha256:'+__import__('hashlib').sha256(projection).hexdigest())
+            self.assertTrue(json.loads(projection)['notHttpOrParquetBytes'])
+        self.assertEqual(os.stat(directory/'external').st_mode&0o777,0o700)
+        self.assertTrue(all(os.stat(p).st_mode&0o777==0o600 for p in (directory/'external').iterdir()))
+        self.assertFalse(result['aiFallbackAllowed']);self.assertEqual(result['cloudWrites'],0)
+
+    def test_missing_site_does_not_guess_geometry_or_read_directory(self):
+        with patch('primary_external_research.DirectoryReader') as reader:
+            result,directory,_=self.run_controlled()
+        self.assertEqual(result['fixedExternalResearch']['outcome'],'NOT_RUN')
+        self.assertFalse((directory/'external').exists());reader.assert_not_called()
+
+    def test_independent_reader_failure_preserves_original_capture_and_archive_command(self):
+        from test_primary_external_research import registry,site,Reader
+        class Failed(Reader):
+            def load_identities(self):raise OSError('private-value@example.invalid')
+        data=manifest();fixed=registry()
+        data['registry'].update({k:fixed[k] for k in ('regions','routes')})
+        data['registry']['sources']+=fixed['sources'];data['site']=site()
+        data['binding'].update(regionKey='US:XX:CITY:FIXTURE',addressNeedle='100 Example St',unitNeedle='Unit 2')
+        http=HTTP({ROBOTS:Response(b'none',404),URL:Response(BODY.replace(b'100 Fictional St Unit 1',b'100 Example St Unit 2'))})
+        with patch('primary_external_research.DirectoryReader',Failed):
+            result,directory,_=self.run_controlled(data,http)
+        self.assertEqual(result['outcome'],'READY_TO_ARCHIVE');self.assertEqual(len(result['archiveCommands']),1)
+        self.assertEqual(result['fixedExternalResearch']['searchOutcome'],'UNAVAILABLE')
+        self.assertNotIn('private-value',json.dumps(result))
+
+    def test_cli_reports_failed_automatic_research_as_partial_with_nonzero_exit(self):
+        from test_primary_external_research import registry,site,Reader
+        class Failed(Reader):
+            def load_identities(self):raise OSError('private-value@example.invalid')
+        data=manifest();fixed=registry()
+        data['registry'].update({k:fixed[k] for k in ('regions','routes')})
+        data['registry']['sources']+=fixed['sources'];data['site']=site()
+        data['binding'].update(regionKey='US:XX:CITY:FIXTURE',addressNeedle='100 Example St',unitNeedle='Unit 2')
+        http=HTTP({ROBOTS:Response(b'none',404),URL:Response(BODY.replace(b'100 Fictional St Unit 1',b'100 Example St Unit 2'))})
+        with tempfile.TemporaryDirectory() as temp:
+            temp=Path(temp);(temp/'input.json').write_text(json.dumps(data));out=StringIO()
+            with patch('primary_external_research.DirectoryReader',Failed),patch('urllib.request.build_opener',return_value=http),\
+                 patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]),redirect_stdout(out):
+                with self.assertRaises(SystemExit) as stopped:
+                    main(['--manifest',str(temp/'input.json'),'--raw-directory',str(temp/'run')])
+            self.assertEqual(stopped.exception.code,2)
+            report=json.loads(out.getvalue())
+            self.assertEqual(report['fixedResearch']['searchOutcome'],'UNAVAILABLE')
+            self.assertNotIn('private-value',out.getvalue());self.assertEqual(report['archiveCommandCount'],1)
+
     def run_controlled(self, data=None, http=None, receipt=None):
         temp=tempfile.TemporaryDirectory(); self.addCleanup(temp.cleanup)
         directory=Path(temp.name)/'private-run'; http=http or HTTP()
