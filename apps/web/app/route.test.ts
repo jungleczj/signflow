@@ -49,12 +49,16 @@ describe("SignFlow favicon", () => {
       new URL("../public/landing/index.html", import.meta.url),
       "utf8",
     );
-    expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
+    expect(html).toContain(
+      '<link rel="icon" href="/favicon.ico?v=20261212" sizes="any" />',
+    );
   });
 
   it("links the favicon from the app layout head", async () => {
     const source = await readFile(new URL("./layout.tsx", import.meta.url), "utf8");
-    expect(source).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
+    expect(source).toContain(
+      '<link rel="icon" href="/favicon.ico?v=20261212" sizes="any" />',
+    );
   });
 
   it("does not ship an app icon file convention that overrides the layout link", async () => {
