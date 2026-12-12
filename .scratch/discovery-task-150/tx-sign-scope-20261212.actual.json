@@ -1,0 +1,64 @@
+{
+  "assessmentById": {
+    "1": "NO_MATCH_IN_SCOPE",
+    "2": "NO_MATCH_IN_SCOPE",
+    "59": "NO_MATCH_IN_SCOPE",
+    "60": "AMBIGUOUS",
+    "61": "NO_MATCH_IN_SCOPE",
+    "62": "AMBIGUOUS",
+    "63": "AMBIGUOUS",
+    "64": "NO_MATCH_IN_SCOPE"
+  },
+  "comparison": "Published SB house number substring or application parent. No date or status filter.",
+  "constructionFeedRechecked": false,
+  "evidence": "OBSERVED",
+  "excluded": 0,
+  "observedAt": "2026-12-12T05:24:09.158124+00:00",
+  "parentKeysPresent": 0,
+  "pendingCoverageComplete": false,
+  "privateFieldsExposedInChecks": false,
+  "proof": {
+    "hash": "sha256:b03e5d00fb147a9c43c488ec2aca474b06ba91dfe404b5ccb31670a26d18f306",
+    "inserted": 1,
+    "proofRecordId": 213,
+    "sourceId": 354,
+    "updated": 8,
+    "verified": 8
+  },
+  "publicCounts": {
+    "AMBIGUOUS": 3,
+    "NO_MATCH_IN_SCOPE": 4
+  },
+  "publicLeadIds": [
+    1,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64
+  ],
+  "repeat": {
+    "hash": "sha256:b03e5d00fb147a9c43c488ec2aca474b06ba91dfe404b5ccb31670a26d18f306",
+    "inserted": 0,
+    "proofRecordId": 213,
+    "sourceId": 354,
+    "updated": 0,
+    "verified": 8
+  },
+  "returnedStatusCounts": {
+    "Active": 88,
+    "Application Incomplete": 7,
+    "Expired": 12,
+    "Final": 140,
+    "In Review": 1,
+    "Pending": 1
+  },
+  "scopeCounts": {
+    "AMBIGUOUS": 3,
+    "NO_MATCH_IN_SCOPE": 5
+  },
+  "sqlHash": "sha256:41d279190c2838cab70bd6b473391e51aa5147111f1421ab52bdd9fe6382a010",
+  "unchangedAppliedDates": 8,
+  "verifiedSupplierSelections": 0
+}

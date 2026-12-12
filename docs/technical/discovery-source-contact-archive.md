@@ -193,3 +193,9 @@ python3 scripts/contacts/austin_pr_archive.py roles "${args[@]}" --parents "$par
 这两个计划只生成本机私有 SQL。申请范围和关联前置读取分别用 [scope](../../.scratch/discovery-task-150/refresh-cohort-20261212.austin-scope.sql) 和 [parents](../../.scratch/discovery-task-150/refresh-cohort-20261212.check.sql)。执行前核对唯一项目、版本/配置、既有记录、actor、幂等键和预计增量，再逐项独立回读。未完成 portal 原件三面的申请不得借此开启外部补充或自动外联。
 
 OBSERVED：[真实回读与重放证据](../../.scratch/discovery-task-150/refresh-cohort-20261212.actual.json) 记录本次源 330 的 10 份原件、地址核验源 353、6 个新增候选、7 条电话绑定与重复增量为零。2 个单位地址未完整匹配，只留原件。申请人是否能决定供应商、号码是否可达、招牌是否已申请仍待核对。匿名接口能读取新增候选，电话不对匿名用户公开。[原始字段目录](https://data.austintexas.gov/d/n8ck-xkda) 和 [历史签发地址字段](https://data.austintexas.gov/d/3syk-w9eu) 分别对应两个输入。
+
+### 2026-12-12 Austin 招牌核验
+
+OBSERVED：通过 [Austin 市招牌申请目录](https://data.austintexas.gov/d/8wgz-z8nv) 的登记版本 354 读取 8 条装修记录对应的门牌或 AMANDA 父编号。249 个宽筛结果中 9 个处于未完成或在审状态，全部缺父编号。结合街名、方向、楼栋、单元及位置后，3 条同址历史存在歧义，5 条在所查范围未匹配。这批查询未复查其他已签发许可表，也不能证明未选择供应商。旧证据保留在查询快照 213。[脱敏回读](../../.scratch/discovery-task-150/tx-sign-scope-20261212.actual.json) 包含公开接口与重复写入检查。
+
+OUR DESIGN：先执行[限定读取](../../.scratch/discovery-task-150/tx-sign-scope-20261212.preflight.sql)，使用 `scripts/contacts/austin_sign_scope.py` 获取最多 25 条同城商机的招牌历史，再用 `scripts/contacts/austin_sign_archive.py` 按独立核准的快照和 HTTP 清单哈希生成私有 SQL。仅经范围和版本审查后执行。许可父编号、招牌类型、完整地址及可用坐标一致才能标记匹配。缺父编号的同址记录待核；已明确是不同单元的不计同店。结果过期、来源受限、截断、原始数据冲突或已匹配变成未匹配须重新审阅。本次结果只更新核验状态和证据，不更改装修申请日、供应商状态或删除商机。
