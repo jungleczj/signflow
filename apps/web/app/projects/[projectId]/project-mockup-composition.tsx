@@ -16,6 +16,7 @@ import {
   readPhotoArtworkSelection,
   removePhotoArtworkAssignment,
 } from "./photo-artwork-selection";
+import { ArtworkLibraryPickerDialog } from "./mockups/new/artwork-library-picker-dialog";
 
 export function MockupOptionPicker({
   label,
@@ -334,6 +335,7 @@ export function ProjectMockupComposition({
   >(null);
   const appendInput = useRef<HTMLInputElement>(null);
   const textEditor = useRef<TextLinesEditorHandle>(null);
+  const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const selectionKey = `signflow:mockup-artworks:${projectId}:${signId}:${photoVersionId}`;
   const { preferences, update, updateColor } = useMockupCompositionPreferences(
     projectId,
@@ -604,7 +606,13 @@ export function ProjectMockupComposition({
                   }}
                 />
               </label>
-              <button type="button">From Library</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setLibraryPickerOpen(true)}
+              >
+                From Library
+              </button>
               <button
                 type="button"
                 disabled={busy}
@@ -657,6 +665,15 @@ export function ProjectMockupComposition({
           {busy ? "Rendering…" : "Generate Mockup"}
         </button>
       </div>
+      {libraryPickerOpen ? (
+        <ArtworkLibraryPickerDialog
+          onClose={() => setLibraryPickerOpen(false)}
+          onPick={(file) => {
+            setLibraryPickerOpen(false);
+            void uploadArtwork(file, "replace");
+          }}
+        />
+      ) : null}
     </div>
   );
 }

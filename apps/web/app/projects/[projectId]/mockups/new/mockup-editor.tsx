@@ -154,6 +154,7 @@ import {
   ArtworkReplacementConfirmation,
   savedPhotoMockupGenerationIdForReplacement,
 } from "./artwork-crop-dialog";
+import { ArtworkLibraryPickerDialog } from "./artwork-library-picker-dialog";
 import {
   artworkContentHash,
   artworkEditUploadIdentity,
@@ -1024,6 +1025,9 @@ export function MockupCompositionPanel({
     artwork: MockupAsset;
     trigger: HTMLButtonElement;
   }> | null>(null);
+  const [libraryPickerMode, setLibraryPickerMode] = useState<
+    "replace" | "append" | null
+  >(null);
   const [artworkUploadChecking, setArtworkUploadChecking] = useState(false);
   const [artworkUploadPreflightError, setArtworkUploadPreflightError] =
     useState<string | null>(null);
@@ -1374,6 +1378,11 @@ export function MockupCompositionPanel({
     pending.resolve(confirmed);
   }
 
+  async function uploadLibraryArtwork(file: File, mode: "replace" | "append") {
+    setLibraryPickerMode(null);
+    await uploadArtwork(file, mode);
+  }
+
   async function applyArtworkEdit(
     artwork: MockupAsset,
     file: File,
@@ -1623,7 +1632,13 @@ export function MockupCompositionPanel({
                   event.currentTarget.value = "";
                 }}
               />
-              <button type="button">Import from Library</button>
+              <button
+                type="button"
+                disabled={artworkUploadBusy}
+                onClick={() => setLibraryPickerMode("append")}
+              >
+                Import from Library
+              </button>
             </div>
           </div>
         ) : (
@@ -1665,7 +1680,13 @@ export function MockupCompositionPanel({
                     }}
                   />
                 </label>
-                <button type="button">From Library</button>
+                <button
+                  type="button"
+                  disabled={artworkUploadBusy}
+                  onClick={() => setLibraryPickerMode("replace")}
+                >
+                  From Library
+                </button>
                 <button
                   type="button"
                   disabled={artworkUploadBusy}
@@ -1686,6 +1707,12 @@ export function MockupCompositionPanel({
           <ArtworkReplacementConfirmation
             onKeep={() => resolveArtworkReplacement(false)}
             onReplace={() => resolveArtworkReplacement(true)}
+          />
+        ) : null}
+        {libraryPickerMode ? (
+          <ArtworkLibraryPickerDialog
+            onClose={() => setLibraryPickerMode(null)}
+            onPick={(file) => void uploadLibraryArtwork(file, libraryPickerMode)}
           />
         ) : null}
         {artworkUploadPreflightError ? (
