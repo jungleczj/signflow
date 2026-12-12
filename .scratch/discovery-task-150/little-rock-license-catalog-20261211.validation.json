@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_EXACT_SQL_NOT_SERVER_EXECUTION",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 11,
+    "records": 1
+  },
+  "sqlHash": "sha256:3079bd8058715cc3159a5b45ff60fcb72c04a5195f67b5e02a198aafabc351eb",
+  "recordBody": "Exact robots only",
+  "csvRowsExcluded": true,
+  "demographicMappingsExcluded": true,
+  "contactPublication": false,
+  "sourceActivation": false,
+  "cloudWrites": 0
+}

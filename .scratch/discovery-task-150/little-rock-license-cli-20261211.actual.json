@@ -1,0 +1,14 @@
+{
+  "evidenceLabel": "OBSERVED / real CLI twice against exact archived public CSV",
+  "sourceKey": "us-ar-little-rock-business-licenses-csv",
+  "snapshotRows": 14751,
+  "researchSiteMatches": 1,
+  "samePrivateOutputHash": "sha256:1173064e6db9356ee756d5e6f270678e5623cdea02c9026d95f9a13e5553d44a",
+  "exactRepeatEqual": true,
+  "outputMode": "0600",
+  "currentRenovationTenant": "UNKNOWN",
+  "publicationStatus": "CANDIDATE_NOT_VERIFIED",
+  "cloudWrites": 0,
+  "personalValuesPrinted": false,
+  "phoneEmailAdded": 0
+}

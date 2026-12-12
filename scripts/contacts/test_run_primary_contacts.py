@@ -120,6 +120,24 @@ class RunPrimaryContactsTest(unittest.TestCase):
                 self.assertNotIn(secret,json.dumps(result))
                 self.assertNotIn(secret,repr([p.read_bytes() for p in directory.iterdir()]))
 
+    def test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read(self):
+        for status in (401,403,429):
+            with self.subTest(status=status):
+                result,_,http=self.run_controlled(http=HTTP({ROBOTS:Response(b'access restricted',status),URL:Response()}))
+                self.assertEqual(result['attempts'][0]['outcome'],'NOT_ALLOWED')
+                self.assertEqual(result['archiveCommands'],[])
+                self.assertEqual([url for url,_ in http.calls],[ROBOTS])
+                self.assertEqual(result['transportStops'],[{'request':1,'stage':'ROBOTS',
+                    'httpStatus':status,'kind':'ACCESS_DENIED'}])
+                self.assertEqual(result['transportFailures'],[])
+
+    def test_redirect_is_a_review_stop_and_does_not_expose_target_or_follow_it(self):
+        result,_,http=self.run_controlled(http=HTTP({ROBOTS:Response(b'redirect',302),URL:Response()}))
+        self.assertEqual(result['attempts'][0]['outcome'],'UNAVAILABLE')
+        self.assertEqual(result['transportStops'],[{'request':1,'stage':'ROBOTS',
+            'httpStatus':302,'kind':'REDIRECT_REQUIRES_REVIEW'}])
+        self.assertEqual(len(http.calls),1)
+
     def test_committed_receipt_suppresses_only_duplicate_commands(self):
         first,_,_=self.run_controlled()
         again,_,_=self.run_controlled(receipt={'archiveCommitted':True,'fingerprint':first['fingerprint']})

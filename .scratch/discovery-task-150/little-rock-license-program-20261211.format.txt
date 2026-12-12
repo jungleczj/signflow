@@ -1,0 +1,3 @@
+.scratch/discovery-task-150/little-rock-license-program-20261211.md 36ms (unchanged)
+Checking formatting...
+All matched files use Prettier code style!

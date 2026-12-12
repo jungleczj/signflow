@@ -1,0 +1,56 @@
+{
+  "evidenceLabel": "OBSERVED / ordinary public-origin robot responses, no record rows",
+  "observations": [
+    {
+      "sourceId": 33,
+      "sourceKey": "us-in-state-data-hub",
+      "sourceVersion": 1,
+      "url": "https://hub.mph.in.gov/robots.txt",
+      "observedAt": "2026-12-11T12:26:41.906529+00:00",
+      "rawHash": "sha256:aae73df2334fed983eaea2817b5e730b14714b520c99cbecf354c25933182003",
+      "bytes": 4904,
+      "httpStatus": 403,
+      "stage": "ROBOTS",
+      "outcome": "NOT_ALLOWED",
+      "recordDataRequested": false,
+      "currentSourceVersionChanged": false,
+      "contactResult": null,
+      "newLeadResult": null
+    },
+    {
+      "sourceId": 290,
+      "sourceKey": "VT-BURLINGTON-OPENGOV",
+      "sourceVersion": 2,
+      "url": "https://burlingtonvt.portal.opengov.com/robots.txt",
+      "observedAt": "2026-12-11T12:28:35.894346+00:00",
+      "rawHash": "sha256:6eeeba60161c31e74ea5c639ce3a8f45547f6488cae97074b2c6abe661e5a047",
+      "bytes": 4548,
+      "httpStatus": 403,
+      "stage": "ROBOTS",
+      "outcome": "NOT_ALLOWED",
+      "recordDataRequested": false,
+      "currentSourceVersionChanged": false,
+      "contactResult": null,
+      "newLeadResult": null
+    }
+  ],
+  "cloudWrites": 0,
+  "sourcesActivated": 0,
+  "contactsPublished": 0,
+  "browserComparison": {
+    "outcome": "CONTROL_TOOL_UNAVAILABLE",
+    "initializationTimedOut": true,
+    "stateReadTimedOut": true,
+    "usableTabHandleObserved": false,
+    "sourceFailureRootCauseConfirmed": false
+  },
+  "indianaProjectActivity": {
+    "url": "https://www.in.gov/dhs/building-plan-review/project-activity-includes-real-time-plan-submissions-and-releases/",
+    "observedVia": "web.open official page, date-only observation 2026-12-11; no normal raw response captured",
+    "dateRangeSearch": "TEMPORARILY_UNAVAILABLE_BY_OFFICIAL_NOTICE",
+    "knownProjectNumberSearch": "SHOWN",
+    "rawHash": null,
+    "newApplicationFeedVerified": false,
+    "recordsRead": 0
+  }
+}

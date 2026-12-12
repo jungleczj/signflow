@@ -1,0 +1,26 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:little-rock-license-catalog:20261211",
+  "idempotency": "task150:little-rock-license-catalog:20261211:v1",
+  "sourceKey": "us-ar-little-rock-business-licenses-csv",
+  "regionKey": "US:AR:CITY:LITTLE_ROCK",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 11,
+    "records": 1
+  },
+  "sqlPath": "private/discovery-contact-review-20261205/little-rock-license-catalog-20261211/candidate-reviewed.private.sql",
+  "sqlHash": "sha256:3079bd8058715cc3159a5b45ff60fcb72c04a5195f67b5e02a198aafabc351eb",
+  "readbackPath": "private/discovery-contact-review-20261205/little-rock-license-catalog-20261211/readback.readonly.sql",
+  "readbackHash": "sha256:733f9a55a2a8e725ab8363f0162965020b2dee675d68645ae432f51d7d3c557f",
+  "originalCsvRowsExcluded": true,
+  "onlyRawBody": "ROBOTS",
+  "sourceActivated": false,
+  "contactsPublished": 0,
+  "sourcePermission": "REVIEW_REQUIRED",
+  "parserHash": "sha256:85514b20a6877f9e550bdcf629f605a294802fe88b5a21e2ce8d1aed67997beb",
+  "cloudWrites": 0
+}

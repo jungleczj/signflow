@@ -1,0 +1,25 @@
+{
+  "evidenceLabel": "OBSERVED / isolated HEAD plus six owned current code files",
+  "base": "bea7c8c649bbbba96bac43f9c644bc1910abab24",
+  "path": "/private/tmp/signflow-license-20261211-l9r3ys5v",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/contacts",
+    "-p",
+    "test_*.py"
+  ],
+  "exitCode": 0,
+  "log": ".scratch/discovery-task-150/little-rock-license-program-20261211.isolated.txt",
+  "ownedHashes": {
+    "scripts/contacts/run_primary_contacts.py": "sha256:075067187235b7d27ddef29a39359bd6cd80314c6f81e819e84f01634aac000f",
+    "scripts/contacts/test_run_primary_contacts.py": "sha256:948fac7c0cc9ac15f7f6c0d81d09cc3da4f621a5eedbe156ed33f095c794890d",
+    "scripts/contacts/little_rock_license_fields.py": "sha256:85514b20a6877f9e550bdcf629f605a294802fe88b5a21e2ce8d1aed67997beb",
+    "scripts/contacts/test_little_rock_license_fields.py": "sha256:7689457c78a8c23328577d9b819680e1832a5594c36a0fdc0437015b087f7828",
+    "scripts/contacts/run_little_rock_license_review.py": "sha256:0b0f389c3936bc6d658c4b6953d32a09a4c5a7c22695826bc6d844d5d2a0457a",
+    "scripts/contacts/test_run_little_rock_license_review.py": "sha256:cb34501e5ef315bd162b6f0273ecfaf07a525717e5e439a2b8b5fcdb1d816bef"
+  }
+}

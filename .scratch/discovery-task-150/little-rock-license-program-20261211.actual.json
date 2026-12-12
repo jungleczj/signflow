@@ -1,0 +1,19 @@
+{
+  "evidenceLabel": "OBSERVED / real private complete CSV through production parser",
+  "rawHash": "sha256:108b32c26be3f71ded044bcbeff61a24c5a75012a06c321dccae17d8fba040e8",
+  "observedAt": "2026-12-11T11:54:32.135975+00:00",
+  "rowCount": 14751,
+  "distinctLicenseNumbers": 14617,
+  "repeatedLicenseNumberCount": 120,
+  "dateCount": 14751,
+  "minimumBusinessStart": "1987-01-01",
+  "maximumBusinessStart": "2026-04-29",
+  "exactSiteResearchMatches": 1,
+  "targetAddressHash": "sha256:0e2caeea71593d85302116b8e1987e66b36c75217e7d477ac335d81eb5b3dade",
+  "allMatchesCandidateOnly": true,
+  "noPhoneEmailColumns": true,
+  "personalValuesPublished": false,
+  "demographicValuesExcludedFromProjection": true,
+  "currentTenantVerified": false,
+  "cloudWrites": 0
+}

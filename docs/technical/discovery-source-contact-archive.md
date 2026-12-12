@@ -147,3 +147,12 @@ OBSERVED：source312/v2、lead11/parent57当前绑定已核。正常2GET读取7�
 OBSERVED：真实最新DB配方驱动统一run_primary_contacts CLI正常2GET，再次读取7角色；程序从真实归档回读验证首次追加版本的namespace、原件/父hash、角色数及幂等notes，再2GET实读返回UNCHANGED_ARCHIVED、0重复命令。版本追加复用保存的是原capture312/v2证据，没有将旧字节重新标成346/v3捕获。[实际全链路证据](../../.scratch/discovery-task-150/chicago-primary-20261211.actual.json)。Source自动刷新保持关闭，无UI/租户/Auth/Project/外联写入。独立复审资源仍因usage limit不可用，Root执行范围审查、合成回归、隔离包与实际service_role重放，不声称独审。
 
 全51州级＋50登记城县的申请来源/原件各面/有效买方联系方式仍未全部跑通；此次芝加哥只是原件字段路径，不增加一个完整早期申请扫描城市，#150继续IN_PROGRESS。
+
+
+## 2026-12-11 Little Rock历史身份CSV补充（OBSERVED / OUR DESIGN）
+
+OBSERVED：source347/v1已在唯一项目归档为IDENTITY/DISCOVERED/REVIEW_REQUIRED，Little Rock地区9一条CONTACT路由、11字段映射和一份robots原快照，原样重复SQL回读相同。14751行执照本体只保留private；其原始hash、UTC及非敏感字段投影入配置，没有新增lead或contact candidate。账户日期最晚2026-04-29，不能刷新装修申请；许可号120组重复，不按许可号吞并。
+
+OUR DESIGN：`little_rock_license_fields.py`与`run_little_rock_license_review.py`固化完整捕获重放和门牌/城市/单元查询；真实CLI两次产生相同私有候选结果。CONTACT NAME是外部执照原标签，继续EXTERNAL_MULTISOURCE且当前租户/采购权限UNKNOWN，没有电话邮箱、未启用线上刷新或发布。源robots401/403/429硬拒绝现在与正文拒绝一致返回NOT_ALLOWED；跳转仍不自动跟随，原件失败不计零联系人。
+
+证据与准确边界：[程序、真实DML及未闭合门](../../.scratch/discovery-task-150/little-rock-license-program-20261211.md)。全国登记地区的可重复申请/原件/外部联系人全目标仍未通过，不用该局部身份源增加申请覆盖数。

@@ -2292,3 +2292,24 @@
 
 
 - **2026-12-11 #150 本轮实测收尾（OBSERVED，IN_PROGRESS）**：Little Rock执照完整14751行/14750个非空CONTACT NAME字段、没有电话邮箱列，账户开立最晚2026-04-29；14617个不同license number/120个号重复，未来不能按license number唯一吞并。来源尚待数据库候选目录登记/权限和当前租户多源核验，未声称新增有效联系人；大许可文件仅前缀，申请时效仍未验证。Des Moines公开ApplyDate搜索两次500已停、Charlestonrobots无HTTP、Wilmingtonrobots实际302已停（不是DNS错误）。producer故障分类红绿13项、工作区489项、隔离HEAD加仅两文件459项、workspace均exit0；修复不改变TLS/robots/重试/云端/外联，原始值全部private。Root自审diff已过，无独立子代理审查完成主张。证据source-boundaries-20261211.md及transport-failure-20261211.*。全150各城市申请来源/原件/有效联系人目标未完成，不写DONE；保持当前分支LOCAL_ONLY，不push。
+
+
+- **2026-12-11 #150 本地检查点（OBSERVED）**：本轮22个明确路径已独立提交bea7c8c649bbbba96bac43f9c644bc1910abab24到codex/discovery-reviewed-20261207，索引读回为空；未新分支/未push。提交包括仅两份生产/测试文件改动与来源边界/红绿/隔离证据，不含原始CSV或个人记录。不把489项测试或14750个非空姓名字段当作全国采集完成或有效联系人增加，任务150仍IN_PROGRESS。下一步优先将Little Rock合法可用的新渠道登记为数据库候选，再按其余登记城市真实官方路径推进。
+
+
+- **2026-12-11 #150 续轮并行预检／合同（20:15 CST，IN_PROGRESS）**：上轮PROGRESS为5城真实来源边界、完整Little Rock执照字段及bea7c8c安全故障诊断本地提交。本轮Root独占Little Rock固定IDENTITY候选来源/CONTACT路由/非敏感字段映射及仅robots快照的受审入库；候选保持DISCOVERED/REVIEW_REQUIRED，不保存许可个人行、GENDER/ETHNICITY或任何凭证，原CSV保留private。外部联系人继续EXTERNAL_MULTISOURCE，历史start日期不刷新装修申请。先核唯一项目cqgahycxekkmjgowwldo、region9/AR/CITY及重复URL/key，再限定actor/幂等键受审insert-only并实际重复/回读，不修改旧版本/已有线索。独立工作包为Indiana官方州级Class1 Project Activity入口，核filingdate/原件字段而非把Design Release等同市级招牌许可。子代理usage limit仍未恢复，Root以独立工具并行推进，不伪报代理审查。不新分支/push/迁移/Auth/外联/UI。
+
+
+- **2026-12-11 #150 原始许可访问拒绝门补全合同（IN_PROGRESS）**：实际Indiana source33 robots403与Burlington source290 robots结果提示当前transport把robots403返回UNAVAILABLE，而正文403会是NOT_ALLOWED；该不一致会让后续调度误把硬拒绝当普通不可用。Root扩展独占run_primary_contacts.py/test，最小让robots401/403/429返回NOT_ALLOWED并保存仅surface/httpStatus/请求序号的安全stop摘要；302继续人工核验且不自动跟随。不新增重试/代理/来源权限，不记录跳转目标或异常消息。RED已新增真实分层合同，必须无原件请求/无archive命令，源拒绝不等零联系人，GREEN后合并联系人全套回归。Little Rock parser/来源配置不受该诊断调整影响，347/v1保持候选，真实同SQL重复正在核验。
+
+
+- **2026-12-11 #150 正常公开页面对照合同（IN_PROGRESS）**：Des Moines来源36此前robots404/页面200，已观察公共搜索请求两次500；未见401/403/429、登录或captcha禁止。按systematic-debugging改用同一官方公共页面作正常浏览器对照，限定无账号/无授权cookie导入/无申请或消息发送/无付费；只查搜索控件、错误及数量，不输出许可个人行、联系人值或消息。若页面提示登录/验证码/禁止即停，不使用该浏览器路径访问Indiana Hub或Burlington已403的主机。对照用于验证上游故障与请求协议假设，不把浏览器临时成功当作程序已固化；无新依赖/部署。
+
+
+- **2026-12-11 #150 新渠道程序与真实目录归档（OBSERVED，IN_PROGRESS）**：Little Rock解析6测试红绿通过，完整14751行真实重放/120重复号组全部保留；独立私有查找CLI2测试红绿通过，真实命令同捕获/目标运行两次结果字节相同且0600，无网络或发布。source347/v1已实际service_role入库1候选来源＋1CONTACT路由＋11字段映射＋1robots原件；同SQL/actor/幂等键原样重跑后回读相同，来源204版本、lead34/contact candidate12数量不变。仍DISCOVERED/REVIEW_REQUIRED/不自动执行，CSV个人行未入库，CONTACT NAME仍外部候选非老板/原许可角色。Indiana官方日期范围查询当前关闭；DataHub33/Burlington290 robots403停止，不计零；Des Moines对照因CUA初始化与状态读取两次timeout/无句柄未完成，不猜根因、不改cookie/TLS/代理。robots拒绝门15测试绿，完整当前diff回归与隔离验证正在收尾。完整目标继续IN_PROGRESS，LOCAL_ONLY，不新分支、不push。
+
+
+- **2026-12-11 #150 当前diff验证／风险门（OBSERVED）**：当前联系人499测试/隔离HEAD加6个明确代码文件469测试/workspace验证均exit0；新增程序、CLI、robots硬拒绝分别6/2/15定向红绿日志保留。source347配置parserHash与当前生产解析文件SHA85514b20…一致，真实CLI重复结果一致、输出私有0600；受审DML已真实入库和原样重放，回读完全相同且无新lead/contact/Schema/Auth。Root逐条自审代码、范围及隐私，未独立代理审查（资源限制仍存在）；没有对活跃未验收城市或付费来源开执行。程序仅离线身份研究，权限/当前租户/外部多源/线上刷新和所有登记城市完整发现流程仍未闭合，见little-rock-license-program-20261211.md。当前仅为可回退本地检查点，不将完整150改为DONE。
+
+
+- **2026-12-12 #150 恢复并行预检／检查点合同（IN_PROGRESS）**：当前codex/discovery-reviewed-20261207/HEAD c3536a8，较bea7c8c仅品牌提交且contacts tree完全相同；此前Git命令被自动审批额度失败拦截，未执行，索引空，33路径hash仍与验证快照相同。资源已恢复，A已独立只读审查6文件，499测试/workspace/实际HTTPError拒绝门通过、无P0/P1，发现P2 unit标签归一漏查；347/v1未启用，Root记录owner/启用前修复门，先冻结该已验证版本。A另独占新增primary_external_research模块/测试处理两个P1执行缺口，尚未接线且不混入当前检查点；B独占ME来源与网络诊断，正常入口TLS EOF无数据，停止；C独占NYC原件入口，robots403后全表面保持NOT_RUN，DOHMH因非餐饮证据不调用。Root独占Git/源配置预检/共享入口集成，无新分支、push、付费或外联，不触碰其它dirty目录/品牌/计费/UI。并行汇合门仍是真实原件→获准固定外部来源自动调用→未验证候选且证据/权限/唯一最高门保留，不用bool、mock或原件不完整冒充联系人缺失。

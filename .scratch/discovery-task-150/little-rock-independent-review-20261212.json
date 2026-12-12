@@ -1,0 +1,177 @@
+{
+  "evidenceLabel": "OBSERVED / independent local review and synthetic runtime checks; no source values emitted",
+  "reviewedAt": "2026-12-12T00:27:55.538Z",
+  "baseline": "bea7c8c",
+  "status": "IN_REVIEW",
+  "verdict": "NO_P0_P1; ONE_NONBLOCKING_P2_REPRODUCED",
+  "resourceCheck": {
+    "toolsAvailable": true,
+    "usageLimitEncountered": false
+  },
+  "scope": [
+    "scripts/contacts/little_rock_license_fields.py",
+    "scripts/contacts/test_little_rock_license_fields.py",
+    "scripts/contacts/run_little_rock_license_review.py",
+    "scripts/contacts/test_run_little_rock_license_review.py",
+    "scripts/contacts/run_primary_contacts.py",
+    "scripts/contacts/test_run_primary_contacts.py"
+  ],
+  "scopeNotes": "Four new files are untracked and absent from git diff; complete current contents reviewed along with two tracked-file diffs against bea7c8c",
+  "sourceHashes": {
+    "scripts/contacts/little_rock_license_fields.py": "sha256:85514b20a6877f9e550bdcf629f605a294802fe88b5a21e2ce8d1aed67997beb",
+    "scripts/contacts/test_little_rock_license_fields.py": "sha256:7689457c78a8c23328577d9b819680e1832a5594c36a0fdc0437015b087f7828",
+    "scripts/contacts/run_little_rock_license_review.py": "sha256:0b0f389c3936bc6d658c4b6953d32a09a4c5a7c22695826bc6d844d5d2a0457a",
+    "scripts/contacts/test_run_little_rock_license_review.py": "sha256:cb34501e5ef315bd162b6f0273ecfaf07a525717e5e439a2b8b5fcdb1d816bef",
+    "scripts/contacts/run_primary_contacts.py": "sha256:075067187235b7d27ddef29a39359bd6cd80314c6f81e819e84f01634aac000f",
+    "scripts/contacts/test_run_primary_contacts.py": "sha256:948fac7c0cc9ac15f7f6c0d81d09cc3da4f621a5eedbe156ed33f095c794890d"
+  },
+  "findings": [
+    {
+      "severity": "P2",
+      "status": "OPEN_NONBLOCKING",
+      "file": "scripts/contacts/little_rock_license_fields.py",
+      "line": 88,
+      "title": "Labelled target unit is normalized differently from embedded source unit",
+      "trigger": "Synthetic same-address source STREET ADDRESS='100 Fictional St UNIT 2'; target_unit='Unit 2'",
+      "observed": "target_unit='2' matches1; target_unit='Unit 2' matches0; with embedded UNIT2 target address and target_unit='Unit 2', parser raises TARGET_UNIT_CONFLICT",
+      "cause": "_address strips UNIT/SUITE/STE/# and retains '2'; explicit target_unit only _norm becomes 'UNIT 2'",
+      "impact": "False absence or false conflict for common explicit unit form; no erroneous publication or role promotion",
+      "owner": "Root / task150 implementer",
+      "releaseCondition": "Normalize explicit target_unit through the same bounded unit-token rule or specify and enforce canonical unit-only input; add same-unit label and genuine-conflict regression",
+      "nextAction": "Minimal unit normalization follow-up; keep genuine unit3 mismatch rejection and missing-unit UNKNOWN semantics",
+      "observedEvidence": [
+        {
+          "targetForm": "street only",
+          "unitForm": "2",
+          "matches": 1
+        },
+        {
+          "targetForm": "street only",
+          "unitForm": "Unit 2",
+          "matches": 0
+        },
+        {
+          "targetForm": "embedded unit",
+          "unitForm": "Unit 2",
+          "errorRule": "LITTLE_ROCK_LICENSE_TARGET_UNIT_CONFLICT"
+        },
+        {
+          "targetForm": "street only",
+          "unitForm": "3",
+          "matches": 0
+        }
+      ]
+    }
+  ],
+  "remainingP0": 0,
+  "remainingP1": 0,
+  "remainingP2": 1,
+  "observed": [
+    "Historical account dates are preserved and not used as renovation application dates; no 30day cutoff",
+    "CONTACT NAME stays SOURCE_LICENSE_CONTACT_NAME_ONLY / EXTERNAL_MULTISOURCE / CANDIDATE_NOT_VERIFIED with UNKNOWN tenant/buyer/reachability/supplier",
+    "No phone/email or contact candidates manufactured; no score/confidence calculated; GENDER/ETHNICITY/LOCATION not projected",
+    "Repeated license numbers and identical rows remain independent rawhash+row locators",
+    "Genuine different unit and house/city mismatch reject; absent unit remains ADDRESS_MATCH_UNIT_NOT_PROVEN",
+    "Offline CLI exact capture URL/status/hash/UTC/completeness checks, new output only,0600 file and restrictive output parent; fsync",
+    "Actual malformed-JSON CLI subprocess exits2, empty stderr, safe errorClass only, no output artifact or private marker",
+    "robots401/403/429 via both controlled response and actual HTTPError branch hard-stop at one robots request, no original request/archive command, CLIexit2",
+    "Redirect302 is review stop, no follow; logs contain stage/status/count not exception text or target",
+    "All six source hashes remain equal to supplied delivery package after tests"
+  ],
+  "inferred": [
+    "Offline license CLI imports only local parser and standard filesystem/JSON modules and contains no network,DB,SQL,publication or outreach invocation",
+    "Unverified identity projections cannot satisfy external multisource/unique-highest publication gate by themselves; this package only emits candidates and does not implement or claim that later gate"
+  ],
+  "checks": [
+    {
+      "name": "license-fields",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_little_rock_license_fields.py' -v",
+      "chunk_id": "0a8f42",
+      "wall_time_seconds": 0.010147208,
+      "exit_code": 0,
+      "original_token_count": 366,
+      "output": "test_capture_requires_exact_url_complete_success_real_bytes_and_utc (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_capture_requires_exact_url_complete_success_real_bytes_and_utc) ... ok\ntest_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty) ... ok\ntest_lookup_does_not_mix_units_house_numbers_or_cities (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_lookup_does_not_mix_units_house_numbers_or_cities) ... ok\ntest_missing_unit_or_blank_name_is_not_promoted_and_dates_do_not_filter_history (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_missing_unit_or_blank_name_is_not_promoted_and_dates_do_not_filter_history) ... ok\ntest_official_license_contact_is_a_literal_external_candidate_not_permit_owner_or_buyer (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_official_license_contact_is_a_literal_external_candidate_not_permit_owner_or_buyer) ... ok\ntest_repeated_license_numbers_and_identical_rows_are_preserved_with_distinct_capture_locators (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_repeated_license_numbers_and_identical_rows_are_preserved_with_distinct_capture_locators) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.012s\n\nOK\n"
+    },
+    {
+      "name": "offline-cli",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_run_little_rock_license_review.py' -v",
+      "chunk_id": "c37b73",
+      "wall_time_seconds": 0.021887084,
+      "exit_code": 0,
+      "original_token_count": 130,
+      "output": "test_capture_path_traversal_and_public_output_directory_are_rejected (test_run_little_rock_license_review.RunLittleRockLicenseReviewTest.test_capture_path_traversal_and_public_output_directory_are_rejected) ... ok\ntest_cli_replays_private_capture_with_safe_counts_and_stable_keys (test_run_little_rock_license_review.RunLittleRockLicenseReviewTest.test_cli_replays_private_capture_with_safe_counts_and_stable_keys) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 0.015s\n\nOK\n"
+    },
+    {
+      "name": "primary-transport",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_run_primary_contacts.py' -v",
+      "chunk_id": "94677a",
+      "wall_time_seconds": 0.551322791,
+      "exit_code": 0,
+      "original_token_count": 763,
+      "output": "test_chicago_uses_exact_registered_cross_origin_city_policy_only (test_run_primary_contacts.RunPrimaryContactsTest.test_chicago_uses_exact_registered_cross_origin_city_policy_only) ... ok\ntest_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report (test_run_primary_contacts.RunPrimaryContactsTest.test_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report) ... ok\ntest_cli_prints_counts_and_private_result_without_contact_values (test_run_primary_contacts.RunPrimaryContactsTest.test_cli_prints_counts_and_private_result_without_contact_values) ... ok\ntest_committed_receipt_suppresses_only_duplicate_commands (test_run_primary_contacts.RunPrimaryContactsTest.test_committed_receipt_suppresses_only_duplicate_commands) ... ok\ntest_denial_redirect_robots_and_login_never_produce_archive_commands (test_run_primary_contacts.RunPrimaryContactsTest.test_denial_redirect_robots_and_login_never_produce_archive_commands) ... ok\ntest_private_dns_and_size_limits_stop_without_commands (test_run_primary_contacts.RunPrimaryContactsTest.test_private_dns_and_size_limits_stop_without_commands) ... ok\ntest_raw_is_preserved_before_rejecting_unsupported_html_structure (test_run_primary_contacts.RunPrimaryContactsTest.test_raw_is_preserved_before_rejecting_unsupported_html_structure) ... ok\ntest_real_runner_extracts_after_robots_and_fsynced_private_capture (test_run_primary_contacts.RunPrimaryContactsTest.test_real_runner_extracts_after_robots_and_fsynced_private_capture) ... ok\ntest_redirect_is_a_review_stop_and_does_not_expose_target_or_follow_it (test_run_primary_contacts.RunPrimaryContactsTest.test_redirect_is_a_review_stop_and_does_not_expose_target_or_follow_it) ... ok\ntest_registered_nyc_recipe_reads_original_json_fields_through_existing_cli (test_run_primary_contacts.RunPrimaryContactsTest.test_registered_nyc_recipe_reads_original_json_fields_through_existing_cli) ... ok\ntest_registry_identity_current_version_scope_and_recipe_are_required_before_http (test_run_primary_contacts.RunPrimaryContactsTest.test_registry_identity_current_version_scope_and_recipe_are_required_before_http) ... ok\ntest_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read (test_run_primary_contacts.RunPrimaryContactsTest.test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read) ... ok\ntest_total_get_and_byte_budgets_include_robots_and_never_follow_redirects (test_run_primary_contacts.RunPrimaryContactsTest.test_total_get_and_byte_budgets_include_robots_and_never_follow_redirects) ... ok\ntest_transport_failure_preserves_safe_boundary_without_exception_text_or_retry (test_run_primary_contacts.RunPrimaryContactsTest.test_transport_failure_preserves_safe_boundary_without_exception_text_or_retry) ... ok\ntest_primary_cli_starts_without_undeclared_site_packages (test_run_primary_contacts.StandardLibraryStartupTest.test_primary_cli_starts_without_undeclared_site_packages) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 0.443s\n\nOK\n"
+    },
+    {
+      "name": "full-contacts",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+      "initialOutput": "..............................................................................................................................................................................................................................................................................................................................................................................................................................................",
+      "chunk_id": "5ba357",
+      "wall_time_seconds": 0.00001625,
+      "exit_code": 0,
+      "original_token_count": 43,
+      "output": ".....................................................................\n----------------------------------------------------------------------\nRan 499 tests in 2.016s\n\nOK\n"
+    },
+    {
+      "name": "tracked-diff-whitespace-and-workspace",
+      "command": "git diff --check bea7c8c -- scripts/contacts/run_primary_contacts.py scripts/contacts/test_run_primary_contacts.py && node scripts/verify-workspace.mjs",
+      "chunk_id": "459dbc",
+      "wall_time_seconds": 0.077858167,
+      "exit_code": 0,
+      "original_token_count": 8,
+      "output": "Workspace verification passed.\n"
+    },
+    {
+      "name": "synthetic-unit-boundary-and-private-cli-json-error",
+      "invocation": "Python here-doc: fixture()+lookup_license_csv for unit2/Unit2/conflict; subprocess -S run_little_rock_license_review.py using malformed private target JSON",
+      "chunk_id": "06d8df",
+      "wall_time_seconds": 0.084808292,
+      "exit_code": 0,
+      "original_token_count": 188,
+      "output": "{\n  \"unitBoundary\": [\n    {\n      \"targetForm\": \"street only\",\n      \"unitForm\": \"2\",\n      \"matches\": 1\n    },\n    {\n      \"targetForm\": \"street only\",\n      \"unitForm\": \"Unit 2\",\n      \"matches\": 0\n    },\n    {\n      \"targetForm\": \"embedded unit\",\n      \"unitForm\": \"Unit 2\",\n      \"errorRule\": \"LITTLE_ROCK_LICENSE_TARGET_UNIT_CONFLICT\"\n    },\n    {\n      \"targetForm\": \"street only\",\n      \"unitForm\": \"3\",\n      \"matches\": 0\n    }\n  ],\n  \"realCliMalformedPrivateJson\": {\n    \"exitCode\": 2,\n    \"safeStdout\": {\n      \"outcome\": \"UNAVAILABLE\",\n      \"errorClass\": \"JSONDecodeError\",\n      \"cloudWrites\": 0\n    },\n    \"stderrEmpty\": true,\n    \"privateValueLeaked\": false,\n    \"outputCreated\": false\n  },\n  \"networkRequests\": 0,\n  \"cloudWrites\": 0\n}\n"
+    },
+    {
+      "name": "real-HTTPError-branch-cli",
+      "command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/opt/python@3.14/bin/python3.14 - <<'PY'\nimport sys,json,socket,tempfile\nfrom pathlib import Path\nfrom contextlib import redirect_stdout\nfrom io import BytesIO,StringIO\nfrom unittest.mock import patch\nfrom urllib.error import HTTPError\nsys.path.insert(0,'scripts/contacts')\nfrom test_run_primary_contacts import manifest,HTTP,Response,ROBOTS,URL\nfrom run_primary_contacts import main\nchecks=[]\nfor status in (401,403,429):\n    with tempfile.TemporaryDirectory() as temp:\n        root=Path(temp);(root/'input.json').write_text(json.dumps(manifest()))\n        marker='synthetic-private-value@example.invalid'\n        error=HTTPError(ROBOTS,status,marker,{'Content-Type':'text/plain','Location':'https://restricted.example.invalid/'+marker},BytesIO(b'access restricted'))\n        http=HTTP({ROBOTS:error,URL:Response()});stdout=StringIO()\n        with patch('urllib.request.build_opener',return_value=http),patch('socket.getaddrinfo',return_value=[(socket.AF_INET,1,6,'',('8.8.8.8',443))]),redirect_stdout(stdout):\n            try:main(['--manifest',str(root/'input.json'),'--raw-directory',str(root/'run')])\n            except SystemExit as exit_status:code=exit_status.code\n            else:code=0\n        summary=json.loads(stdout.getvalue());result=json.loads((root/'run'/'result.private.json').read_bytes())\n        assert code==2 and len(http.calls)==1 and summary['archiveCommandCount']==0\n        assert result['attempts'][0]['outcome']=='NOT_ALLOWED' and result['transportStops'][0]['httpStatus']==status\n        assert marker not in stdout.getvalue() and marker not in json.dumps(result)\n        assert all(path.stat().st_mode&0o777==0o600 for path in (root/'run').iterdir())\n        checks.append({'robotsHttpStatus':status,'exitCode':code,'onlyRobotsRequest':True,'originalRequestCount':0,'archiveCommandCount':0,'stopKind':result['transportStops'][0]['kind'],'privateFileModes':'0600','exceptionTextAndRedirectTargetLeaked':False})\nprint(json.dumps({'actualHTTPErrorBranch':checks,'externalNetworkRequests':0,'cloudWrites':0},indent=2))\nPY",
+      "chunk_id": "39ad05",
+      "wall_time_seconds": 0.164935959,
+      "exit_code": 0,
+      "original_token_count": 235,
+      "output": "{\n  \"actualHTTPErrorBranch\": [\n    {\n      \"robotsHttpStatus\": 401,\n      \"exitCode\": 2,\n      \"onlyRobotsRequest\": true,\n      \"originalRequestCount\": 0,\n      \"archiveCommandCount\": 0,\n      \"stopKind\": \"ACCESS_DENIED\",\n      \"privateFileModes\": \"0600\",\n      \"exceptionTextAndRedirectTargetLeaked\": false\n    },\n    {\n      \"robotsHttpStatus\": 403,\n      \"exitCode\": 2,\n      \"onlyRobotsRequest\": true,\n      \"originalRequestCount\": 0,\n      \"archiveCommandCount\": 0,\n      \"stopKind\": \"ACCESS_DENIED\",\n      \"privateFileModes\": \"0600\",\n      \"exceptionTextAndRedirectTargetLeaked\": false\n    },\n    {\n      \"robotsHttpStatus\": 429,\n      \"exitCode\": 2,\n      \"onlyRobotsRequest\": true,\n      \"originalRequestCount\": 0,\n      \"archiveCommandCount\": 0,\n      \"stopKind\": \"ACCESS_DENIED\",\n      \"privateFileModes\": \"0600\",\n      \"exceptionTextAndRedirectTargetLeaked\": false\n    }\n  ],\n  \"externalNetworkRequests\": 0,\n  \"cloudWrites\": 0\n}\n"
+    },
+    {
+      "name": "final-hashes-syntax-whitespace",
+      "exit_code": 0,
+      "result": "AST parse, all6 hash-equal to supplied delivery, no trailing whitespace"
+    }
+  ],
+  "producerEvidenceRead": [
+    ".scratch/discovery-task-150/little-rock-license-program-20261211.md",
+    ".scratch/discovery-task-150/little-rock-license-program-20261211.delivery.json",
+    "docs/technical/discovery-source-contact-archive.md:152"
+  ],
+  "limitations": [
+    "14751-row actual CSV replay and source347/v1 candidate DB1/route1/maps11/robots1 idempotency are producer evidence read only, not independently executed in this six-file review",
+    "No actual personal values inspected or emitted; all behavioral probes used synthetic fixtures",
+    "No source permission/activation, live refresh, current renovation tenant, external multisource or highest-qualified candidate confirmation",
+    "51 state-level+50 representative city discovery/original-first contacts objective remains incomplete; no task150 DONE claim"
+  ],
+  "writes": {
+    "reviewArtifactsOnly": true,
+    "sharedCode": 0,
+    "ledger": 0,
+    "cloud": 0,
+    "git": 0,
+    "network": 0
+  },
+  "unrelatedChangesPreserved": true,
+  "task150Complete": false
+}

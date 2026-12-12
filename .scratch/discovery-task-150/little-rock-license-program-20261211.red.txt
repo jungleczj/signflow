@@ -1,0 +1,154 @@
+FFFFFFFFFFFFF
+======================================================================
+FAIL: test_capture_requires_exact_url_complete_success_real_bytes_and_utc (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_capture_requires_exact_url_complete_success_real_bytes_and_utc) (changes={'url': 'https://littlerock.gov/wp-content/uploads/Business_Licenses_20260430.csv?changed=1'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 65, in test_capture_requires_exact_url_complete_success_real_bytes_and_utc
+    self.parse(body,{**capture,**changes})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_capture_requires_exact_url_complete_success_real_bytes_and_utc (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_capture_requires_exact_url_complete_success_real_bytes_and_utc) (changes={'httpStatus': 500})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 65, in test_capture_requires_exact_url_complete_success_real_bytes_and_utc
+    self.parse(body,{**capture,**changes})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_capture_requires_exact_url_complete_success_real_bytes_and_utc (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_capture_requires_exact_url_complete_success_real_bytes_and_utc) (changes={'complete': False})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 65, in test_capture_requires_exact_url_complete_success_real_bytes_and_utc
+    self.parse(body,{**capture,**changes})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_capture_requires_exact_url_complete_success_real_bytes_and_utc (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_capture_requires_exact_url_complete_success_real_bytes_and_utc) (changes={'rawHash': 'sha256:0000000000000000000000000000000000000000000000000000000000000000'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 65, in test_capture_requires_exact_url_complete_success_real_bytes_and_utc
+    self.parse(body,{**capture,**changes})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_capture_requires_exact_url_complete_success_real_bytes_and_utc (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_capture_requires_exact_url_complete_success_real_bytes_and_utc) (changes={'observedAt': '2026-01-01T00:00:00+08:00'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 65, in test_capture_requires_exact_url_complete_success_real_bytes_and_utc
+    self.parse(body,{**capture,**changes})
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty) (raw=b'<html>login</html>')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 72, in test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty
+    self.parse(raw,proof)
+    ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty) (raw=b'LICENSE NUMBER,LICEN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 72, in test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty
+    self.parse(raw,proof)
+    ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty) (raw=b'LICENSE NUMBER,BUSIN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 72, in test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty
+    self.parse(raw,proof)
+    ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 74, in test_changed_duplicate_or_missing_headers_and_malformed_rows_fail_instead_of_silent_empty
+    with self.assertRaisesRegex(ValueError,'^LITTLE_ROCK_LICENSE_'):self.parse(body,proof)
+                                                                    ~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_lookup_does_not_mix_units_house_numbers_or_cities (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_lookup_does_not_mix_units_house_numbers_or_cities)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 77, in test_lookup_does_not_mix_units_house_numbers_or_cities
+    self.assertIsNotNone(lookup_license_csv,'Fixed CSV lookup is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV lookup is missing
+
+======================================================================
+FAIL: test_missing_unit_or_blank_name_is_not_promoted_and_dates_do_not_filter_history (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_missing_unit_or_blank_name_is_not_promoted_and_dates_do_not_filter_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 88, in test_missing_unit_or_blank_name_is_not_promoted_and_dates_do_not_filter_history
+    self.assertIsNotNone(lookup_license_csv,'Fixed CSV lookup is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV lookup is missing
+
+======================================================================
+FAIL: test_official_license_contact_is_a_literal_external_candidate_not_permit_owner_or_buyer (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_official_license_contact_is_a_literal_external_candidate_not_permit_owner_or_buyer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 38, in test_official_license_contact_is_a_literal_external_candidate_not_permit_owner_or_buyer
+    result=self.parse();record=result['records'][0]
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+======================================================================
+FAIL: test_repeated_license_numbers_and_identical_rows_are_preserved_with_distinct_capture_locators (test_little_rock_license_fields.LittleRockLicenseFieldsTest.test_repeated_license_numbers_and_identical_rows_are_preserved_with_distinct_capture_locators)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 54, in test_repeated_license_numbers_and_identical_rows_are_preserved_with_distinct_capture_locators
+    raw,proof=fixture([row,row,{**row,'STREET ADDRESS':'200 Fictional St'}]);result=self.parse(raw,proof)
+                                                                                    ~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_little_rock_license_fields.py", line 34, in parse
+    self.assertIsNotNone(parse_license_csv,'Fixed CSV parser is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Fixed CSV parser is missing
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+FAILED (failures=13)

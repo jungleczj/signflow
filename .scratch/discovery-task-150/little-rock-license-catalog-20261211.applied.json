@@ -1,0 +1,30 @@
+{
+  "status": "OBSERVED_APPLIED_AND_REPEAT_IDEMPOTENT",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceId": 347,
+  "sourceKey": "us-ar-little-rock-business-licenses-csv",
+  "sourceVersion": 1,
+  "firstCounts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 11,
+    "records": 1
+  },
+  "sameSqlRepeatCountsChanged": false,
+  "readbackEqual": true,
+  "routes": 1,
+  "mappings": 11,
+  "rawRecords": 1,
+  "rawHashVerified": true,
+  "sourceStatus": "DISCOVERED",
+  "permission": "REVIEW_REQUIRED",
+  "autoRefresh": false,
+  "parserHash": "sha256:85514b20a6877f9e550bdcf629f605a294802fe88b5a21e2ce8d1aed67997beb",
+  "configurationHash": "sha256:42427d62a1260736bf927be2274c2d4215eb3b771f31f8fc507322bf78d981b9",
+  "sqlHash": "sha256:3079bd8058715cc3159a5b45ff60fcb72c04a5195f67b5e02a198aafabc351eb",
+  "originalCsvRowsWritten": 0,
+  "newLeads": 0,
+  "newContacts": 0,
+  "schemaChanges": 0,
+  "sourceActivated": false
+}

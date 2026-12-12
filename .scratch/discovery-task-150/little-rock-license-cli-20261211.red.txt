@@ -1,0 +1,23 @@
+FF
+======================================================================
+FAIL: test_capture_path_traversal_and_public_output_directory_are_rejected (test_run_little_rock_license_review.RunLittleRockLicenseReviewTest.test_capture_path_traversal_and_public_output_directory_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_little_rock_license_review.py", line 44, in test_capture_path_traversal_and_public_output_directory_are_rejected
+    self.assertIsNotNone(main)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_cli_replays_private_capture_with_safe_counts_and_stable_keys (test_run_little_rock_license_review.RunLittleRockLicenseReviewTest.test_cli_replays_private_capture_with_safe_counts_and_stable_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_little_rock_license_review.py", line 19, in test_cli_replays_private_capture_with_safe_counts_and_stable_keys
+    self.assertIsNotNone(main,'Offline fixed-source review command is missing')
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None : Offline fixed-source review command is missing
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (failures=2)

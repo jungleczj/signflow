@@ -1,0 +1,13 @@
+{
+  "evidenceLabel": "OBSERVED / ordinary registered-origin read",
+  "sourceId": 290,
+  "sourceVersion": 2,
+  "requests": 1,
+  "bytes": 4548,
+  "outcome": "UNAVAILABLE",
+  "httpStatus": null,
+  "transportFailures": [],
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "contactValuesPublished": false
+}

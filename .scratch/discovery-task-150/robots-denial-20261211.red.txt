@@ -1,0 +1,50 @@
+........E..FFF...
+======================================================================
+ERROR: test_redirect_is_a_review_stop_and_does_not_expose_target_or_follow_it (test_run_primary_contacts.RunPrimaryContactsTest.test_redirect_is_a_review_stop_and_does_not_expose_target_or_follow_it)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 137, in test_redirect_is_a_review_stop_and_does_not_expose_target_or_follow_it
+    self.assertEqual(result['transportStops'],[{'request':1,'stage':'ROBOTS',
+                     ~~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'transportStops'
+
+======================================================================
+FAIL: test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read (test_run_primary_contacts.RunPrimaryContactsTest.test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read) (status=401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 127, in test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read
+    self.assertEqual(result['attempts'][0]['outcome'],'NOT_ALLOWED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNAVAILABLE' != 'NOT_ALLOWED'
+- UNAVAILABLE
++ NOT_ALLOWED
+
+
+======================================================================
+FAIL: test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read (test_run_primary_contacts.RunPrimaryContactsTest.test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read) (status=403)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 127, in test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read
+    self.assertEqual(result['attempts'][0]['outcome'],'NOT_ALLOWED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNAVAILABLE' != 'NOT_ALLOWED'
+- UNAVAILABLE
++ NOT_ALLOWED
+
+
+======================================================================
+FAIL: test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read (test_run_primary_contacts.RunPrimaryContactsTest.test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read) (status=429)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 127, in test_robots_http_denial_is_not_allowed_and_reports_the_real_stop_before_original_read
+    self.assertEqual(result['attempts'][0]['outcome'],'NOT_ALLOWED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNAVAILABLE' != 'NOT_ALLOWED'
+- UNAVAILABLE
++ NOT_ALLOWED
+
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.403s
+
+FAILED (failures=3, errors=1)

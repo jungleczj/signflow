@@ -33,7 +33,7 @@ class PublicOriginalTransport:
     def __init__(self,directory,source,binding):
         self.directory=Path(directory); self.directory.mkdir(mode=0o700,exist_ok=False)
         self.source=source; self.binding=binding; self.requests=0; self.total=0; self.stopped=False
-        self.failures=[]
+        self.failures=[]; self.stops=[]
         self.origin=urllib.parse.urlsplit(binding['url']).netloc; self.robots=None; self.captures=0; self.saved=set()
         self.limit=source['configuration']['primaryContactRecipe'].get('requestLimit',8)
         self.opener=urllib.request.build_opener(urllib.request.ProxyHandler(urllib.request.getproxies()),
@@ -77,7 +77,11 @@ class PublicOriginalTransport:
             self.total+=len(body)
             if len(body)>max_bytes or len(body)>1_000_000 or self.total>4_000_000:
                 self.capture({**result,'truncated':True}); raise OSError('PRIMARY_BODY_BUDGET')
-            if result['status'] in (301,302,303,307,308,401,403,429): self.stopped=True
+            if result['status'] in (301,302,303,307,308,401,403,429):
+                self.stopped=True
+                self.stops.append({'request':self.requests,'stage':'ROBOTS' if p.path=='/robots.txt' else 'ORIGINAL',
+                    'httpStatus':result['status'],'kind':'ACCESS_DENIED' if result['status'] in (401,403,429)
+                    else 'REDIRECT_REQUIRES_REVIEW'})
             return result
         except OSError as error:
             self.stopped=True
@@ -100,6 +104,7 @@ class PublicOriginalTransport:
             if self.robots is None:
                 response=self.request('https://'+self.origin+'/robots.txt',timeout_seconds,max_bytes)
                 self.capture({**response,'kind':'ROBOTS'})
+                if response['status'] in (401,403,429): self.stopped=True; return {'outcome':'NOT_ALLOWED'}
                 if response['status'] not in (200,404): self.stopped=True; return {'outcome':'UNAVAILABLE'}
                 text=response['body'].decode('utf-8')
                 if response['status']==200 and text.lstrip().startswith('<'): self.stopped=True; return {'outcome':'UNAVAILABLE'}
@@ -145,7 +150,7 @@ def run_manifest(manifest,directory,*,receipt=None):
     transport=PublicOriginalTransport(directory,source,binding)
     result=runner(source,binding,transport=transport,capture=transport.capture,receipt=receipt)
     result.update(transportRequests=transport.requests,transportBytes=transport.total,
-                  transportFailures=transport.failures,sourceId=source['id'],cloudWrites=0)
+                  transportFailures=transport.failures,transportStops=transport.stops,sourceId=source['id'],cloudWrites=0)
     transport.save('result.private.json',json.dumps(result,sort_keys=True).encode())
     return result
 
@@ -161,7 +166,8 @@ def main(argv=None):
         print(json.dumps({'outcome':'UNAVAILABLE','errorClass':type(error).__name__,'cloudWrites':0})); raise SystemExit(1) from None
     print(json.dumps({'outcome':result['outcome'],'requests':result['transportRequests'],
         'archiveCommandCount':len(result['archiveCommands']),'originalContactCount':result.get('originalContactCount',0),
-        'archiveCommitted':result['archiveCommitted'],'transportFailures':result['transportFailures'],'cloudWrites':0}))
+        'archiveCommitted':result['archiveCommitted'],'transportFailures':result['transportFailures'],
+        'transportStops':result['transportStops'],'cloudWrites':0}))
     if result['outcome'] not in ('READY_TO_ARCHIVE','UNCHANGED_ARCHIVED','NOT_FOUND_ORIGINAL_FIELDS'):
         raise SystemExit(2)
 
