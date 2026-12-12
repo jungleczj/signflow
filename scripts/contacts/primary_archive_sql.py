@@ -164,11 +164,18 @@ def _validate(data):
     policy_host='www.chicago.gov' if source['key']==CHICAGO else host
     _check(_url(permission.get('url'), policy_host) and _text(permission.get('basis'), 4000), 'PERMISSION')
     records, tuples = data.get('records'), data.get('tuples')
+    catalog = permission.get('catalogReference')
+    if catalog is not None:
+        _check(data.get('sourceMode')=='REUSE_CURRENT_VERSION' and source['key'] in STRUCTURED_SOURCES
+               and catalog=={'sourceId':source['id'],'sourceVersion':source['version'],
+                   'configurationHash':source['configurationHash'],'permissionStatus':'PUBLIC_READ',
+                   'permissionUrl':source['permissionUrl']},'CATALOG_PERMISSION_REFERENCE')
     _check(isinstance(records, list) and 1 <= len(records) <= 3
            and isinstance(tuples, list) and 0 <= len(tuples) <= 4, 'LIMIT')
     _check(all(isinstance(r, dict) for r in records) and all(isinstance(t, dict) for t in tuples), 'COMMAND')
     _check(len({r.get('recordId') for r in records}) == len(records)
-           and sorted(r.get('kind', '') for r in records) == ['ORIGINAL', 'POLICY', 'ROBOTS'], 'RECORD_KINDS')
+           and sorted(r.get('kind', '') for r in records) == (
+               ['ORIGINAL','ROBOTS'] if catalog is not None else ['ORIGINAL', 'POLICY', 'ROBOTS']), 'RECORD_KINDS')
     for record in records:
         allowed_status = (200, 404) if record['kind'] == 'ROBOTS' else (200,)
         _check(_text(record.get('recordId')) and _url(record.get('url'), policy_host if record['kind']=='POLICY' else host)
@@ -184,15 +191,16 @@ def _validate(data):
                and observed <= datetime.now(timezone.utc), 'UTC')
     by_kind = {r['kind']: r for r in records}
     _check(permission.get('robotsRecordId') == by_kind['ROBOTS']['recordId']
-           and permission.get('policyRecordId') == by_kind['POLICY']['recordId']
            and by_kind['ROBOTS']['url'] == 'https://' + host + '/robots.txt'
-           and by_kind['POLICY']['url'] == permission['url'], 'PERMISSION_RECORDS')
+           and (catalog is not None and 'policyRecordId' not in permission
+                or catalog is None and permission.get('policyRecordId') == by_kind['POLICY']['recordId']
+                and by_kind['POLICY']['url'] == permission['url']), 'PERMISSION_RECORDS')
     original = by_kind['ORIGINAL']; p = urlsplit(original['url'])
     robots = RobotFileParser()
     robots.parse(base64.b64decode(by_kind['ROBOTS']['bodyBase64']).decode('utf-8').splitlines()
                  if by_kind['ROBOTS']['httpStatus'] == 200 else ['User-agent: *', 'Disallow:'])
     _check(all(robots.can_fetch('SignFlow-public-source-review', r['url'])
-               for r in ((original,) if source['key']==CHICAGO else (original, by_kind['POLICY']))), 'ROBOTS_DENIED')
+               for r in ((original,) if catalog is not None or source['key']==CHICAGO else (original, by_kind['POLICY']))), 'ROBOTS_DENIED')
     _check(original.get('parentRecordId') == lead['parentRecordId'], 'PARENT')
     _check((kind == 'TDLR_TABS' and re.fullmatch(r'TABS[0-9]{10}', original['recordId'])
             and p.path == '/TABS/Projects/' + original['recordId'] and not p.query)
@@ -203,7 +211,8 @@ def _validate(data):
            or (kind == 'CHICAGO_PERMIT' and p.path == '/resource/ydr8-5enu.json')
            or (kind == 'SEATTLE_BUILDING' and p.path == '/resource/76t5-zqzr.json'), 'ORIGINAL_URL')
     subjects = original.get('subjects')
-    _check(isinstance(subjects, list) and 1 <= len(subjects) <= 20, 'SUBJECTS')
+    _check(isinstance(subjects, list) and (1 <= len(subjects) <= 20
+           or not subjects and source['key'] in STRUCTURED_SOURCES), 'SUBJECTS')
     for subject in subjects:
         _check(isinstance(subject, dict) and _text(subject.get('role'), 300)
                and (subject.get('name') is None or _text(subject['name'], 1000))
@@ -283,6 +292,8 @@ def render_primary_archive_sql(manifest):
                     structuredRow={'ruleVersion': primary['ruleVersion'], 'capturedSource': record['capturedSource'],
                                    'rowSelector': primary['provenance']['rowSelector'], 'idField':data['recipe']['idField'],
                                    'addressFields':data['recipe']['addressFields'], 'unitField':data['recipe']['unitField']})
+                if not record['subjects']:
+                    record['payload']['primaryExtraction']['structuredRow']['mappedFieldsOutcome']='EMPTY_MAPPED_FIELDS'
     literal = "'" + json.dumps(data, sort_keys=True, separators=(',', ':'), ensure_ascii=True).replace("'", "''") + "'::jsonb"
     delimiter = '$primary_' + fingerprint[7:23] + '$'
     _check(delimiter not in literal, 'DELIMITER')
@@ -299,12 +310,13 @@ SQL_BODY = r""" s private.discovery_source_catalog%rowtype; ns private.discovery
  r private.discovery_records%rowtype; c private.discovery_contact_candidates%rowtype;
  receipt private.discovery_contact_searches%rowtype; x jsonb; t jsonb; e jsonb; claim text;
  copy_source_id bigint; copy_count integer; copy_contract jsonb;
- original_id bigint; v_candidate_id bigint; n integer; receipt_count integer; replay boolean; proof jsonb;
+ original_id bigint; v_candidate_id bigint; n integer; receipt_count integer; receipt_outcome text; replay boolean; proof jsonb;
 begin
  -- A name-only original still archives subjects; result_count then counts
  -- source role fields, never invented phone/email candidates or distinct people.
  receipt_count:=coalesce(nullif(jsonb_array_length(j->'tuples'),0),
    (select jsonb_array_length(value->'subjects') from jsonb_array_elements(j->'records') where value->>'kind'='ORIGINAL'));
+ receipt_outcome:=case when receipt_count=0 then 'NOT_FOUND' else 'FOUND' end;
  perform pg_advisory_xact_lock(hashtextextended(j#>>'{source,key}',0));
  select * into strict s from private.discovery_source_catalog where id=(j#>>'{source,id}')::bigint;
  if s.source_key<>j#>>'{source,key}' or s.source_version<>(j#>>'{source,version}')::integer
@@ -331,7 +343,7 @@ begin
  select * into receipt from private.discovery_contact_searches where search_key=j#>>'{receipt,key}';
  replay:=found;
  if replay and (receipt.notes is distinct from j#>>'{receipt,notes}' or receipt.lead_id<>(j#>>'{lead,id}')::bigint
- or receipt.outcome<>'FOUND' or receipt.result_count is distinct from receipt_count or receipt.actor_key<>j->>'actorKey')
+ or receipt.outcome<>receipt_outcome or receipt.result_count is distinct from receipt_count or receipt.actor_key<>j->>'actorKey')
  then raise exception 'PRIMARY_RECEIPT_DRIFT'; end if;
  -- SOURCE_BINDING_BEGIN
  if not replay then
@@ -458,7 +470,7 @@ begin
  end loop;
  if not replay then
  insert into private.discovery_contact_searches(search_key,lead_id,source_id,outcome,checked_at,evidence_record_id,result_count,notes,actor_key)
- values(j#>>'{receipt,key}',(j#>>'{lead,id}')::bigint,ns.id,'FOUND',statement_timestamp(),original_id,
+ values(j#>>'{receipt,key}',(j#>>'{lead,id}')::bigint,ns.id,receipt_outcome,statement_timestamp(),original_id,
  receipt_count,j#>>'{receipt,notes}',j->>'actorKey');
  get diagnostics n=row_count;
  if n<>1 then raise exception 'PRIMARY_RECEIPT_DRIFT'; end if;
@@ -466,6 +478,6 @@ begin
  if not exists(select 1 from private.discovery_contact_searches q where q.search_key=j#>>'{receipt,key}'
  and q.notes=j#>>'{receipt,notes}' and q.lead_id=(j#>>'{lead,id}')::bigint and q.source_id=ns.id
  and q.evidence_record_id=original_id and q.result_count=receipt_count
- and q.outcome='FOUND' and q.checked_at is not null and q.checked_at<=statement_timestamp() and q.actor_key=j->>'actorKey')
+ and q.outcome=receipt_outcome and q.checked_at is not null and q.checked_at<=statement_timestamp() and q.actor_key=j->>'actorKey')
  then raise exception 'PRIMARY_RECEIPT_DRIFT'; end if;
 end;"""

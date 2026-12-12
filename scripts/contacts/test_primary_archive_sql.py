@@ -94,6 +94,22 @@ def chicago_manifest():
 
 
 class PrimaryArchiveSQLTest(unittest.TestCase):
+    def test_legacy_nonempty_original_payload_is_not_changed_by_empty_field_support(self):
+        sql=render_primary_archive_sql(nyc_manifest())
+        self.assertNotIn('"mappedFieldsOutcome"',sql)
+
+    def test_empty_bound_structured_fields_archive_evidence_with_limited_zero_receipt(self):
+        data=nyc_manifest();row={'job_filing_number':'F01400000-I1','house_no':'100','street_name':'Fictional St'}
+        body=json.dumps([row],sort_keys=True).encode()
+        data['records'][0].update(bodyBase64=base64.b64encode(body).decode(),
+            rawHash='sha256:'+sha256(body).hexdigest(),subjects=[])
+        sql=render_primary_archive_sql(data)
+        self.assertIn("receipt_outcome:=case when receipt_count=0 then 'NOT_FOUND' else 'FOUND' end",sql)
+        self.assertIn('ns.id,receipt_outcome,statement_timestamp()',sql)
+        self.assertIn('"EMPTY_MAPPED_FIELDS"',sql)
+        invalid=manifest();invalid['records'][0]['subjects']=[];invalid['tuples']=[]
+        with self.assertRaises(ValueError):render_primary_archive_sql(invalid)
+
     def test_seattle_original_company_is_contractor_not_a_named_buyer(self):
         from primary_source_rows import SEATTLE
         data=nyc_manifest();host='https://data.seattle.gov'

@@ -80,12 +80,15 @@ class PrimaryStructuredRunnerTest(TestCase):
     def test_bound_empty_original_fields_prove_read_separately_from_record_not_returned(self):
         io=IO(response([{'job_filing_number':ROW['job_filing_number'],'house_no':'100','street_name':'Fictional St'}]))
         result=io.run()
-        self.assertEqual(result['outcome'],'NOT_FOUND_ORIGINAL_FIELDS')
+        self.assertEqual(result['outcome'],'READY_TO_ARCHIVE')
+        self.assertEqual(result['originalFieldsState'],'EMPTY_MAPPED_FIELDS')
         proof=result['attempts'][0]['boundRowRead']
         self.assertEqual(proof,{'leadId':39,'parentRecordId':140,'applicationRecordId':'F01400000-I1',
             'sourceId':345,'sourceVersion':4,'rowIndex':0,'captureCommitted':True})
         self.assertEqual(result['attempts'][0]['status'],200)
-        self.assertEqual(result['archiveCommands'],[])
+        self.assertEqual(len(result['archiveCommands']),1)
+        self.assertEqual(result['archiveCommands'][0]['primaryExtraction']['subjects'],[])
+        self.assertEqual(result['attempts'][0]['outcome'],'READ')
         absent=IO(response([])).run()
         self.assertNotIn('boundRowRead',absent['attempts'][0])
 

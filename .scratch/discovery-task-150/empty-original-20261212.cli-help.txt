@@ -1,0 +1,19 @@
+usage: run_primary_contacts.py [-h] --manifest MANIFEST
+                               --raw-directory RAW_DIRECTORY
+                               [--receipt RECEIPT] [--review-fixed-sources]
+
+Read one exact DB-registry original binding; private captures, no DB writes.
+CLI manifest: projectRef, organization, registry.sources and binding
+containing sourceId/sourceVersion plus primary_document_runner's exact
+parent/site binding. Optional site plus registry.regions/routes enable
+permitted fixed-source candidate research after the primary attempt. It never
+changes primary absence or AI gates.
+
+options:
+  -h, --help            show this help message and exit
+  --manifest MANIFEST
+  --raw-directory RAW_DIRECTORY
+  --receipt RECEIPT
+  --review-fixed-sources
+                        Research only the explicitly scoped permitted
+                        candidate sources; does not activate or publish them.

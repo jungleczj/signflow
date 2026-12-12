@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from primary_archive_sql import STRUCTURED_SOURCES, PROJECT_REF, SCOPE, render_primary_archive_sql
-from primary_structured_runner import run_primary_rows
+from primary_structured_runner import primary_row_request, run_primary_rows
 
 
 def _check(ok,rule):
@@ -31,6 +31,8 @@ def build_archive_manifest(run_manifest,result,*,original_body,preflight,permiss
              and s.get('version')==b.get('sourceVersion')]
     _check(len(matches)==1,'SOURCE')
     source=matches[0]
+    b=deepcopy(b)
+    b.setdefault('url',primary_row_request(source,b))
     contract=STRUCTURED_SOURCES.get(source.get('key'))
     _check(contract is not None,'SOURCE')
     recipe=contract[2]
@@ -56,11 +58,11 @@ def build_archive_manifest(run_manifest,result,*,original_body,preflight,permiss
     _check(expected.get('outcome')=='READY_TO_ARCHIVE'
            and expected.get('fingerprint')==result.get('fingerprint')
            and expected.get('archiveCommands')==result['archiveCommands'],'RUN_REPLAY_MISMATCH')
-    _check(isinstance(permission_records,list) and len(permission_records)==2
-           and sorted(r.get('kind','') for r in permission_records)==['POLICY','ROBOTS'],'PERMISSION_RECORDS')
+    _check(isinstance(permission_records,list) and sorted(r.get('kind','') for r in permission_records)
+           in (['ROBOTS'],['POLICY','ROBOTS']),'PERMISSION_RECORDS')
     records=deepcopy(permission_records)
     robots=next(r for r in records if r['kind']=='ROBOTS')
-    policy=next(r for r in records if r['kind']=='POLICY')
+    policy=next((r for r in records if r['kind']=='POLICY'),None)
     original={'kind':'ORIGINAL','recordId':b['parentRecord']['recordId'],'parentRecordId':b['parentRecord']['id'],
         'url':command['url'],'httpStatus':metadata['status'],'observedAt':metadata['observedAt'],
         'rawHash':command['rawHash'],'bodyBase64':base64.b64encode(original_body).decode(),
@@ -74,9 +76,14 @@ def build_archive_manifest(run_manifest,result,*,original_body,preflight,permiss
             ('id','key','version','endpoint','status','permissionStatus','permissionUrl','configurationHash')},
         'permission':{'url':source['permissionUrl'],'basis':
             'Exact official original API role fields only; no outreach permission. Detail, Contacts and attachments remain NOT_RUN.',
-            'robotsRecordId':robots['recordId'],'policyRecordId':policy['recordId']},
+            'robotsRecordId':robots['recordId']},
         'recipe':deepcopy(recipe),'records':[original,*records],'tuples':[],
         'discoveryCopy':deepcopy(preflight.get('discoveryCopy'))}
+    if policy is None:
+        item['permission']['catalogReference']={'sourceId':source['id'],'sourceVersion':source['version'],
+            'configurationHash':current['configurationHash'],'permissionStatus':'PUBLIC_READ',
+            'permissionUrl':source['permissionUrl']}
+    else:item['permission']['policyRecordId']=policy['recordId']
     render_primary_archive_sql(item)  # Existing deterministic literal/provenance/CAS contract.
     return item
 
@@ -112,6 +119,8 @@ def receipt_from_readback(manifest,result,readback,*,run_manifest):
              and s.get('version')==archive_source['version']]
     _check(run_manifest.get('projectRef')==PROJECT_REF and run_manifest.get('organization')==SCOPE
            and len(matches)==1,'READ_RESULT')
+    binding=deepcopy(binding)
+    binding.setdefault('url',primary_row_request(matches[0],binding))
     metadata=command['record']
     response={k:metadata[k] for k in ('url','status','contentType','observedAt')}
     response['body']=base64.b64decode(original['bodyBase64'],validate=True)
@@ -136,7 +145,8 @@ def receipt_from_readback(manifest,result,readback,*,run_manifest):
     archive_hash='sha256:'+sha256(canonical).hexdigest()
     notes_hash='sha256:'+sha256(('PRIMARY_ARCHIVE_V1:'+archive_hash).encode()).hexdigest()
     expected={'sourceId':archive_source['id'],'receiptKey':manifest['intentKey']+':PRIMARY',
-        'receiptNotesHash':notes_hash,'resultCount':len(original['subjects']),'outcome':'FOUND',
+        'receiptNotesHash':notes_hash,'resultCount':len(original['subjects']),
+        'outcome':'FOUND' if original['subjects'] else 'NOT_FOUND',
         'actorKey':manifest['actorKey'],'rawHash':original['rawHash'],'parentRecordId':str(lead['parentRecordId']),
         'capturedSource':original['capturedSource'],'rowSelector':'$[0]',
         'subjects':len(original['subjects']),'contacts':0,

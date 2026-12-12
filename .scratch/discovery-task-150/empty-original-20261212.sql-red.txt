@@ -1,0 +1,21 @@
+.E........................
+======================================================================
+ERROR: test_empty_bound_structured_fields_archive_evidence_with_limited_zero_receipt (test_primary_archive_sql.PrimaryArchiveSQLTest.test_empty_bound_structured_fields_archive_evidence_with_limited_zero_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 102, in test_empty_bound_structured_fields_archive_evidence_with_limited_zero_receipt
+    sql=render_primary_archive_sql(data)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 255, in render_primary_archive_sql
+    _validate(manifest)
+    ~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 206, in _validate
+    _check(isinstance(subjects, list) and 1 <= len(subjects) <= 20, 'SUBJECTS')
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 58, in _check
+    raise ValueError('PRIMARY_ARCHIVE_' + rule)
+ValueError: PRIMARY_ARCHIVE_SUBJECTS
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.016s
+
+FAILED (errors=1)

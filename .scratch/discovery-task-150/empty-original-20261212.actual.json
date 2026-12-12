@@ -1,0 +1,94 @@
+{
+  "evidenceLabel": "OBSERVED / real original reads, service-role archive, same SQL replay and actual committed receipt reread",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "sourceId": 350,
+  "sourceVersion": 4,
+  "cohortScope": "ALL_THREE_CURRENTLY_ARCHIVED_SEATTLE_LEADS_NOT_ALL_CITY_PERMITS",
+  "leadResults": [
+    {
+      "leadId": 12,
+      "rawRecordId": 167,
+      "resultCount": 0,
+      "outcome": "NOT_FOUND",
+      "mappedFieldsOutcome": "EMPTY_MAPPED_FIELDS",
+      "actualReceiptVerified": true,
+      "originalObservation": "2026-12-12T02:56:14.687846+00:00",
+      "executedSqlHash": "sha256:b263e4475d8e9e23ca1f563fa71ebef249d90054c0682e024d6d0ef4823352e9"
+    },
+    {
+      "leadId": 13,
+      "rawRecordId": 169,
+      "resultCount": 0,
+      "outcome": "NOT_FOUND",
+      "mappedFieldsOutcome": "EMPTY_MAPPED_FIELDS",
+      "actualReceiptVerified": true,
+      "originalObservation": "2026-12-12T02:56:21.093059+00:00",
+      "executedSqlHash": "sha256:f95b8b92bcba8636a0af7ebe4241f202c9d49647af0584cfa0f0b9da949f0e3d"
+    },
+    {
+      "leadId": 14,
+      "rawRecordId": 165,
+      "resultCount": 0,
+      "outcome": "NOT_FOUND",
+      "mappedFieldsOutcome": "EMPTY_MAPPED_FIELDS",
+      "actualReceiptVerified": true,
+      "originalObservation": "2026-12-12T02:37:36.10298+00:00",
+      "executedSqlHash": "sha256:9ca2a8a0c0b1115efacda14a8f7180401e740938d2026e3dc97d32f53eed54d9"
+    }
+  ],
+  "scopeCounts": {
+    "allContactCandidates": 12,
+    "mappings": 6,
+    "raw": 6,
+    "receipts": 3,
+    "routes": 1,
+    "sourceVersions": 4
+  },
+  "sameSqlRepeatedForEveryLead": true,
+  "sameReadbackAfterRepeat": true,
+  "currentRendererMatchesAllExecutedSql": true,
+  "sourceVersionsAndRoutesMapsUnchanged": true,
+  "rawParentRecordsUnchanged": true,
+  "catalogPermissionReference": "EXACT_CURRENT_PUBLIC_READ_ID_VERSION_CONFIGURATION_HASH_URL; NO_NEW_GRANT",
+  "policyRedirect": {
+    "httpStatus": 302,
+    "followed": false,
+    "bodyArchivedAsPolicy": false
+  },
+  "liveReceiptReread": {
+    "outcome": "UNCHANGED_ARCHIVED",
+    "requests": 2,
+    "archiveCommandCount": 0,
+    "originalContactCount": 0,
+    "archiveCommitted": true,
+    "transportFailures": [],
+    "transportStops": [],
+    "fixedResearch": {
+      "outcome": "NOT_RUN",
+      "searchOutcome": "NOT_RUN",
+      "reason": "SOURCE_NOT_ACTIVE",
+      "readerCalls": 0,
+      "candidateCount": 0
+    },
+    "cloudWrites": 0
+  },
+  "newEffectiveContacts": 0,
+  "newContactCandidates": 0,
+  "sourceExhausted": false,
+  "surfaces": {
+    "DETAIL": "NOT_RUN",
+    "CONTACTS": "NOT_RUN",
+    "ATTACHMENTS": "NOT_RUN"
+  },
+  "cloudRawRecordsAdded": 6,
+  "cloudSearchReceiptsAdded": 3,
+  "cloudSourceOrLeadContactAuthChanges": 0,
+  "allRegisteredRegionsComplete": false,
+  "limitations": [
+    "Mapped empty fields are not all original contacts absent.",
+    "Only lead14 has a fresh live CLI call after receipt; lead12/13 receipts were verified from real DB readback.",
+    "Independent fixed-source read remains unavailable; no HTTPFS install or bypass.",
+    "Source-level permission reuse adds no outreach, account or tenant authorization."
+  ]
+}

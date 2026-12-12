@@ -1,0 +1,17 @@
+.F.................
+======================================================================
+FAIL: test_bound_empty_original_fields_prove_read_separately_from_record_not_returned (test_primary_structured_runner.PrimaryStructuredRunnerTest.test_bound_empty_original_fields_prove_read_separately_from_record_not_returned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_structured_runner.py", line 83, in test_bound_empty_original_fields_prove_read_separately_from_record_not_returned
+    self.assertEqual(result['outcome'],'READY_TO_ARCHIVE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NOT_FOUND_ORIGINAL_FIELDS' != 'READY_TO_ARCHIVE'
+- NOT_FOUND_ORIGINAL_FIELDS
++ READY_TO_ARCHIVE
+
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.008s
+
+FAILED (failures=1)

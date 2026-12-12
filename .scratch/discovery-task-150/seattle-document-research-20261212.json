@@ -1,0 +1,18 @@
+{
+  "label": "OBSERVED_SEARCH_INDEX_HINTS_ONLY",
+  "links": [
+    "https://www.seattle.gov/construction-and-inspections/resources/research-a-project",
+    "https://www.seattle.gov/dpd/AppSnippets/EDMS/recordsavailable.pdf",
+    "https://www.seattle.gov/dpd/AppSnippets/EDMS/recordshelp.pdf"
+  ],
+  "currentOfficialIndexHint": "Public document library and application materials may be available separately from the main dataset; approved plans may require an individual request.",
+  "fullWebOpens": [
+    "INACCESSIBLE_TOOL_ERROR",
+    "INACCESSIBLE_TOOL_ERROR"
+  ],
+  "normalProgramRead": "NOT_RUN",
+  "noNewReadableSourceClaim": true,
+  "noRecordsRequested": true,
+  "noRequestsOrEmailSent": true,
+  "nextGate": "Verify actual published library URL, robots, access and exact application binding before any records or contacts."
+}

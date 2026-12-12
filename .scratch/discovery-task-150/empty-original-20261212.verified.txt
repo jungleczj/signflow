@@ -1,0 +1,1 @@
+{"cohortArchived": 3, "sameSqlReplayVerified": true, "rawRecords": 6, "receipts": 3, "newEffectiveContacts": 0}

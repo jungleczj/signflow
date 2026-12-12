@@ -1,0 +1,27 @@
+{
+  "codeHashes": {
+    "primary_structured_runner.py": "sha256:4a8c150c68806df73492a70ca927fbad3092256cba63db9bce68c79c9405e4b8",
+    "primary_archive_sql.py": "sha256:7907701f57ae6100761b1295673c8ed35fa0a665e1511544ba7f129542254a4e",
+    "structured_primary_archive.py": "sha256:826b768463fe71a6966f109e46132d0e2918e0598ab86f1128d3fadbaeca4194",
+    "test_primary_structured_runner.py": "sha256:62cdbef3c8ccb9adf91bf262b4dbfaee8727ab23ca00d74fc071565e66b9973b",
+    "test_primary_archive_sql.py": "sha256:961cc9abf826e65258baacd4fe3b69a8ad93e46303ae76bcd1ad409ea8710bb7",
+    "test_structured_primary_archive.py": "sha256:b51d9c2147526f8001f42ab32e3b561008ea0d8f1a670f16eebdd6c72bf9c2d6"
+  },
+  "targetedCounts": {
+    "structuredRunner": 19,
+    "archiveSql": 27,
+    "archiveAdapter": 8
+  },
+  "workspaceContacts": 537,
+  "isolatedContacts": 498,
+  "workspaceExit": 0,
+  "actualVerifyExit": 0,
+  "standardLibraryHelpExit": 0,
+  "diffCheckExit": 0,
+  "docsFormatExit": 1,
+  "headBaselineDocsFormatExit": 1,
+  "independentReview": "UNAVAILABLE_AGENT_USAGE_LIMIT; Root reviewed bounded changes and actual SQL readback",
+  "uiContract": "NO_UI_CHANGE; existing Vuely shell/evidence untouched",
+  "specContract": "AGENTS original-first/immutable provenance and replay; technical discovery archive contract",
+  "pending": "Original detail/Contacts/attachments and all registered cities still incomplete; new effective contacts zero"
+}

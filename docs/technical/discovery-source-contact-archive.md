@@ -165,3 +165,12 @@ OUR DESIGN：`run_primary_contacts.py` 在同一命令内读取原许可，再�
 OBSERVED：Seattle source350/v4 增加固定三字段原件配方，Overture source349/v2 将原有单条命名商机研究范围绑定到机器可读 lead key；原权限、状态、路由、映射、装修日期及旧原件均不改。真实 service_role 写入及同 SQL 原样重放已核，首次/重复回读完全相同。DB 配方驱动真实 CLI 两次 GET，精确记录原字段为空；之后默认固定 reader 被自动调用一次并返回 UNAVAILABLE，没有候选或有效联系人新增。原件详情三面仍 NOT_RUN；本轮没有将空字段原响应另存为 DB 原角色记录。
 
 未闭合：固定来源尚未成功实读，安全异常分类未证明唯一故障原因；本地已装 DuckDB 1.4.3，但签名 HTTPFS 扩展缺失，安装恢复被自动审批拒绝，未执行。部分失败的 CLI 退出码已补定向回归，不能将先前真实运行的旧退出码冒充修复后实测。全登记地区的申请/原件/有效联系人仍未完成，150 保持 IN_PROGRESS。见[真实读回与边界](../../.scratch/discovery-task-150/seattle-consumer-20261212.actual.json)。
+
+
+## 2026-12-12 原件空字段归档与当前许可引用
+
+OUR DESIGN：成功精确绑定的结构化原件即使映射角色字段为空，也生成归档命令；未返回记录、错址/单元、受限或结构不明仍不生成空结果。新原件保留 `EMPTY_MAPPED_FIELDS`、原字节及三面 NOT_RUN，限定回执为 NOT_FOUND/0，不把它当作整个许可或外部渠道已查完。此前非空原件 payload 保持原样，防止重跑与不可变历史冲突。
+
+OUR DESIGN：REUSE_CURRENT_VERSION 可精确引用当前 PUBLIC_READ 来源的 ID/version/PG configuration hash/permission URL，并保留真实 robots 与原件；不重复下载政策页面、不新增权限。新来源或追加版本仍要求政策原件；错引用、旧配置、非 PUBLIC_READ 或把引用用于新版本均拒绝。本次已登记政策地址实际 302 后停止，没有跟随或冒充政策正文。归档和回执适配器与实际 CLI 一样，可以由精确数据库配方补齐未填写的 URL，不修改输入；错误的显式 URL 仍拒绝。
+
+OBSERVED：Seattle 当前全部 3 条已归档线索（12/13/14）经共同 CLI 实读固定字段，均无角色/电话/邮箱字面值。唯一生产项目新增 6 份真实原快照、3 条限定零结果回执；同 SQL 原样重跑及元数据回读相同，来源 350/v4、原父记录、路由/映射与 12 条既有联系人候选不变。三个实际 DB 回执均由程序核验；lead14 再正常两次 GET 返回 UNCHANGED_ARCHIVED/0 命令，12/13 未再作带回执的线上读取。详情/联系人栏/附件仍 NOT_RUN，未新增有效联系人，所有登记地区的完整流程未完成。见[本次真实归档](../../.scratch/discovery-task-150/empty-original-20261212.actual.json)。

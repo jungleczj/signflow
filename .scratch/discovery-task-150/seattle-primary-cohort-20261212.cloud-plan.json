@@ -1,0 +1,35 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "plans": [
+    {
+      "leadId": 12,
+      "sourceId": 350,
+      "sourceVersion": 4,
+      "subjects": 0,
+      "contacts": 0,
+      "scope": "MAPPED_ORIGINAL_FIELDS_ONLY",
+      "rawRecords": 2,
+      "receipts": 1,
+      "actor": "system:task150-seattle-primary-20261212",
+      "idempotency": "task150:seattle-empty-primary:20261212:lead12",
+      "sqlHash": "sha256:b263e4475d8e9e23ca1f563fa71ebef249d90054c0682e024d6d0ef4823352e9"
+    },
+    {
+      "leadId": 13,
+      "sourceId": 350,
+      "sourceVersion": 4,
+      "subjects": 0,
+      "contacts": 0,
+      "scope": "MAPPED_ORIGINAL_FIELDS_ONLY",
+      "rawRecords": 2,
+      "receipts": 1,
+      "actor": "system:task150-seattle-primary-20261212",
+      "idempotency": "task150:seattle-empty-primary:20261212:lead13",
+      "sqlHash": "sha256:f95b8b92bcba8636a0af7ebe4241f202c9d49647af0584cfa0f0b9da949f0e3d"
+    }
+  ],
+  "sourceChanges": 0,
+  "newContacts": 0,
+  "status": "PREPARED_NOT_EXECUTED"
+}

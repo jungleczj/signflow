@@ -36,6 +36,57 @@ def inputs():
 
 
 class StructuredPrimaryArchiveTest(TestCase):
+    def test_archive_adapter_accepts_the_same_implicit_url_input_as_the_real_cli(self):
+        values=list(inputs());values[0]['binding'].pop('url');before=deepcopy(values[0])
+        self.assertEqual(self.build(values),self.build())
+        self.assertEqual(values[0],before)
+    def test_current_catalog_permission_reference_avoids_refetching_policy_each_row(self):
+        m,r,body,p,permissions=inputs()
+        item=archive.build_archive_manifest(m,r,original_body=body,preflight=p,
+            permission_records=permissions[:1],intent_key='fixture:catalog-reuse:39')
+        self.assertEqual([x['kind'] for x in item['records']],['ORIGINAL','ROBOTS'])
+        self.assertEqual(item['permission']['catalogReference'],{
+            'sourceId':345,'sourceVersion':4,'configurationHash':p['source']['configurationHash'],
+            'permissionStatus':'PUBLIC_READ','permissionUrl':NYC_POLICY})
+        self.assertNotIn('policyRecordId',item['permission'])
+        sql=render_primary_archive_sql(item)
+        self.assertNotIn('insert into private.discovery_source_catalog',sql)
+        for mutate in (lambda v:v.update(sourceMode='APPEND_REVIEWED_VERSION'),
+                       lambda v:v['permission']['catalogReference'].update(sourceId=344),
+                       lambda v:v['permission']['catalogReference'].update(configurationHash='sha256:'+'0'*64),
+                       lambda v:v['source'].update(permissionStatus='REVIEW_REQUIRED')):
+            invalid=deepcopy(item);mutate(invalid)
+            with self.subTest(mutation=mutate),self.assertRaises(ValueError):render_primary_archive_sql(invalid)
+
+    def test_empty_but_exact_original_archives_without_inventing_contacts_or_complete_surfaces(self):
+        m,_,_,p,permissions=inputs()
+        row={'job_filing_number':m['binding']['recordNeedle'],'house_no':'100','street_name':'Fictional St'}
+        body=json.dumps([row],sort_keys=True).encode();io=IO()
+        io.value={'status':200,'body':body,'contentType':'application/json','observedAt':'2026-12-11T08:00:00Z'}
+        result=io.run()
+        item=archive.build_archive_manifest(m,result,original_body=body,preflight=p,
+            permission_records=permissions,intent_key='fixture:empty-mapped-fields:39')
+        self.assertEqual(item['records'][0]['subjects'],[]);self.assertEqual(item['tuples'],[])
+        self.assertEqual(item['records'][0]['surfaces'],{s:'NOT_RUN' for s in ('DETAIL','CONTACTS','ATTACHMENTS')})
+        self.assertIn("receipt_outcome:=case when receipt_count=0 then 'NOT_FOUND' else 'FOUND' end",render_primary_archive_sql(item))
+        canonical=deepcopy(item);canonical['sourceOffset']=0
+        fp='sha256:'+sha256(json.dumps(canonical,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+        original=item['records'][0]
+        proof={'projectRef':item['projectRef'],'sourceConfigurationHash':item['source']['configurationHash'],
+            'parents':[{'leadId':39,'parentRecordId':140,'rawHash':item['lead']['parentRecordHash']}],
+            'originals':[{'leadId':39,'sourceId':345,'rawRecordId':151,'receiptKey':item['intentKey']+':PRIMARY',
+            'receiptNotesHash':'sha256:'+sha256(('PRIMARY_ARCHIVE_V1:'+fp).encode()).hexdigest(),
+            'resultCount':0,'outcome':'NOT_FOUND','actorKey':item['actorKey'],'rawHash':original['rawHash'],
+            'observedAt':original['observedAt'],'hashValid':True,'parentRecordId':'140',
+            'capturedSource':{'id':345,'version':4},'rowSelector':'$[0]','subjects':0,'contacts':0,
+            'confidenceCalculated':False,'detailsStatus':'NOT_RUN','contactsStatus':'NOT_RUN','attachmentsStatus':'NOT_RUN'}]}
+        receipt=archive.receipt_from_readback(item,result,proof,run_manifest=m)
+        self.assertTrue(receipt['archiveCommitted'])
+        again=io.run(receipt=receipt)
+        self.assertEqual(again['outcome'],'UNCHANGED_ARCHIVED');self.assertEqual(again['archiveCommands'],[])
+        wrong=deepcopy(proof);wrong['originals'][0]['outcome']='FOUND'
+        with self.assertRaises(ValueError):archive.receipt_from_readback(item,result,wrong,run_manifest=m)
+
     def test_same_adapter_builds_chicago_original_with_its_exact_policy_and_routes(self):
         from test_primary_archive_sql import chicago_manifest
         from primary_structured_runner import primary_row_request
@@ -83,6 +134,7 @@ class StructuredPrimaryArchiveTest(TestCase):
         self.assertTrue(callable(getattr(archive,'build_archive_manifest',None)),
                         'LIVE_ORIGINAL_ARCHIVE_ADAPTER_REQUIRED')
         mutations=[lambda v:v.__setitem__(2,b'[]'),
+            lambda v:v[0]['binding'].update(url='https://data.cityofnewyork.us/resource/wrong.json'),
             lambda v:v[3]['source'].update(id=344),
             lambda v:v[3]['source'].update(latest=False),
             lambda v:v[3]['source'].update(primaryRecipe={}),
@@ -119,6 +171,9 @@ class StructuredPrimaryArchiveTest(TestCase):
             'originals':[row],'parents':[{'leadId':39,'parentRecordId':140,'rawHash':item['lead']['parentRecordHash']}]}
         receipt=archive.receipt_from_readback(item,result,proof,run_manifest=inputs()[0])
         self.assertEqual(receipt['fingerprint'],result['fingerprint']);self.assertTrue(receipt['archiveCommitted'])
+        implicit=inputs()[0];implicit['binding'].pop('url');before=deepcopy(implicit)
+        self.assertEqual(archive.receipt_from_readback(item,result,proof,run_manifest=implicit),receipt)
+        self.assertEqual(implicit,before)
         self.assertEqual(IO().run(receipt=receipt)['outcome'],'UNCHANGED_ARCHIVED')
         for patch in ({'rawHash':'sha256:'+'0'*64},{'hashValid':False},{'sourceId':344},
                       {'rawRecordId':None},{'resultCount':0},{'receiptNotesHash':'sha256:'+'0'*64}):

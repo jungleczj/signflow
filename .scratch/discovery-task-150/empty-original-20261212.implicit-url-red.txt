@@ -1,0 +1,39 @@
+E.E.....
+======================================================================
+ERROR: test_archive_adapter_accepts_the_same_implicit_url_input_as_the_real_cli (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_archive_adapter_accepts_the_same_implicit_url_input_as_the_real_cli)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 41, in test_archive_adapter_accepts_the_same_implicit_url_input_as_the_real_cli
+    self.assertEqual(self.build(values),self.build())
+                     ~~~~~~~~~~^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 114, in build
+    return archive.build_archive_manifest(m,r,original_body=body,preflight=p,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        permission_records=permissions,intent_key='fixture:structured-original:39')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 55, in build_archive_manifest
+    expected=run_primary_rows(source,b,transport=lambda *a,**k:response,capture=lambda e:capture)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_structured_runner.py", line 82, in run_primary_rows
+    if binding.get('url')!=url:raise ValueError('PRIMARY_STRUCTURED_URL_MISMATCH')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_STRUCTURED_URL_MISMATCH
+
+======================================================================
+ERROR: test_committed_receipt_requires_exact_actual_archive_readback (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_committed_receipt_requires_exact_actual_archive_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 174, in test_committed_receipt_requires_exact_actual_archive_readback
+    self.assertEqual(archive.receipt_from_readback(item,result,proof,run_manifest=implicit),receipt)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 123, in receipt_from_readback
+    expected_run=run_primary_rows(matches[0],binding,transport=lambda *a,**k:response,
+                                  capture=lambda e:command['captureReceipt'])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_structured_runner.py", line 82, in run_primary_rows
+    if binding.get('url')!=url:raise ValueError('PRIMARY_STRUCTURED_URL_MISMATCH')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_STRUCTURED_URL_MISMATCH
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.017s
+
+FAILED (errors=2)

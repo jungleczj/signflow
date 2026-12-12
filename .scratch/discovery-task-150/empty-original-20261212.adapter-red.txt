@@ -1,0 +1,24 @@
+..E...
+======================================================================
+ERROR: test_empty_but_exact_original_archives_without_inventing_contacts_or_complete_surfaces (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_empty_but_exact_original_archives_without_inventing_contacts_or_complete_surfaces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 45, in test_empty_but_exact_original_archives_without_inventing_contacts_or_complete_surfaces
+    item=archive.build_archive_manifest(m,result,original_body=body,preflight=p,
+        permission_records=permissions,intent_key='fixture:empty-mapped-fields:39')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 26, in build_archive_manifest
+    _check(isinstance(result,dict) and result.get('outcome')=='READY_TO_ARCHIVE'
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and result.get('archiveCommitted') is False and isinstance(result.get('archiveCommands'),list)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and len(result['archiveCommands'])==1,'READY_UNCOMMITTED_RUN_REQUIRED')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 19, in _check
+    if not ok:raise ValueError('STRUCTURED_ARCHIVE_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: STRUCTURED_ARCHIVE_READY_UNCOMMITTED_RUN_REQUIRED
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.022s
+
+FAILED (errors=1)

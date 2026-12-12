@@ -144,7 +144,6 @@ def run_primary_rows(source,binding,*,transport,capture,receipt=None):
         'applicationRecordId':parent['recordId'],'sourceId':source['id'],'sourceVersion':source['version'],
         'rowIndex':0,'captureCommitted':True}
     primary=parsed['primaryExtraction']
-    if not primary['subjects']:return pending('NO_LITERAL_ORIGINAL_SUBJECT_FIELDS','NOT_FOUND_ORIGINAL_FIELDS')
     # The dispatcher now proves the committed local capture with recordId=None;
     # the existing parent ID is preserved only as a separate relationship.
     primary={**primary,'leadKey':binding['leadKey'],'parentRecordId':parent['id']}
@@ -162,6 +161,7 @@ def run_primary_rows(source,binding,*,transport,capture,receipt=None):
              'organization':base['organization'],'idempotencyKey':fingerprint,'documentFingerprint':fingerprint,
              'captureReceipt':captured,'primaryExtraction':primary}
     return {**base,'outcome':'UNCHANGED_ARCHIVED' if committed else 'READY_TO_ARCHIVE',
+            'originalFieldsState':'LITERAL_SUBJECTS' if primary['subjects'] else 'EMPTY_MAPPED_FIELDS',
             'fingerprint':fingerprint,'idempotencyKey':fingerprint,'archiveCommitted':committed,
             'archiveCommands':[] if committed else [command], 'originalSubjectCount':len(primary['subjects']),
             'originalContactCount':len(primary['contacts'])}

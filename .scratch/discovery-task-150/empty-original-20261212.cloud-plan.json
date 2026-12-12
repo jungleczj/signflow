@@ -1,0 +1,21 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150-seattle-primary-20261212",
+  "idempotency": "task150:seattle-empty-primary:20261212:lead14",
+  "sourceId": 350,
+  "sourceVersion": 4,
+  "leadId": 14,
+  "scope": "EXACT_MAPPED_ORIGINAL_FIELDS_ONLY",
+  "expectedRawRecords": 2,
+  "expectedSearchReceipts": 1,
+  "expectedResultCount": 0,
+  "expectedOutcome": "NOT_FOUND",
+  "catalogPermissionReference": true,
+  "sourceVersionChanges": 0,
+  "contactChanges": 0,
+  "originalObservationPreserved": true,
+  "networkReadsInReplay": 0,
+  "sqlHash": "sha256:9ca2a8a0c0b1115efacda14a8f7180401e740938d2026e3dc97d32f53eed54d9"
+}

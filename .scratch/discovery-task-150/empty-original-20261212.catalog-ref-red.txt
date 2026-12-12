@@ -1,0 +1,22 @@
+..E....
+======================================================================
+ERROR: test_current_catalog_permission_reference_avoids_refetching_policy_each_row (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_current_catalog_permission_reference_avoids_refetching_policy_each_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 41, in test_current_catalog_permission_reference_avoids_refetching_policy_each_row
+    item=archive.build_archive_manifest(m,r,original_body=body,preflight=p,
+        permission_records=permissions[:1],intent_key='fixture:catalog-reuse:39')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 59, in build_archive_manifest
+    _check(isinstance(permission_records,list) and len(permission_records)==2
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and sorted(r.get('kind','') for r in permission_records)==['POLICY','ROBOTS'],'PERMISSION_RECORDS')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 19, in _check
+    if not ok:raise ValueError('STRUCTURED_ARCHIVE_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: STRUCTURED_ARCHIVE_PERMISSION_RECORDS
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.054s
+
+FAILED (errors=1)
