@@ -9,6 +9,7 @@
  * Server rules mirrored here:
  *   - member management RPCs (invite/role/remove) + organizations_update:
  *       owner, admin                     (02_authorization.sql, 148_*)
+ *   - billing cancellation: owner only   (api/billing/portal-session)
  *   - mockup generation RPCs:
  *       owner, admin, sales, estimator, designer, surveyor  (viewer excluded)
  *   - projects / opportunities / signing: any active member (RLS only)
@@ -40,6 +41,7 @@ export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];
 export type Capabilities = Readonly<Record<CapabilityKey, boolean>>;
 
 const OWNER_ADMIN: readonly OrganizationRole[] = ["owner", "admin"];
+const OWNER_ONLY: readonly OrganizationRole[] = ["owner"];
 const NON_VIEWER: readonly OrganizationRole[] = [
   "owner",
   "admin",
@@ -53,7 +55,7 @@ const ALL_MEMBERS: readonly OrganizationRole[] = ORGANIZATION_ROLES;
 const CAPABILITY_ROLES: Readonly<Record<CapabilityKey, readonly OrganizationRole[]>> = {
   manageMembers: OWNER_ADMIN,
   manageOrganization: OWNER_ADMIN,
-  manageBilling: OWNER_ADMIN,
+  manageBilling: OWNER_ONLY,
   generateMockups: NON_VIEWER,
   createProjects: ALL_MEMBERS,
   reviewOpportunities: ALL_MEMBERS,

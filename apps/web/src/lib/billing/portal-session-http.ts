@@ -17,6 +17,8 @@ function json(body: unknown, status: number): Response {
 
 export type PortalSessionDeps = Readonly<{
   currentOrgId: () => Promise<number | null>;
+  /** Cancellation is an owner-only action; clients cannot assert this themselves. */
+  isOwner: () => Promise<boolean>;
   /** The caller's active subscription id, or null when none is active. */
   findSubscription: (organizationId: number) => Promise<string | null>;
   /** Immediately cancel the subscription at Paddle. Throws on failure. */
@@ -29,6 +31,9 @@ export async function handlePortalSession(
   const organizationId = await deps.currentOrgId();
   if (organizationId === null)
     return json({ code: "NO_ACTIVE_WORKSPACE" }, 403);
+
+  if (!(await deps.isOwner()))
+    return json({ code: "OWNER_REQUIRED" }, 403);
 
   const subscriptionId = await deps.findSubscription(organizationId);
   if (!subscriptionId) return json({ code: "NO_ACTIVE_SUBSCRIPTION" }, 404);

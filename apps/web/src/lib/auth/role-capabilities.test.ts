@@ -8,7 +8,7 @@ import {
   type OrganizationRole,
 } from "./role-capabilities";
 
-const MANAGER_ONLY = ["manageMembers", "manageOrganization", "manageBilling"] as const;
+const MANAGER_ONLY = ["manageMembers", "manageOrganization"] as const;
 const BUSINESS = ["createProjects", "reviewOpportunities", "viewProjects"] as const;
 
 describe("role capabilities", () => {
@@ -18,6 +18,13 @@ describe("role capabilities", () => {
       for (const key of MANAGER_ONLY) expect(c[key], `${role}.${key}`).toBe(true);
       expect(c.generateMockups, `${role}.generateMockups`).toBe(true);
       for (const key of BUSINESS) expect(c[key], `${role}.${key}`).toBe(true);
+    }
+  });
+
+  it("only the owner can manage billing", () => {
+    expect(capabilitiesForRole("owner").manageBilling).toBe(true);
+    for (const role of ["admin", "sales", "estimator", "designer", "surveyor", "viewer"] as const) {
+      expect(capabilitiesForRole(role).manageBilling, `${role}.manageBilling`).toBe(false);
     }
   });
 

@@ -10,6 +10,7 @@ const SUB = "sub_" + "1".repeat(26);
 function deps(overrides: Partial<PortalSessionDeps> = {}): PortalSessionDeps {
   return {
     currentOrgId: vi.fn(async () => 25),
+    isOwner: vi.fn(async () => true),
     findSubscription: vi.fn(async () => SUB),
     cancelSubscription: vi.fn(async () => {}),
     ...overrides,
@@ -29,6 +30,15 @@ describe("subscription cancellation handler", () => {
     const d = deps({ currentOrgId: vi.fn(async () => null) });
     const res = await handlePortalSession(d);
     expect(res.status).toBe(403);
+    expect(d.findSubscription).not.toHaveBeenCalled();
+    expect(d.cancelSubscription).not.toHaveBeenCalled();
+  });
+
+  it("rejects a non-owner without calling Paddle", async () => {
+    const d = deps({ isOwner: vi.fn(async () => false) });
+    const res = await handlePortalSession(d);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ code: "OWNER_REQUIRED" });
     expect(d.findSubscription).not.toHaveBeenCalled();
     expect(d.cancelSubscription).not.toHaveBeenCalled();
   });

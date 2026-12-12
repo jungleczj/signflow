@@ -63,7 +63,13 @@ const PLANS = [
   { key: "scale", name: "Scale", price: "$1,499/mo" },
 ] as const;
 
-export function BillingPanel({ member }: { member: boolean }) {
+export function BillingPanel({
+  member,
+  canCancel = false,
+}: {
+  member: boolean;
+  canCancel?: boolean;
+}) {
   const [intent, setIntent] = useState<CheckoutIntent | null>(null);
   const [status, setStatus] = useState("idle");
   const intentRef = useRef<CheckoutIntent | null>(null);
@@ -153,7 +159,7 @@ export function BillingPanel({ member }: { member: boolean }) {
         {status}
       </p>
       <div style={{ marginTop: 24 }}>
-        <PlanUsageCard member={member} />
+        <PlanUsageCard member={member} canCancel={canCancel} />
       </div>
     </section>
   );

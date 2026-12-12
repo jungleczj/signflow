@@ -17,26 +17,32 @@ function productionDeps(): PortalSessionDeps {
   const admin = createAppAdminSupabaseClient();
   const cancelPort = createPaddleCancelPort();
 
-  const currentOrgId = async (): Promise<number | null> => {
+  const membershipPromise = (async (): Promise<{
+    organizationId: number;
+    role: string;
+  } | null> => {
     const supabase = await supabasePromise;
     const { data: claimsData, error: claimsError } =
       await supabase.auth.getClaims();
     if (claimsError || typeof claimsData?.claims?.sub !== "string") return null;
     const { data, error } = await supabase
       .from("active_memberships")
-      .select("organization_id")
+      .select("organization_id, role")
       .eq("user_id", claimsData.claims.sub as string)
       .eq("status", "active")
       .order("organization_id")
       .limit(1)
       .maybeSingle();
     if (error || !data) return null;
-    const org = Number(data.organization_id);
-    return Number.isSafeInteger(org) && org > 0 ? org : null;
-  };
+    const organizationId = Number(data.organization_id);
+    if (!Number.isSafeInteger(organizationId) || organizationId <= 0)
+      return null;
+    return { organizationId, role: String(data.role ?? "") };
+  })();
 
   return {
-    currentOrgId,
+    currentOrgId: async () => (await membershipPromise)?.organizationId ?? null,
+    isOwner: async () => (await membershipPromise)?.role === "owner",
     async findSubscription(organizationId) {
       // Only the caller's own active subscription; latest event wins. The id
       // comes from the verified webhook projection, never from client input.

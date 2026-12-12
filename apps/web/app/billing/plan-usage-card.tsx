@@ -17,7 +17,13 @@ const FEATURES: Readonly<{ key: string; label: string }>[] = [
 ];
 
 /** Plan & usage card, shown on the Billing page below the plan picker. */
-export function PlanUsageCard({ member }: { member: boolean }) {
+export function PlanUsageCard({
+  member,
+  canCancel = false,
+}: {
+  member: boolean;
+  canCancel?: boolean;
+}) {
   const state = useEntitlements(member);
   const pathname = usePathname();
   const plansHref = pricingUrl(pathname);
@@ -27,6 +33,7 @@ export function PlanUsageCard({ member }: { member: boolean }) {
 
   async function manageSubscription() {
     if (
+      !canCancel ||
       portalBusy ||
       !window.confirm(
         "Cancel your subscription immediately? This cannot be undone.",
@@ -177,14 +184,16 @@ export function PlanUsageCard({ member }: { member: boolean }) {
           higher limits.
         </p>
       ) : null}
-      {portalError ? <div className={styles.errorNote}>{portalError}</div> : null}
-      {portalDone ? <div className={styles.saveNote}>Your subscription has been canceled.</div> : null}
+      {canCancel && portalError ? <div className={styles.errorNote}>{portalError}</div> : null}
+      {canCancel && portalDone ? <div className={styles.saveNote}>Your subscription has been canceled.</div> : null}
       <div style={{ marginTop: 14, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
         <Link className={styles.planCta} href={plansHref}>Compare plans &amp; upgrade</Link>
-        <button type="button" className={styles.linkButton} disabled={portalBusy}
-          onClick={() => void manageSubscription()}>
-          {portalBusy ? "Canceling…" : "Cancel subscription"}
-        </button>
+        {canCancel ? (
+          <button type="button" className={styles.linkButton} disabled={portalBusy}
+            onClick={() => void manageSubscription()}>
+            {portalBusy ? "Canceling…" : "Cancel subscription"}
+          </button>
+        ) : null}
       </div>
     </section>
   );

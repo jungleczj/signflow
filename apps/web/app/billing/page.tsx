@@ -23,7 +23,10 @@ export default async function BillingPage() {
       signInNext="/billing"
     >
       <main className="product-page">
-        <BillingPanel member={member} />
+        <BillingPanel
+          member={member}
+          canCancel={session.capabilities?.manageBilling ?? false}
+        />
       </main>
     </ApplicationShell>
   );

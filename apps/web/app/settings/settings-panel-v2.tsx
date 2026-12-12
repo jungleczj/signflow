@@ -84,7 +84,7 @@ export function SettingsPanelV2({
               <div className={styles.emptyNote}>{t("billingNote")}</div>
             )}
           </div>
-          <PlanUsageCard member={member} />
+          <PlanUsageCard member={member} canCancel={roleCapabilities.manageBilling} />
         </>
       ) : selected === "sign-codes" ? (
         <div className={styles.card}>
