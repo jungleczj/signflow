@@ -2337,3 +2337,16 @@
 
 
 - **2026-12-12 #150 当前diff验证门**：537工作区contacts/498隔离contacts、定向runner19/SQL27/adapter8、workspace、标准库CLI、实际私有proof verifier与diff check均exit0。新增隐式URL合同及错误显式URL拒绝已覆盖，当前renderer与3条实际执行SQL逐字相同。technical Markdown格式检查和当前HEAD基线均exit1，保留既有格式待办不重排全文、不宣称全部检查通过。无UI改动；Vuely对标N/A、仓库原件/许可/幂等合同与当前真实回读已三方核对；完整150仍未验收。
+
+
+- **2026-12-12 #150 空字段原件子闭环本地版本**：40明确路径提交`c09a0a8c33b33ddcfacdac2655151c7bd51a9e16`到reviewed分支，537当前/498隔离/真实3回执与逐条SQL重跑已核，索引为空；未新分支/未push，未混入其它worker/NYC未完包、UI或private原件。全部3条当前Seattle原件映射为空并不等于详情附件无联系人，新有效联系人0；完整150继续IN_PROGRESS。
+
+
+- **2026-12-12 #150 11:15 CST 续轮预检（IN_PROGRESS）**：上一轮PROGRESS为c09a0a8全当前Seattle3条原件空字段DB归档/实际幂等回执，非全国完成。本轮Root关键路径为当前DB目录＋持久检查点导出，优先按已有增量程序刷新6已接通申请来源；只无检查点时做30日BASELINE，有点复用7日overlap/周度reconcile，不能因来源新版本假装旧检查点仍适用。先纯plan核权限/日期/候选规则和预算，再正常robots/固定API，数据失败不计零，不自动前移/外联。独立包为Texas州级TDLR固定入口/原件经营者字段核验，先读现有来源/公开协议，未核规则不冒充已接通。三代理仍usage limit至13:23不可用，Root独占云写/Git/共享代码并用独立只读工具并行，不伪称子代理运行；无新分支/push/付费/UI/Auth写，保护其它dirty内容。联系人仍原件优先、外部候选不升权限，完整目标保持。
+
+
+- **2026-12-12 #150 六源刷新／归档修复合同（IN_PROGRESS）**：真实16GET/6源完整分页694申请，命中34候选；去重LA7+NYC1为8新增，NOLA DELTA14行0候选。Austin9候选缺scan配方权威地址，Fargo HTML采集尚无通用packet门，均不伪称完整入库。首次source332受审service_role事务在来源SELECT FOR SHARE遇42501/不可变表无UPDATE，事务失败、NYC未执行。Root扩展独占discovery_archive_sql.py及test，移除不可变catalog/raw读锁及join父raw锁，保留serializable/source advisory/CAS/可变lead锁，不授UPDATE或修改schema。20项定向红绿通过；旧失败SQL保存，新v2源332/345原actor/幂等键重生成，仍仅8候选insert/no tenant/Auth/contact/Project。回读和同SQL重跑前不称入库成功；全部目标仍IN_PROGRESS。
+
+- **2026-12-12 #150 续轮归档回读＋原件预检（IN_PROGRESS）**：上轮为实际进展。Root 同一 reviewed 分支独占 Git/云端事务与检查点代码，代理此前达到用量上限，独立本地验证与 CLI 并行；只读核对及受审共享公开研究 DML，禁止扩权。OBSERVED 两笔 v2 重放各零新增，研究库共42候选，本轮43–49/50共8条，逐条父件hash、地点、申请日、权限及 actor 验真，身份/供应商 UNKNOWN、招牌 NOT_CHECKED，本轮无联系方式。新奥尔良 DELTA 持久回执 revision 3，重放零增量，保留12月10日全扫时间。后续以新纽约50号原件公开字段为第一步，若源角色明确则原文归档、无评分不转买方。检查点实查发现旧父包格式及非资格字段变化，先做只读分类、红绿测试，任何地址/用途/工作描述等实质变化不自动通过。完整目标仍未验收，UI 无修改。
+
+- **2026-12-12 #150 六源刷新实测（IN_PROGRESS）**：纽约 lead50/父178 由现行345/v4的固定23列 CLI 2GET，申请人、申报代表、物业所有人3项原角色直接归档到原件188，confidenceCalculated=false、电话邮箱0、详情/联系人栏/附件均 NOT_RUN。受审service_role重放，原始记录+2/回执+1后重复读回相同，真实receipt verifier通过。当前工作区538、隔离HEAD＋2个归档文件499、workspace、定向20、逐字重建归档和检查点SQL/原始DB回执核验均exit0。未修改UI，Vuely N/A；安全合同对照保留未知，不将42条档案声称为42条前端结果。证据 .scratch/discovery-task-150/incremental-refresh-20261212.actual.json 及同前缀 verify.py。Root下一步处理原件历史封装、状态变化及城市缺口。此次未push。

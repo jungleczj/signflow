@@ -287,7 +287,10 @@ SQL_BODY = r""" s private.discovery_source_catalog%rowtype;
  readback jsonb:='[]'::jsonb;
 begin
  perform pg_advisory_xact_lock(hashtextextended(j#>>'{source,key}',0));
- select * into strict s from private.discovery_source_catalog where id=(j#>>'{source,id}')::bigint for share;
+ -- Catalog versions and raw records are immutable, with SELECT/INSERT grants.
+ -- PostgreSQL row locks would incorrectly require UPDATE permission on them.
+ -- Keep the source advisory lock, serializable CAS, and mutable-row locks.
+ select * into strict s from private.discovery_source_catalog where id=(j#>>'{source,id}')::bigint;
  if s.source_key<>j#>>'{source,key}' or s.source_version<>(j#>>'{source,version}')::integer
  or s.source_kind<>'APPLICATION' or s.status<>j#>>'{source,status}' or s.status not in ('VERIFIED','ACTIVE')
  or s.permission_status<>j#>>'{source,permission}' or s.permission_status not in ('PUBLIC_READ','APPROVED')
@@ -317,7 +320,7 @@ begin
   perform 1 from private.discovery_leads old join private.discovery_records parent on parent.id=old.renovation_record_id
    join private.discovery_source_catalog parent_source on parent_source.id=parent.source_id
    where old.id=(x->>'existingLeadId')::bigint and parent.id=(x->>'parentRecordId')::bigint
-   and parent_source.source_key=s.source_key and parent.source_record_id=x->>'recordId' for share of old,parent;
+   and parent_source.source_key=s.source_key and parent.source_record_id=x->>'recordId' for share of old;
   if not found then raise exception 'DISCOVERY_ARCHIVE_EXISTING_SCOPE_DRIFT'; end if;
  end loop;
  -- All existing source-record bindings are checked before the first insert.
@@ -341,7 +344,7 @@ begin
   on conflict(source_id,source_record_id,raw_hash) do nothing;
   get diagnostics n = row_count; record_delta:=record_delta+n;
   select * into strict r from private.discovery_records where source_id=s.id and source_record_id=x->>'recordId'
-   and raw_hash=x->>'rawHash' for share;
+   and raw_hash=x->>'rawHash';
   if r.source_url<>x->>'url' or r.observed_at<>(x->>'observedAt')::timestamptz
    or r.permission_status<>s.permission_status or r.permission_url<>s.permission_url
    or r.applied_on is distinct from (x->>'appliedOn')::date or r.source_time_text is distinct from x->>'sourceTimeText'

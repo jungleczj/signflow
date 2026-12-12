@@ -23,6 +23,16 @@ def digest(value):
 
 
 class DiscoveryArchiveSqlTest(unittest.TestCase):
+    def test_immutable_catalog_and_records_do_not_require_update_privileges_for_read_locks(self):
+        sql=self.sql()
+        self.assertNotRegex(sql,r'from private\.discovery_source_catalog[^;]*for share')
+        self.assertNotRegex(sql,r'from private\.discovery_records[^;]*for share')
+        self.assertNotIn('for share of old,parent',sql)
+        self.assertIn('for share of old;',sql)
+        self.assertIn('pg_advisory_xact_lock',sql)
+        self.assertIn('DISCOVERY_ARCHIVE_SOURCE_DRIFT',sql)
+        self.assertIn('DISCOVERY_ARCHIVE_RAW_DRIFT',sql)
+
     def test_checkpoint_validator_can_review_a_complete_empty_page_without_allowing_empty_archive(self):
         from discovery_archive_sql import _validate_packet
         helper=packet_fixture.ArchivePacketTest();helper.setUp();self.addCleanup(helper.doCleanups)

@@ -1,0 +1,205 @@
+{
+  "evidence": "OBSERVED",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "scans": [
+    {
+      "selectedSourceId": 332,
+      "selectedSourceKey": "us-ca-los-angeles-submitted-building",
+      "selectedRegionKey": "US:CA:CITY:LOS_ANGELES",
+      "mode": "BASELINE",
+      "since": "2026-11-13",
+      "throughExclusive": "2026-12-13",
+      "outcome": "COMPLETE",
+      "reason": null,
+      "requests": 4,
+      "allPagesComplete": true,
+      "exitCode": 0,
+      "recordCount": 281,
+      "candidateCount": 17
+    },
+    {
+      "selectedSourceId": 335,
+      "selectedSourceKey": "us-la-new-orleans-submitted-building",
+      "selectedRegionKey": "US:LA:CITY:NEW_ORLEANS",
+      "mode": "DELTA",
+      "since": "2026-12-06",
+      "throughExclusive": "2026-12-13",
+      "outcome": "COMPLETE",
+      "reason": null,
+      "requests": 2,
+      "allPagesComplete": true,
+      "exitCode": 0,
+      "recordCount": 14,
+      "candidateCount": 0
+    },
+    {
+      "selectedSourceId": 338,
+      "selectedSourceKey": "us-nd-fargo-commercial-plan-reviews",
+      "selectedRegionKey": "US:ND:CITY:FARGO",
+      "mode": "BASELINE",
+      "since": "2026-11-13",
+      "throughExclusive": "2026-12-13",
+      "outcome": "COMPLETE",
+      "reason": null,
+      "requests": 2,
+      "allPagesComplete": true,
+      "exitCode": 0,
+      "recordCount": 13,
+      "candidateCount": 1
+    },
+    {
+      "selectedSourceId": 345,
+      "selectedSourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "selectedRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "mode": "BASELINE",
+      "since": "2026-11-13",
+      "throughExclusive": "2026-12-13",
+      "outcome": "COMPLETE",
+      "reason": null,
+      "requests": 2,
+      "allPagesComplete": true,
+      "exitCode": 0,
+      "recordCount": 95,
+      "candidateCount": 4
+    },
+    {
+      "selectedSourceId": 330,
+      "selectedSourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "selectedRegionKey": "US:TX:CITY:AUSTIN",
+      "mode": "BASELINE",
+      "since": "2026-11-13",
+      "throughExclusive": "2026-12-13",
+      "outcome": "COMPLETE",
+      "reason": null,
+      "requests": 4,
+      "allPagesComplete": true,
+      "exitCode": 0,
+      "recordCount": 215,
+      "candidateCount": 9
+    },
+    {
+      "selectedSourceId": 350,
+      "selectedSourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "selectedRegionKey": "US:WA:CITY:SEATTLE",
+      "mode": "BASELINE",
+      "since": "2026-11-13",
+      "throughExclusive": "2026-12-13",
+      "outcome": "COMPLETE",
+      "reason": null,
+      "requests": 2,
+      "allPagesComplete": true,
+      "exitCode": 0,
+      "recordCount": 76,
+      "candidateCount": 3
+    }
+  ],
+  "packets": [
+    {
+      "sourceId": 332,
+      "packetHash": "sha256:3b84a0601d28bf09b2a5b2b7fd6b1d9e2bb3eebc30021268aa6a0aab725ff216",
+      "outcome": "PACKET_READY",
+      "records": 281,
+      "candidates": 17,
+      "siteUnproven": 0
+    },
+    {
+      "sourceId": 335,
+      "packetHash": "sha256:607e165545fd05bc5b2f36992873ac593ec7a81cd3454d457d53cc91afe82f9f",
+      "outcome": "PACKET_READY",
+      "records": 14,
+      "candidates": 0,
+      "siteUnproven": 0
+    },
+    {
+      "sourceId": 338,
+      "outcome": "STOPPED",
+      "reason": "PACKET_PLATFORM_NOT_PROVEN"
+    },
+    {
+      "sourceId": 345,
+      "packetHash": "sha256:4b3014c1d4fcdaac9e22b4aef173a61961e101d97606ce560e6663d5dfdb6256",
+      "outcome": "PACKET_READY",
+      "records": 95,
+      "candidates": 4,
+      "siteUnproven": 0
+    },
+    {
+      "sourceId": 330,
+      "packetHash": "sha256:5c661f273c0560d820b820d55f73fbd6eff892d8d2e41b8d3cf648fea09b4792",
+      "outcome": "PACKET_READY",
+      "records": 215,
+      "candidates": 9,
+      "siteUnproven": 9
+    },
+    {
+      "sourceId": 350,
+      "packetHash": "sha256:57fabb01328602eb9ab213fcc47c5fcfc1ce9b2dca7a0a18d5abc952ed0b565c",
+      "outcome": "PACKET_READY",
+      "records": 76,
+      "candidates": 3,
+      "siteUnproven": 0
+    }
+  ],
+  "archives": [
+    {
+      "sourceId": 332,
+      "leadIds": [
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ],
+      "sqlHash": "sha256:75965d7ee9cdf8044121f7e5b7ca6b97a4fc7dcf9fd83bc2ac79ceb1b4d11bb5",
+      "replayLeadDelta": 0,
+      "replayRecordDelta": 0
+    },
+    {
+      "sourceId": 345,
+      "leadIds": [
+        50
+      ],
+      "sqlHash": "sha256:636c2ac91d0d0519c0af0f83506b7c442560c3a45ce5578069fa1a636e8cb8c6",
+      "replayLeadDelta": 0,
+      "replayRecordDelta": 0
+    }
+  ],
+  "checkpoint": {
+    "sourceId": 335,
+    "revision": 3,
+    "lastFullScan": "2026-12-10T07:52:37.739157+00:00",
+    "pageIds": [
+      187
+    ],
+    "replayCheckpointDelta": 0,
+    "replayRawDelta": 0,
+    "sqlHash": "sha256:f68d6c22a00f2a1a121cae18a26bcefa0278d9aaa7dbfe584dc2bff7a69833ef"
+  },
+  "researchLeads": 42,
+  "newContacts": 0,
+  "primary": {
+    "sourceId": 345,
+    "leadId": 50,
+    "rawRecordId": 188,
+    "roles": [
+      "APPLICANT",
+      "FILING_REPRESENTATIVE",
+      "PROPERTY_OWNER"
+    ],
+    "subjects": 3,
+    "contacts": 0,
+    "detailsStatus": "NOT_RUN",
+    "contactsStatus": "NOT_RUN",
+    "attachmentsStatus": "NOT_RUN",
+    "confidenceCalculated": false
+  },
+  "primarySQLHash": "sha256:521611c7fc2b26574ad993363ae0c4bc74703cd86a02dee3a74031181e7e777a",
+  "primaryReplayEqual": true,
+  "limitations": [
+    "Pending sign checks and tenant identity",
+    "No verified new sales channels",
+    "No full registered-city coverage"
+  ]
+}
