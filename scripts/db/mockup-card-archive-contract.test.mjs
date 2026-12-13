@@ -20,3 +20,9 @@ test('card archive exposes public snapshots, not private image underlays',async(
  assert.match(sql,/measurement_key/);assert.match(sql,/e.action='SAVE'/);
  assert.match(sql,/revoke all on function private.mockup_confirmed_scale/);
 });
+
+test('Refine inherits its frozen scale while a fresh generation uses current confirmed calibration',async()=>{
+ const sql=await readFile('supabase/schemas/197_mockup_card_specification_archive.sql','utf8');
+ assert.match(sql,/case when p_manifest \? ''refinement'' then coalesce\(nullif\(p_manifest->''confirmedScale''/);
+ assert.match(sql,/else private\.mockup_confirmed_scale\(v_org,p_project_id,p_sign_id,p_photo_version_id\) end/);
+});

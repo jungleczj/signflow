@@ -1,6 +1,7 @@
 -- source: supabase/schemas/197_mockup_card_specification_archive.sql
 -- Freeze trusted calibration when a generation is created. Geometry and sizes
 -- remain deterministic and are never inferred by the image model.
+-- Refine inherits its parent's frozen scale instead of rereading a later calibration.
 create or replace function private.mockup_confirmed_scale(p_org bigint,p_project bigint,p_sign bigint,p_photo bigint)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare photo signage.photo_versions%rowtype; result jsonb; w numeric; h numeric; a text;
@@ -41,7 +42,7 @@ do $archive_scale$ declare body text; old text; begin
  body:=pg_get_functiondef('private.start_mockup_generation(uuid,bigint,bigint,bigint,bigint,bigint,jsonb,text,text,text,text,text,text)'::regprocedure);
  old:='p_manifest,p_day_prompt,p_night_prompt,p_trace_id';
  if position(old in body)=0 then raise exception 'MOCKUP_SCALE_START_BASELINE_MISMATCH';end if;
- execute replace(body,old,'(p_manifest-''confirmedScale'')||jsonb_build_object(''deliveryPolicy'',''BROWSER_REFINE_V1'',''confirmedScale'',private.mockup_confirmed_scale(v_org,p_project_id,p_sign_id,p_photo_version_id)),p_day_prompt,p_night_prompt,p_trace_id');
+ execute replace(body,old,'(p_manifest-''confirmedScale'')||jsonb_build_object(''deliveryPolicy'',''BROWSER_REFINE_V1'',''confirmedScale'',case when p_manifest ? ''refinement'' then coalesce(nullif(p_manifest->''confirmedScale'',''null''::jsonb),private.mockup_confirmed_scale(v_org,p_project_id,p_sign_id,p_photo_version_id)) else private.mockup_confirmed_scale(v_org,p_project_id,p_sign_id,p_photo_version_id) end),p_day_prompt,p_night_prompt,p_trace_id');
  body:=pg_get_functiondef('private.claim_mockup_generation(bigint)'::regprocedure);
  old:='''spec'',v_job.manifest->''spec'',''placement'',v_job.manifest->''placement'',';
  if position(old in body)=0 then raise exception 'MOCKUP_SCALE_CLAIM_BASELINE_MISMATCH';end if;

@@ -32,3 +32,9 @@
 - 只记录job状态、计数、耗时和图片hash；不存signed URL、Cookie、账号、prompt或评审原文。Node隐私/未授权保护两项测试通过；现有真实窗口执行登录前置检查已观察LOGIN_REQUIRED，付费提交0次。这不是付费验收通过。
 - 额外复核自动入口只对新 `BROWSER_REFINE_V1` 任务启用，避免部署后刷新历史任务意外再生成；历史任务仍保留手动Refine入口。当前195为未部署草稿，已机械重生成并重跑限定四项预演。
 - 远程预演现核对31个函数/表依赖、7份原始函数定义及全部受影响函数的ACL/指纹。所有依赖在迁移事务内解析成功，ROLLBACK后原定义、权限、Registry与144条历史完全相同。只读预部署检查为 `/private/tmp/signflow-latency.C9oYhp/numbered-predeploy-check38.mjs`，不会应用迁移。
+
+## 2026-12-13 补充：Refine 规格使用冻结参考尺
+
+- INFERRED：旧197草稿在每次start时重新读取当前参考尺；若用户在父图生成后修改参考尺寸，Refine会与已存规格使用不同标尺。当前最小修复仅让服务端Refine继承父任务confirmedScale，普通生成仍从当前有效参考尺派生，不信任客户端尺寸。
+- OBSERVED：机械生成197迁移、对应新合同和实际pg_get_functiondef断言均通过。当前13项SQL合同全部通过，四项合并remote事务预演、CLI dry-run和只读fingerprint检查退出0，SQL sha与预演包一致；活动任务0，ROLLBACK后144历史、原函数/权限及Registry不变。日志numbered-contract40.log、numbered-rollout23.log、numbered-cli-dry30.log、numbered-predeploy-check38.log，均位于 /private/tmp/signflow-latency.C9oYhp。
+- 本续轮只改SQL、合同和独立付费观察脚本，未改已通过1045规则/10浏览器fixture/生产build的应用源码。305保护与观察脚本本地提交7bd157c；本节不等于真实付费输出或生产迁移已完成。

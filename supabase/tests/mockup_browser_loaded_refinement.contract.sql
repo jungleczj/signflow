@@ -14,6 +14,9 @@ begin
  if private.mockup_candidate_improves(jsonb_set(next_image,'{candidate_qa,DAY}','false'),first_image,true) then raise exception 'QA failure cannot replace';end if;
  if private.mockup_candidate_improves(next_image,jsonb_set(first_image,'{review}','null'),true) then raise exception 'no baseline cannot replace';end if;
  if private.mockup_candidate_improves(jsonb_set(next_image,'{candidate_night}','null'),first_image,true) then raise exception 'missing requested NIGHT cannot replace';end if;
+ if position('case when p_manifest ? ''refinement'' then coalesce(nullif(p_manifest->''confirmedScale''' in
+  pg_get_functiondef('private.start_mockup_generation(uuid,bigint,bigint,bigint,bigint,bigint,jsonb,text,text,text,text,text,text)'::regprocedure))=0 then
+   raise exception 'Refine must inherit its frozen scale';end if;
  if private.mockup_auto_refinement_available(-1,'00000000-0000-4000-8000-000000000001') then raise exception 'missing parent cannot auto refine';end if;
  if has_function_privilege('anon','api.start_mockup_automatic_refinement(bigint,uuid,bigint,text,text,text,text)','EXECUTE')
   or has_function_privilege('authenticated','api.start_mockup_automatic_refinement(bigint,uuid,bigint,text,text,text,text)','EXECUTE')
