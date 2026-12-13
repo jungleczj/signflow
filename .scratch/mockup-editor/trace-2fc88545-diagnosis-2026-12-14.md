@@ -23,3 +23,10 @@
 - 修复后：pnpm exec vitest run src/lib/projects/mockup-generation-server.test.ts src/lib/projects/mockup-generation-http.test.ts src/lib/projects/mockup-generation-client.test.ts，3文件/159项通过，退出0，trace-2fc88545-green.log。覆盖主状态读取、缺selector、预览签名、权限及不同组织候选拒绝。
 - pnpm exec eslint 两个改动文件退出0，trace-2fc88545-lint.log；pnpm exec tsc --noEmit --incremental false退出0，trace-2fc88545-types.log；git diff --check退出0。日志位于上述私有临时目录。
 - 本轮未调用付费模型、未执行数据库写、未push/发布/迁移。原Playwright会话23037实时检查仍Project access required；未复制凭据或提升角色。本地测试不证明生产完整出图成功或稳定1–2分钟。
+
+## 2026-12-14 补充：既存候选恢复预演
+
+- OBSERVED：限定四项迁移的ROLLBACK预演对真实job109选择attempt1，完整日夜hash与已存候选一致；source/artwork仍current，DAY=true/NIGHT=false。补齐选择器可读取候选，但job原day_result/night_result仍空，因此不能宣称仅部署迁移就能恢复这笔旧终态任务。
+- OUR DESIGN：单笔恢复SQL为 recover-job109-saved-candidates.sql，精确匹配109/18/47/原Reference、原actor active membership及当前来源/Artwork，无更新后的同照片任务才允许；固定第一轮已存hash，核对Storage对象和card层合同。保留MANUAL_REVIEW和QA，不修改正式current指针、任一attempt或费用/积分，不触发自动Refine；写一条审计及同org幂等回执。它不是新增迁移，实际执行须等四项限定历史例外获批及成组发布。
+- OBSERVED：事务内应用四项迁移后，恢复SQL连续执行两次，只有一条审计及一条回执；job拥有完整日夜结果且仍BEST_CANDIDATE_REVIEW_REQUIRED，正式current指针不动。原夜景QA失败仍保留，旧任务autoRefine=false。事务最终ROLLBACK，job/attempt/current业务行、审计/回执记录、Registry、函数及144历史回读与执行前一致；序列正常分配可能留下空号，未reset或回拨序列。日志 /private/tmp/signflow-latency.C9oYhp/trace109-selector-preflight.log、trace109-recovery-preflight.log 及同名JSON，进程均退出0。
+- 本预演没有持久恢复生产图片，也没有浏览器显示或付费E2E通过证据。后续仍需限定迁移例外和独立Playwright正常登录；首图/一次自动Refine/归档/CAD的完整付费验收范围保持不变。
