@@ -2418,3 +2418,21 @@
 - **2026-12-13 #150 剩余地区纵向续核预检（IN_PROGRESS，Root）**：上一轮35a7865为真实进展（2目录入库及DB身份刷新零追加），仍未达全地区目标。当前root分支不变，他人cleanup存在未提交，不纳入本任务。独立包交Minneapolis代理核OKC，避免重复12/11已完成的目录关键词；Root持有Anchorage/LasVegas固定官网与已公布自托管GIS的研究、代码/云/台账。Jacksonville代理额度尚未恢复，不重派同阻断；来源独立请求并发2，父来源和历史真实拒绝预先核查。核心输出仍为近期真实申请→门店用途→原件联系人，不把issued日期、目录/门户或传输失败当业务完成。未执行城市原件三面保持NOT_RUN，付款/外联/新租户均不在范围。
 
 - **2026-12-13 #150 Anchorage原件与NOLA增量（IN_PROGRESS，Root）**：OBSERVED source4原公开入口→官方11月明细PDF→许可号匿名只读搜索→唯一结果事件→详情，真实4HTTP展开并按固定字段提取。新PDF MIME方法只修406内容协商，不改认证/UA/robots；HTML base已按原文修正。详情仅签发11/12、Complete，无提交日期和专用电话/邮箱，不入近期商机；Contacts/附件NOT_RUN。LasVegas独立GIS最新签发年份2022且entered-year字段异常，新状态页403即停，不算城市0。NOLA source335/region37按durable revision3增量12/07–12/14完整16申请/0候选，两HTTP；实际1数据页307/1回执CAS至revision4，观察时刻08:18:34Z、lastFullScan不变，重放raw/checkpoint增量0，商机48不变。675全套、新门户/PDF6测、workspace通过，证据 .scratch/discovery-task-150/anchorage-vegas-20261213.md。OKC代理因额度中止，已读指南但门户未通；Root继续其它地区原件和当前申请，不宣称全量接通。
+
+## 2026-12-13 Mockup 300/301/302/304/305 用户编号需求接续
+
+- **#300｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：锁定2D招牌原始正面形状及用户确认尺寸，允许仅增加3D厚度、侧壁、材质、日光与投影。验收：普通/组合DAY/NIGHT保持圆角、孔洞、比例、正面宽高/位置；模板及真实请求、输出审核均验证。下一动作：核对当前27381de及后续七项审核实现与当前生产配置；回归原形状尺寸门。
+
+- **#301｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：恢复生成后继续添加Artwork/Text；卡片Generate仅当前项，底部Generate一次生成全部待生成2D并保留已有3D。验收：新增2D立即叠加；单卡/多卡批量/连续追加/刷新均测通；不只生成一项或丢已有层。下一动作：读取当前图层、组合生成、cardUpdate父版本及数据库合同，先复现再最小修复。
+
+- **#302｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：每卡生成后分别存档规格尺寸；多个招牌各自完整左右两列规格卡。验收：每元素冻结spec/placement/独立宽高，刷新/追加不丢；左Front View宽高，右对应Cross-section及材质灯光安装，无共用Primary。下一动作：核对当前CardLayer/历史manifest读取与ProposalDetails，复现丢失及多卡右栏共用。
+
+- **#304｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：刷新或重新部署继续加载最新持久化Cleanup图，只有用户Original明确恢复才切原图。验收：新会话/刷新/部署读DB最新擦除版本；Original清除活动擦除引用并读回；不得用session草稿替代持久化。下一动作：核对cleanup_session/activeCleanupVersion和workspace投影、最近生产读取及Original命令。
+
+- **#305｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：首轮90秒目标带图及七项结构化评审；浏览器首图加载后最多自动Refine一次；其后手动，仅七项PASS且置信度更高替换。验收：每失败项含reason+fix，PASS无优化意见；首图加载后才自动一次，90秒/取消/超时边界真实；手动带意见，合格无调用无扣费，刷新幂等。下一动作：核对已新增七项审核与当前数据库函数/模型配置，废止旧三轮，定位自动Refine触发和收费/超时合同。
+
+- **本轮并行预检**：300提示词/审核、301生成编排、302规格归档、304Cleanup持久化、305重试机制为相互关联的核心包。300/301/302/305共享worker/editor/SQL，主代理串行集成；304可独立只读排查。现有子代理此前全部因配额退出，资源限制至20:29，本轮不伪称并行完成；独立文件读取与无副作用检查批量并发，生产写/Git/共享台账由主代理独占。当前HEAD已出现其他会话新提交（七项审核/最新Cleanup/超时回收等），先核对现态，禁止覆盖回退。本轮编号需求每项完成须独立commit，仅含归属明确的已验证变更；未编号历史记录保留，不另建平行任务状态表。
+
+- **#306｜2026-12-13｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：恢复Export CAD既有功能。验收：逐卡有效2D轮廓和确认尺寸可导出真实DXF，多个招牌分别使用对应尺寸；缺尺寸/无轮廓不伪造导出，按钮状态及实际下载验证一致。下一动作：核对canExportProposalDxf及候选图/尺寸读取和多卡数据，复现灰按钮并与302共同接口协调，独立验收提交。并行预检：与302共用ProposalDetails/尺寸合同，主代理串行修改，独立CAD解析测试并发，不另建台账。
+
+- **2026-12-13 #300 复核（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 当前普通/组合 DAY/NIGHT 保持正面轮廓与已确认尺寸，frontFaceShape 已纳入七项审核。当前快照 70/70 prompt 测试、7/7 SQL 合同通过（退出0）；证据 `.scratch/mockup-editor/front-face-300-verification-2026-12-13.md`。未运行付费图像验证，不宣称输出验收完成；下一动作与305部署后合并实测圆角、宽高和位置。
