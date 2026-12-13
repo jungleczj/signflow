@@ -368,7 +368,8 @@ it("renders separate sign measurements and front views for every composition ele
       ],
     }),
   );
-  expect(html).toContain("2 sign elements");
+  expect(html.match(/aria-label="Sign Specifications/g)).toHaveLength(2);
+  expect(html.match(/Cross-section detail/g)).toHaveLength(2);
   expect(html).not.toContain("25 ft W × 8 ft 4 in H");
   expect(html).toContain("Front view of eTravel");
   expect(html).toContain("Front view of test");
@@ -376,7 +377,8 @@ it("renders separate sign measurements and front views for every composition ele
   expect(html).toContain("3 ft W × 1 ft H");
   expect(html).toContain("HEIGHT: 4 ft");
   expect(html).not.toContain("HEIGHT: 8 ft 4 in");
-  expect(html).toContain("Construction details for eTravel");
+  expect(html).toContain("HEIGHT: 1 ft");
+  expect(html).not.toContain("Construction details for eTravel");
 });
 
 it("offers scoped fabrication fields without claiming a browser draft is already saved", () => {
@@ -481,4 +483,79 @@ it("enables CAD for a reference-measured pending 2D card with its own dimensions
   expect(html).toMatch(
     /<button(?![^>]*disabled)[^>]*title="Download a DXF outline of this sign"/,
   );
+});
+
+it("gives every text and artwork its own full section, materials and fabrication draft", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      hasReferenceScale: true,
+      fabricationDraftKey: "signflow:proposal-fabrication:7:42:8:72:88",
+      elements: [
+        {
+          id: "text:one",
+          label: "Line 1: CAFE",
+          widthInches: 36,
+          heightInches: 12,
+          signType: "Channel Letters",
+          faceMaterial: "Polycarbonate",
+          depthInches: 5,
+          returnMaterial: "Aluminum",
+          illumination: "Halo",
+          mounting: "Raceway Mount",
+        },
+        {
+          id: "artwork:two",
+          label: "Artwork 2",
+          widthInches: 20,
+          heightInches: 8,
+          signType: "Dimensional Letters",
+          faceMaterial: "Stainless Steel",
+          depthInches: 2,
+          returnMaterial: "Steel",
+          illumination: "Non-illuminated",
+          mounting: "Stud Mount",
+        },
+      ],
+    }),
+  );
+  const sections = html.match(
+    /<section[^>]*aria-label="Sign Specifications[^>]*>[\s\S]*?<\/section>/g,
+  )!;
+  expect(sections).toHaveLength(2);
+  for (const section of sections) {
+    expect(section).toContain("Front view");
+    expect(section).toContain("Cross-section detail");
+    expect(section).toContain("Fabrication draft");
+  }
+  expect(sections[0]).toContain("Polycarbonate");
+  expect(sections[0]).toContain("DEPTH: 5 in");
+  expect(sections[0]).not.toContain("Stainless Steel");
+  expect(sections[1]).toContain("Stainless Steel");
+  expect(sections[1]).toContain("DEPTH: 2 in");
+  expect(sections[1]).toContain("HEIGHT: 8 in");
+  expect(sections[1]).not.toContain("Polycarbonate");
+  expect(html.match(/aria-label="Price estimate"/g)).toHaveLength(1);
+  expect(html.match(/<tbody>/g)).toHaveLength(1);
+});
+
+it("keeps explicitly frozen missing dimensions missing after decoding a sibling or the source", () => {
+  expect(
+    referencedElementDimensions(
+      {
+        id: "artwork:missing",
+        label: "Artwork",
+        widthInches: 20,
+        heightInches: null,
+        dimensionsFrozen: true,
+        artworkUrl: "/own-artwork",
+      },
+      "/global-artwork",
+      { source: "/own-artwork", ratio: 2 },
+      true,
+    ),
+  ).toEqual({
+    widthInches: 20,
+    heightInches: null,
+  });
 });

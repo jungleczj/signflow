@@ -71,6 +71,19 @@ export type ProposalDetailsProps = Readonly<{
     heightInches: number | null;
     letterCount?: number | null;
     signType?: string;
+    accuracy?: string;
+    hasReferenceScale?: boolean;
+    dimensionsFrozen?: boolean;
+    depthInches?: number | null;
+    faceMaterial?: string | null;
+    returnMaterial?: string | null;
+    returnDescription?: string | null;
+    backingMaterial?: string | null;
+    frameMaterial?: string | null;
+    illumination?: string | null;
+    mounting?: string | null;
+    colors?: ProposalDetailsProps["colors"];
+    fabricationDraftKey?: string;
     artworkCrop?: Readonly<{
       left: number;
       top: number;
@@ -136,6 +149,11 @@ export function referencedElementDimensions(
   decoded: { source: string; ratio: number } | undefined,
   hasReferenceScale: boolean,
 ) {
+  if (element.dimensionsFrozen)
+    return {
+      widthInches: element.widthInches,
+      heightInches: element.heightInches,
+    };
   const source = elementArtworkUrl(element, inheritedUrl);
   return deriveReferencedDimensions(
     element.widthInches,
@@ -158,33 +176,45 @@ export function ProposalDetails(props: ProposalDetailsProps) {
   );
 }
 
-function ProposalDetailsContent(input: ProposalDetailsProps) {
+function ProposalDetailsContent(
+  input: ProposalDetailsProps & {
+    specificationOnly?: boolean;
+    onElementAspectRatio?: (id: string, source: string, ratio: number) => void;
+  },
+) {
+  const primary = input.elements?.[0];
+  const cardInput = { ...input, ...primary };
+  const fabricationDraftKey =
+    primary?.fabricationDraftKey ??
+    (input.fabricationDraftKey
+      ? `${input.fabricationDraftKey}:${primary?.id ?? "main"}`
+      : undefined);
   const [exportingCad, setExportingCad] = useState(false);
   const [cadExportError, setCadExportError] = useState<string | null>(null);
   const [decodedRatios, setDecodedRatios] = useState<
     Record<string, { source: string; ratio: number }>
   >({});
   const [draft, setDraft] = useState<FabricationDraft>({
-    depthInches: input.depthInches?.toString() ?? "",
-    returnMaterial: input.returnMaterial ?? "",
+    depthInches: cardInput.depthInches?.toString() ?? "",
+    returnMaterial: cardInput.returnMaterial ?? "",
   });
   const [storageState, setStorageState] = useState<
     "LOADING" | "UNSAVED" | "SAVED" | "UNAVAILABLE"
-  >(input.fabricationDraftKey ? "LOADING" : "UNSAVED");
+  >(fabricationDraftKey ? "LOADING" : "UNSAVED");
   useEffect(() => {
-    if (!input.fabricationDraftKey) return;
+    if (!fabricationDraftKey) return;
     let storage: Storage | null = null;
     try {
       storage = window.localStorage;
     } catch {
       /* Keep editing available and report the unsaved state. */
     }
-    const result = readFabricationDraft(storage, input.fabricationDraftKey);
+    const result = readFabricationDraft(storage, fabricationDraftKey);
     if (result.saved) setDraft(result.draft);
     setStorageState(
       !result.available ? "UNAVAILABLE" : result.saved ? "SAVED" : "UNSAVED",
     );
-  }, [input.fabricationDraftKey]);
+  }, [fabricationDraftKey]);
   const errors = validateFabricationDraft(draft);
   const allElements = input.elements?.map((element) => {
     const decoded = decodedRatios[element.id];
@@ -194,26 +224,31 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
         element,
         input.artworkUrl,
         decoded,
-        input.hasReferenceScale === true,
+        (element.hasReferenceScale ?? input.hasReferenceScale) === true,
       ),
     };
   });
   // A logo keeps its card when it moves from the canvas into a saved version.
-  const separateCard = (element: ProposalElement, index: number) =>
-    index > 0 && (element.draftArtwork || element.id.startsWith("artwork:"));
+  const separateCard = (_element: ProposalElement, index: number) => index > 0;
   const elements = allElements?.filter(
     (element, index) => !separateCard(element, index),
   );
   const additions = allElements?.filter(separateCard);
   const props: ProposalDetailsProps = {
-    ...input,
+    ...cardInput,
     elements,
     widthInches:
-      input.hasReferenceScale === true && elements?.length === 1
+      (primary?.dimensionsFrozen ||
+        cardInput.hasReferenceScale === true ||
+        (input.elements?.length ?? 0) > 1) &&
+      elements?.length === 1
         ? elements[0]!.widthInches
         : input.widthInches,
     heightInches:
-      input.hasReferenceScale === true && elements?.length === 1
+      (primary?.dimensionsFrozen ||
+        cardInput.hasReferenceScale === true ||
+        (input.elements?.length ?? 0) > 1) &&
+      elements?.length === 1
         ? elements[0]!.heightInches
         : input.heightInches,
     depthInches: errors.depthInches
@@ -229,7 +264,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     const next = { ...draft, [field]: value };
     setDraft(next);
     if (
-      !input.fabricationDraftKey ||
+      !fabricationDraftKey ||
       Object.keys(validateFabricationDraft(next)).length
     ) {
       setStorageState("UNSAVED");
@@ -242,7 +277,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
       /* saveFabricationDraft reports unavailable storage. */
     }
     setStorageState(
-      saveFabricationDraft(storage, input.fabricationDraftKey, next)
+      saveFabricationDraft(storage, fabricationDraftKey, next)
         ? "SAVED"
         : "UNAVAILABLE",
     );
@@ -303,6 +338,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
   const multiple = (props.elements?.length ?? 0) > 1;
   const frontProps = (element: ProposalElement) => ({
     ...props,
+    ...element,
     signName: element.label,
     signType:
       element.signType ||
@@ -335,6 +371,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
                 [element.id]: { source, ratio },
               };
             });
+            input.onElementAspectRatio?.(element.id, source, ratio);
           },
   });
   const measuredGroup =
@@ -398,11 +435,22 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
     </div>
   );
   return (
-    <div className={styles.details} data-proposal-details="true">
-      <section className={styles.card} aria-label="Sign Specifications">
+    <div
+      className={input.specificationOnly ? undefined : styles.details}
+      data-proposal-details={input.specificationOnly ? undefined : "true"}
+    >
+      <section
+        className={styles.card}
+        aria-label={
+          input.specificationOnly
+            ? `Sign Specifications · ${input.signName}`
+            : "Sign Specifications"
+        }
+      >
         <h2 className={styles.cardTitle}>
           <SmallIcon kind="ruler" />
           Sign Specifications
+          {input.specificationOnly ? ` · ${input.signName}` : ""}
         </h2>
         <div className={styles.overview}>
           <div>
@@ -454,31 +502,33 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
               </>
             )}
           </div>
-          <button
-            className={styles.button}
-            disabled={!canExportDxf || exportingCad}
-            type="button"
-            title={
-              canExportDxf
-                ? "Download a DXF outline of this sign"
-                : "Add dimensions before exporting CAD"
-            }
-            onClick={() => {
-              setExportingCad(true);
-              setCadExportError(null);
-              // Yield one frame so the busy label paints before the sync work.
-              window.setTimeout(() => {
-                void downloadProposalDxf(cadInput)
-                  .catch(() =>
-                    setCadExportError("Could not export CAD. Try again."),
-                  )
-                  .finally(() => setExportingCad(false));
-              }, 0);
-            }}
-          >
-            <SmallIcon kind="download" />
-            {exportingCad ? "Exporting…" : "Export CAD"}
-          </button>
+          {!input.specificationOnly && (
+            <button
+              className={styles.button}
+              disabled={!canExportDxf || exportingCad}
+              type="button"
+              title={
+                canExportDxf
+                  ? "Download a DXF outline of this sign"
+                  : "Add dimensions before exporting CAD"
+              }
+              onClick={() => {
+                setExportingCad(true);
+                setCadExportError(null);
+                // Yield one frame so the busy label paints before the sync work.
+                window.setTimeout(() => {
+                  void downloadProposalDxf(cadInput)
+                    .catch(() =>
+                      setCadExportError("Could not export CAD. Try again."),
+                    )
+                    .finally(() => setExportingCad(false));
+                }, 0);
+              }}
+            >
+              <SmallIcon kind="download" />
+              {exportingCad ? "Exporting…" : "Export CAD"}
+            </button>
+          )}
           {cadExportError ? (
             <p className={styles.cadExportError} role="alert">
               {cadExportError}
@@ -500,7 +550,9 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
                 {...(props.elements?.[0]
                   ? frontProps(props.elements[0])
                   : props)}
-                signName={props.signName}
+                signName={
+                  additions?.length ? elements![0]!.label : props.signName
+                }
               />
             )}
           </div>
@@ -511,7 +563,7 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
                 Construction details for {props.elements![0]!.label}
               </p>
             ) : null}
-            {input.fabricationDraftKey ? (
+            {fabricationDraftKey ? (
               <fieldset className={styles.fabricationFields}>
                 <legend>Fabrication draft</legend>
                 <p className={styles.fabricationStatus} role="status">
@@ -583,75 +635,72 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
             </div>
           </div>
         </div>
-        {!additions?.length && elementDetails}
+        {!input.specificationOnly && !additions?.length && elementDetails}
       </section>
       {additions?.map((element) => (
-        <section
+        <ProposalDetailsContent
           key={element.id}
-          className={styles.card}
-          aria-label={`Sign Specifications · ${element.label}`}
-        >
-          <h2 className={styles.cardTitle}>
-            <SmallIcon kind="ruler" />
-            Sign Specifications · {element.label}
-          </h2>
-          <div className={styles.overview}>
-            <div>
-              {element.signType && (
-                <span className={styles.typeTag}>{element.signType}</span>
-              )}
-              {sizeSummary(
-                element.widthInches,
-                element.heightInches,
-                Boolean(element.draftArtwork),
-                Boolean(element.artworkUrl),
-              )}
-            </div>
-          </div>
-          <h3 className={styles.eyebrow}>Front view</h3>
-          <ProposalFrontView {...frontProps(element)} />
-        </section>
+          {...input}
+          {...frontProps(element)}
+          elements={[element]}
+          fabricationDraftKey={input.fabricationDraftKey}
+          onElementAspectRatio={(id, source, ratio) => {
+            setDecodedRatios((current) => {
+              const previous = current[id];
+              return previous?.source === source && previous.ratio === ratio
+                ? current
+                : { ...current, [id]: { source, ratio } };
+            });
+          }}
+          specificationOnly
+        />
       ))}
       {additions?.length ? (
         <div className={styles.card}>{elementDetails}</div>
       ) : null}
-      <PriceEstimate
-        estimate={props.estimate}
-        onCalculate={props.onCalculate}
-        onLoadBudget={props.onLoadBudget}
-      />
-      {props.localCodes}
-      <section className={styles.metadata} aria-label="Details">
-        <h2>Details</h2>
-        <dl>
-          <div>
-            <dt>Photo created</dt>
-            <dd>{formatProposalDate(props.createdAt)}</dd>
-          </div>
-          <div>
-            <dt>Mockup saved</dt>
-            <dd>{formatProposalDate(props.savedAt ?? props.generatedAt)}</dd>
-          </div>
-          <div>
-            <dt>Generation Time</dt>
-            <dd>
-              {typeof props.generationSeconds === "number" &&
-              Number.isFinite(props.generationSeconds) &&
-              props.generationSeconds > 0
-                ? `${props.generationSeconds}s`
-                : "Not recorded"}
-            </dd>
-          </div>
-          <div>
-            <dt>Iteration</dt>
-            <dd>
-              {Number.isSafeInteger(props.iteration) && props.iteration! > 0
-                ? `#${props.iteration}`
-                : "Not recorded"}
-            </dd>
-          </div>
-        </dl>
-      </section>
+      {!input.specificationOnly && (
+        <>
+          <PriceEstimate
+            estimate={props.estimate}
+            onCalculate={props.onCalculate}
+            onLoadBudget={props.onLoadBudget}
+          />
+          {props.localCodes}
+          <section className={styles.metadata} aria-label="Details">
+            <h2>Details</h2>
+            <dl>
+              <div>
+                <dt>Photo created</dt>
+                <dd>{formatProposalDate(props.createdAt)}</dd>
+              </div>
+              <div>
+                <dt>Mockup saved</dt>
+                <dd>
+                  {formatProposalDate(props.savedAt ?? props.generatedAt)}
+                </dd>
+              </div>
+              <div>
+                <dt>Generation Time</dt>
+                <dd>
+                  {typeof props.generationSeconds === "number" &&
+                  Number.isFinite(props.generationSeconds) &&
+                  props.generationSeconds > 0
+                    ? `${props.generationSeconds}s`
+                    : "Not recorded"}
+                </dd>
+              </div>
+              <div>
+                <dt>Iteration</dt>
+                <dd>
+                  {Number.isSafeInteger(props.iteration) && props.iteration! > 0
+                    ? `#${props.iteration}`
+                    : "Not recorded"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </>
+      )}
     </div>
   );
 }

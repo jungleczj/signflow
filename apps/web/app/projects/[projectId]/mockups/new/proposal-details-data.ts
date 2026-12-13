@@ -7,6 +7,43 @@ import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 import type { ProposalDetailsProps } from "./proposal-details";
 import type { ArtworkEstimates } from "./mockup-dimensions";
 
+function specificationFields(
+  spec: MockupGenerationJob["spec"],
+  line?: NonNullable<MockupGenerationJob["cardTextLines"]>[number],
+) {
+  const color = (
+    part: { color: { source: string; srgb?: string } } | undefined,
+  ) =>
+    part?.color.source === "CUSTOM" &&
+    /^#[0-9a-f]{6}$/i.test(part.color.srgb ?? "")
+      ? part.color.srgb!
+      : null;
+  const lineColor = (value: string | undefined, fallback: string | null) =>
+    value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+  return {
+    signType: line?.signType ?? spec?.signType,
+    faceMaterial: line?.material ?? spec?.material ?? null,
+    returnMaterial: null,
+    returnDescription:
+      line?.returnColor && /^#[0-9a-f]{6}$/i.test(line.returnColor)
+        ? `Configured · ${line.returnColor}`
+        : spec?.return?.enabled
+          ? `Enabled${color(spec.return) ? ` · ${color(spec.return)}` : " · Artwork color"}`
+          : spec
+            ? "Not enabled"
+            : null,
+    backingMaterial: spec?.backer?.enabled ? spec.backer.material : null,
+    frameMaterial: null,
+    illumination: line?.lighting ?? spec?.lighting ?? null,
+    mounting: line?.mount ?? spec?.mounting ?? null,
+    colors: {
+      face: lineColor(line?.faceColor, color(spec?.face)),
+      return: lineColor(line?.returnColor, color(spec?.return)),
+      led: lineColor(line?.ledColor, color(spec?.led)),
+    },
+  };
+}
+
 const positive = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
 
@@ -19,7 +56,7 @@ function artworkUrl(asset: MockupAsset | null, projectId?: string) {
     : asset.assetUrl;
 }
 
-/** Only the editor receives draft estimates. Saved pricing and CAD use the original data. */
+/** Editor draft estimates stay separate from the persisted generation inputs. */
 export function withArtworkPreviews(
   details: ProposalDetailsProps,
   drafts: readonly MockupAsset[],
@@ -70,12 +107,20 @@ export function proposalDetailsForMockup(
   }>,
 ): ProposalDetailsProps {
   const { signName, photo, artwork } = input;
-  const candidateInputs = input.includeCandidateInputs === true && input.generation && (
-    input.generation.status === "RUNNING" || input.generation.status === "QUEUED" ||
-    (input.generation.status === "MANUAL_REVIEW" &&
-      ["MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED", "MOCKUP_REFINEMENT_UNCHANGED"].includes(input.generation.errorCode ?? ""))
-  );
-  const job = input.generation?.status === "SUCCEEDED" || candidateInputs ? input.generation : null;
+  const candidateInputs =
+    input.includeCandidateInputs === true &&
+    input.generation &&
+    (input.generation.status === "RUNNING" ||
+      input.generation.status === "QUEUED" ||
+      (input.generation.status === "MANUAL_REVIEW" &&
+        [
+          "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+          "MOCKUP_REFINEMENT_UNCHANGED",
+        ].includes(input.generation.errorCode ?? "")));
+  const job =
+    input.generation?.status === "SUCCEEDED" || candidateInputs
+      ? input.generation
+      : null;
   const spec = job?.spec;
   const measurementCandidates = (
     input.measurements ?? [input.measurement]
@@ -221,7 +266,7 @@ export function proposalDetailsForMockup(
       return {
         id: `text:${line.id}`,
         label: `Line ${index + 1}: ${line.text}`,
-        signType: line.signType,
+        ...specificationFields(spec, line),
         letterCount: Array.from(line.text).filter((character) =>
           /\S/u.test(character),
         ).length,
@@ -248,7 +293,7 @@ export function proposalDetailsForMockup(
       return {
         id: `artwork:${element.artworkVersionId}`,
         label: `Artwork ${index + 1}`,
-        signType: element.spec.signType,
+        ...specificationFields(element.spec),
         artworkUrl: assetUrl(source),
         artworkFallbackUrl: source?.assetUrl ?? null,
         // Composition bounds locate this asset in the combined scene; they
@@ -290,6 +335,75 @@ export function proposalDetailsForMockup(
       artworkFallbackUrl: artwork.assetUrl,
       ...dimensions(job.placement),
     });
+  }
+  // Per-card metadata is the frozen source for generated elements. A present
+  // but unmeasured card must never borrow the overall/Primary dimensions.
+  if (job?.cardElements?.length) {
+    const frozen = job.cardElements.map((card, index) => {
+      const id = `${card.kind}:${card.id}`;
+      const previous = elements.find((element) => element.id === id);
+      const source =
+        input.artworks?.find(
+          (asset) =>
+            asset.id === card.artworkVersionId &&
+            asset.photoVersionId === photo.id,
+        ) ?? (artwork?.id === card.artworkVersionId ? artwork : null);
+      const line =
+        card.kind === "text"
+          ? textLines.find((item) => item.id === card.id)
+          : undefined;
+      const sourceAspect =
+        source && positive(source.widthPixels) && positive(source.heightPixels)
+          ? source.widthPixels / source.heightPixels
+          : null;
+      const size =
+        card.confirmedDimensions !== undefined
+          ? {
+              widthInches: positive(card.confirmedDimensions.widthInches)
+                ? card.confirmedDimensions.widthInches
+                : null,
+              heightInches: positive(card.confirmedDimensions.heightInches)
+                ? card.confirmedDimensions.heightInches
+                : null,
+            }
+          : card.placement
+            ? dimensions(card.placement, sourceAspect)
+            : {
+                widthInches: previous?.widthInches ?? null,
+                heightInches: previous?.heightInches ?? null,
+              };
+      return {
+        ...previous,
+        id,
+        label:
+          previous?.label ??
+          (card.kind === "text"
+            ? `Line ${index + 1}: ${line?.text ?? card.id}`
+            : `Artwork ${index + 1}`),
+        ...(card.spec
+          ? specificationFields(card.spec)
+          : previous
+            ? {}
+            : specificationFields(spec, line)),
+        ...size,
+        dimensionsFrozen: card.confirmedDimensions !== undefined,
+        accuracy:
+          card.confirmedDimensions?.accuracy ??
+          measurement?.accuracy ??
+          "VISUAL_ONLY",
+        hasReferenceScale: card.confirmedDimensions
+          ? card.confirmedDimensions.accuracy !== "VISUAL_ONLY"
+          : Boolean(widthPpi || heightPpi),
+        artworkUrl: card.kind === "text" && !previous?.artworkCrop
+          ? null : previous?.artworkUrl ?? assetUrl(source),
+        artworkFallbackUrl: card.kind === "text" && !previous?.artworkCrop
+          ? null : previous?.artworkFallbackUrl ?? source?.assetUrl ?? null,
+        ...(card.kind === "text" && !previous?.artworkCrop
+          ? { textLabel: line?.text ?? null }
+          : {}),
+      };
+    });
+    elements.splice(0, elements.length, ...frozen);
   }
   const color = (
     part:
@@ -348,7 +462,7 @@ export function proposalDetailsForMockup(
           },
         ],
     createdAt: photo.createdAt,
-    savedAt: job?.status === "SUCCEEDED" ? input.savedAt ?? null : null,
+    savedAt: job?.status === "SUCCEEDED" ? (input.savedAt ?? null) : null,
     generationSeconds: null,
     iteration: null,
     estimate: null,

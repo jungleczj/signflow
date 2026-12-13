@@ -98,6 +98,7 @@ async function installTask35Fixture(
     legacyArtwork?: boolean;
     restoreSavedComposition?: boolean;
     savedArtworkPlacement?: boolean;
+    savedPerCardSpecifications?: boolean;
     omitSavedArtworkRecord?: boolean;
     alphaPaddedArtwork?: boolean;
     staleArtworkDimensions?: boolean;
@@ -530,6 +531,113 @@ async function installTask35Fixture(
                       },
                       nightView: false,
                       artworkVersionId: "13",
+                      ...(options.savedPerCardSpecifications
+                        ? {
+                            cardTextLines: [
+                              {
+                                id: "line-one",
+                                text: "CAFE",
+                                signType: "Channel Letters",
+                                fontFamily: "Inter",
+                                fontWeight: 400,
+                                outline: 0,
+                                spacing: 0,
+                                lighting: "Halo",
+                                mount: "Raceway Mount",
+                                material: "Acrylic",
+                                faceColor: "#112233",
+                                returnColor: "#334455",
+                                ledColor: "#ffffff",
+                                placement: {
+                                  centerX: 0.5,
+                                  centerY: 0.5,
+                                  widthRatio: 0.5,
+                                  heightRatio: 0.2,
+                                  rotationDegrees: 0,
+                                },
+                              },
+                            ],
+                            cardTextArtworkVersionIds: ["13"],
+                            renderedArtworkVersionIds: ["13"],
+                            renderedTextLineIds: ["line-one"],
+                            cardElements: [
+                              {
+                                kind: "artwork",
+                                id: "13",
+                                artworkVersionId: "13",
+                                spec: {
+                                  signType: "Dimensional Letters",
+                                  fabrication:
+                                    "Fabricate only the selected sign construction",
+                                  material: "Aluminum",
+                                  mounting: "Flush Mount",
+                                  lighting: "Non-illuminated",
+                                  face: {
+                                    enabled: true,
+                                    color: {
+                                      source: "CUSTOM",
+                                      srgb: "#123456",
+                                    },
+                                  },
+                                  return: {
+                                    enabled: false,
+                                    color: { source: "ARTWORK" },
+                                  },
+                                  led: {
+                                    enabled: false,
+                                    color: { source: "ARTWORK" },
+                                  },
+                                  backer: { enabled: false },
+                                },
+                                confirmedDimensions: {
+                                  widthInches: 36,
+                                  heightInches: 12,
+                                  accuracy: "FIELD_CALIBRATED",
+                                },
+                              },
+                              {
+                                kind: "text",
+                                id: "line-one",
+                                artworkVersionId: "13",
+                                spec: {
+                                  signType: "Channel Letters",
+                                  fabrication:
+                                    "Fabricate only the selected sign construction",
+                                  material: "Acrylic",
+                                  mounting: "Raceway Mount",
+                                  lighting: "Halo",
+                                  face: {
+                                    enabled: true,
+                                    color: {
+                                      source: "CUSTOM",
+                                      srgb: "#112233",
+                                    },
+                                  },
+                                  return: {
+                                    enabled: true,
+                                    color: {
+                                      source: "CUSTOM",
+                                      srgb: "#334455",
+                                    },
+                                  },
+                                  led: {
+                                    enabled: true,
+                                    color: {
+                                      source: "CUSTOM",
+                                      srgb: "#ffffff",
+                                    },
+                                  },
+                                  backer: { enabled: false },
+                                },
+                                confirmedDimensions: {
+                                  widthInches: 20,
+                                  heightInches: 8,
+                                  accuracy: "CALIBRATION_REVIEW_REQUIRED",
+                                },
+                              },
+                            ],
+                          }
+                        : {}),
                       ...(options.savedArtworkPlacement
                         ? {
                             renderedArtworkVersionIds: ["13"],
@@ -1375,17 +1483,27 @@ test("saved mockup keeps its size and adds a card and row per extra 2D logo", as
   const appendedCad = await downloadCad();
   expect(appendedCad).not.toEqual(originalCad);
   expect(appendedCad).toContain("3 ELEMENTS");
-  const frontWidths = appendedCad.split(/\r?\n0\r?\nLINE\r?\n/).slice(1).flatMap((entity) => {
-    const lines = entity.split(/\r?\n/);
-    const fields = new Map<string, string>();
-    for (let index = 0; index + 1 < lines.length && lines[index] !== "0"; index += 2)
-      fields.set(lines[index]!, lines[index + 1]!);
-    return fields.get("8") === "FRONT" && fields.get("20") === fields.get("21")
-      ? [Math.abs(Number(fields.get("11")) - Number(fields.get("10")))]
-      : [];
-  });
+  const frontWidths = appendedCad
+    .split(/\r?\n0\r?\nLINE\r?\n/)
+    .slice(1)
+    .flatMap((entity) => {
+      const lines = entity.split(/\r?\n/);
+      const fields = new Map<string, string>();
+      for (
+        let index = 0;
+        index + 1 < lines.length && lines[index] !== "0";
+        index += 2
+      )
+        fields.set(lines[index]!, lines[index + 1]!);
+      return fields.get("8") === "FRONT" &&
+        fields.get("20") === fields.get("21")
+        ? [Math.abs(Number(fields.get("11")) - Number(fields.get("10")))]
+        : [];
+    });
   for (const expected of [12, 7.44, 8.2667])
-    expect(frontWidths.some((width) => Math.abs(width - expected) < 0.0002)).toBe(true);
+    expect(
+      frontWidths.some((width) => Math.abs(width - expected) < 0.0002),
+    ).toBe(true);
   const originalViewport = page.viewportSize()!;
   for (const [width, height] of [
     [1440, 900],
@@ -1450,6 +1568,113 @@ test("saved mockup keeps its size and adds a card and row per extra 2D logo", as
   ]);
   expect(writes).toEqual(Array(2).fill("POST /api/projects/project-assets"));
   expect(errors).toEqual([]);
+});
+
+test("saved text and artwork keep independent two-column specifications and fabrication drafts", async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { writes } = await installTask35Fixture(page, {
+    savedGenerationId: "56",
+    jobIdOnlyReadback: true,
+    restoreSavedComposition: true,
+    savedArtworkPlacement: true,
+    savedPerCardSpecifications: true,
+  });
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+  );
+  const details = page.locator("[data-proposal-details]");
+  const cards = details.getByRole("region", { name: /^Sign Specifications/ });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(0)).toContainText("3 ft W × 1 ft H");
+  await expect(cards.nth(0)).toContainText("Aluminum");
+  await expect(cards.nth(0)).toContainText("Non-illuminated");
+  await expect(cards.nth(1)).toContainText("1 ft 8 in W × 8 in H");
+  await expect(cards.nth(1)).toContainText("Acrylic");
+  await expect(cards.nth(1)).toContainText("Halo");
+  await expect(cards.nth(1)).not.toContainText("Aluminum");
+  await expect(cards.nth(1).getByRole("img", { name: "Front view of Line 1: CAFE" })).toContainText("CAFE");
+  await expect(cards.nth(1).locator("[data-artwork-source]")).toHaveCount(0);
+  for (const card of [cards.nth(0), cards.nth(1)]) {
+    await expect(
+      card.getByRole("heading", { name: "Front view", exact: true }),
+    ).toBeVisible();
+    await expect(
+      card.getByRole("heading", { name: "Cross-section detail", exact: true }),
+    ).toBeVisible();
+  }
+  await cards
+    .nth(0)
+    .getByRole("textbox", { name: "Depth (in)", exact: true })
+    .fill("5");
+  await cards
+    .nth(0)
+    .getByRole("textbox", { name: "Return material", exact: true })
+    .fill("Aluminum return");
+  await cards
+    .nth(1)
+    .getByRole("textbox", { name: "Depth (in)", exact: true })
+    .fill("2");
+  await cards
+    .nth(1)
+    .getByRole("textbox", { name: "Return material", exact: true })
+    .fill("Steel return");
+  await expect(cards.nth(0)).toContainText("DEPTH: 5 in");
+  await expect(cards.nth(1)).toContainText("DEPTH: 2 in");
+  await expect(details.locator("tbody tr")).toHaveCount(2);
+  await expect(
+    details.getByRole("region", { name: "Price estimate", exact: true }),
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(
+    cards.nth(0).getByRole("textbox", { name: "Depth (in)", exact: true }),
+  ).toHaveValue("5");
+  await expect(
+    cards.nth(1).getByRole("textbox", { name: "Depth (in)", exact: true }),
+  ).toHaveValue("2");
+  await expect(
+    cards.nth(0).getByRole("textbox", { name: "Return material", exact: true }),
+  ).toHaveValue("Aluminum return");
+  await expect(
+    cards.nth(1).getByRole("textbox", { name: "Return material", exact: true }),
+  ).toHaveValue("Steel return");
+  const depth = cards
+    .nth(1)
+    .getByRole("textbox", { name: "Depth (in)", exact: true });
+  await depth.focus();
+  await expect(depth).toBeFocused();
+  await depth.press("Tab");
+  await expect(
+    cards.nth(1).getByRole("textbox", { name: "Return material", exact: true }),
+  ).toBeFocused();
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await details.screenshot({
+      path: testInfo.outputPath(`per-card-specifications-${width}.png`),
+      animations: "disabled",
+    });
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
 });
 
 test("Task 45 uses loaded artwork bounds for the blue size capsule and selection", async ({
@@ -2532,76 +2757,79 @@ for (const viewport of [
   { width: 1024, height: 768 },
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
-]) test(`Task 127 crops then removes an interior remnant at ${viewport.width}px`, async ({
-  page,
-}) => {
-  await page.setViewportSize(viewport);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const browserErrors: string[] = [];
-  page.on("pageerror", (error) => browserErrors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") browserErrors.push(message.text());
-  });
-  const { artworkUploads, artworkUploadFiles } = await installTask35Fixture(
+])
+  test(`Task 127 crops then removes an interior remnant at ${viewport.width}px`, async ({
     page,
-    {
-      allowArtworkUpload: true,
-      sourceAspectArtwork: true,
-      sourceAspectArtworkSvg: transparentArtworkWithResidual(),
-    },
-  );
-  await page.goto(
-    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
-  );
-  await page.getByRole("button", { name: "Crop artwork" }).click();
-  const dialog = page.getByRole("dialog", { name: "Edit Artwork" });
-  await expect(dialog).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
-  expect(
-    await dialog.evaluate((element) => element.contains(document.activeElement)),
-  ).toBe(true);
-  await shrinkCropSelection(page);
-  await dialog.getByRole("button", { name: "Apply Crop" }).click();
-  await expect(dialog).toBeHidden();
-  await expect.poll(() => artworkUploads.length).toBe(1);
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const browserErrors: string[] = [];
+    page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") browserErrors.push(message.text());
+    });
+    const { artworkUploads, artworkUploadFiles } = await installTask35Fixture(
+      page,
+      {
+        allowArtworkUpload: true,
+        sourceAspectArtwork: true,
+        sourceAspectArtworkSvg: transparentArtworkWithResidual(),
+      },
+    );
+    await page.goto(
+      `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+    );
+    await page.getByRole("button", { name: "Crop artwork" }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit Artwork" });
+    await expect(dialog).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    expect(
+      await dialog.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(true);
+    await shrinkCropSelection(page);
+    await dialog.getByRole("button", { name: "Apply Crop" }).click();
+    await expect(dialog).toBeHidden();
+    await expect.poll(() => artworkUploads.length).toBe(1);
 
-  await page.getByRole("button", { name: "Crop artwork" }).click();
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Remove Background" }).click();
-  await expect(
-    dialog.getByText(/Click an unwanted background remnant/),
-  ).toBeVisible();
-  const selection = await dialog
-    .getByTestId("artwork-crop-selection")
-    .boundingBox();
-  expect(selection).not.toBeNull();
-  if (!selection) return;
-  await page.mouse.click(
-    selection.x + selection.width * 0.15,
-    selection.y + selection.height * 0.35,
-  );
-  await expect(
-    dialog.getByAltText("Preview of background removal"),
-  ).toBeVisible();
-  expect(artworkUploads).toHaveLength(1);
-  await dialog.getByRole("button", { name: "Save removal" }).click();
-  await expect(dialog).toBeHidden();
-  expect(artworkUploads).toHaveLength(2);
+    await page.getByRole("button", { name: "Crop artwork" }).click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Remove Background" }).click();
+    await expect(
+      dialog.getByText(/Click an unwanted background remnant/),
+    ).toBeVisible();
+    const selection = await dialog
+      .getByTestId("artwork-crop-selection")
+      .boundingBox();
+    expect(selection).not.toBeNull();
+    if (!selection) return;
+    await page.mouse.click(
+      selection.x + selection.width * 0.15,
+      selection.y + selection.height * 0.35,
+    );
+    await expect(
+      dialog.getByAltText("Preview of background removal"),
+    ).toBeVisible();
+    expect(artworkUploads).toHaveLength(1);
+    await dialog.getByRole("button", { name: "Save removal" }).click();
+    await expect(dialog).toBeHidden();
+    expect(artworkUploads).toHaveLength(2);
 
-  const output = await sharp(artworkUploadFiles[1]!)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const alphaAt = (x: number, y: number) =>
-    output.data[(y * output.info.width + x) * 4 + 3];
-  expect(alphaAt(25, 25), "selected gray remnant is transparent").toBe(0);
-  expect(alphaAt(100, 30), "white artwork survives").toBe(255);
-  expect(browserErrors).toEqual([]);
-});
+    const output = await sharp(artworkUploadFiles[1]!)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const alphaAt = (x: number, y: number) =>
+      output.data[(y * output.info.width + x) * 4 + 3];
+    expect(alphaAt(25, 25), "selected gray remnant is transparent").toBe(0);
+    expect(alphaAt(100, 30), "white artwork survives").toBe(255);
+    expect(browserErrors).toEqual([]);
+  });
 
 test("Task 35 frames the visible logo and opens its inline dimensions on double-click", async ({
   page,

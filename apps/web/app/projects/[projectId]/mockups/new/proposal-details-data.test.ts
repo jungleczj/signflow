@@ -25,6 +25,120 @@ const measurement = {
   coreMeasurement: true,
   createdAt: photo.createdAt,
 };
+
+it("reads frozen card specifications and dimensions by ID after append or calibration changes", () => {
+  const baseSpec = {
+    signType: "Channel Letters",
+    material: "Acrylic",
+    lighting: "Halo",
+    mounting: "Raceway Mount",
+    face: { color: { source: "CUSTOM", srgb: "#112233" } },
+    return: { enabled: true, color: { source: "CUSTOM", srgb: "#334455" } },
+    led: { color: { source: "CUSTOM", srgb: "#ffffff" } },
+    backer: { enabled: false },
+  };
+  const generation = {
+    id: "9",
+    status: "SUCCEEDED",
+    cleanupVersionId: null,
+    dayUrl: "/day",
+    nightUrl: null,
+    errorCode: null,
+    artworkVersionId: "8",
+    spec: baseSpec,
+    placement: {
+      centerX: 0.5,
+      centerY: 0.5,
+      widthRatio: 0.9,
+      heightRatio: 0.8,
+      rotationDegrees: 0,
+    },
+    cardTextLines: [{ id: "line-one", text: "CAFE" }],
+    cardElements: [
+      {
+        kind: "text",
+        id: "line-one",
+        artworkVersionId: "8",
+        spec: baseSpec,
+        confirmedDimensions: {
+          widthInches: 36,
+          heightInches: 12,
+          accuracy: "FIELD_CALIBRATED",
+        },
+      },
+      {
+        kind: "artwork",
+        id: "12",
+        artworkVersionId: "12",
+        spec: {
+          ...baseSpec,
+          signType: "Dimensional Letters",
+          material: "Aluminum",
+          lighting: "Non-illuminated",
+          mounting: "Flush Mount",
+        },
+        confirmedDimensions: {
+          widthInches: 20,
+          heightInches: 8,
+          accuracy: "CALIBRATION_REVIEW_REQUIRED",
+        },
+      },
+      {
+        kind: "artwork",
+        id: "13",
+        artworkVersionId: "13",
+        confirmedDimensions: {
+          widthInches: null,
+          heightInches: null,
+          accuracy: "VISUAL_ONLY",
+        },
+      },
+    ],
+  } as unknown as MockupGenerationJob;
+  const assets = ["8", "12", "13"].map((id) => ({
+    ...photo,
+    id,
+    photoVersionId: photo.id,
+  }));
+  const details = proposalDetailsForMockup({
+    signName: "Three cards",
+    photo,
+    measurement: { ...measurement, pixelsPerInch: 99 },
+    artwork: assets[0]!,
+    artworks: assets,
+    generation,
+  });
+  expect(details.elements).toMatchObject([
+    {
+      id: "text:line-one",
+      widthInches: 36,
+      heightInches: 12,
+      accuracy: "FIELD_CALIBRATED",
+      faceMaterial: "Acrylic",
+      illumination: "Halo",
+      mounting: "Raceway Mount",
+    },
+    {
+      id: "artwork:12",
+      widthInches: 20,
+      heightInches: 8,
+      accuracy: "CALIBRATION_REVIEW_REQUIRED",
+      faceMaterial: "Aluminum",
+      illumination: "Non-illuminated",
+      mounting: "Flush Mount",
+    },
+    {
+      id: "artwork:13",
+      widthInches: null,
+      heightInches: null,
+      accuracy: "VISUAL_ONLY",
+      dimensionsFrozen: true,
+    },
+  ]);
+  expect(details.elements?.[0]?.colors?.face).toBe("#112233");
+  expect(details.elements?.[0]?.artworkUrl).toBeNull();
+  expect(details.elements?.[0]?.textLabel).toBe("CAFE");
+});
 it("keeps the saved rows intact and assigns estimates to each new asset by ID only when calibrated", () => {
   const saved = proposalDetailsForMockup({
     signName: "Store",
@@ -650,20 +764,60 @@ it("never pairs a text line with an ambiguous or different-photo artwork source"
   }
 });
 
-
 it("keeps calibrated frozen input dimensions visible for a candidate without making it saved or priced", () => {
   const candidate: MockupGenerationJob = {
-    id: "9", status: "MANUAL_REVIEW", cleanupVersionId: null,
-    dayUrl: "/candidate/day", nightUrl: "/candidate/night", artworkVersionId: "8",
-    placement: { centerX: 0.5, centerY: 0.35, widthRatio: 0.3, heightRatio: 0.2, rotationDegrees: 0 },
+    id: "9",
+    status: "MANUAL_REVIEW",
+    cleanupVersionId: null,
+    dayUrl: "/candidate/day",
+    nightUrl: "/candidate/night",
+    artworkVersionId: "8",
+    placement: {
+      centerX: 0.5,
+      centerY: 0.35,
+      widthRatio: 0.3,
+      heightRatio: 0.2,
+      rotationDegrees: 0,
+    },
     errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
   };
-  const input = { signName: "Confirmed size", photo, measurement, artwork: { ...photo, id: "8" }, generation: candidate, savedAt: photo.createdAt };
+  const input = {
+    signName: "Confirmed size",
+    photo,
+    measurement,
+    artwork: { ...photo, id: "8" },
+    generation: candidate,
+    savedAt: photo.createdAt,
+  };
   const savedOnly = proposalDetailsForMockup(input);
   expect(savedOnly.widthInches).toBeNull();
-  const display = proposalDetailsForMockup({ ...input, includeCandidateInputs: true });
-  expect(display).toMatchObject({ widthInches: 60, heightInches: 20, savedAt: null, estimate: null, hasReferenceScale: true });
-  expect(proposalDetailsForMockup({ ...input, includeCandidateInputs: true, measurement: null }))
-    .toMatchObject({ widthInches: null, heightInches: null, accuracy: "VISUAL_ONLY" });
-  expect(proposalDetailsForMockup({ ...input, includeCandidateInputs: true, generation: { ...candidate, errorCode: "MOCKUP_SOURCE_STALE" } }).widthInches).toBeNull();
+  const display = proposalDetailsForMockup({
+    ...input,
+    includeCandidateInputs: true,
+  });
+  expect(display).toMatchObject({
+    widthInches: 60,
+    heightInches: 20,
+    savedAt: null,
+    estimate: null,
+    hasReferenceScale: true,
+  });
+  expect(
+    proposalDetailsForMockup({
+      ...input,
+      includeCandidateInputs: true,
+      measurement: null,
+    }),
+  ).toMatchObject({
+    widthInches: null,
+    heightInches: null,
+    accuracy: "VISUAL_ONLY",
+  });
+  expect(
+    proposalDetailsForMockup({
+      ...input,
+      includeCandidateInputs: true,
+      generation: { ...candidate, errorCode: "MOCKUP_SOURCE_STALE" },
+    }).widthInches,
+  ).toBeNull();
 });
