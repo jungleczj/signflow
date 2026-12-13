@@ -872,6 +872,28 @@ describe("Cleanup session provider protocol", () => {
     expect(h.requests).toHaveLength(1);
   });
 
+  it("uses the latest image as edit canvas and the original only as color reference in the same request", async () => {
+    const current = await png();
+    const original = new Uint8Array(await sharp({ create: { width: 2, height: 2, channels: 4, background: "#4a5461" } }).png().toBuffer());
+    const h = harness([googleImage(current)]);
+    await expect(h.provider.fill(current, null, claim("REFINE"), original)).resolves.toMatchObject({ bytes: current });
+    expect(h.requests).toHaveLength(1);
+    const parts = JSON.parse(String(h.requests[0].init?.body)).contents[0].parts;
+    expect(parts[1].inlineData.data).toBe(Buffer.from(current).toString("base64"));
+    expect(parts[2].text).toContain("ORIGINAL_PHOTO reference");
+    expect(parts[2].text).toContain("do not restore the removed sign");
+    expect(parts[3].inlineData.data).toBe(Buffer.from(original).toString("base64"));
+  });
+
+  it("counts both reference images toward the input budget before a request", async () => {
+    const source = await png();
+    const input = claim("REFINE");
+    input.profile = { ...input.profile, requestLimits: { ...input.profile.requestLimits, max_input_bytes: source.length + 1 } };
+    const h = harness([]);
+    await expect(h.provider.fill(source, null, input, source)).rejects.toThrow("CLEANUP_PROVIDER_LIMITS_INVALID");
+    expect(h.requests).toHaveLength(0);
+  });
+
   it("does not require price or spend-cap metadata to call Gemini", async () => {
     const source = await png();
     const input = claim();

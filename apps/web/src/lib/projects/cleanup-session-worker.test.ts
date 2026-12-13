@@ -191,6 +191,20 @@ describe("Cleanup session worker", () => {
     expect(h.counters().detectCalls).toBe(0);
   });
 
+  it("provides a hash-verified original photo for a direct refinement without changing the returned pixels", async () => {
+    const h = await harness();
+    Object.assign(h.claim, { operation: "REFINE", removeMask: [], keepMask: [], correctionGoal: "REPAIR_TEXTURE" });
+    Object.assign(h.claim.profile, { routeKey: "image.cleanup.refine", purpose: "SIGN_REMOVAL_REFINEMENT" });
+    h.claim.source = { ...h.claim.source, contentHash: hash(h.candidate), storageObjectName: `1/project-assets/${hash(h.candidate)}` };
+    h.blobs.set(h.claim.source.storageObjectName, h.candidate);
+    const fill = vi.fn(async () => ({ bytes: h.candidate, usage: { requests: 1 } }));
+    h.dependencies.fill = fill;
+    await executeCleanupSessionJob("8", h.dependencies);
+    expect(fill).toHaveBeenCalledExactlyOnceWith(h.candidate, null, expect.objectContaining({ operation: "REFINE" }), h.source);
+    expect(h.stored).toEqual([h.candidate]);
+    expect(h.completed[0]).toMatchObject({ status: "SUCCEEDED", qaReport: { pixelPostprocessing: false } });
+  });
+
   it("keeps a valid unchanged direct result available for the user's next adjustment", async () => {
     const h = await harness();
     h.claim.removeMask = [];

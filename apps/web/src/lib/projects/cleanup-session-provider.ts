@@ -221,10 +221,15 @@ export function createCleanupSessionProvider(
         };
       });
     },
-    async fill(source, mask, claim) {
+    async fill(source, mask, claim, originalReference) {
       const c = configuration(claim, false);
-      if (source.length + (mask?.length ?? 0) > c.maxInput)
+      if (source.length + (mask?.length ?? 0) + (originalReference?.length ?? 0) > c.maxInput)
         throw failure("LIMITS_INVALID");
+      if (originalReference) {
+        if (claim.operation !== "REFINE") throw failure("LIMITS_INVALID");
+        await image(originalReference, c.maxInput, c.maxPixels,
+          claim.baseline.widthPixels, claim.baseline.heightPixels, claim.baseline.mimeType);
+      }
       await image(
         source,
         c.maxInput,
@@ -277,6 +282,15 @@ export function createCleanupSessionProvider(
                           data: Buffer.from(mask).toString("base64"),
                         },
                       },
+                    ]
+                  : []),
+                ...(originalReference
+                  ? [
+                      { text: "ORIGINAL_PHOTO reference: use only its unchanged background color, material and lighting. Edit the first image; do not restore the removed sign from this reference." },
+                      { inlineData: {
+                        mimeType: claim.baseline.mimeType,
+                        data: Buffer.from(originalReference).toString("base64"),
+                      } },
                     ]
                   : []),
               ],

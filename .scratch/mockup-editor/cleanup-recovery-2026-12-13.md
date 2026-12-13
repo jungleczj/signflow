@@ -73,3 +73,13 @@
 
 - OBSERVED：本轮取消效果拒收及权限提示的关联回归 `pnpm exec vitest run cleanup --maxWorkers=2 --no-cache` 为29文件427/427、退出0；`tsc --noEmit --incremental false --pretty false`、9文件ESLint与diff检查均退出0。日志在 `/private/tmp/signflow-latency.C9oYhp/cleanup-permission-all13.log`、`cleanup-permission-types13.log`、`cleanup-permission-lint13.log`。权限定向旧代码3项失败/新代码49项通过；原样图不再拒收定向旧代码失败/新worker75项通过。
 - OBSERVED：隔离导出 `/private/tmp/signflow-cleanup-access-ndrsy3ja` 的生产构建退出0，基线9d151db加全部9个当前TS文件；补齐两个方括号路由文件后重新完整构建，日志 `cleanup-access-build-final13.log`，源码hash在`cleanup-access-build13.json`逐文件回比一致。未调用模型、未更改成员权限，真实编辑账号正向生成仍待验证。
+
+## 背景取色、几何证据与原图参照（16:19后，未上线）
+
+OUR DESIGN：用户明确保留“移除完整招牌组件、重建遮挡场景”，不能把这两句的删除当作修复。旧模板保留；仅补背景取色的权威与“有证据才延续结构”的边界。对新增竖条反馈，禁止从招牌下方支柱/其他平面推导底板内部构件；只在同一表面遮挡两侧已有线段能确定位置与方向时延续线；无证据时延续连续材质和阴影，不按对称/常见建筑构造臆造拼缝、竖条、铆钉列。不是新增效果拒收门，仍直接保存有效模型返回。
+
+OBSERVED：默认provider fill仅发送最新图，worker的baseline虽已含冻结原图却未传入。最小修复仅在直接REFINE且hash不同的路径下载并校验原图，作为同一次模型请求的额外颜色/结构参照；第一张仍是编辑画布，第二张不得恢复旧招牌。不增加检测或第二次生成、不做本地补色/补画，GENERATE请求和旧mask路径保持原合同；总输入仍受现有字节、尺寸及hash限制。
+
+待验收：合计输入预算、原图hash拒绝、模型收到最新图+原图且只调用一次、输出字节未本地修图、原文字句保留、新取色与不臆造结构规则。仅两行Registry提示词DML，先预演回滚并回比其他配置不变，再上线。尚无付费新出图，保色/不新增线条仍不可声称实图已验证。
+
+OBSERVED：原图参照新增3项测试在上一版隔离源码上失败（156通过/3失败），当前provider/worker159/159通过；全部Cleanup29文件430/430、退出0。最终tsc、4文件ESLint和diff检查退出0；Cleanup独立导出生产构建退出0，与当前4个TS文件hash一致。使用node直接运行旧版测试，最初pnpm在导出目录触发依赖预检但未安装完成，该次不算有效红测。证据 `/private/tmp/signflow-latency.C9oYhp/cleanup-reference-{old-direct,green,all,types-final,lint,build}13.log`。提示词4个机械合同通过，保留移除完整组件及遮挡重建原句。生产两行DML新hash：8546221df1f4b26245181b6b329d1b91 / c415d30b426062dfeabf80a659e260cb；当前仅已完成基线与事务预演，正式写入前仍按配置回比。

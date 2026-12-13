@@ -125,6 +125,7 @@ export interface CleanupSessionWorkerDependencies {
     source: Uint8Array,
     mask: Uint8Array | null,
     claim: CleanupWorkerClaim,
+    originalReference?: Uint8Array,
   ) => Promise<unknown>;
   storeBlob: (
     bytes: Uint8Array,
@@ -559,8 +560,13 @@ async function processClaim(
     ) {
       throw new WorkerError("CLEANUP_CORRECTION_INVALID");
     }
+    const originalReference = claim.operation === "REFINE" && claim.source.contentHash !== claim.baseline.contentHash
+      ? await loadVerifiedAsset(claim.baseline, dependencies)
+      : undefined;
     const response = await safe(
-      () => dependencies.fill(source, null, claim),
+      () => originalReference
+        ? dependencies.fill(source, null, claim, originalReference)
+        : dependencies.fill(source, null, claim),
       "CLEANUP_PROVIDER_FAILED",
       "FAILED",
     );
