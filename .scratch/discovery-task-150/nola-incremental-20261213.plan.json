@@ -1,0 +1,19 @@
+{
+  "sourceId": 335,
+  "regionId": 37,
+  "mode": "DELTA",
+  "records": 16,
+  "candidates": 0,
+  "manifestHash": "sha256:0afbab44bdfa1d931105ac4e2cc822084c325f2736f13498326fc52d6dc34738",
+  "packetHash": "sha256:69d6c20d495b285129687035b776d371e17a65e7493b770fa06b681135d9a5c9",
+  "sqlHash": "sha256:fa3c48e192bde82b86050540fd3e015db43b02c56b751dc013e6da1dc1603bad",
+  "sqlBytes": 31891,
+  "actor": "system:task150:incremental-nola:20261213",
+  "idempotencyKey": "task150:incremental-nola:20261213:rev4",
+  "previousRevision": 3,
+  "nextRevision": 4,
+  "plannedPages": 1,
+  "leadWrites": 0,
+  "contactWrites": 0,
+  "cloudWrites": 0
+}

@@ -1,0 +1,55 @@
+{
+  "evidence": "OBSERVED",
+  "portalResponses": 35,
+  "redactedFreshForms": 2,
+  "anchorage": {
+    "originalPDF": true,
+    "lookupMatched": true,
+    "detailMatched": true,
+    "issuedDate": "2026-11-12",
+    "applicationDate": null,
+    "status": "Complete",
+    "contactsInMappedDetail": 0,
+    "contactsTab": "NOT_RUN",
+    "attachments": "NOT_RUN",
+    "newLead": false
+  },
+  "vegas": {
+    "latestPublishedIssueYear": 2022,
+    "source2026EnteredRows": 0,
+    "currentCityOpportunityCount": null,
+    "enteredYearAliasInvalid": true,
+    "currentStatusPageHTTP": 403,
+    "contactValuesRead": false
+  },
+  "nola": {
+    "mode": "DELTA",
+    "fromDate": "2026-12-07",
+    "throughExclusive": "2026-12-14",
+    "requests": 2,
+    "applications": 16,
+    "candidates": 0,
+    "previousRevision": 3,
+    "nextRevision": 4,
+    "pageWrites": 1,
+    "receiptWrites": 1,
+    "repeatedPageWrites": 0,
+    "repeatedCheckpointWrites": 0,
+    "originalHashVerified": true,
+    "lastFullScanUnchanged": true
+  },
+  "archiveLeads": 48,
+  "newContactValues": 0,
+  "newBusinessLeads": 0,
+  "contactsTests": 675,
+  "workspace": "PASS",
+  "sourceActivations": 0,
+  "tenantAuthWrites": 0,
+  "productionWebDeployment": false,
+  "codeHashes": {
+    "scripts/contacts/run_discovery.py": "sha256:0a4c8d2fb493c099247655ae841d1817e24f62e6c78ca552b0452be825e50583",
+    "scripts/contacts/dynamicportal_lookup.py": "sha256:8722ce4f8e6b32952ebe6b4bc2e269ffece731d1e8d8a6372f82e694c9c375cd",
+    "scripts/contacts/test_dynamicportal_lookup.py": "sha256:39b027f51bc366c6c91d3807c2994e6f55869e4c613da646015f4316aa455bd9",
+    "scripts/contacts/test_public_pdf_read.py": "sha256:27f20d9f618e7157623cbab4fc573ec332df03816cc85a8896e485c9d206c39b"
+  }
+}

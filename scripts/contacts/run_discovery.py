@@ -70,7 +70,7 @@ class PublicReadTransport:
         for address in socket.getaddrinfo(parsed.hostname,443,type=socket.SOCK_STREAM):
             if not ipaddress.ip_address(address[4][0]).is_global:raise ScanError('SOURCE_PRIVATE_DNS_ADDRESS')
         self.requests+=1;time.sleep(1.1)
-        if accept not in ('application/json,text/plain','text/html'):
+        if accept not in ('application/json,text/plain','text/html','application/pdf'):
             raise ScanError('SOURCE_ACCEPT_HEADER_INVALID')
         headers={'User-Agent':'SignFlow-public-source-review/1.0','Accept':accept}
         if search_body is not None:headers['Content-Type']='application/json'
@@ -100,6 +100,10 @@ class PublicReadTransport:
         """Ordinary content negotiation for an allowed same-origin policy page."""
         if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')
         return self._read(url,accept='text/html')
+
+    def read_pdf(self,url):
+        if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')
+        return self._read(url,accept='application/pdf')
 
     def read_energov_search(self,url,body):
         if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')

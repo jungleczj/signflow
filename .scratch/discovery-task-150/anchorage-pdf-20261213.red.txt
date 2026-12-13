@@ -1,0 +1,14 @@
+E
+======================================================================
+ERROR: test_pdf_accept_uses_existing_same_origin_robots_and_budget (test_public_pdf_read.PublicPDFRead.test_pdf_accept_uses_existing_same_origin_robots_and_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_public_pdf_read.py", line 15, in test_pdf_accept_uses_existing_same_origin_robots_and_budget
+    self.assertEqual(t.read_pdf(url)['body'],b'%PDF-1.4')
+                     ^^^^^^^^^^
+AttributeError: 'PublicReadTransport' object has no attribute 'read_pdf'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)
