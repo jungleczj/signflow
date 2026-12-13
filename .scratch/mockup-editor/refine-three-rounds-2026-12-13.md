@@ -23,3 +23,13 @@ OUR DESIGN。补充 SQL 防线：手动扣费拒绝全合格快照，单次完�
 IN_REVIEW。新增 schema183 与 schema185/184 的两项迁移仅做 remote dry-run，未执行生产迁移、实际并发扣费或付费模型。现有生产历史仍有 3 条 SQL 差异、9 条原文缺失，之前 Owner 仅批准 schema180 一次例外，不能据此自动执行本轮新迁移。已发布应用在旧库保持 Refine 不可用，等待本轮明确历史例外和真实模型验收预算，不能把静态 SQL 合同或模拟浏览器当作 P0 数据库/收费集成通过。
 
 OBSERVED。11:27 最终预演首次因其他会话新增一条生产历史而拒绝，未执行任何迁移；重新只读核对为 142 个实际版本，所有版本均能找到仓库原文件，130 条有 SQL 原文、12 条缺原文，旧历史漂移未修复。按当前 142 份原文件加两项目标重建审查目录，第二次 remote dry-run 退出 0，待推清单恰为 `20261213020000` 与 `20261213040000`，其余 14 项排除。新增机械生成顺序回归后 SQL 合同为 6/6，退出 0。前述 9 条缺原文为旧基线，不代表当前可自动迁移。日志 `/private/tmp/signflow-latency.C9oYhp/refine-dry-final13.log`、`refine-contracts-final13.log`，未执行正式迁移。
+
+## 获批上线及读回（2026-12-13 13:09）
+
+OBSERVED。Owner 回复“批准”，范围为上面两项目标迁移的本次历史差异例外。正式前再次核对唯一生产项目、142 条原有历史与 SQL 摘要、0 条在途任务、10 处替换锚点及旧 prepare 兼容摘要；再次 remote dry-run 仅两项、退出 0。正式 `supabase db push --linked --include-all --yes --workdir <审查目录>` 退出 0，仅执行 `20261213020000`、`20261213040000`。两文件 SHA-256 分别为 `55d19b1249fcfd8dc7593a35cdffaaa1caf6c1b2976860792a9fae616298da45`、`f8125c85e1968255cc454f83f5679ce470f7916701bfaf34c85a0efc3f8edebb`。未修改已部署原文或伪造历史。
+
+OBSERVED。执行后只读回读 144 个版本，原有 142 条的版本/名称/SQL 摘要逐项保持；15 个函数 prosrc 与机械计算预期逐字一致，5 个新字段存在。4 个新增 API 服务角色可执行、anon/authenticated 不可执行；任务、尝试、计费事件表 RLS/FORCE 均保持，原审核模型 ID/状态/prompt/schema 及其他 limits 不变，仅增加审核比较配置。真实 Supabase REST 3 个参数拒绝探针均返回预期 22023，证明新增路由缓存已生效；探针在业务读取/写入前拒绝，未创建任务/图片/积分事件。证据 `/private/tmp/signflow-latency.C9oYhp/refine-rollout-baseline13.json`、`refine-apply-outcome13.json`、`refine-rollout-after13.json`、`refine-api-probe13.json`。
+
+IN_REVIEW。部署和路由可达已验证；尚未进行真实点击的扣费并发、跨租户拒绝、模型修复和 120 秒端到端时长验证，不能宣称完整能力验收。当前 Owner 在充值后报告 Cleanup 再次 QA 拒收，该问题在独立 [恢复记录](cleanup-recovery-2026-12-13.md) 跟进。
+
+OUR DESIGN。本轮独立性能修复取消同一次 generateOnce 内候选留存与最终发布对同一内容 hash 的重复上传；只有最终组织路径与刚刚成功写入的候选一致才复用，卡片合成产生新 hash 必须重新上传。三轮夜景拒收/日景复用回归先红，旧 8 次上传，新 4 次。最终所有 138 个 worker 回归通过；这是存储调用减少的本机证据，不代表实际网络延迟或模型时长已经达标。

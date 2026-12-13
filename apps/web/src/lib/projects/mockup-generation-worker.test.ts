@@ -3725,6 +3725,10 @@ describe("mockup generation worker", () => {
         { attemptNo, mode: "DAY", hash: hash(rendered) },
         { attemptNo, mode: "NIGHT", hash: hash(shiftedWindow) },
       ]));
+      // Preserve a rejected NIGHT before QA completes, but do not upload the
+      // exact same output again merely to publish its reference. DAY is
+      // generated once, with one NIGHT output for each of the three rounds.
+      expect(d.storeBlob).toHaveBeenCalledTimes(4);
     } else expect(d.storeBlob).toHaveBeenCalledTimes(reuse ? 1 : 3);
     expect(result).toBe("MANUAL_REVIEW");
     expect(d.claimJob).toHaveBeenCalledTimes(3);

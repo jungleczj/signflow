@@ -1570,7 +1570,7 @@ export async function executeMockupGenerationJob(
           }),
         mode,
       );
-      const { output, dimensions } = await runStage(
+      const { output, dimensions, retainedPath } = await runStage(
         "qa",
         async () => {
           const original = await imageSize(cleanPlate.bytes);
@@ -1670,7 +1670,7 @@ export async function executeMockupGenerationJob(
             jobId, leaseToken: claim.leaseToken, attemptNo: activeAttemptNo!, mode,
             result: retained, qaPassed: true,
           });
-          return { output, dimensions };
+          return { output, dimensions, retainedPath: retained?.path };
         },
         mode,
       );
@@ -1683,11 +1683,16 @@ export async function executeMockupGenerationJob(
         .update(published.image.bytes)
         .digest("hex");
       const path = `${claim.organizationId}/project-assets/${hash}`;
-      await runStage(
-        "storage",
-        () => d.storeBlob(path, published.image.bytes),
-        mode,
-      );
+      // Candidate retention already persisted these exact, content-addressed
+      // bytes before QA. Card compositing can change them, so only reuse the
+      // successful upload when the final hash and organization path match.
+      if (path !== retainedPath) {
+        await runStage(
+          "storage",
+          () => d.storeBlob(path, published.image.bytes),
+          mode,
+        );
+      }
       return {
         stored: {
           hash,
