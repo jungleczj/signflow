@@ -59,7 +59,7 @@ class PublicReadTransport:
         if not manifest.exists():os.close(os.open(manifest,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600))
         manifest.write_text(json.dumps(self.manifest,indent=2))
 
-    def _read(self,url):
+    def _read(self,url,accept='application/json,text/plain'):
         if self.stopped or self.requests>=self.request_limit:raise ScanError('SOURCE_REQUEST_BUDGET_OR_DENIAL')
         parsed=urllib.parse.urlsplit(url)
         if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None,443):raise ScanError('SOURCE_ENDPOINT_INVALID')
@@ -67,7 +67,9 @@ class PublicReadTransport:
         for address in socket.getaddrinfo(parsed.hostname,443,type=socket.SOCK_STREAM):
             if not ipaddress.ip_address(address[4][0]).is_global:raise ScanError('SOURCE_PRIVATE_DNS_ADDRESS')
         self.requests+=1;time.sleep(1.1)
-        request=urllib.request.Request(url,headers={'User-Agent':'SignFlow-public-source-review/1.0','Accept':'application/json,text/plain'})
+        if accept not in ('application/json,text/plain','text/html'):
+            raise ScanError('SOURCE_ACCEPT_HEADER_INVALID')
+        request=urllib.request.Request(url,headers={'User-Agent':'SignFlow-public-source-review/1.0','Accept':accept})
         try:
             with self.opener.open(request,timeout=25) as response:
                 status=response.status;body=response.read(8_000_001)
@@ -88,6 +90,11 @@ class PublicReadTransport:
     def read(self,url):
         if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')
         return self._read(url)
+
+    def read_html(self,url):
+        """Ordinary content negotiation for an allowed same-origin policy page."""
+        if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')
+        return self._read(url,accept='text/html')
 
 
 def run_registry(registry, *, raw_directory, since, through, region_key=None, mode='ACTIVE', concurrency=2):

@@ -114,4 +114,36 @@ class StandardLibraryStartupTest(unittest.TestCase):
         self.assertIn('--registry', result.stdout)
 
 
+
+class PolicyReadContract(unittest.TestCase):
+    def test_html_negotiation_keeps_public_origin_robots_and_stop_rules(self):
+        from run_discovery import PublicReadTransport
+        from urllib.robotparser import RobotFileParser
+        seen=[]
+        def response(_opener,request,timeout):
+            seen.append((request.full_url,request.get_header('Accept'),request.get_header('User-agent')))
+            raw=BytesIO(b'<html>Public policy</html>');raw.status=200
+            return raw
+        with TemporaryDirectory() as folder,patch('run_discovery.urllib.request.OpenerDirector.open',new=response), \
+              patch('run_discovery.socket.getaddrinfo',return_value=[(2,1,6,'',('8.8.8.8',443))]), \
+              patch('run_discovery.time.sleep'):
+            t=PublicReadTransport(Path(folder)/'capture')
+            t.origin=urlsplit('https://data.fixture.gov/')
+            t.robots=RobotFileParser()
+            t.robots.parse(['User-agent: *','Allow: /'])
+            self.assertEqual(t.read_html('https://data.fixture.gov/policy')['status'],200)
+            self.assertEqual(seen[0][1],'text/html')
+            self.assertEqual(seen[0][2],'SignFlow-public-source-review/1.0')
+            with self.assertRaisesRegex(ScanError,'SOURCE_ORIGIN_CHANGED'):
+                t.read_html('https://other.gov/policy')
+            t.stopped=True
+            with self.assertRaisesRegex(ScanError,'SOURCE_REQUEST_BUDGET_OR_DENIAL'):
+                t.read_html('https://data.fixture.gov/policy')
+            t.stopped=False
+            t.robots=RobotFileParser()
+            t.robots.parse(['User-agent: *','Disallow: /'])
+            with self.assertRaisesRegex(ScanError,'ROBOTS_DISALLOWED'):
+                t.read_html('https://data.fixture.gov/policy')
+            self.assertEqual(len(seen),1)
+
 if __name__=='__main__':unittest.main()

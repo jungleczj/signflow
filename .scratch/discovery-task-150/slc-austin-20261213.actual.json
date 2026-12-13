@@ -1,0 +1,58 @@
+{
+  "evidence": "OBSERVED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "slc": {
+    "sourceId": 378,
+    "sourceVersion": 3,
+    "status": "PAUSED",
+    "permission": "REVIEW_REQUIRED",
+    "rawResponses": 15,
+    "distinctCaptures": 11,
+    "validArchivedHashes": 11,
+    "fieldMappings": 33,
+    "routes": 1,
+    "latestPublishedAppliedDate": "2025-04-03",
+    "sourceRecords": 4243,
+    "cityOpportunityCount": null,
+    "contactFieldsRead": false,
+    "details": "NOT_RUN",
+    "contactsTab": "NOT_RUN",
+    "attachments": "NOT_RUN",
+    "changed": 46,
+    "repeatedChanges": 0,
+    "leadWrites": 0,
+    "contactWrites": 0
+  },
+  "austin": {
+    "rule": "austin-pr-primary-fields-v2",
+    "parents": 8,
+    "eligible": 0,
+    "skipped": 8,
+    "outcome": "UNCHANGED_CACHED",
+    "requests": 0,
+    "cloudWrites": 0,
+    "details": "NOT_RUN",
+    "contactsTab": "NOT_RUN",
+    "attachments": "NOT_RUN"
+  },
+  "archiveLeads": 48,
+  "contactsTests": 636,
+  "workspace": "PASS",
+  "codeHashes": {
+    "scripts/contacts/run_discovery.py": "sha256:01441e01b3d6f100c7c79ce5c77d226b869a44c94746b28b91e4e907962af438",
+    "scripts/contacts/test_run_discovery.py": "sha256:081ab5c6ebc120cf206fb2b9296a43724ab776735858e34f2b7c16751cb4ddf3",
+    "scripts/contacts/slc_source_review.py": "sha256:bb0b8e732bac65d99066189dff1c8ac6fce30ed716a1c504fad7137067571ed0",
+    "scripts/contacts/test_slc_source_review.py": "sha256:bcf03bb9ca64b1ac4a0eb280e16855ba9ef193f9230a13a83bc0829e58099b94",
+    "scripts/contacts/austin_original_contacts.py": "sha256:dd3cf609fdd1aad15bd5b7a3578a606e455229c1a6091a1ddee0913a7749b25d",
+    "scripts/contacts/test_austin_original_contacts.py": "sha256:404edb3afc3050d47f0c5e1ef2dfe7265c02f23f8cfeefdb1f70a4414ac6d980"
+  },
+  "cloudScopes": [
+    "private.discovery_source_catalog",
+    "private.discovery_region_source_routes",
+    "private.discovery_records",
+    "private.discovery_field_mappings"
+  ],
+  "newBusinessLeads": 0,
+  "newContactValues": 0,
+  "productionWebDeployment": false
+}

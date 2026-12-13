@@ -1,0 +1,48 @@
+{
+  "evidence": "OBSERVED",
+  "review": {
+    "rule": "slc-original-date-freshness-v1",
+    "metadataFields": 34,
+    "originalRoleFields": [
+      "Applicant",
+      "Owner"
+    ],
+    "originalChannelFields": [
+      "ApplicantPhone",
+      "ApplicantEmail"
+    ],
+    "records": 4243,
+    "latestPublishedAppliedDate": "2025-04-03",
+    "since": "2026-11-14",
+    "throughExclusive": "2026-12-14",
+    "matchedPublishedWindow": 0,
+    "status": "STALE",
+    "cityOpportunityCount": null,
+    "earlyLeadReady": false,
+    "sourceActivated": false,
+    "contactFieldsRead": false,
+    "details": "NOT_RUN",
+    "contactsTab": "NOT_RUN",
+    "attachments": "NOT_RUN",
+    "dateSemantics": "APPLIEDDATE_ALIAS_ONLY_ORIGINAL_SUBMISSION_SEMANTICS_NOT_YET_VERIFIED",
+    "policyUrl": "https://maps.slc.gov/mws/data.htm",
+    "policyHash": "sha256:2793dd5c423f8cfdc0050e8e23839a4909d57538bc74793f49e6668a5d9ede9d",
+    "metadataHash": "sha256:459cd31feb03979a0b4ad3f3b58a5428deaa02ef36a86f579363004e9c42dba6",
+    "observedAt": "2026-12-13T03:03:20.268278+00:00",
+    "cloudWrites": 0
+  },
+  "sourceKey": "UT-SLC-ACTIVE-BUILDING-LAYER",
+  "previousVersion": 2,
+  "nextVersion": 3,
+  "sourceStatus": "PAUSED",
+  "sourcePermission": "REVIEW_REQUIRED",
+  "actor": "system:task150:slc-source-review-v3",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "idempotencyKey": "task150:slc-original-freshness:20261213:v3",
+  "records": 11,
+  "mappings": 33,
+  "routes": 1,
+  "sourceVersions": 1,
+  "cloudWrites": 0,
+  "sqlHash": "sha256:f12edc1ca489c6497d2cc35c0dcba549ad794a5f0150b8f20892e056b62a6701"
+}
