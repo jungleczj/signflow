@@ -33,3 +33,17 @@ OBSERVED。执行后只读回读 144 个版本，原有 142 条的版本/名称/
 IN_REVIEW。部署和路由可达已验证；尚未进行真实点击的扣费并发、跨租户拒绝、模型修复和 120 秒端到端时长验证，不能宣称完整能力验收。当前 Owner 在充值后报告 Cleanup 再次 QA 拒收，该问题在独立 [恢复记录](cleanup-recovery-2026-12-13.md) 跟进。
 
 OUR DESIGN。本轮独立性能修复取消同一次 generateOnce 内候选留存与最终发布对同一内容 hash 的重复上传；只有最终组织路径与刚刚成功写入的候选一致才复用，卡片合成产生新 hash 必须重新上传。三轮夜景拒收/日景复用回归先红，旧 8 次上传，新 4 次。最终所有 138 个 worker 回归通过；这是存储调用减少的本机证据，不代表实际网络延迟或模型时长已经达标。
+
+## 夜源候选与 Refine 输入身份补查
+
+INFERRED。夜景原图专用分支先做 QA 后保存，未接审核前 candidate 留存；即便有真实图返回也可能在失败时没有候选可供三轮选择。Refine NIGHT 当前图实际为 NIGHT，却复用 DAY 参考文案；夜源 Refine DAY 跳过场景转换但仍声称输入已经转白天。两者都可能影响生成稳定性，不能靠增加重试解决。
+
+OUR DESIGN。本轮关键路径仅修复上述分支，worker.ts 由主代理持有，worker.test.ts 由独立代理补回归并验证汇合。所有模型/队列写调用为本机模拟，不访问付费接口；线上只读检查串行。夜源每张完整产物在固定 QA 前按已有合同留候选，成功后标记 QA，已拒 NIGHT 不作为后续 DAY 的可信几何参考；Refine 文案必须与已哈希核对的实际参考一致。验收覆盖有/无 approvedDayScene、QA 失败仍保存候选、审核前存储失败不重发、旧失败分支保持拒收、DAY/NIGHT 参考身份和现有原图夜源转换约束。无需新增迁移或 UI。
+
+OBSERVED。定向回归在隔离的 `c4f88bf` 源码上先红 6 项，修复后的 10 项通过；另将组合文字生成用例参数化为候选留存开/关，旧版开启时候选缺两条 cardLayers，修复后 2/2 通过。最终实现仅在留存启用时提前计算最终展示图及其图层、存入现有候选合同；QA 后复用同一产物，避免重复合成和重复上传。原无留存路径保持拒收行为。不能把夜源背景转换图当作已生成招牌的 DAY 候选，也不把已拒 NIGHT 当作后续 DAY 的可信几何。证据 `/private/tmp/signflow-night-worker.bRriPZhj/{red,green,card-red,card-green}.log`。
+
+OBSERVED。当前 diff 在 apps/web 下执行 `pnpm exec vitest run mockup-generation mockup-refinement mockup-local-continuation mockup-visual-review-provider mockup-editor --maxWorkers=2 --no-cache`，18 文件 453/453、退出 0，默认超时未修改；`tsc --noEmit --incremental false --pretty false`、两变更文件 `eslint --max-warnings=0` 及 `git diff --check` 退出 0。日志 `/private/tmp/signflow-latency.C9oYhp/night-source-all-final13.log`、`night-source-types-final13.log`、`night-source-lint-final13.log`。独立构建目录 `/private/tmp/signflow-night-build-gjif0gbl`，基线 `c4f88bf` 加当前 worker，源码 SHA-256 `cfc5d87fab2ad24ca2c3cba8800c7e39821094b27f0f5276661fc7d4595a98d4`。
+
+OBSERVED。以占位 Supabase 公共配置执行独立 Next 生产构建，编译、构建内类型与 lint、静态生成均退出 0，日志 `night-source-build-final13.log`。源文件摘要与最终工作区一致；构建未包含生产凭据或付费调用。
+
+IN_REVIEW。上述为功能回归证据，未产生真实租户副作用或模型费用，尚不能证明实际 120 秒和端到端成功率。生产 Cleanup 最新 13:13:50 仍在 10.1 秒后 QA 拒收，未把原型或候选模型上线。实际模型验证预算仍待 Owner 明确回复；验证条件包括同一冻结原图、DAY/NIGHT 模式、首图可见与最终保存时间、三轮终态、缺图沿用、一次 Refine 一积分、已合格模式无重发以及 Cleanup 直接输出无本地再修补。

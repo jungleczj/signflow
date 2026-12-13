@@ -1080,7 +1080,7 @@ describe("text composition generation", () => {
     expect(completeJob).not.toHaveBeenCalled();
   });
 
-  it("sends every initial composition element through the reviewed attempt", async () => {
+  it.each([false, true])("sends every initial composition element through the reviewed attempt (retainCandidates=%s)", async (retainCandidates) => {
     const { d, claim, rendered, fetcher, completeJob } = await compositionFixture();
     const frozenSvg = new Uint8Array(Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect x="4" y="8" width="28" height="24" fill="#D92121"/><rect x="48" y="8" width="28" height="24" fill="#2121D9"/></svg>',
@@ -1114,7 +1114,9 @@ describe("text composition generation", () => {
       profile: { ...claim.profile, unitCostMicros: 10000 },
       remainingBudgetMicros: 7_900_000,
       reservedCostMicros: 50_000,
+      retainCandidates,
     }));
+    d.recordCandidate = vi.fn(async () => {});
     d.loadReviewProfile = vi.fn(async () => ({
       routeKey: "image.mockup.visual_review" as const,
       provider: "GOOGLE" as const,
@@ -1175,6 +1177,17 @@ describe("text composition generation", () => {
         expect.objectContaining({ kind: "text", id: "BLUE" }),
       ]) }),
     }));
+    if (retainCandidates) {
+      const day = vi.mocked(d.completeAttempt).mock.lastCall![0].day;
+      const records = vi.mocked(d.recordCandidate).mock.calls.map(([record]) => record);
+      expect(records.map(({ mode, qaPassed }) => [mode, qaPassed])).toEqual([
+        ["DAY", undefined], ["DAY", true],
+      ]);
+      for (const { result } of records) {
+        expect(result.hash).toBe(day.hash);
+        expect(result.cardLayers).toEqual(day.cardLayers);
+      }
+    } else expect(d.recordCandidate).not.toHaveBeenCalled();
     expect(completeJob).not.toHaveBeenCalled();
     expect(fetcher).not.toHaveBeenCalled();
   });
@@ -3641,6 +3654,108 @@ describe("mockup generation worker", () => {
       .toBuffer();
   }
 
+  it.each([
+    { approved: false, rejected: "NIGHT" },
+    { approved: true, rejected: "NIGHT" },
+    { approved: true, rejected: "DAY" },
+  ])(
+    "retains NIGHT-source frames before QA rejects $rejected (approved background=$approved)",
+    async ({ approved, rejected }) => {
+      const { d, claim, clean, fetcher, completeJob } = await fixture();
+      const rejectDay = rejected === "DAY";
+      const panel = Buffer.from('<svg width="100" height="80"><rect width="22" height="80" fill="#666"/></svg>');
+      const dayBase = await sharp(clean).composite([{ input: panel }]).png().toBuffer();
+      const dark = await sharp(dayBase).linear(0.45).png().toBuffer();
+      const darkSource = { ...claim.cleanPlate, hash: hash(dark), path: `7/project-assets/${hash(dark)}` };
+      const base = { ...claim.cleanPlate, hash: hash(dayBase), path: `7/project-assets/${hash(dayBase)}` };
+      await d.storeBlob(base.path, dayBase);
+      await d.storeBlob(darkSource.path, dark);
+      // A transparent margin makes the face mask measurable for real color QA.
+      const sign = await sharp(Buffer.from('<svg width="30" height="10"><rect x="1" y="1" width="28" height="8" fill="#cc00cc"/></svg>')).png().toBuffer();
+      const artwork = { ...claim.artwork, hash: hash(sign), path: `7/project-assets/${hash(sign)}` };
+      await d.storeBlob(artwork.path, sign);
+      const spec = rejectDay ? { ...claim.spec,
+        face: { enabled: true as const, color: { source: "CUSTOM" as const, srgb: "#00CC00" } },
+      } : claim.spec;
+      vi.mocked(d.storeBlob).mockClear();
+      // Move the entire window to the opposite wall without changing exposure.
+      const nightOutput = await sharp(dark).flop(!rejectDay)
+        .composite([{ input: sign, left: 35, top: 25 }]).png().toBuffer();
+      // Supply a real filled magenta face, not the placement guide's outline.
+      const dayOutput = await sharp(dayBase).composite([{ input: sign, left: 35, top: 25 }]).png().toBuffer();
+      const { region } = await prepareNightSourceSignRegion({
+        sourceWidth: 100, sourceHeight: 80,
+        bounds: { left: 35 / 100, top: 25 / 80, right: 65 / 100, bottom: 35 / 80 },
+        nightBase: dark, dayScene: dayBase, nightPlacementReference: dark, dayPlacementReference: dayOutput,
+      });
+      const dayPatch = await sharp(dayOutput).extract(region).png().toBuffer();
+      d.resolvePhotoScene = async () => "NIGHT";
+      d.claimJob = async () => ({
+        ...claim, artwork, spec,
+        cleanPlate: darkSource,
+        ...(approved ? { approvedDayScene: {
+          ...base, mimeType: "image/png" as const, widthPixels: 100, heightPixels: 80,
+          sourceHash: hash(dark),
+        } } : {}),
+        dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+        nightPrompt: buildMockupPrompt(spec, claim.placement, "NIGHT").text,
+      });
+      d.prepareAttempt = async () => ({
+        state: "READY", attemptNo: 1, phase: "PRIMARY",
+        profile: { ...claim.profile, unitCostMicros: 10000 },
+        remainingBudgetMicros: 7900000, reservedCostMicros: 50000, retainCandidates: true,
+      });
+      const events: string[] = [];
+      const retained = new Map<string, string>();
+      d.recordCandidate = async ({ mode, result, qaPassed, attemptNo }) => {
+        expect(attemptNo).toBe(1);
+        expect(hash(await d.loadBlob(result.path))).toBe(result.hash);
+        expect(result).toMatchObject({ widthPixels: 100, heightPixels: 80 });
+        if (qaPassed) expect(result.hash).toBe(retained.get(mode));
+        else retained.set(mode, result.hash);
+        events.push(`${mode}-${qaPassed ? "passed" : "stored"}`);
+      };
+      d.recordDayPreview = async ({ dayHash }) => {
+        expect(dayHash).toBe(retained.get("DAY"));
+        events.push("preview");
+      };
+      d.loadReviewProfile = vi.fn(async () => { throw new Error("Unexpected review"); });
+      d.completeAttempt = vi.fn(async () => { throw new Error("Unexpected publish"); });
+      d.failAttempt = async ({ errorCode }) => {
+        events.push(errorCode);
+        return "QUEUED";
+      };
+      const dayReferences: boolean[] = [];
+      fetcher.mockImplementation(async (_url, init) => {
+        const parts = JSON.parse(String(init?.body)).contents[0].parts;
+        const index = parts.findIndex((p: { text?: string }) => p.text === "PLACEMENT_REFERENCE image:");
+        const isNight = parts[0].text.includes("UNIFIED NIGHT RENDER");
+        if (index >= 0 && !isNight) {
+          dayReferences.push(parts.some((p: { text?: string }) => p.text === "CURRENT_RENDER image:"));
+        }
+        const output = isNight ? nightOutput : index < 0 ? dayBase : dayPatch;
+        const inlineData = { mimeType: "image/png", data: output.toString("base64") };
+        return Response.json({ candidates: [{ content: { parts: [{ inlineData }] } }] });
+      });
+      expect(await executeMockupGenerationJob("9", "trace-retained-night-source", d)).toBe("QUEUED");
+      expect(events).toEqual(rejectDay ? [
+        "DAY-stored", "NIGHT-stored", "NIGHT-passed", "MOCKUP_SIGN_FACE_COLOR_MISMATCH",
+      ] : [
+        ...(!approved ? ["NIGHT-stored"] : []),
+        "DAY-stored", "DAY-passed", "preview",
+        ...(approved ? ["NIGHT-stored"] : []),
+        "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+      ]);
+      expect(retained.get("NIGHT")).toBe(hash(nightOutput));
+      expect(dayReferences).toEqual([false]);
+      expect(fetcher).toHaveBeenCalledTimes(approved ? 2 : 3);
+      expect(d.storeBlob).toHaveBeenCalledTimes(2);
+      expect(d.loadReviewProfile).not.toHaveBeenCalled();
+      expect(d.completeAttempt).not.toHaveBeenCalled();
+      expect(completeJob).not.toHaveBeenCalled();
+    },
+  );
+
   it.each(["same", "new prompt", "missing feedback", "bad hash", "retained"])(
     "reuses a stored DAY across three leases only after confirmed NIGHT drift (%s)", async (scenario) => {
     const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
@@ -3819,8 +3934,8 @@ describe("mockup generation worker", () => {
     expect(completeJob).not.toHaveBeenCalled();
   });
 
-  it.each(["DAY", "NIGHT", "BOTH", "EMPTY", "NO_CONFIG"])("runs one paid Refine and preserves qualified frames (%s)", async (scenario) => {
-    const { d, claim, rendered, completeJob } = await fixture();
+  it.each(["DAY", "NIGHT", "BOTH", "EMPTY", "NO_CONFIG", "NIGHT_SOURCE_DAY", "MISSING_NIGHT"])("runs one paid Refine and preserves qualified frames (%s)", async (scenario) => {
+    const { d, claim, clean, rendered, completeJob } = await fixture();
     const night = await sharp(rendered).linear(0.25).png().toBuffer();
     const frame = (bytes: Uint8Array) => ({
       hash: hash(bytes), path: `7/project-assets/${hash(bytes)}`, mimeType: "image/png" as const,
@@ -3829,16 +3944,23 @@ describe("mockup generation worker", () => {
     const dayFrame = frame(rendered), nightFrame = frame(night);
     await d.storeBlob(dayFrame.path, rendered);
     await d.storeBlob(nightFrame.path, night);
+    const nightSource = scenario === "NIGHT_SOURCE_DAY";
+    const dayOnly = scenario === "DAY" || nightSource;
+    const plate = nightSource ? await sharp(clean).linear(0.2).png().toBuffer() : clean;
+    if (nightSource) {
+      d.resolvePhotoScene = async () => "NIGHT";
+      await d.storeBlob(frame(plate).path, plate);
+    }
     const passed = {
       artworkIdentity: "PASS", oldSignRemoved: "PASS", dayLightsOff: "PASS",
       nightSignPresent: "PASS", sceneConsistency: "PASS", returnAppearance: "PASS",
     } as const;
     const currentReview = { verdict: "REJECT" as const, confidence: 0.9,
       checks: { ...passed, nightSignPresent: "FAIL" as const } };
-    d.claimJob = vi.fn(async () => ({ ...claim, nightPrompt: "Build night sign", refinement: {
-      parentJobId: "8", currentDay: dayFrame, currentNight: nightFrame,
+    d.claimJob = vi.fn(async () => ({ ...claim, cleanPlate: frame(plate), nightPrompt: "Build night sign", refinement: {
+      parentJobId: "8", currentDay: dayFrame, currentNight: scenario === "MISSING_NIGHT" ? null : nightFrame,
       currentReview, previousReview: currentReview, previousQaFailure: null,
-      required: { day: scenario === "DAY" || scenario === "BOTH", night: scenario !== "DAY" },
+      required: { day: dayOnly || scenario === "BOTH", night: !dayOnly },
     } }));
     d.prepareAttempt = async () => ({ state: "READY", attemptNo: 1, phase: "PRIMARY",
       profile: { ...claim.profile, unitCostMicros: 10000 }, remainingBudgetMicros: 7900000, reservedCostMicros: 50000 });
@@ -3860,6 +3982,7 @@ describe("mockup generation worker", () => {
       } }), timeoutMs: 3000, maxInputBytes: 1000000, maxOutputBytes: 10000, maxOutputTokens: 1024, unitCostMicros: 30000,
     });
     const modes: string[] = [];
+    const requests: { prompt: string; plateHash: string; currentHash: string }[] = [];
     d.fetcher = vi.fn(async (_url, init) => {
       const request = JSON.parse(String(init?.body));
       if (request.generationConfig.responseMimeType === "application/json") {
@@ -3873,6 +3996,14 @@ describe("mockup generation worker", () => {
         }) }] } }] });
       }
       const isNight = request.contents[0].parts[0].text.includes("UNIFIED NIGHT RENDER");
+      if (isNight || nightSource) {
+        const parts = request.contents[0].parts;
+        const imageHash = (label: string) => {
+          const index = parts.findIndex((p: { text?: string }) => p.text === `${label} image:`);
+          return index < 0 ? "" : hash(Buffer.from(parts[index + 1].inlineData.data, "base64"));
+        };
+        requests.push({ prompt: parts[0].text, plateHash: imageHash("CLEAN_PLATE"), currentHash: imageHash("CURRENT_RENDER") });
+      }
       modes.push(isNight ? "NIGHT" : "DAY");
       if (scenario === "EMPTY") return Response.json({ candidates: [] });
       return Response.json({ candidates: [{ content: { parts: [{ inlineData: {
@@ -3886,8 +4017,26 @@ describe("mockup generation worker", () => {
     if (scenario === "NO_CONFIG") expect(modes).toEqual([]);
     else if (scenario === "EMPTY") expect(modes).toEqual(["NIGHT"]);
     else {
-      expect(modes).toEqual([...(scenario === "DAY" || scenario === "BOTH" ? ["DAY"] : []),
-        ...(scenario !== "DAY" ? ["NIGHT"] : []), "REVIEW"]);
+      expect(modes).toEqual([...(dayOnly || scenario === "BOTH" ? ["DAY"] : []),
+        ...(!dayOnly ? ["NIGHT"] : []), "REVIEW"]);
+      if (scenario !== "DAY") {
+        expect(requests).toHaveLength(1);
+        const { prompt, plateHash, currentHash } = requests[0]!;
+        expect(plateHash).toBe(hash(plate));
+        expect(currentHash).toBe(nightSource || scenario === "MISSING_NIGHT" ? dayFrame.hash : nightFrame.hash);
+        if (nightSource) {
+          expect(prompt).toContain("CLEAN_PLATE is the original NIGHT photograph");
+          expect(prompt).toContain("complete scene as natural DAY");
+          expect(prompt).toMatch(/CURRENT_RENDER[^.]+DAY candidate/);
+          expect(prompt).not.toContain("CLEAN_PLATE has already been converted");
+        } else if (scenario === "MISSING_NIGHT") {
+          expect(prompt).toContain("CURRENT_RENDER only for the DAY sign's exact geometry");
+        } else {
+          expect(prompt).toMatch(/CURRENT_RENDER[^.]+NIGHT photograph being refined/);
+          expect(prompt).not.toContain("CURRENT_RENDER only for the DAY");
+          expect(prompt).not.toContain("replace only the selected card");
+        }
+      }
       expect(d.completeAttempt).toHaveBeenCalledWith(expect.objectContaining({
         day: expect.objectContaining({ hash: dayFrame.hash }),
         night: expect.objectContaining({ hash: nightFrame.hash }),
