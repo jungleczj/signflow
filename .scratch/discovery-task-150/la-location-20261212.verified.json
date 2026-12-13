@@ -1,0 +1,22 @@
+{
+  "status": "OFFLINE_MATCH",
+  "code": "la_location_lookup.py",
+  "permitRawReplay": 17,
+  "overlapWithDec9": 10,
+  "newToDec9Cohort": 7,
+  "sourceMetadataColumns": 37,
+  "permitPrimaryMetadataHash": "sha256:9dcdc318fc04470fa9a1e470d212783e4344281581c3e7449b9e39cd7877620e",
+  "registryRowsUpdatedAtUTC": "2026-11-16T22:11:04+00:00",
+  "applicationsAfterUpdateDay": 16,
+  "exactButRegistrationPredates": 1,
+  "registryRejections": {
+    "DIFFERENT_STREET": 1143,
+    "INDUSTRY_CONFLICT": 13,
+    "DIFFERENT_CITY": 24,
+    "DIFFERENT_UNIT": 6
+  },
+  "sameVersionScopeReadsOfflinePlan": 0,
+  "changedTargetsOnlyOfflinePlan": 7,
+  "httpRequests": 0,
+  "cloudWrites": 0
+}

@@ -1,0 +1,43 @@
+{
+  "evidence": "OBSERVED",
+  "fields": {
+    "app": 51,
+    "source": 50
+  },
+  "actor": "system:task150:nola-issued-roles-v1",
+  "scope": "ISSUED_FEED_EXACT_NUMBERS_ONLY",
+  "sqlHash": "sha256:45354359818416df14361d99310d975940fa3270a5a2617d469cf78f096c5554",
+  "sourceKey": "us-la-new-orleans-permits",
+  "observed": "2026-12-12T09:25:50.305696+00:00",
+  "status": 200,
+  "matched": 0,
+  "checked": 3,
+  "initial": {
+    "bound": 3,
+    "record": 214,
+    "recordDelta": 1,
+    "searchDelta": 3,
+    "sourceExhausted": false
+  },
+  "repeat": {
+    "bound": 3,
+    "record": 214,
+    "recordDelta": 0,
+    "searchDelta": 0,
+    "sourceExhausted": false
+  },
+  "after": {
+    "all_issued_checks": 3,
+    "confirmed": 3,
+    "contacts": 0,
+    "parents": 3,
+    "records": 1,
+    "searches": 3
+  },
+  "limitations": [
+    "No complete public PDF for one filing",
+    "Two city portal contractor names in redacted captures only",
+    "No new contact or buyer claim",
+    "No tenant or outreach action"
+  ]
+}

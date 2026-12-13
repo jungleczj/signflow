@@ -1,0 +1,106 @@
+{
+  "databaseCalls": 0,
+  "directPlatformCatalog": {
+    "linkedin-company": {
+      "id": 126,
+      "permission": "REVIEW_REQUIRED",
+      "version": 1
+    },
+    "linkedin-person": {
+      "id": 127,
+      "permission": "REVIEW_REQUIRED",
+      "version": 1
+    },
+    "whatsapp": {
+      "id": 128,
+      "permission": "REVIEW_REQUIRED",
+      "version": 1
+    }
+  },
+  "label": "OBSERVED",
+  "limitation": "Only the named historical website snapshots were checked. No inference of account absence or occupancy at a new site.",
+  "networkRequests": 0,
+  "outreach": "NOT_AUTHORIZED",
+  "registryCapturedAt": "2026-12-12T09:24:17.509151+00:00",
+  "results": [
+    {
+      "city": "Nashville",
+      "permission": "PUBLIC_READ",
+      "records": [
+        {
+          "identityEvidence": false,
+          "kind": "html",
+          "observedAt": "2026-12-06T13:47:28.397787+00:00",
+          "phoneEvidence": false,
+          "rawHash": "sha256:74a2ac72ef621f90ef2ebd156e329474d87821b05320279b2c6d67ca54435062",
+          "recordId": "TASK150:PAGE-0:20261206"
+        },
+        {
+          "identityEvidence": true,
+          "kind": "locator",
+          "observedAt": "2026-12-06T13:50:44.765915+00:00",
+          "phoneEvidence": true,
+          "rawHash": "sha256:40735cd3b59a8f0363b47c77969728365b5b2432beaaa4e9ddf09aae580822d0",
+          "recordId": "TASK150:PUBLIC-LOCATION-SEARCH:20261206"
+        }
+      ],
+      "review": {
+        "buyerAuthority": "UNKNOWN",
+        "directPlatformCheck": "NOT_RUN",
+        "linkedinCompany": "NOT_PUBLISHED_IN_SOURCE",
+        "linkedinPersonRole": "UNKNOWN",
+        "phoneOwnershipByIndividual": "UNKNOWN",
+        "platformRequests": 0,
+        "reachability": "UNKNOWN",
+        "reviewedPages": 2,
+        "rule": "business-social-review-v1",
+        "status": "REVIEWED",
+        "whatsapp": "NOT_PUBLISHED_IN_SOURCE"
+      },
+      "scope": "ARCHIVED_PUBLIC_BUSINESS_LINE_ONLY",
+      "sourceId": 306,
+      "sourceStatus": "VERIFIED",
+      "sourceVersion": 2
+    },
+    {
+      "city": "Seattle",
+      "permission": "PUBLIC_READ",
+      "records": [
+        {
+          "identityEvidence": true,
+          "kind": "html",
+          "observedAt": "2026-12-07T01:18:42.439630+00:00",
+          "phoneEvidence": false,
+          "rawHash": "sha256:ea28022aa41b31f8ccd9c477f5f583ab62989ff91b827ab6c1fd4111f0832d3b",
+          "recordId": "TASK150:DAHLIA:HOME:20261207"
+        },
+        {
+          "identityEvidence": false,
+          "kind": "html",
+          "observedAt": "2026-12-07T01:18:44.764643+00:00",
+          "phoneEvidence": true,
+          "rawHash": "sha256:780d49a2e09f957e0c3875d7eef001748c94bcf8b612d13974c3264bee293442",
+          "recordId": "TASK150:DAHLIA:CONTACT:20261207"
+        }
+      ],
+      "review": {
+        "buyerAuthority": "UNKNOWN",
+        "directPlatformCheck": "NOT_RUN",
+        "linkedinCompany": "NOT_PUBLISHED_IN_SOURCE",
+        "linkedinPersonRole": "UNKNOWN",
+        "phoneOwnershipByIndividual": "UNKNOWN",
+        "platformRequests": 0,
+        "reachability": "UNKNOWN",
+        "reviewedPages": 2,
+        "rule": "business-social-review-v1",
+        "status": "REVIEWED",
+        "whatsapp": "NOT_PUBLISHED_IN_SOURCE"
+      },
+      "scope": "ARCHIVED_PUBLIC_BUSINESS_LINE_ONLY",
+      "sourceId": 322,
+      "sourceStatus": "DISCOVERED",
+      "sourceVersion": 1
+    }
+  ],
+  "tenantAuthorization": "NOT_ASSESSED"
+}

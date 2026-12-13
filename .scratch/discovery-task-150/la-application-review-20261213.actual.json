@@ -1,0 +1,47 @@
+{
+  "evidence": "OBSERVED",
+  "asOf": "2026-12-13",
+  "scope": "Shared public archive before membership and suppression",
+  "actor": "system:task150:la-application-columns-v1",
+  "sqlHash": "sha256:9322ee90239b730aad9aa692c18969832aec1a93de5c1efe8bd19ce6aa6879a0",
+  "sources": {
+    "326": 17,
+    "332": 7
+  },
+  "first": {
+    "bound": 24,
+    "searchDelta": 24,
+    "sourceExhausted": false,
+    "surface": "API_FIELDS_ONLY"
+  },
+  "repeated": {
+    "bound": 24,
+    "searchDelta": 0,
+    "sourceExhausted": false,
+    "surface": "API_FIELDS_ONLY"
+  },
+  "verifiedRecords": 24,
+  "unchangedInputNewSearches": 0,
+  "originalPages": 6,
+  "summaryBefore": {
+    "leads": 37,
+    "any_receipt": 21,
+    "phone": 9,
+    "permit_phone": 7
+  },
+  "summaryAfter": {
+    "leads": 37,
+    "any_receipt": 37,
+    "phone": 9,
+    "permit_phone": 7
+  },
+  "distinctPhones": 8,
+  "confirmedBuyerPhones": 0,
+  "surfaces": {
+    "work_desc": "READ",
+    "details": "NOT_RUN",
+    "contactsTab": "NOT_RUN",
+    "attachments": "NOT_RUN"
+  },
+  "limitations": "A search receipt records a scoped check only. Other sources may contain contacts."
+}
