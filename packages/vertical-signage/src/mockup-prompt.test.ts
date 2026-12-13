@@ -26,6 +26,17 @@ const placement = {
 };
 
 describe("buildMockupPrompt", () => {
+  it("requires scene-matched DAY sunlight and cast shadows without changing NIGHT or flat geometry", () => {
+    const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
+    const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
+    expect(day).toContain("DAY SUNLIGHT AND SHADOW:");
+    expect(day).toContain("cast shadows onto the actual receiving surface");
+    expect(day).toContain("extrusion depth, standoff distance and mounting contacts");
+    expect(day).toContain("Match the photograph's sunlight direction, color temperature and shadow softness");
+    expect(day).toContain("Flat graphics stay flat");
+    expect(night).not.toContain("DAY SUNLIGHT AND SHADOW:");
+  });
+
   it("uses the selected original photo and replaces only a sign in the target area", () => {
     const prompt = buildMockupPrompt(baseSpec, placement, "DAY").text;
 
@@ -973,6 +984,13 @@ describe("buildMockupPrompt with frozen text composition", () => {
     ).text;
     expect(prompt).not.toContain("PRIVATE");
     expect(prompt).toContain("backer=enabled");
+  });
+
+  it("also adds sunlight and cast shadows for a DAY text/logo composition only", () => {
+    const spec = { ...baseSpec, composition: textComposition };
+    const bounds = { ...placement, heightRatio: 0.2, rotationDegrees: 0 };
+    expect(buildMockupPrompt(spec, bounds, "DAY").text).toContain("DAY SUNLIGHT AND SHADOW:");
+    expect(buildMockupPrompt(spec, bounds, "NIGHT").text).not.toContain("DAY SUNLIGHT AND SHADOW:");
   });
 
   it("fails explicitly if the complete composition instructions exceed the limit instead of truncating an element", () => {
