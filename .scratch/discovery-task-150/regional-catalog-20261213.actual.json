@@ -1,0 +1,43 @@
+{
+  "evidence": "OBSERVED",
+  "actor": "system:task150:regional-catalog-v1",
+  "governmentCatalogs": 10,
+  "datasets": 216,
+  "httpRequests": 20,
+  "metadataCaptures": 24,
+  "sourcesAdded": 11,
+  "rawReadback": 24,
+  "repeatChanges": 0,
+  "currentRegistry": {
+    "sources": 219,
+    "routes": 217,
+    "fields": 277,
+    "regions": 102
+  },
+  "noNewLeads": true,
+  "noContactWrites": true,
+  "activeAdded": 0,
+  "maryland": {
+    "reportedJurisdictions": 13,
+    "records": 113313,
+    "latestIssued": "2026-11-08T00:00:00.000",
+    "noFirstApplicationDate": true,
+    "baltimoreCityObserved": false
+  },
+  "refresh": {
+    "unchangedCaptureNewRows": 0,
+    "secondRefreshNewRows": 0,
+    "sourceVersionsChanged": 0
+  },
+  "tests": {
+    "targeted": 10,
+    "full": 628,
+    "workspace": "PASS"
+  },
+  "limitations": [
+    "Catalog results do not establish storefront opportunities",
+    "Maryland issued-only source delayed",
+    "Ten directory permissions need review before individual permit/contact collection",
+    "No source automatically activated"
+  ]
+}

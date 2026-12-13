@@ -1,0 +1,80 @@
+{
+  "project": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:regional-catalog-v1",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "sourceCount": 11,
+  "recordCount": 24,
+  "routeCount": 11,
+  "mappingCount": 30,
+  "sources": [
+    {
+      "key": "catalog:socrata:data.colorado.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.ct.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.honolulu.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.kcmo.org",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.mo.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.nj.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.ny.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.pa.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:data.wa.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "catalog:socrata:opendata.maryland.gov",
+      "kind": "CATALOG",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "key": "us-md-statewide-building-permits-hb1193",
+      "kind": "ISSUED_PERMIT",
+      "status": "DISCOVERED",
+      "permission": "PUBLIC_READ"
+    }
+  ],
+  "sqlHash": "sha256:e8f82a12f80e6ff029caea44213f9e513edba551b5bebbbd3fc9afd1b076ef02",
+  "sqlBytes": 4004776,
+  "cloudWrites": 0
+}

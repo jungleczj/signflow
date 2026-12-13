@@ -1,0 +1,112 @@
+[
+  {
+    "file": "catalog-v3-part-01.sql",
+    "sha256": "sha256:c55587cef67d498f02fbb1851665f3a86f1fd94d71c64982ee3e7c9c94a7b7f9",
+    "bytes": 463075,
+    "source": "catalog:socrata:data.colorado.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-02.sql",
+    "sha256": "sha256:09ae16bbc58795137c920f5c5e91148860dd11933072d6cd10c90bd2a18318f9",
+    "bytes": 383171,
+    "source": "catalog:socrata:data.ct.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-03.sql",
+    "sha256": "sha256:674a06e43f55ba3b1fd78c373801d956ed062a4b1a5a5762faf8900085caabf9",
+    "bytes": 36409,
+    "source": "catalog:socrata:data.honolulu.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-04.sql",
+    "sha256": "sha256:441b4f64c6018c504b6afb5adc40279ed1c9a7b2ea16dffa74370f0c32a4a70b",
+    "bytes": 235776,
+    "source": "catalog:socrata:data.kcmo.org",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-05.sql",
+    "sha256": "sha256:e9ac0f9a5d576c19fb68655ec5578d79b6297206b7d0873849dc1080d999257c",
+    "bytes": 36753,
+    "source": "catalog:socrata:data.mo.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-06.sql",
+    "sha256": "sha256:fadedbbf9abeb2470876cbf9b9a2418ab889b3927275767b5ec02b0b2f8b63db",
+    "bytes": 37234,
+    "source": "catalog:socrata:data.nj.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-07.sql",
+    "sha256": "sha256:ca2bc37c8095391d67bcaab95a5dcd591beecb8378ead31fbd82586d4781eda6",
+    "bytes": 1190415,
+    "source": "catalog:socrata:data.ny.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-08.sql",
+    "sha256": "sha256:fac5203ce50503ea903cf131bbac7ebb5cc39c3fcebfc3908151f6f5107d0d2b",
+    "bytes": 524567,
+    "source": "catalog:socrata:data.pa.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-09.sql",
+    "sha256": "sha256:931cf69d6eeaa7e6d65766585e3b71669846eaea8d3cd83fc934b645aa15f9a9",
+    "bytes": 481318,
+    "source": "catalog:socrata:data.wa.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-10.sql",
+    "sha256": "sha256:97387cfe3853ae5a947cd633aac6f584fee205d9e28b364d22e1dfebce7b2ac2",
+    "bytes": 492764,
+    "source": "catalog:socrata:opendata.maryland.gov",
+    "sources": 1,
+    "records": 2,
+    "routes": 1,
+    "mappings": 0
+  },
+  {
+    "file": "catalog-v3-part-11.sql",
+    "sha256": "sha256:d3d293b44349b05017fc47f7db31a8d5e3fbae70fe2e50f9c6a90252bd8b2d25",
+    "bytes": 132317,
+    "source": "us-md-statewide-building-permits-hb1193",
+    "sources": 1,
+    "records": 4,
+    "routes": 1,
+    "mappings": 30
+  }
+]
