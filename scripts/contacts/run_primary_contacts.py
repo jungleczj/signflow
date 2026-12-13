@@ -178,7 +178,10 @@ def run_manifest(manifest,directory,*,receipt=None,review_fixed_sources=False):
     runner({**source,'permission':'NOT_ALLOWED'},binding,transport=None,capture=None)
     if (runner is not run_primary_rows and
             urllib.parse.urlsplit(source['permissionUrl']).netloc!=urllib.parse.urlsplit(binding['url']).netloc):
-        raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
+        from fargo_primary_binding import validate_fargo_report_binding
+        if not isinstance(binding.get('fargoReport'),dict):raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
+        proof=validate_fargo_report_binding(source,binding,binding['fargoReport'])
+        if proof['expectedDetailUrl']!=binding['url']:raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
     transport=PublicOriginalTransport(directory,source,binding)
     result=runner(source,binding,transport=transport,capture=transport.capture,receipt=receipt)
     result.update(transportRequests=transport.requests,transportBytes=transport.total,

@@ -1,0 +1,1 @@
+{"outcome": "READY_TO_ARCHIVE", "requests": 2, "archiveCommandCount": 1, "originalContactCount": 2, "archiveCommitted": false, "transportFailures": [], "transportStops": [], "fixedResearch": {"outcome": "NOT_RUN", "searchOutcome": "NOT_RUN", "reason": "REGISTRY_INVALID", "readerCalls": 0, "candidateCount": 0}, "cloudWrites": 0}

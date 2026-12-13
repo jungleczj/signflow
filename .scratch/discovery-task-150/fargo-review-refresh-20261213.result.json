@@ -1,0 +1,1 @@
+{"regionCount": 1, "readyTargets": 1, "reads": [{"regionKey": "US:ND:CITY:FARGO", "sourceKey": "us-nd-fargo-commercial-plan-reviews", "sourceVersion": 4, "archiveCommitted": false, "outcome": "COMPLETE", "recordCount": 13, "candidateCount": 1, "allPagesComplete": true, "requests": 2}], "allRegionsRunnable": true, "cloudWrites": 0}

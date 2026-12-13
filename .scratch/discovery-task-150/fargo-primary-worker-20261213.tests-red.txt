@@ -1,0 +1,71 @@
+.........FEFEF
+======================================================================
+ERROR: test_exact_official_terms_cross_subdomain_is_accepted_without_general_permission_bypass (test_fargo_worker_binding.FargoWorkerBindingTest.test_exact_official_terms_cross_subdomain_is_accepted_without_general_permission_bypass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 67, in test_exact_official_terms_cross_subdomain_is_accepted_without_general_permission_bypass
+    r=run_manifest(manifest,Path(tmp)/'capture')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/run_primary_contacts.py", line 181, in run_manifest
+    raise ValueError('PRIMARY_PERMISSION_ORIGIN_MISMATCH')
+ValueError: PRIMARY_PERMISSION_ORIGIN_MISMATCH
+
+======================================================================
+ERROR: test_without_actual_report_proof_same_address_is_still_rejected (test_fargo_worker_binding.FargoWorkerBindingTest.test_without_actual_report_proof_same_address_is_still_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 44, in test_without_actual_report_proof_same_address_is_still_rejected
+    self.assertEqual(len(r['archiveCommands']),0);self.assertEqual(r['contacts'],[])
+                                                                   ~^^^^^^^^^^^^
+KeyError: 'contacts'
+
+======================================================================
+FAIL: test_backfill_cannot_borrow_a_different_jobs_verified_chain (test_fargo_worker_binding.FargoWorkerBindingTest.test_backfill_cannot_borrow_a_different_jobs_verified_chain)
+----------------------------------------------------------------------
+ValueError: PRIMARY_RECORD_BINDING_MISMATCH
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 55, in test_backfill_cannot_borrow_a_different_jobs_verified_chain
+    with self.assertRaisesRegex(ValueError,'PRIMARY_FARGO_'):process_primary_document(job,body)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "PRIMARY_FARGO_" does not match "PRIMARY_RECORD_BINDING_MISMATCH"
+
+======================================================================
+FAIL: test_exact_report_chain_allows_missing_visible_project_and_preserves_roles (test_fargo_worker_binding.FargoWorkerBindingTest.test_exact_report_chain_allows_missing_visible_project_and_preserves_roles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 35, in test_exact_report_chain_allows_missing_visible_project_and_preserves_roles
+    self.assertEqual(r['outcome'],'READY_TO_ARCHIVE');self.assertEqual(len(captured),1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PRIMARY_REVIEW_PENDING' != 'READY_TO_ARCHIVE'
+- PRIMARY_REVIEW_PENDING
++ READY_TO_ARCHIVE
+
+
+======================================================================
+FAIL: test_wrong_ref_is_rejected_before_reading_the_detail (test_fargo_worker_binding.FargoWorkerBindingTest.test_wrong_ref_is_rejected_before_reading_the_detail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 47, in test_wrong_ref_is_rejected_before_reading_the_detail
+    with self.assertRaises(ValueError):self.run_worker(s,b,body,url)
+                                       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 32, in run_worker
+    return run_primary_documents(source,binding,transport=transport,capture=capture),captures
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_document_runner.py", line 60, in run_primary_documents
+    response=transport(url,timeout_seconds=min(timeout,max(0.001,deadline-monotonic())),max_bytes=cap,follow_redirects=False)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 28, in transport
+    self.assertEqual(requested,url);self.assertFalse(limits['follow_redirects'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: 'https://permits.fargond.gov/PrmtView.aspx?ref=FAKE2' != 'https://permits.fargond.gov/PrmtView.aspx?ref=FAKE1'
+- https://permits.fargond.gov/PrmtView.aspx?ref=FAKE2
+?                                                   ^
++ https://permits.fargond.gov/PrmtView.aspx?ref=FAKE1
+?                                                   ^
+
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.013s
+
+FAILED (failures=3, errors=2)

@@ -48,6 +48,11 @@ def run_primary_documents(source,binding,*,transport,capture,receipt=None):
         return {**base,'outcome':'NOT_ALLOWED','reason':'SOURCE_PERMISSION_OR_STATUS','attempts':[],'requests':0}
     if not isinstance(source.get('permissionUrl'),str) or not source['permissionUrl'].startswith('https://'):
         raise ValueError('PRIMARY_SOURCE_PERMISSION_URL_REQUIRED')
+    fargo_report=binding.get('fargoReport')
+    if fargo_report is not None:
+        from fargo_primary_binding import validate_fargo_report_binding
+        proof=validate_fargo_report_binding(source,binding,fargo_report)
+        if proof['expectedDetailUrl']!=start:raise ValueError('PRIMARY_FARGO_DETAIL_URL_MISMATCH')
     queue=[start];checks={'DETAIL':{start},'CONTACTS':set(),'ATTACHMENTS':set()}
     attempts={};commands=[];contacts=[];requests=0;total=0;blocked=False;deadline=monotonic()+60
     for url in queue:
@@ -90,7 +95,12 @@ def run_primary_documents(source,binding,*,transport,capture,receipt=None):
             item['reason']='UNSUPPORTED_DOCUMENT';continue
         try:
             document=Document(body).root;visible=primary_backfill.normalize(document.text())
-            for needle in (binding['recordNeedle'],binding['addressNeedle'],binding.get('unitNeedle')):
+            if fargo_report is not None:
+                from fargo_primary_binding import verify_fargo_primary_binding
+                verify_fargo_primary_binding(source,binding,fargo_report,body,url,digest)
+            needles=(binding['addressNeedle'],binding.get('unitNeedle')) if fargo_report is not None else (
+                binding['recordNeedle'],binding['addressNeedle'],binding.get('unitNeedle'))
+            for needle in needles:
                 if needle and not re.search(r'(?<!\w)'+re.escape(primary_backfill.normalize(needle))+r'(?!\w)',visible):
                     raise ValueError('PRIMARY_RECORD_ADDRESS_UNIT_BINDING_MISMATCH')
             job={'leadId':binding['leadId'],'regionKey':binding['regionKey'],'sourceKey':source['key'],
@@ -98,6 +108,9 @@ def run_primary_documents(source,binding,*,transport,capture,receipt=None):
                 'url':url,'kind':recipe['kind'],'observedAt':observed,'rawHash':digest,
                 'recordNeedle':binding['recordNeedle'],'addressNeedle':binding['addressNeedle'],
                 'surfaces':{'DETAIL':'READ','CONTACTS':'READ','ATTACHMENTS':'NO_VISIBLE_LINKS'}}
+            if fargo_report is not None:
+                job['fargoBindingContext']={'source':source,'binding':{k:v for k,v in binding.items() if k!='fargoReport'},
+                                            'report':fargo_report}
             parsed=primary_backfill.process_primary_document(job,body)
         except ValueError as error:
             item['reason']='UNSUPPORTED_DOCUMENT' if str(error)=='PRIMARY_SOURCE_URL_INVALID' else str(error)
@@ -110,6 +123,8 @@ def run_primary_documents(source,binding,*,transport,capture,receipt=None):
             'captureReceipt':captured,'documentFingerprint':parsed['fingerprint'],
             'primaryExtraction':{'ruleVersion':parsed['ruleVersion'],'leadKey':binding['leadKey'],
                 'applicationRecordId':parent['recordId'],'subjects':parsed['subjects'],'contacts':parsed['contacts']}})
+        if parsed.get('recordBinding'):
+            commands[-1]['primaryExtraction']['recordBinding']=parsed['recordBinding']
         for node in document.walk():
             if node.tag!='a':continue
             target=urldefrag(urljoin(url,node.attrs.get('href','')))[0];parts=urlsplit(target);label=node.text().strip()

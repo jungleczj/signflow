@@ -1,0 +1,21 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:fargo-original-refresh-v1",
+  "idempotencyKey": "fargo-primary:8412710aee54ee83abcd1f9eb76b25eca179a0ad283e072d4bb75bebea8cbd58",
+  "sourceId": 338,
+  "sourceVersion": 4,
+  "parentRecordId": 117,
+  "planned": {
+    "records": 1,
+    "reusedChannels": 2,
+    "newCandidates": 0,
+    "evidence": 6,
+    "searches": 1,
+    "leads": 0
+  },
+  "recordHash": "sha256:1cb0f6daed30cfc7d96556652a72be5fe0615c94f806d5c3761307001e83421c",
+  "sqlHash": "sha256:2e9264a7be904b6ccd2a00eeb6b3926989ae4203eae53524a586d3e3af87abc7",
+  "sqlBytes": 725981,
+  "cloudWrites": 0
+}

@@ -41,12 +41,30 @@ def process_primary_document(job, body, *, receipt=None):
     extracted = extract_application_fields(body, page_url=job.get('url', ''), kind=job.get('kind'))
     document = Document(body).root
     visible = document.text()
-    if normalize(job['recordNeedle']) not in normalize(visible):
+    record_binding=None
+    if job.get('fargoBindingContext') is not None:
+        from fargo_primary_binding import verify_fargo_primary_binding
+        context=job['fargoBindingContext']
+        if not isinstance(context,dict) or any(not isinstance(context.get(k),dict) for k in ('source','binding','report')):
+            raise ValueError('PRIMARY_FARGO_CONTEXT_INVALID')
+        source=context['source'];binding=context['binding'];parent=binding.get('parentRecord',{})
+        expected={'leadId':binding.get('leadId'),'regionKey':binding.get('regionKey'),'sourceKey':source.get('key'),
+            'sourceVersion':source.get('version'),'applicationRecordId':parent.get('recordId'),
+            'recordNeedle':binding.get('recordNeedle'),'addressNeedle':binding.get('addressNeedle'),
+            'url':binding.get('url'),'kind':'FARGO_PERMIT'}
+        if any(job.get(k)!=v for k,v in expected.items()):raise ValueError('PRIMARY_FARGO_JOB_BINDING_MISMATCH')
+        record_binding=verify_fargo_primary_binding(source,binding,context['report'],body,job['url'],job['rawHash'])
+    if record_binding is None and normalize(job['recordNeedle']) not in normalize(visible):
         raise ValueError('PRIMARY_RECORD_BINDING_MISMATCH')
     if normalize(job['addressNeedle']) not in normalize(visible):
         raise ValueError('PRIMARY_ADDRESS_BINDING_MISMATCH')
-    fingerprint = 'sha256:' + sha256(json.dumps({k:job[k] for k in
-        ('leadId','regionKey','sourceKey','sourceVersion','applicationRecordId','rawHash','url','surfaces','kind')},
+    fingerprint_inputs={k:job[k] for k in
+        ('leadId','regionKey','sourceKey','sourceVersion','applicationRecordId','rawHash','url','surfaces','kind')}
+    if record_binding is not None:
+        fingerprint_inputs['recordBindingFingerprint']=record_binding['fingerprint']
+        fingerprint_inputs['originalSubjectsHash']='sha256:'+sha256(json.dumps(extracted['subjects'],
+            sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    fingerprint = 'sha256:' + sha256(json.dumps(fingerprint_inputs,
         sort_keys=True,separators=(',', ':')).encode() + RULE.encode()).hexdigest()
     pending = extracted['attachments']
     complete = all(v in ('READ','NO_VISIBLE_LINKS') for v in surfaces.values()) and not pending
@@ -69,7 +87,8 @@ def process_primary_document(job, body, *, receipt=None):
                     'fieldSelector':subject['fieldSelectors'][field]})
     return {'ruleVersion':RULE,'outcome':'READY_TO_ARCHIVE' if complete or contacts else 'PRIMARY_REVIEW_PENDING',
             'leadId':job['leadId'],'fingerprint':fingerprint,'archiveCommitted':False,
-            'subjects':extracted['subjects'],'contacts':contacts,**review}
+            'subjects':extracted['subjects'],'contacts':contacts,**review,
+            **({'recordBinding':record_binding} if record_binding is not None else {})}
 
 
 def main():

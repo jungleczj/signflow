@@ -167,7 +167,8 @@ def extract_application_fields(body, *, page_url, kind):
             label = (values.get('contact type') or '').lower()
             role = {'gc':'CONTRACTOR','contractor':'CONTRACTOR','owner':'PROPERTY_OWNER','tenant':'TENANT',
                     'applicant':'APPLICANT','architect':'ARCHITECT'}.get(label, 'OTHER')
-            found = subject(values, role, 'table[0] td:', {'name':'Contact Name','phone':'Contact Phone Number','email':'Contact Email'})
+            found = subject(values, role, 'table[0] td:', {'name':'Contact Name','businessName':'Business Associated With',
+                                                        'phone':'Contact Phone Number','email':'Contact Email'})
             if found:
                 found['sourceRoleLabel'] = values.get('contact type'); subjects.append(found)
         elif kind == 'NOLA_LICENSE':
