@@ -17,12 +17,10 @@ export type PriceProjectionAction = Readonly<{
   planKey: PricePlanKey;
   interval: PriceInterval;
   priceId: string;
-  /** Raw Paddle unit price in the minor currency unit. */
+  /** Raw Paddle amount in the minor currency unit (year = full year charge). */
   amountCents: number;
   /** Monthly-equivalent cents rendered on the frozen plan card. */
   displayCents: number;
-  /** Quantity charged per billing cycle (annual prices bill 12 units). */
-  quantity: number;
   currencyCode: string;
   status: "active" | "archived";
   providerUpdatedAt: string | null;
@@ -107,25 +105,16 @@ export function decidePriceProjection(payload: unknown): PriceProjectionAction |
   )
     return null;
 
-  // Annual plans are modeled as a monthly unit price with quantity locked at
-  // 12, so Paddle checkout shows the same $/mo figure as the frozen card while
-  // billing one year at a time. The webhook amount is therefore already the
-  // monthly-equivalent display value — never divide it again. Fail closed if
-  // the quantity is not exactly 12, which would mean a different total is
-  // being charged than the card advertises.
-  const quantityRaw = data.quantity;
-  const quantity =
-    isRecord(quantityRaw) &&
-    quantityRaw.minimum === 12 &&
-    quantityRaw.maximum === 12
-      ? 12
-      : interval === "year"
-        ? null
-        : 1;
-  if (quantity === null) return null;
-
-  const displayCents = amountCents;
-  if (displayCents <= 0) return null;
+  // Annual Paddle prices charge the full year; the frozen card shows a
+  // monthly-equivalent figure. Reject prices that cannot be split evenly
+  // instead of silently rounding the customer-facing number.
+  const displayCents =
+    interval === "year"
+      ? amountCents % 12 === 0
+        ? amountCents / 12
+        : null
+      : amountCents;
+  if (displayCents === null || displayCents <= 0) return null;
 
   return {
     planKey,
@@ -133,7 +122,6 @@ export function decidePriceProjection(payload: unknown): PriceProjectionAction |
     priceId,
     amountCents,
     displayCents,
-    quantity,
     currencyCode: currencyCode.trim().toUpperCase(),
     status,
     providerUpdatedAt:

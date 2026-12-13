@@ -155,24 +155,6 @@ describe("decideProjection", () => {
     );
   });
 
-  it("requires the provider to bill exactly 12 units for an annual intent", async () => {
-    const annualIntent: PurchaseIntent = { ...intent, billingInterval: "year" };
-    const good = event({
-      data: { ...event().data, items: [{ priceId: PRICE, quantity: 12 }] },
-    });
-    const action = await decideProjection(good, deps({ intent: annualIntent }));
-    expect(action.kind).toBe("COMPLETE_TRANSACTION");
-
-    const short = event({
-      data: { ...event().data, items: [{ priceId: PRICE, quantity: 1 }] },
-    });
-    await expect(
-      decideProjection(short, deps({ intent: annualIntent })),
-    ).rejects.toThrowError(
-      expect.objectContaining({ code: "PADDLE_BILLED_QUANTITY_INVALID" }),
-    );
-  });
-
   it("derives entitlement from billed items not custom_data seats", async () => {
     const e = event({
       data: {

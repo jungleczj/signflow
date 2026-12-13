@@ -36,9 +36,8 @@ describe("landing checkout script", () => {
     expect(script).toContain('billing-annual');
     expect(script).toContain('aria-pressed") === "true"');
     expect(script).toContain("billingInterval: currentBillingInterval()");
-    // The price shown in Paddle comes only from server-provided values. Annual
-    // prices bill 12 monthly-equivalent units, monthly prices bill one.
-    expect(script).toContain("quantity: intent.quantity === 12 ? 12 : 1");
+    // The price shown in Paddle comes only from the server-provided priceId.
+    expect(script).toContain("items: [{ priceId: intent.priceId, quantity: 1 }]");
   });
 
   it("tags the post-payment return so the app can refresh entitlements", async () => {
