@@ -12,7 +12,12 @@ export function currentCleanupBackground<T extends Entry>(input: {
   activeCleanupVersionId?: string | null;
   cleanups: readonly T[];
 }): T | null {
-  const usable = (x: T) => x.status === "SUCCEEDED" && x.assetUrl !== null;
+  const usable = (x: T) =>
+    x.status === "SUCCEEDED" &&
+    x.assetUrl !== null &&
+    (input.photoVersionId == null ||
+      x.photoVersionId == null ||
+      x.photoVersionId === input.photoVersionId);
   if (input.cleanupSessionId !== undefined) {
     if (input.cleanupSessionId === null || input.cleanupSessionId === "")
       return null;
@@ -24,7 +29,12 @@ export function currentCleanupBackground<T extends Entry>(input: {
       ) ??
       // On reload or redeploy, saved After is the default until Original is
       // explicitly selected. Cleanups are projected newest first.
-      input.cleanups.find(usable) ??
+      input.cleanups.find(
+        (x) =>
+          usable(x) &&
+          (input.photoVersionId == null ||
+            x.photoVersionId === input.photoVersionId),
+      ) ??
       null
     );
   }

@@ -801,3 +801,15 @@ describe("cleanup canvas interactions", () => {
     ).toBe(`/api/projects/41/assets/${baselineHash}?download=1`);
   });
 });
+
+it("restores the latest photo-owned applied Cleanup without a pointer, while Original stays durable", () => {
+  const version = { id: "20", jobId: "30", sessionId: "10", photoVersionId: "91", contentHash: "b".repeat(64),
+    widthPixels: 600, heightPixels: 400, mimeType: "image/png", removeMask: [], keepMask: [], createdAt: "2026-10-24T00:00:00Z" };
+  const raw = {projectId: "41", organizationId: "7", signId: "12", photoVersionId: "91", sourceCurrent: true,
+    session: {id: "10", revision: 3, status: "APPLIED", sourceCurrent: true, baselinePhotoVersionId: "91", baselineContentHash: "a".repeat(64), activeCleanupVersionId: null},
+    jobs: [], candidates: [], versions: [version]};
+  const saved = cleanupWorkspaceFromApi(raw);
+  expect(cleanupSessionView(saved, "/source").activeAssetUrl).toBe(saved.versions[0]?.assetUrl);
+  const restored = cleanupWorkspaceFromApi({...raw, session: {...raw.session, status: "RESTORED", activeCleanupVersionId: "20"}});
+  expect(cleanupSessionView(restored, "/source").activeAssetUrl).toBe(restored.session?.baselineAssetUrl);
+});

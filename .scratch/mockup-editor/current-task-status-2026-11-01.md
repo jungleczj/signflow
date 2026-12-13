@@ -2439,3 +2439,5 @@
 
 - **2026-12-13 20:29 并行恢复（300–306，IN_PROGRESS）**：配额恢复后已立即启动 preview_contract（302规格UI/306浏览器断点）、cancel_worker（301逐卡批量像素合成/underlay）、history（305一次自动Refine与严格替换SQL/helper）；Root负责editor、HTTP/client/server、301/302 SQL、304云端门和集成/提交。共享合同为小写cardElements白名单、DB派生confirmedDimensionsByCard；worker/SQL先协调，不相互覆盖。300复核提交14d0cd3。负责人最新授权修复后由Playwright发起一次真实付费E2E；验证限制一条真实用户旅程，不批量重试或改权限。
 - **2026-12-13 #306 定向修复（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 灰按钮因排除全部draft及单元素只读外层尺寸；另离屏lazy Artwork未解码导致第三卡尺寸缺失。改为有参考尺的真实2D尺寸可导出、逐卡自身宽高及Artwork、不重复轮廓段、编辑图eager读取真实alpha。24项CAD/规格组件测试、TS/lint及浏览器2条通过；浏览器含上传/改尺寸、连续追加3卡、真实DXF FRONT端点差12/7.44/8.2667、五视口零溢出/键盘/刷新/删除。证据 `.scratch/mockup-editor/cad-306-verification-2026-12-13.md`；待部署后与主链路付费E2E同验，不将其称整体完成。
+
+- **2026-12-13 #304 定向验证（Owner：Mockup / Codex，IN_REVIEW）**：修复跨照片fallback及会话APPLIED缺引用回原图；RESTORED明确只取母图。194状态/归属projection机械迁移20261213170000已单项及合并远程预演ROLLBACK，旧144历史及业务数据不变；34项Cleanup规则及关联规格共69项通过。证据 `.scratch/mockup-editor/cleanup-304-verification-2026-12-13.md`。生产部署等待本次4项历史例外批准，下一动作新登录浏览器刷新/Original实测；不宣称线上完成。

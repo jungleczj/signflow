@@ -18,6 +18,36 @@ const cleanups = [
   },
 ];
 describe("saved After is the default until Original is selected", () => {
+  it("never uses another photo's newest cleanup when restoring a saved session", () => {
+    const other = { ...cleanups[0], id: "9", photoVersionId: "photo-b" };
+    const own = { ...cleanups[0], id: "8", photoVersionId: "photo-a" };
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanupSessionId: "7",
+        cleanupSessionStatus: "APPLIED",
+        activeCleanupVersionId: null,
+        cleanups: [other, own],
+      })?.id,
+    ).toBe("8");
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanupSessionId: "7",
+        activeCleanupVersionId: null,
+        cleanups: [other],
+      }),
+    ).toBeNull();
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanupSessionId: "7",
+        activeCleanupVersionId: "9",
+        cleanups: [other, own],
+      })?.id,
+    ).toBe("8");
+  });
+
   it("uses the latest successful cleanup when a saved session has no active pointer", () => {
     expect(
       currentCleanupBackground({
@@ -36,6 +66,16 @@ describe("saved After is the default until Original is selected", () => {
         cleanups,
       }),
     ).toBeNull();
+  });
+  it("keeps the authoritative photo active pointer when legacy entries omit the photo field", () => {
+    expect(
+      currentCleanupBackground({
+        photoVersionId: "photo-a",
+        cleanupSessionId: "7",
+        activeCleanupVersionId: "2",
+        cleanups,
+      })?.id,
+    ).toBe("2");
   });
   it("uses exact applied id not newest candidate", () => {
     expect(

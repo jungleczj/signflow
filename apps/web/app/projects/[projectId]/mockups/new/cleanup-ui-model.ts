@@ -137,9 +137,11 @@ export function cleanupSessionView(
   const baselineAssetUrl = baselineMatchesCurrentPhoto
     ? sourceAssetUrl
     : (session?.baselineAssetUrl ?? sourceAssetUrl);
-  const active = workspace?.versions.find(
-    (version) => version.id === session?.activeCleanupVersionId,
-  );
+  const versions = workspace?.sourceCurrent && session?.sourceCurrent && session.status !== "RESTORED"
+    ? workspace.versions.filter(version => version.photoVersionId === workspace.photoVersionId && version.sessionId === session.id)
+    : [];
+  const active = versions.find(version => version.id === session?.activeCleanupVersionId) ??
+    (session?.status === "APPLIED" ? [...versions].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] : undefined);
   const currentJobs =
     workspace?.sourceCurrent && session?.sourceCurrent
       ? workspace.jobs.filter((job) => job.sessionRevision === session.revision)

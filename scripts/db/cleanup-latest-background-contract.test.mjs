@@ -36,3 +36,16 @@ test("projection change stays forward-only", async () => {
     /create or replace function private\.project_mockup_workspace_with_photo_scoped_artwork/,
   );
 });
+
+
+test("photo-owned background projection is generated and preserves durable Original status", async () => {
+  const source = "194_cleanup_photo_background_ownership.sql";
+  const sql = await readFile(`supabase/schemas/${source}`, "utf8");
+  assert.equal(await readFile("supabase/migrations/20261213170000_cleanup_photo_background_ownership.sql", "utf8"),
+    await composeSchemaMigration(process.cwd(), [source]));
+  assert.match(sql, /'photo_version_id', version.photo_version_id::text/);
+  for (const scope of ["organization_id = v_organization_id", "project_id = p_project_id", "sign_id = (sign.value->>'id')::bigint"])
+    assert.ok(sql.includes(`version.${scope}`));
+  assert.equal((sql.match(/'cleanupSessionStatus'/g) ?? []).length, 2);
+  assert.doesNotMatch(sql, /\b(drop|truncate|delete\s+from|update\s+signage)\b/i);
+});
