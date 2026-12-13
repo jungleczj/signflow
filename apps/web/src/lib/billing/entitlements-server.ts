@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createAppAdminSupabaseClient } from "../supabase/app-admin";
-import { PADDLE_ENVIRONMENT } from "./paddle-projection";
+import { getPaddleEnvironment } from "./paddle-runtime";
 import type { EntitlementDeps } from "./entitlements";
 
 /** Production deps: plan is read from server-verified COMPLETED intents only. */
@@ -13,7 +13,7 @@ export function createEntitlementDeps(): EntitlementDeps {
         .from("paddle_purchase_intents")
         .select("plan_key")
         .eq("organization_id", organizationId)
-        .eq("environment", "sandbox")
+        .eq("environment", await getPaddleEnvironment())
         .eq("status", "COMPLETED")
         .order("completed_at", { ascending: false })
         .limit(1);
@@ -26,7 +26,7 @@ export function createEntitlementDeps(): EntitlementDeps {
         .from("paddle_subscriptions")
         .select("status, current_period_end, provider_event_id")
         .eq("organization_id", organizationId)
-        .eq("environment", PADDLE_ENVIRONMENT)
+        .eq("environment", await getPaddleEnvironment())
         .order("provider_event_id", { ascending: false });
       if (error) throw new Error("BILLING_SUBSCRIPTION_READ_FAILED");
       const rows = data ?? [];

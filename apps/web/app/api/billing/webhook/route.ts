@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 
 import { NextRequest } from "next/server";
 
-import { readPaddleSandboxConfig } from "../../../../src/lib/billing/paddle-config";
+import { readPaddleRuntimeConfig } from "../../../../src/lib/billing/paddle-runtime";
+import { decidePriceProjection } from "../../../../src/lib/billing/paddle-price-projection";
 import {
   decideProjection,
   mergeCurrentPeriodEnd,
-  PADDLE_ENVIRONMENT,
   type WebhookEvent,
 } from "../../../../src/lib/billing/paddle-projection";
 import {
@@ -29,10 +29,11 @@ export async function POST(request: NextRequest) {
   const raw = new Uint8Array(await request.arrayBuffer());
   let config;
   try {
-    config = readPaddleSandboxConfig();
+    config = await readPaddleRuntimeConfig();
   } catch {
     return Response.json({ code: "PADDLE_NOT_CONFIGURED" }, { status: 503 });
   }
+  const environment = config.environment;
 
   try {
     verifyPaddleWebhookSignature(
@@ -62,13 +63,52 @@ export async function POST(request: NextRequest) {
   const admin = createAppAdminSupabaseClient();
   const payloadHash = `sha256:${createHash("sha256").update(raw).digest("hex")}`;
 
+  // Catalog price changes are a separate projection: they update the plan
+  // cards and price IDs, never entitlements or subscriptions. Handle them
+  // before the transaction/subscription decision tree so an unrelated price
+  // event cannot be misread as a billed item.
+  if (event.eventType.startsWith("price.")) {
+    const priceAction = decidePriceProjection(parsed);
+    if (!priceAction)
+      return Response.json({ status: "ignored", reason: "PRICE_EVENT_UNMAPPED" });
+    try {
+      const skip = await projectPlanPrice(
+        admin,
+        priceAction,
+        event,
+        environment,
+      );
+      if (skip) return Response.json({ status: "ignored", reason: skip });
+      const { error: eventError } = await admin
+        .from("paddle_provider_events")
+        .upsert(
+          {
+            environment: environment,
+            provider_event_id: event.eventId,
+            event_type: event.eventType,
+            payload_hash: payloadHash,
+            occurred_at: event.occurredAt,
+          },
+          { onConflict: "environment,provider_event_id", ignoreDuplicates: true },
+        );
+      if (eventError) throw new Error("PADDLE_EVENT_COMMIT_FAILED");
+      return Response.json({ status: "processed", action: "SYNC_PLAN_PRICE" });
+    } catch (error) {
+      const code =
+        error instanceof Error && error.message.startsWith("PADDLE_")
+          ? error.message
+          : "PADDLE_PROJECTION_FAILED";
+      return Response.json({ code }, { status: 500 });
+    }
+  }
+
   try {
     const action = await decideProjection(event, {
       alreadyCommitted: async (eventId) => {
         const { data, error } = await admin
           .from("paddle_provider_events")
           .select("provider_event_id")
-          .eq("environment", PADDLE_ENVIRONMENT)
+          .eq("environment", environment)
           .eq("provider_event_id", eventId)
           .maybeSingle();
         if (error) throw new Error("PADDLE_EVENT_LOOKUP_FAILED");
@@ -138,7 +178,7 @@ export async function POST(request: NextRequest) {
       const entitlementRows = Object.entries(action.quotaByMetric).map(
         ([metricKey, quota]) => ({
           organization_id: Number(action.organizationId),
-          environment: PADDLE_ENVIRONMENT,
+          environment: environment,
           metric_key: metricKey,
           quota,
           provider_subscription_id: action.providerTransactionId,
@@ -164,7 +204,7 @@ export async function POST(request: NextRequest) {
         const { data: existingSub, error: subLookupError } = await admin
           .from("paddle_subscriptions")
           .select("current_period_end, management_urls")
-          .eq("environment", PADDLE_ENVIRONMENT)
+          .eq("environment", environment)
           .eq(
             "provider_subscription_id",
             action.subscription.providerSubscriptionId,
@@ -177,7 +217,7 @@ export async function POST(request: NextRequest) {
           .upsert(
             {
               organization_id: Number(action.organizationId),
-              environment: PADDLE_ENVIRONMENT,
+              environment: environment,
               provider_subscription_id:
                 action.subscription.providerSubscriptionId,
               provider_customer_id: action.subscription.providerCustomerId,
@@ -208,7 +248,7 @@ export async function POST(request: NextRequest) {
       const { data: existingSub, error: subLookupError } = await admin
         .from("paddle_subscriptions")
         .select("management_urls, current_period_end")
-        .eq("environment", PADDLE_ENVIRONMENT)
+        .eq("environment", environment)
         .eq("provider_subscription_id", action.providerSubscriptionId)
         .maybeSingle();
       if (subLookupError) throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
@@ -218,7 +258,7 @@ export async function POST(request: NextRequest) {
         .upsert(
           {
             organization_id: Number(action.organizationId),
-            environment: PADDLE_ENVIRONMENT,
+            environment: environment,
             provider_subscription_id: action.providerSubscriptionId,
             provider_customer_id: action.providerCustomerId,
             price_id: action.priceId,
@@ -244,7 +284,7 @@ export async function POST(request: NextRequest) {
       .from("paddle_provider_events")
       .upsert(
         {
-          environment: PADDLE_ENVIRONMENT,
+          environment: environment,
           provider_event_id: event.eventId,
           event_type: event.eventType,
           payload_hash: payloadHash,
@@ -263,6 +303,66 @@ export async function POST(request: NextRequest) {
     // Non-2xx makes Paddle retry; idempotency keys prevent duplicate effects.
     return Response.json({ code }, { status: 500 });
   }
+}
+
+/**
+ * Project one verified catalog price change onto the plan row. `event_id`
+ * dedupe is handled by the caller's commit marker; `paddle_price_updated_at`
+ * additionally prevents an out-of-order delivery from overwriting a newer
+ * Paddle price with an older one.
+ */
+async function projectPlanPrice(
+  admin: ReturnType<typeof createAppAdminSupabaseClient>,
+  action: NonNullable<ReturnType<typeof decidePriceProjection>>,
+  event: WebhookEvent,
+  environment: string,
+): Promise<string | null> {
+  const { data: existing, error: lookupError } = await admin
+    .from("api.billing_plans")
+    .select("environment, plan_key, active, paddle_price_updated_at")
+    .eq("environment", environment)
+    .eq("plan_key", action.planKey)
+    .maybeSingle();
+  if (lookupError) throw new Error("PADDLE_PLAN_LOOKUP_FAILED");
+  if (!existing) return "PLAN_NOT_CONFIGURED";
+
+  const incoming = action.providerUpdatedAt
+    ? Date.parse(action.providerUpdatedAt)
+    : Date.parse(event.occurredAt);
+  const stored = existing.paddle_price_updated_at
+    ? Date.parse(String(existing.paddle_price_updated_at))
+    : null;
+  if (
+    Number.isFinite(incoming) &&
+    stored !== null &&
+    Number.isFinite(stored) &&
+    incoming <= stored
+  )
+    return "STALE_PRICE_EVENT";
+
+  const patch: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+  if (action.providerUpdatedAt)
+    patch.paddle_price_updated_at = action.providerUpdatedAt;
+  if (action.interval === "month") {
+    patch.display_monthly_cents = action.displayCents;
+    patch.paddle_monthly_price_id = action.priceId;
+    // The checkout column keeps pointing at the projected active month price.
+    patch.paddle_price_id = action.priceId;
+    patch.active = action.status === "active";
+  } else {
+    patch.display_annual_cents = action.displayCents;
+    patch.paddle_annual_price_id = action.priceId;
+  }
+
+  const { error: updateError } = await admin
+    .from("api.billing_plans")
+    .update(patch)
+    .eq("environment", environment)
+    .eq("plan_key", action.planKey);
+  if (updateError) throw new Error("PADDLE_PLAN_UPDATE_FAILED");
+  return null;
 }
 
 /** Normalize a Paddle webhook payload into the projection's neutral shape. */

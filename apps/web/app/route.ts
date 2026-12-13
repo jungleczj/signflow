@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { getPaddleEnvironment } from "../src/lib/billing/paddle-runtime";
 import {
   formatDisplayPrice,
   loadPlanPrices,
@@ -23,8 +24,10 @@ export async function GET() {
   // values into the frozen artifact. A browser-only DOM edit changes nothing
   // server-side, and checkout never trusts a client-supplied price.
   const planPrices = await loadPlanPrices();
+  const environment = await getPaddleEnvironment();
   const serverIntegratedLanding = injectSeoHead(
     integratePricingCheckout(
+      environment,
       injectCatalogPrices(
         acceptedLanding
           .replaceAll('src="assets/', 'src="/landing/assets/')
@@ -92,7 +95,10 @@ function injectCatalogPrices(
  * served HTML only. No credential is interpolated here: the browser calls the
  * server-created checkout-intent endpoint for every plan.
  */
-function integratePricingCheckout(html: string): string {
+function integratePricingCheckout(
+  environment: Awaited<ReturnType<typeof getPaddleEnvironment>>,
+  html: string,
+): string {
   const withButtons = html
     .replace(
       /(<h3>Starter<\/h3>[\s\S]*?)<a class="button dark small" href="#contact">Get started<\/a>/,
@@ -134,7 +140,92 @@ function integratePricingCheckout(html: string): string {
       .roi {`,
   );
 
-  return withStyles.replace("  </body>", `  ${CHECKOUT_SCRIPT}\n  </body>`);
+  return withStyles.replace(
+    "  </body>",
+    `  ${CHECKOUT_SCRIPT}\n  ${priceRealtimeScript(environment)}\n  </body>`,
+  );
+}
+
+/**
+ * The frozen artifact stays byte-identical: this script is injected at serve
+ * time and only rewrites the existing price nodes when the database broadcasts
+ * a verified Paddle catalog change. Price IDs are mirrored into dataset
+ * attributes without changing the visible composition.
+ */
+function priceRealtimeScript(
+  environment: Awaited<ReturnType<typeof getPaddleEnvironment>>,
+): string {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return "";
+
+  return `<script>
+      (function () {
+        var supabaseUrl = ${JSON.stringify(url)};
+        var supabaseKey = ${JSON.stringify(key)};
+        var expectedEnvironment = ${JSON.stringify(environment)};
+
+        function formatCents(cents) {
+          return "$" + (Number(cents) / 100).toLocaleString("en-US");
+        }
+
+        function applyPlans(plans) {
+          if (!plans || typeof plans !== "object") return;
+          var annualButton = document.getElementById("billing-annual");
+          var useAnnual = !!(
+            annualButton && annualButton.getAttribute("aria-pressed") === "true"
+          );
+          document.querySelectorAll(".pricing-card").forEach(function (card) {
+            var heading = card.querySelector("h3");
+            var node = card.querySelector(".price-value");
+            if (!heading || !node) return;
+            var planKey = (heading.textContent || "").trim().toLowerCase();
+            var projected = plans[planKey];
+            if (!projected) return;
+            if (typeof projected.monthlyCents === "number")
+              node.setAttribute("data-monthly", formatCents(projected.monthlyCents));
+            if (typeof projected.annualCents === "number")
+              node.setAttribute("data-annual", formatCents(projected.annualCents));
+            if (typeof projected.monthlyPriceId === "string")
+              node.setAttribute("data-monthly-price-id", projected.monthlyPriceId);
+            if (typeof projected.annualPriceId === "string")
+              node.setAttribute("data-annual-price-id", projected.annualPriceId);
+            node.textContent = useAnnual
+              ? node.getAttribute("data-annual") || node.textContent
+              : node.getAttribute("data-monthly") || node.textContent;
+          });
+        }
+
+        function start() {
+          if (!window.supabase || !window.supabase.createClient) return;
+          var client = window.supabase.createClient(supabaseUrl, supabaseKey);
+          client
+            .channel("signflow_plan_prices", { config: { private: false } })
+            .on("broadcast", { event: "prices_updated" }, function (message) {
+              var payload = message && message.payload ? message.payload : {};
+              if (payload.environment !== expectedEnvironment) return;
+              applyPlans(payload.plans);
+            })
+            .on("broadcast", { event: "environment_updated" }, function (message) {
+              var payload = message && message.payload ? message.payload : {};
+              if (
+                payload.environment === "sandbox" ||
+                payload.environment === "live"
+              )
+                expectedEnvironment = payload.environment;
+            })
+            .subscribe();
+        }
+
+        var script = document.createElement("script");
+        script.src =
+          "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+        script.onload = start;
+        document.head.appendChild(script);
+      })();
+    </script>`;
 }
 
 const CHECKOUT_SCRIPT = `<script>

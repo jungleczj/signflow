@@ -9,7 +9,7 @@ type CheckoutIntent = Readonly<{
   clientToken: string;
   priceId: string;
   checkoutRef: string;
-  environment: "sandbox";
+  environment: "sandbox" | "live";
   plan: string;
 }>;
 

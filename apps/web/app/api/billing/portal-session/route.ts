@@ -1,6 +1,6 @@
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
-import { PADDLE_ENVIRONMENT } from "../../../../src/lib/billing/paddle-projection";
+import { getPaddleEnvironment } from "../../../../src/lib/billing/paddle-runtime";
 import { createPaddleCancelPort } from "../../../../src/lib/billing/paddle-cancel";
 import {
   handlePortalSession,
@@ -49,7 +49,7 @@ function productionDeps(): PortalSessionDeps {
       const { data, error } = await admin
         .from("paddle_subscriptions")
         .select("status, provider_subscription_id")
-        .eq("environment", PADDLE_ENVIRONMENT)
+        .eq("environment", await getPaddleEnvironment())
         .eq("organization_id", organizationId)
         .order("provider_event_id", { ascending: false });
       if (error) throw error;
@@ -66,7 +66,7 @@ function productionDeps(): PortalSessionDeps {
       await admin
         .from("paddle_subscriptions")
         .update({ status: "canceled" })
-        .eq("environment", PADDLE_ENVIRONMENT)
+        .eq("environment", await getPaddleEnvironment())
         .eq("provider_subscription_id", subscriptionId);
     },
   };

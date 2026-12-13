@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  getPaddleEnvironment,
+  paddleApiBase,
+  type PaddleEnvironment,
+} from "./paddle-runtime";
+
 /**
  * Server-only Paddle subscription cancellation port.
  *
@@ -22,22 +28,33 @@ export type PaddleCancelPort = Readonly<{
 }>;
 
 const SUBSCRIPTION_ID = /^sub_[a-z\d]{26}$/;
-const PADDLE_API = "https://sandbox-api.paddle.com";
 
-function readKey(environment: Record<string, string | undefined>): string {
-  const key = environment.PADDLE_SANDBOX_API_KEY?.trim();
+function readKey(
+  environment: Record<string, string | undefined>,
+  selected: PaddleEnvironment,
+): string {
+  const live = selected === "live";
+  const key = environment[
+    live ? "PADDLE_LIVE_API_KEY" : "PADDLE_SANDBOX_API_KEY"
+  ]?.trim();
   if (!key) throw new PaddleCancelError("PADDLE_API_KEY_MISSING");
-  // Reject live keys (ADR-0003): sandbox operations only.
-  if (/(^|_)live(_|$)/i.test(key))
-    throw new PaddleCancelError("PADDLE_LIVE_KEY_NOT_ALLOWED");
-  if (!key.startsWith("pdl_sdbx_apikey_"))
-    throw new PaddleCancelError("PADDLE_API_KEY_INVALID");
+  if (live) {
+    if (!key.startsWith("pdl_live_apikey_"))
+      throw new PaddleCancelError("PADDLE_API_KEY_INVALID");
+  } else {
+    // A live key can never be used through the sandbox path.
+    if (/(^|_)live(_|$)/i.test(key))
+      throw new PaddleCancelError("PADDLE_LIVE_KEY_NOT_ALLOWED");
+    if (!key.startsWith("pdl_sdbx_apikey_"))
+      throw new PaddleCancelError("PADDLE_API_KEY_INVALID");
+  }
   return key;
 }
 
 export function createPaddleCancelPort(
   environment: Record<string, string | undefined> = {
     PADDLE_SANDBOX_API_KEY: process.env.PADDLE_SANDBOX_API_KEY,
+    PADDLE_LIVE_API_KEY: process.env.PADDLE_LIVE_API_KEY,
   },
   fetchImpl: typeof fetch = fetch,
 ): PaddleCancelPort {
@@ -45,12 +62,13 @@ export function createPaddleCancelPort(
     async cancel(subscriptionId) {
       if (!SUBSCRIPTION_ID.test(subscriptionId))
         throw new PaddleCancelError("CANCEL_SUBSCRIPTION_INVALID_ID");
-      const key = readKey(environment);
+      const selected = await getPaddleEnvironment();
+      const key = readKey(environment, selected);
 
       let response: Response;
       try {
         response = await fetchImpl(
-          `${PADDLE_API}/subscriptions/${subscriptionId}/cancel`,
+          `${paddleApiBase(selected)}/subscriptions/${subscriptionId}/cancel`,
           {
             method: "POST",
             headers: {

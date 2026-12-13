@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAppAdminSupabaseClient } from "../supabase/app-admin";
+import { getPaddleEnvironment } from "./paddle-runtime";
 import type { MetricKey } from "./plan-entitlements";
 import type { LedgerEventKind, UsageLedgerDeps } from "./usage-ledger";
 
@@ -34,7 +35,7 @@ export function createUsageLedgerDeps(): UsageLedgerDeps {
         .from("paddle_entitlements")
         .select("metric_key, quota")
         .eq("organization_id", organizationId)
-        .eq("environment", "sandbox")
+        .eq("environment", await getPaddleEnvironment())
         .eq("metric_key", metric)
         .limit(1);
       if (error) throw new Error("BILLING_ENTITLEMENT_READ_FAILED");

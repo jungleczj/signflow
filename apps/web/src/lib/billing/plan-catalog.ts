@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getPaddleEnvironment } from "./paddle-runtime";
 import { createAppAdminSupabaseClient } from "../supabase/app-admin";
 
 /**
@@ -53,7 +54,7 @@ async function loadActiveRows(): Promise<CatalogRow[] | null> {
       .select(
         "plan_key, display_monthly_cents, display_annual_cents, paddle_price_id",
       )
-      .eq("environment", "sandbox")
+      .eq("environment", await getPaddleEnvironment())
       .eq("active", true);
     if (error || !Array.isArray(data)) return null;
     return data as CatalogRow[];

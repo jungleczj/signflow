@@ -35,6 +35,20 @@ describe("landing checkout script", () => {
     expect(script).toContain('set("billing_refresh", "1")');
     expect(script).toContain("withRefreshMarker(readSafeReturn() || \"/opportunities\")");
   });
+
+  it("subscribes to database realtime price and environment broadcasts", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    const match = source.match(
+      /function priceRealtimeScript[\s\S]*?return `([\s\S]*?)`;\n}/,
+    );
+    expect(match).not.toBeNull();
+    const script = match![1]!;
+    expect(script).toContain('channel("signflow_plan_prices"');
+    expect(script).toContain('event: "prices_updated"');
+    expect(script).toContain('event: "environment_updated"');
+    expect(script).toContain("data-monthly-price-id");
+    expect(script).toContain("data-annual-price-id");
+  });
 });
 
 describe("SignFlow favicon", () => {

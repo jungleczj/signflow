@@ -3,8 +3,7 @@ import { randomBytes } from "node:crypto";
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
 import { resolvePlanPriceId, type PlanKey } from "../../../../src/lib/billing/plan-catalog";
-import { readPaddleSandboxConfig } from "../../../../src/lib/billing/paddle-config";
-import { PADDLE_ENVIRONMENT } from "../../../../src/lib/billing/paddle-projection";
+import { readPaddleRuntimeConfig } from "../../../../src/lib/billing/paddle-runtime";
 import { resolveCheckoutOrganization } from "../../../../src/lib/billing/checkout-organization";
 import { createSupabaseOrganizationBootstrapPort } from "../../../../src/lib/onboarding/supabase-onboarding-port";
 
@@ -65,7 +64,7 @@ export async function POST(request: Request) {
 
   let config;
   try {
-    config = readPaddleSandboxConfig();
+    config = await readPaddleRuntimeConfig();
   } catch {
     return Response.json({ code: "PADDLE_NOT_CONFIGURED" }, { status: 503 });
   }
@@ -84,7 +83,7 @@ export async function POST(request: Request) {
     .from("paddle_purchase_intents")
     .insert({
       organization_id: organization.organizationId,
-      environment: PADDLE_ENVIRONMENT,
+      environment: config.environment,
       checkout_ref: checkoutRef,
       price_id: serverPriceId,
       plan_key: plan,
@@ -103,7 +102,7 @@ export async function POST(request: Request) {
     clientToken: config.clientToken,
     priceId: serverPriceId,
     checkoutRef,
-    environment: PADDLE_ENVIRONMENT,
+    environment: config.environment,
     plan,
   });
 }

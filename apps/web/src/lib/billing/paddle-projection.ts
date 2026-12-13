@@ -9,6 +9,8 @@
  * server-configured price ID.
  */
 
+// Deployment default. Environment-aware callers use getPaddleEnvironment()
+// from paddle-runtime so a DB switch can override this without a redeploy.
 export const PADDLE_ENVIRONMENT = "sandbox" as const;
 
 export type WebhookEvent = Readonly<{
