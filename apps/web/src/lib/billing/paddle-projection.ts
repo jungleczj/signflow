@@ -40,7 +40,13 @@ export type PurchaseIntent = Readonly<{
   planKey: string;
   status: "PENDING" | "COMPLETED" | "EXPIRED";
   providerTransactionId: string | null;
+  /** Server-chosen period; null on legacy intents that predate the column. */
+  billingInterval?: "month" | "year" | null;
 }>;
+
+/** Paddle checkout bills one unit for a month plan and twelve for a year plan. */
+export const EXPECTED_BILLED_QUANTITY: Readonly<Record<"month" | "year", number>> =
+  Object.freeze({ month: 1, year: 12 });
 
 export type ProjectionAction =
   | Readonly<{ kind: "IGNORE"; reason: string }>
@@ -131,16 +137,22 @@ function checkoutRefOf(event: WebhookEvent): string | null {
   return typeof ref === "string" && /^pci_[0-9a-f]{32}$/.test(ref) ? ref : null;
 }
 
-function onlyItemForPrice(event: WebhookEvent, priceId: string): number {
+function onlyItemForPrice(
+  event: WebhookEvent,
+  priceId: string,
+  expectedQuantity: number,
+): number {
   const matches = (event.data.items ?? []).filter(
     (item) => item.priceId === priceId,
   );
   if (matches.length !== 1)
     throw new ProjectionError("PADDLE_BILLED_ITEM_MISMATCH");
   const quantity = matches[0].quantity;
-  // A plan checkout is exactly one subscription unit. A larger billed
-  // quantity is a different product shape and must not grant plan quotas.
-  if (quantity !== 1)
+  // The billed quantity must match the period recorded on the server intent.
+  // Monthly plans bill one unit; annual plans bill twelve monthly-equivalent
+  // units. The annual Paddle price itself fixes quantity at 12, so a smaller
+  // billed quantity cannot be produced by a legitimate checkout.
+  if (quantity !== expectedQuantity)
     throw new ProjectionError("PADDLE_BILLED_QUANTITY_INVALID");
   return quantity;
 }
@@ -205,9 +217,12 @@ export function decideProjection(
     if (event.eventType === "transaction.completed") {
       if (intent.status === "COMPLETED")
         return { kind: "IGNORE", reason: "INTENT_ALREADY_COMPLETED" };
-      // Quantity is authoritative from the provider-billed line item, and must
-      // be exactly one subscription unit for a plan checkout.
-      onlyItemForPrice(event, intent.priceId);
+      // Quantity is authoritative from the provider-billed line item and must
+      // match the server-chosen period. Legacy intents without an interval
+      // default to the month shape (one unit).
+      const expectedQuantity =
+        EXPECTED_BILLED_QUANTITY[intent.billingInterval ?? "month"];
+      onlyItemForPrice(event, intent.priceId, expectedQuantity);
       const quotas = PLAN_QUOTAS[intent.planKey];
       if (!quotas) throw new ProjectionError("PADDLE_PLAN_QUOTAS_MISSING");
       const providerTransactionId = event.data.id;

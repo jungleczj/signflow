@@ -29,30 +29,35 @@ describe("decidePriceProjection", () => {
       amountCents: 64900,
       currencyCode: "USD",
       displayCents: 64900,
+      quantity: 1,
       status: "active",
       providerUpdatedAt: "2026-12-13T01:59:59.000Z",
     });
   });
 
-  it("decodes an annual price as a monthly-equivalent display amount", () => {
+  it("decodes an annual monthly-equivalent price locked at quantity 12", () => {
     const action = decidePriceProjection(
       priceEvent({
         id: "pri_annual_growth",
-        unit_price: { amount: "700800", currency_code: "USD" },
+        unit_price: { amount: "58400", currency_code: "USD" },
         billing_cycle: { interval: "year", frequency: 1 },
+        quantity: { minimum: 12, maximum: 12 },
         custom_data: { plan_key: "growth", billing_interval: "year" },
       }),
     );
     expect(action?.interval).toBe("year");
-    expect(action?.amountCents).toBe(700800);
+    expect(action?.amountCents).toBe(58400);
     expect(action?.displayCents).toBe(58400);
+    expect(action?.quantity).toBe(12);
   });
 
-  it("rejects annual prices that cannot be split into whole display cents", () => {
+  it("rejects an annual price whose quantity is not locked at 12", () => {
     expect(
       decidePriceProjection(
         priceEvent({
-          unit_price: { amount: "700801", currency_code: "USD" },
+          unit_price: { amount: "700800", currency_code: "USD" },
+          billing_cycle: { interval: "year", frequency: 1 },
+          quantity: { minimum: 1, maximum: 100 },
           custom_data: { plan_key: "growth", billing_interval: "year" },
         }),
       ),

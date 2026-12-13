@@ -378,7 +378,10 @@ const CHECKOUT_SCRIPT = `<script>
                   },
                 });
                 paddle.Checkout.open({
-                  items: [{ priceId: intent.priceId, quantity: 1 }],
+                  items: [{
+                    priceId: intent.priceId,
+                    quantity: intent.quantity === 12 ? 12 : 1,
+                  }],
                   // Only the opaque server-created reference crosses the
                   // checkout boundary; tenant values never come from here.
                   customData: { checkoutRef: intent.checkoutRef },

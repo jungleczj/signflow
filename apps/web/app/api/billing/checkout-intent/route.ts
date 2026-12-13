@@ -101,6 +101,7 @@ export async function POST(request: Request) {
       checkout_ref: checkoutRef,
       price_id: serverPriceId,
       plan_key: plan,
+      billing_interval: interval,
       status: "PENDING",
       created_by: actorUserId,
     });
@@ -119,5 +120,8 @@ export async function POST(request: Request) {
     environment: config.environment,
     plan,
     billingInterval: interval,
+    // Annual prices are configured in Paddle with a fixed quantity of 12
+    // monthly-equivalent units; the browser must bill exactly that quantity.
+    quantity: interval === "year" ? 12 : 1,
   });
 }

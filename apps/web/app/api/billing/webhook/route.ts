@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
         const { data, error } = await admin
           .from("paddle_purchase_intents")
           .select(
-            "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
+            "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id, billing_interval",
           )
           .eq("checkout_ref", checkoutRef)
           .maybeSingle();
@@ -133,13 +133,17 @@ export async function POST(request: NextRequest) {
           providerTransactionId: data.provider_transaction_id
             ? String(data.provider_transaction_id)
             : null,
+          billingInterval:
+            data.billing_interval === "year" || data.billing_interval === "month"
+              ? data.billing_interval
+              : null,
         };
       },
       resolveIntentByTransaction: async (transactionId) => {
         const { data, error } = await admin
           .from("paddle_purchase_intents")
           .select(
-            "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
+            "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id, billing_interval",
           )
           .eq("provider_transaction_id", transactionId)
           .maybeSingle();
@@ -154,6 +158,10 @@ export async function POST(request: NextRequest) {
           providerTransactionId: data.provider_transaction_id
             ? String(data.provider_transaction_id)
             : null,
+          billingInterval:
+            data.billing_interval === "year" || data.billing_interval === "month"
+              ? data.billing_interval
+              : null,
         };
       },
     });
