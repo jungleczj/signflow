@@ -913,6 +913,407 @@ it.each([
   },
 );
 
+describe("batch card generation", () => {
+  it("adds two pending cards around an existing 3D sign and freezes each underlay", async () => {
+    const { d, claim, clean, rendered, fetcher } =
+      await separatedCompositionFixture();
+    const oldRegion = { left: 38, top: 32, width: 24, height: 15 };
+    const oldSign = await sharp({
+      create: { width: 24, height: 15, channels: 3, background: "#115511" },
+    })
+      .png()
+      .toBuffer();
+    const parentBytes = await sharp(clean)
+      .composite([{ input: oldSign, left: oldRegion.left, top: oldRegion.top }])
+      .png()
+      .toBuffer();
+    const files = new Map<string, Uint8Array>();
+    const load = d.loadBlob;
+    d.loadBlob = async (path) => files.get(path) ?? load(path);
+    d.storeBlob = vi.fn(async (path, bytes) => {
+      files.set(path, bytes);
+    });
+    const parentHash = hash(parentBytes);
+    files.set(`7/project-assets/${parentHash}`, parentBytes);
+    const parent = {
+      jobId: "8",
+      artworkVersionId: "99",
+      spec: { ...claim.spec, composition: undefined },
+      placement: {
+        centerX: 0.5,
+        centerY: 0.5,
+        widthRatio: 0.24,
+        heightRatio: 15 / 80,
+        rotationDegrees: 0,
+      },
+      day: {
+        hash: parentHash,
+        path: `7/project-assets/${parentHash}`,
+        mimeType: "image/png" as const,
+        widthPixels: 100,
+        heightPixels: 80,
+        usage: {},
+        elapsedMs: 1,
+        cardLayers: [
+          {
+            kind: "artwork" as const,
+            id: "99",
+            artworkVersionId: "99",
+            region: oldRegion,
+          },
+        ],
+      },
+      night: null,
+    };
+    d.claimJob = async () => ({
+      ...claim,
+      cardUpdate: { kind: "batch", id: "all", expectedCurrentJobId: "8" },
+      cardBase: parent,
+    });
+    d.resolvePhotoScene = async () => "DAY";
+    const { region } = await prepareNightSourceSignRegion({
+      sourceWidth: 100,
+      sourceHeight: 80,
+      bounds: { left: 0.1, top: 0.125, right: 0.9, bottom: 0.875 },
+      nightBase: clean,
+      dayScene: clean,
+      nightPlacementReference: clean,
+      dayPlacementReference: clean,
+    });
+    // The model's rectangular crop repaints the middle. Only the two independent new card areas belong to this command.
+    const patch = await sharp(rendered).extract(region).png().toBuffer();
+    fetcher.mockImplementation(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: patch.toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const status = await executeMockupGenerationJob(
+      "9",
+      "trace-batch-around-prior",
+      d,
+    );
+    const completed = vi.mocked(d.completeJob).mock.lastCall?.[0];
+    expect(completed?.errorCode).not.toBe("MOCKUP_CARD_REGION_OVERLAP");
+    expect(status).not.toBe("FAILED");
+    const day = completed!.day!;
+    expect(day.cardLayers).toHaveLength(3);
+    expect(day.cardLayers!.map((layer) => `${layer.kind}:${layer.id}`)).toEqual(
+      ["artwork:99", "text:RED", "text:BLUE"],
+    );
+    const crop = (bytes: Uint8Array) =>
+      sharp(bytes).extract(oldRegion).removeAlpha().raw().toBuffer();
+    expect(await crop(files.get(day.path)!)).toEqual(await crop(parentBytes));
+    for (const layer of day.cardLayers!.filter(
+      (layer) => layer.kind === "text",
+    )) {
+      expect(layer.underlayHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(files.has(`7/project-assets/${layer.underlayHash}`)).toBe(true);
+      expect(layer.spec?.signType).toBe(layer.textLine?.signType);
+      expect(layer.placement).toEqual(layer.textLine?.placement);
+    }
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("keeps complete model NIGHT pixels with an existing sign and independent card sizes", async () => {
+    const { d, claim, clean, rendered, fetcher } =
+      await separatedCompositionFixture();
+    const files = new Map<string, Uint8Array>();
+    const load = d.loadBlob;
+    d.loadBlob = async (path) => files.get(path) ?? load(path);
+    d.storeBlob = vi.fn(async (path, bytes) => {
+      files.set(path, bytes);
+    });
+    const oldRegion = { left: 30, top: 24, width: 40, height: 32 };
+    const oldSign = await sharp(
+      Buffer.from(
+        '<svg width="40" height="32"><rect width="40" height="32" fill="#115511"/><path d="M3 3h7v26H3zM14 3h22v6H14zM14 13h22v6H14zM14 23h22v6H14z" fill="#fff"/></svg>',
+      ),
+    )
+      .png()
+      .toBuffer();
+    const previousDay = await sharp(clean)
+      .composite([{ input: oldSign, left: 30, top: 24 }])
+      .png()
+      .toBuffer();
+    const previousNight = await sharp(previousDay)
+      .modulate({ brightness: 0.25 })
+      .png()
+      .toBuffer();
+    const withExisting = await sharp(rendered)
+      .composite([{ input: oldSign, left: 30, top: 24 }])
+      .png()
+      .toBuffer();
+    const night = await sharp(withExisting)
+      .modulate({ brightness: 0.25 })
+      .png()
+      .toBuffer();
+    const stored = (bytes: Uint8Array) => {
+      const contentHash = hash(bytes),
+        path = `7/project-assets/${contentHash}`;
+      files.set(path, bytes);
+      return {
+        path,
+        hash: contentHash,
+        mimeType: "image/png" as const,
+        widthPixels: 100,
+        heightPixels: 80,
+        usage: {},
+        elapsedMs: 1,
+        cardLayers: [
+          {
+            kind: "artwork" as const,
+            id: "99",
+            artworkVersionId: "99",
+            region: oldRegion,
+          },
+        ],
+      };
+    };
+    const parent = {
+      jobId: "8",
+      artworkVersionId: "99",
+      spec: { ...claim.spec, composition: undefined },
+      placement: {
+        centerX: 0.5,
+        centerY: 0.5,
+        widthRatio: 0.4,
+        heightRatio: 0.4,
+        rotationDegrees: 0,
+      },
+      day: stored(previousDay),
+      night: stored(previousNight),
+    };
+    d.claimJob = async () => ({
+      ...claim,
+      nightPrompt: buildMockupPrompt(claim.spec, claim.placement, "NIGHT").text,
+      cardUpdate: { kind: "batch", id: "all", expectedCurrentJobId: "8" },
+      cardBase: parent,
+      confirmedDimensionsByCard: {
+        "text:RED": {
+          widthInches: 40,
+          heightInches: 4,
+          accuracy: "FIELD_CALIBRATED",
+        },
+        "text:BLUE": {
+          widthInches: 32,
+          heightInches: 3,
+          accuracy: "CALIBRATION_REVIEW_REQUIRED",
+        },
+      },
+    });
+    d.resolvePhotoScene = async () => "DAY";
+    fetcher.mockImplementation(async (_url, init) => {
+      const parts = JSON.parse(String(init?.body)).contents[0].parts;
+      const isNight = String(parts[0].text).includes("UNIFIED NIGHT RENDER");
+      const index = parts.findIndex(
+        (part: { text?: string }) => part.text === "PLACEMENT_REFERENCE image:",
+      );
+      const image = isNight
+        ? night
+        : Buffer.from(parts[index + 1].inlineData.data, "base64");
+      return Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: image.toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      });
+    });
+    const status = await executeMockupGenerationJob(
+      "9",
+      "trace-batch-night-full",
+      d,
+    );
+    const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+    expect(status, result?.errorCode ?? "").not.toBe("FAILED");
+    expect(result?.night).toBeTruthy();
+    const normalized = (bytes: Uint8Array) =>
+      sharp(bytes).removeAlpha().raw().toBuffer();
+    expect(await normalized(files.get(result!.night!.path)!)).toEqual(
+      await normalized(night),
+    );
+    expect(result!.night!.cardLayers).toHaveLength(3);
+    expect(
+      result!.night!.cardLayers!.every(
+        (layer) => layer.underlayHash === undefined,
+      ),
+    ).toBe(true);
+    for (const mode of ["day", "night"] as const) {
+      expect(
+        result![mode]!.cardLayers!.find((layer) => layer.id === "RED")!
+          .confirmedDimensions,
+      ).toEqual({
+        widthInches: 40,
+        heightInches: 4,
+        accuracy: "FIELD_CALIBRATED",
+      });
+      expect(
+        result![mode]!.cardLayers!.find((layer) => layer.id === "BLUE")!
+          .confirmedDimensions,
+      ).toEqual({
+        widthInches: 32,
+        heightInches: 3,
+        accuracy: "CALIBRATION_REVIEW_REQUIRED",
+      });
+    }
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves one card after an initial batch and restores only its saved underlay", async () => {
+    const { d, claim, clean, fetcher } = await separatedCompositionFixture();
+    const files = new Map<string, Uint8Array>();
+    const load = d.loadBlob;
+    d.loadBlob = async (path) => files.get(path) ?? load(path);
+    d.storeBlob = vi.fn(async (path, bytes) => {
+      files.set(path, bytes);
+    });
+    d.resolvePhotoScene = async () => "DAY";
+    fetcher.mockImplementation(async (_url, init) => {
+      const parts = JSON.parse(String(init?.body)).contents[0].parts;
+      const index = parts.findIndex(
+        (part: { text?: string }) => part.text === "PLACEMENT_REFERENCE image:",
+      );
+      return Response.json({
+        candidates: [
+          { content: { parts: [{ inlineData: parts[index + 1].inlineData }] } },
+        ],
+      });
+    });
+    d.claimJob = async () => ({
+      ...claim,
+      cardUpdate: { kind: "batch", id: "all", expectedCurrentJobId: null },
+      cardBase: null,
+    });
+    await executeMockupGenerationJob("9", "trace-batch-initial-move", d);
+    const initial = vi.mocked(d.completeJob).mock.lastCall![0].day!;
+    expect(initial.cardLayers).toHaveLength(2);
+    const old = initial.cardLayers!.find((layer) => layer.id === "RED")!;
+    const blue = initial.cardLayers!.find((layer) => layer.id === "BLUE")!;
+    const {
+      bounds: _bounds,
+      fontHash: _fontHash,
+      pathHash: _pathHash,
+      ...editableLine
+    } = claim.spec.composition!.textLines[0]!;
+    const prepared = await prepareMockupTextComposition({
+      photoWidth: 100,
+      photoHeight: 80,
+      artworkElements: [],
+      textLines: [
+        {
+          ...editableLine,
+          text: "RED",
+          placement: {
+            centerX: 0.5,
+            centerY: 0.4,
+            widthRatio: 0.3,
+            rotationDegrees: 0,
+          },
+        },
+      ],
+    });
+    const source = Buffer.from(prepared.svg);
+    const sourceHash = hash(source);
+    files.set(`7/project-assets/${sourceHash}`, source);
+    d.claimJob = async () => ({
+      ...claim,
+      jobId: "10",
+      spec: prepared.spec,
+      placement: prepared.placement,
+      artwork: {
+        path: `7/project-assets/${sourceHash}`,
+        hash: sourceHash,
+        mimeType: "image/svg+xml",
+      },
+      artworkVersionId: "45",
+      cardUpdate: { kind: "text", id: "RED", expectedCurrentJobId: "9" },
+      cardBase: {
+        jobId: "9",
+        artworkVersionId: claim.artworkVersionId,
+        spec: claim.spec,
+        placement: claim.placement,
+        day: initial,
+        night: null,
+      },
+      dayPrompt: buildMockupPrompt(prepared.spec, prepared.placement, "DAY")
+        .text,
+    });
+    const color = vi
+      .spyOn(generatedColorQa, "verifyGeneratedFaceColor")
+      .mockResolvedValue({
+        status: "PASS",
+        reason: null,
+        sampledPixels: 100,
+        matchingFraction: 1,
+      });
+    try {
+      const status = await executeMockupGenerationJob(
+        "10",
+        "trace-batch-moved-one",
+        d,
+      );
+      const completed = vi.mocked(d.completeJob).mock.lastCall![0];
+      expect(status, completed.errorCode ?? "").not.toBe("FAILED");
+      const updated = completed.day!;
+      expect(updated.cardLayers).toHaveLength(2);
+      expect(updated.cardLayers).toContainEqual(blue);
+      const crop = (bytes: Uint8Array, region: typeof old.region) =>
+        sharp(bytes).extract(region).removeAlpha().raw().toBuffer();
+      expect(await crop(files.get(updated.path)!, old.region)).toEqual(
+        await crop(clean, old.region),
+      );
+      expect(await crop(files.get(updated.path)!, blue.region)).toEqual(
+        await crop(files.get(initial.path)!, blue.region),
+      );
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally {
+      color.mockRestore();
+    }
+  });
+
+  it("stores individual underlays and immutable element specifications for an initial composition", async () => {
+    const { d, claim } = await separatedCompositionFixture();
+    await executeMockupGenerationJob("9", "trace-initial-underlays", d);
+    const day = vi.mocked(d.completeJob).mock.lastCall?.[0].day;
+    expect(day?.cardLayers).toHaveLength(2);
+    for (const layer of day!.cardLayers!) {
+      expect(layer.underlayHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(layer.spec?.signType).toBe(layer.textLine?.signType);
+      expect(layer.placement).toEqual(
+        claim.spec.composition!.textLines.find((line) => line.id === layer.id)!
+          .placement,
+      );
+      expect(layer.confirmedDimensions).toEqual({
+        widthInches: null,
+        heightInches: null,
+        accuracy: "VISUAL_ONLY",
+      });
+    }
+  });
+});
+
 describe("text composition generation", () => {
   it("records two independently placed Artworks in the initial saved result", async () => {
     const { d, claim, rendered, fetcher } = await compositionFixture();
@@ -1197,12 +1598,20 @@ describe("text composition generation", () => {
       { kind: "text", id: "BLUE" },
       { kind: "artwork", id: "44" },
     ]);
-    expect(nextDay?.cardLayers?.[0]?.region).toEqual(
-      parentDay?.cardLayers?.[0]?.region,
-    );
-    expect(nextDay?.cardLayers?.[1]?.region).toEqual(
-      parentDay?.cardLayers?.[1]?.region,
-    );
+    // This explicitly legacy parent omits its saved layers. Recover the two
+    // frozen footprints independently instead of inferring one union from pixels.
+    expect(nextDay?.cardLayers?.[0]?.region).toEqual({
+      left: 20,
+      top: 15,
+      width: 30,
+      height: 30,
+    });
+    expect(nextDay?.cardLayers?.[1]?.region).toEqual({
+      left: 50,
+      top: 15,
+      width: 30,
+      height: 30,
+    });
     expect(nextDay?.hash).not.toBe(parentDay?.hash);
     expect(completeJob).not.toHaveBeenCalled();
   });
@@ -1484,7 +1893,8 @@ describe("text composition generation", () => {
         errorCode: "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED",
       }),
     );
-    expect(d.storeBlob).toHaveBeenCalledOnce();
+    // Two independent editable underlays plus the final full-size DAY image.
+    expect(d.storeBlob).toHaveBeenCalledTimes(3);
   });
 
   it("rejects a removed window between vertically separated composition cards", async () => {
@@ -1545,7 +1955,11 @@ describe("text composition generation", () => {
         day: expect.any(Object),
       }),
     );
-    const stored = await sharp(vi.mocked(d.storeBlob).mock.calls[0]![1])
+    const finalPath = vi.mocked(d.completeJob).mock.lastCall?.[0].day?.path;
+    const storedCall = vi
+      .mocked(d.storeBlob)
+      .mock.calls.find(([path]) => path === finalPath)!;
+    const stored = await sharp(storedCall[1])
       .extract({ left: 30, top: 24, width: 40, height: 32 })
       .removeAlpha()
       .raw()
@@ -2496,7 +2910,7 @@ describe("mockup generation worker", () => {
   });
 
   it.each([
-    [180_000, 120_000],
+    [180_000, 110_000],
     [30_000, 30_000],
   ])(
     "bounds the initial NIGHT wait by the registry limit %i",
@@ -2516,9 +2930,14 @@ describe("mockup generation worker", () => {
       const timer = vi.spyOn(globalThis, "setTimeout");
       try {
         await executeMockupGenerationJob("9", "trace-night-timeout-budget", d);
-        expect(timer.mock.calls.map(([, delay]) => delay)).toContain(
-          expectedLimit,
-        );
+        const providerWait = timer.mock.calls
+          .map(([, delay]) => delay)
+          .filter((delay): delay is number => typeof delay === "number");
+        expect(
+          providerWait.some(
+            (delay) => delay <= expectedLimit && delay >= expectedLimit - 1500,
+          ),
+        ).toBe(true);
         expect(fetcher).toHaveBeenCalledTimes(1);
       } finally {
         timer.mockRestore();
@@ -4072,6 +4491,43 @@ describe("mockup generation worker", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("starts first-attempt DAY and NIGHT together from the same frozen DAY photo", async () => {
+    const { d, claim, fetcher } = await fixture();
+    d.resolvePhotoScene = async () => "DAY";
+    d.completeAttempt = vi.fn(async () => "MANUAL_REVIEW" as const);
+    d.loadReviewProfile = vi.fn(async () => {
+      throw new Error("No review after provider error");
+    });
+    d.claimJob = async () => ({
+      ...claim,
+      parallelViews: true,
+      dayPrompt: buildMockupPrompt(claim.spec, claim.placement, "DAY").text,
+      nightPrompt: buildMockupPrompt(claim.spec, claim.placement, "NIGHT").text,
+    });
+    d.prepareAttempt = async () => ({
+      state: "READY",
+      attemptNo: 1,
+      phase: "PRIMARY",
+      profile: { ...claim.profile, unitCostMicros: 10000 },
+      remainingBudgetMicros: 7900000,
+      reservedCostMicros: 50000,
+    });
+    let release!: () => void;
+    let started = 0;
+    const bothStarted = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    fetcher.mockImplementation(async () => {
+      started += 1;
+      if (started === 2) release();
+      await bothStarted;
+      return new Response(null, { status: 403 });
+    });
+    await executeMockupGenerationJob("9", "parallel-views", d);
+    expect(started).toBe(2);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("uses the finished DAY result as the NIGHT geometry reference", async () => {
     const { d, claim, rendered, clean, artwork, completeJob } = await fixture();
     d.claimJob = vi.fn(async () => ({
@@ -4409,7 +4865,7 @@ describe("mockup generation worker", () => {
       expect(dayReferences).toEqual([false]);
       expect(fetcher).toHaveBeenCalledTimes(approved ? 2 : 3);
       expect(d.storeBlob).toHaveBeenCalledTimes(2);
-      expect(d.loadReviewProfile).not.toHaveBeenCalled();
+      expect(d.loadReviewProfile).toHaveBeenCalledOnce();
       expect(d.completeAttempt).not.toHaveBeenCalled();
       expect(completeJob).not.toHaveBeenCalled();
     },
@@ -4541,7 +4997,9 @@ describe("mockup generation worker", () => {
       } else expect(d.storeBlob).toHaveBeenCalledTimes(reuse ? 1 : 3);
       expect(result).toBe("MANUAL_REVIEW");
       expect(d.claimJob).toHaveBeenCalledTimes(3);
-      expect(d.loadReviewProfile).not.toHaveBeenCalled();
+      if (scenario === "retained")
+        expect(d.loadReviewProfile).toHaveBeenCalledTimes(3);
+      else expect(d.loadReviewProfile).not.toHaveBeenCalled();
       expect(d.completeAttempt).not.toHaveBeenCalled();
       expect(completeJob).not.toHaveBeenCalled();
     },

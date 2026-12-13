@@ -83,7 +83,15 @@ export type MockupVisualReviewProfile = ReviewPrompt &
     unitCostMicros: number;
   }>;
 
+export type MockupReviewFailure = Readonly<{
+  check: CheckName;
+  reason: string;
+  fix: string;
+}>;
+
 type ReviewSummary = Readonly<{
+  failures?: readonly MockupReviewFailure[];
+  optimizationNotes?: string;
   verdict: Verdict;
   checks: Readonly<Record<CheckName, CheckResult>>;
   confidence: number;
@@ -128,7 +136,12 @@ export type MockupVisualReviewInput = Readonly<{
     kind: "text" | "artwork";
     id: string;
     role: "NEW" | "EXISTING";
-    region: Readonly<{ left: number; top: number; width: number; height: number }>;
+    region: Readonly<{
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    }>;
   }>[];
   prior?: ReviewFrames;
   current?: ReviewFrames;
@@ -231,18 +244,26 @@ function assertLocalReviewSvg(bytes: Uint8Array): void {
   }
   if (
     !/^\s*(?:<\?xml\s+[^?]*\?>\s*)?<svg\b/i.test(svg) ||
-    /<!|<\?(?!xml\b)|<\s*\/?\s*(?:script|foreignObject|iframe|object|embed)\b|\bon\w+\s*=|\b(?:src|xml:base)\s*=|@import|@font-face|javascript:|expression\s*\(/i.test(svg)
-  ) throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+    /<!|<\?(?!xml\b)|<\s*\/?\s*(?:script|foreignObject|iframe|object|embed)\b|\bon\w+\s*=|\b(?:src|xml:base)\s*=|@import|@font-face|javascript:|expression\s*\(/i.test(
+      svg,
+    )
+  )
+    throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   const hrefs = svg.match(/\b(?:xlink:)?href\s*=/gi) ?? [];
   const quotedHrefs = [
     ...svg.matchAll(/\b(?:xlink:)?href\s*=\s*(["'])(.*?)\1/gis),
   ];
   if (
     hrefs.length !== quotedHrefs.length ||
-    quotedHrefs.some((match) =>
-      !/^#[A-Za-z0-9_.:-]+$/.test(match[2]!) &&
-      !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(match[2]!))
-  ) throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+    quotedHrefs.some(
+      (match) =>
+        !/^#[A-Za-z0-9_.:-]+$/.test(match[2]!) &&
+        !/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(
+          match[2]!,
+        ),
+    )
+  )
+    throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   const withoutLocalPaint = svg.replace(
     /url\s*\(\s*(["']?)#[A-Za-z0-9_.:-]+\1\s*\)/gi,
     "",
@@ -251,9 +272,7 @@ function assertLocalReviewSvg(bytes: Uint8Array): void {
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
 }
 
-async function modelImage(
-  bytes: Uint8Array,
-): Promise<
+async function modelImage(bytes: Uint8Array): Promise<
   Readonly<{
     bytes: Buffer;
     mimeType: "image/jpeg" | "image/png" | "image/webp";
@@ -271,7 +290,8 @@ async function modelImage(
       (metadata.pages ?? 1) !== 1 ||
       !["png", "jpeg", "webp", "svg"].includes(metadata.format) ||
       (metadata.format === "svg" &&
-        (!metadata.width || !metadata.height ||
+        (!metadata.width ||
+          !metadata.height ||
           metadata.width * metadata.height > 40_000_000))
     )
       throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
@@ -303,59 +323,109 @@ async function modelSignDetailImage(
   placement: MockupPromptPlacement,
 ): ReturnType<typeof modelImage> {
   try {
-    const image = sharp(bytes, { failOn: "error", limitInputPixels: 40_000_000 });
+    const image = sharp(bytes, {
+      failOn: "error",
+      limitInputPixels: 40_000_000,
+    });
     const [photoSize, artworkSize] = await Promise.all([
       image.metadata(),
-      sharp(artwork, { failOn: "error", limitInputPixels: 40_000_000 }).metadata(),
+      sharp(artwork, {
+        failOn: "error",
+        limitInputPixels: 40_000_000,
+      }).metadata(),
     ]);
     const photoWidth = photoSize.width ?? 0;
     const photoHeight = photoSize.height ?? 0;
     const artworkWidth = artworkSize.width ?? 0;
     const artworkHeight = artworkSize.height ?? 0;
     if (
-      !photoWidth || !photoHeight || !artworkWidth || !artworkHeight ||
-      ![placement.centerX, placement.centerY, placement.widthRatio,
-        placement.heightRatio ?? 1].every(Number.isFinite) ||
-      placement.centerX < 0 || placement.centerX > 1 ||
-      placement.centerY < 0 || placement.centerY > 1 ||
-      placement.widthRatio <= 0 || placement.widthRatio > 1 ||
+      !photoWidth ||
+      !photoHeight ||
+      !artworkWidth ||
+      !artworkHeight ||
+      ![
+        placement.centerX,
+        placement.centerY,
+        placement.widthRatio,
+        placement.heightRatio ?? 1,
+      ].every(Number.isFinite) ||
+      placement.centerX < 0 ||
+      placement.centerX > 1 ||
+      placement.centerY < 0 ||
+      placement.centerY > 1 ||
+      placement.widthRatio <= 0 ||
+      placement.widthRatio > 1 ||
       (placement.heightRatio !== undefined &&
         (placement.heightRatio <= 0 || placement.heightRatio > 1))
-    ) throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+    )
+      throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
     const signWidth = photoWidth * placement.widthRatio;
     const signHeight = placement.heightRatio
       ? photoHeight * placement.heightRatio
-      : signWidth * artworkHeight / artworkWidth;
+      : (signWidth * artworkHeight) / artworkWidth;
     // Include wall contact and local light spill without shrinking the small
     // lettering back down to a full-scene thumbnail.
-    const cropWidth = Math.min(photoWidth, Math.max(32, Math.ceil(signWidth * 1.5)));
-    const cropHeight = Math.min(photoHeight, Math.max(32, Math.ceil(signHeight * 1.8)));
-    const left = Math.max(0, Math.min(photoWidth - cropWidth,
-      Math.round(photoWidth * placement.centerX - cropWidth / 2)));
-    const top = Math.max(0, Math.min(photoHeight - cropHeight,
-      Math.round(photoHeight * placement.centerY - cropHeight / 2)));
-    const detail = image.extract({ left, top, width: cropWidth, height: cropHeight })
-      .resize({ width: 1536, height: 1536, fit: "inside", withoutEnlargement: true });
+    const cropWidth = Math.min(
+      photoWidth,
+      Math.max(32, Math.ceil(signWidth * 1.5)),
+    );
+    const cropHeight = Math.min(
+      photoHeight,
+      Math.max(32, Math.ceil(signHeight * 1.8)),
+    );
+    const left = Math.max(
+      0,
+      Math.min(
+        photoWidth - cropWidth,
+        Math.round(photoWidth * placement.centerX - cropWidth / 2),
+      ),
+    );
+    const top = Math.max(
+      0,
+      Math.min(
+        photoHeight - cropHeight,
+        Math.round(photoHeight * placement.centerY - cropHeight / 2),
+      ),
+    );
+    const detail = image
+      .extract({ left, top, width: cropWidth, height: cropHeight })
+      .resize({
+        width: 1536,
+        height: 1536,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
     if (photoSize.format === "png")
       return { bytes: await detail.png().toBuffer(), mimeType: "image/png" };
     if (photoSize.format === "webp")
-      return { bytes: await detail.webp({ quality: 78 }).toBuffer(), mimeType: "image/webp" };
+      return {
+        bytes: await detail.webp({ quality: 78 }).toBuffer(),
+        mimeType: "image/webp",
+      };
     if (photoSize.format === "jpeg")
-      return { bytes: await detail.jpeg({ quality: 78 }).toBuffer(), mimeType: "image/jpeg" };
+      return {
+        bytes: await detail.jpeg({ quality: 78 }).toBuffer(),
+        mimeType: "image/jpeg",
+      };
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   } catch {
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   }
 }
 
-type ReviewElement = NonNullable<MockupVisualReviewInput["expectedElements"]>[number];
+type ReviewElement = NonNullable<
+  MockupVisualReviewInput["expectedElements"]
+>[number];
 
 async function modelElementDetailImage(
   bytes: Uint8Array,
   region: ReviewElement["region"],
 ): ReturnType<typeof modelImage> {
   try {
-    const image = sharp(bytes, { failOn: "error", limitInputPixels: 40_000_000 });
+    const image = sharp(bytes, {
+      failOn: "error",
+      limitInputPixels: 40_000_000,
+    });
     const metadata = await image.metadata();
     const width = metadata.width ?? 0;
     const height = metadata.height ?? 0;
@@ -363,22 +433,42 @@ async function modelElementDetailImage(
       ![region.left, region.top, region.width, region.height].every(
         Number.isSafeInteger,
       ) ||
-      region.left < 0 || region.top < 0 || region.width < 1 || region.height < 1 ||
-      region.left + region.width > width || region.top + region.height > height
-    ) throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
-    const margin = Math.max(8, Math.ceil(Math.max(region.width, region.height) * 0.2));
+      region.left < 0 ||
+      region.top < 0 ||
+      region.width < 1 ||
+      region.height < 1 ||
+      region.left + region.width > width ||
+      region.top + region.height > height
+    )
+      throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+    const margin = Math.max(
+      8,
+      Math.ceil(Math.max(region.width, region.height) * 0.2),
+    );
     const left = Math.max(0, region.left - margin);
     const top = Math.max(0, region.top - margin);
     const right = Math.min(width, region.left + region.width + margin);
     const bottom = Math.min(height, region.top + region.height + margin);
-    const crop = image.extract({ left, top, width: right - left, height: bottom - top })
-      .resize({ width: 1024, height: 1024, fit: "inside", withoutEnlargement: true });
+    const crop = image
+      .extract({ left, top, width: right - left, height: bottom - top })
+      .resize({
+        width: 1024,
+        height: 1024,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
     if (metadata.format === "png")
       return { bytes: await crop.png().toBuffer(), mimeType: "image/png" };
     if (metadata.format === "webp")
-      return { bytes: await crop.webp({ quality: 78 }).toBuffer(), mimeType: "image/webp" };
+      return {
+        bytes: await crop.webp({ quality: 78 }).toBuffer(),
+        mimeType: "image/webp",
+      };
     if (metadata.format === "jpeg")
-      return { bytes: await crop.jpeg({ quality: 78 }).toBuffer(), mimeType: "image/jpeg" };
+      return {
+        bytes: await crop.jpeg({ quality: 78 }).toBuffer(),
+        mimeType: "image/jpeg",
+      };
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   } catch {
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
@@ -390,19 +480,35 @@ async function modelCompositionSourceDetailImage(
   bounds: Readonly<{ x: number; y: number; width: number; height: number }>,
 ): ReturnType<typeof modelImage> {
   try {
-    const image = sharp(artwork, { failOn: "error", limitInputPixels: 40_000_000 });
+    const image = sharp(artwork, {
+      failOn: "error",
+      limitInputPixels: 40_000_000,
+    });
     const metadata = await image.metadata();
     const width = metadata.width ?? 0;
     const height = metadata.height ?? 0;
     const left = Math.floor(bounds.x * width);
     const top = Math.floor(bounds.y * height);
     const right = Math.min(width, Math.ceil((bounds.x + bounds.width) * width));
-    const bottom = Math.min(height, Math.ceil((bounds.y + bounds.height) * height));
+    const bottom = Math.min(
+      height,
+      Math.ceil((bounds.y + bounds.height) * height),
+    );
     if (right <= left || bottom <= top || left < 0 || top < 0)
       throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
-    return modelImage(new Uint8Array(await image.extract({
-      left, top, width: right - left, height: bottom - top,
-    }).png().toBuffer()));
+    return modelImage(
+      new Uint8Array(
+        await image
+          .extract({
+            left,
+            top,
+            width: right - left,
+            height: bottom - top,
+          })
+          .png()
+          .toBuffer(),
+      ),
+    );
   } catch {
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   }
@@ -429,6 +535,49 @@ function parseComparison(value: unknown): RefinementComparison {
   )
     throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
   return { verdict, confidence: row.confidence };
+}
+
+export function readMockupReviewNotes(
+  value: unknown,
+): Pick<ReviewSummary, "failures" | "optimizationNotes"> {
+  const row = object(value),
+    checks = object(row?.checks);
+  if (!row || !checks || row.failures === undefined) return {};
+  if (
+    row.verdict === "PASS" &&
+    CHECK_NAMES.every((name) => checks[name] === "PASS")
+  )
+    return { failures: [], optimizationNotes: "" };
+  const unresolved = CHECK_NAMES.filter((name) => checks[name] !== "PASS");
+  if (
+    !Array.isArray(row.failures) ||
+    row.failures.length !== unresolved.length ||
+    typeof row.optimizationNotes !== "string" ||
+    row.optimizationNotes.length > 4000
+  )
+    return {};
+  const failures: MockupReviewFailure[] = [];
+  for (const raw of row.failures) {
+    const failure = object(raw);
+    if (
+      !failure ||
+      !unresolved.includes(failure.check as CheckName) ||
+      failures.some((item) => item.check === failure.check) ||
+      typeof failure.reason !== "string" ||
+      failure.reason.trim().length < 1 ||
+      failure.reason.length > 1000 ||
+      typeof failure.fix !== "string" ||
+      failure.fix.trim().length < 1 ||
+      failure.fix.length > 1000
+    )
+      return {};
+    failures.push({
+      check: failure.check as CheckName,
+      reason: failure.reason.trim(),
+      fix: failure.fix.trim(),
+    });
+  }
+  return { failures, optimizationNotes: row.optimizationNotes };
 }
 
 function parseResult(
@@ -465,7 +614,12 @@ function parseResult(
           (allowSubthresholdPass || row.confidence >= 0.95)
         ? "PASS"
         : "UNCERTAIN";
-  return { verdict, checks: typedChecks, confidence: row.confidence };
+  return {
+    verdict,
+    checks: typedChecks,
+    confidence: row.confidence,
+    ...readMockupReviewNotes({ ...row, verdict, checks: typedChecks }),
+  };
 }
 
 function safeUsage(value: unknown): Readonly<Record<string, number>> {
@@ -489,11 +643,13 @@ export async function reviewMockupCandidate(
   input: MockupVisualReviewInput,
 ): Promise<MockupVisualReviewResult> {
   const prompt = approvedPrompt(input.profile, input.current !== undefined);
-  let composition: ReturnType<typeof validateMockupTextComposition> | null = null;
+  let composition: ReturnType<typeof validateMockupTextComposition> | null =
+    null;
   try {
-    composition = input.spec.composition === undefined
-      ? null
-      : validateMockupTextComposition(input.spec.composition);
+    composition =
+      input.spec.composition === undefined
+        ? null
+        : validateMockupTextComposition(input.spec.composition);
   } catch {
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   }
@@ -501,31 +657,45 @@ export async function reviewMockupCandidate(
   if (
     (composition !== null && !elements) ||
     (input.prior && !elements) ||
-    (elements && (
-      elements.length < 1 || elements.length > 40 ||
-      !elements.some((element) => element.role === "NEW") ||
-      new Set(elements.map((element) => `${element.kind}:${element.id}`)).size !== elements.length ||
-      elements.some((element) =>
-        !["text", "artwork"].includes(element.kind) ||
-        !["NEW", "EXISTING"].includes(element.role) ||
-        !/^[A-Za-z0-9._:-]{1,100}$/.test(element.id)) ||
-      (elements.some((element) => element.role === "EXISTING") && !input.prior)
-    ))
-  ) throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
-  const compositionBounds = new Map<string, { x: number; y: number; width: number; height: number }>();
+    (elements &&
+      (elements.length < 1 ||
+        elements.length > 40 ||
+        !elements.some((element) => element.role === "NEW") ||
+        new Set(elements.map((element) => `${element.kind}:${element.id}`))
+          .size !== elements.length ||
+        elements.some(
+          (element) =>
+            !["text", "artwork"].includes(element.kind) ||
+            !["NEW", "EXISTING"].includes(element.role) ||
+            !/^[A-Za-z0-9._:-]{1,100}$/.test(element.id),
+        ) ||
+        (elements.some((element) => element.role === "EXISTING") &&
+          !input.prior)))
+  )
+    throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+  const compositionBounds = new Map<
+    string,
+    { x: number; y: number; width: number; height: number }
+  >();
   if (composition) {
     if (composition.artworkHash !== input.hashes.artwork)
       throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
     for (const line of composition.textLines)
       compositionBounds.set(`text:${line.id}`, line.bounds);
     for (const artwork of composition.artworkElements)
-      compositionBounds.set(`artwork:${artwork.artworkVersionId}`, artwork.bounds);
-    const newElements = elements?.filter((element) => element.role === "NEW") ?? [];
+      compositionBounds.set(
+        `artwork:${artwork.artworkVersionId}`,
+        artwork.bounds,
+      );
+    const newElements =
+      elements?.filter((element) => element.role === "NEW") ?? [];
     if (
       newElements.length !== compositionBounds.size ||
-      newElements.some((element) =>
-        !compositionBounds.has(`${element.kind}:${element.id}`))
-    ) throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+      newElements.some(
+        (element) => !compositionBounds.has(`${element.kind}:${element.id}`),
+      )
+    )
+      throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   }
   if (!input.apiKey) throw new Error("MOCKUP_REVIEW_CREDENTIAL_MISSING");
   assertHash(input.cleanPlate, input.hashes.cleanPlate);
@@ -570,48 +740,70 @@ export async function reviewMockupCandidate(
   ];
   if (input.current) {
     frames.push(["CURRENT_DAY", input.current.day]);
-    if (input.current.night) frames.push(["CURRENT_NIGHT", input.current.night]);
+    if (input.current.night)
+      frames.push(["CURRENT_NIGHT", input.current.night]);
   }
   frames.push(["DAY_CANDIDATE", input.day]);
   if (input.night) frames.push(["NIGHT_CANDIDATE", input.night]);
-  const images = await Promise.all(frames.map(([, bytes]) => modelImage(bytes)));
+  const images = await Promise.all(
+    frames.map(([, bytes]) => modelImage(bytes)),
+  );
   const elementDetails = elements
-    ? await Promise.all(elements.map(async (element) => ({
-        day: await modelElementDetailImage(input.day, element.region),
-        night: input.night
-          ? await modelElementDetailImage(input.night, element.region)
-          : null,
-        priorDay: input.prior
-          ? await modelElementDetailImage(input.prior.day, element.region)
-          : null,
-        priorNight: input.prior?.night
-          ? await modelElementDetailImage(input.prior.night, element.region)
-          : null,
-        source: composition && compositionBounds.has(`${element.kind}:${element.id}`)
-          ? await modelCompositionSourceDetailImage(
-              input.artwork,
-              compositionBounds.get(`${element.kind}:${element.id}`)!,
-            )
-          : null,
-      })))
+    ? await Promise.all(
+        elements.map(async (element) => ({
+          day: await modelElementDetailImage(input.day, element.region),
+          night: input.night
+            ? await modelElementDetailImage(input.night, element.region)
+            : null,
+          priorDay: input.prior
+            ? await modelElementDetailImage(input.prior.day, element.region)
+            : null,
+          priorNight: input.prior?.night
+            ? await modelElementDetailImage(input.prior.night, element.region)
+            : null,
+          source:
+            composition &&
+            compositionBounds.has(`${element.kind}:${element.id}`)
+              ? await modelCompositionSourceDetailImage(
+                  input.artwork,
+                  compositionBounds.get(`${element.kind}:${element.id}`)!,
+                )
+              : null,
+        })),
+      )
     : [];
-  const singleDetails = elements ? [] : await Promise.all(
+  const singleDetails = elements
+    ? []
+    : await Promise.all(
         [input.day, input.night]
           .filter((bytes): bytes is Uint8Array => bytes !== null)
-          .map((bytes) => modelSignDetailImage(bytes, input.artwork, input.placement)),
+          .map((bytes) =>
+            modelSignDetailImage(bytes, input.artwork, input.placement),
+          ),
       );
   const priorImages = input.prior
-    ? await Promise.all([input.prior.day, input.prior.night]
-        .filter((bytes): bytes is Uint8Array => bytes !== null)
-        .map(modelImage))
+    ? await Promise.all(
+        [input.prior.day, input.prior.night]
+          .filter((bytes): bytes is Uint8Array => bytes !== null)
+          .map(modelImage),
+      )
     : [];
   const detailImages = elements
-    ? elementDetails.flatMap((detail) => [detail.source, detail.priorDay, detail.priorNight,
-        detail.day, detail.night].filter((image) => image !== null))
+    ? elementDetails.flatMap((detail) =>
+        [
+          detail.source,
+          detail.priorDay,
+          detail.priorNight,
+          detail.day,
+          detail.night,
+        ].filter((image) => image !== null),
+      )
     : singleDetails;
   if (
-    [...images, ...priorImages, ...detailImages].reduce((sum, image) => sum + image.bytes.length, 0) >
-    input.profile.maxInputBytes
+    [...images, ...priorImages, ...detailImages].reduce(
+      (sum, image) => sum + image.bytes.length,
+      0,
+    ) > input.profile.maxInputBytes
   )
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   const colors = {
@@ -626,10 +818,13 @@ export async function reviewMockupCandidate(
     nightRequested: input.night !== null,
   };
   const elementTargets = elements?.map((element, index) => {
-    const line = composition?.textLines.find((item) =>
-      element.kind === "text" && item.id === element.id);
-    const artwork = composition?.artworkElements.find((item) =>
-      element.kind === "artwork" && item.artworkVersionId === element.id);
+    const line = composition?.textLines.find(
+      (item) => element.kind === "text" && item.id === element.id,
+    );
+    const artwork = composition?.artworkElements.find(
+      (item) =>
+        element.kind === "artwork" && item.artworkVersionId === element.id,
+    );
     const selected = line
       ? {
           signType: line.signType,
@@ -640,7 +835,7 @@ export async function reviewMockupCandidate(
           returnColor: line.returnColor,
           ledColor: line.ledColor,
         }
-      : artwork?.spec ?? (element.role === "NEW" ? colors : null);
+      : (artwork?.spec ?? (element.role === "NEW" ? colors : null));
     return {
       label: `ELEMENT_${index + 1}`,
       kind: element.kind,
@@ -651,9 +846,11 @@ export async function reviewMockupCandidate(
   });
   const parts: Record<string, unknown>[] = [
     {
-      text: `${prompt.promptTemplate}\nTARGET: ${JSON.stringify(colors)}${elements
-        ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against SOURCE_ARTWORK: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
-        : ""}`,
+      text: `${prompt.promptTemplate}\nTARGET: ${JSON.stringify(colors)}${
+        elements
+          ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against SOURCE_ARTWORK: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
+          : ""
+      }`,
     },
   ];
   images.forEach((image, index) => {
@@ -665,27 +862,48 @@ export async function reviewMockupCandidate(
       },
     });
   });
-  parts.push({ text: "DETAIL REVIEW: Use full frames for scene preservation and individual detail crops for every small glyph, material, wall contact and selected light. A bright main word with a dark lower line fails nightSignPresent. Detail crops are evidence only, never extra signs." });
+  parts.push({
+    text: "DETAIL REVIEW: Use full frames for scene preservation and individual detail crops for every small glyph, material, wall contact and selected light. A bright main word with a dark lower line fails nightSignPresent. Detail crops are evidence only, never extra signs.",
+  });
   if (elements) {
     priorImages.forEach((image, index) => {
-      parts.push({ text: `${index === 0 ? "PRIOR_DAY" : "PRIOR_NIGHT"}_FULL_FRAME:` });
-      parts.push({ inlineData: { mimeType: image.mimeType, data: image.bytes.toString("base64") } });
+      parts.push({
+        text: `${index === 0 ? "PRIOR_DAY" : "PRIOR_NIGHT"}_FULL_FRAME:`,
+      });
+      parts.push({
+        inlineData: {
+          mimeType: image.mimeType,
+          data: image.bytes.toString("base64"),
+        },
+      });
     });
     elementDetails.forEach((detail, index) => {
       for (const [label, image] of [
-        ["SOURCE_ARTWORK", detail.source], ["PRIOR_DAY", detail.priorDay],
-        ["PRIOR_NIGHT", detail.priorNight], ["DAY", detail.day],
+        ["SOURCE_ARTWORK", detail.source],
+        ["PRIOR_DAY", detail.priorDay],
+        ["PRIOR_NIGHT", detail.priorNight],
+        ["DAY", detail.day],
         ["NIGHT", detail.night],
       ] as const) {
         if (!image) continue;
         parts.push({ text: `ELEMENT_${index + 1}_${label}_DETAIL:` });
-        parts.push({ inlineData: { mimeType: image.mimeType, data: image.bytes.toString("base64") } });
+        parts.push({
+          inlineData: {
+            mimeType: image.mimeType,
+            data: image.bytes.toString("base64"),
+          },
+        });
       }
     });
   } else {
     singleDetails.forEach((image, index) => {
       parts.push({ text: `${index === 0 ? "DAY" : "NIGHT"}_SIGN_DETAIL:` });
-      parts.push({ inlineData: { mimeType: image.mimeType, data: image.bytes.toString("base64") } });
+      parts.push({
+        inlineData: {
+          mimeType: image.mimeType,
+          data: image.bytes.toString("base64"),
+        },
+      });
     });
   }
   const controller = new AbortController();

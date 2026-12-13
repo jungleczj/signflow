@@ -33,7 +33,7 @@ function review(
 
 const comparison = { verdict: "BETTER", confidence: 0.86 } as const;
 const current = review({ nightSignPresent: "FAIL" });
-const candidate = review();
+const candidate = review({}, 0.96);
 const day = { hash: "a".repeat(64) };
 const night = { hash: "b".repeat(64) };
 const first = { attemptNo: 1, day, night };
@@ -41,7 +41,7 @@ const second = { attemptNo: 2, day, night };
 const third = { attemptNo: 3, day, night };
 
 describe("required refinement modes", () => {
-  it("skips both modes when all checks pass even below the early-stop confidence", () => {
+  it("skips both modes whenever all checks pass", () => {
     expect(requiredRefinementModes(review({}, 0.8), true)).toEqual({
       day: false,
       night: false,
@@ -109,7 +109,7 @@ describe("required refinement modes", () => {
 });
 
 describe("manual refinement comparison", () => {
-  it("allows a verified improvement, including visual improvement with identical checks", () => {
+  it("accepts a seven-check PASS with strictly higher confidence than the saved result", () => {
     expect(
       shouldReplaceRefinement({ current, candidate, comparison }).replace,
     ).toBe(true);
@@ -119,11 +119,26 @@ describe("manual refinement comparison", () => {
         candidate: review({}, 0.8),
         comparison,
       }).replace,
-    ).toBe(true);
+    ).toBe(false);
   });
 
+  it.each([
+    review({}, 0.9),
+    review({}, 0.89),
+    review({ nightSignPresent: "UNCERTAIN" }, 1),
+    review({ frontFaceShape: "FAIL" }, 1),
+  ])(
+    "cannot replace with a tie, a lower score or any unresolved check",
+    (next) => {
+      expect(
+        shouldReplaceRefinement({ current, candidate: next, comparison })
+          .replace,
+      ).toBe(false);
+    },
+  );
+
   it.each(["SAME", "WORSE", "UNCERTAIN"] as const)(
-    "keeps the current image for a %s comparison even with more passing checks",
+    "uses all seven checks and higher stored confidence rather than a second %s label",
     (verdict) => {
       expect(
         shouldReplaceRefinement({
@@ -131,7 +146,7 @@ describe("manual refinement comparison", () => {
           candidate,
           comparison: { ...comparison, verdict },
         }).replace,
-      ).toBe(false);
+      ).toBe(true);
     },
   );
 
@@ -157,7 +172,6 @@ describe("manual refinement comparison", () => {
 
   it("returns a keep decision without throwing on missing or incomplete evidence", () => {
     for (const input of [
-      { current, candidate, comparison: null },
       { current, candidate: null, comparison },
       { current: null, candidate, comparison },
       {
@@ -225,23 +239,27 @@ describe("manual refinement comparison", () => {
 });
 
 describe("automatic display candidate", () => {
-  it("keeps the original complete pair and its metadata even when neither image passed review", () => {
-    const pair = { ...second, review: current, detail: "preserve" };
+  it("keeps the first returned pixels and their metadata when a later pair fails", () => {
+    const pair = { ...first, night: null, review: current, detail: "preserve" };
     const result = bestAutomaticCandidate([
-      { ...first, night: null, review: candidate },
+      { ...second, review: current },
       pair,
     ]);
     expect(result?.candidate).toBe(pair);
     expect(result?.reason).toBeTruthy();
   });
 
-  it("prefers more passes then fewer failures instead of high rejection confidence", () => {
+  it("never replaces merely because more checks passed", () => {
     const better = {
       ...third,
       review: review({ nightSignPresent: "UNCERTAIN" }, 0.4),
     };
+    const original = {
+      ...first,
+      review: review({ nightSignPresent: "FAIL" }, 0.2),
+    };
     const result = bestAutomaticCandidate([
-      { ...first, review: review({ nightSignPresent: "FAIL" }, 1) },
+      original,
       {
         ...second,
         review: review(
@@ -251,14 +269,14 @@ describe("automatic display candidate", () => {
       },
       better,
     ]);
-    expect(result?.candidate).toBe(better);
+    expect(result?.candidate).toBe(original);
   });
 
   it("uses confidence only between accepted seven-check passes", () => {
     const accepted = { ...second, review: review({}, 0.89) };
     expect(
       bestAutomaticCandidate([
-        { ...first, review: { ...review({}, 1), verdict: "REJECT" as const } },
+        { ...first, review: review({ frontFaceShape: "FAIL" }, 0.83) },
         accepted,
         { ...third, review: review({}, 0.81) },
       ])?.candidate,
@@ -272,14 +290,18 @@ describe("automatic display candidate", () => {
     ).toBe(early);
   });
 
-  it("uses passed modes and the earliest round when review is missing or invalid", () => {
+  it("does not replace a saved frame lacking a valid baseline score", () => {
     const better = { ...second, passedModes: 2 };
     const candidates = Object.freeze([
       { ...third, passedModes: 2 },
       { ...first, passedModes: 1, review: review({}, NaN) },
       better,
     ]);
-    expect(bestAutomaticCandidate(candidates)?.candidate).toBe(better);
+    expect(bestAutomaticCandidate(candidates)?.candidate).toBe(candidates[1]);
+    expect(
+      bestAutomaticCandidate([first, { ...second, review: candidate }])
+        ?.candidate,
+    ).toBe(first);
     expect(candidates.map((item) => item.attemptNo)).toEqual([3, 1, 2]);
   });
 
@@ -298,4 +320,10 @@ describe("automatic display candidate", () => {
       ]),
     ).toBeNull();
   });
+});
+
+it("does not require a second comparative label after all seven checks pass with a higher confidence", () => {
+  expect(
+    shouldReplaceRefinement({ current, candidate, comparison: null }).replace,
+  ).toBe(true);
 });

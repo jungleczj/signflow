@@ -41,6 +41,8 @@ export type MockupGenerationStatus = Readonly<{
   nightUrl: string | null;
   canResume?: boolean;
   canRefine?: boolean;
+  autoRefine?: boolean;
+  cardElements?: readonly import("./mockup-generation-client").MockupCardElement[];
   refinementRequired?: Readonly<{ day: boolean; night: boolean }>;
   /** Read-only candidate while the job runs; never the published result. */
   preview?: Readonly<{
@@ -62,14 +64,26 @@ export type MockupGenerationStatus = Readonly<{
 
 export interface MockupGenerationHttpDependencies {
   verifiedActorUserId(): Promise<string | null>;
-  cancelJob?(input: Readonly<{
-    actorUserId: string; projectId: string; jobId: string; candidateId: string;
-    idempotencyKey: string; traceId: string;
-  }>): Promise<Readonly<{ id: string; status: string; replayed: boolean }>>;
-  startRefinement?(input: Readonly<{
-    actorUserId: string; projectId: string; currentJobId: string;
-    idempotencyKey: string; traceId: string;
-  }>): Promise<Readonly<{ id: string; status: string; replayed: boolean }>>;
+  cancelJob?(
+    input: Readonly<{
+      actorUserId: string;
+      projectId: string;
+      jobId: string;
+      candidateId: string;
+      idempotencyKey: string;
+      traceId: string;
+    }>,
+  ): Promise<Readonly<{ id: string; status: string; replayed: boolean }>>;
+  startRefinement?(
+    input: Readonly<{
+      actorUserId: string;
+      projectId: string;
+      currentJobId: string;
+      idempotencyKey: string;
+      traceId: string;
+      automatic?: boolean;
+    }>,
+  ): Promise<Readonly<{ id: string; status: string; replayed: boolean }>>;
   verifyTextComposition?(
     input: Readonly<{
       actorUserId: string;
@@ -228,28 +242,55 @@ export async function handleMockupGenerationStart(
     const query = new URL(request.url).searchParams;
     const cancelId = query.get("cancel");
     if (cancelId !== null) {
-      if (!isId(cancelId) || query.getAll("cancel").length !== 1 ||
-          query.has("refine") || query.has("resume") ||
-          !/^[A-Za-z0-9._:-]{1,128}$/.test(key))
+      if (
+        !isId(cancelId) ||
+        query.getAll("cancel").length !== 1 ||
+        query.has("refine") ||
+        query.has("resume") ||
+        !/^[A-Za-z0-9._:-]{1,128}$/.test(key)
+      )
         return fail("MOCKUP_BODY_INVALID", 400);
       let body: unknown;
       try {
         const raw = await request.text();
         if (raw.length > 1000) return fail("MOCKUP_BODY_INVALID", 400);
         body = JSON.parse(raw);
-      } catch { return fail("MOCKUP_BODY_INVALID", 400); }
-      if (!body || typeof body !== "object" || Array.isArray(body) ||
-          Object.keys(body).length !== 1 || !("candidateId" in body) ||
-          typeof body.candidateId !== "string" || !/^[a-f0-9]{32}$/.test(body.candidateId))
+      } catch {
+        return fail("MOCKUP_BODY_INVALID", 400);
+      }
+      if (
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        Object.keys(body).length !== 1 ||
+        !("candidateId" in body) ||
+        typeof body.candidateId !== "string" ||
+        !/^[a-f0-9]{32}$/.test(body.candidateId)
+      )
         return fail("MOCKUP_BODY_INVALID", 400);
       if (!d.cancelJob) return fail("MOCKUP_SCHEMA_NOT_DEPLOYED", 503);
-      const stopped = await d.cancelJob({ actorUserId: actor, projectId, jobId: cancelId,
-        candidateId: body.candidateId, idempotencyKey: key, traceId });
-      if (stopped.id !== cancelId || !["RUNNING", "SUCCEEDED", "MANUAL_REVIEW", "FAILED"].includes(stopped.status))
-        return fail("MOCKUP_JOB_INVALID", 500);
-      return Response.json({ jobId: stopped.id, status: stopped.status, traceId }, {
-        status: 200, headers: { "cache-control": "private, no-store" },
+      const stopped = await d.cancelJob({
+        actorUserId: actor,
+        projectId,
+        jobId: cancelId,
+        candidateId: body.candidateId,
+        idempotencyKey: key,
+        traceId,
       });
+      if (
+        stopped.id !== cancelId ||
+        !["RUNNING", "SUCCEEDED", "MANUAL_REVIEW", "FAILED"].includes(
+          stopped.status,
+        )
+      )
+        return fail("MOCKUP_JOB_INVALID", 500);
+      return Response.json(
+        { jobId: stopped.id, status: stopped.status, traceId },
+        {
+          status: 200,
+          headers: { "cache-control": "private, no-store" },
+        },
+      );
     }
     const refineId = query.get("refine");
     if (refineId !== null) {
@@ -257,14 +298,28 @@ export async function handleMockupGenerationStart(
         return fail("MOCKUP_BODY_INVALID", 400);
       if (!d.startRefinement) return fail("MOCKUP_REFINEMENT_UNAVAILABLE", 503);
       const started = await d.startRefinement({
-        actorUserId: actor, projectId, currentJobId: refineId, idempotencyKey: key, traceId,
+        actorUserId: actor,
+        projectId,
+        currentJobId: refineId,
+        idempotencyKey: key,
+        traceId,
+        ...(query.get("automatic") === "1" ? { automatic: true } : {}),
       });
-      if (!isId(started.id) || !["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "MANUAL_REVIEW"].includes(started.status))
+      if (
+        !isId(started.id) ||
+        !["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "MANUAL_REVIEW"].includes(
+          started.status,
+        )
+      )
         return fail("MOCKUP_JOB_INVALID", 500);
       if (started.status === "QUEUED") d.scheduleJob(started.id, traceId);
-      return Response.json({ jobId: started.id, status: started.status, traceId }, {
-        status: started.replayed ? 200 : 202, headers: { "cache-control": "private, no-store" },
-      });
+      return Response.json(
+        { jobId: started.id, status: started.status, traceId },
+        {
+          status: started.replayed ? 200 : 202,
+          headers: { "cache-control": "private, no-store" },
+        },
+      );
     }
     const resumeId = new URL(request.url).searchParams.get("resume");
     if (resumeId !== null) {
@@ -272,8 +327,13 @@ export async function handleMockupGenerationStart(
         return fail("MOCKUP_BODY_INVALID", 400);
       stage = "resume";
       const job = await d.readJob({
-        actorUserId: actor, traceId, projectId, jobId: resumeId,
-        photoVersionId: null, signId: null, statusOnly: true,
+        actorUserId: actor,
+        traceId,
+        projectId,
+        jobId: resumeId,
+        photoVersionId: null,
+        signId: null,
+        statusOnly: true,
       });
       if (!job || job.id !== resumeId) return fail("MOCKUP_JOB_NOT_FOUND", 404);
       // This resumes an existing command. A competing callback can only win
@@ -425,9 +485,13 @@ export async function handleMockupGenerationStart(
       card &&
       (card.kind === "artwork"
         ? card.id !== command.artworkVersionId || composition !== undefined
-        : composition?.textLines.length !== 1 ||
-          composition.textLines[0]?.id !== card.id ||
-          composition.artworkElements.length !== 0)
+        : card.kind === "text"
+          ? composition?.textLines.length !== 1 ||
+            composition.textLines[0]?.id !== card.id ||
+            composition.artworkElements.length !== 0
+          : !composition ||
+            composition.textLines.length + composition.artworkElements.length <
+              1)
     ) {
       return fail("MOCKUP_CARD_UPDATE_INVALID", 400);
     }
@@ -512,8 +576,10 @@ export async function handleMockupGenerationStart(
     });
     if (code === "MOCKUP_CREDIT_QUOTA_EXCEEDED")
       return response(code, 403, traceId);
-    if (code === "MOCKUP_PROJECT_ACCESS_DENIED") return response(code, 403, traceId);
-    if (code === "MOCKUP_ALREADY_QUALIFIED") return response(code, 409, traceId);
+    if (code === "MOCKUP_PROJECT_ACCESS_DENIED")
+      return response(code, 403, traceId);
+    if (code === "MOCKUP_ALREADY_QUALIFIED")
+      return response(code, 409, traceId);
     if (
       code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
       code === "MOCKUP_REFINEMENT_UNAVAILABLE" ||

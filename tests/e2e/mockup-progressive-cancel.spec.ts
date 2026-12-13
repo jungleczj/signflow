@@ -86,3 +86,36 @@ for (const viewport of [
   await writeFile(`.scratch/mockup-editor/evaluation/progressive-2026-12-13/${viewport.width}.json`,
     JSON.stringify({ viewport, requests, errors, overflow: false, scope: 'isolated UI and actual HTTP handler; no database or model' }, null, 2));
 });
+
+test('first image must decode before the single durable automatic refinement request', async ({page})=>{
+ const requests: string[]=[];let child=false;let releaseImage!:()=>void;
+ const imageGate=new Promise<void>(resolve=>{releaseImage=resolve;});
+ const day='/api/projects/42/assets/'+'d'.repeat(64);
+ const root={id:'83',status:'MANUAL_REVIEW',cleanupVersionId:null,dayUrl:day,nightUrl:null,nightView:false,
+  artworkVersionId:'13',canRefine:true,autoRefine:true,refinementRequired:{day:true,night:false},
+  renderedArtworkVersionIds:['13'],renderedTextLineIds:[],errorCode:'MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED'};
+ await installTextFixture(page,true,async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.pathname.endsWith('/mockup/generation')){
+   if(req.method()==='GET') await route.fulfill({json:{job:child?{...root,id:'84',autoRefine:false,errorCode:'MOCKUP_REFINEMENT_UNCHANGED'}:root}});
+   else{
+    requests.push(url.search);expect(url.searchParams.get('automatic')).toBe('1');
+    expect(req.headers()['idempotency-key']).toBe('mockup-auto-refine-83');child=true;
+    await route.fulfill({status:202,json:{jobId:'84',status:'QUEUED'}});
+   }
+   return true;
+  }
+  if(url.pathname.endsWith('d'.repeat(64))){await imageGate;await route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#aaa"/></svg>'});return true;}
+  return false;
+ });
+ await page.evaluate(()=>sessionStorage.setItem('signflow:mockup-generation-pending:42:8:72:original','83'));
+ await page.reload();
+ await expect.poll(()=>page.locator('img').evaluateAll(images=>images.some(img=>img.src.includes('dddddddd')))).toBe(true);
+ expect(requests).toEqual([]);
+ releaseImage();
+ await expect.poll(()=>requests.length).toBe(1);
+ await expect(page.getByRole('button',{name:'Refine',exact:true})).toBeEnabled();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Refine',exact:true})).toBeEnabled();
+ expect(requests).toHaveLength(1);
+});

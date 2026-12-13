@@ -1,4 +1,6 @@
 import "server-only";
+import { readMockupReviewNotes } from "./mockup-visual-review-provider";
+import { readMockupCardElements } from "./mockup-generation-client";
 import { verifyMockupTextGeneration } from "./mockup-text-generation-verify";
 import {
   readMockupCardTextArtworkVersionIds,
@@ -168,7 +170,12 @@ function previousAttemptReview(value: unknown):
       Partial<
         Pick<
           MockupVisualReviewResult,
-          "verdict" | "inputHash" | "outputHash" | "modelId"
+          | "verdict"
+          | "inputHash"
+          | "outputHash"
+          | "modelId"
+          | "failures"
+          | "optimizationNotes"
         >
       > &
       Readonly<{
@@ -209,6 +216,7 @@ function previousAttemptReview(value: unknown):
   )
     throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
   return {
+    ...readMockupReviewNotes(row),
     confidence: row.confidence,
     checks: Object.fromEntries(
       REVIEW_CHECKS.map((name) => [name, checks[name]]),
@@ -335,7 +343,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         "../billing/paddle-projection"
       );
       const { data, error } = await workerSupabase.rpc(
-        "start_mockup_refinement",
+        input.automatic
+          ? "start_mockup_automatic_refinement"
+          : "start_mockup_refinement",
         {
           p_project_id: input.projectId,
           p_actor_user_id: input.actorUserId,
@@ -711,6 +721,10 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           ? { canResume: true }
           : {}),
         ...(row.canRefine === true ? { canRefine: true } : {}),
+        ...(row.autoRefine === true ? { autoRefine: true } : {}),
+        ...(readMockupCardElements(row.cardElements)
+          ? { cardElements: readMockupCardElements(row.cardElements) }
+          : {}),
         ...(typeof record(row.refinementRequired).day === "boolean" &&
         typeof record(row.refinementRequired).night === "boolean"
           ? {

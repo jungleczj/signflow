@@ -7,7 +7,10 @@ import {
   handleMockupGenerationStart,
   type MockupGenerationHttpDependencies,
 } from "./mockup-generation-http";
-import { submitMockupGeneration, refineMockupGenerationJob } from "./mockup-generation-client";
+import {
+  submitMockupGeneration,
+  refineMockupGenerationJob,
+} from "./mockup-generation-client";
 import { prepareMockupTextComposition } from "./mockup-text-prepare";
 
 const body = {
@@ -187,7 +190,10 @@ describe("mockup generation HTTP", () => {
     expect(d.startJob).toHaveBeenCalledOnce();
     for (const { invalid, code } of [
       {
-        invalid: { ...command, cardUpdate: { ...command.cardUpdate, id: "different" } },
+        invalid: {
+          ...command,
+          cardUpdate: { ...command.cardUpdate, id: "different" },
+        },
         code: "MOCKUP_CARD_UPDATE_INVALID",
       },
       {
@@ -220,7 +226,7 @@ describe("mockup generation HTTP", () => {
             },
           },
         },
-        code: "MOCKUP_SPEC_INVALID",
+        code: "MOCKUP_CARD_UPDATE_INVALID",
       },
     ]) {
       const r = await handleMockupGenerationStart(request(invalid), "11", d);
@@ -781,56 +787,97 @@ describe("wake only a previously authorized queued job", () => {
 
 describe("cancel remaining mockup attempts", () => {
   const candidateId = "b".repeat(32);
-  const cancel = (query = "cancel=9", raw = JSON.stringify({ candidateId }), key = "cancel:9") =>
-    new Request(`https://app.example/api/projects/11/mockup/generation?${query}`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "idempotency-key": key },
-      body: raw,
-    });
+  const cancel = (
+    query = "cancel=9",
+    raw = JSON.stringify({ candidateId }),
+    key = "cancel:9",
+  ) =>
+    new Request(
+      `https://app.example/api/projects/11/mockup/generation?${query}`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "idempotency-key": key },
+        body: raw,
+      },
+    );
 
-  it.each(["RUNNING", "MANUAL_REVIEW", "SUCCEEDED", "FAILED"])("returns the actual review/terminal status %s without scheduling", async (status) => {
-    const d = deps();
-    d.cancelJob = vi.fn(async () => ({ id: "9", status, replayed: status !== "MANUAL_REVIEW" }));
-    const result = await handleMockupGenerationStart(cancel(), "11", d);
-    expect(result.status).toBe(200);
-    expect(result.headers.get("cache-control")).toBe("private, no-store");
-    expect(await result.json()).toEqual({ jobId: "9", status, traceId: "test-trace" });
-    expect(d.cancelJob).toHaveBeenCalledExactlyOnceWith({
-      actorUserId: "user-1", projectId: "11", jobId: "9", candidateId,
-      idempotencyKey: "cancel:9", traceId: "test-trace",
-    });
-    expect(d.startJob).not.toHaveBeenCalled();
-    expect(d.scheduleJob).not.toHaveBeenCalled();
-  });
+  it.each(["RUNNING", "MANUAL_REVIEW", "SUCCEEDED", "FAILED"])(
+    "returns the actual review/terminal status %s without scheduling",
+    async (status) => {
+      const d = deps();
+      d.cancelJob = vi.fn(async () => ({
+        id: "9",
+        status,
+        replayed: status !== "MANUAL_REVIEW",
+      }));
+      const result = await handleMockupGenerationStart(cancel(), "11", d);
+      expect(result.status).toBe(200);
+      expect(result.headers.get("cache-control")).toBe("private, no-store");
+      expect(await result.json()).toEqual({
+        jobId: "9",
+        status,
+        traceId: "test-trace",
+      });
+      expect(d.cancelJob).toHaveBeenCalledExactlyOnceWith({
+        actorUserId: "user-1",
+        projectId: "11",
+        jobId: "9",
+        candidateId,
+        idempotencyKey: "cancel:9",
+        traceId: "test-trace",
+      });
+      expect(d.startJob).not.toHaveBeenCalled();
+      expect(d.scheduleJob).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
-    ["cancel=9&refine=1"], ["cancel=9&resume=9"], ["cancel=9&cancel=9"],
-    ["cancel=0"], ["cancel=9", "{"], ["cancel=9", "{}"],
+    ["cancel=9&refine=1"],
+    ["cancel=9&resume=9"],
+    ["cancel=9&cancel=9"],
+    ["cancel=0"],
+    ["cancel=9", "{"],
+    ["cancel=9", "{}"],
     ["cancel=9", JSON.stringify({ candidateId, actorUserId: "spoofed" })],
     ["cancel=9", JSON.stringify({ candidateId: "not-an-id" })],
-    ["cancel=9", undefined, ""], ["cancel=9", undefined, "bad key"],
-  ])("rejects ambiguous or malformed cancellation %j", async (query, raw?: string, key?: string) => {
-    const d = deps();
-    d.cancelJob = vi.fn();
-    d.startRefinement = vi.fn();
-    const result = await handleMockupGenerationStart(cancel(query, raw, key), "11", d);
-    expect(result.status).toBe(400);
-    expect(d.cancelJob).not.toHaveBeenCalled();
-    expect(d.startRefinement).not.toHaveBeenCalled();
-    expect(d.scheduleJob).not.toHaveBeenCalled();
-    expect(d.startJob).not.toHaveBeenCalled();
-  });
+    ["cancel=9", undefined, ""],
+    ["cancel=9", undefined, "bad key"],
+  ])(
+    "rejects ambiguous or malformed cancellation %j",
+    async (query, raw?: string, key?: string) => {
+      const d = deps();
+      d.cancelJob = vi.fn();
+      d.startRefinement = vi.fn();
+      const result = await handleMockupGenerationStart(
+        cancel(query, raw, key),
+        "11",
+        d,
+      );
+      expect(result.status).toBe(400);
+      expect(d.cancelJob).not.toHaveBeenCalled();
+      expect(d.startRefinement).not.toHaveBeenCalled();
+      expect(d.scheduleJob).not.toHaveBeenCalled();
+      expect(d.startJob).not.toHaveBeenCalled();
+    },
+  );
 
   it("requires an authenticated actor and never accepts an active or unrelated job receipt", async () => {
     const d = deps();
     d.verifiedActorUserId = async () => null;
     d.cancelJob = vi.fn();
-    expect((await handleMockupGenerationStart(cancel(), "11", d)).status).toBe(401);
+    expect((await handleMockupGenerationStart(cancel(), "11", d)).status).toBe(
+      401,
+    );
     expect(d.cancelJob).not.toHaveBeenCalled();
     d.verifiedActorUserId = async () => "user-1";
-    for (const row of [{ id: "9", status: "QUEUED" }, { id: "10", status: "MANUAL_REVIEW" }]) {
+    for (const row of [
+      { id: "9", status: "QUEUED" },
+      { id: "10", status: "MANUAL_REVIEW" },
+    ]) {
       d.cancelJob = async () => ({ ...row, replayed: false });
-      expect((await handleMockupGenerationStart(cancel(), "11", d)).status).toBe(500);
+      expect(
+        (await handleMockupGenerationStart(cancel(), "11", d)).status,
+      ).toBe(500);
     }
     expect(d.scheduleJob).not.toHaveBeenCalled();
   });
@@ -841,39 +888,60 @@ describe("cancel remaining mockup attempts", () => {
     ["MOCKUP_IDEMPOTENCY_CONFLICT", 409],
     ["MOCKUP_SOURCE_STALE", 409],
     ["private RPC response details", 409],
-  ] as const)("exposes only safe cancellation failures (%s)", async (message, status) => {
-    const d = deps();
-    d.cancelJob = async () => { throw new Error(message); };
-    const result = await handleMockupGenerationStart(cancel(), "11", d);
-    expect(result.status).toBe(status);
-    expect(await result.json()).toEqual({
-      code: message.startsWith("MOCKUP_") ? message : "MOCKUP_START_FAILED",
-      traceId: "test-trace",
-    });
-    expect(d.scheduleJob).not.toHaveBeenCalled();
-  });
+  ] as const)(
+    "exposes only safe cancellation failures (%s)",
+    async (message, status) => {
+      const d = deps();
+      d.cancelJob = async () => {
+        throw new Error(message);
+      };
+      const result = await handleMockupGenerationStart(cancel(), "11", d);
+      expect(result.status).toBe(status);
+      expect(await result.json()).toEqual({
+        code: message.startsWith("MOCKUP_") ? message : "MOCKUP_START_FAILED",
+        traceId: "test-trace",
+      });
+      expect(d.scheduleJob).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("one paid Refine click", () => {
-  const request = (key = "refine-click-1") => new Request("https://app.example/api/projects/11/mockup/generation?refine=9", {
-    method: "POST", headers: { "idempotency-key": key },
-  });
+  const request = (key = "refine-click-1") =>
+    new Request(
+      "https://app.example/api/projects/11/mockup/generation?refine=9",
+      {
+        method: "POST",
+        headers: { "idempotency-key": key },
+      },
+    );
   it("uses the authenticated actor and one command without starting a normal three-round job", async () => {
     const d = deps();
-    d.startRefinement = vi.fn(async () => ({ id: "10", status: "QUEUED", replayed: false }));
+    d.startRefinement = vi.fn(async () => ({
+      id: "10",
+      status: "QUEUED",
+      replayed: false,
+    }));
     const r = await handleMockupGenerationStart(request(), "11", d);
     expect(r.status).toBe(202);
     expect(await r.json()).toMatchObject({ jobId: "10", status: "QUEUED" });
     expect(d.startRefinement).toHaveBeenCalledExactlyOnceWith({
-      actorUserId: "user-1", projectId: "11", currentJobId: "9", idempotencyKey: "refine-click-1", traceId: "test-trace",
+      actorUserId: "user-1",
+      projectId: "11",
+      currentJobId: "9",
+      idempotencyKey: "refine-click-1",
+      traceId: "test-trace",
     });
     expect(d.startJob).not.toHaveBeenCalled();
     expect(d.scheduleJob).toHaveBeenCalledExactlyOnceWith("10", "test-trace");
   });
-  it.each(["MOCKUP_ALREADY_QUALIFIED", "MOCKUP_CREDIT_QUOTA_EXCEEDED"]) (
-    "never schedules an already-qualified or unfunded click (%s)", async code => {
+  it.each(["MOCKUP_ALREADY_QUALIFIED", "MOCKUP_CREDIT_QUOTA_EXCEEDED"])(
+    "never schedules an already-qualified or unfunded click (%s)",
+    async (code) => {
       const d = deps();
-      d.startRefinement = vi.fn(async () => { throw new Error(code); });
+      d.startRefinement = vi.fn(async () => {
+        throw new Error(code);
+      });
       const r = await handleMockupGenerationStart(request(), "11", d);
       expect(r.status).toBe(code === "MOCKUP_ALREADY_QUALIFIED" ? 409 : 403);
       expect(await r.json()).toMatchObject({ code });
@@ -882,12 +950,55 @@ describe("one paid Refine click", () => {
     },
   );
   it("preserves a click key and issues a single POST from the client", async () => {
-    const fetcher = vi.fn(async () => Response.json({ jobId: "10", status: "QUEUED", traceId: "refine-test" }, { status: 202 }));
-    expect(await refineMockupGenerationJob("11", "9", "refine-click-1", { fetcher })).toMatchObject({ jobId: "10" });
-    expect(fetcher).toHaveBeenCalledExactlyOnceWith("/api/projects/11/mockup/generation?refine=9", expect.objectContaining({
-      method: "POST", credentials: "same-origin", headers: { "idempotency-key": "refine-click-1" },
-    }));
-    await expect(refineMockupGenerationJob("11", "../../9", "refine-click-1", { fetcher })).rejects.toThrow();
+    const fetcher = vi.fn(async () =>
+      Response.json(
+        { jobId: "10", status: "QUEUED", traceId: "refine-test" },
+        { status: 202 },
+      ),
+    );
+    expect(
+      await refineMockupGenerationJob("11", "9", "refine-click-1", { fetcher }),
+    ).toMatchObject({ jobId: "10" });
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      "/api/projects/11/mockup/generation?refine=9",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "idempotency-key": "refine-click-1" },
+      }),
+    );
+    await expect(
+      refineMockupGenerationJob("11", "../../9", "refine-click-1", { fetcher }),
+    ).rejects.toThrow();
     expect(fetcher).toHaveBeenCalledOnce();
   });
+});
+
+it("routes browser-loaded automatic refinement separately from a paid manual click", async () => {
+  const d = deps();
+  d.startRefinement = vi.fn(async () => ({
+    id: "99",
+    status: "QUEUED",
+    replayed: false,
+  }));
+  const response = await handleMockupGenerationStart(
+    new Request(
+      "https://signflow.test/api/projects/11/mockup/generation?refine=9&automatic=1",
+      {
+        method: "POST",
+        headers: { "idempotency-key": "mockup-auto-refine-9" },
+      },
+    ),
+    "11",
+    d,
+  );
+  expect(response.status).toBe(202);
+  expect(d.startRefinement).toHaveBeenCalledWith(
+    expect.objectContaining({
+      currentJobId: "9",
+      automatic: true,
+      idempotencyKey: "mockup-auto-refine-9",
+    }),
+  );
+  expect(d.startJob).not.toHaveBeenCalled();
 });

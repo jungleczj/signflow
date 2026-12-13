@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  readMockupCardElements,
   MockupGenerationClientError,
   cancelMockupGenerationJob,
   loadCurrentMockupGeneration,
@@ -111,11 +112,23 @@ describe("mockup generation browser client", () => {
   });
 
   it("reads NIGHT before DAY without publishing a partial preview", async () => {
-    const preview = { candidateId: "a".repeat(32), dayUrl: null, nightUrl: "/assets/night" };
-    const fetcher = async () => Response.json({ job: {
-      id: "83", status: "QUEUED", cleanupVersionId: null, dayUrl: null, nightUrl: null,
-      preview, errorCode: null,
-    } });
+    const preview = {
+      candidateId: "a".repeat(32),
+      dayUrl: null,
+      nightUrl: "/assets/night",
+    };
+    const fetcher = async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "QUEUED",
+          cleanupVersionId: null,
+          dayUrl: null,
+          nightUrl: null,
+          preview,
+          errorCode: null,
+        },
+      });
     const { job } = await loadMockupGenerationJob("11", "83", { fetcher });
     expect(job).toMatchObject({ dayUrl: null, nightUrl: null, preview });
   });
@@ -125,12 +138,21 @@ describe("mockup generation browser client", () => {
     { dayUrl: "javascript:void(0)", nightUrl: "/assets/night" },
     { dayUrl: "/assets/day", nightUrl: "" },
   ])("rejects incomplete or unsafe temporary URLs %j", async (urls) => {
-    const fetcher = async () => Response.json({ job: {
-      id: "83", status: "RUNNING", cleanupVersionId: null, dayUrl: null, nightUrl: null,
-      preview: { candidateId: "a".repeat(32), ...urls }, errorCode: null,
-    } });
-    await expect(loadMockupGenerationJob("11", "83", { fetcher }))
-      .rejects.toMatchObject({ code: "MOCKUP_GENERATION_RESPONSE_INVALID" });
+    const fetcher = async () =>
+      Response.json({
+        job: {
+          id: "83",
+          status: "RUNNING",
+          cleanupVersionId: null,
+          dayUrl: null,
+          nightUrl: null,
+          preview: { candidateId: "a".repeat(32), ...urls },
+          errorCode: null,
+        },
+      });
+    await expect(
+      loadMockupGenerationJob("11", "83", { fetcher }),
+    ).rejects.toMatchObject({ code: "MOCKUP_GENERATION_RESPONSE_INVALID" });
   });
 
   it("rejects a malformed temporary preview", async () => {
@@ -483,17 +505,35 @@ describe("mockup generation browser client", () => {
 describe("cancel remaining mockup attempts", () => {
   const candidateId = "a".repeat(32);
   it("sends only the visible candidate with the same key on retry", async () => {
-    const receipt = { jobId: "83", status: "MANUAL_REVIEW", traceId: "cancel-trace" };
+    const receipt = {
+      jobId: "83",
+      status: "MANUAL_REVIEW",
+      traceId: "cancel-trace",
+    };
     const fetcher = vi.fn(async () => Response.json(receipt));
     const { signal } = new AbortController();
     for (let i = 0; i < 2; i++) {
-      await expect(cancelMockupGenerationJob("11", "83", candidateId, "cancel:1", { fetcher, signal }))
-        .resolves.toEqual(receipt);
-      expect(fetcher).toHaveBeenNthCalledWith(i + 1, "/api/projects/11/mockup/generation?cancel=83", {
-        method: "POST", credentials: "same-origin", cache: "no-store", signal,
-        headers: { "content-type": "application/json", "idempotency-key": "cancel:1" },
-        body: JSON.stringify({ candidateId }),
-      });
+      await expect(
+        cancelMockupGenerationJob("11", "83", candidateId, "cancel:1", {
+          fetcher,
+          signal,
+        }),
+      ).resolves.toEqual(receipt);
+      expect(fetcher).toHaveBeenNthCalledWith(
+        i + 1,
+        "/api/projects/11/mockup/generation?cancel=83",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          signal,
+          headers: {
+            "content-type": "application/json",
+            "idempotency-key": "cancel:1",
+          },
+          body: JSON.stringify({ candidateId }),
+        },
+      );
     }
   });
 
@@ -502,19 +542,69 @@ describe("cancel remaining mockup attempts", () => {
     ["11", "../83", candidateId, "cancel"],
     ["11", "83", "Z".repeat(32), "cancel"],
     ["11", "83", candidateId, "bad key"],
-  ])("rejects invalid cancellation identifiers before a request", async (project, job, candidate, key) => {
-    const fetcher = vi.fn();
-    await expect(cancelMockupGenerationJob(project, job, candidate, key, { fetcher }))
-      .rejects.toMatchObject({ code: "MOCKUP_GENERATION_COMMAND_INVALID" });
-    expect(fetcher).not.toHaveBeenCalled();
-  });
+  ])(
+    "rejects invalid cancellation identifiers before a request",
+    async (project, job, candidate, key) => {
+      const fetcher = vi.fn();
+      await expect(
+        cancelMockupGenerationJob(project, job, candidate, key, { fetcher }),
+      ).rejects.toMatchObject({ code: "MOCKUP_GENERATION_COMMAND_INVALID" });
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
 
   it.each([
     { jobId: "84", status: "MANUAL_REVIEW" },
     { jobId: "83", status: "QUEUED" },
-  ])("rejects a cancellation receipt for a different or still active job %j", async (receipt) => {
-    const fetcher = async () => Response.json(receipt);
-    await expect(cancelMockupGenerationJob("11", "83", candidateId, "cancel", { fetcher }))
-      .rejects.toMatchObject({ code: "MOCKUP_GENERATION_RESPONSE_INVALID" });
-  });
+  ])(
+    "rejects a cancellation receipt for a different or still active job %j",
+    async (receipt) => {
+      const fetcher = async () => Response.json(receipt);
+      await expect(
+        cancelMockupGenerationJob("11", "83", candidateId, "cancel", {
+          fetcher,
+        }),
+      ).rejects.toMatchObject({ code: "MOCKUP_GENERATION_RESPONSE_INVALID" });
+    },
+  );
+});
+
+it("reads independent archived card sizes without leaking private storage metadata", () => {
+  const parsed = readMockupCardElements([
+    {
+      kind: "artwork",
+      id: "7",
+      artworkVersionId: "7",
+      underlayHash: "a".repeat(64),
+      path: "private/path",
+      confirmedDimensions: {
+        widthInches: 36,
+        heightInches: 12,
+        accuracy: "CALIBRATION_REVIEW_REQUIRED",
+      },
+    },
+    {
+      kind: "text",
+      id: "line-2",
+      artworkVersionId: "8",
+      confirmedDimensions: {
+        widthInches: 20,
+        heightInches: 8,
+        accuracy: "FIELD_CALIBRATED",
+      },
+    },
+  ]);
+  expect(parsed?.map((e) => e.confirmedDimensions?.widthInches)).toEqual([
+    36, 20,
+  ]);
+  expect(JSON.stringify(parsed)).not.toMatch(/underlayHash|private\/path/);
+  expect(
+    readMockupCardElements([
+      { kind: "batch", id: "all", artworkVersionId: "7" },
+    ]),
+  ).toBeUndefined();
+});
+
+it("retains an explicitly unmeasured archived card after JSON null stripping",()=>{
+ expect(readMockupCardElements([{kind:"artwork",id:"7",artworkVersionId:"7",confirmedDimensions:{accuracy:"VISUAL_ONLY"}}])?.[0]?.confirmedDimensions).toEqual({widthInches:null,heightInches:null,accuracy:"VISUAL_ONLY"});
 });

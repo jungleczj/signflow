@@ -37,7 +37,10 @@ export async function changedMockupRegion(
   baseline: Uint8Array,
   width: number,
   height: number,
+  within: SignRegion = { left: 0, top: 0, width, height },
 ): Promise<SignRegion> {
+  if (!validRegion(within, width, height))
+    throw new Error("MOCKUP_CARD_FRAME_INVALID");
   const [saved, base] = await Promise.all([
     rgb(previous, width, height),
     rgb(baseline, width, height),
@@ -46,8 +49,8 @@ export async function changedMockupRegion(
   let top = height;
   let right = 0;
   let bottom = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
+  for (let y = within.top; y < within.top + within.height; y++) {
+    for (let x = within.left; x < within.left + within.width; x++) {
       const offset = (y * width + x) * 3;
       if (
         saved[offset] === base[offset] &&

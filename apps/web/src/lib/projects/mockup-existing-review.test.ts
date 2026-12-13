@@ -61,14 +61,14 @@ const claim: ExistingMockupReviewClaim = {
   },
 };
 
-function dependencies(overrides: Partial<Parameters<typeof reviewExistingMockupJob>[2]> = {}) {
+function dependencies(
+  overrides: Partial<Parameters<typeof reviewExistingMockupJob>[2]> = {},
+) {
   return {
     apiKey: "test-key",
     claimExistingReview: vi.fn(async () => claim),
     beginExistingReview: vi.fn(async () => undefined),
-    completeExistingReview: vi.fn(
-      async () => "SUCCEEDED" as const,
-    ),
+    completeExistingReview: vi.fn(async () => "SUCCEEDED" as const),
     loadBlob: vi.fn(async () => new Uint8Array()),
     ...overrides,
   };
@@ -105,9 +105,9 @@ describe("existing mockup AI review", () => {
         throw new Error("STORAGE_TEMPORARY_FAILURE");
       }),
     });
-    await expect(reviewExistingMockupJob("71", "trace-storage", d)).resolves.toBe(
-      "MANUAL_REVIEW",
-    );
+    await expect(
+      reviewExistingMockupJob("71", "trace-storage", d),
+    ).resolves.toBe("MANUAL_REVIEW");
     expect(d.beginExistingReview).not.toHaveBeenCalled();
     expect(d.completeExistingReview).not.toHaveBeenCalled();
   });
@@ -149,6 +149,7 @@ describe("existing mockup AI review", () => {
                     confidence: 0.99,
                     checks: {
                       artworkIdentity: "PASS",
+                      frontFaceShape: "PASS",
                       oldSignRemoved: "PASS",
                       dayLightsOff: "PASS",
                       nightSignPresent: "PASS",

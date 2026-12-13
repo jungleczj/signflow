@@ -7,6 +7,7 @@ import {
 import { NIGHT_TO_DAY_SCENE_PROMPT } from "./mockup-scene-prompts";
 import {
   validateMockupTextComposition,
+  mockupTextLineSpec,
   type MockupTextComposition,
   type MockupPromptPlacement,
   type MockupPromptSpec,
@@ -84,6 +85,28 @@ export type MockupGenerationClaim = Readonly<{
     previousQaFailure: string | null;
     required: Readonly<{ day: boolean; night: boolean }>;
   }>;
+  parallelViews?: boolean;
+  confirmedScale?: Readonly<{
+    widthPpi: number | null;
+    heightPpi: number | null;
+    accuracy:
+      | "VISUAL_ONLY"
+      | "FIELD_CALIBRATED"
+      | "CALIBRATION_REVIEW_REQUIRED";
+  }>;
+  confirmedDimensionsByCard?: Readonly<
+    Record<
+      string,
+      Readonly<{
+        widthInches: number | null;
+        heightInches: number | null;
+        accuracy:
+          | "VISUAL_ONLY"
+          | "FIELD_CALIBRATED"
+          | "CALIBRATION_REVIEW_REQUIRED";
+      }>
+    >
+  >;
   cardUpdate?: MockupCardUpdate;
   cardBase?: Readonly<{
     jobId: string;
@@ -95,13 +118,18 @@ export type MockupGenerationClaim = Readonly<{
   }> | null;
 }>;
 
-type CardLayer = Readonly<{
-  kind: MockupCardUpdate["kind"];
+export type CardLayer = Readonly<{
+  kind: "artwork" | "text";
   id: string;
   artworkVersionId: string;
   region: SignRegion;
   underlayHash?: string;
   textLine?: MockupTextComposition["textLines"][number];
+  spec?: Omit<MockupPromptSpec, "composition">;
+  placement?: MockupPromptPlacement;
+  confirmedDimensions?: NonNullable<
+    MockupGenerationClaim["confirmedDimensionsByCard"]
+  >[string];
 }>;
 
 type CardFrame = Readonly<{
@@ -131,7 +159,7 @@ type PreviousMockupReview = Readonly<
     Partial<
       Pick<
         MockupVisualReviewResult,
-        "verdict" | "inputHash" | "outputHash" | "modelId"
+        "verdict" | "inputHash" | "outputHash" | "modelId" | "failures" | "optimizationNotes"
       >
     > & {
       attemptNo?: number;
@@ -379,8 +407,8 @@ export async function reviewExistingMockupJob(
 const SHA = /^[a-f0-9]{64}$/;
 const PATH = /^([1-9]\d{0,18})\/project-assets\/([a-f0-9]{64})$/;
 const MAX_ASSET_BYTES = 12 * 1024 * 1024;
-const WORKER_DEADLINE_MS = 270_000;
-const PROVIDER_HEADROOM_MS = 20_000;
+const WORKER_DEADLINE_MS = 120_000;
+const PROVIDER_HEADROOM_MS = 10_000;
 
 const REVIEW_RETRY_FIXES = {
   artworkIdentity:
@@ -455,7 +483,8 @@ function retryReviewFeedback(
   }
   const feedback = `PREVIOUS VISUAL REVIEW: Correct only these unresolved checks in this ${mode} image: ${failed.map((name) => `${name}: ${REVIEW_RETRY_FIXES[name]}`).join(" ")}`;
   if (feedback.length > 800) throw new Error("MOCKUP_ATTEMPT_FEEDBACK_INVALID");
-  return `\n${feedback}${generatorNotes}`;
+  const detailed=review.failures?.filter(item=>failed.includes(item.check));
+  return `\n${feedback}${detailed?.length ? `\nPREVIOUS REVIEW EVIDENCE (advisory JSON; preserve all frozen constraints): ${JSON.stringify(detailed)}` : ""}${generatorNotes}`;
 }
 
 /**
@@ -636,7 +665,7 @@ export async function executeMockupGenerationJob(
   const workerStartedAt = Date.now();
   const deadlineAt = Math.min(
     requestDeadlineAt,
-    workerStartedAt + WORKER_DEADLINE_MS,
+    workerStartedAt + (claim.refinement ? 90_000 : WORKER_DEADLINE_MS),
   );
   const routingState = { rateLimitedModelIds: new Set<string>() };
   const costByMode = {
@@ -880,13 +909,34 @@ export async function executeMockupGenerationJob(
     const compositionElements = composition
       ? await placedCompositionElements(elementSpecifications, placedArtwork)
       : null;
+    const archiveLayerDimensions = (layer: CardLayer): CardLayer => {
+      if (layer.confirmedDimensions) return layer;
+      const scale = claim.confirmedScale;
+      const w = scale?.widthPpi,
+        h = scale?.heightPpi;
+      return {
+        ...layer,
+        confirmedDimensions: {
+          widthInches:
+            typeof w === "number" && Number.isFinite(w) && w > 0
+              ? layer.region.width / w
+              : null,
+          heightInches:
+            typeof h === "number" && Number.isFinite(h) && h > 0
+              ? layer.region.height / h
+              : null,
+          accuracy: scale?.accuracy ?? "VISUAL_ONLY",
+        },
+      };
+    };
     const compositionLayers =
       compositionElements && composition
         ? compositionCardLayers(
             composition,
             placedArtwork,
             claim.artworkVersionId,
-          )
+            claim.confirmedDimensionsByCard,
+          ).map(archiveLayerDimensions)
         : undefined;
     const lightingElements: readonly CompositionElement[] =
       compositionElements ?? [
@@ -898,6 +948,49 @@ export async function executeMockupGenerationJob(
       ];
     const card = claim.cardUpdate;
     const parent = claim.cardBase;
+    const cardDimensions = await imageSize(cleanPlate.bytes);
+    if (
+      card?.kind === "batch" &&
+      (!compositionLayers || compositionLayers.length < 1)
+    )
+      throw new Error("MOCKUP_CARD_BATCH_COMPOSITION_REQUIRED");
+    if (
+      card &&
+      card.kind !== "batch" &&
+      compositionLayers &&
+      (compositionLayers.length !== 1 ||
+        compositionLayers[0]!.kind !== card.kind ||
+        compositionLayers[0]!.id !== card.id)
+    )
+      throw new Error("MOCKUP_CARD_SELECTION_INVALID");
+    const { composition: _composition, ...singleSpec } = claim.spec;
+    const selectedLayers: readonly CardLayer[] = (
+      compositionLayers ?? [
+        {
+          kind: card?.kind === "text" ? "text" : "artwork",
+          id:
+            card?.kind === "text"
+              ? card.id
+              : card?.kind === "artwork"
+                ? card.id
+                : claim.artworkVersionId,
+          artworkVersionId: claim.artworkVersionId,
+          region: frameBound(placementBounds, cardDimensions),
+          spec: singleSpec,
+          placement: claim.placement,
+          ...(claim.confirmedDimensionsByCard?.[
+            `${card?.kind ?? "artwork"}:${card?.id ?? claim.artworkVersionId}`
+          ]
+            ? {
+                confirmedDimensions:
+                  claim.confirmedDimensionsByCard[
+                    `${card?.kind ?? "artwork"}:${card?.id ?? claim.artworkVersionId}`
+                  ],
+              }
+            : {}),
+        },
+      ]
+    ).map(archiveLayerDimensions);
     const nightHasIndependentReview =
       !composition &&
       !card &&
@@ -912,7 +1005,6 @@ export async function executeMockupGenerationJob(
     ) {
       throw new Error("MOCKUP_CARD_BASE_INVALID");
     }
-    const cardDimensions = await imageSize(cleanPlate.bytes);
     const sceneBounds: SceneBounds = compositionElements
       ? compositionElements.map(({ placedArtwork: element }) => ({
           left: element.left / cardDimensions.width,
@@ -955,7 +1047,7 @@ export async function executeMockupGenerationJob(
         const legacyBase = cleanPlate;
         const frame = await loadCardFrame({
           claim,
-          card,
+          selectedLayers,
           parent,
           result,
           mode,
@@ -965,9 +1057,12 @@ export async function executeMockupGenerationJob(
           dimensions: cardDimensions,
           loadBlob: d.loadBlob,
         });
-        const region = frameBound(placementBounds, cardDimensions);
         if (
-          frame.layers.some((layer) => regionsOverlap(region, layer.region))
+          selectedLayers.some((next) =>
+            frame.layers.some((layer) =>
+              regionsOverlap(next.region, layer.region),
+            ),
+          )
         ) {
           throw new Error("MOCKUP_CARD_REGION_OVERLAP");
         }
@@ -983,82 +1078,79 @@ export async function executeMockupGenerationJob(
       image: MockupProviderImage;
       cardLayers?: readonly CardLayer[];
     }> => {
-      if (!card)
-        return {
-          image: rendered,
-          ...(compositionLayers ? { cardLayers: compositionLayers } : {}),
-        };
+      if (!card && !compositionLayers) return { image: rendered };
       const { width, height } = cardDimensions;
       const layers = cardFrames.get(mode)?.layers ?? [];
-      const region =
-        mode === "NIGHT"
-          ? frameBound(placementBounds, cardDimensions)
-          : await changedMockupRegion(
-              rendered.bytes,
-              background.bytes,
-              width,
-              height,
-            );
-      // DAY keeps its existing card composition contract. NIGHT publishes
-      // only the model's complete frame; copying a rectangular NIGHT patch
-      // would create an exposure seam and disconnected sign illumination.
+      const nextLayers = selectedLayers;
       if (
-        mode === "NIGHT" &&
-        layers.some((layer) => regionsOverlap(region, layer.region))
+        nextLayers.some((next, index) =>
+          [...layers, ...nextLayers.slice(0, index)].some((layer) =>
+            regionsOverlap(next.region, layer.region),
+          ),
+        )
       )
         throw new Error("MOCKUP_CARD_REGION_OVERLAP");
-      if (mode === "NIGHT") {
-        return {
-          image: rendered,
-          cardLayers: [
-            ...layers,
-            {
-              kind: card.kind,
-              id: card.id,
-              artworkVersionId: claim.artworkVersionId,
-              region,
-              ...(card.kind === "text" && composition?.textLines[0]
-                ? { textLine: composition.textLines[0] }
-                : {}),
-            },
-          ],
-        };
-      }
-      const merged = await mergeMockupCard({
-        width,
-        height,
-        previous: background.bytes,
-        rendered: rendered.bytes,
-        nextRegion: region,
-        protectedRegions: layers.map((layer) => layer.region),
-      });
-      const underlayHash = createHash("sha256")
-        .update(merged.underlay)
-        .digest("hex");
-      await runStage(
-        "storage",
-        () =>
-          d.storeBlob(
-            `${claim.organizationId}/project-assets/${underlayHash}`,
-            merged.underlay,
-          ),
-        mode,
-      );
-      return {
-        image: { bytes: merged.image, mimeType: "image/png" },
-        cardLayers: [
+      // NIGHT is always the model's complete frame. Metadata carries independent
+      // card footprints, never a locally restored or pasted NIGHT rectangle.
+      if (mode === "NIGHT")
+        return { image: rendered, cardLayers: [...layers, ...nextLayers] };
+      let bytes = background.bytes;
+      const savedLayers: CardLayer[] = [...layers];
+      for (let index = 0; index < nextLayers.length; index++) {
+        const next = nextLayers[index]!;
+        const protectedRegions = [
           ...layers,
-          {
-            kind: card.kind,
-            id: card.id,
-            artworkVersionId: claim.artworkVersionId,
-            region,
-            underlayHash,
-            ...(card.kind === "text" && composition?.textLines[0]
-              ? { textLine: composition.textLines[0] }
-              : {}),
-          },
-        ],
+          ...nextLayers.filter((_, other) => other !== index),
+        ].map((layer) => layer.region);
+        const region =
+          nextLayers.length === 1
+            ? await changedMockupRegion(
+                rendered.bytes,
+                background.bytes,
+                width,
+                height,
+              )
+            : await changedMockupRegion(
+                rendered.bytes,
+                background.bytes,
+                width,
+                height,
+                isolatedCardEnvelope(
+                  next.region,
+                  protectedRegions,
+                  width,
+                  height,
+                ),
+              );
+        const merged = await mergeMockupCard({
+          width,
+          height,
+          previous: bytes,
+          rendered: rendered.bytes,
+          nextRegion: region,
+          protectedRegions: [
+            ...savedLayers,
+            ...nextLayers.slice(index + 1),
+          ].map((layer) => layer.region),
+        });
+        const underlayHash = createHash("sha256")
+          .update(merged.underlay)
+          .digest("hex");
+        await runStage(
+          "storage",
+          () =>
+            d.storeBlob(
+              `${claim.organizationId}/project-assets/${underlayHash}`,
+              merged.underlay,
+            ),
+          mode,
+        );
+        bytes = merged.image;
+        savedLayers.push({ ...next, region, underlayHash });
+      }
+      return {
+        image: { bytes, mimeType: "image/png" },
+        cardLayers: savedLayers,
       };
     };
     const hasHalo = lightingElements.some(
@@ -1753,6 +1845,7 @@ export async function executeMockupGenerationJob(
                 ...activeProfile,
                 timeoutMs: Math.min(
                   activeProfile.timeoutMs,
+                  claim.parallelViews ? 90_000 : Number.POSITIVE_INFINITY,
                   sourceWasNight
                     ? claim.nightPrompt
                       ? 90_000
@@ -1892,7 +1985,9 @@ export async function executeMockupGenerationJob(
               }
               if (
                 !(await preservesEnvironmentStructure(
-                  generationBase.bytes,
+                  mode === "NIGHT" && priorFrame
+                    ? priorFrame.base.bytes
+                    : generationBase.bytes,
                   output.bytes,
                   sceneBounds,
                   {
@@ -2244,21 +2339,50 @@ export async function executeMockupGenerationJob(
             previousReview.inputHash === priorDay.failure.inputHash &&
             previousReview.outputHash === priorDay.failure.outputHash &&
             previousReview.modelId === priorDay.failure.modelId);
-      const dayResult = reuseDay
-        ? await runStage(
-            "day_reuse",
-            async () => {
-              const stored = priorDay.stored;
-              if (!validSource(stored, claim.organizationId))
-                throw new Error("MOCKUP_ASSET_INVALID");
-              const bytes = await d.loadBlob(stored.path);
-              if (!validBytes(bytes, stored.hash))
-                throw new Error("MOCKUP_ASSET_INVALID");
-              return { stored, image: { bytes, mimeType: stored.mimeType } };
-            },
-            "DAY",
-          )
-        : await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"));
+      // For a DAY source the frozen artwork and placement are sufficient for
+      // both views. Start them together; neither must wait on the other model
+      // request. Incremental edits and refinements keep their parent references.
+      const parallelNight =
+        claim.parallelViews === true &&
+        activeAttemptNo === 1 &&
+        sourceScene === "DAY" &&
+        !reuseDay &&
+        claim.nightPrompt
+          ? generate(
+              "NIGHT",
+              withRetryFeedback(claim.nightPrompt, "NIGHT"),
+              cardFrames.get("NIGHT")?.base,
+            ).then(
+              (value) => ({ value }),
+              (error) => ({ error }),
+            )
+          : null;
+      const dayOutcome = (
+        reuseDay
+          ? runStage(
+              "day_reuse",
+              async () => {
+                const stored = priorDay.stored;
+                if (!validSource(stored, claim.organizationId))
+                  throw new Error("MOCKUP_ASSET_INVALID");
+                const bytes = await d.loadBlob(stored.path);
+                if (!validBytes(bytes, stored.hash))
+                  throw new Error("MOCKUP_ASSET_INVALID");
+                return { stored, image: { bytes, mimeType: stored.mimeType } };
+              },
+              "DAY",
+            )
+          : generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"))
+      ).then(
+        (value) => ({ value }),
+        (error) => ({ error }),
+      );
+      const daySettled = await dayOutcome;
+      const nightSettled = parallelNight ? await parallelNight : null;
+      if (nightSettled && "value" in nightSettled)
+        night = nightSettled.value.stored;
+      if ("error" in daySettled) throw daySettled.error;
+      const dayResult = daySettled.value;
       day = dayResult.stored;
       if (reuseDay && retainCandidates)
         await d.recordCandidate!({
@@ -2270,7 +2394,8 @@ export async function executeMockupGenerationJob(
           qaPassed: true,
         });
       if (!candidateFailures.has("DAY")) await recordDayPreview(day.hash);
-      if (claim.nightPrompt) {
+      if (nightSettled && "error" in nightSettled) throw nightSettled.error;
+      if (claim.nightPrompt && !parallelNight) {
         nightInputHash = candidateFailures.has("DAY") ? undefined : inputHash;
         // Use the accepted DAY render as a geometry reference so NIGHT retains
         // the same sign, placement and building while relighting the scene.
@@ -2282,7 +2407,8 @@ export async function executeMockupGenerationJob(
         night = nightResult.stored;
       }
     }
-    if (candidateFailures.size) throw candidateFailures.values().next().value!;
+    // Review saved pixels even after a subjective/geometry QA failure. Publication
+    // still requires QA, while the first image and actionable review remain available.
     if (
       (requiresVisualReview || activeAttemptNo !== null) &&
       day &&
@@ -2317,12 +2443,13 @@ export async function executeMockupGenerationJob(
           kind: layer.kind,
           id: layer.id,
           region: layer.region,
-          role:
-            card && layer.kind === card.kind && layer.id === card.id
-              ? ("NEW" as const)
-              : card
-                ? ("EXISTING" as const)
-                : ("NEW" as const),
+          role: selectedLayers.some(
+            (next) => layer.kind === next.kind && layer.id === next.id,
+          )
+            ? ("NEW" as const)
+            : card
+              ? ("EXISTING" as const)
+              : ("NEW" as const),
         }));
         // Review the verified parent pixels, never the underlay-restored edit base.
         const prior =
@@ -2428,6 +2555,8 @@ export async function executeMockupGenerationJob(
           });
           return "MANUAL_REVIEW";
         }
+        if (candidateFailures.size)
+          throw candidateFailures.values().next().value!;
         // A missing/unevaluated route, uncertain model transport or exhausted
         // deadline cannot promote a candidate. Keep the prior saved pointer.
         const transport = mockupReviewTransportCategory(error);
@@ -2607,6 +2736,7 @@ function compositionCardLayers(
   composition: MockupTextComposition,
   union: PlacedArtwork,
   compoundArtworkVersionId: string,
+  confirmedDimensions?: MockupGenerationClaim["confirmedDimensionsByCard"],
 ): readonly CardLayer[] {
   const region = (bounds: {
     x: number;
@@ -2635,6 +2765,11 @@ function compositionCardLayers(
         artworkVersionId: compoundArtworkVersionId,
         region: region(textLine.bounds),
         textLine,
+        spec: mockupTextLineSpec(textLine),
+        placement: textLine.placement,
+        ...(confirmedDimensions?.[`text:${textLine.id}`]
+          ? { confirmedDimensions: confirmedDimensions[`text:${textLine.id}`] }
+          : {}),
       }),
     ),
     ...composition.artworkElements.map(
@@ -2643,6 +2778,14 @@ function compositionCardLayers(
         id: element.artworkVersionId,
         artworkVersionId: element.artworkVersionId,
         region: region(element.bounds),
+        spec: element.spec,
+        placement: element.placement,
+        ...(confirmedDimensions?.[`artwork:${element.artworkVersionId}`]
+          ? {
+              confirmedDimensions:
+                confirmedDimensions[`artwork:${element.artworkVersionId}`],
+            }
+          : {}),
       }),
     ),
   ];
@@ -2708,6 +2851,48 @@ async function compositionCardLayersFromPlacement(
   );
 }
 
+/** Bound one card's return/shadow without claiming a neighbouring card or the gap between cards. */
+function isolatedCardEnvelope(
+  region: SignRegion,
+  others: readonly SignRegion[],
+  width: number,
+  height: number,
+): SignRegion {
+  const padding = Math.min(
+    32,
+    Math.max(3, Math.round(Math.min(region.width, region.height) * 0.14)),
+  );
+  let left = Math.max(0, region.left - padding);
+  let top = Math.max(0, region.top - padding);
+  let right = Math.min(width, region.left + region.width + padding);
+  let bottom = Math.min(height, region.top + region.height + padding);
+  for (const other of others) {
+    if (regionsOverlap(region, other))
+      throw new Error("MOCKUP_CARD_REGION_OVERLAP");
+    if (region.left + region.width <= other.left)
+      right = Math.min(
+        right,
+        Math.floor((region.left + region.width + other.left) / 2),
+      );
+    else if (other.left + other.width <= region.left)
+      left = Math.max(
+        left,
+        Math.ceil((other.left + other.width + region.left) / 2),
+      );
+    else if (region.top + region.height <= other.top)
+      bottom = Math.min(
+        bottom,
+        Math.floor((region.top + region.height + other.top) / 2),
+      );
+    else if (other.top + other.height <= region.top)
+      top = Math.max(
+        top,
+        Math.ceil((other.top + other.height + region.top) / 2),
+      );
+  }
+  return { left, top, width: right - left, height: bottom - top };
+}
+
 function frameBound(
   bounds: PlacementBounds,
   size: { width: number; height: number },
@@ -2725,7 +2910,7 @@ function frameBound(
 async function loadCardFrame(
   input: Readonly<{
     claim: MockupGenerationClaim;
-    card: MockupCardUpdate;
+    selectedLayers: readonly CardLayer[];
     parent: NonNullable<MockupGenerationClaim["cardBase"]>;
     result: StoredMockupResult;
     mode: "DAY" | "NIGHT";
@@ -2736,7 +2921,7 @@ async function loadCardFrame(
     loadBlob: MockupGenerationWorkerDependencies["loadBlob"];
   }>,
 ): Promise<CardFrame> {
-  const { claim, card, parent, result, legacyBase, loadBlob } = input;
+  const { claim, selectedLayers, parent, result, legacyBase, loadBlob } = input;
   const { width, height } = input.dimensions;
   if (
     !validSource(result, claim.organizationId) ||
@@ -2823,67 +3008,99 @@ async function loadCardFrame(
   ) {
     throw new Error("MOCKUP_CARD_LAYERS_INVALID");
   }
-  const replaces = layers.find(
-    (layer) => layer.kind === card.kind && layer.id === card.id,
+  // Old stored layers may predate per-card metadata. Recover only fields
+  // that are attributable to the frozen parent manifest, never live UI state.
+  const legacyMetadata = parent.spec.composition
+    ? compositionCardLayers(
+        parent.spec.composition,
+        { bytes: new Uint8Array(), left: 0, top: 0, width: 1, height: 1 },
+        parent.artworkVersionId,
+      )
+    : parent.placement
+      ? [
+          {
+            kind: "artwork" as const,
+            id: parent.artworkVersionId,
+            spec: (({ composition: _ignored, ...spec }) => spec)(parent.spec),
+            placement: parent.placement,
+          },
+        ]
+      : [];
+  layers = layers.map((layer) => {
+    const frozen = legacyMetadata.find(
+      (item) => item.kind === layer.kind && item.id === layer.id,
+    );
+    return {
+      ...layer,
+      ...(layer.spec || !frozen?.spec ? {} : { spec: frozen.spec }),
+      ...(layer.placement || !frozen?.placement
+        ? {}
+        : { placement: frozen.placement }),
+    };
+  });
+  const replacedLayers = layers.filter((layer) =>
+    selectedLayers.some(
+      (next) => layer.kind === next.kind && layer.id === next.id,
+    ),
   );
-  if (!replaces)
-    return { original: bytes, base: { bytes, mimeType: "image/png" }, layers };
-  if (input.mode === "NIGHT") {
-    // A NIGHT card is a single full-frame model render. Removing its old
-    // pixels with a local underlay would create an exposure seam; send the
-    // complete prior NIGHT render back to the model as visual context.
+  const remaining = layers.filter((layer) => !replacedLayers.includes(layer));
+  if (input.mode === "NIGHT" || replacedLayers.length === 0)
     return {
       original: bytes,
       base: { bytes, mimeType: "image/png" },
-      layers: layers.filter((layer) => layer !== replaces),
+      layers: remaining,
     };
-  }
-  let underlay: Uint8Array;
-  if (replaces.underlayHash) {
-    underlay = await loadBlob(
-      `${claim.organizationId}/project-assets/${replaces.underlayHash}`,
-    );
-    if (!validBytes(underlay, replaces.underlayHash))
-      throw new Error("MOCKUP_CARD_BASE_INVALID");
-  } else {
-    const bounds = input.legacyPlacementBounds;
-    if (result.cardLayers !== undefined || !bounds)
-      throw new Error("MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED");
-    const footprint = frameBound(bounds, { width, height });
-    const { region } = replaces;
-    // Only adopt a localized delta attributable to the frozen artwork. A
-    // relit scene or unrelated edits must not be erased to recover an underlay.
-    const halo = parent.spec.led.enabled && parent.spec.lighting === "Halo";
-    const margin = Math.min(
-      halo ? 64 : 32,
-      Math.max(
-        3,
-        Math.round(
-          Math.min(footprint.width, footprint.height) * (halo ? 0.6 : 0.14),
+  let restored: Uint8Array = bytes;
+  for (const replaces of replacedLayers) {
+    let underlay: Uint8Array;
+    if (replaces.underlayHash) {
+      underlay = await loadBlob(
+        `${claim.organizationId}/project-assets/${replaces.underlayHash}`,
+      );
+      if (!validBytes(underlay, replaces.underlayHash))
+        throw new Error("MOCKUP_CARD_BASE_INVALID");
+    } else {
+      const bounds = input.legacyPlacementBounds;
+      if (result.cardLayers !== undefined || !bounds)
+        throw new Error("MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED");
+      const footprint = frameBound(bounds, { width, height });
+      const { region } = replaces;
+      // Only adopt a localized delta attributable to the frozen artwork. A
+      // relit scene or unrelated edits must not be erased to recover an underlay.
+      const halo = parent.spec.led.enabled && parent.spec.lighting === "Halo";
+      const margin = Math.min(
+        halo ? 64 : 32,
+        Math.max(
+          3,
+          Math.round(
+            Math.min(footprint.width, footprint.height) * (halo ? 0.6 : 0.14),
+          ),
         ),
-      ),
+      );
+      if (
+        !regionsOverlap(region, footprint) ||
+        region.left < footprint.left - margin ||
+        region.top < footprint.top - margin ||
+        region.left + region.width >
+          footprint.left + footprint.width + margin ||
+        region.top + region.height > footprint.top + footprint.height + margin
+      )
+        throw new Error("MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED");
+      underlay = await sharp(legacyBase.bytes).extract(region).png().toBuffer();
+    }
+
+    restored = await restoreMockupCardUnderlay(
+      restored,
+      width,
+      height,
+      replaces.region,
+      underlay,
     );
-    if (
-      !regionsOverlap(region, footprint) ||
-      region.left < footprint.left - margin ||
-      region.top < footprint.top - margin ||
-      region.left + region.width > footprint.left + footprint.width + margin ||
-      region.top + region.height > footprint.top + footprint.height + margin
-    )
-      throw new Error("MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED");
-    underlay = await sharp(legacyBase.bytes).extract(region).png().toBuffer();
   }
-  const restored = await restoreMockupCardUnderlay(
-    bytes,
-    width,
-    height,
-    replaces.region,
-    underlay,
-  );
   return {
     original: bytes,
     base: { bytes: restored, mimeType: "image/png" },
-    layers: layers.filter((layer) => layer !== replaces),
+    layers: remaining,
   };
 }
 

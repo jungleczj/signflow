@@ -124,12 +124,18 @@ describe("night-source sign region stages", () => {
     const source = await image([20, 30, 40]);
     const guide = await image([100, 110, 120]);
     const input = {
-      sourceWidth: width, sourceHeight: height, bounds,
-      nightBase: source, dayScene: source,
-      nightPlacementReference: guide, dayPlacementReference: guide,
+      sourceWidth: width,
+      sourceHeight: height,
+      bounds,
+      nightBase: source,
+      dayScene: source,
+      nightPlacementReference: guide,
+      dayPlacementReference: guide,
     };
     const independent = await prepareNightSourceSignRegion({
-      ...input, dayScene: source.slice(), dayPlacementReference: guide.slice(),
+      ...input,
+      dayScene: source.slice(),
+      dayPlacementReference: guide.slice(),
     });
     const buffers = vi.spyOn(sharp.prototype as sharp.Sharp, "toBuffer");
     try {
@@ -140,7 +146,9 @@ describe("night-source sign region stages", () => {
       actual.dayScene.bytes.fill(0);
       actual.dayPlacementReference.bytes.fill(0);
       expect(actual.nightBase).toEqual(independent.nightBase);
-      expect(actual.nightPlacementReference).toEqual(independent.nightPlacementReference);
+      expect(actual.nightPlacementReference).toEqual(
+        independent.nightPlacementReference,
+      );
     } finally {
       buffers.mockRestore();
     }
@@ -615,7 +623,7 @@ describe("night-source sign region stages", () => {
     expect(prompt).toContain("Read the CLEAN_PLATE facade lines");
     expect(prompt).toContain("local wall plane");
     expect(prompt).toContain("vanishing directions");
-    expect(prompt).toContain("FINAL IMAGE SELF-CHECK");
+    expect(prompt).toContain("MANDATORY VISUAL REVIEW GATE");
     expect(prompt).toContain(
       "flat 2D guide for location and approximate occupied area",
     );

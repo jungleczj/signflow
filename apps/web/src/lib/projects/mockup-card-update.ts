@@ -4,7 +4,7 @@ import {
 } from "@signflow/vertical-signage/mockup-text-composition";
 
 export type MockupCardUpdate = Readonly<{
-  kind: "artwork" | "text";
+  kind: "artwork" | "text" | "batch";
   id: string;
   expectedCurrentJobId: string | null;
 }>;
@@ -21,7 +21,8 @@ export function isMockupCardUpdate(value: unknown): value is MockupCardUpdate {
     Object.keys(card).length === 3 &&
     typeof card.id === "string" &&
     ((card.kind === "artwork" && positiveId(card.id)) ||
-      (card.kind === "text" && /^[A-Za-z0-9._:-]{1,100}$/.test(card.id))) &&
+      (card.kind === "text" && /^[A-Za-z0-9._:-]{1,100}$/.test(card.id)) ||
+      (card.kind === "batch" && card.id === "all")) &&
     (card.expectedCurrentJobId === null ||
       positiveId(card.expectedCurrentJobId))
   );

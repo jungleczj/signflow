@@ -1944,6 +1944,7 @@ type MockupDisplayCandidate = Pick<
   | "nightUrl"
   | "nightView"
   | "canRefine"
+  | "autoRefine"
   | "refinementRequired"
 > &
   Readonly<{ inputs?: MockupGenerationJob }>;
@@ -1972,6 +1973,7 @@ export function mockupDisplayCandidate(
     nightUrl,
     nightView: previous?.nightView ?? job.nightView,
     canRefine: job.canRefine,
+    autoRefine: job.autoRefine,
     refinementRequired: job.refinementRequired,
     inputs: job,
   };
@@ -2176,7 +2178,10 @@ export function selectMockupPreviewJob(
     : null;
 }
 
-type MockupAdditiveTarget = Readonly<{ kind: "artwork" | "text"; id: string }>;
+type MockupAdditiveTarget = Readonly<{
+  kind: "artwork" | "text" | "batch";
+  id: string;
+}>;
 type SavedElementReadback = MockupGenerationJob &
   Readonly<{
     renderedArtworkVersionIds?: readonly string[];
@@ -2188,8 +2193,19 @@ export function additiveMockupTargetForSavedGeneration(
   saved: SavedElementReadback | null,
   artworkIds: readonly string[],
   textLineIds: readonly string[],
-): MockupAdditiveTarget | "MULTIPLE_NEW" | "READBACK_UNAVAILABLE" | null {
-  if (!saved || saved.status !== "SUCCEEDED") return null;
+): MockupAdditiveTarget | "READBACK_UNAVAILABLE" | null {
+  if (
+    !saved ||
+    !(
+      saved.status === "SUCCEEDED" ||
+      (saved.status === "MANUAL_REVIEW" &&
+        saved.dayUrl &&
+        [bestCandidateCode, unchangedRefinementCode].includes(
+          saved.errorCode ?? "",
+        ))
+    )
+  )
+    return null;
   if (!saved.renderedArtworkVersionIds || !saved.renderedTextLineIds)
     return "READBACK_UNAVAILABLE";
   const existingArtworkIds = new Set(saved.renderedArtworkVersionIds);
@@ -2202,7 +2218,9 @@ export function additiveMockupTargetForSavedGeneration(
       .filter((id) => !existingTextLineIds.has(id))
       .map((id) => ({ kind: "text" as const, id })),
   );
-  return additions.length > 1 ? "MULTIPLE_NEW" : (additions[0] ?? null);
+  return additions.length > 1
+    ? { kind: "batch", id: "all" }
+    : (additions[0] ?? null);
 }
 
 function withTraceReference(message: string, traceId: string | null): string {
@@ -2878,10 +2896,12 @@ export function MockupEditor({
   const refinementRequest = useRef<ReturnType<
     typeof createMockupRefinementRequest
   > | null>(null);
-  const autoRefineCandidateId = useRef<string | null>(null);
+  const [loadedGenerationId, setLoadedGenerationId] = useState<string | null>(
+    null,
+  );
   const autoRefineRequested = useRef(new Set<string>());
-  const autoRefineFirstImageLoaded = useRef(false);
-  const refineMockupRef = useRef<() => void>(() => {});
+
+  const refineMockupRef = useRef<(automatic?: boolean) => void>(() => {});
   const compositionPreferencesByPhoto = useRef(
     new Map<string, MockupCompositionPreferences>(),
   );
@@ -3288,11 +3308,11 @@ export function MockupEditor({
     !lifecycleBusy &&
     !newMockupBusy;
   useEffect(() => {
-    const candidate = displayCandidate;
+    const candidate = refinementSource;
     if (
       !candidate ||
-      candidate.id !== autoRefineCandidateId.current ||
-      !autoRefineFirstImageLoaded.current ||
+      candidate.autoRefine !== true ||
+      loadedGenerationId !== candidate.id ||
       autoRefineRequested.current.has(candidate.id) ||
       (!candidate.refinementRequired?.day &&
         !candidate.refinementRequired?.night) ||
@@ -3300,9 +3320,8 @@ export function MockupEditor({
     )
       return;
     autoRefineRequested.current.add(candidate.id);
-    autoRefineFirstImageLoaded.current = false;
-    queueMicrotask(() => refineMockupRef.current());
-  }, [displayCandidate, canRefine, generationPhotoKey]);
+    queueMicrotask(() => refineMockupRef.current(true));
+  }, [refinementSource, canRefine, generationPhotoKey, loadedGenerationId]);
   const { previewMode, nightImageAvailable, imageUrl, showingCandidate } =
     mockupCanvasPreview(
       previewGeneration,
@@ -3591,6 +3610,17 @@ export function MockupEditor({
           : current,
       );
       if (!job || job.cleanupVersionId !== cleanPlateId) return;
+      const candidate = mockupDisplayCandidate(job, cleanPlateId);
+      if (candidate) {
+        setGeneration((current) =>
+          current?.photoKey === key &&
+          !current.pendingJobId &&
+          !current.starting
+            ? { ...current, displayCandidate: candidate }
+            : current,
+        );
+        return;
+      }
       if (job.status === "SUCCEEDED" && job.dayUrl) {
         savedMockupJobsByPhoto.current.set(
           mockupPhotoKey(projectId, currentSignId, currentPhotoId),
@@ -3668,14 +3698,14 @@ export function MockupEditor({
               candidate.refinementRequired?.day ||
               candidate.refinementRequired?.night
             )
-              autoRefineCandidateId.current = candidate.id;
-            setGeneration((current) =>
-              current?.photoKey === key &&
-              !current.pendingJobId &&
-              !current.starting
-                ? { ...current, displayCandidate: candidate }
-                : current,
-            );
+              // Automatic eligibility is persisted and returned by the server.
+              setGeneration((current) =>
+                current?.photoKey === key &&
+                !current.pendingJobId &&
+                !current.starting
+                  ? { ...current, displayCandidate: candidate }
+                  : current,
+              );
             return;
           }
           const composition = job.spec?.composition;
@@ -4356,7 +4386,7 @@ export function MockupEditor({
       textDraft?.key === currentTextKey
         ? textDraft.lines.filter((line) => line.text.trim())
         : [];
-    let generationTarget = target;
+    let generationTarget: MockupAdditiveTarget | undefined = target;
     let textLinesToGenerate =
       target?.kind === "artwork"
         ? []
@@ -4416,31 +4446,54 @@ export function MockupEditor({
           currentPreviewArtworks.map((asset) => asset.id),
           allTextLines.map((line) => line.id),
         );
-        if (addition === "MULTIPLE_NEW")
-          throw new Error("MOCKUP_MULTIPLE_CARD_ADDITIONS_UNSUPPORTED");
         if (addition === "READBACK_UNAVAILABLE")
           throw new Error("MOCKUP_CARD_ELEMENT_READBACK_UNAVAILABLE");
         if (addition) {
           generationTarget = addition;
+          const pendingArtworkIds = new Set(
+            draftArtworksForPhoto(currentBase, currentPreviewArtworks).map(
+              (asset) => asset.id,
+            ),
+          );
+          const pendingTextIds = new Set(
+            allTextLines
+              .filter(
+                (line) => !currentBase.renderedTextLineIds?.includes(line.id),
+              )
+              .map((line) => line.id),
+          );
           textLinesToGenerate =
             addition.kind === "text"
               ? allTextLines.filter((line) => line.id === addition.id)
-              : [];
+              : addition.kind === "batch"
+                ? allTextLines.filter((line) => pendingTextIds.has(line.id))
+                : [];
           artworksToGenerate =
             addition.kind === "artwork"
               ? currentPreviewArtworks.filter(
                   (asset) => asset.id === addition.id,
                 )
-              : [];
+              : addition.kind === "batch"
+                ? currentPreviewArtworks.filter((asset) =>
+                    pendingArtworkIds.has(asset.id),
+                  )
+                : [];
           generatesText = textLinesToGenerate.length > 0;
-          needsComposition = generatesText;
+          needsComposition = generatesText || addition.kind === "batch";
           artwork = artworksToGenerate[0];
         }
       }
       const cardBase = generationTarget ? currentBase : null;
       if (
         cardBase &&
-        (cardBase.status !== "SUCCEEDED" ||
+        (!(
+          cardBase.status === "SUCCEEDED" ||
+          (cardBase.status === "MANUAL_REVIEW" &&
+            cardBase.dayUrl &&
+            [bestCandidateCode, unchangedRefinementCode].includes(
+              cardBase.errorCode ?? "",
+            ))
+        ) ||
           cardBase.cleanupVersionId !== cleanPlateId)
       ) {
         throw new Error("MOCKUP_GENERATION_CURRENT_CONFLICT");
@@ -4666,7 +4719,7 @@ export function MockupEditor({
     });
   }
 
-  function refineMockup() {
+  function refineMockup(automatic = false) {
     if (
       !canRefine ||
       !refinementSource ||
@@ -4676,7 +4729,14 @@ export function MockupEditor({
       return;
     const key = generationPhotoKey;
     refinementRequest.current ??= createMockupRefinementRequest();
-    const request = refinementRequest.current(projectId, refinementSource);
+    const request = automatic
+      ? refineMockupGenerationJob(
+          projectId,
+          refinementSource.id,
+          `mockup-auto-refine-${refinementSource.id}`,
+          { automatic: true },
+        )
+      : refinementRequest.current(projectId, refinementSource);
     if (!request) return;
     if (request === "MOCKUP_ALREADY_QUALIFIED") {
       setGeneration((current) =>
@@ -5894,6 +5954,9 @@ export function MockupEditor({
                   initialGeneratedPlacement={initialGeneratedPlacement}
                   onGeneratedImageError={refreshFailedMockupPreview}
                   onGeneratedImageLoad={() => {
+                    const loadedId =
+                      currentGeneration?.pendingJobId ?? refinementSource?.id;
+                    if (loadedId) setLoadedGenerationId(loadedId);
                     if (!temporaryPreview || !generationPhotoKey) return;
                     setGeneration((current) =>
                       current?.photoKey === generationPhotoKey &&
@@ -5903,7 +5966,6 @@ export function MockupEditor({
                         ? { ...current, temporaryPreviewVisible: true }
                         : current,
                     );
-                    autoRefineFirstImageLoaded.current = true;
                   }}
                   onPhotoClick={openPhotoZoom}
                   width={selectedPhoto.widthPixels ?? photoWidth}
@@ -6097,7 +6159,7 @@ export function MockupEditor({
             proposalExpanded={proposalOpen}
             newMockupBusy={newMockupBusy}
             onNewMockup={() => void startNewMockup()}
-            onRefine={canRefine ? refineMockup : undefined}
+            onRefine={canRefine ? () => refineMockup() : undefined}
             onOpenProposal={() => {
               window.location.assign(
                 projectProposalHref(projectId, {
