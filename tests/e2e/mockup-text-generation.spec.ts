@@ -68,6 +68,7 @@ async function generationFixture(
         dayUrl: "/api/projects/42/assets/" + "d".repeat(64),
         nightUrl: null,
         artworkVersionId: "13",
+        renderedArtworkVersionIds: ["13"], renderedTextLineIds: [],
         errorCode: null,
       }
     : null;
@@ -289,6 +290,11 @@ async function generationFixture(
               const textLines = new Map(
                 current?.cardTextLines?.map((line) => [line.id, line]),
               );
+              if (card?.kind === "batch") {
+                for (const line of input.command.spec.composition!.textLines) {
+                  textLines.set(line.id,line);savedTextAssets.set(line.id,input.command.artworkVersionId);
+                }
+              }
               if (card?.kind === "text") {
                 textLines.set(
                   card.id,
@@ -312,6 +318,10 @@ async function generationFixture(
                 spec: input.command.spec,
                 artworkVersionId: input.command.artworkVersionId,
                 nightView: input.command.nightView,
+                renderedArtworkVersionIds: [...new Set([...(card ? current?.renderedArtworkVersionIds ?? [] : []),
+                  ...(input.command.spec.composition?.artworkElements.map(e=>e.artworkVersionId) ?? (card?.kind === "text" ? [] : [input.command.artworkVersionId]))])],
+                renderedTextLineIds: [...new Set([...(card ? current?.renderedTextLineIds ?? [] : []),
+                  ...(input.command.spec.composition?.textLines.map(e=>e.id) ?? [])])],
                 ...(card
                   ? {
                       cardTextLines: [...textLines.values()],
@@ -1109,4 +1119,23 @@ test("mixed composition review reload keeps white Artwork and purple text indepe
     second.spec.composition!.artworkElements[0]!.spec.return.color,
   ).toEqual({ source: "CUSTOM", srgb: "#2E6BE5" });
   expect(fixture.errors).toEqual([]);
+});
+
+test("bottom Generate converts every pending 2D card together and a later card Generate selects only that card", async ({page})=>{
+ await page.routeWebSocket(/example\.supabase\.co/,ws=>ws.close());
+ const fixture=await generationFixture(page,true);
+ await addLine(page,"OAK");await addLine(page,"COFFEE",2);
+ await generate(page).click();
+ await expect.poll(()=>fixture.commands.length).toBe(1);
+ expect(fixture.commands[0]!.cardUpdate).toEqual({kind:"batch",id:"all",expectedCurrentJobId:"44"});
+ expect(fixture.commands[0]!.spec.composition?.textLines.map(line=>line.text)).toEqual(["OAK","COFFEE"]);
+ expect(fixture.commands[0]!.spec.composition?.artworkElements).toEqual([]);
+ await expect(generate(page)).toBeEnabled();
+ await addLine(page,"OPEN",3);
+ await page.getByRole("button",{name:"Generate mockup for line 3",exact:true}).click();
+ await expect.poll(()=>fixture.commands.length).toBe(2);
+ expect(fixture.commands[1]!.cardUpdate?.kind).toBe("text");
+ expect(fixture.commands[1]!.spec.composition?.textLines.map(line=>line.text)).toEqual(["OPEN"]);
+ expect(fixture.commands[1]!.cardUpdate?.expectedCurrentJobId).not.toBe("44");
+ expect(fixture.errors).toEqual([]);
 });

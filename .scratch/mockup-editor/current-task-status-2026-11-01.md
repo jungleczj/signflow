@@ -2443,3 +2443,5 @@
 - **2026-12-13 #304 定向验证（Owner：Mockup / Codex，IN_REVIEW）**：修复跨照片fallback及会话APPLIED缺引用回原图；RESTORED明确只取母图。194状态/归属projection机械迁移20261213170000已单项及合并远程预演ROLLBACK，旧144历史及业务数据不变；34项Cleanup规则及关联规格共69项通过。证据 `.scratch/mockup-editor/cleanup-304-verification-2026-12-13.md`。生产部署等待本次4项历史例外批准，下一动作新登录浏览器刷新/Original实测；不宣称线上完成。
 
 - **2026-12-13 #305 运行时集成（Owner：Mockup / Codex，IN_REVIEW）**：首轮terminal不再旧三轮回队列；首图解码后持久幂等自动Refine一次（不额外积分），手动1积分、合格不调；仅七项PASS+QA通过+置信度高于持久基准替换，PASS清空建议、失败携带逐条reason/fix。日景来源新任务并发DAY/NIGHT、单请求90秒/首轮120秒/Refine90秒预算。共享卡片/输入读模型及worker基础合同在本提交落地，301/302的SQL激活和规格UI分别独立提交，同一受审发布组合应用。1045规则测试通过（2个既有云端开关未运行）、10浏览器fixture、12 SQL合同、最终tsc/lint/生产构建退出0；最终4项合并SQL纯规则与remote CLI dry-run均过，仅4项、144历史不变。证据 `.scratch/mockup-editor/numbered-generation-verification-2026-12-13.md`。仍等本次历史例外与Playwright登录，未真实付费/未发布，不称核心验收完成。
+
+- **2026-12-13 #301 后端激活验证（Owner：Mockup / Codex，IN_REVIEW）**：305共享运行时提交6c31c6b已含批量图层/独立underlay与冻结输入；本项196新增batch/all范围验证、完整元素层校验及同照片可见MANUAL父图CAS，保留已有3D且不提升审批。真实像素覆盖两新牌夹旧牌、初次组合后单卡移动恢复、NIGHT完整图；浏览器底部一次双文字后单卡第三文字追加及刷新通过（numbered-browser29.log，10条集成）。196与四项组合同步remote dry-run/纯SQL行为断言过，未部署；下一动作获限定例外并真实付费E2E，不将fixture视为核心验收。
