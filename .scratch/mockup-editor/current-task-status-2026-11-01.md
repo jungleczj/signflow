@@ -2436,3 +2436,6 @@
 - **#306｜2026-12-13｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：恢复Export CAD既有功能。验收：逐卡有效2D轮廓和确认尺寸可导出真实DXF，多个招牌分别使用对应尺寸；缺尺寸/无轮廓不伪造导出，按钮状态及实际下载验证一致。下一动作：核对canExportProposalDxf及候选图/尺寸读取和多卡数据，复现灰按钮并与302共同接口协调，独立验收提交。并行预检：与302共用ProposalDetails/尺寸合同，主代理串行修改，独立CAD解析测试并发，不另建台账。
 
 - **2026-12-13 #300 复核（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 当前普通/组合 DAY/NIGHT 保持正面轮廓与已确认尺寸，frontFaceShape 已纳入七项审核。当前快照 70/70 prompt 测试、7/7 SQL 合同通过（退出0）；证据 `.scratch/mockup-editor/front-face-300-verification-2026-12-13.md`。未运行付费图像验证，不宣称输出验收完成；下一动作与305部署后合并实测圆角、宽高和位置。
+
+- **2026-12-13 20:29 并行恢复（300–306，IN_PROGRESS）**：配额恢复后已立即启动 preview_contract（302规格UI/306浏览器断点）、cancel_worker（301逐卡批量像素合成/underlay）、history（305一次自动Refine与严格替换SQL/helper）；Root负责editor、HTTP/client/server、301/302 SQL、304云端门和集成/提交。共享合同为小写cardElements白名单、DB派生confirmedDimensionsByCard；worker/SQL先协调，不相互覆盖。300复核提交14d0cd3。负责人最新授权修复后由Playwright发起一次真实付费E2E；验证限制一条真实用户旅程，不批量重试或改权限。
+- **2026-12-13 #306 定向修复（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 灰按钮因排除全部draft及单元素只读外层尺寸；另离屏lazy Artwork未解码导致第三卡尺寸缺失。改为有参考尺的真实2D尺寸可导出、逐卡自身宽高及Artwork、不重复轮廓段、编辑图eager读取真实alpha。24项CAD/规格组件测试、TS/lint及浏览器2条通过；浏览器含上传/改尺寸、连续追加3卡、真实DXF FRONT端点差12/7.44/8.2667、五视口零溢出/键盘/刷新/删除。证据 `.scratch/mockup-editor/cad-306-verification-2026-12-13.md`；待部署后与主链路付费E2E同验，不将其称整体完成。

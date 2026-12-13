@@ -459,3 +459,26 @@ it("does not replace an unavailable single element with a global composite image
   expect(html).toContain("No artwork available");
   expect(html).not.toContain("Loading artwork…");
 });
+
+it("enables CAD for a reference-measured pending 2D card with its own dimensions", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(ProposalDetails, {
+      ...props,
+      widthInches: null,
+      heightInches: null,
+      hasReferenceScale: true,
+      elements: [
+        {
+          id: "artwork:7",
+          label: "Artwork",
+          draftArtwork: true,
+          widthInches: 36,
+          heightInches: 12,
+        },
+      ],
+    }),
+  );
+  expect(html).toMatch(
+    /<button(?![^>]*disabled)[^>]*title="Download a DXF outline of this sign"/,
+  );
+});

@@ -12,6 +12,7 @@ import {
 import {
   canExportProposalDxf,
   downloadProposalDxf,
+  proposalCadInput,
 } from "./proposal-cad-export";
 import {
   ProposalFrontView,
@@ -246,12 +247,8 @@ function ProposalDetailsContent(input: ProposalDetailsProps) {
         : "UNAVAILABLE",
     );
   }
-  const cadInput = {
-    ...input,
-    elements: input.elements?.filter((element) => !element.draftArtwork),
-  };
-  const canExportDxf =
-    !elements?.[0]?.draftArtwork && canExportProposalDxf(cadInput);
+  const cadInput = proposalCadInput({ ...props, elements: allElements });
+  const canExportDxf = canExportProposalDxf(cadInput);
   function sizeSummary(
     width: number | null,
     height: number | null,

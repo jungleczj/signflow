@@ -5,7 +5,7 @@ import {
 import type { ProposalDetailsProps } from "./proposal-details";
 
 type Rect = Readonly<{ x: number; y: number; width: number; height: number }>;
-type FrontRect = Rect & Readonly<{ text: string }>;
+type FrontRect = Rect & Readonly<{ text: string; element?: ProposalElement }>;
 type ArtworkSegment = Readonly<{
   x1: number;
   y1: number;
@@ -206,13 +206,31 @@ function elementDisplayText(element: ProposalElement): string {
   return match?.[1] ? cleanText(match[1]) : "";
 }
 
+/** Use the same measured cards for the button and the downloaded DXF. */
+export function proposalCadInput(
+  props: ProposalDetailsProps,
+): ProposalDetailsProps {
+  if (!props.elements?.length) return props;
+  const elements = props.elements.filter(
+    (element) =>
+      (!element.draftArtwork || props.hasReferenceScale === true) &&
+      validProposalDimension(element.widthInches) &&
+      validProposalDimension(element.heightInches),
+  );
+  // Do not fall back to an unrelated overall/Primary size after filtering.
+  return {
+    ...props,
+    elements,
+    widthInches: elements[0]?.widthInches ?? null,
+    heightInches: elements[0]?.heightInches ?? null,
+  };
+}
+
 function frontRects(props: ProposalDetailsProps): readonly FrontRect[] {
-  const elements = props.elements ?? [];
-  const overallText = cleanText(props.textLabel);
-  if (elements.length > 1) {
+  if (props.elements?.length) {
     let cursor = 0;
     const rects: FrontRect[] = [];
-    for (const element of elements) {
+    for (const element of props.elements) {
       if (
         !validProposalDimension(element.widthInches) ||
         !validProposalDimension(element.heightInches)
@@ -224,6 +242,7 @@ function frontRects(props: ProposalDetailsProps): readonly FrontRect[] {
         width: element.widthInches!,
         height: element.heightInches!,
         text: elementDisplayText(element),
+        element,
       });
       cursor += element.widthInches! + 12;
     }
@@ -239,8 +258,7 @@ function frontRects(props: ProposalDetailsProps): readonly FrontRect[] {
         y: 0,
         width: props.widthInches!,
         height: props.heightInches!,
-        text:
-          overallText || (elements[0] ? elementDisplayText(elements[0]) : ""),
+        text: cleanText(props.textLabel),
       },
     ];
   }
@@ -413,15 +431,6 @@ export function buildProposalDxf(
   let entities = "";
   for (const rect of fronts) {
     entities += rectLines(rect, "FRONT");
-    for (const segment of artworkSegments) {
-      entities += line(
-        segment.x1,
-        segment.y1,
-        segment.x2,
-        segment.y2,
-        "ARTWORK",
-      );
-    }
     entities += horizontalDimension(rect);
     entities += verticalDimension(rect);
     if (rect.text) {
@@ -440,6 +449,9 @@ export function buildProposalDxf(
         "LETTERS",
       );
     }
+  }
+  for (const segment of artworkSegments) {
+    entities += line(segment.x1, segment.y1, segment.x2, segment.y2, "ARTWORK");
   }
   if (depth !== null && maxHeight > 0) {
     entities += rectLines(
@@ -525,9 +537,24 @@ export async function downloadProposalDxf(
 ): Promise<void> {
   if (!canExportProposalDxf(props)) return;
   const fronts = frontRects(props);
-  const artworkSegments = fronts.length
-    ? await readArtworkSegments(props, fronts[0]!)
-    : [];
+  const artworkSegments: ArtworkSegment[] = [];
+  for (const front of fronts) {
+    const element = front.element;
+    const source = element
+      ? {
+          ...props,
+          artworkUrl:
+            element.artworkUrl === undefined
+              ? props.artworkUrl
+              : element.artworkUrl,
+          artworkFallbackUrl:
+            element.artworkFallbackUrl === undefined
+              ? props.artworkFallbackUrl
+              : element.artworkFallbackUrl,
+        }
+      : props;
+    artworkSegments.push(...(await readArtworkSegments(source, front)));
+  }
   const blob = new Blob([buildProposalDxf(props, artworkSegments)], {
     type: "application/dxf;charset=utf-8",
   });

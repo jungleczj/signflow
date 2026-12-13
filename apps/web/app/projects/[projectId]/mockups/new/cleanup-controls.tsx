@@ -1443,6 +1443,7 @@ function EditableAfterArtwork({
           width={artwork.widthPixels ?? 1000}
           height={artwork.heightPixels ?? 400}
           unoptimized
+          loading="eager"
           draggable={false}
           onLoad={(event) => measureLoadedArtworkImage(event.currentTarget)}
         />

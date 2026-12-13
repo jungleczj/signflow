@@ -1295,7 +1295,7 @@ test("2D logo updates specifications on upload and resize without generating a m
   await expect(card).toContainText("1 ft 2.88 in W × 2.48 in H");
   await expect(card).toContainText("0.26 sq ft");
   await expect(card.locator("[data-artwork-source]")).toBeVisible();
-  await expect(card.getByRole("button", { name: "Export CAD" })).toBeDisabled();
+  await expect(card.getByRole("button", { name: "Export CAD" })).toBeEnabled();
   await logo.dblclick();
   const width = page.getByRole("spinbutton", { name: "Sign width (IN)" });
   await width.fill("12");
@@ -1372,7 +1372,20 @@ test("saved mockup keeps its size and adds a card and row per extra 2D logo", as
   await expect(rows.nth(0)).toContainText("4.8 in");
   await expect(rows.nth(1)).toContainText("7.44 in");
   await expect(details.locator("[data-artwork-source]")).toHaveCount(3);
-  expect(await downloadCad()).toEqual(originalCad);
+  const appendedCad = await downloadCad();
+  expect(appendedCad).not.toEqual(originalCad);
+  expect(appendedCad).toContain("3 ELEMENTS");
+  const frontWidths = appendedCad.split(/\r?\n0\r?\nLINE\r?\n/).slice(1).flatMap((entity) => {
+    const lines = entity.split(/\r?\n/);
+    const fields = new Map<string, string>();
+    for (let index = 0; index + 1 < lines.length && lines[index] !== "0"; index += 2)
+      fields.set(lines[index]!, lines[index + 1]!);
+    return fields.get("8") === "FRONT" && fields.get("20") === fields.get("21")
+      ? [Math.abs(Number(fields.get("11")) - Number(fields.get("10")))]
+      : [];
+  });
+  for (const expected of [12, 7.44, 8.2667])
+    expect(frontWidths.some((width) => Math.abs(width - expected) < 0.0002)).toBe(true);
   const originalViewport = page.viewportSize()!;
   for (const [width, height] of [
     [1440, 900],

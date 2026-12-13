@@ -68,6 +68,9 @@ it("does not show geometry-dependent artwork controls before alpha bounds load",
   expect(html).not.toContain('data-testid="sign-dimension-marker"');
   expect(html).not.toContain('aria-label="Remove 2D artwork 1"');
   expect(html).toContain('alt="2D artwork preview"');
+  // Specification and CAD dimensions need real alpha pixels even when the
+  // canvas is above the viewport after adding a sibling from the toolbar.
+  expect(html).toMatch(/<img(?=[^>]*loading="eager")(?=[^>]*alt="2D artwork preview")[^>]*>/);
 });
 
 it("renders a dismissible cleanup status panel for detection failures", () => {
