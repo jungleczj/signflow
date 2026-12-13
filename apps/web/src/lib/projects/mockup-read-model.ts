@@ -5,6 +5,7 @@ export type MockupAsset = Readonly<{
   photoVersionId?: string | null;
   originalPhotoVersionId?: string;
   cleanupSessionId?: string | null;
+  cleanupSessionStatus?: string | null;
   activeCleanupVersionId?: string | null;
   hash: string;
   contentType: string;
@@ -101,6 +102,7 @@ export type MockupSign = Readonly<{
   id: string;
   name: string;
   cleanupSessionId?: string | null;
+  cleanupSessionStatus?: string | null;
   activeCleanupVersionId?: string | null;
   photos: readonly MockupAsset[];
   measurements: readonly MockupMeasurement[];
@@ -213,6 +215,7 @@ function signFromApi(
       const active = currentCleanupBackground({
         photoVersionId: photo.id,
         cleanupSessionId: photo.cleanupSessionId,
+        cleanupSessionStatus: photo.cleanupSessionStatus,
         activeCleanupVersionId: photo.activeCleanupVersionId,
         cleanups: cleanupEntries,
       });
@@ -232,6 +235,14 @@ function signFromApi(
             sign.activeCleanupVersionId == null
               ? null
               : positiveId(sign.activeCleanupVersionId),
+          ...(sign.cleanupSessionStatus !== undefined
+            ? {
+                cleanupSessionStatus:
+                  sign.cleanupSessionStatus === null
+                    ? null
+                    : requiredText(sign.cleanupSessionStatus),
+              }
+            : {}),
         }
       : {}),
     photos,
@@ -276,10 +287,14 @@ function generatedMockupFromApi(
         ? generation.faceColor.toUpperCase()
         : null,
     dayAsset: nullableGeneratedAsset(
-      generation.dayAsset, projectId, displayAssetUrls,
+      generation.dayAsset,
+      projectId,
+      displayAssetUrls,
     ),
     nightAsset: nullableGeneratedAsset(
-      generation.nightAsset, projectId, displayAssetUrls,
+      generation.nightAsset,
+      projectId,
+      displayAssetUrls,
     ),
   };
 }
@@ -298,7 +313,8 @@ function nullableGeneratedAsset(
     widthPixels: positiveNumber(asset.widthPixels),
     heightPixels: positiveNumber(asset.heightPixels),
     createdAt: iso(asset.createdAt),
-    assetUrl: displayAssetUrls.get(hash) ??
+    assetUrl:
+      displayAssetUrls.get(hash) ??
       `/api/projects/${encodeURIComponent(projectId)}/assets/${hash}`,
     ...(displayAssetUrls.has(hash)
       ? { fallbackAssetUrl: projectAssetDisplayFallbackUrl(projectId, hash) }
@@ -334,6 +350,14 @@ function assetFromApi(
             asset.activeCleanupVersionId == null
               ? null
               : positiveId(asset.activeCleanupVersionId),
+          ...(asset.cleanupSessionStatus !== undefined
+            ? {
+                cleanupSessionStatus:
+                  asset.cleanupSessionStatus === null
+                    ? null
+                    : requiredText(asset.cleanupSessionStatus),
+              }
+            : {}),
         }
       : {}),
     ...(asset.originalPhotoVersionId !== undefined

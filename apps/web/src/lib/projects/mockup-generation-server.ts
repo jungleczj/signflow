@@ -40,7 +40,10 @@ import type {
   MockupVisualReviewProfile,
   MockupVisualReviewResult,
 } from "./mockup-visual-review-provider";
-import type { MockupModelProfile } from "./mockup-generation-provider";
+import type {
+  MockupGenerationSelfAssessment,
+  MockupModelProfile,
+} from "./mockup-generation-provider";
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -54,6 +57,7 @@ function string(value: unknown): string {
 
 const REVIEW_CHECKS = [
   "artworkIdentity",
+  "frontFaceShape",
   "oldSignRemoved",
   "dayLightsOff",
   "nightSignPresent",
@@ -103,9 +107,63 @@ function retryableStorageUpload(error: unknown): boolean {
   );
 }
 
-function previousAttemptReview(
+function previousGeneratorFeedback(
   value: unknown,
-):
+): MockupGenerationSelfAssessment | null {
+  if (value === null || value === undefined) return null;
+  const row = record(value);
+  const checks = record(row.checks);
+  const failedChecks = Array.isArray(row.failedChecks)
+    ? row.failedChecks
+    : null;
+  const failures = Array.isArray(row.failures) ? row.failures : null;
+  if (
+    !["PASS", "REJECT", "UNCERTAIN"].includes(String(row.verdict)) ||
+    typeof row.confidence !== "number" ||
+    !Number.isFinite(row.confidence) ||
+    row.confidence < 0 ||
+    row.confidence > 1 ||
+    Object.keys(checks).length !== REVIEW_CHECKS.length ||
+    REVIEW_CHECKS.some(
+      (name) => !["PASS", "FAIL", "UNCERTAIN"].includes(String(checks[name])),
+    ) ||
+    !failedChecks ||
+    !failures ||
+    failedChecks.some(
+      (name) => !REVIEW_CHECKS.includes(name as (typeof REVIEW_CHECKS)[number]),
+    ) ||
+    failures.some((item) => {
+      const failure = record(item);
+      return (
+        !REVIEW_CHECKS.includes(
+          failure.check as (typeof REVIEW_CHECKS)[number],
+        ) ||
+        typeof failure.reason !== "string" ||
+        failure.reason.trim().length < 1 ||
+        failure.reason.length > 1024 ||
+        typeof failure.fix !== "string" ||
+        failure.fix.trim().length < 1 ||
+        failure.fix.length > 1024
+      );
+    }) ||
+    typeof row.optimizationNotes !== "string" ||
+    row.optimizationNotes.length > 2048
+  )
+    return null;
+  return {
+    verdict: row.verdict as MockupGenerationSelfAssessment["verdict"],
+    confidence: row.confidence,
+    checks: Object.fromEntries(
+      REVIEW_CHECKS.map((name) => [name, checks[name]]),
+    ) as MockupGenerationSelfAssessment["checks"],
+    failedChecks:
+      failedChecks as MockupGenerationSelfAssessment["failedChecks"],
+    failures: failures as MockupGenerationSelfAssessment["failures"],
+    optimizationNotes: row.optimizationNotes,
+  };
+}
+
+function previousAttemptReview(value: unknown):
   | (Pick<MockupVisualReviewResult, "checks" | "confidence"> &
       Partial<
         Pick<
@@ -113,7 +171,12 @@ function previousAttemptReview(
           "verdict" | "inputHash" | "outputHash" | "modelId"
         >
       > &
-      Readonly<{ attemptNo?: number }>)
+      Readonly<{
+        attemptNo?: number;
+        generatorFeedback?: Readonly<
+          Partial<Record<"DAY" | "NIGHT", MockupGenerationSelfAssessment>>
+        >;
+      }>)
   | null {
   if (value === null || value === undefined) return null;
   const row = record(value);
@@ -157,6 +220,19 @@ function previousAttemptReview(
     ...(row.outputHash != null ? { outputHash: row.outputHash as string } : {}),
     ...(row.modelId != null ? { modelId: row.modelId as string } : {}),
     ...(row.attemptNo != null ? { attemptNo: row.attemptNo as number } : {}),
+    ...(() => {
+      const raw = record(row.generatorFeedback);
+      const day = previousGeneratorFeedback(raw.DAY);
+      const night = previousGeneratorFeedback(raw.NIGHT);
+      return day || night
+        ? {
+            generatorFeedback: {
+              ...(day ? { DAY: day } : {}),
+              ...(night ? { NIGHT: night } : {}),
+            },
+          }
+        : {};
+    })(),
   };
 }
 
@@ -227,29 +303,61 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         : data.claims.sub;
     },
     async cancelJob(input) {
-      const { data, error } = await workerSupabase.rpc("cancel_mockup_generation", {
-        p_project_id: input.projectId, p_job_id: input.jobId,
-        p_actor_user_id: input.actorUserId, p_candidate_id: input.candidateId,
-        p_idempotency_key: input.idempotencyKey, p_trace_id: input.traceId,
-      });
-      if (error) throw new Error(error.message === "PROJECT_ACCESS_DENIED"
-        ? "MOCKUP_PROJECT_ACCESS_DENIED" : safeMockupDbCode(error));
+      const { data, error } = await workerSupabase.rpc(
+        "cancel_mockup_generation",
+        {
+          p_project_id: input.projectId,
+          p_job_id: input.jobId,
+          p_actor_user_id: input.actorUserId,
+          p_candidate_id: input.candidateId,
+          p_idempotency_key: input.idempotencyKey,
+          p_trace_id: input.traceId,
+        },
+      );
+      if (error)
+        throw new Error(
+          error.message === "PROJECT_ACCESS_DENIED"
+            ? "MOCKUP_PROJECT_ACCESS_DENIED"
+            : safeMockupDbCode(error),
+        );
       const row = record(data);
-      return { id: string(row.id), status: string(row.status), replayed: row.replayed === true };
+      return {
+        id: string(row.id),
+        status: string(row.status),
+        replayed: row.replayed === true,
+      };
     },
     async startRefinement(input) {
-      const { createAccessControlDeps } = await import("../billing/access-control-server");
-      const { PADDLE_ENVIRONMENT } = await import("../billing/paddle-projection");
-      const { data, error } = await workerSupabase.rpc("start_mockup_refinement", {
-        p_project_id: input.projectId, p_actor_user_id: input.actorUserId,
-        p_current_job_id: input.currentJobId, p_idempotency_key: input.idempotencyKey,
-        p_trace_id: input.traceId, p_environment: PADDLE_ENVIRONMENT,
-        p_gate_mode: createAccessControlDeps().mode ?? "enforce_subscribers",
-      });
-      if (error) throw new Error(error.message === "PROJECT_ACCESS_DENIED"
-        ? "MOCKUP_PROJECT_ACCESS_DENIED" : safeMockupDbCode(error));
+      const { createAccessControlDeps } = await import(
+        "../billing/access-control-server"
+      );
+      const { PADDLE_ENVIRONMENT } = await import(
+        "../billing/paddle-projection"
+      );
+      const { data, error } = await workerSupabase.rpc(
+        "start_mockup_refinement",
+        {
+          p_project_id: input.projectId,
+          p_actor_user_id: input.actorUserId,
+          p_current_job_id: input.currentJobId,
+          p_idempotency_key: input.idempotencyKey,
+          p_trace_id: input.traceId,
+          p_environment: PADDLE_ENVIRONMENT,
+          p_gate_mode: createAccessControlDeps().mode ?? "enforce_subscribers",
+        },
+      );
+      if (error)
+        throw new Error(
+          error.message === "PROJECT_ACCESS_DENIED"
+            ? "MOCKUP_PROJECT_ACCESS_DENIED"
+            : safeMockupDbCode(error),
+        );
       const row = record(data);
-      return { id: string(row.id), status: string(row.status), replayed: row.replayed === true };
+      return {
+        id: string(row.id),
+        status: string(row.status),
+        replayed: row.replayed === true,
+      };
     },
     async verifyTextComposition({ actorUserId, projectId, command }) {
       await verifyMockupTextGeneration(
@@ -438,7 +546,8 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           id: string(row.id),
           status: status as MockupGenerationStatus["status"],
           canResume: status === "QUEUED" && row.canResume === true,
-          cleanupVersionId: row.cleanupVersionId === null ? null : string(row.cleanupVersionId),
+          cleanupVersionId:
+            row.cleanupVersionId === null ? null : string(row.cleanupVersionId),
           dayUrl: null,
           nightUrl: null,
           errorCode: null,
@@ -539,7 +648,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           if (
             string(rawPreview.organizationId) !== string(row.organizationId) ||
             !/^[a-f0-9]{32}$/.test(string(rawPreview.candidateId)) ||
-            (dayHash !== null && (typeof dayHash !== "string" || !/^[a-f0-9]{64}$/.test(dayHash))) ||
+            (dayHash !== null &&
+              (typeof dayHash !== "string" ||
+                !/^[a-f0-9]{64}$/.test(dayHash))) ||
             (dayHash === null && nightHash === null) ||
             (nightHash !== null &&
               (typeof nightHash !== "string" ||
@@ -563,7 +674,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
             }
           };
           const [previewDayUrl, previewNightUrl] = await Promise.all([
-            typeof dayHash === "string" ? signPreview(dayHash) : Promise.resolve(null),
+            typeof dayHash === "string"
+              ? signPreview(dayHash)
+              : Promise.resolve(null),
             typeof nightHash === "string"
               ? signPreview(nightHash)
               : Promise.resolve(null),
@@ -594,11 +707,19 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         status: status as MockupGenerationStatus["status"],
         dayUrl,
         nightUrl,
-        ...(status === "QUEUED" && row.canResume === true ? { canResume: true } : {}),
+        ...(status === "QUEUED" && row.canResume === true
+          ? { canResume: true }
+          : {}),
         ...(row.canRefine === true ? { canRefine: true } : {}),
         ...(typeof record(row.refinementRequired).day === "boolean" &&
-          typeof record(row.refinementRequired).night === "boolean"
-          ? { refinementRequired: row.refinementRequired as { day: boolean; night: boolean } } : {}),
+        typeof record(row.refinementRequired).night === "boolean"
+          ? {
+              refinementRequired: row.refinementRequired as {
+                day: boolean;
+                night: boolean;
+              },
+            }
+          : {}),
         ...(status === "QUEUED" || status === "RUNNING" ? { preview } : {}),
         placement: mockupPlacement(row.placement),
         ...(row.spec && typeof row.spec === "object" && !Array.isArray(row.spec)
@@ -624,7 +745,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         const startedAt = Date.now();
         try {
           const development = process.env.NODE_ENV === "development";
-          const deadlineAt = development ? Number.POSITIVE_INFINITY : requestStartedAt + 270_000;
+          const deadlineAt = development
+            ? Number.POSITIVE_INFINITY
+            : requestStartedAt + 270_000;
           const retry: MockupRetryContext = {};
           const status = await runMockupWithLocalContinuation({
             jobId,
@@ -672,7 +795,10 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
   const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
   // The database lease is authoritative. Keep the local identity to check
   // completion replies and to scope best-effort credit settlement.
-  const claims = new Map<string, { organizationId: string; leaseToken: string; refinement: boolean }>();
+  const claims = new Map<
+    string,
+    { organizationId: string; leaseToken: string; refinement: boolean }
+  >();
   async function rpc(
     name: string,
     args: Record<string, unknown>,
@@ -682,7 +808,12 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
     return data;
   }
   async function attemptStatus(
-    input: { jobId: string; leaseToken: string; attemptNo: number; traceId: string },
+    input: {
+      jobId: string;
+      leaseToken: string;
+      attemptNo: number;
+      traceId: string;
+    },
     value: unknown,
   ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW"> {
     const result = record(value);
@@ -696,14 +827,27 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
     // A recovery callback may start at attempt 3. Returning QUEUED here
     // would re-enter prepareAttempt on a stale or already claimed job.
     const previous = claims.get(input.jobId);
-    if (input.attemptNo !== 3 || result.jobId !== input.jobId ||
-        result.selection !== "TRY_EVALUATED_FALLBACK" ||
-        result.selectedAttemptNo !== null || result.replayed !== false ||
-        !previous || previous.leaseToken !== input.leaseToken) return "SKIPPED";
-    const next = record(await rpc("claim_mockup_generation", { p_job_id: input.jobId }));
-    if (next.jobId !== input.jobId || next.organizationId !== previous.organizationId ||
-        typeof next.leaseToken !== "string" || !/^[0-9a-f-]{36}$/i.test(next.leaseToken) ||
-        next.leaseToken === previous.leaseToken) return "SKIPPED";
+    if (
+      input.attemptNo !== 3 ||
+      result.jobId !== input.jobId ||
+      result.selection !== "TRY_EVALUATED_FALLBACK" ||
+      result.selectedAttemptNo !== null ||
+      result.replayed !== false ||
+      !previous ||
+      previous.leaseToken !== input.leaseToken
+    )
+      return "SKIPPED";
+    const next = record(
+      await rpc("claim_mockup_generation", { p_job_id: input.jobId }),
+    );
+    if (
+      next.jobId !== input.jobId ||
+      next.organizationId !== previous.organizationId ||
+      typeof next.leaseToken !== "string" ||
+      !/^[0-9a-f-]{36}$/i.test(next.leaseToken) ||
+      next.leaseToken === previous.leaseToken
+    )
+      return "SKIPPED";
     await rpc("complete_mockup_generation", {
       p_job_id: input.jobId,
       p_lease_token: next.leaseToken,
@@ -768,8 +912,12 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
     },
     async recordCandidate(input) {
       const recorded = await rpc("record_mockup_generation_candidate", {
-        p_job_id: input.jobId, p_lease_token: input.leaseToken, p_attempt_no: input.attemptNo,
-        p_mode: input.mode, p_result: input.result, p_qa_passed: input.qaPassed === true,
+        p_job_id: input.jobId,
+        p_lease_token: input.leaseToken,
+        p_attempt_no: input.attemptNo,
+        p_mode: input.mode,
+        p_result: input.result,
+        p_qa_passed: input.qaPassed === true,
       });
       if (recorded !== true) throw new Error("MOCKUP_CANDIDATE_NOT_RECORDED");
     },
@@ -788,18 +936,26 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
     async completeAttempt(input) {
       const { comparison, currentReview, ...review } = input.review;
       const refinement = claims.get(input.jobId)?.refinement === true;
-      if (refinement && (!comparison || !currentReview)) throw new Error("MOCKUP_ATTEMPT_REVIEW_INVALID");
-      const value = await rpc(refinement ? "complete_mockup_refinement_attempt" : "complete_mockup_generation_attempt", {
-        p_job_id: input.jobId,
-        p_lease_token: input.leaseToken,
-        p_attempt_no: input.attemptNo,
-        p_day: input.day,
-        p_night: input.night,
-        p_review: review,
-        p_generation_cost_micros: input.generationCostMicros,
-        p_trace_id: input.traceId,
-        ...(refinement ? { p_comparison: comparison, p_current_review: currentReview } : {}),
-      });
+      if (refinement && (!comparison || !currentReview))
+        throw new Error("MOCKUP_ATTEMPT_REVIEW_INVALID");
+      const value = await rpc(
+        refinement
+          ? "complete_mockup_refinement_attempt"
+          : "complete_mockup_generation_attempt",
+        {
+          p_job_id: input.jobId,
+          p_lease_token: input.leaseToken,
+          p_attempt_no: input.attemptNo,
+          p_day: input.day,
+          p_night: input.night,
+          p_review: review,
+          p_generation_cost_micros: input.generationCostMicros,
+          p_trace_id: input.traceId,
+          ...(refinement
+            ? { p_comparison: comparison, p_current_review: currentReview }
+            : {}),
+        },
+      );
       return attemptStatus(input, value);
     },
     async failAttempt(input) {
@@ -914,17 +1070,29 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         throw new Error("MOCKUP_CLAIM_INVALID");
       const claim = row as MockupGenerationClaim;
       if (row.refinement != null) {
-        const refine = record(row.refinement), required = record(refine.required);
-        if (!/^[1-9]\d{0,18}$/.test(string(refine.parentJobId)) ||
-            typeof required.day !== "boolean" || typeof required.night !== "boolean")
+        const refine = record(row.refinement),
+          required = record(refine.required);
+        if (
+          !/^[1-9]\d{0,18}$/.test(string(refine.parentJobId)) ||
+          typeof required.day !== "boolean" ||
+          typeof required.night !== "boolean"
+        )
           throw new Error("MOCKUP_REFINEMENT_INVALID");
-        for (const asset of [refine.currentDay, refine.currentNight]) if (asset != null) existingReviewAsset(asset);
+        for (const asset of [refine.currentDay, refine.currentNight])
+          if (asset != null) existingReviewAsset(asset);
         previousAttemptReview(refine.previousReview);
         previousAttemptReview(refine.currentReview);
         previousQaFailure(refine.previousQaFailure);
       }
-      if (typeof claim.organizationId === "string" && /^[1-9]\d*$/.test(claim.organizationId))
-        claims.set(jobId, { organizationId: claim.organizationId, leaseToken: claim.leaseToken, refinement: Boolean(claim.refinement) });
+      if (
+        typeof claim.organizationId === "string" &&
+        /^[1-9]\d*$/.test(claim.organizationId)
+      )
+        claims.set(jobId, {
+          organizationId: claim.organizationId,
+          leaseToken: claim.leaseToken,
+          refinement: Boolean(claim.refinement),
+        });
       return claim;
     },
     async loadBlob(path) {
@@ -1002,21 +1170,29 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       const paidRefinement = claims.get(input.jobId)?.refinement;
       const org = Number(claims.get(input.jobId)?.organizationId);
       claims.delete(input.jobId);
-      if (!Number.isSafeInteger(org) || org <= 0 || input.status !== "SUCCEEDED" || paidRefinement) return;
+      if (
+        !Number.isSafeInteger(org) ||
+        org <= 0 ||
+        input.status !== "SUCCEEDED" ||
+        paidRefinement
+      )
+        return;
       try {
         const { createAccessControlDeps } = await import(
           "../billing/access-control-server"
         );
-        const { recordActionUsage } = await import(
-          "../billing/access-control"
+        const { recordActionUsage } = await import("../billing/access-control");
+        await recordActionUsage(
+          createAccessControlDeps(),
+          { organizationId: org },
+          {
+            metric: "ai_image_credits_per_month",
+            quantity: 1,
+            idempotencyKey: `mockup:${input.jobId}:credit`,
+            sourceObjectId: input.jobId,
+            providerCostCents: 24, // $0.22 provider + $0.02 worker/storage (ADR-0002)
+          },
         );
-        await recordActionUsage(createAccessControlDeps(), { organizationId: org }, {
-          metric: "ai_image_credits_per_month",
-          quantity: 1,
-          idempotencyKey: `mockup:${input.jobId}:credit`,
-          sourceObjectId: input.jobId,
-          providerCostCents: 24, // $0.22 provider + $0.02 worker/storage (ADR-0002)
-        });
       } catch {
         console.warn("billing.mockup_credit_record_failed", {
           jobId: input.jobId,

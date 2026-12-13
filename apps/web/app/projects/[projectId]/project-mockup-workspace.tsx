@@ -679,6 +679,10 @@ function MockupAssets({
           photo.cleanupSessionId !== undefined
             ? photo.cleanupSessionId
             : sign.cleanupSessionId,
+        cleanupSessionStatus:
+          photo.cleanupSessionStatus !== undefined
+            ? photo.cleanupSessionStatus
+            : sign.cleanupSessionStatus,
         activeCleanupVersionId:
           photo.activeCleanupVersionId !== undefined
             ? photo.activeCleanupVersionId

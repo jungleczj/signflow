@@ -1223,7 +1223,7 @@ function EditableAfterArtwork({
   ]);
 
   useEffect(() => {
-    if (generatedSignPlacement) root.current?.focus();
+    if (generatedSignPlacement) root.current?.focus({ preventScroll: true });
   }, [generatedSignPlacement]);
 
   function limit(
@@ -1255,7 +1255,7 @@ function EditableAfterArtwork({
     event.preventDefault();
     event.stopPropagation();
     root.current?.setPointerCapture(event.pointerId);
-    root.current?.focus();
+    root.current?.focus({ preventScroll: true });
     if (mode === "move") onSelect(artwork.id);
     drag.current = {
       pointerId: event.pointerId,
@@ -1772,13 +1772,13 @@ export function CleanupComparison({
   const visibleArtworks = afterArtworks
     .map((artwork, index) => ({ artwork, index }))
     .filter(
-      ({ artwork }) => !visibleArtworkIds || visibleArtworkIds.includes(artwork.id),
+      ({ artwork }) =>
+        !visibleArtworkIds || visibleArtworkIds.includes(artwork.id),
     );
   const selectedArtwork = generatedSignPlacement
     ? null
     : (visibleArtworks.find(({ artwork }) => artwork.id === selectedArtworkId)
-        ?.artwork ??
-      null);
+        ?.artwork ?? null);
   const measuredArtwork =
     selectedArtwork ??
     visibleArtworks.find(({ artwork }) => artwork.id === dimensionArtwork?.id)

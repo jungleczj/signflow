@@ -17,11 +17,21 @@ const cleanups = [
     createdAt: "2026-10-10",
   },
 ];
-describe("activity is not latest success", () => {
-  it("unapplied or restored session uses original even with successful candidates", () => {
+describe("saved After is the default until Original is selected", () => {
+  it("uses the latest successful cleanup when a saved session has no active pointer", () => {
     expect(
       currentCleanupBackground({
         cleanupSessionId: "7",
+        activeCleanupVersionId: null,
+        cleanups,
+      })?.id,
+    ).toBe("2");
+  });
+  it("uses the original after the user explicitly restored it", () => {
+    expect(
+      currentCleanupBackground({
+        cleanupSessionId: "7",
+        cleanupSessionStatus: "RESTORED",
         activeCleanupVersionId: null,
         cleanups,
       }),

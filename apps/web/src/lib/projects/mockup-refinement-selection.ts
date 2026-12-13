@@ -6,6 +6,7 @@ type Review = Pick<
 >;
 const checks = [
   "artworkIdentity",
+  "frontFaceShape",
   "oldSignRemoved",
   "dayLightsOff",
   "nightSignPresent",
@@ -47,6 +48,7 @@ export function requiredRefinementModes(
   const { checks, verdict } = review;
   if (
     checks.artworkIdentity !== "PASS" ||
+    checks.frontFaceShape !== "PASS" ||
     checks.oldSignRemoved !== "PASS" ||
     checks.sceneConsistency !== "PASS" ||
     checks.returnAppearance !== "PASS" ||

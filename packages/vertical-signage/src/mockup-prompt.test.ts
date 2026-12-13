@@ -26,24 +26,46 @@ const placement = {
 };
 
 describe("buildMockupPrompt", () => {
-  it.each(["DAY", "NIGHT"] as const)("locks the original front-face shape while allowing 3D depth in %s", (mode) => {
-    const text = buildMockupPrompt(baseSpec, placement, mode).text;
-    expect(text).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK:");
-    expect(text).toContain("Rounded rectangles must keep their rounded corners");
-    expect(text).toContain("never square corners or cover them with a default cabinet, frame or backer");
-    expect(text).toContain("Add 3D depth, returns and shadows behind the intact face");
-    expect(text).toContain("through wall-plane projection");
-    expect(text).toContain("confirmed front-face width, height, position and proportions");
-    expect(text).toContain("never scale it up or down for depth, shadows or composition");
-  });
+  it.each(["DAY", "NIGHT"] as const)(
+    "locks the original front-face shape while allowing 3D depth in %s",
+    (mode) => {
+      const text = buildMockupPrompt(baseSpec, placement, mode).text;
+      expect(text).toContain(
+        "ORIGINAL 2D FRONT-FACE SHAPE LOCK — NON-NEGOTIABLE:",
+      );
+      expect(text).toContain(
+        "A rounded rectangle must stay a rounded rectangle with the same corner radius",
+      );
+      expect(text).toContain(
+        "Never replace the confirmed face with a generic rectangle, cabinet, panel, frame or backer",
+      );
+      expect(text).toContain(
+        "Add 3D depth, returns and shadows BEHIND the intact face only",
+      );
+      expect(text).toContain("through wall-plane projection");
+      expect(text).toContain(
+        "confirmed front-face width, height, aspect ratio, position and proportions",
+      );
+      expect(text).toContain(
+        "never scale the sign up or down for depth, shadows, perspective or composition",
+      );
+      expect(text).toContain(
+        "Preserving the confirmed 2D face shape and size outranks realism, style and any aesthetic improvement",
+      );
+    },
+  );
 
   it("requires scene-matched DAY sunlight and cast shadows without changing NIGHT or flat geometry", () => {
     const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
     const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
     expect(day).toContain("DAY SUNLIGHT AND SHADOW:");
     expect(day).toContain("cast shadows onto the actual receiving surface");
-    expect(day).toContain("extrusion depth, standoff distance and mounting contacts");
-    expect(day).toContain("Match the photograph's sunlight direction, color temperature and shadow softness");
+    expect(day).toContain(
+      "extrusion depth, standoff distance and mounting contacts",
+    );
+    expect(day).toContain(
+      "Match the photograph's sunlight direction, color temperature and shadow softness",
+    );
     expect(day).toContain("Flat graphics stay flat");
     expect(night).not.toContain("DAY SUNLIGHT AND SHADOW:");
   });
@@ -264,7 +286,9 @@ describe("buildMockupPrompt", () => {
       "Do not add a rectangular dark patch, black box, backer panel",
     );
     expect(night).toContain("NIGHT SMALL-TEXT RELEASE GATE:");
-    expect(night).toContain("If the large name glows but any small line remains dark print");
+    expect(night).toContain(
+      "If the large name glows but any small line remains dark print",
+    );
     expect(day).not.toContain("COMPLETE ARTWORK LIGHTING:");
     expect(day).not.toContain("NIGHT SMALL-TEXT RELEASE GATE:");
     expect(day).toContain("NO-BACKER WALL — DAY AND NIGHT:");
@@ -558,6 +582,7 @@ describe("buildMockupPrompt", () => {
       const prompt = buildMockupPrompt(baseSpec, placement, renderMode).text;
       for (const check of [
         "artworkIdentity",
+        "frontFaceShape",
         "oldSignRemoved",
         "dayLightsOff",
         "nightSignPresent",
@@ -566,11 +591,21 @@ describe("buildMockupPrompt", () => {
       ]) {
         expect(prompt).toContain(check);
       }
+      expect(prompt).toContain("MANDATORY VISUAL REVIEW GATE");
       expect(prompt).toContain(
-        "Correct any visible failure in the image before returning it",
+        "Always return one full-frame edited image at CLEAN_PLATE aspect ratio",
       );
-      expect(prompt).toContain("In a separate text part");
-      expect(prompt).toContain("this self-check is advisory and must never appear inside the image");
+      expect(prompt).toContain("the image must never be withheld");
+      expect(prompt).toContain(
+        "still return the best full-frame image you can produce",
+      );
+      expect(prompt).toContain("within 90 seconds");
+      expect(prompt).toContain("failedChecks");
+      expect(prompt).toContain("optimizationNotes");
+      expect(prompt).toContain("failures");
+      expect(prompt).toContain("failure.reason");
+      expect(prompt).toContain("failure.fix");
+      expect(prompt).toContain("no refinement notes are carried forward");
     }
   });
 
@@ -940,6 +975,7 @@ describe("buildMockupPrompt with frozen text composition", () => {
     ).text;
     for (const check of [
       "artworkIdentity",
+      "frontFaceShape",
       "oldSignRemoved",
       "dayLightsOff",
       "nightSignPresent",
@@ -949,8 +985,9 @@ describe("buildMockupPrompt with frozen text composition", () => {
       expect(prompt).toContain(check);
     }
     expect(prompt).toContain("each selected element independently");
+    expect(prompt).toContain("MANDATORY VISUAL REVIEW GATE");
     expect(prompt).toContain(
-      "Correct any visible failure in the image before returning it",
+      "When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image",
     );
   });
 
@@ -996,17 +1033,30 @@ describe("buildMockupPrompt with frozen text composition", () => {
     expect(prompt).toContain("backer=enabled");
   });
 
-  it.each(["DAY", "NIGHT"] as const)("locks every composition element's original shape in %s", (mode) => {
-    const text = buildMockupPrompt({ ...baseSpec, composition: textComposition }, { ...placement, heightRatio: 0.2 }, mode).text;
-    expect(text).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK:");
-    expect(text).toContain("Rounded rectangles must keep their rounded corners");
-  });
+  it.each(["DAY", "NIGHT"] as const)(
+    "locks every composition element's original shape in %s",
+    (mode) => {
+      const text = buildMockupPrompt(
+        { ...baseSpec, composition: textComposition },
+        { ...placement, heightRatio: 0.2 },
+        mode,
+      ).text;
+      expect(text).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK");
+      expect(text).toContain(
+        "A rounded rectangle must stay a rounded rectangle with the same corner radius",
+      );
+    },
+  );
 
   it("also adds sunlight and cast shadows for a DAY text/logo composition only", () => {
     const spec = { ...baseSpec, composition: textComposition };
     const bounds = { ...placement, heightRatio: 0.2, rotationDegrees: 0 };
-    expect(buildMockupPrompt(spec, bounds, "DAY").text).toContain("DAY SUNLIGHT AND SHADOW:");
-    expect(buildMockupPrompt(spec, bounds, "NIGHT").text).not.toContain("DAY SUNLIGHT AND SHADOW:");
+    expect(buildMockupPrompt(spec, bounds, "DAY").text).toContain(
+      "DAY SUNLIGHT AND SHADOW:",
+    );
+    expect(buildMockupPrompt(spec, bounds, "NIGHT").text).not.toContain(
+      "DAY SUNLIGHT AND SHADOW:",
+    );
   });
 
   it("builds a complete large composition without a character cap, keeping every element", () => {

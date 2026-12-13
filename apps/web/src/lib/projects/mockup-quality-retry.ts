@@ -79,10 +79,7 @@ export function createMockupQualityRetry(input: Input) {
       try {
         return await action();
       } catch (error) {
-        if (
-          !isMockupQualityFailure(error) ||
-          !permitted(mode, reserveRequests)
-        )
+        if (!isMockupQualityFailure(error) || !permitted(mode, reserveRequests))
           throw error;
         retried = true;
         try {

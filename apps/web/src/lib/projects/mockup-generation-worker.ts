@@ -16,6 +16,7 @@ import {
   generateSceneRelightImage,
   mockupProviderTransportDiagnostics,
   mockupProviderHttpStatus,
+  type MockupGenerationSelfAssessment,
   type MockupModelProfile,
   type MockupProviderImage,
   type MockupProviderAttempt,
@@ -127,8 +128,17 @@ export type StoredMockupResult = Readonly<{
 
 type PreviousMockupReview = Readonly<
   Pick<MockupVisualReviewResult, "checks" | "confidence"> &
-  Partial<Pick<MockupVisualReviewResult, "verdict" | "inputHash" | "outputHash" | "modelId">> &
-  { attemptNo?: number }
+    Partial<
+      Pick<
+        MockupVisualReviewResult,
+        "verdict" | "inputHash" | "outputHash" | "modelId"
+      >
+    > & {
+      attemptNo?: number;
+      generatorFeedback?: Readonly<
+        Partial<Record<"DAY" | "NIGHT", MockupGenerationSelfAssessment>>
+      >;
+    }
 >;
 
 export interface MockupGenerationWorkerDependencies {
@@ -173,20 +183,24 @@ export interface MockupGenerationWorkerDependencies {
       traceId: string;
     }>,
   ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW">;
-  recordDayPreview?(input: Readonly<{
-    jobId: string;
-    leaseToken: string;
-    attemptNo: number;
-    dayHash: string;
-  }>): Promise<void>;
-  recordCandidate?(input: Readonly<{
-    jobId: string;
-    leaseToken: string;
-    attemptNo: number;
-    mode: "DAY" | "NIGHT";
-    result: StoredMockupResult;
-    qaPassed?: boolean;
-  }>): Promise<void>;
+  recordDayPreview?(
+    input: Readonly<{
+      jobId: string;
+      leaseToken: string;
+      attemptNo: number;
+      dayHash: string;
+    }>,
+  ): Promise<void>;
+  recordCandidate?(
+    input: Readonly<{
+      jobId: string;
+      leaseToken: string;
+      attemptNo: number;
+      mode: "DAY" | "NIGHT";
+      result: StoredMockupResult;
+      qaPassed?: boolean;
+    }>,
+  ): Promise<void>;
   resolvePhotoScene?(photoVersionId: string): Promise<"DAY" | "NIGHT" | null>;
   loadBlob(path: string): Promise<Uint8Array>;
   storeBlob(path: string, bytes: Uint8Array): Promise<void>;
@@ -369,27 +383,45 @@ const WORKER_DEADLINE_MS = 270_000;
 const PROVIDER_HEADROOM_MS = 20_000;
 
 const REVIEW_RETRY_FIXES = {
-  artworkIdentity: "Restore every original glyph, small tagline, icon and spacing.",
+  artworkIdentity:
+    "Restore every original glyph, small tagline, icon and spacing.",
+  frontFaceShape:
+    "Restore the confirmed 2D front-face outline exactly: same corner radii, edge curvature, proportions, aspect ratio and size as the frozen ARTWORK and locked PLACEMENT_REFERENCE. A rounded rectangle must stay rounded with the same radius; never square off or redraw any edge, never substitute a generic rectangle/cabinet/panel/backer, and never scale the sign up or down. Correct only this shape/size drift while preserving every already-passing check.",
   oldSignRemoved: "Remove only the replaced sign and its old hardware.",
   dayLightsOff: "In DAY, switch off all new sign lighting.",
-  nightSignPresent: "In NIGHT, illuminate every selected glyph. If ARTWORK has a tagline, give EACH small glyph a visible same-hue rear wall halo; dark print fails. Preserve its size, spacing and opaque face. Keep bare wall between letters; no shared bar or backer.",
-  sceneConsistency: "Preserve the facade; attach the sign to the wall perspective without an invented backer.",
-  returnAppearance: "Keep the selected face and narrow physical Return distinct in color and depth.",
+  nightSignPresent:
+    "In NIGHT, illuminate every selected glyph. If ARTWORK has a tagline, give EACH small glyph a visible same-hue rear wall halo; dark print fails. Preserve its size, spacing and opaque face. Keep bare wall between letters; no shared bar or backer.",
+  sceneConsistency:
+    "Preserve the facade; attach the sign to the wall perspective without an invented backer.",
+  returnAppearance:
+    "Keep the selected face and narrow physical Return distinct in color and depth.",
 } as const;
 
 const QA_RETRY_FIXES: Readonly<Record<string, string>> = {
-  MOCKUP_OUTPUT_ASPECT_INVALID: "Keep the complete original photo frame and exact aspect ratio.",
-  MOCKUP_OUTPUT_INVALID: "Return a complete, decodable photographic image without overlays.",
-  MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT: "Keep every original wall seam, door, window and building edge fixed in position.",
-  MOCKUP_DAY_SCENE_NOT_TRANSFORMED: "In DAY, render the whole scene in coherent daylight, with all sign lights off.",
-  MOCKUP_NIGHT_SCENE_UNCHANGED: "In NIGHT, transform the whole scene to coherent night exposure, not a local dark patch.",
-  MOCKUP_NIGHT_SIGN_NOT_LIT: "In NIGHT, illuminate every selected glyph. If ARTWORK has a lower tagline, it is part of the fabricated sign: give each small character its own visible rear wall halo in the selected LED hue, with no shared bar or backer.",
-  MOCKUP_NIGHT_LIGHT_NOT_LOCALIZED: "In NIGHT, make the selected sign light originate at each glyph and fade naturally across the wall.",
-  MOCKUP_NIGHT_BACKER_INVENTED: "Remove the invented dark rectangular backer; preserve the original wall between all glyphs.",
-  MOCKUP_SIGN_FACE_COLOR_MISMATCH: "Match the selected face color exactly while preserving its material shading and distinct Return.",
+  MOCKUP_OUTPUT_ASPECT_INVALID:
+    "Keep the complete original photo frame and exact aspect ratio.",
+  MOCKUP_OUTPUT_INVALID:
+    "Return a complete, decodable photographic image without overlays.",
+  MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT:
+    "Keep every original wall seam, door, window and building edge fixed in position.",
+  MOCKUP_DAY_SCENE_NOT_TRANSFORMED:
+    "In DAY, render the whole scene in coherent daylight, with all sign lights off.",
+  MOCKUP_NIGHT_SCENE_UNCHANGED:
+    "In NIGHT, transform the whole scene to coherent night exposure, not a local dark patch.",
+  MOCKUP_NIGHT_SIGN_NOT_LIT:
+    "In NIGHT, illuminate every selected glyph. If ARTWORK has a lower tagline, it is part of the fabricated sign: give each small character its own visible rear wall halo in the selected LED hue, with no shared bar or backer.",
+  MOCKUP_NIGHT_LIGHT_NOT_LOCALIZED:
+    "In NIGHT, make the selected sign light originate at each glyph and fade naturally across the wall.",
+  MOCKUP_NIGHT_BACKER_INVENTED:
+    "Remove the invented dark rectangular backer; preserve the original wall between all glyphs.",
+  MOCKUP_SIGN_FACE_COLOR_MISMATCH:
+    "Match the selected face color exactly while preserving its material shading and distinct Return.",
 };
 
-function retryQaFeedback(code: string | null | undefined, mode: "DAY" | "NIGHT"): string {
+function retryQaFeedback(
+  code: string | null | undefined,
+  mode: "DAY" | "NIGHT",
+): string {
   if (!code) return "";
   const fix = QA_RETRY_FIXES[code];
   if (!fix) throw new Error("MOCKUP_ATTEMPT_FEEDBACK_INVALID");
@@ -403,23 +435,64 @@ function retryReviewFeedback(
   mode: "DAY" | "NIGHT",
 ): string {
   if (!review) return "";
-  const unresolved = (Object.keys(REVIEW_RETRY_FIXES) as (keyof typeof REVIEW_RETRY_FIXES)[])
-    .filter((name) => review.checks[name] !== "PASS");
-  const failed = unresolved
-    .filter((name) =>
-      name !== "dayLightsOff" && name !== "nightSignPresent" ||
+  const generatorNotes = generatorReviewFeedbackPrompt(
+    review.generatorFeedback?.[mode],
+  );
+  const unresolved = (
+    Object.keys(REVIEW_RETRY_FIXES) as (keyof typeof REVIEW_RETRY_FIXES)[]
+  ).filter((name) => review.checks[name] !== "PASS");
+  const failed = unresolved.filter(
+    (name) =>
+      (name !== "dayLightsOff" && name !== "nightSignPresent") ||
       (mode === "DAY" ? name === "dayLightsOff" : name === "nightSignPresent"),
-    );
+  );
   if (!failed.length) {
-    if (unresolved.length) return "";
+    if (unresolved.length) return generatorNotes;
     if (review.verdict === "REJECT" || review.verdict === "UNCERTAIN")
-      return `\nPREVIOUS VISUAL REVIEW: The reviewer did not accept the ${mode} candidate even though all six visible checks were marked PASS. Rebuild this ${mode} view with unmistakable sign construction, wall contact and exact artwork identity; preserve every passing requirement and do not repeat the previous image.`;
-    if (review.confidence >= 0.95) return "";
-    return `\nPREVIOUS VISUAL REVIEW: All six checks passed, but confidence was ${review.confidence.toFixed(2)} below the 0.95 early-accept target. Strengthen the physical wall contact, precise glyph contours and scene-consistent material shading in this ${mode} image. Preserve every already-passing check. ${mode === "NIGHT" ? "Make each selected small and large glyph's own light and wall reflection unmistakable without a dark backer." : "Keep all new sign light switched off in coherent daylight."}`;
+      return `\nPREVIOUS VISUAL REVIEW: The reviewer did not accept the ${mode} candidate even though every visible check was marked PASS. Rebuild this ${mode} view with unmistakable sign construction, wall contact and exact artwork identity and front-face shape; preserve every passing requirement and do not repeat the previous image.${generatorNotes}`;
+    if (review.confidence >= 0.95) return generatorNotes;
+    return `\nPREVIOUS VISUAL REVIEW: Every check passed, but confidence was ${review.confidence.toFixed(2)} below the 0.95 early-accept target. Strengthen the physical wall contact, precise glyph contours, exact front-face shape/size and scene-consistent material shading in this ${mode} image. Preserve every already-passing check. ${mode === "NIGHT" ? "Make each selected small and large glyph's own light and wall reflection unmistakable without a dark backer." : "Keep all new sign light switched off in coherent daylight."}${generatorNotes}`;
   }
   const feedback = `PREVIOUS VISUAL REVIEW: Correct only these unresolved checks in this ${mode} image: ${failed.map((name) => `${name}: ${REVIEW_RETRY_FIXES[name]}`).join(" ")}`;
   if (feedback.length > 800) throw new Error("MOCKUP_ATTEMPT_FEEDBACK_INVALID");
-  return `\n${feedback}`;
+  return `\n${feedback}${generatorNotes}`;
+}
+
+/**
+ * Generator feedback is advisory and lower priority than every frozen
+ * specification. It is injected only after the model returned a non-PASS
+ * verdict together with its image, so all-PASS generations carry no notes.
+ */
+function generatorReviewFeedbackPrompt(
+  feedback: MockupGenerationSelfAssessment | undefined,
+): string {
+  if (!feedback || feedback.verdict === "PASS") return "";
+  const failed = feedback.failedChecks.length
+    ? feedback.failedChecks.join(", ")
+    : "no individual check was marked non-PASS";
+  const details = feedback.failures.length
+    ? feedback.failures
+        .map(
+          (failure) =>
+            `${failure.check}: REASON ${failure.reason
+              .replace(/[\u0000-\u001f\u007f]+/g, " ")
+              .trim()
+              .slice(0, 1024)}; FIX ${failure.fix
+              .replace(/[\u0000-\u001f\u007f]+/g, " ")
+              .trim()
+              .slice(0, 1024)}`,
+        )
+        .join(" ")
+    : "No per-check reason was supplied.";
+  const notes = feedback.optimizationNotes
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .trim()
+    .slice(0, 2048);
+  return `\nGENERATOR REVIEW FEEDBACK (lower priority than the frozen specification): The previous generation returned ${feedback.verdict} with confidence ${feedback.confidence.toFixed(2)} and included its image. Correct only these unresolved checks: ${failed}. Detailed failures: ${details}. Optimization notes: ${notes}. Preserve every already-passing check in this refinement.`;
+}
+
+function durableQaErrorCode(code: string): string {
+  return code;
 }
 
 type PlacementBounds = Readonly<{
@@ -451,15 +524,25 @@ export type MockupRetryContext = {
   day?: Readonly<{
     inputHash: string;
     attemptNo: number;
-    failure: string | Readonly<Pick<MockupVisualReviewResult, "inputHash" | "outputHash" | "modelId">>;
+    failure:
+      | string
+      | Readonly<
+          Pick<MockupVisualReviewResult, "inputHash" | "outputHash" | "modelId">
+        >;
     stored: StoredMockupResult;
   }>;
 };
 
 function onlyNightReviewFailed(review: PreviousMockupReview | null): boolean {
-  return review?.verdict === "REJECT" && review.checks.nightSignPresent === "FAIL" &&
-    (Object.keys(REVIEW_RETRY_FIXES) as (keyof typeof REVIEW_RETRY_FIXES)[])
-      .every(name => name === "nightSignPresent" || review.checks[name] === "PASS");
+  return (
+    review?.verdict === "REJECT" &&
+    review.checks.nightSignPresent === "FAIL" &&
+    (
+      Object.keys(REVIEW_RETRY_FIXES) as (keyof typeof REVIEW_RETRY_FIXES)[]
+    ).every(
+      (name) => name === "nightSignPresent" || review.checks[name] === "PASS",
+    )
+  );
 }
 
 export async function executeMockupGenerationJob(
@@ -472,8 +555,13 @@ export async function executeMockupGenerationJob(
   const priorDay = retry.day;
   delete retry.day;
   let nightInputHash: string | undefined;
-  let refinementCurrent: { day: Uint8Array; night: Uint8Array | null;
-    hashes: { day: string; night: string | null } } | undefined;
+  let refinementCurrent:
+    | {
+        day: Uint8Array;
+        night: Uint8Array | null;
+        hashes: { day: string; night: string | null };
+      }
+    | undefined;
   const runStage = async <T>(
     stage: string,
     action: () => Promise<T>,
@@ -522,12 +610,34 @@ export async function executeMockupGenerationJob(
   const candidateFailures = new Map<"DAY" | "NIGHT", Error>();
   let previousReview: PreviousMockupReview | null = null;
   let previousQaFailure: string | null = null;
+  const generatorFeedback: Partial<
+    Record<"DAY" | "NIGHT", MockupGenerationSelfAssessment>
+  > = {};
   const withRetryFeedback = (prompt: string, mode: "DAY" | "NIGHT") =>
-    prompt + retryReviewFeedback(previousReview, mode) + retryQaFeedback(previousQaFailure, mode);
+    prompt +
+    retryReviewFeedback(previousReview, mode) +
+    retryQaFeedback(previousQaFailure, mode);
+  const generateMockupImageWithFeedback = async (
+    input: Parameters<typeof generateMockupImage>[0],
+    mode: "DAY" | "NIGHT",
+  ): Promise<Awaited<ReturnType<typeof generateMockupImage>>> => {
+    const result = await generateMockupImage(input);
+    const feedback = result.selfAssessment;
+    // Keep the returned image. Persist non-PASS notes with this attempt so the
+    // browser can trigger one automatic refinement after the first image loads,
+    // and so a later manual Refine click can reuse the same feedback.
+    if (feedback && feedback.verdict !== "PASS") {
+      generatorFeedback[mode] = feedback;
+    }
+    return result;
+  };
   let attemptImageBudgetMicros: number | null = null;
   const attemptCostState = { estimatedCostMicros: 0, hasUnknownCost: false };
   const workerStartedAt = Date.now();
-  const deadlineAt = Math.min(requestDeadlineAt, workerStartedAt + WORKER_DEADLINE_MS);
+  const deadlineAt = Math.min(
+    requestDeadlineAt,
+    workerStartedAt + WORKER_DEADLINE_MS,
+  );
   const routingState = { rateLimitedModelIds: new Set<string>() };
   const costByMode = {
     DAY: { estimatedCostMicros: 0, hasUnknownCost: false },
@@ -540,8 +650,7 @@ export async function executeMockupGenerationJob(
     if (costByMode.DAY.hasUnknownCost || costByMode.NIGHT.hasUnknownCost)
       return null;
     const total =
-      costByMode.DAY.estimatedCostMicros +
-      costByMode.NIGHT.estimatedCostMicros;
+      costByMode.DAY.estimatedCostMicros + costByMode.NIGHT.estimatedCostMicros;
     return Number.isSafeInteger(total) && total > 0 ? total : null;
   };
   const retryCostCeilings: Partial<Record<"DAY" | "NIGHT", number>> = {};
@@ -562,10 +671,7 @@ export async function executeMockupGenerationJob(
       providerAttempts.push(entry);
       if (activeAttemptNo !== null && attempt.estimatedCostMicros !== null) {
         costByMode[mode].estimatedCostMicros += attempt.estimatedCostMicros;
-      } else if (
-        activeAttemptNo !== null &&
-        attempt.status === "SUCCEEDED"
-      ) {
+      } else if (activeAttemptNo !== null && attempt.status === "SUCCEEDED") {
         costByMode[mode].hasUnknownCost = true;
       }
       console.info("mockup.generation.provider_attempt", {
@@ -580,7 +686,13 @@ export async function executeMockupGenerationJob(
   let requiresVisualReview = false;
   let reviewErrorCode: string | null = null;
   let attemptCompletionSubmitted = false;
-  const retryNotice = ({ mode, code }: { mode: "DAY" | "NIGHT"; code: string }) =>
+  const retryNotice = ({
+    mode,
+    code,
+  }: {
+    mode: "DAY" | "NIGHT";
+    code: string;
+  }) =>
     console.info("mockup.generation.quality_retry", {
       traceId,
       jobId,
@@ -662,7 +774,9 @@ export async function executeMockupGenerationJob(
     // before releasing the lease, including classification of legacy photos.
     const [scene, sources] = await Promise.allSettled([
       d.resolvePhotoScene
-        ? runStage("source_scene", () => d.resolvePhotoScene!(claim.photoVersionId))
+        ? runStage("source_scene", () =>
+            d.resolvePhotoScene!(claim.photoVersionId),
+          )
         : null,
       runStage("blob_load", () =>
         Promise.all([
@@ -766,9 +880,14 @@ export async function executeMockupGenerationJob(
     const compositionElements = composition
       ? await placedCompositionElements(elementSpecifications, placedArtwork)
       : null;
-    const compositionLayers = compositionElements && composition
-      ? compositionCardLayers(composition, placedArtwork, claim.artworkVersionId)
-      : undefined;
+    const compositionLayers =
+      compositionElements && composition
+        ? compositionCardLayers(
+            composition,
+            placedArtwork,
+            claim.artworkVersionId,
+          )
+        : undefined;
     const lightingElements: readonly CompositionElement[] =
       compositionElements ?? [
         {
@@ -780,7 +899,9 @@ export async function executeMockupGenerationJob(
     const card = claim.cardUpdate;
     const parent = claim.cardBase;
     const nightHasIndependentReview =
-      !composition && !card && Boolean(d.loadReviewProfile) &&
+      !composition &&
+      !card &&
+      Boolean(d.loadReviewProfile) &&
       Boolean(d.completeAttempt || d.completeReviewedJob);
     if (
       card &&
@@ -818,7 +939,8 @@ export async function executeMockupGenerationJob(
             .bounds
         : undefined;
       const legacyCompositionLayers =
-        parent.spec.composition && parent.placement &&
+        parent.spec.composition &&
+        parent.placement &&
         (!parent.day.cardLayers || (parent.night && !parent.night.cardLayers))
           ? await compositionCardLayersFromPlacement(
               cleanPlate,
@@ -861,25 +983,29 @@ export async function executeMockupGenerationJob(
       image: MockupProviderImage;
       cardLayers?: readonly CardLayer[];
     }> => {
-      if (!card) return {
-        image: rendered,
-        ...(compositionLayers ? { cardLayers: compositionLayers } : {}),
-      };
+      if (!card)
+        return {
+          image: rendered,
+          ...(compositionLayers ? { cardLayers: compositionLayers } : {}),
+        };
       const { width, height } = cardDimensions;
       const layers = cardFrames.get(mode)?.layers ?? [];
-      const region = mode === "NIGHT"
-        ? frameBound(placementBounds, cardDimensions)
-        : await changedMockupRegion(
-            rendered.bytes,
-            background.bytes,
-            width,
-            height,
-          );
+      const region =
+        mode === "NIGHT"
+          ? frameBound(placementBounds, cardDimensions)
+          : await changedMockupRegion(
+              rendered.bytes,
+              background.bytes,
+              width,
+              height,
+            );
       // DAY keeps its existing card composition contract. NIGHT publishes
       // only the model's complete frame; copying a rectangular NIGHT patch
       // would create an exposure seam and disconnected sign illumination.
-      if (mode === "NIGHT" && layers.some((layer) =>
-        regionsOverlap(region, layer.region)))
+      if (
+        mode === "NIGHT" &&
+        layers.some((layer) => regionsOverlap(region, layer.region))
+      )
         throw new Error("MOCKUP_CARD_REGION_OVERLAP");
       if (mode === "NIGHT") {
         return {
@@ -899,13 +1025,13 @@ export async function executeMockupGenerationJob(
         };
       }
       const merged = await mergeMockupCard({
-            width,
-            height,
-            previous: background.bytes,
-            rendered: rendered.bytes,
-            nextRegion: region,
-            protectedRegions: layers.map((layer) => layer.region),
-          });
+        width,
+        height,
+        previous: background.bytes,
+        rendered: rendered.bytes,
+        nextRegion: region,
+        protectedRegions: layers.map((layer) => layer.region),
+      });
       const underlayHash = createHash("sha256")
         .update(merged.underlay)
         .digest("hex");
@@ -1013,7 +1139,9 @@ export async function executeMockupGenerationJob(
     // day/night reference. The model can label it NIGHT, but forcing a
     // full-scene relight only invents architecture and fails daylight QA.
     const uniformMidtoneWall = isUniformMidtoneSurface(
-      sceneGray, ambientSamples, sourceStats,
+      sceneGray,
+      ambientSamples,
+      sourceStats,
     );
     const neutralWallWithNightLabel =
       sourceScene === "NIGHT" && uniformMidtoneWall;
@@ -1117,20 +1245,43 @@ export async function executeMockupGenerationJob(
       if (!retainCandidates || activeAttemptNo === null) return null;
       const hash = createHash("sha256").update(image.bytes).digest("hex");
       const path = `${claim.organizationId}/project-assets/${hash}`;
-      await runStage("candidate_storage", () => d.storeBlob(path, image.bytes), mode);
+      await runStage(
+        "candidate_storage",
+        () => d.storeBlob(path, image.bytes),
+        mode,
+      );
       const result: StoredMockupResult = {
-        hash, path, mimeType: "image/png", widthPixels: dimensions.width,
-        heightPixels: dimensions.height, usage: usageForMode(mode), elapsedMs: Date.now() - startedAt,
+        hash,
+        path,
+        mimeType: "image/png",
+        widthPixels: dimensions.width,
+        heightPixels: dimensions.height,
+        usage: usageForMode(mode),
+        elapsedMs: Date.now() - startedAt,
         ...(cardLayers ? { cardLayers } : {}),
       };
-      await d.recordCandidate!({ jobId, leaseToken: claim.leaseToken,
-        attemptNo: activeAttemptNo, mode, result });
+      await d.recordCandidate!({
+        jobId,
+        leaseToken: claim.leaseToken,
+        attemptNo: activeAttemptNo,
+        mode,
+        result,
+      });
       return result;
     };
-    const markCandidateQa = async (mode: "DAY" | "NIGHT", result: StoredMockupResult | null) => {
-      if (result && !candidateFailures.has(mode)) await d.recordCandidate!({
-        jobId, leaseToken: claim.leaseToken, attemptNo: activeAttemptNo!, mode, result, qaPassed: true,
-      });
+    const markCandidateQa = async (
+      mode: "DAY" | "NIGHT",
+      result: StoredMockupResult | null,
+    ) => {
+      if (result && !candidateFailures.has(mode))
+        await d.recordCandidate!({
+          jobId,
+          leaseToken: claim.leaseToken,
+          attemptNo: activeAttemptNo!,
+          mode,
+          result,
+          qaPassed: true,
+        });
     };
     const finalizeNightCandidate = async (input: {
       original: { width: number; height: number };
@@ -1139,9 +1290,16 @@ export async function executeMockupGenerationJob(
       startedAt: number;
     }): Promise<StoredMockupResult> => {
       const { original, nightImage, startedAt } = input;
-      const candidateDisplay = retainCandidates ? await finishCard("NIGHT", nightImage, cleanPlate) : null;
-      const retained = await retainCandidate("NIGHT", candidateDisplay?.image ?? nightImage,
-        original, startedAt, candidateDisplay?.cardLayers);
+      const candidateDisplay = retainCandidates
+        ? await finishCard("NIGHT", nightImage, cleanPlate)
+        : null;
+      const retained = await retainCandidate(
+        "NIGHT",
+        candidateDisplay?.image ?? nightImage,
+        original,
+        startedAt,
+        candidateDisplay?.cardLayers,
+      );
       if (nightHasIndependentReview) requiresVisualReview = true;
       const nightOutput = await runStage(
         "qa",
@@ -1149,14 +1307,16 @@ export async function executeMockupGenerationJob(
           const output = nightImage;
           try {
             if (
-              !composition && !claim.spec.backer.enabled &&
-              await hasBroadDarkBackdrop({
+              !composition &&
+              !claim.spec.backer.enabled &&
+              (await hasBroadDarkBackdrop({
                 base: cleanPlate.bytes,
                 candidate: output.bytes,
                 bounds: placementBounds,
                 allowGlobalExposureChange: true,
-              })
-            ) throw new Error("MOCKUP_NIGHT_BACKER_INVENTED");
+              }))
+            )
+              throw new Error("MOCKUP_NIGHT_BACKER_INVENTED");
             if (
               !(await hasNightEnvironment(
                 cleanPlate.bytes,
@@ -1186,18 +1346,19 @@ export async function executeMockupGenerationJob(
         "NIGHT",
       );
       await markCandidateQa("NIGHT", retained);
-      const { image: nightDisplay, cardLayers } = candidateDisplay ?? await finishCard(
-        "NIGHT",
-        nightOutput,
-        cleanPlate,
-      );
+      const { image: nightDisplay, cardLayers } =
+        candidateDisplay ??
+        (await finishCard("NIGHT", nightOutput, cleanPlate));
       const nightHash = createHash("sha256")
         .update(nightDisplay.bytes)
         .digest("hex");
       const nightPath = `${claim.organizationId}/project-assets/${nightHash}`;
-      if (nightPath !== retained?.path) await runStage(
-        "storage", () => d.storeBlob(nightPath, nightDisplay.bytes), "NIGHT",
-      );
+      if (nightPath !== retained?.path)
+        await runStage(
+          "storage",
+          () => d.storeBlob(nightPath, nightDisplay.bytes),
+          "NIGHT",
+        );
       return {
         hash: nightHash,
         path: nightPath,
@@ -1238,15 +1399,22 @@ export async function executeMockupGenerationJob(
       retainCandidates = prepared.retainCandidates === true;
       if (retainCandidates && !d.recordCandidate)
         throw new Error("MOCKUP_ATTEMPT_DEPENDENCIES_INVALID");
-      previousReview = prepared.attemptNo > 1 ? prepared.previousReview ?? null : null;
-      previousQaFailure = prepared.attemptNo > 1 ? prepared.previousQaFailure ?? null : null;
+      previousReview =
+        prepared.attemptNo > 1 ? (prepared.previousReview ?? null) : null;
+      previousQaFailure =
+        prepared.attemptNo > 1 ? (prepared.previousQaFailure ?? null) : null;
       if (claim.refinement) {
-        if (prepared.attemptNo !== 1 || !d.loadReviewProfile || !d.completeAttempt)
+        if (
+          prepared.attemptNo !== 1 ||
+          !d.loadReviewProfile ||
+          !d.completeAttempt
+        )
           throw new Error("MOCKUP_REFINEMENT_INVALID");
         previousReview = claim.refinement.previousReview;
         previousQaFailure = claim.refinement.previousQaFailure;
         const profile = await d.loadReviewProfile(jobId, claim.leaseToken);
-        if (!profile.refinement) throw new Error("MOCKUP_REFINEMENT_UNAVAILABLE");
+        if (!profile.refinement)
+          throw new Error("MOCKUP_REFINEMENT_UNAVAILABLE");
       }
       activeProfile = { ...prepared.profile, fallbackProfiles: [] };
       attemptImageBudgetMicros =
@@ -1265,7 +1433,12 @@ export async function executeMockupGenerationJob(
       if (!d.recordDayPreview || attemptNo === null) return;
       try {
         await runStage("day_preview", () =>
-          d.recordDayPreview!({ jobId, leaseToken: claim.leaseToken, attemptNo, dayHash }),
+          d.recordDayPreview!({
+            jobId,
+            leaseToken: claim.leaseToken,
+            attemptNo,
+            dayHash,
+          }),
         );
       } catch {
         // runStage logged a sanitized error. The preview is optional and
@@ -1276,7 +1449,13 @@ export async function executeMockupGenerationJob(
     // Without a trusted DAY base, keep NIGHT independent from a possibly
     // failing scene relight. With an approved DAY base, establish the installed
     // unlit sign first so NIGHT relights real depth and contact geometry.
-    if (sourceWasNight && claim.nightPrompt && !approvedDayBase && !parent && !claim.refinement) {
+    if (
+      sourceWasNight &&
+      claim.nightPrompt &&
+      !approvedDayBase &&
+      !parent &&
+      !claim.refinement
+    ) {
       const original = await imageSize(cleanPlate.bytes);
       const nightStartedAt = Date.now();
       await retryStage("NIGHT", async () => {
@@ -1285,27 +1464,30 @@ export async function executeMockupGenerationJob(
         const fullNightResult = await runStage(
           "provider",
           () =>
-            generateMockupImage({
-              ...providerRouting("NIGHT"),
-              profile: {
-                ...activeProfile,
-                timeoutMs: Math.min(
-                  activeProfile.timeoutMs,
-                  120_000,
-                  remainingMs,
+            generateMockupImageWithFeedback(
+              {
+                ...providerRouting("NIGHT"),
+                profile: {
+                  ...activeProfile,
+                  timeoutMs: Math.min(
+                    activeProfile.timeoutMs,
+                    120_000,
+                    remainingMs,
+                  ),
+                },
+                apiKey: d.apiKey,
+                prompt: unifiedNightPrompt(
+                  withRetryFeedback(claim.nightPrompt!, "NIGHT"),
+                  "NONE",
                 ),
+                cleanPlate,
+                artwork: modelArtwork,
+                placementReference,
+                componentColorReference,
+                fetcher: d.fetcher,
               },
-              apiKey: d.apiKey,
-              prompt: unifiedNightPrompt(
-                withRetryFeedback(claim.nightPrompt!, "NIGHT"),
-                "NONE",
-              ),
-              cleanPlate,
-              artwork: modelArtwork,
-              placementReference,
-              componentColorReference,
-              fetcher: d.fetcher,
-            }),
+              "NIGHT",
+            ),
           "NIGHT",
         );
         const fullNightImage = await runStage(
@@ -1319,14 +1501,17 @@ export async function executeMockupGenerationJob(
           usage: fullNightResult.usage,
           startedAt: nightStartedAt,
         });
-        nightGeometryReference = candidateFailures.has("NIGHT") ? undefined : {
-          bytes: new Uint8Array(
-            await sharp(fullNightImage.bytes)
-              .extract(frameBound(placementBounds, original))
-              .png().toBuffer(),
-          ),
-          mimeType: "image/png",
-        };
+        nightGeometryReference = candidateFailures.has("NIGHT")
+          ? undefined
+          : {
+              bytes: new Uint8Array(
+                await sharp(fullNightImage.bytes)
+                  .extract(frameBound(placementBounds, original))
+                  .png()
+                  .toBuffer(),
+              ),
+              mimeType: "image/png",
+            };
       });
     }
     const assessGeneratedDayColors = async (
@@ -1418,7 +1603,12 @@ export async function executeMockupGenerationJob(
     let dayBase = approvedDayBase ?? cleanPlate;
     let dayPlacementReference = placementReference;
     let sceneElapsedMs = 0;
-    if (sourceWasNight && !claim.approvedDayScene && !parent && !claim.refinement) {
+    if (
+      sourceWasNight &&
+      !claim.approvedDayScene &&
+      !parent &&
+      !claim.refinement
+    ) {
       const sceneStartedAt = Date.now();
       dayBase = await retryStage(
         "DAY",
@@ -1515,17 +1705,21 @@ export async function executeMockupGenerationJob(
       const unifiedNight = mode === "NIGHT";
       const priorFrame = cardFrames.get(mode);
       const generationBase =
-        mode === "NIGHT" ? cleanPlate : priorFrame?.base ?? dayBase;
+        mode === "NIGHT" ? cleanPlate : (priorFrame?.base ?? dayBase);
       const generationPlacementReference = priorFrame
-        ? mode === "NIGHT" ? placementReference : (
-            await buildPlacementReference(
-              generationBase,
-              modelArtwork,
-              claim.placement,
-              layoutOnly,
-            )
-          ).image
-        : mode === "DAY" ? dayPlacementReference : placementReference;
+        ? mode === "NIGHT"
+          ? placementReference
+          : (
+              await buildPlacementReference(
+                generationBase,
+                modelArtwork,
+                claim.placement,
+                layoutOnly,
+              )
+            ).image
+        : mode === "DAY"
+          ? dayPlacementReference
+          : placementReference;
       const originalDimensions = await imageSize(cleanPlate.bytes);
       const localInput =
         mode === "DAY" &&
@@ -1545,161 +1739,191 @@ export async function executeMockupGenerationJob(
               mode,
             )
           : null;
+      // retryStage reuses the already-built prompt. Generator feedback is
+      // discovered only after the first paid response, so append it here.
+      const retryPrompt =
+        prompt + generatorReviewFeedbackPrompt(generatorFeedback[mode]);
       const result = await runStage(
         "provider",
         () =>
-          generateMockupImage({
-            ...providerRouting(mode),
-            profile: {
-              ...activeProfile,
-              timeoutMs: Math.min(
-                activeProfile.timeoutMs,
-                sourceWasNight
-                  ? claim.nightPrompt
-                    ? 90_000
-                    : 150_000
-                  : claim.nightPrompt
-                    ? 120_000
-                    : 180_000,
-                remainingMs,
-              ),
-            },
-            apiKey: d.apiKey,
-            prompt: unifiedNight
-              ? unifiedNightPrompt(
-                  prompt,
-                  claim.refinement && currentRender && claim.refinement.currentNight ? "REFINE_NIGHT"
-                    : card && parent?.night ? "NIGHT" : currentRender ? "DAY" : "NONE",
-                )
-              : localInput
-              ? composition
-                ? promptForLocalComposition(
-                    prompt,
-                    composition,
-                    originalDimensions.width,
-                    originalDimensions.height,
-                    localInput.region,
-                    "DAY",
-                  )
-                : `${promptForLocalSignRegion(prompt, claim.placement, originalDimensions.width, originalDimensions.height, localInput.region, "DAY")}\n${uncertainDaylike ? "SOURCE_SCENE_LABEL: UNCERTAIN. This close-up has no reliable day/night evidence; preserve its ambient exposure and replace only the selected sign." : "SOURCE_SCENE_LABEL: DAY. This is the original daytime crop; preserve its daylight and replace only the selected sign."}`
-              : sourceWasNight && mode === "DAY"
-                ? claim.refinement
-                  ? `${prompt}\nSOURCE_SCENE_LABEL: NIGHT. CLEAN_PLATE is the original NIGHT photograph, not a converted DAY base. Return the complete scene as natural DAY, switch off night lights and their glow, and repair the selected sign using ARTWORK and PLACEMENT_REFERENCE. ${currentRender ? "CURRENT_RENDER is the previously displayed DAY candidate to improve; use its correct sign geometry as a reference, while correcting its failed review checks. It may itself still contain rejected night lighting." : "No previous DAY candidate is available; infer the complete daytime scene from the original NIGHT photograph."} Preserve building structure and all unrelated objects.`
-                  : `${prompt}\nSTAGE_INPUT: CLEAN_PLATE has already been converted from the original NIGHT photograph into an accepted DAY base. Keep its daylight exposure and unlit practical lights; this stage replaces only the target sign at PLACEMENT_REFERENCE. Do not relight the whole scene again.`
-                : effectiveSourceScene
-                  ? `${prompt}\nSOURCE_SCENE_LABEL: ${effectiveSourceScene}. Apply the requested output mode using the ${effectiveSourceScene} source branch; do not reclassify CLEAN_PLATE.`
-                  : sourceSceneHint === "NIGHT"
-                    ? `${prompt}\nSOURCE_SCENE_VISUAL_HINT: NIGHT. The original photo has dark ambient exposure and illuminated practical lights. For DAY, make the whole scene naturally sunlit and switch off every existing night light and its glow. For NIGHT, preserve those surrounding lights while replacing or adding only the selected 3D sign.`
-                    : prompt,
-            cleanPlate: localInput?.nightBase ?? generationBase,
-            artwork: modelArtwork,
-            placementReference:
-              localInput?.nightPlacementReference ??
-              generationPlacementReference,
-            componentColorReference,
-            currentRender:
-              mode === "NIGHT" && card && parent?.night
-                ? cardFrames.get("NIGHT")?.base
-                : localInput && currentRender ? localInput.dayScene : currentRender,
-            fetcher: d.fetcher,
-          }),
-        mode,
-      );
-      const { output, dimensions, retainedPath, candidateDisplay } = await runStage(
-        "qa",
-        async () => {
-          const original = await imageSize(cleanPlate.bytes);
-          const providerOutput = await normalizeProviderImage(
-            result.bytes,
-            localInput?.nightBase ?? cleanPlate,
-          );
-          const normalizedOutput = localInput
-            ? (
-                await mergeGeneratedDaySignRegion({
-                  sourceWidth: original.width,
-                  sourceHeight: original.height,
-                  region: localInput.region,
-                  dayScene: generationBase.bytes,
-                  localDayPatch: providerOutput.bytes,
-                  editBounds: sceneBounds,
-                })
-              ).day
-            : providerOutput;
-          const output = normalizedOutput;
-          const dimensions = original;
-          const candidateDisplay = retainCandidates ? await finishCard(mode, output, generationBase) : null;
-          const retained = await retainCandidate(mode, candidateDisplay?.image ?? output,
-            dimensions, startedAt, candidateDisplay?.cardLayers);
-          try {
-          if (
-            mode === "NIGHT" &&
-            !composition &&
-            !claim.spec.backer.enabled &&
-            unifiedNight &&
-            await hasBroadDarkBackdrop({
-              base: generationBase.bytes,
-              candidate: output.bytes,
-              bounds: placementBounds,
-              allowGlobalExposureChange: true,
-            })
-          ) throw new Error("MOCKUP_NIGHT_BACKER_INVENTED");
-          if (mode === "DAY") {
-            if (
-              !(await hasDaylightEnvironment(
-                cleanPlate.bytes,
-                output.bytes,
-                sceneBounds,
-                effectiveSourceScene,
-              ))
-            ) {
-              throw new Error("MOCKUP_DAY_SCENE_NOT_TRANSFORMED");
-            }
-          }
-          if (
-            mode === "NIGHT" &&
-            !(await hasNightEnvironment(
-              cleanPlate.bytes,
-              output.bytes,
-              sceneBounds,
-              effectiveSourceScene,
-            ))
-          ) {
-            throw new Error("MOCKUP_NIGHT_SCENE_UNCHANGED");
-          }
-          if (mode === "NIGHT") {
-            if (nightHasIndependentReview) requiresVisualReview = true;
-            await assessSelectedNightLight(generationBase, output);
-            await assessHaloWallLight(output);
-          }
-          if (
-            !(await preservesEnvironmentStructure(
-              generationBase.bytes,
-              output.bytes,
-              sceneBounds,
-              {
-                allowSparseSource: mode === "NIGHT" && nightHasIndependentReview,
-                relighting: mode === "NIGHT" && effectiveSourceScene !== "NIGHT",
+          generateMockupImageWithFeedback(
+            {
+              ...providerRouting(mode),
+              profile: {
+                ...activeProfile,
+                timeoutMs: Math.min(
+                  activeProfile.timeoutMs,
+                  sourceWasNight
+                    ? claim.nightPrompt
+                      ? 90_000
+                      : 150_000
+                    : claim.nightPrompt
+                      ? 120_000
+                      : 180_000,
+                  remainingMs,
+                ),
               },
-            ))
-          ) {
-            throw new Error("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
-          }
-          if (mode === "DAY")
-            await assessGeneratedDayColors(output, generationBase);
-          } catch (error) {
-            if (!retainCandidates || !isMockupQualityFailure(error)) throw error;
-            candidateFailures.set(mode, error);
-          }
-          await markCandidateQa(mode, retained);
-          return { output, dimensions, retainedPath: retained?.path, candidateDisplay };
-        },
+              apiKey: d.apiKey,
+              prompt: unifiedNight
+                ? unifiedNightPrompt(
+                    retryPrompt,
+                    claim.refinement &&
+                      currentRender &&
+                      claim.refinement.currentNight
+                      ? "REFINE_NIGHT"
+                      : card && parent?.night
+                        ? "NIGHT"
+                        : currentRender
+                          ? "DAY"
+                          : "NONE",
+                  )
+                : localInput
+                  ? composition
+                    ? promptForLocalComposition(
+                        retryPrompt,
+                        composition,
+                        originalDimensions.width,
+                        originalDimensions.height,
+                        localInput.region,
+                        "DAY",
+                      )
+                    : `${promptForLocalSignRegion(retryPrompt, claim.placement, originalDimensions.width, originalDimensions.height, localInput.region, "DAY")}\n${uncertainDaylike ? "SOURCE_SCENE_LABEL: UNCERTAIN. This close-up has no reliable day/night evidence; preserve its ambient exposure and replace only the selected sign." : "SOURCE_SCENE_LABEL: DAY. This is the original daytime crop; preserve its daylight and replace only the selected sign."}`
+                  : sourceWasNight && mode === "DAY"
+                    ? claim.refinement
+                      ? `${retryPrompt}\nSOURCE_SCENE_LABEL: NIGHT. CLEAN_PLATE is the original NIGHT photograph, not a converted DAY base. Return the complete scene as natural DAY, switch off night lights and their glow, and repair the selected sign using ARTWORK and PLACEMENT_REFERENCE. ${currentRender ? "CURRENT_RENDER is the previously displayed DAY candidate to improve; use its correct sign geometry as a reference, while correcting its failed review checks. It may itself still contain rejected night lighting." : "No previous DAY candidate is available; infer the complete daytime scene from the original NIGHT photograph."} Preserve building structure and all unrelated objects.`
+                      : `${retryPrompt}\nSTAGE_INPUT: CLEAN_PLATE has already been converted from the original NIGHT photograph into an accepted DAY base. Keep its daylight exposure and unlit practical lights; this stage replaces only the target sign at PLACEMENT_REFERENCE. Do not relight the whole scene again.`
+                    : effectiveSourceScene
+                      ? `${retryPrompt}\nSOURCE_SCENE_LABEL: ${effectiveSourceScene}. Apply the requested output mode using the ${effectiveSourceScene} source branch; do not reclassify CLEAN_PLATE.`
+                      : sourceSceneHint === "NIGHT"
+                        ? `${retryPrompt}\nSOURCE_SCENE_VISUAL_HINT: NIGHT. The original photo has dark ambient exposure and illuminated practical lights. For DAY, make the whole scene naturally sunlit and switch off every existing night light and its glow. For NIGHT, preserve those surrounding lights while replacing or adding only the selected 3D sign.`
+                        : retryPrompt,
+              cleanPlate: localInput?.nightBase ?? generationBase,
+              artwork: modelArtwork,
+              placementReference:
+                localInput?.nightPlacementReference ??
+                generationPlacementReference,
+              componentColorReference,
+              currentRender:
+                mode === "NIGHT" && card && parent?.night
+                  ? cardFrames.get("NIGHT")?.base
+                  : localInput && currentRender
+                    ? localInput.dayScene
+                    : currentRender,
+              fetcher: d.fetcher,
+            },
+            mode,
+          ),
         mode,
       );
-      const published = candidateDisplay ?? await finishCard(
-        mode,
-        output,
-        generationBase,
-      );
+      const { output, dimensions, retainedPath, candidateDisplay } =
+        await runStage(
+          "qa",
+          async () => {
+            const original = await imageSize(cleanPlate.bytes);
+            const providerOutput = await normalizeProviderImage(
+              result.bytes,
+              localInput?.nightBase ?? cleanPlate,
+            );
+            const normalizedOutput = localInput
+              ? (
+                  await mergeGeneratedDaySignRegion({
+                    sourceWidth: original.width,
+                    sourceHeight: original.height,
+                    region: localInput.region,
+                    dayScene: generationBase.bytes,
+                    localDayPatch: providerOutput.bytes,
+                    editBounds: sceneBounds,
+                  })
+                ).day
+              : providerOutput;
+            const output = normalizedOutput;
+            const dimensions = original;
+            const candidateDisplay = retainCandidates
+              ? await finishCard(mode, output, generationBase)
+              : null;
+            const retained = await retainCandidate(
+              mode,
+              candidateDisplay?.image ?? output,
+              dimensions,
+              startedAt,
+              candidateDisplay?.cardLayers,
+            );
+            try {
+              if (
+                mode === "NIGHT" &&
+                !composition &&
+                !claim.spec.backer.enabled &&
+                unifiedNight &&
+                (await hasBroadDarkBackdrop({
+                  base: generationBase.bytes,
+                  candidate: output.bytes,
+                  bounds: placementBounds,
+                  allowGlobalExposureChange: true,
+                }))
+              )
+                throw new Error("MOCKUP_NIGHT_BACKER_INVENTED");
+              if (mode === "DAY") {
+                if (
+                  !(await hasDaylightEnvironment(
+                    cleanPlate.bytes,
+                    output.bytes,
+                    sceneBounds,
+                    effectiveSourceScene,
+                  ))
+                ) {
+                  throw new Error("MOCKUP_DAY_SCENE_NOT_TRANSFORMED");
+                }
+              }
+              if (
+                mode === "NIGHT" &&
+                !(await hasNightEnvironment(
+                  cleanPlate.bytes,
+                  output.bytes,
+                  sceneBounds,
+                  effectiveSourceScene,
+                ))
+              ) {
+                throw new Error("MOCKUP_NIGHT_SCENE_UNCHANGED");
+              }
+              if (mode === "NIGHT") {
+                if (nightHasIndependentReview) requiresVisualReview = true;
+                await assessSelectedNightLight(generationBase, output);
+                await assessHaloWallLight(output);
+              }
+              if (
+                !(await preservesEnvironmentStructure(
+                  generationBase.bytes,
+                  output.bytes,
+                  sceneBounds,
+                  {
+                    allowSparseSource:
+                      mode === "NIGHT" && nightHasIndependentReview,
+                    relighting:
+                      mode === "NIGHT" && effectiveSourceScene !== "NIGHT",
+                  },
+                ))
+              ) {
+                throw new Error("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
+              }
+              if (mode === "DAY")
+                await assessGeneratedDayColors(output, generationBase);
+            } catch (error) {
+              if (!retainCandidates || !isMockupQualityFailure(error))
+                throw error;
+              candidateFailures.set(mode, error);
+            }
+            await markCandidateQa(mode, retained);
+            return {
+              output,
+              dimensions,
+              retainedPath: retained?.path,
+              candidateDisplay,
+            };
+          },
+          mode,
+        );
+      const published =
+        candidateDisplay ?? (await finishCard(mode, output, generationBase));
       const hash = createHash("sha256")
         .update(published.image.bytes)
         .digest("hex");
@@ -1748,29 +1972,47 @@ export async function executeMockupGenerationJob(
       const refinement = claim.refinement;
       const readFrame = async (frame: StoredMockupResult | null) => {
         if (!frame) return null;
-        if (!validSource(frame, claim.organizationId)) throw new Error("MOCKUP_ASSET_INVALID");
+        if (!validSource(frame, claim.organizationId))
+          throw new Error("MOCKUP_ASSET_INVALID");
         const bytes = await d.loadBlob(frame.path);
-        if (!validBytes(bytes, frame.hash)) throw new Error("MOCKUP_ASSET_INVALID");
+        if (!validBytes(bytes, frame.hash))
+          throw new Error("MOCKUP_ASSET_INVALID");
         return { stored: frame, image: { bytes, mimeType: frame.mimeType } };
       };
       const [currentDay, currentNight] = await Promise.all([
-        readFrame(refinement.currentDay), readFrame(refinement.currentNight),
+        readFrame(refinement.currentDay),
+        readFrame(refinement.currentNight),
       ]);
       refinementCurrent = {
         day: currentDay?.image.bytes ?? cleanBytes,
-        night: currentNight?.image.bytes ?? (claim.nightPrompt ? cleanBytes : null),
-        hashes: { day: currentDay?.stored.hash ?? claim.cleanPlate.hash,
-          night: currentNight?.stored.hash ?? (claim.nightPrompt ? claim.cleanPlate.hash : null) },
+        night:
+          currentNight?.image.bytes ?? (claim.nightPrompt ? cleanBytes : null),
+        hashes: {
+          day: currentDay?.stored.hash ?? claim.cleanPlate.hash,
+          night:
+            currentNight?.stored.hash ??
+            (claim.nightPrompt ? claim.cleanPlate.hash : null),
+        },
       };
       const dayResult = refinement.required.day
-        ? await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"), currentDay?.image)
+        ? await generate(
+            "DAY",
+            withRetryFeedback(claim.dayPrompt, "DAY"),
+            currentDay?.image,
+          )
         : currentDay;
       if (!dayResult) throw new Error("MOCKUP_REFINEMENT_INVALID");
       day = dayResult.stored;
       if (claim.nightPrompt) {
         night = refinement.required.night
-          ? (await generate("NIGHT", withRetryFeedback(claim.nightPrompt, "NIGHT"), currentNight?.image ?? dayResult.image)).stored
-          : currentNight?.stored ?? null;
+          ? (
+              await generate(
+                "NIGHT",
+                withRetryFeedback(claim.nightPrompt, "NIGHT"),
+                currentNight?.image ?? dayResult.image,
+              )
+            ).stored
+          : (currentNight?.stored ?? null);
       }
     } else if (sourceWasNight && !parent) {
       // Brightness and structural checks cannot prove that every original
@@ -1798,56 +2040,63 @@ export async function executeMockupGenerationJob(
       ) => {
         const remainingMs = deadlineAt - Date.now() - PROVIDER_HEADROOM_MS;
         if (remainingMs < 1_000) throw new Error("MOCKUP_WORKER_DEADLINE");
+        const retryPrompt =
+          prompt + generatorReviewFeedbackPrompt(generatorFeedback[mode]);
         return runStage(
           "provider",
           () =>
-            generateMockupImage({
-              ...providerRouting(mode),
-              profile: {
-                ...activeProfile,
-                timeoutMs: Math.min(
-                  activeProfile.timeoutMs,
-                  80_000,
-                  remainingMs,
-                ),
+            generateMockupImageWithFeedback(
+              {
+                ...providerRouting(mode),
+                profile: {
+                  ...activeProfile,
+                  timeoutMs: Math.min(
+                    activeProfile.timeoutMs,
+                    80_000,
+                    remainingMs,
+                  ),
+                },
+                apiKey: d.apiKey,
+                prompt:
+                  mode === "NIGHT"
+                    ? unifiedNightPrompt(retryPrompt)
+                    : composition
+                      ? promptForLocalComposition(
+                          retryPrompt,
+                          composition,
+                          original.width,
+                          original.height,
+                          prepared.region,
+                          nightGeometryReference ? "DAY_FROM_NIGHT" : "DAY",
+                        )
+                      : mode === "DAY" && nightGeometryReference
+                        ? promptForDayFromNightSignRegion(
+                            retryPrompt,
+                            claim.placement,
+                            original.width,
+                            original.height,
+                            prepared.region,
+                          )
+                        : promptForLocalSignRegion(
+                            retryPrompt,
+                            claim.placement,
+                            original.width,
+                            original.height,
+                            prepared.region,
+                            mode,
+                          ),
+                cleanPlate: mode === "DAY" ? prepared.dayScene : cleanPlate,
+                artwork: modelArtwork,
+                placementReference:
+                  mode === "DAY"
+                    ? prepared.dayPlacementReference
+                    : placementReference,
+                componentColorReference,
+                currentRender,
+                fetcher: d.fetcher,
               },
-              apiKey: d.apiKey,
-              prompt: mode === "NIGHT"
-                ? unifiedNightPrompt(prompt)
-                : composition
-                ? promptForLocalComposition(
-                    prompt,
-                    composition,
-                    original.width,
-                    original.height,
-                    prepared.region,
-                    nightGeometryReference ? "DAY_FROM_NIGHT" : "DAY",
-                  )
-                : mode === "DAY" && nightGeometryReference
-                  ? promptForDayFromNightSignRegion(
-                      prompt,
-                      claim.placement,
-                      original.width,
-                      original.height,
-                      prepared.region,
-                    )
-                  : promptForLocalSignRegion(
-                      prompt,
-                      claim.placement,
-                      original.width,
-                      original.height,
-                      prepared.region,
-                      mode,
-                    ),
-              cleanPlate:
-                mode === "DAY" ? prepared.dayScene : cleanPlate,
-              artwork: modelArtwork,
-              placementReference:
-                mode === "DAY" ? prepared.dayPlacementReference : placementReference,
-              componentColorReference,
-              currentRender,
-              fetcher: d.fetcher,
-            }),
+              mode,
+            ),
           mode,
         );
       };
@@ -1877,8 +2126,13 @@ export async function executeMockupGenerationJob(
           "DAY",
         );
         const publishedDay = await finishCard("DAY", mergedDay.day, dayBase);
-        const retainedDay = await retainCandidate("DAY", publishedDay.image,
-          original, dayStartedAt, publishedDay.cardLayers);
+        const retainedDay = await retainCandidate(
+          "DAY",
+          publishedDay.image,
+          original,
+          dayStartedAt,
+          publishedDay.cardLayers,
+        );
         await runStage(
           "qa",
           async () => {
@@ -1914,9 +2168,12 @@ export async function executeMockupGenerationJob(
           .update(publishedDay.image.bytes)
           .digest("hex");
         const dayPath = `${claim.organizationId}/project-assets/${dayHash}`;
-        if (dayPath !== retainedDay?.path) await runStage(
-          "storage", () => d.storeBlob(dayPath, publishedDay.image.bytes), "DAY",
-        );
+        if (dayPath !== retainedDay?.path)
+          await runStage(
+            "storage",
+            () => d.storeBlob(dayPath, publishedDay.image.bytes),
+            "DAY",
+          );
         day = {
           hash: dayHash,
           path: dayPath,
@@ -1947,11 +2204,7 @@ export async function executeMockupGenerationJob(
           );
           const fullNightImage = await runStage(
             "qa_normalize",
-            () =>
-              normalizeProviderImage(
-                fullNightResult.bytes,
-                cleanPlate,
-              ),
+            () => normalizeProviderImage(fullNightResult.bytes, cleanPlate),
             "NIGHT",
           );
           night = await finalizeNightCandidate({
@@ -1966,36 +2219,56 @@ export async function executeMockupGenerationJob(
       // A known NIGHT rejection doesn't invalidate a verified DAY. Bind the
       // reference to every frozen input, including placement, layers, prompts,
       // source classification and the approved model, excluding only the lease.
-      const inputHash = activeAttemptNo !== null && claim.nightPrompt
-        ? createHash("sha256").update(JSON.stringify({
-            ...claim, leaseToken: undefined, sourceScene, activeProfile,
-          })).digest("hex")
-        : undefined;
-      const reuseDay = priorDay && inputHash === priorDay.inputHash &&
-        activeAttemptNo === priorDay.attemptNo + 1 && (
-          typeof priorDay.failure === "string"
-            ? !previousReview && previousQaFailure === priorDay.failure
-            : !previousQaFailure && onlyNightReviewFailed(previousReview) &&
-              previousReview?.attemptNo === priorDay.attemptNo &&
-              previousReview.inputHash === priorDay.failure.inputHash &&
-              previousReview.outputHash === priorDay.failure.outputHash &&
-              previousReview.modelId === priorDay.failure.modelId
-        );
+      const inputHash =
+        activeAttemptNo !== null && claim.nightPrompt
+          ? createHash("sha256")
+              .update(
+                JSON.stringify({
+                  ...claim,
+                  leaseToken: undefined,
+                  sourceScene,
+                  activeProfile,
+                }),
+              )
+              .digest("hex")
+          : undefined;
+      const reuseDay =
+        priorDay &&
+        inputHash === priorDay.inputHash &&
+        activeAttemptNo === priorDay.attemptNo + 1 &&
+        (typeof priorDay.failure === "string"
+          ? !previousReview && previousQaFailure === priorDay.failure
+          : !previousQaFailure &&
+            onlyNightReviewFailed(previousReview) &&
+            previousReview?.attemptNo === priorDay.attemptNo &&
+            previousReview.inputHash === priorDay.failure.inputHash &&
+            previousReview.outputHash === priorDay.failure.outputHash &&
+            previousReview.modelId === priorDay.failure.modelId);
       const dayResult = reuseDay
-        ? await runStage("day_reuse", async () => {
-            const stored = priorDay.stored;
-            if (!validSource(stored, claim.organizationId))
-              throw new Error("MOCKUP_ASSET_INVALID");
-            const bytes = await d.loadBlob(stored.path);
-            if (!validBytes(bytes, stored.hash))
-              throw new Error("MOCKUP_ASSET_INVALID");
-            return { stored, image: { bytes, mimeType: stored.mimeType } };
-          }, "DAY")
+        ? await runStage(
+            "day_reuse",
+            async () => {
+              const stored = priorDay.stored;
+              if (!validSource(stored, claim.organizationId))
+                throw new Error("MOCKUP_ASSET_INVALID");
+              const bytes = await d.loadBlob(stored.path);
+              if (!validBytes(bytes, stored.hash))
+                throw new Error("MOCKUP_ASSET_INVALID");
+              return { stored, image: { bytes, mimeType: stored.mimeType } };
+            },
+            "DAY",
+          )
         : await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"));
       day = dayResult.stored;
-      if (reuseDay && retainCandidates) await d.recordCandidate!({
-        jobId, leaseToken: claim.leaseToken, attemptNo: activeAttemptNo!, mode: "DAY", result: day, qaPassed: true,
-      });
+      if (reuseDay && retainCandidates)
+        await d.recordCandidate!({
+          jobId,
+          leaseToken: claim.leaseToken,
+          attemptNo: activeAttemptNo!,
+          mode: "DAY",
+          result: day,
+          qaPassed: true,
+        });
       if (!candidateFailures.has("DAY")) await recordDayPreview(day.hash);
       if (claim.nightPrompt) {
         nightInputHash = candidateFailures.has("DAY") ? undefined : inputHash;
@@ -2021,7 +2294,9 @@ export async function executeMockupGenerationJob(
         if (deadlineAt - Date.now() - PROVIDER_HEADROOM_MS < 1_000)
           throw new Error("MOCKUP_REVIEW_DEADLINE");
         const [configuration, render] = await Promise.allSettled([
-          runStage("review_profile", () => d.loadReviewProfile!(jobId, claim.leaseToken)),
+          runStage("review_profile", () =>
+            d.loadReviewProfile!(jobId, claim.leaseToken),
+          ),
           runStage("review_load", () =>
             Promise.all([
               d.loadBlob(day!.path),
@@ -2042,21 +2317,25 @@ export async function executeMockupGenerationJob(
           kind: layer.kind,
           id: layer.id,
           region: layer.region,
-          role: card && layer.kind === card.kind && layer.id === card.id
-            ? "NEW" as const
-            : card ? "EXISTING" as const : "NEW" as const,
+          role:
+            card && layer.kind === card.kind && layer.id === card.id
+              ? ("NEW" as const)
+              : card
+                ? ("EXISTING" as const)
+                : ("NEW" as const),
         }));
         // Review the verified parent pixels, never the underlay-restored edit base.
-        const prior = card && parent
-          ? {
-              day: cardFrames.get("DAY")!.original,
-              night: parent.night ? cardFrames.get("NIGHT")!.original : null,
-              hashes: {
-                day: parent.day.hash,
-                night: parent.night?.hash ?? null,
-              },
-            }
-          : undefined;
+        const prior =
+          card && parent
+            ? {
+                day: cardFrames.get("DAY")!.original,
+                night: parent.night ? cardFrames.get("NIGHT")!.original : null,
+                hashes: {
+                  day: parent.day.hash,
+                  night: parent.night?.hash ?? null,
+                },
+              }
+            : undefined;
         const review = await runStage("ai_review", () =>
           reviewMockupCandidate({
             profile: {
@@ -2085,11 +2364,14 @@ export async function executeMockupGenerationJob(
             fetcher: d.fetcher,
           }),
         );
+        const reviewWithGeneratorFeedback = Object.keys(generatorFeedback)
+          .length
+          ? ({ ...review, generatorFeedback } as typeof review)
+          : review;
         const reviewedStatus = await runStage("complete_ai_review", () => {
           if (activeAttemptNo !== null) {
             const cost = generationCostMicros();
-            if (cost === null)
-              throw new Error("MOCKUP_ATTEMPT_COST_UNKNOWN");
+            if (cost === null) throw new Error("MOCKUP_ATTEMPT_COST_UNKNOWN");
             // The RPC can commit even when its HTTP response is lost. Never
             // follow an uncertain completion with a conflicting terminal write.
             attemptCompletionSubmitted = true;
@@ -2099,7 +2381,7 @@ export async function executeMockupGenerationJob(
               attemptNo: activeAttemptNo,
               day: day!,
               night,
-              review,
+              review: reviewWithGeneratorFeedback,
               generationCostMicros: cost,
               traceId,
             });
@@ -2109,16 +2391,27 @@ export async function executeMockupGenerationJob(
             leaseToken: claim.leaseToken,
             day: day!,
             night,
-            review,
+            review: reviewWithGeneratorFeedback,
             traceId,
           });
         });
-        if (reviewedStatus === "QUEUED" && activeAttemptNo !== null && activeAttemptNo < 3 &&
-            nightInputHash && day && night && onlyNightReviewFailed(review)) {
+        if (
+          reviewedStatus === "QUEUED" &&
+          activeAttemptNo !== null &&
+          activeAttemptNo < 3 &&
+          nightInputHash &&
+          day &&
+          night &&
+          onlyNightReviewFailed(review)
+        ) {
           retry.day = {
             inputHash: nightInputHash,
             attemptNo: activeAttemptNo,
-            failure: { inputHash: review.inputHash, outputHash: review.outputHash, modelId: review.modelId },
+            failure: {
+              inputHash: review.inputHash,
+              outputHash: review.outputHash,
+              modelId: review.modelId,
+            },
             stored: day,
           };
         }
@@ -2184,6 +2477,7 @@ export async function executeMockupGenerationJob(
       startedAt: workerStartedAt,
       code: errorCode,
     });
+    const durableErrorCode = durableQaErrorCode(errorCode);
     if (
       activeAttemptNo !== null &&
       d.failAttempt &&
@@ -2197,17 +2491,22 @@ export async function executeMockupGenerationJob(
               jobId,
               leaseToken: claim.leaseToken,
               attemptNo: activeAttemptNo!,
-              errorCode,
+              errorCode: durableErrorCode,
               generationCostMicros: cost,
               traceId,
             }),
           );
-          if (status === "QUEUED" && activeAttemptNo < 3 && nightInputHash && day &&
-              (!night || candidateFailures.has("NIGHT"))) {
+          if (
+            status === "QUEUED" &&
+            activeAttemptNo < 3 &&
+            nightInputHash &&
+            day &&
+            (!night || candidateFailures.has("NIGHT"))
+          ) {
             retry.day = {
               inputHash: nightInputHash,
               attemptNo: activeAttemptNo,
-              failure: errorCode,
+              failure: durableErrorCode,
               stored: day,
             };
           }
@@ -2220,14 +2519,15 @@ export async function executeMockupGenerationJob(
       }
     }
     const retainNightCandidate = night !== null && day === null;
-    const partialNightErrorCode = `MOCKUP_DAY_FAILED_${errorCode.replace(/^MOCKUP_/, "")}`;
+    const partialNightErrorCode = `MOCKUP_DAY_FAILED_${durableErrorCode.replace(/^MOCKUP_/, "")}`;
     const providerRequestNeverConnected =
       providerTransport?.failurePoint === "FETCH" &&
       (providerTransport.failureCategory === "DNS" ||
         providerTransport.failureCategory === "CONNECT" ||
         providerTransport.failureCategory === "TLS");
     const failureStatus =
-      claim.refinement || (activeAttemptNo !== null && !providerRequestNeverConnected) ||
+      claim.refinement ||
+      (activeAttemptNo !== null && !providerRequestNeverConnected) ||
       retainNightCandidate ||
       errorCode === "MOCKUP_PROVIDER_RATE_LIMITED"
         ? "MANUAL_REVIEW"
@@ -2240,11 +2540,13 @@ export async function executeMockupGenerationJob(
           status: failureStatus,
           day: claim.refinement?.currentDay ?? day,
           night: claim.refinement?.currentNight ?? night,
-          errorCode: claim.refinement ? "MOCKUP_REFINEMENT_UNCHANGED" : retainNightCandidate
-            ? /^MOCKUP_[A-Z0-9_]{1,80}$/.test(partialNightErrorCode)
-              ? partialNightErrorCode
-              : "MOCKUP_DAY_FAILED_NIGHT_REVIEW_REQUIRED"
-            : errorCode,
+          errorCode: claim.refinement
+            ? "MOCKUP_REFINEMENT_UNCHANGED"
+            : retainNightCandidate
+              ? /^MOCKUP_[A-Z0-9_]{1,80}$/.test(partialNightErrorCode)
+                ? partialNightErrorCode
+                : "MOCKUP_DAY_FAILED_NIGHT_REVIEW_REQUIRED"
+              : durableErrorCode,
           traceId,
         }),
       );
@@ -2306,30 +2608,43 @@ function compositionCardLayers(
   union: PlacedArtwork,
   compoundArtworkVersionId: string,
 ): readonly CardLayer[] {
-  const region = (bounds: { x: number; y: number; width: number; height: number }): SignRegion => {
+  const region = (bounds: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }): SignRegion => {
     const left = union.left + Math.floor(bounds.x * union.width);
     const top = union.top + Math.floor(bounds.y * union.height);
     return {
       left,
       top,
-      width: Math.ceil((bounds.x + bounds.width) * union.width) - (left - union.left),
-      height: Math.ceil((bounds.y + bounds.height) * union.height) - (top - union.top),
+      width:
+        Math.ceil((bounds.x + bounds.width) * union.width) -
+        (left - union.left),
+      height:
+        Math.ceil((bounds.y + bounds.height) * union.height) -
+        (top - union.top),
     };
   };
   return [
-    ...composition.textLines.map((textLine): CardLayer => ({
-      kind: "text",
-      id: textLine.id,
-      artworkVersionId: compoundArtworkVersionId,
-      region: region(textLine.bounds),
-      textLine,
-    })),
-    ...composition.artworkElements.map((element): CardLayer => ({
-      kind: "artwork",
-      id: element.artworkVersionId,
-      artworkVersionId: element.artworkVersionId,
-      region: region(element.bounds),
-    })),
+    ...composition.textLines.map(
+      (textLine): CardLayer => ({
+        kind: "text",
+        id: textLine.id,
+        artworkVersionId: compoundArtworkVersionId,
+        region: region(textLine.bounds),
+        textLine,
+      }),
+    ),
+    ...composition.artworkElements.map(
+      (element): CardLayer => ({
+        kind: "artwork",
+        id: element.artworkVersionId,
+        artworkVersionId: element.artworkVersionId,
+        region: region(element.bounds),
+      }),
+    ),
   ];
 }
 
@@ -2344,33 +2659,47 @@ async function compositionCardLayersFromPlacement(
     !Number.isFinite(placement.centerX) ||
     !Number.isFinite(placement.centerY) ||
     !Number.isFinite(placement.widthRatio) ||
-    placement.centerX < 0 || placement.centerX > 1 ||
-    placement.centerY < 0 || placement.centerY > 1 ||
-    placement.widthRatio <= 0 || placement.widthRatio > 1 ||
+    placement.centerX < 0 ||
+    placement.centerX > 1 ||
+    placement.centerY < 0 ||
+    placement.centerY > 1 ||
+    placement.widthRatio <= 0 ||
+    placement.widthRatio > 1 ||
     (placement.heightRatio !== undefined &&
       (!Number.isFinite(placement.heightRatio) ||
-        placement.heightRatio <= 0 || placement.heightRatio > 1)) ||
+        placement.heightRatio <= 0 ||
+        placement.heightRatio > 1)) ||
     placement.rotationDegrees !== 0
   ) {
     throw new Error("MOCKUP_CARD_BASE_INVALID");
   }
   // Match sharp's `fit: inside` rounding without allocating a full-size
   // transparent placeholder for the legacy composition.
-  const targetWidth = Math.max(1, Math.round(photo.width * placement.widthRatio));
-  const targetHeight = placement.heightRatio === undefined
-    ? undefined
-    : Math.max(1, Math.round(photo.height * placement.heightRatio));
-  const scale = targetHeight === undefined
-    ? targetWidth / composition.widthPixels
-    : Math.min(
-        targetWidth / composition.widthPixels,
-        targetHeight / composition.heightPixels,
-      );
+  const targetWidth = Math.max(
+    1,
+    Math.round(photo.width * placement.widthRatio),
+  );
+  const targetHeight =
+    placement.heightRatio === undefined
+      ? undefined
+      : Math.max(1, Math.round(photo.height * placement.heightRatio));
+  const scale =
+    targetHeight === undefined
+      ? targetWidth / composition.widthPixels
+      : Math.min(
+          targetWidth / composition.widthPixels,
+          targetHeight / composition.heightPixels,
+        );
   const width = Math.max(1, Math.round(composition.widthPixels * scale));
   const height = Math.max(1, Math.round(composition.heightPixels * scale));
   const left = Math.round(photo.width * placement.centerX - width / 2);
   const top = Math.round(photo.height * placement.centerY - height / 2);
-  if (left < 0 || top < 0 || left + width > photo.width || top + height > photo.height)
+  if (
+    left < 0 ||
+    top < 0 ||
+    left + width > photo.width ||
+    top + height > photo.height
+  )
     throw new Error("MOCKUP_CARD_BASE_INVALID");
   return compositionCardLayers(
     composition,
@@ -2428,19 +2757,20 @@ async function loadCardFrame(
   if (layers === undefined) {
     if (input.legacyCompositionLayers) {
       layers = input.legacyCompositionLayers;
-    } else
-    if (input.mode === "NIGHT") {
+    } else if (input.mode === "NIGHT") {
       // An old NIGHT render can differ from the photo across the entire
       // frame. Derive only the frozen old sign footprint from its placement;
       // never infer a card region from the NIGHT exposure delta.
       if (!input.legacyPlacementBounds || parent.spec.composition)
         throw new Error("MOCKUP_CARD_LEGACY_UPDATE_UNSUPPORTED");
-      layers = [{
-        kind: "artwork",
-        id: parent.artworkVersionId,
-        artworkVersionId: parent.artworkVersionId,
-        region: frameBound(input.legacyPlacementBounds, input.dimensions),
-      }];
+      layers = [
+        {
+          kind: "artwork",
+          id: parent.artworkVersionId,
+          artworkVersionId: parent.artworkVersionId,
+          region: frameBound(input.legacyPlacementBounds, input.dimensions),
+        },
+      ];
     } else {
       const region = await changedMockupRegion(
         bytes,
@@ -2496,7 +2826,8 @@ async function loadCardFrame(
   const replaces = layers.find(
     (layer) => layer.kind === card.kind && layer.id === card.id,
   );
-  if (!replaces) return { original: bytes, base: { bytes, mimeType: "image/png" }, layers };
+  if (!replaces)
+    return { original: bytes, base: { bytes, mimeType: "image/png" }, layers };
   if (input.mode === "NIGHT") {
     // A NIGHT card is a single full-frame model render. Removing its old
     // pixels with a local underlay would create an exposure seam; send the
@@ -2825,10 +3156,10 @@ function unifiedNightPrompt(
     renderReference === "REFINE_NIGHT"
       ? "CURRENT_RENDER is the previously displayed complete NIGHT photograph being refined. Correct its failed review checks for this sign, lighting and material while preserving already correct elements and building structure. Keep its NIGHT ambience; it is not a DAY exposure reference."
       : renderReference === "NIGHT"
-      ? "CURRENT_RENDER is the previously saved complete NIGHT photograph. Preserve every existing sign, its letters, lighting, position and the surrounding scene; replace only the selected card using ARTWORK and PLACEMENT_REFERENCE."
-      : renderReference === "DAY"
-        ? "Use CURRENT_RENDER only for the DAY sign's exact geometry and placement, never for its daylight exposure."
-        : "No CURRENT_RENDER image is supplied; derive the installed sign geometry from ARTWORK, PLACEMENT_REFERENCE and the original wall.";
+        ? "CURRENT_RENDER is the previously saved complete NIGHT photograph. Preserve every existing sign, its letters, lighting, position and the surrounding scene; replace only the selected card using ARTWORK and PLACEMENT_REFERENCE."
+        : renderReference === "DAY"
+          ? "Use CURRENT_RENDER only for the DAY sign's exact geometry and placement, never for its daylight exposure."
+          : "No CURRENT_RENDER image is supplied; derive the installed sign geometry from ARTWORK, PLACEMENT_REFERENCE and the original wall.";
   return `${prompt}\nUNIFIED NIGHT RENDER: CLEAN_PLATE is the original full-frame scene. In one full-frame image-model step, transform its complete ambient exposure into a coherent NIGHT photograph and install the specified 3D sign with its selected lighting. The scene exposure, physical sign, emitted light, wall reflections and contact shadows must be integrated together without a separate exposure pass or a bounded patch. Keep the same camera, wall texture, seams, building geometry and other objects. If CLEAN_PLATE is already NIGHT, preserve its existing night ambience while integrating the sign. For an oblique wall, align the sign plane, depth and contact shadows with the wall's perspective and vanishing lines, not with the camera plane. ${referenceRule} Every illuminated large and small glyph must receive its specified light; each tagline character must have its own rear halo when Halo is selected. Where no backer is selected, leave the existing wall visible between individual mounted letters: no black panel, dark rectangle or uniform shadow. Return the whole photograph.`;
 }
 
@@ -3220,32 +3551,50 @@ export async function preservesEnvironmentStructure(
     referenceGrayscale,
     STRUCTURE_EDGE_THRESHOLD,
   );
-  const matches = (threshold: number) => matchingStructureEdges(
-    samples, referenceEdges, sceneEdges(candidateGrayscale, threshold),
-    options.allowSparseSource === true,
-  );
+  const matches = (threshold: number) =>
+    matchingStructureEdges(
+      samples,
+      referenceEdges,
+      sceneEdges(candidateGrayscale, threshold),
+      options.allowSparseSource === true,
+    );
   const originalMatch = matches(candidateThreshold);
   if (!options.relighting) return originalMatch;
   // A change of exposure or ambient light changes edge strength. Compare
   // signed gradients at identical protected coordinates, independently in
   // each tile. Repetitive grilles can pass radius matching after a shift.
   const tiles = sceneGradientAgreement(
-    referenceGrayscale, candidateGrayscale, samples, referenceEdges,
+    referenceGrayscale,
+    candidateGrayscale,
+    samples,
+    referenceEdges,
   );
   if (!tiles.length) return originalMatch;
   const middle = Math.floor(tiles.length / 2);
-  const medianAgreement = tiles.sort((a, b) => a.agreement - b.agreement)[middle].agreement;
+  const medianAgreement = tiles.sort((a, b) => a.agreement - b.agreement)[
+    middle
+  ].agreement;
   if (originalMatch) {
     // Reflections can change direction or polarity at a fixed window.
     // Reject only with evidence that the corresponding structure moved.
-    return !(medianAgreement >= 0.85 && tiles.some(t =>
-      t.edges >= 48 && t.agreement < 0.45 &&
-      hasDisplacedDetail(referenceGrayscale, candidateGrayscale, samples, t),
-    ));
+    return !(
+      medianAgreement >= 0.85 &&
+      tiles.some(
+        (t) =>
+          t.edges >= 48 &&
+          t.agreement < 0.45 &&
+          hasDisplacedDetail(
+            referenceGrayscale,
+            candidateGrayscale,
+            samples,
+            t,
+          ),
+      )
+    );
   }
   // Recalibrate the detector only with strong evidence of the same geometry
   // throughout the photo. Retain the original global AND local overlap gates.
-  if (medianAgreement < 0.90 || tiles[0].agreement < 0.70) return false;
+  if (medianAgreement < 0.9 || tiles[0].agreement < 0.7) return false;
   const gain = tiles.sort((a, b) => a.gain - b.gain)[middle].gain;
   if (gain < 0.12 || gain > 1) return false;
   return matches(Math.max(24, STRUCTURE_EDGE_THRESHOLD * gain));
@@ -3259,15 +3608,34 @@ function sceneGradientAgreement(
 ) {
   const width = STRUCTURE_EDGE_SIZE;
   const size = width / STRUCTURE_TILE_COUNT;
-  const tiles: { left: number; top: number; edges: number; agreement: number; gain: number }[] = [];
+  const tiles: {
+    left: number;
+    top: number;
+    edges: number;
+    agreement: number;
+    gain: number;
+  }[] = [];
   for (let top = 0; top < width; top += size) {
     for (let left = 0; left < width; left += size) {
-      let edges = 0, rr = 0, cc = 0, rc = 0;
+      let edges = 0,
+        rr = 0,
+        cc = 0,
+        rc = 0;
       for (let y = Math.max(top, 1); y < Math.min(top + size, width - 1); y++) {
-        for (let x = Math.max(left, 1); x < Math.min(left + size, width - 1); x++) {
+        for (
+          let x = Math.max(left, 1);
+          x < Math.min(left + size, width - 1);
+          x++
+        ) {
           const i = y * width + x;
-          if (!samples[i] || !samples[i - 1] || !samples[i + 1] ||
-              !samples[i - width] || !samples[i + width]) continue;
+          if (
+            !samples[i] ||
+            !samples[i - 1] ||
+            !samples[i + 1] ||
+            !samples[i - width] ||
+            !samples[i + width]
+          )
+            continue;
           edges += referenceEdges[i];
           const rx = reference[i + 1] - reference[i - 1];
           const ry = reference[i + width] - reference[i - width];
@@ -3278,34 +3646,50 @@ function sceneGradientAgreement(
           rc += rx * cx + ry * cy;
         }
       }
-      if (edges >= 8) tiles.push({
-        left,
-        top,
-        edges,
-        agreement: rr && cc ? rc / Math.sqrt(rr * cc) : 0,
-        gain: rr ? rc / rr : 0,
-      });
+      if (edges >= 8)
+        tiles.push({
+          left,
+          top,
+          edges,
+          agreement: rr && cc ? rc / Math.sqrt(rr * cc) : 0,
+          gain: rr ? rc / rr : 0,
+        });
     }
   }
   return tiles;
 }
 
 function hasDisplacedDetail(
-  reference: Buffer, candidate: Buffer, samples: Uint8Array,
+  reference: Buffer,
+  candidate: Buffer,
+  samples: Uint8Array,
   tile: { left: number; top: number },
 ): boolean {
   const width = STRUCTURE_EDGE_SIZE;
   const size = width / STRUCTURE_TILE_COUNT;
   const radius = 8;
-  let aligned = 0, displaced = 0;
+  let aligned = 0,
+    displaced = 0;
   // Only compare the same inner square, so all offsets have equal support.
   for (let dy = -radius; dy <= radius; dy++) {
     for (let dx = -radius; dx <= radius; dx++) {
       const offset = dy * width + dx;
-      let rr = 0, cc = 0, rc = 0, n = 0;
-      for (let y = tile.top + radius + 1; y < tile.top + size - radius - 1; y++) {
-        for (let x = tile.left + radius + 1; x < tile.left + size - radius - 1; x++) {
-          const i = y * width + x, j = i + offset;
+      let rr = 0,
+        cc = 0,
+        rc = 0,
+        n = 0;
+      for (
+        let y = tile.top + radius + 1;
+        y < tile.top + size - radius - 1;
+        y++
+      ) {
+        for (
+          let x = tile.left + radius + 1;
+          x < tile.left + size - radius - 1;
+          x++
+        ) {
+          const i = y * width + x,
+            j = i + offset;
           if (!samples[i] || !samples[j]) continue;
           const rx = reference[i + 1] - reference[i - 1];
           const ry = reference[i + width] - reference[i - width];
@@ -3324,7 +3708,7 @@ function hasDisplacedDetail(
       else displaced = Math.max(displaced, correlation);
     }
   }
-  return displaced > 0.75 && displaced > aligned + 0.20;
+  return displaced > 0.75 && displaced > aligned + 0.2;
 }
 
 function matchingStructureEdges(
@@ -3534,8 +3918,13 @@ function hasNearbyEdge(
     for (let dx = -radius; dx <= radius; dx += 1) {
       const candidateX = x + dx;
       const candidateY = y + dy;
-      if (candidateX < 0 || candidateX >= STRUCTURE_EDGE_SIZE ||
-          candidateY < 0 || candidateY >= STRUCTURE_EDGE_SIZE) continue;
+      if (
+        candidateX < 0 ||
+        candidateX >= STRUCTURE_EDGE_SIZE ||
+        candidateY < 0 ||
+        candidateY >= STRUCTURE_EDGE_SIZE
+      )
+        continue;
       const offset = candidateY * STRUCTURE_EDGE_SIZE + candidateX;
       if (samples[offset] && edges[offset]) return true;
     }

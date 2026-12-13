@@ -8,6 +8,7 @@ import type { MockupVisualReviewResult } from "./mockup-visual-review-provider";
 
 const passed = {
   artworkIdentity: "PASS",
+  frontFaceShape: "PASS",
   oldSignRemoved: "PASS",
   dayLightsOff: "PASS",
   nightSignPresent: "PASS",
@@ -68,6 +69,7 @@ describe("required refinement modes", () => {
 
   it.each([
     "artworkIdentity",
+    "frontFaceShape",
     "oldSignRemoved",
     "sceneConsistency",
     "returnAppearance",
@@ -252,7 +254,7 @@ describe("automatic display candidate", () => {
     expect(result?.candidate).toBe(better);
   });
 
-  it("uses confidence only between accepted six-check passes", () => {
+  it("uses confidence only between accepted seven-check passes", () => {
     const accepted = { ...second, review: review({}, 0.89) };
     expect(
       bestAutomaticCandidate([

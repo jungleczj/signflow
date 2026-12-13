@@ -1731,7 +1731,9 @@ export function MockupCompositionPanel({
         {libraryPickerMode ? (
           <ArtworkLibraryPickerDialog
             onClose={() => setLibraryPickerMode(null)}
-            onPick={(file) => void uploadLibraryArtwork(file, libraryPickerMode)}
+            onPick={(file) =>
+              void uploadLibraryArtwork(file, libraryPickerMode)
+            }
           />
         ) : null}
         {artworkUploadPreflightError ? (
@@ -1937,8 +1939,14 @@ const unchangedRefinementCode = "MOCKUP_REFINEMENT_UNCHANGED";
 // This projection cannot be used as an approved generation or a review action.
 type MockupDisplayCandidate = Pick<
   MockupGenerationJob,
-  "id" | "dayUrl" | "nightUrl" | "nightView" | "canRefine" | "refinementRequired"
-> & Readonly<{ inputs?: MockupGenerationJob }>;
+  | "id"
+  | "dayUrl"
+  | "nightUrl"
+  | "nightView"
+  | "canRefine"
+  | "refinementRequired"
+> &
+  Readonly<{ inputs?: MockupGenerationJob }>;
 
 export function mockupDisplayCandidate(
   job: MockupGenerationJob,
@@ -1953,7 +1961,8 @@ export function mockupDisplayCandidate(
   )
     return null;
   const retainDay = unchanged || previous?.refinementRequired?.day === false;
-  const retainNight = unchanged || previous?.refinementRequired?.night === false;
+  const retainNight =
+    unchanged || previous?.refinementRequired?.night === false;
   const dayUrl = (retainDay && previous?.dayUrl) || job.dayUrl;
   const nightUrl = (retainNight && previous?.nightUrl) || job.nightUrl;
   if (!dayUrl && !nightUrl) return null;
@@ -1968,11 +1977,16 @@ export function mockupDisplayCandidate(
   };
 }
 
-export function createMockupRefinementRequest(submit = refineMockupGenerationJob) {
-  const attempts = new Map<string, {
-    key: string;
-    pending?: Promise<MockupGenerationStart>;
-  }>();
+export function createMockupRefinementRequest(
+  submit = refineMockupGenerationJob,
+) {
+  const attempts = new Map<
+    string,
+    {
+      key: string;
+      pending?: Promise<MockupGenerationStart>;
+    }
+  >();
   return (projectId: string, source: MockupDisplayCandidate) => {
     if (source.canRefine !== true || (!source.dayUrl && !source.nightUrl))
       return null;
@@ -2026,12 +2040,20 @@ export function mockupCanvasPreview(
   );
   const defaultNight =
     candidate && !temporary
-      ? Boolean(candidate.nightUrl && (!candidate.dayUrl || candidate.nightView))
-      : temporary ? Boolean(temporary.nightUrl && !temporary.dayUrl) : saved?.nightView;
+      ? Boolean(
+          candidate.nightUrl && (!candidate.dayUrl || candidate.nightView),
+        )
+      : temporary
+        ? Boolean(temporary.nightUrl && !temporary.dayUrl)
+        : saved?.nightView;
   const requestedMode =
-    preferredMode ?? savedGenerationPreviewMode(nightImageAvailable, defaultNight);
+    preferredMode ??
+    savedGenerationPreviewMode(nightImageAvailable, defaultNight);
   const previewMode: "DAY" | "NIGHT" =
-    nightImageAvailable && (requestedMode === "NIGHT" || Boolean(temporary && !temporary.dayUrl)) ? "NIGHT" : "DAY";
+    nightImageAvailable &&
+    (requestedMode === "NIGHT" || Boolean(temporary && !temporary.dayUrl))
+      ? "NIGHT"
+      : "DAY";
   const field = previewMode === "NIGHT" ? "nightUrl" : "dayUrl";
   const candidateUrl = temporary ? null : candidate?.[field];
   return {
@@ -2072,28 +2094,60 @@ export function canCancelMockupGeneration(
   jobId: string | null | undefined,
   preview: MockupGenerationJob["preview"],
   nightRequired: boolean,
-  loaded: Readonly<{ candidateId: string; day: boolean; night: boolean }> | null,
+  loaded: Readonly<{
+    candidateId: string;
+    day: boolean;
+    night: boolean;
+  }> | null,
 ): boolean {
-  return Boolean(jobId && preview?.dayUrl && loaded?.candidateId === preview.candidateId &&
-    loaded.day && (!nightRequired || (preview.nightUrl && loaded.night)));
+  return Boolean(
+    jobId &&
+      preview?.dayUrl &&
+      loaded?.candidateId === preview.candidateId &&
+      loaded.day &&
+      (!nightRequired || (preview.nightUrl && loaded.night)),
+  );
 }
 
-export function MockupGenerationProgress({ hasPreview, canCancel, stopping, onCancel }: Readonly<{
-  hasPreview: boolean; canCancel: boolean; stopping: boolean; onCancel(): void;
+export function MockupGenerationProgress({
+  hasPreview,
+  canCancel,
+  stopping,
+  onCancel,
+}: Readonly<{
+  hasPreview: boolean;
+  canCancel: boolean;
+  stopping: boolean;
+  onCancel(): void;
 }>) {
-  return <div
-    className={`${styles.generationOverlay} ${hasPreview ? styles.generationOverlayPreview : ""}`}
-    data-testid="mockup-generation-overlay" role="status" aria-live="polite"
-  >
-    <span className={styles.generationOverlayMessage}>
-      <span className={styles.generationSpinner} aria-hidden="true" />
-      <span>{stopping ? "Finishing review…" : mockupGenerationProgressMessage(hasPreview)}</span>
-      {canCancel ? <button type="button" className={styles.generationCancel}
-        disabled={stopping} onClick={onCancel}
-        title="Keep these images and stop further generation"
-      >{stopping ? "Stopping…" : "Cancel"}</button> : null}
-    </span>
-  </div>;
+  return (
+    <div
+      className={`${styles.generationOverlay} ${hasPreview ? styles.generationOverlayPreview : ""}`}
+      data-testid="mockup-generation-overlay"
+      role="status"
+      aria-live="polite"
+    >
+      <span className={styles.generationOverlayMessage}>
+        <span className={styles.generationSpinner} aria-hidden="true" />
+        <span>
+          {stopping
+            ? "Finishing review…"
+            : mockupGenerationProgressMessage(hasPreview)}
+        </span>
+        {canCancel ? (
+          <button
+            type="button"
+            className={styles.generationCancel}
+            disabled={stopping}
+            onClick={onCancel}
+            title="Keep these images and stop further generation"
+          >
+            {stopping ? "Stopping…" : "Cancel"}
+          </button>
+        ) : null}
+      </span>
+    </div>
+  );
 }
 
 export function savedMockupImageUrl(
@@ -2482,7 +2536,7 @@ export function MockupEditor({
           : "smooth",
       });
     });
-  }, [proposalOpen, status, workspace]);
+  }, [proposalOpen, status]);
   const [error, setError] = useState<string | null>(null);
   const [artworkUploadBusy, setArtworkUploadBusy] = useState(false);
   const [artworkUploadError, setArtworkUploadError] = useState<string | null>(
@@ -2624,16 +2678,21 @@ export function MockupEditor({
   // The workspace snapshot can predate a local completion when switching
   // photos. Keep just the job ID and re-read it with the usual access checks.
   const completedReviewsByPhoto = useRef(
-    new Map<string, {
-      summary: GeneratedMockupGeneration | undefined;
-      reviewJobId: string | null;
-    }>(),
+    new Map<
+      string,
+      {
+        summary: GeneratedMockupGeneration | undefined;
+        reviewJobId: string | null;
+      }
+    >(),
   );
   const pendingMockupGenerationReads = useRef(
     new Map<string, Promise<MockupGenerationJob | null>>(),
   );
   const savedMockupReadEpochByPhoto = useRef(new Map<string, number>());
-  const pendingMockupRead = useRef<ReturnType<typeof createPendingMockupRead> | null>(null);
+  const pendingMockupRead = useRef<ReturnType<
+    typeof createPendingMockupRead
+  > | null>(null);
   const failedMockupPreviewRefreshes = useRef(new Set<string>());
   const invalidateSavedMockupForPhoto = useCallback(
     (
@@ -2816,7 +2875,13 @@ export function MockupEditor({
     string | null
   >(null);
   const generationStartRef = useRef(false);
-  const refinementRequest = useRef<ReturnType<typeof createMockupRefinementRequest> | null>(null);
+  const refinementRequest = useRef<ReturnType<
+    typeof createMockupRefinementRequest
+  > | null>(null);
+  const autoRefineCandidateId = useRef<string | null>(null);
+  const autoRefineRequested = useRef(new Set<string>());
+  const autoRefineFirstImageLoaded = useRef(false);
+  const refineMockupRef = useRef<() => void>(() => {});
   const compositionPreferencesByPhoto = useRef(
     new Map<string, MockupCompositionPreferences>(),
   );
@@ -3110,6 +3175,7 @@ export function MockupEditor({
       ? currentCleanupBackground({
           photoVersionId: selectedPhoto.id,
           cleanupSessionId: selectedPhoto.cleanupSessionId,
+          cleanupSessionStatus: selectedPhoto.cleanupSessionStatus,
           activeCleanupVersionId: selectedPhoto.activeCleanupVersionId,
           cleanups: selectedSign.cleanups,
         })
@@ -3166,31 +3232,54 @@ export function MockupEditor({
   );
   const displayCandidate = currentGeneration?.displayCandidate ?? null;
   const [loadedPreview, setLoadedPreview] = useState<Readonly<{
-    candidateId: string; day: boolean; night: boolean;
+    candidateId: string;
+    day: boolean;
+    night: boolean;
   }> | null>(null);
   const cancelInFlight = useRef<string | null>(null);
   useEffect(() => {
-    if (!temporaryPreview) { setLoadedPreview(null); return; }
+    if (!temporaryPreview) {
+      setLoadedPreview(null);
+      return;
+    }
     const { candidateId, dayUrl, nightUrl } = temporaryPreview;
     let active = true;
     setLoadedPreview({ candidateId, day: false, night: false });
-    const images = ([['day', dayUrl], ['night', nightUrl]] as const).flatMap(([mode, url]) => {
+    const images = (
+      [
+        ["day", dayUrl],
+        ["night", nightUrl],
+      ] as const
+    ).flatMap(([mode, url]) => {
       if (!url) return [];
       const image = new window.Image();
       image.onload = () => {
-        if (active && image.naturalWidth > 0) setLoadedPreview((current) =>
-          current?.candidateId === candidateId ? { ...current, [mode]: true } : current);
+        if (active && image.naturalWidth > 0)
+          setLoadedPreview((current) =>
+            current?.candidateId === candidateId
+              ? { ...current, [mode]: true }
+              : current,
+          );
       };
       image.src = url;
       return [image];
     });
-    return () => { active = false; images.forEach((image) => { image.onload = null; }); };
+    return () => {
+      active = false;
+      images.forEach((image) => {
+        image.onload = null;
+      });
+    };
   }, [temporaryPreview]);
-  const cancellationAvailable = canGenerateMockups && !currentGeneration?.refining && canCancelMockupGeneration(
-    currentGeneration?.pendingJobId, temporaryPreview,
-    currentGeneration?.nightRequired !== false,
-    loadedPreview,
-  );
+  const cancellationAvailable =
+    canGenerateMockups &&
+    !currentGeneration?.refining &&
+    canCancelMockupGeneration(
+      currentGeneration?.pendingJobId,
+      temporaryPreview,
+      currentGeneration?.nightRequired !== false,
+      loadedPreview,
+    );
   const refinementSource = displayCandidate ?? previewGeneration;
   const canRefine =
     refinementSource?.canRefine === true &&
@@ -3198,6 +3287,22 @@ export function MockupEditor({
     !currentGeneration?.pendingJobId &&
     !lifecycleBusy &&
     !newMockupBusy;
+  useEffect(() => {
+    const candidate = displayCandidate;
+    if (
+      !candidate ||
+      candidate.id !== autoRefineCandidateId.current ||
+      !autoRefineFirstImageLoaded.current ||
+      autoRefineRequested.current.has(candidate.id) ||
+      (!candidate.refinementRequired?.day &&
+        !candidate.refinementRequired?.night) ||
+      !canRefine
+    )
+      return;
+    autoRefineRequested.current.add(candidate.id);
+    autoRefineFirstImageLoaded.current = false;
+    queueMicrotask(() => refineMockupRef.current());
+  }, [displayCandidate, canRefine, generationPhotoKey]);
   const { previewMode, nightImageAvailable, imageUrl, showingCandidate } =
     mockupCanvasPreview(
       previewGeneration,
@@ -3208,10 +3313,11 @@ export function MockupEditor({
   // Frozen inputs describe confirmed geometry even while a bitmap awaits QA.
   // They do not promote the candidate or feed saved pricing/publication.
   const visibleGenerationInputs = temporaryPreview
-    ? currentGeneration?.pendingInputs ?? null
-    : displayCandidate?.inputs ?? previewGeneration;
+    ? (currentGeneration?.pendingInputs ?? null)
+    : (displayCandidate?.inputs ?? previewGeneration);
   const draftArtworks = useMemo(
-    () => draftArtworksForPhoto(visibleGenerationInputs, currentPreviewArtworks),
+    () =>
+      draftArtworksForPhoto(visibleGenerationInputs, currentPreviewArtworks),
     [visibleGenerationInputs, currentPreviewArtworks],
   );
   const [artworkEstimates, setArtworkEstimates] =
@@ -3256,7 +3362,8 @@ export function MockupEditor({
       : null;
 
   const initialGeneratedPlacement = useMemo(
-    () => artworkPlacementFromSavedGeneration(visibleGenerationInputs?.placement),
+    () =>
+      artworkPlacementFromSavedGeneration(visibleGenerationInputs?.placement),
     [visibleGenerationInputs?.placement],
   );
   const workspacePreviewAsset =
@@ -3311,8 +3418,15 @@ export function MockupEditor({
   const refreshFailedMockupPreview = useCallback(() => {
     const key = generationPhotoKey;
     if (temporaryPreview && key) {
-      const failedUrl = previewMode === "NIGHT" ? temporaryPreview.nightUrl : temporaryPreview.dayUrl;
-      if (failedUrl) pendingMockupRead.current?.rejectPreview(temporaryPreview.candidateId, failedUrl);
+      const failedUrl =
+        previewMode === "NIGHT"
+          ? temporaryPreview.nightUrl
+          : temporaryPreview.dayUrl;
+      if (failedUrl)
+        pendingMockupRead.current?.rejectPreview(
+          temporaryPreview.candidateId,
+          failedUrl,
+        );
       setGeneration((current) =>
         current?.photoKey === key &&
         current.temporaryPreview?.candidateId === temporaryPreview.candidateId
@@ -3328,7 +3442,8 @@ export function MockupEditor({
     if (showingCandidate && displayCandidate && key) {
       const field = previewMode === "NIGHT" ? "nightUrl" : "dayUrl";
       setGeneration((current) =>
-        current?.photoKey === key && current.displayCandidate === displayCandidate
+        current?.photoKey === key &&
+        current.displayCandidate === displayCandidate
           ? {
               ...current,
               displayCandidate: { ...displayCandidate, [field]: null },
@@ -3441,11 +3556,14 @@ export function MockupEditor({
     setGeneration((current) => ({
       photoKey: key,
       refining: Boolean(
-        pendingJobId && current?.photoKey === key &&
-        current.pendingJobId === pendingJobId && current.refining,
+        pendingJobId &&
+          current?.photoKey === key &&
+          current.pendingJobId === pendingJobId &&
+          current.refining,
       ),
       displayCandidate:
-        current?.photoKey === key && current.displayCandidate?.id === reviewJobId
+        current?.photoKey === key &&
+        current.displayCandidate?.id === reviewJobId
           ? current.displayCandidate
           : null,
       saved:
@@ -3546,8 +3664,15 @@ export function MockupEditor({
             return;
           const candidate = mockupDisplayCandidate(job, cleanPlateId);
           if (candidate) {
+            if (
+              candidate.refinementRequired?.day ||
+              candidate.refinementRequired?.night
+            )
+              autoRefineCandidateId.current = candidate.id;
             setGeneration((current) =>
-              current?.photoKey === key && !current.pendingJobId && !current.starting
+              current?.photoKey === key &&
+              !current.pendingJobId &&
+              !current.starting
                 ? { ...current, displayCandidate: candidate }
                 : current,
             );
@@ -3563,7 +3688,9 @@ export function MockupEditor({
             )
               ? job.artworkVersionId!
               : reviewArtworkId;
-          if (!isReviewableMockupCandidate(job, cleanPlateId, candidateArtworkId))
+          if (
+            !isReviewableMockupCandidate(job, cleanPlateId, candidateArtworkId)
+          )
             return;
           if (composition && candidateArtworkId) {
             setTextAnchors((current) =>
@@ -3886,6 +4013,7 @@ export function MockupEditor({
       const restoredCleanup = currentCleanupBackground({
         photoVersionId: restoredPhoto.id,
         cleanupSessionId: restoredPhoto.cleanupSessionId,
+        cleanupSessionStatus: restoredPhoto.cleanupSessionStatus,
         activeCleanupVersionId: restoredPhoto.activeCleanupVersionId,
         cleanups: restoredSign.cleanups,
       });
@@ -3957,19 +4085,44 @@ export function MockupEditor({
     const jobId = currentGeneration?.pendingJobId;
     const candidate = temporaryPreview;
     const key = generationPhotoKey;
-    if (!key || !jobId || !candidate || !cancellationAvailable || cancelInFlight.current === jobId ||
-        currentGeneration?.cancellation) return;
+    if (
+      !key ||
+      !jobId ||
+      !candidate ||
+      !cancellationAvailable ||
+      cancelInFlight.current === jobId ||
+      currentGeneration?.cancellation
+    )
+      return;
     cancelInFlight.current = jobId;
-    setGeneration((current) => current?.photoKey === key && current.pendingJobId === jobId
-      ? { ...current, cancellation: "REQUESTING", error: null } : current);
+    setGeneration((current) =>
+      current?.photoKey === key && current.pendingJobId === jobId
+        ? { ...current, cancellation: "REQUESTING", error: null }
+        : current,
+    );
     try {
-      await cancelMockupGenerationJob(projectId, jobId, candidate.candidateId,
-        `mockup-cancel-${jobId}-${candidate.candidateId}`);
-      setGeneration((current) => current?.photoKey === key && current.pendingJobId === jobId
-        ? { ...current, cancellation: "REVIEWING" } : current);
+      await cancelMockupGenerationJob(
+        projectId,
+        jobId,
+        candidate.candidateId,
+        `mockup-cancel-${jobId}-${candidate.candidateId}`,
+      );
+      setGeneration((current) =>
+        current?.photoKey === key && current.pendingJobId === jobId
+          ? { ...current, cancellation: "REVIEWING" }
+          : current,
+      );
     } catch {
-      setGeneration((current) => current?.photoKey === key && current.pendingJobId === jobId
-        ? { ...current, cancellation: null, error: "Could not stop further generation. Try again. Your images are retained." } : current);
+      setGeneration((current) =>
+        current?.photoKey === key && current.pendingJobId === jobId
+          ? {
+              ...current,
+              cancellation: null,
+              error:
+                "Could not stop further generation. Try again. Your images are retained.",
+            }
+          : current,
+      );
     } finally {
       if (cancelInFlight.current === jobId) cancelInFlight.current = null;
     }
@@ -4034,10 +4187,14 @@ export function MockupEditor({
           setGeneration((current) => {
             if (current?.photoKey !== key || current.pendingJobId !== jobId)
               return current;
-            const nextPreview = current.refining ? null :
-              current.cancellation ? current.temporaryPreview : (candidate ?? current.temporaryPreview ?? null);
+            const nextPreview = current.refining
+              ? null
+              : current.cancellation
+                ? current.temporaryPreview
+                : (candidate ?? current.temporaryPreview ?? null);
             if (
-              current.temporaryPreview?.candidateId === nextPreview?.candidateId &&
+              current.temporaryPreview?.candidateId ===
+                nextPreview?.candidateId &&
               current.nightRequired === job.nightView
             )
               return current;
@@ -4046,8 +4203,11 @@ export function MockupEditor({
               temporaryPreview: nextPreview,
               pendingInputs: job,
               nightRequired: job.nightView,
-              temporaryPreviewVisible: current.temporaryPreview?.candidateId === nextPreview?.candidateId
-                ? current.temporaryPreviewVisible : false,
+              temporaryPreviewVisible:
+                current.temporaryPreview?.candidateId ===
+                nextPreview?.candidateId
+                  ? current.temporaryPreviewVisible
+                  : false,
             };
           });
           timer = setTimeout(wake, candidate ? 5_000 : 2_500);
@@ -4161,7 +4321,8 @@ export function MockupEditor({
     wake();
     return () => {
       controller.abort();
-      if (pendingMockupRead.current === controller) pendingMockupRead.current = null;
+      if (pendingMockupRead.current === controller)
+        pendingMockupRead.current = null;
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", wake);
@@ -4506,7 +4667,12 @@ export function MockupEditor({
   }
 
   function refineMockup() {
-    if (!canRefine || !refinementSource || !generationPhotoKey || generationStartRef.current)
+    if (
+      !canRefine ||
+      !refinementSource ||
+      !generationPhotoKey ||
+      generationStartRef.current
+    )
       return;
     const key = generationPhotoKey;
     refinementRequest.current ??= createMockupRefinementRequest();
@@ -4525,6 +4691,7 @@ export function MockupEditor({
     }
     void submitAndWatchMockup(key, () => request, true);
   }
+  refineMockupRef.current = refineMockup;
 
   async function submitAndWatchMockup(
     key: string,
@@ -5416,20 +5583,35 @@ export function MockupEditor({
         })
       : null;
 
-  const showingUnapprovedInputs = visibleGenerationInputs && visibleGenerationInputs.status !== "SUCCEEDED";
-  const displayArtwork = selectedSign && showingUnapprovedInputs
-    ? proposalArtworkForSign(visibleGenerationInputs, selectedSign.artworks, currentPreviewArtworks, selectedPhoto?.id)
-    : proposalArtwork;
-  const displayProposalDetails = selectedSign && selectedPhoto && showingUnapprovedInputs
-    ? proposalDetailsForMockup({
-        projectId, signName: selectedSign.name, photo: selectedPhoto,
-        artworks: selectedSign.artworks, photoArtworks: currentPreviewArtworks,
-        measurement: referenceMeasurement,
-        measurements: [referenceMeasurements.width, referenceMeasurements.height].filter((m) => m !== null),
-        generation: displayArtwork?.generation ?? null, artwork: displayArtwork?.artwork ?? null,
-        includeCandidateInputs: true,
-      })
-    : proposalDetails;
+  const showingUnapprovedInputs =
+    visibleGenerationInputs && visibleGenerationInputs.status !== "SUCCEEDED";
+  const displayArtwork =
+    selectedSign && showingUnapprovedInputs
+      ? proposalArtworkForSign(
+          visibleGenerationInputs,
+          selectedSign.artworks,
+          currentPreviewArtworks,
+          selectedPhoto?.id,
+        )
+      : proposalArtwork;
+  const displayProposalDetails =
+    selectedSign && selectedPhoto && showingUnapprovedInputs
+      ? proposalDetailsForMockup({
+          projectId,
+          signName: selectedSign.name,
+          photo: selectedPhoto,
+          artworks: selectedSign.artworks,
+          photoArtworks: currentPreviewArtworks,
+          measurement: referenceMeasurement,
+          measurements: [
+            referenceMeasurements.width,
+            referenceMeasurements.height,
+          ].filter((m) => m !== null),
+          generation: displayArtwork?.generation ?? null,
+          artwork: displayArtwork?.artwork ?? null,
+          includeCandidateInputs: true,
+        })
+      : proposalDetails;
 
   const persistedBudgetDetails: PersistedBudgetInput | null = proposalDetails
     ? {
@@ -5445,7 +5627,9 @@ export function MockupEditor({
     <ApplicationShell
       active="projects"
       organizationName="SignFlow"
-      organizationRole={access === "MEMBER" ? (roleLabel ?? "member") : "read only"}
+      organizationRole={
+        access === "MEMBER" ? (roleLabel ?? "member") : "read only"
+      }
       breadcrumb={["Projects", projectName ?? "Project", "New mockup"]}
       access={access}
       accountIdentity={accountIdentity}
@@ -5457,8 +5641,9 @@ export function MockupEditor({
         <div className={styles.workspace} role="status">
           <div className={styles.heading}>
             <p>
-              Your role ({roleLabel ?? "Viewer"}) can view this project but cannot generate
-              mockups. Ask a workspace owner or admin to change your role.
+              Your role ({roleLabel ?? "Viewer"}) can view this project but
+              cannot generate mockups. Ask a workspace owner or admin to change
+              your role.
             </p>
           </div>
         </div>
@@ -5718,6 +5903,7 @@ export function MockupEditor({
                         ? { ...current, temporaryPreviewVisible: true }
                         : current,
                     );
+                    autoRefineFirstImageLoaded.current = true;
                   }}
                   onPhotoClick={openPhotoZoom}
                   width={selectedPhoto.widthPixels ?? photoWidth}
@@ -5778,10 +5964,16 @@ export function MockupEditor({
               </div>
             </div>
             {currentGeneration?.starting || currentGeneration?.pendingJobId ? (
-              <MockupGenerationProgress hasPreview={temporaryPreviewVisible}
-                canCancel={Boolean(temporaryPreviewVisible && cancellationAvailable)}
+              <MockupGenerationProgress
+                hasPreview={temporaryPreviewVisible}
+                canCancel={Boolean(
+                  temporaryPreviewVisible && cancellationAvailable,
+                )}
                 stopping={Boolean(currentGeneration.cancellation)}
-                onCancel={() => { void cancelRemainingGeneration(); }} />
+                onCancel={() => {
+                  void cancelRemainingGeneration();
+                }}
+              />
             ) : null}
           </section>
         ) : null}
@@ -5802,6 +5994,7 @@ export function MockupEditor({
               const savedCleanup = currentCleanupBackground({
                 photoVersionId: photo.id,
                 cleanupSessionId: photo.cleanupSessionId,
+                cleanupSessionStatus: photo.cleanupSessionStatus,
                 activeCleanupVersionId: photo.activeCleanupVersionId,
                 cleanups: sign.cleanups,
               });
@@ -5941,17 +6134,21 @@ export function MockupEditor({
                 Boolean(visibleGenerationInputs),
                 projectId,
               )}
-              onCalculate={showingUnapprovedInputs ? undefined : async () => {
-                const result =
-                  await calculateSavedProposalBudget(proposalDetails);
-                if (persistedBudgetDetails)
-                  await savePersistedBudget(
-                    persistedBudgetDetails,
-                    result,
-                    fetch,
-                  );
-                return result;
-              }}
+              onCalculate={
+                showingUnapprovedInputs
+                  ? undefined
+                  : async () => {
+                      const result =
+                        await calculateSavedProposalBudget(proposalDetails);
+                      if (persistedBudgetDetails)
+                        await savePersistedBudget(
+                          persistedBudgetDetails,
+                          result,
+                          fetch,
+                        );
+                      return result;
+                    }
+              }
               onLoadBudget={
                 !showingUnapprovedInputs && persistedBudgetDetails
                   ? async () => {

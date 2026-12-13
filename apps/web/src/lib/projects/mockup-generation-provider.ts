@@ -41,36 +41,62 @@ export type MockupProviderImage = Readonly<{
   mimeType: "image/png" | "image/jpeg" | "image/webp";
 }>;
 
-export type MockupProviderResult = Readonly<{
-  bytes: Uint8Array;
-  usage: Readonly<Record<string, number>>;
-  /** Advisory only: the generator cannot independently verify its own image. */
-  selfAssessment?: MockupGenerationSelfAssessment | null;
+export type MockupGenerationCheckName =
+  | "artworkIdentity"
+  | "frontFaceShape"
+  | "oldSignRemoved"
+  | "dayLightsOff"
+  | "nightSignPresent"
+  | "sceneConsistency"
+  | "returnAppearance";
+
+export type MockupGenerationCheckResult = "PASS" | "FAIL" | "UNCERTAIN";
+export type MockupGenerationVerdict = "PASS" | "REJECT" | "UNCERTAIN";
+
+export type MockupGenerationFailure = Readonly<{
+  check: MockupGenerationCheckName;
+  reason: string;
+  fix: string;
 }>;
 
 export type MockupGenerationSelfAssessment = Readonly<{
+  verdict: MockupGenerationVerdict;
   confidence: number;
-  checks: Readonly<Record<
-    | "artworkIdentity"
-    | "oldSignRemoved"
-    | "dayLightsOff"
-    | "nightSignPresent"
-    | "sceneConsistency"
-    | "returnAppearance",
-    "PASS" | "FAIL" | "UNCERTAIN"
-  >>;
+  checks: Readonly<
+    Record<MockupGenerationCheckName, MockupGenerationCheckResult>
+  >;
+  /** Empty when verdict is PASS; otherwise every non-PASS check name. */
+  failedChecks: readonly MockupGenerationCheckName[];
+  /** One detailed reason and concrete fix for each non-PASS check. */
+  failures: readonly MockupGenerationFailure[];
+  /** Empty when verdict is PASS; otherwise concrete correction instructions. */
+  optimizationNotes: string;
+}>;
+
+export type MockupProviderResult = Readonly<{
+  bytes: Uint8Array;
+  usage: Readonly<Record<string, number>>;
+  /** Mandatory structured return for sign-stage generation. */
+  selfAssessment?: MockupGenerationSelfAssessment | null;
 }>;
 
 const SELF_ASSESSMENT_CHECKS = [
   "artworkIdentity",
+  "frontFaceShape",
   "oldSignRemoved",
   "dayLightsOff",
   "nightSignPresent",
   "sceneConsistency",
   "returnAppearance",
-] as const;
+] as const satisfies readonly MockupGenerationCheckName[];
 
-function parseGeneratorSelfAssessment(parts: unknown[]): MockupGenerationSelfAssessment | null {
+function isCheckResult(value: unknown): value is MockupGenerationCheckResult {
+  return value === "PASS" || value === "FAIL" || value === "UNCERTAIN";
+}
+
+function parseGeneratorSelfAssessment(
+  parts: unknown[],
+): MockupGenerationSelfAssessment | null {
   const textParts = parts
     .map((part) => asRecord(part))
     .filter((part) => part.thought !== true && typeof part.text === "string")
@@ -83,20 +109,74 @@ function parseGeneratorSelfAssessment(parts: unknown[]): MockupGenerationSelfAss
     return null;
   }
   const checks = asRecord(parsed.checks);
+  const verdict = parsed.verdict;
   if (
+    (verdict !== "PASS" && verdict !== "REJECT" && verdict !== "UNCERTAIN") ||
     typeof parsed.confidence !== "number" ||
     !Number.isFinite(parsed.confidence) ||
     parsed.confidence < 0 ||
     parsed.confidence > 1 ||
-    SELF_ASSESSMENT_CHECKS.some(
-      (name) => !["PASS", "FAIL", "UNCERTAIN"].includes(String(checks[name])),
-    )
-  ) return null;
+    !Array.isArray(parsed.failedChecks) ||
+    !Array.isArray(parsed.failures) ||
+    typeof parsed.optimizationNotes !== "string" ||
+    parsed.optimizationNotes.length > 2048 ||
+    SELF_ASSESSMENT_CHECKS.some((name) => !isCheckResult(checks[name]))
+  )
+    return null;
+
+  const failedChecks = parsed.failedChecks;
+  if (
+    failedChecks.some(
+      (name) =>
+        !SELF_ASSESSMENT_CHECKS.includes(name as MockupGenerationCheckName),
+    ) ||
+    new Set(failedChecks).size !== failedChecks.length
+  )
+    return null;
+  const failures = parsed.failures;
+  const expectedFailed = SELF_ASSESSMENT_CHECKS.filter(
+    (name) => checks[name] !== "PASS",
+  );
+  if (
+    failures.length !== expectedFailed.length ||
+    failures.some((item) => {
+      const failure = asRecord(item);
+      return (
+        !SELF_ASSESSMENT_CHECKS.includes(
+          failure.check as MockupGenerationCheckName,
+        ) ||
+        typeof failure.reason !== "string" ||
+        failure.reason.trim().length < 1 ||
+        failure.reason.length > 1024 ||
+        typeof failure.fix !== "string" ||
+        failure.fix.trim().length < 1 ||
+        failure.fix.length > 1024
+      );
+    }) ||
+    expectedFailed.some(
+      (name) => !failures.some((item) => asRecord(item).check === name),
+    ) ||
+    failedChecks.length !== expectedFailed.length ||
+    expectedFailed.some((name) => !failedChecks.includes(name)) ||
+    (verdict === "PASS" &&
+      (parsed.confidence < 0.95 ||
+        expectedFailed.length > 0 ||
+        parsed.optimizationNotes !== "")) ||
+    (verdict !== "PASS" &&
+      (expectedFailed.length === 0 || parsed.optimizationNotes.trim() === ""))
+  )
+    return null;
+
   return {
+    verdict,
     confidence: parsed.confidence,
     checks: Object.fromEntries(
       SELF_ASSESSMENT_CHECKS.map((name) => [name, checks[name]]),
     ) as MockupGenerationSelfAssessment["checks"],
+    failedChecks:
+      failedChecks as MockupGenerationSelfAssessment["failedChecks"],
+    failures: failures as MockupGenerationSelfAssessment["failures"],
+    optimizationNotes: parsed.optimizationNotes,
   };
 }
 
@@ -158,22 +238,26 @@ export async function generateMockupImage(
       fetcher?: typeof fetch;
     }>,
 ): Promise<MockupProviderResult> {
-  return generateImageRequest(input, [
-    { label: "CLEAN_PLATE", image: input.cleanPlate },
-    { label: "ARTWORK", image: input.artwork },
-    { label: "PLACEMENT_REFERENCE", image: input.placementReference },
-    ...(input.componentColorReference
-      ? [
-          {
-            label: "COMPONENT_COLOR_REFERENCE",
-            image: input.componentColorReference,
-          },
-        ]
-      : []),
-    ...(input.currentRender
-      ? [{ label: "CURRENT_RENDER", image: input.currentRender }]
-      : []),
-  ], true);
+  return generateImageRequest(
+    input,
+    [
+      { label: "CLEAN_PLATE", image: input.cleanPlate },
+      { label: "ARTWORK", image: input.artwork },
+      { label: "PLACEMENT_REFERENCE", image: input.placementReference },
+      ...(input.componentColorReference
+        ? [
+            {
+              label: "COMPONENT_COLOR_REFERENCE",
+              image: input.componentColorReference,
+            },
+          ]
+        : []),
+      ...(input.currentRender
+        ? [{ label: "CURRENT_RENDER", image: input.currentRender }]
+        : []),
+    ],
+    true,
+  );
 }
 
 /** Relight the source scene without supplying artwork or sign-placement cues. */
@@ -282,9 +366,10 @@ async function generateImageRequest(
       );
     } catch (error) {
       const httpStatus = mockupProviderHttpStatus(error);
-      // A complete HTTP 200 image with the wrong aspect ratio is a known
-      // paid result. Account for it so the durable quality retry can spend
-      // its next reserved attempt; transport errors remain cost-ambiguous.
+      // A complete HTTP 200 response that fails image QA is a known paid
+      // result. Account for it so the durable quality retry can spend its next
+      // reserved attempt; transport errors remain cost-ambiguous. Generator
+      // review findings stay attached to a returned image and are not failures.
       const completedQualityResponse =
         error instanceof Error &&
         error.message === "MOCKUP_OUTPUT_ASPECT_INVALID";
@@ -463,7 +548,9 @@ async function generateSingleImageRequest(
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
         generationConfig: {
-          responseModalities: requestSelfAssessment ? ["TEXT", "IMAGE"] : ["IMAGE"],
+          responseModalities: requestSelfAssessment
+            ? ["TEXT", "IMAGE"]
+            : ["IMAGE"],
           ...(usesCanvas
             ? { imageConfig: { aspectRatio: canvas.aspectRatio } }
             : {}),
@@ -521,6 +608,9 @@ async function generateSingleImageRequest(
   if (!Array.isArray(responseParts)) {
     throw new Error("MOCKUP_PROVIDER_OUTPUT_INVALID");
   }
+  const selfAssessment = requestSelfAssessment
+    ? parseGeneratorSelfAssessment(responseParts)
+    : null;
   const images = responseParts
     .map((part) => asRecord(part).inlineData)
     .filter((part) => part !== undefined);
@@ -602,9 +692,7 @@ async function generateSingleImageRequest(
   const usage = asRecord(body.usageMetadata);
   return {
     bytes: outputBytes,
-    ...(requestSelfAssessment
-      ? { selfAssessment: parseGeneratorSelfAssessment(responseParts) }
-      : {}),
+    ...(selfAssessment ? { selfAssessment } : {}),
     usage: Object.fromEntries(
       ["promptTokenCount", "candidatesTokenCount", "totalTokenCount"]
         .filter(

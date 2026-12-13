@@ -52,6 +52,25 @@ async function input(fetcher: typeof fetch) {
   } as const;
 }
 
+const passingReviewPart = {
+  text: JSON.stringify({
+    verdict: "PASS",
+    confidence: 0.97,
+    failedChecks: [],
+    failures: [],
+    optimizationNotes: "",
+    checks: {
+      artworkIdentity: "PASS",
+      frontFaceShape: "PASS",
+      oldSignRemoved: "PASS",
+      dayLightsOff: "PASS",
+      nightSignPresent: "PASS",
+      sceneConsistency: "PASS",
+      returnAppearance: "PASS",
+    },
+  }),
+};
+
 describe("Gemini mockup image provider", () => {
   it("sends only the source photograph for scene relighting", async () => {
     const source = await image();
@@ -115,37 +134,65 @@ describe("Gemini mockup image provider", () => {
 
   it("accounts for a complete paid image response rejected for its aspect ratio", async () => {
     const cleanPlate: MockupProviderImage = {
-      bytes: new Uint8Array(await sharp({
-        create: { width: 500, height: 397, channels: 3, background: "#ffffff" },
-      }).png().toBuffer()),
+      bytes: new Uint8Array(
+        await sharp({
+          create: {
+            width: 500,
+            height: 397,
+            channels: 3,
+            background: "#ffffff",
+          },
+        })
+          .png()
+          .toBuffer(),
+      ),
       mimeType: "image/png",
     };
     const wrongAspect = await sharp({
       create: { width: 1000, height: 806, channels: 3, background: "#ffffff" },
-    }).png().toBuffer();
-    const fetcher = vi.fn(async () => Response.json({
-      candidates: [{ content: { parts: [{ inlineData: {
-        mimeType: "image/png", data: wrongAspect.toString("base64"),
-      } }] } }],
-    })) as typeof fetch;
+    })
+      .png()
+      .toBuffer();
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: wrongAspect.toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
     const costState = { estimatedCostMicros: 0, hasUnknownCost: false };
     const onAttempt = vi.fn();
 
-    await expect(generateSceneRelightImage({
-      profile,
-      apiKey: "test-key",
-      prompt: "Convert the scene to daylight",
-      cleanPlate,
-      fetcher,
-      costState,
-      onAttempt,
-    })).rejects.toThrow("MOCKUP_OUTPUT_ASPECT_INVALID");
+    await expect(
+      generateSceneRelightImage({
+        profile,
+        apiKey: "test-key",
+        prompt: "Convert the scene to daylight",
+        cleanPlate,
+        fetcher,
+        costState,
+        onAttempt,
+      }),
+    ).rejects.toThrow("MOCKUP_OUTPUT_ASPECT_INVALID");
     expect(costState.estimatedCostMicros).toBe(profile.unitCostMicros);
-    expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({
-      status: "FAILED",
-      httpStatus: 200,
-      estimatedCostMicros: profile.unitCostMicros,
-    }));
+    expect(onAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "FAILED",
+        httpStatus: 200,
+        estimatedCostMicros: profile.unitCostMicros,
+      }),
+    );
   });
 
   it("submits the frozen prompt and three images to the approved route", async () => {
@@ -162,6 +209,24 @@ describe("Gemini mockup image provider", () => {
                       mimeType: "image/png",
                       data: Buffer.from(source.bytes).toString("base64"),
                     },
+                  },
+                  {
+                    text: JSON.stringify({
+                      verdict: "PASS",
+                      confidence: 0.97,
+                      failedChecks: [],
+                      failures: [],
+                      optimizationNotes: "",
+                      checks: {
+                        artworkIdentity: "PASS",
+                        frontFaceShape: "PASS",
+                        oldSignRemoved: "PASS",
+                        dayLightsOff: "PASS",
+                        nightSignPresent: "PASS",
+                        sceneConsistency: "PASS",
+                        returnAppearance: "PASS",
+                      },
+                    }),
                   },
                 ],
               },
@@ -190,49 +255,205 @@ describe("Gemini mockup image provider", () => {
       { text: "PLACEMENT_REFERENCE image:" },
       { inlineData: { mimeType: "image/png", data: expect.any(String) } },
     ]);
-    expect(payload.generationConfig.responseModalities).toEqual(["TEXT", "IMAGE"]);
+    expect(payload.generationConfig.responseModalities).toEqual([
+      "TEXT",
+      "IMAGE",
+    ]);
   });
 
-  it("parses the image model's advisory six-check score without changing the image", async () => {
+  it("parses the image model's seven-check review without changing the image", async () => {
     const source = await image();
-    const fetcher = vi.fn(async () => Response.json({
-      candidates: [{ content: { parts: [
-        { inlineData: {
-          mimeType: "image/png",
-          data: Buffer.from(source.bytes).toString("base64"),
-        } },
-        { text: JSON.stringify({ confidence: 0.96, checks: {
-          artworkIdentity: "PASS", oldSignRemoved: "PASS",
-          dayLightsOff: "PASS", nightSignPresent: "PASS",
-          sceneConsistency: "PASS", returnAppearance: "PASS",
-        } }) },
-      ] } }],
-    })) as typeof fetch;
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(source.bytes).toString("base64"),
+                  },
+                },
+                {
+                  text: JSON.stringify({
+                    verdict: "PASS",
+                    confidence: 0.96,
+                    failedChecks: [],
+                    failures: [],
+                    optimizationNotes: "",
+                    checks: {
+                      artworkIdentity: "PASS",
+                      frontFaceShape: "PASS",
+                      oldSignRemoved: "PASS",
+                      dayLightsOff: "PASS",
+                      nightSignPresent: "PASS",
+                      sceneConsistency: "PASS",
+                      returnAppearance: "PASS",
+                    },
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
 
     const result = await generateMockupImage(await input(fetcher));
     expect(result.bytes).toEqual(source.bytes);
-    expect(result.selfAssessment).toEqual({ confidence: 0.96, checks: {
-      artworkIdentity: "PASS", oldSignRemoved: "PASS",
-      dayLightsOff: "PASS", nightSignPresent: "PASS",
-      sceneConsistency: "PASS", returnAppearance: "PASS",
-    } });
+    expect(result.selfAssessment).toEqual({
+      verdict: "PASS",
+      confidence: 0.96,
+      failedChecks: [],
+      failures: [],
+      optimizationNotes: "",
+      checks: {
+        artworkIdentity: "PASS",
+        frontFaceShape: "PASS",
+        oldSignRemoved: "PASS",
+        dayLightsOff: "PASS",
+        nightSignPresent: "PASS",
+        sceneConsistency: "PASS",
+        returnAppearance: "PASS",
+      },
+    });
   });
 
-  it("keeps a generated image when its optional self-score is malformed", async () => {
+  it("rejects a response that omits the required image", async () => {
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    verdict: "REJECT",
+                    confidence: 0.91,
+                    failedChecks: ["frontFaceShape"],
+                    failures: [
+                      {
+                        check: "frontFaceShape",
+                        reason:
+                          "The original rounded corners were squared off.",
+                        fix: "Restore the confirmed corner radius and footprint.",
+                      },
+                    ],
+                    optimizationNotes:
+                      "Keep the rounded corners and original size.",
+                    checks: {
+                      artworkIdentity: "PASS",
+                      frontFaceShape: "FAIL",
+                      oldSignRemoved: "PASS",
+                      dayLightsOff: "PASS",
+                      nightSignPresent: "PASS",
+                      sceneConsistency: "PASS",
+                      returnAppearance: "PASS",
+                    },
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
+
+    await expect(generateMockupImage(await input(fetcher))).rejects.toThrow(
+      "MOCKUP_PROVIDER_OUTPUT_INVALID",
+    );
+  });
+
+  it("keeps an image whose own review did not pass and exposes the feedback", async () => {
     const source = await image();
-    const fetcher = vi.fn(async () => Response.json({
-      candidates: [{ content: { parts: [
-        { text: '{"confidence": 1, "checks": {"artworkIdentity": "PASS"}}' },
-        { inlineData: {
-          mimeType: "image/png",
-          data: Buffer.from(source.bytes).toString("base64"),
-        } },
-      ] } }],
-    })) as typeof fetch;
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(source.bytes).toString("base64"),
+                  },
+                },
+                {
+                  text: JSON.stringify({
+                    verdict: "UNCERTAIN",
+                    confidence: 0.7,
+                    failedChecks: ["sceneConsistency"],
+                    failures: [
+                      {
+                        check: "sceneConsistency",
+                        reason:
+                          "The wall texture was replaced by a dark patch.",
+                        fix: "Preserve the original facade texture and wall seams.",
+                      },
+                    ],
+                    optimizationNotes: "Restore the original wall texture.",
+                    checks: {
+                      artworkIdentity: "PASS",
+                      frontFaceShape: "PASS",
+                      oldSignRemoved: "PASS",
+                      dayLightsOff: "PASS",
+                      nightSignPresent: "PASS",
+                      sceneConsistency: "UNCERTAIN",
+                      returnAppearance: "PASS",
+                    },
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
 
     const result = await generateMockupImage(await input(fetcher));
     expect(result.bytes).toEqual(source.bytes);
-    expect(result.selfAssessment).toBeNull();
+    expect(result.selfAssessment).toMatchObject({
+      verdict: "UNCERTAIN",
+      failedChecks: ["sceneConsistency"],
+      failures: [
+        {
+          check: "sceneConsistency",
+          reason: "The wall texture was replaced by a dark patch.",
+          fix: "Preserve the original facade texture and wall seams.",
+        },
+      ],
+      optimizationNotes: "Restore the original wall texture.",
+    });
+  });
+
+  it("keeps the image when an optional structured review is malformed", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: '{"confidence": 1, "checks": {"artworkIdentity": "PASS"}}',
+                },
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(source.bytes).toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    ) as typeof fetch;
+
+    const result = await generateMockupImage(await input(fetcher));
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.selfAssessment).toBeUndefined();
   });
 
   it("keeps each model input in its supplied PNG, JPEG or WebP format", async () => {
@@ -260,6 +481,7 @@ describe("Gemini mockup image provider", () => {
                       data: Buffer.from(source.bytes).toString("base64"),
                     },
                   },
+                  passingReviewPart,
                 ],
               },
             },
@@ -292,6 +514,7 @@ describe("Gemini mockup image provider", () => {
                       data: Buffer.from(source.bytes).toString("base64"),
                     },
                   },
+                  passingReviewPart,
                 ],
               },
             },
@@ -324,6 +547,7 @@ describe("Gemini mockup image provider", () => {
                       data: Buffer.from(source.bytes).toString("base64"),
                     },
                   },
+                  passingReviewPart,
                 ],
               },
             },
@@ -376,6 +600,7 @@ describe("Gemini mockup image provider", () => {
                     data: Buffer.from(source.bytes).toString("base64"),
                   },
                 },
+                passingReviewPart,
               ],
             },
           },
