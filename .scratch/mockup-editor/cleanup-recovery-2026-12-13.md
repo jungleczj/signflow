@@ -46,3 +46,12 @@
 - OBSERVED：`pnpm exec vitest run cleanup --maxWorkers=2 --no-cache` 29 文件421/421、退出0；随后补 GENERATE/REFINE 双分支原样保存的定向断言，worker75/75、退出0。Web类型检查、两文件ESLint和diff检查退出0。日志 `cleanup-restored-all13.log`、`cleanup-restored-worker-final13.log`、`cleanup-restored-types13.log`、`cleanup-restored-lint13.log`。
 - OBSERVED：独立导出 16b8ea2 并叠加本轮 worker，在 `/private/tmp/signflow-cleanup-restored-e7b7esd_` 完成 Next 生产构建、构建内类型/lint和页面生成，退出0。最终 worker SHA-256 为 `1f373fbf37d3c5e4ad506528b8f32b2ea46b916ec705e75dd309afb07b499fee`；最后追加的 REFINE 参数化测试另经当前工作区 TSC 验证。构建日志 `cleanup-restored-build13.log`。
 - IN_REVIEW：修复的是已复现的本地误拒收及二次修图回归，不改变原 schema79 提示词、模型、费率、超时、鉴权、租户隔离或自动应用合同。视觉质量由原模型完整输出及原提示词自检负责，尚未额外购买模型调用验证本次新生成效果。旧客户端的遮罩请求保留历史合同，当前默认 UI 单次完整图路径不产生蒙版。
+
+## 原版提示词的背景保色补强（2026-12-13 15:31）
+
+- OBSERVED：Owner 随后明确要求调整原提示词，“仅移除招牌，招牌的背景和环境需要自动补全”，“不能改变原来背景的颜色”，“不能把招牌颜色融入背景中”。本次授权覆盖原 schema79 两路提示词的受控数据修正，不引入新模型/供应商/输出格式，不新增 schema 或改历史 migration。
+- OUR DESIGN：保留原版主体，仅限定可拆招牌组件与永久建筑底板/边框的区别，并在最终输出约束之前加入同一组保色规则。GEN 和 REFINE 都要求一次完成遮挡背景补全，从同平面、同环境光下未污染的露出背景取色；禁止用字、Logo、招牌面、阴影、灯光、边框或异材质墙面取色，禁止把招牌颜色混入背景、漂白、调色、全图重打光或重绘。REFINE 可以修复上次产生的污染/接缝，但只参考当前图片仍可见的未污染背景，不虚构未提供的原图；追加用户调整也须遵守背景保护。
+- OBSERVED：独立静态审查从 schema79 原文机械重建两份目标，原句和输出锚点各命中1次，correctionGoal 仍分别为0/1处。GEN 3643字符、目标MD5 `11cf5604cb567073675d6e1261c8778d`，REFINE 3236字符、目标MD5 `25a9ab0be073d7a58c32d4389e400b16`。受控 SQL 见 [cleanup-original-prompt-color-2026-12-13.sql](cleanup-original-prompt-color-2026-12-13.sql)，SHA-256 `94564564bbdf49df41c18473707149880e90c0aeee17b897a9480fc5670a3ec7`。
+- OBSERVED：执行前确认生产域名 signflow.cn 指向 `18a464d` 的 READY 部署 `dpl_HgPByFpTtTxUnwE8eckaNUjFJ3i7`，已移除默认路径本地二次修图；唯一生产 ref 精确匹配。对两路完整 Registry 行建立私有快照，0条在途请求；这是全局后台模型配置，无租户业务写入或模拟用户。双路固定顺序行锁、任务特定 advisory key、精确旧prompt hash、目标hash和CAS构成幂等/漂移保护。活动请求检查是事务开始时的快照，不声称阻止并发新作业创建。
+- OBSERVED：`cleanup-prompt-rollout13.mjs before/dry/apply` 各退出0。dry 在事务中执行补丁、逐字验证目标及所有其他字段，再回滚，回读确认原行不变；apply 同一补丁提交后再次只读回读，恰两条提示词成为目标值，其余模型/状态/费率/endpoint/限制/schema全部逐字段不变，144条迁移历史摘要不变，0条在途请求。仅两行prompt与updated_at改变，未触发模型、图片、版本或积分写入。证据 `/private/tmp/signflow-latency.C9oYhp/cleanup-prompt-{before,dry,after}13.json` 及 `cleanup-restored-alias13.json`。
+- IN_REVIEW：本地误拒收回归修复与新提示词均已生产生效。没有执行新的付费出图，尚不能证明模型每次都能保色或实际端到端时长满足120秒。下一次真实 Cleanup 点击会读取新提示词；旧任务冻结快照与现有图片保持不变。目标仍未宣称完整验收。
