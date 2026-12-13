@@ -1,0 +1,112 @@
+{
+  "label": "OBSERVED",
+  "userRequest": "Published same-number WhatsApp icon beside phone",
+  "codeCommit": "b884495fa52b43ab36eb0f11d528d0164c5db97f",
+  "tests": {
+    "count": 672,
+    "files": 56,
+    "exitCode": 0,
+    "typecheck": 0,
+    "eslint": 0,
+    "workspace": 0
+  },
+  "browser": {
+    "mode": "FICTIONAL_RESPONSE_REPLAY",
+    "memberSession": "NOT_RUN",
+    "widths": [
+      {
+        "width": 1440,
+        "height": 900,
+        "contactIcon": 1,
+        "differentIcon": 0,
+        "unpublishedIcon": 0,
+        "drawerIcon": 1,
+        "csvMatched": 2,
+        "printedIcon": 1,
+        "overflow": 0,
+        "keyboard": true,
+        "reducedMotion": true
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "contactIcon": 1,
+        "differentIcon": 0,
+        "unpublishedIcon": 0,
+        "drawerIcon": 1,
+        "csvMatched": 2,
+        "printedIcon": 1,
+        "overflow": 0,
+        "keyboard": true,
+        "reducedMotion": true
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "contactIcon": 1,
+        "differentIcon": 0,
+        "unpublishedIcon": 0,
+        "drawerIcon": 1,
+        "csvMatched": 2,
+        "printedIcon": 1,
+        "overflow": 0,
+        "keyboard": true,
+        "reducedMotion": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "contactIcon": 1,
+        "differentIcon": 0,
+        "unpublishedIcon": 0,
+        "drawerIcon": 1,
+        "csvMatched": 2,
+        "printedIcon": 1,
+        "overflow": 0,
+        "keyboard": true,
+        "reducedMotion": true
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "contactIcon": 1,
+        "differentIcon": 0,
+        "unpublishedIcon": 0,
+        "drawerIcon": 1,
+        "csvMatched": 2,
+        "printedIcon": 1,
+        "overflow": 0,
+        "keyboard": true,
+        "reducedMotion": true
+      }
+    ],
+    "errors": [],
+    "writes": 0,
+    "anonymous": {
+      "status": 200,
+      "phones": 0,
+      "icons": 0
+    }
+  },
+  "screenshots": {
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-1280.png": "sha256:933347b313482ab3d00ba7444c180b850f2dba6ffce9581cf02ff7794dc097bd",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-1440.png": "sha256:2d88279b3c609b951c77ca498e93453fc271b5c6ff81639c51d7232d40b1a311",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-360.png": "sha256:d949d1f0291ba9d93d38165417dc7ce60ddde826aabf6b125a2232525e4a4093",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-390.png": "sha256:fc6f1104e57a7be0167cf83ec9a0a6299b677c33eb57e387e035f49d4bf3ea6b",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-768.png": "sha256:3c381eb41f39732c524d610bf1b57211d295c16d7ea88480ff6dc71c00513f01",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-phone-360.png": "sha256:29f710039103f302b9bc827693980723296d56b5e588708b5dcd40e06549a9d3",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-phone-390.png": "sha256:83feb04b05de7153f230b884fd08dd6a2372bf925bcf48725dc9b0119291fd91",
+    ".scratch/discovery-task-150/whatsapp-phone-20261213-phone-768.png": "sha256:44ef816334d38e55f530befb539ef07b3e4327d564c7067836322ebe46cd10b1"
+  },
+  "sourceReview": {
+    "merchants": 2,
+    "pages": 4,
+    "publishedSameNumber": 0,
+    "scope": "Previously archived merchant pages only",
+    "directPlatform": "NOT_RUN",
+    "liveDelivery": "NOT_RUN"
+  },
+  "noProductionWrite": true,
+  "noDeployment": true,
+  "stage": "IN_REVIEW"
+}

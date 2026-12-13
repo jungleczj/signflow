@@ -1,0 +1,78 @@
+{
+  "mode": "FICTIONAL_RESPONSE_REPLAY",
+  "memberSession": "NOT_RUN",
+  "widths": [
+    {
+      "width": 1440,
+      "height": 900,
+      "contactIcon": 1,
+      "differentIcon": 0,
+      "unpublishedIcon": 0,
+      "drawerIcon": 1,
+      "csvMatched": 2,
+      "printedIcon": 1,
+      "overflow": 0,
+      "keyboard": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "contactIcon": 1,
+      "differentIcon": 0,
+      "unpublishedIcon": 0,
+      "drawerIcon": 1,
+      "csvMatched": 2,
+      "printedIcon": 1,
+      "overflow": 0,
+      "keyboard": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "contactIcon": 1,
+      "differentIcon": 0,
+      "unpublishedIcon": 0,
+      "drawerIcon": 1,
+      "csvMatched": 2,
+      "printedIcon": 1,
+      "overflow": 0,
+      "keyboard": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "contactIcon": 1,
+      "differentIcon": 0,
+      "unpublishedIcon": 0,
+      "drawerIcon": 1,
+      "csvMatched": 2,
+      "printedIcon": 1,
+      "overflow": 0,
+      "keyboard": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "contactIcon": 1,
+      "differentIcon": 0,
+      "unpublishedIcon": 0,
+      "drawerIcon": 1,
+      "csvMatched": 2,
+      "printedIcon": 1,
+      "overflow": 0,
+      "keyboard": true,
+      "reducedMotion": true
+    }
+  ],
+  "errors": [],
+  "writes": 0,
+  "anonymous": {
+    "status": 200,
+    "phones": 0,
+    "icons": 0
+  }
+}
