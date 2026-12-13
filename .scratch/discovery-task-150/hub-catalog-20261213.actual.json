@@ -1,0 +1,45 @@
+{
+  "evidence": "OBSERVED",
+  "sources": [
+    {
+      "sourceId": 380,
+      "regionId": 31,
+      "datasets": 65,
+      "records": 3,
+      "archivedHashesVerified": 3,
+      "initialChanges": 5,
+      "repeatedChanges": 0,
+      "dbIdentityRefreshChanges": 0
+    },
+    {
+      "sourceId": 381,
+      "regionId": 47,
+      "datasets": 284,
+      "records": 3,
+      "archivedHashesVerified": 3,
+      "initialChanges": 5,
+      "repeatedChanges": 0,
+      "dbIdentityRefreshChanges": 0
+    }
+  ],
+  "sourceStatus": "DISCOVERED",
+  "sourcePermission": "REVIEW_REQUIRED",
+  "sourceKind": "CATALOG",
+  "datasets": 349,
+  "rawRecords": 6,
+  "validRawHashes": 6,
+  "gzipRecords": 2,
+  "routes": 2,
+  "newBusinessLeads": 0,
+  "newContactValues": 0,
+  "archiveTotalLeads": 48,
+  "tenantAuthWrites": 0,
+  "sourceActivations": 0,
+  "productionWebDeployment": false,
+  "tests": 8,
+  "workspace": "PASS",
+  "codeHashes": {
+    "scripts/contacts/hub_catalog_archive.py": "sha256:333b78456fa0eea71b84c6a4c4ccef8cca0cd7e1abf899607edb8e6d65135c07",
+    "scripts/contacts/test_hub_catalog_archive.py": "sha256:4cf0a97a3b75f6b99f210a1a701f4383976317c6d3ccfdaa9081edf693e1aa47"
+  }
+}

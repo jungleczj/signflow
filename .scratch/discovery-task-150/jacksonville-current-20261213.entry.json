@@ -1,0 +1,14 @@
+{
+  "status": "STOPPED",
+  "reason": "gaierror",
+  "requests": 0,
+  "sourceId": 21,
+  "sourceVersion": 1,
+  "http": [],
+  "recordCount": null,
+  "contactsCount": null,
+  "details": "NOT_RUN",
+  "contactsTab": "NOT_RUN",
+  "attachments": "NOT_RUN",
+  "cloudWrites": 0
+}

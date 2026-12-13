@@ -1,0 +1,40 @@
+[
+  {
+    "name": "dsm",
+    "sourceKey": "catalog:arcgis-hub:data.dsm.city",
+    "counts": {
+      "newSources": 1,
+      "recordsToCheck": 3,
+      "newCaptureIdentities": 3,
+      "newRoutes": 1,
+      "catalogDatasets": 65,
+      "leads": 0,
+      "contacts": 0,
+      "active": 0
+    },
+    "sqlHash": "sha256:bbed835f80b329bf85454538ee176d41c983af9fb78148bfe44fb21f106f06dd",
+    "sqlBytes": 430742,
+    "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+    "actor": "system:task150:hub-catalog-v1",
+    "cloudWrites": 0
+  },
+  {
+    "name": "mpls",
+    "sourceKey": "catalog:arcgis-hub:opendata.minneapolismn.gov",
+    "counts": {
+      "newSources": 1,
+      "recordsToCheck": 3,
+      "newCaptureIdentities": 3,
+      "newRoutes": 1,
+      "catalogDatasets": 284,
+      "leads": 0,
+      "contacts": 0,
+      "active": 0
+    },
+    "sqlHash": "sha256:6671a6ebeccb13ca04a325b1a0cde74683d57d51e67c2d9ebefa3ce4d9b1fc73",
+    "sqlBytes": 667724,
+    "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+    "actor": "system:task150:hub-catalog-v1",
+    "cloudWrites": 0
+  }
+]

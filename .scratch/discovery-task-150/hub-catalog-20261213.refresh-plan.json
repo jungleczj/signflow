@@ -1,0 +1,34 @@
+[
+  {
+    "name": "dsm",
+    "counts": {
+      "newSources": 0,
+      "recordsToCheck": 3,
+      "newCaptureIdentities": 0,
+      "newRoutes": 0,
+      "catalogDatasets": 65,
+      "leads": 0,
+      "contacts": 0,
+      "active": 0
+    },
+    "sqlHash": "sha256:5f0d7eaf2264fdcb966f39a9e765444fcef48149671b1e3864a52ccd4aadd8d8",
+    "sqlBytes": 606138,
+    "cloudWrites": 0
+  },
+  {
+    "name": "mpls",
+    "counts": {
+      "newSources": 0,
+      "recordsToCheck": 3,
+      "newCaptureIdentities": 0,
+      "newRoutes": 0,
+      "catalogDatasets": 284,
+      "leads": 0,
+      "contacts": 0,
+      "active": 0
+    },
+    "sqlHash": "sha256:4bbbdf97f76985ed1b58b8ddb127e72e2ed5045e4b75ea659331a69d37c31584",
+    "sqlBytes": 769676,
+    "cloudWrites": 0
+  }
+]

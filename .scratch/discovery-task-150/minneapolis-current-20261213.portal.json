@@ -1,0 +1,1 @@
+{"name": "property-address-app", "status": "STOPPED", "reason": "ROBOTS_UNAVAILABLE", "requests": 1, "responses": [{"kind": "ROBOTS", "status": 403, "bytes": 5277}], "recordCount": null, "contactCount": null, "cityOpportunityCount": null, "cloudWrites": 0}

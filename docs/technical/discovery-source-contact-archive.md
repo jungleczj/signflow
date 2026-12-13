@@ -205,3 +205,13 @@ OUR DESIGN：先执行[限定读取](../../.scratch/discovery-task-150/tx-sign-s
 OUR DESIGN：成员读取沿用原 RPC、活动成员校验和组织限制。除符合原规则的联系人，单列 `phoneReferences`，仅关联同一申请的原件电话、角色、来源和字段，不提供姓名或邮箱。Austin 的申请表号码按字段回查原始响应和门店，对外引用单条市政府详情页；Fargo 的许可详情和官网条款走精确域名配对。标记为 `REFERENCE_ONLY` 的电话在列表、详情和两类 CSV 按角色展示，不提升身份、采购权限、可达性或商机分，不进入项目预填或发信。原始许可字段的商务发布状态和库内禁止联系状态不改。对参考电话另按请求组织实际执行只读限制核查，明确禁止、未解限制、冲突、来源失效或无直接证据即隐藏。公开 RPC 不增加字段。若出现回归，使用新前滚迁移恢复 162 成员读取合同，保留档案和部署历史。
 
 OBSERVED：近30天38条商机，研究数据在组织过滤前有2条商务电话与7条参考电话关联。后者为6条申请人、1条承包商，去重6个号码。使用脱敏重放和匿名读取分别核验，未模拟用户身份，真实成员的可见数仍取决于其组织限制。见[证据和测试范围](../../.scratch/discovery-task-150/phone-references-20261212.actual.json)。
+
+## 2026-12-13 原件绑定与共同平台目录
+
+OBSERVED：Fargo 当前原件 worker 已通过真实报表 Project 唯一 anchor → 固定详情 URL → 详情精确地址/unit 绑定；详情不重复 Project 编号时由两层重核的原报表证明支持，不放宽其它城市。当前原件中 GC 电话/邮箱复用既有候选，实际追加1原件、6证据、1搜索，重放0新增，不评分、不改 suppression/权限/采购状态。原Business Associated With字段保留在本次原件subjects中，不将其推断为经营方。见 [真实程序与回读](../../.scratch/discovery-task-150/fargo-primary-worker-20261213.md)。
+
+OUR DESIGN：`hub_catalog_archive.py` 按登记父来源、地区、已审查官方root和原件manifest生成共同 ArcGIS Hub DCAT 目录及精确 DIRECTORY 路由。每个官方目录只注册1个 CATALOG，数据集引用不等于业务来源、联系人或新城市已接通；保持 DISCOVERED/REVIEW_REQUIRED。目录contactPoint不提取为门店联系人。读取遵守本次robots与真实间隔，403仍停止。
+
+仅本目录元数据的大原始响应采用显式 `HTTP_RESPONSE_BODY_BASE64_GZIP_V1` JSONB：`body` 为 gzip 的 base64，`encoding=gzip`、`uncompressedBytes` 为原字节数，`rawHash/raw_hash` 均取未压缩HTTP原字节。`decode_record_body` 限制8MB、单成员/CRC/EOF/无尾随数据并核原hash。既有V1原件不改，业务原件解析器不将此目录记录当联系人；无新增物理列或迁移。后续观察只追加快照，目录配置不可变，需配置改变时新版本。
+
+OBSERVED：source380/381 分别关联 Des Moines region31 和 Minneapolis region47，349项总目录元数据、6原快照和2路由均已写入并独立读回。6/6原hash，含2个gzip，初次各5行、原SQL和按DB身份恢复的刷新命令均零追加。商机总48不变、联系人新增0。见 [目录证据](../../.scratch/discovery-task-150/hub-catalog-20261213.md)。任务150全地区实际申请/门店/原件联系人链仍未完成。
