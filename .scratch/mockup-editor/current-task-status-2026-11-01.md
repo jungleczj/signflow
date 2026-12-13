@@ -2394,3 +2394,5 @@
 - **2026-12-13 #150 原字段复核和幂等回读（IN_PROGRESS，Root）**：OBSERVED 新奥尔良签发表1快照3次逐条查询、LA 326/v1与332/v2共24条已读原字段逐条查询，限定共享研究表、原观察时间、本次原件、actor及幂等键，重放重复新增0。无新增电话。12/13 UTC 近30天37条至少有一次查询凭证，不表示逐条查完。9条电话关联、8个号码、采购确认0。芝加哥补充、LA登记、官网4页离线重放，44定向和并行工作区611测试、workspace通过。证据 .scratch/discovery-task-150/application-surfaces-20261213.md。继续独立城市来源与跨地区公共目录核查。
 
 - **2026-12-13 #150 WhatsApp 同号显示（IN_REVIEW，Root）**：负责人要求号码同时核验WhatsApp且同号显示图标。已按商家官网公示链接/明确文字和既有外部多源证据，核对同门店号码，列表/Contacts/详情及CSV承载来源URL、UTC、hash；未核验、异号、跨店和禁联不标。工作区并行提交 f0a24e0/b884495 已纳入代码，Root未改写共享提交。672测试、tsc、lint/workspace和五视口虚构响应/键盘/Reduced Motion通过；真实匿名仍0号码。旧2商户4官网存档无公示同号。成员会话未实测，本轮未发布或写云。证据 .scratch/discovery-task-150/whatsapp-phone-20261213.md。任务150继续，UI待负责人确认。
+
+- **2026-12-13 #150 WhatsApp 最终增量（IN_REVIEW，Root）**：证据提交1c6c2cc56a12e14c31c051c151d5b1d4bf5c214c；当前文件hash已补充进actual.json。并行代码提交后余3个本轮文件已逐项确认归属：保留未出现文字WhatsApp字段时的旧联系人fingerprint，以及官网文字→服务→读模型→图标/CSV的回归测试。最终672测试、tsc/lint/workspace与五视口对应当前文件，通过，未发布、无云写。

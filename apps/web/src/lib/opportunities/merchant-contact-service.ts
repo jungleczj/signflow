@@ -426,7 +426,9 @@ export async function enrichMerchantContacts(
               contactPhone,
               contactEmail,
               socialLinks,
-              publishedWhatsAppNumbers,
+              ...(publishedWhatsAppNumbers?.length
+                ? [publishedWhatsAppNumbers]
+                : []),
             ]).slice(-20);
             contacts.push({
               id: `${item.id}:merchant:${fingerprint}`,

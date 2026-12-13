@@ -44,6 +44,41 @@ const matched = {
 };
 
 describe("same-number WhatsApp beside source-backed phones", () => {
+  it("retains explicit printed WhatsApp evidence through the authorized contact reader", () => {
+    const records = [
+      {
+        ...matched,
+        contacts: [
+          {
+            ...contact,
+            socialLinks: [],
+            publishedWhatsAppNumbers: ["+1 512 555 0100"],
+          },
+        ],
+      },
+    ];
+    const contacts = readDiscoveryContacts(records);
+    expect(contacts[0]?.publishedWhatsAppNumbers).toEqual(["+1 512 555 0100"]);
+    const html = renderToStaticMarkup(
+      createElement(ContactPhone, { contact: contacts[0]! }),
+    );
+    expect(html).toContain('data-whatsapp-same-number="true"');
+    expect(opportunitiesToCsv(records)).toContain("PUBLISHED_SAME_NUMBER");
+    expect(opportunitiesToCsv(records)).not.toContain("https://wa.me/");
+    const unsupported = [
+      {
+        ...matched,
+        contacts: [
+          {
+            ...contact,
+            provenance: { ...contact.provenance, sourceKey: "merchant.osm" },
+            publishedWhatsAppNumbers: ["512-555-0100"],
+          },
+        ],
+      },
+    ];
+    expect(readDiscoveryContacts(unsupported)).toHaveLength(0);
+  });
   it("keeps related WhatsApp evidence when search/selection contains only the phone row", () => {
     const phone = { ...contact, socialLinks: undefined, id: "phone-row" };
     const related = { ...contact, phone: null, id: "wa-row" };

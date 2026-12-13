@@ -1,7 +1,6 @@
 {
   "label": "OBSERVED",
   "userRequest": "Published same-number WhatsApp icon beside phone",
-  "codeCommit": "b884495fa52b43ab36eb0f11d528d0164c5db97f",
   "tests": {
     "count": 672,
     "files": 56,
@@ -108,5 +107,20 @@
   },
   "noProductionWrite": true,
   "noDeployment": true,
-  "stage": "IN_REVIEW"
+  "stage": "IN_REVIEW",
+  "verifiedBaseCommit": "b884495fa52b43ab36eb0f11d528d0164c5db97f",
+  "verifiedSourceHashes": {
+    "apps/web/src/lib/opportunities/phone-whatsapp.ts": "sha256:8b789962f3a4dd266718cc443cd21ceb32be204b02ccfca9637caf60dde83d8a",
+    "apps/web/src/lib/opportunities/contact-read-model.ts": "sha256:31a6ab4cb72bb220e00448305c89bd8a835a1cec76b818a00bb2ab7056e1a84f",
+    "apps/web/src/lib/opportunities/merchant-contact-service.ts": "sha256:ac5860663b37571d6a2b0686fb8e6c28c2b33d714ab5ae7d12fc8f11a771abf7",
+    "apps/web/src/lib/opportunities/merchant-contact-types.ts": "sha256:8c6ef0fbf206262c34869a6e5aab2bf7f9f777f62139aba7c377468be4fa63e3",
+    "apps/web/src/lib/opportunities/merchant-website-evidence.ts": "sha256:fabf1df8d5ed7b195b8961793e16f18151c3ae1db6cbd642f077979e49644b77",
+    "apps/web/app/opportunities/contact-phone.tsx": "sha256:1bbac7c10aaf9783e04dc8539873a468f3a6cba1046e5490a384b5859184f49c",
+    "apps/web/app/opportunities/contact-phone.module.css": "sha256:6df912a60bf42d2ad058c3a27149d867393970f54f8aeec4b3ad13e4b4eb613e",
+    "apps/web/app/opportunities/contacts-panel.tsx": "sha256:968d35636d3248f728f5838f5dd8eeac3441713f6d4dc7c9064d75c979a37b8f",
+    "apps/web/app/opportunities/discovery-details.tsx": "sha256:072c77a1151ce9b94651dc5edc17d6da0ca8ce5664a6f3fb8d19a919ee3fab85",
+    "apps/web/app/opportunities/opportunity-cards.tsx": "sha256:b59ad015a087f95a0d9facf8c20e3360929ecb2c5023f922f2eda1f181eb4ecf",
+    "apps/web/app/opportunities/opportunity-export.ts": "sha256:3e24fa12f951a69dadc4164a1ee9fec9abf02deef72316d51532b50bf06c9656",
+    "apps/web/app/opportunities/opportunity-workspace.tsx": "sha256:7282ac1f67fc87e4325a6067999df44cc935cce93387520a2186fa2f495069fa"
+  }
 }

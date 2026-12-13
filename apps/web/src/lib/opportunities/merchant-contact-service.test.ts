@@ -56,6 +56,7 @@ describe("automatic merchant contact discovery", () => {
           url,
           html:
             html +
+            "<p>WhatsApp Business: +1 (512) 555-0100</p>" +
             `<a href="https://wa.me/15125550100">WhatsApp</a><a href="https://linkedin.com/company/qa-juniper/">LinkedIn</a>`,
         }),
       },
@@ -70,6 +71,7 @@ describe("automatic merchant contact discovery", () => {
       { platform: "LINKEDIN", url: "https://linkedin.com/company/qa-juniper/" },
     ]);
     expect(channel?.purchasingAuthority).toBe("UNCONFIRMED");
+    expect(channel?.publishedWhatsAppNumbers).toEqual(["+1 (512) 555-0100"]);
     expect(channel && phoneWhatsAppMatch(channel)?.url).toBe(
       "https://wa.me/15125550100",
     );
