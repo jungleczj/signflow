@@ -1,5 +1,5 @@
 -- source: supabase/schemas/33_project_workspace_api.sql
-create function api.projects_page(
+create or replace function api.projects_page(
   p_actor_user_id uuid,
   p_limit integer,
   p_after_updated_at timestamptz default null,
@@ -125,7 +125,7 @@ begin
 end;
 $$;
 
-create function api.project_workspace(
+create or replace function api.project_workspace(
   p_actor_user_id uuid,
   p_project_id bigint
 )
