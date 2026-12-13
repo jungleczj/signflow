@@ -26,6 +26,17 @@ const placement = {
 };
 
 describe("buildMockupPrompt", () => {
+  it.each(["DAY", "NIGHT"] as const)("locks the original front-face shape while allowing 3D depth in %s", (mode) => {
+    const text = buildMockupPrompt(baseSpec, placement, mode).text;
+    expect(text).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK:");
+    expect(text).toContain("Rounded rectangles must keep their rounded corners");
+    expect(text).toContain("never square corners or cover them with a default cabinet, frame or backer");
+    expect(text).toContain("Add 3D depth, returns and shadows behind the intact face");
+    expect(text).toContain("through wall-plane projection");
+    expect(text).toContain("confirmed front-face width, height, position and proportions");
+    expect(text).toContain("never scale it up or down for depth, shadows or composition");
+  });
+
   it("requires scene-matched DAY sunlight and cast shadows without changing NIGHT or flat geometry", () => {
     const day = buildMockupPrompt(baseSpec, placement, "DAY").text;
     const night = buildMockupPrompt(baseSpec, placement, "NIGHT").text;
@@ -984,6 +995,12 @@ describe("buildMockupPrompt with frozen text composition", () => {
     ).text;
     expect(prompt).not.toContain("PRIVATE");
     expect(prompt).toContain("backer=enabled");
+  });
+
+  it.each(["DAY", "NIGHT"] as const)("locks every composition element's original shape in %s", (mode) => {
+    const text = buildMockupPrompt({ ...baseSpec, composition: textComposition }, { ...placement, heightRatio: 0.2 }, mode).text;
+    expect(text).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK:");
+    expect(text).toContain("Rounded rectangles must keep their rounded corners");
   });
 
   it("also adds sunlight and cast shadows for a DAY text/logo composition only", () => {

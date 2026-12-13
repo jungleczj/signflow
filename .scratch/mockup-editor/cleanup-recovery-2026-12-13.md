@@ -83,3 +83,5 @@ OBSERVED：默认provider fill仅发送最新图，worker的baseline虽已含冻
 待验收：合计输入预算、原图hash拒绝、模型收到最新图+原图且只调用一次、输出字节未本地修图、原文字句保留、新取色与不臆造结构规则。仅两行Registry提示词DML，先预演回滚并回比其他配置不变，再上线。尚无付费新出图，保色/不新增线条仍不可声称实图已验证。
 
 OBSERVED：原图参照新增3项测试在上一版隔离源码上失败（156通过/3失败），当前provider/worker159/159通过；全部Cleanup29文件430/430、退出0。最终tsc、4文件ESLint和diff检查退出0；Cleanup独立导出生产构建退出0，与当前4个TS文件hash一致。使用node直接运行旧版测试，最初pnpm在导出目录触发依赖预检但未安装完成，该次不算有效红测。证据 `/private/tmp/signflow-latency.C9oYhp/cleanup-reference-{old-direct,green,all,types-final,lint,build}13.log`。提示词4个机械合同通过，保留移除完整组件及遮挡重建原句。生产两行DML新hash：8546221df1f4b26245181b6b329d1b91 / c415d30b426062dfeabf80a659e260cb；当前仅已完成基线与事务预演，正式写入前仍按配置回比。
+
+OBSERVED：66a65da生产部署dpl_DKVWryRZP228asJvtnLYr9pG6nyd已READY，signflow.cn别名一致。新两行提示词已完成正式DML及只读回核对，除prompt/updated_at外配置、模型与144条迁移历史不变，在途0；完整中英文原文已同步为当前生效版本。未购买新出图，不把上线当作保色/不新增竖线的实图验收。
