@@ -17,3 +17,20 @@
 - OBSERVED / 已观察：`apps/web` 执行 `pnpm exec vitest run cleanup src/lib/projects/mockup-generation-server.test.ts --maxWorkers=2 --no-cache`，30 文件 475/475 通过、退出 0；加入额外不相关亮块后，`localize-direct-edit.test.ts` 与 `mockup-generation-http.test.ts` 49/49、退出 0。日志为 `/private/tmp/signflow-latency.C9oYhp/cleanup-all13.log`、`cleanup-final13.log`。`tsc --noEmit --incremental false --pretty false`、8 文件 ESLint、`git diff --check` 均退出 0。
 - OBSERVED / 已观察：干净导出 HEAD `228425a` 并叠加本轮 12 个源/测试文件，在 `/private/tmp/signflow-latency.C9oYhp/cleanup-build13` 用占位 Supabase 公共配置完成 Next 生产构建、类型和 lint，退出 0；无生产凭据、真实数据或付费调用。源文件 SHA 记录为 `cleanup-build-hashes13.json`，构建日志 `cleanup-build13.log`。
 - IN_REVIEW：代码定向验证完成，生产部署和只读回读待执行。线上实际恢复仍阻塞于图像供应商计费状态；需要 Owner 确认余额/计费后以授权图片和预算执行一次真实擦除。10:12 候选未留存，不能声称该次 QA 拒收已经由上述双招牌回归证明解决。
+
+## 充值后复核
+
+- OBSERVED：`58199de` 已推送且生产部署 READY，生产域名已绑定；后续 `640aa2b` 也已生产 READY。Owner 报告充值后仍失败。13:12:11 这笔请求由同一图像接口正常生成，fill 8896ms、全任务 9289ms；随后 `cleanup.localize.rejected` 明确记录 `EDIT_TOO_LARGE`，没有保存或替换图片。因此该次故障与旧 402 不同，计费请求已通过。
+- INFERRED：从原图和候选的全图差异反推授权编辑区域，再按矩形总面积拒收，本身会把环境噪声连接成大区域。之前的双招牌修复并未覆盖这个真实边界，不能据局部合成的通过声称整体擦除已恢复。
+- OUR DESIGN：停止以放宽 45% 面积上限解决异常；先取这笔 780×585 原图及同源已保存结果做无付费检查，比较笔画边界定位和既有分割/局部补全链路。原图/结果只进私有临时目录，哈希核对，不进入源码或日志。当前失败候选未持久化，实际像素级复现仍需一次明确预算的模型验证，不能用合成测试代替。
+
+## 方向修正与待验模型（2026-12-13）
+
+- OBSERVED：Owner 连续询问模型精准定位、为何必须矩形、哪些模型能直接完成擦除与补全，以及是否可不做本地修补。当前在线仍为 `gemini-nano-banana-2.1`，未自动切换供应商或模型。用户在本轮的“批准”仅回答两项 Refine 数据库迁移问题；Cleanup 单次 0.50 美元重放问题仍未明确回复。
+- OBSERVED：读取同源原图及旧输出后，差异像素约 16.46%，差异连通框却覆盖 60.53%，旧区域推断因而拒收。手工已知位置的离线实验可以局部保留颜色，但不证明模型自动定位准确，也不证明模型原始输出合格。该实验不作为生产验收证据。
+- OBSERVED：独立只读审查发现 BOXES 原型将整图增亮一级也判为有效擦除、重复区域面积被相加、thought 文本混入公开结果、旧 prompt 禁止文字与新 JSON 指令冲突。原型所有 575 项本机关联测试通过仍未覆盖这些真实边界，不能据此上线或切 Registry。
+- OUR DESIGN：停止扩展该矩形与本地再修补路径。已将 7 个修改源/测试文件、2 个新增模块及 Registry 草案完整快照和 patch 隔离至 `/private/tmp/signflow-latency.C9oYhp/cleanup-boxes-prototype-*`，运行时代码恢复到已提交状态；没有丢弃其他会话修改。隔离清单为 `cleanup-boxes-prototype-archive13.json`，未执行任何相关 Registry 写入。
+- OUR DESIGN：下一条最短验证路径是原图和清除指令直接输入图像模型、单次返回已补全完整图，后端只校验/存储、不对结果补色、重建或拼接。评测模型的原始输出；只读质量校验与本地修图分开。若要求非目标区域逐像素不变，可另评供应商原生硬蒙版，但必须如实记录取得蒙版是否需要独立调用，不能冒充一次请求全包。
+- OBSERVED / 外部能力：截至 2026-12-13，Google 官方 `gemini-nano-banana-3` 文档列出原生物体分割、图层分解及 hard mask 编辑（遮罩外保留）；硬蒙版需同尺寸二值 PNG，白色可编辑、黑色保持。OpenAI 官方 `gpt-image-2.6-sunburst` 支持精细编辑，FLUX Eraser 是接收图像与涂抹蒙版的专用移除工具。均为能力研究，尚未在本项目完成固定样例、成本、许可/区域和延迟评测，不作为已批准主模型。
+- 直接来源：<https://aistudio.google.com/docs/models/gemini-nano-banana-3>、<https://aistudio.google.com/docs/image-generation#hard-mask-editing>、<https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst>、<https://flux.bfl.ai/studio/tools/remove-object>。官方能力不证明这张门店图一次出图成功，更不证明 120 秒目标。
+- IN_REVIEW：线上 Cleanup 的 `EDIT_TOO_LARGE` 尚未解决。待 Owner 明确单次模型验证预算后，用这张已校验 hash 的原图验证直接完整输出；成功条件包含招牌/阴影无残留、底板颜色与材质保持、建筑结构保持以及完整请求耗时。既有 Refine 迁移已获批执行及读回，见独立记录；不把该迁移成功当作 Cleanup 修复成功。
