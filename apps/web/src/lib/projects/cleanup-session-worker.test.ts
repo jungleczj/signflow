@@ -183,6 +183,9 @@ describe("Cleanup session worker", () => {
     expect(h.completed[0]).toMatchObject({
       status: "REJECTED", errorCode: "CLEANUP_QA_REJECTED",
     });
+    expect(console.warn).toHaveBeenCalledWith("cleanup.localize.rejected", {
+      jobId: "8", operation: "GENERATE", reason: "NO_LOCAL_REGION", errorCode: "CLEANUP_QA_REJECTED",
+    });
   });
 
   it.each([0, 36])("automatically fills lettering and shadows while protecting the fascia (tone shift %i)", async (shift) => {

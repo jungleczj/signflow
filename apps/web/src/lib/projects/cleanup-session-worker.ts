@@ -575,7 +575,15 @@ async function processClaim(
         claim.source.heightPixels, claim.operation === "GENERATE"),
       "CLEANUP_OUTPUT_INVALID",
     );
-    if (!edited) throw new WorkerError("CLEANUP_QA_REJECTED");
+    if (!edited.accepted) {
+      logCleanupEvent("warn", "cleanup.localize.rejected", {
+        jobId: claim.jobId,
+        operation: claim.operation,
+        reason: edited.reason,
+        errorCode: "CLEANUP_QA_REJECTED",
+      });
+      throw new WorkerError("CLEANUP_QA_REJECTED");
+    }
     if (edited.bytes.length > MAX_BYTES) throw new WorkerError("CLEANUP_OUTPUT_INVALID");
     const contentHash = await safe(
       async () => {

@@ -204,35 +204,44 @@ export function inferDirectCleanupRegion(input: {
   if (!largest || largest.changed < Math.max(16, pixelCount * 0.001))
     return null;
 
-  let left = width;
-  let top = height;
-  let right = 0;
-  let bottom = 0;
+  // Separate signs can be far apart. Keep their own boundaries instead of
+  // stretching one box across the unchanged building between them. Require
+  // disappearing strokes for additional regions so exposure-only outliers
+  // cannot authorize an unrelated edit.
+  const selected = input.groupLetters && largest.removed > 0
+    ? components.filter(component => component.id === largest.id ||
+      (component.changed >= Math.max(16, pixelCount * 0.001)
+      && component.removed >= Math.max(4, pixelCount * 0.00005)))
+    : [largest];
+  const boxes = new Map(selected.map(component => [component.id,
+    { left: width, top: height, right: 0, bottom: 0 }]));
   for (let y = 0; y < height; y += 1) {
     const tileY = Math.floor(y / tileSize);
     for (let x = 0; x < width; x += 1) {
       const pixel = y * width + x;
       if (deltas[pixel] < pixelThreshold) continue;
       const tile = tileY * columns + Math.floor(x / tileSize);
-      if (tileComponent[tile] !== largest.id) continue;
-      left = Math.min(left, x);
-      top = Math.min(top, y);
-      right = Math.max(right, x + 1);
-      bottom = Math.max(bottom, y + 1);
+      const box = boxes.get(tileComponent[tile]);
+      if (!box) continue;
+      box.left = Math.min(box.left, x);
+      box.top = Math.min(box.top, y);
+      box.right = Math.max(box.right, x + 1);
+      box.bottom = Math.max(box.bottom, y + 1);
     }
   }
-  if (right <= left || bottom <= top) return null;
-  const bboxCoverage = ((right - left) * (bottom - top)) / pixelCount;
+  const valid = [...boxes.values()].filter(box => box.right > box.left && box.bottom > box.top);
+  if (!valid.length) return null;
+  const bboxCoverage = valid.reduce((area, box) => area + (box.right - box.left) * (box.bottom - box.top), 0) / pixelCount;
   if (bboxCoverage > 0.6) return null;
 
-  const polygon: readonly NormalizedPoint[] = [
+  const polygons = valid.map(({ left, top, right, bottom }): readonly NormalizedPoint[] => [
     { x: left / width, y: top / height },
     { x: right / width, y: top / height },
     { x: right / width, y: bottom / height },
     { x: left / width, y: bottom / height },
-  ];
+  ]);
   return {
-    polygons: [polygon],
+    polygons,
     changedPixelRatio: Number(changedPixelRatio.toFixed(6)),
     bboxCoverage: Number(bboxCoverage.toFixed(6)),
     pixelThreshold,

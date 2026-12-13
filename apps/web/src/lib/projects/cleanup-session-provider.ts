@@ -469,7 +469,8 @@ export function createCleanupSessionProvider(
           ? "HTTP_SERVER_ERROR"
           : "HTTP_FAILED");
       if (diagnosticContext)
-        logProviderHttpStatus(response, diagnosticContext, suffix);
+        logProviderHttpStatus(response, diagnosticContext, suffix,
+          response.status === 402 ? await googlePaymentCategory(response) : undefined);
       throw failure(suffix);
     }
     return response;
@@ -526,6 +527,7 @@ function logProviderHttpStatus(
   response: Response,
   context: ProviderDiagnosticContext,
   suffix: string,
+  reason?: string,
 ): void {
   const fields = {
     ...context,
@@ -533,6 +535,7 @@ function logProviderHttpStatus(
     httpStatus: response.status,
     contentType: safeProviderContentType(response),
     errorCode: `CLEANUP_PROVIDER_${suffix}`,
+    ...(reason ? { reason } : {}),
   };
   try {
     console.warn("cleanup.provider.http_error", fields);
@@ -540,6 +543,23 @@ function logProviderHttpStatus(
   } catch {
     // Provider diagnostics must never change the model request outcome.
   }
+}
+
+async function googlePaymentCategory(response: Response): Promise<string> {
+  try {
+    const body = await json(response, 8192);
+    const error = body.error;
+    if (error && typeof error === "object" && !Array.isArray(error)) {
+      const detail = error as Record<string, unknown>;
+      if (detail.code === 402 && detail.status === "RESOURCE_EXHAUSTED" &&
+          typeof detail.message === "string" &&
+          /prepayment credits are depleted/i.test(detail.message))
+        return "PREPAY_CREDITS_DEPLETED";
+    }
+  } catch {
+    // Unknown and oversized bodies remain unclassified. Never log body text.
+  }
+  return "PAYMENT_REQUIRED_UNCLASSIFIED";
 }
 
 type GoogleBadRequestDiagnostic = Readonly<{

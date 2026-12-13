@@ -2,6 +2,10 @@ import sharp from "sharp";
 import { MAX_MASK_COVERAGE } from "./contract";
 import { boundsFromRegion, inferDirectCleanupRegion } from "./direct-quality";
 
+type LocalizationResult =
+  | { accepted: true; bytes: Buffer; changed: number }
+  | { accepted: false; reason: "NO_LOCAL_REGION" | "EDIT_TOO_LARGE" | "NO_EFFECTIVE_CHANGE" };
+
 // A foreground letter and its shadow are outliers on opposite sides of
 // the underlying paint color. Estimate each channel from the exposed gaps.
 function medianColor(pixels: Uint8Array, offsets: number[]): number[] {
@@ -46,7 +50,7 @@ function fasciaReference(before: Buffer, after: Buffer, offsets: number[]) {
 
 /**
  * A direct provider sees the full photograph for context. Commit changes
- * only inside the main edit, starting from original pixels and original
+ * only inside separate local edits, starting from original pixels and original
  * opacity. This inferred region is not a user-supplied authorization mask.
  */
 export async function localizeDirectEdit(
@@ -55,40 +59,47 @@ export async function localizeDirectEdit(
   width: number,
   height: number,
   initialRemoval: boolean,
-) {
+): Promise<LocalizationResult> {
   const decode = (bytes: Uint8Array) => sharp(bytes, {
     failOn: "error", limitInputPixels: width * height,
   }).ensureAlpha().raw().toBuffer();
   const [before, after] = await Promise.all([decode(source), decode(candidate)]);
   const region = inferDirectCleanupRegion({ before, after, width, height, groupLetters: true });
-  const box = region && boundsFromRegion(region, width, height);
-  if (!region || !box || region.bboxCoverage > MAX_MASK_COVERAGE) return null;
-  const sampleStep = Math.max(1, Math.ceil(Math.sqrt(
-    (box.right - box.left) * (box.bottom - box.top) / 32768,
-  )));
-  const samples: number[] = [];
-  for (let y = box.top; y < box.bottom; y += sampleStep)
-    for (let x = box.left; x < box.right; x += sampleStep)
-      samples.push((y * width + x) * 4);
-  // A refinement may explicitly ask for a color correction.
-  const fascia = initialRemoval ? fasciaReference(before, after, samples) : null;
+  if (!region) return { accepted: false, reason: "NO_LOCAL_REGION" };
+  if (region.bboxCoverage > MAX_MASK_COVERAGE) return { accepted: false, reason: "EDIT_TOO_LARGE" };
   let changed = 0;
-  for (let y = box.top; y < box.bottom; y++) {
-    for (let x = box.left; x < box.right; x++) {
-      const i = (y * width + x) * 4;
-      if (before[i + 3] === 0 || after[i + 3] !== before[i + 3]) continue;
-      if (fascia && distance(before, i, fascia.baseline) <= 12) continue;
-      let delta = 0;
-      for (let c = 0; c < 3; c++)
-        delta += Math.abs(before[i + c] - after[i + c] + (fascia?.cast[c] ?? 0));
-      if (delta < 3 * region.pixelThreshold) continue;
-      for (let c = 0; c < 3; c++) {
-        before[i + c] = Math.max(0, Math.min(255, after[i + c] - (fascia?.cast[c] ?? 0)));
+  const written = new Uint8Array(width * height);
+  for (const polygon of region.polygons) {
+    const box = boundsFromRegion({ ...region, polygons: [polygon] }, width, height);
+    if (!box) continue;
+    const sampleStep = Math.max(1, Math.ceil(Math.sqrt(
+      (box.right - box.left) * (box.bottom - box.top) / 32768,
+    )));
+    const samples: number[] = [];
+    for (let y = box.top; y < box.bottom; y += sampleStep)
+      for (let x = box.left; x < box.right; x += sampleStep)
+        samples.push((y * width + x) * 4);
+    // A refinement may explicitly ask for a color correction.
+    const fascia = initialRemoval ? fasciaReference(before, after, samples) : null;
+    for (let y = box.top; y < box.bottom; y++) {
+      for (let x = box.left; x < box.right; x++) {
+        const i = (y * width + x) * 4;
+        if (written[y * width + x]) continue;
+        if (before[i + 3] === 0 || after[i + 3] !== before[i + 3]) continue;
+        if (fascia && distance(before, i, fascia.baseline) <= 12) continue;
+        let delta = 0;
+        for (let c = 0; c < 3; c++)
+          delta += Math.abs(before[i + c] - after[i + c] + (fascia?.cast[c] ?? 0));
+        if (delta < 3 * region.pixelThreshold) continue;
+        for (let c = 0; c < 3; c++) {
+          before[i + c] = Math.max(0, Math.min(255, after[i + c] - (fascia?.cast[c] ?? 0)));
+        }
+        changed++;
+        written[y * width + x] = 1;
       }
-      changed++;
     }
   }
-  if (!changed) return null;
+  if (!changed) return { accepted: false, reason: "NO_EFFECTIVE_CHANGE" };
   const bytes = await sharp(before, { raw: { width, height, channels: 4 } }).png().toBuffer();
-  return { bytes, changed };
+  return { accepted: true, bytes, changed };
 }

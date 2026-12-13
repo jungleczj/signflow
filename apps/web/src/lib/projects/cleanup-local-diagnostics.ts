@@ -21,6 +21,7 @@ const allowed = new Set([
   "bodyShape",
   "googleCode",
   "googleStatus",
+  "reason",
 ]);
 
 export function recordLocalCleanupEvent(

@@ -389,10 +389,27 @@ describe("Cleanup session provider protocol", () => {
       await expect(
         h.provider.detect(await png(), claim("DETECT")),
       ).rejects.toMatchObject({ message: code });
-      expect(response.bodyUsed).toBe(status === 400);
+      expect(response.bodyUsed).toBe(status === 400 || status === 402);
       expect(h.requests).toHaveLength(1);
     },
   );
+  it.each([
+    ["Your prepayment credits are depleted. private-account", "PREPAY_CREDITS_DEPLETED"],
+    ["private-account private-prompt", "PAYMENT_REQUIRED_UNCLASSIFIED"],
+  ])("classifies a payment failure without retrying or retaining provider text", async (message, reason) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const h = harness([json({ error: { code: 402, status: "RESOURCE_EXHAUSTED", message } }, 402)]);
+      await expect(h.provider.fill(await png(), null, claim())).rejects.toThrow("CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED");
+      expect(h.requests).toHaveLength(1);
+      expect(warn).toHaveBeenCalledWith("cleanup.provider.http_error", expect.objectContaining({
+        httpStatus: 402, reason, errorCode: "CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED",
+      }));
+      expect(JSON.stringify(warn.mock.calls)).not.toMatch(/private-account|private-prompt|test-google-key/);
+    } finally {
+      warn.mockRestore();
+    }
+  });
   it.each([
     [
       "response_format.mime_type",
