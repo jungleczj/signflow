@@ -5,6 +5,8 @@ export function createCleanupSessionPort(
 ): Pick<CleanupSessionHttpDependencies, "loadWorkspace" | "applyCommand"> {
   async function rpc(name: string, args: Record<string, unknown>) {
     const result = await client.rpc(name, args);
+    if (result.error?.code === "42501")
+      throw new Error("PROJECT_ACCESS_DENIED");
     if (result.error || result.data == null)
       throw new Error("CLEANUP_DATABASE_FAILED");
     return result.data;

@@ -364,6 +364,26 @@ describe("cleanup session HTTP", () => {
     });
     expect(d.executeJob).toHaveBeenCalledWith("20", "test-trace", null);
   });
+  it("returns a specific 403 without scheduling a denied Cleanup write", async () => {
+    const d = deps();
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    d.applyCommand = vi.fn(async () => {
+      throw new Error("PROJECT_ACCESS_DENIED");
+    });
+    d.scheduleJob = vi.fn();
+    const response = await handleCleanupSessionCommand(request(undefined, "GENERATE"), "41", d);
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({
+      code: "CLEANUP_WRITE_DENIED",
+      traceId: "test-trace",
+    });
+    expect(d.scheduleJob).not.toHaveBeenCalled();
+    expect(warning).toHaveBeenCalledWith("cleanup.session.command_failed", {
+      traceId: "test-trace",
+      operation: "GENERATE",
+      errorCode: "CLEANUP_WRITE_DENIED",
+    });
+  });
   it("logs unexpected command failures with only safe correlation fields", async () => {
     const d = deps();
     const warning = vi.spyOn(console, "warn").mockImplementation(() => {});

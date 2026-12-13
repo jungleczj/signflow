@@ -252,14 +252,17 @@ export async function handleCleanupSessionCommand(
         headers: headers(),
       },
     );
-  } catch {
+  } catch (reason) {
+    const denied =
+      reason instanceof Error && reason.message === "PROJECT_ACCESS_DENIED";
+    const errorCode = denied ? "CLEANUP_WRITE_DENIED" : "CLEANUP_COMMAND_CONFLICT";
     logCleanupHttpEvent("warn", "cleanup.session.command_failed", {
       traceId: trace,
-      errorCode: "CLEANUP_COMMAND_CONFLICT",
+      errorCode,
       ...(operationForLog ? { operation: operationForLog } : {}),
       ...(jobIdForLog ? { jobId: jobIdForLog } : {}),
     });
-    return error("CLEANUP_COMMAND_CONFLICT", 409, trace);
+    return error(errorCode, denied ? 403 : 409, trace);
   }
 }
 

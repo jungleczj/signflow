@@ -2,6 +2,27 @@ import { describe, expect, it, vi } from "vitest";
 import { createCleanupSessionPort } from "./cleanup-session-port";
 
 describe("cleanup session persistence port", () => {
+  it.each([
+    ["42501", "PROJECT_ACCESS_DENIED"],
+    ["23505", "CLEANUP_DATABASE_FAILED"],
+  ])("maps only the safe database permission code (%s)", async (code, expected) => {
+    const port = createCleanupSessionPort({
+      rpc: async () => ({
+        data: null,
+        error: { code, message: "PROJECT_ACCESS_DENIED private detail", details: "private" },
+      }),
+    });
+    await expect(port.applyCommand({
+      projectId: "41",
+      signId: "12",
+      operation: "GENERATE",
+      payload: { photoVersionId: "91", sessionId: null, expectedRevision: 0 },
+      idempotencyKey: "direct-cleanup",
+      commandHash: "a".repeat(64),
+      traceId: "trace-1",
+    })).rejects.toEqual(new Error(expected));
+  });
+
   it.each(["GENERATE", "REFINE"] as const)(
     "routes %s directly to the image-model command RPC",
     async (operation) => {

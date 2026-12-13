@@ -191,13 +191,13 @@ describe("Cleanup session worker", () => {
     expect(h.counters().detectCalls).toBe(0);
   });
 
-  it("rejects an unchanged direct result without creating a cleanup version", async () => {
+  it("keeps a valid unchanged direct result available for the user's next adjustment", async () => {
     const h = await harness();
     h.claim.removeMask = [];
     h.dependencies.fill = async () => ({bytes:h.source,usage:{requests:1}});
     await executeCleanupSessionJob("8", h.dependencies);
-    expect(h.stored).toHaveLength(0);
-    expect(h.completed[0]).toMatchObject({status:"REJECTED",errorCode:"CLEANUP_NO_CHANGE"});
+    expect(h.stored).toEqual([h.source]);
+    expect(h.completed[0]).toMatchObject({status:"SUCCEEDED",contentHash:hash(h.source)});
   });
 
   it.each([0, 36])("does not recolor or composite the returned frame (model tone shift %i)", async (shift) => {

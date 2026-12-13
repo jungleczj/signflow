@@ -848,7 +848,7 @@ describe("Cleanup session provider protocol", () => {
     );
   });
 
-  it("sends the user's refinement text with the fixed prompt and current image", async () => {
+  it.each([false, true])("sends the user's refinement text and current image (legacy mask %s)", async (masked) => {
     const source = await png();
     const h = harness([googleImage(source)]);
     const input = {
@@ -856,7 +856,7 @@ describe("Cleanup session provider protocol", () => {
       correctionText: "Remove the remaining bottom shadow",
     };
 
-    await h.provider.fill(source, source, input);
+    await h.provider.fill(source, masked ? source : null, input);
 
     const body = JSON.parse(String(h.requests[0].init?.body));
     expect(body.contents[0].parts[0].text).toContain(
@@ -868,6 +868,8 @@ describe("Cleanup session provider protocol", () => {
     expect(body.contents[0].parts[1].inlineData.data).toBe(
       Buffer.from(source).toString("base64"),
     );
+    expect(body.contents[0].parts).toHaveLength(masked ? 3 : 2);
+    expect(h.requests).toHaveLength(1);
   });
 
   it("does not require price or spend-cap metadata to call Gemini", async () => {

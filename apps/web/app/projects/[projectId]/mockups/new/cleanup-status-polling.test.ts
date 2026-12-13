@@ -131,6 +131,24 @@ it("shows a short user-facing error for a failed Cleanup operation", () => {
   expect(message).not.toContain("Trace");
 });
 
+it("keeps the read-only explanation when the controls sanitize a denied write twice", () => {
+  const feedback = sanitizeCleanupFailureFeedback("CLEANUP_WRITE_DENIED · Trace test-trace");
+  expect(feedback).toBe(
+    "Cleanup could not start. Your account is read-only. Ask an owner or admin for edit access.",
+  );
+  expect(cleanupStatusMessage({
+    loading: false,
+    busy: false,
+    feedback,
+    readFeedback: null,
+    fallback: null,
+  })).toBe(feedback);
+  expect(sanitizeCleanupFailureFeedback("CLEANUP_WRITE_DENIED")).toBe(feedback);
+  expect(sanitizeCleanupFailureFeedback("CLEANUP_COMMAND_CONFLICT")).toBe(
+    "Cleanup could not finish. Your current photo is unchanged.",
+  );
+});
+
 it("explains provider account rejection without exposing the internal error code", () => {
   expect(
     sanitizeCleanupFailureFeedback(

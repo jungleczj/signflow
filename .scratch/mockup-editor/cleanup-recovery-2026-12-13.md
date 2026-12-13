@@ -55,3 +55,21 @@
 - OBSERVED：执行前确认生产域名 signflow.cn 指向 `18a464d` 的 READY 部署 `dpl_HgPByFpTtTxUnwE8eckaNUjFJ3i7`，已移除默认路径本地二次修图；唯一生产 ref 精确匹配。对两路完整 Registry 行建立私有快照，0条在途请求；这是全局后台模型配置，无租户业务写入或模拟用户。双路固定顺序行锁、任务特定 advisory key、精确旧prompt hash、目标hash和CAS构成幂等/漂移保护。活动请求检查是事务开始时的快照，不声称阻止并发新作业创建。
 - OBSERVED：`cleanup-prompt-rollout13.mjs before/dry/apply` 各退出0。dry 在事务中执行补丁、逐字验证目标及所有其他字段，再回滚，回读确认原行不变；apply 同一补丁提交后再次只读回读，恰两条提示词成为目标值，其余模型/状态/费率/endpoint/限制/schema全部逐字段不变，144条迁移历史摘要不变，0条在途请求。仅两行prompt与updated_at改变，未触发模型、图片、版本或积分写入。证据 `/private/tmp/signflow-latency.C9oYhp/cleanup-prompt-{before,dry,after}13.json` 及 `cleanup-restored-alias13.json`。
 - IN_REVIEW：本地误拒收回归修复与新提示词均已生产生效。没有执行新的付费出图，尚不能证明模型每次都能保色或实际端到端时长满足120秒。下一次真实 Cleanup 点击会读取新提示词；旧任务冻结快照与现有图片保持不变。目标仍未宣称完整验收。
+
+## 生效后验收检查（2026-12-13 15:34）
+
+- OBSERVED：最新代码/记录提交 `ac4f51f` 对应生产部署 `dpl_3VJCKJn7r566q9DFxjYMVqjcXqbt` 已 READY，GitHub Vercel status 为 success，生产域名读回指向该部署。证据 `cleanup-color-production13.json`、`cleanup-color-alias13.json`。
+- OBSERVED：15:33 生产只读查询时没有新提示词生效后的 Cleanup 请求；最新 15:14:59 请求仍来自直接返回修复上线前，12.9秒后 QA 拒收。当前两路新prompt hash 与目标一致。当天无新3D任务、0条在途、Refine上线后真实子任务数为0，不能从不存在的样本推断修复后真实速度、三轮出图、扣费或保色。
+- IN_REVIEW：代码级直接返回、租户/幂等/存储及既有自动应用回归已经验证；实际视觉质量、浏览器首图和最终保存≤120秒、真实Refine积分/并发仍缺新运行证据。旧成功照片的离线重放仅证明不再本地二次修图，不证明新prompt模型效果。目标保持未完成。
+- 解除条件：Owner 手动产生一笔新任务，或明确批准一次不超过8美元的受限验证（现有原图1次Cleanup、3D最多3轮；只作诊断，不替换生产图片、不扣用户积分）。已通过异步问题请求预算，未把 goal active/普通继续视为付费批准。
+
+## 当前账号权限与取消效果拒收（15:38后）
+
+- OBSERVED：Owner 再报通用失败。15:37只读查询仍无15:14:59之后的Cleanup任务。原生Chrome读取生产项目页面，当前账号显示Viewer与生成权限横幅；一次只读刷新后旧通用错误消失。按当前页面已验证身份比对目标项目真实成员记录，当前账号唯一active成员角色为viewer，和历史Cleanup任务的admin actor不同。未读取或保存会话凭据，仓库不记录邮箱、用户ID或客户页面截图。
+- OBSERVED：代码链路中Viewer可读workspace，但写RPC在创建任务前按写角色拒绝；persistence port把权限异常抹成CLEANUP_DATABASE_FAILED，HTTP又统一映射为409，界面显示Cleanup could not finish。因此这次无新任务不能归因于新prompt或图像模型，部署READY也不能替代当前账号的写权限。
+- OUR DESIGN：权限失败保留为白名单权限码并返回明确403及业务提示，不绕过RLS/RPC、不自动提升当前账号或切换身份。不在这次范围修通用多工作区选择；已有首组织选择缺陷另记为实现风险，当前已观察账号只有一个目标组织，不把它写成这次根因。
+- OBSERVED：Owner 明确“cleanup不需要有拒收规则”，并允许通过下拉输入框继续调整。因此移除上一轮CLEANUP_NO_CHANGE效果拒收；有效模型图即保存展示，原图未明显变化也保留供后续REFINE。仍有文件格式/尺寸/大小/usage、权限、lease、hash与存储完整性校验；它们是执行失败边界，不是视觉效果拒收。定向测试先红，代码移除该单行判断后验证，未额外模型调用或数据库写入。
+- 并行所有权：主代理修改worker与本轮诊断；独立代理仅修改port/HTTP权限错误映射、status提示及对应测试，汇合后统一回归。Generate Mockup的新后置审核要求由另一只读代理先分析合同，避免同文件并发写入。
+
+- OBSERVED：本轮取消效果拒收及权限提示的关联回归 `pnpm exec vitest run cleanup --maxWorkers=2 --no-cache` 为29文件427/427、退出0；`tsc --noEmit --incremental false --pretty false`、9文件ESLint与diff检查均退出0。日志在 `/private/tmp/signflow-latency.C9oYhp/cleanup-permission-all13.log`、`cleanup-permission-types13.log`、`cleanup-permission-lint13.log`。权限定向旧代码3项失败/新代码49项通过；原样图不再拒收定向旧代码失败/新worker75项通过。
+- OBSERVED：隔离导出 `/private/tmp/signflow-cleanup-access-ndrsy3ja` 的生产构建退出0，基线9d151db加全部9个当前TS文件；补齐两个方括号路由文件后重新完整构建，日志 `cleanup-access-build-final13.log`，源码hash在`cleanup-access-build13.json`逐文件回比一致。未调用模型、未更改成员权限，真实编辑账号正向生成仍待验证。

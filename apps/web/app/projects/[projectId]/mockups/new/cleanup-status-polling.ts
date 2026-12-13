@@ -130,7 +130,15 @@ export function sanitizeCleanupReadFeedback(message: string): string {
   return "Cleanup status could not be refreshed. Refresh status to check the result.";
 }
 
+const cleanupWriteDenied =
+  "Cleanup could not start. Your account is read-only. Ask an owner or admin for edit access.";
+
 export function sanitizeCleanupFailureFeedback(message: string): string {
+  if (
+    message === cleanupWriteDenied ||
+    /^CLEANUP_WRITE_DENIED(?: · Trace [a-zA-Z0-9-]{1,80})?$/.test(message)
+  )
+    return cleanupWriteDenied;
   const normalized = message.toLowerCase();
   if (normalized.includes("payment_required"))
     return "The image service could not process this request because API billing is unavailable. Check the billing project, then try again. Your photo is unchanged.";

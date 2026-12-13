@@ -584,7 +584,6 @@ async function processClaim(
       "CLEANUP_HASH_FAILED",
       "FAILED",
     );
-    if (contentHash === claim.source.contentHash) throw new WorkerError("CLEANUP_NO_CHANGE");
     const stored = await safe(
       () => dependencies.storeBlob(candidate.bytes, contentHash, claim),
       "CLEANUP_STORAGE_FAILED",
