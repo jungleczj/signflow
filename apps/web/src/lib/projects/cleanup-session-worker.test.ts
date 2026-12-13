@@ -171,27 +171,39 @@ async function harness() {
 }
 
 describe("Cleanup session worker", () => {
-  it("rejects an unlocalizable whole-photo replacement instead of publishing it", async () => {
+  it.each(["GENERATE", "REFINE"])("stores complete %s output without a difference rectangle or local reconstruction", async (operation) => {
     const h = await harness();
+    Object.assign(h.claim, {operation,correctionGoal:operation === "REFINE" ? "REPAIR_TEXTURE" : null});
+    h.claim.profile.routeKey = `image.cleanup.${operation.toLowerCase()}`;
+    h.claim.profile.purpose = operation === "REFINE" ? "SIGN_REMOVAL_REFINEMENT" : "SIGN_REMOVAL";
     h.claim.removeMask = [];
     h.claim.keepMask = [];
 
     await executeCleanupSessionJob("8", h.dependencies);
 
     expect(h.fillMasks).toEqual([null]);
-    expect(h.stored).toHaveLength(0);
+    expect(h.stored).toEqual([h.candidate]);
     expect(h.completed[0]).toMatchObject({
-      status: "REJECTED", errorCode: "CLEANUP_QA_REJECTED",
+      status: "SUCCEEDED", contentHash: hash(h.candidate),
+      qaReport: { mode: "FULL_FRAME_MODEL_EDIT", outsideChangedPixels: null },
     });
-    expect(console.warn).toHaveBeenCalledWith("cleanup.localize.rejected", {
-      jobId: "8", operation: "GENERATE", reason: "NO_LOCAL_REGION", errorCode: "CLEANUP_QA_REJECTED",
-    });
+    expect(console.warn).not.toHaveBeenCalledWith("cleanup.localize.rejected", expect.anything());
+    expect(h.counters().detectCalls).toBe(0);
   });
 
-  it.each([0, 36])("automatically fills lettering and shadows while protecting the fascia (tone shift %i)", async (shift) => {
+  it("rejects an unchanged direct result without creating a cleanup version", async () => {
+    const h = await harness();
+    h.claim.removeMask = [];
+    h.dependencies.fill = async () => ({bytes:h.source,usage:{requests:1}});
+    await executeCleanupSessionJob("8", h.dependencies);
+    expect(h.stored).toHaveLength(0);
+    expect(h.completed[0]).toMatchObject({status:"REJECTED",errorCode:"CLEANUP_NO_CHANGE"});
+  });
+
+  it.each([0, 36])("does not recolor or composite the returned frame (model tone shift %i)", async (shift) => {
     const h = await harness();
     const width = 240, height = 120;
-    const source: number[] = [], proposed: number[] = [], expected: number[] = [];
+    const source: number[] = [], proposed: number[] = [];
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const panel = x >= 12 && x < 175 && y >= 15 && y < 54;
@@ -201,7 +213,6 @@ describe("Cleanup session worker", () => {
         const background = panel ? [74 + texture, 84 + texture, 97 + texture]
           : [140 + texture, 130 + texture, 110 + texture];
         source.push(...(glyph ? [240, 241, 242] : shadow ? [31, 37, 44] : background), 255);
-        expected.push(...background, 255);
         const delta = panel ? shift : x >= 194 && y >= 80 ? 70 : 2;
         proposed.push(...background.map(n => n + delta), 255);
       }
@@ -222,13 +233,7 @@ describe("Cleanup session worker", () => {
     expect(h.counters().detectCalls).toBe(0);
     expect(h.stored).toHaveLength(1);
     const output = await sharp(h.stored[0]).ensureAlpha().raw().toBuffer();
-    let protectedChanges = 0, maxFillError = 0;
-    for (let i = 0; i < output.length; i++) {
-      if (source[i] === expected[i]) protectedChanges += Number(output[i] !== source[i]);
-      else maxFillError = Math.max(maxFillError, Math.abs(output[i] - expected[i]));
-    }
-    expect(protectedChanges).toBe(0);
-    expect(maxFillError).toBeLessThanOrEqual(2);
+    expect(output.equals(Buffer.from(proposed))).toBe(true);
     expect(hash(h.stored[0])).toBe(h.completed[0].status === "SUCCEEDED" && h.completed[0].contentHash);
     expect(h.completed[0]).toMatchObject({
       status: "SUCCEEDED",
@@ -237,11 +242,14 @@ describe("Cleanup session worker", () => {
         mode: "FULL_FRAME_MODEL_EDIT",
         outsideChangedPixels: null,
         maskCoverage: 0,
-        localized: true,
+        pixelPostprocessing: false,
+        validation: "IMAGE_INTEGRITY",
       },
       cumulativeRemoveMask: [],
       cumulativeKeepMask: [],
     });
+    expect(h.completed[0].status === "SUCCEEDED" && h.completed[0].qaReport)
+      .not.toHaveProperty("localized");
   });
   it("logs start and terminal success with only safe lifecycle fields", async () => {
     const h = await harness();

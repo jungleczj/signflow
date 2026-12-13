@@ -8,7 +8,6 @@ import {
 } from "./cleanup-processing";
 import { verifyProtectedPixels } from "./protected-region-qa";
 import { compositeMasked, maskMarginPx } from "./cleanup-v2-core/pixels";
-import { localizeDirectEdit } from "./cleanup-v2-core/localize-direct-edit";
 import { recordLocalCleanupEvent } from "./cleanup-local-diagnostics";
 import {
   AMBIGUITY_CONFIDENCE_GAP,
@@ -98,6 +97,8 @@ export type CleanupWorkerResult =
         maskCoverage: number;
         localized?: true;
         changedPixels?: number;
+        pixelPostprocessing?: false;
+        validation?: "IMAGE_INTEGRITY";
       }>;
       modelSnapshot: ModelSnapshot;
       usage: Usage;
@@ -570,32 +571,22 @@ async function processClaim(
       await verifyImage(body.bytes, { ...claim.source, mimeType: "image/png" });
       return { bytes: body.bytes, usage: usageFromApi(body.usage) };
     }, "CLEANUP_OUTPUT_INVALID");
-    const edited = await safe(
-      () => localizeDirectEdit(source, candidate.bytes, claim.source.widthPixels,
-        claim.source.heightPixels, claim.operation === "GENERATE"),
-      "CLEANUP_OUTPUT_INVALID",
-    );
-    if (!edited.accepted) {
-      logCleanupEvent("warn", "cleanup.localize.rejected", {
-        jobId: claim.jobId,
-        operation: claim.operation,
-        reason: edited.reason,
-        errorCode: "CLEANUP_QA_REJECTED",
-      });
-      throw new WorkerError("CLEANUP_QA_REJECTED");
-    }
-    if (edited.bytes.length > MAX_BYTES) throw new WorkerError("CLEANUP_OUTPUT_INVALID");
+    // The Registry prompt owns removal and background reconstruction. A
+    // difference rectangle is not a sign mask; it must not reject a valid
+    // full-frame edit or become a second local repainting operation.
+    if (candidate.bytes.length > MAX_BYTES) throw new WorkerError("CLEANUP_OUTPUT_INVALID");
     const contentHash = await safe(
       async () => {
-        const value = await dependencies.hash(edited.bytes);
+        const value = await dependencies.hash(candidate.bytes);
         if (!HASH.test(value)) throw new Error();
         return value;
       },
       "CLEANUP_HASH_FAILED",
       "FAILED",
     );
+    if (contentHash === claim.source.contentHash) throw new WorkerError("CLEANUP_NO_CHANGE");
     const stored = await safe(
-      () => dependencies.storeBlob(edited.bytes, contentHash, claim),
+      () => dependencies.storeBlob(candidate.bytes, contentHash, claim),
       "CLEANUP_STORAGE_FAILED",
       "FAILED",
     );
@@ -615,8 +606,8 @@ async function processClaim(
       qaReport: {
         accepted: true,
         mode: "FULL_FRAME_MODEL_EDIT",
-        localized: true,
-        changedPixels: edited.changed,
+        pixelPostprocessing: false,
+        validation: "IMAGE_INTEGRITY",
         outsideChangedPixels: null,
         baselineHash: claim.baseline.contentHash,
         maskMarginPx: 0,

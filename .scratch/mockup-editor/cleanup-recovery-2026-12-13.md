@@ -34,3 +34,15 @@
 - OBSERVED / 外部能力：截至 2026-12-13，Google 官方 `gemini-nano-banana-3` 文档列出原生物体分割、图层分解及 hard mask 编辑（遮罩外保留）；硬蒙版需同尺寸二值 PNG，白色可编辑、黑色保持。OpenAI 官方 `gpt-image-2.6-sunburst` 支持精细编辑，FLUX Eraser 是接收图像与涂抹蒙版的专用移除工具。均为能力研究，尚未在本项目完成固定样例、成本、许可/区域和延迟评测，不作为已批准主模型。
 - 直接来源：<https://aistudio.google.com/docs/models/gemini-nano-banana-3>、<https://aistudio.google.com/docs/image-generation#hard-mask-editing>、<https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst>、<https://flux.bfl.ai/studio/tools/remove-object>。官方能力不证明这张门店图一次出图成功，更不证明 120 秒目标。
 - IN_REVIEW：线上 Cleanup 的 `EDIT_TOO_LARGE` 尚未解决。待 Owner 明确单次模型验证预算后，用这张已校验 hash 的原图验证直接完整输出；成功条件包含招牌/阴影无残留、底板颜色与材质保持、建筑结构保持以及完整请求耗时。既有 Refine 迁移已获批执行及读回，见独立记录；不把该迁移成功当作 Cleanup 修复成功。
+
+## 复用原提示词，恢复直接返回（Owner 明确要求）
+
+- OBSERVED：Owner 要求先修复 Cleanup、由模型一次完成移除及遮挡背景补全、不做本地二次处理，并明确“直接使用那个提示词就行”。因此不新增模型、供应商或提示词版本。
+- OBSERVED：15:17 只读查询同组织/项目/招牌/照片 session 的历史成功 GENERATE（2026-12-12 12:00:06），冻结 prompt MD5 为 `2a8cd799396f219c953c21dde7c56920`；当前 Registry GENERATE 完全相同。当前 REFINE MD5 为 `ed1cbafd8f61d21b282fcce4ba02f4dd`。逐字提取 schemas/79 中两份原文，MD5 分别相同，证明线上仍是 schema79 原提示；80 和 181 的原文不同，未借此写回其他版本。原文和元数据仅保存在私有临时快照 `cleanup-original-prompt13.json`，未改数据库。
+- OUR DESIGN：恢复当前无 mask 直接编辑合同。模型返回图经原有解码、尺寸、大小、usage 校验后按内容 hash 原样保存，不再调用 localizeDirectEdit，不估计差异矩形，不补色、插值背景、修纹理或拼接。不声称系统测得了区域外零变化；qaReport 明确 `validation=IMAGE_INTEGRITY`、`pixelPostprocessing=false`，保留既有 FULL_FRAME_MODEL_EDIT 和 outsideChangedPixels=null 数据库合同。相同内容 hash 不产生新清理版本，返回 CLEANUP_NO_CHANGE。来源 hash、租户归属、lease、幂等、储存路径、完成和自动应用合同继续保留。
+- OBSERVED：完整图存储与两组颜色/纹理原样保存、无变化拒绝共4项，在旧代码先红；最小修改后 worker 74/74 通过，退出0。日志 `cleanup-direct-output-red13.log`、`cleanup-direct-output-green13.log`。这是移除本地拒收与修图的回归，不证明模型原始输出每次都满足视觉要求。旧提示词要求模型自己保持环境和最终自检，不把格式校验当作独立结构评审。
+- OBSERVED：独立只读测试证明 3D 整图结构校验不适合直接套作 Cleanup 硬门，真实旧成功输出、合成只删招牌而门窗不变的图均被拒；原图与无损转码对照通过。未以另一个误拒收算法替换原问题。证据 `/private/tmp/signflow-cleanup-structure.ot0vAl4q/{structure,format-control}.log`。
+- OBSERVED：使用已核对 hash 的真实原图及同源旧输出，离线走完整 executeCleanupSessionJob，仅替换网络/存储/完成端口为内存，结果 SUCCEEDED；保存字节与模拟返回原图逐字节一致，1次模拟模型调用、0次网络调用，未触碰生产任务/版本/积分。与同图旧流程差异框 60.53% 而被拒的记录构成回归对照。证据 `cleanup-restored-replay13.json`。
+- OBSERVED：`pnpm exec vitest run cleanup --maxWorkers=2 --no-cache` 29 文件421/421、退出0；随后补 GENERATE/REFINE 双分支原样保存的定向断言，worker75/75、退出0。Web类型检查、两文件ESLint和diff检查退出0。日志 `cleanup-restored-all13.log`、`cleanup-restored-worker-final13.log`、`cleanup-restored-types13.log`、`cleanup-restored-lint13.log`。
+- OBSERVED：独立导出 16b8ea2 并叠加本轮 worker，在 `/private/tmp/signflow-cleanup-restored-e7b7esd_` 完成 Next 生产构建、构建内类型/lint和页面生成，退出0。最终 worker SHA-256 为 `1f373fbf37d3c5e4ad506528b8f32b2ea46b916ec705e75dd309afb07b499fee`；最后追加的 REFINE 参数化测试另经当前工作区 TSC 验证。构建日志 `cleanup-restored-build13.log`。
+- IN_REVIEW：修复的是已复现的本地误拒收及二次修图回归，不改变原 schema79 提示词、模型、费率、超时、鉴权、租户隔离或自动应用合同。视觉质量由原模型完整输出及原提示词自检负责，尚未额外购买模型调用验证本次新生成效果。旧客户端的遮罩请求保留历史合同，当前默认 UI 单次完整图路径不产生蒙版。
