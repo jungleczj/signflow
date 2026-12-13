@@ -1,0 +1,44 @@
+{
+  "evidence": "OBSERVED",
+  "requests": 18,
+  "distinctResponseInputs": 13,
+  "manifests": {
+    "louisville-current": "sha256:bdf89f1964360d2d28c144f74972cada7952e33953bc609ce27437f19903e8f5",
+    "portal-36": "sha256:1997bf549929b0498d163d3e161b8a7ec05a75b9322112e4de848fca4c0b3b35",
+    "portal-19": "sha256:f386176bb70cb6a8f93049a26e606122fffdbde1f6a38f78512aa9f90ccbc815",
+    "portal-109": "sha256:44966234487037c746a452a51bda0473d0d7a4c913aeae98ccd6abaaeb7ffa7d",
+    "desmoines-assets": "sha256:ecb0a01a9e4f52bfe540e32b0f0456f278e551ba570d6a0961f7030d9cc36e1a",
+    "desmoines-assets-continued": "sha256:8155ae406e3b5260e059d0604e97823ab831890d6c362152256e6a76475f254e",
+    "desmoines-criteria": "sha256:0227ac9871ef206fcac9d7eb9486674f37d4b7085047e1362fb9c0ac98525d38",
+    "desmoines-search-permit": "sha256:6d1e6886c0323951a1a772bf4571a7583ce8032c3693c05e480c10f4bebb99bb",
+    "desmoines-search-mapped-permit": "sha256:cc8212b45ee59c093ca08bcfdcadb20fff7326946f375755e6fca408d945fbd1"
+  },
+  "successfulPublicShells": [
+    36,
+    109
+  ],
+  "robotsRedirectUnverified": 19,
+  "forbiddenStopped": "Louisville",
+  "publishedSearchCriteria": true,
+  "recordSearchAttempts": 2,
+  "recordSearchHTTP": [
+    500,
+    500
+  ],
+  "currentRecordCount": null,
+  "cityOpportunityCount": null,
+  "originalContactFieldsRead": false,
+  "cloudWrites": 0,
+  "newLeads": 0,
+  "newContactValues": 0,
+  "sourceActivated": false,
+  "anonymousCredentialsUsed": false,
+  "contactsTests": 641,
+  "workspace": "PASS",
+  "codeHashes": {
+    "scripts/contacts/run_discovery.py": "sha256:0c1c9b038e684b33c4381fe1e26193500aa6db3a1b9ba8dd55ca5ee3012d69c0",
+    "scripts/contacts/energov_public_search.py": "sha256:c88344ba03dd220e6a241bc644126c9dc9b4e0017fdb5796fcf1f4108df6ef10",
+    "scripts/contacts/test_energov_public_search.py": "sha256:2c4c3703f00289795280476ee33871339a7e1ada45d7115aca527598f5e08cc8"
+  },
+  "productionWebDeployment": false
+}

@@ -2404,3 +2404,7 @@
 - **2026-12-13 #150 申请原件增量接线（IN_PROGRESS，Root）**：目录包db70a9d9bc605465549559f11dacc16318c5b9cb已提交。当前浏览器访问不可用，Phoenix官方新SPA仅返回加载/CSS错误，未取到申请，不能作为空结果。先推进Austin原件程序的实际自动选择：从本地区现有归档与最新source路由读入，原申请联系人字段直接提取，按原件输入/缓存时效选择增量，原样重放零重复，用既有role_plan/SQL归档，不冒充详情/附件已查完。Root独占austin_original_contacts新文件、预检与共享写入，其他并行包因额度/权限暂停，尚未恢复。
 
 - **2026-12-13 #150 原件缓存与来源时效回读（IN_PROGRESS，Root）**：OBSERVED Austin原件程序被共享提交dade115纳入，实际8父申请两次UNCHANGED_CACHED、跳过8、0HTTP/云写；新读取/角色SQL分支合成验证，详情/Contacts/附件仍NOT_RUN。SLC旧固定源恢复读取但4243记录最新AppliedDate2025-04-03，不是城市零商机。新增v3来源378保持PAUSED/REVIEW_REQUIRED，11去重原快照、33映射1路由，独立哈希回读11/11、重放0；商机总48无新增联系人，无租户/Auth/外联写。636测试及workspace通过，证据 .scratch/discovery-task-150/slc-austin-20261213.md。Root下一步继续当前申请来源与逐条原件流程，不把元数据或暂停版本计作新城市跑通。
+
+- **2026-12-13 #150 公开门户查询预检（IN_PROGRESS，Root）**：上一增量228425a。Root持有新独立Des Moines/Wilmington/Huntington门户与Louisville证据文件，当前代理额度/网络仍无恢复；独立origin并发2只读，统一合并。OBSERVED Louisville真实403即停、Wilmington robots302未通过；Des Moines和Huntington首页可读，WV公开下拉仅住宅/CO。本轮核心从Iowa公开JS→实际匿名criteria→有限窗口只读查询，不用UI壳冒充数据。实现前红测明确缺少只读POST能力；新增方法仅允许已核固定EnerGov search路径及精确有界模型，保留robots/origin/DNS/401/403/429/预算门。云写和新商机仍0，待真实当前申请与门店/联系人验证。
+
+- **2026-12-13 #150 公开查询停止门（IN_PROGRESS，Root）**：OBSERVED 4城市入口与Iowa后续18原HTTP捕获；Iowa真实criteria200含ApplyDate字段，但两次单页1条记录搜索均500。第二次已按公开JS真实映射All+Permit过滤校正，仍失败后停止，未继续Plan/换凭据。可复用只读合同已有5单测＋已有transport门共6通过，当前联系人全套641及workspace通过；没有把入口、JS或合成测试当核心城市接通。无云写、新商机/电话0；下一路径为官方公开报告/数据服务，尚未读取的候选不计覆盖。证据 .scratch/discovery-task-150/public-portals-20261213.md；各城市原件详情/Contacts/附件仍须实际完成。

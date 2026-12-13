@@ -59,8 +59,11 @@ class PublicReadTransport:
         if not manifest.exists():os.close(os.open(manifest,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600))
         manifest.write_text(json.dumps(self.manifest,indent=2))
 
-    def _read(self,url,accept='application/json,text/plain'):
+    def _read(self,url,accept='application/json,text/plain',search_body=None):
         if self.stopped or self.requests>=self.request_limit:raise ScanError('SOURCE_REQUEST_BUDGET_OR_DENIAL')
+        if search_body is not None:
+            from energov_public_search import validate_post
+            validate_post(url,search_body)
         parsed=urllib.parse.urlsplit(url)
         if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None,443):raise ScanError('SOURCE_ENDPOINT_INVALID')
         if parsed.netloc!=self.origin.netloc:raise ScanError('SOURCE_ORIGIN_CHANGED')
@@ -69,12 +72,14 @@ class PublicReadTransport:
         self.requests+=1;time.sleep(1.1)
         if accept not in ('application/json,text/plain','text/html'):
             raise ScanError('SOURCE_ACCEPT_HEADER_INVALID')
-        request=urllib.request.Request(url,headers={'User-Agent':'SignFlow-public-source-review/1.0','Accept':accept})
+        headers={'User-Agent':'SignFlow-public-source-review/1.0','Accept':accept}
+        if search_body is not None:headers['Content-Type']='application/json'
+        request=urllib.request.Request(url,headers=headers,data=search_body)
         try:
             with self.opener.open(request,timeout=25) as response:
                 status=response.status;body=response.read(8_000_001)
         except urllib.error.HTTPError as error:
-            status=error.code;body=error.read(100_001)
+            with error:status=error.code;body=error.read(100_001)
         if status in (401,403,429):self.stopped=True
         return {'status':status,'body':body,'observedAt':datetime.now(timezone.utc).isoformat()}
 
@@ -95,6 +100,10 @@ class PublicReadTransport:
         """Ordinary content negotiation for an allowed same-origin policy page."""
         if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')
         return self._read(url,accept='text/html')
+
+    def read_energov_search(self,url,body):
+        if self.robots is None or not self.robots.can_fetch('SignFlow-public-source-review',url):raise ScanError('ROBOTS_DISALLOWED')
+        return self._read(url,search_body=body)
 
 
 def run_registry(registry, *, raw_directory, since, through, region_key=None, mode='ACTIVE', concurrency=2):

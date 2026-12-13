@@ -1,0 +1,14 @@
+...F
+======================================================================
+FAIL: test_transport_requires_explicit_readonly_method (test_energov_public_search.PublicSearchContract.test_transport_requires_explicit_readonly_method)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_energov_public_search.py", line 35, in test_transport_requires_explicit_readonly_method
+    self.assertTrue(callable(getattr(PublicReadTransport,'read_energov_search',None)))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=1)
