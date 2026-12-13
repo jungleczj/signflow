@@ -34,6 +34,9 @@ vi.mock("./mockup-generation-worker", () => ({
 vi.mock("./photo-scene-classification", () => ({
   ensurePhotoSceneClassification: vi.fn(),
 }));
+vi.mock("../billing/access-control-server", () => ({
+  createAccessControlDeps: () => ({ mode: "enforce_subscribers" }),
+}));
 
 import {
   createMockupGenerationServerDependencies,
@@ -1094,5 +1097,38 @@ describe("bounded generation callback and DAY readback", () => {
       },
     });
     expect(mocks.sign).toHaveBeenCalledOnce();
+  });
+});
+
+describe("paid Refine service boundaries", () => {
+  it("delegates the click to one transactional RPC using project and actor, without a second ledger write", async () => {
+    const d = await createMockupGenerationServerDependencies();
+    await expect(d.startRefinement!({
+      projectId: "11", actorUserId: "actor-1", currentJobId: "50", idempotencyKey: "click-1", traceId: "refine-trace",
+    })).resolves.toEqual({ id: "51", status: "QUEUED", replayed: false });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("start_mockup_refinement", {
+      p_project_id: "11", p_actor_user_id: "actor-1", p_current_job_id: "50",
+      p_idempotency_key: "click-1", p_trace_id: "refine-trace", p_environment: "sandbox", p_gate_mode: "enforce_subscribers",
+    });
+  });
+  it.each(["PROJECT_ACCESS_DENIED", "MOCKUP_ALREADY_QUALIFIED"])("rejects the click when the DB denies it (%s)", async code => {
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { message: code } });
+    const d = await createMockupGenerationServerDependencies();
+    await expect(d.startRefinement!({ projectId: "11", actorUserId: "actor-1", currentJobId: "50",
+      idempotencyKey: "click-1", traceId: "refine-trace" })).rejects.toThrow(
+        code === "PROJECT_ACCESS_DENIED" ? "MOCKUP_PROJECT_ACCESS_DENIED" : code);
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+  });
+  it("never reports an unrecorded candidate as persisted", async () => {
+    const d = createMockupGenerationWorkerDependencies();
+    const candidate = { jobId: "51", leaseToken: "lease", attemptNo: 1, mode: "DAY" as const,
+      result: { ...reference, path: "7/project-assets/" + reference.hash, usage: {}, elapsedMs: 1 }, qaPassed: true };
+    mocks.rpc.mockResolvedValueOnce({ data: true, error: null });
+    await d.recordCandidate!(candidate);
+    expect(mocks.rpc).toHaveBeenCalledWith("record_mockup_generation_candidate", {
+      p_job_id: "51", p_lease_token: "lease", p_attempt_no: 1, p_mode: "DAY", p_result: candidate.result, p_qa_passed: true,
+    });
+    mocks.rpc.mockResolvedValueOnce({ data: false, error: null });
+    await expect(d.recordCandidate!(candidate)).rejects.toThrow("MOCKUP_CANDIDATE_NOT_RECORDED");
   });
 });

@@ -5,6 +5,11 @@ import {composeSchemaMigration} from './generate-schema-migration.mjs';
 const source='183_mockup_candidate_delivery.sql';
 const read=()=>readFile('supabase/schemas/'+source,'utf8');
 
+test('manual refinement migration is generated from credit and refinement schema sources in dependency order',async()=>{
+ const generated=await composeSchemaMigration(process.cwd(),['185_mockup_refinement_credit.sql','184_mockup_paid_refinement.sql']);
+ assert.equal(await readFile('supabase/migrations/20261213040000_mockup_paid_refinement.sql','utf8'),generated);
+});
+
 test('candidate capture is confined to a current job, stored object and one immutable mode per lease',async()=>{
  const sql=await read();
  assert.match(sql,/add column candidate_day jsonb,[\s\S]*add column candidate_night jsonb/);

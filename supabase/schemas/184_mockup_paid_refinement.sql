@@ -134,6 +134,8 @@ begin
   or not j.manifest?'refinement' then
   raise exception using errcode='40001',message='MOCKUP_ATTEMPT_JOB_STALE'; end if;
  if not private.mockup_generation_source_is_current(j.organization_id,j.project_id,j.sign_id,j.photo_version_id,j.cleanup_version_id)
+  or not exists(select 1 from app.organization_members m join app.organizations o on o.id=m.organization_id
+    where m.organization_id=j.organization_id and m.user_id=j.actor_user_id and m.status='active' and o.status='active')
   or not private.mockup_artwork_is_active_for_photo(j.organization_id,j.project_id,j.sign_id,j.photo_version_id,j.artwork_version_id) then
   raise exception using errcode='40001',message='MOCKUP_SOURCE_STALE'; end if;
  select * into a from signage.mockup_generation_attempts where organization_id=j.organization_id
@@ -180,6 +182,9 @@ declare j signage.mockup_generation_jobs%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then
   raise exception using errcode='42501',message='MOCKUP_WORKER_DENIED'; end if;
+ select * into j from signage.mockup_generation_jobs where id=p_job_id;
+ if not found then raise exception using errcode='40001',message='MOCKUP_ATTEMPT_JOB_STALE'; end if;
+ perform pg_advisory_xact_lock(hashtextextended('mockup-photo:'||j.organization_id||':'||j.project_id||':'||j.sign_id||':'||j.photo_version_id,0));
  select * into j from signage.mockup_generation_jobs where id=p_job_id for update;
  if not found or j.status<>'RUNNING' or j.lease_token is distinct from p_lease_token
   or not j.manifest?'refinement' or p_attempt_no<>1 then
@@ -226,6 +231,22 @@ $refinement_registry$;
 do $paid_refinement$
 declare v_patch record; v_function regprocedure; v_definition text;
 begin
+ -- Older schema 124 rejected composition before reserving an attempt. The
+ -- installed, reviewed function already supports that path. Preserve it.
+ v_function:=to_regprocedure('api.prepare_mockup_generation_attempt(bigint,uuid,text)');
+ v_definition:=pg_get_functiondef(v_function);
+ if position('MOCKUP_ATTEMPT_UNSUPPORTED' in v_definition)>0 then
+  if position($guard$  if v_job.manifest ? 'cardUpdate'
+    or coalesce(v_job.manifest->'spec' ? 'composition',false) then$guard$ in v_definition)=0 then
+   raise exception 'MOCKUP_REFINEMENT_COMPOSITION_BASELINE_MISMATCH'; end if;
+  execute replace(v_definition,$guard$  if v_job.manifest ? 'cardUpdate'
+    or coalesce(v_job.manifest->'spec' ? 'composition',false) then$guard$,
+   $guard$  if (v_job.manifest ? 'cardUpdate'
+    or coalesce(v_job.manifest->'spec' ? 'composition',false)) and not v_job.manifest ? 'refinement' then$guard$);
+ elsif (select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc where oid=v_function)
+   <> '72349e2c8269d6c2bcb13b50c0ae3e38a97ef3764ade6327535ed31865d8ebf5' then
+  raise exception 'MOCKUP_REFINEMENT_COMPOSITION_BASELINE_MISMATCH';
+ end if;
  for v_patch in select * from (values
  ('private.claim_mockup_generation(bigint)',
 $old$'profile',v_job.profile_snapshot)$old$,
@@ -247,11 +268,6 @@ $new$  if v_job.manifest ? 'refinement' then return null; end if;
 $old$'promptTemplate',v_model.prompt_template,'outputSchema',v_model.output_schema,$old$,
 $new$'promptTemplate',v_model.prompt_template,'outputSchema',v_model.output_schema,
  'refinement',v_model.request_limits->'refinement',$new$),
- ('api.prepare_mockup_generation_attempt(bigint,uuid,text)',
-$old$  if v_job.manifest ? 'cardUpdate'
-    or coalesce(v_job.manifest->'spec' ? 'composition',false) then$old$,
-$new$  if (v_job.manifest ? 'cardUpdate'
-    or coalesce(v_job.manifest->'spec' ? 'composition',false)) and not v_job.manifest ? 'refinement' then$new$),
  ('api.prepare_mockup_generation_attempt(bigint,uuid,text)',
 $old$  if v_primary_count < 3 then$old$,
 $new$  if v_job.manifest ? 'refinement' and v_primary_count>=1 then

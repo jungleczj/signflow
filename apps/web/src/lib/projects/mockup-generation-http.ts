@@ -482,6 +482,7 @@ export async function handleMockupGenerationStart(
     });
     if (code === "MOCKUP_CREDIT_QUOTA_EXCEEDED")
       return response(code, 403, traceId);
+    if (code === "MOCKUP_PROJECT_ACCESS_DENIED") return response(code, 403, traceId);
     if (code === "MOCKUP_ALREADY_QUALIFIED") return response(code, 409, traceId);
     if (
       code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
@@ -492,6 +493,8 @@ export async function handleMockupGenerationStart(
       return response(code, 503, traceId);
     if (
       code === "MOCKUP_JOB_ALREADY_RUNNING" ||
+      code === "MOCKUP_IDEMPOTENCY_CONFLICT" ||
+      code === "MOCKUP_SOURCE_STALE" ||
       code === "MOCKUP_PREVIOUS_RESULT_UNCONFIRMED" ||
       code === "MOCKUP_GENERATION_CURRENT_CONFLICT" ||
       code === "MOCKUP_CARD_UPDATE_MODE_CONFLICT" ||

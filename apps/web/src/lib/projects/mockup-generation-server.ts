@@ -233,9 +233,10 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         p_project_id: input.projectId, p_actor_user_id: input.actorUserId,
         p_current_job_id: input.currentJobId, p_idempotency_key: input.idempotencyKey,
         p_trace_id: input.traceId, p_environment: PADDLE_ENVIRONMENT,
-        p_gate_mode: createAccessControlDeps().mode,
+        p_gate_mode: createAccessControlDeps().mode ?? "enforce_subscribers",
       });
-      if (error) throw new Error(safeMockupDbCode(error));
+      if (error) throw new Error(error.message === "PROJECT_ACCESS_DENIED"
+        ? "MOCKUP_PROJECT_ACCESS_DENIED" : safeMockupDbCode(error));
       const row = record(data);
       return { id: string(row.id), status: string(row.status), replayed: row.replayed === true };
     },
@@ -754,10 +755,11 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       };
     },
     async recordCandidate(input) {
-      await rpc("record_mockup_generation_candidate", {
+      const recorded = await rpc("record_mockup_generation_candidate", {
         p_job_id: input.jobId, p_lease_token: input.leaseToken, p_attempt_no: input.attemptNo,
         p_mode: input.mode, p_result: input.result, p_qa_passed: input.qaPassed === true,
       });
+      if (recorded !== true) throw new Error("MOCKUP_CANDIDATE_NOT_RECORDED");
     },
     async recordDayPreview(input) {
       const { data, error } = await supabase

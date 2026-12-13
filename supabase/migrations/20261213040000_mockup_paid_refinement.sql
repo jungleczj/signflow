@@ -24,6 +24,8 @@ begin
    and m.role in ('owner','admin','sales','estimator','designer','surveyor')
  ) then raise exception using errcode='42501',message='PROJECT_ACCESS_DENIED'; end if;
  v_period:=to_char(v_job.created_at at time zone 'UTC','YYYY-MM');
+ if v_job.manifest#>'{refinement,required}'=jsonb_build_object('day',false,'night',false) then
+  raise exception using errcode='55000',message='MOCKUP_ALREADY_QUALIFIED'; end if;
  v_key:='mockup:'||p_job_id::text||':credit';
  -- The lock is shared by every Refine in the same organization's UTC month.
  perform pg_advisory_xact_lock(hashtextextended(
@@ -113,8 +115,8 @@ begin
   if r->>'verdict'<>'PASS' and not exists(select 1 from jsonb_each_text(r->'checks') c where c.value<>'PASS') then
    shared:=false;
   end if;
-  return jsonb_build_object('day',not(shared and r#>>'{checks,dayLightsOff}'='PASS'),
-   'night',j.night_prompt is not null and not(shared and r#>>'{checks,nightSignPresent}'='PASS'));
+  return jsonb_build_object('day',j.day_result is null or not(shared and r#>>'{checks,dayLightsOff}'='PASS'),
+   'night',j.night_prompt is not null and (j.night_result is null or not(shared and r#>>'{checks,nightSignPresent}'='PASS')));
  end if;
  if j.status='SUCCEEDED' then return jsonb_build_object('day',j.day_result is null,'night',j.night_prompt is not null and j.night_result is null); end if;
  -- A deterministic rejection in one mode does not invalidate a mode which
@@ -183,7 +185,7 @@ begin
   then coalesce(a.refinement_current_review,j.manifest#>'{refinement,currentReview}') else a.review end;
  v_manifest:=(j.manifest-'refinement'-'cardUpdate'-'approvedDayScene')||jsonb_build_object('refinement',jsonb_build_object(
   'parentJobId',j.id::text,'currentDay',j.day_result,'currentNight',j.night_result,
-  'currentReview',v_review,'previousReview',a.review,'previousQaFailure',a.error_code,'required',v_required));
+  'currentReview',v_review,'previousReview',coalesce(a.review,j.manifest#>'{refinement,previousReview}'),'previousQaFailure',coalesce(a.error_code,j.manifest#>>'{refinement,previousQaFailure}'),'required',v_required));
  v_result:=private.start_mockup_generation(p_actor_user_id,p_project_id,j.sign_id,j.photo_version_id,
   j.cleanup_version_id,j.artwork_version_id,v_manifest,j.day_prompt,j.night_prompt,j.prompt_version,
   p_idempotency_key,v_hash,p_trace_id);
@@ -211,6 +213,8 @@ begin
   or not j.manifest?'refinement' then
   raise exception using errcode='40001',message='MOCKUP_ATTEMPT_JOB_STALE'; end if;
  if not private.mockup_generation_source_is_current(j.organization_id,j.project_id,j.sign_id,j.photo_version_id,j.cleanup_version_id)
+  or not exists(select 1 from app.organization_members m join app.organizations o on o.id=m.organization_id
+    where m.organization_id=j.organization_id and m.user_id=j.actor_user_id and m.status='active' and o.status='active')
   or not private.mockup_artwork_is_active_for_photo(j.organization_id,j.project_id,j.sign_id,j.photo_version_id,j.artwork_version_id) then
   raise exception using errcode='40001',message='MOCKUP_SOURCE_STALE'; end if;
  select * into a from signage.mockup_generation_attempts where organization_id=j.organization_id
@@ -220,9 +224,9 @@ begin
  current_review:=a.refinement_current_review;
  if a.state='REVIEWED' and private.mockup_review_shape(a.review) and private.mockup_review_shape(current_review)
   and (coalesce((j.manifest#>>'{refinement,required,day}')::boolean,true)
-    or a.day_result is not distinct from j.manifest#>'{refinement,currentDay}')
+    or a.day_result is not distinct from nullif(j.manifest#>'{refinement,currentDay}','null'::jsonb))
   and (coalesce((j.manifest#>>'{refinement,required,night}')::boolean,true)
-    or a.night_result is not distinct from j.manifest#>'{refinement,currentNight}')
+    or a.night_result is not distinct from nullif(j.manifest#>'{refinement,currentNight}','null'::jsonb))
   and a.refinement_comparison->>'verdict'='BETTER'
   and coalesce(a.refinement_comparison->>'confidence','') ~ '^(0(\.[0-9]+)?|1(\.0+)?)$'
   and not(current_review->>'verdict'='PASS' and a.review->>'verdict'<>'PASS') then
@@ -257,6 +261,9 @@ declare j signage.mockup_generation_jobs%rowtype;
 begin
  if coalesce(auth.jwt()->>'role','')<>'service_role' then
   raise exception using errcode='42501',message='MOCKUP_WORKER_DENIED'; end if;
+ select * into j from signage.mockup_generation_jobs where id=p_job_id;
+ if not found then raise exception using errcode='40001',message='MOCKUP_ATTEMPT_JOB_STALE'; end if;
+ perform pg_advisory_xact_lock(hashtextextended('mockup-photo:'||j.organization_id||':'||j.project_id||':'||j.sign_id||':'||j.photo_version_id,0));
  select * into j from signage.mockup_generation_jobs where id=p_job_id for update;
  if not found or j.status<>'RUNNING' or j.lease_token is distinct from p_lease_token
   or not j.manifest?'refinement' or p_attempt_no<>1 then
@@ -303,6 +310,22 @@ $refinement_registry$;
 do $paid_refinement$
 declare v_patch record; v_function regprocedure; v_definition text;
 begin
+ -- Older schema 124 rejected composition before reserving an attempt. The
+ -- installed, reviewed function already supports that path. Preserve it.
+ v_function:=to_regprocedure('api.prepare_mockup_generation_attempt(bigint,uuid,text)');
+ v_definition:=pg_get_functiondef(v_function);
+ if position('MOCKUP_ATTEMPT_UNSUPPORTED' in v_definition)>0 then
+  if position($guard$  if v_job.manifest ? 'cardUpdate'
+    or coalesce(v_job.manifest->'spec' ? 'composition',false) then$guard$ in v_definition)=0 then
+   raise exception 'MOCKUP_REFINEMENT_COMPOSITION_BASELINE_MISMATCH'; end if;
+  execute replace(v_definition,$guard$  if v_job.manifest ? 'cardUpdate'
+    or coalesce(v_job.manifest->'spec' ? 'composition',false) then$guard$,
+   $guard$  if (v_job.manifest ? 'cardUpdate'
+    or coalesce(v_job.manifest->'spec' ? 'composition',false)) and not v_job.manifest ? 'refinement' then$guard$);
+ elsif (select encode(sha256(convert_to(prosrc,'UTF8')),'hex') from pg_proc where oid=v_function)
+   <> '72349e2c8269d6c2bcb13b50c0ae3e38a97ef3764ade6327535ed31865d8ebf5' then
+  raise exception 'MOCKUP_REFINEMENT_COMPOSITION_BASELINE_MISMATCH';
+ end if;
  for v_patch in select * from (values
  ('private.claim_mockup_generation(bigint)',
 $old$'profile',v_job.profile_snapshot)$old$,
@@ -324,11 +347,6 @@ $new$  if v_job.manifest ? 'refinement' then return null; end if;
 $old$'promptTemplate',v_model.prompt_template,'outputSchema',v_model.output_schema,$old$,
 $new$'promptTemplate',v_model.prompt_template,'outputSchema',v_model.output_schema,
  'refinement',v_model.request_limits->'refinement',$new$),
- ('api.prepare_mockup_generation_attempt(bigint,uuid,text)',
-$old$  if v_job.manifest ? 'cardUpdate'
-    or coalesce(v_job.manifest->'spec' ? 'composition',false) then$old$,
-$new$  if (v_job.manifest ? 'cardUpdate'
-    or coalesce(v_job.manifest->'spec' ? 'composition',false)) and not v_job.manifest ? 'refinement' then$new$),
  ('api.prepare_mockup_generation_attempt(bigint,uuid,text)',
 $old$  if v_primary_count < 3 then$old$,
 $new$  if v_job.manifest ? 'refinement' and v_primary_count>=1 then

@@ -23,6 +23,8 @@ begin
    and m.role in ('owner','admin','sales','estimator','designer','surveyor')
  ) then raise exception using errcode='42501',message='PROJECT_ACCESS_DENIED'; end if;
  v_period:=to_char(v_job.created_at at time zone 'UTC','YYYY-MM');
+ if v_job.manifest#>'{refinement,required}'=jsonb_build_object('day',false,'night',false) then
+  raise exception using errcode='55000',message='MOCKUP_ALREADY_QUALIFIED'; end if;
  v_key:='mockup:'||p_job_id::text||':credit';
  -- The lock is shared by every Refine in the same organization's UTC month.
  perform pg_advisory_xact_lock(hashtextextended(

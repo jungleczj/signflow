@@ -2708,3 +2708,69 @@ test("retries a failed image prewarm on the next photo selection", async ({
     await page.locator('img[alt="After cleanup"]').getAttribute("src"),
   ).toContain(secondCleanedHash);
 });
+
+test("keeps the best rejected pair through a single paid Refine and skips an already qualified pair", async ({ page }) => {
+  const unexpected = await blockUnconfiguredApiRequests(page);
+  const errors: string[] = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.routeWebSocket(/\/realtime\/v1\/websocket/, () => {});
+  await page.route("**/api/billing/entitlements", r => r.fulfill({ json: {
+    plan: null, subscribed: false, quotas: null, features: [], balances: {}, usage: { seats: 1, shop_locations: 0 },
+  } }));
+  const image = (r: Route) => r.fulfill({ contentType: "image/svg+xml", body: svg("#16a34a") });
+  const asset = (n: string) => `/api/projects/${projectId}/assets/${n.repeat(64)}`;
+  const saved = { id: "88", status: "SUCCEEDED", cleanupVersionId, artworkVersionId: "13",
+    renderedArtworkVersionIds: ["13"], renderedTextLineIds: [], dayUrl: asset("1"), nightUrl: asset("2"), errorCode: null };
+  const parent = { ...saved, id: "89", status: "MANUAL_REVIEW", dayUrl: asset("3"), nightUrl: asset("4"),
+    errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED", canRefine: true, refinementRequired: { day: false, night: true } };
+  let posts = 0, reads = 0, release = false;
+  const summary = () => [{ photoVersionId, activeCleanupVersionId: cleanupVersionId, latestJobId: "89",
+    latestStatus: "MANUAL_REVIEW", latestCreatedAt: "2026-12-13T00:00:00Z", currentJobId: "88", currentCleanupVersionId: cleanupVersionId,
+    currentAt: "2026-12-12T00:00:00Z", dayAsset: null, nightAsset: null }];
+  await installSavedCleanupFixture(page, image, undefined, false, true, false, 0, summary);
+  await page.route(`**/api/projects/${projectId}/assets/${originalHash}*`, image);
+  await page.route(`**/api/projects/${projectId}/assets/${cleanedHash}*`, image);
+  for (const n of ["1","2","3","4"]) await page.route(`**${asset(n)}*`, image);
+  await page.route(`**/api/projects/${projectId}/local-sign-codes?**`, r => r.fulfill({ json: { rules: [] } }));
+  await page.route(`**/api/projects/${projectId}/budget-estimate?**`, r => r.fulfill({ json: { estimate: null } }));
+  await page.route(`**/api/projects/${projectId}/mockup/generation*`, r => {
+    const q = new URL(r.request().url()).searchParams;
+    if (r.request().method() === "POST") {
+      expect(q.get("refine")).toBe("89");
+      expect(r.request().headers()["idempotency-key"]).toMatch(/^mockup-refine-/);
+      posts++;
+      return r.fulfill({ status: 202, json: { jobId: "90", status: "QUEUED", traceId: "refine-fixture" } });
+    }
+    if (q.get("jobId") === "90") {
+      reads++;
+      return r.fulfill({ json: { job: release
+        ? { ...parent, id: "90", errorCode: "MOCKUP_REFINEMENT_UNCHANGED", refinementRequired: { day: false, night: false } }
+        : { ...parent, id: "90", status: "RUNNING", dayUrl: null, nightUrl: null, errorCode: null } } });
+    }
+    return r.fulfill({ json: { job: q.get("jobId") === "89" ? parent : saved } });
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`);
+  const after = page.locator('img[alt="After cleanup"]');
+  const refine = page.getByRole("button", { name: "Refine", exact: true });
+  await expect(refine).toBeEnabled();
+  await page.getByRole("button", { name: "Day", exact: true }).click();
+  await expect(after).toHaveAttribute("src", new URL(asset("3") + "?variant=display", baseUrl).href);
+  for (const [width,height] of [[1440,900],[1280,720],[768,1024],[390,844],[360,800]]) {
+    await page.setViewportSize({ width,height });
+    await expect(refine).toHaveAttribute("title", "Refine · 1 credit");
+    await page.screenshot({ path: test.info().outputPath(`refine-${width}.png`) });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await refine.focus(); await refine.press("Enter");
+  await expect.poll(() => reads).toBeGreaterThan(0);
+  await expect(refine).toBeDisabled();
+  await expect(after).toHaveAttribute("src", new URL(asset("3") + "?variant=display", baseUrl).href);
+  release = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(refine).toBeEnabled();
+  await expect(after).toHaveAttribute("src", new URL(asset("3") + "?variant=display", baseUrl).href);
+  await refine.click();
+  await expect(page.getByText("Images are already perfect. No refinement needed.", { exact: false })).toBeVisible();
+  expect(posts).toBe(1); expect(errors).toEqual([]); expect(unexpected).toEqual([]);
+});
