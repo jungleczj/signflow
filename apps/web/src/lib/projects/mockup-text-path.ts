@@ -13,18 +13,65 @@ const FONT_HASHES = new Map<number, string>([
   [600, "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7"],
   [700, "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c"],
 ]);
-const FONT_FILES = new Map<string, Readonly<{ file: string; sha256: string }>>([
+
+type BundledFont = Readonly<{ file: string; sha256: string }>;
+
+/**
+ * Real, hash-pinned font binaries that are the only bytes fontkit ever reads.
+ * Inter and the five display faces are OFL (see display-fonts.json / LICENSE.txt).
+ * Arial and Georgia were bundled from the Product Owner's local macOS system
+ * fonts on 2026-12-13 with explicit authorization to package them. A family's
+ * entries are the ONLY real cuts available for it; no face is synthesized.
+ */
+const FONT_FILES = new Map<string, BundledFont>([
   ...Array.from(
     FONT_HASHES,
     ([weight, sha256]) =>
-      [
-        `Inter:${weight}`,
-        { file: `inter/inter-${weight}.ttf`, sha256 },
-      ] as const,
+      [`Inter:${weight}`, { file: `inter/inter-${weight}.ttf`, sha256 }] as const,
   ),
   ...displayFonts.fonts.map(
     (font) => [`${font.family}:${font.weight}`, font] as const,
   ),
+  [
+    "Arial:400",
+    {
+      file: "arial/Arial-Regular.ttf",
+      sha256:
+        "525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9",
+    },
+  ],
+  [
+    "Arial:700",
+    {
+      file: "arial/Arial-Bold.ttf",
+      sha256:
+        "d72db21f9242aedd6b917d8549ad5921766b24d5f8d0becfda2ff4c620b3c2e0",
+    },
+  ],
+  [
+    "Arial:900",
+    {
+      file: "arial/Arial-Black.ttf",
+      sha256:
+        "7d7db3ad96a31373c1437c6ab14266f6605495544c8e663558b047521174c42e",
+    },
+  ],
+  [
+    "Georgia:400",
+    {
+      file: "georgia/Georgia-Regular.ttf",
+      sha256:
+        "4f54eb299fccea7f103edeb0d92437359bfd4441811d53222b82b335369f6218",
+    },
+  ],
+  [
+    "Georgia:700",
+    {
+      file: "georgia/Georgia-Bold.ttf",
+      sha256:
+        "1cfa9abd55be746c798c22ef4eba88fce82257934897404be2dae53ed0a4142a",
+    },
+  ],
 ]);
 const fontBytes = new Map<string, Promise<Uint8Array>>();
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
@@ -39,13 +86,44 @@ function hash(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+/**
+ * Resolve a family + requested weight to the nearest REAL bundled cut of that
+ * same family. No synthetic weight or cross-family fallback: the returned key
+ * always points at real hash-pinned bytes, so the frozen fontHash still binds
+ * the exact glyph outlines that fontkit will render.
+ * Ties round toward the heavier cut (e.g. 800 -> 900 when both exist).
+ */
+function resolveFont(family: string, weight: number): {
+  key: string;
+  file: BundledFont;
+} {
+  if (typeof family !== "string" || !family.trim())
+    return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+  if (!FONT_FILES.has(`${family}:400`) &&
+      !Array.from(FONT_FILES.keys()).some((key) => key.startsWith(`${family}:`)))
+    return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+  const cuts = Array.from(FONT_FILES.entries())
+    .filter(([key]) => key.startsWith(`${family}:`))
+    .map(([key, file]) => ({
+      key,
+      file,
+      weight: Number(key.slice(family.length + 1)),
+    }))
+    .sort((a, b) => {
+      const delta =
+        Math.abs(a.weight - weight) - Math.abs(b.weight - weight);
+      return delta !== 0 ? delta : b.weight - a.weight;
+    });
+  const chosen = cuts[0];
+  if (!chosen) return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+  return { key: chosen.key, file: chosen.file };
+}
+
 async function loadFontBytes(
   family: string,
   weight: number,
 ): Promise<Uint8Array> {
-  const key = `${family}:${weight}`;
-  const file = FONT_FILES.get(key);
-  if (!file) return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
+  const { key, file } = resolveFont(family, weight);
   const read = async () => {
     // Both supported launch directories resolve to the same allowlisted files.
     // Neither the family nor an arbitrary request path reaches the filesystem.
@@ -102,7 +180,14 @@ function validateInput(line: MockupTextLineInput): void {
   ) {
     return fail("MOCKUP_TEXT_INPUT_INVALID");
   }
-  if (!FONT_FILES.has(`${line.fontFamily}:${line.fontWeight}`)) {
+  // Any bundled family is publishable; an unavailable weight falls back to the
+  // nearest real cut of that same family (see resolveFont). Only a wholly
+  // unbundled family is still rejected without substitution.
+  if (
+    !Array.from(FONT_FILES.keys()).some((key) =>
+      key.startsWith(`${line.fontFamily}:`),
+    )
+  ) {
     return fail("MOCKUP_TEXT_FONT_UNAVAILABLE");
   }
   if (/[\p{Cc}\p{Cf}]/u.test(line.text)) {

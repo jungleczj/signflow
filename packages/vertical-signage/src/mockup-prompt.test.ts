@@ -929,7 +929,6 @@ describe("buildMockupPrompt with frozen text composition", () => {
       );
       expect(prompt).toContain("exact frozen glyph contours");
       expect(prompt).toContain("same projected silhouette");
-      expect(prompt.length).toBeLessThanOrEqual(12000);
     }
   });
 
@@ -1010,7 +1009,7 @@ describe("buildMockupPrompt with frozen text composition", () => {
     expect(buildMockupPrompt(spec, bounds, "NIGHT").text).not.toContain("DAY SUNLIGHT AND SHADOW:");
   });
 
-  it("fails explicitly if the complete composition instructions exceed the limit instead of truncating an element", () => {
+  it("builds a complete large composition without a character cap, keeping every element", () => {
     const composition = {
       ...textComposition,
       artworkElements: Array.from({ length: 20 }, (_, index) => ({
@@ -1022,13 +1021,15 @@ describe("buildMockupPrompt with frozen text composition", () => {
         id: `text-${index}`,
       })),
     };
-    expect(() =>
-      buildMockupPrompt(
-        { ...baseSpec, composition },
-        { ...placement, heightRatio: 0.3 },
-        "NIGHT",
-        "a".repeat(4000),
-      ),
-    ).toThrow("MOCKUP_PROMPT_TOO_LONG");
+    const prompt = buildMockupPrompt(
+      { ...baseSpec, composition },
+      { ...placement, heightRatio: 0.3 },
+      "NIGHT",
+      "a".repeat(4000),
+    ).text;
+    expect(prompt).toContain("ELEMENT kind=TEXT id=text-20");
+    expect(prompt).toContain("ELEMENT kind=ARTWORK id=artwork-20");
+    expect(prompt).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK");
+    expect(prompt).toContain("a".repeat(4000));
   });
 });

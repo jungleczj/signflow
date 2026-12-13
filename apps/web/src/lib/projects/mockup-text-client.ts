@@ -68,7 +68,7 @@ export async function prepareTextComposition(
 export function textGenerationError(error: unknown): string {
   const code = error instanceof Error ? error.message : "";
   if (code === "MOCKUP_TEXT_FONT_UNAVAILABLE")
-    return "This font or weight cannot be generated yet. Choose Inter Regular, Medium, Semibold or Bold.";
+    return "This font is not available for generation. Choose another font and try again.";
   if (
     code === "MOCKUP_TEXT_GLYPH_UNAVAILABLE" ||
     code === "MOCKUP_TEXT_DIRECTION_UNSUPPORTED" ||

@@ -74,12 +74,18 @@ describe("deterministic Mockup text paths", () => {
   );
 
   it.each(displayFonts)(
-    "never synthesizes an unbundled weight for %s",
-    async (fontFamily) => {
+    "resolves every requested weight for %s to its one real bundled cut without synthesis",
+    async (fontFamily, file) => {
+      const regular = await renderMockupTextPath(line({ fontFamily }));
+      const bytes = await readFile(resolve("public/fonts", file));
+      const regularHash = createHash("sha256").update(bytes).digest("hex");
       for (const fontWeight of [300, 500, 600, 700, 800, 900] as const) {
-        await expect(
-          renderMockupTextPath(line({ fontFamily, fontWeight })),
-        ).rejects.toThrow("MOCKUP_TEXT_FONT_UNAVAILABLE");
+        const result = await renderMockupTextPath(
+          line({ fontFamily, fontWeight }),
+        );
+        expect(result.fontHash).toBe(regularHash);
+        expect(result.pathHash).toBe(regular.pathHash);
+        expect(result.svg).toContain("<path ");
       }
     },
   );
@@ -152,8 +158,8 @@ describe("deterministic Mockup text paths", () => {
     },
   );
 
-  it.each(["Arial", "Georgia", "../../private-font", "Inter; serif"])(
-    "rejects unavailable family %s without a substitute",
+  it.each(["../../private-font", "Inter; serif", "Comic Sans MS"])(
+    "rejects unbundled family %s without a cross-family substitute",
     async (fontFamily) => {
       await expect(
         Reflect.apply(renderMockupTextPath, undefined, [
@@ -163,12 +169,62 @@ describe("deterministic Mockup text paths", () => {
     },
   );
 
-  it.each([300, 800, 900] as const)(
-    "rejects unavailable weight %i without synthetic glyphs",
-    async (fontWeight) => {
-      await expect(renderMockupTextPath(line({ fontWeight }))).rejects.toThrow(
-        "MOCKUP_TEXT_FONT_UNAVAILABLE",
+  const bundledFamilies = [
+    ["Arial", "arial/Arial-Regular.ttf", "arial/Arial-Bold.ttf", "arial/Arial-Black.ttf"],
+    ["Georgia", "georgia/Georgia-Regular.ttf", "georgia/Georgia-Bold.ttf", null],
+  ] as const;
+
+  it.each(bundledFamilies)(
+    "publishes real bundled %s outlines for the selected family",
+    async (fontFamily, regularFile, boldFile, blackFile) => {
+      const result = await renderMockupTextPath(line({ fontFamily }));
+      const bytes = await readFile(resolve("public/fonts", regularFile));
+      expect(result.fontHash).toBe(
+        createHash("sha256").update(bytes).digest("hex"),
       );
+      expect(result.svg).toContain("<path ");
+      expect(result.svg).not.toMatch(/<(?:text|font|image)\b|(?:href|style)=/i);
+      const regularHash = result.fontHash;
+      const bold = await renderMockupTextPath(line({ fontFamily, fontWeight: 700 }));
+      const boldBytes = await readFile(resolve("public/fonts", boldFile));
+      expect(bold.fontHash).toBe(
+        createHash("sha256").update(boldBytes).digest("hex"),
+      );
+      expect(bold.fontHash).not.toBe(regularHash);
+      if (blackFile) {
+        const black = await renderMockupTextPath(
+          line({ fontFamily, fontWeight: 900 }),
+        );
+        const blackBytes = await readFile(resolve("public/fonts", blackFile));
+        expect(black.fontHash).toBe(
+          createHash("sha256").update(blackBytes).digest("hex"),
+        );
+      }
+      expect((await renderMockupTextPath(line({ fontFamily }))).fontHash).toBe(
+        regularHash,
+      );
+    },
+  );
+
+  it.each([
+    ["Inter", 300, 400],
+    ["Inter", 800, 700],
+    ["Inter", 900, 700],
+    ["Arial", 500, 400],
+    ["Arial", 600, 700],
+    ["Arial", 800, 900],
+    ["Georgia", 500, 400],
+    ["Georgia", 900, 700],
+  ] as const)(
+    "falls back %s weight %i to the nearest real cut %i",
+    async (fontFamily, fontWeight, realWeight) => {
+      const result = await renderMockupTextPath(line({ fontFamily, fontWeight }));
+      const exact = await renderMockupTextPath(
+        line({ fontFamily, fontWeight: realWeight }),
+      );
+      expect(result.fontHash).toBe(exact.fontHash);
+      expect(result.pathHash).toBe(exact.pathHash);
+      expect(result.svg).toContain("<path ");
     },
   );
 

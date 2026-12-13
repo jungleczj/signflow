@@ -105,5 +105,5 @@ it("reuses the same active composite without another upload or archival", async 
   expect(upload).not.toHaveBeenCalled();
   expect(
     textGenerationError(new Error("MOCKUP_TEXT_FONT_UNAVAILABLE")),
-  ).toContain("Inter Regular");
+  ).toContain("This font is not available");
 });

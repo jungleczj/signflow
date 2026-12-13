@@ -105,14 +105,19 @@ test("text lines: Add Text, independent controls, real PNG preview, ordering, is
     .click();
   await expect(textInput(page)).toHaveValue("Oak & Pine");
   await expect(textInput(page)).toBeFocused();
+  // Every bundled font/weight now generates, so use an unsupported glyph to
+  // verify an invalid draft fails preparation locally without any write.
+  await textInput(page).fill("Oak & Pine سلام");
   await page
     .getByRole("button", { name: "Generate Mockup", exact: true })
     .click();
   await expect(
     page
       .getByRole("alert")
-      .filter({ hasText: "This font or weight cannot be generated yet" }),
-  ).toContainText("This font or weight cannot be generated yet");
+      .filter({
+        hasText: "This text contains characters or a layout",
+      }),
+  ).toContainText("This text contains characters or a layout");
   const remainingTextId = await page
     .locator("[data-line-id]")
     .getAttribute("data-line-id");

@@ -228,15 +228,7 @@ it("authorizes and prepares an artwork-only pair through the shared composition 
   expect(body.prepared.composition.artworkElements).toHaveLength(2);
   expect(d.downloadAsset).toHaveBeenCalledTimes(2);
 });
-it("rejects font mismatch, bad source hash, or off-photo geometry before publication", async () => {
-  await expect(
-    prepareMockupTextComposition({
-      photoWidth: 1000,
-      photoHeight: 600,
-      textLines: [{ ...line, fontFamily: "Arial" }],
-      artworkElements: [],
-    }),
-  ).rejects.toThrow("MOCKUP_TEXT_FONT_UNAVAILABLE");
+it("rejects bad source hash or off-photo geometry before publication", async () => {
   await expect(
     prepareMockupTextComposition({
       photoWidth: 1000,

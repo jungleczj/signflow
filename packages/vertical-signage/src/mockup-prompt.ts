@@ -297,9 +297,10 @@ function buildCompositionPrompt(
     VISUAL_REVIEW_SELF_CHECK,
     "OUTPUT: Return one full-frame edited image at CLEAN_PLATE aspect ratio. No labels, text annotations, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark.",
   );
-  const text = lines.join("\n");
-  if (text.length > 12000) throw new Error("MOCKUP_PROMPT_TOO_LONG");
-  return { text };
+  // No character cap: multi-sign compositions legitimately exceed a fixed
+  // limit, and the bounded input contracts (<=20 rows, <=200 chars/row,
+  // <=20 artwork elements, <=4000 refinement chars) already cap total size.
+  return { text: lines.join("\n") };
 }
 
 export function buildMockupPrompt(
