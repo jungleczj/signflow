@@ -938,6 +938,48 @@ describe("temporary mockup candidate readback", () => {
     expect(mocks.sign).not.toHaveBeenCalled();
   });
 
+  it("keeps authenticated status polling readable when the preview selector is not deployed", async () => {
+    mocks.userRpc.mockImplementation(async (name: string) =>
+      name === "read_mockup_generation_preview"
+        ? {
+            data: null,
+            error: {
+              code: "42883",
+              message:
+                "function private.select_mockup_generation_attempt(bigint) does not exist",
+            },
+          }
+        : { data: running, error: null },
+    );
+    const dependencies = await createMockupGenerationServerDependencies();
+    const fetcher = async (url: RequestInfo | URL, init?: RequestInit) =>
+      handleMockupGenerationRead(
+        new Request(new URL(String(url), "https://signflow.test"), init),
+        "11",
+        { ...dependencies, verifiedActorUserId: async () => "actor-1" },
+      );
+    await expect(
+      loadMockupGenerationJob("11", "51", { fetcher }),
+    ).resolves.toMatchObject({
+      job: { id: "51", status: "RUNNING", preview: null },
+    });
+    expect(mocks.sign).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("does not suppress permission failures in the optional preview RPC", async () => {
+    mocks.userRpc.mockImplementation(async (name: string) =>
+      name === "read_mockup_generation_preview"
+        ? { data: null, error: { code: "42501", message: "permission denied" } }
+        : { data: running, error: null },
+    );
+    const dependencies = await createMockupGenerationServerDependencies();
+    await expect(dependencies.readJob(readInput)).rejects.toThrow(
+      "MOCKUP_DATABASE_FAILED",
+    );
+    expect(mocks.sign).not.toHaveBeenCalled();
+  });
+
   it("does not block an idle queue when temporary signing is unavailable", async () => {
     mocks.userRpc.mockImplementation(async (name: string) => ({
       data:

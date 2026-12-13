@@ -643,16 +643,28 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         });
       let preview: MockupGenerationStatus["preview"] = null;
       if (status === "QUEUED" || status === "RUNNING") {
+        const previewStartedAt = Date.now();
         const candidate = await supabase.rpc("read_mockup_generation_preview", {
           p_project_id: input.projectId,
           p_job_id: input.jobId,
         });
-        // An older database can still serve authoritative job status while the
-        // additive preview RPC is awaiting deployment.
-        if (candidate.error && candidate.error.code !== "PGRST202")
-          throw new Error(safeMockupDbCode(candidate.error));
+        // The RPC may exist before its selector dependency is deployed. Keep
+        // authenticated job status readable when only this optional view lacks
+        // a function; permission and other database failures still propagate.
+        if (candidate.error) {
+          if (!["PGRST202", "42883"].includes(candidate.error.code))
+            throw new Error(safeMockupDbCode(candidate.error));
+          logMockupGenerationStage({
+            traceId: input.traceId,
+            jobId: string(row.id),
+            stage: "read_preview",
+            status: "skipped",
+            startedAt: previewStartedAt,
+            code: "MOCKUP_SCHEMA_NOT_DEPLOYED",
+          });
+        }
         const rawPreview = record(candidate.data);
-        if (candidate.data) {
+        if (candidate.data && !candidate.error) {
           const dayHash = rawPreview.dayHash;
           const nightHash = rawPreview.nightHash;
           if (
