@@ -325,6 +325,13 @@ const CHECKOUT_SCRIPT = `<script>
           }
         }
 
+        function currentBillingInterval() {
+          var annualButton = document.getElementById("billing-annual");
+          return annualButton && annualButton.getAttribute("aria-pressed") === "true"
+            ? "year"
+            : "month";
+        }
+
         function startCheckout(plan, button) {
           setStatus("");
           button.disabled = true;
@@ -332,7 +339,10 @@ const CHECKOUT_SCRIPT = `<script>
             method: "POST",
             headers: { "content-type": "application/json" },
             credentials: "same-origin",
-            body: JSON.stringify({ plan: plan }),
+            body: JSON.stringify({
+              plan: plan,
+              billingInterval: currentBillingInterval(),
+            }),
           })
             .then(function (response) {
               if (response.status === 401) {

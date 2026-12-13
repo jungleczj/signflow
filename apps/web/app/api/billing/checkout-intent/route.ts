@@ -2,7 +2,11 @@ import { randomBytes } from "node:crypto";
 
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
-import { resolvePlanPriceId, type PlanKey } from "../../../../src/lib/billing/plan-catalog";
+import {
+  resolvePlanPriceId,
+  type BillingInterval,
+  type PlanKey,
+} from "../../../../src/lib/billing/plan-catalog";
 import { readPaddleRuntimeConfig } from "../../../../src/lib/billing/paddle-runtime";
 import { resolveCheckoutOrganization } from "../../../../src/lib/billing/checkout-organization";
 import { createSupabaseOrganizationBootstrapPort } from "../../../../src/lib/onboarding/supabase-onboarding-port";
@@ -53,11 +57,21 @@ export async function POST(request: Request) {
     );
 
   let plan: Plan;
+  let interval: BillingInterval;
   try {
-    const body = (await request.json()) as { plan?: unknown };
+    const body = (await request.json()) as {
+      plan?: unknown;
+      billingInterval?: unknown;
+    };
     if (typeof body.plan !== "string" || !PLANS.includes(body.plan as Plan))
       return Response.json({ code: "INVALID_PLAN" }, { status: 400 });
     plan = body.plan as Plan;
+    // Only month/year are accepted. Anything else fails closed as month is
+    // never silently substituted for a requested annual checkout.
+    if (body.billingInterval === "year") interval = "year";
+    else if (body.billingInterval === "month" || body.billingInterval === undefined)
+      interval = "month";
+    else return Response.json({ code: "INVALID_BILLING_INTERVAL" }, { status: 400 });
   } catch {
     return Response.json({ code: "INVALID_REQUEST" }, { status: 400 });
   }
@@ -69,11 +83,11 @@ export async function POST(request: Request) {
     return Response.json({ code: "PADDLE_NOT_CONFIGURED" }, { status: 503 });
   }
 
-  // The price ID is resolved from the server-side plan catalog by plan key.
-  // The browser sends only a plan (allow-listed above); it never supplies a
-  // price or price ID. A missing catalog row fails closed instead of silently
-  // charging a shared/fallback price.
-  const serverPriceId = await resolvePlanPriceId(plan as PlanKey);
+  // The price ID is resolved from the server-side plan catalog by plan key
+  // and billing interval. The browser sends only a plan and month/year; it
+  // never supplies a price or price ID. A missing catalog row for the chosen
+  // interval fails closed instead of charging a different period.
+  const serverPriceId = await resolvePlanPriceId(plan as PlanKey, interval);
   if (!serverPriceId)
     return Response.json({ code: "PLAN_PRICE_UNAVAILABLE" }, { status: 503 });
 
@@ -104,5 +118,6 @@ export async function POST(request: Request) {
     checkoutRef,
     environment: config.environment,
     plan,
+    billingInterval: interval,
   });
 }

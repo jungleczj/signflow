@@ -7,7 +7,7 @@ import {
   handleMockupGenerationStart,
   type MockupGenerationHttpDependencies,
 } from "./mockup-generation-http";
-import { submitMockupGeneration } from "./mockup-generation-client";
+import { submitMockupGeneration, refineMockupGenerationJob } from "./mockup-generation-client";
 import { prepareMockupTextComposition } from "./mockup-text-prepare";
 
 const body = {
@@ -776,5 +776,43 @@ describe("wake only a previously authorized queued job", () => {
     );
     expect(d.scheduleJob).not.toHaveBeenCalled();
     expect(d.startJob).not.toHaveBeenCalled();
+  });
+});
+
+describe("one paid Refine click", () => {
+  const request = (key = "refine-click-1") => new Request("https://app.example/api/projects/11/mockup/generation?refine=9", {
+    method: "POST", headers: { "idempotency-key": key },
+  });
+  it("uses the authenticated actor and one command without starting a normal three-round job", async () => {
+    const d = deps();
+    d.startRefinement = vi.fn(async () => ({ id: "10", status: "QUEUED", replayed: false }));
+    const r = await handleMockupGenerationStart(request(), "11", d);
+    expect(r.status).toBe(202);
+    expect(await r.json()).toMatchObject({ jobId: "10", status: "QUEUED" });
+    expect(d.startRefinement).toHaveBeenCalledExactlyOnceWith({
+      actorUserId: "user-1", projectId: "11", currentJobId: "9", idempotencyKey: "refine-click-1", traceId: "test-trace",
+    });
+    expect(d.startJob).not.toHaveBeenCalled();
+    expect(d.scheduleJob).toHaveBeenCalledExactlyOnceWith("10", "test-trace");
+  });
+  it.each(["MOCKUP_ALREADY_QUALIFIED", "MOCKUP_CREDIT_QUOTA_EXCEEDED"]) (
+    "never schedules an already-qualified or unfunded click (%s)", async code => {
+      const d = deps();
+      d.startRefinement = vi.fn(async () => { throw new Error(code); });
+      const r = await handleMockupGenerationStart(request(), "11", d);
+      expect(r.status).toBe(code === "MOCKUP_ALREADY_QUALIFIED" ? 409 : 403);
+      expect(await r.json()).toMatchObject({ code });
+      expect(d.startJob).not.toHaveBeenCalled();
+      expect(d.scheduleJob).not.toHaveBeenCalled();
+    },
+  );
+  it("preserves a click key and issues a single POST from the client", async () => {
+    const fetcher = vi.fn(async () => Response.json({ jobId: "10", status: "QUEUED", traceId: "refine-test" }, { status: 202 }));
+    expect(await refineMockupGenerationJob("11", "9", "refine-click-1", { fetcher })).toMatchObject({ jobId: "10" });
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith("/api/projects/11/mockup/generation?refine=9", expect.objectContaining({
+      method: "POST", credentials: "same-origin", headers: { "idempotency-key": "refine-click-1" },
+    }));
+    await expect(refineMockupGenerationJob("11", "../../9", "refine-click-1", { fetcher })).rejects.toThrow();
+    expect(fetcher).toHaveBeenCalledOnce();
   });
 });

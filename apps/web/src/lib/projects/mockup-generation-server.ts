@@ -226,6 +226,19 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         ? null
         : data.claims.sub;
     },
+    async startRefinement(input) {
+      const { createAccessControlDeps } = await import("../billing/access-control-server");
+      const { PADDLE_ENVIRONMENT } = await import("../billing/paddle-projection");
+      const { data, error } = await workerSupabase.rpc("start_mockup_refinement", {
+        p_project_id: input.projectId, p_actor_user_id: input.actorUserId,
+        p_current_job_id: input.currentJobId, p_idempotency_key: input.idempotencyKey,
+        p_trace_id: input.traceId, p_environment: PADDLE_ENVIRONMENT,
+        p_gate_mode: createAccessControlDeps().mode,
+      });
+      if (error) throw new Error(safeMockupDbCode(error));
+      const row = record(data);
+      return { id: string(row.id), status: string(row.status), replayed: row.replayed === true };
+    },
     async verifyTextComposition({ actorUserId, projectId, command }) {
       await verifyMockupTextGeneration(
         { actorUserId, projectId, ...command },
@@ -433,7 +446,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
       const signStartedAt = Date.now();
       const reviewCandidate =
         status === "MANUAL_REVIEW" &&
-        (row.errorCode === "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED" ||
+        (row.errorCode === "MOCKUP_REFINEMENT_UNCHANGED" ||
+          row.errorCode === "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED" ||
+          row.errorCode === "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED" ||
           row.errorCode === "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED" ||
           row.errorCode === "MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED");
       const partialNightCandidate =
@@ -567,6 +582,10 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         dayUrl,
         nightUrl,
         ...(status === "QUEUED" && row.canResume === true ? { canResume: true } : {}),
+        ...(row.canRefine === true ? { canRefine: true } : {}),
+        ...(typeof record(row.refinementRequired).day === "boolean" &&
+          typeof record(row.refinementRequired).night === "boolean"
+          ? { refinementRequired: row.refinementRequired as { day: boolean; night: boolean } } : {}),
         ...(status === "QUEUED" || status === "RUNNING" ? { preview } : {}),
         placement: mockupPlacement(row.placement),
         ...(row.spec && typeof row.spec === "object" && !Array.isArray(row.spec)
@@ -640,7 +659,7 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
   const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
   // The database lease is authoritative. Keep the local identity to check
   // completion replies and to scope best-effort credit settlement.
-  const claims = new Map<string, { organizationId: string; leaseToken: string }>();
+  const claims = new Map<string, { organizationId: string; leaseToken: string; refinement: boolean }>();
   async function rpc(
     name: string,
     args: Record<string, unknown>,
@@ -731,7 +750,14 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         reservedCostMicros: row.reservedCostMicros as number,
         previousReview: priorReview,
         previousQaFailure: priorQaFailure,
+        ...(row.retainCandidates === true ? { retainCandidates: true } : {}),
       };
+    },
+    async recordCandidate(input) {
+      await rpc("record_mockup_generation_candidate", {
+        p_job_id: input.jobId, p_lease_token: input.leaseToken, p_attempt_no: input.attemptNo,
+        p_mode: input.mode, p_result: input.result, p_qa_passed: input.qaPassed === true,
+      });
     },
     async recordDayPreview(input) {
       const { data, error } = await supabase
@@ -746,15 +772,19 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       if (data !== true) throw new Error("MOCKUP_PREVIEW_NOT_RECORDED");
     },
     async completeAttempt(input) {
-      const value = await rpc("complete_mockup_generation_attempt", {
+      const { comparison, currentReview, ...review } = input.review;
+      const refinement = claims.get(input.jobId)?.refinement === true;
+      if (refinement && (!comparison || !currentReview)) throw new Error("MOCKUP_ATTEMPT_REVIEW_INVALID");
+      const value = await rpc(refinement ? "complete_mockup_refinement_attempt" : "complete_mockup_generation_attempt", {
         p_job_id: input.jobId,
         p_lease_token: input.leaseToken,
         p_attempt_no: input.attemptNo,
         p_day: input.day,
         p_night: input.night,
-        p_review: input.review,
+        p_review: review,
         p_generation_cost_micros: input.generationCostMicros,
         p_trace_id: input.traceId,
+        ...(refinement ? { p_comparison: comparison, p_current_review: currentReview } : {}),
       });
       return attemptStatus(input, value);
     },
@@ -869,8 +899,18 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       )
         throw new Error("MOCKUP_CLAIM_INVALID");
       const claim = row as MockupGenerationClaim;
+      if (row.refinement != null) {
+        const refine = record(row.refinement), required = record(refine.required);
+        if (!/^[1-9]\d{0,18}$/.test(string(refine.parentJobId)) ||
+            typeof required.day !== "boolean" || typeof required.night !== "boolean")
+          throw new Error("MOCKUP_REFINEMENT_INVALID");
+        for (const asset of [refine.currentDay, refine.currentNight]) if (asset != null) existingReviewAsset(asset);
+        previousAttemptReview(refine.previousReview);
+        previousAttemptReview(refine.currentReview);
+        previousQaFailure(refine.previousQaFailure);
+      }
       if (typeof claim.organizationId === "string" && /^[1-9]\d*$/.test(claim.organizationId))
-        claims.set(jobId, { organizationId: claim.organizationId, leaseToken: claim.leaseToken });
+        claims.set(jobId, { organizationId: claim.organizationId, leaseToken: claim.leaseToken, refinement: Boolean(claim.refinement) });
       return claim;
     },
     async loadBlob(path) {
@@ -945,9 +985,10 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       // for a successfully saved & QA-passed result (SUCCEEDED). FAILED and
       // MANUAL_REVIEW are not accepted results and must not consume a credit.
       // Billing is best-effort: a ledger outage never fails a committed job.
+      const paidRefinement = claims.get(input.jobId)?.refinement;
       const org = Number(claims.get(input.jobId)?.organizationId);
       claims.delete(input.jobId);
-      if (!Number.isSafeInteger(org) || org <= 0 || input.status !== "SUCCEEDED") return;
+      if (!Number.isSafeInteger(org) || org <= 0 || input.status !== "SUCCEEDED" || paidRefinement) return;
       try {
         const { createAccessControlDeps } = await import(
           "../billing/access-control-server"

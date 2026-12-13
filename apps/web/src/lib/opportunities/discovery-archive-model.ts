@@ -1200,3 +1200,27 @@ function instant(value: unknown): value is string {
     date.toISOString().slice(0, 19) === value.slice(0, 19)
   );
 }
+
+/**
+ * Parse the `api.read_discovery_archive_batch` envelope: an ordered array of
+ * { regionKey, archive } pairs. The wrapper forwards each key verbatim to the
+ * same per-region function, so order and one-to-one shape are part of the
+ * contract. A malformed or reordered response is rejected rather than silently
+ * mis-attributing a region's archive (which could mix suppression scopes).
+ */
+export function readDiscoveryArchiveBatch(
+  input: unknown,
+  expectedRegionKeys: readonly string[],
+): readonly Readonly<{ regionKey: string; archive: unknown }>[] {
+  if (!Array.isArray(input) || input.length !== expectedRegionKeys.length)
+    throw new Error("DISCOVERY_ARCHIVE_BATCH_INVALID");
+  return input.map((row, index) => {
+    if (
+      !object(row) ||
+      row.regionKey !== expectedRegionKeys[index] ||
+      !("archive" in row)
+    )
+      throw new Error("DISCOVERY_ARCHIVE_BATCH_SCOPE_MISMATCH");
+    return Object.freeze({ regionKey: row.regionKey, archive: row.archive });
+  });
+}

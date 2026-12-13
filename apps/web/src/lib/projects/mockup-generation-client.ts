@@ -56,6 +56,8 @@ export type MockupGenerationJob = Readonly<{
   dayUrl: string | null;
   nightUrl: string | null;
   canResume?: boolean;
+  canRefine?: boolean;
+  refinementRequired?: Readonly<{ day: boolean; night: boolean }>;
   /** Unsaved candidate for this running job; it is never the current result. */
   preview?: Readonly<{
     candidateId: string;
@@ -167,6 +169,29 @@ export async function submitMockupGeneration(
       response.status,
       traceId,
     );
+  return { jobId, status, traceId };
+}
+
+export async function refineMockupGenerationJob(
+  projectId: string,
+  currentJobId: string,
+  idempotencyKey: string,
+  options: Readonly<{ fetcher?: FetchMockupGeneration; signal?: AbortSignal }> = {},
+): Promise<MockupGenerationStart> {
+  if (!positiveId(projectId) || !positiveId(currentJobId) || !/^[A-Za-z0-9._:-]{1,128}$/.test(idempotencyKey))
+    throw new MockupGenerationClientError("MOCKUP_GENERATION_COMMAND_INVALID", 0, null);
+  const response = await (options.fetcher ?? fetch)(
+    `/api/projects/${encodeURIComponent(projectId)}/mockup/generation?refine=${encodeURIComponent(currentJobId)}`,
+    { method: "POST", credentials: "same-origin", cache: "no-store",
+      headers: { "idempotency-key": idempotencyKey }, ...(options.signal ? { signal: options.signal } : {}) },
+  );
+  const body = await responseObject(response);
+  const traceId = safeTrace(response.headers.get("x-trace-id")) ?? safeTrace(body.traceId);
+  if (!response.ok) throw new MockupGenerationClientError(
+    safeCode(body.code) ?? "MOCKUP_GENERATION_START_FAILED", response.status, traceId,
+  );
+  const jobId = positiveId(body.jobId), status = generationStatus(body.status);
+  if (!jobId || !status) throw new MockupGenerationClientError("MOCKUP_GENERATION_RESPONSE_INVALID", response.status, traceId);
   return { jobId, status, traceId };
 }
 
@@ -336,6 +361,11 @@ function parseJob(
     dayUrl,
     nightUrl,
     ...(status === "QUEUED" && rawJob.canResume === true ? { canResume: true } : {}),
+    ...(rawJob.canRefine === true ? { canRefine: true } : {}),
+    ...(rawJob.refinementRequired && typeof rawJob.refinementRequired === "object" &&
+      typeof record(rawJob.refinementRequired).day === "boolean" &&
+      typeof record(rawJob.refinementRequired).night === "boolean"
+      ? { refinementRequired: rawJob.refinementRequired as { day: boolean; night: boolean } } : {}),
     ...(rawJob.preview !== undefined ? { preview } : {}),
     ...(rawJob.placement !== undefined ? { placement } : {}),
     ...(spec ? { spec } : {}),

@@ -44,7 +44,11 @@ type CatalogRow = Readonly<{
   display_monthly_cents: number;
   display_annual_cents: number;
   paddle_price_id: string;
+  paddle_monthly_price_id: string | null;
+  paddle_annual_price_id: string | null;
 }>;
+
+export type BillingInterval = "month" | "year";
 
 async function loadActiveRows(): Promise<CatalogRow[] | null> {
   try {
@@ -52,7 +56,7 @@ async function loadActiveRows(): Promise<CatalogRow[] | null> {
     const { data, error } = await admin
       .from("billing_plans")
       .select(
-        "plan_key, display_monthly_cents, display_annual_cents, paddle_price_id",
+        "plan_key, display_monthly_cents, display_annual_cents, paddle_price_id, paddle_monthly_price_id, paddle_annual_price_id",
       )
       .eq("environment", await getPaddleEnvironment())
       .eq("active", true);
@@ -93,14 +97,26 @@ export async function loadPlanPrices(): Promise<
 }
 
 /**
- * Resolve the server price ID for one plan. Returns null when the catalog has
- * no active row for it, so checkout fails closed instead of trusting a client
- * value or silently charging the wrong (shared) price.
+ * Resolve the server price ID for one plan and billing interval. The browser
+ * sends only a plan key plus month/year; the actual price ID always comes from
+ * the verified catalog. Returns null when the requested interval has no active
+ * price, so checkout fails closed instead of silently charging a different
+ * period. Defaults to month for callers that predate interval support.
  */
-export async function resolvePlanPriceId(planKey: PlanKey): Promise<string | null> {
+export async function resolvePlanPriceId(
+  planKey: PlanKey,
+  interval: BillingInterval = "month",
+): Promise<string | null> {
   const rows = await loadActiveRows();
   const row = rows?.find((candidate) => candidate.plan_key === planKey);
-  return row?.paddle_price_id?.startsWith("pri_") ? row.paddle_price_id : null;
+  if (!row) return null;
+  // The legacy paddle_price_id column always points at the monthly price, so
+  // it is a safe fallback for month but must never satisfy an annual request.
+  const priceId =
+    interval === "year"
+      ? row.paddle_annual_price_id
+      : row.paddle_monthly_price_id ?? row.paddle_price_id;
+  return priceId?.startsWith("pri_") ? priceId : null;
 }
 
 /** Format integer cents as the frozen artifact does: "$249", "$1,499". */

@@ -16,6 +16,9 @@ import {
   gridLabel,
   savedMockupImageUrl,
   selectMockupPreviewJob,
+  mockupDisplayCandidate,
+  mockupCanvasPreview,
+  createMockupRefinementRequest,
   additiveMockupTargetForSavedGeneration,
   generationSpecForArtwork,
   savedCompositionForPhoto,
@@ -690,6 +693,177 @@ it("shows only the formal saved pair while a later mockup is under review", () =
   expect(savedMockupImageUrl(review, null, false)).toBeNull();
 });
 
+describe("best available 3D preview", () => {
+  const saved = {
+    id: "21",
+    status: "SUCCEEDED" as const,
+    cleanupVersionId: "13",
+    artworkVersionId: "8",
+    dayUrl: "/saved/day",
+    nightUrl: "/saved/night",
+    nightView: true,
+    errorCode: null,
+  };
+  const best = {
+    ...saved,
+    id: "32",
+    status: "MANUAL_REVIEW" as const,
+    dayUrl: "/best/day",
+    nightUrl: "/best/night",
+    errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+  };
+
+  it("restores only the matching display candidate, never a saved or approvable job", () => {
+    const candidate = mockupDisplayCandidate(best, "13");
+    expect(candidate).toEqual({
+      id: "32",
+      dayUrl: "/best/day",
+      nightUrl: "/best/night",
+      nightView: true,
+    });
+    expect(mockupCanvasPreview(saved, candidate, null, "DAY")).toMatchObject({
+      imageUrl: "/best/day",
+      showingCandidate: true,
+    });
+    expect(mockupCanvasPreview(null, candidate, null)).toMatchObject({
+      previewMode: "NIGHT",
+      imageUrl: "/best/night",
+      showingCandidate: true,
+    });
+    expect(selectMockupPreviewJob(best, "13")).toBeNull();
+    expect(savedMockupImageUrl(best, "13", true)).toBeNull();
+    expect(savedCompositionForPhoto(best, "13")).toBeNull();
+    expect(isReviewableMockupCandidate(best, "13", "8")).toBe(false);
+    expect(mockupDisplayCandidate(best, null)).toBeNull();
+    expect(mockupDisplayCandidate({ ...best, status: "FAILED" }, "13")).toBeNull();
+    expect(mockupDisplayCandidate(saved, "13")).toBeNull();
+    expect(
+      mockupDisplayCandidate({ ...best, errorCode: "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED" }, "13"),
+    ).toBeNull();
+  });
+
+  it("uses the saved image only for a missing mode and keeps the original if neither exists", () => {
+    const day = mockupDisplayCandidate({ ...best, nightUrl: null }, "13");
+    const night = mockupDisplayCandidate({ ...best, dayUrl: null }, "13");
+    expect(mockupCanvasPreview(saved, day, null)).toMatchObject({
+      imageUrl: "/best/day",
+      nightImageAvailable: true,
+      showingCandidate: true,
+    });
+    expect(mockupCanvasPreview(saved, day, null, "NIGHT")).toMatchObject({
+      imageUrl: "/saved/night",
+      showingCandidate: false,
+    });
+    expect(mockupCanvasPreview(saved, night, null, "DAY")).toMatchObject({
+      imageUrl: "/saved/day",
+      showingCandidate: false,
+    });
+    expect(mockupCanvasPreview(null, night, null)).toMatchObject({
+      imageUrl: "/best/night",
+      previewMode: "NIGHT",
+    });
+    expect(mockupCanvasPreview(null, night, null, "DAY").imageUrl).toBeNull();
+    const empty = mockupDisplayCandidate({ ...best, dayUrl: null, nightUrl: null }, "13");
+    expect(empty).toBeNull();
+    expect(mockupCanvasPreview(saved, empty, null).imageUrl).toBe("/saved/night");
+    expect(mockupCanvasPreview(null, empty, null).imageUrl).toBeNull();
+  });
+
+  it("gives the next running preview priority and leaves unrelated errors visible", () => {
+    const candidate = mockupDisplayCandidate(best, "13");
+    expect(
+      mockupCanvasPreview(saved, candidate, {
+        candidateId: "90",
+        dayUrl: "/temporary/day",
+        nightUrl: null,
+      }),
+    ).toMatchObject({ imageUrl: "/temporary/day", showingCandidate: false });
+    expect(mockupGenerationFailureMessage(best.errorCode, "trace", best.status)).toBeNull();
+    expect(mockupGenerationFailureMessage(best.errorCode, null, "FAILED")).not.toBeNull();
+    expect(
+      mockupGenerationFailureMessage("MOCKUP_CREDIT_QUOTA_EXCEEDED", "trace", "FAILED"),
+    ).toContain("credits");
+    expect(mockupGenerationFailureMessage("FORBIDDEN", "trace", "FAILED")).toContain("trace");
+  });
+
+  it("retains the qualified mode and both current URLs when a refinement is unchanged", () => {
+    const source = {
+      ...best,
+      canRefine: true,
+      refinementRequired: { day: false, night: true },
+    };
+    const unchanged = {
+      ...source,
+      id: "34",
+      errorCode: "MOCKUP_REFINEMENT_UNCHANGED",
+      dayUrl: "/renewed/day",
+      nightUrl: "/renewed/night",
+    };
+    expect(mockupDisplayCandidate(unchanged, "13", source)).toMatchObject({
+      id: "34",
+      dayUrl: source.dayUrl,
+      nightUrl: source.nightUrl,
+      canRefine: true,
+      refinementRequired: source.refinementRequired,
+    });
+    expect(mockupDisplayCandidate(unchanged, "13")).toMatchObject({
+      id: "34",
+      dayUrl: "/renewed/day",
+      nightUrl: "/renewed/night",
+    });
+    expect(mockupDisplayCandidate({ ...unchanged, errorCode: best.errorCode }, "13", source))
+      .toMatchObject({ dayUrl: source.dayUrl, nightUrl: "/renewed/night" });
+    expect(mockupGenerationFailureMessage(unchanged.errorCode, null, "MANUAL_REVIEW")).toBeNull();
+  });
+
+  it("never submits or queues a paid request for a fully qualified or unauthorized result", () => {
+    const submit = vi.fn();
+    const request = createMockupRefinementRequest(submit);
+    expect(request("1", saved)).toBeNull();
+    expect(request("1", { ...saved, canRefine: false })).toBeNull();
+    expect(
+      request("1", {
+        ...saved,
+        canRefine: true,
+        refinementRequired: { day: false, night: false },
+      }),
+    ).toBe("MOCKUP_ALREADY_QUALIFIED");
+    expect(mockupGenerationFailureMessage("MOCKUP_ALREADY_QUALIFIED", "trace", "FAILED"))
+      .toBe("Images are already perfect. No refinement needed.");
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("submits once for a night-only refinement, reuses the key on network retry and starts fresh for a child", async () => {
+    const source = {
+      ...best,
+      canRefine: true,
+      refinementRequired: { day: false, night: true },
+    };
+    const submit = vi.fn()
+      .mockRejectedValueOnce(new TypeError("network"))
+      .mockResolvedValue({ jobId: "34", status: "QUEUED", traceId: null });
+    const request = createMockupRefinementRequest(submit);
+    const click = () => request("1", source);
+    const bar = MockupPhotoActionBar({ onRefine: click });
+    const button = React.Children.toArray(bar.props.children).find(
+      (element): element is React.ReactElement<{ onClick: typeof click }> =>
+        React.isValidElement<{ "aria-label": string }>(element) &&
+        element.props["aria-label"] === "Refine",
+    );
+    const first = button!.props.onClick();
+    expect(button!.props.onClick()).toBe(first);
+    expect(submit).toHaveBeenCalledTimes(1);
+    await expect(first).rejects.toThrow("network");
+    await expect(click()).resolves.toMatchObject({ jobId: "34" });
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(submit.mock.calls[0]).toEqual(["1", "32", expect.any(String)]);
+    expect(submit.mock.calls[1]).toEqual(submit.mock.calls[0]);
+    await request("1", { ...source, id: "34", refinementRequired: undefined });
+    expect(submit).toHaveBeenCalledTimes(3);
+    expect(submit.mock.calls[2]?.[2]).not.toBe(submit.mock.calls[0]?.[2]);
+  });
+});
+
 it("keeps unfinished DAY and candidate details internal", () => {
   const reviewJob = {
     id: "42",
@@ -792,8 +966,14 @@ it("renders saved artwork and fabrication sections from project data", () => {
   expect(html).not.toContain("xfinity");
 });
 
+it("disables Refine while the current photo has no available refinement action", () => {
+  const html = renderToStaticMarkup(<MockupPhotoActionBar />);
+  expect(html).toMatch(/<button[^>]*aria-label="Refine"[^>]*disabled/);
+  expect(html.match(/disabled/g)).toHaveLength(1);
+});
+
 it("renders the thumbnail action row as enabled, non-submitting controls", () => {
-  const html = renderToStaticMarkup(<MockupPhotoActionBar proposalExists />);
+  const html = renderToStaticMarkup(<MockupPhotoActionBar proposalExists onRefine={vi.fn()} />);
 
   expect(html).toContain('role="group" aria-label="Mockup actions"');
   for (const label of [
@@ -811,6 +991,7 @@ it("renders the thumbnail action row as enabled, non-submitting controls", () =>
   expect(html.match(/<button\b/g) ?? []).toHaveLength(7);
   expect(html.match(/type="button"/g)).toHaveLength(7);
   expect(html).not.toContain("disabled");
+  expect(html).toContain('title="Refine · 1 credit"');
 });
 
 it("toggles the editor button label from Hide Editor to Show Editor", () => {

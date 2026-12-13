@@ -90,7 +90,6 @@ export function OpportunityWorkspace({
   const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
   const [savedOnly, setSavedOnly] = useState(false);
   const [contactQuery, setContactQuery] = useState("");
-  const [loadingPermitContacts, setLoadingPermitContacts] = useState(false);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [opportunities, setOpportunities] = useState<
     readonly OpportunityRecord[]
@@ -1006,14 +1005,13 @@ export function OpportunityWorkspace({
                       update({ tab: "discover", selected: id });
                       setInspectorId(id);
                     }}
-                    loading={loading || loadingPermitContacts}
+                    loading={loading}
                     publicLookupAvailable
                   />
                   {!loading ? (
                     <PermitContactsLookup
                       records={visibleLegacyRecords}
                       onResult={receivePublicContacts}
-                      onLoadingChange={setLoadingPermitContacts}
                     />
                   ) : null}
                   <PublicContactLookup

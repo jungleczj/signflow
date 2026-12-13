@@ -40,6 +40,8 @@ export type MockupGenerationStatus = Readonly<{
   dayUrl: string | null;
   nightUrl: string | null;
   canResume?: boolean;
+  canRefine?: boolean;
+  refinementRequired?: Readonly<{ day: boolean; night: boolean }>;
   /** Read-only candidate while the job runs; never the published result. */
   preview?: Readonly<{
     candidateId: string;
@@ -60,6 +62,10 @@ export type MockupGenerationStatus = Readonly<{
 
 export interface MockupGenerationHttpDependencies {
   verifiedActorUserId(): Promise<string | null>;
+  startRefinement?(input: Readonly<{
+    actorUserId: string; projectId: string; currentJobId: string;
+    idempotencyKey: string; traceId: string;
+  }>): Promise<Readonly<{ id: string; status: string; replayed: boolean }>>;
   verifyTextComposition?(
     input: Readonly<{
       actorUserId: string;
@@ -215,6 +221,21 @@ export async function handleMockupGenerationStart(
     const key = request.headers.get("idempotency-key")?.trim();
     if (!key || key.length > 200) return fail("IDEMPOTENCY_KEY_REQUIRED", 400);
     if (!isId(projectId)) return fail("MOCKUP_BODY_INVALID", 400);
+    const refineId = new URL(request.url).searchParams.get("refine");
+    if (refineId !== null) {
+      if (!isId(refineId) || new URL(request.url).searchParams.has("resume"))
+        return fail("MOCKUP_BODY_INVALID", 400);
+      if (!d.startRefinement) return fail("MOCKUP_REFINEMENT_UNAVAILABLE", 503);
+      const started = await d.startRefinement({
+        actorUserId: actor, projectId, currentJobId: refineId, idempotencyKey: key, traceId,
+      });
+      if (!isId(started.id) || !["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "MANUAL_REVIEW"].includes(started.status))
+        return fail("MOCKUP_JOB_INVALID", 500);
+      if (started.status === "QUEUED") d.scheduleJob(started.id, traceId);
+      return Response.json({ jobId: started.id, status: started.status, traceId }, {
+        status: started.replayed ? 200 : 202, headers: { "cache-control": "private, no-store" },
+      });
+    }
     const resumeId = new URL(request.url).searchParams.get("resume");
     if (resumeId !== null) {
       if (!isId(resumeId) || key !== `resume:${resumeId}`)
@@ -461,8 +482,10 @@ export async function handleMockupGenerationStart(
     });
     if (code === "MOCKUP_CREDIT_QUOTA_EXCEEDED")
       return response(code, 403, traceId);
+    if (code === "MOCKUP_ALREADY_QUALIFIED") return response(code, 409, traceId);
     if (
       code === "MOCKUP_SCHEMA_NOT_DEPLOYED" ||
+      code === "MOCKUP_REFINEMENT_UNAVAILABLE" ||
       code === "MOCKUP_MODEL_NOT_APPROVED" ||
       code === "MOCKUP_APPROVED_DAY_SCENE_STORE_FAILED"
     )

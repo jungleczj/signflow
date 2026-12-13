@@ -14,19 +14,17 @@ type Result = Awaited<
 export function PermitContactsLookup({
   records,
   onResult,
-  onLoadingChange,
 }: Readonly<{
   records: readonly OpportunityRecord[];
   onResult: (record: OpportunityRecord, result: PublicContactResult) => number;
-  onLoadingChange: (loading: boolean) => void;
 }>) {
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const latest = useRef({ records, onResult, onLoadingChange });
+  const latest = useRef({ records, onResult });
   useEffect(() => {
-    latest.current = { records, onResult, onLoadingChange };
-  }, [records, onResult, onLoadingChange]);
+    latest.current = { records, onResult };
+  }, [records, onResult]);
   // Contact results do not change this key, so receiving them cannot start a
   // request loop. A different page or changed source snapshot does re-check.
   const requestKey = JSON.stringify(
@@ -47,7 +45,6 @@ export function PermitContactsLookup({
     const opportunities = buildPermitContactRequest(snapshot);
     setFailed(false);
     if (!opportunities.length) {
-      latest.current.onLoadingChange(false);
       setMessage(
         snapshot.some((record) => record.contactEvidence?.length)
           ? "Public permit contacts are shown with their source roles. They are not verified buyers."
@@ -57,7 +54,6 @@ export function PermitContactsLookup({
     }
     const controller = new AbortController();
     let active = true;
-    latest.current.onLoadingChange(true);
     setMessage(
       "Checking applicant and contractor contacts from the linked permits…",
     );
@@ -115,15 +111,12 @@ export function PermitContactsLookup({
             "Permit contact details could not be loaded. Existing contacts have been kept.",
           );
         }
-      } finally {
-        if (active) latest.current.onLoadingChange(false);
       }
     }
     void load();
     return () => {
       active = false;
       controller.abort();
-      latest.current.onLoadingChange(false);
     };
   }, [requestKey, attempt]);
   return (

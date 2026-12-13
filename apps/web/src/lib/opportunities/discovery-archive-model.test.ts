@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { projectDiscoveryArchive } from "./discovery-archive-model";
+import {
+  projectDiscoveryArchive,
+  readDiscoveryArchiveBatch,
+} from "./discovery-archive-model";
 import { readOpportunityContacts } from "./contact-read-model";
 
 const scope = {
@@ -1314,4 +1317,40 @@ describe("projectDiscoveryArchive", () => {
       expect(() => projectDiscoveryArchive(input, scope)).toThrow();
     },
   );
+});
+
+describe("readDiscoveryArchiveBatch", () => {
+  const keys = ["US:TX:CITY:AUSTIN", "US:CA:CITY:LOS_ANGELES"];
+
+  it("preserves one-to-one regionKey order and forwards each archive untouched", () => {
+    const rows = readDiscoveryArchiveBatch(
+      [
+        { regionKey: keys[0], archive: { items: [], regionKey: keys[0] } },
+        { regionKey: keys[1], archive: { items: [], regionKey: keys[1] } },
+      ],
+      keys,
+    );
+    expect(rows.map((row) => row.regionKey)).toEqual(keys);
+    expect(rows[0]?.archive).toEqual({ items: [], regionKey: keys[0] });
+  });
+
+  it.each([
+    null,
+    {},
+    [{ regionKey: keys[0], archive: {} }],
+    [
+      { regionKey: keys[1], archive: {} },
+      { regionKey: keys[0], archive: {} },
+    ],
+    [
+      { regionKey: keys[0], archive: {} },
+      { regionKey: keys[0], archive: {} },
+    ],
+    [
+      { regionKey: keys[0] },
+      { regionKey: keys[1], archive: {} },
+    ],
+  ])("fails closed for a malformed, reordered or duplicated batch", (input) => {
+    expect(() => readDiscoveryArchiveBatch(input, keys)).toThrow();
+  });
 });

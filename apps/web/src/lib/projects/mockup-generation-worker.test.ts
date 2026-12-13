@@ -20,6 +20,7 @@ import { runMockupWithLocalContinuation } from "./mockup-local-continuation";
 import { changedMockupRegion } from "./mockup-card-composite";
 import * as generatedColorQa from "./mockup-generated-color-qa";
 import { prepareMockupTextComposition } from "./mockup-text-prepare";
+import type { MockupVisualReviewResult } from "./mockup-visual-review-provider";
 
 const hash = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
@@ -3640,12 +3641,13 @@ describe("mockup generation worker", () => {
       .toBuffer();
   }
 
-  it.each(["same", "new prompt", "missing feedback", "bad hash"])(
+  it.each(["same", "new prompt", "missing feedback", "bad hash", "retained"])(
     "reuses a stored DAY across three leases only after confirmed NIGHT drift (%s)", async (scenario) => {
     const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
     const shiftedWindow = await renderShiftedWindow(clean, artwork);
     let attempt = 0;
     const sequence: string[] = [];
+    const candidates: { attemptNo: number; mode: string; hash: string }[] = [];
     d.claimJob = vi.fn(async () => ({
       ...claim,
       dayPrompt: scenario === "new prompt" ? "New day " + attempt : claim.dayPrompt,
@@ -3660,6 +3662,19 @@ describe("mockup generation worker", () => {
       remainingBudgetMicros: 7900000,
       reservedCostMicros: 50000,
       previousQaFailure: attempt > 1 && scenario !== "missing feedback" ? "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT" : null,
+      retainCandidates: scenario === "retained",
+    });
+    d.recordCandidate = vi.fn(async ({ attemptNo, mode, result }) => {
+      expect(hash(await d.loadBlob(result.path))).toBe(result.hash);
+      const next = { attemptNo, mode, hash: result.hash };
+      const existing = candidates.findIndex(
+        (c) => c.attemptNo === attemptNo && c.mode === mode,
+      );
+      if (existing >= 0) {
+        expect(candidates[existing].hash).toBe(result.hash);
+      } else {
+        candidates.push(next);
+      }
     });
     d.loadReviewProfile = vi.fn(async () => { throw new Error("Unexpected review"); });
     d.completeAttempt = vi.fn(async () => { throw new Error("Unexpected publish"); });
@@ -3700,17 +3715,187 @@ describe("mockup generation worker", () => {
       }));
       return;
     }
-    const reuse = scenario === "same";
+    const reuse = scenario === "same" || scenario === "retained";
     expect(sequence).toEqual([1, 2, 3].flatMap(n => [
       ...(reuse && n > 1 ? [] : ["day"]), `preview-${n}-${n}-${hash(rendered)}`, "night",
       `MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT-${n}-${n}-${reuse && n > 1 ? 10000 : 20000}`,
     ]));
-    expect(d.storeBlob).toHaveBeenCalledTimes(reuse ? 1 : 3);
+    if (scenario === "retained") {
+      expect(candidates).toEqual([1, 2, 3].flatMap(attemptNo => [
+        { attemptNo, mode: "DAY", hash: hash(rendered) },
+        { attemptNo, mode: "NIGHT", hash: hash(shiftedWindow) },
+      ]));
+    } else expect(d.storeBlob).toHaveBeenCalledTimes(reuse ? 1 : 3);
     expect(result).toBe("MANUAL_REVIEW");
     expect(d.claimJob).toHaveBeenCalledTimes(3);
     expect(d.loadReviewProfile).not.toHaveBeenCalled();
     expect(d.completeAttempt).not.toHaveBeenCalled();
     expect(completeJob).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "same", "last rejected", "wrong input hash", "wrong output hash", "wrong reviewer",
+    "wrong round", "missing identity", "shared failure", "day failure", "changed prompt", "lost completion",
+  ])("reuses DAY only for an authenticated NIGHT-only review rejection (%s)", async (scenario) => {
+    const { d, claim, rendered, completeJob } = await fixture();
+    const night = await sharp(rendered).linear(0.25).png().toBuffer();
+    let attempt = 0;
+    let previous: MockupVisualReviewResult | null = null;
+    const sequence: string[] = [];
+    d.claimJob = vi.fn(async () => ({
+      ...claim, nightPrompt: "Build night sign",
+      dayPrompt: scenario === "changed prompt" ? "Changed day " + attempt : claim.dayPrompt,
+      leaseToken: claim.leaseToken.slice(0, -1) + ++attempt,
+    }));
+    d.prepareAttempt = vi.fn(async () => ({
+      state: "READY" as const, attemptNo: attempt, phase: "PRIMARY" as const,
+      profile: { ...claim.profile, unitCostMicros: 10000 },
+      remainingBudgetMicros: 7900000, reservedCostMicros: 50000,
+      previousReview: previous && {
+        ...previous, attemptNo: scenario === "wrong round" ? 1 : attempt - 1,
+        ...(scenario === "wrong input hash" ? { inputHash: "f".repeat(64) } : {}),
+        ...(scenario === "wrong output hash" ? { outputHash: "f".repeat(64) } : {}),
+        ...(scenario === "wrong reviewer" ? { modelId: "other-reviewer" } : {}),
+        ...(scenario === "missing identity" ? { outputHash: undefined } : {}),
+      },
+    }));
+    d.loadReviewProfile = vi.fn(async () => ({
+      routeKey: "image.mockup.visual_review" as const, provider: "GOOGLE" as const, modelId: "gemini-review-test",
+      status: "APPROVED" as const, evaluatedAt: "2026-11-20T00:00:00Z",
+      endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-review-test:generateContent",
+      promptTemplate: "Review all six visual requirements of the installed sign image.",
+      outputSchema: { type: "OBJECT" }, timeoutMs: 3000,
+      maxInputBytes: 1000000, maxOutputBytes: 10000, maxOutputTokens: 1024, unitCostMicros: 30000,
+    }));
+    d.recordDayPreview = vi.fn(async () => { sequence.push("preview"); });
+    d.completeAttempt = vi.fn(async ({ review }) => {
+      if (scenario === "lost completion") throw new Error("MOCKUP_DB_RESPONSE_LOST");
+      previous = review;
+      return attempt < 3 ? "QUEUED" : review.verdict === "PASS" ? "SUCCEEDED" : "MANUAL_REVIEW";
+    });
+    d.failAttempt = vi.fn(async () => { throw new Error("Unexpected program QA failure"); });
+    d.fetcher = vi.fn(async (_url, init) => {
+      const request = JSON.parse(String(init?.body));
+      if (request.generationConfig.responseMimeType === "application/json") {
+        sequence.push("review");
+        const rejected = attempt < 3 || scenario === "last rejected";
+        const checks = Object.fromEntries([
+          "artworkIdentity", "oldSignRemoved", "dayLightsOff", "nightSignPresent", "sceneConsistency", "returnAppearance",
+        ].map(name => [name, rejected && (name === "nightSignPresent" ||
+          scenario === "shared failure" && name === "sceneConsistency" ||
+          scenario === "day failure" && name === "dayLightsOff") ? "FAIL" : "PASS"]));
+        return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({
+          verdict: rejected ? "REJECT" : "PASS", confidence: 0.97, checks,
+        }) }] } }] });
+      }
+      const isNight = request.contents[0].parts[0].text.includes("UNIFIED NIGHT RENDER");
+      sequence.push(isNight ? "night" : "day");
+      return Response.json({ candidates: [{ content: { parts: [{ inlineData: {
+        mimeType: "image/png", data: Buffer.from(isNight ? night : rendered).toString("base64"),
+      } }] } }] });
+    }) as typeof fetch;
+    const retry = {};
+    const deadlineAt = Date.now() + 270000;
+    const result = await runMockupWithLocalContinuation({
+      jobId: claim.jobId, traceId: "trace-review-retry", deadlineAt, development: false,
+      execute: (id, trace) => executeMockupGenerationJob(id, trace, d, deadlineAt, retry),
+    });
+    const rounds = scenario === "lost completion" ? 1 : 3;
+    const reuse = ["same", "last rejected"].includes(scenario);
+    const dayRounds = scenario === "wrong round" ? [1, 3] : reuse ? [1] : Array.from({ length: rounds }, (_, i) => i + 1);
+    expect(result).toBe(scenario === "last rejected" || scenario === "lost completion" ? "MANUAL_REVIEW" : "SUCCEEDED");
+    expect(sequence).toEqual(Array.from({ length: rounds }, (_, i) => [
+      ...(dayRounds.includes(i + 1) ? ["day"] : []), "preview", "night", "review",
+    ]).flat());
+    expect(d.claimJob).toHaveBeenCalledTimes(rounds);
+    expect(d.completeAttempt).toHaveBeenCalledTimes(rounds);
+    expect(vi.mocked(d.completeAttempt).mock.calls.map(([x]) => x.generationCostMicros))
+      .toEqual(Array.from({ length: rounds }, (_, i) => dayRounds.includes(i + 1) ? 20000 : 10000));
+    expect(d.failAttempt).not.toHaveBeenCalled();
+    expect(completeJob).not.toHaveBeenCalled();
+  });
+
+  it.each(["DAY", "NIGHT", "BOTH", "EMPTY", "NO_CONFIG"])("runs one paid Refine and preserves qualified frames (%s)", async (scenario) => {
+    const { d, claim, rendered, completeJob } = await fixture();
+    const night = await sharp(rendered).linear(0.25).png().toBuffer();
+    const frame = (bytes: Uint8Array) => ({
+      hash: hash(bytes), path: `7/project-assets/${hash(bytes)}`, mimeType: "image/png" as const,
+      widthPixels: 100, heightPixels: 80, usage: {}, elapsedMs: 1,
+    });
+    const dayFrame = frame(rendered), nightFrame = frame(night);
+    await d.storeBlob(dayFrame.path, rendered);
+    await d.storeBlob(nightFrame.path, night);
+    const passed = {
+      artworkIdentity: "PASS", oldSignRemoved: "PASS", dayLightsOff: "PASS",
+      nightSignPresent: "PASS", sceneConsistency: "PASS", returnAppearance: "PASS",
+    } as const;
+    const currentReview = { verdict: "REJECT" as const, confidence: 0.9,
+      checks: { ...passed, nightSignPresent: "FAIL" as const } };
+    d.claimJob = vi.fn(async () => ({ ...claim, nightPrompt: "Build night sign", refinement: {
+      parentJobId: "8", currentDay: dayFrame, currentNight: nightFrame,
+      currentReview, previousReview: currentReview, previousQaFailure: null,
+      required: { day: scenario === "DAY" || scenario === "BOTH", night: scenario !== "DAY" },
+    } }));
+    d.prepareAttempt = async () => ({ state: "READY", attemptNo: 1, phase: "PRIMARY",
+      profile: { ...claim.profile, unitCostMicros: 10000 }, remainingBudgetMicros: 7900000, reservedCostMicros: 50000 });
+    const schema = { type: "OBJECT", properties: { verdict: { type: "STRING", enum: ["PASS", "REJECT", "UNCERTAIN"] },
+      confidence: { type: "NUMBER" }, checks: { type: "OBJECT" } }, required: ["verdict", "checks", "confidence"] };
+    d.loadReviewProfile = async () => ({
+      routeKey: "image.mockup.visual_review", provider: "GOOGLE", modelId: "gemini-review-test",
+      status: "APPROVED", evaluatedAt: "2026-11-20T00:00:00Z",
+      endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-review-test:generateContent",
+      promptTemplate: "Review the physical installed sign using the six requirements.", outputSchema: schema,
+      ...(scenario === "NO_CONFIG" ? {} : { refinement: {
+        promptTemplate: "Compare the candidate pair against the current pair without changing passing requirements.",
+        outputSchema: { ...schema, required: [...schema.required, "currentReview", "comparison"], properties: {
+          ...schema.properties, currentReview: schema,
+          comparison: { type: "OBJECT", required: ["verdict", "confidence"], properties: {
+            verdict: { type: "STRING", enum: ["BETTER", "SAME", "WORSE", "UNCERTAIN"] }, confidence: { type: "NUMBER" },
+          } },
+        } },
+      } }), timeoutMs: 3000, maxInputBytes: 1000000, maxOutputBytes: 10000, maxOutputTokens: 1024, unitCostMicros: 30000,
+    });
+    const modes: string[] = [];
+    d.fetcher = vi.fn(async (_url, init) => {
+      const request = JSON.parse(String(init?.body));
+      if (request.generationConfig.responseMimeType === "application/json") {
+        modes.push("REVIEW");
+        const labels = request.contents[0].parts.map((p: {text?: string}) => p.text).filter(Boolean).join("\n");
+        expect(labels).toContain("CURRENT_DAY");
+        expect(labels).toContain("CURRENT_NIGHT");
+        return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({
+          verdict: "PASS", confidence: 0.97, checks: passed, currentReview,
+          comparison: { verdict: "BETTER", confidence: 0.95 },
+        }) }] } }] });
+      }
+      const isNight = request.contents[0].parts[0].text.includes("UNIFIED NIGHT RENDER");
+      modes.push(isNight ? "NIGHT" : "DAY");
+      if (scenario === "EMPTY") return Response.json({ candidates: [] });
+      return Response.json({ candidates: [{ content: { parts: [{ inlineData: {
+        mimeType: "image/png", data: Buffer.from(isNight ? night : rendered).toString("base64"),
+      } }] } }] });
+    }) as typeof fetch;
+    d.completeAttempt = vi.fn(async () => "SUCCEEDED" as const);
+    d.recordDayPreview = vi.fn(async () => {});
+    expect(await executeMockupGenerationJob("9", "refine-trace", d)).toBe(
+      scenario === "EMPTY" || scenario === "NO_CONFIG" ? "MANUAL_REVIEW" : "SUCCEEDED");
+    if (scenario === "NO_CONFIG") expect(modes).toEqual([]);
+    else if (scenario === "EMPTY") expect(modes).toEqual(["NIGHT"]);
+    else {
+      expect(modes).toEqual([...(scenario === "DAY" || scenario === "BOTH" ? ["DAY"] : []),
+        ...(scenario !== "DAY" ? ["NIGHT"] : []), "REVIEW"]);
+      expect(d.completeAttempt).toHaveBeenCalledWith(expect.objectContaining({
+        day: expect.objectContaining({ hash: dayFrame.hash }),
+        night: expect.objectContaining({ hash: nightFrame.hash }),
+        review: expect.objectContaining({ comparison: { verdict: "BETTER", confidence: 0.95 }, currentReview }),
+      }));
+      expect(completeJob).not.toHaveBeenCalled();
+    }
+    if (scenario === "EMPTY" || scenario === "NO_CONFIG") expect(completeJob).toHaveBeenCalledWith(expect.objectContaining({
+      status: "MANUAL_REVIEW", day: dayFrame, night: nightFrame, errorCode: "MOCKUP_REFINEMENT_UNCHANGED",
+    }));
+    expect(d.claimJob).toHaveBeenCalledOnce();
+    expect(d.recordDayPreview).not.toHaveBeenCalled();
   });
 
   it.each([false, true])("checks position and direction on a textured facade under uneven light (shift=%s)", async (shift) => {

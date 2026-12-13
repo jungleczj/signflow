@@ -7,6 +7,7 @@ import type {
   MockupPromptSpec,
 } from "@signflow/vertical-signage";
 import { validateMockupTextComposition } from "@signflow/vertical-signage";
+import type { RefinementComparison } from "./mockup-refinement-selection";
 
 const HASH = /^[0-9a-f]{64}$/;
 const MODEL_ID = /^[a-z0-9][a-z0-9.-]{1,100}$/;
@@ -60,33 +61,50 @@ function transportCategory(error: unknown): MockupReviewTransportCategory {
   return "UNKNOWN";
 }
 
-export type MockupVisualReviewProfile = Readonly<{
-  routeKey: "image.mockup.visual_review";
-  provider: "GOOGLE";
-  modelId: string;
-  status: "APPROVED" | "PENDING_EVALUATION";
-  evaluatedAt: string | null;
-  endpoint: string;
+type ReviewPrompt = Readonly<{
   promptTemplate: string;
   outputSchema: Record<string, unknown>;
-  timeoutMs: number;
-  maxInputBytes: number;
-  maxOutputBytes: number;
-  maxOutputTokens: number;
-  unitCostMicros: number;
 }>;
 
-export type MockupVisualReviewResult = Readonly<{
+export type MockupVisualReviewProfile = ReviewPrompt &
+  Readonly<{
+    routeKey: "image.mockup.visual_review";
+    provider: "GOOGLE";
+    modelId: string;
+    status: "APPROVED" | "PENDING_EVALUATION";
+    evaluatedAt: string | null;
+    endpoint: string;
+    refinement?: ReviewPrompt;
+    timeoutMs: number;
+    maxInputBytes: number;
+    maxOutputBytes: number;
+    maxOutputTokens: number;
+    unitCostMicros: number;
+  }>;
+
+type ReviewSummary = Readonly<{
   verdict: Verdict;
   checks: Readonly<Record<CheckName, CheckResult>>;
   confidence: number;
-  inputHash: string;
-  outputHash: string;
-  routeKey: "image.mockup.visual_review";
-  modelId: string;
-  usage: Readonly<Record<string, number>>;
-  estimatedCostMicros: number;
-  elapsedMs: number;
+}>;
+
+export type MockupVisualReviewResult = ReviewSummary &
+  Readonly<{
+    comparison?: RefinementComparison;
+    currentReview?: ReviewSummary;
+    inputHash: string;
+    outputHash: string;
+    routeKey: "image.mockup.visual_review";
+    modelId: string;
+    usage: Readonly<Record<string, number>>;
+    estimatedCostMicros: number;
+    elapsedMs: number;
+  }>;
+
+type ReviewFrames = Readonly<{
+  day: Uint8Array;
+  night: Uint8Array | null;
+  hashes: Readonly<{ day: string; night: string | null }>;
 }>;
 
 export type MockupVisualReviewInput = Readonly<{
@@ -111,11 +129,8 @@ export type MockupVisualReviewInput = Readonly<{
     role: "NEW" | "EXISTING";
     region: Readonly<{ left: number; top: number; width: number; height: number }>;
   }>[];
-  prior?: Readonly<{
-    day: Uint8Array;
-    night: Uint8Array | null;
-    hashes: Readonly<{ day: string; night: string | null }>;
-  }>;
+  prior?: ReviewFrames;
+  current?: ReviewFrames;
   fetcher?: typeof fetch;
 }>;
 
@@ -125,7 +140,22 @@ function object(value: unknown): Record<string, unknown> | null {
     : null;
 }
 
-function assertProfile(profile: MockupVisualReviewProfile): void {
+function hasRequiredFields(schema: unknown, fields: string[]): boolean {
+  const row = object(schema);
+  const required = row?.required;
+  const properties = object(row?.properties);
+  return (
+    row?.type === "OBJECT" &&
+    Array.isArray(required) &&
+    fields.every((key) => required.includes(key) && object(properties?.[key]))
+  );
+}
+
+function approvedPrompt(
+  profile: MockupVisualReviewProfile,
+  compare: boolean,
+): ReviewPrompt {
+  const prompt = compare ? profile.refinement : profile;
   if (
     profile.routeKey !== "image.mockup.visual_review" ||
     profile.provider !== "GOOGLE" ||
@@ -136,11 +166,11 @@ function assertProfile(profile: MockupVisualReviewProfile): void {
         Date.parse(profile.evaluatedAt) > Date.now())) ||
     profile.endpoint !==
       `https://generativelanguage.googleapis.com/v1beta/models/${profile.modelId}:generateContent` ||
-    typeof profile.promptTemplate !== "string" ||
-    profile.promptTemplate.length < 20 ||
-    profile.promptTemplate.length > 8000 ||
-    !object(profile.outputSchema) ||
-    profile.outputSchema.type !== "OBJECT" ||
+    typeof prompt?.promptTemplate !== "string" ||
+    prompt.promptTemplate.trim().length < 20 ||
+    prompt.promptTemplate.length > 8000 ||
+    !object(prompt.outputSchema) ||
+    prompt.outputSchema.type !== "OBJECT" ||
     !Number.isSafeInteger(profile.timeoutMs) ||
     profile.timeoutMs < 1 ||
     profile.timeoutMs > 120_000 ||
@@ -158,6 +188,21 @@ function assertProfile(profile: MockupVisualReviewProfile): void {
   ) {
     throw new Error("MOCKUP_REVIEW_MODEL_NOT_APPROVED");
   }
+  if (compare) {
+    const properties = object(prompt.outputSchema.properties);
+    const fields = ["verdict", "checks", "confidence"];
+    if (
+      !hasRequiredFields(prompt.outputSchema, [
+        ...fields,
+        "currentReview",
+        "comparison",
+      ]) ||
+      !hasRequiredFields(properties?.currentReview, fields) ||
+      !hasRequiredFields(properties?.comparison, ["verdict", "confidence"])
+    )
+      throw new Error("MOCKUP_REVIEW_MODEL_NOT_APPROVED");
+  }
+  return prompt;
 }
 
 function assertHash(bytes: Uint8Array | null, expected: string | null): void {
@@ -362,22 +407,48 @@ async function modelCompositionSourceDetailImage(
   }
 }
 
+function validConfidence(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= 1
+  );
+}
+
+function parseComparison(value: unknown): RefinementComparison {
+  const row = object(value);
+  const verdict = row?.verdict;
+  if (
+    !validConfidence(row?.confidence) ||
+    (verdict !== "BETTER" &&
+      verdict !== "SAME" &&
+      verdict !== "WORSE" &&
+      verdict !== "UNCERTAIN")
+  )
+    throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+  return { verdict, confidence: row.confidence };
+}
+
 function parseResult(
   value: unknown,
   allowSubthresholdPass = false,
-): Pick<MockupVisualReviewResult, "verdict" | "checks" | "confidence"> {
+): ReviewSummary {
   const row = object(value);
   const checks = object(row?.checks);
   if (
     !row ||
     !checks ||
-    !["PASS", "REJECT", "UNCERTAIN"].includes(String(row.verdict)) ||
-    typeof row.confidence !== "number" ||
-    !Number.isFinite(row.confidence) ||
-    row.confidence < 0 ||
-    row.confidence > 1 ||
+    (row.verdict !== "PASS" &&
+      row.verdict !== "REJECT" &&
+      row.verdict !== "UNCERTAIN") ||
+    !validConfidence(row.confidence) ||
+    Object.keys(checks).length !== CHECK_NAMES.length ||
     CHECK_NAMES.some(
-      (name) => !["PASS", "FAIL", "UNCERTAIN"].includes(String(checks[name])),
+      (name) =>
+        checks[name] !== "PASS" &&
+        checks[name] !== "FAIL" &&
+        checks[name] !== "UNCERTAIN",
     )
   ) {
     throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
@@ -416,7 +487,7 @@ function safeUsage(value: unknown): Readonly<Record<string, number>> {
 export async function reviewMockupCandidate(
   input: MockupVisualReviewInput,
 ): Promise<MockupVisualReviewResult> {
-  assertProfile(input.profile);
+  const prompt = approvedPrompt(input.profile, input.current !== undefined);
   let composition: ReturnType<typeof validateMockupTextComposition> | null = null;
   try {
     composition = input.spec.composition === undefined
@@ -460,6 +531,16 @@ export async function reviewMockupCandidate(
   assertHash(input.artwork, input.hashes.artwork);
   assertHash(input.day, input.hashes.day);
   assertHash(input.night, input.hashes.night);
+  if (input.current !== undefined) {
+    if (
+      !input.current?.day ||
+      !input.current.hashes ||
+      input.current.night === undefined
+    )
+      throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
+    assertHash(input.current.day, input.current.hashes.day);
+    assertHash(input.current.night, input.current.hashes.night);
+  }
   if (input.prior) {
     assertHash(input.prior.day, input.prior.hashes.day);
     assertHash(input.prior.night, input.prior.hashes.night);
@@ -469,23 +550,30 @@ export async function reviewMockupCandidate(
       JSON.stringify({
         routeKey: input.profile.routeKey,
         modelId: input.profile.modelId,
-        promptTemplate: input.profile.promptTemplate,
-        outputSchema: input.profile.outputSchema,
+        promptTemplate: prompt.promptTemplate,
+        outputSchema: prompt.outputSchema,
         hashes: input.hashes,
         spec: input.spec,
         placement: input.placement,
         expectedElements: elements,
         priorHashes: input.prior?.hashes ?? null,
+        currentHashes: input.current?.hashes,
         selectionMode: input.selectionMode ?? "LEGACY",
         detailReviewVersion: 2,
       }),
     )
     .digest("hex");
-  const images = await Promise.all(
-    [input.cleanPlate, input.artwork, input.day, input.night]
-      .filter((bytes): bytes is Uint8Array => bytes !== null)
-      .map(modelImage),
-  );
+  const frames: [string, Uint8Array][] = [
+    ["CLEAN_PLATE", input.cleanPlate],
+    ["ARTWORK", input.artwork],
+  ];
+  if (input.current) {
+    frames.push(["CURRENT_DAY", input.current.day]);
+    if (input.current.night) frames.push(["CURRENT_NIGHT", input.current.night]);
+  }
+  frames.push(["DAY_CANDIDATE", input.day]);
+  if (input.night) frames.push(["NIGHT_CANDIDATE", input.night]);
+  const images = await Promise.all(frames.map(([, bytes]) => modelImage(bytes)));
   const elementDetails = elements
     ? await Promise.all(elements.map(async (element) => ({
         day: await modelElementDetailImage(input.day, element.region),
@@ -562,14 +650,13 @@ export async function reviewMockupCandidate(
   });
   const parts: Record<string, unknown>[] = [
     {
-      text: `${input.profile.promptTemplate}\nTARGET: ${JSON.stringify(colors)}${elements
+      text: `${prompt.promptTemplate}\nTARGET: ${JSON.stringify(colors)}${elements
         ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The six output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
         : ""}`,
     },
   ];
-  const labels = ["CLEAN_PLATE", "ARTWORK", "DAY_CANDIDATE", "NIGHT_CANDIDATE"];
   images.forEach((image, index) => {
-    parts.push({ text: `${labels[index]}:` });
+    parts.push({ text: `${frames[index]![0]}:` });
     parts.push({
       inlineData: {
         mimeType: image.mimeType,
@@ -618,7 +705,7 @@ export async function reviewMockupCandidate(
             temperature: 0,
             maxOutputTokens: input.profile.maxOutputTokens,
             responseMimeType: "application/json",
-            responseSchema: input.profile.outputSchema,
+            responseSchema: prompt.outputSchema,
           },
         }),
         signal: controller.signal,
@@ -660,8 +747,16 @@ export async function reviewMockupCandidate(
     } catch {
       throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
     }
+    const answerFields = object(parsed);
+    const collectAll = input.selectionMode === "COLLECT_ALL_PASS";
     return {
-      ...parseResult(parsed, input.selectionMode === "COLLECT_ALL_PASS"),
+      ...parseResult(answerFields, collectAll),
+      ...(input.current
+        ? {
+            currentReview: parseResult(answerFields?.currentReview, collectAll),
+            comparison: parseComparison(answerFields?.comparison),
+          }
+        : {}),
       inputHash,
       outputHash: createHash("sha256").update(answer.text).digest("hex"),
       routeKey: input.profile.routeKey,

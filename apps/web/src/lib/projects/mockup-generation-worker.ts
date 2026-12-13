@@ -74,6 +74,15 @@ export type MockupGenerationClaim = Readonly<{
   dayPrompt: string;
   nightPrompt: string | null;
   profile: MockupModelProfile;
+  refinement?: Readonly<{
+    parentJobId: string;
+    currentDay: StoredMockupResult | null;
+    currentNight: StoredMockupResult | null;
+    currentReview: PreviousMockupReview | null;
+    previousReview: PreviousMockupReview | null;
+    previousQaFailure: string | null;
+    required: Readonly<{ day: boolean; night: boolean }>;
+  }>;
   cardUpdate?: MockupCardUpdate;
   cardBase?: Readonly<{
     jobId: string;
@@ -116,6 +125,12 @@ export type StoredMockupResult = Readonly<{
   cardLayers?: readonly CardLayer[];
 }>;
 
+type PreviousMockupReview = Readonly<
+  Pick<MockupVisualReviewResult, "checks" | "confidence"> &
+  Partial<Pick<MockupVisualReviewResult, "verdict" | "inputHash" | "outputHash" | "modelId">> &
+  { attemptNo?: number }
+>;
+
 export interface MockupGenerationWorkerDependencies {
   claimJob(jobId: string): Promise<MockupGenerationClaim | null>;
   prepareAttempt?(
@@ -130,7 +145,8 @@ export interface MockupGenerationWorkerDependencies {
         profile: MockupModelProfile;
         remainingBudgetMicros: number;
         reservedCostMicros: number;
-        previousReview?: Readonly<Pick<MockupVisualReviewResult, "checks" | "confidence"> & Partial<Pick<MockupVisualReviewResult, "verdict">>> | null;
+        retainCandidates?: boolean;
+        previousReview?: PreviousMockupReview | null;
         previousQaFailure?: string | null;
       }>
     | Readonly<{ state: "TERMINAL"; status: "SUCCEEDED" | "MANUAL_REVIEW" }>
@@ -162,6 +178,14 @@ export interface MockupGenerationWorkerDependencies {
     leaseToken: string;
     attemptNo: number;
     dayHash: string;
+  }>): Promise<void>;
+  recordCandidate?(input: Readonly<{
+    jobId: string;
+    leaseToken: string;
+    attemptNo: number;
+    mode: "DAY" | "NIGHT";
+    result: StoredMockupResult;
+    qaPassed?: boolean;
   }>): Promise<void>;
   resolvePhotoScene?(photoVersionId: string): Promise<"DAY" | "NIGHT" | null>;
   loadBlob(path: string): Promise<Uint8Array>;
@@ -375,7 +399,7 @@ function retryQaFeedback(code: string | null | undefined, mode: "DAY" | "NIGHT")
 }
 
 function retryReviewFeedback(
-  review: Readonly<Pick<MockupVisualReviewResult, "checks" | "confidence"> & Partial<Pick<MockupVisualReviewResult, "verdict">>> | null | undefined,
+  review: PreviousMockupReview | null | undefined,
   mode: "DAY" | "NIGHT",
 ): string {
   if (!review) return "";
@@ -427,10 +451,16 @@ export type MockupRetryContext = {
   day?: Readonly<{
     inputHash: string;
     attemptNo: number;
-    failure: string;
+    failure: string | Readonly<Pick<MockupVisualReviewResult, "inputHash" | "outputHash" | "modelId">>;
     stored: StoredMockupResult;
   }>;
 };
+
+function onlyNightReviewFailed(review: PreviousMockupReview | null): boolean {
+  return review?.verdict === "REJECT" && review.checks.nightSignPresent === "FAIL" &&
+    (Object.keys(REVIEW_RETRY_FIXES) as (keyof typeof REVIEW_RETRY_FIXES)[])
+      .every(name => name === "nightSignPresent" || review.checks[name] === "PASS");
+}
 
 export async function executeMockupGenerationJob(
   jobId: string,
@@ -442,6 +472,8 @@ export async function executeMockupGenerationJob(
   const priorDay = retry.day;
   delete retry.day;
   let nightInputHash: string | undefined;
+  let refinementCurrent: { day: Uint8Array; night: Uint8Array | null;
+    hashes: { day: string; night: string | null } } | undefined;
   const runStage = async <T>(
     stage: string,
     action: () => Promise<T>,
@@ -486,7 +518,9 @@ export async function executeMockupGenerationJob(
   if (!claim) return "SKIPPED";
   let activeProfile = claim.profile;
   let activeAttemptNo: number | null = null;
-  let previousReview: Readonly<Pick<MockupVisualReviewResult, "checks" | "confidence"> & Partial<Pick<MockupVisualReviewResult, "verdict">>> | null = null;
+  let retainCandidates = false;
+  const candidateFailures = new Map<"DAY" | "NIGHT", Error>();
+  let previousReview: PreviousMockupReview | null = null;
   let previousQaFailure: string | null = null;
   const withRetryFeedback = (prompt: string, mode: "DAY" | "NIGHT") =>
     prompt + retryReviewFeedback(previousReview, mode) + retryQaFeedback(previousQaFailure, mode);
@@ -1169,8 +1203,19 @@ export async function executeMockupGenerationJob(
       )
         throw new Error("MOCKUP_ATTEMPT_PREPARE_INVALID");
       activeAttemptNo = prepared.attemptNo;
+      retainCandidates = prepared.retainCandidates === true;
+      if (retainCandidates && !d.recordCandidate)
+        throw new Error("MOCKUP_ATTEMPT_DEPENDENCIES_INVALID");
       previousReview = prepared.attemptNo > 1 ? prepared.previousReview ?? null : null;
       previousQaFailure = prepared.attemptNo > 1 ? prepared.previousQaFailure ?? null : null;
+      if (claim.refinement) {
+        if (prepared.attemptNo !== 1 || !d.loadReviewProfile || !d.completeAttempt)
+          throw new Error("MOCKUP_REFINEMENT_INVALID");
+        previousReview = claim.refinement.previousReview;
+        previousQaFailure = claim.refinement.previousQaFailure;
+        const profile = await d.loadReviewProfile(jobId, claim.leaseToken);
+        if (!profile.refinement) throw new Error("MOCKUP_REFINEMENT_UNAVAILABLE");
+      }
       activeProfile = { ...prepared.profile, fallbackProfiles: [] };
       attemptImageBudgetMicros =
         prepared.profile.unitCostMicros * (claim.nightPrompt ? 4 : 2);
@@ -1199,7 +1244,7 @@ export async function executeMockupGenerationJob(
     // Without a trusted DAY base, keep NIGHT independent from a possibly
     // failing scene relight. With an approved DAY base, establish the installed
     // unlit sign first so NIGHT relights real depth and contact geometry.
-    if (sourceWasNight && claim.nightPrompt && !approvedDayBase && !parent) {
+    if (sourceWasNight && claim.nightPrompt && !approvedDayBase && !parent && !claim.refinement) {
       const original = await imageSize(cleanPlate.bytes);
       const nightStartedAt = Date.now();
       await retryStage("NIGHT", async () => {
@@ -1341,7 +1386,7 @@ export async function executeMockupGenerationJob(
     let dayBase = approvedDayBase ?? cleanPlate;
     let dayPlacementReference = placementReference;
     let sceneElapsedMs = 0;
-    if (sourceWasNight && !claim.approvedDayScene && !parent) {
+    if (sourceWasNight && !claim.approvedDayScene && !parent && !claim.refinement) {
       const sceneStartedAt = Date.now();
       dayBase = await retryStage(
         "DAY",
@@ -1547,6 +1592,21 @@ export async function executeMockupGenerationJob(
             : providerOutput;
           const output = normalizedOutput;
           const dimensions = original;
+          let retained: StoredMockupResult | null = null;
+          if (retainCandidates && activeAttemptNo !== null) {
+            const hash = createHash("sha256").update(output.bytes).digest("hex");
+            const path = `${claim.organizationId}/project-assets/${hash}`;
+            await d.storeBlob(path, output.bytes);
+            retained = {
+                hash, path, mimeType: "image/png", widthPixels: dimensions.width,
+                heightPixels: dimensions.height, usage: usageForMode(mode),
+                elapsedMs: Date.now() - startedAt,
+            };
+            await d.recordCandidate!({
+              jobId, leaseToken: claim.leaseToken, attemptNo: activeAttemptNo, mode, result: retained,
+            });
+          }
+          try {
           if (
             mode === "NIGHT" &&
             !composition &&
@@ -1602,6 +1662,14 @@ export async function executeMockupGenerationJob(
           }
           if (mode === "DAY")
             await assessGeneratedDayColors(output, generationBase);
+          } catch (error) {
+            if (!retainCandidates || !isMockupQualityFailure(error)) throw error;
+            candidateFailures.set(mode, error);
+          }
+          if (retained && !candidateFailures.has(mode)) await d.recordCandidate!({
+            jobId, leaseToken: claim.leaseToken, attemptNo: activeAttemptNo!, mode,
+            result: retained, qaPassed: true,
+          });
           return { output, dimensions };
         },
         mode,
@@ -1650,7 +1718,35 @@ export async function executeMockupGenerationJob(
         },
       };
     };
-    if (sourceWasNight && !parent) {
+    if (claim.refinement) {
+      const refinement = claim.refinement;
+      const readFrame = async (frame: StoredMockupResult | null) => {
+        if (!frame) return null;
+        if (!validSource(frame, claim.organizationId)) throw new Error("MOCKUP_ASSET_INVALID");
+        const bytes = await d.loadBlob(frame.path);
+        if (!validBytes(bytes, frame.hash)) throw new Error("MOCKUP_ASSET_INVALID");
+        return { stored: frame, image: { bytes, mimeType: frame.mimeType } };
+      };
+      const [currentDay, currentNight] = await Promise.all([
+        readFrame(refinement.currentDay), readFrame(refinement.currentNight),
+      ]);
+      refinementCurrent = {
+        day: currentDay?.image.bytes ?? cleanBytes,
+        night: currentNight?.image.bytes ?? (claim.nightPrompt ? cleanBytes : null),
+        hashes: { day: currentDay?.stored.hash ?? claim.cleanPlate.hash,
+          night: currentNight?.stored.hash ?? (claim.nightPrompt ? claim.cleanPlate.hash : null) },
+      };
+      const dayResult = refinement.required.day
+        ? await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"), currentDay?.image)
+        : currentDay;
+      if (!dayResult) throw new Error("MOCKUP_REFINEMENT_INVALID");
+      day = dayResult.stored;
+      if (claim.nightPrompt) {
+        night = refinement.required.night
+          ? (await generate("NIGHT", withRetryFeedback(claim.nightPrompt, "NIGHT"), currentNight?.image ?? dayResult.image)).stored
+          : currentNight?.stored ?? null;
+      }
+    } else if (sourceWasNight && !parent) {
       // Brightness and structural checks cannot prove that every original
       // electric light was switched off in DAY, or that the old sign was
       // replaced cleanly in both modes. Keep the prior saved mockup until a
@@ -1843,9 +1939,17 @@ export async function executeMockupGenerationJob(
             ...claim, leaseToken: undefined, sourceScene, activeProfile,
           })).digest("hex")
         : undefined;
-      const dayResult = priorDay && inputHash === priorDay.inputHash &&
-        activeAttemptNo === priorDay.attemptNo + 1 && !previousReview &&
-        previousQaFailure === priorDay.failure
+      const reuseDay = priorDay && inputHash === priorDay.inputHash &&
+        activeAttemptNo === priorDay.attemptNo + 1 && (
+          typeof priorDay.failure === "string"
+            ? !previousReview && previousQaFailure === priorDay.failure
+            : !previousQaFailure && onlyNightReviewFailed(previousReview) &&
+              previousReview?.attemptNo === priorDay.attemptNo &&
+              previousReview.inputHash === priorDay.failure.inputHash &&
+              previousReview.outputHash === priorDay.failure.outputHash &&
+              previousReview.modelId === priorDay.failure.modelId
+        );
+      const dayResult = reuseDay
         ? await runStage("day_reuse", async () => {
             const stored = priorDay.stored;
             if (!validSource(stored, claim.organizationId))
@@ -1857,9 +1961,12 @@ export async function executeMockupGenerationJob(
           }, "DAY")
         : await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"));
       day = dayResult.stored;
-      await recordDayPreview(day.hash);
+      if (reuseDay && retainCandidates) await d.recordCandidate!({
+        jobId, leaseToken: claim.leaseToken, attemptNo: activeAttemptNo!, mode: "DAY", result: day, qaPassed: true,
+      });
+      if (!candidateFailures.has("DAY")) await recordDayPreview(day.hash);
       if (claim.nightPrompt) {
-        nightInputHash = inputHash;
+        nightInputHash = candidateFailures.has("DAY") ? undefined : inputHash;
         // Use the accepted DAY render as a geometry reference so NIGHT retains
         // the same sign, placement and building while relighting the scene.
         const nightResult = await generate(
@@ -1870,6 +1977,7 @@ export async function executeMockupGenerationJob(
         night = nightResult.stored;
       }
     }
+    if (candidateFailures.size) throw candidateFailures.values().next().value!;
     if (
       (requiresVisualReview || activeAttemptNo !== null) &&
       day &&
@@ -1938,6 +2046,7 @@ export async function executeMockupGenerationJob(
             placement: claim.placement,
             ...(expectedElements ? { expectedElements } : {}),
             ...(prior ? { prior } : {}),
+            ...(refinementCurrent ? { current: refinementCurrent } : {}),
             ...(activeAttemptNo === null
               ? {}
               : { selectionMode: "COLLECT_ALL_PASS" as const }),
@@ -1972,6 +2081,15 @@ export async function executeMockupGenerationJob(
             traceId,
           });
         });
+        if (reviewedStatus === "QUEUED" && activeAttemptNo !== null && activeAttemptNo < 3 &&
+            nightInputHash && day && night && onlyNightReviewFailed(review)) {
+          retry.day = {
+            inputHash: nightInputHash,
+            attemptNo: activeAttemptNo,
+            failure: { inputHash: review.inputHash, outputHash: review.outputHash, modelId: review.modelId },
+            stored: day,
+          };
+        }
         return reviewedStatus;
       } catch (error) {
         if (attemptCompletionSubmitted) {
@@ -2052,7 +2170,8 @@ export async function executeMockupGenerationJob(
               traceId,
             }),
           );
-          if (status === "QUEUED" && activeAttemptNo < 3 && nightInputHash && day && !night) {
+          if (status === "QUEUED" && activeAttemptNo < 3 && nightInputHash && day &&
+              (!night || candidateFailures.has("NIGHT"))) {
             retry.day = {
               inputHash: nightInputHash,
               attemptNo: activeAttemptNo,
@@ -2076,7 +2195,7 @@ export async function executeMockupGenerationJob(
         providerTransport.failureCategory === "CONNECT" ||
         providerTransport.failureCategory === "TLS");
     const failureStatus =
-      (activeAttemptNo !== null && !providerRequestNeverConnected) ||
+      claim.refinement || (activeAttemptNo !== null && !providerRequestNeverConnected) ||
       retainNightCandidate ||
       errorCode === "MOCKUP_PROVIDER_RATE_LIMITED"
         ? "MANUAL_REVIEW"
@@ -2087,9 +2206,9 @@ export async function executeMockupGenerationJob(
           jobId,
           leaseToken: claim.leaseToken,
           status: failureStatus,
-          day,
-          night,
-          errorCode: retainNightCandidate
+          day: claim.refinement?.currentDay ?? day,
+          night: claim.refinement?.currentNight ?? night,
+          errorCode: claim.refinement ? "MOCKUP_REFINEMENT_UNCHANGED" : retainNightCandidate
             ? /^MOCKUP_[A-Z0-9_]{1,80}$/.test(partialNightErrorCode)
               ? partialNightErrorCode
               : "MOCKUP_DAY_FAILED_NIGHT_REVIEW_REQUIRED"

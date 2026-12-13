@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
+import { shouldReplaceRefinement } from "./mockup-refinement-selection";
 
 vi.mock("server-only", () => ({}));
 
@@ -49,6 +50,42 @@ const passingChecks = {
   nightSignPresent: "PASS",
   sceneConsistency: "PASS",
   returnAppearance: "PASS",
+};
+
+const refinement = {
+  promptTemplate:
+    "Compare the full current frames with the new sign candidates.",
+  outputSchema: {
+    ...schema,
+    properties: {
+      ...schema.properties,
+      currentReview: schema,
+      comparison: {
+        type: "OBJECT",
+        properties: {
+          verdict: {
+            type: "STRING",
+            enum: ["BETTER", "SAME", "WORSE", "UNCERTAIN"],
+          },
+          confidence: { type: "NUMBER" },
+        },
+        required: ["verdict", "confidence"],
+      },
+    },
+    required: [...schema.required, "currentReview", "comparison"],
+  },
+};
+
+const compared = {
+  verdict: "PASS",
+  confidence: 0.96,
+  checks: passingChecks,
+  currentReview: {
+    verdict: "REJECT",
+    confidence: 0.99,
+    checks: { ...passingChecks, nightSignPresent: "FAIL" },
+  },
+  comparison: { verdict: "BETTER", confidence: 0.89 },
 };
 
 async function fixture() {
@@ -131,6 +168,248 @@ function response(
     },
   });
 }
+
+async function refinementFixture() {
+  const input = await fixture();
+  const current = {
+    day: input.cleanPlate,
+    night: input.day,
+    hashes: { day: input.hashes.cleanPlate, night: input.hashes.day },
+  };
+  return { ...input, current, profile: { ...profile, refinement } };
+}
+
+describe("side-by-side refinement review", () => {
+  it("reviews the current and candidate frames in one call with the registry's comparison schema", async () => {
+    const input = await refinementFixture();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        response(compared),
+    );
+    const result = await reviewMockupCandidate({ ...input, fetcher });
+    expect(fetcher).toHaveBeenCalledOnce();
+    const body = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(body.generationConfig.responseSchema).toEqual(
+      refinement.outputSchema,
+    );
+    const parts = body.contents[0].parts;
+    expect(parts[0].text).toContain(refinement.promptTemplate);
+    expect(parts[0].text).not.toContain(profile.promptTemplate);
+    const labels = parts.map((part: { text?: string }) => part.text);
+    expect(labels).toContain("DAY_SIGN_DETAIL:");
+    expect(labels).toContain("NIGHT_SIGN_DETAIL:");
+    for (const [label, expectedPixel] of [
+      ["CURRENT_DAY:", 0xda],
+      ["CURRENT_NIGHT:", 0xf4],
+      ["DAY_CANDIDATE:", 0xf4],
+      ["NIGHT_CANDIDATE:", 0x55],
+    ] as const) {
+      expect(labels).toContain(label);
+      const frame = Buffer.from(
+        parts[labels.indexOf(label) + 1].inlineData.data,
+        "base64",
+      );
+      const { data, info } = await sharp(frame)
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect(info).toMatchObject({ width: 64, height: 48 });
+      expect(data[0]).toBe(expectedPixel);
+    }
+    expect(result).toMatchObject({
+      ...compared,
+      estimatedCostMicros: profile.unitCostMicros,
+    });
+    expect(
+      shouldReplaceRefinement({
+        current: result.currentReview,
+        candidate: result,
+        comparison: result.comparison,
+      }).replace,
+    ).toBe(true);
+
+    const bytes = parts.reduce(
+      (total: number, part: { inlineData?: { data: string } }) =>
+        total +
+        (part.inlineData
+          ? Buffer.from(part.inlineData.data, "base64").length
+          : 0),
+      0,
+    );
+    await expect(
+      reviewMockupCandidate({
+        ...input,
+        profile: { ...input.profile, maxInputBytes: bytes - 1 },
+        fetcher,
+      }),
+    ).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("keeps card history separate from a day-only current image without inventing a night frame", async () => {
+    const input = await refinementFixture();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        response(compared),
+    );
+    await reviewMockupCandidate({
+      ...input,
+      fetcher,
+      current: {
+        day: input.current.day,
+        night: null,
+        hashes: { day: input.current.hashes.day, night: null },
+      },
+      prior: {
+        day: input.day,
+        night: input.night,
+        hashes: { day: input.hashes.day, night: input.hashes.night },
+      },
+      expectedElements: [
+        {
+          kind: "artwork",
+          id: "old",
+          role: "EXISTING",
+          region: { left: 8, top: 9, width: 12, height: 10 },
+        },
+        {
+          kind: "artwork",
+          id: "new",
+          role: "NEW",
+          region: { left: 27, top: 9, width: 12, height: 10 },
+        },
+      ],
+    });
+    const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body))
+      .contents[0].parts;
+    const labels = parts.map((part: { text?: string }) => part.text);
+    expect(labels).not.toContain("CURRENT_NIGHT:");
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "CURRENT_DAY:",
+        "DAY_CANDIDATE:",
+        "NIGHT_CANDIDATE:",
+        "PRIOR_DAY_FULL_FRAME:",
+        "PRIOR_NIGHT_FULL_FRAME:",
+        "ELEMENT_1_PRIOR_DAY_DETAIL:",
+        "ELEMENT_2_NIGHT_DETAIL:",
+      ]),
+    );
+  });
+
+  it("refuses incomplete registry profiles and mismatched current image hashes before spending", async () => {
+    const input = await refinementFixture();
+    const fetcher = vi.fn(async () => response(compared));
+    for (const invalid of [
+      undefined,
+      { ...refinement, promptTemplate: " " },
+      { ...refinement, outputSchema: schema },
+    ]) {
+      await expect(
+        reviewMockupCandidate({
+          ...input,
+          profile: { ...profile, refinement: invalid },
+          fetcher,
+        }),
+      ).rejects.toThrow("MOCKUP_REVIEW_MODEL_NOT_APPROVED");
+    }
+    for (const patch of [
+      { day: input.day },
+      { night: input.night },
+      { night: null },
+    ]) {
+      await expect(
+        reviewMockupCandidate({
+          ...input,
+          current: { ...input.current, ...patch },
+          fetcher,
+        }),
+      ).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("binds the current evidence and effective prompt and schema into the input hash only in Refine", async () => {
+    const input = await refinementFixture();
+    const fetcher = vi.fn(async () => response(compared));
+    const review = (patch: Partial<MockupVisualReviewInput>) =>
+      reviewMockupCandidate({ ...input, ...patch, fetcher });
+    const original = await review({});
+    for (const mode of ["day", "night"] as const) {
+      const current = {
+        ...input.current,
+        [mode]: input.night,
+        hashes: { ...input.current.hashes, [mode]: input.hashes.night },
+      };
+      expect((await review({ current })).inputHash).not.toBe(
+        original.inputHash,
+      );
+    }
+    for (const changed of [
+      {
+        ...refinement,
+        promptTemplate: refinement.promptTemplate + " Compare carefully.",
+      },
+      {
+        ...refinement,
+        outputSchema: { ...refinement.outputSchema, description: "new" },
+      },
+    ]) {
+      const result = await review({
+        profile: { ...profile, refinement: changed },
+      });
+      expect(result.inputHash).not.toBe(original.inputHash);
+    }
+    const regular = await review({ current: undefined });
+    expect(regular.inputHash).toBe(
+      (await review({ current: undefined, profile })).inputHash,
+    );
+    expect(regular.comparison).toBeUndefined();
+    expect(regular.currentReview).toBeUndefined();
+  });
+
+  it.each(["SAME", "WORSE", "UNCERTAIN"])(
+    "preserves a %s comparison even when all candidate checks pass",
+    async (verdict) => {
+      const input = await refinementFixture();
+      const comparison = { verdict, confidence: 0.99 };
+      const result = await reviewMockupCandidate({
+        ...input,
+        fetcher: async () => response({ ...compared, comparison }),
+      });
+      expect(result.comparison).toEqual(comparison);
+      expect(
+        shouldReplaceRefinement({
+          current: result.currentReview,
+          candidate: result,
+          comparison: result.comparison,
+        }).replace,
+      ).toBe(false);
+    },
+  );
+
+  it("rejects missing or malformed comparison evidence on either side", async () => {
+    const input = await refinementFixture();
+    for (const invalid of [
+      { comparison: undefined },
+      { comparison: { verdict: "PASS", confidence: 1 } },
+      { comparison: { verdict: "BETTER", confidence: 1.1 } },
+      { comparison: { verdict: ["BETTER"], confidence: 1 } },
+      { comparison: { verdict: "BETTER", confidence: "1" } },
+      { currentReview: undefined },
+      { currentReview: { ...compared.currentReview, checks: {} } },
+      { currentReview: { ...compared.currentReview, confidence: -1 } },
+      { checks: { ...passingChecks, sceneConsistency: ["PASS"] } },
+      { checks: { ...passingChecks, artworkIdentity: undefined } },
+    ]) {
+      await expect(
+        reviewMockupCandidate({
+          ...input,
+          fetcher: async () => response({ ...compared, ...invalid }),
+        }),
+      ).rejects.toThrow("MOCKUP_REVIEW_OUTPUT_INVALID");
+    }
+  });
+});
 
 describe("mockup visual review provider", () => {
   it("keeps connection failures diagnosable without retaining private request data", async () => {
