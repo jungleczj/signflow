@@ -7,6 +7,7 @@ import {
   executeMockupGenerationJob,
   hasLocalizedNightSignLight,
   hasDaylightEnvironment,
+  preservesEnvironmentStructure,
   makePlacementReference,
   type MockupGenerationClaim,
   type MockupGenerationWorkerDependencies,
@@ -161,6 +162,32 @@ it("overlaps input downloads with scene classification and gates rendering on bo
     release();
     expect(await job).toBe("FAILED");
     expect(fetcher).not.toHaveBeenCalled();
+  }
+});
+
+it("reads the new render alongside review configuration, with no review call if the profile fails", async () => {
+  const { d, claim, fetcher, completeJob } = await fixture();
+  d.prepareAttempt = async () => ({
+    state: "READY", attemptNo: 1, phase: "PRIMARY",
+    profile: { ...claim.profile, unitCostMicros: 10000 },
+    remainingBudgetMicros: 7900000, reservedCostMicros: 50000,
+  });
+  d.completeAttempt = vi.fn(async () => "SUCCEEDED" as const);
+  let release!: () => void;
+  const profile = new Promise<never>((_resolve, reject) => {
+    release = () => reject(new Error("MOCKUP_REVIEW_PROFILE_INVALID"));
+  });
+  d.loadReviewProfile = vi.fn(() => profile);
+  const job = executeMockupGenerationJob("9", "trace-review-reads", d);
+  try {
+    await vi.waitFor(() => expect(d.loadReviewProfile).toHaveBeenCalledOnce());
+    expect(d.loadBlob).toHaveBeenCalledWith(vi.mocked(d.storeBlob).mock.calls[0][0]);
+  } finally {
+    release();
+    expect(await job).toBe("MANUAL_REVIEW");
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(d.completeAttempt).not.toHaveBeenCalled();
+    expect(completeJob).toHaveBeenCalledOnce();
   }
 });
 
@@ -2566,19 +2593,28 @@ describe("mockup generation worker", () => {
     { confidence: 0.82, expected: "QUEUED", completionThrows: false, night: false, previewFails: false },
     { confidence: 0.96, expected: "MANUAL_REVIEW", completionThrows: true, night: false, previewFails: false },
     { confidence: 0.96, expected: "SUCCEEDED", completionThrows: false, night: true, previewFails: true },
+    { confidence: 0.98, expected: "SUCCEEDED", completionThrows: false, night: true, previewFails: false },
   ] as const)(
     "persists a reviewed attempt at confidence $confidence as $expected (lost response=$completionThrows, preview failure=$previewFails)",
     async ({ confidence, expected, completionThrows, night, previewFails }) => {
-      const { d, claim, rendered, completeJob } = await fixture();
+      const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
       const nightImage = night ? await sharp(rendered).linear(0.25).png().toBuffer() : null;
-      if (night) d.claimJob = async () => ({ ...claim, nightPrompt: "Build night sign" });
+      const churn = night && !previewFails;
+      const shiftedWindow = churn ? await renderShiftedWindow(clean, artwork) : null;
+      let attempt = 0;
+      if (night) d.claimJob = async () => ({
+        ...claim, nightPrompt: "Build night sign",
+        leaseToken: claim.leaseToken.slice(0, -1) + ++attempt,
+      });
       const preview = vi.fn(async () => {
         if (previewFails) throw new Error("Preview offline");
       });
       d.recordDayPreview = preview;
+      d.failAttempt = vi.fn(async () => "QUEUED" as const);
       d.prepareAttempt = vi.fn(async () => ({
         state: "READY" as const,
-        attemptNo: 1,
+        attemptNo: attempt || 1,
+        previousQaFailure: attempt > 1 ? "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT" : null,
         phase: "PRIMARY" as const,
         profile: { ...claim.profile, unitCostMicros: 10000 },
         remainingBudgetMicros: 7900000,
@@ -2619,13 +2655,38 @@ describe("mockup generation worker", () => {
           });
         }
         const output = nightImage && request.contents[0].parts[0].text.includes("UNIFIED NIGHT RENDER")
-          ? nightImage : rendered;
+          ? shiftedWindow && attempt < 3 ? shiftedWindow : nightImage
+          : rendered;
         return Response.json({
           candidates: [{ content: { parts: [{ inlineData: {
             mimeType: "image/png", data: Buffer.from(output).toString("base64"),
           } }] } }],
         });
       }) as typeof fetch;
+      if (churn) {
+        const retry = {};
+        const deadlineAt = Date.now() + 270_000;
+        expect(await runMockupWithLocalContinuation({
+          jobId: claim.jobId, traceId: "trace-recovery", deadlineAt, development: false,
+          execute: (id, trace) => executeMockupGenerationJob(id, trace, d, deadlineAt, retry),
+        })).toBe("SUCCEEDED");
+        expect(preview).toHaveBeenCalledTimes(3);
+        expect(preview.mock.invocationCallOrder[0]).toBeLessThan(
+          vi.mocked(d.fetcher).mock.invocationCallOrder[1],
+        );
+        // One DAY, three NIGHT renders, one independent review of the pair.
+        expect(d.fetcher).toHaveBeenCalledTimes(5);
+        expect(d.storeBlob).toHaveBeenCalledTimes(2);
+        expect(vi.mocked(d.failAttempt).mock.calls.map(([x]) => x.generationCostMicros))
+          .toEqual([20000, 10000]);
+        expect(d.completeAttempt).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+          attemptNo: 3, generationCostMicros: 10000,
+          day: expect.objectContaining({ hash: hash(rendered) }),
+          review: expect.objectContaining({ verdict: "PASS", confidence }),
+        }));
+        expect(completeJob).not.toHaveBeenCalled();
+        return;
+      }
       expect(await executeMockupGenerationJob("9", "trace-attempt", d)).toBe(expected);
       expect(preview).toHaveBeenCalledOnce();
       expect(preview).toHaveBeenCalledWith({
@@ -3579,13 +3640,15 @@ describe("mockup generation worker", () => {
       .toBuffer();
   }
 
-  it("resumes three leased rounds when NIGHT drifts, recording DAY before each failure", async () => {
+  it.each(["same", "new prompt", "missing feedback", "bad hash"])(
+    "reuses a stored DAY across three leases only after confirmed NIGHT drift (%s)", async (scenario) => {
     const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
     const shiftedWindow = await renderShiftedWindow(clean, artwork);
     let attempt = 0;
     const sequence: string[] = [];
     d.claimJob = vi.fn(async () => ({
       ...claim,
+      dayPrompt: scenario === "new prompt" ? "New day " + attempt : claim.dayPrompt,
       nightPrompt: "Night view",
       leaseToken: claim.leaseToken.slice(0, -1) + ++attempt,
     }));
@@ -3596,7 +3659,7 @@ describe("mockup generation worker", () => {
       profile: { ...claim.profile, unitCostMicros: 10000 },
       remainingBudgetMicros: 7900000,
       reservedCostMicros: 50000,
-      previousQaFailure: attempt > 1 ? "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT" : null,
+      previousQaFailure: attempt > 1 && scenario !== "missing feedback" ? "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT" : null,
     });
     d.loadReviewProfile = vi.fn(async () => { throw new Error("Unexpected review"); });
     d.completeAttempt = vi.fn(async () => { throw new Error("Unexpected publish"); });
@@ -3616,23 +3679,64 @@ describe("mockup generation worker", () => {
       };
       return Response.json({ candidates: [{ content: { parts: [{ inlineData }] } }] });
     }) as typeof fetch;
+    const prior = {};
+    const originalLoad = d.loadBlob;
+    if (scenario === "bad hash") {
+      d.loadBlob = async (path) =>
+        path.endsWith(hash(rendered)) ? clean : originalLoad(path);
+    }
     const deadlineAt = Date.now() + 270_000;
     const result = await runMockupWithLocalContinuation({
       jobId: claim.jobId,
       traceId: "trace-night-queue",
       development: false,
       deadlineAt,
-      execute: (id, trace) => executeMockupGenerationJob(id, trace, d, deadlineAt),
+      execute: (id, trace) => executeMockupGenerationJob(id, trace, d, deadlineAt, prior),
     });
+    if (scenario === "bad hash") {
+      expect(d.fetcher).toHaveBeenCalledTimes(2);
+      expect(completeJob).toHaveBeenCalledWith(expect.objectContaining({
+        errorCode: "MOCKUP_ASSET_INVALID", status: "MANUAL_REVIEW", day: null,
+      }));
+      return;
+    }
+    const reuse = scenario === "same";
     expect(sequence).toEqual([1, 2, 3].flatMap(n => [
-      "day", `preview-${n}-${n}-${hash(rendered)}`, "night",
-      `MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT-${n}-${n}-20000`,
+      ...(reuse && n > 1 ? [] : ["day"]), `preview-${n}-${n}-${hash(rendered)}`, "night",
+      `MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT-${n}-${n}-${reuse && n > 1 ? 10000 : 20000}`,
     ]));
+    expect(d.storeBlob).toHaveBeenCalledTimes(reuse ? 1 : 3);
     expect(result).toBe("MANUAL_REVIEW");
     expect(d.claimJob).toHaveBeenCalledTimes(3);
     expect(d.loadReviewProfile).not.toHaveBeenCalled();
     expect(d.completeAttempt).not.toHaveBeenCalled();
     expect(completeJob).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])("checks position and direction on a textured facade under uneven light (shift=%s)", async (shift) => {
+    const width = 384;
+    const clean = Buffer.alloc(width * width);
+    const night = Buffer.alloc(width * width);
+    for (let y = 0; y < width; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        // A repeating grille can have an edge within two pixels in *both*
+        // directions even after the window moves relative to its neighbors.
+        const panel = x >= 38 && x < 146 && y >= 80 && y < 303;
+        const value = panel ? 62 + (x % 6 < 3 ? 136 : 0)
+          : 150 + (x % 29 < 3 || y % 19 < 2 ? 58 : 0);
+        clean[i] = value;
+        const moved = shift && x >= 43 && x < 150 && y >= 80 && y < 303;
+        night[i] = Math.round(shift ? clean[i - (moved ? 3 : 0)] * 0.5
+          : value * 0.23 + 17 + x * 0.08);
+      }
+    }
+    const photo = (bytes: Buffer) =>
+      sharp(bytes, { raw: { width, height: width, channels: 1 } }).png().toBuffer();
+    const bounds = { left: 0.6, top: 0.1, right: 0.8, bottom: 0.22 };
+    expect(await preservesEnvironmentStructure(
+      await photo(clean), await photo(night), bounds, { relighting: true },
+    )).toBe(!shift);
   });
 
   it("rejects a NIGHT result that shifts an existing scene object", async () => {
@@ -3670,11 +3774,14 @@ describe("mockup generation worker", () => {
     );
   });
 
-  it("accepts NIGHT relighting when the same environment structure stays fixed", async () => {
+  it.each(["proportional", "ambient offset", "low contrast"])(
+    "accepts NIGHT relighting when the same environment structure stays fixed (%s)", async (lighting) => {
     const { d, claim, clean, artwork, rendered, completeJob } = await fixture();
     d.claimJob = vi.fn(async () => ({ ...claim, nightPrompt: "Night view" }));
-    const night = await sharp(clean)
-      .modulate({ brightness: 0.25 })
+    const exposed = lighting === "proportional"
+      ? sharp(clean).modulate({ brightness: 0.25 })
+      : lighting === "ambient offset" ? sharp(clean).linear(0.22, 31) : sharp(clean).linear(0.17, 58);
+    const night = await exposed
       .composite([{ input: Buffer.from(artwork), left: 35, top: 25 }])
       .png()
       .toBuffer();

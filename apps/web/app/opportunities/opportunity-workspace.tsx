@@ -351,6 +351,8 @@ export function OpportunityWorkspace({
     filteredResults,
     new Set(visibleResults.map((item) => item.id)),
   );
+  // Search/selection may hide WhatsApp evidence or blocked aliases.
+  // Matching always uses the full already-authorized contact scope.
   const visibleContacts = scopedContacts.filter(
     (contact) =>
       !contactQuery.trim() ||
@@ -423,7 +425,7 @@ export function OpportunityWorkspace({
 
   function exportCurrentResults() {
     const csv = contactsActive
-      ? contactsToCsv(exportableContacts)
+      ? contactsToCsv(exportableContacts, scopedContacts)
       : opportunitiesToCsv(filteredResults);
     const blob = new Blob(["\uFEFF", csv], {
       type: "text/csv;charset=utf-8",
@@ -981,6 +983,7 @@ export function OpportunityWorkspace({
                 <>
                   <ContactsPanel
                     contacts={visibleContacts}
+                    relatedContacts={scopedContacts}
                     opportunities={filteredResults}
                     selectedIds={selectedContactIds}
                     onSelectionChange={(id, checked) =>

@@ -91,7 +91,7 @@ function input(): StartInput {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.rpc.mockImplementation(async (name: string) => {
+  mocks.rpc.mockReset().mockImplementation(async (name: string) => {
     if (name === "mark_mockup_generation_ready")
       return { data: true, error: null };
     return {
@@ -913,6 +913,82 @@ describe("temporary mockup candidate readback", () => {
 });
 
 describe("bounded generation callback and DAY readback", () => {
+  const lastFailure = {
+    jobId: "51", leaseToken: "00000000-0000-4000-8000-000000000001",
+    attemptNo: 3, traceId: "trace", errorCode: "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+    generationCostMicros: 10000,
+  };
+  const lease = { jobId: "51", organizationId: "7", leaseToken: lastFailure.leaseToken };
+  const nextLease = { ...lease, leaseToken: "00000000-0000-4000-8000-000000000002" };
+  const legacy = {
+    jobId: "51", status: "QUEUED", selection: "TRY_EVALUATED_FALLBACK",
+    selectedAttemptNo: null, replayed: false,
+  };
+  it("closes an exhausted legacy queue without reserving or billing a fourth attempt", async () => {
+    for (const data of [lease, legacy, nextLease, null])
+      mocks.rpc.mockResolvedValueOnce({ data, error: null });
+    const d = createMockupGenerationWorkerDependencies();
+    await d.claimJob("51");
+    expect(await d.failAttempt!(lastFailure)).toBe("MANUAL_REVIEW");
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      "claim_mockup_generation", "fail_mockup_generation_attempt",
+      "claim_mockup_generation", "complete_mockup_generation",
+    ]);
+    expect(mocks.rpc).toHaveBeenLastCalledWith("complete_mockup_generation", {
+      p_job_id: "51", p_lease_token: nextLease.leaseToken, p_status: "MANUAL_REVIEW",
+      p_day: null, p_night: null, p_error_code: "MOCKUP_AI_REVIEW_NO_ELIGIBLE_CANDIDATE",
+      p_trace_id: "trace",
+    });
+  });
+  it.each([
+    { replayed: true }, { jobId: "52" }, { selectedAttemptNo: 2 },
+    { selection: "RETRY_PRIMARY" }, { status: "SUCCEEDED" },
+    { status: "MANUAL_REVIEW" },
+  ])("never replaces an existing selection or resumes an ambiguous reply %j", async (change) => {
+    for (const data of [lease, { ...legacy, ...change }])
+      mocks.rpc.mockResolvedValueOnce({ data, error: null });
+    const d = createMockupGenerationWorkerDependencies();
+    await d.claimJob("51");
+    expect(await d.failAttempt!(lastFailure)).toBe("status" in change ? change.status : "SKIPPED");
+    expect(mocks.rpc).toHaveBeenCalledTimes(2);
+  });
+  it.each([null, lease, { ...nextLease, organizationId: "8" }, { ...nextLease, jobId: "52" }])(
+    "will not settle a lost or mismatched lease %j", async (replacement) => {
+      for (const data of [lease, legacy, replacement])
+        mocks.rpc.mockResolvedValueOnce({ data, error: null });
+      const d = createMockupGenerationWorkerDependencies();
+      await d.claimJob("51");
+      expect(await d.failAttempt!(lastFailure)).toBe("SKIPPED");
+      expect(mocks.rpc).toHaveBeenCalledTimes(3);
+    },
+  );
+  it("closes a third AI rejection on a legacy DB, preserving the first two retries", async () => {
+    const d = createMockupGenerationWorkerDependencies();
+    const second = { ...lease, leaseToken: "00000000-0000-4000-8000-000000000003" };
+    for (const data of [second, { ...legacy, selection: "RETRY_PRIMARY" }, lease, legacy, nextLease, null])
+      mocks.rpc.mockResolvedValueOnce({ data, error: null });
+    await d.claimJob("51");
+    expect(await d.failAttempt!({ ...lastFailure, leaseToken: second.leaseToken, attemptNo: 2 })).toBe("QUEUED");
+    await d.claimJob("51");
+    expect(await d.completeAttempt!({
+      ...lastFailure,
+      day: { ...reference, path: "7/project-assets/" + reference.hash, usage: {}, elapsedMs: 10 },
+      night: null,
+      review: {
+        verdict: "REJECT", confidence: 0.98,
+        checks: { artworkIdentity: "FAIL", oldSignRemoved: "PASS", dayLightsOff: "PASS",
+          nightSignPresent: "PASS", sceneConsistency: "PASS", returnAppearance: "PASS" },
+        modelId: "test", routeKey: "image.mockup.visual_review",
+        inputHash: "c".repeat(64), outputHash: "d".repeat(64),
+        usage: {}, estimatedCostMicros: 1, elapsedMs: 10,
+      },
+    })).toBe("MANUAL_REVIEW");
+    expect(mocks.rpc.mock.calls.map(([name]) => name)).toEqual([
+      "claim_mockup_generation", "fail_mockup_generation_attempt",
+      "claim_mockup_generation", "complete_mockup_generation_attempt",
+      "claim_mockup_generation", "complete_mockup_generation",
+    ]);
+  });
   it("resumes a rejected attempt inside the original after callback", async () => {
     const { after } = await import("next/server");
     const { executeMockupGenerationJob } = await import(
@@ -932,6 +1008,8 @@ describe("bounded generation callback and DAY readback", () => {
       Array(3).fill(["51", "trace"]),
     );
     expect(new Set(execute.mock.calls.map((args) => args[3])).size).toBe(1);
+    expect(execute.mock.calls[0][4]).toBeDefined();
+    expect(new Set(execute.mock.calls.map((args) => args[4])).size).toBe(1);
   });
 
   it("only records a temporary hash under the active job lease with a deadline", async () => {

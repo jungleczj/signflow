@@ -15,10 +15,12 @@ async function patched(name) {
   const base = await readSchema(
     name === "read_mockup_generation_preview"
       ? "131_mockup_temporary_candidate_preview.sql"
-      : "124_mockup_reviewed_attempts.sql",
+      : name.endsWith("_attempt")
+        ? "124_mockup_reviewed_attempts.sql"
+        : "116_mockup_queued_recovery.sql",
   );
   const start = base.search(
-    new RegExp(`create function (api|private)\\.${name}\\(`),
+    new RegExp(`create (?:or replace )?function (api|private)\\.${name}\\(`),
   );
   assert.ok(start >= 0, `missing baseline ${name}`);
   let body = base.slice(start, base.indexOf("\n$$;", start));
@@ -152,6 +154,29 @@ test("forward patch is guarded and mechanically generated", async () => {
     await readFile(`supabase/migrations/${migration}`, "utf8"),
     await composeSchemaMigration(process.cwd(), [source]),
   );
+});
+
+test("all ready-queue paths expire at five minutes without timing out active renders or unready uploads", async () => {
+  for (const name of [
+    "start_mockup_generation",
+    "read_mockup_generation",
+    "claim_mockup_generation",
+    "list_ready_mockup_generation",
+  ]) {
+    const body = await patched(name);
+    assert.doesNotMatch(body, /interval '30 minutes'/, name);
+    assert.match(body, /ready_at is not null and (?:stale\.|v_job\.)?ready_at <= now\(\) - interval '5 minutes'/, name);
+    assert.match(body, /created_at < now\(\) - interval '2 minutes'/, name);
+    assert.match(body, /MOCKUP_QUEUE_EXPIRED/, name);
+    if (name === "list_ready_mockup_generation") {
+      assert.match(body, /job\.ready_at > now\(\) - interval '5 minutes'/);
+      assert.match(body, /job\.ready_at <= now\(\) - interval '5 seconds'/);
+    } else {
+      assert.match(body, /started_at < now\(\) - interval '6 minutes'/, name);
+    }
+  }
+  assert.match(await patched("read_mockup_generation"),
+    /'canResume'[\s\S]*v_job\.ready_at > now\(\) - interval '5 minutes'/);
 });
 
 test("only an active owner can wake a ready queue with no open attempt", async () => {

@@ -171,7 +171,7 @@ async function harness() {
 }
 
 describe("Cleanup session worker", () => {
-  it("saves a direct full-frame model edit when no detection mask is supplied", async () => {
+  it("rejects an unlocalizable whole-photo replacement instead of publishing it", async () => {
     const h = await harness();
     h.claim.removeMask = [];
     h.claim.keepMask = [];
@@ -179,7 +179,54 @@ describe("Cleanup session worker", () => {
     await executeCleanupSessionJob("8", h.dependencies);
 
     expect(h.fillMasks).toEqual([null]);
-    expect(h.stored).toEqual([h.candidate]);
+    expect(h.stored).toHaveLength(0);
+    expect(h.completed[0]).toMatchObject({
+      status: "REJECTED", errorCode: "CLEANUP_QA_REJECTED",
+    });
+  });
+
+  it.each([0, 36])("automatically fills lettering and shadows while protecting the fascia (tone shift %i)", async (shift) => {
+    const h = await harness();
+    const width = 240, height = 120;
+    const source: number[] = [], proposed: number[] = [], expected: number[] = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const panel = x >= 12 && x < 175 && y >= 15 && y < 54;
+        const glyph = panel && x >= 28 && x < 160 && (x - 28) % 33 < 10 && y >= 21 && y < 44;
+        const shadow = panel && x >= 34 && x < 166 && (x - 34) % 33 < 10 && y >= 25 && y < 48;
+        const texture = (x + y) % 5 - 2;
+        const background = panel ? [74 + texture, 84 + texture, 97 + texture]
+          : [140 + texture, 130 + texture, 110 + texture];
+        source.push(...(glyph ? [240, 241, 242] : shadow ? [31, 37, 44] : background), 255);
+        expected.push(...background, 255);
+        const delta = panel ? shift : x >= 194 && y >= 80 ? 70 : 2;
+        proposed.push(...background.map(n => n + delta), 255);
+      }
+    }
+    const photo = await png(source, width, height);
+    const contentHash = hash(photo);
+    const asset = {
+      ...h.claim.source, contentHash, storageObjectName: "1/project-assets/" + contentHash,
+      widthPixels: width, heightPixels: height,
+    };
+    h.claim.source = asset;
+    Object.assign(h.claim.baseline, asset);
+    h.blobs.set(asset.storageObjectName, photo);
+    h.claim.removeMask = [];
+    const fill = vi.fn(async () => ({ bytes: await png(proposed, width, height), usage: { requests: 1 } }));
+    await executeCleanupSessionJob("8", { ...h.dependencies, fill });
+    expect(fill).toHaveBeenCalledOnce();
+    expect(h.counters().detectCalls).toBe(0);
+    expect(h.stored).toHaveLength(1);
+    const output = await sharp(h.stored[0]).ensureAlpha().raw().toBuffer();
+    let protectedChanges = 0, maxFillError = 0;
+    for (let i = 0; i < output.length; i++) {
+      if (source[i] === expected[i]) protectedChanges += Number(output[i] !== source[i]);
+      else maxFillError = Math.max(maxFillError, Math.abs(output[i] - expected[i]));
+    }
+    expect(protectedChanges).toBe(0);
+    expect(maxFillError).toBeLessThanOrEqual(2);
+    expect(hash(h.stored[0])).toBe(h.completed[0].status === "SUCCEEDED" && h.completed[0].contentHash);
     expect(h.completed[0]).toMatchObject({
       status: "SUCCEEDED",
       qaReport: {
@@ -187,6 +234,7 @@ describe("Cleanup session worker", () => {
         mode: "FULL_FRAME_MODEL_EDIT",
         outsideChangedPixels: null,
         maskCoverage: 0,
+        localized: true,
       },
       cumulativeRemoveMask: [],
       cumulativeKeepMask: [],

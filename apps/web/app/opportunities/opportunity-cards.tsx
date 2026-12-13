@@ -1,4 +1,5 @@
 import { phoneLabel } from "./phone-label";
+import { ContactPhone } from "./contact-phone";
 import * as React from "react";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import { readDiscoveryContacts } from "../../src/lib/opportunities/contact-read-model";
@@ -27,17 +28,16 @@ export function OpportunityCards({
   contactAccess?: "AVAILABLE" | "RESTRICTED";
 }>) {
   const availableContacts =
-    contactAccess === "AVAILABLE"
-      ? readDiscoveryContacts(records).filter(
-          (contact) => contact.status !== "SUPPRESSED",
-        )
-      : [];
+    contactAccess === "AVAILABLE" ? readDiscoveryContacts(records) : [];
   return (
     <section className={styles.cards} aria-label="Opportunity results">
       {records.length ? (
         records.map((record) => {
-          const contacts = availableContacts.filter(
+          const contactsForMatch = availableContacts.filter(
             (contact) => contact.opportunityId === record.id,
+          );
+          const contacts = contactsForMatch.filter(
+            (contact) => contact.status !== "SUPPRESSED",
           );
           const date = new Date(record.signalDate);
           const archive =
@@ -110,7 +110,11 @@ export function OpportunityCards({
                               </span>
                               {contact.phone ? (
                                 <span>
-                                  Phone: {contact.phone}
+                                  Phone:{" "}
+                                  <ContactPhone
+                                    contact={contact}
+                                    contacts={contactsForMatch}
+                                  />
                                   {!contact.referenceOnly &&
                                     ` · ${phoneLabel(contact)}`}
                                 </span>

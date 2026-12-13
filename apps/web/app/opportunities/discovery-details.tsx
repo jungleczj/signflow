@@ -1,5 +1,6 @@
 "use client";
 import { phoneLabel } from "./phone-label";
+import { ContactPhone } from "./contact-phone";
 import * as React from "react";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import { opportunitySourceNotice } from "../../src/lib/opportunities/source-attribution";
@@ -355,7 +356,12 @@ export function DiscoveryDetails({
               <div className={styles.contactDetails}>
                 <span>Email: {contact?.email ?? "Not found"}</span>
                 <span>
-                  Phone: {contact?.phone ?? "Not provided"}
+                  Phone:{" "}
+                  {contact?.phone ? (
+                    <ContactPhone contact={contact} contacts={contacts} />
+                  ) : (
+                    "Not provided"
+                  )}
                   {contact?.phone && ` · ${phoneLabel(contact)}`}
                 </span>
                 {contacts
@@ -367,7 +373,8 @@ export function DiscoveryDetails({
                   )
                   .map((other) => (
                     <span key={other.id}>
-                      {phoneLabel(other)} · {other.phone} ·{" "}
+                      {phoneLabel(other)} ·{" "}
+                      <ContactPhone contact={other} contacts={contacts} /> ·{" "}
                       <a
                         href={other.provenance.url}
                         target="_blank"

@@ -146,7 +146,7 @@ export interface MockupGenerationWorkerDependencies {
       generationCostMicros: number;
       traceId: string;
     }>,
-  ): Promise<"QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW">;
+  ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW">;
   failAttempt?(
     input: Readonly<{
       jobId: string;
@@ -156,7 +156,7 @@ export interface MockupGenerationWorkerDependencies {
       generationCostMicros: number;
       traceId: string;
     }>,
-  ): Promise<"QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW">;
+  ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW">;
   recordDayPreview?(input: Readonly<{
     jobId: string;
     leaseToken: string;
@@ -421,12 +421,27 @@ type CompositionElement = Readonly<{
   placedArtwork: PlacedArtwork;
 }>;
 
+// Only shared by consecutive leases in a single after() callback. This never
+// authorizes a claim or a render, and holds no image bytes or signed URLs.
+export type MockupRetryContext = {
+  day?: Readonly<{
+    inputHash: string;
+    attemptNo: number;
+    failure: string;
+    stored: StoredMockupResult;
+  }>;
+};
+
 export async function executeMockupGenerationJob(
   jobId: string,
   traceId: string,
   d: MockupGenerationWorkerDependencies,
   requestDeadlineAt = Number.POSITIVE_INFINITY,
+  retry: MockupRetryContext = {},
 ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "FAILED" | "MANUAL_REVIEW"> {
+  const priorDay = retry.day;
+  delete retry.day;
+  let nightInputHash: string | undefined;
   const runStage = async <T>(
     stage: string,
     action: () => Promise<T>,
@@ -1577,7 +1592,10 @@ export async function executeMockupGenerationJob(
               generationBase.bytes,
               output.bytes,
               sceneBounds,
-              { allowSparseSource: mode === "NIGHT" && nightHasIndependentReview },
+              {
+                allowSparseSource: mode === "NIGHT" && nightHasIndependentReview,
+                relighting: mode === "NIGHT" && effectiveSourceScene !== "NIGHT",
+              },
             ))
           ) {
             throw new Error("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
@@ -1817,10 +1835,31 @@ export async function executeMockupGenerationJob(
         });
       }
     } else {
-      const dayResult = await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"));
+      // A known NIGHT rejection doesn't invalidate a verified DAY. Bind the
+      // reference to every frozen input, including placement, layers, prompts,
+      // source classification and the approved model, excluding only the lease.
+      const inputHash = activeAttemptNo !== null && claim.nightPrompt
+        ? createHash("sha256").update(JSON.stringify({
+            ...claim, leaseToken: undefined, sourceScene, activeProfile,
+          })).digest("hex")
+        : undefined;
+      const dayResult = priorDay && inputHash === priorDay.inputHash &&
+        activeAttemptNo === priorDay.attemptNo + 1 && !previousReview &&
+        previousQaFailure === priorDay.failure
+        ? await runStage("day_reuse", async () => {
+            const stored = priorDay.stored;
+            if (!validSource(stored, claim.organizationId))
+              throw new Error("MOCKUP_ASSET_INVALID");
+            const bytes = await d.loadBlob(stored.path);
+            if (!validBytes(bytes, stored.hash))
+              throw new Error("MOCKUP_ASSET_INVALID");
+            return { stored, image: { bytes, mimeType: stored.mimeType } };
+          }, "DAY")
+        : await generate("DAY", withRetryFeedback(claim.dayPrompt, "DAY"));
       day = dayResult.stored;
       await recordDayPreview(day.hash);
       if (claim.nightPrompt) {
+        nightInputHash = inputHash;
         // Use the accepted DAY render as a geometry reference so NIGHT retains
         // the same sign, placement and building while relighting the scene.
         const nightResult = await generate(
@@ -1839,17 +1878,23 @@ export async function executeMockupGenerationJob(
       (d.completeReviewedJob || d.completeAttempt)
     ) {
       try {
-        const profile = await runStage("review_profile", () =>
-          d.loadReviewProfile!(jobId, claim.leaseToken),
-        );
+        if (deadlineAt - Date.now() - PROVIDER_HEADROOM_MS < 1_000)
+          throw new Error("MOCKUP_REVIEW_DEADLINE");
+        const [configuration, render] = await Promise.allSettled([
+          runStage("review_profile", () => d.loadReviewProfile!(jobId, claim.leaseToken)),
+          runStage("review_load", () =>
+            Promise.all([
+              d.loadBlob(day!.path),
+              night ? d.loadBlob(night.path) : Promise.resolve(null),
+            ]),
+          ),
+        ]);
+        if (configuration.status === "rejected") throw configuration.reason;
+        if (render.status === "rejected") throw render.reason;
+        const profile = configuration.value;
+        const [dayBytes, nightBytes] = render.value;
         const remainingMs = deadlineAt - Date.now() - PROVIDER_HEADROOM_MS;
         if (remainingMs < 1_000) throw new Error("MOCKUP_REVIEW_DEADLINE");
-        const [dayBytes, nightBytes] = await runStage("review_load", () =>
-          Promise.all([
-            d.loadBlob(day!.path),
-            night ? d.loadBlob(night.path) : Promise.resolve(null),
-          ]),
-        );
         const layers = day.cardLayers;
         if ((composition || card) && (!layers || layers.length === 0))
           throw new Error("MOCKUP_REVIEW_ELEMENTS_MISSING");
@@ -1997,7 +2042,7 @@ export async function executeMockupGenerationJob(
       const cost = generationCostMicros();
       if (cost !== null) {
         try {
-          return await runStage("fail_reviewed_attempt", () =>
+          const status = await runStage("fail_reviewed_attempt", () =>
             d.failAttempt!({
               jobId,
               leaseToken: claim.leaseToken,
@@ -2007,6 +2052,15 @@ export async function executeMockupGenerationJob(
               traceId,
             }),
           );
+          if (status === "QUEUED" && activeAttemptNo < 3 && nightInputHash && day && !night) {
+            retry.day = {
+              inputHash: nightInputHash,
+              attemptNo: activeAttemptNo,
+              failure: errorCode,
+              stored: day,
+            };
+          }
+          return status;
         } catch {
           // A lost completion response may already have requeued the job.
           // The next claim and attempt lease remain authoritative.
@@ -2991,11 +3045,11 @@ const STRUCTURE_EDGE_THRESHOLD = 150;
 const STRUCTURE_MATCH_RADIUS = 2;
 const STRUCTURE_TILE_COUNT = 8;
 
-async function preservesEnvironmentStructure(
+export async function preservesEnvironmentStructure(
   clean: Uint8Array,
   generated: Uint8Array,
   bounds: SceneBounds,
-  options: Readonly<{ allowSparseSource?: boolean }> = {},
+  options: Readonly<{ allowSparseSource?: boolean; relighting?: boolean }> = {},
 ): Promise<boolean> {
   const samples = sceneSamples(bounds);
   const [referenceGrayscale, candidateGrayscale] = await Promise.all([
@@ -3013,7 +3067,119 @@ async function preservesEnvironmentStructure(
     referenceGrayscale,
     STRUCTURE_EDGE_THRESHOLD,
   );
-  const candidateEdges = sceneEdges(candidateGrayscale, candidateThreshold);
+  const matches = (threshold: number) => matchingStructureEdges(
+    samples, referenceEdges, sceneEdges(candidateGrayscale, threshold),
+    options.allowSparseSource === true,
+  );
+  const originalMatch = matches(candidateThreshold);
+  if (!options.relighting) return originalMatch;
+  // A change of exposure or ambient light changes edge strength. Compare
+  // signed gradients at identical protected coordinates, independently in
+  // each tile. Repetitive grilles can pass radius matching after a shift.
+  const tiles = sceneGradientAgreement(
+    referenceGrayscale, candidateGrayscale, samples, referenceEdges,
+  );
+  if (!tiles.length) return originalMatch;
+  const middle = Math.floor(tiles.length / 2);
+  const medianAgreement = tiles.sort((a, b) => a.agreement - b.agreement)[middle].agreement;
+  if (originalMatch) {
+    // Reflections can change direction or polarity at a fixed window.
+    // Reject only with evidence that the corresponding structure moved.
+    return !(medianAgreement >= 0.85 && tiles.some(t =>
+      t.edges >= 48 && t.agreement < 0.45 &&
+      hasDisplacedDetail(referenceGrayscale, candidateGrayscale, samples, t),
+    ));
+  }
+  // Recalibrate the detector only with strong evidence of the same geometry
+  // throughout the photo. Retain the original global AND local overlap gates.
+  if (medianAgreement < 0.90 || tiles[0].agreement < 0.70) return false;
+  const gain = tiles.sort((a, b) => a.gain - b.gain)[middle].gain;
+  if (gain < 0.12 || gain > 1) return false;
+  return matches(Math.max(24, STRUCTURE_EDGE_THRESHOLD * gain));
+}
+
+function sceneGradientAgreement(
+  reference: Buffer,
+  candidate: Buffer,
+  samples: Uint8Array,
+  referenceEdges: Uint8Array,
+) {
+  const width = STRUCTURE_EDGE_SIZE;
+  const size = width / STRUCTURE_TILE_COUNT;
+  const tiles: { left: number; top: number; edges: number; agreement: number; gain: number }[] = [];
+  for (let top = 0; top < width; top += size) {
+    for (let left = 0; left < width; left += size) {
+      let edges = 0, rr = 0, cc = 0, rc = 0;
+      for (let y = Math.max(top, 1); y < Math.min(top + size, width - 1); y++) {
+        for (let x = Math.max(left, 1); x < Math.min(left + size, width - 1); x++) {
+          const i = y * width + x;
+          if (!samples[i] || !samples[i - 1] || !samples[i + 1] ||
+              !samples[i - width] || !samples[i + width]) continue;
+          edges += referenceEdges[i];
+          const rx = reference[i + 1] - reference[i - 1];
+          const ry = reference[i + width] - reference[i - width];
+          const cx = candidate[i + 1] - candidate[i - 1];
+          const cy = candidate[i + width] - candidate[i - width];
+          rr += rx * rx + ry * ry;
+          cc += cx * cx + cy * cy;
+          rc += rx * cx + ry * cy;
+        }
+      }
+      if (edges >= 8) tiles.push({
+        left,
+        top,
+        edges,
+        agreement: rr && cc ? rc / Math.sqrt(rr * cc) : 0,
+        gain: rr ? rc / rr : 0,
+      });
+    }
+  }
+  return tiles;
+}
+
+function hasDisplacedDetail(
+  reference: Buffer, candidate: Buffer, samples: Uint8Array,
+  tile: { left: number; top: number },
+): boolean {
+  const width = STRUCTURE_EDGE_SIZE;
+  const size = width / STRUCTURE_TILE_COUNT;
+  const radius = 8;
+  let aligned = 0, displaced = 0;
+  // Only compare the same inner square, so all offsets have equal support.
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      const offset = dy * width + dx;
+      let rr = 0, cc = 0, rc = 0, n = 0;
+      for (let y = tile.top + radius + 1; y < tile.top + size - radius - 1; y++) {
+        for (let x = tile.left + radius + 1; x < tile.left + size - radius - 1; x++) {
+          const i = y * width + x, j = i + offset;
+          if (!samples[i] || !samples[j]) continue;
+          const rx = reference[i + 1] - reference[i - 1];
+          const ry = reference[i + width] - reference[i - width];
+          const cx = candidate[j + 1] - candidate[j - 1];
+          const cy = candidate[j + width] - candidate[j - width];
+          rr += rx * rx + ry * ry;
+          cc += cx * cx + cy * cy;
+          rc += rx * cx + ry * cy;
+          n++;
+        }
+      }
+      if (n < 450 || !rr || !cc) continue;
+      const correlation = rc / Math.sqrt(rr * cc);
+      if (Math.max(Math.abs(dx), Math.abs(dy)) <= STRUCTURE_MATCH_RADIUS)
+        aligned = Math.max(aligned, correlation);
+      else displaced = Math.max(displaced, correlation);
+    }
+  }
+  return displaced > 0.75 && displaced > aligned + 0.20;
+}
+
+function matchingStructureEdges(
+  samples: Uint8Array,
+  referenceEdges: Uint8Array,
+  candidateEdges: Uint8Array,
+  allowSparseSource: boolean,
+): boolean {
   const tileSize = STRUCTURE_EDGE_SIZE / STRUCTURE_TILE_COUNT;
   const referenceCounts = new Uint32Array(STRUCTURE_TILE_COUNT ** 2);
   const candidateCounts = new Uint32Array(STRUCTURE_TILE_COUNT ** 2);
@@ -3058,7 +3224,7 @@ async function preservesEnvironmentStructure(
     // A nearly textureless original has no measurable edge map. Let the
     // independent image reviewer decide whether added night light invented
     // geometry; never treat missing evidence as a deterministic mismatch.
-    return candidateTotal < 12 || options.allowSparseSource === true;
+    return candidateTotal < 12 || allowSparseSource;
   }
   if (candidateTotal < 12) return false;
   if (
@@ -3215,6 +3381,8 @@ function hasNearbyEdge(
     for (let dx = -radius; dx <= radius; dx += 1) {
       const candidateX = x + dx;
       const candidateY = y + dy;
+      if (candidateX < 0 || candidateX >= STRUCTURE_EDGE_SIZE ||
+          candidateY < 0 || candidateY >= STRUCTURE_EDGE_SIZE) continue;
       const offset = candidateY * STRUCTURE_EDGE_SIZE + candidateX;
       if (samples[offset] && edges[offset]) return true;
     }

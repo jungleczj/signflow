@@ -1,4 +1,5 @@
 import { phoneLabel } from "./phone-label";
+import { phoneWhatsAppMatch } from "../../src/lib/opportunities/phone-whatsapp";
 import type { OpportunityRecord } from "../../src/lib/opportunities/read-model";
 import { opportunitySourceNotice } from "../../src/lib/opportunities/source-attribution";
 import {
@@ -45,12 +46,18 @@ const columns = [
   "Contact raw hashes",
   "Contact license URLs",
   "Contact attribution",
+  "WhatsApp same number",
+  "WhatsApp URL",
+  "WhatsApp evidence URL",
+  "WhatsApp observed at",
+  "WhatsApp evidence hash",
 ] as const;
 
 export function opportunitiesToCsv(
   records: readonly OpportunityRecord[],
 ): string {
-  const contacts = readDiscoveryContacts(records).filter(
+  const allContacts = readDiscoveryContacts(records);
+  const contacts = allContacts.filter(
     (contact) => contact.status !== "SUPPRESSED",
   );
   const rows = records.map((record) => {
@@ -96,6 +103,17 @@ export function opportunitiesToCsv(
       values((contact) => contact.provenance.rawHash),
       values((contact) => contact.provenance.licenseUrl),
       values((contact) => contact.provenance.attribution),
+      values((contact) =>
+        phoneWhatsAppMatch(contact, allContacts)
+          ? "PUBLISHED_SAME_NUMBER"
+          : contact.phone
+            ? "UNCONFIRMED"
+            : "",
+      ),
+      values((contact) => phoneWhatsAppMatch(contact, allContacts)?.url),
+      values((contact) => phoneWhatsAppMatch(contact, allContacts)?.sourceUrl),
+      values((contact) => phoneWhatsAppMatch(contact, allContacts)?.observedAt),
+      values((contact) => phoneWhatsAppMatch(contact, allContacts)?.rawHash),
     ];
   });
   return [columns, ...rows]
@@ -105,7 +123,9 @@ export function opportunitiesToCsv(
 
 export function contactsToCsv(
   contacts: readonly OpportunityContactCandidate[],
+  relatedContacts: readonly OpportunityContactCandidate[] = [],
 ): string {
+  const matchContacts = [...contacts, ...relatedContacts];
   const columns = [
     "Name",
     "Company",
@@ -130,6 +150,11 @@ export function contactsToCsv(
     "Attribution",
     "Social platforms",
     "Social URLs",
+    "WhatsApp same number",
+    "WhatsApp URL",
+    "WhatsApp evidence URL",
+    "WhatsApp observed at",
+    "WhatsApp evidence hash",
   ];
   const rows = contacts
     .filter((contact) => contact.status !== "SUPPRESSED")
@@ -163,6 +188,15 @@ export function contactsToCsv(
       (readSocialLinks(contact.socialLinks) ?? [])
         .map((link) => link.url)
         .join(" "),
+      phoneWhatsAppMatch(contact, matchContacts)
+        ? "PUBLISHED_SAME_NUMBER"
+        : contact.phone
+          ? "UNCONFIRMED"
+          : "",
+      phoneWhatsAppMatch(contact, matchContacts)?.url ?? "",
+      phoneWhatsAppMatch(contact, matchContacts)?.sourceUrl ?? "",
+      phoneWhatsAppMatch(contact, matchContacts)?.observedAt ?? "",
+      phoneWhatsAppMatch(contact, matchContacts)?.rawHash ?? "",
     ]);
   return [columns, ...rows]
     .map((row) => row.map(csvCell).join(","))

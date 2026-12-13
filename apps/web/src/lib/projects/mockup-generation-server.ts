@@ -31,6 +31,7 @@ import {
   type ExistingMockupReviewState,
   type MockupGenerationClaim,
   type MockupGenerationWorkerDependencies,
+  type MockupRetryContext,
 } from "./mockup-generation-worker";
 import { logMockupGenerationStage } from "./mockup-generation-http";
 import { ensurePhotoSceneClassification } from "./photo-scene-classification";
@@ -592,6 +593,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         try {
           const development = process.env.NODE_ENV === "development";
           const deadlineAt = development ? Number.POSITIVE_INFINITY : requestStartedAt + 270_000;
+          const retry: MockupRetryContext = {};
           const status = await runMockupWithLocalContinuation({
             jobId,
             traceId,
@@ -603,6 +605,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
                 queuedTraceId,
                 createMockupGenerationWorkerDependencies(),
                 deadlineAt,
+                retry,
               ),
           });
           logMockupGenerationStage({
@@ -635,9 +638,9 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
 export function createMockupGenerationWorkerDependencies(): MockupGenerationWorkerDependencies {
   const supabase = createServerSecretSupabaseClient();
   const bucket = supabase.storage.from(PROJECT_ASSET_BUCKET);
-  // jobId -> organizationId, captured at claim time for credit settlement.
-  // Never used to authorize anything; billing is best-effort and shadow-safe.
-  const claimedOrganizations = new Map<string, number>();
+  // The database lease is authoritative. Keep the local identity to check
+  // completion replies and to scope best-effort credit settlement.
+  const claims = new Map<string, { organizationId: string; leaseToken: string }>();
   async function rpc(
     name: string,
     args: Record<string, unknown>,
@@ -645,6 +648,41 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
     const { data, error } = await supabase.rpc(name, args);
     if (error) throw new Error(safeMockupDbCode(error));
     return data;
+  }
+  async function attemptStatus(
+    input: { jobId: string; leaseToken: string; attemptNo: number; traceId: string },
+    value: unknown,
+  ): Promise<"SKIPPED" | "QUEUED" | "SUCCEEDED" | "MANUAL_REVIEW"> {
+    const result = record(value);
+    const status = result.status;
+    if (status === "SUCCEEDED" || status === "MANUAL_REVIEW") return status;
+    if (status !== "QUEUED") throw new Error("MOCKUP_ATTEMPT_COMPLETE_INVALID");
+    if (input.attemptNo < 3) return status;
+    // Until schema 180, both attempt RPCs requeue after three rejections
+    // with no eligible candidate. Mirror publish_best's empty branch under
+    // a new lease. Never reserve an attempt or run a provider in this path.
+    // A recovery callback may start at attempt 3. Returning QUEUED here
+    // would re-enter prepareAttempt on a stale or already claimed job.
+    const previous = claims.get(input.jobId);
+    if (input.attemptNo !== 3 || result.jobId !== input.jobId ||
+        result.selection !== "TRY_EVALUATED_FALLBACK" ||
+        result.selectedAttemptNo !== null || result.replayed !== false ||
+        !previous || previous.leaseToken !== input.leaseToken) return "SKIPPED";
+    const next = record(await rpc("claim_mockup_generation", { p_job_id: input.jobId }));
+    if (next.jobId !== input.jobId || next.organizationId !== previous.organizationId ||
+        typeof next.leaseToken !== "string" || !/^[0-9a-f-]{36}$/i.test(next.leaseToken) ||
+        next.leaseToken === previous.leaseToken) return "SKIPPED";
+    await rpc("complete_mockup_generation", {
+      p_job_id: input.jobId,
+      p_lease_token: next.leaseToken,
+      p_status: "MANUAL_REVIEW",
+      p_day: null,
+      p_night: null,
+      p_error_code: "MOCKUP_AI_REVIEW_NO_ELIGIBLE_CANDIDATE",
+      p_trace_id: input.traceId,
+    });
+    claims.delete(input.jobId);
+    return "MANUAL_REVIEW";
   }
   return {
     apiKey: process.env.GEMINI_API_KEY ?? "",
@@ -718,14 +756,7 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         p_generation_cost_micros: input.generationCostMicros,
         p_trace_id: input.traceId,
       });
-      const status = string(record(value).status);
-      if (
-        status !== "QUEUED" &&
-        status !== "SUCCEEDED" &&
-        status !== "MANUAL_REVIEW"
-      )
-        throw new Error("MOCKUP_ATTEMPT_COMPLETE_INVALID");
-      return status;
+      return attemptStatus(input, value);
     },
     async failAttempt(input) {
       const value = await rpc("fail_mockup_generation_attempt", {
@@ -736,14 +767,7 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
         p_generation_cost_micros: input.generationCostMicros,
         p_trace_id: input.traceId,
       });
-      const status = string(record(value).status);
-      if (
-        status !== "QUEUED" &&
-        status !== "SUCCEEDED" &&
-        status !== "MANUAL_REVIEW"
-      )
-        throw new Error("MOCKUP_ATTEMPT_COMPLETE_INVALID");
-      return status;
+      return attemptStatus(input, value);
     },
     async loadReviewProfile(jobId, leaseToken) {
       const value = await rpc("mockup_ai_review_profile", {
@@ -845,9 +869,8 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       )
         throw new Error("MOCKUP_CLAIM_INVALID");
       const claim = row as MockupGenerationClaim;
-      const org = Number(claim.organizationId);
-      if (Number.isSafeInteger(org) && org > 0)
-        claimedOrganizations.set(jobId, org);
+      if (typeof claim.organizationId === "string" && /^[1-9]\d*$/.test(claim.organizationId))
+        claims.set(jobId, { organizationId: claim.organizationId, leaseToken: claim.leaseToken });
       return claim;
     },
     async loadBlob(path) {
@@ -922,9 +945,9 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       // for a successfully saved & QA-passed result (SUCCEEDED). FAILED and
       // MANUAL_REVIEW are not accepted results and must not consume a credit.
       // Billing is best-effort: a ledger outage never fails a committed job.
-      const org = claimedOrganizations.get(input.jobId);
-      claimedOrganizations.delete(input.jobId);
-      if (!org || input.status !== "SUCCEEDED") return;
+      const org = Number(claims.get(input.jobId)?.organizationId);
+      claims.delete(input.jobId);
+      if (!Number.isSafeInteger(org) || org <= 0 || input.status !== "SUCCEEDED") return;
       try {
         const { createAccessControlDeps } = await import(
           "../billing/access-control-server"

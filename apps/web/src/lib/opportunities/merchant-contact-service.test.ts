@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { enrichMerchantContacts } from "./merchant-contact-service";
+import { phoneWhatsAppMatch } from "./phone-whatsapp";
 import { readOpportunityContacts } from "./contact-read-model";
 import { opportunityTestRecord } from "../../../app/opportunities/opportunity.test-fixture";
 import type { MerchantOpportunity } from "./merchant-contact-types";
@@ -69,6 +70,9 @@ describe("automatic merchant contact discovery", () => {
       { platform: "LINKEDIN", url: "https://linkedin.com/company/qa-juniper/" },
     ]);
     expect(channel?.purchasingAuthority).toBe("UNCONFIRMED");
+    expect(channel && phoneWhatsAppMatch(channel)?.url).toBe(
+      "https://wa.me/15125550100",
+    );
   });
   it("rereads an exact commercial CO ID using physical address and project-name fields", async () => {
     const calls: URL[] = [];

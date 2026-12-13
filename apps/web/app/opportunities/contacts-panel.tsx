@@ -1,6 +1,7 @@
 "use client";
 
 import { phoneLabel } from "./phone-label";
+import { ContactPhone } from "./contact-phone";
 import * as React from "react";
 
 import {
@@ -13,6 +14,7 @@ import styles from "./contacts-panel.module.css";
 
 export type ContactsPanelProps = Readonly<{
   contacts: readonly OpportunityContactCandidate[];
+  relatedContacts?: readonly OpportunityContactCandidate[];
   opportunities: readonly OpportunityRecord[];
   selectedIds: ReadonlySet<string>;
   onSelectionChange: (id: string, checked: boolean) => void;
@@ -114,6 +116,7 @@ function contactInitials(name: string | null): string {
 
 export function ContactsPanel({
   contacts,
+  relatedContacts = [],
   opportunities,
   selectedIds,
   onSelectionChange,
@@ -121,6 +124,7 @@ export function ContactsPanel({
   loading,
   publicLookupAvailable = false,
 }: ContactsPanelProps) {
+  const matchContacts = [...contacts, ...relatedContacts];
   const orderedContacts = [...contacts].sort(
     (left, right) => contactRank(left) - contactRank(right),
   );
@@ -414,7 +418,10 @@ export function ContactsPanel({
                       <td>
                         {contact.phone && !suppressed ? (
                           <>
-                            {contact.phone}
+                            <ContactPhone
+                              contact={contact}
+                              contacts={matchContacts}
+                            />
                             <span className={styles.address}>
                               {phoneLabel(contact)}
                               {contact.referenceOnly

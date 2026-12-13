@@ -103,9 +103,9 @@ describe("Opportunity CSV export", () => {
   it("exports the current result with escaped text and provenance URLs", () => {
     expect(opportunitiesToCsv([record])).toBe(
       [
-        "Business,Address,Signal,Signal date,Score,Bucket,Sources,Evidence URLs,Source attribution,Contact names,Contact roles,Emails,Phones,Social channels,Social URLs,Contact status,Contact permission,Contact source URLs,Contact source keys,Contact observed at,Contact licenses,Contact verification,Contact raw hashes,Contact license URLs,Contact attribution",
+        "Business,Address,Signal,Signal date,Score,Bucket,Sources,Evidence URLs,Source attribution,Contact names,Contact roles,Emails,Phones,Social channels,Social URLs,Contact status,Contact permission,Contact source URLs,Contact source keys,Contact observed at,Contact licenses,Contact verification,Contact raw hashes,Contact license URLs,Contact attribution,WhatsApp same number,WhatsApp URL,WhatsApp evidence URL,WhatsApp observed at,WhatsApp evidence hash",
         '"Acme ""Market"", LLC","100 Main St, Austin, TX",Sign permit,2026-09-01T00:00:00.000Z,72,REVIEW,1,https://data.austintexas.gov/example?id=1,' +
-          ",".repeat(16),
+          ",".repeat(21),
       ].join("\r\n"),
     );
   });

@@ -8,6 +8,7 @@ import {
 } from "./cleanup-processing";
 import { verifyProtectedPixels } from "./protected-region-qa";
 import { compositeMasked, maskMarginPx } from "./cleanup-v2-core/pixels";
+import { localizeDirectEdit } from "./cleanup-v2-core/localize-direct-edit";
 import { recordLocalCleanupEvent } from "./cleanup-local-diagnostics";
 import {
   AMBIGUITY_CONFIDENCE_GAP,
@@ -95,6 +96,8 @@ export type CleanupWorkerResult =
         baselineHash: string;
         maskMarginPx: number;
         maskCoverage: number;
+        localized?: true;
+        changedPixels?: number;
       }>;
       modelSnapshot: ModelSnapshot;
       usage: Usage;
@@ -560,13 +563,20 @@ async function processClaim(
       "CLEANUP_PROVIDER_FAILED",
       "FAILED",
     );
-    const edited = await safe(async () => {
+    const candidate = await safe(async () => {
       const body = record(response);
       exactKeys(body, ["bytes", "usage"]);
       if (!(body.bytes instanceof Uint8Array)) throw new Error();
       await verifyImage(body.bytes, { ...claim.source, mimeType: "image/png" });
       return { bytes: body.bytes, usage: usageFromApi(body.usage) };
     }, "CLEANUP_OUTPUT_INVALID");
+    const edited = await safe(
+      () => localizeDirectEdit(source, candidate.bytes, claim.source.widthPixels,
+        claim.source.heightPixels, claim.operation === "GENERATE"),
+      "CLEANUP_OUTPUT_INVALID",
+    );
+    if (!edited) throw new WorkerError("CLEANUP_QA_REJECTED");
+    if (edited.bytes.length > MAX_BYTES) throw new WorkerError("CLEANUP_OUTPUT_INVALID");
     const contentHash = await safe(
       async () => {
         const value = await dependencies.hash(edited.bytes);
@@ -597,13 +607,15 @@ async function processClaim(
       qaReport: {
         accepted: true,
         mode: "FULL_FRAME_MODEL_EDIT",
+        localized: true,
+        changedPixels: edited.changed,
         outsideChangedPixels: null,
         baselineHash: claim.baseline.contentHash,
         maskMarginPx: 0,
         maskCoverage: 0,
       },
       modelSnapshot,
-      usage: edited.usage,
+      usage: candidate.usage,
       cumulativeRemoveMask: [],
       cumulativeKeepMask: [],
     };

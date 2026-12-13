@@ -1,0 +1,14 @@
+.phone {
+  display: inline;
+  overflow-wrap: anywhere;
+}
+
+.whatsapp {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: 5px;
+  color: var(--success);
+  vertical-align: -3px;
+  flex-shrink: 0;
+}

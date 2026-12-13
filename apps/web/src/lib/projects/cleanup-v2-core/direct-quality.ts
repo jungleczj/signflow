@@ -70,6 +70,7 @@ export function inferDirectCleanupRegion(input: {
   after: Buffer | Uint8Array;
   width: number;
   height: number;
+  groupLetters?: boolean;
 }): DirectCleanupChangedRegion | null {
   const { before, after, width, height } = input;
   const expectedLength = width * height * 4;
@@ -119,11 +120,12 @@ export function inferDirectCleanupRegion(input: {
   const changedPixelRatio = changedPixels / pixelCount;
   if (changedPixels === 0 || changedPixelRatio > 0.6) return null;
 
-  const tileSize = Math.max(4, Math.round(Math.min(width, height) / 32));
+  const tileSize = Math.max(4, Math.round(Math.min(width, height) / (input.groupLetters ? 64 : 32)));
   const columns = Math.ceil(width / tileSize);
   const rows = Math.ceil(height / tileSize);
   const active = new Uint8Array(columns * rows);
   const changedByTile = new Uint32Array(columns * rows);
+  const removedEdges = new Uint32Array(columns * rows);
   const pixelsByTile = new Uint32Array(columns * rows);
 
   for (let y = 0; y < height; y += 1) {
@@ -132,7 +134,18 @@ export function inferDirectCleanupRegion(input: {
       const tileX = Math.floor(x / tileSize);
       const tile = tileY * columns + tileX;
       pixelsByTile[tile] += 1;
-      if (deltas[y * width + x] >= pixelThreshold) changedByTile[tile] += 1;
+      if (deltas[y * width + x] < pixelThreshold) continue;
+      changedByTile[tile] += 1;
+      if (!input.groupLetters || !x || !y) continue;
+      // Prefer erased strokes to broad, unrelated exposure changes. Count
+      // contrast that disappeared in the fill, never new model-created edges.
+      const i = (y * width + x) * 4;
+      let loss = 0;
+      for (let c = i; c < i + 3; c++) {
+        loss += Math.abs(before[c] - before[c - 4]) - Math.abs(after[c] - after[c - 4])
+          + Math.abs(before[c] - before[c - 4 * width]) - Math.abs(after[c] - after[c - 4 * width]);
+      }
+      if (loss > 3 * 24) removedEdges[tile]++;
     }
   }
   for (let tile = 0; tile < active.length; tile += 1) {
@@ -142,6 +155,7 @@ export function inferDirectCleanupRegion(input: {
   type Component = {
     id: number;
     changed: number;
+    removed: number;
   };
   const visited = new Uint8Array(active.length);
   const tileComponent = new Int32Array(active.length);
@@ -155,6 +169,7 @@ export function inferDirectCleanupRegion(input: {
     const component: Component = {
       id,
       changed: 0,
+      removed: 0,
     };
     for (let cursor = 0; cursor < queue.length; cursor += 1) {
       const tile = queue[cursor];
@@ -162,8 +177,12 @@ export function inferDirectCleanupRegion(input: {
       const tileY = Math.floor(tile / columns);
       tileComponent[tile] = id;
       component.changed += changedByTile[tile];
+      component.removed += removedEdges[tile];
+      // Spaced lettering gives separate islands on the same baseline.
+      // Bridge short horizontal gaps without filling the space between them.
+      const reach = input.groupLetters ? 5 : 1;
       for (let dy = -1; dy <= 1; dy += 1) {
-        for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dx = -reach; dx <= reach; dx += 1) {
           if (dx === 0 && dy === 0) continue;
           const nextX = tileX + dx;
           const nextY = tileY + dy;
@@ -180,7 +199,7 @@ export function inferDirectCleanupRegion(input: {
   }
 
   const largest = components.sort(
-    (left, right) => right.changed - left.changed,
+    (left, right) => right.removed - left.removed || right.changed - left.changed,
   )[0];
   if (!largest || largest.changed < Math.max(16, pixelCount * 0.001))
     return null;
@@ -220,7 +239,7 @@ export function inferDirectCleanupRegion(input: {
   };
 }
 
-function boundsFromRegion(
+export function boundsFromRegion(
   region: DirectCleanupChangedRegion,
   width: number,
   height: number,

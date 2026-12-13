@@ -67,6 +67,23 @@ declare
   v_definition text;
 begin
   for v_patch in select * from (values
+    -- Only the idle time since the last confirmed ready_at counts. Preserve
+    -- the separate upload and in-flight submission safeguards.
+    ('private.start_mockup_generation(uuid,bigint,bigint,bigint,bigint,bigint,jsonb,text,text,text,text,text,text)',
+$old$ready_at is not null and ready_at < now() - interval '30 minutes'$old$,
+$new$ready_at is not null and ready_at <= now() - interval '5 minutes'$new$),
+    ('private.read_mockup_generation(bigint,bigint,bigint,bigint)',
+$old$v_job.ready_at is not null and v_job.ready_at < now() - interval '30 minutes'$old$,
+$new$v_job.ready_at is not null and v_job.ready_at <= now() - interval '5 minutes'$new$),
+    ('private.claim_mockup_generation(bigint)',
+$old$v_job.ready_at is not null and v_job.ready_at < now() - interval '30 minutes'$old$,
+$new$v_job.ready_at is not null and v_job.ready_at <= now() - interval '5 minutes'$new$),
+    ('api.list_ready_mockup_generation(integer)',
+$old$stale.ready_at is not null and stale.ready_at < now() - interval '30 minutes'$old$,
+$new$stale.ready_at is not null and stale.ready_at <= now() - interval '5 minutes'$new$),
+    ('api.list_ready_mockup_generation(integer)',
+$old$job.ready_at >= now() - interval '30 minutes'$old$,
+$new$job.ready_at > now() - interval '5 minutes'$new$),
     ('private.read_mockup_generation_preview(bigint,bigint)',
 $old$  if not found then return null; end if;
   v_day_hash := v_attempt.day_result->>'hash';
@@ -89,6 +106,7 @@ $new$  if found then
 $old$'errorCode', v_job.error_code$old$,
 $new$'canResume', v_job.status = 'QUEUED' and v_job.actor_user_id = auth.uid()
       and v_job.ready_at <= now() - interval '5 seconds' and v_job.lease_token is null
+      and v_job.ready_at > now() - interval '5 minutes'
       and not exists (select 1 from signage.mockup_generation_attempts as prior
         where prior.organization_id = v_org and prior.job_id = v_job.id and prior.state = 'CALL_STARTED'),
     'errorCode', v_job.error_code$new$),
