@@ -98,6 +98,7 @@ begin
             from signage.signs as sign
             where sign.organization_id = project.organization_id
               and sign.project_id = project.id
+              and sign.deleted_at is null
           ),
           'map_count', (
             select count(*)::integer
@@ -293,6 +294,7 @@ begin
       from signage.signs as sign
       where sign.organization_id = project.organization_id
         and sign.project_id = project.id
+        and sign.deleted_at is null
     ), '[]'::jsonb),
     'opportunity_links', coalesce((
       select jsonb_agg(
