@@ -61,7 +61,7 @@ export type MockupGenerationJob = Readonly<{
   /** Unsaved candidate for this running job; it is never the current result. */
   preview?: Readonly<{
     candidateId: string;
-    dayUrl: string;
+    dayUrl: string | null;
     nightUrl: string | null;
   }> | null;
   placement?: MockupPromptPlacement | null;
@@ -192,6 +192,31 @@ export async function refineMockupGenerationJob(
   );
   const jobId = positiveId(body.jobId), status = generationStatus(body.status);
   if (!jobId || !status) throw new MockupGenerationClientError("MOCKUP_GENERATION_RESPONSE_INVALID", response.status, traceId);
+  return { jobId, status, traceId };
+}
+
+/** Stops future attempts; a pending review may finish under the current lease. */
+export async function cancelMockupGenerationJob(
+  projectId: string, jobId: string, candidateId: string, idempotencyKey: string,
+  options: Readonly<{ fetcher?: FetchMockupGeneration; signal?: AbortSignal }> = {},
+): Promise<MockupGenerationStart> {
+  if (!positiveId(projectId) || !positiveId(jobId) || !/^[a-f0-9]{32}$/.test(candidateId) ||
+      !/^[A-Za-z0-9._:-]{1,128}$/.test(idempotencyKey))
+    throw new MockupGenerationClientError("MOCKUP_GENERATION_COMMAND_INVALID", 0, null);
+  const response = await (options.fetcher ?? fetch)(
+    `/api/projects/${encodeURIComponent(projectId)}/mockup/generation?cancel=${encodeURIComponent(jobId)}`,
+    { method: "POST", credentials: "same-origin", cache: "no-store",
+      headers: { "content-type": "application/json", "idempotency-key": idempotencyKey },
+      body: JSON.stringify({ candidateId }), ...(options.signal ? { signal: options.signal } : {}) },
+  );
+  const body = await responseObject(response);
+  const traceId = safeTrace(response.headers.get("x-trace-id")) ?? safeTrace(body.traceId);
+  if (!response.ok) throw new MockupGenerationClientError(
+    safeCode(body.code) ?? "MOCKUP_GENERATION_CANCEL_FAILED", response.status, traceId,
+  );
+  const status = generationStatus(body.status);
+  if (body.jobId !== jobId || !status || status === "QUEUED")
+    throw new MockupGenerationClientError("MOCKUP_GENERATION_RESPONSE_INVALID", response.status, traceId);
   return { jobId, status, traceId };
 }
 
@@ -392,7 +417,7 @@ function mockupGenerationPreview(
       : null;
   const dayUrl = assetUrl(candidate.dayUrl);
   const nightUrl = assetUrl(candidate.nightUrl);
-  if (!candidateId || !dayUrl || nightUrl === undefined) return undefined;
+  if (!candidateId || dayUrl === undefined || nightUrl === undefined || (!dayUrl && !nightUrl)) return undefined;
   return { candidateId, dayUrl, nightUrl };
 }
 

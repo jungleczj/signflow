@@ -860,6 +860,20 @@ describe("temporary mockup candidate readback", () => {
     },
   );
 
+  it("signs a NIGHT-first stored candidate with no DAY requirement", async () => {
+    mocks.userRpc.mockImplementation(async (name: string) => ({ data:
+      name === "read_mockup_generation_preview" ? {
+        candidateId: "b".repeat(32), organizationId: "7", dayHash: null, nightHash: "a".repeat(64),
+      } : running, error: null,
+    }));
+    mocks.sign.mockResolvedValue({ data: { signedUrl: "https://storage.example/night.png" }, error: null });
+    const d = await createMockupGenerationServerDependencies();
+    expect(await d.readJob(readInput)).toMatchObject({ preview: {
+      candidateId: "b".repeat(32), dayUrl: null, nightUrl: "https://storage.example/night.png",
+    }, dayUrl: null, nightUrl: null });
+    expect(mocks.sign).toHaveBeenCalledOnce();
+  });
+
   it("keeps status readable when no candidate exists or the additive RPC is pending", async () => {
     mocks.userRpc.mockImplementation(async (name: string) =>
       name === "read_mockup_generation_preview"
@@ -1130,5 +1144,20 @@ describe("paid Refine service boundaries", () => {
     });
     mocks.rpc.mockResolvedValueOnce({ data: false, error: null });
     await expect(d.recordCandidate!(candidate)).rejects.toThrow("MOCKUP_CANDIDATE_NOT_RECORDED");
+  });
+});
+
+
+describe("cancel generation command persistence", () => {
+  it.each(["RUNNING", "MANUAL_REVIEW", "SUCCEEDED"])("only calls the authorized cancellation RPC (%s)", async (status) => {
+    mocks.rpc.mockResolvedValue({ data: { id: "9", status, replayed: false }, error: null });
+    const d = await createMockupGenerationServerDependencies();
+    expect(await d.cancelJob!({ projectId: "11", jobId: "9", actorUserId: "actor-1", candidateId: "b".repeat(32),
+      idempotencyKey: "cancel:9", traceId: "trace" })).toMatchObject({ id: "9", status });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("cancel_mockup_generation", {
+      p_project_id: "11", p_job_id: "9", p_actor_user_id: "actor-1", p_candidate_id: "b".repeat(32),
+      p_idempotency_key: "cancel:9", p_trace_id: "trace",
+    });
+    expect(mocks.upload).not.toHaveBeenCalled();
   });
 });

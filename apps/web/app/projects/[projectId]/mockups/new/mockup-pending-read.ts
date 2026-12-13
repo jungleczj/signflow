@@ -82,7 +82,7 @@ export function createPendingMockupRead(
           if (
             failed &&
             (failed.size >= 2 ||
-              failed.has(preview.dayUrl) ||
+              (preview.dayUrl && failed.has(preview.dayUrl)) ||
               (preview.nightUrl && failed.has(preview.nightUrl)))
           ) {
             return { ...result, job: { ...result.job, preview: null } };

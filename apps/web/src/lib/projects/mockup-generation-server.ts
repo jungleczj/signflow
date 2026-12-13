@@ -226,6 +226,17 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         ? null
         : data.claims.sub;
     },
+    async cancelJob(input) {
+      const { data, error } = await workerSupabase.rpc("cancel_mockup_generation", {
+        p_project_id: input.projectId, p_job_id: input.jobId,
+        p_actor_user_id: input.actorUserId, p_candidate_id: input.candidateId,
+        p_idempotency_key: input.idempotencyKey, p_trace_id: input.traceId,
+      });
+      if (error) throw new Error(error.message === "PROJECT_ACCESS_DENIED"
+        ? "MOCKUP_PROJECT_ACCESS_DENIED" : safeMockupDbCode(error));
+      const row = record(data);
+      return { id: string(row.id), status: string(row.status), replayed: row.replayed === true };
+    },
     async startRefinement(input) {
       const { createAccessControlDeps } = await import("../billing/access-control-server");
       const { PADDLE_ENVIRONMENT } = await import("../billing/paddle-projection");
@@ -523,12 +534,13 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           throw new Error(safeMockupDbCode(candidate.error));
         const rawPreview = record(candidate.data);
         if (candidate.data) {
-          const dayHash = string(rawPreview.dayHash);
+          const dayHash = rawPreview.dayHash;
           const nightHash = rawPreview.nightHash;
           if (
             string(rawPreview.organizationId) !== string(row.organizationId) ||
             !/^[a-f0-9]{32}$/.test(string(rawPreview.candidateId)) ||
-            !/^[a-f0-9]{64}$/.test(dayHash) ||
+            (dayHash !== null && (typeof dayHash !== "string" || !/^[a-f0-9]{64}$/.test(dayHash))) ||
+            (dayHash === null && nightHash === null) ||
             (nightHash !== null &&
               (typeof nightHash !== "string" ||
                 !/^[a-f0-9]{64}$/.test(nightHash)))
@@ -551,12 +563,12 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
             }
           };
           const [previewDayUrl, previewNightUrl] = await Promise.all([
-            signPreview(dayHash),
+            typeof dayHash === "string" ? signPreview(dayHash) : Promise.resolve(null),
             typeof nightHash === "string"
               ? signPreview(nightHash)
               : Promise.resolve(null),
           ]);
-          if (previewDayUrl)
+          if (previewDayUrl || previewNightUrl)
             preview = {
               candidateId: string(rawPreview.candidateId),
               dayUrl: previewDayUrl,

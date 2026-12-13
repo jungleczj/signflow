@@ -64,12 +64,18 @@ export function proposalDetailsForMockup(
     artworks?: readonly MockupAsset[];
     photoArtworks?: readonly MockupAsset[];
     generation: MockupGenerationJob | null;
+    /** Editor-only frozen inputs; never use for saved pricing/publication. */
+    includeCandidateInputs?: boolean;
     savedAt?: string | null;
   }>,
 ): ProposalDetailsProps {
   const { signName, photo, artwork } = input;
-  const job =
-    input.generation?.status === "SUCCEEDED" ? input.generation : null;
+  const candidateInputs = input.includeCandidateInputs === true && input.generation && (
+    input.generation.status === "RUNNING" || input.generation.status === "QUEUED" ||
+    (input.generation.status === "MANUAL_REVIEW" &&
+      ["MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED", "MOCKUP_REFINEMENT_UNCHANGED"].includes(input.generation.errorCode ?? ""))
+  );
+  const job = input.generation?.status === "SUCCEEDED" || candidateInputs ? input.generation : null;
   const spec = job?.spec;
   const measurementCandidates = (
     input.measurements ?? [input.measurement]
@@ -342,7 +348,7 @@ export function proposalDetailsForMockup(
           },
         ],
     createdAt: photo.createdAt,
-    savedAt: input.savedAt ?? null,
+    savedAt: job?.status === "SUCCEEDED" ? input.savedAt ?? null : null,
     generationSeconds: null,
     iteration: null,
     estimate: null,

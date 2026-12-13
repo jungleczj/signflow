@@ -9,6 +9,8 @@ import {
   isReviewableMockupCandidate,
   mockupGenerationFailureMessage,
   mockupGenerationProgressMessage,
+  canCancelMockupGeneration,
+  MockupGenerationProgress,
   MockupPlacementToggle,
   MockupCompositionPanel,
   MockupPhotoActionBar,
@@ -720,7 +722,9 @@ describe("best available 3D preview", () => {
       dayUrl: "/best/day",
       nightUrl: "/best/night",
       nightView: true,
+      inputs: best,
     });
+    expect(candidate?.inputs?.status).toBe("MANUAL_REVIEW");
     expect(mockupCanvasPreview(saved, candidate, null, "DAY")).toMatchObject({
       imageUrl: "/best/day",
       showingCandidate: true,
@@ -1063,5 +1067,39 @@ describe("image service billing errors", () => {
     expect(message).toContain("Your saved image is unchanged");
     expect(message).toContain("Reference ID: trace-safe");
     expect(message).not.toMatch(/try again|rate.limit/i);
+  });
+});
+
+
+describe("keep first pair and cancel further attempts", () => {
+  const preview = { candidateId: "a".repeat(32), dayUrl: "/first/day", nightUrl: "/first/night" };
+  const loaded = { candidateId: preview.candidateId, day: true, night: true };
+  it("requires the requested pair to have actually loaded, with the matching candidate", () => {
+    expect(canCancelMockupGeneration("9", preview, true, loaded)).toBe(true);
+    expect(canCancelMockupGeneration("9", preview, true, { ...loaded, night: false })).toBe(false);
+    expect(canCancelMockupGeneration("9", { ...preview, nightUrl: null }, true, loaded)).toBe(false);
+    expect(canCancelMockupGeneration("9", { ...preview, dayUrl: null }, true, loaded)).toBe(false);
+    expect(canCancelMockupGeneration("9", preview, true, { ...loaded, candidateId: "b".repeat(32) })).toBe(false);
+    expect(canCancelMockupGeneration(null, preview, true, loaded)).toBe(false);
+    expect(canCancelMockupGeneration("9", preview, false, { ...loaded, night: false })).toBe(true);
+  });
+  it("offers cancellation only after loading, uses a real button and disables duplicate clicks while stopping", () => {
+    const onCancel = vi.fn();
+    const hidden = renderToStaticMarkup(<MockupGenerationProgress hasPreview canCancel={false} stopping={false} onCancel={onCancel} />);
+    expect(hidden).not.toContain("<button");
+    const node = MockupGenerationProgress({ hasPreview: true, canCancel: true, stopping: false, onCancel });
+    const message = node.props.children;
+    const button = React.Children.toArray(message.props.children).find((child) => React.isValidElement(child) && child.type === "button") as React.ReactElement<{ onClick(): void }>;
+    button.props.onClick();
+    expect(onCancel).toHaveBeenCalledOnce();
+    const stopping = renderToStaticMarkup(<MockupGenerationProgress hasPreview canCancel stopping onCancel={onCancel} />);
+    expect(stopping).toContain("disabled");
+    expect(stopping).toContain("Finishing review…");
+    expect(stopping).toContain("Stopping…");
+  });
+  it("shows a NIGHT-first preview immediately without waiting for DAY or review", () => {
+    expect(mockupCanvasPreview(null, null, { ...preview, dayUrl: null })).toMatchObject({
+      previewMode: "NIGHT", imageUrl: "/first/night",
+    });
   });
 });

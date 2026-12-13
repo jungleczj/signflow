@@ -45,6 +45,7 @@ import {
   projectAssetVariantUrl,
 } from "../../../../../src/lib/projects/project-asset-url";
 import {
+  cancelMockupGenerationJob,
   loadCurrentMockupGeneration,
   loadMockupGenerationJob,
   MockupGenerationClientError,
@@ -1937,7 +1938,7 @@ const unchangedRefinementCode = "MOCKUP_REFINEMENT_UNCHANGED";
 type MockupDisplayCandidate = Pick<
   MockupGenerationJob,
   "id" | "dayUrl" | "nightUrl" | "nightView" | "canRefine" | "refinementRequired"
->;
+> & Readonly<{ inputs?: MockupGenerationJob }>;
 
 export function mockupDisplayCandidate(
   job: MockupGenerationJob,
@@ -1963,6 +1964,7 @@ export function mockupDisplayCandidate(
     nightView: previous?.nightView ?? job.nightView,
     canRefine: job.canRefine,
     refinementRequired: job.refinementRequired,
+    inputs: job,
   };
 }
 
@@ -2025,11 +2027,11 @@ export function mockupCanvasPreview(
   const defaultNight =
     candidate && !temporary
       ? Boolean(candidate.nightUrl && (!candidate.dayUrl || candidate.nightView))
-      : saved?.nightView;
+      : temporary ? Boolean(temporary.nightUrl && !temporary.dayUrl) : saved?.nightView;
   const requestedMode =
     preferredMode ?? savedGenerationPreviewMode(nightImageAvailable, defaultNight);
   const previewMode: "DAY" | "NIGHT" =
-    requestedMode === "NIGHT" && nightImageAvailable ? "NIGHT" : "DAY";
+    nightImageAvailable && (requestedMode === "NIGHT" || Boolean(temporary && !temporary.dayUrl)) ? "NIGHT" : "DAY";
   const field = previewMode === "NIGHT" ? "nightUrl" : "dayUrl";
   const candidateUrl = temporary ? null : candidate?.[field];
   return {
@@ -2045,8 +2047,11 @@ type GenerationViewState = Readonly<{
   saved: MockupGenerationJob | null;
   displayCandidate?: MockupDisplayCandidate | null;
   refining?: boolean;
+  cancellation?: "REQUESTING" | "REVIEWING" | null;
+  nightRequired?: boolean;
   temporaryPreview?: NonNullable<MockupGenerationJob["preview"]> | null;
   temporaryPreviewVisible?: boolean;
+  pendingInputs?: MockupGenerationJob | null;
   allowWorkspacePreview?: boolean;
   review?: MockupGenerationJob | null;
   pendingJobId: string | null;
@@ -2061,6 +2066,34 @@ export function mockupGenerationProgressMessage(
   return hasTemporaryPreview
     ? "Refining your mockup…"
     : "Generating your 3D sign… This may take a few minutes.";
+}
+
+export function canCancelMockupGeneration(
+  jobId: string | null | undefined,
+  preview: MockupGenerationJob["preview"],
+  nightRequired: boolean,
+  loaded: Readonly<{ candidateId: string; day: boolean; night: boolean }> | null,
+): boolean {
+  return Boolean(jobId && preview?.dayUrl && loaded?.candidateId === preview.candidateId &&
+    loaded.day && (!nightRequired || (preview.nightUrl && loaded.night)));
+}
+
+export function MockupGenerationProgress({ hasPreview, canCancel, stopping, onCancel }: Readonly<{
+  hasPreview: boolean; canCancel: boolean; stopping: boolean; onCancel(): void;
+}>) {
+  return <div
+    className={`${styles.generationOverlay} ${hasPreview ? styles.generationOverlayPreview : ""}`}
+    data-testid="mockup-generation-overlay" role="status" aria-live="polite"
+  >
+    <span className={styles.generationOverlayMessage}>
+      <span className={styles.generationSpinner} aria-hidden="true" />
+      <span>{stopping ? "Finishing review…" : mockupGenerationProgressMessage(hasPreview)}</span>
+      {canCancel ? <button type="button" className={styles.generationCancel}
+        disabled={stopping} onClick={onCancel}
+        title="Keep these images and stop further generation"
+      >{stopping ? "Stopping…" : "Cancel"}</button> : null}
+    </span>
+  </div>;
 }
 
 export function savedMockupImageUrl(
@@ -3132,6 +3165,32 @@ export function MockupEditor({
     temporaryPreview && currentGeneration?.temporaryPreviewVisible,
   );
   const displayCandidate = currentGeneration?.displayCandidate ?? null;
+  const [loadedPreview, setLoadedPreview] = useState<Readonly<{
+    candidateId: string; day: boolean; night: boolean;
+  }> | null>(null);
+  const cancelInFlight = useRef<string | null>(null);
+  useEffect(() => {
+    if (!temporaryPreview) { setLoadedPreview(null); return; }
+    const { candidateId, dayUrl, nightUrl } = temporaryPreview;
+    let active = true;
+    setLoadedPreview({ candidateId, day: false, night: false });
+    const images = ([['day', dayUrl], ['night', nightUrl]] as const).flatMap(([mode, url]) => {
+      if (!url) return [];
+      const image = new window.Image();
+      image.onload = () => {
+        if (active && image.naturalWidth > 0) setLoadedPreview((current) =>
+          current?.candidateId === candidateId ? { ...current, [mode]: true } : current);
+      };
+      image.src = url;
+      return [image];
+    });
+    return () => { active = false; images.forEach((image) => { image.onload = null; }); };
+  }, [temporaryPreview]);
+  const cancellationAvailable = canGenerateMockups && !currentGeneration?.refining && canCancelMockupGeneration(
+    currentGeneration?.pendingJobId, temporaryPreview,
+    currentGeneration?.nightRequired !== false,
+    loadedPreview,
+  );
   const refinementSource = displayCandidate ?? previewGeneration;
   const canRefine =
     refinementSource?.canRefine === true &&
@@ -3146,27 +3205,31 @@ export function MockupEditor({
       temporaryPreview,
       generationPhotoKey ? previewModeByPhoto[generationPhotoKey] : undefined,
     );
+  // Frozen inputs describe confirmed geometry even while a bitmap awaits QA.
+  // They do not promote the candidate or feed saved pricing/publication.
+  const visibleGenerationInputs = temporaryPreview
+    ? currentGeneration?.pendingInputs ?? null
+    : displayCandidate?.inputs ?? previewGeneration;
   const draftArtworks = useMemo(
-    () => draftArtworksForPhoto(previewGeneration, currentPreviewArtworks),
-    [previewGeneration, currentPreviewArtworks],
+    () => draftArtworksForPhoto(visibleGenerationInputs, currentPreviewArtworks),
+    [visibleGenerationInputs, currentPreviewArtworks],
   );
   const [artworkEstimates, setArtworkEstimates] =
     useState<ArtworkEstimates | null>(null);
   const generatedOverlayArtworkIds = useMemo(
-    () => showingCandidate ? [] : [
-      ...(previewGeneration && !temporaryPreview
+    () => [
+      ...(visibleGenerationInputs && !temporaryPreview
         ? draftArtworks.map((asset) => asset.id)
         : []),
       ...textDraftOverlayIds(
         textDraft?.key === currentTextKey ? textDraft.lines : [],
-        previewGeneration?.cardTextLines ??
-          previewGeneration?.spec?.composition?.textLines,
+        visibleGenerationInputs?.cardTextLines ??
+          visibleGenerationInputs?.spec?.composition?.textLines,
       ),
     ],
     [
-      showingCandidate,
       draftArtworks,
-      previewGeneration,
+      visibleGenerationInputs,
       temporaryPreview,
       textDraft,
       currentTextKey,
@@ -3193,8 +3256,8 @@ export function MockupEditor({
       : null;
 
   const initialGeneratedPlacement = useMemo(
-    () => artworkPlacementFromSavedGeneration(previewGeneration?.placement),
-    [previewGeneration?.placement],
+    () => artworkPlacementFromSavedGeneration(visibleGenerationInputs?.placement),
+    [visibleGenerationInputs?.placement],
   );
   const workspacePreviewAsset =
     previewMode === "NIGHT"
@@ -3214,7 +3277,7 @@ export function MockupEditor({
   );
   // An unapproved attempt can restore its editable draft controls. Its images
   // and frozen render placement are never eligible for the approved preview.
-  const compositionDraft = previewGeneration ?? currentGeneration?.review;
+  const compositionDraft = visibleGenerationInputs ?? currentGeneration?.review;
   const savedComposition = compositionDraft?.spec
     ? {
         generationId: compositionDraft.id,
@@ -3890,6 +3953,28 @@ export function MockupEditor({
     }
   }
 
+  async function cancelRemainingGeneration() {
+    const jobId = currentGeneration?.pendingJobId;
+    const candidate = temporaryPreview;
+    const key = generationPhotoKey;
+    if (!key || !jobId || !candidate || !cancellationAvailable || cancelInFlight.current === jobId ||
+        currentGeneration?.cancellation) return;
+    cancelInFlight.current = jobId;
+    setGeneration((current) => current?.photoKey === key && current.pendingJobId === jobId
+      ? { ...current, cancellation: "REQUESTING", error: null } : current);
+    try {
+      await cancelMockupGenerationJob(projectId, jobId, candidate.candidateId,
+        `mockup-cancel-${jobId}-${candidate.candidateId}`);
+      setGeneration((current) => current?.photoKey === key && current.pendingJobId === jobId
+        ? { ...current, cancellation: "REVIEWING" } : current);
+    } catch {
+      setGeneration((current) => current?.photoKey === key && current.pendingJobId === jobId
+        ? { ...current, cancellation: null, error: "Could not stop further generation. Try again. Your images are retained." } : current);
+    } finally {
+      if (cancelInFlight.current === jobId) cancelInFlight.current = null;
+    }
+  }
+
   useEffect(() => {
     const jobId = currentGeneration?.pendingJobId;
     if (!generationPhotoKey || !jobId || !currentSignId || !currentPhotoId)
@@ -3949,15 +4034,20 @@ export function MockupEditor({
           setGeneration((current) => {
             if (current?.photoKey !== key || current.pendingJobId !== jobId)
               return current;
-            const nextPreview = current.refining ? null : (candidate ?? null);
+            const nextPreview = current.refining ? null :
+              current.cancellation ? current.temporaryPreview : (candidate ?? current.temporaryPreview ?? null);
             if (
-              current.temporaryPreview?.candidateId === nextPreview?.candidateId
+              current.temporaryPreview?.candidateId === nextPreview?.candidateId &&
+              current.nightRequired === job.nightView
             )
               return current;
             return {
               ...current,
               temporaryPreview: nextPreview,
-              temporaryPreviewVisible: false,
+              pendingInputs: job,
+              nightRequired: job.nightView,
+              temporaryPreviewVisible: current.temporaryPreview?.candidateId === nextPreview?.candidateId
+                ? current.temporaryPreviewVisible : false,
             };
           });
           timer = setTimeout(wake, candidate ? 5_000 : 2_500);
@@ -4003,6 +4093,7 @@ export function MockupEditor({
                           : null,
                       ),
                 refining: false,
+                cancellation: null,
                 review: isReviewableMockupCandidate(
                   job,
                   cleanPlateId,
@@ -5325,6 +5416,21 @@ export function MockupEditor({
         })
       : null;
 
+  const showingUnapprovedInputs = visibleGenerationInputs && visibleGenerationInputs.status !== "SUCCEEDED";
+  const displayArtwork = selectedSign && showingUnapprovedInputs
+    ? proposalArtworkForSign(visibleGenerationInputs, selectedSign.artworks, currentPreviewArtworks, selectedPhoto?.id)
+    : proposalArtwork;
+  const displayProposalDetails = selectedSign && selectedPhoto && showingUnapprovedInputs
+    ? proposalDetailsForMockup({
+        projectId, signName: selectedSign.name, photo: selectedPhoto,
+        artworks: selectedSign.artworks, photoArtworks: currentPreviewArtworks,
+        measurement: referenceMeasurement,
+        measurements: [referenceMeasurements.width, referenceMeasurements.height].filter((m) => m !== null),
+        generation: displayArtwork?.generation ?? null, artwork: displayArtwork?.artwork ?? null,
+        includeCandidateInputs: true,
+      })
+    : proposalDetails;
+
   const persistedBudgetDetails: PersistedBudgetInput | null = proposalDetails
     ? {
         ...proposalDetails,
@@ -5672,20 +5778,10 @@ export function MockupEditor({
               </div>
             </div>
             {currentGeneration?.starting || currentGeneration?.pendingJobId ? (
-              <div
-                className={`${styles.generationOverlay} ${temporaryPreviewVisible ? styles.generationOverlayPreview : ""}`}
-                data-testid="mockup-generation-overlay"
-                role="status"
-                aria-live="polite"
-              >
-                <span className={styles.generationOverlayMessage}>
-                  <span
-                    className={styles.generationSpinner}
-                    aria-hidden="true"
-                  />
-                  {mockupGenerationProgressMessage(temporaryPreviewVisible)}
-                </span>
-              </div>
+              <MockupGenerationProgress hasPreview={temporaryPreviewVisible}
+                canCancel={Boolean(temporaryPreviewVisible && cancellationAvailable)}
+                stopping={Boolean(currentGeneration.cancellation)}
+                onCancel={() => { void cancelRemainingGeneration(); }} />
             ) : null}
           </section>
         ) : null}
@@ -5839,13 +5935,13 @@ export function MockupEditor({
                   : undefined
               }
               {...withArtworkPreviews(
-                proposalDetails,
+                displayProposalDetails ?? proposalDetails,
                 draftArtworks,
                 artworkEstimates,
-                Boolean(previewGeneration),
+                Boolean(visibleGenerationInputs),
                 projectId,
               )}
-              onCalculate={async () => {
+              onCalculate={showingUnapprovedInputs ? undefined : async () => {
                 const result =
                   await calculateSavedProposalBudget(proposalDetails);
                 if (persistedBudgetDetails)
@@ -5857,7 +5953,7 @@ export function MockupEditor({
                 return result;
               }}
               onLoadBudget={
-                persistedBudgetDetails
+                !showingUnapprovedInputs && persistedBudgetDetails
                   ? async () => {
                       const loaded = await loadPersistedBudget(
                         persistedBudgetDetails,

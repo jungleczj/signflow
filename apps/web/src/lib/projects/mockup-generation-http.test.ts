@@ -779,6 +779,81 @@ describe("wake only a previously authorized queued job", () => {
   });
 });
 
+describe("cancel remaining mockup attempts", () => {
+  const candidateId = "b".repeat(32);
+  const cancel = (query = "cancel=9", raw = JSON.stringify({ candidateId }), key = "cancel:9") =>
+    new Request(`https://app.example/api/projects/11/mockup/generation?${query}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "idempotency-key": key },
+      body: raw,
+    });
+
+  it.each(["RUNNING", "MANUAL_REVIEW", "SUCCEEDED", "FAILED"])("returns the actual review/terminal status %s without scheduling", async (status) => {
+    const d = deps();
+    d.cancelJob = vi.fn(async () => ({ id: "9", status, replayed: status !== "MANUAL_REVIEW" }));
+    const result = await handleMockupGenerationStart(cancel(), "11", d);
+    expect(result.status).toBe(200);
+    expect(result.headers.get("cache-control")).toBe("private, no-store");
+    expect(await result.json()).toEqual({ jobId: "9", status, traceId: "test-trace" });
+    expect(d.cancelJob).toHaveBeenCalledExactlyOnceWith({
+      actorUserId: "user-1", projectId: "11", jobId: "9", candidateId,
+      idempotencyKey: "cancel:9", traceId: "test-trace",
+    });
+    expect(d.startJob).not.toHaveBeenCalled();
+    expect(d.scheduleJob).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["cancel=9&refine=1"], ["cancel=9&resume=9"], ["cancel=9&cancel=9"],
+    ["cancel=0"], ["cancel=9", "{"], ["cancel=9", "{}"],
+    ["cancel=9", JSON.stringify({ candidateId, actorUserId: "spoofed" })],
+    ["cancel=9", JSON.stringify({ candidateId: "not-an-id" })],
+    ["cancel=9", undefined, ""], ["cancel=9", undefined, "bad key"],
+  ])("rejects ambiguous or malformed cancellation %j", async (query, raw?: string, key?: string) => {
+    const d = deps();
+    d.cancelJob = vi.fn();
+    d.startRefinement = vi.fn();
+    const result = await handleMockupGenerationStart(cancel(query, raw, key), "11", d);
+    expect(result.status).toBe(400);
+    expect(d.cancelJob).not.toHaveBeenCalled();
+    expect(d.startRefinement).not.toHaveBeenCalled();
+    expect(d.scheduleJob).not.toHaveBeenCalled();
+    expect(d.startJob).not.toHaveBeenCalled();
+  });
+
+  it("requires an authenticated actor and never accepts an active or unrelated job receipt", async () => {
+    const d = deps();
+    d.verifiedActorUserId = async () => null;
+    d.cancelJob = vi.fn();
+    expect((await handleMockupGenerationStart(cancel(), "11", d)).status).toBe(401);
+    expect(d.cancelJob).not.toHaveBeenCalled();
+    d.verifiedActorUserId = async () => "user-1";
+    for (const row of [{ id: "9", status: "QUEUED" }, { id: "10", status: "MANUAL_REVIEW" }]) {
+      d.cancelJob = async () => ({ ...row, replayed: false });
+      expect((await handleMockupGenerationStart(cancel(), "11", d)).status).toBe(500);
+    }
+    expect(d.scheduleJob).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["MOCKUP_PROJECT_ACCESS_DENIED", 403],
+    ["MOCKUP_PREVIEW_INVALID", 409],
+    ["MOCKUP_IDEMPOTENCY_CONFLICT", 409],
+    ["MOCKUP_SOURCE_STALE", 409],
+    ["private RPC response details", 409],
+  ] as const)("exposes only safe cancellation failures (%s)", async (message, status) => {
+    const d = deps();
+    d.cancelJob = async () => { throw new Error(message); };
+    const result = await handleMockupGenerationStart(cancel(), "11", d);
+    expect(result.status).toBe(status);
+    expect(await result.json()).toEqual({
+      code: message.startsWith("MOCKUP_") ? message : "MOCKUP_START_FAILED",
+      traceId: "test-trace",
+    });
+    expect(d.scheduleJob).not.toHaveBeenCalled();
+  });
+});
+
 describe("one paid Refine click", () => {
   const request = (key = "refine-click-1") => new Request("https://app.example/api/projects/11/mockup/generation?refine=9", {
     method: "POST", headers: { "idempotency-key": key },

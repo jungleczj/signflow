@@ -649,3 +649,21 @@ it("never pairs a text line with an ambiguous or different-photo artwork source"
     expect(details.elements?.[0]?.textLabel).toBeNull();
   }
 });
+
+
+it("keeps calibrated frozen input dimensions visible for a candidate without making it saved or priced", () => {
+  const candidate: MockupGenerationJob = {
+    id: "9", status: "MANUAL_REVIEW", cleanupVersionId: null,
+    dayUrl: "/candidate/day", nightUrl: "/candidate/night", artworkVersionId: "8",
+    placement: { centerX: 0.5, centerY: 0.35, widthRatio: 0.3, heightRatio: 0.2, rotationDegrees: 0 },
+    errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+  };
+  const input = { signName: "Confirmed size", photo, measurement, artwork: { ...photo, id: "8" }, generation: candidate, savedAt: photo.createdAt };
+  const savedOnly = proposalDetailsForMockup(input);
+  expect(savedOnly.widthInches).toBeNull();
+  const display = proposalDetailsForMockup({ ...input, includeCandidateInputs: true });
+  expect(display).toMatchObject({ widthInches: 60, heightInches: 20, savedAt: null, estimate: null, hasReferenceScale: true });
+  expect(proposalDetailsForMockup({ ...input, includeCandidateInputs: true, measurement: null }))
+    .toMatchObject({ widthInches: null, heightInches: null, accuracy: "VISUAL_ONLY" });
+  expect(proposalDetailsForMockup({ ...input, includeCandidateInputs: true, generation: { ...candidate, errorCode: "MOCKUP_SOURCE_STALE" } }).widthInches).toBeNull();
+});

@@ -89,6 +89,7 @@
 }
 
 .generationOverlayPreview {
+  z-index: 13;
   inset: auto 0 0;
   min-height: 72px;
   padding: 0 16px 16px;
@@ -105,6 +106,28 @@
   border-radius: 8px;
   background: rgb(0 0 0 / 70%);
   font-weight: 600;
+}
+
+.generationCancel {
+  pointer-events: auto;
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.generationCancel:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.generationCancel:disabled {
+  cursor: default;
+  opacity: 0.7;
 }
 
 .generationSpinner {

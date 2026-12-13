@@ -5227,3 +5227,17 @@ describe("bounded regeneration after image QA rejection", () => {
     }
   });
 });
+
+
+it("does not call an image model or reviewer when a cancelled job is finalized during prepare", async () => {
+  const { d, fetcher, completeJob } = await fixture();
+  d.prepareAttempt = vi.fn(async () => ({ state: "TERMINAL" as const, status: "MANUAL_REVIEW" as const }));
+  d.completeAttempt = vi.fn();
+  d.loadReviewProfile = vi.fn();
+  expect(await executeMockupGenerationJob("9", "cancel-before-next-round", d)).toBe("MANUAL_REVIEW");
+  expect(d.prepareAttempt).toHaveBeenCalledOnce();
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(d.loadReviewProfile).not.toHaveBeenCalled();
+  expect(d.completeAttempt).not.toHaveBeenCalled();
+  expect(completeJob).not.toHaveBeenCalled();
+});
