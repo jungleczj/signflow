@@ -26,7 +26,8 @@ begin
    '{"textLines":[{"id":"line1"}],"artworkElements":[]}');
   raise exception 'missing batch card must reject';
  exception when invalid_parameter_value then if sqlerrm<>'MOCKUP_CARD_RESULT_INVALID' then raise;end if;end;
- for j in select organization_id,project_id,sign_id,photo_version_id from signage.mockup_generation_jobs order by id desc limit 1 loop
+ for j in select id,actor_user_id,manifest,organization_id,project_id,sign_id,photo_version_id from signage.mockup_generation_jobs order by id desc limit 1 loop
+  if j.manifest->>'deliveryPolicy' is distinct from 'BROWSER_REFINE_V1' and private.mockup_auto_refinement_available(j.id,j.actor_user_id) then raise exception 'historical jobs must not auto-generate on reload';end if;
   scale:=private.mockup_confirmed_scale(j.organization_id,j.project_id,j.sign_id,j.photo_version_id);
   if scale->>'accuracy' not in ('VISUAL_ONLY','CALIBRATION_REVIEW_REQUIRED','FIELD_CALIBRATED') then raise exception 'invalid frozen scale';end if;
  end loop;

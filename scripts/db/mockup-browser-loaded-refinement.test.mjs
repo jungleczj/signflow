@@ -10,6 +10,7 @@ test("browser-loaded automatic refinement is reserved once for the initiating us
   assert.match(sql, /function private\.mockup_auto_refinement_available\(/);
   assert.match(sql, /j\.actor_user_id=p_actor_user_id/);
   assert.match(sql, /j\.cancellation_request is null/);
+  assert.match(sql, /j\.manifest->>'deliveryPolicy'='BROWSER_REFINE_V1'/);
   assert.match(sql, /not \(j\.manifest\s*\?\s*'refinement'\)/);
   assert.match(sql, /private\.mockup_generation_source_is_current/);
   assert.match(sql, /private\.mockup_artwork_is_active_for_photo/);

@@ -583,6 +583,7 @@ begin
  select * into j from signage.mockup_generation_jobs where id=p_job_id;
  return coalesce(j.actor_user_id=p_actor_user_id and j.status in ('SUCCEEDED','MANUAL_REVIEW')
   and (j.day_result is not null or j.night_result is not null)
+  and j.manifest->>'deliveryPolicy'='BROWSER_REFINE_V1'
   and j.cancellation_request is null and not (j.manifest ? 'refinement')
   and private.mockup_generation_source_is_current(j.organization_id,j.project_id,j.sign_id,j.photo_version_id,j.cleanup_version_id)
   and private.mockup_artwork_is_active_for_photo(j.organization_id,j.project_id,j.sign_id,j.photo_version_id,j.artwork_version_id)
