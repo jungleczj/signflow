@@ -614,6 +614,7 @@ export function inspectMerchantWebsite(
     }
     return true;
   };
+  const publishedWhatsAppNumbers = new Set<string>();
   // Explicit published URI channels take precedence over display formatting.
   for (const node of [
     ...visible.filter((element) => element.tag === "a"),
@@ -636,6 +637,12 @@ export function inspectMerchantWebsite(
     const published = text
       .replace(/\s*[\[(]at[\])]\s*/gi, "@")
       .replace(/\s*[\[(]dot[\])]\s*/gi, ".");
+    for (const match of published.matchAll(
+      /\bWhatsApp(?: Business)?\s*[:\-]?\s*((?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]?[2-9]\d{2}[ .-]?\d{4})(?!\d)/gi,
+    )) {
+      const literal = match[1];
+      if (phone(literal)) publishedWhatsAppNumbers.add(literal);
+    }
     businessEmail ??= email(
       published.match(
         /[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,63}/i,
@@ -727,11 +734,16 @@ export function inspectMerchantWebsite(
     ?.replace(/\D/g, "")
     .replace(/^1(?=\d{10}$)/, "");
   const whatsappPhoneMatch: WebsiteEvidence["whatsappPhoneMatch"] =
-    !whatsapp.length
+    !whatsapp.length && !publishedWhatsAppNumbers.size
       ? "NOT_PUBLISHED_IN_SOURCE"
       : !knownPhone
         ? "PUBLISHED_NUMBER_UNASSESSED"
-        : whatsapp.some((link) => {
+        : [...publishedWhatsAppNumbers].some(
+              (number) =>
+                number.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "") ===
+                knownPhone,
+            ) ||
+            whatsapp.some((link) => {
               const url = new URL(link.url);
               return (
                 (url.hostname === "wa.me"
@@ -831,6 +843,7 @@ export function inspectMerchantWebsite(
     people,
     links,
     socialLinks,
+    publishedWhatsAppNumbers: [...publishedWhatsAppNumbers],
     whatsappPhoneMatch,
   };
 }

@@ -5,7 +5,7 @@ import {
 
 /** A published account declaration. It does not prove delivery or buyer authority. */
 export type PhoneWhatsAppMatch = Readonly<{
-  url: string;
+  url: string | null;
   sourceUrl: string;
   sourceKey: string;
   recordId: string;
@@ -90,6 +90,9 @@ export function phoneWhatsAppMatch(
       (item) =>
         item.status === "SUPPRESSED" &&
         (phoneKey(item.phone) === phone ||
+          item.publishedWhatsAppNumbers?.some(
+            (number) => phoneKey(number) === phone,
+          ) ||
           readSocialLinks(item.socialLinks)?.some(
             (link) =>
               link.platform === "WHATSAPP" && linkPhone(link.url) === phone,
@@ -99,15 +102,23 @@ export function phoneWhatsAppMatch(
     return null;
   const matches = sameStore
     .filter(publishedByBusiness)
-    .flatMap((item) =>
-      (readSocialLinks(item.socialLinks) ?? [])
+    .flatMap((item) => [
+      ...(readSocialLinks(item.socialLinks) ?? [])
         .filter((link) => link.platform === "WHATSAPP")
-        .map((link) => ({ item, link, phone: linkPhone(link.url) })),
-    );
+        .map((link) => ({
+          item,
+          url: link.url as string | null,
+          phone: linkPhone(link.url),
+        })),
+      ...(item.provenance.sourceKey === "merchant.official_website"
+        ? (item.publishedWhatsAppNumbers ?? [])
+        : []
+      ).map((number) => ({ item, url: null, phone: phoneKey(number) })),
+    ]);
   const match = matches.find((item) => item.phone === phone);
   if (!match) return null;
   return Object.freeze({
-    url: match.link.url,
+    url: match.url,
     sourceUrl: match.item.provenance.url,
     sourceKey: match.item.provenance.sourceKey,
     recordId: match.item.provenance.recordId,

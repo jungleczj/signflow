@@ -54,6 +54,7 @@ export type WebsiteEvidence = Readonly<{
   people: readonly WebsitePerson[];
   links: readonly string[];
   socialLinks?: OpportunityContactCandidate["socialLinks"];
+  publishedWhatsAppNumbers?: readonly string[];
   whatsappPhoneMatch?:
     | "NOT_PUBLISHED_IN_SOURCE"
     | "PUBLISHED_SAME_NUMBER"

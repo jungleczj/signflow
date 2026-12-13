@@ -29,6 +29,8 @@ export type OpportunityContactCandidate = {
   email: string | null;
   phone: string | null;
   referenceOnly?: true;
+  /** Literal declarations from the identity-matched merchant website. */
+  publishedWhatsAppNumbers?: readonly string[];
   socialLinks?: readonly Readonly<{
     platform:
       | "FACEBOOK"
@@ -205,6 +207,17 @@ function readContact(
   const phone = nullableText(value.phone);
   const socialLinks = readSocialLinks(value.socialLinks);
   if (socialLinks === null) return null;
+  const printedWhatsApp = value.publishedWhatsAppNumbers;
+  if (
+    printedWhatsApp !== undefined &&
+    (!Array.isArray(printedWhatsApp) ||
+      printedWhatsApp.length > 14 ||
+      !printedWhatsApp.every(
+        (number) =>
+          typeof number === "string" && /^\+?[\d ()\-.]{10,30}$/.test(number),
+      ))
+  )
+    return null;
   if (
     socialLinks?.length &&
     !phone &&
@@ -284,6 +297,11 @@ function readContact(
     return null;
   const merchant = merchantSource ? readMerchantFields(value, source) : null;
   if (merchantSource && !merchant) return null;
+  if (
+    printedWhatsApp !== undefined &&
+    source.sourceKey !== "merchant.official_website"
+  )
+    return null;
   if (municipalSources[source.sourceKey]) {
     const sign = source.sourceKey === "austin.sign_banner_permits";
     if (
@@ -381,6 +399,13 @@ function readContact(
     email: email ?? null,
     phone: phone ?? null,
     ...(socialLinks ? { socialLinks } : {}),
+    ...(Array.isArray(printedWhatsApp)
+      ? {
+          publishedWhatsAppNumbers: Object.freeze([
+            ...printedWhatsApp,
+          ] as string[]),
+        }
+      : {}),
     status: value.status,
     // This is permission to read source data, never consent to send outreach.
     permission: value.permission,

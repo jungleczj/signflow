@@ -62,6 +62,27 @@ describe("inspectMerchantWebsite", () => {
     ]);
     expect(result.whatsappPhoneMatch).toBe("PUBLISHED_SAME_NUMBER");
   });
+  it("retains an explicit visible WhatsApp number with no invented account link", () => {
+    const result = inspectMerchantWebsite(
+      jsonLd(org) + "<p>WhatsApp Business: +1 (512) 555-0100</p>",
+      page,
+      expected,
+    );
+    expect(result.publishedWhatsAppNumbers).toEqual(["+1 (512) 555-0100"]);
+    expect(result.socialLinks).toEqual([]);
+    expect(result.whatsappPhoneMatch).toBe("PUBLISHED_SAME_NUMBER");
+    for (const extra of [
+      "<script>WhatsApp: +1 (512) 555-0100</script>",
+      "<p hidden>WhatsApp: +1 (512) 555-0100</p>",
+      "<p>Phone: +1 (512) 555-0100</p>",
+      '<div itemscope itemtype="https://schema.org/Person"><p>WhatsApp: +1 (512) 555-0100</p></div>',
+    ]) {
+      expect(
+        inspectMerchantWebsite(jsonLd(org) + extra, page, expected)
+          .publishedWhatsAppNumbers ?? [],
+      ).toEqual([]);
+    }
+  });
   it("does not invent WhatsApp from a phone or treat unrelated/person profiles as company identity", () => {
     expect(
       inspectMerchantWebsite(jsonLd(org), page, expected).socialLinks,

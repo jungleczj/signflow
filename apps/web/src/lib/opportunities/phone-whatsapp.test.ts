@@ -27,6 +27,22 @@ const business: OpportunityContactCandidate = {
 };
 
 describe("published same-number WhatsApp evidence", () => {
+  it("marks a merchant's explicit printed WhatsApp declaration without creating wa.me", () => {
+    const match = phoneWhatsAppMatch({
+      ...business,
+      socialLinks: [],
+      publishedWhatsAppNumbers: ["+1 512 555 0100"],
+    });
+    expect(match?.url).toBeNull();
+    expect(match?.sourceUrl).toBe(business.provenance.url);
+    expect(
+      phoneWhatsAppMatch({
+        ...business,
+        socialLinks: [],
+        publishedWhatsAppNumbers: ["512-555-0101"],
+      }),
+    ).toBeNull();
+  });
   it("compares canonical US numbers and preserves the published URL and provenance", () => {
     const match = phoneWhatsAppMatch(business);
     expect(match?.url).toBe("https://wa.me/15125550100");

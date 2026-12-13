@@ -414,6 +414,7 @@ export async function enrichMerchantContacts(
             contactEmail: string | null,
             kind: "PERSON" | "BUSINESS_CHANNEL",
             socialLinks?: OpportunityContactCandidate["socialLinks"],
+            publishedWhatsAppNumbers?: readonly string[],
           ) => {
             if (!name && !contactPhone && !contactEmail && !socialLinks?.length)
               return;
@@ -425,6 +426,7 @@ export async function enrichMerchantContacts(
               contactPhone,
               contactEmail,
               socialLinks,
+              publishedWhatsAppNumbers,
             ]).slice(-20);
             contacts.push({
               id: `${item.id}:merchant:${fingerprint}`,
@@ -446,6 +448,9 @@ export async function enrichMerchantContacts(
               permission: "PUBLIC_SOURCE",
               provenance: proof,
               ...(socialLinks?.length ? { socialLinks } : {}),
+              ...(publishedWhatsAppNumbers?.length
+                ? { publishedWhatsAppNumbers }
+                : {}),
             });
             if (
               !evidence.some(
@@ -537,6 +542,7 @@ export async function enrichMerchantContacts(
                 parsed.email,
                 "BUSINESS_CHANNEL",
                 parsed.socialLinks,
+                parsed.publishedWhatsAppNumbers,
               );
               for (const person of parsed.people)
                 add(

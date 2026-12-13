@@ -13,3 +13,5 @@
 生产数据库仅执行负责人明确批准的 20261212042146。五分钟就绪队列过期、第三轮立即收尾、首张日景引用及权限回读通过。已结束负责人指定的单笔旧过期等待。详细范围、14 处唯一锚点、139 条迁移历史与权限证据见 .scratch/mockup-editor/3d-night-and-cleanup-2026-12-12.md。Cleanup 的 20261212094000 仅提交仓库，尚未部署。
 
 验证日志位于 /private/tmp/signflow-latency.C9oYhp，关键文件为 final-web-tests13.log、final-build13.log、all-types13.log、all-lint13.log、all-contact-tests13.log、all-static13.log 和 baseline-static13.log。功能代码均按暂存快照复核，首图与完整结果的 120 秒真实生成目标仍待获准素材和模型预算后的运行验证，不因提交或构建通过而记为完成。
+
+**OBSERVED** 首份整体提交 f0a24e068d070107e75e954c75d8631f2619332c 及已有 fbdb02b 已推至同一远端分支，09:27:55 读取远端确认 SHA 一致。原先包含截图的补充推送曾被自动审批拒绝，截图未进入本次推送。提交后其他会话追加官网直接印出的 WhatsApp 号码证据处理，共 7 个源/测试文件。该路径保留商家原文，不从电话号码构造账号链接，允许匹配结果没有 URL。源码稳定后定向联系人 54 文件 663 项、Web tsc、目标 ESLint 和 diff 检查均退出 0，见 contacts-supplement13.log、supplement-types13.log 和 supplement-lint13.log。本次继续补交该增量以覆盖整个工作区的功能源码。
