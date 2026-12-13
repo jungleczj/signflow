@@ -1,28 +1,4 @@
 -- source: supabase/schemas/33_project_workspace_api.sql
-create index projects_org_updated_desc_idx
-on app.projects (organization_id, updated_at desc, id desc);
-
-create index project_contacts_org_project_idx
-on app.project_contacts (organization_id, project_id, role, id)
-where removed_at is null;
-
-create index project_maps_org_project_idx
-on app.project_maps (organization_id, project_id, id);
-
-create index project_surveyors_org_project_idx
-on signage.project_surveyors (organization_id, project_id, id)
-where removed_at is null;
-
-create index signs_org_project_idx
-on signage.signs (organization_id, project_id, id);
-
-create index sign_map_pins_org_project_idx
-on signage.sign_map_pins (organization_id, project_id, id);
-
-create index project_opportunity_links_org_project_idx
-on app.project_opportunity_links (organization_id, project_id, id)
-where unlinked_at is null;
-
 create function api.projects_page(
   p_actor_user_id uuid,
   p_limit integer,
