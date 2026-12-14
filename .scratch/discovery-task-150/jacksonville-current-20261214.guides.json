@@ -1,0 +1,11 @@
+{
+  "status": "STOPPED",
+  "reason": "gaierror",
+  "facts": [],
+  "requests": 0,
+  "endedAt": "2026-12-14T01:33:51.984813+00:00",
+  "http": [],
+  "recordsRead": false,
+  "contactValuesRead": false,
+  "cloudWrites": 0
+}

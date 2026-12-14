@@ -1,4 +1,4 @@
-"""Pure Anchorage anonymous application-number lookup contract.
+"""Pure registered DynamicPortal anonymous application-number lookup contract.
 
 Uses only the actual public form action/event and transient form state. The
 caller owns the independently captured report's application-number binding.
@@ -11,10 +11,18 @@ from accela_public_search import _Defaults
 
 ORIGIN='https://www.muni.org'
 PATH='/PermitCenter/Views/CDR/GeneralLookUp.aspx'
+PROFILES={
+ 'ANCHORAGE':(ORIGIN,PATH,r'[A-Z]\d{2}-\d{3,6}'),
+ 'LITTLE_ROCK':('https://permitpayment.littlerock.gov','/ips_PD/Views/CDR/GeneralLookUp.aspx',r'\d{9}'),
+}
 CONTROL='ApplicationNumberTab$ApplicationNumberSearchControl1$TextBoxApplicationNumber'
 EVENT='ApplicationNumberTab$ApplicationNumberSearchControl1$ApplicationNumberSearchButton'
 def check(ok,code):
  if not ok:raise ValueError('DYNAMICPORTAL_'+code)
+
+def _profile(profile):
+ check(isinstance(profile,str) and profile in PROFILES,'PROFILE')
+ return PROFILES[profile]
 
 class SearchForm(HTMLParser):
  def __init__(self):super().__init__();self.forms=[];self.events=[];self.challenge=False
@@ -26,16 +34,17 @@ class SearchForm(HTMLParser):
    if event:self.events.append(event[1])
   if tag in ('input','iframe','div') and re.search('captcha|cf-chl|login|password',a.get('id','')+' '+a.get('type',''),re.I):self.challenge=True
 
-def application_search(body,page_url,application_number):
+def application_search(body,page_url,application_number,*,profile='ANCHORAGE'):
+ origin,path,number_pattern=_profile(profile)
  check(isinstance(body,bytes) and 0<len(body)<=2000000,'BODY')
  url=urlsplit(page_url)
- check(url.scheme+'://'+url.netloc==ORIGIN and url.path==PATH and not url.fragment,'PUBLIC_ORIGIN')
- check(isinstance(application_number,str) and re.fullmatch(r'[A-Z]\d{2}-\d{3,6}',application_number),'APPLICATION_NUMBER')
+ check(url.scheme+'://'+url.netloc==origin and url.path==path and not url.fragment,'PUBLIC_ORIGIN')
+ check(isinstance(application_number,str) and re.fullmatch(number_pattern,application_number),'APPLICATION_NUMBER')
  parser=SearchForm();text=body.decode('utf-8','replace');parser.feed(text)
  check(not parser.challenge and len(parser.forms)==1 and len(parser.events)==1,'FORM_OR_ACCESS')
  form=parser.forms[0];target=urljoin(page_url,form.get('action',''))
  parts=urlsplit(target)
- check(form.get('method','').lower()=='post' and parts.scheme+'://'+parts.netloc==ORIGIN and parts.path==PATH
+ check(form.get('method','').lower()=='post' and parts.scheme+'://'+parts.netloc==origin and parts.path==path
   and parse_qs(parts.query)==dict(tab=['0'],apID=['0']) and not parts.fragment,'SEARCH_ACTION')
  defaults=_Defaults();defaults.feed(text);values=defaults.values
  fields=[k for k in values if k.endswith(CONTROL)]
@@ -46,12 +55,13 @@ def application_search(body,page_url,application_number):
  check(len(values)<=100 and sum(len(k)+len(v) for k,v in values.items())<=1000000,'FORM_BUDGET')
  return dict(url=target,form=values,application_number=application_number,method='POST')
 
-def application_detail(body,page_url,application_number):
+def application_detail(body,page_url,application_number,*,profile='ANCHORAGE'):
+ origin,path,number_pattern=_profile(profile)
  from primary_application_fields import Document
  check(isinstance(body,bytes) and 0<len(body)<=2000000,'BODY')
- check(isinstance(application_number,str) and re.fullmatch(r'[A-Z]\d{2}-\d{3,6}',application_number),'APPLICATION_NUMBER')
+ check(isinstance(application_number,str) and re.fullmatch(number_pattern,application_number),'APPLICATION_NUMBER')
  parsed=urlsplit(page_url)
- check(parsed.scheme+'://'+parsed.netloc==ORIGIN and parsed.path==PATH,'PUBLIC_ORIGIN')
+ check(parsed.scheme+'://'+parsed.netloc==origin and parsed.path==path and not parsed.fragment,'PUBLIC_ORIGIN')
  root=Document(body).root
  anchors=[n for n in root.walk() if n.tag=='a' and n.text()==application_number]
  check(len(anchors)==1,'EXACT_RESULT')
@@ -59,7 +69,7 @@ def application_detail(body,page_url,application_number):
  check(match is not None and re.fullmatch(r'ctl00\$ctl00\$ContentPlaceHolder1\$middlecolumn\$LookupTC\$SearchResultTab\$LookupResultsGrid\$ctl\d{2}\$ApplicationNumberLink',match[1]),'READONLY_DETAIL_EVENT')
  forms=[n for n in root.walk() if n.tag=='form'];check(len(forms)==1,'FORM_OR_ACCESS')
  action=urljoin(page_url,forms[0].attrs.get('action',''));url=urlsplit(action)
- check(forms[0].attrs.get('method','').lower()=='post' and url.scheme+'://'+url.netloc==ORIGIN and url.path==PATH
+ check(forms[0].attrs.get('method','').lower()=='post' and url.scheme+'://'+url.netloc==origin and url.path==path
   and parse_qs(url.query)==dict(tab=['0'],apID=['0']) and not url.fragment,'SEARCH_ACTION')
  defaults=_Defaults();defaults.feed(body.decode('utf-8','replace'));values=defaults.values
  check(all(k in values for k in ('__VIEWSTATE','__EVENTVALIDATION')),'STATE_PRESENT')

@@ -1,0 +1,39 @@
+{
+  "evidence": "OBSERVED",
+  "counts": {
+    "candidates": 19,
+    "leads": 48,
+    "raw": 218,
+    "searches": 138,
+    "sources": 222
+  },
+  "leadHashUnchanged": true,
+  "candidateHashUnchanged": true,
+  "parentHashUnchanged": true,
+  "existingOriginals": [
+    {
+      "actor": "system:task150-nyc-live-primary",
+      "id": 154,
+      "leadId": 39,
+      "observedAt": "2026-12-11T09:24:32.22445+00:00",
+      "rawHash": "sha256:0db43b02e3c2fecdf3b179bc4a2e44f6fa39e0701eba4b809ebbb961390808bc"
+    },
+    {
+      "actor": "system:task150-nyc-live-primary",
+      "id": 157,
+      "leadId": 40,
+      "observedAt": "2026-12-11T09:26:22.798483+00:00",
+      "rawHash": "sha256:04a85cc6e8cac6536fb112a3dbc04b6c8c5e802993277e6784df680d4eed0c14"
+    },
+    {
+      "actor": "system:task150-refresh-20261212",
+      "id": 188,
+      "leadId": 50,
+      "observedAt": "2026-12-12T03:44:35.179219+00:00",
+      "rawHash": "sha256:1b0160bc4a95021ea3a323d8356c0dee433fe3625a1ad5c747158a381f162911"
+    }
+  ],
+  "newOriginalsUnderBatchActor": 0,
+  "newBatchReceipts": 0,
+  "cloudWrites": 0
+}

@@ -1,0 +1,30 @@
+..EE...E
+======================================================================
+ERROR: test_little_rock_detail_requires_unique_literal_application_anchor (test_dynamicportal_lookup.DynamicPortalLookup.test_little_rock_detail_requires_unique_literal_application_anchor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_dynamicportal_lookup.py", line 21, in test_little_rock_detail_requires_unique_literal_application_anchor
+    r=application_detail(body+anchor,url,'999999999',profile='LITTLE_ROCK')
+TypeError: application_detail() got an unexpected keyword argument 'profile'
+
+======================================================================
+ERROR: test_little_rock_does_not_authorize_other_origins_wildcards_or_mutations (test_dynamicportal_lookup.DynamicPortalLookup.test_little_rock_does_not_authorize_other_origins_wildcards_or_mutations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_dynamicportal_lookup.py", line 14, in test_little_rock_does_not_authorize_other_origins_wildcards_or_mutations
+    with self.assertRaises(ValueError):application_search(body,url,number,profile='LITTLE_ROCK')
+                                       ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: application_search() got an unexpected keyword argument 'profile'
+
+======================================================================
+ERROR: test_registered_little_rock_profile_uses_same_observed_readonly_controls (test_dynamicportal_lookup.DynamicPortalLookup.test_registered_little_rock_profile_uses_same_observed_readonly_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_dynamicportal_lookup.py", line 7, in test_registered_little_rock_profile_uses_same_observed_readonly_controls
+    r=application_search(body,url,'999999999',profile='LITTLE_ROCK')
+TypeError: application_search() got an unexpected keyword argument 'profile'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+FAILED (errors=3)

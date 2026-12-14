@@ -108,7 +108,6 @@ OBSERVED：`nola_license_fields.py` 固定营业执照字段补主体，复用�
 
 OBSERVED / 固定渠道目录：New Orleans官方营业执照补充源343/v1已实际归档1CONTACT路由、15映射和1份robots原快照，复跑保持1/1/15/1；完整31列schema明确为DERIVED_SCHEMA_PROJECTION，原metadata的22列个人缓存未复制。它保持DISCOVERED/REVIEW_REQUIRED且自动执行关闭；未来读该源补出的联系人仍走EXTERNAL_MULTISOURCE，不因政府来源或同址而提升为本次租户。核验见[NOLA固定渠道回读](../../.scratch/discovery-task-150/nola-license-catalog-20261211.applied.json)。
 
-
 ## 2026-12-11 持久增量实际接线（OUR DESIGN / OBSERVED）
 
 OUR DESIGN：`run_incremental_discovery.py` 从数据库已提交检查点快照选择精确来源/版本/地区，复用既有正常公开扫描器；无revision字段的来源采用七天重叠窗口、每周三十天复核，不声称完整变更流。`discovery_checkpoint.py` 只生成受审SQL；原始页完整、当前候选全部已归档且与原件行等价后才能前移。真实零候选仍归档完整查询页；失败、分页不全、候选缺绑定均不前移。CLI失败或部分结果退出2，完成退出0。来源配置版本不变；本轮无定时器启用或用户外联。
@@ -119,13 +118,11 @@ OBSERVED：实际已提交基线驱动2026-12-05至12-12不含的DELTA查询，2
 
 未闭合：其余登记地区的固定来源、申请日期语义、原件/Contacts/公开附件及买方身份仍需逐项验证；NYC新39/40首次扫描未请求原姓名字段，补读数据请求本轮URLError，不能标原件无联系人。Wichita/Sioux Falls本轮robots传输不可用、Phoenix robots返回维护HTML，均在读取记录前停止，不计零商机或已接通。独立运行时审查和450项合成回归不是全国真实验收，#150保持IN_PROGRESS。[运行时审查](../../.scratch/discovery-task-150/incremental-runtime-review-20261211.json)。
 
-
 ## 2026-12-11 NYC 结构化原件姓名归档（OBSERVED / OUR DESIGN）
 
 OUR DESIGN：`primary_archive_sql.py` 增加NYC固定JSON原件分支，通过既有`primary_row_dispatch`重放原字节、唯一job ID、行位置、地址/单元和原角色字段，再生成受审命令。新版本追加必须精确继承原DISCOVER路由和字段映射，先核对来源快照再复制并验目标；不为不可变来源表增加UPDATE授权或使用其行锁。原件具名角色不计算联系人置信度，缺电话邮箱不虚构候选。
 
 OBSERVED：真实service_role归档lead8/9，source331/v3追加345/v4后第二条复用v4；4份原快照（2 ORIGINAL＋ROBOTS＋POLICY）、2回执，共5原角色，phone/email/联系人候选新增0。原capture308/v2、parent48/49及hash保持，三surface仍NOT_RUN。两SQL原样重放exit0，第二条首次/重复元数据及计数完全一致；新DB快照经既有扫描器选中v4，1DISCOVER路由＋6映射逐字段与前版相等。[实际归档和重复比对](../../.scratch/discovery-task-150/nyc-original-name-backfill-20261211.idempotency.json)、[扫描连续性](../../.scratch/discovery-task-150/nyc-v4-continuity-20261211.json)、[独立审查](../../.scratch/discovery-task-150/nyc-original-archive-review-20261211.json)。本轮只打通结构化原件归档，HTML实时runner尚不支持该JSON配方，新39/40补读未成功，不宣称所有联系人自动化或#150完成。
-
 
 ## 2026-12-11 NYC 固定原件实时入口（OUR DESIGN / OBSERVED）
 
@@ -137,7 +134,6 @@ OBSERVED：source345/v4实际2GET分别读取lead39/40，各3具名原角色、�
 
 本轮独立复审因子代理usage limit未能启动，不称独审通过；Root完成代码/SQL边界、当前全contacts回归、隔离版本验证与真实读写重放。OKC三次官方组织目录查询permit/building/construction（27/50/15，均终端页）未识别建筑申请集，只是所查目录范围NOT_FOUND；Salt Lake City robots TLS EOF未读记录。全51州级＋50登记城县的固定路径、原件/公开附件与有效买方联系人仍不完整，#150保持IN_PROGRESS。
 
-
 ## 2026-12-11 芝加哥固定原件字段接线（OBSERVED / OUR DESIGN）
 
 OUR DESIGN：共同JSON原件runner与受审归档器已显式支持Chicago的36个固定字段：原permit ID、街道组成、申请/签发日期及15组原角色/姓名。字段只按原文抽取，无电话邮箱列不猜测渠道；Details/Contacts/附件仍NOT_RUN。其政策在官方www.chicago.gov、数据在data.cityofchicago.org，跨域仅接受固定已审政策URL，不把任意外域授权为数据读取或外联依据。共同程序保留数据端robots、当前source/version与精确ID/地址/单元门。
@@ -148,7 +144,6 @@ OBSERVED：真实最新DB配方驱动统一run_primary_contacts CLI正常2GET，
 
 全51州级＋50登记城县的申请来源/原件各面/有效买方联系方式仍未全部跑通；此次芝加哥只是原件字段路径，不增加一个完整早期申请扫描城市，#150继续IN_PROGRESS。
 
-
 ## 2026-12-11 Little Rock历史身份CSV补充（OBSERVED / OUR DESIGN）
 
 OBSERVED：source347/v1已在唯一项目归档为IDENTITY/DISCOVERED/REVIEW_REQUIRED，Little Rock地区9一条CONTACT路由、11字段映射和一份robots原快照，原样重复SQL回读相同。14751行执照本体只保留private；其原始hash、UTC及非敏感字段投影入配置，没有新增lead或contact candidate。账户日期最晚2026-04-29，不能刷新装修申请；许可号120组重复，不按许可号吞并。
@@ -157,7 +152,6 @@ OUR DESIGN：`little_rock_license_fields.py`与`run_little_rock_license_review.p
 
 证据与准确边界：[程序、真实DML及未闭合门](../../.scratch/discovery-task-150/little-rock-license-program-20261211.md)。全国登记地区的可重复申请/原件/外部联系人全目标仍未通过，不用该局部身份源增加申请覆盖数。
 
-
 ## 2026-12-12 原件与固定来源补查接线
 
 OUR DESIGN：`run_primary_contacts.py` 在同一命令内读取原许可，再按数据库版本、CONTACT 路由、精确 lead scope 和真实地点调用 `primary_external_research.py`。原件读取完整度与固定来源候选研究分别保存；未读详情、联系人栏或附件不变成“没有联系人”，不允许 AI 兜底或自动发布。原件与外部投影使用分开的私有 capture，外部 JSON 明确不是原 HTTP/Parquet 字节。普通执行仅接受 ACTIVE 固定源，显式 review 只读获准候选，不激活来源。
@@ -165,7 +159,6 @@ OUR DESIGN：`run_primary_contacts.py` 在同一命令内读取原许可，再�
 OBSERVED：Seattle source350/v4 增加固定三字段原件配方，Overture source349/v2 将原有单条命名商机研究范围绑定到机器可读 lead key；原权限、状态、路由、映射、装修日期及旧原件均不改。真实 service_role 写入及同 SQL 原样重放已核，首次/重复回读完全相同。DB 配方驱动真实 CLI 两次 GET，精确记录原字段为空；之后默认固定 reader 被自动调用一次并返回 UNAVAILABLE，没有候选或有效联系人新增。原件详情三面仍 NOT_RUN；本轮没有将空字段原响应另存为 DB 原角色记录。
 
 未闭合：固定来源尚未成功实读，安全异常分类未证明唯一故障原因；本地已装 DuckDB 1.4.3，但签名 HTTPFS 扩展缺失，安装恢复被自动审批拒绝，未执行。部分失败的 CLI 退出码已补定向回归，不能将先前真实运行的旧退出码冒充修复后实测。全登记地区的申请/原件/有效联系人仍未完成，150 保持 IN_PROGRESS。见[真实读回与边界](../../.scratch/discovery-task-150/seattle-consumer-20261212.actual.json)。
-
 
 ## 2026-12-12 原件空字段归档与当前许可引用
 
@@ -215,3 +208,9 @@ OUR DESIGN：`hub_catalog_archive.py` 按登记父来源、地区、已审查官
 仅本目录元数据的大原始响应采用显式 `HTTP_RESPONSE_BODY_BASE64_GZIP_V1` JSONB：`body` 为 gzip 的 base64，`encoding=gzip`、`uncompressedBytes` 为原字节数，`rawHash/raw_hash` 均取未压缩HTTP原字节。`decode_record_body` 限制8MB、单成员/CRC/EOF/无尾随数据并核原hash。既有V1原件不改，业务原件解析器不将此目录记录当联系人；无新增物理列或迁移。后续观察只追加快照，目录配置不可变，需配置改变时新版本。
 
 OBSERVED：source380/381 分别关联 Des Moines region31 和 Minneapolis region47，349项总目录元数据、6原快照和2路由均已写入并独立读回。6/6原hash，含2个gzip，初次各5行、原SQL和按DB身份恢复的刷新命令均零追加。商机总48不变、联系人新增0。见 [目录证据](../../.scratch/discovery-task-150/hub-catalog-20261213.md)。任务150全地区实际申请/门店/原件联系人链仍未完成。
+
+## 2026-12-14 原件批次规划、既存回执与 Little Rock 研究入口
+
+OUR DESIGN：`primary_batch_plan.py` 从当前DB来源/精确地区路由和不可变父绑定生成原件读取manifest；缺配方、权限或原地址证明分别待核，不套联系人30天截断。`primary_existing_receipt.py` 用真实已存原件、绑定查询回执及当前实际响应重新计算既有runner fingerprint；同bytes时保留旧actor/观察时间，避免重复归档漂移。没有改变原件唯一键或来源版本的不可变合同。
+
+OBSERVED：实际48条输入为4可读、44条按原因待处理；4条实际读取成功，纽约3份与既存原件一致，真实回放均UNCHANGED_ARCHIVED/0重复命令，无新电话邮箱或数据库写入。Little Rock固定CLI从source9当前登记路由显式REVIEW读取，6HTTP/3页1137行、329许可；最终离线重放保留所有335原角色及行hash（包括被排除工程，不能视为目标门店联系人），14用途/字段待核。全源最新AppDate为12/4，未激活或接入ACTIVE扫描。详情链已精确绑定原号与完整地址，但餐饮卫生间工程不足以确认招牌需要；同店招牌/附件仍未读。此入口不是全国完成证明。程序、反例、真实DB前后相等及剩余门见[本轮证据](../../.scratch/discovery-task-150/primary-batch-little-rock-20261214.md)。

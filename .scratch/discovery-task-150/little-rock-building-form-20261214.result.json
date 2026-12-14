@@ -1,0 +1,1 @@
+{"status": "READ", "requests": 2, "rawHash": "sha256:b4a429f029b5cca169bdd43870e68926fd0134ab4095f7bc63e3049b040af163", "formActions": ["./GeneralLookUp.aspx?tab=0&apID=0"], "controls": [{"id": "ctl00_ctl00_ContentPlaceHolder1_middlecolumn_LookupTC_ApplicationNumberTab_ApplicationNumberSearchControl1_TextBoxApplicationNumber", "type": "text"}], "cloudWrites": 0}

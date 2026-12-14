@@ -1,0 +1,39 @@
+{
+  "evidence": "OBSERVED",
+  "sourceId": 21,
+  "sourceVersion": 1,
+  "permission": "REVIEW_REQUIRED",
+  "currentOutcome": "UNAVAILABLE_DNS_BEFORE_ROBOTS",
+  "terminalChecks": 2,
+  "httpRequests": 0,
+  "httpResponses": 0,
+  "rawSnapshots": 0,
+  "sourceInputHash": "sha256:d7b93950f82dd04f18205aa817c45d73474234551693a2e5586e9e363418ae67",
+  "sourceConfigurationHash": "sha256:a2e20fb25850ebc9cd25ec3f8cfc3548259f0786f456963d9c14c8dbe5fb3489",
+  "attemptStartedAt": "2026-12-14T01:32:53.425672+00:00",
+  "attemptEndedAt": "2026-12-14T01:33:51.984813+00:00",
+  "originalEntryResultHash": "sha256:43f708780f70c6a4f47d21cc355b4a4cdf8ff8477242855f8c09e74ab0787e8e",
+  "originalGuidesResultHash": "sha256:6ffbb7ce83c58b6278bd5a86d78f30546776a4ef117e475bd4a7996b5b545c9f",
+  "originalPlannedWindowNotExecuted": {
+    "since": "2026-11-14",
+    "throughExclusive": "2026-12-15",
+    "queried": false
+  },
+  "correctThirtyDayWindow": {
+    "since": "2026-11-15",
+    "throughExclusive": "2026-12-15",
+    "queried": false
+  },
+  "recordCount": null,
+  "contactCount": null,
+  "applicationDateSemantics": "NOT_VERIFIED",
+  "details": "NOT_RUN",
+  "contactsTab": "NOT_RUN",
+  "attachments": "NOT_RUN",
+  "cloudWrites": 0,
+  "newLeads": 0,
+  "newContactValues": 0,
+  "sourceActivated": false,
+  "watermarkAdvanced": false,
+  "newCityCoverage": false
+}

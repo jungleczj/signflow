@@ -2,6 +2,25 @@ from unittest import TestCase
 from dynamicportal_lookup import application_search,application_detail,parse_application_detail,PATH,CONTROL,EVENT
 
 class DynamicPortalLookup(TestCase):
+ def test_registered_little_rock_profile_uses_same_observed_readonly_controls(self):
+  body,_=self.fixture();url='https://permitpayment.littlerock.gov/ips_PD/Views/CDR/GeneralLookUp.aspx?PID=PUBLIC_ROUTE'
+  r=application_search(body,url,'999999999',profile='LITTLE_ROCK')
+  self.assertEqual(r['url'],'https://permitpayment.littlerock.gov/ips_PD/Views/CDR/GeneralLookUp.aspx?tab=0&apID=0')
+  self.assertEqual(r['form']['ctl00$'+CONTROL],'999999999')
+  with self.assertRaises(ValueError):application_search(body,url,'999999999')
+ def test_little_rock_does_not_authorize_other_origins_wildcards_or_mutations(self):
+  body,_=self.fixture();url='https://permitpayment.littlerock.gov/ips_PD/Views/CDR/GeneralLookUp.aspx'
+  for number in ('99999999*','C26-9999','99999999','9999999999','999999999 OR 1=1'):
+   with self.assertRaises(ValueError):application_search(body,url,number,profile='LITTLE_ROCK')
+  for changed in (url.replace('permitpayment.littlerock.gov','other.example'),url.replace('GeneralLookUp','Submit'),url+'#x'):
+   with self.assertRaises(ValueError):application_search(body,changed,'999999999',profile='LITTLE_ROCK')
+  with self.assertRaises(ValueError):application_search(body,url,'999999999',profile='UNREGISTERED')
+ def test_little_rock_detail_requires_unique_literal_application_anchor(self):
+  body,_=self.fixture();url='https://permitpayment.littlerock.gov/ips_PD/Views/CDR/GeneralLookUp.aspx'
+  anchor=b'<a href="javascript:__doPostBack(\'ctl00$ctl00$ContentPlaceHolder1$middlecolumn$LookupTC$SearchResultTab$LookupResultsGrid$ctl02$ApplicationNumberLink\',\'\')">999999999</a>'
+  r=application_detail(body+anchor,url,'999999999',profile='LITTLE_ROCK')
+  self.assertTrue(r['form']['__EVENTTARGET'].endswith('$ApplicationNumberLink'))
+  with self.assertRaises(ValueError):application_detail(body+anchor+anchor,url,'999999999',profile='LITTLE_ROCK')
  def fixture(self):
   body=('<form method="post" action="./GeneralLookUp.aspx?tab=0&amp;apID=0">'
    '<input name="__VIEWSTATE" value="TRANSIENT_SYNTHETIC_STATE" type="hidden">'

@@ -2419,6 +2419,9 @@
 
 - **2026-12-13 #150 Anchorage原件与NOLA增量（IN_PROGRESS，Root）**：OBSERVED source4原公开入口→官方11月明细PDF→许可号匿名只读搜索→唯一结果事件→详情，真实4HTTP展开并按固定字段提取。新PDF MIME方法只修406内容协商，不改认证/UA/robots；HTML base已按原文修正。详情仅签发11/12、Complete，无提交日期和专用电话/邮箱，不入近期商机；Contacts/附件NOT_RUN。LasVegas独立GIS最新签发年份2022且entered-year字段异常，新状态页403即停，不算城市0。NOLA source335/region37按durable revision3增量12/07–12/14完整16申请/0候选，两HTTP；实际1数据页307/1回执CAS至revision4，观察时刻08:18:34Z、lastFullScan不变，重放raw/checkpoint增量0，商机48不变。675全套、新门户/PDF6测、workspace通过，证据 .scratch/discovery-task-150/anchorage-vegas-20261213.md。OKC代理因额度中止，已读指南但门户未通；Root继续其它地区原件和当前申请，不宣称全量接通。
 
+
+- **2026-12-13 #150 当前数据替代路径预检（IN_PROGRESS，Root）**：上一轮5033fff为真实进展，原件链和增量已读回，非全目标完成。当前无本任务未提交代码，cleanup他人改动不纳入。OKC代理额度至20:29限制，未重试或假称并行；Root采用独立HTTP origin并发2核LasVegas同源公开服务目录的替代当前数据及已登记Milwaukee公开数据门户，先查历史拒绝，拒绝路径不重试。Root独占新脚本、台账与云，不改现有UI；核心仍以近期实际申请/用途/原件联系人为验收，目录和issued-only明确不算接通。
+
 ## 2026-12-13 Mockup 300/301/302/304/305 用户编号需求接续
 
 - **#300｜Owner：Mockup / Codex｜状态：IN_PROGRESS**：锁定2D招牌原始正面形状及用户确认尺寸，允许仅增加3D厚度、侧壁、材质、日光与投影。验收：普通/组合DAY/NIGHT保持圆角、孔洞、比例、正面宽高/位置；模板及真实请求、输出审核均验证。下一动作：核对当前27381de及后续七项审核实现与当前生产配置；回归原形状尺寸门。
@@ -2472,6 +2475,9 @@
 
 - **2026-12-14 09:32 300+ 接续并行预检与新增状态验收（Owner：Mockup / Codex，IN_PROGRESS）**：用户继续并补充全程项目状态随流程流转核对，不新增编号。代理配额已恢复，立即启动只读review_generation305（交付/审核/Refine/取消）、review_cards300_306（卡片/尺寸/CAD及Project Details/Survey/Pricing/Proposal关联状态）、review_sql_release109（四项SQL及单笔恢复权限/幂等）。三代理不写共享文件或云，Root独占实现/台账/Git/构建/云副作用，汇合后定向验证。Root核对中断无未完成变更丢失，HEAD fd675b5，另有他人next-env开发生成变更保持；最新补丁构建将在隔离副本完成。真实E2E追加逐步记录持久化摘要、计数、进度、可用动作/阻断原因、刷新一致性；未达系统QA的可见首图不得误作正式报价输入。四项例外与独立Playwright登录仍未有明确答复，测试进程23037实时可用但Project access required，当前不发付费或发布。
 
+- **2026-12-14 #150 当前源与原件批次接续预检（Owner：Discovery / Codex，IN_PROGRESS）**：前轮实际DC最近30行读取为progress：缺申请日期/地址、单条明细500，不入有效商机；Vegas新目录仅OpportunityZones、Milwaukee按10秒限制后403停读。当前分支仍codex/discovery-reviewed-20261207，不改其他UI、分支或发布。并行已实际恢复：Jacksonville代理限定独立来源包，Minneapolis代理限定官方说明/已存目录，原件代理独占新primary_batch_plan及测试；Root独占Little Rock实际只读、48条DB回补scope/集成与云审查，副作用串行。Little Rock source9本日robots404及图层/公共门户均200，旧TLS失败边界已改变，最新5条真实AppDate为12/4（非Issued/Modified替代）；下一步按30天申请查询、门店资格/招牌同店核对，再原件联系人。新批次只生成可证明绑定的执行清单，无recipe/缺证明仍待核，不算原件无联系人。全国目标保持完整，未验收城市不称已覆盖。
+
+
 - **2026-12-14 09:38 300+ 并行复核发现与所有权收敛（Owner：Mockup / Codex，IN_PROGRESS）**：305 UNCHANGED子任务保留父图却取被丢弃候选QA，可能把NIGHT仍失败标为perfect；Root拥有195/机械迁移/SQL回归修复，缺持久基准导致付费不能替换问题由review_sql_release109只读设计最短持久化方案。302参考尺排序DESC默认NULLS FIRST，混用通用与WIDTH/HEIGHT尺可与前端确认值不一致；Root拥有197/机械迁移/归档合同修复。306组合文字CAD漏传artworkCrop、整图轮廓重复；review_cards300_306获得proposal-cad-export.ts及其测试独占写权限，先最小复现再修复验证，不改其它UI；状态关联继续只读核对。review_generation305继续只读浏览器/首图取消合同。Root统一台账/Git/云及最终汇合，不重叠写文件，所有云/付费副作用仍不并行。每项定向验证后分别提交，当前不宣称已上线。
 
 - **2026-12-14 09:43 #305 并行发现补充合同（Owner：Mockup / Codex，IN_PROGRESS）**：review_sql_release109确认旧109缺currentReview时任何付费Refine永远UNCHANGED；最小方案只在缺持久基准时使用同次已校验CURRENT hash且已持久的attempt.refinement_current_review，随后继承冻结，既有合法基准不被新评分替换。Root独占195及SQL回归/机械迁移。review_generation305确认旧图延迟load会被误记为新pendingJobId提前触发自动Refine，现授其mockup-editor.tsx与对应单元测试、独立mockup-loaded-image-job-binding.spec.ts独占写权限，禁止其它UI/共享e2e修改。Root拥有paid-mockup-acceptance.mjs修正日夜实际浏览器加载计时；其它代理文件不重叠。上述回归先复现后最小修改，云预演串行ROLLBACK，仍不新增付费/生产写。
@@ -2479,5 +2485,8 @@
 - **2026-12-14 09:54 #305 超时及状态联动合同补充（Owner：Mockup / Codex，IN_PROGRESS）**：确认197超时只改状态会清空已显示首图；Root最小修复在同一授权读事务中保留已存候选，Refine超时保留父图，均MANUAL_REVIEW且不改attempt/未知费用/正式current，回归覆盖终态再按照片读取（刷新）。195终态广播复用既有project-artifacts私有合同，仅含projectId触发ProjectWorkspace/List权威重读，不改业务阶段或UI。196新start不再调用旧orphan helper把未知费用强写0；准备仍限定新job的lease/attempt，新生成不受旧终态attempt阻塞，旧证据原样保留。上述均未部署schema草稿机械重生，四项范围不增加；新增实际PG回归只在ROLLBACK事务执行，不改Auth行或新建租户/任务。
 
 - **2026-12-14 #305 首图/Refine与项目状态汇合验证（Owner：Mockup / Codex，IN_REVIEW）**：修复UNCHANGED错误拼接弃图QA、缺基准永不能替换、旧图load提前授权新job、超时丢首图及后台完成不通知概览。只在缺基准时用同hash已持久CURRENT评审，后续固定；保留父required及真实失败检查。197超时终态/刷新保留候选或父图、不批准；196不再把旧未知费用改0。终态私有project通知+浏览器既有无数据通道唤醒授权重读，不改业务阶段/Pricing审批合同/不可变Proposal。实际PG回滚红绿、三种基准比较、超时授权读及刷新通过；236关联测试、65项目状态测试（有4项重叠）、4新增浏览器、19 SQL/脚本合同、tsc/lint过。四项组合remote/CLI仅四项、18函数/31依赖/144历史读回一致，未生产写/付费。证据 numbered-generation-verification-2026-12-13.md及其中日志；302补查=fcd8a7d，306补查=af97c99。代理配额再次耗尽后Root接管，所有改动审查归属清楚。下一动作：最新源码生产构建、审批及正常登录后成组发布并跑原授权真实付费E2E，逐步核对全程状态，不以本地绿标DONE。
+
+
+- **2026-12-14 #150 原件批次与Little Rock固定程序验证（Owner：Discovery / Codex，IN_PROGRESS）**：实际48条DB线索按当前源/精确地区路由生成4就绪、6父地址待证、35缺配方、3权限待核；4条8HTTP实际原件读取成功。纽约39/40/50各3原角色无phone/email，Fargo32为既有GC两渠道。写库前查明纽约相同bytes已在154/157/188，拟SQL全部未执行；新existing-receipt程序以真实原件/父号/hash/地址/当前配方/DB回执重算runner，3条均UNCHANGED_ARCHIVED且0重复命令，原actor/observed不改。Little Rock DB source9固定CLI实跑6HTTP/3页1137行→329许可，AppDate最新12/4、10天延迟；21原字段保留所有335承包商角色及原行hash，14待核/315排除，无确认新招牌商机。匿名原号→唯一结果→详情4HTTP且完整地址精确绑定，餐饮卫生间工程不足以证明新店/招牌；同店招牌/附件未读仍NOT_RUN。726联系人测试、workspace、CLI原6份HTTP零网络重放及DB前后hash/计数相等均通过；云写0/新商机0/新phone-email0。并行Jacksonville仍DNS前失败、Minneapolis未证申请日且数据origin历史403，均不计零商机/接通。证据 primary-batch-little-rock-20261214.md。下一动作：继续旧父地址原字段绑定、缺原件配方及剩余已登记地区；全部51州级＋50城县目标保持，未标完成、未push或发布。
 
 - **2026-12-14 300+ 最新集成提交/构建与待真实验收（Owner：Mockup / Codex，IN_REVIEW）**：306=af97c99，302=fcd8a7d，305=aebd9c3。当前完整Mockup规则74文件/1047项通过、2个既有云开关未跑；65项目状态合同（有重叠）、4新增本地浏览器及3条CAD增强复验、19 SQL/付费观察保护均过，tsc/lint退出0。aebd9c3隔离生产构建退出0，862应用/包源码hash匹配工作区，其他会话next-env开发变更保留；四项remote/CLI预演仅四项、18函数指纹及144历史一致、活动job0。证据 numbered-generation-verification-2026-12-13.md 与私有mockup-full43/final-build43/numbered-*43日志。用户新增全程项目状态已纳入读回验收及通知补丁，未改阶段/Pricing审批/不可变版本合同；需真实生成前后逐步读回证明。当前仍无四项例外明确批准，独立Playwright仍未登录，未push/正式迁移/109恢复/付费，不标DONE。下一动作待两个前置解除，重核云快照→四项成组发布→109限定恢复→原授权一次真实付费E2E，记录首轮日夜实际浏览器加载耗时、Refine、逐卡尺寸/CAD与跨页状态。
