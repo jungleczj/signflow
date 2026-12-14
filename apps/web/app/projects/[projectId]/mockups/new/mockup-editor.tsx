@@ -3203,6 +3203,19 @@ export function MockupEditor({
   const cleanPlateId = initialCleanup?.id ?? null;
   const currentSignId = selectedSign?.id;
   const currentPhotoId = selectedPhoto?.id;
+  const registerCompositionPreferences = useCallback(
+    (preferences: MockupCompositionPreferences) => {
+      if (!currentSignId || !currentPhotoId) return;
+      const photoKey = mockupPhotoKey(projectId, currentSignId, currentPhotoId);
+      compositionPreferencesByPhoto.current.set(photoKey, preferences);
+      setLocalCodeTypeByPhoto((current) =>
+        current[photoKey] === preferences.signType
+          ? current
+          : { ...current, [photoKey]: preferences.signType },
+      );
+    },
+    [projectId, currentSignId, currentPhotoId],
+  );
   const selectedMockupSummary = selectedSign?.generatedMockups?.find(
     (generation) => generation.photoVersionId === currentPhotoId,
   );
@@ -6296,22 +6309,7 @@ export function MockupEditor({
               onGenerateLine={(id) => void generateMockup({ kind: "text", id })}
               onRemoveTextLineActionChange={registerRemoveTextLine}
               onRemoveArtworkActionChange={registerRemoveCurrentPhotoArtwork}
-              onPreferencesChange={(preferences) => {
-                const photoKey = mockupPhotoKey(
-                  projectId,
-                  selectedSign.id,
-                  selectedPhoto.id,
-                );
-                compositionPreferencesByPhoto.current.set(
-                  photoKey,
-                  preferences,
-                );
-                setLocalCodeTypeByPhoto((current) =>
-                  current[photoKey] === preferences.signType
-                    ? current
-                    : { ...current, [photoKey]: preferences.signType },
-                );
-              }}
+              onPreferencesChange={registerCompositionPreferences}
               savedTextSnapshot={
                 previewGeneration
                   ? {

@@ -9,6 +9,15 @@ for (const viewport of [
   { width: 1440, height: 900 }, { width: 1280, height: 720 },
   { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 360, height: 800 },
 ]) test(`progressive pair cancellation ${viewport.width}`, async ({ page }) => {
+  await page.addInitScript(() => {
+    const report = console.error.bind(console);
+    console.error = (...args) => {
+      if (String(args[0]).includes('Maximum update depth')) {
+        (window as unknown as { updateDepthStack?: string }).updateDepthStack ??= new Error('preview update loop').stack;
+      }
+      report(...args);
+    };
+  });
   await page.setViewportSize(viewport);
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -57,6 +66,7 @@ for (const viewport of [
   catch (error) {
     console.info('preview-diagnostic', await page.locator('img').evaluateAll(images => images.map(image => ({ alt:image.alt,src:image.getAttribute('src'),complete:image.complete,naturalWidth:image.naturalWidth }))));
     console.info('preview-errors', errors);
+    console.info('preview-loop-stack', await page.evaluate(() => (window as unknown as { updateDepthStack?: string }).updateDepthStack));
     throw error;
   }
   await expect(overlay.getByRole('button', { name: 'Cancel', exact: true })).toHaveCount(0);

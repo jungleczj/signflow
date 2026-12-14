@@ -63,3 +63,9 @@
 - 当前应用源码完整Mockup回归：74文件通过、1047项通过、2个既有云端开关检查未运行，退出0，19.86秒；mockup-full43.log。项目状态65项与前述部分有重叠，不重复相加作覆盖率。新增4条真实本地浏览器用例及CAD双轴增强3条复验通过。
 - aebd9c3隔离源码生产构建退出0，编译14.2秒，含Next lint/typecheck及19页静态生成，无旧的缺失Next lint插件错误；final-build43.log、final-build43.json、final-build-manifest43.json。安装依赖复用仓库已存在15.5.29插件，仅修隔离副本链接，不新增供应商/依赖、不改共享node_modules。862个应用/包源文件hash与当前工作区一致；他人开发服务改写的next-env.d.ts单独排除，不修改或归入本任务。
 - 最新四项组合SQL预演、CLI dry-run与18函数只读发布核对均通过，仅四项且活动任务0。没有生产迁移、单笔恢复、发布或模型付费测试。真实Playwright进程23037仍可交互，但页面Project access required；当前证据不证明真实端到端输出或1–2分钟。
+
+## 2026-12-14 发布前预览更新循环修复
+
+- OBSERVED：最新14条核心浏览器复跑曾12过/2失败，1440/768视口NIGHT先返回时无法显示Refining/Cancel。保留失败产物final-browser44.log，未跳过或放宽断言。定点三次复现及React堆栈定位到MockupCompositionPanel偏好回传effect依赖每次新建的父回调，引发Maximum update depth。
+- 最小修复把父偏好回调按project/sign/photo稳定为useCallback，仍只在实际signType变化时更新状态，不改可见UI。相同1440用例连续三次通过（cancel-green45.log），最新完整14条浏览器全部通过、36.2秒（final-browser45.log）；包括五视口取消/键盘/Reduced Motion/console、2D尺寸、追加/批量、逐卡两列/深度及刷新、首图绑定/自动一次、真实PNG裁切/CAD下载。47项editor单测及tsc/lint退出0，preference-unit/lint/types45.log。
+- 负责人已明确回复“允许迁移”，限定先前待批四项迁移历史例外，开始按精确清单正式前滚及读回。执行证据单独记录，不以批准或开始执行冒充迁移成功。
