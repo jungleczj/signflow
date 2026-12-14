@@ -6,7 +6,10 @@ import type {
   MockupPromptPlacement,
   MockupPromptSpec,
 } from "@signflow/vertical-signage";
-import { validateMockupTextComposition } from "@signflow/vertical-signage";
+import {
+  MOCKUP_ARTWORK_IDENTITY_LOCK,
+  validateMockupTextComposition,
+} from "@signflow/vertical-signage";
 import type { RefinementComparison } from "./mockup-refinement-selection";
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -846,7 +849,7 @@ export async function reviewMockupCandidate(
   });
   const parts: Record<string, unknown>[] = [
     {
-      text: `${prompt.promptTemplate}\nTARGET: ${JSON.stringify(colors)}${
+      text: `${prompt.promptTemplate}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}\nREVIEW ENFORCEMENT: Any altered front graphic or invented cutout fails artworkIdentity and frontFaceShape; when DAY and NIGHT differ it also fails nightSignPresent.\nTARGET: ${JSON.stringify(colors)}${
         elements
           ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against SOURCE_ARTWORK: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
           : ""

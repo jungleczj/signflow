@@ -31,7 +31,10 @@ export type {
   SignConceptVersion,
   SignSpecVersion,
 } from "./mockup-domain";
-export { buildMockupPrompt } from "./mockup-prompt";
+export {
+  buildMockupPrompt,
+  MOCKUP_ARTWORK_IDENTITY_LOCK,
+} from "./mockup-prompt";
 export {
   mockupTextLineSpec,
   validateMockupTextComposition,

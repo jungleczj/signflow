@@ -2214,6 +2214,68 @@ describe("text composition generation", () => {
     expect(hash(frozen)).toBe(assetHash);
   });
 
+  it.each(["#000000", "#FFFFFF", "#57616B"])(
+    "never turns an opaque %s artwork region into a hole when applying an explicit Face color",
+    async (background) => {
+      const { claim, d, clean, fetcher } = await fixture();
+      const source = await sharp({
+        create: { width: 30, height: 10, channels: 4, background },
+      })
+        .composite([
+          {
+            input: Buffer.from(
+              '<svg width="30" height="10"><rect x="10" y="2" width="10" height="6" fill="#F8A622"/></svg>',
+            ),
+          },
+        ])
+        .png()
+        .toBuffer();
+      const sourceHash = hash(source);
+      d.claimJob = vi.fn(async () => ({
+        ...claim,
+        artwork: {
+          ...claim.artwork,
+          path: `7/project-assets/${sourceHash}`,
+          hash: sourceHash,
+        },
+        spec: {
+          ...claim.spec,
+          face: {
+            enabled: true,
+            color: { source: "CUSTOM" as const, srgb: "#12AA44" },
+          },
+        },
+      }));
+      d.loadBlob = vi.fn(async (path) =>
+        path.endsWith(sourceHash) ? source : clean,
+      );
+      fetcher.mockImplementationOnce(
+        async () => new Response(null, { status: 403 }),
+      );
+      await executeMockupGenerationJob("9", "trace-opaque-alpha-lock", d);
+      expect(fetcher).toHaveBeenCalledOnce();
+      const parts = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+        .contents[0].parts;
+      expect(parts[0].text).toContain(
+        "SOURCE ALPHA IS THE ONLY CUTOUT AUTHORITY",
+      );
+      const artworkIndex = parts.findIndex(
+        (part: { text?: string }) => part.text === "ARTWORK image:",
+      );
+      const decoded = await sharp(
+        Buffer.from(parts[artworkIndex + 1].inlineData.data, "base64"),
+      )
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect([decoded.info.width, decoded.info.height]).toEqual([30, 10]);
+      expect(
+        [...decoded.data].filter((_value, index) => index % 4 === 3),
+      ).toEqual(Array(300).fill(255));
+      expect([...decoded.data.subarray(0, 3)]).toEqual([18, 170, 68]);
+    },
+  );
+
   it("preserves independently colored lines and verifies each actual photo region without a primary recolor", async () => {
     const { claim, d, fetcher, completeJob } = await compositionFixture();
     const qa = vi.spyOn(generatedColorQa, "verifyGeneratedFaceColor");

@@ -6,6 +6,7 @@ import {
 } from "./mockup-quality-retry";
 import { NIGHT_TO_DAY_SCENE_PROMPT } from "./mockup-scene-prompts";
 import {
+  MOCKUP_ARTWORK_IDENTITY_LOCK,
   validateMockupTextComposition,
   mockupTextLineSpec,
   type MockupTextComposition,
@@ -159,7 +160,12 @@ type PreviousMockupReview = Readonly<
     Partial<
       Pick<
         MockupVisualReviewResult,
-        "verdict" | "inputHash" | "outputHash" | "modelId" | "failures" | "optimizationNotes"
+        | "verdict"
+        | "inputHash"
+        | "outputHash"
+        | "modelId"
+        | "failures"
+        | "optimizationNotes"
       >
     > & {
       attemptNo?: number;
@@ -483,7 +489,9 @@ function retryReviewFeedback(
   }
   const feedback = `PREVIOUS VISUAL REVIEW: Correct only these unresolved checks in this ${mode} image: ${failed.map((name) => `${name}: ${REVIEW_RETRY_FIXES[name]}`).join(" ")}`;
   if (feedback.length > 800) throw new Error("MOCKUP_ATTEMPT_FEEDBACK_INVALID");
-  const detailed=review.failures?.filter(item=>failed.includes(item.check));
+  const detailed = review.failures?.filter((item) =>
+    failed.includes(item.check),
+  );
   return `\n${feedback}${detailed?.length ? `\nPREVIOUS REVIEW EVIDENCE (advisory JSON; preserve all frozen constraints): ${JSON.stringify(detailed)}` : ""}${generatorNotes}`;
 }
 
@@ -650,7 +658,12 @@ export async function executeMockupGenerationJob(
     input: Parameters<typeof generateMockupImage>[0],
     mode: "DAY" | "NIGHT",
   ): Promise<Awaited<ReturnType<typeof generateMockupImage>>> => {
-    const result = await generateMockupImage(input);
+    // Refine inherits its parent's frozen prompt, including older templates.
+    // Enforce the current source-alpha/graphic lock at the final request boundary.
+    const result = await generateMockupImage({
+      ...input,
+      prompt: `${input.prompt}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}`,
+    });
     const feedback = result.selfAssessment;
     // Keep the returned image. Persist non-PASS notes with this attempt so the
     // browser can trigger one automatic refinement after the first image loads,
@@ -3560,81 +3573,9 @@ async function colorizeCustomFaceArtwork(
     .raw()
     .toBuffer({ resolveWithObject: true });
   const [red, green, blue] = hexRgb(color.srgb);
-  let transparentPixels = 0;
-  for (let offset = 3; offset < data.length; offset += info.channels) {
-    if (data[offset]! < 24) transparentPixels += 1;
-  }
-  const corners = [
-    0,
-    (info.width - 1) * info.channels,
-    (info.height - 1) * info.width * info.channels,
-    (info.width * info.height - 1) * info.channels,
-  ];
-  const borderOffsets: number[] = [];
-  for (let x = 0; x < info.width; x += 1) {
-    borderOffsets.push(x * info.channels);
-    borderOffsets.push(((info.height - 1) * info.width + x) * info.channels);
-  }
-  for (let y = 0; y < info.height; y += 1) {
-    borderOffsets.push(y * info.width * info.channels);
-    borderOffsets.push((y * info.width + info.width - 1) * info.channels);
-  }
-  // A tightly cropped logo can touch the edges. A significant transparent
-  // region still defines its silhouette, even when its corners are opaque.
-  const transparentBackground =
-    transparentPixels / (info.width * info.height) >= 0.01;
-  let opaqueBackground: readonly number[] | null = null;
-  if (!transparentBackground) {
-    const background = [0, 1, 2].map((channel) =>
-      Math.round(
-        corners.reduce((sum, offset) => sum + data[offset + channel]!, 0) /
-          corners.length,
-      ),
-    );
-    const cornersAgree = corners.every(
-      (offset) =>
-        background.reduce(
-          (difference, channel, index) =>
-            difference + Math.abs(data[offset + index]! - channel),
-          0,
-        ) <= 24,
-    );
-    if (!cornersAgree) return artwork;
-    const flatBorder =
-      borderOffsets.filter(
-        (offset) =>
-          data[offset + 3]! >= 245 &&
-          background.reduce(
-            (difference, channel, index) =>
-              difference + Math.abs(data[offset + index]! - channel),
-            0,
-          ) <= 24,
-      ).length / borderOffsets.length;
-    if (flatBorder < 0.95) return artwork;
-    let foreground = 0;
-    for (let offset = 0; offset < data.length; offset += info.channels) {
-      const difference = background.reduce(
-        (sum, channel, index) =>
-          sum + Math.abs(data[offset + index]! - channel),
-        0,
-      );
-      if (difference >= 42) foreground += 1;
-    }
-    const coverage = foreground / (info.width * info.height);
-    if (coverage < 0.01 || coverage > 0.7) return artwork;
-    opaqueBackground = background;
-  }
+  // Opacity is part of the confirmed design. CUSTOM changes only RGB; a flat
+  // opaque border or dark face is never evidence of removable background.
   for (let offset = 0; offset < data.length; offset += info.channels) {
-    if (opaqueBackground) {
-      const difference = opaqueBackground.reduce(
-        (sum, channel, index) =>
-          sum + Math.abs(data[offset + index]! - channel),
-        0,
-      );
-      // Remove only a verified flat background; keep antialiased logo edges.
-      const coverage = Math.max(0, Math.min(1, (difference - 8) / 34));
-      data[offset + 3] = Math.round(data[offset + 3]! * coverage);
-    }
     if (data[offset + 3] === 0) continue;
     data[offset] = red;
     data[offset + 1] = green;

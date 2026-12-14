@@ -27,6 +27,34 @@ const placement = {
 
 describe("buildMockupPrompt", () => {
   it.each(["DAY", "NIGHT"] as const)(
+    "preserves opaque artwork and its complete front graphic, including when optional fabrication is disabled in %s",
+    (mode) => {
+      const text = buildMockupPrompt(
+        {
+          ...baseSpec,
+          face: { enabled: false, color: { source: "ARTWORK" } },
+          return: { enabled: false, color: { source: "ARTWORK" } },
+        },
+        placement,
+        mode,
+      ).text;
+      expect(text).toContain("SOURCE ALPHA IS THE ONLY CUTOUT AUTHORITY");
+      expect(text).toContain(
+        "Opaque black, white and colored pixels are solid artwork",
+      );
+      expect(text).toContain(
+        "does not remove any opaque region already present in ARTWORK",
+      );
+      expect(text).toContain(
+        "Face disabled means no additional fabricated face",
+      );
+      expect(text).toContain(
+        "Preserve every front graphic's exact paths, size, color regions, outlines and relative positions",
+      );
+    },
+  );
+
+  it.each(["DAY", "NIGHT"] as const)(
     "locks the original front-face shape while allowing 3D depth in %s",
     (mode) => {
       const text = buildMockupPrompt(baseSpec, placement, mode).text;
@@ -517,7 +545,7 @@ describe("buildMockupPrompt", () => {
 
       expect(prompt).toContain("2D/DAY/NIGHT REGISTRATION — HARD REQUIREMENT:");
       expect(prompt).toContain(
-        "PLACEMENT_REFERENCE is a flat 2D guide for location and approximate occupied area",
+        "PLACEMENT_REFERENCE is a flat 2D guide for location and confirmed occupied area",
       );
       expect(prompt).toContain(
         "Do not copy its unprojected pixel silhouette onto an oblique wall",
