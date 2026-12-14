@@ -1,0 +1,74 @@
+{
+  "migration": {
+    "operation": "APPLIED_EXACT_FOUR",
+    "refVerified": true,
+    "userApproval": "允许迁移（限定四项历史例外）",
+    "versions": [
+      "20261213170000",
+      "20261213170500",
+      "20261213171000",
+      "20261213172000"
+    ],
+    "sha256": [
+      "63d55e7517249c0bd30fe72396cd6f2e910271bdc4ec3985f081360d49ac462f",
+      "686b49b8de2b6dce250918f43cacbf235f4c98605dc5f3cf3dc6274bb6ac6df1",
+      "d85d4168946ae605644558d1cb58f095c71d895df0b19dd14f0f546ce1dade0c",
+      "ec86f9a46e8cbc772fee44f16610a7d0ecce99118ca92d522225ead5980b8925"
+    ],
+    "priorHistoryCount": 144,
+    "historyCount": 148,
+    "oldHistoryUnchanged": true,
+    "functionsMatchReviewedTransaction": true,
+    "permissionsMatch": true,
+    "registryMatches": true,
+    "activeJobs": 0,
+    "at": "2026-12-14T03:14:16.098Z"
+  },
+  "recovery": {
+    "operation": "RECOVERED_EXISTING_CANDIDATES",
+    "jobId": "109",
+    "scopeVerified": true,
+    "status": "MANUAL_REVIEW",
+    "daySaved": true,
+    "nightSaved": true,
+    "selectedAttempt": 1,
+    "qaPreserved": {
+      "DAY": true,
+      "NIGHT": false
+    },
+    "acceptedCurrentUnchanged": true,
+    "attemptsAndUsageUnchanged": true,
+    "functionsAndRegistryUnchanged": true,
+    "historyUnchanged": true,
+    "idempotencyAndAuditRecorded": true,
+    "noNewPaidCall": true,
+    "at": "2026-12-14T03:19:40.916Z"
+  },
+  "production": {
+    "commit": "1ead0df81996633c48a29dfcc0da078ceab69dce",
+    "deploymentId": "dpl_fJqLihrnS9RCm9h2K78AWa8gPx1u",
+    "state": "READY",
+    "domain": "signflow.cn"
+  },
+  "projectStateBeforePaidTest": {
+    "projectId": "18",
+    "milestone": "details_complete",
+    "projectVersion": 6,
+    "signLocationCount": 1,
+    "jobId": "109",
+    "jobStatus": "MANUAL_REVIEW",
+    "hasStoredDay": true,
+    "hasStoredNight": true,
+    "required": {
+      "day": false,
+      "night": true
+    },
+    "automaticRefineAvailable": false,
+    "candidateNotAccepted": true,
+    "sourceCurrent": true,
+    "conceptCount": 0,
+    "at": "2026-12-14T11:20:53.509756+08:00"
+  },
+  "paidE2EPerformed": false,
+  "loginOwnerResponse": "稍后登录"
+}

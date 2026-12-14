@@ -69,3 +69,11 @@
 - OBSERVED：最新14条核心浏览器复跑曾12过/2失败，1440/768视口NIGHT先返回时无法显示Refining/Cancel。保留失败产物final-browser44.log，未跳过或放宽断言。定点三次复现及React堆栈定位到MockupCompositionPanel偏好回传effect依赖每次新建的父回调，引发Maximum update depth。
 - 最小修复把父偏好回调按project/sign/photo稳定为useCallback，仍只在实际signType变化时更新状态，不改可见UI。相同1440用例连续三次通过（cancel-green45.log），最新完整14条浏览器全部通过、36.2秒（final-browser45.log）；包括五视口取消/键盘/Reduced Motion/console、2D尺寸、追加/批量、逐卡两列/深度及刷新、首图绑定/自动一次、真实PNG裁切/CAD下载。47项editor单测及tsc/lint退出0，preference-unit/lint/types45.log。
 - 负责人已明确回复“允许迁移”，限定先前待批四项迁移历史例外，开始按精确清单正式前滚及读回。执行证据单独记录，不以批准或开始执行冒充迁移成功。
+
+## 2026-12-14 已授权生产迁移、部署和109恢复读回
+
+- OBSERVED：负责人“允许迁移”后，仅四项20261213170000/170500/171000/172000完成remote dry-run和正式CLI前滚。生产历史144→148，旧144记录逐条digest不变，全部函数/权限/Registry与受审事务一致，无活动job；未改旧历史或夹带其它pending。安全读回保存release-readback-2026-12-14.json，原私有日志approved-four-apply45.log/approved-four-readback45.json。
+- OBSERVED：本地1ead0df构建退出0并862源文件hash匹配；正常快进push e56e292→1ead0df成功。Vercel精确commit部署dpl_fJqLihrnS9RCm9h2K78AWa8gPx1u为READY，signflow.cn的inspect回读为同一部署id，用户访问已切新版。不是仅凭push或BUILDING称上线。
+- OBSERVED：单笔109恢复先用已部署函数预演两次幂等并ROLLBACK，再提交精确现有候选修正。第一轮日夜都已保留，仍MANUAL_REVIEW/DAY=true/NIGHT=false，不改正式current、任一attempt/usage、函数/Registry/历史；仅一条幂等回执和一条审计，无新模型请求或用户积分。私有trace109-recovered45.json。
+- 项目18只读状态基线已记录，Sign location数从signs读取，不以照片代替；109待优化={day:false,night:true}，不自动Refine、未提升为接受结果。该SQL快照证明持久状态，不等于前端真实流程验收。
+- 负责人答复独立Playwright“稍后登录”。付费E2E继续未执行；没有调用模型、没有用管理员SQL伪装浏览器登录或改角色。登录后仍需跑原授权一次真实旅程，记录首轮实际日夜加载、Refine、逐卡尺寸/CAD及全程状态/刷新一致性，不标300+ DONE或承诺每次1–2分钟已证实。
