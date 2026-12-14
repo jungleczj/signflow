@@ -166,6 +166,44 @@ it("overlaps input downloads with scene classification and gates rendering on bo
   }
 });
 
+it.each([true, false])(
+  "archives standalone artwork dimensions and a verified edit underlay (calibrated=%s)",
+  async (calibrated) => {
+    const { d, claim, completeJob } = await fixture();
+    d.claimJob = async () => ({
+      ...claim,
+      confirmedScale: calibrated
+        ? { widthPpi: 10, heightPpi: 20, accuracy: "FIELD_CALIBRATED" }
+        : null,
+    });
+    await executeMockupGenerationJob("9", "single-frozen-dimensions", d);
+    expect(completeJob).toHaveBeenCalledOnce();
+    const saved = vi.mocked(completeJob).mock.calls[0] as unknown as [
+      {
+        day: {
+          cardLayers: readonly {
+            confirmedDimensions: unknown;
+            underlayHash: string;
+            region: { width: number; height: number };
+          }[];
+        };
+      },
+    ];
+    const layer = saved[0].day.cardLayers[0]!;
+    expect(layer.confirmedDimensions).toEqual(
+      calibrated
+        ? { widthInches: 3, heightInches: 0.5, accuracy: "FIELD_CALIBRATED" }
+        : { widthInches: null, heightInches: null, accuracy: "VISUAL_ONLY" },
+    );
+    const bytes = await d.loadBlob(`7/project-assets/${layer.underlayHash}`);
+    expect(hash(bytes)).toBe(layer.underlayHash);
+    expect(await sharp(bytes).metadata()).toMatchObject({
+      width: layer.region.width,
+      height: layer.region.height,
+    });
+  },
+);
+
 it("reads the new render alongside review configuration, with no review call if the profile fails", async () => {
   const { d, claim, fetcher, completeJob } = await fixture();
   d.prepareAttempt = async () => ({
@@ -481,7 +519,11 @@ async function separatedCompositionFixture(removeWindow = false) {
 }
 
 async function exerciseCardGeneration(
-  parentMode: "tracked" | "legacy" | "legacy with unrelated pixel changes",
+  parentMode:
+    | "tracked"
+    | "standalone"
+    | "legacy"
+    | "legacy with unrelated pixel changes",
 ) {
   const { claim, d, clean: source, artwork } = await fixture();
   const clean = await sharp(source)
@@ -618,6 +660,15 @@ async function exerciseCardGeneration(
     d.claimJob = async () => ({
       ...claim,
       ...fields,
+      ...(parentMode === "standalone"
+        ? {
+            confirmedScale: {
+              widthPpi: 10,
+              heightPpi: 10,
+              accuracy: "FIELD_CALIBRATED" as const,
+            },
+          }
+        : {}),
       cleanPlate,
       jobId,
       dayPrompt: buildMockupPrompt(fields.spec, fields.placement, "DAY").text,
@@ -648,10 +699,22 @@ async function exerciseCardGeneration(
     placement: position(0.25),
     artwork: claim.artwork,
     artworkVersionId: "10",
-    cardUpdate: { kind: "artwork", id: "10", expectedCurrentJobId: null },
+    cardUpdate:
+      parentMode === "standalone"
+        ? undefined
+        : { kind: "artwork", id: "10", expectedCurrentJobId: null },
     cardBase: null,
   });
-  if (parentMode !== "tracked") {
+  if (parentMode === "standalone") {
+    expect(first.day.cardLayers?.[0]?.confirmedDimensions).toMatchObject({
+      widthInches: 1.8,
+      accuracy: "FIELD_CALIBRATED",
+    });
+  }
+  if (
+    parentMode === "legacy" ||
+    parentMode === "legacy with unrelated pixel changes"
+  ) {
     const legacy = (result: Parent["day"]) => ({
       ...result,
       cardLayers: undefined,
@@ -793,6 +856,14 @@ async function exerciseCardGeneration(
         (layer) => layer.kind === "artwork",
       )!;
       expect(c.cardLayers).toHaveLength(2);
+      if (parentMode === "standalone") {
+        expect(
+          b.cardLayers?.find((layer) => layer.id === "10")?.confirmedDimensions,
+        ).toEqual(oldArtwork.confirmedDimensions);
+        expect(movedArtwork.confirmedDimensions).toEqual(
+          oldArtwork.confirmedDimensions,
+        );
+      }
       expect(c.cardLayers).toContainEqual(text);
       expect(text.textLine?.text).toBe("OK");
       const isInside = (region: typeof text.region, x: number, y: number) =>
@@ -842,6 +913,9 @@ async function exerciseCardGeneration(
 
 it("accumulates Artwork and text in DAY and NIGHT and replaces only the edited card", () =>
   exerciseCardGeneration("tracked"));
+
+it("archives a standalone Artwork, appends text and moves the Artwork without losing either frozen specification", () =>
+  exerciseCardGeneration("standalone"));
 
 it("moves an Artwork on a localized legacy DAY/NIGHT result", () =>
   exerciseCardGeneration("legacy"));

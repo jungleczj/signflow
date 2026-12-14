@@ -94,7 +94,7 @@ export type MockupGenerationClaim = Readonly<{
       | "VISUAL_ONLY"
       | "FIELD_CALIBRATED"
       | "CALIBRATION_REVIEW_REQUIRED";
-  }>;
+  }> | null;
   confirmedDimensionsByCard?: Readonly<
     Record<
       string,
@@ -1091,7 +1091,48 @@ export async function executeMockupGenerationJob(
       image: MockupProviderImage;
       cardLayers?: readonly CardLayer[];
     }> => {
-      if (!card && !compositionLayers) return { image: rendered };
+      if (!card && !compositionLayers) {
+        // New claims freeze calibration explicitly, including null when no
+        // reference exists. Archive a standalone card just like a composition;
+        // otherwise its dimensions silently fall back to later live measurements.
+        // Older claims without that frozen contract retain their legacy shape.
+        if (claim.confirmedScale === undefined) return { image: rendered };
+        if (mode === "NIGHT")
+          return { image: rendered, cardLayers: selectedLayers };
+        const selected = selectedLayers[0]!;
+        const region = await changedMockupRegion(
+          rendered.bytes,
+          background.bytes,
+          cardDimensions.width,
+          cardDimensions.height,
+          isolatedCardEnvelope(
+            selected.region,
+            [],
+            cardDimensions.width,
+            cardDimensions.height,
+          ),
+        );
+        const underlay = await sharp(background.bytes)
+          .extract(region)
+          .png()
+          .toBuffer();
+        const underlayHash = createHash("sha256")
+          .update(underlay)
+          .digest("hex");
+        await runStage(
+          "storage",
+          () =>
+            d.storeBlob(
+              `${claim.organizationId}/project-assets/${underlayHash}`,
+              underlay,
+            ),
+          mode,
+        );
+        return {
+          image: rendered,
+          cardLayers: [{ ...selected, region, underlayHash }],
+        };
+      }
       const { width, height } = cardDimensions;
       const layers = cardFrames.get(mode)?.layers ?? [];
       const nextLayers = selectedLayers;
