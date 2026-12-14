@@ -57,6 +57,8 @@ AS $function$
 declare v_org bigint; v_job signage.mockup_generation_jobs%rowtype;
   v_card_text_lines jsonb;
   v_card_text_artwork_version_ids jsonb;
+  v_candidate signage.mockup_generation_attempts%rowtype;
+  v_timeout_day jsonb; v_timeout_night jsonb;
 begin
   if auth.uid() is null then
     raise exception using errcode = '42501', message = 'AUTHENTICATION_REQUIRED';
@@ -76,8 +78,23 @@ begin
         where id = v_job.id returning * into v_job;
     end if;
     if v_job.status = 'RUNNING' and v_job.started_at < now() - interval '5 minutes' then
+      -- A worker may disappear after saving pixels but before its completion
+      -- RPC. Keep those pixels visible through terminal readback and reload;
+      -- this never approves them or changes unknown attempt usage.
+      v_candidate:=private.select_mockup_generation_attempt(v_job.id);
+      if v_job.manifest ? 'refinement' then
+        v_timeout_day:=nullif(v_job.manifest#>'{refinement,currentDay}','null'::jsonb);
+        v_timeout_night:=nullif(v_job.manifest#>'{refinement,currentNight}','null'::jsonb);
+      else
+        v_timeout_day:=coalesce(v_candidate.day_result,v_candidate.candidate_day);
+        v_timeout_night:=coalesce(v_candidate.night_result,v_candidate.candidate_night);
+      end if;
       update signage.mockup_generation_jobs set status = 'MANUAL_REVIEW',
-        error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS', completed_at = now()
+        day_result=v_timeout_day,night_result=v_timeout_night,
+        selected_attempt_no=v_candidate.attempt_no,
+        error_code = case when v_job.manifest ? 'refinement' then 'MOCKUP_REFINEMENT_UNCHANGED'
+          when v_timeout_day is not null or v_timeout_night is not null then 'MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED'
+          else 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS' end, completed_at = now()
         where id = v_job.id returning * into v_job;
     end if;
   elsif p_sign_id is not null and p_photo_version_id is not null then

@@ -548,7 +548,7 @@ $$;
 create or replace function private.mockup_refinement_required(p_job_id bigint)
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare j signage.mockup_generation_jobs%rowtype;
- a signage.mockup_generation_attempts%rowtype; r jsonb; shared boolean;
+ a signage.mockup_generation_attempts%rowtype; r jsonb; shared boolean; qa jsonb; frozen jsonb;
 begin
  select * into j from signage.mockup_generation_jobs where id=p_job_id;
  if not found then return jsonb_build_object('day',true,'night',true); end if;
@@ -556,16 +556,27 @@ begin
   and job_id=j.id and (attempt_no=j.selected_attempt_no or j.selected_attempt_no is null)
   order by attempt_no desc limit 1;
  r:=case when j.error_code='MOCKUP_REFINEMENT_UNCHANGED'
-   then j.manifest#>'{refinement,currentReview}' else a.review end;
+   then coalesce(nullif(j.manifest#>'{refinement,currentReview}','null'::jsonb),a.refinement_current_review) else a.review end;
+ qa:=a.candidate_qa;
+ if j.error_code='MOCKUP_REFINEMENT_UNCHANGED' then
+  -- These pixels belong to the retained parent, never the discarded candidate.
+  frozen:=j.manifest#>'{refinement,required}';
+  qa:=jsonb_build_object(
+   'DAY',coalesce(jsonb_typeof(frozen->'day')='boolean' and frozen->>'day'='false',false),
+   'NIGHT',coalesce(jsonb_typeof(frozen->'night')='boolean' and frozen->>'night'='false',false));
+ end if;
  if private.mockup_review_shape(r) then
   shared:=(r->'checks')->>'frontFaceShape'='PASS' and (r->'checks')->> 'artworkIdentity'='PASS' and (r->'checks')->>'oldSignRemoved'='PASS'
    and (r->'checks')->>'sceneConsistency'='PASS' and (r->'checks')->>'returnAppearance'='PASS';
   if r->>'verdict'<>'PASS' and not exists(select 1 from jsonb_each_text(r->'checks') c where c.value<>'PASS') then
    shared:=false;
   end if;
-  return jsonb_build_object('day',j.day_result is null or coalesce(a.candidate_qa->>'DAY','true')<>'true' or not(shared and r#>>'{checks,dayLightsOff}'='PASS'),
-   'night',j.night_prompt is not null and (j.night_result is null or coalesce(a.candidate_qa->>'NIGHT','true')<>'true' or not(shared and r#>>'{checks,nightSignPresent}'='PASS')));
+  return jsonb_build_object('day',j.day_result is null or coalesce(qa->>'DAY','true')<>'true' or not(shared and r#>>'{checks,dayLightsOff}'='PASS'),
+   'night',j.night_prompt is not null and (j.night_result is null or coalesce(qa->>'NIGHT','true')<>'true' or not(shared and r#>>'{checks,nightSignPresent}'='PASS')));
  end if;
+ if j.error_code='MOCKUP_REFINEMENT_UNCHANGED' then
+  return jsonb_build_object('day',j.day_result is null or qa->>'DAY'<>'true',
+   'night',j.night_prompt is not null and (j.night_result is null or qa->>'NIGHT'<>'true'));end if;
  if j.status='SUCCEEDED' then return jsonb_build_object('day',j.day_result is null,'night',j.night_prompt is not null and j.night_result is null); end if;
  -- A deterministic rejection in one mode does not invalidate a mode which
  -- already passed its own geometry, color, light and storage checks.
@@ -650,7 +661,7 @@ begin
  select * into a from signage.mockup_generation_attempts where organization_id=v_org and job_id=j.id
   order by (attempt_no=j.selected_attempt_no) desc nulls last,attempt_no desc limit 1;
  v_review:=case when j.error_code='MOCKUP_REFINEMENT_UNCHANGED'
-  then j.manifest#>'{refinement,currentReview}' else a.review end;
+  then coalesce(nullif(j.manifest#>'{refinement,currentReview}','null'::jsonb),a.refinement_current_review) else a.review end;
  v_manifest:=(j.manifest-'refinement'-'cardUpdate'-'approvedDayScene')||jsonb_build_object('refinement',jsonb_build_object(
   'trigger',p_trigger,'parentJobId',j.id::text,'currentDay',j.day_result,'currentNight',j.night_result,
   'currentReview',v_review,'previousReview',coalesce(a.review,v_review,j.manifest#>'{refinement,previousReview}'),'previousQaFailure',coalesce(a.error_code,j.manifest#>>'{refinement,previousQaFailure}'),'required',v_required));
@@ -684,6 +695,24 @@ $$;
 revoke all on function api.start_mockup_automatic_refinement(bigint,uuid,bigint,text,text,text,text) from public,anon,authenticated;
 grant execute on function api.start_mockup_automatic_refinement(bigint,uuid,bigint,text,text,text,text) to service_role;
 
+-- Project overview can remain open while the generation page is closed. Wake
+-- its existing authorized projection subscription after a terminal job commit.
+create or replace function private.broadcast_mockup_job_terminal()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ begin
+  perform realtime.send(payload=>jsonb_build_object('jobId',new.id::text,'status',new.status),
+    event=>'terminal',topic=>'mockup-job:'||new.id::text,private=>true);
+ exception when others then raise warning 'MOCKUP_TERMINAL_BROADCAST_UNAVAILABLE';end;
+ begin
+  perform realtime.send(payload=>jsonb_build_object('projectId',new.project_id::text),
+    event=>'project-updated',topic=>'project-artifacts:'||new.project_id::text,private=>true);
+ exception when others then raise warning 'PROJECT_ARTIFACT_BROADCAST_UNAVAILABLE';end;
+ return new;
+end;
+$$;
+revoke all on function private.broadcast_mockup_job_terminal() from public,anon,authenticated,service_role;
+
 create or replace function private.publish_mockup_refinement(p_job_id bigint,p_lease_token uuid,p_trace_id text)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare j signage.mockup_generation_jobs%rowtype; a signage.mockup_generation_attempts%rowtype;
@@ -704,7 +733,9 @@ begin
   and job_id=j.id and attempt_no=1;
  if not found or a.state='CALL_STARTED' then
   raise exception using errcode='40001',message='MOCKUP_ATTEMPT_PREVIOUS_RESULT_UNCONFIRMED'; end if;
- current_review:=j.manifest#>'{refinement,currentReview}';
+ -- The first same-hash CURRENT review is already persisted by the completion
+ -- RPC. Use it only when no frozen baseline exists; later scores cannot reset it.
+ current_review:=coalesce(nullif(j.manifest#>'{refinement,currentReview}','null'::jsonb),a.refinement_current_review);
  if a.state='REVIEWED' and private.mockup_review_shape(a.review) and private.mockup_review_shape(current_review)
   and (coalesce((j.manifest#>>'{refinement,required,day}')::boolean,true)
     or a.day_result is not distinct from nullif(j.manifest#>'{refinement,currentDay}','null'::jsonb))

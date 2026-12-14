@@ -5955,7 +5955,9 @@ export function MockupEditor({
                   onGeneratedImageError={refreshFailedMockupPreview}
                   onGeneratedImageLoad={() => {
                     const loadedId =
-                      currentGeneration?.pendingJobId ?? refinementSource?.id;
+                      temporaryPreview
+                        ? currentGeneration?.pendingJobId
+                        : refinementSource?.id;
                     if (loadedId) setLoadedGenerationId(loadedId);
                     if (!temporaryPreview || !generationPhotoKey) return;
                     setGeneration((current) =>

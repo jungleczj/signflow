@@ -53,9 +53,26 @@ test("no rescoring the original on retries: require a full passing pair and a st
   assert.doesNotMatch(sql, /current_review:=a\.refinement_current_review/);
   assert.match(sql, /MOCKUP_REFINEMENT_UNCHANGED/);
   assert.match(sql, /'previousReview',coalesce\(a\.review,v_review,j\.manifest#>/);
+  assert.match(sql, /current_review:=coalesce\(nullif\(j\.manifest#>'\{refinement,currentReview\}','null'::jsonb\),a\.refinement_current_review\)/);
+  assert.match(sql, /frozen:=j\.manifest#>'\{refinement,required\}'/);
+  assert.match(sql, /'DAY',coalesce\(jsonb_typeof\(frozen->'day'\)='boolean'/);
 });
 
 test("browser refinement migration is issued mechanically", async () => {
   const migration = await readFile("supabase/migrations/20261213170500_mockup_browser_loaded_refinement.sql", "utf8");
   assert.equal(migration, await composeSchemaMigration(process.cwd(), [schema]));
+});
+
+test("terminal jobs wake authorized project projections without publishing tenant data", () => {
+  assert.match(sql, /function private\.broadcast_mockup_job_terminal\(\)/);
+  assert.match(sql, /event=>'terminal',topic=>'mockup-job:'\|\|new\.id::text,private=>true/);
+  assert.match(sql, /payload=>jsonb_build_object\('projectId',new\.project_id::text\)/);
+  assert.match(sql, /event=>'project-updated',topic=>'project-artifacts:'\|\|new\.project_id::text,private=>true/);
+});
+
+test("a new action leaves unknown usage on old terminal attempts unchanged", async () => {
+  const start = await readFile("supabase/schemas/196_mockup_batch_cards.sql", "utf8");
+  assert.doesNotMatch(start, /perform private\.reconcile_orphaned_mockup_attempts/);
+  assert.doesNotMatch(start, /generation_cost_micros\s*=\s*0/);
+  assert.match(sql, /where organization_id=v_job\.organization_id and job_id=p_job_id\s+and state='CALL_STARTED'/);
 });

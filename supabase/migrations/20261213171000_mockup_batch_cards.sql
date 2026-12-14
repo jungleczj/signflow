@@ -126,11 +126,9 @@ begin
     where organization_id = v_org and project_id = p_project_id
       and sign_id = p_sign_id and photo_version_id = p_photo_version_id
       and status = 'RUNNING' and started_at < now() - interval '5 minutes';
-  -- Reconcile any attempt left CALL_STARTED by a job that already went terminal
-  -- (e.g. the timeout above). Without this, the MANUAL_REVIEW guard below, or
-  -- the CALL_STARTED guard inside prepare, deadlocks the photo forever.
-  perform private.reconcile_orphaned_mockup_attempts(
-    v_org, p_project_id, p_sign_id, p_photo_version_id);
+  -- An old terminal attempt can have unknown provider usage. A new user action
+  -- must not rewrite that usage to zero. Preparation guards only the new job's
+  -- own lease/attempts; keep the old evidence unchanged for reconciliation.
   select * into v_job from signage.mockup_generation_jobs
     where organization_id = v_org and idempotency_key = p_idempotency_key;
   if found then

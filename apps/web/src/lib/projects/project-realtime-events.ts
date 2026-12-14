@@ -1,6 +1,7 @@
 "use client";
 
 import { createBrowserSupabaseClient } from "../supabase/browser";
+import { publishProjectArtifactChange } from "./project-artifacts-events";
 
 const PROJECT_ID_PATTERN = /^[1-9][0-9]{0,18}$/;
 
@@ -22,7 +23,12 @@ export function subscribeProjectRealtimeChange(
   if (!PROJECT_ID_PATTERN.test(projectId)) return () => undefined;
 
   const client = createBrowserSupabaseClient();
-  const wake = () => onWake();
+  const wake = () => {
+    // Reuse the existing data-free browser channel so an open project list or
+    // mockup workspace also refetches after a background completion.
+    publishProjectArtifactChange(projectId);
+    onWake();
+  };
   const channel = client
     .channel(`project-artifacts:${projectId}`, { config: { private: true } })
     .on("broadcast", { event: "project-updated" }, ({ payload }) => {

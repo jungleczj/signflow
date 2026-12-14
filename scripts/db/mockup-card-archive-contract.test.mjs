@@ -32,3 +32,10 @@ test('explicit axis calibrations outrank nullable generic scales',async()=>{
  assert.match(sql,/\(dimension_kind='WIDTH'\) desc nulls last,core_measurement desc nulls last/);
  assert.match(sql,/\(dimension_kind='HEIGHT'\) desc nulls last,core_measurement desc nulls last/);
 });
+
+test('expired jobs retain saved candidates and unchanged refinements retain their parent images',async()=>{
+ const sql=await readFile('supabase/schemas/197_mockup_card_specification_archive.sql','utf8');
+ assert.match(sql,/v_candidate:=private\.select_mockup_generation_attempt\(v_job\.id\)/);
+ assert.match(sql,/day_result=v_timeout_day,night_result=v_timeout_night/);
+ assert.match(sql,/v_job\.manifest \? 'refinement' then 'MOCKUP_REFINEMENT_UNCHANGED'/);
+});

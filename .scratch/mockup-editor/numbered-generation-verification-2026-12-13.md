@@ -44,3 +44,15 @@
 - OBSERVED：197对dimension_kind='WIDTH'/'HEIGHT'使用DESC默认NULLS FIRST，通用NULL参考尺会抢在已确认轴参考尺前，与前端优先WIDTH/HEIGHT的规则相反。
 - 最小修复只把轴/核心参考尺排序标明NULLS LAST；Refine仍继承已冻结尺度。真实PG回滚合同从实际已安装函数提取ORDER表达式，对通用10ppi/WIDTH20ppi/HEIGHT30ppi验证分别选20/30，未把同一实现复制到测试当证明。
 - 197机械迁移及当前四项组合预演通过，日志 /private/tmp/signflow-latency.C9oYhp/numbered-rollout43.log、unchanged-status-green43.log；144条历史、原函数/权限/Registry及业务数据回滚读回一致。没有执行正式迁移。
+
+## 2026-12-14 首图、Refine及关联项目状态汇合
+
+- OBSERVED：保留旧图的UNCHANGED任务原先把旧review与被丢弃候选QA拼接，真实PG回滚红测得到expected(false,true)/actual(false,false)。现在沿用被冻结required，并合并保留图片真实基准中失败的检查；不使用被丢弃候选QA。缺失/畸形required保守待优化。
+- 缺原始review的旧图，首次Refine只使用同次已校验CURRENT图像hash、已持久化在attempt.refinement_current_review的基准；后续manifest.currentReview优先，禁止重评分覆盖。实际PG三种合成状态验证首次建立基准可替换、旧基准不会被新低分或高分评分改变；合成状态只在ROLLBACK内，不伪造生产评审或费用。
+- 197五分钟超时读回保留已存首轮候选；Refine超时保留父图，维持MANUAL_REVIEW，不能进入正式current。实际授权读与按照片再次读取（刷新）均保留同hash。196新任务不再调用旧reconcile把未知费用写0，旧CALL_STARTED/费用证据保持。
+- OBSERVED：旧图延迟load原先写入新pendingJobId，真实浏览器红测在新图未加载时出现自动Refine。现在temporaryPreview才绑定pending，其余绑定实际显示job；新图加载才触发且仅一次。独立3159接口fixture验证，未改生产SSR登录逻辑。
+- 项目状态：终态SQL同时向既有私有job topic及project-artifacts topic发送最少ID通知；ProjectWorkspace已有授权重读。浏览器Realtime再转发既有无业务数据的BroadcastChannel，通知同浏览器已开的Project List/Mockup页。没有更改业务阶段、报价规则、已发布Proposal或UI布局；断线仍以焦点重读为兜底。只有项目列表单独打开而无该项目Realtime订阅时，后台变化仍在下次聚焦/刷新读取，不声称无订阅也能即时收到。
+- INFERRED/既有合同：Project Overview只统计当前照片/参考尺归属的Concept及SUCCEEDED render；Pricing还要求FIELD_CALIBRATED、有效测量和ACCEPTED。显示的MANUAL_REVIEW候选不会被当成正式已验收报价输入。该静态合同需在真实旅程逐步读回，不能以页面文案当流程完成。
+- 验证：236项关联HTTP/client/server/editor/CAD/事件测试通过；另65项项目概览/导航/实时事件测试通过（与前者4项事件检查重叠，不相加称总覆盖）；4条新增浏览器用例通过，CAD双轴增强后3条再过。19项SQL机械生成/合同/付费观察保护通过。日志integration43.log、project-state43.log、final-contract43.log（均/private/tmp/signflow-latency.C9oYhp），浏览器日志/private/tmp/signflow-generation-green43.log及signflow-cad-crop-final43.log。类型及相关lint退出0，diff审查通过。
+- 当前四项remote事务及CLI dry-run重跑通过，仅四项；18个既有函数指纹、31依赖、Registry、144历史回读一致，活动任务0。专项SQL回归包含UNCHANGED、首次持久基准/禁止重评分、超时首图刷新、实际函数排序；最终ROLLBACK，未留业务/费用修改。状态专项用事务内JWT上下文执行数据库合同，不是Playwright登录，更不是付费E2E。
+- 付费观察入口现分别计API配对时间和DAY/NIGHT实际浏览器加载时间；两张实际加载都须<=120秒，不能只用hash可读冒充图已加载。真实付费尚未执行，本次四项例外与正常Playwright登录仍待；未push/正式迁移/发布，不称1–2分钟稳定目标已完成。

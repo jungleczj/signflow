@@ -101,6 +101,8 @@ export async function runPaidMockupAcceptance(page, options) {
     startedAt: new Date(started).toISOString(),
     firstImageMs: null,
     firstPairMs: null,
+    firstDayLoadedMs: null,
+    firstNightLoadedMs: null,
     automaticRequests: 0,
     initialRequests: 0,
     nightRequested: false,
@@ -117,6 +119,8 @@ export async function runPaidMockupAcceptance(page, options) {
   let rootId = null,
     childId = null,
     terminalAt = null;
+  let requestedDayObservation = false,
+    requestedNightObservation = false;
   const emit = (event) => {
     report.events.push(event);
     options.onEvent?.(event);
@@ -233,11 +237,43 @@ export async function runPaidMockupAcceptance(page, options) {
           imageHash: image.hash,
         });
       }
+      const first = jobs.get(rootId);
+      if (image.loaded && first?.dayHash && image.hash === first.dayHash)
+        report.firstDayLoadedMs ??= Date.now() - started;
+      if (image.loaded && first?.nightHash && image.hash === first.nightHash)
+        report.firstNightLoadedMs ??= Date.now() - started;
+      // Observe both real browser images while the first pair is displayed;
+      // API hashes alone do not prove that the requested NIGHT has loaded.
+      if (report.nightRequested && first?.dayHash && first?.nightHash) {
+        if (
+          report.firstDayLoadedMs !== null &&
+          report.firstNightLoadedMs === null &&
+          !requestedNightObservation
+        ) {
+          await page
+            .getByRole("button", { name: "Night", exact: true })
+            .click();
+          requestedNightObservation = true;
+        } else if (
+          report.firstNightLoadedMs !== null &&
+          report.firstDayLoadedMs === null &&
+          !requestedDayObservation
+        ) {
+          await page.getByRole("button", { name: "Day", exact: true }).click();
+          requestedDayObservation = true;
+        }
+      }
       const latest = jobs.get(childId ?? rootId);
       if (latest && terminal.has(latest.status)) {
         terminalAt ??= Date.now();
         if (childId || !latest.autoRefine) {
-          if (Date.now() - terminalAt >= 2500) break;
+          if (
+            Date.now() - terminalAt >= 2500 &&
+            (!report.nightRequested ||
+              (report.firstDayLoadedMs !== null &&
+                report.firstNightLoadedMs !== null))
+          )
+            break;
         }
       } else terminalAt = null;
       await page.waitForTimeout(250);
@@ -254,11 +290,19 @@ export async function runPaidMockupAcceptance(page, options) {
       report.firstImageMs <= 120_000,
       "FIRST_IMAGE_EXCEEDS_TWO_MINUTES",
     );
-    if (report.nightRequested)
+    if (report.nightRequested) {
       assert.ok(
         report.firstPairMs !== null && report.firstPairMs <= 120_000,
         "REQUESTED_PAIR_NOT_AVAILABLE_WITHIN_TWO_MINUTES",
       );
+      assert.ok(
+        report.firstDayLoadedMs !== null &&
+          report.firstDayLoadedMs <= 120_000 &&
+          report.firstNightLoadedMs !== null &&
+          report.firstNightLoadedMs <= 120_000,
+        "REQUESTED_PAIR_NOT_LOADED_IN_BROWSER_WITHIN_TWO_MINUTES",
+      );
+    }
     const final = jobs.get(childId ?? rootId);
     assert.ok(final && terminal.has(final.status), "GENERATION_NOT_TERMINAL");
     assert.notEqual(final.status, "FAILED", "GENERATION_FAILED");

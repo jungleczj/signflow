@@ -23,6 +23,8 @@ begin
   if selected_ppi<>(case when axis=2 then 20 else 30 end) then
    raise exception 'axis-specific calibration must outrank generic null calibration';end if;
  end loop;
+ if position('project-artifacts:' in pg_get_functiondef('private.broadcast_mockup_job_terminal()'::regprocedure))=0 then
+  raise exception 'terminal mockup must wake project status projection';end if;
  if position('case when p_manifest ? ''refinement'' then coalesce(nullif(p_manifest->''confirmedScale''' in
   pg_get_functiondef('private.start_mockup_generation(uuid,bigint,bigint,bigint,bigint,bigint,jsonb,text,text,text,text,text,text)'::regprocedure))=0 then
    raise exception 'Refine must inherit its frozen scale';end if;
