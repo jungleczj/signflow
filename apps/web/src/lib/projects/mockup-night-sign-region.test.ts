@@ -4,6 +4,7 @@ import {
   buildMockupPrompt,
   type MockupPromptPlacement,
   type MockupPromptSpec,
+  type MockupTextComposition,
 } from "@signflow/vertical-signage";
 
 vi.mock("server-only", () => ({}));
@@ -16,6 +17,7 @@ import {
   prepareNightSourceSignRegion,
   promptForDayFromNightSignRegion,
   promptForIndependentNightSignRegion,
+  promptForLocalComposition,
   promptForLocalSignRegion,
 } from "./mockup-night-sign-region";
 
@@ -625,18 +627,117 @@ describe("night-source sign region stages", () => {
     expect(prompt).toContain("vanishing directions");
     expect(prompt).toContain("MANDATORY VISUAL REVIEW GATE");
     expect(prompt).toContain(
-      "flat 2D guide for location and approximate occupied area",
+      "flat 2D guide for location and confirmed occupied area",
     );
     expect(prompt).toContain(
       "Do not copy its unprojected pixel silhouette onto an oblique wall",
     );
     expect(prompt).toContain(
-      "Follow PLACEMENT_REFERENCE for location and approximate footprint",
+      "Follow PLACEMENT_REFERENCE for location and confirmed front-face footprint",
     );
     expect(prompt).not.toContain(
       "Match its exact front-face artwork silhouette",
     );
   });
+
+  it.each(["DAY", "NIGHT", "INDEPENDENT_NIGHT", "DAY_FROM_NIGHT"] as const)(
+    "keeps the confirmed front-face shape and size lock after local %s prompt rewriting",
+    (stage) => {
+      const region = { left: 34, top: 24, width: 32, height: 24 };
+      const full = buildMockupPrompt(
+        spec,
+        placement,
+        stage === "DAY" || stage === "DAY_FROM_NIGHT" ? "DAY" : "NIGHT",
+      ).text;
+      const prompt =
+        stage === "INDEPENDENT_NIGHT"
+          ? promptForIndependentNightSignRegion(
+              full,
+              placement,
+              width,
+              height,
+              region,
+            )
+          : stage === "DAY_FROM_NIGHT"
+            ? promptForDayFromNightSignRegion(
+                full,
+                placement,
+                width,
+                height,
+                region,
+              )
+            : promptForLocalSignRegion(
+                full,
+                placement,
+                width,
+                height,
+                region,
+                stage,
+              );
+      expect(prompt).not.toMatch(
+        /approximate (?:size|footprint|occupied area|height)/,
+      );
+      expect(prompt).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK");
+      expect(prompt).toContain("same corner radius");
+      expect(prompt).toContain("never scale the sign up or down");
+      expect(prompt).toContain("confirmed front-face footprint");
+    },
+  );
+
+  it.each([
+    "DAY",
+    "DAY_FROM_NIGHT",
+    "INDEPENDENT_NIGHT",
+    "CONTROLLED_NIGHT",
+    "PAIRED_NIGHT",
+  ] as const)(
+    "preserves confirmed element contours and footprint in the compound %s request",
+    (stage) => {
+      const compoundPlacement = { ...placement, rotationDegrees: 0 };
+      const composition: MockupTextComposition = {
+        version: 1,
+        artworkHash: "a".repeat(64),
+        widthPixels: 100,
+        heightPixels: 80,
+        textLines: [],
+        artworkElements: [
+          {
+            artworkVersionId: "43",
+            sourceHash: "b".repeat(64),
+            placement: compoundPlacement,
+            bounds: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 },
+            spec,
+          },
+        ],
+      };
+      const full = buildMockupPrompt(
+        { ...spec, composition },
+        compoundPlacement,
+        stage === "DAY" || stage === "DAY_FROM_NIGHT" ? "DAY" : "NIGHT",
+      ).text;
+      const prompt = promptForLocalComposition(
+        full,
+        composition,
+        width,
+        height,
+        { left: 34, top: 24, width: 32, height: 24 },
+        stage,
+      );
+      expect(prompt).not.toMatch(
+        /approximate (?:size|footprint|occupied area|height)/,
+      );
+      expect(prompt).toContain(
+        "confirmed front-face width, height, location and proportions",
+      );
+      expect(prompt).toContain("exact original outline, corner radii");
+      expect(prompt).toContain(
+        "Never enlarge, shrink or redraw the confirmed face",
+      );
+      expect(prompt).toContain(
+        "only original alpha-transparent areas are cutouts",
+      );
+    },
+  );
 
   it("supports a flat sign without a wall-installation paragraph", () => {
     const flatSpec: MockupPromptSpec = {
