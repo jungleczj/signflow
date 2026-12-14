@@ -38,3 +38,9 @@
 - INFERRED：旧197草稿在每次start时重新读取当前参考尺；若用户在父图生成后修改参考尺寸，Refine会与已存规格使用不同标尺。当前最小修复仅让服务端Refine继承父任务confirmedScale，普通生成仍从当前有效参考尺派生，不信任客户端尺寸。
 - OBSERVED：机械生成197迁移、对应新合同和实际pg_get_functiondef断言均通过。当前13项SQL合同全部通过，四项合并remote事务预演、CLI dry-run和只读fingerprint检查退出0，SQL sha与预演包一致；活动任务0，ROLLBACK后144历史、原函数/权限及Registry不变。日志numbered-contract40.log、numbered-rollout23.log、numbered-cli-dry30.log、numbered-predeploy-check38.log，均位于 /private/tmp/signflow-latency.C9oYhp。
 - 本续轮只改SQL、合同和独立付费观察脚本，未改已通过1045规则/10浏览器fixture/生产build的应用源码。305保护与观察脚本本地提交7bd157c；本节不等于真实付费输出或生产迁移已完成。
+
+## 2026-12-14 轴参考尺优先级一致性
+
+- OBSERVED：197对dimension_kind='WIDTH'/'HEIGHT'使用DESC默认NULLS FIRST，通用NULL参考尺会抢在已确认轴参考尺前，与前端优先WIDTH/HEIGHT的规则相反。
+- 最小修复只把轴/核心参考尺排序标明NULLS LAST；Refine仍继承已冻结尺度。真实PG回滚合同从实际已安装函数提取ORDER表达式，对通用10ppi/WIDTH20ppi/HEIGHT30ppi验证分别选20/30，未把同一实现复制到测试当证明。
+- 197机械迁移及当前四项组合预演通过，日志 /private/tmp/signflow-latency.C9oYhp/numbered-rollout43.log、unchanged-status-green43.log；144条历史、原函数/权限/Registry及业务数据回滚读回一致。没有执行正式迁移。

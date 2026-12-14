@@ -2,6 +2,7 @@
 -- images, jobs, credit consumption or Auth account writes.
 do $contract$
 declare checks jsonb; first_image jsonb; next_image jsonb; j record; scale jsonb;
+ body text; axis_order text; selected_ppi numeric; axis integer;
 begin
  checks:=jsonb_build_object('artworkIdentity','PASS','frontFaceShape','PASS','oldSignRemoved','PASS',
   'dayLightsOff','PASS','nightSignPresent','PASS','sceneConsistency','PASS','returnAppearance','PASS');
@@ -14,6 +15,14 @@ begin
  if private.mockup_candidate_improves(jsonb_set(next_image,'{candidate_qa,DAY}','false'),first_image,true) then raise exception 'QA failure cannot replace';end if;
  if private.mockup_candidate_improves(next_image,jsonb_set(first_image,'{review}','null'),true) then raise exception 'no baseline cannot replace';end if;
  if private.mockup_candidate_improves(jsonb_set(next_image,'{candidate_night}','null'),first_image,true) then raise exception 'missing requested NIGHT cannot replace';end if;
+ body:=pg_get_functiondef('private.mockup_confirmed_scale(bigint,bigint,bigint,bigint)'::regprocedure);
+ for axis in 2..3 loop
+  axis_order:=split_part(split_part(body,'from valid order by ',axis),' limit 1)',1);
+  if axis_order='' then raise exception 'calibration sorting contract missing';end if;
+  execute 'select pixels_per_inch from (values (null::text,10,false,3),(''WIDTH'',20,false,1),(''HEIGHT'',30,false,2)) as valid(dimension_kind,pixels_per_inch,core_measurement,id) order by '||axis_order||' limit 1' into selected_ppi;
+  if selected_ppi<>(case when axis=2 then 20 else 30 end) then
+   raise exception 'axis-specific calibration must outrank generic null calibration';end if;
+ end loop;
  if position('case when p_manifest ? ''refinement'' then coalesce(nullif(p_manifest->''confirmedScale''' in
   pg_get_functiondef('private.start_mockup_generation(uuid,bigint,bigint,bigint,bigint,bigint,jsonb,text,text,text,text,text,text)'::regprocedure))=0 then
    raise exception 'Refine must inherit its frozen scale';end if;

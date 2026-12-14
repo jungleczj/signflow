@@ -20,8 +20,8 @@ begin
     where s.organization_id=p_org and s.project_id=p_project
      and s.original_photo_version_id=coalesce(photo.source_survey_photo_version_id,photo.id))
  ) select
-  (select pixels_per_inch from valid order by (dimension_kind='WIDTH') desc,core_measurement desc,id desc limit 1),
-  (select pixels_per_inch from valid order by (dimension_kind='HEIGHT') desc,core_measurement desc,id desc limit 1)
+  (select pixels_per_inch from valid order by (dimension_kind='WIDTH') desc nulls last,core_measurement desc nulls last,id desc limit 1),
+  (select pixels_per_inch from valid order by (dimension_kind='HEIGHT') desc nulls last,core_measurement desc nulls last,id desc limit 1)
  into w,h;
  if w is not null or h is not null then a:='CALIBRATION_REVIEW_REQUIRED';
  elsif photo.source_survey_photo_version_id is null and not exists(

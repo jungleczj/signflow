@@ -26,3 +26,9 @@ test('Refine inherits its frozen scale while a fresh generation uses current con
  assert.match(sql,/case when p_manifest \? ''refinement'' then coalesce\(nullif\(p_manifest->''confirmedScale''/);
  assert.match(sql,/else private\.mockup_confirmed_scale\(v_org,p_project_id,p_sign_id,p_photo_version_id\) end/);
 });
+
+test('explicit axis calibrations outrank nullable generic scales',async()=>{
+ const sql=await readFile('supabase/schemas/197_mockup_card_specification_archive.sql','utf8');
+ assert.match(sql,/\(dimension_kind='WIDTH'\) desc nulls last,core_measurement desc nulls last/);
+ assert.match(sql,/\(dimension_kind='HEIGHT'\) desc nulls last,core_measurement desc nulls last/);
+});
