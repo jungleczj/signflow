@@ -52,7 +52,14 @@
 - 197五分钟超时读回保留已存首轮候选；Refine超时保留父图，维持MANUAL_REVIEW，不能进入正式current。实际授权读与按照片再次读取（刷新）均保留同hash。196新任务不再调用旧reconcile把未知费用写0，旧CALL_STARTED/费用证据保持。
 - OBSERVED：旧图延迟load原先写入新pendingJobId，真实浏览器红测在新图未加载时出现自动Refine。现在temporaryPreview才绑定pending，其余绑定实际显示job；新图加载才触发且仅一次。独立3159接口fixture验证，未改生产SSR登录逻辑。
 - 项目状态：终态SQL同时向既有私有job topic及project-artifacts topic发送最少ID通知；ProjectWorkspace已有授权重读。浏览器Realtime再转发既有无业务数据的BroadcastChannel，通知同浏览器已开的Project List/Mockup页。没有更改业务阶段、报价规则、已发布Proposal或UI布局；断线仍以焦点重读为兜底。只有项目列表单独打开而无该项目Realtime订阅时，后台变化仍在下次聚焦/刷新读取，不声称无订阅也能即时收到。
-- INFERRED/既有合同：Project Overview只统计当前照片/参考尺归属的Concept及SUCCEEDED render；Pricing还要求FIELD_CALIBRATED、有效测量和ACCEPTED。显示的MANUAL_REVIEW候选不会被当成正式已验收报价输入。该静态合同需在真实旅程逐步读回，不能以页面文案当流程完成。
+- INFERRED/既有合同：Project Overview的Mockup显示计数由当前照片/最新Cleanup对应的正式生成结果与去重后的旧Concept render组成；Pricing按独立Concept门继续要求FIELD_CALIBRATED、有效测量和ACCEPTED。显示的MANUAL_REVIEW候选不会被当成正式已验收报价输入。该静态合同需在真实旅程逐步读回，不能以页面文案当流程完成。
 - 验证：236项关联HTTP/client/server/editor/CAD/事件测试通过；另65项项目概览/导航/实时事件测试通过（与前者4项事件检查重叠，不相加称总覆盖）；4条新增浏览器用例通过，CAD双轴增强后3条再过。19项SQL机械生成/合同/付费观察保护通过。日志integration43.log、project-state43.log、final-contract43.log（均/private/tmp/signflow-latency.C9oYhp），浏览器日志/private/tmp/signflow-generation-green43.log及signflow-cad-crop-final43.log。类型及相关lint退出0，diff审查通过。
 - 当前四项remote事务及CLI dry-run重跑通过，仅四项；18个既有函数指纹、31依赖、Registry、144历史回读一致，活动任务0。专项SQL回归包含UNCHANGED、首次持久基准/禁止重评分、超时首图刷新、实际函数排序；最终ROLLBACK，未留业务/费用修改。状态专项用事务内JWT上下文执行数据库合同，不是Playwright登录，更不是付费E2E。
 - 付费观察入口现分别计API配对时间和DAY/NIGHT实际浏览器加载时间；两张实际加载都须<=120秒，不能只用hash可读冒充图已加载。真实付费尚未执行，本次四项例外与正常Playwright登录仍待；未push/正式迁移/发布，不称1–2分钟稳定目标已完成。
+
+## 2026-12-14 最新提交最终本地检查
+
+- 本轮独立提交：306裁切及真实CAD尺寸 af97c99；302轴参考尺 fcd8a7d；305首图/Refine/超时与项目状态 aebd9c3。均未push。
+- 当前应用源码完整Mockup回归：74文件通过、1047项通过、2个既有云端开关检查未运行，退出0，19.86秒；mockup-full43.log。项目状态65项与前述部分有重叠，不重复相加作覆盖率。新增4条真实本地浏览器用例及CAD双轴增强3条复验通过。
+- aebd9c3隔离源码生产构建退出0，编译14.2秒，含Next lint/typecheck及19页静态生成，无旧的缺失Next lint插件错误；final-build43.log、final-build43.json、final-build-manifest43.json。安装依赖复用仓库已存在15.5.29插件，仅修隔离副本链接，不新增供应商/依赖、不改共享node_modules。862个应用/包源文件hash与当前工作区一致；他人开发服务改写的next-env.d.ts单独排除，不修改或归入本任务。
+- 最新四项组合SQL预演、CLI dry-run与18函数只读发布核对均通过，仅四项且活动任务0。没有生产迁移、单笔恢复、发布或模型付费测试。真实Playwright进程23037仍可交互，但页面Project access required；当前证据不证明真实端到端输出或1–2分钟。
