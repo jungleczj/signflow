@@ -294,8 +294,20 @@ export async function readArtworkSegments(
   props: ProposalDetailsProps,
   rect: Rect,
   signal?: AbortSignal,
+  crop?: ProposalElement["artworkCrop"],
 ): Promise<readonly ArtworkSegment[]> {
   if (typeof window === "undefined" || typeof document === "undefined")
+    return [];
+  if (
+    crop &&
+    (![crop.left, crop.top, crop.width, crop.height].every(Number.isFinite) ||
+      crop.left < 0 ||
+      crop.top < 0 ||
+      crop.width <= 0 ||
+      crop.height <= 0 ||
+      crop.left + crop.width > 1.000001 ||
+      crop.top + crop.height > 1.000001)
+  )
     return [];
   const sources = [props.artworkUrl, props.artworkFallbackUrl].filter(
     (url): url is string => Boolean(url),
@@ -330,19 +342,43 @@ export async function readArtworkSegments(
       if (signal?.aborted) return [];
       if (!image.naturalWidth || !image.naturalHeight) continue;
 
+      const left = crop ? Math.floor(crop.left * image.naturalWidth) : 0;
+      const top = crop ? Math.floor(crop.top * image.naturalHeight) : 0;
+      const right = crop
+        ? Math.min(
+            image.naturalWidth,
+            Math.ceil((crop.left + crop.width) * image.naturalWidth),
+          )
+        : image.naturalWidth;
+      const bottom = crop
+        ? Math.min(
+            image.naturalHeight,
+            Math.ceil((crop.top + crop.height) * image.naturalHeight),
+          )
+        : image.naturalHeight;
+      const sourceWidth = right - left;
+      const sourceHeight = bottom - top;
+      if (sourceWidth < 1 || sourceHeight < 1) continue;
       const maxSide = 180;
-      const scale = Math.min(
-        1,
-        maxSide / Math.max(image.naturalWidth, image.naturalHeight),
-      );
-      const width = Math.max(1, Math.round(image.naturalWidth * scale));
-      const height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
+      const width = Math.max(1, Math.round(sourceWidth * scale));
+      const height = Math.max(1, Math.round(sourceHeight * scale));
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext("2d", { willReadFrequently: true });
       if (!context) continue;
-      context.drawImage(image, 0, 0, width, height);
+      context.drawImage(
+        image,
+        left,
+        top,
+        sourceWidth,
+        sourceHeight,
+        0,
+        0,
+        width,
+        height,
+      );
       const pixels = context.getImageData(0, 0, width, height).data;
 
       let minX = width;
@@ -362,17 +398,16 @@ export async function readArtworkSegments(
 
       const inkWidth = maxX - minX + 1;
       const inkHeight = maxY - minY + 1;
-      const targetRatio = rect.width / rect.height;
-      const inkRatio = inkWidth / inkHeight;
-      const drawWidth =
-        inkRatio > targetRatio
-          ? rect.width * 0.94
-          : rect.height * 0.94 * inkRatio;
-      const drawHeight = drawWidth / inkRatio;
-      const originX = rect.x + (rect.width - drawWidth) / 2;
-      const originY = rect.y + (rect.height - drawHeight) / 2;
+      // Each confirmed axis has its own reference scale (a photographed face
+      // may be foreshortened). Map its ink bounds to both physical dimensions.
+      const drawWidth = rect.width;
+      const drawHeight = rect.height;
+      const originX = rect.x;
+      const originY = rect.y;
       const stepX = drawWidth / inkWidth;
-      const stepY = drawHeight / inkHeight;
+      // The outer sampled rows reach the confirmed top/bottom bounds. Visual
+      // diagram padding must not shrink the real CAD lettering dimensions.
+      const stepY = drawHeight / Math.max(1, inkHeight - 1);
 
       const segments: ArtworkSegment[] = [];
       for (let y = minY; y <= maxY; y += 1) {
@@ -388,6 +423,13 @@ export async function readArtworkSegments(
               x2: originX + (x - minX) * stepX,
               y2: cadY,
             });
+            if (inkHeight === 1)
+              segments.push({
+                x1: originX + (runStart - minX) * stepX,
+                y1: originY + drawHeight,
+                x2: originX + (x - minX) * stepX,
+                y2: originY + drawHeight,
+              });
             runStart = null;
           }
         }
@@ -553,7 +595,14 @@ export async function downloadProposalDxf(
               : element.artworkFallbackUrl,
         }
       : props;
-    artworkSegments.push(...(await readArtworkSegments(source, front)));
+    artworkSegments.push(
+      ...(await readArtworkSegments(
+        source,
+        front,
+        undefined,
+        element?.artworkCrop,
+      )),
+    );
   }
   const blob = new Blob([buildProposalDxf(props, artworkSegments)], {
     type: "application/dxf;charset=utf-8",
