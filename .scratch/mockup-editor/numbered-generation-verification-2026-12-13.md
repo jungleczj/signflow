@@ -77,3 +77,10 @@
 - OBSERVED：单笔109恢复先用已部署函数预演两次幂等并ROLLBACK，再提交精确现有候选修正。第一轮日夜都已保留，仍MANUAL_REVIEW/DAY=true/NIGHT=false，不改正式current、任一attempt/usage、函数/Registry/历史；仅一条幂等回执和一条审计，无新模型请求或用户积分。私有trace109-recovered45.json。
 - 项目18只读状态基线已记录，Sign location数从signs读取，不以照片代替；109待优化={day:false,night:true}，不自动Refine、未提升为接受结果。该SQL快照证明持久状态，不等于前端真实流程验收。
 - 负责人答复独立Playwright“稍后登录”。付费E2E继续未执行；没有调用模型、没有用管理员SQL伪装浏览器登录或改角色。登录后仍需跑原授权一次真实旅程，记录首轮实际日夜加载、Refine、逐卡尺寸/CAD及全程状态/刷新一致性，不标300+ DONE或承诺每次1–2分钟已证实。
+
+## 2026-12-14 Google Chrome现有登录与公开读模型回核
+
+- OBSERVED：按负责人要求改为现有Google Chrome，原生UI实际观察Admin会话、109恢复后的夜景、Day/Night控件、两张独立规格及可用Export CAD。不再以独立Chromium登录为前置，不要求重新登录，不复制浏览器Cookie/profile。
+- 浏览器连接transport在本会话不可用，当前Chrome经CUA原生界面控制；不能称其为Playwright执行。旧Playwright page/context实际已关闭，并未重新启动。三次导航/点击被CUA实际检测用户正在操作Chrome而拒绝，遵守人工优先，未点击Generate/Refine、未新增付费。
+- OBSERVED：只读事务核对api.project_workspace、api.project_mockup_workspace及按照片api.read_mockup_generation合同，返回project milestone details_complete/version6、1个Sign location/1张当前照片，最新图job109=MANUAL_REVIEW且有日夜hash、required={day:false,night:true}、autoRefine=false。仅用了原actor现有成员权限上下文，不写Auth/角色，不把SQL合同当浏览器E2E。安全读回chrome-readback-2026-12-14.json；私有日志public-projection-readback46.log。
+- 当前新付费旅程仍0次。需要负责人暂时停止同一Chrome操作后继续既有授权测试，已发协调问题，非重新索要付费权限或要求登录。

@@ -1,0 +1,31 @@
+{
+  "chrome": {
+    "application": "Google Chrome",
+    "access": "Admin",
+    "url": "https://signflow.cn/projects/18/mockups/new?signId=47",
+    "restoredNightImageObserved": true,
+    "independentSpecificationCardsObserved": 2,
+    "exportCadEnabled": true,
+    "newPaidActions": 0,
+    "transport": "native UI; browser transport unavailable for this chat",
+    "navigationBlockedByConcurrentHumanControl": true
+  },
+  "publicProjection": {
+    "operation": "READ_ONLY_PUBLIC_PROJECTION_CONTRACT",
+    "projectMilestone": "details_complete",
+    "projectVersion": 6,
+    "signCount": 1,
+    "photoCountOnSign47": 1,
+    "latestSavedJobId": "109",
+    "latestStatus": "MANUAL_REVIEW",
+    "dayHashPresent": true,
+    "nightHashPresent": true,
+    "required": {
+      "day": false,
+      "night": true
+    },
+    "automaticRefineAvailable": false,
+    "noBrowserOrModelRequest": true
+  },
+  "paidEndToEndPassed": false
+}
