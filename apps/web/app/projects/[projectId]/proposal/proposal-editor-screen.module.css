@@ -1393,6 +1393,24 @@
 }
 
 @media (max-width: 900px) {
+  /* Scoped to this page: keep its existing toolbar and theme control inside
+     the viewport without changing the application shell on other routes. */
+  :global(.topbar.topbar-custom):has(.headerActions) {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+  }
+
+  .headerActions {
+    flex: 1 1 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  :global(.topbar-custom):has(.headerActions) > :global(.topbar-actions) {
+    margin-left: auto;
+  }
+
   .page {
     padding: 18px 16px 48px;
   }

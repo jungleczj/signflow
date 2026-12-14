@@ -3,6 +3,7 @@ import type {
   MockupWorkspace,
   MockupSign,
 } from "../../../../src/lib/projects/mockup-read-model";
+import { visibleMockupGeneration } from "../../../../src/lib/projects/mockup-read-model";
 
 export type ProposalConcept = Readonly<{
   id: string;
@@ -119,6 +120,7 @@ function conceptFromGeneration(
   index: number,
   projectId?: string,
 ): ProposalConcept {
+  const visible = visibleMockupGeneration(generation);
   const concept = sign.concepts.find(
     (item) => item.photoVersionId === generation.photoVersionId,
   );
@@ -157,7 +159,7 @@ function conceptFromGeneration(
   const artworkUrl =
     artwork && projectId && /^[a-f0-9]{64}$/.test(artwork.hash)
       ? `/api/projects/${projectId}/assets/${artwork.hash}?download=1`
-      : (artwork?.assetUrl ?? generation.dayAsset?.assetUrl ?? null);
+      : (artwork?.assetUrl ?? visible?.dayAsset.assetUrl ?? null);
   const accuracy =
     concept?.accuracy === "FIELD_CALIBRATED" ||
     concept?.accuracy === "CALIBRATION_REVIEW_REQUIRED"
@@ -169,20 +171,19 @@ function conceptFromGeneration(
     signId: sign.id,
     photoId: generation.photoVersionId,
     // The saved budget is keyed to the job that produced the displayed day
-    // asset. That is currentJobId (the SUCCEEDED/pointer job), while
-    // latestJobId may be a later MANUAL_REVIEW/FAILED retry with no budget.
-    generationId:
-      generation.currentJobId ?? generation.latestJobId ?? "uncreated",
+    // asset, including an available saved candidate. A later failed retry must
+    // not select a budget or image unrelated to the displayed version.
+    generationId: visible?.jobId ?? "uncreated",
     signName: sign.name,
     signType: concept?.spec.signType ?? "Channel Letters",
     beforeUrl,
-    dayUrl: generation.dayAsset?.assetUrl ?? null,
-    nightUrl: generation.nightAsset?.assetUrl ?? null,
+    dayUrl: visible?.dayAsset.assetUrl ?? null,
+    nightUrl: visible?.nightAsset?.assetUrl ?? null,
     // Prefer the face colour frozen in the successful generation manifest;
     // sign_spec_versions is empty in production so concept.spec.faceColor is
     // usually "—". Falls back to the spec value for older workspaces.
     faceColor:
-      generation.faceColor ??
+      visible?.faceColor ??
       (concept?.spec.faceColor && /^#[0-9a-f]{6}$/i.test(concept.spec.faceColor)
         ? concept.spec.faceColor
         : "—"),
@@ -191,7 +192,7 @@ function conceptFromGeneration(
     heightInches,
     accuracy,
     artworkUrl,
-    artworkFallbackUrl: generation.dayAsset?.assetUrl ?? beforeUrl,
+    artworkFallbackUrl: visible?.dayAsset.assetUrl ?? beforeUrl,
     artworkAspectRatio: aspect,
     faceMaterial: null,
     returnMaterial: null,
@@ -208,7 +209,17 @@ export function proposalConceptsFromWorkspace(
   const concepts: ProposalConcept[] = [];
   for (const sign of workspace.signs) {
     for (const generation of sign.generatedMockups ?? []) {
-      if (!generation.dayAsset?.assetUrl) continue;
+      const photo = sign.photos.find(
+        (item) => item.id === generation.photoVersionId,
+      );
+      if (
+        !photo ||
+        !visibleMockupGeneration(
+          generation,
+          photo.activeCleanupVersionId ?? null,
+        )
+      )
+        continue;
       concepts.push(
         conceptFromGeneration(sign, generation, concepts.length, projectId),
       );

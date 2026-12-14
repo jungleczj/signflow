@@ -124,6 +124,48 @@ it("returns no concepts for a missing or empty workspace", () => {
   ).toEqual([]);
 });
 
+it("restores left concept cards from saved review images while keeping accepted data unchanged", () => {
+  const accepted = generation("72", "/day");
+  const pending = {
+    ...generation("72", null),
+    currentJobId: null,
+    latestStatus: "MANUAL_REVIEW" as const,
+    available: {
+      jobId: "111",
+      status: "MANUAL_REVIEW" as const,
+      cleanupVersionId: null,
+      createdAt: "2026-12-14T04:01:00Z",
+      faceColor: null,
+      dayAsset: accepted.dayAsset!,
+      nightAsset: null,
+    },
+  };
+  const workspace = workspaceWithSigns([
+    {
+      id: "8",
+      name: "Main",
+      photos: [photo("72", "/before")],
+      measurements: [],
+      artworks: [],
+      cleanups: [],
+      concepts: [],
+      generatedMockups: [pending],
+    },
+  ]);
+  const cards = proposalConceptsFromWorkspace(workspace);
+  expect(cards).toHaveLength(1);
+  expect(cards[0]).toMatchObject({
+    generationId: "111",
+    dayUrl: "/day",
+    beforeUrl: "/before",
+  });
+  expect(
+    conceptConfigFor(DEFAULT_PROPOSAL_EDITOR_DRAFT, cards[0]!.id).specs,
+  ).toHaveProperty("crossSection");
+  expect(pending.currentJobId).toBeNull();
+  expect(pending.dayAsset).toBeNull();
+});
+
 it("builds one concept per generated mockup using its sign and photo", () => {
   const concepts = proposalConceptsFromWorkspace(
     workspaceWithSigns([
@@ -306,11 +348,10 @@ it("sums pricing fields and ignores non-numeric values", () => {
 });
 
 it("keeps per-concept configuration independent", () => {
-  const first = patchConceptConfig(
-    DEFAULT_PROPOSAL_EDITOR_DRAFT,
-    "8:72",
-    { mapLabel: "Front map", specs: { colors: false } },
-  );
+  const first = patchConceptConfig(DEFAULT_PROPOSAL_EDITOR_DRAFT, "8:72", {
+    mapLabel: "Front map",
+    specs: { colors: false },
+  });
   const second = patchConceptConfig(first, "8:73", {
     images: { before: false, day: true, night: false },
   });
@@ -323,7 +364,9 @@ it("keeps per-concept configuration independent", () => {
   expect(conceptConfigFor(second, "8:73")).toMatchObject({
     images: { before: false, day: true, night: false },
   });
-  expect(conceptConfigFor(second, undefined).mapLabel).toBe("No linked map label");
+  expect(conceptConfigFor(second, undefined).mapLabel).toBe(
+    "No linked map label",
+  );
 });
 
 it("uses the persisted generation face colour over the empty spec value", () => {
@@ -353,9 +396,7 @@ it("uses the persisted generation face colour over the empty spec value", () => 
         artworks: [],
         cleanups: [],
         concepts: [concept("72", "Channel Letters", "#123456", false)],
-        generatedMockups: [
-          generation("72", "/days/72", null, "#C33CAA"),
-        ],
+        generatedMockups: [generation("72", "/days/72", null, "#C33CAA")],
       },
     ]),
   );

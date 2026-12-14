@@ -11,6 +11,8 @@ import { ApplicationShell } from "../../../application-shell";
 import type { AccountIdentity } from "../../../../src/lib/auth/account-presentation";
 import type { WorkspaceAccess } from "../../../../src/lib/auth/workspace-access";
 import { loadMockupWorkspace } from "../../../../src/lib/projects/mockup-client";
+import { subscribeProjectArtifactChanges } from "../../../../src/lib/projects/project-artifacts-events";
+import { subscribeProjectRealtimeChange } from "../../../../src/lib/projects/project-realtime-events";
 import { loadCurrentMockupGeneration } from "../../../../src/lib/projects/mockup-generation-client";
 import { submitProjectWorkflowAction } from "../../../../src/lib/projects/project-workflow-client";
 import type { MockupWorkspace } from "../../../../src/lib/projects/mockup-read-model";
@@ -146,6 +148,7 @@ export function ProposalEditorScreen({
     Record<string, unknown>
   > | null>(null);
   const [workspace, setWorkspace] = useState<MockupWorkspace | null>(null);
+  const [artifactRevision, setArtifactRevision] = useState(0);
   const [savedEstimate, setSavedEstimate] =
     useState<SavedBudgetEstimate | null>(null);
   const [fullProposalDetails, setFullProposalDetails] =
@@ -187,6 +190,16 @@ export function ProposalEditorScreen({
   }, []);
 
   useEffect(() => {
+    const reload = () => setArtifactRevision((revision) => revision + 1);
+    const stopArtifacts = subscribeProjectArtifactChanges(projectId, reload);
+    const stopRealtime = subscribeProjectRealtimeChange(projectId, reload);
+    return () => {
+      stopArtifacts();
+      stopRealtime();
+    };
+  }, [projectId]);
+
+  useEffect(() => {
     const controller = new AbortController();
     void (async () => {
       try {
@@ -217,7 +230,7 @@ export function ProposalEditorScreen({
       }
     })();
     return () => controller.abort();
-  }, [projectId, signId, photoId]);
+  }, [projectId, signId, photoId, artifactRevision]);
 
   const concepts = useMemo(
     () => proposalConceptsFromWorkspace(workspace, projectId),
