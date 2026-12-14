@@ -93,7 +93,23 @@ export function createCleanupWorkerRuntime(
     }
   }
   const bucket = client.storage.from("project-assets");
-  const provider = createCleanupSessionProvider({ environment, fetcher });
+  const provider = createCleanupSessionProvider({
+    environment,
+    fetcher,
+    recordRequest: async (claim, request) => {
+      const recorded = await rpc("record_ai_image_request_prompt", {
+        p_job_kind: "CLEANUP",
+        p_job_id: claim.jobId,
+        p_lease_token: claim.leaseToken,
+        p_attempt_no: null,
+        p_stage: claim.operation,
+        p_mode: "SOURCE",
+        p_request: request,
+      });
+      if (recorded !== request.requestId)
+        throw new Error("AI_PROMPT_WRITE_UNCONFIRMED");
+    },
+  });
   return {
     traceId: trace,
     async detect(source, claim, baseline) {

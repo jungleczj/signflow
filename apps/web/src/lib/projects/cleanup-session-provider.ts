@@ -1,4 +1,8 @@
 import sharp from "sharp";
+import {
+  persistImageModelRequest,
+  type ImageModelRequestRecord,
+} from "./image-model-request-record";
 import { validateCleanupMask, type CleanupPoint } from "./cleanup-processing";
 import { recordLocalCleanupEvent } from "./cleanup-local-diagnostics";
 import type {
@@ -20,6 +24,10 @@ export function createCleanupSessionProvider(
     environment: Readonly<Record<string, string | undefined>>;
     fetcher?: typeof fetch;
     wait?: (milliseconds: number) => Promise<void>;
+    recordRequest?: (
+      claim: CleanupWorkerClaim,
+      request: ImageModelRequestRecord,
+    ) => Promise<void>;
   }>,
 ): Pick<CleanupSessionWorkerDependencies, "detect" | "fill"> {
   const fetcher = input.fetcher ?? fetch;
@@ -161,20 +169,23 @@ export function createCleanupSessionProvider(
               "content-type": "application/json",
               "x-goog-api-key": c.key,
             },
-            body: JSON.stringify({
-              model: c.profile.modelId,
-              input: parts,
-              response_format: {
-                type: "text",
-                mime_type: "application/json",
-                schema: c.profile.outputSchema,
-              },
-              generation_config: {
-                thinking_level: "low",
-                max_output_tokens: maxOutputTokens,
-              },
-              store: false,
-            }),
+            body: await recordedBody(
+              claim,
+              JSON.stringify({
+                model: c.profile.modelId,
+                input: parts,
+                response_format: {
+                  type: "text",
+                  mime_type: "application/json",
+                  schema: c.profile.outputSchema,
+                },
+                generation_config: {
+                  thinking_level: "low",
+                  max_output_tokens: maxOutputTokens,
+                },
+                store: false,
+              }),
+            ),
           },
           signal,
           true,
@@ -223,12 +234,21 @@ export function createCleanupSessionProvider(
     },
     async fill(source, mask, claim, originalReference) {
       const c = configuration(claim, false);
-      if (source.length + (mask?.length ?? 0) + (originalReference?.length ?? 0) > c.maxInput)
+      if (
+        source.length + (mask?.length ?? 0) + (originalReference?.length ?? 0) >
+        c.maxInput
+      )
         throw failure("LIMITS_INVALID");
       if (originalReference) {
         if (claim.operation !== "REFINE") throw failure("LIMITS_INVALID");
-        await image(originalReference, c.maxInput, c.maxPixels,
-          claim.baseline.widthPixels, claim.baseline.heightPixels, claim.baseline.mimeType);
+        await image(
+          originalReference,
+          c.maxInput,
+          c.maxPixels,
+          claim.baseline.widthPixels,
+          claim.baseline.heightPixels,
+          claim.baseline.mimeType,
+        );
       }
       await image(
         source,
@@ -286,11 +306,17 @@ export function createCleanupSessionProvider(
                   : []),
                 ...(originalReference
                   ? [
-                      { text: "ORIGINAL_PHOTO reference: use only its unchanged background color, material and lighting. Edit the first image; do not restore the removed sign from this reference." },
-                      { inlineData: {
-                        mimeType: claim.baseline.mimeType,
-                        data: Buffer.from(originalReference).toString("base64"),
-                      } },
+                      {
+                        text: "ORIGINAL_PHOTO reference: use only its unchanged background color, material and lighting. Edit the first image; do not restore the removed sign from this reference.",
+                      },
+                      {
+                        inlineData: {
+                          mimeType: claim.baseline.mimeType,
+                          data: Buffer.from(originalReference).toString(
+                            "base64",
+                          ),
+                        },
+                      },
                     ]
                   : []),
               ],
@@ -307,7 +333,7 @@ export function createCleanupSessionProvider(
                 "content-type": "application/json",
                 "x-goog-api-key": c.key,
               },
-              body: requestBody,
+              body: await recordedBody(claim, requestBody),
             },
             signal,
             true,
@@ -425,6 +451,23 @@ export function createCleanupSessionProvider(
       });
     },
   };
+  async function recordedBody(
+    claim: CleanupWorkerClaim,
+    body: string,
+  ): Promise<string> {
+    await persistImageModelRequest(
+      {
+        routeKey: claim.profile.routeKey,
+        provider: "GOOGLE",
+        modelId: claim.profile.modelId,
+      },
+      body,
+      input.recordRequest
+        ? (request) => input.recordRequest!(claim, request)
+        : undefined,
+    );
+    return body;
+  }
   async function request(
     endpoint: string,
     init: RequestInit,
@@ -483,8 +526,14 @@ export function createCleanupSessionProvider(
           ? "HTTP_SERVER_ERROR"
           : "HTTP_FAILED");
       if (diagnosticContext)
-        logProviderHttpStatus(response, diagnosticContext, suffix,
-          response.status === 402 ? await googlePaymentCategory(response) : undefined);
+        logProviderHttpStatus(
+          response,
+          diagnosticContext,
+          suffix,
+          response.status === 402
+            ? await googlePaymentCategory(response)
+            : undefined,
+        );
       throw failure(suffix);
     }
     return response;
@@ -565,9 +614,12 @@ async function googlePaymentCategory(response: Response): Promise<string> {
     const error = body.error;
     if (error && typeof error === "object" && !Array.isArray(error)) {
       const detail = error as Record<string, unknown>;
-      if (detail.code === 402 && detail.status === "RESOURCE_EXHAUSTED" &&
-          typeof detail.message === "string" &&
-          /prepayment credits are depleted/i.test(detail.message))
+      if (
+        detail.code === 402 &&
+        detail.status === "RESOURCE_EXHAUSTED" &&
+        typeof detail.message === "string" &&
+        /prepayment credits are depleted/i.test(detail.message)
+      )
         return "PREPAY_CREDITS_DEPLETED";
     }
   } catch {

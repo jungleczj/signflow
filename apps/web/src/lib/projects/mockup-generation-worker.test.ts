@@ -4823,12 +4823,13 @@ describe("mockup generation worker", () => {
   }
 
   it.each([
-    { approved: false, rejected: "NIGHT" },
-    { approved: true, rejected: "NIGHT" },
-    { approved: true, rejected: "DAY" },
+    { approved: false, rejected: "NIGHT", reviewPass: false },
+    { approved: true, rejected: "NIGHT", reviewPass: false },
+    { approved: true, rejected: "DAY", reviewPass: false },
+    { approved: true, rejected: "NIGHT", reviewPass: true },
   ])(
-    "retains NIGHT-source frames before QA rejects $rejected (approved background=$approved)",
-    async ({ approved, rejected }) => {
+    "retains NIGHT-source frames before QA rejects $rejected (approved background=$approved, independent PASS=$reviewPass)",
+    async ({ approved, rejected, reviewPass }) => {
       const { d, claim, clean, fetcher, completeJob } = await fixture();
       const rejectDay = rejected === "DAY";
       const panel = Buffer.from(
@@ -4945,10 +4946,32 @@ describe("mockup generation worker", () => {
         events.push("preview");
       };
       d.loadReviewProfile = vi.fn(async () => {
-        throw new Error("Unexpected review");
+        if (!reviewPass) throw new Error("Unexpected review");
+        return {
+          routeKey: "image.mockup.visual_review" as const,
+          provider: "GOOGLE" as const,
+          modelId: "gemini-review-test",
+          status: "APPROVED" as const,
+          evaluatedAt: "2026-11-20T00:00:00Z",
+          endpoint:
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-review-test:generateContent",
+          promptTemplate:
+            "Review the frozen candidate against all seven acceptance rules.",
+          outputSchema: { type: "OBJECT" },
+          timeoutMs: 3000,
+          maxInputBytes: 1000000,
+          maxOutputBytes: 10000,
+          maxOutputTokens: 1024,
+          unitCostMicros: 30000,
+        };
       });
-      d.completeAttempt = vi.fn(async () => {
-        throw new Error("Unexpected publish");
+      d.completeAttempt = vi.fn(async ({ day, night, review }) => {
+        if (!reviewPass) throw new Error("Unexpected publish");
+        expect(day.qaFailureCode).toBeUndefined();
+        expect(night?.qaFailureCode).toBe("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
+        expect(review.verdict).toBe("PASS");
+        events.push("reviewed-with-qa-feedback");
+        return "MANUAL_REVIEW" as const;
       });
       d.failAttempt = async ({ errorCode }) => {
         events.push(errorCode);
@@ -4956,7 +4979,38 @@ describe("mockup generation worker", () => {
       };
       const dayReferences: boolean[] = [];
       fetcher.mockImplementation(async (_url, init) => {
-        const parts = JSON.parse(String(init?.body)).contents[0].parts;
+        const request = JSON.parse(String(init?.body));
+        if (request.generationConfig.responseMimeType === "application/json") {
+          expect(reviewPass).toBe(true);
+          return Response.json({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        verdict: "PASS",
+                        confidence: 0.97,
+                        checks: Object.fromEntries(
+                          [
+                            "artworkIdentity",
+                            "frontFaceShape",
+                            "oldSignRemoved",
+                            "dayLightsOff",
+                            "nightSignPresent",
+                            "sceneConsistency",
+                            "returnAppearance",
+                          ].map((key) => [key, "PASS"]),
+                        ),
+                      }),
+                    },
+                  ],
+                },
+              },
+            ],
+          });
+        }
+        const parts = request.contents[0].parts;
         const index = parts.findIndex(
           (p: { text?: string }) => p.text === "PLACEMENT_REFERENCE image:",
         );
@@ -4979,7 +5033,7 @@ describe("mockup generation worker", () => {
       });
       expect(
         await executeMockupGenerationJob("9", "trace-retained-night-source", d),
-      ).toBe("QUEUED");
+      ).toBe(reviewPass ? "MANUAL_REVIEW" : "QUEUED");
       expect(events).toEqual(
         rejectDay
           ? [
@@ -4994,15 +5048,19 @@ describe("mockup generation worker", () => {
               "DAY-passed",
               "preview",
               ...(approved ? ["NIGHT-stored"] : []),
-              "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+              reviewPass
+                ? "reviewed-with-qa-feedback"
+                : "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
             ],
       );
       expect(retained.get("NIGHT")).toBe(hash(nightOutput));
       expect(dayReferences).toEqual([false]);
-      expect(fetcher).toHaveBeenCalledTimes(approved ? 2 : 3);
+      expect(fetcher).toHaveBeenCalledTimes(
+        (approved ? 2 : 3) + Number(reviewPass),
+      );
       expect(d.storeBlob).toHaveBeenCalledTimes(2);
       expect(d.loadReviewProfile).toHaveBeenCalledOnce();
-      expect(d.completeAttempt).not.toHaveBeenCalled();
+      expect(d.completeAttempt).toHaveBeenCalledTimes(Number(reviewPass));
       expect(completeJob).not.toHaveBeenCalled();
     },
   );
@@ -5350,6 +5408,11 @@ describe("mockup generation worker", () => {
     "runs one paid Refine and preserves qualified frames (%s)",
     async (scenario) => {
       const { d, claim, clean, rendered, completeJob } = await fixture();
+      const promptRecords: import("./image-model-request-record").ScopedImageModelRequestRecord[] =
+        [];
+      d.recordProviderRequest = vi.fn(async (record) => {
+        promptRecords.push(record);
+      });
       const night = await sharp(rendered).linear(0.25).png().toBuffer();
       const frame = (bytes: Uint8Array) => ({
         hash: hash(bytes),
@@ -5386,6 +5449,14 @@ describe("mockup generation worker", () => {
         verdict: "REJECT" as const,
         confidence: 0.9,
         checks: { ...passed, nightSignPresent: "FAIL" as const },
+        failures: [
+          {
+            check: "nightSignPresent" as const,
+            reason: "The lower tagline remains dark.",
+            fix: "Give each small tagline glyph its own selected LED halo without changing its face.",
+          },
+        ],
+        optimizationNotes: "Repair only the missing tagline illumination.",
       };
       d.claimJob = vi.fn(async () => ({
         ...claim,
@@ -5467,6 +5538,7 @@ describe("mockup generation worker", () => {
         prompt: string;
         plateHash: string;
         currentHash: string;
+        pairedDayHash: string;
       }[] = [];
       d.fetcher = vi.fn(async (_url, init) => {
         const request = JSON.parse(String(init?.body));
@@ -5515,6 +5587,7 @@ describe("mockup generation worker", () => {
             prompt: parts[0].text,
             plateHash: imageHash("CLEAN_PLATE"),
             currentHash: imageHash("CURRENT_RENDER"),
+            pairedDayHash: imageHash("PAIRED_DAY_REFERENCE"),
           });
         }
         modes.push(isNight ? "NIGHT" : "DAY");
@@ -5556,6 +5629,10 @@ describe("mockup generation worker", () => {
         if (scenario !== "DAY") {
           expect(requests).toHaveLength(1);
           const { prompt, plateHash, currentHash } = requests[0]!;
+          if (!nightSource) {
+            expect(requests[0]!.pairedDayHash).toBe(dayFrame.hash);
+            expect(prompt).toContain("PAIRED DAY GEOMETRY LOCK");
+          }
           expect(plateHash).toBe(hash(plate));
           expect(currentHash).toBe(
             nightSource || scenario === "MISSING_NIGHT"
@@ -5581,6 +5658,16 @@ describe("mockup generation worker", () => {
             );
             expect(prompt).not.toContain("CURRENT_RENDER only for the DAY");
             expect(prompt).not.toContain("replace only the selected card");
+            expect(prompt).toContain(
+              "TARGETED REPAIR PLAN FOR THIS NIGHT REFINE",
+            );
+            expect(prompt).toContain("The lower tagline remains dark.");
+            expect(prompt).toContain(
+              "Give each small tagline glyph its own selected LED halo",
+            );
+            expect(prompt).toContain(
+              "PRESERVE PASSING CHECKS: artworkIdentity, frontFaceShape",
+            );
           }
         }
         expect(d.completeAttempt).toHaveBeenCalledWith(
@@ -5593,6 +5680,20 @@ describe("mockup generation worker", () => {
             }),
           }),
         );
+        expect(
+          promptRecords.map((record) => [record.stage, record.mode]),
+        ).toEqual([
+          ...(dayOnly || scenario === "BOTH" ? [["REFINE", "DAY"]] : []),
+          ...(!dayOnly ? [["REFINE", "NIGHT"]] : []),
+          ["REVIEW", "PAIR"],
+        ]);
+        for (const record of promptRecords)
+          expect(record).toMatchObject({
+            jobKind: "MOCKUP",
+            jobId: "9",
+            leaseToken: claim.leaseToken,
+            attemptNo: 1,
+          });
         expect(completeJob).not.toHaveBeenCalled();
       }
       if (scenario === "EMPTY" || scenario === "NO_CONFIG")

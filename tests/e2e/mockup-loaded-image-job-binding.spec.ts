@@ -99,7 +99,7 @@ test("an older saved bitmap cannot authorize automatic Refine for a pending job"
       return true;
     }
     return false;
-  });
+  }, false);
   const image = page.getByAltText("After cleanup", { exact: true });
   await expect.poll(() => oldImageRequested).toBe(true);
   await expect(page.getByTestId("mockup-generation-overlay")).toBeVisible();
@@ -119,7 +119,7 @@ test("an older saved bitmap cannot authorize automatic Refine for a pending job"
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect.poll(() => image.getAttribute("src")).toContain(newHash);
   // React has observed the terminal root, while its actual new image is held.
-  await expect(page.getByTestId("mockup-generation-overlay")).toHaveCount(0);
+  await expect(page.getByTestId("mockup-generation-overlay")).toBeVisible();
   expect(automaticRequests).toEqual([]);
   releaseNew();
   await expect.poll(() => automaticRequests.length).toBe(1);

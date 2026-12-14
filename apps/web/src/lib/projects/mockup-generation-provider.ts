@@ -1,6 +1,10 @@
 import "server-only";
 
 import sharp from "sharp";
+import {
+  persistImageModelRequest,
+  type RecordImageModelRequest,
+} from "./image-model-request-record";
 
 export type MockupModelProfile = Readonly<{
   routeKey: string;
@@ -29,6 +33,7 @@ export type MockupProviderAttempt = Readonly<{
 }>;
 
 type MockupProviderRouting = Readonly<{
+  recordRequest?: RecordImageModelRequest;
   /** Registry ceiling minus reserve for the remaining mandatory stage. */
   costCeilingMicros?: number;
   routingState?: { rateLimitedModelIds: Set<string> };
@@ -235,6 +240,7 @@ export async function generateMockupImage(
       placementReference: MockupProviderImage;
       componentColorReference?: MockupProviderImage | null;
       currentRender?: MockupProviderImage;
+      pairedDayReference?: MockupProviderImage;
       fetcher?: typeof fetch;
     }>,
 ): Promise<MockupProviderResult> {
@@ -254,6 +260,9 @@ export async function generateMockupImage(
         : []),
       ...(input.currentRender
         ? [{ label: "CURRENT_RENDER", image: input.currentRender }]
+        : []),
+      ...(input.pairedDayReference
+        ? [{ label: "PAIRED_DAY_REFERENCE", image: input.pairedDayReference }]
         : []),
     ],
     true,
@@ -413,13 +422,14 @@ async function generateImageRequest(
 }
 
 async function generateSingleImageRequest(
-  input: Readonly<{
-    profile: MockupModelProfile;
-    apiKey: string;
-    prompt: string;
-    cleanPlate: MockupProviderImage;
-    fetcher?: typeof fetch;
-  }>,
+  input: Pick<MockupProviderRouting, "recordRequest"> &
+    Readonly<{
+      profile: MockupModelProfile;
+      apiKey: string;
+      prompt: string;
+      cleanPlate: MockupProviderImage;
+      fetcher?: typeof fetch;
+    }>,
   inputs: ReadonlyArray<
     Readonly<{ label: string; image: MockupProviderImage }>
   >,
@@ -534,6 +544,17 @@ async function generateSingleImageRequest(
       },
     ]),
   ];
+  const requestBody = JSON.stringify({
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      responseModalities: requestSelfAssessment ? ["TEXT", "IMAGE"] : ["IMAGE"],
+      ...(usesCanvas
+        ? { imageConfig: { aspectRatio: canvas.aspectRatio } }
+        : {}),
+    },
+  });
+  // Persist the final assembled request before any paid provider submission.
+  await persistImageModelRequest(profile, requestBody, input.recordRequest);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), profile.timeoutMs);
   let response: Response;
@@ -545,17 +566,7 @@ async function generateSingleImageRequest(
         "content-type": "application/json",
         "x-goog-api-key": input.apiKey,
       },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          responseModalities: requestSelfAssessment
-            ? ["TEXT", "IMAGE"]
-            : ["IMAGE"],
-          ...(usesCanvas
-            ? { imageConfig: { aspectRatio: canvas.aspectRatio } }
-            : {}),
-        },
-      }),
+      body: requestBody,
       signal: controller.signal,
       redirect: "error",
       cache: "no-store",

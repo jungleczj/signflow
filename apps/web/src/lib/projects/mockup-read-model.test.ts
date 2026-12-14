@@ -4,6 +4,61 @@ import { currentCoreMeasurementForPhoto } from "../../../app/projects/[projectId
 import { mockupWorkspaceFromApi } from "./mockup-read-model";
 
 describe("mockupWorkspaceFromApi", () => {
+  it("reads a saved review candidate separately without inventing an accepted current pointer", () => {
+    const hash = "f".repeat(64);
+    const workspace = mockupWorkspaceFromApi({
+      projectId: "12",
+      organizationId: "4",
+      signs: [
+        {
+          id: "7",
+          name: "Main",
+          photos: [],
+          measurements: [],
+          artworks: [],
+          cleanups: [],
+          concepts: [],
+          generatedMockups: [
+            {
+              photoVersionId: "21",
+              activeCleanupVersionId: null,
+              latestJobId: "111",
+              latestStatus: "MANUAL_REVIEW",
+              latestCreatedAt: "2026-12-14T04:00:00Z",
+              currentJobId: null,
+              currentCleanupVersionId: null,
+              currentAt: null,
+              dayAsset: null,
+              nightAsset: null,
+              available: {
+                jobId: "111",
+                status: "MANUAL_REVIEW",
+                cleanupVersionId: null,
+                createdAt: "2026-12-14T04:01:00Z",
+                faceColor: null,
+                dayAsset: {
+                  contentHash: hash,
+                  mimeType: "image/png",
+                  widthPixels: 1200,
+                  heightPixels: 800,
+                  createdAt: "2026-12-14T04:01:00Z",
+                },
+                nightAsset: null,
+              },
+            },
+          ],
+        },
+      ],
+    });
+    const generation = workspace.signs[0]!.generatedMockups![0]!;
+    expect(generation.currentJobId).toBeNull();
+    expect(generation.dayAsset).toBeNull();
+    expect(generation.available).toMatchObject({
+      jobId: "111",
+      status: "MANUAL_REVIEW",
+      dayAsset: { hash, assetUrl: `/api/projects/12/assets/${hash}` },
+    });
+  });
   it("normalizes persisted versions and uses the authenticated asset route", () => {
     const hash = "a".repeat(64);
     const workspace = mockupWorkspaceFromApi({

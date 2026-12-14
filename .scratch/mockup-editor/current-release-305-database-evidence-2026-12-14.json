@@ -1,0 +1,60 @@
+{
+  "remotePreflight": {
+    "refVerified": true,
+    "transaction": "ROLLBACK",
+    "schemaFiles": [
+      "201_project_flow_read_projection_repair.sql",
+      "202_mockup_refinement_claim_contract.sql",
+      "203_mockup_automatic_chain_cancellation.sql",
+      "204_mockup_automatic_best_available.sql",
+      "205_ai_image_request_prompt_records.sql"
+    ],
+    "hashes": [
+      "6e1bc4d21858a254bc2aadde00a6944097fe36141131da9a1642f02b7f952427",
+      "fbe698a74819813542c8abb0bd7ac484ffbb30673ae10937836a2e19480d29fd",
+      "6f73b7e9c1f040ad147a42a03523947aeed26e1eec93761723a600ab3fb6c789",
+      "bafcf62d32bed226440c1b3f695e5944355373ebbe78e4db77a200d3d44aee55",
+      "a09a24d4a859b899e442adffb38265492634bbbb937e3a29affb5b7c940a71df"
+    ],
+    "historyCount": 151,
+    "during": {
+      "rlsForced": true,
+      "idempotentWrite": true,
+      "realAttemptPath": true,
+      "conflictingReplayDenied": true,
+      "transportFieldsRejected": true,
+      "parentAndTriggerRecorded": true,
+      "photoUploadClassification": false,
+      "tenantActorDerivedFromJob": true,
+      "classifiedPhotoWriteDenied": true,
+      "cleanupRunningPositivePath": false,
+      "terminalCleanupWriteDenied": true,
+      "staleLeaseAndOtherJobDenied": true,
+      "fullFinalTextAndPartsPreserved": true,
+      "authenticatedAndAnonymousWriteDenied": true,
+      "privateTableNotReadableByProductRole": true
+    },
+    "historyJobsAttemptsCurrentAndAuditUnchanged": true,
+    "realServiceRole": true,
+    "paidCalls": 0,
+    "newJobs": 0
+  },
+  "dryRun": {
+    "dryRun": true,
+    "remoteVersionsPreserved": 151,
+    "pending": [
+      "20261214162000_project_flow_read_projection_repair.sql",
+      "20261214162100_mockup_refinement_claim_contract.sql",
+      "20261214162200_mockup_automatic_chain_cancellation.sql",
+      "20261214162300_mockup_automatic_best_available.sql",
+      "20261214162400_ai_image_request_prompt_records.sql"
+    ],
+    "sha256": [
+      "9f7e95ef59195c2377458d1ae04b7a8df9a1bf9c1137c85a10b0553206a8f361",
+      "3b4e502f16b78f6edefd8f6ce6dd0b30d17331030ac1c9e732a518abc9d1a032",
+      "9f8cea5cff422b58cd2cd6bac32b21d257fb305f514ff379686ed0b6f3b6631c",
+      "564dbdc7dc4726a8ad0222dcb86335bab6c48190c17e597df541aa1f299d640f",
+      "541b214b87133e3ebebb61212d700db1bc74c461ef96ff4baee5fd8ce2929c89"
+    ]
+  }
+}

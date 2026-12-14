@@ -385,6 +385,38 @@ describe("currentSignMockupDisplay", () => {
     ...overrides,
   });
 
+  it("counts the saved visible review image without claiming that its QA passed", () => {
+    const record = generated({
+      currentJobId: null,
+      currentAt: null,
+      dayAsset: null,
+      nightAsset: null,
+      latestStatus: "MANUAL_REVIEW",
+      available: {
+        jobId: "111",
+        status: "MANUAL_REVIEW",
+        cleanupVersionId: "cleanup-1",
+        createdAt: "2026-12-14T04:00:00Z",
+        faceColor: null,
+        dayAsset,
+        nightAsset,
+      },
+    });
+    const sign = {
+      photos: [{ id: "photo-1", activeCleanupVersionId: "cleanup-1" }],
+      measurements: [],
+      concepts: [],
+      generatedMockups: [record],
+    };
+    expect(currentSignMockupDisplay(sign)).toMatchObject({
+      count: 1,
+      previewAsset: { assetUrl: dayAsset.assetUrl },
+      latestStatus: "MANUAL_REVIEW",
+      hasNightView: true,
+    });
+    expect(currentPricingReadyConcepts(sign)).toHaveLength(0);
+  });
+
   it("counts one saved Day/Night pair and prefers its day image over the old concept", () => {
     const sign = {
       photos: [

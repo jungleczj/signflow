@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  persistImageModelRequest,
+  type RecordImageModelRequest,
+} from "./image-model-request-record";
 
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -149,6 +153,7 @@ export type MockupVisualReviewInput = Readonly<{
   prior?: ReviewFrames;
   current?: ReviewFrames;
   fetcher?: typeof fetch;
+  recordRequest?: RecordImageModelRequest;
 }>;
 
 function object(value: unknown): Record<string, unknown> | null {
@@ -568,10 +573,10 @@ export function readMockupReviewNotes(
       failures.some((item) => item.check === failure.check) ||
       typeof failure.reason !== "string" ||
       failure.reason.trim().length < 1 ||
-      failure.reason.length > 1000 ||
+      failure.reason.length > 1024 ||
       typeof failure.fix !== "string" ||
       failure.fix.trim().length < 1 ||
-      failure.fix.length > 1000
+      failure.fix.length > 1024
     )
       return {};
     failures.push({
@@ -909,6 +914,20 @@ export async function reviewMockupCandidate(
       });
     });
   }
+  const requestBody = JSON.stringify({
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      temperature: 0,
+      maxOutputTokens: input.profile.maxOutputTokens,
+      responseMimeType: "application/json",
+      responseSchema: prompt.outputSchema,
+    },
+  });
+  await persistImageModelRequest(
+    input.profile,
+    requestBody,
+    input.recordRequest,
+  );
   const controller = new AbortController();
   const startedAt = Date.now();
   const timer = setTimeout(() => controller.abort(), input.profile.timeoutMs);
@@ -921,15 +940,7 @@ export async function reviewMockupCandidate(
           "content-type": "application/json",
           "x-goog-api-key": input.apiKey,
         },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            temperature: 0,
-            maxOutputTokens: input.profile.maxOutputTokens,
-            responseMimeType: "application/json",
-            responseSchema: prompt.outputSchema,
-          },
-        }),
+        body: requestBody,
         signal: controller.signal,
         redirect: "error",
         cache: "no-store",
@@ -956,16 +967,28 @@ export async function reviewMockupCandidate(
     if (!Array.isArray(candidates) || candidates.length !== 1)
       throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
     const candidate = object(candidates[0]);
+    if (
+      candidate?.finishReason !== undefined &&
+      candidate.finishReason !== "STOP"
+    )
+      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
     const content = object(candidate?.content);
     const responseParts = content?.parts;
-    if (!Array.isArray(responseParts) || responseParts.length !== 1)
+    if (!Array.isArray(responseParts) || responseParts.length === 0)
       throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
-    const answer = object(responseParts[0]);
-    if (typeof answer?.text !== "string")
-      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+    const textParts: string[] = [];
+    for (const part of responseParts) {
+      const value = object(part);
+      if (value?.thought === true) continue;
+      if (typeof value?.text !== "string")
+        throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+      textParts.push(value.text);
+    }
+    const answerText = textParts.join("");
+    if (!answerText.trim()) throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
     let parsed: unknown;
     try {
-      parsed = JSON.parse(answer.text);
+      parsed = JSON.parse(answerText);
     } catch {
       throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
     }
@@ -980,7 +1003,7 @@ export async function reviewMockupCandidate(
           }
         : {}),
       inputHash,
-      outputHash: createHash("sha256").update(answer.text).digest("hex"),
+      outputHash: createHash("sha256").update(answerText).digest("hex"),
       routeKey: input.profile.routeKey,
       modelId: input.profile.modelId,
       usage: safeUsage(envelope?.usageMetadata),

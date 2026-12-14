@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   userRpc: vi.fn(),
   sign: vi.fn(),
+  checkAccess: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: vi.fn() }));
@@ -36,6 +37,9 @@ vi.mock("./photo-scene-classification", () => ({
 }));
 vi.mock("../billing/access-control-server", () => ({
   createAccessControlDeps: () => ({ mode: "enforce_subscribers" }),
+}));
+vi.mock("../billing/access-control", () => ({
+  checkAccess: mocks.checkAccess,
 }));
 
 import {
@@ -94,6 +98,13 @@ function input(): StartInput {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.checkAccess.mockResolvedValue({ allowed: true });
+  mocks.userRpc
+    .mockReset()
+    .mockResolvedValue({
+      data: { project: { organization_id: "7" } },
+      error: null,
+    });
   mocks.rpc.mockReset().mockImplementation(async (name: string) => {
     if (name === "mark_mockup_generation_ready")
       return { data: true, error: null };
@@ -116,6 +127,72 @@ beforeEach(() => {
     upload: mocks.upload,
     download: mocks.download,
   });
+});
+
+it("checks image quota for the authorized project organization rather than the actor's first membership", async () => {
+  mocks.userRpc.mockResolvedValue({
+    data: { project: { organization_id: "42" } },
+    error: null,
+  });
+  mocks.checkAccess.mockResolvedValue({
+    allowed: false,
+    reason: "QUOTA_EXCEEDED",
+  });
+  const d = await createMockupGenerationServerDependencies();
+  await expect(d.startJob(input())).rejects.toThrow(
+    "MOCKUP_CREDIT_QUOTA_EXCEEDED",
+  );
+  expect(mocks.userRpc).toHaveBeenCalledWith("project_workspace", {
+    p_project_id: "11",
+    p_actor_user_id: "actor-1",
+  });
+  expect(mocks.checkAccess).toHaveBeenCalledWith(
+    expect.anything(),
+    { organizationId: 42 },
+    { metric: "ai_image_credits_per_month", requested: 1 },
+  );
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+
+it("confirms durable final-prompt storage without accepting caller-supplied tenant identity", async () => {
+  const request = {
+    requestId: "00000000-0000-4000-8000-000000000075",
+    routeKey: "image.mockup.generate",
+    provider: "GOOGLE" as const,
+    modelId: "registered-image-model",
+    requestHash: "a".repeat(64),
+    promptText: "Final assembled instruction",
+    textParts: [
+      { index: 0, role: "user", text: "Final assembled instruction" },
+    ],
+    imageInputs: [],
+    requestOptions: {},
+  };
+  mocks.rpc.mockResolvedValue({ data: request.requestId, error: null });
+  const dependencies = createMockupGenerationWorkerDependencies();
+  const input = {
+    jobKind: "MOCKUP" as const,
+    jobId: "51",
+    leaseToken: "00000000-0000-4000-8000-000000000051",
+    attemptNo: 1,
+    stage: "REFINE" as const,
+    mode: "NIGHT" as const,
+    request,
+  };
+  await dependencies.recordProviderRequest!(input);
+  expect(mocks.rpc).toHaveBeenCalledWith("record_ai_image_request_prompt", {
+    p_job_kind: "MOCKUP",
+    p_job_id: "51",
+    p_lease_token: input.leaseToken,
+    p_attempt_no: 1,
+    p_stage: "REFINE",
+    p_mode: "NIGHT",
+    p_request: request,
+  });
+  mocks.rpc.mockResolvedValue({ data: "wrong-receipt", error: null });
+  await expect(dependencies.recordProviderRequest!(input)).rejects.toThrow(
+    "AI_PROMPT_WRITE_UNCONFIRMED",
+  );
 });
 
 describe("generated image storage recovery", () => {
@@ -379,7 +456,9 @@ describe("single-card generation start", () => {
         p_command_hash: "c".repeat(64),
       }),
     );
-    expect(mocks.userRpc).not.toHaveBeenCalled();
+    expect(mocks.userRpc.mock.calls.map(([name]) => name)).toEqual([
+      "project_workspace",
+    ]);
     expect(mocks.upload).not.toHaveBeenCalled();
     expect(mocks.rpc).toHaveBeenCalledWith(
       "mark_mockup_generation_ready",

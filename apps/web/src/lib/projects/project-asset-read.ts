@@ -217,7 +217,9 @@ function ownsHash(
       (sign.generatedMockups ?? []).some(
         (generation) =>
           generation.dayAsset?.hash === hash ||
-          generation.nightAsset?.hash === hash,
+          generation.nightAsset?.hash === hash ||
+          generation.available?.dayAsset.hash === hash ||
+          generation.available?.nightAsset?.hash === hash,
       ) ||
       sign.concepts.some((concept) =>
         concept.renderJobs.some((job) =>

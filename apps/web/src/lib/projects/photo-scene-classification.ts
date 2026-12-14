@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  persistImageModelRequest,
+  type RecordImageModelRequest,
+} from "./image-model-request-record";
 import { PHOTO_SCENE_CLASSIFICATION_PROMPT } from "./mockup-scene-prompts";
 
 import { createHash } from "node:crypto";
@@ -35,6 +39,7 @@ export async function ensurePhotoSceneClassification(
   photoVersionId: string,
   originalBytes?: Uint8Array,
   fetcher: typeof fetch = fetch,
+  recordRequest?: RecordImageModelRequest,
 ): Promise<PhotoScene | null> {
   const client = createServerSecretSupabaseClient();
   const { data, error } = await client.rpc("claim_photo_scene", {
@@ -110,6 +115,20 @@ export async function ensurePhotoSceneClassification(
         });
         if (started.error) throw new Error("PHOTO_SCENE_CLAIM_STALE");
       },
+      recordRequest ??
+        (async (request) => {
+          const recorded = await client.rpc("record_ai_image_request_prompt", {
+            p_job_kind: "PHOTO",
+            p_job_id: context.photoVersionId,
+            p_lease_token: context.claimToken,
+            p_attempt_no: null,
+            p_stage: "CLASSIFY",
+            p_mode: "SOURCE",
+            p_request: request,
+          });
+          if (recorded.error || recorded.data !== request.requestId)
+            throw new Error("AI_PROMPT_WRITE_UNCONFIRMED");
+        }),
     );
     const saved = await client.rpc("record_photo_scene", {
       p_photo_version_id: context.photoVersionId,
@@ -250,6 +269,7 @@ async function classifyPhotoScene(
   apiKey: string,
   fetcher: typeof fetch,
   beginCall: () => Promise<void>,
+  recordRequest?: RecordImageModelRequest,
 ): Promise<Readonly<{ scene: PhotoScene; confidence: number }>> {
   if (!apiKey) throw new Error("PHOTO_SCENE_CREDENTIAL_MISSING");
   const input = await preparePhotoSceneModelInput(bytes, profile.maxInputBytes);
@@ -257,6 +277,43 @@ async function classifyPhotoScene(
   const timer = setTimeout(() => controller.abort(), profile.timeoutMs);
   let response: Response;
   try {
+    const requestBody = JSON.stringify({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { text: PHOTO_SCENE_CLASSIFICATION_PROMPT },
+            {
+              inlineData: {
+                mimeType: input.mimeType,
+                data: input.bytes.toString("base64"),
+              },
+            },
+          ],
+        },
+      ],
+      generationConfig: {
+        temperature: 0,
+        // Thinking tokens share the output ceiling; a tiny cap can pay
+        // for reasoning yet return empty JSON. Keep reasoning low instead.
+        thinkingConfig: { thinkingLevel: "low" },
+        maxOutputTokens: 2048,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            scene: { type: "STRING", enum: ["DAY", "NIGHT"] },
+            confidence: { type: "NUMBER" },
+          },
+          required: ["scene", "confidence"],
+        },
+      },
+    });
+    await persistImageModelRequest(
+      { ...profile, provider: "GOOGLE" },
+      requestBody,
+      recordRequest,
+    );
     await beginCall();
     try {
       response = await fetcher(profile.endpoint, {
@@ -265,38 +322,7 @@ async function classifyPhotoScene(
           "content-type": "application/json",
           "x-goog-api-key": apiKey,
         },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: PHOTO_SCENE_CLASSIFICATION_PROMPT },
-                {
-                  inlineData: {
-                    mimeType: input.mimeType,
-                    data: input.bytes.toString("base64"),
-                  },
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            temperature: 0,
-            // Thinking tokens share the output ceiling; a tiny cap can pay
-            // for reasoning yet return empty JSON. Keep reasoning low instead.
-            thinkingConfig: { thinkingLevel: "low" },
-            maxOutputTokens: 2048,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                scene: { type: "STRING", enum: ["DAY", "NIGHT"] },
-                confidence: { type: "NUMBER" },
-              },
-              required: ["scene", "confidence"],
-            },
-          },
-        }),
+        body: requestBody,
         signal: controller.signal,
         redirect: "error",
         cache: "no-store",
@@ -350,6 +376,11 @@ async function classifyPhotoScene(
     return { scene: parsed.scene, confidence: parsed.confidence };
   } catch (error) {
     if (controller.signal.aborted) throw new Error("PHOTO_SCENE_TIMEOUT");
+    if (
+      error instanceof Error &&
+      /^AI_PROMPT_[A-Z0-9_]{1,70}$/.test(error.message)
+    )
+      throw error;
     if (
       error instanceof Error &&
       /^PHOTO_SCENE_[A-Z0-9_]{1,70}$/.test(error.message)

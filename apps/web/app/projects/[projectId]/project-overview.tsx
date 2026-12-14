@@ -31,6 +31,7 @@ import {
   applyOptimisticMapPlacements,
   applySignMetadataIntents,
   currentOverviewMockupCount,
+  currentOverviewMockupReviewCount,
   currentMockupSignCoverage,
   currentPricingReadyConcepts,
   currentSignMockupDisplay,
@@ -140,7 +141,10 @@ export function ProjectOverview({
   const [coverLogoFaceColor, setCoverLogoFaceColor] = useState<string | null>(
     null,
   );
-  const coverLogoResolved = useFaceColoredLogo(coverLogoUrl, coverLogoFaceColor);
+  const coverLogoResolved = useFaceColoredLogo(
+    coverLogoUrl,
+    coverLogoFaceColor,
+  );
   const [coverShowLogo, setCoverShowLogo] = useState(true);
   const [coverAccentColor, setCoverAccentColor] = useState(
     DEFAULT_PROPOSAL_EDITOR_DRAFT.accentColor,
@@ -179,7 +183,10 @@ export function ProjectOverview({
         if (typeof parsed.pricing?.include === "boolean") {
           includePricing = parsed.pricing.include;
         }
-        if (parsed.accentColor && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor)) {
+        if (
+          parsed.accentColor &&
+          /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor)
+        ) {
           accentColor = parsed.accentColor;
         }
         break;
@@ -188,8 +195,7 @@ export function ProjectOverview({
       // Ignore unavailable or malformed local preferences.
     }
     const concepts = proposalConceptsFromWorkspace(mockupWorkspace, projectId);
-    const logoConcept =
-      logoChoice === "secondary" ? concepts[1] : concepts[0];
+    const logoConcept = logoChoice === "secondary" ? concepts[1] : concepts[0];
     // Mirror the Proposal cover: use the uploaded artwork (not the day
     // mockup photo) and recolor it only when the face is a custom colour.
     // "From artwork" leaves the artwork's own colour untouched.
@@ -203,13 +209,12 @@ export function ProjectOverview({
           }).face
       : null;
     setCoverLogoUrl(
-      logoChoice === "none" ? null : logoConcept?.artworkUrl ?? null,
+      logoChoice === "none" ? null : (logoConcept?.artworkUrl ?? null),
     );
     setCoverLogoFaceColor(logoFaceColor);
     setCoverShowLogo(logoChoice !== "none" && Boolean(logoConcept));
     setCoverAccentColor(accentColor);
-    const totalPages =
-      6 + (includeMaps ? 1 : 0) + (includePricing ? 1 : 0);
+    const totalPages = 6 + (includeMaps ? 1 : 0) + (includePricing ? 1 : 0);
     setCoverPageLabel(`Page 1 of ${totalPages}`);
   }, [mockupWorkspace, workspace.project.id]);
   const allPhotos = useMemo(
@@ -279,6 +284,10 @@ export function ProjectOverview({
     surveyPhotoCount: visiblePhotos.length,
     selectedConcept: draft.mockup.selectedConcept,
     renderedConceptCount,
+    reviewConceptCount: currentOverviewMockupReviewCount(
+      mockupWorkspace?.signs ?? [],
+      currentSurveyEvidence,
+    ),
     pricingReadyConceptCount,
     mockupSignCoverage,
     proposalPublished: draft.proposal.published,
@@ -1279,7 +1288,10 @@ export function ProjectOverview({
                   {coverPreview.logoUrl ? (
                     // Client-side recolored data URL; next/image cannot optimize it.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={coverLogoResolved ?? coverPreview.logoUrl} alt="" />
+                    <img
+                      src={coverLogoResolved ?? coverPreview.logoUrl}
+                      alt=""
+                    />
                   ) : (
                     <span>{coverPreview.title}</span>
                   )}

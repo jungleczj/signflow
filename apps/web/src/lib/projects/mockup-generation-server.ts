@@ -394,14 +394,12 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
       // Fail open on a billing outage so a healthy generation is never blocked
       // by telemetry. Imported lazily to avoid admin client on other paths.
       try {
-        const { data: membership } = await supabase
-          .from("active_memberships")
-          .select("organization_id")
-          .eq("user_id", input.actorUserId)
-          .eq("status", "active")
-          .limit(1)
-          .maybeSingle();
-        const org = Number(membership?.organization_id);
+        const { data: workspace, error: accessError } = await supabase.rpc(
+          "project_workspace",
+          { p_project_id: input.projectId, p_actor_user_id: input.actorUserId },
+        );
+        if (accessError) throw new Error("MOCKUP_PROJECT_ACCESS_DENIED");
+        const org = Number(record(record(workspace).project).organization_id);
         if (Number.isSafeInteger(org) && org > 0) {
           const { createAccessControlDeps } = await import(
             "../billing/access-control-server"
@@ -733,7 +731,21 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           ? { canResume: true }
           : {}),
         ...(row.canRefine === true ? { canRefine: true } : {}),
-        ...(row.autoRefine === true ? { autoRefine: true } : {}),
+        ...(typeof row.autoRefine === "boolean"
+          ? { autoRefine: row.autoRefine }
+          : {}),
+        ...(row.autoRefine === true &&
+        typeof row.dayHash === "string" &&
+        /^[a-f0-9]{64}$/.test(row.dayHash) &&
+        (row.nightView !== true ||
+          (typeof row.nightHash === "string" &&
+            /^[a-f0-9]{64}$/.test(row.nightHash)))
+          ? {
+              cancelCandidateId: createHash("md5")
+                .update(`${row.dayHash}:${row.nightHash ?? ""}`)
+                .digest("hex"),
+            }
+          : {}),
         ...(readMockupCardElements(row.cardElements)
           ? { cardElements: readMockupCardElements(row.cardElements) }
           : {}),
@@ -824,6 +836,10 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
   const claims = new Map<
     string,
     { organizationId: string; leaseToken: string; refinement: boolean }
+  >();
+  const promptContexts = new Map<
+    string,
+    { jobId: string; leaseToken: string }
   >();
   async function rpc(
     name: string,
@@ -1082,7 +1098,40 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       // New renders require the original photo's image-model label. A missing
       // migration must stop before a paid render instead of taking the legacy
       // full-frame path for a NIGHT photograph.
-      return ensurePhotoSceneClassification(photoVersionId);
+      const context = promptContexts.get(photoVersionId);
+      return ensurePhotoSceneClassification(
+        photoVersionId,
+        undefined,
+        undefined,
+        context
+          ? async (request) => {
+              const recorded = await rpc("record_ai_image_request_prompt", {
+                p_job_kind: "MOCKUP",
+                p_job_id: context.jobId,
+                p_lease_token: context.leaseToken,
+                p_attempt_no: null,
+                p_stage: "CLASSIFY",
+                p_mode: "SOURCE",
+                p_request: request,
+              });
+              if (recorded !== request.requestId)
+                throw new Error("AI_PROMPT_WRITE_UNCONFIRMED");
+            }
+          : undefined,
+      );
+    },
+    async recordProviderRequest(input) {
+      const recorded = await rpc("record_ai_image_request_prompt", {
+        p_job_kind: input.jobKind,
+        p_job_id: input.jobId,
+        p_lease_token: input.leaseToken,
+        p_attempt_no: input.attemptNo,
+        p_stage: input.stage,
+        p_mode: input.mode,
+        p_request: input.request,
+      });
+      if (recorded !== input.request.requestId)
+        throw new Error("AI_PROMPT_WRITE_UNCONFIRMED");
     },
     async claimJob(jobId): Promise<MockupGenerationClaim | null> {
       const value = await rpc("claim_mockup_generation", { p_job_id: jobId });
@@ -1095,6 +1144,10 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       )
         throw new Error("MOCKUP_CLAIM_INVALID");
       const claim = row as MockupGenerationClaim;
+      promptContexts.set(claim.photoVersionId, {
+        jobId,
+        leaseToken: claim.leaseToken,
+      });
       if (row.refinement != null) {
         const refine = record(row.refinement),
           required = record(refine.required);

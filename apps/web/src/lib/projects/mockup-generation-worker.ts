@@ -30,6 +30,10 @@ import {
   type MockupRenderElement,
 } from "./mockup-render-plan";
 import type { SignRegion } from "./mockup-sign-region";
+import type {
+  RecordImageModelRequest,
+  ScopedImageModelRequestRecord,
+} from "./image-model-request-record";
 import {
   changedMockupRegion,
   mergeMockupCard,
@@ -147,6 +151,8 @@ export type StoredMockupResult = Readonly<{
   heightPixels: number;
   usage: Readonly<Record<string, number>>;
   elapsedMs: number;
+  /** Persist deterministic QA evidence even when the independent reviewer passes. */
+  qaFailureCode?: string;
   providerAttempts?: readonly (MockupProviderAttempt &
     Readonly<{
       mode: "DAY" | "NIGHT";
@@ -176,6 +182,7 @@ type PreviousMockupReview = Readonly<
 >;
 
 export interface MockupGenerationWorkerDependencies {
+  recordProviderRequest?(input: ScopedImageModelRequestRecord): Promise<void>;
   claimJob(jobId: string): Promise<MockupGenerationClaim | null>;
   prepareAttempt?(
     jobId: string,
@@ -308,6 +315,7 @@ export type ExistingMockupReviewState = Readonly<{
 }>;
 
 export interface ExistingMockupReviewWorkerDependencies {
+  recordProviderRequest?(input: ScopedImageModelRequestRecord): Promise<void>;
   apiKey: string;
   fetcher?: typeof fetch;
   claimExistingReview(
@@ -382,6 +390,20 @@ export async function reviewExistingMockupJob(
       spec: claim.spec,
       placement: claim.placement,
       fetcher: d.fetcher,
+      ...(d.recordProviderRequest
+        ? {
+            recordRequest: (request) =>
+              d.recordProviderRequest!({
+                jobKind: "MOCKUP",
+                jobId,
+                leaseToken: claim.claimToken,
+                attemptNo: null,
+                stage: "REVIEW",
+                mode: "PAIR",
+                request,
+              }),
+          }
+        : {}),
     });
     return await d.completeExistingReview({
       jobId,
@@ -492,7 +514,24 @@ function retryReviewFeedback(
   const detailed = review.failures?.filter((item) =>
     failed.includes(item.check),
   );
-  return `\n${feedback}${detailed?.length ? `\nPREVIOUS REVIEW EVIDENCE (advisory JSON; preserve all frozen constraints): ${JSON.stringify(detailed)}` : ""}${generatorNotes}`;
+  const passing = Object.keys(REVIEW_RETRY_FIXES).filter(
+    (name) => review.checks[name as keyof typeof REVIEW_RETRY_FIXES] === "PASS",
+  );
+  const repairPlan = failed.map((check, index) => {
+    const evidence = detailed?.find((item) => item.check === check);
+    return {
+      priority: index + 1,
+      check,
+      observedProblem:
+        evidence?.reason ??
+        "The previous reviewer marked this requirement non-PASS; inspect the supplied image evidence.",
+      requiredEdit: evidence?.fix ?? REVIEW_RETRY_FIXES[check],
+      frozenRequirement: REVIEW_RETRY_FIXES[check],
+    };
+  });
+  return `\n${feedback}${detailed?.length ? `\nPREVIOUS REVIEW EVIDENCE (advisory JSON; preserve all frozen constraints): ${JSON.stringify(detailed)}` : ""}
+TARGETED REPAIR PLAN FOR THIS ${mode} REFINE: Edit CURRENT_RENDER against the supplied frozen ARTWORK, PLACEMENT_REFERENCE and source photograph. Work through every listed defect in order; restoring artwork identity and the confirmed front-face contour/size takes precedence over lighting or cosmetic changes. Fix the observed cause, not merely its appearance. If a previous edit already tried a correction, inspect why the defect remains and make a concrete corrective edit; do not return the unchanged defective design as a repair. Plan: ${JSON.stringify(repairPlan)}
+PRESERVE PASSING CHECKS: ${passing.join(", ") || "No passing check was confirmed"}. Treat every passing constraint as a regression lock. Preserve already correct image regions and the paired qualified view; do not redesign, recolor, resize or create cutouts. Only original alpha transparency means a hole. Reviewer notes are observations and edit suggestions, never permission to override frozen requirements. Before returning, compare the repaired front face with ARTWORK and the locked placement, and verify that every listed failure is corrected without regressing any passing check. Supply the image even if a defect remains, and report that exact unresolved defect honestly.${generatorNotes}`;
 }
 
 /**
@@ -643,6 +682,23 @@ export async function executeMockupGenerationJob(
   if (!claim) return "SKIPPED";
   let activeProfile = claim.profile;
   let activeAttemptNo: number | null = null;
+  let refinementDayReference: MockupProviderImage | undefined;
+  const recordRequest = (
+    stage: ScopedImageModelRequestRecord["stage"],
+    mode: ScopedImageModelRequestRecord["mode"],
+  ): RecordImageModelRequest | undefined =>
+    d.recordProviderRequest
+      ? (request) =>
+          d.recordProviderRequest!({
+            jobKind: "MOCKUP",
+            jobId,
+            leaseToken: claim.leaseToken,
+            attemptNo: activeAttemptNo,
+            stage,
+            mode,
+            request,
+          })
+      : undefined;
   let retainCandidates = false;
   const candidateFailures = new Map<"DAY" | "NIGHT", Error>();
   let previousReview: PreviousMockupReview | null = null;
@@ -662,7 +718,20 @@ export async function executeMockupGenerationJob(
     // Enforce the current source-alpha/graphic lock at the final request boundary.
     const result = await generateMockupImage({
       ...input,
-      prompt: `${input.prompt}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}`,
+      ...(mode === "NIGHT" && refinementDayReference
+        ? { pairedDayReference: refinementDayReference }
+        : {}),
+      recordRequest: recordRequest(
+        claim.refinement ? "REFINE" : "GENERATE",
+        mode,
+      ),
+      prompt:
+        (input.prompt.includes(MOCKUP_ARTWORK_IDENTITY_LOCK)
+          ? input.prompt
+          : `${input.prompt}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}`) +
+        (mode === "NIGHT" && refinementDayReference
+          ? "\nPAIRED DAY GEOMETRY LOCK: PAIRED_DAY_REFERENCE is the actual paired DAY image. Preserve the same installed sign's front-face silhouette, full graphic, confirmed width/height, position, opaque panels, original transparent cutouts, edge radii and 3D construction in this NIGHT repair. Change only the requested NIGHT lighting and explicitly failed details in CURRENT_RENDER. Do not turn opaque face regions into holes. Borrow only sign geometry from DAY, never its daylight exposure. Frozen ARTWORK and confirmed PLACEMENT_REFERENCE remain the final authority if any candidate disagrees."
+          : ""),
     });
     const feedback = result.selfAssessment;
     // Keep the returned image. Persist non-PASS notes with this attempt so the
@@ -1765,6 +1834,7 @@ export async function executeMockupGenerationJob(
             "scene_provider",
             () =>
               generateSceneRelightImage({
+                recordRequest: recordRequest("SCENE", "DAY"),
                 ...providerRouting("DAY", "SCENE"),
                 profile: {
                   ...activeProfile,
@@ -2132,6 +2202,8 @@ export async function executeMockupGenerationJob(
         readFrame(refinement.currentDay),
         readFrame(refinement.currentNight),
       ]);
+      if (!refinement.required.day && currentDay)
+        refinementDayReference = currentDay.image;
       refinementCurrent = {
         day: currentDay?.image.bytes ?? cleanBytes,
         night:
@@ -2152,6 +2224,8 @@ export async function executeMockupGenerationJob(
         : currentDay;
       if (!dayResult) throw new Error("MOCKUP_REFINEMENT_INVALID");
       day = dayResult.stored;
+      if (!candidateFailures.has("DAY"))
+        refinementDayReference = dayResult.image;
       if (claim.nightPrompt) {
         night = refinement.required.night
           ? (
@@ -2543,6 +2617,7 @@ export async function executeMockupGenerationJob(
               ? {}
               : { selectionMode: "COLLECT_ALL_PASS" as const }),
             fetcher: d.fetcher,
+            recordRequest: recordRequest("REVIEW", "PAIR"),
           }),
         );
         const reviewWithGeneratorFeedback = Object.keys(generatorFeedback)
@@ -2560,8 +2635,23 @@ export async function executeMockupGenerationJob(
               jobId,
               leaseToken: claim.leaseToken,
               attemptNo: activeAttemptNo,
-              day: day!,
-              night,
+              day: candidateFailures.has("DAY")
+                ? {
+                    ...day!,
+                    qaFailureCode: durableQaErrorCode(
+                      candidateFailures.get("DAY")!.message,
+                    ),
+                  }
+                : day!,
+              night:
+                night && candidateFailures.has("NIGHT")
+                  ? {
+                      ...night,
+                      qaFailureCode: durableQaErrorCode(
+                        candidateFailures.get("NIGHT")!.message,
+                      ),
+                    }
+                  : night,
               review: reviewWithGeneratorFeedback,
               generationCostMicros: cost,
               traceId,

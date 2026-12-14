@@ -302,6 +302,13 @@ describe("mockup generation browser client", () => {
     );
   });
 
+  it("preserves the explicit server stop for automatic refinement", async () => {
+    const fetcher = vi.fn(async () => Response.json({ job: { id: "86", status: "MANUAL_REVIEW", cleanupVersionId: null,
+      dayUrl: "/day.png", nightUrl: null, autoRefine: false, errorCode: "MOCKUP_REFINEMENT_UNCHANGED" } }));
+    const { job } = await loadMockupGenerationJob("11", "86", { fetcher });
+    expect(job.autoRefine).toBe(false);
+  });
+
   it("restores the server-persisted sign placement with the saved images", async () => {
     const placement = {
       centerX: 0.63,

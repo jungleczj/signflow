@@ -1,0 +1,127 @@
+{
+  "source": "ACTUAL_FETCH_BOUNDARY_CAPTURE",
+  "journeyRootId": "113",
+  "captureContains": "all text parts in outbound order, separated by blank lines; image bytes and headers omitted",
+  "requests": [
+    {
+      "jobId": "113",
+      "mode": "night",
+      "english": "generate-night.en.txt",
+      "chinese": "generate-night.zh.txt",
+      "at": "2026-12-14T09:54:34.388Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "9652da11d57d5973d127ea8a2e64f47dfbbfaf9398820c6ec364db454ab82d1d",
+      "characters": 25455,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "113",
+      "mode": "day",
+      "english": "generate-day.en.txt",
+      "chinese": "generate-day.zh.txt",
+      "at": "2026-12-14T09:54:34.431Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "46d88a7f68f612e120f16235acc7707b97b3193758ddeb07cfbfe13f35b34354",
+      "characters": 20244,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "114",
+      "mode": "night",
+      "english": "refine-114-night.en.txt",
+      "chinese": "refine-114-night.zh.txt",
+      "at": "2026-12-14T09:55:50.400Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "9652da11d57d5973d127ea8a2e64f47dfbbfaf9398820c6ec364db454ab82d1d",
+      "characters": 25455,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "114",
+      "mode": "day",
+      "english": "refine-114-day.en.txt",
+      "chinese": "refine-114-day.zh.txt",
+      "at": "2026-12-14T09:55:50.444Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "46d88a7f68f612e120f16235acc7707b97b3193758ddeb07cfbfe13f35b34354",
+      "characters": 20244,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "115",
+      "mode": "night",
+      "english": "refine-115-night.en.txt",
+      "chinese": "refine-115-night.zh.txt",
+      "at": "2026-12-14T09:56:58.971Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "9652da11d57d5973d127ea8a2e64f47dfbbfaf9398820c6ec364db454ab82d1d",
+      "characters": 25455,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "115",
+      "mode": "day",
+      "english": "refine-115-day.en.txt",
+      "chinese": "refine-115-day.zh.txt",
+      "at": "2026-12-14T09:56:59.001Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "46d88a7f68f612e120f16235acc7707b97b3193758ddeb07cfbfe13f35b34354",
+      "characters": 20244,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "116",
+      "mode": "night",
+      "english": "refine-116-night.en.txt",
+      "chinese": "refine-116-night.zh.txt",
+      "at": "2026-12-14T09:58:13.432Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "9652da11d57d5973d127ea8a2e64f47dfbbfaf9398820c6ec364db454ab82d1d",
+      "characters": 25455,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    },
+    {
+      "jobId": "116",
+      "mode": "day",
+      "english": "refine-116-day.en.txt",
+      "chinese": "refine-116-day.zh.txt",
+      "at": "2026-12-14T09:58:13.461Z",
+      "modelId": "gemini-nano-banana-2.1",
+      "promptSha256": "46d88a7f68f612e120f16235acc7707b97b3193758ddeb07cfbfe13f35b34354",
+      "characters": 20244,
+      "imageLabels": [
+        "CLEAN_PLATE",
+        "ARTWORK",
+        "PLACEMENT_REFERENCE"
+      ]
+    }
+  ]
+}

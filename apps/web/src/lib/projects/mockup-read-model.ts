@@ -96,7 +96,45 @@ export type GeneratedMockupGeneration = Readonly<{
   faceColor?: string | null;
   dayAsset: GeneratedMockupAsset | null;
   nightAsset: GeneratedMockupAsset | null;
+  /** Saved display output; never implies a system-QA/current approval. */
+  available?: Readonly<{
+    jobId: string;
+    status: "SUCCEEDED" | "MANUAL_REVIEW";
+    cleanupVersionId: string | null;
+    createdAt: string;
+    faceColor: string | null;
+    dayAsset: GeneratedMockupAsset;
+    nightAsset: GeneratedMockupAsset | null;
+  }> | null;
 }>;
+
+/** Use the same saved image in the editor, overview and proposal draft. */
+export function visibleMockupGeneration(
+  generation: GeneratedMockupGeneration,
+  activeCleanupVersionId: string | null = generation.activeCleanupVersionId,
+) {
+  if (generation.activeCleanupVersionId !== activeCleanupVersionId) return null;
+  if (
+    generation.available?.cleanupVersionId === activeCleanupVersionId &&
+    generation.available.dayAsset
+  )
+    return generation.available;
+  if (
+    !generation.currentJobId ||
+    !generation.dayAsset ||
+    generation.currentCleanupVersionId !== activeCleanupVersionId
+  )
+    return null;
+  return {
+    jobId: generation.currentJobId,
+    status: "SUCCEEDED" as const,
+    cleanupVersionId: generation.currentCleanupVersionId,
+    createdAt: generation.currentAt ?? generation.dayAsset.createdAt,
+    faceColor: generation.faceColor ?? null,
+    dayAsset: generation.dayAsset,
+    nightAsset: generation.nightAsset,
+  };
+}
 
 export type MockupSign = Readonly<{
   id: string;
@@ -272,6 +310,18 @@ function generatedMockupFromApi(
   displayAssetUrls: ReadonlyMap<string, string>,
 ): GeneratedMockupGeneration {
   const generation = object(value);
+  const available =
+    generation.available == null ? null : object(generation.available);
+  if (
+    available &&
+    available.status !== "SUCCEEDED" &&
+    available.status !== "MANUAL_REVIEW"
+  )
+    throw new Error();
+  const availableDay = available
+    ? nullableGeneratedAsset(available.dayAsset, projectId, displayAssetUrls)
+    : null;
+  if (available && !availableDay) throw new Error();
   return {
     photoVersionId: positiveId(generation.photoVersionId),
     activeCleanupVersionId: nullableId(generation.activeCleanupVersionId),
@@ -296,6 +346,27 @@ function generatedMockupFromApi(
       projectId,
       displayAssetUrls,
     ),
+    ...(available && availableDay
+      ? {
+          available: {
+            jobId: positiveId(available.jobId),
+            status: available.status as "SUCCEEDED" | "MANUAL_REVIEW",
+            cleanupVersionId: nullableId(available.cleanupVersionId),
+            createdAt: iso(available.createdAt),
+            faceColor:
+              typeof available.faceColor === "string" &&
+              /^#[0-9a-f]{6}$/i.test(available.faceColor)
+                ? available.faceColor.toUpperCase()
+                : null,
+            dayAsset: availableDay,
+            nightAsset: nullableGeneratedAsset(
+              available.nightAsset,
+              projectId,
+              displayAssetUrls,
+            ),
+          },
+        }
+      : {}),
   };
 }
 

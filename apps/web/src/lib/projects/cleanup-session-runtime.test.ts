@@ -330,6 +330,14 @@ describe("cleanup worker runtime", () => {
 
   it("logs provider stage duration and bounded usage without request content", async () => {
     const c = client();
+    c.rpc.mockImplementation(async (name, args) =>
+      name === "record_ai_image_request_prompt"
+        ? {
+            data: (args?.p_request as { requestId: string }).requestId,
+            error: null,
+          }
+        : { data: null, error: null },
+    );
     const traceId = "request-trace-detect";
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -417,6 +425,19 @@ describe("cleanup worker runtime", () => {
     };
 
     await runtime.detect(source, claim);
+    expect(c.rpc).toHaveBeenCalledWith(
+      "record_ai_image_request_prompt",
+      expect.objectContaining({
+        p_job_kind: "CLEANUP",
+        p_job_id: "12",
+        p_lease_token: claim.leaseToken,
+        p_stage: "DETECT",
+        p_mode: "SOURCE",
+        p_request: expect.objectContaining({
+          promptText: claim.profile.promptTemplate,
+        }),
+      }),
+    );
 
     expect(info).toHaveBeenCalledWith(
       "cleanup.provider.completed",

@@ -182,6 +182,52 @@ async function refinementFixture() {
 }
 
 describe("side-by-side refinement review", () => {
+  it("accepts structured JSON split across non-thought text parts", async () => {
+    const input = await refinementFixture();
+    const json = JSON.stringify(compared);
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: {
+              parts: [
+                {
+                  thought: true,
+                  text: "internal reasoning is not the JSON answer",
+                },
+                { text: json.slice(0, 37) },
+                { text: json.slice(37) },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const result = await reviewMockupCandidate({ ...input, fetcher });
+    expect(result).toMatchObject(compared);
+    expect(result.outputHash).toBe(hash(new TextEncoder().encode(json)));
+  });
+
+  it.each(["MAX_TOKENS", "SAFETY"])(
+    "rejects %s even if its partial text looks like a valid review",
+    async (finishReason) => {
+      const input = await refinementFixture();
+      const fetcher = vi.fn(async () =>
+        Response.json({
+          candidates: [
+            {
+              finishReason,
+              content: { parts: [{ text: JSON.stringify(compared) }] },
+            },
+          ],
+        }),
+      );
+      await expect(
+        reviewMockupCandidate({ ...input, fetcher }),
+      ).rejects.toThrow("MOCKUP_REVIEW_OUTPUT_INVALID");
+    },
+  );
   it("reviews the current and candidate frames in one call with the registry's comparison schema", async () => {
     const input = await refinementFixture();
     const fetcher = vi.fn(
@@ -1149,4 +1195,24 @@ it("keeps a concrete reason and fix for each failed acceptance rule and clears e
       optimizationNotes: "duplicate",
     }),
   ).toEqual({});
+});
+
+it("retains valid 1024-character repair evidence instead of silently losing all notes", () => {
+  const reason = "NIGHT corner drift. " + "x".repeat(1004);
+  expect(reason).toHaveLength(1024);
+  const failures = [
+    {
+      check: "frontFaceShape",
+      reason,
+      fix: "Restore the original rounded corners in NIGHT only.",
+    },
+  ];
+  expect(
+    readMockupReviewNotes({
+      verdict: "REJECT",
+      checks: { ...passingChecks, frontFaceShape: "FAIL" },
+      failures,
+      optimizationNotes: "Restore source corners.",
+    }),
+  ).toEqual({ failures, optimizationNotes: "Restore source corners." });
 });

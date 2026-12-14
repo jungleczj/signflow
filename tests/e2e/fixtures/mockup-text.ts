@@ -7,6 +7,7 @@ export async function installTextFixture(
   page: Page,
   withArtwork = false,
   intercept?: (route: Route) => Promise<boolean>,
+  waitForEditable = true,
 ) {
   await addCookieHeader(
     page.context(),
@@ -182,10 +183,13 @@ export async function installTextFixture(
   });
   await page.goto(
     `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`,
+    { waitUntil: waitForEditable ? "load" : "domcontentloaded" },
   );
-  await expect(
-    page.getByRole("button", { name: "+ Add Line", exact: true }),
-  ).toBeEnabled();
+  if (waitForEditable) {
+    await expect(
+      page.getByRole("button", { name: "+ Add Line", exact: true }),
+    ).toBeEnabled();
+  }
   return writes;
 }
 

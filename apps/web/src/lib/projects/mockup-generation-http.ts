@@ -42,6 +42,7 @@ export type MockupGenerationStatus = Readonly<{
   canResume?: boolean;
   canRefine?: boolean;
   autoRefine?: boolean;
+  cancelCandidateId?: string;
   cardElements?: readonly import("./mockup-generation-client").MockupCardElement[];
   refinementRequired?: Readonly<{ day: boolean; night: boolean }>;
   /** Read-only candidate while the job runs; never the published result. */

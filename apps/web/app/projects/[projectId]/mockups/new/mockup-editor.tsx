@@ -1945,6 +1945,7 @@ type MockupDisplayCandidate = Pick<
   | "nightView"
   | "canRefine"
   | "autoRefine"
+  | "cancelCandidateId"
   | "refinementRequired"
 > &
   Readonly<{ inputs?: MockupGenerationJob }>;
@@ -1974,6 +1975,7 @@ export function mockupDisplayCandidate(
     nightView: previous?.nightView ?? job.nightView,
     canRefine: job.canRefine,
     autoRefine: job.autoRefine,
+    cancelCandidateId: job.cancelCandidateId,
     refinementRequired: job.refinementRequired,
     inputs: job,
   };
@@ -3304,7 +3306,7 @@ export function MockupEditor({
       });
     };
   }, [temporaryPreview]);
-  const cancellationAvailable =
+  const initialCancellationAvailable =
     canGenerateMockups &&
     !currentGeneration?.refining &&
     canCancelMockupGeneration(
@@ -3314,6 +3316,80 @@ export function MockupEditor({
       loadedPreview,
     );
   const refinementSource = displayCandidate ?? previewGeneration;
+  // Bind browser load completion to the immutable result URLs of this job.
+  // An old canvas bitmap must never authorize a newer job's automatic Refine.
+  // Reused unchanged images load from cache, so a subsequent automatic round
+  // cannot become stuck waiting for a canvas onLoad that will not fire again.
+  useEffect(() => {
+    setLoadedGenerationId(null);
+    if (!refinementSource?.autoRefine) return;
+    const id = refinementSource.id;
+    const urls = [
+      ...new Set(
+        [refinementSource.dayUrl, refinementSource.nightUrl].filter(
+          (url): url is string => Boolean(url),
+        ),
+      ),
+    ];
+    if (!urls.length) return;
+    let active = true;
+    let remaining = urls.length;
+    const images = urls.map((url) => {
+      const image = new window.Image();
+      image.onload = () => {
+        if (active && image.naturalWidth > 0 && --remaining === 0)
+          setLoadedGenerationId(id);
+      };
+      image.onerror = () => {
+        if (!active) return;
+        setGeneration((current) =>
+          (current?.displayCandidate?.id ?? current?.saved?.id) === id
+            ? {
+                ...current!,
+                error:
+                  "Mockup preview image could not be loaded. Reload to retry.",
+              }
+            : current,
+        );
+      };
+      image.src = url;
+      return image;
+    });
+    return () => {
+      active = false;
+      images.forEach((image) => {
+        image.onload = null;
+        image.onerror = null;
+      });
+    };
+  }, [
+    refinementSource?.id,
+    refinementSource?.dayUrl,
+    refinementSource?.nightUrl,
+    refinementSource?.autoRefine,
+  ]);
+  const automaticRefinementPending = Boolean(
+    refinementSource?.autoRefine && !currentGeneration?.error,
+  );
+  const chainCancellationCandidate =
+    currentGeneration?.refining &&
+    refinementSource?.cancelCandidateId &&
+    loadedGenerationId === refinementSource.id &&
+    refinementSource.dayUrl &&
+    (!refinementSource.nightView || refinementSource.nightUrl)
+      ? {
+          candidateId: refinementSource.cancelCandidateId,
+          dayUrl: refinementSource.dayUrl,
+          nightUrl: refinementSource.nightUrl,
+        }
+      : null;
+  const cancellationAvailable =
+    initialCancellationAvailable ||
+    Boolean(
+      canGenerateMockups &&
+        currentGeneration?.pendingJobId &&
+        chainCancellationCandidate,
+    );
   const canRefine =
     refinementSource?.canRefine === true &&
     !currentGeneration?.starting &&
@@ -4126,7 +4202,7 @@ export function MockupEditor({
 
   async function cancelRemainingGeneration() {
     const jobId = currentGeneration?.pendingJobId;
-    const candidate = temporaryPreview;
+    const candidate = temporaryPreview ?? chainCancellationCandidate;
     const key = generationPhotoKey;
     if (
       !key ||
@@ -4311,11 +4387,18 @@ export function MockupEditor({
                 error:
                   job.status === "SUCCEEDED"
                     ? null
-                    : mockupGenerationFailureMessage(
-                        job.errorCode,
-                        current.traceId ?? null,
-                        job.status,
-                      ),
+                    : job.autoRefine === true
+                      ? null
+                      : job.status === "MANUAL_REVIEW" &&
+                          job.autoRefine === false &&
+                          (job.refinementRequired?.day ||
+                            job.refinementRequired?.night)
+                        ? "The best available images are kept. Some checks still need attention; you can continue with Refine."
+                        : mockupGenerationFailureMessage(
+                            job.errorCode,
+                            current.traceId ?? null,
+                            job.status,
+                          ),
                 traceId:
                   job.status === "SUCCEEDED" ? null : (current.traceId ?? null),
               }
@@ -5967,11 +6050,6 @@ export function MockupEditor({
                   initialGeneratedPlacement={initialGeneratedPlacement}
                   onGeneratedImageError={refreshFailedMockupPreview}
                   onGeneratedImageLoad={() => {
-                    const loadedId =
-                      temporaryPreview
-                        ? currentGeneration?.pendingJobId
-                        : refinementSource?.id;
-                    if (loadedId) setLoadedGenerationId(loadedId);
                     if (!temporaryPreview || !generationPhotoKey) return;
                     setGeneration((current) =>
                       current?.photoKey === generationPhotoKey &&
@@ -6040,13 +6118,18 @@ export function MockupEditor({
                 </div>
               </div>
             </div>
-            {currentGeneration?.starting || currentGeneration?.pendingJobId ? (
+            {currentGeneration?.starting ||
+            currentGeneration?.pendingJobId ||
+            automaticRefinementPending ? (
               <MockupGenerationProgress
-                hasPreview={temporaryPreviewVisible}
-                canCancel={Boolean(
-                  temporaryPreviewVisible && cancellationAvailable,
-                )}
-                stopping={Boolean(currentGeneration.cancellation)}
+                hasPreview={
+                  temporaryPreviewVisible ||
+                  Boolean(
+                    refinementSource?.dayUrl || refinementSource?.nightUrl,
+                  )
+                }
+                canCancel={Boolean(cancellationAvailable)}
+                stopping={Boolean(currentGeneration?.cancellation)}
                 onCancel={() => {
                   void cancelRemainingGeneration();
                 }}

@@ -81,16 +81,21 @@ export type ProjectVisibleStage = Readonly<{
 export type ProjectArtifactStatus = Readonly<{
   surveyReady: boolean;
   mockupReady: boolean;
+  mockupReviewRequired?: boolean;
 }>;
 
-export function projectArtifactStatus(input: Readonly<{
-  hasSurveyPhoto: boolean;
-  hasSiteConditions: boolean;
-  hasAcceptedRenderedConcept: boolean;
-  hasCompleteMockupCoverage?: boolean;
-}>): ProjectArtifactStatus {
+export function projectArtifactStatus(
+  input: Readonly<{
+    hasSurveyPhoto: boolean;
+    hasSiteConditions: boolean;
+    hasAcceptedRenderedConcept: boolean;
+    hasCompleteMockupCoverage?: boolean;
+    hasMockupReviewRequired?: boolean;
+  }>,
+): ProjectArtifactStatus {
   return {
     surveyReady: input.hasSurveyPhoto && input.hasSiteConditions,
+    ...(input.hasMockupReviewRequired ? { mockupReviewRequired: true } : {}),
     mockupReady:
       input.hasCompleteMockupCoverage ?? input.hasAcceptedRenderedConcept,
   };
@@ -138,6 +143,12 @@ export function projectVisibleStages(
       };
     }
     if (stage.key === "mockups" && artifacts) {
+      if (artifacts.mockupReviewRequired)
+        return {
+          key: stage.key,
+          label: stage.label,
+          status: "NEEDS_ATTENTION",
+        };
       if (artifacts.mockupReady) {
         return { key: stage.key, label: stage.label, status: "COMPLETE" };
       }

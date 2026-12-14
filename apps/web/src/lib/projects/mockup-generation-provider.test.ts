@@ -72,6 +72,72 @@ const passingReviewPart = {
 };
 
 describe("Gemini mockup image provider", () => {
+  it("durably records the exact final body before submitting a paid request", async () => {
+    const source = await image();
+    const records: import("./image-model-request-record").ImageModelRequestRecord[] =
+      [];
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit) => {
+        expect(records).toHaveLength(1);
+        const body = String(init?.body),
+          parsed = JSON.parse(body);
+        expect(records[0].requestHash).toBe(
+          (await import("node:crypto"))
+            .createHash("sha256")
+            .update(body)
+            .digest("hex"),
+        );
+        expect(records[0].textParts.map((part) => part.text)).toEqual(
+          parsed.contents[0].parts
+            .filter((part: { text?: string }) => typeof part.text === "string")
+            .map((part: { text: string }) => part.text),
+        );
+        expect(records[0].promptText).toContain(
+          "Final failed-check repair instruction",
+        );
+        expect(JSON.stringify(records)).not.toContain("test-key");
+        return Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        });
+      },
+    );
+    await generateMockupImage({
+      ...(await input(fetcher)),
+      prompt:
+        "Final failed-check repair instruction\nPreserve the source outline.",
+      recordRequest: async (record) => {
+        records.push(record);
+      },
+    });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("does not pay for an image when durable prompt recording fails", async () => {
+    const fetcher = vi.fn();
+    await expect(
+      generateMockupImage({
+        ...(await input(fetcher)),
+        recordRequest: async () => {
+          throw new Error("AI_PROMPT_WRITE_UNCONFIRMED");
+        },
+      }),
+    ).rejects.toThrow("AI_PROMPT_WRITE_UNCONFIRMED");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("sends only the source photograph for scene relighting", async () => {
     const source = await image();
     const fetcher = vi.fn(

@@ -163,6 +163,58 @@ function harness(
 }
 
 describe("Cleanup session provider protocol", () => {
+  it("does not submit a paid Cleanup request if its final prompt could not be persisted", async () => {
+    const fetcher = vi.fn(),
+      source = await png();
+    const provider = createCleanupSessionProvider({
+      environment,
+      fetcher,
+      recordRequest: async () => {
+        throw new Error("AI_PROMPT_WRITE_UNCONFIRMED");
+      },
+    });
+    await expect(provider.fill(source, null, claim())).rejects.toThrow(
+      "AI_PROMPT_WRITE_UNCONFIRMED",
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("captures the final Cleanup Refine prompt including the user's edit before provider submission", async () => {
+    const source = await png(),
+      input = {
+        ...claim("REFINE"),
+        correctionText: "Remove the invented vertical seams.",
+      };
+    const records: import("./image-model-request-record").ImageModelRequestRecord[] =
+      [];
+    const provider = createCleanupSessionProvider({
+      environment,
+      recordRequest: async (actualClaim, record) => {
+        expect(actualClaim).toBe(input);
+        records.push(record);
+      },
+      fetcher: async (_url, init) => {
+        expect(records).toHaveLength(1);
+        expect(records[0].textParts.map((part) => part.text)).toEqual(
+          JSON.parse(String(init?.body))
+            .contents[0].parts.filter(
+              (part: { text?: string }) => part.text !== undefined,
+            )
+            .map((part: { text: string }) => part.text),
+        );
+        return googleImage(source);
+      },
+    });
+    await provider.fill(source, null, input);
+    expect(records[0].promptText).toContain(
+      "Registry-owned REPAIR_SEAM repair",
+    );
+    expect(records[0].promptText).toContain(
+      "Remove the invented vertical seams.",
+    );
+    expect(JSON.stringify(records)).not.toContain(environment.GEMINI_API_KEY);
+  });
+
   it("sends a stateless Interactions segmentation request and normalizes 0-1000 contours", async () => {
     const source = await png();
     const input = claim("DETECT");
@@ -394,22 +446,42 @@ describe("Cleanup session provider protocol", () => {
     },
   );
   it.each([
-    ["Your prepayment credits are depleted. private-account", "PREPAY_CREDITS_DEPLETED"],
+    [
+      "Your prepayment credits are depleted. private-account",
+      "PREPAY_CREDITS_DEPLETED",
+    ],
     ["private-account private-prompt", "PAYMENT_REQUIRED_UNCLASSIFIED"],
-  ])("classifies a payment failure without retrying or retaining provider text", async (message, reason) => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    try {
-      const h = harness([json({ error: { code: 402, status: "RESOURCE_EXHAUSTED", message } }, 402)]);
-      await expect(h.provider.fill(await png(), null, claim())).rejects.toThrow("CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED");
-      expect(h.requests).toHaveLength(1);
-      expect(warn).toHaveBeenCalledWith("cleanup.provider.http_error", expect.objectContaining({
-        httpStatus: 402, reason, errorCode: "CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED",
-      }));
-      expect(JSON.stringify(warn.mock.calls)).not.toMatch(/private-account|private-prompt|test-google-key/);
-    } finally {
-      warn.mockRestore();
-    }
-  });
+  ])(
+    "classifies a payment failure without retrying or retaining provider text",
+    async (message, reason) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        const h = harness([
+          json(
+            { error: { code: 402, status: "RESOURCE_EXHAUSTED", message } },
+            402,
+          ),
+        ]);
+        await expect(
+          h.provider.fill(await png(), null, claim()),
+        ).rejects.toThrow("CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED");
+        expect(h.requests).toHaveLength(1);
+        expect(warn).toHaveBeenCalledWith(
+          "cleanup.provider.http_error",
+          expect.objectContaining({
+            httpStatus: 402,
+            reason,
+            errorCode: "CLEANUP_PROVIDER_HTTP_PAYMENT_REQUIRED",
+          }),
+        );
+        expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+          /private-account|private-prompt|test-google-key/,
+        );
+      } finally {
+        warn.mockRestore();
+      }
+    },
+  );
   it.each([
     [
       "response_format.mime_type",
@@ -848,49 +920,73 @@ describe("Cleanup session provider protocol", () => {
     );
   });
 
-  it.each([false, true])("sends the user's refinement text and current image (legacy mask %s)", async (masked) => {
-    const source = await png();
-    const h = harness([googleImage(source)]);
-    const input = {
-      ...claim("REFINE"),
-      correctionText: "Remove the remaining bottom shadow",
-    };
+  it.each([false, true])(
+    "sends the user's refinement text and current image (legacy mask %s)",
+    async (masked) => {
+      const source = await png();
+      const h = harness([googleImage(source)]);
+      const input = {
+        ...claim("REFINE"),
+        correctionText: "Remove the remaining bottom shadow",
+      };
 
-    await h.provider.fill(source, masked ? source : null, input);
+      await h.provider.fill(source, masked ? source : null, input);
 
-    const body = JSON.parse(String(h.requests[0].init?.body));
-    expect(body.contents[0].parts[0].text).toContain(
-      "Registry-owned REPAIR_SEAM repair",
-    );
-    expect(body.contents[0].parts[0].text).toContain(
-      "Remove the remaining bottom shadow",
-    );
-    expect(body.contents[0].parts[1].inlineData.data).toBe(
-      Buffer.from(source).toString("base64"),
-    );
-    expect(body.contents[0].parts).toHaveLength(masked ? 3 : 2);
-    expect(h.requests).toHaveLength(1);
-  });
+      const body = JSON.parse(String(h.requests[0].init?.body));
+      expect(body.contents[0].parts[0].text).toContain(
+        "Registry-owned REPAIR_SEAM repair",
+      );
+      expect(body.contents[0].parts[0].text).toContain(
+        "Remove the remaining bottom shadow",
+      );
+      expect(body.contents[0].parts[1].inlineData.data).toBe(
+        Buffer.from(source).toString("base64"),
+      );
+      expect(body.contents[0].parts).toHaveLength(masked ? 3 : 2);
+      expect(h.requests).toHaveLength(1);
+    },
+  );
 
   it("uses the latest image as edit canvas and the original only as color reference in the same request", async () => {
     const current = await png();
-    const original = new Uint8Array(await sharp({ create: { width: 2, height: 2, channels: 4, background: "#4a5461" } }).png().toBuffer());
+    const original = new Uint8Array(
+      await sharp({
+        create: { width: 2, height: 2, channels: 4, background: "#4a5461" },
+      })
+        .png()
+        .toBuffer(),
+    );
     const h = harness([googleImage(current)]);
-    await expect(h.provider.fill(current, null, claim("REFINE"), original)).resolves.toMatchObject({ bytes: current });
+    await expect(
+      h.provider.fill(current, null, claim("REFINE"), original),
+    ).resolves.toMatchObject({ bytes: current });
     expect(h.requests).toHaveLength(1);
-    const parts = JSON.parse(String(h.requests[0].init?.body)).contents[0].parts;
-    expect(parts[1].inlineData.data).toBe(Buffer.from(current).toString("base64"));
+    const parts = JSON.parse(String(h.requests[0].init?.body)).contents[0]
+      .parts;
+    expect(parts[1].inlineData.data).toBe(
+      Buffer.from(current).toString("base64"),
+    );
     expect(parts[2].text).toContain("ORIGINAL_PHOTO reference");
     expect(parts[2].text).toContain("do not restore the removed sign");
-    expect(parts[3].inlineData.data).toBe(Buffer.from(original).toString("base64"));
+    expect(parts[3].inlineData.data).toBe(
+      Buffer.from(original).toString("base64"),
+    );
   });
 
   it("counts both reference images toward the input budget before a request", async () => {
     const source = await png();
     const input = claim("REFINE");
-    input.profile = { ...input.profile, requestLimits: { ...input.profile.requestLimits, max_input_bytes: source.length + 1 } };
+    input.profile = {
+      ...input.profile,
+      requestLimits: {
+        ...input.profile.requestLimits,
+        max_input_bytes: source.length + 1,
+      },
+    };
     const h = harness([]);
-    await expect(h.provider.fill(source, null, input, source)).rejects.toThrow("CLEANUP_PROVIDER_LIMITS_INVALID");
+    await expect(h.provider.fill(source, null, input, source)).rejects.toThrow(
+      "CLEANUP_PROVIDER_LIMITS_INVALID",
+    );
     expect(h.requests).toHaveLength(0);
   });
 

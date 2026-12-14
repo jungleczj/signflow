@@ -45,6 +45,7 @@ import { ProjectOverview } from "./project-overview";
 import { SignPinIcon, type SignAppearance } from "../sign-map-editor";
 import {
   currentOverviewMockupCount,
+  currentOverviewMockupReviewCount,
   currentSignMockupDisplay,
   currentMockupSignCoverage,
   currentPricingReadyConcepts,
@@ -433,6 +434,11 @@ export function ProjectWorkspaceScreen({
             hasSiteConditions: surveyComplete,
             hasAcceptedRenderedConcept: false,
             hasCompleteMockupCoverage: mockupSignCoverage.complete,
+            hasMockupReviewRequired:
+              currentOverviewMockupReviewCount(
+                mockupWorkspace?.signs ?? [],
+                currentSurveyEvidence,
+              ) > 0,
           }),
         )
       : [];
@@ -470,6 +476,10 @@ export function ProjectWorkspaceScreen({
       surveyPhotoCount,
       selectedConcept: stageDraft.mockup.selectedConcept,
       renderedConceptCount: rendered,
+      reviewConceptCount: currentOverviewMockupReviewCount(
+        mockupWorkspace?.signs ?? [],
+        currentSurveyEvidence,
+      ),
       pricingReadyConceptCount: pricingReady,
       mockupSignCoverage,
       proposalPublished: stageDraft.proposal.published,

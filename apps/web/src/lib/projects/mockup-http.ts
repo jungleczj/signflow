@@ -6,6 +6,7 @@ import type {
 import { MockupDatabaseError } from "./supabase-mockup-port";
 import {
   mockupWorkspaceFromApi,
+  visibleMockupGeneration,
   type MockupWorkspace,
 } from "./mockup-read-model";
 import {
@@ -319,6 +320,15 @@ async function workspaceWithDisplayUrls(
       );
       if (generation?.dayAsset) assetHashes.add(generation.dayAsset.hash);
       if (generation?.nightAsset) assetHashes.add(generation.nightAsset.hash);
+      for (const saved of sign.generatedMockups ?? []) {
+        if (saved.photoVersionId !== photo.id) continue;
+        const visible = visibleMockupGeneration(
+          saved,
+          photo.activeCleanupVersionId ?? null,
+        );
+        if (visible) assetHashes.add(visible.dayAsset.hash);
+        if (visible?.nightAsset) assetHashes.add(visible.nightAsset.hash);
+      }
       if (!photo.activeCleanupVersionId) continue;
       const activeCleanup = cleanupsById.get(photo.activeCleanupVersionId);
       if (activeCleanup?.cleanPlateHash) {

@@ -49,7 +49,7 @@ export function mockupAcceptanceFacts(payload) {
 }
 
 /**
- * One real UI submission, including the application's one automatic Refine.
+ * One real UI submission, including up to three automatic refinements.
  * Importing this module performs no work. The caller supplies the already
  * authenticated Playwright Page and the exact Generate button action.
  * No routes are mocked, credentials exported, roles changed, or retries sent.
@@ -146,7 +146,7 @@ export async function runPaidMockupAcceptance(page, options) {
         report.failure = "GENERATION_REQUEST_INVALID";
       }
     }
-    if (initialKeys.size > 1 || autoKeys.size > 1)
+    if (initialKeys.size > 1 || autoKeys.size > 3)
       report.failure = "EXTRA_GENERATION_REQUEST";
     emit({
       stage: "request",
@@ -208,7 +208,7 @@ export async function runPaidMockupAcceptance(page, options) {
   page.on("response", onResponse);
   try {
     await options.submit();
-    while (Date.now() - started < 270_000) {
+    while (Date.now() - started < 480_000) {
       if (options.signal?.aborted)
         throw new Error("ACCEPTANCE_OBSERVATION_CANCELLED");
       await responseWork;
@@ -266,7 +266,7 @@ export async function runPaidMockupAcceptance(page, options) {
       const latest = jobs.get(childId ?? rootId);
       if (latest && terminal.has(latest.status)) {
         terminalAt ??= Date.now();
-        if (childId || !latest.autoRefine) {
+        if (!latest.autoRefine) {
           if (
             Date.now() - terminalAt >= 2500 &&
             (!report.nightRequested ||
@@ -306,6 +306,7 @@ export async function runPaidMockupAcceptance(page, options) {
     const final = jobs.get(childId ?? rootId);
     assert.ok(final && terminal.has(final.status), "GENERATION_NOT_TERMINAL");
     assert.notEqual(final.status, "FAILED", "GENERATION_FAILED");
+    assert.equal(final.autoRefine, false, "AUTOMATIC_REFINEMENT_CHAIN_STILL_PENDING");
     assert.ok(
       !jobs.get(rootId)?.autoRefine || childId,
       "AUTOMATIC_REFINEMENT_NOT_STARTED",

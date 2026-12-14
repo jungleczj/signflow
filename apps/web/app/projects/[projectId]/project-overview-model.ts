@@ -1,3 +1,4 @@
+import { visibleMockupGeneration } from "../../../src/lib/projects/mockup-read-model";
 import type {
   GeneratedMockupGeneration,
   MockupAsset,
@@ -178,19 +179,26 @@ export function currentSignMockupDisplay<
   for (const generation of sign.generatedMockups ?? []) {
     const photo = currentPhotos.get(generation.photoVersionId);
     const activeCleanupVersionId = photo?.activeCleanupVersionId ?? null;
+    const visible = visibleMockupGeneration(generation, activeCleanupVersionId);
     if (
       !photo ||
       (evidencePhotoIds && !evidencePhotoIds.has(photo.id)) ||
       generation.activeCleanupVersionId !== activeCleanupVersionId ||
-      generation.currentCleanupVersionId !== activeCleanupVersionId ||
-      !generation.currentJobId ||
-      !generation.dayAsset
+      !visible
     )
       continue;
 
+    const displayed = {
+      ...generation,
+      currentJobId: visible.jobId,
+      currentCleanupVersionId: visible.cleanupVersionId,
+      currentAt: visible.createdAt,
+      dayAsset: visible.dayAsset,
+      nightAsset: visible.nightAsset,
+    };
     const previous = generatedByPhoto.get(generation.photoVersionId);
-    if (!previous || (generation.currentAt ?? "") > (previous.currentAt ?? ""))
-      generatedByPhoto.set(generation.photoVersionId, generation);
+    if (!previous || (displayed.currentAt ?? "") > (previous.currentAt ?? ""))
+      generatedByPhoto.set(generation.photoVersionId, displayed);
   }
 
   const currentGeneratedPhotoIds = new Set(generatedByPhoto.keys());
@@ -235,7 +243,8 @@ export function currentSignMockupDisplay<
           generation.latestStatus !== null &&
           generation.latestStatus !== "SUCCEEDED" &&
           (generation.latestStatus !== "MANUAL_REVIEW" ||
-            !generatedByPhoto.has(generation.photoVersionId))
+            !generatedByPhoto.has(generation.photoVersionId) ||
+            generation.available?.status === "MANUAL_REVIEW")
         );
       })
       .sort((left, right) =>
@@ -280,6 +289,33 @@ export function currentSignMockupDisplay<
         ? latestStatusRecord.latestStatus
         : null,
   };
+}
+
+export function currentOverviewMockupReviewCount(
+  signs: readonly OverviewMockupSign<RenderedConceptArtifact>[],
+  evidence?: CurrentMockupEvidence,
+): number {
+  const photoIds = evidence
+    ? new Set(evidence.photos.map((entry) => entry.photo.id))
+    : null;
+  return signs.reduce(
+    (total, sign) =>
+      total +
+      (sign.generatedMockups ?? []).filter((generation) => {
+        const photo = sign.photos.find(
+          (entry) => entry.id === generation.photoVersionId,
+        );
+        return (
+          photo &&
+          (!photoIds || photoIds.has(photo.id)) &&
+          visibleMockupGeneration(
+            generation,
+            photo.activeCleanupVersionId ?? null,
+          )?.status === "MANUAL_REVIEW"
+        );
+      }).length,
+    0,
+  );
 }
 
 export function currentOverviewMockupCount(
@@ -766,6 +802,7 @@ export function projectOverviewSummary(
     surveyPhotoCount: number;
     selectedConcept: string;
     renderedConceptCount: number;
+    reviewConceptCount?: number;
     pricingReadyConceptCount?: number;
     mockupSignCoverage?: CurrentMockupSignCoverage;
     proposalPublished: boolean;
@@ -787,11 +824,13 @@ export function projectOverviewSummary(
           : "Not started",
     mockups: !surveyComplete
       ? "Complete survey first"
-      : input.renderedConceptCount > 0
-        ? `${input.renderedConceptCount} ready`
-        : input.selectedConcept
-          ? "Concept selected"
-          : "No concepts yet",
+      : (input.reviewConceptCount ?? 0) > 0
+        ? `${input.renderedConceptCount} generated · ${input.reviewConceptCount} needs review`
+        : input.renderedConceptCount > 0
+          ? `${input.renderedConceptCount} ready`
+          : input.selectedConcept
+            ? "Concept selected"
+            : "No concepts yet",
     proposal: input.agreementExecuted
       ? "Agreement executed"
       : input.proposalPublished

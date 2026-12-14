@@ -148,6 +148,7 @@ export type MockupGenerationJob = Readonly<{
   canResume?: boolean;
   canRefine?: boolean;
   autoRefine?: boolean;
+  cancelCandidateId?: string;
   cardElements?: readonly MockupCardElement[];
   refinementRequired?: Readonly<{ day: boolean; night: boolean }>;
   /** Unsaved candidate for this running job; it is never the current result. */
@@ -538,7 +539,8 @@ function parseJob(
       ? { canResume: true }
       : {}),
     ...(rawJob.canRefine === true ? { canRefine: true } : {}),
-    ...(rawJob.autoRefine === true ? { autoRefine: true } : {}),
+    ...(typeof rawJob.autoRefine === "boolean" ? { autoRefine: rawJob.autoRefine } : {}),
+    ...(typeof rawJob.cancelCandidateId === "string" && /^[a-f0-9]{32}$/.test(rawJob.cancelCandidateId) ? { cancelCandidateId: rawJob.cancelCandidateId } : {}),
     ...(readMockupCardElements(rawJob.cardElements)
       ? { cardElements: readMockupCardElements(rawJob.cardElements) }
       : {}),

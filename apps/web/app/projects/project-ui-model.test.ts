@@ -121,6 +121,18 @@ describe("Project UI model", () => {
     ]);
   });
 
+  it("shows saved review images without marking the Mockups stage complete", () => {
+    const artifacts = projectArtifactStatus({
+      hasSurveyPhoto: true,
+      hasSiteConditions: true,
+      hasAcceptedRenderedConcept: false,
+      hasCompleteMockupCoverage: true,
+      hasMockupReviewRequired: true,
+    });
+    expect(artifacts.mockupReady).toBe(true);
+    expect(projectVisibleStages(workspace, artifacts).find(stage => stage.key === "mockups")?.status).toBe("NEEDS_ATTENTION");
+  });
+
   it.each([
     ["mockups", "Complete the site survey", "Publish survey measurements"],
     ["proposal", "Select a concept", "Choose one mockup for pricing"],
