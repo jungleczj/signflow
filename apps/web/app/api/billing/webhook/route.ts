@@ -318,7 +318,7 @@ async function projectPlanPrice(
   environment: string,
 ): Promise<string | null> {
   const { data: existing, error: lookupError } = await admin
-    .from("api.billing_plans")
+    .from("billing_plans")
     .select("environment, plan_key, active, paddle_price_updated_at")
     .eq("environment", environment)
     .eq("plan_key", action.planKey)
@@ -357,7 +357,7 @@ async function projectPlanPrice(
   }
 
   const { error: updateError } = await admin
-    .from("api.billing_plans")
+    .from("billing_plans")
     .update(patch)
     .eq("environment", environment)
     .eq("plan_key", action.planKey);

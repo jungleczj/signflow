@@ -23,6 +23,15 @@ describe("paddle webhook subscription plan_key projection", () => {
     }
   });
 
+  it("uses the schema-scoped admin client without re-prefixing api schema", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    // createAppAdminSupabaseClient() already sets db.schema = "api". Passing
+    // "api.billing_plans" to .from() resolves to api.api.billing_plans and
+    // every price projection fails with PADDLE_PLAN_LOOKUP_FAILED.
+    expect(source).not.toContain('.from("api.billing_plans")');
+    expect(source).toContain('.from("billing_plans")');
+  });
+
   it("ships a migration that constrains plan_key to the three plans", async () => {
     const migration = await readFile(
       new URL(
