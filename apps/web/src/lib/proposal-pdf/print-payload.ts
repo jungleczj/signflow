@@ -15,6 +15,14 @@ export async function buildProposalPrintHtml(
   );
   if (!pages.length) throw new Error("PROPOSAL_PAGES_MISSING");
 
+  // Spec diagrams finish asynchronously. If the seller signs immediately,
+  // their <image> nodes may not exist yet when we freeze the page. Give the
+  // live DOM a short, bounded window to paint every proposal image before we
+  // serialize it.
+  await waitForProposalReady(root);
+  if (root.getAttribute("aria-busy") === "true")
+    throw new Error("PROPOSAL_SPECIFICATIONS_LOADING");
+
   const clone = document.documentElement.cloneNode(true) as HTMLElement;
 
   // Interactive chrome is not part of the exported proposal. Remove it from
@@ -42,11 +50,6 @@ export async function buildProposalPrintHtml(
     .querySelectorAll('[loading="lazy"]')
     .forEach((node) => node.setAttribute("loading", "eager"));
 
-  // Spec diagrams finish asynchronously. If the seller signs immediately,
-  // their <image> nodes may not exist yet when we freeze the page. Give the
-  // live DOM a short, bounded window to paint every proposal image before we
-  // serialize it.
-  await waitForProposalReady(root);
   // The archived PDF is rendered in a different browser session. Inline every
   // image the seller can see, including authenticated asset routes, so the
   // server does not need the seller's cookies to reproduce the page.

@@ -7,7 +7,12 @@ import type { ProposalDetailsProps } from "./proposal-details";
 
 type PriceInput = Pick<
   ProposalDetailsProps,
-  "signType" | "elements" | "widthInches" | "illumination" | "mounting" | "accuracy"
+  | "signType"
+  | "elements"
+  | "widthInches"
+  | "illumination"
+  | "mounting"
+  | "accuracy"
 >;
 
 export async function calculateSavedProposalBudget(
@@ -15,11 +20,14 @@ export async function calculateSavedProposalBudget(
   fetcher: typeof fetch = fetch,
 ): Promise<ChannelLetterBudgetResult> {
   const elements = details.elements ?? [];
+  const supported = (value: string) =>
+    /^channel[\s-]*(?:letters|shape(?:\s*\(beta\))?)$/i.test(value.trim());
   if (
-    !/^channel[\s-]*(?:letters|shape(?:\s*\(beta\))?)$/i.test(
-      details.signType.trim(),
-    ) ||
+    !supported(details.signType) ||
     !elements.length ||
+    elements.some(
+      (element) => element.signType && !supported(element.signType),
+    ) ||
     elements.some(
       (item) =>
         !item.id.startsWith("text:") &&
@@ -27,13 +35,29 @@ export async function calculateSavedProposalBudget(
         item.label !== "Artwork",
     )
   )
-    throw new Error("Pricing is available for configured Channel Letters and Channel Shape artwork.");
+    throw new Error(
+      "Pricing is available for configured Channel Letters and Channel Shape artwork.",
+    );
+  // The book has one lighting mode and raceway length per calculation.
+  // Never silently reuse the primary card's terms for a different build.
+  if (
+    elements.some(
+      (item) =>
+        (item.illumination && item.illumination !== details.illumination) ||
+        (item.mounting && item.mounting !== details.mounting),
+    )
+  )
+    throw new Error(
+      "Calculate separate estimates for different lighting or mounting options.",
+    );
   const items = elements.map((element) => ({
     letterCount: element.id.startsWith("text:")
       ? (element.letterCount ?? 0)
       : 1,
     heightInches: element.heightInches ?? 0,
-    kind: element.id.startsWith("text:") ? ("TEXT" as const) : ("ARTWORK" as const),
+    kind: element.id.startsWith("text:")
+      ? ("TEXT" as const)
+      : ("ARTWORK" as const),
   }));
   if (
     items.some((item) => item.letterCount < 1 || item.heightInches <= 0) ||
@@ -50,7 +74,9 @@ export async function calculateSavedProposalBudget(
     /raceway/i.test(details.mounting) &&
     (!racewayLengthInches || racewayLengthInches <= 0)
   )
-    throw new Error("A configured overall width is required for raceway pricing.");
+    throw new Error(
+      "A configured overall width is required for raceway pricing.",
+    );
 
   const response = await fetcher("/api/pricing-settings", {
     credentials: "same-origin",

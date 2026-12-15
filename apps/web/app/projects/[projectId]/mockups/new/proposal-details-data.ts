@@ -1,10 +1,12 @@
 import type {
   MockupAsset,
+  MockupSign,
   MockupMeasurement,
 } from "../../../../../src/lib/projects/mockup-read-model";
 import type { MockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
 import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 import type { ProposalDetailsProps } from "./proposal-details";
+import { currentCoreMeasurementsForPhoto } from "../../survey-status-model";
 import type { ArtworkEstimates } from "./mockup-dimensions";
 
 function specificationFields(
@@ -90,6 +92,23 @@ export function withArtworkPreviews(
   return { ...details, elements: [...saved, ...additions] };
 }
 
+/** Legacy photos may have a single reference without separate X/Y axes. */
+export function proposalMeasurementsForPhoto(
+  sign: MockupSign,
+  photoId: string,
+) {
+  const { width, height } = currentCoreMeasurementsForPhoto(sign, photoId);
+  const core = [width, height].filter(
+    (item): item is MockupMeasurement => item !== null,
+  );
+  if (core.length) return core;
+  const samePhoto = sign.measurements.filter(
+    (item) => item.photoVersionId === photoId,
+  );
+  if (samePhoto.some((item) => item.dimensionKind !== null)) return [];
+  return samePhoto.slice(0, 1);
+}
+
 export function proposalDetailsForMockup(
   input: Readonly<{
     projectId?: string;
@@ -101,7 +120,7 @@ export function proposalDetailsForMockup(
     artworks?: readonly MockupAsset[];
     photoArtworks?: readonly MockupAsset[];
     generation: MockupGenerationJob | null;
-    /** Editor-only frozen inputs; never use for saved pricing/publication. */
+    /** Read frozen inputs for display. This never grants QA approval. */
     includeCandidateInputs?: boolean;
     savedAt?: string | null;
   }>,
@@ -359,12 +378,16 @@ export function proposalDetailsForMockup(
       const size =
         card.confirmedDimensions !== undefined
           ? {
-              widthInches: positive(card.confirmedDimensions.widthInches)
-                ? card.confirmedDimensions.widthInches
-                : null,
-              heightInches: positive(card.confirmedDimensions.heightInches)
-                ? card.confirmedDimensions.heightInches
-                : null,
+              widthInches:
+                card.confirmedDimensions.accuracy !== "VISUAL_ONLY" &&
+                positive(card.confirmedDimensions.widthInches)
+                  ? card.confirmedDimensions.widthInches
+                  : null,
+              heightInches:
+                card.confirmedDimensions.accuracy !== "VISUAL_ONLY" &&
+                positive(card.confirmedDimensions.heightInches)
+                  ? card.confirmedDimensions.heightInches
+                  : null,
             }
           : card.placement
             ? dimensions(card.placement, sourceAspect)
@@ -417,12 +440,19 @@ export function proposalDetailsForMockup(
   const primaryColor = (value: string | undefined, fallback: string | null) =>
     value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
   const primaryLine = textLines[0];
+  // A later survey must not resize a confirmed card, including an explicitly
+  // unmeasured one. A multi-card layout has separate overall geometry.
+  const single =
+    elements.length === 1 && elements[0]?.dimensionsFrozen ? elements[0] : null;
   return {
     signName,
-    signType: spec?.signType ?? "Sign type not specified",
-    ...dimensions(job?.placement),
-    accuracy: measurement?.accuracy ?? "VISUAL_ONLY",
-    hasReferenceScale: Boolean(widthPpi || heightPpi),
+    signType: single?.signType ?? spec?.signType ?? "Sign type not specified",
+    ...(single
+      ? { widthInches: single.widthInches, heightInches: single.heightInches }
+      : dimensions(job?.placement)),
+    accuracy: single?.accuracy ?? measurement?.accuracy ?? "VISUAL_ONLY",
+    hasReferenceScale:
+      single?.hasReferenceScale ?? Boolean(widthPpi || heightPpi),
     artworkUrl: assetUrl(artwork),
     artworkFallbackUrl: artwork?.assetUrl ?? null,
     artworkAspectRatio: aspect,
@@ -443,8 +473,9 @@ export function proposalDetailsForMockup(
             : null,
     backingMaterial: spec?.backer.enabled ? spec.backer.material : null,
     frameMaterial: null,
-    illumination: textLines[0]?.lighting ?? spec?.lighting ?? null,
-    mounting: textLines[0]?.mount ?? spec?.mounting ?? null,
+    illumination:
+      single?.illumination ?? textLines[0]?.lighting ?? spec?.lighting ?? null,
+    mounting: single?.mounting ?? textLines[0]?.mount ?? spec?.mounting ?? null,
     colors: {
       face: primaryColor(primaryLine?.faceColor, color(spec?.face)),
       return: primaryColor(primaryLine?.returnColor, color(spec?.return)),

@@ -116,12 +116,7 @@ export async function handleCreateSignatureCeremony(
   }
 }
 
-/**
- * Replace the frozen proposal PDF attached to an existing ceremony with the
- * current proposal pages. This repairs links created before the full proposal
- * PDF capture existed, and keeps an already-shared link in sync when the seller
- * exports a revised proposal.
- */
+/** Only repair a legacy missing document. New proposal content needs a new ceremony. */
 export async function handleRefreshSignatureDocument(
   request: Request,
   deps: SignatureServerDependencies,
@@ -162,42 +157,26 @@ export async function handleRefreshSignatureDocument(
   const bytes = new Uint8Array(await proposalPdf.arrayBuffer());
   const objectPath = `${ceremony.organizationId}/${ceremony.ceremonyId}/ORIGINAL.pdf`;
   try {
+    // A new price or a Refine may change the live draft. Never replace the
+    // PDF attached to an existing signature or invalidate an archived copy.
+    const signedPath = `${ceremony.organizationId}/${ceremony.ceremonyId}/SIGNED.pdf`;
+    if (
+      ceremony.status !== "SELLER_SIGNED" ||
+      ceremony.parties.some((party) => party.signedAt || party.objectPath) ||
+      (await deps.readDocument(objectPath)) ||
+      (await deps.readDocument(signedPath))
+    )
+      return json("SIGNATURE_DOCUMENT_CONFLICT", 409, headers);
     await deps.uploadDocument(objectPath, bytes);
-    await deps
-      .storeDocument({
-        ceremonyId: ceremony.ceremonyId,
-        kind: "ORIGINAL",
-        objectPath,
-        sha256: sha256(bytes),
-      })
-      .catch((error: unknown) => {
-        // Old ceremonies may already have a row with the same object path and
-        // an outdated hash. The object is updated in place, so the client reads
-        // the refreshed bytes regardless of the stale evidence hash.
-        const message = error instanceof Error ? error.message : String(error);
-        if (!message.includes("SIGNATURE_DOCUMENT_CONFLICT")) throw error;
-      });
-    // The archived SIGNED.pdf was stamped from the previous frozen proposal.
-    // Drop it so the next read re-stamps against the freshly synced document.
-    await deps
-      .deleteDocument(
-        `${ceremony.organizationId}/${ceremony.ceremonyId}/SIGNED.pdf`,
-      )
-      .catch(() => undefined);
+    await deps.storeDocument({
+      ceremonyId: ceremony.ceremonyId,
+      kind: "ORIGINAL",
+      objectPath,
+      sha256: sha256(bytes),
+    });
     await deps
       .broadcastDocumentUpdate(ceremony.ceremonyId, "ORIGINAL")
       .catch(() => undefined);
-    // A previously signed ceremony whose workflow advance failed transiently
-    // would keep the proposal stuck on "Awaiting signatures". Retrying here is
-    // safe: the RPC deduplicates replayed execution events.
-    if (ceremony.status === "COMPLETED") {
-      await deps
-        .executeCeremony({
-          ceremonyId: ceremony.ceremonyId,
-          expectedVersion: ceremony.snapshot.proposalVersion,
-        })
-        .catch(() => undefined);
-    }
     return Response.json(
       { ceremonyId: ceremony.ceremonyId, refreshed: true },
       { headers },
@@ -412,8 +391,7 @@ export async function handleSignatureDocument(
     // The executed document is generated and archived the first time it is
     // requested (or previewed by the client). Re-stamping on every download
     // costs several storage round trips plus a full PDF rewrite, so serve the
-    // archived copy when present. handleRefreshSignatureDocument deletes it
-    // whenever the frozen proposal is replaced, which invalidates this cache.
+    // archived copy when present.
     const archived = await deps.readDocument(signedPath).catch(() => null);
     if (archived?.bytes?.length) return pdfResponse(archived.bytes);
   }

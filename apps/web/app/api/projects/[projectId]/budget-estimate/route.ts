@@ -26,7 +26,6 @@ async function dependencies(): Promise<BudgetEstimateDependencies> {
         p_photo_id: input.photoId,
         p_generation_id: input.generationId,
       });
-      if (error?.code === "PGRST202" || error?.code === "42883") return null;
       if (error) throw error;
       return data;
     },
@@ -40,9 +39,8 @@ async function dependencies(): Promise<BudgetEstimateDependencies> {
         p_input_hash: input.inputHash,
         p_estimate_json: input.estimate,
         p_actor_user_id: input.actorUserId,
-        p_idempotency_key: `proposal-budget:${input.projectId}:${input.signId}:${input.photoId}:${input.generationId}:${input.inputHash}`,
+        p_idempotency_key: `proposal-budget:${input.actorUserId}:${input.projectId}:${input.signId}:${input.photoId}:${input.generationId}:${input.inputHash}`,
       });
-      if (error?.code === "PGRST202" || error?.code === "42883") return null;
       if (error) throw error;
       return data;
     },

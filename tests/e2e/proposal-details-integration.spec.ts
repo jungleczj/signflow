@@ -83,6 +83,9 @@ async function installFixture(
   );
   const state = {
     reviewImages,
+    frozenCards: false,
+    legacyWidthOnly: false,
+    unmeasured: false,
     refined: false,
     region: "TX",
     city: "Austin",
@@ -235,7 +238,9 @@ async function installFixture(
               measurements: photos.map((input, index) => ({
                 id: String(Number(input.photoId) + 100),
                 photo_version_id: input.photoId,
-                accuracy: "FIELD_CALIBRATED",
+                accuracy: state.legacyWidthOnly
+                  ? "CALIBRATION_REVIEW_REQUIRED"
+                  : "FIELD_CALIBRATED",
                 pixels_per_inch: input.ppi,
                 real_length_inches: input.width / input.ppi,
                 verification_error_percent: 0,
@@ -243,7 +248,18 @@ async function installFixture(
                 coreMeasurement: true,
                 created_at: timestamp,
               })),
-              artworks: photos.map((input) => ({
+              artworks: [
+                ...photos,
+                ...(state.legacyWidthOnly && signId === "8"
+                  ? [
+                      {
+                        ...inputs[0],
+                        artworkId: "18",
+                        artworkHash: "9".repeat(64),
+                      },
+                    ]
+                  : []),
+              ].map((input) => ({
                 id: input.artworkId,
                 photo_version_id: input.photoId,
                 content_hash: input.artworkHash,
@@ -342,8 +358,45 @@ async function installFixture(
       await fulfill({
         job: {
           id: state.refined && input.jobId === "88" ? "91" : input.jobId,
-          status: "SUCCEEDED",
+          status: state.reviewImages ? "MANUAL_REVIEW" : "SUCCEEDED",
+          autoRefine: false,
           cleanupVersionId: null,
+          ...(state.frozenCards && input.jobId === "88"
+            ? {
+                cardElements: [
+                  {
+                    id: input.artworkId,
+                    artworkVersionId: input.artworkId,
+                    kind: "artwork",
+                    confirmedDimensions: state.unmeasured
+                      ? {
+                          accuracy: "VISUAL_ONLY",
+                          widthInches: null,
+                          heightInches: null,
+                        }
+                      : {
+                          accuracy: "FIELD_CALIBRATED",
+                          widthInches: 42,
+                          heightInches: 15,
+                        },
+                  },
+                  ...(multiple
+                    ? [
+                        {
+                          id: "separate-text",
+                          artworkVersionId: input.artworkId,
+                          kind: "text",
+                          confirmedDimensions: {
+                            accuracy: "FIELD_CALIBRATED",
+                            widthInches: 20,
+                            heightInches: 8,
+                          },
+                        },
+                      ]
+                    : []),
+                ],
+              }
+            : {}),
           dayUrl: `/api/projects/${projectId}/assets/${state.refined && input.jobId === "88" ? "4".repeat(64) : input.dayHash}`,
           nightUrl: null,
           nightView: false,
@@ -352,7 +405,7 @@ async function installFixture(
             centerX: 0.5,
             centerY: 0.5,
             widthRatio: input.widthRatio,
-            heightRatio: input.heightRatio,
+            heightRatio: state.legacyWidthOnly ? undefined : input.heightRatio,
             rotationDegrees: 0,
           },
           spec: {
@@ -375,7 +428,7 @@ async function installFixture(
                         outline: 0,
                         spacing: 0,
                         lighting: "Halo",
-                        mount: "Flush Mount",
+                        mount: state.frozenCards ? input.mounting : "Flush Mount",
                         material: "Acrylic",
                         faceColor: "#123456",
                         returnColor: "#000000",
@@ -456,7 +509,7 @@ async function installFixture(
             },
             backer: { enabled: false },
           },
-          errorCode: null,
+          errorCode: state.reviewImages ? "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED" : null,
         },
         traceId: "proposal-integration-fixture",
       });
@@ -510,6 +563,216 @@ async function openProposal(page: Page, label = "Build Proposal") {
     page.getByRole("heading", { name: "Proposal Editor" }),
   ).toBeVisible();
 }
+
+test("saves a budget from the visible mockup and restores it in Build Proposal", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  const saves: Record<string, unknown>[] = [];
+  const scope = { signId: "8", photoId: "72", generationId: "88" };
+  await page.route("**/api/projects/42/budget-estimate*", async (route) => {
+    const request = route.request();
+    if (request.method() === "PUT") {
+      saves.push(request.postDataJSON());
+      await route.fulfill({ json: { ok: true } });
+      return;
+    }
+    const params = Object.fromEntries(new URL(request.url()).searchParams);
+    expect(params).toEqual(scope);
+    await route.fulfill({ json: { saved: saves.at(-1) ?? null } });
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  const panel = page.locator("#mockup-proposal-details");
+  const calculate = panel.getByRole("button", {
+    name: "Calculate",
+    exact: true,
+  });
+  await expect(calculate).toBeEnabled({ timeout: 15000 });
+  await calculate.click();
+  await expect(panel).toContainText("Budgetary estimate from saved pricing");
+  expect(saves).toHaveLength(1);
+  expect(saves[0]).toMatchObject({
+    ...scope,
+    pricingBookVersion: 2,
+    inputHash: expect.stringMatching(/^[0-9a-f]{64}$/),
+    estimate: { totalCents: 201750 },
+  });
+  await page.reload();
+  await expect(panel).toContainText("$2,017.50");
+  await page
+    .getByRole("button", { name: "Build Proposal", exact: true })
+    .click();
+  await expect(
+    page
+      .locator("[data-proposal-page]")
+      .filter({ hasText: "Pricing breakdown" }),
+  ).toContainText("$2,017.50");
+  await expect(
+    page.getByText("Concept A · Budgetary estimate $2,017.50"),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/),
+  ).toBeVisible();
+  expect(saves).toHaveLength(1);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("lists each artwork and text card at its frozen size in the proposal", async ({
+  page,
+}, testInfo) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, true, false, true);
+  fixture.state.frozenCards = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  const primary = page
+    .locator("[data-proposal-page]")
+    .filter({ has: page.getByAltText("Day mockup") })
+    .first();
+  await page
+    .getByRole("switch", { name: "Per-element dimensions", exact: true })
+    .first()
+    .click();
+  await expect(primary).toContainText("3 ft 6 in");
+  await expect(primary).toContainText("1 ft 3 in");
+  await expect(primary).toContainText("1 ft 8 in");
+  await expect(primary).toContainText("8 in");
+  await page
+    .getByRole("switch", { name: "Measurement diagram", exact: true })
+    .first()
+    .click();
+  await expect(primary.getByText("3 ft 6 in", { exact: true })).toHaveCount(2);
+  await expect(primary.getByText("1 ft 8 in", { exact: true })).toHaveCount(2);
+  await page
+    .getByRole("switch", { name: "Cross-section detail", exact: true })
+    .first()
+    .click();
+  await expect(
+    primary.getByText("HEIGHT: 8 in", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    primary.getByText("HEIGHT: 1 ft 3 in", { exact: true }),
+  ).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect
+    .poll(() =>
+      primary.evaluate((node) => node.scrollHeight - node.clientHeight),
+    )
+    .toBeLessThanOrEqual(1);
+  await page.pdf({
+    path: testInfo.outputPath("two-cards.pdf"),
+    format: "Letter",
+    printBackground: true,
+  });
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("prices a legacy width-only job using its artwork and reference despite a later draft", async ({
+  page,
+}, testInfo) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.legacyWidthOnly = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  const summary = page.getByText(
+    /Concept A · 5 ft W × 1 ft 3 in H · Calibration review required/,
+  );
+  await expect(summary).toBeVisible();
+  const pricing = page
+    .locator("[data-proposal-page]")
+    .filter({ hasText: "Pricing breakdown" });
+  await expect(pricing).toContainText("$2,107.50");
+  await page
+    .getByRole("switch", { name: "Measurement diagram", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByText("CALIBRATION REVIEW REQUIRED", { exact: true }),
+  ).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(summary).toBeVisible();
+  await expect(pricing).toBeVisible();
+  await page.pdf({
+    path: testInfo.outputPath("legacy.pdf"),
+    format: "Letter",
+    printBackground: true,
+  });
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("shows frozen measurements and budget for the displayed review pair, including after Refine", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  const budgetReads: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/budget-estimate"))
+      budgetReads.push(url.searchParams.get("generationId") ?? "");
+  });
+  fixture.state.frozenCards = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  const pages = page.locator("[data-proposal-page]");
+  const primary = pages
+    .filter({ has: page.getByAltText("Day mockup") })
+    .first();
+  await expect(
+    page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/),
+  ).toBeVisible();
+  const toggles = page.getByRole("switch", {
+    name: "Sign elements",
+    exact: true,
+  });
+  await toggles.first().click();
+  await expect(
+    primary.getByText("3 ft 6 in W × 1 ft 3 in H", { exact: true }),
+  ).toBeVisible();
+  await toggles.nth(1).click();
+  await expect(
+    pages.filter({ has: page.getByAltText("Day mockup") }).nth(1),
+  ).toContainText("1 ft 8 in W × 1 ft 3 in H");
+  const pricing = pages.filter({ hasText: "Pricing breakdown" });
+  await expect(pricing).toContainText("Estimated total");
+  const total = await pricing.locator("strong").last().innerText();
+  expect(total).toBe("$2,017.50");
+  fixture.state.refined = true;
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("signflow:project-artifacts-changed", {
+        detail: { version: 1, projectId: "42" },
+      }),
+    ),
+  );
+  await expect(primary.getByAltText("Day mockup")).toHaveAttribute(
+    "src",
+    /4{64}/,
+  );
+  await expect(pricing).toContainText(total);
+  await page.reload();
+  await expect(primary).toContainText("3 ft 6 in W × 1 ft 3 in H");
+  await expect(pricing).toContainText(total);
+  expect(budgetReads).toEqual(["88", "91", "91"]);
+  fixture.state.unmeasured = true;
+  await page.reload();
+  await expect(primary).toContainText("VISUAL_ONLY");
+  await expect(page.getByText("Pricing details unavailable")).toBeVisible();
+  await expect(pricing).toHaveCount(0);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
 
 test("updates both proposal cards and PDF preview to a better Refine without confirmation", async ({
   page,

@@ -1,6 +1,7 @@
 import { calculateSavedProposalBudget } from "./proposal-price-client";
 import type { ChannelLetterBudgetResult } from "./proposal-price-calculation";
 import type { ProposalDetailsProps } from "./proposal-details";
+import { parseSavedEstimate } from "../../../../../src/lib/pricing/proposal-budget-estimate-http";
 
 export type SavedProposalBudgetScope = Readonly<{
   projectId: string;
@@ -11,13 +12,19 @@ export type SavedProposalBudgetScope = Readonly<{
 
 export type PersistedBudgetInput = Pick<
   ProposalDetailsProps,
-  "signType" | "elements" | "widthInches" | "illumination" | "mounting" | "accuracy"
+  | "signType"
+  | "elements"
+  | "widthInches"
+  | "illumination"
+  | "mounting"
+  | "accuracy"
 > &
   SavedProposalBudgetScope;
 
 export type LoadedBudget = Readonly<{
   result: ChannelLetterBudgetResult;
   savedAt: string | null;
+  persisted: boolean;
 }>;
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -87,13 +94,28 @@ export async function savePersistedBudget(
       }),
     },
   );
-  if (!response.ok) throw new Error("The estimate could not be saved.");
+  if (!response.ok || record(await response.json())?.ok !== true)
+    throw new Error("The estimate could not be saved.");
 }
 
 export async function loadPersistedBudget(
   details: PersistedBudgetInput,
   fetcher: typeof fetch,
+  mode: "SAVED" | "PREVIEW" = "SAVED",
 ): Promise<LoadedBudget | null> {
+  // Preview is a read-only estimate for the displayed generation. Never use a
+  // different generation's price, or fill missing card sizes from the layout.
+  if (
+    mode === "PREVIEW" &&
+    (details.accuracy === "VISUAL_ONLY" ||
+      details.elements?.some(
+        (item) =>
+          item.accuracy === "VISUAL_ONLY" ||
+          !item.widthInches ||
+          !item.heightInches,
+      ))
+  )
+    return null;
   const query = new URLSearchParams({
     signId: details.signId,
     photoId: details.photoId,
@@ -107,18 +129,23 @@ export async function loadPersistedBudget(
   const body: unknown = await response.json();
   const payload = record(body);
   const saved = payload ? record(payload.saved) : null;
-  if (!saved || typeof saved.inputHash !== "string") return null;
+  if (!saved && !(mode === "PREVIEW" && payload?.saved === null)) return null;
 
-  // Recompute from live specification prices; a changed spec or price book no longer matches.
+  // The scoped GET must succeed before reading the organization's price book.
+  // Only an exact match is a saved estimate. A new Refine can show a budget
+  // without changing the project, published price or signature record.
   const result = await calculateSavedProposalBudget(details, fetcher);
-  const currentHash = await budgetInputHash(result);
-  if (
-    currentHash !== saved.inputHash ||
-    result.trace.pricingBookVersion !== saved.pricingBookVersion
-  )
-    return null;
-  return {
-    result,
-    savedAt: typeof saved.savedAt === "string" ? saved.savedAt : null,
-  };
+  const matches =
+    saved &&
+    result.trace.pricingBookVersion === saved.pricingBookVersion &&
+    (await budgetInputHash(result)) === saved.inputHash;
+  const checked = matches ? parseSavedEstimate(saved) : null;
+  const persisted =
+    !!checked &&
+    Object.entries(checked.estimate).every(
+      ([key, value]) =>
+        result.estimate[key as keyof typeof result.estimate] === value,
+    );
+  if (!persisted && mode === "SAVED") return null;
+  return { result, persisted, savedAt: persisted ? checked.savedAt : null };
 }

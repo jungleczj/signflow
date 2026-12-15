@@ -821,3 +821,95 @@ it("keeps calibrated frozen input dimensions visible for a candidate without mak
     }).widthInches,
   ).toBeNull();
 });
+
+it.each([
+  ["FIELD_CALIBRATED", 42, 15],
+  ["VISUAL_ONLY", null, null],
+] as const)(
+  "uses a single frozen %s card in the proposal summary and pricing inputs",
+  (accuracy, widthInches, heightInches) => {
+    const details = proposalDetailsForMockup({
+      signName: "Front",
+      photo,
+      measurement,
+      artwork: { ...photo, id: "8" },
+      includeCandidateInputs: true,
+      generation: {
+        id: "9",
+        status: "MANUAL_REVIEW",
+        autoRefine: false,
+        cleanupVersionId: null,
+        dayUrl: "/day",
+        nightUrl: null,
+        artworkVersionId: "8",
+        errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+        placement: {
+          centerX: 0.5,
+          centerY: 0.5,
+          widthRatio: 0.4,
+          heightRatio: 0.2,
+          rotationDegrees: 0,
+        },
+        cardElements: [
+          {
+            kind: "artwork",
+            id: "8",
+            artworkVersionId: "8",
+            confirmedDimensions: { accuracy, widthInches, heightInches },
+          },
+        ],
+      },
+    });
+    expect(details).toMatchObject({
+      widthInches,
+      heightInches,
+      accuracy,
+      hasReferenceScale: accuracy === "FIELD_CALIBRATED",
+      estimate: null,
+      savedAt: null,
+    });
+  },
+);
+
+it("suppresses stale numerical fields on visual-only cards even beside a measured artwork", () => {
+  const details = proposalDetailsForMockup({
+    signName: "Mixed",
+    photo,
+    measurement,
+    artwork: photo,
+    generation: {
+      id: "9",
+      status: "SUCCEEDED",
+      cleanupVersionId: null,
+      dayUrl: "/day",
+      nightUrl: null,
+      errorCode: null,
+      cardElements: [
+        {
+          kind: "artwork",
+          id: "13",
+          artworkVersionId: "13",
+          confirmedDimensions: {
+            accuracy: "FIELD_CALIBRATED",
+            widthInches: 30,
+            heightInches: 12,
+          },
+        },
+        {
+          kind: "artwork",
+          id: "14",
+          artworkVersionId: "14",
+          confirmedDimensions: {
+            accuracy: "VISUAL_ONLY",
+            widthInches: 62,
+            heightInches: 83,
+          },
+        },
+      ],
+    },
+  });
+  expect(details.elements).toMatchObject([
+    { widthInches: 30, heightInches: 12 },
+    { widthInches: null, heightInches: null, hasReferenceScale: false },
+  ]);
+});

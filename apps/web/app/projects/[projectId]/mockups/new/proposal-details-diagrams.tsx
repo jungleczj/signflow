@@ -406,7 +406,9 @@ export function ProposalFrontView(
           >
             {props.accuracy === "FIELD_CALIBRATED"
               ? "DIMENSIONS FROM THE SELECTED SIGN"
-              : "VISUAL_ONLY · REFERENCE MEASUREMENT REQUIRED"}
+              : props.accuracy === "CALIBRATION_REVIEW_REQUIRED"
+                ? "CALIBRATION REVIEW REQUIRED"
+                : "VISUAL_ONLY · REFERENCE MEASUREMENT REQUIRED"}
           </text>
         </svg>
       )}

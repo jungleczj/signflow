@@ -18,9 +18,10 @@ import { submitProjectWorkflowAction } from "../../../../src/lib/projects/projec
 import type { MockupWorkspace } from "../../../../src/lib/projects/mockup-read-model";
 import { projectStageHref } from "../../project-ui-model";
 import { SignPinIcon } from "../../sign-map-editor";
-import { currentCoreMeasurementsForPhoto } from "../survey-status-model";
-import { parseSavedEstimate } from "../../../../src/lib/pricing/proposal-budget-estimate-http";
-import type { SavedBudgetEstimate } from "../../../../src/lib/pricing/proposal-budget-estimate-http";
+import {
+  loadPersistedBudget,
+  type LoadedBudget,
+} from "../mockups/new/proposal-budget-persistence";
 import type { ProposalDetailsProps } from "../mockups/new/proposal-details";
 import {
   formatProposalDimension,
@@ -30,8 +31,14 @@ import {
   ProposalFrontView,
   ProposalSectionView,
 } from "../mockups/new/proposal-details-diagrams";
-import { proposalArtworkForSign } from "../mockups/new/proposal-details-artwork";
-import { proposalDetailsForMockup } from "../mockups/new/proposal-details-data";
+import {
+  draftArtworksForPhoto,
+  proposalArtworkForSign,
+} from "../mockups/new/proposal-details-artwork";
+import {
+  proposalDetailsForMockup,
+  proposalMeasurementsForPhoto,
+} from "../mockups/new/proposal-details-data";
 import {
   proposalSignatureSnapshot,
   type ProposalSignatureSnapshot,
@@ -149,10 +156,16 @@ export function ProposalEditorScreen({
   > | null>(null);
   const [workspace, setWorkspace] = useState<MockupWorkspace | null>(null);
   const [artifactRevision, setArtifactRevision] = useState(0);
-  const [savedEstimate, setSavedEstimate] =
-    useState<SavedBudgetEstimate | null>(null);
-  const [fullProposalDetails, setFullProposalDetails] =
-    useState<ProposalDetailsProps | null>(null);
+  const [detailsByConcept, setDetailsByConcept] = useState<
+    ReadonlyMap<ProposalConcept, ProposalDetailsProps>
+  >(new Map());
+  const [loadedConcepts, setLoadedConcepts] = useState<
+    readonly ProposalConcept[] | null
+  >(null);
+  const [budget, setBudget] = useState<{
+    concept: ProposalConcept;
+    value: LoadedBudget;
+  } | null>(null);
   const [failedMapIds, setFailedMapIds] = useState<readonly string[]>([]);
   const [draft, setDraft] = useState<ProposalEditorDraft>(
     DEFAULT_PROPOSAL_EDITOR_DRAFT,
@@ -213,6 +226,7 @@ export function ProposalEditorScreen({
           const body = (await response.json()) as {
             workspace?: { project?: Readonly<Record<string, unknown>> };
           };
+          if (controller.signal.aborted) return;
           setProject(body.workspace?.project ?? null);
           setProjectWorkspace(body.workspace ?? null);
         }
@@ -224,7 +238,7 @@ export function ProposalEditorScreen({
           signal: controller.signal,
           selectedDisplay: { signId, photoId },
         });
-        setWorkspace(mockups);
+        if (!controller.signal.aborted) setWorkspace(mockups);
       } catch {
         // A signed-out user sees the empty preview state.
       }
@@ -245,110 +259,112 @@ export function ProposalEditorScreen({
   const legacyStoragePrefix = `signflow:proposal-editor:${projectId}:`;
   const accentStorageKey = `signflow:proposal-editor-accent:${projectId}`;
 
+  // A refreshed workspace creates new concept objects. Never pair a new
+  // image with the previous job's dimensions or estimate, even for one render.
+  const detailsFor = (concept: ProposalConcept | null) =>
+    concept ? (detailsByConcept.get(concept) ?? null) : null;
+  const fullProposalDetails = detailsFor(activeConcept);
+  const shownBudget = budget?.concept === activeConcept ? budget.value : null;
+  const savedEstimate = shownBudget?.persisted ? shownBudget.result : null;
+  const loadingDetails = loadedConcepts !== concepts;
+
   useEffect(() => {
     const controller = new AbortController();
-    setFullProposalDetails(null);
-    void (async () => {
-      if (!activeConcept || !workspace) return;
-      const sign = workspace.signs.find(
-        (item) => item.id === activeConcept.signId,
-      );
-      const photo = sign?.photos.find(
-        (item) => item.id === activeConcept.photoId,
-      );
-      if (!sign || !photo) return;
-      const currentJobId =
-        activeConcept.generationId === "uncreated"
-          ? null
-          : activeConcept.generationId;
+    const { signal } = controller;
+    setDetailsByConcept(new Map());
+    setBudget(null);
+    setLoadedConcepts(null);
+    if (!workspace || workspace.projectId !== projectId) return;
+    const load = async (concept: ProposalConcept) => {
+      const sign = workspace.signs.find((item) => item.id === concept.signId);
+      const photo = sign?.photos.find((item) => item.id === concept.photoId);
+      if (!sign || !photo || concept.generationId === "uncreated") return;
       const { job } = await loadCurrentMockupGeneration(
         projectId,
-        activeConcept.signId,
-        activeConcept.photoId,
-        { currentJobId, signal: controller.signal },
+        sign.id,
+        photo.id,
+        { currentJobId: concept.generationId, signal },
       );
+      if (
+        signal.aborted ||
+        !job ||
+        job.id !== concept.generationId ||
+        job.cleanupVersionId !== (photo.activeCleanupVersionId ?? null) ||
+        (job.status !== "SUCCEEDED" && job.status !== "MANUAL_REVIEW")
+      )
+        return;
       const photoArtworks = sign.artworks.filter(
-        (item) => item.photoVersionId === activeConcept.photoId,
+        (item) => item.photoVersionId === photo.id,
       );
       const selected = proposalArtworkForSign(
         job,
         sign.artworks,
         photoArtworks,
-        activeConcept.photoId,
+        photo.id,
       );
-      const measurements = currentCoreMeasurementsForPhoto(
-        sign,
-        activeConcept.photoId,
-      );
+      if (!selected.generation) return;
+      const measurements = proposalMeasurementsForPhoto(sign, photo.id);
+      const drafts = draftArtworksForPhoto(job, photoArtworks);
       const details = proposalDetailsForMockup({
         projectId,
-        signName: activeConcept.signName,
+        signName: sign.name,
         photo,
         artworks: sign.artworks,
-        photoArtworks,
-        measurement: measurements.width ?? measurements.height,
-        measurements: [measurements.width, measurements.height].filter(
-          (item): item is NonNullable<typeof item> => Boolean(item),
-        ),
+        photoArtworks: photoArtworks.filter((asset) => !drafts.includes(asset)),
+        measurement: measurements[0] ?? null,
+        measurements,
         generation: selected.generation,
         artwork: selected.artwork,
+        includeCandidateInputs: job.status === "MANUAL_REVIEW",
       });
       const savedColors = readProposalPreferenceColors({
         projectId,
-        signId: activeConcept.signId,
-        photoId: activeConcept.photoId,
+        signId: sign.id,
+        photoId: photo.id,
         artworkId: selected.artwork?.id ?? null,
       });
-      const mergedColors = {
+      const colors = {
         face: details.colors?.face ?? savedColors.face,
         return: details.colors?.return ?? savedColors.return,
         led: details.colors?.led ?? savedColors.led,
       };
-      if (!controller.signal.aborted)
-        setFullProposalDetails({ ...details, colors: mergedColors });
-    })().catch(() => {
-      // Concept-level diagram props stay available when job readback is unavailable.
+      if (signal.aborted) return;
+      const resolved = { ...details, colors };
+      setDetailsByConcept((current) => new Map(current).set(concept, resolved));
+      // One budget request per active generation, independent of React
+      // replaying an updater or rendering the other cards.
+      if (concept !== activeConcept || job.autoRefine) return;
+      const value = await loadPersistedBudget(
+        {
+          ...details,
+          projectId,
+          signId: sign.id,
+          photoId: photo.id,
+          generationId: job.id,
+        },
+        (url, init) => fetch(url, { ...init, signal }),
+        "PREVIEW",
+      );
+      if (value && !signal.aborted) setBudget({ concept, value });
+    };
+    // A missing concept must not hide the remaining signs. Limit concurrent
+    // generation reads because each may also sign two image URLs.
+    const pending = concepts.filter((item) => item !== activeConcept);
+    if (activeConcept) pending.unshift(activeConcept);
+    const next = async () => {
+      while (!signal.aborted) {
+        const item = pending.shift();
+        if (!item) return;
+        await load(item).catch(() => null);
+      }
+    };
+    void Promise.all(
+      Array.from({ length: Math.min(pending.length, 3) }, next),
+    ).then(() => {
+      if (!signal.aborted) setLoadedConcepts(concepts);
     });
     return () => controller.abort();
-  }, [projectId, workspace, activeConcept]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const signId = activeConcept?.signId;
-    const photoId = activeConcept?.photoId;
-    const generationId = activeConcept?.generationId;
-    if (!signId || !photoId || !generationId) {
-      setSavedEstimate(null);
-      return;
-    }
-    const query = new URLSearchParams({ signId, photoId, generationId });
-    void (async () => {
-      try {
-        const response = await fetch(
-          `/api/projects/${encodeURIComponent(projectId)}/budget-estimate?${query.toString()}`,
-          {
-            signal: controller.signal,
-            credentials: "same-origin",
-            cache: "no-store",
-          },
-        );
-        if (!response.ok) {
-          setSavedEstimate(null);
-          return;
-        }
-        const body = (await response.json()) as { saved?: unknown };
-        setSavedEstimate(parseSavedEstimate(body.saved));
-      } catch {
-        setSavedEstimate(null);
-      }
-    })();
-    return () => controller.abort();
-  }, [
-    projectId,
-    activeConcept?.signId,
-    activeConcept?.photoId,
-    activeConcept?.generationId,
-  ]);
+  }, [projectId, workspace, concepts, activeConcept]);
 
   useEffect(() => {
     setHydratedKey(null);
@@ -435,19 +451,26 @@ export function ProposalEditorScreen({
   }, [activeConcept?.id, storageKey, accentStorageKey, legacyStoragePrefix]);
 
   useEffect(() => {
-    if (!activeConcept || hydratedKey !== storageKey) return;
+    if (!activeConcept?.id || hydratedKey !== storageKey) return;
     setSaveState("SAVING");
-    const timer = window.setTimeout(() => {
+    const persist = () => {
       try {
         window.localStorage.setItem(storageKey, JSON.stringify(draft));
         window.localStorage.setItem(accentStorageKey, draft.accentColor);
       } catch {
         // Persistence is best-effort; the in-memory draft still works.
       }
+    };
+    const timer = window.setTimeout(() => {
+      persist();
       setSaveState("SAVED");
     }, 400);
-    return () => window.clearTimeout(timer);
-  }, [draft, activeConcept, hydratedKey, storageKey, accentStorageKey]);
+    window.addEventListener("pagehide", persist);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [draft, activeConcept?.id, hydratedKey, storageKey, accentStorageKey]);
 
   const patchDraft = useCallback(
     (patch: Partial<ProposalEditorDraft>) =>
@@ -556,9 +579,9 @@ export function ProposalEditorScreen({
     projectField(project, "name") ||
     "Project";
   const address = projectField(project, "address");
-  const pricingSheet = savedEstimate
+  const pricingSheet = shownBudget
     ? (() => {
-        const estimate = savedEstimate.estimate;
+        const estimate = shownBudget.result.estimate;
         return {
           rows: [
             ["Materials", estimate.materialsCents],
@@ -697,8 +720,8 @@ export function ProposalEditorScreen({
       ? {
           signName: concept.signName,
           signType: concept.signType,
-          widthInches: concept.widthInches,
-          heightInches: concept.heightInches,
+          widthInches: concept.accuracy === "VISUAL_ONLY" ? null : concept.widthInches,
+          heightInches: concept.accuracy === "VISUAL_ONLY" ? null : concept.heightInches,
           depthInches: null,
           accuracy: concept.accuracy,
           artworkUrl: concept.artworkUrl,
@@ -711,29 +734,56 @@ export function ProposalEditorScreen({
           mounting: concept.mounting,
         }
       : null;
-  // Rich diagram data (elements / saved colors) is only loaded for the active
-  // concept; other concepts fall back to their own proposal concept fields.
-  const specDiagramPropsFor = (
-    concept: ProposalConcept | null,
-  ): ProposalDetailsProps | null =>
-    concept && concept.id === activeConcept?.id && fullProposalDetails
-      ? ({
-          ...diagramPropsFor(activeConcept),
-          ...fullProposalDetails,
-        } as ProposalDetailsProps)
-      : diagramPropsFor(concept);
-  const dimensionsLabelFor = (concept: ProposalConcept | null) =>
-    concept?.widthInches && concept?.heightInches
-      ? `${formatProposalDimension(concept.widthInches)} W × ${formatProposalDimension(concept.heightInches)} H`
-      : "Dimensions to be verified";
+  const specDiagramsFor = (concept: ProposalConcept) => {
+    const details = detailsFor(concept);
+    if (!details?.elements?.length) {
+      const props = details ?? diagramPropsFor(concept);
+      return props ? [{ id: concept.id, props }] : [];
+    }
+    return details.elements.map((element) => ({
+      id: element.id,
+      props: {
+        ...details,
+        ...element,
+        signName: element.label,
+        signType: element.signType ?? details.signType,
+        textLabel: element.textLabel ?? null,
+        elements: [element],
+      },
+    }));
+  };
+  const dimensionsLabelFor = (concept: ProposalConcept | null) => {
+    const details = detailsFor(concept);
+    const dimensions = (
+      size: Pick<ProposalDetailsProps, "widthInches" | "heightInches"> & {
+        accuracy?: string;
+      },
+    ) =>
+      size.accuracy === "VISUAL_ONLY"
+        ? "VISUAL_ONLY · Not measured"
+        : size.widthInches && size.heightInches
+          ? `${formatProposalDimension(size.widthInches)} W × ${formatProposalDimension(size.heightInches)} H${size.accuracy === "CALIBRATION_REVIEW_REQUIRED" ? " · Calibration review required" : ""}`
+          : "Dimensions to be verified";
+    if (details?.elements && details.elements.length > 1)
+      return details.elements
+        .map((item) => `${item.label} · ${dimensions(item)}`)
+        .join(" / ");
+    return details
+      ? dimensions(details)
+      : concept
+        ? dimensions(concept)
+        : "Dimensions to be verified";
+  };
   const dimensionsLabel = dimensionsLabelFor(activeConcept);
+  const activeSignType =
+    fullProposalDetails?.signType ?? activeConcept?.signType;
   const signatureSnapshot = useMemo<ProposalSignatureSnapshot>(
     () =>
       proposalSignatureSnapshot({
         projectName,
         address,
         conceptLabel: activeConcept?.label ?? "",
-        signType: activeConcept?.signType ?? "",
+        signType: activeSignType ?? "",
         dimensions: dimensionsLabel,
         priceCents: savedEstimate?.estimate.totalCents ?? 0,
         depositPercent: Number(draft.payment.depositPercent),
@@ -745,6 +795,7 @@ export function ProposalEditorScreen({
       projectName,
       address,
       activeConcept,
+      activeSignType,
       dimensionsLabel,
       savedEstimate,
       draft.payment.depositPercent,
@@ -838,6 +889,21 @@ export function ProposalEditorScreen({
 
   const submitSellerSignature = useCallback(
     async (input: { signerName: string; signatureDataUrl: string }) => {
+      if (loadingDetails) {
+        setSignatureError(
+          "Wait for the proposal specifications to finish loading.",
+        );
+        return;
+      }
+      if (
+        draft.pricing.include &&
+        (!savedEstimate || signatureSnapshot.priceCents <= 0)
+      ) {
+        setSignatureError(
+          "Calculate and save the price estimate in the mockup before signing.",
+        );
+        return;
+      }
       setSignatureBusy(true);
       setSignatureError(null);
       const previousSellerSignature = sellerSignature;
@@ -885,6 +951,7 @@ export function ProposalEditorScreen({
         if (!result.signUrl) throw new Error("SIGNATURE_LINK_MISSING");
         const link = result.signUrl;
         const status = result.status ?? "SELLER_SIGNED";
+        setClientSignature(null);
         setSignatureLink(link);
         setSignatureStatus(status);
         window.localStorage.setItem(
@@ -912,12 +979,20 @@ export function ProposalEditorScreen({
       projectId,
       projectVersion,
       sellerSignature,
+      loadingDetails,
+      draft.pricing.include,
+      savedEstimate,
       signatureSnapshot,
     ],
   );
 
   const syncSignatureDocument = useCallback(async () => {
-    if (!signatureLink) return false;
+    if (
+      !signatureLink ||
+      loadingDetails ||
+      (draft.pricing.include && !savedEstimate)
+    )
+      return false;
     const token = signatureTokenFromLink(signatureLink);
     if (!token) return false;
 
@@ -948,38 +1023,17 @@ export function ProposalEditorScreen({
     } finally {
       setSyncingPdf(false);
     }
-  }, [captureCurrentProposalPdf, projectId, signatureLink]);
+  }, [
+    captureCurrentProposalPdf,
+    projectId,
+    signatureLink,
+    loadingDetails,
+    draft.pricing.include,
+    savedEstimate,
+  ]);
 
-  useEffect(() => {
-    if (!signatureLink || hydratedKey !== storageKey) return;
-
-    let stopped = false;
-    let timer: number | undefined;
-    const delays = [0, 900, 2600, 5200];
-    const attempt = (index: number) => {
-      timer = window.setTimeout(
-        () => {
-          if (stopped) return;
-          void syncSignatureDocument().then((synced) => {
-            if (!stopped && !synced && index + 1 < delays.length) {
-              attempt(index + 1);
-            }
-          });
-        },
-        delays[index] ?? delays[delays.length - 1] ?? 0,
-      );
-    };
-    attempt(0);
-
-    return () => {
-      stopped = true;
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
-  }, [hydratedKey, signatureLink, storageKey, syncSignatureDocument]);
-
-  // Read the client's signature back from the ceremony so the seller's proposal
-  // shows the executed signature block once the client submits. A realtime
-  // subscription wakes this up immediately when the signed document is stored.
+  // Newly loaded specifications and budgets belong to the draft only.
+  // Opening or refreshing a proposal must never resubmit a signed PDF.
   useEffect(() => {
     if (!signatureLink) {
       setClientSignature(null);
@@ -1098,6 +1152,7 @@ export function ProposalEditorScreen({
           <button
             className={styles.exportButton}
             type="button"
+            disabled={loadingDetails}
             onClick={() => window.print()}
           >
             Export PDF
@@ -1378,7 +1433,8 @@ export function ProposalEditorScreen({
                 <div className={styles.conceptHeader}>
                   <div>
                     <strong>{concept.label}</strong>
-                    <span>{concept.signType}</span>
+                    <span>{detailsFor(concept)?.signType ?? concept.signType}</span>
+                    <span>{dimensionsLabelFor(concept)}</span>
                   </div>
                   <button
                     type="button"
@@ -1527,6 +1583,11 @@ export function ProposalEditorScreen({
                 </div>
               </div>
               <p className={styles.label}>Pricing details</p>
+              {pricingSheet && draft.pricing.include ? (
+                <p className={styles.hint}>
+                  {activeConcept?.label} · Budgetary estimate {formatProposalMoney(pricingSheet.totalCents)}
+                </p>
+              ) : null}
               <div className={styles.pricingCard}>
                 <ToggleRow
                   label="Include pricing page"
@@ -1628,6 +1689,7 @@ export function ProposalEditorScreen({
             className={styles.preview}
             aria-label="Proposal preview"
             ref={proposalPreviewRef}
+            aria-busy={loadingDetails}
           >
             <div className={styles.previewToolbar}>
               <span>−</span>
@@ -1691,7 +1753,7 @@ export function ProposalEditorScreen({
                   <strong>Selected concept</strong>
                   <span>
                     {activeConcept?.label ?? "Concept"} · {dimensionsLabel} ·{" "}
-                    {activeConcept?.signType ?? "Sign type to be confirmed"}
+                    {activeSignType ?? "Sign type to be confirmed"}
                   </span>
                 </div>
                 <h3>Needs &amp; Challenges</h3>
@@ -1731,7 +1793,7 @@ export function ProposalEditorScreen({
                 <h2>Proposed Solution &amp; Scope</h2>
                 <p className={styles.reportLead}>
                   {activeConcept?.signName ?? "Selected sign"} will be
-                  documented as a {activeConcept?.signType ?? "channel-letter"}{" "}
+                  documented as a {activeSignType ?? "channel-letter"}{" "}
                   package using the artwork and configuration shown in the
                   concept section.
                 </p>
@@ -1962,6 +2024,8 @@ export function ProposalEditorScreen({
 
             {concepts.map((concept, conceptIndex) => {
               const config = conceptConfig(concept.id);
+              const details = detailsFor(concept);
+              const diagrams = specDiagramsFor(concept);
               return (
                 <article className={styles.paper} data-proposal-page="" key={concept.id}>
               <div className={styles.conceptPage}>
@@ -2004,14 +2068,14 @@ export function ProposalEditorScreen({
                     <p>Design Details</p>
                     <dl>
                       <dt>SIGN TYPE</dt>
-                      <dd>{concept.signType ?? "—"}</dd>
+                      <dd>{details?.signType ?? concept.signType}</dd>
                       <dt>ILLUMINATION</dt>
-                      <dd>Halo</dd>
+                      <dd>{details?.illumination ?? concept.illumination ?? "—"}</dd>
                       {config.specs.options ? (
                         <>
                           <dt>MOUNTING</dt>
                           <dd>
-                            {concept.raceway ? "Raceway" : "Flush"}
+                            {details?.mounting ?? (concept.raceway ? "Raceway" : "Flush")}
                           </dd>
                         </>
                       ) : null}
@@ -2024,9 +2088,9 @@ export function ProposalEditorScreen({
                       {config.specs.signElements ? (
                         <>
                           <dt>DIMENSIONS</dt>
-                          <dd>To be verified</dd>
+                          <dd>{dimensionsLabelFor(concept)}</dd>
                           <dt>MATERIALS</dt>
-                          <dd>Acrylic</dd>
+                          <dd>{details?.faceMaterial ?? concept.faceMaterial ?? "—"}</dd>
                         </>
                       ) : null}
                     </dl>
@@ -2053,31 +2117,31 @@ export function ProposalEditorScreen({
                           {item.label}
                         </span>
                         {item.checked &&
-                        item.label === "Measurement diagram" &&
-                        specDiagramPropsFor(concept) ? (
-                          /* Live artwork from the saved mockup asset, not a screenshot. */
+                        item.label === "Measurement diagram" ? (
                           <div className={styles.specInlineDiagram}>
-                            <ProposalFrontView {...(specDiagramPropsFor(concept) as ProposalDetailsProps)} />
+                            {diagrams.map(({ id, props }) => (
+                              <ProposalFrontView key={id} {...props} />
+                            ))}
                           </div>
                         ) : null}
                         {item.checked &&
-                        item.label === "Cross-section detail" &&
-                        specDiagramPropsFor(concept) ? (
-                          /* Live section detail from the saved mockup data. */
+                        item.label === "Cross-section detail" ? (
                           <div className={styles.specInlineSectionDiagram}>
-                            <ProposalSectionView {...(specDiagramPropsFor(concept) as ProposalDetailsProps)} />
+                            {diagrams.map(({ id, props }) => (
+                              <ProposalSectionView key={id} {...props} />
+                            ))}
                           </div>
                         ) : null}
                         {item.checked &&
                         item.label === "Per-element dimensions" &&
-                        concept.id === activeConcept?.id && fullProposalDetails ? (
+                        details ? (
                           <div className={styles.specInlineTable}>
                             <div className={styles.specTableRowHead}>
                               <span>ELEMENT</span>
                               <span>WIDTH</span>
                               <span>HEIGHT</span>
                             </div>
-                            {fullProposalDetails.elements?.map((element) => (
+                            {details.elements?.map((element) => (
                               <div
                                 className={styles.specTableRow}
                                 key={element.id}
@@ -2085,16 +2149,12 @@ export function ProposalEditorScreen({
                                 <span>{element.label}</span>
                                 <span>
                                   {formatProposalDimension(
-                                    element.widthInches ??
-                                      concept.widthInches ??
-                                      null,
+                                    element.widthInches,
                                   )}
                                 </span>
                                 <span>
                                   {formatProposalDimension(
-                                    element.heightInches ??
-                                      concept.heightInches ??
-                                      null,
+                                    element.heightInches,
                                   )}
                                 </span>
                               </div>
@@ -2103,19 +2163,19 @@ export function ProposalEditorScreen({
                         ) : null}
                         {item.checked &&
                         item.label === "Colors" &&
-                        concept.id === activeConcept?.id && fullProposalDetails ? (
+                        details ? (
                           <div className={styles.specInlineColors}>
                             {(
                               [
                                 [
                                   "Face Color",
-                                  fullProposalDetails.colors?.face,
+                                  details.colors?.face,
                                 ],
                                 [
                                   "Return Color",
-                                  fullProposalDetails.colors?.return,
+                                  details.colors?.return,
                                 ],
-                                ["LED Color", fullProposalDetails.colors?.led],
+                                ["LED Color", details.colors?.led],
                               ] as const
                             ).map(([label, value]) => (
                               <div key={label}>
@@ -2155,6 +2215,9 @@ export function ProposalEditorScreen({
                   {pricingSheet ? (
                     <div className={styles.pricingBreakdown}>
                       <h2>Pricing breakdown</h2>
+                      <p className={styles.pricingFinePrint}>
+                        {activeConcept?.label} · Budgetary estimate
+                      </p>
                       <dl>
                         {pricingSheet.rows.map(([label, cents]) => (
                           <div

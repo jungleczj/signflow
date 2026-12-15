@@ -244,7 +244,7 @@ export async function createSignatureServerDependencies(): Promise<SignatureServ
         .upload(objectPath, Buffer.from(bytes), {
           cacheControl: "31536000",
           contentType: "application/pdf",
-          upsert: true,
+          upsert: false,
         });
       if (error) throw new Error(error.message);
     },

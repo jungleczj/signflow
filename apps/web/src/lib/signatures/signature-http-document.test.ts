@@ -185,7 +185,42 @@ describe("handleSignatureDocument", () => {
 });
 
 describe("handleRefreshSignatureDocument", () => {
-  it("invalidates the archived SIGNED.pdf when the frozen proposal is synced", async () => {
+  it.each(["SELLER_SIGNED", "COMPLETED"])(
+    "protects the %s proposal from a revised budget or mockup",
+    async (status) => {
+      const form = new FormData();
+      form.set("token", "token");
+      form.set("projectId", "41");
+      form.set(
+        "proposalPdf",
+        new File([new Uint8Array(1200).fill(65)], "proposal.pdf", {
+          type: "application/pdf",
+        }),
+      );
+      const uploadDocument = vi.fn();
+      const deleteDocument = vi.fn();
+      const response = await handleRefreshSignatureDocument(
+        new Request("https://example.test/api/signatures/refresh-document", {
+          method: "POST",
+          body: form,
+        }),
+        baseDeps({
+          readPrivateCeremony: async () => ({ ...ceremony, status }),
+          readDocument: async () => ({
+            bytes: new Uint8Array([1]),
+            contentType: "application/pdf",
+          }),
+          uploadDocument,
+          deleteDocument,
+        }),
+      );
+      expect(response.status).toBe(409);
+      expect(uploadDocument).not.toHaveBeenCalled();
+      expect(deleteDocument).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses to replace or delete the archived SIGNED.pdf even if ORIGINAL.pdf is missing", async () => {
     const deleted: string[] = [];
     const form = new FormData();
     form.set("token", "token");
@@ -197,19 +232,24 @@ describe("handleRefreshSignatureDocument", () => {
       }),
     );
 
-    await handleRefreshSignatureDocument(
+    const response = await handleRefreshSignatureDocument(
       new Request("https://example.test/api/signatures/refresh-document", {
         method: "POST",
         body: form,
       }),
       baseDeps({
+        readDocument: async (objectPath) =>
+          objectPath.endsWith("/SIGNED.pdf")
+            ? { bytes: new Uint8Array([1]), contentType: "application/pdf" }
+            : null,
         deleteDocument: async (objectPath) => {
           deleted.push(objectPath);
         },
       }),
     );
 
-    expect(deleted).toContain("org1/c1/SIGNED.pdf");
+    expect(response.status).toBe(409);
+    expect(deleted).toEqual([]);
   });
 
   it("uploads the current proposal PDF to the existing ceremony path", async () => {

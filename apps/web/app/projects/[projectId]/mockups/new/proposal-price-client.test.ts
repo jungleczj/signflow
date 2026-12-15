@@ -108,3 +108,27 @@ describe("saved proposal budget", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
+
+it.each([
+  { signType: "Dimensional Letters" },
+  { mounting: "Raceway Mount" },
+  { illumination: "Non-illuminated" },
+])(
+  "does not apply the first card's price rules to a different construction %j",
+  async (spec) => {
+    const fetcher = vi.fn();
+    await expect(
+      calculateSavedProposalBudget(
+        {
+          ...details,
+          elements: [
+            ...details.elements,
+            { ...details.elements[0], id: "text:2", ...spec },
+          ],
+        },
+        fetcher,
+      ),
+    ).rejects.toThrow();
+    expect(fetcher).not.toHaveBeenCalled();
+  },
+);

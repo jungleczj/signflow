@@ -102,6 +102,7 @@ import {
 } from "./proposal-details-artwork";
 import {
   proposalDetailsForMockup,
+  proposalMeasurementsForPhoto,
   withArtworkPreviews,
 } from "./proposal-details-data";
 import { calculateSavedProposalBudget } from "./proposal-price-client";
@@ -3418,8 +3419,8 @@ export function MockupEditor({
       temporaryPreview,
       generationPhotoKey ? previewModeByPhoto[generationPhotoKey] : undefined,
     );
-  // Frozen inputs describe confirmed geometry even while a bitmap awaits QA.
-  // They do not promote the candidate or feed saved pricing/publication.
+  // Preview geometry can be displayed while QA is pending. Only a terminal
+  // saved result may supply a budget, and doing so never changes QA status.
   const visibleGenerationInputs = temporaryPreview
     ? (currentGeneration?.pendingInputs ?? null)
     : (displayCandidate?.inputs ?? previewGeneration);
@@ -5716,6 +5717,10 @@ export function MockupEditor({
         selectedPhoto?.id,
       )
     : null;
+  const proposalMeasurements =
+    selectedSign && selectedPhoto
+      ? proposalMeasurementsForPhoto(selectedSign, selectedPhoto.id)
+      : [];
   const proposalDetails =
     selectedSign && selectedPhoto
       ? proposalDetailsForMockup({
@@ -5728,11 +5733,8 @@ export function MockupEditor({
                 (asset) => !draftArtworks.includes(asset),
               )
             : currentPreviewArtworks,
-          measurement: referenceMeasurement,
-          measurements: [
-            referenceMeasurements.width,
-            referenceMeasurements.height,
-          ].filter((measurement) => measurement !== null),
+          measurement: proposalMeasurements[0] ?? null,
+          measurements: proposalMeasurements,
           generation: proposalArtwork?.generation ?? null,
           artwork: proposalArtwork?.artwork ?? null,
           savedAt: selectedMockupSummary?.currentAt ?? null,
@@ -5757,27 +5759,41 @@ export function MockupEditor({
           signName: selectedSign.name,
           photo: selectedPhoto,
           artworks: selectedSign.artworks,
-          photoArtworks: currentPreviewArtworks,
-          measurement: referenceMeasurement,
-          measurements: [
-            referenceMeasurements.width,
-            referenceMeasurements.height,
-          ].filter((m) => m !== null),
+          photoArtworks: currentPreviewArtworks.filter(
+            (asset) => !draftArtworks.includes(asset),
+          ),
+          measurement: proposalMeasurements[0] ?? null,
+          measurements: proposalMeasurements,
           generation: displayArtwork?.generation ?? null,
           artwork: displayArtwork?.artwork ?? null,
           includeCandidateInputs: true,
         })
       : proposalDetails;
 
-  const persistedBudgetDetails: PersistedBudgetInput | null = proposalDetails
-    ? {
-        ...proposalDetails,
-        projectId,
-        signId: selectedSign!.id,
-        photoId: selectedPhoto!.id,
-        generationId: proposalArtwork?.generation?.id ?? "uncreated",
-      }
-    : null;
+  const budgetGeneration = displayArtwork?.generation;
+  const budgetReady =
+    budgetGeneration &&
+    !temporaryPreview &&
+    !currentGeneration?.pendingJobId &&
+    !currentGeneration?.starting &&
+    !currentGeneration?.refining &&
+    budgetGeneration.autoRefine !== true &&
+    budgetGeneration.cleanupVersionId === cleanPlateId &&
+    budgetGeneration.dayUrl &&
+    (budgetGeneration.status === "SUCCEEDED" ||
+      (budgetGeneration.status === "MANUAL_REVIEW" &&
+        (budgetGeneration.errorCode === bestCandidateCode ||
+          budgetGeneration.errorCode === unchangedRefinementCode)));
+  const persistedBudgetDetails: PersistedBudgetInput | null =
+    budgetReady && displayProposalDetails
+      ? {
+          ...displayProposalDetails,
+          projectId,
+          signId: selectedSign!.id,
+          photoId: selectedPhoto!.id,
+          generationId: budgetGeneration.id,
+        }
+      : null;
 
   return (
     <ApplicationShell
@@ -6281,10 +6297,10 @@ export function MockupEditor({
         proposalDetails ? (
           <div id="mockup-proposal-details">
             <ProposalDetails
-              key={`${selectedSign.id}:${selectedPhoto.id}`}
+              key={`${selectedSign.id}:${selectedPhoto.id}:${persistedBudgetDetails?.generationId ?? "pending"}`}
               fabricationDraftKey={
                 workspace?.organizationId
-                  ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${proposalArtwork?.generation?.id ?? "uncreated"}`
+                  ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "uncreated"}`
                   : undefined
               }
               {...withArtworkPreviews(
@@ -6295,22 +6311,23 @@ export function MockupEditor({
                 projectId,
               )}
               onCalculate={
-                showingUnapprovedInputs
+                !persistedBudgetDetails
                   ? undefined
                   : async () => {
-                      const result =
-                        await calculateSavedProposalBudget(proposalDetails);
-                      if (persistedBudgetDetails)
-                        await savePersistedBudget(
-                          persistedBudgetDetails,
-                          result,
-                          fetch,
-                        );
+                      const result = await calculateSavedProposalBudget(
+                        persistedBudgetDetails,
+                      );
+                      await savePersistedBudget(
+                        persistedBudgetDetails,
+                        result,
+                        fetch,
+                      );
+                      publishProjectArtifactChange(projectId);
                       return result;
                     }
               }
               onLoadBudget={
-                !showingUnapprovedInputs && persistedBudgetDetails
+                persistedBudgetDetails
                   ? async () => {
                       const loaded = await loadPersistedBudget(
                         persistedBudgetDetails,
