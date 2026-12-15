@@ -1,5 +1,54 @@
 import { loadMockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
 
+import type { GeneratedMockupGeneration } from "../../../../../src/lib/projects/mockup-read-model";
+
+const validId = /^[1-9]\d{0,18}$/;
+
+// The server snapshot survives a new tab or lost POST response. A newer local
+// submission can also legitimately postdate that snapshot.
+export function resolvePendingMockupId(
+  summary:
+    | Pick<
+        GeneratedMockupGeneration,
+        | "photoVersionId"
+        | "activeCleanupVersionId"
+        | "latestJobId"
+        | "latestStatus"
+      >
+    | undefined,
+  photoId: string,
+  cleanupId: string | null,
+  stored: string | null,
+  completedId: string | null,
+): string | null {
+  let id = stored && validId.test(stored) ? stored : null;
+  if (
+    summary?.photoVersionId === photoId &&
+    summary.activeCleanupVersionId === cleanupId &&
+    summary.latestJobId &&
+    validId.test(summary.latestJobId) &&
+    (!id || BigInt(summary.latestJobId) > BigInt(id))
+  ) {
+    id =
+      summary.latestStatus === "RUNNING" || summary.latestStatus === "QUEUED"
+        ? summary.latestJobId
+        : null;
+  }
+  return id && completedId && BigInt(id) <= BigInt(completedId) ? null : id;
+}
+
+export function readAutomaticParent(
+  jobId: string | null,
+  stored: string | null,
+) {
+  const match = /^([1-9]\d{0,18}):([1-9]\d{0,18}):([a-f0-9]{32})$/.exec(
+    stored ?? "",
+  );
+  return match && match[1] === jobId && BigInt(match[2]!) < BigInt(jobId)
+    ? { parentId: match[2]!, candidateId: match[3]! }
+    : null;
+}
+
 const STATUS_READ_TIMEOUT_MS = 15_000;
 
 export function createPendingMockupRead(

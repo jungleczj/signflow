@@ -140,7 +140,11 @@ import {
   type CleanupSessionAdapter,
 } from "./cleanup-controls-session";
 import { isSignedStorageAssetUrl } from "./cleanup-controls";
-import { createPendingMockupRead } from "./mockup-pending-read";
+import {
+  createPendingMockupRead,
+  readAutomaticParent,
+  resolvePendingMockupId,
+} from "./mockup-pending-read";
 import type { ArtworkEstimates, MockupDisplayUnit } from "./mockup-dimensions";
 import {
   createMockupGenerationPreviewCache,
@@ -2704,6 +2708,7 @@ export function MockupEditor({
       {
         summary: GeneratedMockupGeneration | undefined;
         reviewJobId: string | null;
+        completedJobId: string;
       }
     >(),
   );
@@ -3317,13 +3322,17 @@ export function MockupEditor({
       loadedPreview,
     );
   const refinementSource = displayCandidate ?? previewGeneration;
+  const loadRefinementPair = Boolean(
+    refinementSource?.autoRefine ||
+      (currentGeneration?.refining && refinementSource?.cancelCandidateId),
+  );
   // Bind browser load completion to the immutable result URLs of this job.
   // An old canvas bitmap must never authorize a newer job's automatic Refine.
   // Reused unchanged images load from cache, so a subsequent automatic round
   // cannot become stuck waiting for a canvas onLoad that will not fire again.
   useEffect(() => {
     setLoadedGenerationId(null);
-    if (!refinementSource?.autoRefine) return;
+    if (!loadRefinementPair || !refinementSource?.id) return;
     const id = refinementSource.id;
     const urls = [
       ...new Set(
@@ -3367,7 +3376,7 @@ export function MockupEditor({
     refinementSource?.id,
     refinementSource?.dayUrl,
     refinementSource?.nightUrl,
-    refinementSource?.autoRefine,
+    loadRefinementPair,
   ]);
   const automaticRefinementPending = Boolean(
     refinementSource?.autoRefine && !currentGeneration?.error,
@@ -3641,11 +3650,14 @@ export function MockupEditor({
     const photoKey = mockupPhotoKey(projectId, currentSignId, currentPhotoId);
     const photoReadEpoch =
       savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0;
-    let pendingJobId: string | null = null;
+    let storedJobId: string | null = null;
+    let storedParent: string | null = null;
     let pendingTraceId: string | null = null;
     try {
-      const stored = window.sessionStorage.getItem(pendingMockupKey(key));
-      if (stored && /^[1-9]\d{0,18}$/.test(stored)) pendingJobId = stored;
+      storedJobId = window.sessionStorage.getItem(pendingMockupKey(key));
+      storedParent = window.sessionStorage.getItem(
+        pendingMockupKey(key) + ":auto",
+      );
       const storedTraceId = window.sessionStorage.getItem(
         pendingMockupTraceKey(key),
       );
@@ -3656,6 +3668,15 @@ export function MockupEditor({
       // A running job remains readable through its server-side record.
     }
     const completed = completedReviewsByPhoto.current.get(photoKey);
+    const pendingJobId = resolvePendingMockupId(
+      selectedMockupSummary,
+      currentPhotoId,
+      cleanPlateId,
+      storedJobId,
+      completed?.completedJobId ?? null,
+    );
+    if (pendingJobId !== storedJobId) pendingTraceId = null;
+    const automaticParent = readAutomaticParent(pendingJobId, storedParent);
     const reviewJobId =
       completed && completed.summary === selectedMockupSummary
         ? completed.reviewJobId
@@ -3664,12 +3685,14 @@ export function MockupEditor({
           : null;
     setGeneration((current) => ({
       photoKey: key,
-      refining: Boolean(
-        pendingJobId &&
-          current?.photoKey === key &&
-          current.pendingJobId === pendingJobId &&
-          current.refining,
-      ),
+      refining:
+        Boolean(automaticParent) ||
+        Boolean(
+          pendingJobId &&
+            current?.photoKey === key &&
+            current.pendingJobId === pendingJobId &&
+            current.refining,
+        ),
       displayCandidate:
         current?.photoKey === key &&
         current.displayCandidate?.id === reviewJobId
@@ -3700,6 +3723,27 @@ export function MockupEditor({
           : current,
       );
       if (!job || job.cleanupVersionId !== cleanPlateId) return;
+      // Only reattach a parent returned by the authorized photo read. Storage
+      // holds no image URLs and cannot choose which parent to download.
+      if (automaticParent && job.id === automaticParent.parentId) {
+        const parent = {
+          ...job,
+          autoRefine: false,
+          cancelCandidateId: automaticParent.candidateId,
+        };
+        const displayCandidate = mockupDisplayCandidate(parent, cleanPlateId);
+        if (displayCandidate || parent.status === "SUCCEEDED")
+          setGeneration((current) =>
+            current?.photoKey === key && current.pendingJobId === pendingJobId
+              ? {
+                  ...current,
+                  displayCandidate,
+                  saved: displayCandidate ? current.saved : parent,
+                }
+              : current,
+          );
+        return;
+      }
       const candidate = mockupDisplayCandidate(job, cleanPlateId);
       if (candidate) {
         setGeneration((current) =>
@@ -3736,7 +3780,7 @@ export function MockupEditor({
         currentSignId,
         currentPhotoId,
         cleanPlateId,
-        selectedMockupSummary?.currentJobId,
+        automaticParent ? null : selectedMockupSummary?.currentJobId,
       );
     const warmPromise = prewarmSavedMockupPreview(
       currentSignId,
@@ -3748,7 +3792,7 @@ export function MockupEditor({
     const cachedJob = savedMockupJobsByPhoto.current.get(
       mockupPhotoKey(projectId, currentSignId, currentPhotoId),
     );
-    if (cachedJob?.cleanupVersionId === cleanPlateId) {
+    if (!automaticParent && cachedJob?.cleanupVersionId === cleanPlateId) {
       applyCurrentGeneration(cachedJob);
     } else {
       void readCurrentGeneration()
@@ -4338,6 +4382,7 @@ export function MockupEditor({
           mockupPhotoKey(projectId, currentSignId, currentPhotoId),
           {
             summary: selectedMockupSummary,
+            completedJobId: jobId,
             reviewJobId: job.status === "MANUAL_REVIEW" ? job.id : null,
           },
         );
@@ -4353,6 +4398,7 @@ export function MockupEditor({
         }
         try {
           window.sessionStorage.removeItem(pendingMockupKey(key));
+          window.sessionStorage.removeItem(pendingMockupKey(key) + ":auto");
           window.sessionStorage.removeItem(pendingMockupTraceKey(key));
         } catch {
           // Keep the UI result even if browser storage is unavailable.
@@ -4390,16 +4436,11 @@ export function MockupEditor({
                     ? null
                     : job.autoRefine === true
                       ? null
-                      : job.status === "MANUAL_REVIEW" &&
-                          job.autoRefine === false &&
-                          (job.refinementRequired?.day ||
-                            job.refinementRequired?.night)
-                        ? "The best available images are kept. Some checks still need attention; you can continue with Refine."
-                        : mockupGenerationFailureMessage(
-                            job.errorCode,
-                            current.traceId ?? null,
-                            job.status,
-                          ),
+                      : mockupGenerationFailureMessage(
+                          job.errorCode,
+                          current.traceId ?? null,
+                          job.status,
+                        ),
                 traceId:
                   job.status === "SUCCEEDED" ? null : (current.traceId ?? null),
               }
@@ -4846,7 +4887,14 @@ export function MockupEditor({
       );
       return;
     }
-    void submitAndWatchMockup(key, () => request, true);
+    void submitAndWatchMockup(
+      key,
+      () => request,
+      true,
+      automatic && refinementSource.cancelCandidateId
+        ? refinementSource.id + ":" + refinementSource.cancelCandidateId
+        : null,
+    );
   }
   refineMockupRef.current = refineMockup;
 
@@ -4854,6 +4902,7 @@ export function MockupEditor({
     key: string,
     submit: () => Promise<MockupGenerationStart>,
     refining = false,
+    automaticParent: string | null = null,
   ) {
     generationStartRef.current = true;
     setGeneration((current) =>
@@ -4873,6 +4922,11 @@ export function MockupEditor({
       const started = await submit();
       try {
         window.sessionStorage.setItem(pendingMockupKey(key), started.jobId);
+        if (automaticParent)
+          window.sessionStorage.setItem(
+            pendingMockupKey(key) + ":auto",
+            started.jobId + ":" + automaticParent,
+          );
         if (started.traceId) {
           window.sessionStorage.setItem(
             pendingMockupTraceKey(key),
@@ -6483,7 +6537,15 @@ export function MockupEditor({
                   currentGeneration?.pendingJobId ||
                   lifecycleBusy,
               )}
-              error={currentGeneration?.error ?? null}
+              error={
+                currentGeneration?.error ??
+                (canRefine &&
+                displayCandidate?.autoRefine === false &&
+                (displayCandidate.refinementRequired?.day ||
+                  displayCandidate.refinementRequired?.night)
+                  ? "The best available images are kept. Some checks still need attention; you can continue with Refine."
+                  : null)
+              }
               acceptBusy={lifecycleBusy}
               onAcceptReview={() => void acceptReviewedMockup()}
               canRestoreArchived={Boolean(

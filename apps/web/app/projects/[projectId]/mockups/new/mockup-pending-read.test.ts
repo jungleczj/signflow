@@ -1,6 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createPendingMockupRead } from "./mockup-pending-read";
+import {
+  createPendingMockupRead,
+  resolvePendingMockupId,
+  readAutomaticParent,
+} from "./mockup-pending-read";
 
 const photoKey = "42:8:72";
 
@@ -175,4 +179,50 @@ it("retries a failed preview once with a fresh URL for that job only", async () 
   expect((await watch.read()).job.preview).toBeNull();
   const next = createPendingMockupRead("42", "89", photoKey);
   expect((await next.read()).job.preview?.dayUrl).toBe(url);
+});
+
+it("reconnects the newest running job for this photo and cleanup without replaying completed work", () => {
+  const queued = {
+    photoVersionId: "72",
+    latestJobId: "9007199254740993",
+    latestStatus: "QUEUED",
+    activeCleanupVersionId: null,
+  } as const;
+  const resolve = (stored: string | null, completed: string | null = null) =>
+    resolvePendingMockupId(queued, "72", null, stored, completed);
+  expect(resolve(null)).toBe(queued.latestJobId);
+  expect(resolve("9007199254740992")).toBe(queued.latestJobId);
+  expect(resolve("9007199254740994")).toBe("9007199254740994");
+  expect(resolve(null, queued.latestJobId)).toBeNull();
+  expect(resolve("81", "9007199254740994")).toBeNull();
+  expect(resolvePendingMockupId(queued, "71", null, null, null)).toBeNull();
+  expect(resolvePendingMockupId(queued, "72", "10", null, null)).toBeNull();
+  expect(
+    resolvePendingMockupId(
+      { ...queued, latestStatus: "MANUAL_REVIEW" },
+      "72",
+      null,
+      "83",
+      null,
+    ),
+  ).toBeNull();
+  expect(resolvePendingMockupId(undefined, "72", null, "83", null)).toBe("83");
+  expect(
+    resolvePendingMockupId(undefined, "72", null, "invalid", null),
+  ).toBeNull();
+});
+
+it("only reattaches the original automatic parent to its matching child", () => {
+  const candidateId = "c".repeat(32);
+  expect(readAutomaticParent("84", "84:83:" + candidateId)).toEqual({
+    parentId: "83",
+    candidateId,
+  });
+  for (const record of [
+    "81:80:" + candidateId,
+    "84:85:" + candidateId,
+    "84:83:bad",
+    null,
+  ])
+    expect(readAutomaticParent("84", record)).toBeNull();
 });

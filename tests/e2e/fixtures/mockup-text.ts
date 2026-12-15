@@ -8,6 +8,7 @@ export async function installTextFixture(
   withArtwork = false,
   intercept?: (route: Route) => Promise<boolean>,
   waitForEditable = true,
+  generatedMockups: readonly Record<string, unknown>[] = [],
 ) {
   await addCookieHeader(
     page.context(),
@@ -146,7 +147,7 @@ export async function installTextFixture(
                 : [],
               cleanups: [],
               concepts: [],
-              generatedMockups: [],
+              generatedMockups,
             },
           ],
         },

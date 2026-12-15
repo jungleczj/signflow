@@ -166,6 +166,9 @@ test("keeps review progress through three automatic refinements of unchanged loa
   await expect(
     page.getByRole("button", { name: "Refine", exact: true }),
   ).toBeEnabled();
+  await expect(
+    page.getByText(/The best available images are kept/),
+  ).toBeVisible();
   expect(requests).toHaveLength(3);
   expect(errors).toEqual([]);
 });
@@ -251,4 +254,196 @@ test("cancels a running automatic refinement while retaining the loaded parent p
   ).toBeEnabled();
   expect(automatic).toBe(1);
   expect(errors).toEqual([]);
+});
+
+test("recovers a running mockup without session storage and continues only the unfinished review", async ({
+  page,
+}) => {
+  const day = `/api/projects/42/assets/${"d".repeat(64)}`;
+  const night = `/api/projects/42/assets/${"e".repeat(64)}`;
+  const reads: string[] = [],
+    posts: string[] = [];
+  let finish = false;
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  await installTextFixture(
+    page,
+    true,
+    async (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (!url.pathname.endsWith("/mockup/generation")) return false;
+      if (req.method() === "GET") {
+        const id = url.searchParams.get("jobId");
+        if (!id) {
+          await route.fulfill({ json: { job: null } });
+          return true;
+        }
+        reads.push(id);
+        const running = id === "84" && !finish;
+        const passed = id === "85";
+        await route.fulfill({
+          json: {
+            job: {
+              id,
+              status: running
+                ? "RUNNING"
+                : passed
+                  ? "SUCCEEDED"
+                  : "MANUAL_REVIEW",
+              dayUrl: running ? null : day,
+              nightUrl: running ? null : night,
+              nightView: true,
+              artworkVersionId: "13",
+              cleanupVersionId: null,
+              autoRefine: !running && !passed,
+              canRefine: !running,
+              refinementRequired: { day: false, night: !passed },
+              errorCode:
+                running || passed
+                  ? null
+                  : "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+            },
+          },
+        });
+      } else {
+        posts.push(url.search);
+        await route.fulfill({
+          status: 202,
+          json: { jobId: "85", status: "QUEUED" },
+        });
+      }
+      return true;
+    },
+    false,
+    [
+      {
+        photoVersionId: "72",
+        activeCleanupVersionId: null,
+        latestJobId: "84",
+        latestStatus: "RUNNING",
+        latestCreatedAt: "2026-12-14T00:00:00Z",
+        currentJobId: null,
+        currentCleanupVersionId: null,
+        currentAt: null,
+        dayAsset: null,
+        nightAsset: null,
+      },
+      {
+        photoVersionId: "73",
+        activeCleanupVersionId: null,
+        latestJobId: "86",
+        latestStatus: "QUEUED",
+        latestCreatedAt: "2026-12-14T00:00:00Z",
+        currentJobId: null,
+        currentCleanupVersionId: null,
+        currentAt: null,
+        dayAsset: null,
+        nightAsset: null,
+      },
+    ],
+  );
+  const overlay = page.getByTestId("mockup-generation-overlay");
+  await expect.poll(() => reads.includes("84")).toBe(true);
+  await expect(overlay).toBeVisible();
+  expect(posts).toEqual([]);
+  finish = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect.poll(() => reads.includes("85")).toBe(true);
+  await expect(overlay).toHaveCount(0);
+  expect(reads).not.toContain("86");
+  expect(posts).toEqual(["?refine=84&automatic=1"]);
+});
+
+test("reloading an automatic refinement reloads the parent pair before allowing Cancel", async ({
+  page,
+}) => {
+  const day = `/api/projects/42/assets/${"d".repeat(64)}`;
+  const night = `/api/projects/42/assets/${"e".repeat(64)}`;
+  let started = false,
+    cancelled = false,
+    reloading = false;
+  let releaseNight!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    releaseNight = resolve;
+  });
+  const posts: string[] = [];
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  await page.addInitScript(() => {
+    const key = "signflow:mockup-generation-pending:42:8:72:original";
+    if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, "83");
+  });
+  await installTextFixture(
+    page,
+    true,
+    async (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (reloading && url.pathname === night) {
+        await waiting;
+        await route.fulfill({
+          contentType: "image/svg+xml",
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"/>',
+        });
+        return true;
+      }
+      if (!url.pathname.endsWith("/mockup/generation")) return false;
+      if (req.method() === "GET") {
+        const child = url.searchParams.get("jobId") === "84";
+        const running = child && !cancelled;
+        const eligible = !child && !started;
+        await route.fulfill({
+          json: {
+            job: {
+              id: child ? "84" : "83",
+              status: running ? "RUNNING" : "MANUAL_REVIEW",
+              cleanupVersionId: null,
+              artworkVersionId: "13",
+              nightView: true,
+              dayUrl: running ? null : day,
+              nightUrl: running ? null : night,
+              canRefine: !running && (eligible || cancelled),
+              autoRefine: eligible,
+              ...(eligible ? { cancelCandidateId: "c".repeat(32) } : {}),
+              refinementRequired: { day: false, night: true },
+              errorCode: running
+                ? null
+                : child
+                  ? "MOCKUP_REFINEMENT_UNCHANGED"
+                  : "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+            },
+          },
+        });
+      } else {
+        posts.push(url.search);
+        if (url.searchParams.has("cancel")) {
+          expect(req.postDataJSON().candidateId).toBe("c".repeat(32));
+          cancelled = true;
+        } else started = true;
+        await route.fulfill({
+          status: 202,
+          json: { jobId: "84", status: "RUNNING" },
+        });
+      }
+      return true;
+    },
+    false,
+  );
+  const overlay = page.getByTestId("mockup-generation-overlay");
+  const cancel = overlay.getByRole("button", { name: "Cancel", exact: true });
+  await expect(cancel).toBeVisible();
+  reloading = true;
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(overlay).toBeVisible();
+  await expect(cancel).toHaveCount(0);
+  releaseNight();
+  await expect(cancel).toBeVisible();
+  await cancel.click();
+  await expect.poll(() => cancelled).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(overlay).toHaveCount(0);
+  expect(posts).toEqual(["?refine=83&automatic=1", "?cancel=84"]);
 });
