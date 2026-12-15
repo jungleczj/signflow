@@ -40,6 +40,20 @@ describe("landing checkout script", () => {
     expect(script).toContain("items: [{ priceId: intent.priceId, quantity: 1 }]");
   });
 
+  it("maps the server live label to Paddle.js production environment", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    const match = source.match(/const CHECKOUT_SCRIPT = `([\s\S]*?)`;/);
+    expect(match).not.toBeNull();
+    const script = match![1]!;
+
+    // Paddle.Environment.set() accepts only "sandbox" and "production";
+    // passing "live" makes checkout fail to initialize in the live workspace.
+    expect(script).toContain(
+      'intent.environment === "live" ? "production" : "sandbox"',
+    );
+    expect(script).not.toContain("paddle.Environment.set(intent.environment)");
+  });
+
   it("tags the post-payment return so the app can refresh entitlements", async () => {
     const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
     const match = source.match(/const CHECKOUT_SCRIPT = `([\s\S]*?)`;/);

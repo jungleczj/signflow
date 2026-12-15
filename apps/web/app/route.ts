@@ -363,7 +363,12 @@ const CHECKOUT_SCRIPT = `<script>
               clearAutoAttempt();
               setStatus("Opening secure checkout…");
               return loadPaddle().then(function (paddle) {
-                paddle.Environment.set(intent.environment);
+                // Paddle.js accepts only "sandbox" and "production". The
+                // server reports our internal "live" label, which Paddle.js
+                // cannot resolve; map it before initialization.
+                paddle.Environment.set(
+                  intent.environment === "live" ? "production" : "sandbox",
+                );
                 paddle.Initialize({
                   token: intent.clientToken,
                   eventCallback: function (event) {
