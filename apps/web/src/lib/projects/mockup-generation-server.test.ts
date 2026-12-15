@@ -690,6 +690,72 @@ describe("saved text placement readback", () => {
     });
   });
 
+  it.each([
+    "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+    "MOCKUP_REFINEMENT_UNCHANGED",
+  ])(
+    "keeps the saved %s pair readable on a signing outage",
+    async (errorCode) => {
+      const nightHash = "a".repeat(64);
+      const row = {
+        ...savedRow(null),
+        status: "MANUAL_REVIEW",
+        nightHash,
+        errorCode,
+      };
+      mocks.userRpc.mockResolvedValue({ data: row, error: null });
+      mocks.sign.mockRejectedValue(new Error("storage unavailable"));
+      const dependencies = await createMockupGenerationServerDependencies();
+      const fetcher = async (url: RequestInfo | URL, init?: RequestInit) =>
+        handleMockupGenerationRead(
+          new Request(new URL(String(url), "https://signflow.test"), init),
+          "11",
+          { ...dependencies, verifiedActorUserId: async () => "actor-1" },
+        );
+      await expect(
+        loadMockupGenerationJob("11", "51", { fetcher }),
+      ).resolves.toMatchObject({
+        job: {
+          id: "51",
+          status: "MANUAL_REVIEW",
+          errorCode,
+          dayUrl: `/api/projects/11/assets/${row.dayHash}?download=1`,
+          nightUrl: `/api/projects/11/assets/${nightHash}?download=1`,
+        },
+      });
+    },
+  );
+
+  it.each([
+    ["MOCKUP_DAY_FAILED_DAY_SCENE_NOT_TRANSFORMED", null],
+    ["MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED", "d".repeat(64)],
+    ["MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED", null],
+  ])(
+    "does not invent a download path for incomplete or diagnostic %s",
+    async (errorCode, dayHash) => {
+      mocks.userRpc.mockResolvedValue({
+        data: {
+          ...savedRow(null),
+          dayHash,
+          status: "MANUAL_REVIEW",
+          nightHash: "a".repeat(64),
+          errorCode,
+        },
+        error: null,
+      });
+      mocks.sign.mockResolvedValue({
+        data: null,
+        error: new Error("signing unavailable"),
+      });
+      const dependencies = await createMockupGenerationServerDependencies();
+      await expect(dependencies.readJob(readInput)).resolves.toMatchObject({
+        status: "MANUAL_REVIEW",
+        dayUrl: null,
+        nightUrl: null,
+      });
+    },
+  );
+
   it("keeps both images readable when only NIGHT signing fails", async () => {
     mocks.userRpc.mockResolvedValue({
       data: { ...savedRow(null), nightHash: "a".repeat(64) },

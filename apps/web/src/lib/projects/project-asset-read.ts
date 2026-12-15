@@ -94,6 +94,7 @@ export async function handleProjectAssetRead(
         await dependencies.loadWorkspace(actorUserId, projectId),
       );
       readable =
+        workspace.projectId === projectId &&
         workspace.organizationId === membership.organizationId &&
         ownsHash(workspace, assetHash);
     }

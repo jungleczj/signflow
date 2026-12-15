@@ -132,6 +132,70 @@ describe("handleProjectAssetRead", () => {
     });
   });
 
+  it.each([
+    ["12", "4", 200],
+    ["13", "4", 404],
+    ["12", "5", 404],
+  ] as const)(
+    "checks project %s and organization %s before serving a retained candidate",
+    async (projectId, organizationId, expected) => {
+      const asset = {
+        contentHash: "f".repeat(64),
+        mimeType: "image/png",
+        widthPixels: 1200,
+        heightPixels: 800,
+        createdAt: "2026-11-01T00:02:00Z",
+      };
+      const saved = {
+        photoVersionId: "91",
+        activeCleanupVersionId: null,
+        latestJobId: "301",
+        latestStatus: "MANUAL_REVIEW",
+        latestCreatedAt: asset.createdAt,
+        currentJobId: null,
+        currentCleanupVersionId: null,
+        currentAt: null,
+        dayAsset: null,
+        nightAsset: null,
+        available: {
+          jobId: "301",
+          status: "MANUAL_REVIEW",
+          cleanupVersionId: null,
+          createdAt: asset.createdAt,
+          dayAsset: asset,
+          nightAsset: null,
+        },
+      };
+      const downloadAsset = vi.fn(
+        async () => new Blob(["png"], { type: "image/png" }),
+      );
+      const loadWorkspace = async () => ({
+        projectId,
+        organizationId,
+        signs: [
+          {
+            id: "7",
+            name: "Main",
+            photos: [],
+            measurements: [],
+            artworks: [],
+            cleanups: [],
+            concepts: [],
+            generatedMockups: [saved],
+          },
+        ],
+      });
+      const response = await handleProjectAssetRead(
+        new Request("http://local?download=1"),
+        "12",
+        asset.contentHash,
+        { ...base, loadWorkspace, downloadAsset },
+      );
+      expect(response.status).toBe(expected);
+      expect(downloadAsset).toHaveBeenCalledTimes(expected === 200 ? 1 : 0);
+    },
+  );
+
   it("signs a bounded display image transformation for authorized photos", async () => {
     const createSignedUrl = vi.fn(async () => "https://storage.example/signed");
     const response = await handleProjectAssetRead(

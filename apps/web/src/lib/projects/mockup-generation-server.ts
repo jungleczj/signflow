@@ -573,13 +573,21 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           startedAt: readStartedAt,
         });
       const signStartedAt = Date.now();
-      const reviewCandidate =
+      const retainedCandidate =
         status === "MANUAL_REVIEW" &&
         (row.errorCode === "MOCKUP_REFINEMENT_UNCHANGED" ||
-          row.errorCode === "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED" ||
-          row.errorCode === "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED" ||
-          row.errorCode === "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED" ||
-          row.errorCode === "MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED");
+          row.errorCode === "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED");
+      const reviewCandidate =
+        retainedCandidate ||
+        (status === "MANUAL_REVIEW" &&
+          (row.errorCode === "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED" ||
+            row.errorCode === "MOCKUP_SIGN_COLOR_REVIEW_REQUIRED" ||
+            row.errorCode === "MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED"));
+      // Only saved results with a DAY image can appear in the workspace.
+      // Diagnostic candidates and transient previews have no such fallback.
+      const canDownload =
+        status === "SUCCEEDED" ||
+        (retainedCandidate && typeof row.dayHash === "string");
       const partialNightCandidate =
         status === "MANUAL_REVIEW" &&
         typeof row.errorCode === "string" &&
@@ -607,7 +615,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           signingFailed = true;
           // The project asset route rechecks membership and asset ownership.
           // Keep the terminal job readable even if Storage signing is down.
-          return status === "SUCCEEDED"
+          return canDownload
             ? `/api/projects/${encodeURIComponent(input.projectId)}/assets/${hash}?download=1`
             : null;
         }
