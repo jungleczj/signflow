@@ -35,7 +35,7 @@ describe("public legal pages", () => {
 
     for (const page of pages) {
       const source = await readFile(new URL(page.file, import.meta.url), "utf8");
-      expect(source).toContain("mailto:support@signflow.app");
+      expect(source).toContain("mailto:support@signflow.cn");
     }
 
     const css = await readFile(
@@ -55,7 +55,7 @@ describe("public legal pages", () => {
     const flat = (source: string) => source.replace(/\s+/g, " ");
     for (const source of [privacy, terms, refund]) {
       expect(flat(source)).toContain("merchant of record");
-      expect(source).toContain("support@signflow.app");
+      expect(source).toContain("support@signflow.cn");
     }
     expect(privacy).toContain("Supabase");
     expect(flat(privacy)).toContain("full payment card details");

@@ -98,7 +98,7 @@ export default function TermsPage() {
       <LegalSection heading="Contact">
         <p>
           Questions about these terms can be sent to{" "}
-          <a href="mailto:support@signflow.app">support@signflow.app</a>.
+          <a href="mailto:support@signflow.cn">support@signflow.cn</a>.
         </p>
       </LegalSection>
     </LegalLayout>

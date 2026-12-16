@@ -56,7 +56,7 @@ export default function RefundPage() {
         </p>
         <p>
           To request a refund, email{" "}
-          <a href="mailto:support@signflow.app">support@signflow.app</a> with
+          <a href="mailto:support@signflow.cn">support@signflow.cn</a> with
           your account email and a brief description of the issue. We do not
           store your full payment card details; those are handled by Paddle.
         </p>

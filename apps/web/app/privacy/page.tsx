@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Questions about this policy or your information can be sent to{" "}
-          <a href="mailto:support@signflow.app">support@signflow.app</a>.
+          <a href="mailto:support@signflow.cn">support@signflow.cn</a>.
         </p>
       </LegalSection>
 
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
         <p>
           You can request access to, correction of, or deletion of your
           information by contacting us at{" "}
-          <a href="mailto:support@signflow.app">support@signflow.app</a>. Some
+          <a href="mailto:support@signflow.cn">support@signflow.cn</a>. Some
           information may need to be retained to comply with legal obligations
           or to keep the service functioning.
         </p>
@@ -124,7 +124,7 @@ export default function PrivacyPage() {
       <LegalSection heading="Contact">
         <p>
           For questions about this Privacy Policy, email{" "}
-          <a href="mailto:support@signflow.app">support@signflow.app</a>.
+          <a href="mailto:support@signflow.cn">support@signflow.cn</a>.
         </p>
       </LegalSection>
     </LegalLayout>
