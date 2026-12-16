@@ -23,9 +23,12 @@ describe("robots.txt", () => {
     expect(robots().sitemap).toBe("https://signflow.cn/sitemap.xml");
   });
 
-  it("allows the two public surfaces", () => {
+  it("allows the public surfaces including the legal documents", () => {
     expect(rules.allow).toContain("/");
     expect(rules.allow).toContain("/opportunities");
+    expect(rules.allow).toContain("/privacy");
+    expect(rules.allow).toContain("/terms");
+    expect(rules.allow).toContain("/refund");
   });
 
   it("keeps brand assets crawlable so the logo is not blocked by /landing", () => {
@@ -61,6 +64,9 @@ describe("sitemap.xml", () => {
     const urls = entries.map((entry) => entry.url);
     expect(urls).toContain("https://signflow.cn");
     expect(urls).toContain("https://signflow.cn/opportunities");
+    expect(urls).toContain("https://signflow.cn/privacy");
+    expect(urls).toContain("https://signflow.cn/terms");
+    expect(urls).toContain("https://signflow.cn/refund");
     // Authenticated screens and API routes must never be submitted.
     expect(urls.some((url) => url.includes("/api/"))).toBe(false);
     expect(urls.some((url) => url.includes("/dashboard"))).toBe(false);
