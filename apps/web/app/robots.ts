@@ -14,6 +14,11 @@ export default function robots(): MetadataRoute.Robots {
       allow: [
         "/",
         "/opportunities",
+        // Public legal documents are linked from the landing footer and must be
+        // indexable, like the other public surfaces.
+        "/privacy",
+        "/terms",
+        "/refund",
         // Static brand/marketing assets must stay crawlable. "/landing" as a
         // Disallow would prefix-match these paths and hide the logo + OG image.
         "/landing/assets/",

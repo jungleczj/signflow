@@ -7,6 +7,7 @@ import {
   loadPlanPrices,
 } from "../src/lib/billing/plan-catalog";
 
+import { injectLegalLinks } from "./landing-legal-links";
 import { injectSeoHead } from "./landing-seo";
 
 export const dynamic = "force-dynamic";
@@ -25,17 +26,19 @@ export async function GET() {
   // server-side, and checkout never trusts a client-supplied price.
   const planPrices = await loadPlanPrices();
   const environment = await getPaddleEnvironment();
-  const serverIntegratedLanding = injectSeoHead(
-    integratePricingCheckout(
-      environment,
-      injectCatalogPrices(
-        acceptedLanding
-          .replaceAll('src="assets/', 'src="/landing/assets/')
-          .replaceAll(
-            'href="http://127.0.0.1:3018/opportunities"',
-            'href="/opportunities"',
-          ),
-        planPrices,
+  const serverIntegratedLanding = injectLegalLinks(
+    injectSeoHead(
+      integratePricingCheckout(
+        environment,
+        injectCatalogPrices(
+          acceptedLanding
+            .replaceAll('src="assets/', 'src="/landing/assets/')
+            .replaceAll(
+              'href="http://127.0.0.1:3018/opportunities"',
+              'href="/opportunities"',
+            ),
+          planPrices,
+        ),
       ),
     ),
   );

@@ -2,6 +2,10 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  injectLegalLinks,
+  LEGAL_LINKS_TOKEN,
+} from "./landing-legal-links";
 import { injectSeoHead, LOGO_URL, SEO_HEAD_TOKEN } from "./landing-seo";
 
 describe("landing checkout script", () => {
@@ -172,5 +176,54 @@ describe("landing SEO head injection", () => {
     // The route handler must actually apply the injection to what it serves.
     const routeSource = await readFile(new URL("./route.ts", import.meta.url), "utf8");
     expect(routeSource).toContain("injectSeoHead(");
+  });
+});
+
+describe("landing legal footer link injection", () => {
+  const artifactFooter =
+    '<div class="footer-bottom"><span>© 2026 SignFlow. All rights reserved.</span' +
+    '><span>Privacy Policy &nbsp; · &nbsp; Terms of Use</span></div>';
+
+  it("turns the inert footer text into three real legal links", () => {
+    const served = injectLegalLinks(`<html><head></head><body>${artifactFooter}</body></html>`);
+    expect(served).toContain('<a href="/privacy">Privacy Policy</a>');
+    expect(served).toContain('<a href="/terms">Terms of Use</a>');
+    expect(served).toContain('<a href="/refund">Refund Policy</a>');
+    expect(served).not.toContain(">Privacy Policy &nbsp; · &nbsp; Terms of Use</span>");
+  });
+
+  it("adds footer link styles that inherit color and expose a focus ring", () => {
+    const served = injectLegalLinks(`<html><head></head><body>${artifactFooter}</body></html>`);
+    expect(served).toContain(`<style ${LEGAL_LINKS_TOKEN}>`);
+    expect(served).toContain(".footer-bottom a { color: inherit;");
+    expect(served).toContain(".footer-bottom a:focus-visible {");
+    expect(served.indexOf(`<style ${LEGAL_LINKS_TOKEN}>`)).toBeLessThan(
+      served.indexOf("</head>"),
+    );
+  });
+
+  it("is idempotent so repeated serving cannot duplicate links or styles", () => {
+    const once = injectLegalLinks(`<html><head></head><body>${artifactFooter}</body></html>`);
+    expect(injectLegalLinks(once)).toBe(once);
+  });
+
+  it("leaves the artifact untouched when the expected footer text is absent", () => {
+    const html = "<!doctype html><html><body>noop</body></html>";
+    expect(injectLegalLinks(html)).toBe(html);
+  });
+
+  it("injects into the real frozen artifact and the route composes it", async () => {
+    const artifact = await readFile(
+      new URL("../public/landing/index.html", import.meta.url),
+      "utf8",
+    );
+    expect(artifact).toContain("Privacy Policy &nbsp; · &nbsp; Terms of Use");
+    const served = injectLegalLinks(artifact);
+    expect(served).toContain('<a href="/privacy">Privacy Policy</a>');
+    expect(served).toContain('<a href="/terms">Terms of Use</a>');
+    expect(served).toContain('<a href="/refund">Refund Policy</a>');
+
+    const routeSource = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    expect(routeSource).toContain("injectLegalLinks(");
   });
 });
