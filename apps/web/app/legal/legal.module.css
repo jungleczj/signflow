@@ -171,7 +171,11 @@
   font-size: 12px;
 }
 
-a:focus-visible {
+.brand:focus-visible,
+.backLink:focus-visible,
+.footerLink:focus-visible,
+.footerLinkActive:focus-visible,
+.section a:focus-visible {
   border-radius: 4px;
   outline: 2px solid var(--focus);
   outline-offset: 3px;
