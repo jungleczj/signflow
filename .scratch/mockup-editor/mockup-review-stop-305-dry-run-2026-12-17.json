@@ -1,0 +1,49 @@
+{
+  "refVerified": true,
+  "count": 151,
+  "drift": [
+    "20261128150000",
+    "20261205115000",
+    "20261206000000"
+  ],
+  "missing": [
+    "20261201070000",
+    "20261206130000",
+    "20261210113500",
+    "20261210120000",
+    "20261210151500",
+    "20261210153000",
+    "20261210160000",
+    "20261210163000",
+    "20261210170000",
+    "20261213103000",
+    "20261213110000",
+    "20261213113000"
+  ],
+  "dryRunOnly": true,
+  "cliDryRunDate": "2026-12-15",
+  "presenceRechecked": "2026-12-17",
+  "targetDeployedCount": 0,
+  "targets": [
+    {
+      "file": "20261214162000_project_flow_read_projection_repair.sql",
+      "sha256": "9f7e95ef59195c2377458d1ae04b7a8df9a1bf9c1137c85a10b0553206a8f361"
+    },
+    {
+      "file": "20261214162100_mockup_refinement_claim_contract.sql",
+      "sha256": "3b4e502f16b78f6edefd8f6ce6dd0b30d17331030ac1c9e732a518abc9d1a032"
+    },
+    {
+      "file": "20261214162200_mockup_automatic_chain_cancellation.sql",
+      "sha256": "9f8cea5cff422b58cd2cd6bac32b21d257fb305f514ff379686ed0b6f3b6631c"
+    },
+    {
+      "file": "20261214162300_mockup_automatic_best_available.sql",
+      "sha256": "455157ee372fac756fc68c4b2a19dee345bc612f3c928e903fa7d0b06a6352b7"
+    },
+    {
+      "file": "20261214162400_ai_image_request_prompt_records.sql",
+      "sha256": "eab0581ca48e77a619459278dc8ade1103bd35d1a8c38e6499af77633413924f"
+    }
+  ]
+}

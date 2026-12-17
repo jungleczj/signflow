@@ -506,11 +506,12 @@ function retryReviewFeedback(
     if (unresolved.length) return generatorNotes;
     if (review.verdict === "REJECT" || review.verdict === "UNCERTAIN")
       return `\nPREVIOUS VISUAL REVIEW: The reviewer did not accept the ${mode} candidate even though every visible check was marked PASS. Rebuild this ${mode} view with unmistakable sign construction, wall contact and exact artwork identity and front-face shape; preserve every passing requirement and do not repeat the previous image.${generatorNotes}`;
-    if (review.confidence >= 0.95) return generatorNotes;
-    return `\nPREVIOUS VISUAL REVIEW: Every check passed, but confidence was ${review.confidence.toFixed(2)} below the 0.95 early-accept target. Strengthen the physical wall contact, precise glyph contours, exact front-face shape/size and scene-consistent material shading in this ${mode} image. Preserve every already-passing check. ${mode === "NIGHT" ? "Make each selected small and large glyph's own light and wall reflection unmistakable without a dark backer." : "Keep all new sign light switched off in coherent daylight."}${generatorNotes}`;
+    if (review.verdict === "PASS") return "";
+    // Older attempt records can lack an overall verdict. A score alone is
+    // not evidence of a defect and must not prompt a redesign.
+    return `\nPREVIOUS VISUAL REVIEW: All seven check fields passed (confidence ${review.confidence.toFixed(2)}). Preserve them.${generatorNotes}`;
   }
   const feedback = `PREVIOUS VISUAL REVIEW: Correct only these unresolved checks in this ${mode} image: ${failed.map((name) => `${name}: ${REVIEW_RETRY_FIXES[name]}`).join(" ")}`;
-  if (feedback.length > 800) throw new Error("MOCKUP_ATTEMPT_FEEDBACK_INVALID");
   const detailed = review.failures?.filter((item) =>
     failed.includes(item.check),
   );
@@ -2202,6 +2203,14 @@ export async function executeMockupGenerationJob(
         readFrame(refinement.currentDay),
         readFrame(refinement.currentNight),
       ]);
+      // A reused frame bypasses generate(), including its QA recording.
+      // Count the frozen, hash-verified frame in the same pair as the edit.
+      if (retainCandidates) {
+        if (!refinement.required.day && currentDay)
+          await markCandidateQa("DAY", currentDay.stored);
+        if (claim.nightPrompt && !refinement.required.night && currentNight)
+          await markCandidateQa("NIGHT", currentNight.stored);
+      }
       if (!refinement.required.day && currentDay)
         refinementDayReference = currentDay.image;
       refinementCurrent = {
@@ -2721,7 +2730,13 @@ export async function executeMockupGenerationJob(
         });
         if (activeAttemptNo !== null) {
           requiresVisualReview = true;
-          reviewErrorCode = safeErrorCode(error);
+          // Both requested views are already stored here. The read RPC only
+          // exposes retained candidates, never raw reviewer failure codes.
+          // Keep the failure in the stage log above and never fabricate PASS.
+          reviewErrorCode =
+            retainCandidates && !claim.refinement
+              ? "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED"
+              : safeErrorCode(error);
         }
       }
     }

@@ -139,3 +139,31 @@ $$;
 revoke all on function api.record_ai_image_request_prompt(text,bigint,uuid,integer,text,text,jsonb) from public,anon,authenticated;
 grant execute on function private.record_ai_image_request_prompt(text,bigint,uuid,integer,text,text,jsonb) to service_role;
 grant execute on function api.record_ai_image_request_prompt(text,bigint,uuid,integer,text,text,jsonb) to service_role;
+
+-- The application that records provider prompts must never start a paid edit
+-- through a pre-archive deployment. Install the entry point with the recorder.
+-- Delegate to the existing transactions, including their actor, replay,
+-- automatic limit, and manual credit checks. This adds no client round trip.
+create function api.start_mockup_refinement_with_prompt_log(
+ p_project_id bigint,p_actor_user_id uuid,p_current_job_id bigint,p_idempotency_key text,
+ p_trace_id text,p_environment text,p_gate_mode text,p_automatic boolean
+) returns jsonb language plpgsql security invoker set search_path='' as $$
+begin
+ if p_automatic is null then
+  raise exception using errcode='22023',message='MOCKUP_COMMAND_INVALID';
+ end if;
+ if not coalesce(has_function_privilege(
+     to_regprocedure('api.record_ai_image_request_prompt(text,bigint,uuid,integer,text,text,jsonb)'),
+     'EXECUTE'),false) then
+  raise exception using errcode='55000',message='MOCKUP_SCHEMA_NOT_DEPLOYED';
+ end if;
+ if p_automatic then
+  return api.start_mockup_automatic_refinement(p_project_id,p_actor_user_id,p_current_job_id,
+    p_idempotency_key,p_trace_id,p_environment,p_gate_mode);
+ end if;
+ return api.start_mockup_refinement(p_project_id,p_actor_user_id,p_current_job_id,
+   p_idempotency_key,p_trace_id,p_environment,p_gate_mode);
+end;
+$$;
+revoke all on function api.start_mockup_refinement_with_prompt_log(bigint,uuid,bigint,text,text,text,text,boolean) from public,anon,authenticated;
+grant execute on function api.start_mockup_refinement_with_prompt_log(bigint,uuid,bigint,text,text,text,text,boolean) to service_role;

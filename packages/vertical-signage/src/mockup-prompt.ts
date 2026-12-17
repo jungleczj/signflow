@@ -157,8 +157,31 @@ export const MOCKUP_ARTWORK_IDENTITY_LOCK =
 const DAY_SUNLIGHT_AND_SHADOW =
   "DAY SUNLIGHT AND SHADOW: Use natural sunlight and sky fill for the sign's faces, returns and material highlights. Match the photograph's sunlight direction, color temperature and shadow softness. Cast contact and cast shadows onto the actual receiving surface according to extrusion depth, standoff distance and mounting contacts. Use soft daylight shadows without direct sun. Keep LEDs off and surroundings unchanged. Flat graphics stay flat.";
 
-const VISUAL_REVIEW_SELF_CHECK =
-  'MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign\'s front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails. sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall\'s vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. verdict PASS requires confidence at least 0.95 and all seven checks PASS. If any check is FAIL or UNCERTAIN, or if you cannot finish a fully compliant image within 90 seconds, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.';
+const ALL_CHECKS_PASS_RULE =
+  "Return PASS if and only if all seven checks are PASS. Report confidence separately. Neither confidence nor elapsed time changes the verdict.";
+
+/** Update only known legacy rules in frozen sign prompts and review profiles. */
+export function normalizeMockupAcceptancePrompt(prompt: string): string {
+  return prompt
+    .replaceAll(
+      "verdict PASS requires confidence at least 0.95 and all seven checks PASS.",
+      ALL_CHECKS_PASS_RULE,
+    )
+    .replaceAll(
+      "Overall PASS requires all seven checks to be PASS and confidence at least 0.95.",
+      ALL_CHECKS_PASS_RULE,
+    )
+    .replaceAll(
+      "If any check is FAIL or UNCERTAIN, or if you cannot finish a fully compliant image within 90 seconds, still return",
+      "Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return",
+    )
+    .replaceAll(
+      "When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN",
+      "When any check is not PASS, use verdict REJECT or UNCERTAIN",
+    );
+}
+
+const VISUAL_REVIEW_SELF_CHECK = `MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign's front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails. sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. ${ALL_CHECKS_PASS_RULE} Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.`;
 
 function oneLine(value: string, field: string, maxLength = 240): string {
   const normalized = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
@@ -300,7 +323,7 @@ function buildCompositionPrompt(
     MOCKUP_ARTWORK_IDENTITY_LOCK,
     ...(renderMode === "DAY" ? [DAY_SUNLIGHT_AND_SHADOW] : []),
     VISUAL_REVIEW_SELF_CHECK,
-    "OUTPUT: Always return one full-frame edited image at CLEAN_PLATE aspect ratio with no labels, text annotations, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark. In a separate text part always return the required review JSON. When all seven MANDATORY VISUAL REVIEW GATE checks are PASS, use verdict PASS and leave failedChecks, failures and optimizationNotes empty. When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image.",
+    "OUTPUT: Always return one full-frame edited image at CLEAN_PLATE aspect ratio with no labels, text annotations, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark. In a separate text part always return the required review JSON. When all seven MANDATORY VISUAL REVIEW GATE checks are PASS, use verdict PASS and leave failedChecks, failures and optimizationNotes empty. When any check is not PASS, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image.",
   );
   // No character cap: multi-sign compositions legitimately exceed a fixed
   // limit, and the bounded input contracts (<=20 rows, <=200 chars/row,
@@ -513,7 +536,7 @@ export function buildMockupPrompt(
     MOCKUP_ARTWORK_IDENTITY_LOCK,
     ...(renderMode === "DAY" ? [DAY_SUNLIGHT_AND_SHADOW] : []),
     VISUAL_REVIEW_SELF_CHECK,
-    "OUTPUT: Always return one full-frame edited image at the CLEAN_PLATE aspect ratio with no labels, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark. In a separate text part always return the required review JSON. When all seven MANDATORY VISUAL REVIEW GATE checks are PASS, use verdict PASS and leave failedChecks, failures and optimizationNotes empty. When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image.",
+    "OUTPUT: Always return one full-frame edited image at the CLEAN_PLATE aspect ratio with no labels, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark. In a separate text part always return the required review JSON. When all seven MANDATORY VISUAL REVIEW GATE checks are PASS, use verdict PASS and leave failedChecks, failures and optimizationNotes empty. When any check is not PASS, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image.",
   );
 
   return { text: lines.join("\n") };

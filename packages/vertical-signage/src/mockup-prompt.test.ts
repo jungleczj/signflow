@@ -628,6 +628,13 @@ describe("buildMockupPrompt", () => {
         "still return the best full-frame image you can produce",
       );
       expect(prompt).toContain("within 90 seconds");
+      expect(prompt).toContain(
+        "Return PASS if and only if all seven checks are PASS.",
+      );
+      expect(prompt).not.toContain("confidence at least 0.95");
+      expect(prompt).not.toContain(
+        "or the 90-second target is missed, use verdict REJECT",
+      );
       expect(prompt).toContain("failedChecks");
       expect(prompt).toContain("optimizationNotes");
       expect(prompt).toContain("failures");
@@ -995,7 +1002,7 @@ describe("buildMockupPrompt with frozen text composition", () => {
     }
   });
 
-  it("applies the same six visual checks to every composition element", () => {
+  it("applies the same seven visual checks to every composition element", () => {
     const prompt = buildMockupPrompt(
       { ...baseSpec, composition: textComposition },
       { ...placement, heightRatio: 0.3 },
@@ -1015,7 +1022,11 @@ describe("buildMockupPrompt with frozen text composition", () => {
     expect(prompt).toContain("each selected element independently");
     expect(prompt).toContain("MANDATORY VISUAL REVIEW GATE");
     expect(prompt).toContain(
-      "When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image",
+      "Return PASS if and only if all seven checks are PASS.",
+    );
+    expect(prompt).not.toContain("confidence at least 0.95");
+    expect(prompt).toContain(
+      "When any check is not PASS, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image",
     );
   });
 

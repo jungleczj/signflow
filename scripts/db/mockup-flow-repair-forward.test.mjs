@@ -37,3 +37,14 @@ test('automatic refinement count uses server parent links with bounded scope and
  assert.match(sql,/newer.id>j.id/);
  assert.doesNotMatch(sql,/consume_mockup_refinement_credit|insert into|update signage/i);
 });
+test('204 ends automatic edits on seven PASS checks and program QA, with confidence gain only for manual replacement',async()=>{
+ const sql=await readFile('supabase/schemas/204_mockup_automatic_best_available.sql','utf8');
+ const contract=await readFile('supabase/schemas/195_mockup_browser_loaded_refinement.sql','utf8');
+ const start=contract.indexOf('if a.state=\'REVIEWED\' and private.mockup_review_shape(a.review)');
+ const condition=contract.slice(start,contract.indexOf(' then\n  better:=',start));
+ assert.match(condition,/a.review->>'verdict'='PASS'/);
+ assert.match(condition,/candidate_qa->>'DAY'/);
+ assert.match(condition,/candidate_qa->>'NIGHT'/);
+ assert.match(sql,/trigger}''=''AUTOMATIC'' or \(a.review->>''confidence''\)::numeric > \(current_review->>''confidence''\)::numeric/);
+ assert.doesNotMatch(sql,/confidence[^\n]*>=\s*0\.95/, 'A seven-check PASS cannot require 0.95 again in the rank or publisher');
+});

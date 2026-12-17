@@ -5,6 +5,7 @@ import {
 } from "./image-model-request-record";
 
 import { createHash } from "node:crypto";
+import { normalizeMockupAcceptancePrompt } from "@signflow/vertical-signage/mockup-prompt";
 import sharp from "sharp";
 import type {
   MockupPromptPlacement,
@@ -650,7 +651,18 @@ function safeUsage(value: unknown): Readonly<Record<string, number>> {
 export async function reviewMockupCandidate(
   input: MockupVisualReviewInput,
 ): Promise<MockupVisualReviewResult> {
-  const prompt = approvedPrompt(input.profile, input.current !== undefined);
+  const approved = approvedPrompt(input.profile, input.current !== undefined);
+  const collectAll = input.selectionMode === "COLLECT_ALL_PASS";
+  // Hash the same rule that is sent and archived. Standalone reviews use
+  // their original registry contract, including its confidence threshold.
+  const prompt = collectAll
+    ? {
+        ...approved,
+        promptTemplate: normalizeMockupAcceptancePrompt(
+          approved.promptTemplate,
+        ),
+      }
+    : approved;
   let composition: ReturnType<typeof validateMockupTextComposition> | null =
     null;
   try {
@@ -993,7 +1005,6 @@ export async function reviewMockupCandidate(
       throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
     }
     const answerFields = object(parsed);
-    const collectAll = input.selectionMode === "COLLECT_ALL_PASS";
     return {
       ...parseResult(answerFields, collectAll),
       ...(input.current

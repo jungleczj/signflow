@@ -343,10 +343,10 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
         "../billing/paddle-projection"
       );
       const { data, error } = await workerSupabase.rpc(
-        input.automatic
-          ? "start_mockup_automatic_refinement"
-          : "start_mockup_refinement",
+        // No fallback to the old charging RPC if prompt storage is missing.
+        "start_mockup_refinement_with_prompt_log",
         {
+          p_automatic: input.automatic === true,
           p_project_id: input.projectId,
           p_actor_user_id: input.actorUserId,
           p_current_job_id: input.currentJobId,

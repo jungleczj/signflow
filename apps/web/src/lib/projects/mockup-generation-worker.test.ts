@@ -235,6 +235,44 @@ it("reads the new render alongside review configuration, with no review call if 
   }
 });
 
+it.each(["MOCKUP_REVIEW_DEADLINE", "MOCKUP_REVIEW_OUTPUT_INVALID"])(
+  "keeps a stored first image readable without approving it when review fails with %s",
+  async (code) => {
+    const { d, claim, fetcher, completeJob } = await fixture();
+    d.prepareAttempt = async () => ({
+      state: "READY",
+      attemptNo: 1,
+      phase: "PRIMARY",
+      profile: { ...claim.profile, unitCostMicros: 10000 },
+      remainingBudgetMicros: 7900000,
+      reservedCostMicros: 50000,
+      retainCandidates: true,
+    });
+    const hashes = new Set<string>();
+    d.recordCandidate = async ({ result }) => {
+      hashes.add(result.hash);
+    };
+    d.completeAttempt = vi.fn();
+    d.loadReviewProfile = vi.fn(async () => {
+      throw new Error(code);
+    });
+    expect(
+      await executeMockupGenerationJob("9", "trace-retained-review", d),
+    ).toBe("MANUAL_REVIEW");
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(d.completeAttempt).not.toHaveBeenCalled();
+    expect(hashes.size).toBe(1);
+    expect(completeJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        day: expect.objectContaining({ hash: [...hashes][0] }),
+        night: null,
+        status: "MANUAL_REVIEW",
+        errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+      }),
+    );
+  },
+);
+
 it("keeps WebP artwork while the local sign-region photo becomes a PNG crop", async () => {
   const { claim, d, clean, fetcher } = await fixture();
   const photoJpeg = new Uint8Array(
@@ -3960,7 +3998,7 @@ describe("mockup generation worker", () => {
         confidence: 0.4,
         checks: {
           artworkIdentity: "FAIL" as const,
-          frontFaceShape: "PASS" as const,
+          frontFaceShape: "FAIL" as const,
           oldSignRemoved: "FAIL" as const,
           dayLightsOff: "FAIL" as const,
           nightSignPresent: "FAIL" as const,
@@ -3973,6 +4011,7 @@ describe("mockup generation worker", () => {
     await executeMockupGenerationJob("9", "trace-night-all-failed", d);
     expect(imagePrompts).toHaveLength(1);
     expect(imagePrompts[0]).toContain("nightSignPresent");
+    expect(imagePrompts[0]).toContain("frontFaceShape");
     expect(imagePrompts[0]).toContain("returnAppearance");
   });
 
@@ -4047,6 +4086,7 @@ describe("mockup generation worker", () => {
       expect(imagePrompts).toHaveLength(1);
       expect(imagePrompts[0]).toContain("PREVIOUS");
       expect(imagePrompts[0]).toContain(expected);
+      expect(imagePrompts[0]).not.toContain("0.95 early-accept");
       expect(imagePrompts[0]).not.toBe(claim.dayPrompt);
     },
   );
@@ -5472,7 +5512,9 @@ describe("mockup generation worker", () => {
           required: { day: dayOnly || scenario === "BOTH", night: !dayOnly },
         },
       }));
+      d.recordCandidate = vi.fn(async () => {});
       d.prepareAttempt = async () => ({
+        retainCandidates: true,
         state: "READY",
         attemptNo: 1,
         phase: "PRIMARY",
@@ -5621,6 +5663,14 @@ describe("mockup generation worker", () => {
       if (scenario === "NO_CONFIG") expect(modes).toEqual([]);
       else if (scenario === "EMPTY") expect(modes).toEqual(["NIGHT"]);
       else {
+        if (scenario === "DAY" || scenario === "NIGHT")
+          expect(d.recordCandidate).toHaveBeenCalledWith(
+            expect.objectContaining({
+              mode: dayOnly ? "NIGHT" : "DAY",
+              result: dayOnly ? nightFrame : dayFrame,
+              qaPassed: true,
+            }),
+          );
         expect(modes).toEqual([
           ...(dayOnly || scenario === "BOTH" ? ["DAY"] : []),
           ...(!dayOnly ? ["NIGHT"] : []),

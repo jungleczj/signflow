@@ -6,7 +6,6 @@ returns numeric[] language sql immutable set search_path='' as $$
  select array[
   case when private.mockup_review_shape(p_candidate->'review')
     and p_candidate#>>'{review,verdict}'='PASS'
-    and (p_candidate#>>'{review,confidence}')::numeric>=0.95
     and p_candidate#>>'{qa,DAY}'='true'
     and (not p_night or p_candidate#>>'{qa,NIGHT}'='true') then 1 else 0 end,
   (case when p_candidate#>>'{qa,DAY}'='true' then 1 else 0 end
@@ -90,7 +89,7 @@ begin
  body:=replace(body,old,'and (private.mockup_review_shape(current_review) or j.manifest#>>''{refinement,trigger}''=''AUTOMATIC'')');
  old:='and (a.review->>''confidence'')::numeric > (current_review->>''confidence'')::numeric';
  if position(old in body)=0 then raise exception 'MOCKUP_BEST_AVAILABLE_CONFIDENCE_BASELINE_MISMATCH';end if;
- body:=replace(body,old,'and (a.review->>''confidence'')::numeric>=0.95 and (j.manifest#>>''{refinement,trigger}''=''AUTOMATIC'' or (a.review->>''confidence'')::numeric > (current_review->>''confidence'')::numeric)');
+ body:=replace(body,old,'and (j.manifest#>>''{refinement,trigger}''=''AUTOMATIC'' or (a.review->>''confidence'')::numeric > (current_review->>''confidence'')::numeric)');
  old:='perform private.complete_mockup_generation(j.id,p_lease_token,final_status,d,n,error,p_trace_id);';
  if position(old in body)=0 then raise exception 'MOCKUP_BEST_AVAILABLE_COMPLETE_BASELINE_MISMATCH';end if;
  body:=replace(body,old,$select$if not better and j.cancellation_request is null then

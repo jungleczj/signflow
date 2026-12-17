@@ -72,6 +72,88 @@ const passingReviewPart = {
 };
 
 describe("Gemini mockup image provider", () => {
+  it("updates only the frozen assessment rule before recording and sending a Refine request", async () => {
+    const currentRender = await image();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(currentRender.bytes).toString("base64"),
+                    },
+                  },
+                  passingReviewPart,
+                ],
+              },
+            },
+          ],
+        }),
+    );
+    const records: string[] = [];
+    await generateMockupImage({
+      ...(await input(fetcher)),
+      currentRender,
+      prompt:
+        "Scale 0.95. verdict PASS requires confidence at least 0.95 and all seven checks PASS. When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN. Preserve all opaque graphics.",
+      recordRequest: async (record) => {
+        records.push(record.promptText);
+      },
+    });
+    const text = JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).contents[0]
+      .parts[0].text;
+    expect(text).toContain(
+      "Scale 0.95. Return PASS if and only if all seven checks are PASS.",
+    );
+    expect(text).not.toContain("confidence at least 0.95");
+    expect(text).toContain(
+      "When any check is not PASS, use verdict REJECT or UNCERTAIN. Preserve all opaque graphics.",
+    );
+    expect(records[0]).toContain(text);
+  });
+
+  it.each([
+    [{}, true],
+    [{ frontFaceShape: "UNCERTAIN" }, false],
+    [{ artworkIdentity: "FAIL" }, false],
+    [{ extraCheck: "PASS" }, false],
+  ] as const)(
+    "keeps low-confidence self-assessment PASS only for exactly seven passing checks %j",
+    async (overrides, valid) => {
+      const source = await image();
+      const review = JSON.parse(passingReviewPart.text);
+      review.confidence = 0.42;
+      Object.assign(review.checks, overrides);
+      const result = await generateMockupImage(
+        await input(async () =>
+          Response.json({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      inlineData: {
+                        mimeType: "image/png",
+                        data: Buffer.from(source.bytes).toString("base64"),
+                      },
+                    },
+                    { text: JSON.stringify(review) },
+                  ],
+                },
+              },
+            ],
+          }),
+        ),
+      );
+      expect(result.bytes).toEqual(source.bytes);
+      expect(result.selfAssessment).toEqual(valid ? review : undefined);
+    },
+  );
+
   it("durably records the exact final body before submitting a paid request", async () => {
     const source = await image();
     const records: import("./image-model-request-record").ImageModelRequestRecord[] =

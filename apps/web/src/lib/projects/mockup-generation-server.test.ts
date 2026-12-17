@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   handleMockupGenerationRead,
+  handleMockupGenerationStart,
   type MockupGenerationHttpDependencies,
 } from "./mockup-generation-http";
 import { loadMockupGenerationJob } from "./mockup-generation-client";
@@ -1443,8 +1444,9 @@ describe("paid Refine service boundaries", () => {
       }),
     ).resolves.toEqual({ id: "51", status: "QUEUED", replayed: false });
     expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
-      "start_mockup_refinement",
+      "start_mockup_refinement_with_prompt_log",
       {
+        p_automatic: false,
         p_project_id: "11",
         p_actor_user_id: "actor-1",
         p_current_job_id: "50",
@@ -1455,6 +1457,45 @@ describe("paid Refine service boundaries", () => {
       },
     );
   });
+  it.each([false, true])(
+    "does not fall back to a pre-archive RPC or schedule work on a stale database (automatic=%s)",
+    async (automatic) => {
+      mocks.rpc.mockResolvedValueOnce({
+        data: null,
+        error: { code: "PGRST202" },
+      });
+      const d = await createMockupGenerationServerDependencies();
+      const scheduleJob = vi.fn();
+      const response = await handleMockupGenerationStart(
+        new Request(
+          "https://signflow.test/api/projects/11/mockup/generation?refine=50" +
+            (automatic ? "&automatic=1" : ""),
+          {
+            method: "POST",
+            headers: {
+              "idempotency-key": automatic
+                ? "mockup-auto-refine-50"
+                : "click-1",
+            },
+          },
+        ),
+        "11",
+        { ...d, verifiedActorUserId: async () => "actor-1", scheduleJob },
+      );
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({
+        code: "MOCKUP_SCHEMA_NOT_DEPLOYED",
+      });
+      expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
+        "start_mockup_refinement_with_prompt_log",
+        expect.objectContaining({
+          p_automatic: automatic,
+          p_current_job_id: "50",
+        }),
+      );
+      expect(scheduleJob).not.toHaveBeenCalled();
+    },
+  );
   it.each(["PROJECT_ACCESS_DENIED", "MOCKUP_ALREADY_QUALIFIED"])(
     "rejects the click when the DB denies it (%s)",
     async (code) => {

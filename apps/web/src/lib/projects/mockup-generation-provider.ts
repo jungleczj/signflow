@@ -1,5 +1,6 @@
 import "server-only";
 
+import { normalizeMockupAcceptancePrompt } from "@signflow/vertical-signage/mockup-prompt";
 import sharp from "sharp";
 import {
   persistImageModelRequest,
@@ -125,6 +126,7 @@ function parseGeneratorSelfAssessment(
     !Array.isArray(parsed.failures) ||
     typeof parsed.optimizationNotes !== "string" ||
     parsed.optimizationNotes.length > 2048 ||
+    Object.keys(checks).length !== SELF_ASSESSMENT_CHECKS.length ||
     SELF_ASSESSMENT_CHECKS.some((name) => !isCheckResult(checks[name]))
   )
     return null;
@@ -164,9 +166,7 @@ function parseGeneratorSelfAssessment(
     failedChecks.length !== expectedFailed.length ||
     expectedFailed.some((name) => !failedChecks.includes(name)) ||
     (verdict === "PASS" &&
-      (parsed.confidence < 0.95 ||
-        expectedFailed.length > 0 ||
-        parsed.optimizationNotes !== "")) ||
+      (expectedFailed.length > 0 || parsed.optimizationNotes !== "")) ||
     (verdict !== "PASS" &&
       (expectedFailed.length === 0 || parsed.optimizationNotes.trim() === ""))
   )
@@ -533,7 +533,11 @@ async function generateSingleImageRequest(
   )
     throw new Error("MOCKUP_MODEL_INPUT_INVALID");
   const parts = [
-    { text: input.prompt },
+    {
+      text: requestSelfAssessment
+        ? normalizeMockupAcceptancePrompt(input.prompt)
+        : input.prompt,
+    },
     ...preparedInputs.flatMap(({ label, image }) => [
       { text: `${label} image:` },
       {

@@ -182,6 +182,65 @@ async function refinementFixture() {
 }
 
 describe("side-by-side refinement review", () => {
+  it.each(["initial", "refinement"])(
+    "hashes and sends the effective seven-check template only for durable %s review",
+    async (kind) => {
+      const input =
+        kind === "initial" ? await fixture() : await refinementFixture();
+      const legacy =
+        "Overall PASS requires all seven checks to be PASS and confidence at least 0.95.";
+      const run = async (rule: string, collect: boolean) => {
+        const template = "Inspect the sign. " + rule + " Preserve 0.95 scale.";
+        const fetcher = vi.fn(
+          async (_url: RequestInfo | URL, _init?: RequestInit) =>
+            response({ ...compared, confidence: 0.42 }),
+        );
+        const result = await reviewMockupCandidate({
+          ...input,
+          profile: {
+            ...profile,
+            promptTemplate: template,
+            refinement: { ...refinement, promptTemplate: template },
+          },
+          ...(collect ? { selectionMode: "COLLECT_ALL_PASS" as const } : {}),
+          fetcher,
+        });
+        const text: string = JSON.parse(String(fetcher.mock.calls[0]![1]?.body))
+          .contents[0].parts[0].text;
+        return { result, text };
+      };
+      const original = await run(legacy, false);
+      expect(original.text).toContain(legacy);
+      expect(original.result.verdict).toBe("UNCERTAIN");
+      const updated = await run(legacy, true);
+      expect(updated.text).not.toContain(legacy);
+      expect(updated.text).toContain(
+        "Return PASS if and only if all seven checks are PASS.",
+      );
+      expect(updated.text).toContain("Preserve 0.95 scale.");
+      expect(updated.result.verdict).toBe("PASS");
+      const effective = updated.text
+        .split("Inspect the sign. ")[1]!
+        .split(" Preserve 0.95 scale.")[0]!;
+      const canonical = await run(effective, true);
+      expect(canonical.text).toBe(updated.text);
+      expect(canonical.result.inputHash).toBe(updated.result.inputHash);
+    },
+  );
+
+  it.each(["REJECT", "UNCERTAIN"])(
+    "keeps an explicit %s even when every individual check is PASS",
+    async (verdict) => {
+      const result = await reviewMockupCandidate({
+        ...(await fixture()),
+        selectionMode: "COLLECT_ALL_PASS",
+        fetcher: async () =>
+          response({ verdict, confidence: 0.42, checks: passingChecks }),
+      });
+      expect(result.verdict).toBe(verdict);
+    },
+  );
+
   it("accepts structured JSON split across non-thought text parts", async () => {
     const input = await refinementFixture();
     const json = JSON.stringify(compared);

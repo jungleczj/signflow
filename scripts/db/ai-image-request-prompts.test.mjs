@@ -60,3 +60,27 @@ test("prompt-record migration is mechanically generated", async () => {
     await composeSchemaMigration(process.cwd(), [source]),
   );
 });
+test("a single service-only Refine RPC ships with the prompt recorder and cannot charge independently", () => {
+  const name = "api.start_mockup_refinement_with_prompt_log";
+  const rpc = sql.slice(sql.indexOf("create function " + name));
+  assert.ok(
+    sql.indexOf("create function " + name) >
+      sql.indexOf("create function api.record_ai_image_request_prompt"),
+  );
+  assert.match(rpc, /security invoker set search_path=''/);
+  assert.match(rpc, /if p_automatic is null then/);
+  assert.match(
+    rpc,
+    /if p_automatic then\s+return api\.start_mockup_automatic_refinement\(/,
+  );
+  assert.match(rpc, /end if;\s+return api\.start_mockup_refinement\(/);
+  assert.match(
+    rpc,
+    /revoke all on function [^;]+ from public,anon,authenticated;/,
+  );
+  assert.match(rpc, /grant execute on function [^;]+ to service_role;/);
+  assert.doesNotMatch(
+    rpc,
+    /consume_mockup_refinement_credit|insert into|billing_usage_events/,
+  );
+});
