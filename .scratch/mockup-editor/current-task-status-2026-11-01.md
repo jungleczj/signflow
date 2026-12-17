@@ -2578,3 +2578,7 @@
 - **2026-12-17 #302 透明边距归档合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 1000×500 照片、5 px/in、宽比 .3、300×100 源稿只保留中心 150×50 实心图形。在内存复现编辑器按可见像素 30×10 in，worker 按画布归档 60×20 in。要求新生成归档与编辑器的可见轮廓尺寸一致，保留原始编辑和合成位置、既有冻结记录及无标尺约束。下一步先红测再定向验证单卡与多卡。
 
 - **2026-12-17 #302 透明边距归档回归（Owner：Mockup / Codex，IN_REVIEW）**：新图使用与编辑器一致的可见轮廓测量并保存 visiblePlacement，保留画布、底图区域和旧记录。worker 167、client 31、相关 109 文件 1625 项通过，两项云端跳过。类型和隔离生产构建退出 0。下一步上线后核对真实存档与 Proposal。[验证](mockup-transparent-302-verification-2026-12-17.md)。
+
+- **2026-12-17 #301 追加回归隔离合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED checked-chrome154.log 中追加后重载、混合日夜两项的业务断言通过，但测试示例域名的实时连接被浏览器拒绝，错误数组非空。只将末项已有的示例域名 WebSocket 隔离移至同文件内存 fixture，保留错误断言和实际业务逻辑，原组全部重跑。
+
+- **2026-12-17 #301 追加回归隔离验证（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 内存 fixture 统一处理虚构示例库的实时连接，未拦截真实域名或过滤控制台。python3 /private/tmp/signflow-latency.C9oYhp/check-chrome155.py 用 Google Chrome 重跑原 38 项退出 0，checked-chrome155.log 含两条此前失败的 #19、#20 及批量和单卡生成。pnpm exec eslint --max-warnings=0 两份 E2E 与 git diff --check 退出 0。仍需授权后实际登录验收。

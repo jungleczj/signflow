@@ -24,6 +24,10 @@ async function generationFixture(
   saved = false,
   withArtwork = true,
 ) {
+  // The in-memory queue has no Realtime backend, including after a reload.
+  await page.routeWebSocket(/^wss:\/\/example\.supabase\.co\/realtime\//, (socket) =>
+    socket.close(),
+  );
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -1152,7 +1156,6 @@ test("mixed composition review reload keeps white Artwork and purple text indepe
 });
 
 test("bottom Generate converts every pending 2D card together and a later card Generate selects only that card", async ({page})=>{
- await page.routeWebSocket(/example\.supabase\.co/,ws=>ws.close());
  const fixture=await generationFixture(page,true);
  await addLine(page,"OAK");await addLine(page,"COFFEE",2);
  await generate(page).click();
