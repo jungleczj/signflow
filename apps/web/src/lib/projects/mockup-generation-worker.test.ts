@@ -166,6 +166,150 @@ it("overlaps input downloads with scene classification and gates rendering on bo
   }
 });
 
+it.each(["single", "batch", "unmeasured"] as const)(
+  "archives the visible artwork without its transparent margins (%s)",
+  async (mode) => {
+    const { d, claim, fetcher, clean, artwork } = await fixture();
+    // At the editor's 30px canvas width, ink is 15x5px, off-centre.
+    // Measure before resizing: the provider's image is antialiased.
+    const pixels = Buffer.alloc(300 * 100 * 4);
+    pixels[3] = 16;
+    for (let y = 10; y < 60; y++)
+      for (let x = 50; x < 200; x++)
+        pixels.writeUInt32BE(0xcc00ccff, (y * 300 + x) * 4);
+    const source = await sharp(pixels, {
+      raw: { width: 300, height: 100, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    const batch = mode === "batch";
+    const placement = { ...claim.placement, centerX: batch ? 0.25 : 0.5 };
+    const prepared = batch
+      ? await prepareMockupTextComposition({
+          photoWidth: 100,
+          photoHeight: 80,
+          textLines: [],
+          artworkElements: [source, artwork].map((bytes, index) => ({
+            artworkVersionId: index ? "44" : "43",
+            sourceHash: hash(bytes),
+            placement: index ? { ...placement, centerX: 0.75 } : placement,
+            spec: claim.spec,
+            bytes,
+            mimeType: "image/png",
+          })),
+        })
+      : null;
+    const bytes = prepared ? Buffer.from(prepared.svg) : source;
+    const path = `7/project-assets/${hash(bytes)}`;
+    const load = d.loadBlob;
+    d.loadBlob = async (key) => (key === path ? bytes : load(key));
+    d.claimJob = async () => ({
+      ...claim,
+      artwork: {
+        hash: hash(bytes),
+        path,
+        mimeType: prepared ? "image/svg+xml" : "image/png",
+      },
+      spec: prepared?.spec ?? claim.spec,
+      placement: prepared?.placement ?? placement,
+      confirmedScale:
+        mode === "unmeasured"
+          ? null
+          : {
+              widthPpi: 5,
+              heightPpi: 10,
+              accuracy: "FIELD_CALIBRATED",
+            },
+    });
+    if (batch) {
+      const rendered = await sharp(clean)
+        .composite([{ input: bytes, left: 10, top: 25 }])
+        .png()
+        .toBuffer();
+      fetcher.mockImplementation(async () =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: rendered.toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+      );
+    }
+    await executeMockupGenerationJob("9", "visible-artwork", d);
+    const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+    const layers = result?.day?.cardLayers;
+    expect(layers, result?.errorCode ?? "").toHaveLength(batch ? 2 : 1);
+    const card = layers![0]!;
+    expect(card.placement).toEqual(placement);
+    expect(card.confirmedDimensions).toMatchObject({
+      widthInches: mode === "unmeasured" ? null : 3,
+      heightInches: mode === "unmeasured" ? null : 0.5,
+      accuracy: mode === "unmeasured" ? "VISUAL_ONLY" : "FIELD_CALIBRATED",
+      visiblePlacement: {
+        centerX: expect.closeTo(placement.centerX - 0.025, 8),
+        centerY: expect.closeTo(0.35625, 8),
+        widthRatio: 0.15,
+        heightRatio: 0.0625,
+        rotationDegrees: 0,
+      },
+    });
+    if (batch)
+      expect(layers![1]!.confirmedDimensions).toEqual({
+        widthInches: 6,
+        heightInches: 1,
+        accuracy: "FIELD_CALIBRATED",
+        visiblePlacement: { ...placement, centerX: 0.75, heightRatio: 0.125 },
+      });
+    const parts = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+      .contents[0].parts;
+    const i = parts.findIndex(
+      (part: { text?: string }) => part.text === "ARTWORK image:",
+    );
+    const input = await sharp(
+      Buffer.from(parts[i + 1].inlineData.data, "base64"),
+    )
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(input.info.width).toBe(batch ? 80 : 300);
+    expect(input.data[3]).toBeLessThanOrEqual(16);
+    expect(
+      input.data[
+        ((batch ? 3 : 30) * input.info.width + (batch ? 10 : 100)) * 4 + 3
+      ],
+    ).toBe(255);
+    if (!batch) expect(input.data.equals(pixels)).toBe(true);
+  },
+);
+
+it("archives the complete text footprints before expanding the edit underlays", async () => {
+  const { d, claim } = await separatedCompositionFixture();
+  d.claimJob = async () => ({
+    ...claim,
+    confirmedScale: { widthPpi: 5, heightPpi: 2, accuracy: "FIELD_CALIBRATED" },
+  });
+  await executeMockupGenerationJob("9", "visible-text", d);
+  const day = vi.mocked(d.completeJob).mock.lastCall?.[0].day;
+  expect(day?.cardLayers?.map((item) => item.confirmedDimensions)).toEqual(
+    claim.spec.composition!.textLines.map(({ placement }) => ({
+      widthInches: 16,
+      heightInches: 4,
+      accuracy: "FIELD_CALIBRATED",
+      visiblePlacement: { ...placement, heightRatio: 0.1 },
+    })),
+  );
+});
+
 it.each([true, false])(
   "archives standalone artwork dimensions and a verified edit underlay (calibrated=%s)",
   async (calibrated) => {
@@ -190,11 +334,12 @@ it.each([true, false])(
       },
     ];
     const layer = saved[0].day.cardLayers[0]!;
-    expect(layer.confirmedDimensions).toEqual(
-      calibrated
+    expect(layer.confirmedDimensions).toEqual({
+      ...(calibrated
         ? { widthInches: 3, heightInches: 0.5, accuracy: "FIELD_CALIBRATED" }
-        : { widthInches: null, heightInches: null, accuracy: "VISUAL_ONLY" },
-    );
+        : { widthInches: null, heightInches: null, accuracy: "VISUAL_ONLY" }),
+      visiblePlacement: { ...claim.placement, heightRatio: 0.125 },
+    });
     const bytes = await d.loadBlob(`7/project-assets/${layer.underlayHash}`);
     expect(hash(bytes)).toBe(layer.underlayHash);
     expect(await sharp(bytes).metadata()).toMatchObject({
@@ -898,9 +1043,15 @@ async function exerciseCardGeneration(
         expect(
           b.cardLayers?.find((layer) => layer.id === "10")?.confirmedDimensions,
         ).toEqual(oldArtwork.confirmedDimensions);
-        expect(movedArtwork.confirmedDimensions).toEqual(
-          oldArtwork.confirmedDimensions,
-        );
+        // Moving the card keeps both physical dimensions. Only its visible
+        // centre changes to the new pixel-aligned position.
+        expect(movedArtwork.confirmedDimensions).toEqual({
+          ...oldArtwork.confirmedDimensions,
+          visiblePlacement: {
+            ...oldArtwork.confirmedDimensions!.visiblePlacement,
+            centerY: Math.round(80 * 0.66) / 80,
+          },
+        });
       }
       expect(c.cardLayers).toContainEqual(text);
       expect(text.textLine?.text).toBe("OK");

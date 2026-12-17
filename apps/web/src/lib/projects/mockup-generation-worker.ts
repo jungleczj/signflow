@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { findArtworkAlphaBounds } from "./artwork-alpha-bounds";
 import {
   createMockupQualityRetry,
   isMockupQualityFailure,
@@ -105,6 +106,7 @@ export type MockupGenerationClaim = Readonly<{
       Readonly<{
         widthInches: number | null;
         heightInches: number | null;
+        visiblePlacement?: MockupPromptPlacement;
         accuracy:
           | "VISUAL_ONLY"
           | "FIELD_CALIBRATED"
@@ -992,26 +994,6 @@ export async function executeMockupGenerationJob(
     const compositionElements = composition
       ? await placedCompositionElements(elementSpecifications, placedArtwork)
       : null;
-    const archiveLayerDimensions = (layer: CardLayer): CardLayer => {
-      if (layer.confirmedDimensions) return layer;
-      const scale = claim.confirmedScale;
-      const w = scale?.widthPpi,
-        h = scale?.heightPpi;
-      return {
-        ...layer,
-        confirmedDimensions: {
-          widthInches:
-            typeof w === "number" && Number.isFinite(w) && w > 0
-              ? layer.region.width / w
-              : null,
-          heightInches:
-            typeof h === "number" && Number.isFinite(h) && h > 0
-              ? layer.region.height / h
-              : null,
-          accuracy: scale?.accuracy ?? "VISUAL_ONLY",
-        },
-      };
-    };
     const compositionLayers =
       compositionElements && composition
         ? compositionCardLayers(
@@ -1019,7 +1001,7 @@ export async function executeMockupGenerationJob(
             placedArtwork,
             claim.artworkVersionId,
             claim.confirmedDimensionsByCard,
-          ).map(archiveLayerDimensions)
+          )
         : undefined;
     const lightingElements: readonly CompositionElement[] =
       compositionElements ?? [
@@ -1047,48 +1029,82 @@ export async function executeMockupGenerationJob(
     )
       throw new Error("MOCKUP_CARD_SELECTION_INVALID");
     const { composition: _composition, ...singleSpec } = claim.spec;
-    const placedLayers: readonly CardLayer[] = (
-      compositionLayers ?? [
-        {
-          kind: card?.kind === "text" ? "text" : "artwork",
-          id:
-            card?.kind === "text"
+    const placedLayers: readonly CardLayer[] = compositionLayers ?? [
+      {
+        kind: card?.kind === "text" ? "text" : "artwork",
+        id:
+          card?.kind === "text"
+            ? card.id
+            : card?.kind === "artwork"
               ? card.id
-              : card?.kind === "artwork"
-                ? card.id
-                : claim.artworkVersionId,
-          artworkVersionId: claim.artworkVersionId,
-          region: frameBound(placementBounds, cardDimensions),
-          spec: singleSpec,
-          placement: claim.placement,
-          ...(claim.confirmedDimensionsByCard?.[
-            `${card?.kind ?? "artwork"}:${card?.id ?? claim.artworkVersionId}`
-          ]
-            ? {
-                confirmedDimensions:
-                  claim.confirmedDimensionsByCard[
-                    `${card?.kind ?? "artwork"}:${card?.id ?? claim.artworkVersionId}`
-                  ],
-              }
-            : {}),
-        },
-      ]
-    ).map(archiveLayerDimensions);
+              : claim.artworkVersionId,
+        artworkVersionId: claim.artworkVersionId,
+        region: frameBound(placementBounds, cardDimensions),
+        spec: singleSpec,
+        placement: claim.placement,
+        ...(claim.confirmedDimensionsByCard?.[
+          `${card?.kind ?? "artwork"}:${card?.id ?? claim.artworkVersionId}`
+        ]
+          ? {
+              confirmedDimensions:
+                claim.confirmedDimensionsByCard[
+                  `${card?.kind ?? "artwork"}:${card?.id ?? claim.artworkVersionId}`
+                ],
+            }
+          : {}),
+      },
+    ];
     // Refine inherits the last card's spec, but the displayed frame may
     // contain several older cards. Measurements belong to that frozen frame.
     const frozenLayers = claim.refinement?.currentDay?.cardLayers;
-    const selectedLayers = placedLayers.map((layer) => {
+    const selectedLayers: CardLayer[] = [];
+    // Prepared SVGs embed each original PNG in artwork order, before any
+    // resampling or color changes. Decode one at a time to bound peak memory.
+    const inline =
+      claim.confirmedScale !== undefined &&
+      composition?.artworkElements.length &&
+      claim.artwork.mimeType === "image/svg+xml"
+        ? [
+            ...new TextDecoder()
+              .decode(artworkBytes)
+              .matchAll(INLINE_ARTWORK_PNG),
+          ]
+        : [];
+    for (const layer of placedLayers) {
       const frozen = frozenLayers?.find((old) => sameCardSource(old, layer));
-      if (!frozen) return layer;
-      return {
+      const selected = {
         ...layer,
-        ...(frozen.spec && { spec: frozen.spec }),
-        ...(frozen.placement && { placement: frozen.placement }),
-        ...(frozen.confirmedDimensions && {
+        ...(frozen?.spec && { spec: frozen.spec }),
+        ...(frozen?.placement && { placement: frozen.placement }),
+        ...(frozen?.confirmedDimensions && {
           confirmedDimensions: frozen.confirmedDimensions,
         }),
       };
-    });
+      if (selected.confirmedDimensions) {
+        selectedLayers.push(selected);
+        continue;
+      }
+      const index = composition?.artworkElements.findIndex(
+        (item) => item.artworkVersionId === selected.artworkVersionId,
+      );
+      const png =
+        index !== undefined &&
+        inline.length === composition?.artworkElements.length
+          ? inline[index]?.[2]
+          : undefined;
+      selectedLayers.push(
+        await archiveLayerDimensions(
+          selected,
+          cardDimensions,
+          claim.confirmedScale,
+          composition
+            ? png
+              ? Buffer.from(png, "base64")
+              : undefined
+            : artwork.bytes,
+        ),
+      );
+    }
     const refinesAppendedCards =
       frozenLayers?.some(
         (old) => !selectedLayers.some((next) => sameCardSource(old, next)),
@@ -2951,6 +2967,83 @@ async function placedCompositionElements(
   );
 }
 
+// Keep the editor's visible face separate from the source canvas, edit
+// underlay and shadows. Use the same sample size and alpha test as the editor.
+async function archiveLayerDimensions(
+  layer: CardLayer,
+  photo: { width: number; height: number },
+  scale: MockupGenerationClaim["confirmedScale"],
+  source?: Uint8Array,
+): Promise<CardLayer> {
+  const placement = layer.placement;
+  let face = layer.region;
+  if (
+    scale !== undefined &&
+    layer.kind === "artwork" &&
+    source &&
+    placement?.rotationDegrees === 0
+  ) {
+    const image = sharp(source, { limitInputPixels: 40_000_000 });
+    const { width, height, hasAlpha } = await image.metadata();
+    if (width && height && hasAlpha) {
+      const sample = Math.min(1, Math.sqrt(1_048_576 / (width * height)));
+      const { data, info } = await image
+        .resize(
+          Math.max(1, Math.round(width * sample)),
+          Math.max(1, Math.round(height * sample)),
+          { fit: "fill" },
+        )
+        .toColourspace("srgb")
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const ink = findArtworkAlphaBounds({
+        width: info.width,
+        height: info.height,
+        data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length),
+      });
+      if (!ink)
+        return {
+          ...layer,
+          confirmedDimensions: {
+            widthInches: null,
+            heightInches: null,
+            accuracy: "VISUAL_ONLY",
+          },
+        };
+      if (ink.width < 1 || ink.height < 1) {
+        const w = photo.width * placement.widthRatio;
+        const h = (w * height) / width;
+        face = {
+          left: photo.width * placement.centerX + (ink.left - 0.5) * w,
+          top: photo.height * placement.centerY + (ink.top - 0.5) * h,
+          width: w * ink.width,
+          height: h * ink.height,
+        };
+      }
+    }
+  }
+  const w = scale?.widthPpi,
+    h = scale?.heightPpi;
+  return {
+    ...layer,
+    confirmedDimensions: {
+      widthInches: w && Number.isFinite(w) && w > 0 ? face.width / w : null,
+      heightInches: h && Number.isFinite(h) && h > 0 ? face.height / h : null,
+      accuracy: scale?.accuracy ?? "VISUAL_ONLY",
+      ...(scale !== undefined && {
+        visiblePlacement: {
+          centerX: (face.left + face.width / 2) / photo.width,
+          centerY: (face.top + face.height / 2) / photo.height,
+          widthRatio: face.width / photo.width,
+          heightRatio: face.height / photo.height,
+          rotationDegrees: 0,
+        },
+      }),
+    },
+  };
+}
+
 function compositionCardLayers(
   composition: MockupTextComposition,
   union: PlacedArtwork,
@@ -3739,6 +3832,9 @@ async function placementDistanceField(
   return { width, height, mask, distance };
 }
 
+const INLINE_ARTWORK_PNG =
+  /(<image x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" href="data:image\/png;base64,)([A-Za-z0-9+/]+={0,2})("\/>)/g;
+
 /** Derive a model reference from the validated, content-addressed composition.
  * Its inline PNGs use the same order as the frozen Artwork specifications.
  * Recolor before rasterization so overlap and text stacking stay intact.
@@ -3756,9 +3852,7 @@ async function colorizeCompositionArtworkFaces(
     return artwork;
 
   const svg = new TextDecoder().decode(bytes);
-  const images =
-    /(<image x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" href="data:image\/png;base64,)([A-Za-z0-9+/]+={0,2})("\/>)/g;
-  const inline = [...svg.matchAll(images)];
+  const inline = [...svg.matchAll(INLINE_ARTWORK_PNG)];
   if (inline.length !== composition.artworkElements.length) return artwork;
 
   const colors: string[] = [];
@@ -3782,7 +3876,7 @@ async function colorizeCompositionArtworkFaces(
   }
   let index = 0;
   const reference = svg.replace(
-    images,
+    INLINE_ARTWORK_PNG,
     (_, prefix, _data, suffix) => `${prefix}${colors[index++]}${suffix}`,
   );
   return reference === svg

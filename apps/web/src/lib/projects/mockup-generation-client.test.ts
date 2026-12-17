@@ -615,3 +615,46 @@ it("reads independent archived card sizes without leaking private storage metada
 it("retains an explicitly unmeasured archived card after JSON null stripping",()=>{
  expect(readMockupCardElements([{kind:"artwork",id:"7",artworkVersionId:"7",confirmedDimensions:{accuracy:"VISUAL_ONLY"}}])?.[0]?.confirmedDimensions).toEqual({widthInches:null,heightInches:null,accuracy:"VISUAL_ONLY"});
 });
+
+it("reads the frozen visible face separately from the editable artwork canvas", () => {
+  const canvas = {
+    centerX: 0.5,
+    centerY: 0.45,
+    widthRatio: 0.3,
+    heightRatio: 0.2,
+    rotationDegrees: 0,
+  };
+  const visible = {
+    ...canvas,
+    centerX: 0.51,
+    widthRatio: 0.15,
+    heightRatio: 0.008,
+  };
+  const card = {
+    kind: "artwork",
+    id: "7",
+    artworkVersionId: "7",
+    placement: canvas,
+    confirmedDimensions: {
+      widthInches: 30,
+      heightInches: 0.8,
+      accuracy: "FIELD_CALIBRATED",
+      visiblePlacement: { ...visible, path: "private/path" },
+    },
+  };
+  const [parsed] = readMockupCardElements([card]) ?? [];
+  expect(parsed?.placement).toEqual(canvas);
+  expect(parsed?.confirmedDimensions?.visiblePlacement).toEqual(visible);
+  expect(JSON.stringify(parsed)).not.toContain("private/path");
+  const invalid = {
+    ...card,
+    confirmedDimensions: {
+      ...card.confirmedDimensions,
+      visiblePlacement: { ...visible, widthRatio: 0 },
+    },
+  };
+  expect(
+    readMockupCardElements([invalid])?.[0]?.confirmedDimensions
+      ?.visiblePlacement,
+  ).toBeUndefined();
+});

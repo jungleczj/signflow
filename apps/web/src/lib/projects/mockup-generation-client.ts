@@ -58,6 +58,7 @@ export type MockupCardElement = Readonly<{
   confirmedDimensions?: Readonly<{
     widthInches: number | null;
     heightInches: number | null;
+    visiblePlacement?: MockupPromptPlacement;
     accuracy:
       | "VISUAL_ONLY"
       | "FIELD_CALIBRATED"
@@ -86,6 +87,10 @@ export function readMockupCardElements(
     const spec = mockupPromptSpec(item.spec);
     const placement = mockupPromptPlacement(item.placement);
     const dimensions = record(item.confirmedDimensions);
+    const visiblePlacement = mockupPromptPlacement(
+      dimensions.visiblePlacement,
+      true,
+    );
     const validDimension = (value: unknown) =>
       value === null ||
       (typeof value === "number" &&
@@ -128,6 +133,7 @@ export function readMockupCardElements(
             confirmedDimensions: {
               widthInches: (dimensions.widthInches ?? null) as number | null,
               heightInches: (dimensions.heightInches ?? null) as number | null,
+              ...(visiblePlacement ? { visiblePlacement } : {}),
               accuracy: dimensions.accuracy as NonNullable<
                 MockupCardElement["confirmedDimensions"]
               >["accuracy"],
@@ -750,6 +756,9 @@ function assetUrl(value: unknown): string | null | undefined {
 
 function mockupPromptPlacement(
   value: unknown,
+  // The visible face inside a padded artwork can be smaller than the
+  // editor's minimum canvas. This exception only applies to saved metadata.
+  visibleFace = false,
 ): MockupPromptPlacement | null | undefined {
   if (value === undefined) return undefined;
   if (value === null) return null;
@@ -767,12 +776,12 @@ function mockupPromptPlacement(
     centerY > 1 ||
     typeof widthRatio !== "number" ||
     !Number.isFinite(widthRatio) ||
-    widthRatio < 0.01 ||
+    (visibleFace ? widthRatio <= 0 : widthRatio < 0.01) ||
     widthRatio > 1 ||
     (heightRatio !== undefined &&
       (typeof heightRatio !== "number" ||
         !Number.isFinite(heightRatio) ||
-        heightRatio < 0.01 ||
+        (visibleFace ? heightRatio <= 0 : heightRatio < 0.01) ||
         heightRatio > 1)) ||
     typeof rotationDegrees !== "number" ||
     !Number.isFinite(rotationDegrees) ||
