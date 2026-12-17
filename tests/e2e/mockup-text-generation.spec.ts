@@ -728,30 +728,60 @@ test("card generation: one text row submits only itself despite another unfinish
   expect(fixture.errors).toEqual([]);
 });
 
-test("card generation: artwork bypasses unrelated unfinished text", async ({
-  page,
-}) => {
-  const fixture = await generationFixture(page);
-  await page.getByRole("button", { name: "+ Add Line", exact: true }).click();
-  await textInput(page).fill("UNFINISHED");
-  await page
-    .getByRole("button", { name: "Generate mockup for artwork 1", exact: true })
-    .click();
-  await expect.poll(() => fixture.commands.length).toBe(1);
-  expect(fixture.commands[0]!.artworkVersionId).toBe("13");
-  expect(fixture.commands[0]!.cardUpdate).toEqual({
-    kind: "artwork",
-    id: "13",
-    expectedCurrentJobId: null,
+for (const placement of [
+  { name: "initial", x: 0.5, y: 0.35, width: 0.62 },
+  { name: "saved", x: 0.25, y: 0.43, width: 0.31 },
+]) {
+  test(`card generation: artwork bypasses unrelated unfinished text and retains its ${placement.name} placement`, async ({
+    page,
+  }) => {
+    if (placement.name === "saved") {
+      await page.addInitScript(({ x, y, width }) => {
+        localStorage.setItem(
+          "signflow:mockup-artwork-placement:42:72",
+          JSON.stringify({ "13": { x, y, width } }),
+        );
+      }, placement);
+    }
+    const fixture = await generationFixture(page);
+    const artwork = page.locator('[data-artwork-id="13"]');
+    const checkPlacement = () =>
+      expect
+        .poll(() =>
+          artwork.evaluate((element) => ({
+            x: parseFloat(element.style.left) / 100,
+            y: parseFloat(element.style.top) / 100,
+            width: parseFloat(element.style.width) / 100,
+          })),
+        )
+        .toEqual({ x: placement.x, y: placement.y, width: placement.width });
+    await checkPlacement();
+    await page.getByRole("button", { name: "+ Add Line", exact: true }).click();
+    await textInput(page).fill("UNFINISHED");
+    await expect(page.locator('[data-artwork-id^="text-line:"]')).toHaveCount(1);
+    await checkPlacement();
+    await page
+      .getByRole("button", { name: "Generate mockup for artwork 1", exact: true })
+      .click();
+    await expect.poll(() => fixture.commands.length).toBe(1);
+    expect(fixture.commands[0]!.artworkVersionId).toBe("13");
+    expect(fixture.commands[0]!.cardUpdate).toEqual({
+      kind: "artwork",
+      id: "13",
+      expectedCurrentJobId: null,
+    });
+    expect(fixture.commands[0]!.placement).toMatchObject({
+      centerX: placement.x,
+      centerY: placement.y,
+      widthRatio: placement.width,
+    });
+    expect(fixture.commands[0]!.spec.composition).toBeUndefined();
+    expect(fixture.preparationBodies).toEqual([]);
+    expect(fixture.uploads).toEqual([]);
+    await expect(textInput(page)).toHaveValue("UNFINISHED");
+    expect(fixture.errors).toEqual([]);
   });
-  expect(fixture.commands[0]!.placement.centerX).toBeCloseTo(0.25);
-  expect(fixture.commands[0]!.placement.widthRatio).toBeCloseTo(0.31);
-  expect(fixture.commands[0]!.spec.composition).toBeUndefined();
-  expect(fixture.preparationBodies).toEqual([]);
-  expect(fixture.uploads).toEqual([]);
-  await expect(textInput(page)).toHaveValue("UNFINISHED");
-  expect(fixture.errors).toEqual([]);
-});
+}
 
 test("card generation: Artwork, text and Artwork update keep the saved parent across reloads", async ({
   page,

@@ -2560,3 +2560,9 @@
 - **2026-12-17 #302 追加招牌后再优化的规格存档（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 当前普通新增卡 A 再 B，Refine 后即使 A 像素仍在，存档可能只剩 B，Proposal 少计 A。目标是在沿用已核实的父图层和尺寸时仅修复本轮元素，未修改卡片仍有独立规格和报价。DAY 保护前卡像素，NIGHT 保持整张模型输出，评审同时核对前卡和新卡。先补场景红测，后验证渲染、逐卡存档、审核和 Proposal 预算。无 UI 变更或新增付费动作。
 
 - **2026-12-17 #302 多卡 Refine 回归（Owner：Mockup / Codex，IN_REVIEW）**：保护前卡像素、规格、尺寸和逐卡评审。10 个 worker 场景及 39 项 reviewer 通过，109 文件 1615 通过 2 跳过。Google Chrome 32/33，双卡尺寸和价格 PDF 通过，另一项 #301 的位置问题独立追踪。见 mockup-refined-cards-302-verification-2026-12-17.md。未发布或重新付费。
+
+- **2026-12-17 #301 卡片提交位置追溯（Owner：Mockup / Codex，IN_PROGRESS）**：本轮 Google Chrome 隔离回归 33 项中，mockup-text-generation.spec.ts:731 收到 0.5 而非 0.25；核查旧版本、当前默认值与实际已确认的卡片位置，无关文字不能改动已有确认位置和宽度，未有证据前不改界面、不放宽验收。
+
+- **2026-12-17 #302 本地提交复核（Owner：Mockup / Codex，IN_REVIEW）**：多卡 Refine 逐卡规格和像素保护已独立提交 84d1c4a。
+
+- **2026-12-17 #301 单卡位置与批量生成回归（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 12 月 12 日 3cce4a7 冻结首张图稿，不随新增文字自动缩小。旧用例 e4c5cd9 未指定位置，却按两元素平分计算预期。保留 0.25 和 0.31 的明确输入与校验，并核对初始 0.5 和 0.62 两组位置，新增前、填入文字后与最终请求逐一比对；无产品界面或默认值改动。扩展 Google Chrome 隔离回归 37/37。见 mockup-position-301-verification-2026-12-17.md。后续需真实多卡出图回读。
