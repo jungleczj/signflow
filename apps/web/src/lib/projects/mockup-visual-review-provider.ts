@@ -674,6 +674,7 @@ export async function reviewMockupCandidate(
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   }
   const elements = input.expectedElements;
+  const hasExisting = elements?.some((element) => element.role === "EXISTING");
   if (
     (composition !== null && !elements) ||
     (input.prior && !elements) ||
@@ -689,8 +690,7 @@ export async function reviewMockupCandidate(
             !["NEW", "EXISTING"].includes(element.role) ||
             !/^[A-Za-z0-9._:-]{1,100}$/.test(element.id),
         ) ||
-        (elements.some((element) => element.role === "EXISTING") &&
-          !input.prior)))
+        (hasExisting && !input.prior && !input.current)))
   )
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   const compositionBounds = new Map<
@@ -736,12 +736,19 @@ export async function reviewMockupCandidate(
     assertHash(input.prior.day, input.prior.hashes.day);
     assertHash(input.prior.night, input.prior.hashes.night);
   }
+  // A Refine of an appended card can have the saved pair but no separate
+  // pre-append frames. CURRENT already supplies the full images in this case.
+  const retainedCurrent =
+    hasExisting && !input.prior ? input.current : undefined;
+  const promptTemplate = retainedCurrent
+    ? `${prompt.promptTemplate}\nKeep every EXISTING element unchanged. Its PRIOR detail crops come from CURRENT_DAY${retainedCurrent.night ? " and CURRENT_NIGHT" : ""}. Compare each retained sign to its matching current view, including position, shape, size, graphics, colors and illumination. Only NEW elements are being refined against ARTWORK.`
+    : prompt.promptTemplate;
   const inputHash = createHash("sha256")
     .update(
       JSON.stringify({
         routeKey: input.profile.routeKey,
         modelId: input.profile.modelId,
-        promptTemplate: prompt.promptTemplate,
+        promptTemplate,
         outputSchema: prompt.outputSchema,
         hashes: input.hashes,
         spec: input.spec,
@@ -770,26 +777,31 @@ export async function reviewMockupCandidate(
   );
   const elementDetails = elements
     ? await Promise.all(
-        elements.map(async (element) => ({
-          day: await modelElementDetailImage(input.day, element.region),
-          night: input.night
-            ? await modelElementDetailImage(input.night, element.region)
-            : null,
-          priorDay: input.prior
-            ? await modelElementDetailImage(input.prior.day, element.region)
-            : null,
-          priorNight: input.prior?.night
-            ? await modelElementDetailImage(input.prior.night, element.region)
-            : null,
-          source:
-            composition &&
-            compositionBounds.has(`${element.kind}:${element.id}`)
-              ? await modelCompositionSourceDetailImage(
-                  input.artwork,
-                  compositionBounds.get(`${element.kind}:${element.id}`)!,
-                )
+        elements.map(async (element) => {
+          const prior =
+            input.prior ??
+            (element.role === "EXISTING" ? retainedCurrent : undefined);
+          return {
+            day: await modelElementDetailImage(input.day, element.region),
+            night: input.night
+              ? await modelElementDetailImage(input.night, element.region)
               : null,
-        })),
+            priorDay: prior
+              ? await modelElementDetailImage(prior.day, element.region)
+              : null,
+            priorNight: prior?.night
+              ? await modelElementDetailImage(prior.night, element.region)
+              : null,
+            source:
+              composition &&
+              compositionBounds.has(`${element.kind}:${element.id}`)
+                ? await modelCompositionSourceDetailImage(
+                    input.artwork,
+                    compositionBounds.get(`${element.kind}:${element.id}`)!,
+                  )
+                : null,
+          };
+        }),
       )
     : [];
   const singleDetails = elements
@@ -866,7 +878,7 @@ export async function reviewMockupCandidate(
   });
   const parts: Record<string, unknown>[] = [
     {
-      text: `${prompt.promptTemplate}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}\nREVIEW ENFORCEMENT: Any altered front graphic or invented cutout fails artworkIdentity and frontFaceShape; when DAY and NIGHT differ it also fails nightSignPresent.\nTARGET: ${JSON.stringify(colors)}${
+      text: `${promptTemplate}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}\nREVIEW ENFORCEMENT: Any altered front graphic or invented cutout fails artworkIdentity and frontFaceShape; when DAY and NIGHT differ it also fails nightSignPresent.\nTARGET: ${JSON.stringify(colors)}${
         elements
           ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against SOURCE_ARTWORK: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
           : ""

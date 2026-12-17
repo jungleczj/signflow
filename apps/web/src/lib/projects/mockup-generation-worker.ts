@@ -1047,7 +1047,7 @@ export async function executeMockupGenerationJob(
     )
       throw new Error("MOCKUP_CARD_SELECTION_INVALID");
     const { composition: _composition, ...singleSpec } = claim.spec;
-    const selectedLayers: readonly CardLayer[] = (
+    const placedLayers: readonly CardLayer[] = (
       compositionLayers ?? [
         {
           kind: card?.kind === "text" ? "text" : "artwork",
@@ -1074,6 +1074,25 @@ export async function executeMockupGenerationJob(
         },
       ]
     ).map(archiveLayerDimensions);
+    // Refine inherits the last card's spec, but the displayed frame may
+    // contain several older cards. Measurements belong to that frozen frame.
+    const frozenLayers = claim.refinement?.currentDay?.cardLayers;
+    const selectedLayers = placedLayers.map((layer) => {
+      const frozen = frozenLayers?.find((old) => sameCardSource(old, layer));
+      if (!frozen) return layer;
+      return {
+        ...layer,
+        ...(frozen.spec && { spec: frozen.spec }),
+        ...(frozen.placement && { placement: frozen.placement }),
+        ...(frozen.confirmedDimensions && {
+          confirmedDimensions: frozen.confirmedDimensions,
+        }),
+      };
+    });
+    const refinesAppendedCards =
+      frozenLayers?.some(
+        (old) => !selectedLayers.some((next) => sameCardSource(old, next)),
+      ) ?? false;
     const nightHasIndependentReview =
       !composition &&
       !card &&
@@ -1161,12 +1180,13 @@ export async function executeMockupGenerationJob(
       image: MockupProviderImage;
       cardLayers?: readonly CardLayer[];
     }> => {
-      if (!card && !compositionLayers) {
+      if (!card && !compositionLayers && !refinesAppendedCards) {
         // New claims freeze calibration explicitly, including null when no
         // reference exists. Archive a standalone card just like a composition;
         // otherwise its dimensions silently fall back to later live measurements.
         // Older claims without that frozen contract retain their legacy shape.
-        if (claim.confirmedScale === undefined) return { image: rendered };
+        if (claim.confirmedScale === undefined && !frozenLayers?.length)
+          return { image: rendered };
         if (mode === "NIGHT")
           return { image: rendered, cardLayers: selectedLayers };
         const selected = selectedLayers[0]!;
@@ -1204,7 +1224,13 @@ export async function executeMockupGenerationJob(
         };
       }
       const { width, height } = cardDimensions;
-      const layers = cardFrames.get(mode)?.layers ?? [];
+      const layers =
+        cardFrames.get(mode)?.layers ??
+        (refinesAppendedCards && mode === "NIGHT"
+          ? cardFrames
+              .get("DAY")!
+              .layers.map(({ underlayHash: _underlay, ...layer }) => layer)
+          : []);
       const nextLayers = selectedLayers;
       if (
         nextLayers.some((next, index) =>
@@ -1227,7 +1253,7 @@ export async function executeMockupGenerationJob(
           ...nextLayers.filter((_, other) => other !== index),
         ].map((layer) => layer.region);
         const region =
-          nextLayers.length === 1
+          nextLayers.length === 1 && !refinesAppendedCards
             ? await changedMockupRegion(
                 rendered.bytes,
                 background.bytes,
@@ -1959,7 +1985,11 @@ export async function executeMockupGenerationJob(
       // retryStage reuses the already-built prompt. Generator feedback is
       // discovered only after the first paid response, so append it here.
       const retryPrompt =
-        prompt + generatorReviewFeedbackPrompt(generatorFeedback[mode]);
+        prompt +
+        generatorReviewFeedbackPrompt(generatorFeedback[mode]) +
+        (refinesAppendedCards
+          ? "\nRetain every other installed sign in CURRENT_RENDER. Only repair the selected artwork at PLACEMENT_REFERENCE. Keep all previously installed signs in place with their exact artwork, scale and lighting."
+          : "");
       const result = await runStage(
         "provider",
         () =>
@@ -2190,8 +2220,38 @@ export async function executeMockupGenerationJob(
     };
     if (claim.refinement) {
       const refinement = claim.refinement;
-      const readFrame = async (frame: StoredMockupResult | null) => {
+      const readFrame = async (
+        frame: StoredMockupResult | null,
+        mode: "DAY" | "NIGHT",
+      ) => {
         if (!frame) return null;
+        if (refinesAppendedCards) {
+          // Restore only the edited DAY footprints. CURRENT_RENDER and the
+          // review both use the full, unmodified source bytes.
+          if (
+            !frame.cardLayers?.length ||
+            frame.cardLayers.length !== frozenLayers?.length ||
+            !frame.cardLayers.every((layer) =>
+              frozenLayers.some((day) => sameCardSource(day, layer)),
+            )
+          )
+            throw new Error("MOCKUP_CARD_LAYERS_INVALID");
+          const prior = await loadCardFrame({
+            claim,
+            selectedLayers,
+            parent: claim,
+            result: frame,
+            mode,
+            legacyBase: cleanPlate,
+            dimensions: cardDimensions,
+            loadBlob: d.loadBlob,
+          });
+          cardFrames.set(mode, prior);
+          return {
+            stored: frame,
+            image: { bytes: prior.original, mimeType: frame.mimeType },
+          };
+        }
         if (!validSource(frame, claim.organizationId))
           throw new Error("MOCKUP_ASSET_INVALID");
         const bytes = await d.loadBlob(frame.path);
@@ -2200,8 +2260,8 @@ export async function executeMockupGenerationJob(
         return { stored: frame, image: { bytes, mimeType: frame.mimeType } };
       };
       const [currentDay, currentNight] = await Promise.all([
-        readFrame(refinement.currentDay),
-        readFrame(refinement.currentNight),
+        readFrame(refinement.currentDay, "DAY"),
+        readFrame(refinement.currentNight, "NIGHT"),
       ]);
       // A reused frame bypasses generate(), including its QA recording.
       // Count the frozen, hash-verified frame in the same pair as the edit.
@@ -2584,7 +2644,7 @@ export async function executeMockupGenerationJob(
             (next) => layer.kind === next.kind && layer.id === next.id,
           )
             ? ("NEW" as const)
-            : card
+            : card || refinesAppendedCards
               ? ("EXISTING" as const)
               : ("NEW" as const),
         }));
@@ -3066,11 +3126,22 @@ function frameBound(
   };
 }
 
+function sameCardSource(a: CardLayer, b: CardLayer) {
+  return (
+    a.kind === b.kind &&
+    a.id === b.id &&
+    a.artworkVersionId === b.artworkVersionId
+  );
+}
+
 async function loadCardFrame(
   input: Readonly<{
     claim: MockupGenerationClaim;
     selectedLayers: readonly CardLayer[];
-    parent: NonNullable<MockupGenerationClaim["cardBase"]>;
+    parent: Pick<
+      NonNullable<MockupGenerationClaim["cardBase"]>,
+      "artworkVersionId" | "spec" | "placement"
+    >;
     result: StoredMockupResult;
     mode: "DAY" | "NIGHT";
     legacyBase: MockupProviderImage;
@@ -3203,7 +3274,21 @@ async function loadCardFrame(
     ),
   );
   const remaining = layers.filter((layer) => !replacedLayers.includes(layer));
-  if (input.mode === "NIGHT" || replacedLayers.length === 0)
+  if (
+    claim.refinement &&
+    (replacedLayers.length !== selectedLayers.length ||
+      replacedLayers.some(
+        (old) =>
+          !selectedLayers.some((next) => sameCardSource(old, next)) ||
+          remaining.some((layer) => regionsOverlap(old.region, layer.region)),
+      ))
+  )
+    throw new Error("MOCKUP_CARD_LAYERS_INVALID");
+  if (
+    input.mode === "NIGHT" ||
+    replacedLayers.length === 0 ||
+    claim.refinement?.required.day === false
+  )
     return {
       original: bytes,
       base: { bytes, mimeType: "image/png" },

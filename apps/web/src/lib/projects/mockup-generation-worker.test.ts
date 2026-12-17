@@ -5440,6 +5440,9 @@ describe("mockup generation worker", () => {
     "DAY",
     "NIGHT",
     "BOTH",
+    "APPENDED_BOTH",
+    "APPENDED_WRONG_SOURCE",
+    "APPENDED_NIGHT",
     "EMPTY",
     "NO_CONFIG",
     "NIGHT_SOURCE_DAY",
@@ -5453,7 +5456,56 @@ describe("mockup generation worker", () => {
       d.recordProviderRequest = vi.fn(async (record) => {
         promptRecords.push(record);
       });
-      const night = await sharp(rendered).linear(0.25).png().toBuffer();
+      const appended = scenario.startsWith("APPENDED_");
+      const both = scenario === "BOTH" || scenario === "APPENDED_BOTH";
+      const previousRegion = { left: 72, top: 12, width: 12, height: 6 };
+      const targetRegion = { left: 35, top: 25, width: 30, height: 10 };
+      const previous = {
+        kind: "artwork" as const,
+        id: "42",
+        artworkVersionId: "42",
+        region: previousRegion,
+        placement: {
+          ...claim.placement,
+          centerX: 0.78,
+          centerY: 0.1875,
+          widthRatio: 0.12,
+        },
+        spec: claim.spec,
+        confirmedDimensions: {
+          widthInches: 36,
+          heightInches: 18,
+          accuracy: "FIELD_CALIBRATED" as const,
+        },
+      };
+      const target = {
+        kind: "artwork" as const,
+        id: "43",
+        artworkVersionId: "43",
+        region: targetRegion,
+        placement: claim.placement,
+        spec: claim.spec,
+        confirmedDimensions: {
+          widthInches: 12,
+          heightInches: 4,
+          accuracy: "FIELD_CALIBRATED" as const,
+        },
+      };
+      const parentDay = appended
+        ? await sharp(rendered)
+            .composite([
+              {
+                input: Buffer.from(
+                  '<svg width="12" height="6"><rect width="12" height="6" fill="red"/></svg>',
+                ),
+                left: previousRegion.left,
+                top: previousRegion.top,
+              },
+            ])
+            .png()
+            .toBuffer()
+        : rendered;
+      const night = await sharp(parentDay).linear(0.25).png().toBuffer();
       const frame = (bytes: Uint8Array) => ({
         hash: hash(bytes),
         path: `7/project-assets/${hash(bytes)}`,
@@ -5463,9 +5515,32 @@ describe("mockup generation worker", () => {
         usage: {},
         elapsedMs: 1,
       });
-      const dayFrame = frame(rendered),
-        nightFrame = frame(night);
-      await d.storeBlob(dayFrame.path, rendered);
+      const underlay = await sharp(clean)
+        .extract(targetRegion)
+        .png()
+        .toBuffer();
+      const underlayHash = hash(underlay);
+      if (appended) await d.storeBlob(frame(underlay).path, underlay);
+      const dayFrame = {
+        ...frame(parentDay),
+        ...(appended
+          ? { cardLayers: [previous, { ...target, underlayHash }] }
+          : {}),
+      };
+      const nightFrame = {
+        ...frame(night),
+        ...(appended
+          ? {
+              cardLayers: [
+                scenario === "APPENDED_WRONG_SOURCE"
+                  ? { ...previous, artworkVersionId: "99" }
+                  : previous,
+                target,
+              ],
+            }
+          : {}),
+      };
+      await d.storeBlob(dayFrame.path, parentDay);
       await d.storeBlob(nightFrame.path, night);
       const nightSource = scenario === "NIGHT_SOURCE_DAY";
       const dayOnly = scenario === "DAY" || nightSource;
@@ -5509,7 +5584,7 @@ describe("mockup generation worker", () => {
           currentReview,
           previousReview: currentReview,
           previousQaFailure: null,
-          required: { day: dayOnly || scenario === "BOTH", night: !dayOnly },
+          required: { day: dayOnly || both, night: !dayOnly },
         },
       }));
       d.recordCandidate = vi.fn(async () => {});
@@ -5592,6 +5667,7 @@ describe("mockup generation worker", () => {
             .join("\n");
           expect(labels).toContain("CURRENT_DAY");
           expect(labels).toContain("CURRENT_NIGHT");
+          if (appended) expect(labels).toContain("EXISTING");
           return Response.json({
             candidates: [
               {
@@ -5655,6 +5731,17 @@ describe("mockup generation worker", () => {
       }) as typeof fetch;
       d.completeAttempt = vi.fn(async () => "SUCCEEDED" as const);
       d.recordDayPreview = vi.fn(async () => {});
+      if (scenario === "APPENDED_WRONG_SOURCE") {
+        expect(await executeMockupGenerationJob("9", "refine-trace", d)).toBe(
+          "MANUAL_REVIEW",
+        );
+        expect(d.fetcher).not.toHaveBeenCalled();
+        expect(d.completeAttempt).not.toHaveBeenCalled();
+        expect(completeJob).toHaveBeenCalledWith(
+          expect.objectContaining({ day: dayFrame, night: nightFrame }),
+        );
+        return;
+      }
       expect(await executeMockupGenerationJob("9", "refine-trace", d)).toBe(
         scenario === "EMPTY" || scenario === "NO_CONFIG"
           ? "MANUAL_REVIEW"
@@ -5672,7 +5759,7 @@ describe("mockup generation worker", () => {
             }),
           );
         expect(modes).toEqual([
-          ...(dayOnly || scenario === "BOTH" ? ["DAY"] : []),
+          ...(dayOnly || both ? ["DAY"] : []),
           ...(!dayOnly ? ["NIGHT"] : []),
           "REVIEW",
         ]);
@@ -5680,7 +5767,11 @@ describe("mockup generation worker", () => {
           expect(requests).toHaveLength(1);
           const { prompt, plateHash, currentHash } = requests[0]!;
           if (!nightSource) {
-            expect(requests[0]!.pairedDayHash).toBe(dayFrame.hash);
+            expect(requests[0]!.pairedDayHash).toBe(
+              appended
+                ? vi.mocked(d.completeAttempt).mock.calls[0]![0].day.hash
+                : dayFrame.hash,
+            );
             expect(prompt).toContain("PAIRED DAY GEOMETRY LOCK");
           }
           expect(plateHash).toBe(hash(plate));
@@ -5720,9 +5811,32 @@ describe("mockup generation worker", () => {
             );
           }
         }
+        if (appended) {
+          const saved = vi.mocked(d.completeAttempt).mock.calls[0]![0];
+          expect(requests[0]!.prompt).toContain(
+            "Retain every other installed sign",
+          );
+          expect(saved.day.cardLayers).toMatchObject([
+            previous,
+            {
+              id: "43",
+              confirmedDimensions: target.confirmedDimensions,
+              underlayHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+            },
+          ]);
+          expect(saved.night!.cardLayers).toMatchObject([previous, target]);
+          const crop = (bytes: Uint8Array) =>
+            sharp(bytes).extract(previousRegion).ensureAlpha().raw().toBuffer();
+          expect(await crop(await d.loadBlob(saved.day.path))).toEqual(
+            await crop(parentDay),
+          );
+          expect(saved.night!.hash).toBe(nightFrame.hash);
+        }
         expect(d.completeAttempt).toHaveBeenCalledWith(
           expect.objectContaining({
-            day: expect.objectContaining({ hash: dayFrame.hash }),
+            day: expect.objectContaining({
+              hash: appended && both ? expect.any(String) : dayFrame.hash,
+            }),
             night: expect.objectContaining({ hash: nightFrame.hash }),
             review: expect.objectContaining({
               comparison: { verdict: "BETTER", confidence: 0.95 },
@@ -5733,7 +5847,7 @@ describe("mockup generation worker", () => {
         expect(
           promptRecords.map((record) => [record.stage, record.mode]),
         ).toEqual([
-          ...(dayOnly || scenario === "BOTH" ? [["REFINE", "DAY"]] : []),
+          ...(dayOnly || both ? [["REFINE", "DAY"]] : []),
           ...(!dayOnly ? [["REFINE", "NIGHT"]] : []),
           ["REVIEW", "PAIR"],
         ]);

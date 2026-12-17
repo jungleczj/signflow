@@ -352,6 +352,133 @@ describe("side-by-side refinement review", () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
+  it.each([true, false])(
+    "uses verified current crops for every retained card in Refine without duplicate frames (night %s)",
+    async (night) => {
+      const input = await refinementFixture();
+      const fetcher = vi.fn(
+        async (_url: RequestInfo | URL, _init?: RequestInit) =>
+          response(compared),
+      );
+      const expectedElements = [
+        {
+          kind: "artwork",
+          id: "41",
+          role: "EXISTING",
+          region: { left: 8, top: 9, width: 12, height: 10 },
+        },
+        {
+          kind: "text",
+          id: "line-old",
+          role: "EXISTING",
+          region: { left: 9, top: 31, width: 15, height: 6 },
+        },
+        {
+          kind: "artwork",
+          id: "52",
+          role: "NEW",
+          region: { left: 32, top: 9, width: 12, height: 10 },
+        },
+      ] as const;
+      const request: MockupVisualReviewInput = {
+        ...input,
+        selectionMode: "COLLECT_ALL_PASS",
+        ...(!night && {
+          night: null,
+          hashes: { ...input.hashes, night: null },
+          current: {
+            day: input.current.day,
+            night: null,
+            hashes: { day: input.current.hashes.day, night: null },
+          },
+        }),
+        spec: {
+          ...input.spec,
+          composition: {
+            version: 1,
+            artworkHash: hash(input.artwork),
+            widthPixels: 16,
+            heightPixels: 8,
+            textLines: [],
+            artworkElements: [
+              {
+                artworkVersionId: "52",
+                sourceHash: "d".repeat(64),
+                placement: input.placement,
+                bounds: { x: 0, y: 0, width: 1, height: 1 },
+                spec: input.spec,
+              },
+            ],
+          },
+        },
+        expectedElements,
+        fetcher,
+      };
+      for (const patch of [
+        { current: undefined },
+        { current: { ...input.current, day: input.day } },
+        { expectedElements: expectedElements.slice(0, 2) },
+        { expectedElements: [...expectedElements, expectedElements[0]] },
+        {
+          expectedElements: [
+            { ...expectedElements[0], id: "bad id" },
+            ...expectedElements.slice(1),
+          ],
+        },
+        {
+          expectedElements: [
+            ...expectedElements.slice(0, 2),
+            { ...expectedElements[2], id: "53" },
+          ],
+        },
+      ]) {
+        await expect(
+          reviewMockupCandidate({ ...request, ...patch }),
+        ).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+      }
+      expect(fetcher).not.toHaveBeenCalled();
+      const result = await reviewMockupCandidate(request);
+      expect(result).toMatchObject(compared);
+      expect(fetcher).toHaveBeenCalledOnce();
+      const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body))
+        .contents[0].parts;
+      const labels = parts.map((part: { text?: string }) => part.text);
+      expect(parts[0].text).toContain("Keep every EXISTING element unchanged");
+      expect(
+        labels.filter((label?: string) => label === "CURRENT_DAY:"),
+      ).toHaveLength(1);
+      expect(
+        labels.filter((label?: string) => label === "CURRENT_NIGHT:"),
+      ).toHaveLength(night ? 1 : 0);
+      expect(labels).not.toContain("PRIOR_DAY_FULL_FRAME:");
+      expect(labels).not.toContain("PRIOR_NIGHT_FULL_FRAME:");
+      expect(labels).toContain("ELEMENT_3_SOURCE_ARTWORK_DETAIL:");
+      expect(labels).not.toContain("ELEMENT_3_PRIOR_DAY_DETAIL:");
+      for (const index of [1, 2]) {
+        for (const [mode, color] of [
+          ["DAY", 0xda],
+          ["NIGHT", 0xf4],
+        ] as const) {
+          const label = `ELEMENT_${index}_PRIOR_${mode}_DETAIL:`;
+          if (!night && mode === "NIGHT") {
+            expect(labels).not.toContain(label);
+            continue;
+          }
+          expect(labels).toContain(label);
+          const crop = Buffer.from(
+            parts[labels.indexOf(label) + 1].inlineData.data,
+            "base64",
+          );
+          const { data, info } = await sharp(crop)
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          expect(data[0]).toBe(color);
+          expect(info.width).toBeLessThan(64);
+        }
+      }
+    },
+  );
+
   it("keeps card history separate from a day-only current image without inventing a night frame", async () => {
     const input = await refinementFixture();
     const fetcher = vi.fn(
@@ -398,9 +525,15 @@ describe("side-by-side refinement review", () => {
         "PRIOR_DAY_FULL_FRAME:",
         "PRIOR_NIGHT_FULL_FRAME:",
         "ELEMENT_1_PRIOR_DAY_DETAIL:",
+        "ELEMENT_1_PRIOR_NIGHT_DETAIL:",
         "ELEMENT_2_NIGHT_DETAIL:",
       ]),
     );
+    const priorCrop = Buffer.from(
+      parts[labels.indexOf("ELEMENT_1_PRIOR_DAY_DETAIL:") + 1].inlineData.data,
+      "base64",
+    );
+    expect((await sharp(priorCrop).raw().toBuffer())[0]).toBe(0xf4);
   });
 
   it("refuses incomplete registry profiles and mismatched current image hashes before spending", async () => {
