@@ -3,7 +3,10 @@ import type {
   MockupSign,
   MockupMeasurement,
 } from "../../../../../src/lib/projects/mockup-read-model";
-import type { MockupGenerationJob } from "../../../../../src/lib/projects/mockup-generation-client";
+import type {
+  MockupCardElement,
+  MockupGenerationJob,
+} from "../../../../../src/lib/projects/mockup-generation-client";
 import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 import type { ProposalDetailsProps } from "./proposal-details";
 import { currentCoreMeasurementsForPhoto } from "../../survey-status-model";
@@ -48,6 +51,94 @@ function specificationFields(
 
 const positive = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
+
+// A per-card edit stores only the edited layer in job.placement. Recover each
+// axis of the group from the archived faces, including gaps and overlaps.
+function archivedLayout(
+  cards: readonly MockupCardElement[],
+  elements: NonNullable<ProposalDetailsProps["elements"]>,
+  photo: MockupAsset,
+  hasSurvey: boolean,
+) {
+  if (cards.length < 2) return null;
+  // Elements follow the card order. Those from before the archive was
+  // introduced may have been measured from the same photo's reference line.
+  const faces = cards.map((card, index) => ({
+    size: elements[index],
+    place: card.confirmedDimensions?.visiblePlacement ?? card.placement,
+    exact: Boolean(card.confirmedDimensions?.visiblePlacement),
+  }));
+  // Only pre-archive batches can use the original aggregate placement.
+  // With frozen dimensions the job rectangle may belong to the last edit.
+  if (
+    hasSurvey &&
+    !cards.some((card) => card.confirmedDimensions) &&
+    !faces.some((face) => face.place)
+  )
+    return null;
+
+  function span(horizontal: boolean) {
+    const pixels = horizontal ? photo.widthPixels : photo.heightPixels;
+    const intervals = [];
+    for (const { size, place, exact } of faces) {
+      if (
+        !size ||
+        size.accuracy === "VISUAL_ONLY" ||
+        !place ||
+        place.rotationDegrees !== 0
+      )
+        return null;
+      const center = horizontal ? place.centerX : place.centerY;
+      const ratio = horizontal ? place.widthRatio : place.heightRatio;
+      const inches = horizontal ? size.widthInches : size.heightInches;
+      if (!positive(ratio) || !positive(inches) || !Number.isFinite(center))
+        return null;
+      intervals.push({ center, ratio, inches, exact });
+    }
+    // Prefer the measured face. Legacy rectangles rounded both edges
+    // outwards, so the largest one has the least relative rounding error.
+    const reference = intervals.reduce((a, b) => {
+      if (a.exact !== b.exact) return a.exact ? a : b;
+      if (a.ratio !== b.ratio) return a.ratio > b.ratio ? a : b;
+      return a.inches <= b.inches ? a : b;
+    });
+    const fullSize = reference.inches / reference.ratio;
+    const tolerance = positive(pixels) ? 2 / pixels : 0;
+    if (
+      intervals.some(
+        ({ inches, ratio, exact }) =>
+          Math.abs(inches / fullSize - ratio) > (exact ? 0 : tolerance) + 1e-9,
+      )
+    )
+      return null;
+    const start = Math.min(
+      ...intervals.map(({ center, ratio }) => center - ratio / 2),
+    );
+    const end = Math.max(
+      ...intervals.map(({ center, ratio }) => center + ratio / 2),
+    );
+    if (start < -1e-6 || end > 1 + 1e-6) return null;
+    return Number(((end - start) * fullSize).toFixed(6));
+  }
+  const widthInches = span(true);
+  const heightInches = span(false);
+  // Each card can be priced on its own verified measurements even if the
+  // survey changed. A shared raceway still requires a common width.
+  const hasReferenceScale = elements.every(
+    (element) =>
+      element.hasReferenceScale &&
+      positive(element.widthInches) &&
+      positive(element.heightInches),
+  );
+  const accuracy = !hasReferenceScale
+    ? "VISUAL_ONLY"
+    : positive(widthInches) &&
+        positive(heightInches) &&
+        elements.every((element) => element.accuracy === "FIELD_CALIBRATED")
+      ? "FIELD_CALIBRATED"
+      : "CALIBRATION_REVIEW_REQUIRED";
+  return { widthInches, heightInches, accuracy, hasReferenceScale } as const;
+}
 
 function artworkUrl(asset: MockupAsset | null, projectId?: string) {
   if (!asset) return null;
@@ -444,15 +535,24 @@ export function proposalDetailsForMockup(
   // unmeasured one. A multi-card layout has separate overall geometry.
   const single =
     elements.length === 1 && elements[0]?.dimensionsFrozen ? elements[0] : null;
+  const layout = archivedLayout(
+    job?.cardElements ?? [],
+    elements,
+    photo,
+    Boolean(measurement),
+  );
   return {
     signName,
     signType: single?.signType ?? spec?.signType ?? "Sign type not specified",
     ...(single
       ? { widthInches: single.widthInches, heightInches: single.heightInches }
-      : dimensions(job?.placement)),
-    accuracy: single?.accuracy ?? measurement?.accuracy ?? "VISUAL_ONLY",
+      : layout ?? dimensions(job?.placement)),
+    accuracy:
+      single?.accuracy ?? layout?.accuracy ?? measurement?.accuracy ?? "VISUAL_ONLY",
     hasReferenceScale:
-      single?.hasReferenceScale ?? Boolean(widthPpi || heightPpi),
+      single?.hasReferenceScale ??
+      layout?.hasReferenceScale ??
+      Boolean(widthPpi || heightPpi),
     artworkUrl: assetUrl(artwork),
     artworkFallbackUrl: artwork?.assetUrl ?? null,
     artworkAspectRatio: aspect,

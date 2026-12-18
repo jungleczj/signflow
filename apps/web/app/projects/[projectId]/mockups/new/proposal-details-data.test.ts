@@ -1,4 +1,7 @@
 import { expect, it } from "vitest";
+import { PRICING_DEFAULT_VALUES } from "../../../../settings/pricing-settings";
+import { loadPersistedBudget } from "./proposal-budget-persistence";
+import { calculateSavedProposalBudget } from "./proposal-price-client";
 import {
   proposalDetailsForMockup,
   withArtworkPreviews,
@@ -26,17 +29,18 @@ const measurement = {
   createdAt: photo.createdAt,
 };
 
+const baseSpec = {
+  signType: "Channel Letters",
+  material: "Acrylic",
+  lighting: "Halo",
+  mounting: "Raceway Mount",
+  face: { color: { source: "CUSTOM", srgb: "#112233" } },
+  return: { enabled: true, color: { source: "CUSTOM", srgb: "#334455" } },
+  led: { color: { source: "CUSTOM", srgb: "#ffffff" } },
+  backer: { enabled: false },
+};
+
 it("reads frozen card specifications and dimensions by ID after append or calibration changes", () => {
-  const baseSpec = {
-    signType: "Channel Letters",
-    material: "Acrylic",
-    lighting: "Halo",
-    mounting: "Raceway Mount",
-    face: { color: { source: "CUSTOM", srgb: "#112233" } },
-    return: { enabled: true, color: { source: "CUSTOM", srgb: "#334455" } },
-    led: { color: { source: "CUSTOM", srgb: "#ffffff" } },
-    backer: { enabled: false },
-  };
   const generation = {
     id: "9",
     status: "SUCCEEDED",
@@ -912,4 +916,206 @@ it("suppresses stale numerical fields on visual-only cards even beside a measure
     { widthInches: 30, heightInches: 12 },
     { widthInches: null, heightInches: null, hasReferenceScale: false },
   ]);
+});
+
+function archivedArtwork(id: string, centerX: number, widthRatio: number) {
+  return {
+    id,
+    kind: "artwork",
+    artworkVersionId: id,
+    spec: baseSpec,
+    placement: {
+      centerX,
+      centerY: 0.3,
+      widthRatio,
+      heightRatio: 0.1,
+      rotationDegrees: 0,
+    },
+    confirmedDimensions: {
+      widthInches: widthRatio * 200,
+      heightInches: 10,
+      accuracy: "FIELD_CALIBRATED",
+    },
+  };
+}
+const left = archivedArtwork("7", 0.3, 0.3);
+const right = archivedArtwork("8", 0.6, 0.1);
+function archivedDetails(
+  cards: unknown[],
+  jobPlacement = right.placement,
+  pixelsPerInch = 5,
+  spec = baseSpec,
+) {
+  return proposalDetailsForMockup({
+    signName: "Two cards",
+    photo,
+    measurement: { ...measurement, pixelsPerInch },
+    artwork: photo,
+    includeCandidateInputs: true,
+    generation: {
+      id: "8",
+      status: "MANUAL_REVIEW",
+      errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+      spec,
+      artworkVersionId: "8",
+      dayUrl: "/day",
+      placement: jobPlacement,
+      cardElements: cards,
+    } as unknown as MockupGenerationJob,
+  });
+}
+it("prices the full frozen raceway after an append, a best-pair selection or a new survey", async () => {
+  const batch = { ...right.placement, centerX: 0.4, widthRatio: 0.5 };
+  for (const details of [
+    archivedDetails([left, right], batch),
+    archivedDetails([left, right]),
+    archivedDetails([right, left], left.placement, 10),
+  ]) {
+    expect(details.widthInches).toBeCloseTo(100);
+    expect(details.heightInches).toBeCloseTo(10);
+    const budget = await calculateSavedProposalBudget(details, async () =>
+      Response.json({ values: PRICING_DEFAULT_VALUES, version: 2 }),
+    );
+    expect(budget.trace.inputs.racewayLengthInches).toBe(100);
+    expect(budget.estimate.totalCents).toBe(280000);
+  }
+});
+it("uses the offset visible logo face and preserves separate horizontal and vertical scales", () => {
+  const visiblePlacement = {
+    ...left.placement,
+    centerX: 0.35,
+    centerY: 0.45,
+    widthRatio: 0.15,
+    heightRatio: 0.05,
+  };
+  const logo = {
+    ...left,
+    confirmedDimensions: {
+      widthInches: 30,
+      heightInches: 10,
+      accuracy: "CALIBRATION_REVIEW_REQUIRED",
+      visiblePlacement,
+    },
+  };
+  const text = {
+    ...right,
+    kind: "text",
+    confirmedDimensions: { ...right.confirmedDimensions, heightInches: 20 },
+  };
+  const layout = archivedDetails([logo, text]);
+  expect(layout.widthInches).toBeCloseTo(75);
+  expect(layout.heightInches).toBeCloseTo(45);
+  expect(layout.accuracy).toBe("CALIBRATION_REVIEW_REQUIRED");
+});
+it("keeps individual dimensions without charging for the last card as an unknown overall width", async () => {
+  const partial = { ...left, placement: undefined };
+  const inconsistent = {
+    ...left,
+    confirmedDimensions: { ...left.confirmedDimensions, widthInches: 30 },
+  };
+  const rotated = {
+    ...left,
+    placement: { ...left.placement, rotationDegrees: 12 },
+  };
+  const visual = {
+    ...left,
+    confirmedDimensions: {
+      ...left.confirmedDimensions,
+      accuracy: "VISUAL_ONLY",
+    },
+  };
+  for (const first of [partial, inconsistent, rotated, visual]) {
+    const details = archivedDetails([first, right]);
+    expect(details.elements?.[1]?.widthInches).toBe(20);
+    expect(details.widthInches).toBeNull();
+    await expect(calculateSavedProposalBudget(details)).rejects.toThrow(
+      /overall width|complete the sign dimensions/i,
+    );
+  }
+});
+
+it("counts overlap once without inventing a missing vertical scale", () => {
+  const overlapping = archivedArtwork("9", 0.4, 0.2);
+  const horizontal = {
+    ...left,
+    placement: { ...left.placement, heightRatio: undefined },
+  };
+  const layout = archivedDetails([horizontal, overlapping]);
+  expect(layout.widthInches).toBeCloseTo(70);
+  expect(layout.heightInches).toBeNull();
+  expect(layout.elements?.map((item) => item.heightInches)).toEqual([10, 10]);
+});
+
+async function preview(details: ReturnType<typeof archivedDetails>) {
+  return loadPersistedBudget(
+    {
+      ...details,
+      projectId: "7",
+      signId: "1",
+      photoId: "2",
+      generationId: "8",
+    },
+    async (url) =>
+      Response.json(
+        String(url).includes("budget-estimate")
+          ? { saved: null }
+          : { values: PRICING_DEFAULT_VALUES, version: 2 },
+      ),
+    "PREVIEW",
+  );
+}
+
+it.each([true, false])(
+  "prices calibrated legacy cards with positions when the second card has an archive (%s)",
+  async (hasArchive) => {
+    const legacy = { ...left, confirmedDimensions: undefined };
+    const partner = hasArchive
+      ? right
+      : { ...right, confirmedDimensions: undefined };
+    const details = archivedDetails([legacy, partner]);
+    expect(details.widthInches).toBeCloseTo(100);
+    expect(details.heightInches).toBeCloseTo(10);
+    expect((await preview(details))?.result.estimate.totalCents).toBe(280000);
+  },
+);
+
+it.each([true, false])(
+  "keeps a flush-mount preview for independently measured cards without a common scale (positions=%s)",
+  async (placed) => {
+    const spec = { ...baseSpec, mounting: "Flush Mount" };
+    const cards = [
+      {
+        ...left,
+        spec,
+        confirmedDimensions: {
+          ...left.confirmedDimensions,
+          widthInches: 30,
+          heightInches: 5,
+        },
+      },
+      { ...right, spec },
+    ];
+    const layout = archivedDetails(
+      placed ? cards : cards.map((card) => ({ ...card, placement: undefined })),
+      right.placement,
+      placed ? 5 : 0,
+      spec,
+    );
+    expect(layout.widthInches).toBeNull();
+    expect(layout.heightInches).toBeNull();
+    expect(layout.accuracy).toBe("CALIBRATION_REVIEW_REQUIRED");
+    const result = await preview(layout);
+    expect(result?.result.trace.inputs.racewayLengthInches).toBeNull();
+    expect(result?.result.estimate.totalCents).toBeGreaterThan(0);
+  },
+);
+
+it("does not mistake a last-card placement for the raceway of archived cards missing positions", async () => {
+  const cards = [left, right].map((card) => ({ ...card, placement: undefined }));
+  const layout = archivedDetails(cards);
+  expect(layout.elements?.map((item) => item.widthInches)).toEqual([60, 20]);
+  expect(layout.widthInches).toBeNull();
+  expect(layout.heightInches).toBeNull();
+  expect(layout.accuracy).toBe("CALIBRATION_REVIEW_REQUIRED");
+  await expect(preview(layout)).rejects.toThrow(/overall width/);
 });

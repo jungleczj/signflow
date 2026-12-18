@@ -402,3 +402,12 @@ it("uses the persisted generation face colour over the empty spec value", () => 
   );
   expect(conceptWithPersisted.faceColor).toBe("#C33CAA");
 });
+
+it("shows per-element sizes and prices for new drafts and preserves each concept's opt-out", () => {
+  const draft = patchConceptConfig(DEFAULT_PROPOSAL_EDITOR_DRAFT, "8:72", {
+    specs: { perElementDimensions: false },
+  });
+  expect(draft.pricing.include).toBe(true);
+  expect(conceptConfigFor(draft, "8:72").specs.perElementDimensions).toBe(false);
+  expect(conceptConfigFor(draft, "8:73").specs.perElementDimensions).toBe(true);
+});

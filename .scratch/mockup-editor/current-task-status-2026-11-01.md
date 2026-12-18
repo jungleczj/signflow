@@ -2571,6 +2571,8 @@
 
 - **2026-12-17 #305 末轮异常选优合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 经两次只读核对，第三次自动 Refine 在独立审核或模型调用异常时直接 completeJob，或由超时读取收尾，均绕过 204 的 publish_mockup_refinement 选优。下一步单独前滚 206，准备末轮时仅用已授权服务端 204 选择器冻结此前已完成的最佳完整对。只在本轮没有选优结果且异常落地时使用，手动、取消、已通过、正常选优、不同来源或越权都不得触发。保留评审、图片、MANUAL_REVIEW 及重放幂等，不向用户角色开放排序器，不写积分。保持 201–205 文件与待批清单不变，先本地验证，206 未获任何生产执行授权。
 
+- **2026-12-17 #310 追加生成计价复核（Owner：Proposal / Codex，IN_PROGRESS）**：OBSERVED 同一双卡组合逐卡追加时，单卡尺寸存在，计价却把最后一张的位置当成组合尺寸。对照批量生成、逐卡追加、Refine 保留候选及重新标尺，要求相同完整冻结设计的尺寸和估价一致。无从复原的旧图不猜尺寸，不改已发文档。下一步复核真实归档字段、复现差异并验证页面和 PDF。
+
 - **2026-12-17 #305 末轮异常选优回归（Owner：Mockup / Codex，IN_REVIEW）**：新 206 独立保留末轮异常前最佳完整日夜和所选评审，排除已中断尝试。定向 26 项、db:validate、verify:workspace 与六项只读 CLI 清单检查退出 0，旧五项哈希不变。尚无 206 事务执行许可，生产仍为 151 版本。下一步分别核验授权、SQL 行为和真实登录旅程。[证据](mockup-interrupted-305-verification-2026-12-17.md)。
 
 - **2026-12-17 #305 本地提交复核（Owner：Mockup / Codex，IN_REVIEW）**：末轮中断时保留最优完整图片和意见的校验及独立补丁已本地提交 53be1d5。未推送或迁移。
@@ -2582,3 +2584,13 @@
 - **2026-12-17 #301 追加回归隔离合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED checked-chrome154.log 中追加后重载、混合日夜两项的业务断言通过，但测试示例域名的实时连接被浏览器拒绝，错误数组非空。只将末项已有的示例域名 WebSocket 隔离移至同文件内存 fixture，保留错误断言和实际业务逻辑，原组全部重跑。
 
 - **2026-12-17 #301 追加回归隔离验证（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 内存 fixture 统一处理虚构示例库的实时连接，未拦截真实域名或过滤控制台。python3 /private/tmp/signflow-latency.C9oYhp/check-chrome155.py 用 Google Chrome 重跑原 38 项退出 0，checked-chrome155.log 含两条此前失败的 #19、#20 及批量和单卡生成。pnpm exec eslint --max-warnings=0 两份 E2E 与 git diff --check 退出 0。仍需授权后实际登录验收。
+
+- **2026-12-17 #310 显示复核（Owner：Proposal / Codex，IN_PROGRESS）**：OBSERVED 已恢复的价格和逐件规格可在 38 项 Chrome 回归中读到，但当前预览用例还要手动打开逐件尺寸表。OUR DESIGN 仅将新草稿的已有 Per-element dimensions 默认显示，既有用户已关选择和已发文件不变。验证初次打开、单个方案关闭、刷新、重新开启和金额不变。
+
+- **2026-12-18 #310 旧图追加复核（Owner：Proposal / Codex，IN_PROGRESS）**：新草稿逐件默认显示与关闭刷新通过 38 项 Chrome。本地复核另发现旧层有位置和有效标尺但无 confirmedDimensions 时，新旧混合组合丢失估价。独立标尺不一致的非槽体安装即使各卡均有尺寸也丢失价格。下一步覆盖旧卡、新旧混合以及非槽体估价，无法求整体宽时严禁套用末卡宽。
+
+- **2026-12-18 #310 逐件表导出边界复核（Owner：Proposal / Codex，IN_PROGRESS）**：INFERRED 当前允许 20 幅图及 20 行文本，固定高度的 PDF 页面可能裁切默认显示的长表。限定在现有逐件尺寸和对应图纸内复验排版，保留其他页面及已归档文件。核验实际第 40 项、下游价格页和页码。
+
+- **2026-12-18 #310 多件报价边界复核（Owner：Proposal / Codex，IN_PROGRESS）**：OBSERVED Chrome 40 件已分页但价格仍缺失，20 图加 20 行共 131 个制作单元，原计算器限制总数 100。另复现全组缺位置时把末件 20 英寸当成整组宽度。验收要求为与编辑器的 20 图加 20 行、单行 200 字上限一致，整数金额校验保留，位置不可信时不得按末件报价。下一步核对完整 PDF 与逐件存档。
+
+- **2026-12-18 #310 追加生成计价回归（Owner：Proposal / Codex，IN_REVIEW）**：OBSERVED 已在本地复核同图追加、Refine、旧图尺寸、短表及 40 件分页。双卡 PDF 第 5 页尺寸与图纸齐全，第 8 页 4,599.50 美元。40 件第 5 至 7 页逐行核对，第 10 页 83,073.00 美元。Chrome 39 项、Vitest 1,633 项通过，2 个云端测试未执行。证据见 [逐件计价和 PDF](proposal-archived-layout-310-2026-12-18.md)。只读复核生产仍为 151 条，201–206 未迁移。下一步在数据库与应用发布获准后核对真实项目并由负责人验收。

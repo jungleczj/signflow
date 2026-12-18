@@ -79,3 +79,45 @@ describe("channel letter budget calculation", () => {
     );
   });
 });
+
+it("prices the full editor composition once, including shared installation and raceway", () => {
+  const items = Array.from({ length: 40 }, (_, i) => ({
+    kind: i < 20 ? ("ARTWORK" as const) : ("TEXT" as const),
+    letterCount: i < 20 ? 1 : i < 29 ? 5 : 6,
+    heightInches: 8,
+  }));
+  const result = calculateChannelLetterBudget({
+    ...input,
+    items,
+    mounting: "Raceway Mount",
+    racewayLengthInches: 116,
+  });
+  expect(result?.estimate.totalCents).toBe(8_307_300);
+  expect(result?.estimate.addOnsCents).toBe(108_000);
+  expect(result?.trace.inputs.items).toHaveLength(40);
+});
+
+it("bounds text and artwork like the editor and rejects unrepresentable prices", () => {
+  const line = { kind: "TEXT" as const, letterCount: 200, heightInches: 12 };
+  const artwork = { ...line, kind: "ARTWORK" as const, letterCount: 1 };
+  const lines = Array(20).fill(line);
+  const logos = Array(20).fill(artwork);
+  const full = { ...input, items: [...lines, ...logos] };
+  expect(calculateChannelLetterBudget(full)?.estimate.totalCents).toBe(
+    320_482_000,
+  );
+  for (const items of [
+    [{ ...line, letterCount: 201 }],
+    [...lines, line],
+    [...logos, artwork],
+    [{ ...artwork, letterCount: 2 }],
+  ]) {
+    expect(calculateChannelLetterBudget({ ...input, items })).toBeNull();
+  }
+  expect(
+    calculateChannelLetterBudget({
+      ...full,
+      values: { ...input.values, baseRate: "1000000" },
+    }),
+  ).toBeNull();
+});

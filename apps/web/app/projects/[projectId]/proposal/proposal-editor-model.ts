@@ -91,7 +91,7 @@ export const DEFAULT_PROPOSAL_EDITOR_DRAFT: ProposalEditorDraft = {
   specs: {
     measurement: false,
     crossSection: false,
-    perElementDimensions: false,
+    perElementDimensions: true,
     colors: true,
     options: false,
     signElements: false,

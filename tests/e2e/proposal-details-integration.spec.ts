@@ -84,6 +84,9 @@ async function installFixture(
   const state = {
     reviewImages,
     frozenCards: false,
+    archivedPair: false,
+    legacyFirstCard: false,
+    fullSet: false,
     legacyWidthOnly: false,
     unmeasured: false,
     refined: false,
@@ -355,20 +358,48 @@ async function installFixture(
             input.jobId === url.searchParams.get("jobId") ||
             input.photoId === url.searchParams.get("photoVersionId"),
         ) ?? inputs[0];
+      // The first photo spans 120 × 80 inches. Both jobs cover x=30..90,
+      // but a per-card edit only reports the last text's x=70..90 at job level.
+      const placed = (x: number, y: number, w: number, h: number) => ({
+        centerX: x / 120,
+        centerY: y / 80,
+        widthRatio: w / 120,
+        heightRatio: h / 80,
+        rotationDegrees: 0,
+      });
+      const pair = state.archivedPair && input.jobId === "88";
+      const textPlacement = placed(80, 51, 20, 8);
+      const fullSet = state.fullSet && input.jobId === "88";
+      const cards = fullSet ? Array.from({ length: 40 }, (_, index) => ({
+        id: index < 20 ? String(100 + index) : "line-" + index,
+        artworkVersionId: String(100 + index),
+        kind: index < 20 ? "artwork" : "text",
+        placement: placed(12 + (index % 5) * 24, 5 + Math.floor(index / 5) * 10, 20, 8),
+        confirmedDimensions: { widthInches: 20, heightInches: 8, accuracy: "FIELD_CALIBRATED" },
+      })) : [];
       await fulfill({
         job: {
           id: state.refined && input.jobId === "88" ? "91" : input.jobId,
           status: state.reviewImages ? "MANUAL_REVIEW" : "SUCCEEDED",
           autoRefine: false,
           cleanupVersionId: null,
-          ...(state.frozenCards && input.jobId === "88"
+          ...(fullSet ? {
+            cardElements: cards,
+            cardTextLines: cards.slice(20).map(({ id, placement }, index) => ({
+              id, text: "Side " + (index + 1), placement,
+              signType: "Channel Letters", fontFamily: "Inter", fontWeight: 600,
+              outline: 0, spacing: 0, lighting: "Halo", mount: input.mounting,
+              material: "Acrylic", faceColor: "#123456", returnColor: "#000000", ledColor: "#FFFFFF",
+            })),
+          } : state.frozenCards && input.jobId === "88"
             ? {
                 cardElements: [
                   {
                     id: input.artworkId,
                     artworkVersionId: input.artworkId,
                     kind: "artwork",
-                    confirmedDimensions: state.unmeasured
+                    placement: pair ? placed(51, 32.5, 42, 15) : undefined,
+                    confirmedDimensions: state.legacyFirstCard ? undefined : state.unmeasured
                       ? {
                           accuracy: "VISUAL_ONLY",
                           widthInches: null,
@@ -386,6 +417,7 @@ async function installFixture(
                           id: "separate-text",
                           artworkVersionId: input.artworkId,
                           kind: "text",
+                          placement: pair ? textPlacement : undefined,
                           confirmedDimensions: {
                             accuracy: "FIELD_CALIBRATED",
                             widthInches: 20,
@@ -401,13 +433,19 @@ async function installFixture(
           nightUrl: null,
           nightView: false,
           artworkVersionId: input.artworkId,
-          placement: {
-            centerX: 0.5,
-            centerY: 0.5,
-            widthRatio: input.widthRatio,
-            heightRatio: state.legacyWidthOnly ? undefined : input.heightRatio,
-            rotationDegrees: 0,
-          },
+          placement: pair
+            ? state.refined
+              ? textPlacement
+              : placed(60, 40, 60, 30)
+            : {
+                centerX: 0.5,
+                centerY: 0.5,
+                widthRatio: input.widthRatio,
+                heightRatio: state.legacyWidthOnly
+                  ? undefined
+                  : input.heightRatio,
+                rotationDegrees: 0,
+              },
           spec: {
             ...(multiple && input.photoId === "72"
               ? {
@@ -635,10 +673,17 @@ test("lists each artwork and text card at its frozen size in the proposal", asyn
     .locator("[data-proposal-page]")
     .filter({ has: page.getByAltText("Day mockup") })
     .first();
-  await page
+  const sizes = page
     .getByRole("switch", { name: "Per-element dimensions", exact: true })
-    .first()
-    .click();
+    .first();
+  await expect(sizes).toHaveAttribute("aria-checked", "true");
+  await expect(primary).toContainText("3 ft 6 in");
+  await sizes.click();
+  await expect(primary).not.toContainText("3 ft 6 in");
+  await page.reload();
+  await expect(sizes).toHaveAttribute("aria-checked", "false");
+  await expect(primary).not.toContainText("3 ft 6 in");
+  await sizes.click();
   await expect(primary).toContainText("3 ft 6 in");
   await expect(primary).toContainText("1 ft 3 in");
   await expect(primary).toContainText("1 ft 8 in");
@@ -659,6 +704,8 @@ test("lists each artwork and text card at its frozen size in the proposal", asyn
   await expect(
     primary.getByText("HEIGHT: 1 ft 3 in", { exact: true }),
   ).toBeVisible();
+  // Each card has a size but the shared raceway has no verified span.
+  await expect(page.getByText("Pricing details unavailable")).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect
     .poll(() =>
@@ -670,6 +717,122 @@ test("lists each artwork and text card at its frozen size in the proposal", asyn
     format: "Letter",
     printBackground: true,
   });
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("prices the same archived pair after appending a card and keeping the best Refine", async ({
+  page,
+}, testInfo) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, true, false, true);
+  fixture.state.frozenCards = true;
+  fixture.state.archivedPair = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  const pages = page.locator("[data-proposal-page]");
+  const primary = pages
+    .filter({ has: page.getByAltText("Day mockup") })
+    .first();
+  const pricing = pages.filter({ hasText: "Pricing breakdown" });
+  const total = pricing.locator("strong").last();
+  await expect(total).toHaveText("$4,599.50");
+  await expect(
+    page.getByText(
+      /Concept A · .*3 ft 6 in W × 1 ft 3 in H.*1 ft 8 in W × 8 in H/,
+    ),
+  ).toBeVisible();
+
+  fixture.state.refined = true;
+  await page.reload();
+  await expect(primary.getByAltText("Day mockup")).toHaveAttribute(
+    "src",
+    /4{64}/,
+  );
+  await expect(
+    page
+      .getByRole("switch", { name: "Per-element dimensions", exact: true })
+      .first(),
+  ).toHaveAttribute("aria-checked", "true");
+  await page.emulateMedia({ media: "print" });
+  for (const value of ["3 ft 6 in", "1 ft 3 in", "1 ft 8 in", "8 in"])
+    await expect(primary.getByText(value, { exact: true })).toBeVisible();
+  await expect(total).toHaveText("$4,599.50");
+  await page.emulateMedia({ media: "screen" });
+  for (const name of ["Measurement diagram", "Cross-section detail"]) {
+    await page.getByRole("switch", { name, exact: true }).first().click();
+  }
+  await page.emulateMedia({ media: "print" });
+  await expect(primary.getByText("HEIGHT: 8 in", { exact: true })).toBeVisible();
+  await expect(primary.getByText("HEIGHT: 1 ft 3 in", { exact: true })).toBeVisible();
+  await expect(total).toHaveText("$4,599.50");
+  await page.pdf({
+    path: testInfo.outputPath("appended-best-pair.pdf"),
+    format: "Letter",
+    printBackground: true,
+  });
+  fixture.state.legacyFirstCard = true;
+  await page.reload();
+  await expect(primary.getByText("3 ft 6 in", { exact: true })).toHaveCount(2);
+  await expect(total).toHaveText("$4,599.50");
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("keeps all 40 archived dimensions on the printed and captured pages", async ({
+  page,
+}, testInfo) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.fullSet = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  const pages = page.locator("[data-proposal-page]");
+  const last = pages.getByText("Line 20: Side 20", { exact: true });
+  await expect(last).toBeVisible();
+  const checkPages = async (count: number) => {
+    await expect(pages).toHaveCount(count);
+    const clipped = await pages.evaluateAll((items) =>
+      items.flatMap((sheet, i) =>
+        sheet.scrollHeight > sheet.clientHeight + 1 ? [i + 1] : [],
+      ),
+    );
+    expect(clipped).toEqual([]);
+    await expect(
+      pages.getByText("Estimated total", { exact: true }),
+    ).toBeVisible();
+    await expect(last).toHaveCount(1);
+    const rows = await pages
+      .getByText(/^(Artwork [0-9]+|Line [0-9]+: Side [0-9]+)$/)
+      .allTextContents();
+    expect(rows).toEqual(
+      Array.from({ length: 40 }, (_, i) =>
+        i < 20 ? `Artwork ${i + 1}` : `Line ${i - 19}: Side ${i - 19}`,
+      ),
+    );
+    await expect(pages.nth(count - 2)).toContainText("$83,073.00");
+    const footers = await pages.locator("footer").allTextContents();
+    expect(footers.map((t) => t.match(/Page [0-9]+ of [0-9]+/)?.[0])).toEqual(
+      Array.from({ length: count }, (_, i) => `Page ${i + 1} of ${count}`),
+    );
+  };
+  await page.emulateMedia({ media: "print" });
+  await checkPages(11);
+  await page.pdf({
+    path: testInfo.outputPath("full-set.pdf"),
+    format: "Letter",
+    printBackground: true,
+  });
+  await page.emulateMedia({ media: "screen" });
+  for (const name of ["Measurement diagram", "Cross-section detail"]) {
+    await page.getByRole("switch", { name, exact: true }).first().click();
+  }
+  await page.evaluate(() =>
+    document.documentElement.setAttribute("data-proposal-capture", ""),
+  );
+  await checkPages(22);
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });

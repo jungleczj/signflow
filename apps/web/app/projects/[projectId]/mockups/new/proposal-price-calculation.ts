@@ -47,13 +47,22 @@ const parseHundredths = (value: string): number | null => {
   return Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
 };
 const roundDiv = (numerator: number, denominator: number) =>
-  Math.floor((numerator + denominator / 2) / denominator);
+  Number.isSafeInteger(numerator + denominator / 2)
+    ? Math.floor((numerator + denominator / 2) / denominator)
+    : Number.NaN;
 
 /** Explicit budget-only policy. No tax, travel, permit or electrical-site assumptions. */
 export function calculateChannelLetterBudget(
   input: ChannelLetterBudgetInput,
 ): ChannelLetterBudgetResult | null {
+  // Match the editor's independent limits. One shared installation,
+  // electrical connection and raceway apply to the whole composition.
+  const artworkCount = input.items.filter(
+    (item) => item.kind === "ARTWORK",
+  ).length;
   if (
+    artworkCount > 20 ||
+    input.items.length - artworkCount > 20 ||
     !Number.isSafeInteger(input.bookVersion) ||
     input.bookVersion < 1 ||
     input.items.length === 0 ||
@@ -61,7 +70,7 @@ export function calculateChannelLetterBudget(
       (item) =>
         !Number.isSafeInteger(item.letterCount) ||
         item.letterCount < 1 ||
-        item.letterCount > 100 ||
+        item.letterCount > (item.kind === "ARTWORK" ? 1 : 200) ||
         !Number.isFinite(item.heightInches) ||
         item.heightInches <= 0 ||
         item.heightInches > 500,
@@ -104,7 +113,6 @@ export function calculateChannelLetterBudget(
     (sum, item) => sum + item.letterCount,
     0,
   );
-  if (letterCount > 100) return null;
   const verticalInches = input.items.reduce(
     (sum, item) => sum + Math.round(item.heightInches * 100) * item.letterCount,
     0,
@@ -163,7 +171,11 @@ export function calculateChannelLetterBudget(
     subtotalCents,
     totalCents,
   ];
-  if (numbers.some((value) => !Number.isSafeInteger(value) || value < 0))
+  // Only offer estimates that can be represented by the saved budget API.
+  if (
+    totalCents > 100_000_000_000 ||
+    numbers.some((value) => !Number.isSafeInteger(value) || value < 0)
+  )
     return null;
   return {
     estimateClass: "BUDGETARY",

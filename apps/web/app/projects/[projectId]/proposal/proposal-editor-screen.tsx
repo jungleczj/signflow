@@ -679,14 +679,42 @@ export function ProposalEditorScreen({
   const contact = rowsOf(projectWorkspace?.contacts)[0] ?? {};
   const surveyorCount = rowsOf(projectWorkspace?.surveyors).length;
   const includeMapPage = draft.includeMaps;
-  const conceptPageKeys = concepts.map((concept) => `concept:${concept.id}`);
+  // The preview, print and captured PDF share fixed Letter sheets. Keep
+  // drawings aligned with their rows and count continuations before pricing.
+  const conceptSheets = concepts.flatMap((concept) => {
+    const config = conceptConfig(concept.id);
+    const details = detailsFor(concept);
+    const elements = details?.elements;
+    const { measurement, crossSection, perElementDimensions, signElements } =
+      config.specs;
+    const count = elements?.length || 1;
+    const capacity =
+      measurement || crossSection || signElements
+        ? 3
+        : perElementDimensions
+          ? 16
+          : count;
+    return Array.from({ length: Math.ceil(count / capacity) }, (_, index) => {
+      const start = index * capacity;
+      return {
+        concept,
+        config,
+        key: `concept:${concept.id}:${index}`,
+        first: index === 0,
+        details:
+          details && elements && count > capacity
+            ? { ...details, elements: elements.slice(start, start + capacity) }
+            : details,
+      };
+    });
+  });
   const pages = [
     "cover",
     "summary",
     "solution",
     "proof",
     ...(includeMapPage ? ["map"] : []),
-    ...conceptPageKeys,
+    ...conceptSheets.map((sheet) => sheet.key),
     ...(draft.pricing.include ? ["pricing"] : []),
     "terms",
   ];
@@ -734,8 +762,10 @@ export function ProposalEditorScreen({
           mounting: concept.mounting,
         }
       : null;
-  const specDiagramsFor = (concept: ProposalConcept) => {
-    const details = detailsFor(concept);
+  const specDiagramsFor = (
+    concept: ProposalConcept,
+    details: ProposalDetailsProps | null,
+  ) => {
     if (!details?.elements?.length) {
       const props = details ?? diagramPropsFor(concept);
       return props ? [{ id: concept.id, props }] : [];
@@ -752,8 +782,10 @@ export function ProposalEditorScreen({
       },
     }));
   };
-  const dimensionsLabelFor = (concept: ProposalConcept | null) => {
-    const details = detailsFor(concept);
+  const dimensionsLabelFor = (
+    concept: ProposalConcept | null,
+    details = detailsFor(concept),
+  ) => {
     const dimensions = (
       size: Pick<ProposalDetailsProps, "widthInches" | "heightInches"> & {
         accuracy?: string;
@@ -764,7 +796,10 @@ export function ProposalEditorScreen({
         : size.widthInches && size.heightInches
           ? `${formatProposalDimension(size.widthInches)} W × ${formatProposalDimension(size.heightInches)} H${size.accuracy === "CALIBRATION_REVIEW_REQUIRED" ? " · Calibration review required" : ""}`
           : "Dimensions to be verified";
-    if (details?.elements && details.elements.length > 1)
+    if (
+      details?.elements?.length &&
+      (details.elements.length > 1 || details !== detailsFor(concept))
+    )
       return details.elements
         .map((item) => `${item.label} · ${dimensions(item)}`)
         .join(" / ");
@@ -2022,17 +2057,16 @@ export function ProposalEditorScreen({
               </article>
             ) : null}
 
-            {concepts.map((concept, conceptIndex) => {
-              const config = conceptConfig(concept.id);
-              const details = detailsFor(concept);
-              const diagrams = specDiagramsFor(concept);
+            {conceptSheets.map(({ concept, config, details, key, first }) => {
+              const diagrams = specDiagramsFor(concept, details);
               return (
-                <article className={styles.paper} data-proposal-page="" key={concept.id}>
+                <article className={styles.paper} data-proposal-page="" key={key}>
               <div className={styles.conceptPage}>
                 <p className={styles.conceptKicker}>
                   {concept.label}
                 </p>
                 <h3>{concept.signName}</h3>
+                {first ? <>
                 <p className={styles.pdfSectionLabel}>LINKED MAP LABELS</p>
                 <p className={styles.pdfMapLabel}>
                   {config.mapLabel === "No linked map label"
@@ -2088,7 +2122,7 @@ export function ProposalEditorScreen({
                       {config.specs.signElements ? (
                         <>
                           <dt>DIMENSIONS</dt>
-                          <dd>{dimensionsLabelFor(concept)}</dd>
+                          <dd>{dimensionsLabelFor(concept, details)}</dd>
                           <dt>MATERIALS</dt>
                           <dd>{details?.faceMaterial ?? concept.faceMaterial ?? "—"}</dd>
                         </>
@@ -2096,6 +2130,9 @@ export function ProposalEditorScreen({
                     </dl>
                   </aside>
                 </div>
+                </> : config.specs.signElements ? (
+                  <p className={styles.pdfMapLabel}>{dimensionsLabelFor(concept, details)}</p>
+                ) : null}
                 <p className={styles.pdfSectionLabel}>
                   SIGN SPECIFICATIONS TO INCLUDE
                 </p>
@@ -2200,7 +2237,7 @@ export function ProposalEditorScreen({
                 <footer className={styles.paperFooterLine}>
                   <span>{COMPANY_FOOTER.shortContact}</span>
                   <span>
-                    Page {pageNumber(conceptPageKeys[conceptIndex])} of {totalPages}
+                    Page {pageNumber(key)} of {totalPages}
                   </span>
                 </footer>
               </div>
