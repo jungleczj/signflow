@@ -55,7 +55,7 @@ function productionDeps(
       // vendor; the id comes from the verified webhook projection, never from
       // client input.
       const { data, error } = await admin
-        .from("paddle_subscriptions")
+        .from("bill_subscriptions")
         .select("status, provider_subscription_id")
         .eq("environment", environment)
         .eq("provider", provider)
@@ -78,7 +78,7 @@ function productionDeps(
       // without waiting for the webhook. The webhook later writes the same
       // status idempotently. Best-effort: provider cancel already succeeded.
       await admin
-        .from("paddle_subscriptions")
+        .from("bill_subscriptions")
         .update({ status: "canceled" })
         .eq("environment", environment)
         .eq("provider", provider)

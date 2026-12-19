@@ -104,7 +104,7 @@ async function handlePaddleWebhook(
       );
       if (skip) return Response.json({ status: "ignored", reason: skip });
       const { error: eventError } = await admin
-        .from("paddle_provider_events")
+        .from("bill_provider_events")
         .upsert(
           {
             environment: environment,
@@ -133,7 +133,7 @@ async function handlePaddleWebhook(
     const action = await decideProjection(event, {
       alreadyCommitted: async (eventId) => {
         const { data, error } = await admin
-          .from("paddle_provider_events")
+          .from("bill_provider_events")
           .select("provider_event_id")
           .eq("environment", environment)
           .eq("provider_event_id", eventId)
@@ -143,7 +143,7 @@ async function handlePaddleWebhook(
       },
       resolveIntent: async (checkoutRef) => {
         const { data, error } = await admin
-          .from("paddle_purchase_intents")
+          .from("bill_purchase_intents")
           .select(
             "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
           )
@@ -164,7 +164,7 @@ async function handlePaddleWebhook(
       },
       resolveIntentByTransaction: async (transactionId) => {
         const { data, error } = await admin
-          .from("paddle_purchase_intents")
+          .from("bill_purchase_intents")
           .select(
             "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
           )
@@ -192,7 +192,7 @@ async function handlePaddleWebhook(
       // Action writes are individually idempotent (conditional update + unique
       // upserts). The provider event is the commit marker written last.
       const { error: intentError } = await admin
-        .from("paddle_purchase_intents")
+        .from("bill_purchase_intents")
         .update({
           status: "COMPLETED",
           provider_transaction_id: action.providerTransactionId,
@@ -213,7 +213,7 @@ async function handlePaddleWebhook(
         }),
       );
       const { error: entError } = await admin
-        .from("paddle_entitlements")
+        .from("bill_entitlements")
         .upsert(entitlementRows, {
           onConflict: "environment,organization_id,metric_key",
         });
@@ -221,7 +221,7 @@ async function handlePaddleWebhook(
 
       // A recurring checkout creates the subscription together with the
       // completed transaction. Mirror it now, keyed by the provider
-      // subscription id, so paddle_subscriptions is populated even if the
+      // subscription id, so subscriptions is populated even if the
       // separate subscription.* event is never delivered successfully.
       if (action.subscription) {
         // subscription.created may have been delivered first and already
@@ -229,7 +229,7 @@ async function handlePaddleWebhook(
         // current_billing_period, so preserve that stored value instead of
         // overwriting it with null.
         const { data: existingSub, error: subLookupError } = await admin
-          .from("paddle_subscriptions")
+          .from("bill_subscriptions")
           .select("current_period_end, management_urls")
           .eq("environment", environment)
           .eq(
@@ -241,7 +241,7 @@ async function handlePaddleWebhook(
           throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
 
         const { error: subError } = await admin
-          .from("paddle_subscriptions")
+          .from("bill_subscriptions")
           .upsert(
             {
               organization_id: Number(action.organizationId),
@@ -274,7 +274,7 @@ async function handlePaddleWebhook(
 
     if (action.kind === "SYNC_SUBSCRIPTION") {
       const { data: existingSub, error: subLookupError } = await admin
-        .from("paddle_subscriptions")
+        .from("bill_subscriptions")
         .select("management_urls, current_period_end")
         .eq("environment", environment)
         .eq("provider_subscription_id", action.providerSubscriptionId)
@@ -282,7 +282,7 @@ async function handlePaddleWebhook(
       if (subLookupError) throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
 
       const { error: subError } = await admin
-        .from("paddle_subscriptions")
+        .from("bill_subscriptions")
         .upsert(
           {
             organization_id: Number(action.organizationId),
@@ -309,7 +309,7 @@ async function handlePaddleWebhook(
     }
 
     const { error: eventError } = await admin
-      .from("paddle_provider_events")
+      .from("bill_provider_events")
       .upsert(
         {
           environment: environment,

@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 /**
  * The subscription row must record the server-owned plan key on every write
  * path. Both the recurring-checkout mirror and the subscription.* sync upsert
- * into `paddle_subscriptions`; if one path drops plan_key, that subscription
+ * into `bill_subscriptions`; if one path drops plan_key, that subscription
  * becomes unclassifiable. Guard both writes at the source.
  */
 describe("paddle webhook subscription plan_key projection", () => {
   it("writes plan_key on both subscription upsert paths", async () => {
     const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
-    // Two upserts into paddle_subscriptions: the COMPLETE_TRANSACTION mirror
+    // Two upserts into bill_subscriptions: the COMPLETE_TRANSACTION mirror
     // and the SYNC_SUBSCRIPTION sync. Both must carry the plan key.
     const upserts = source.match(/\.upsert\(\s*\{[\s\S]*?\n\s*\},/g) ?? [];
     const subscriptionUpserts = upserts.filter((chunk) =>

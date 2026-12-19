@@ -10,7 +10,7 @@
  * authoritative data in `app.billing_plans` and are resolved server-side per
  * plan key (see plan-catalog.ts). Keeping a price ID in the environment would
  * create a second, drifting source of truth, so checkout and the webhook both
- * rely on the database value written into paddle_purchase_intents.
+ * rely on the database value written into bill_purchase_intents.
  */
 
 export type PaddleSandboxConfig = Readonly<{

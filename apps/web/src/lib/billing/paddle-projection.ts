@@ -102,7 +102,7 @@ export function mergeCurrentPeriodEnd(
  * Entitlement quotas are server-owned, keyed by the plan, never by the client.
  * Re-exported from the single fact source (`plan-entitlements`) so the webhook
  * projection and the consumption gate cannot drift. `UNLIMITED` is mapped to a
- * non-negative integer here because `paddle_entitlements.quota` is `integer >= 0`.
+ * non-negative integer here because `entitlements.quota` is `integer >= 0`.
  */
 import {
   PLAN_ENTITLEMENTS,

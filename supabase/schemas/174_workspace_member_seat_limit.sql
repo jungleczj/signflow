@@ -1,7 +1,7 @@
 -- Enforce the plan's seat quota when adding/reactivating a workspace member.
 --
 -- Seat limit is read from the webhook-projected quota in
--- app.paddle_entitlements (the single server-owned source), not hardcoded per
+-- app.bill_entitlements (the single server-owned source), not hardcoded per
 -- plan. Rules:
 --   * No entitlement row (unsubscribed workspace) -> allow, so existing users
 --     are never locked out (commercial spec no-lockout rule / shadow semantics).
@@ -44,7 +44,7 @@ begin
   -- Any operation that adds one active member must respect the seat quota.
   -- Latest entitlement projection wins; no row => unsubscribed => fail open.
   select entitlement.quota into v_seat_quota
-  from app.paddle_entitlements as entitlement
+  from app.bill_entitlements as entitlement
   where entitlement.organization_id = v_organization_id
     and entitlement.metric_key = 'seats'
   order by entitlement.updated_at desc

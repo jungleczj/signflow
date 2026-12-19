@@ -32,7 +32,7 @@ export function createUsageLedgerDeps(): UsageLedgerDeps {
   return {
     async readQuota(organizationId, metric) {
       const { data, error } = await admin
-        .from("paddle_entitlements")
+        .from("bill_entitlements")
         .select("metric_key, quota")
         .eq("organization_id", organizationId)
         .eq("environment", await getPaddleEnvironment())

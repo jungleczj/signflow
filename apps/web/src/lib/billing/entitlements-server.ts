@@ -10,7 +10,7 @@ export function createEntitlementDeps(): EntitlementDeps {
   return {
     async readCompletedPlan(organizationId) {
       const { data, error } = await admin
-        .from("paddle_purchase_intents")
+        .from("bill_purchase_intents")
         .select("plan_key")
         .eq("organization_id", organizationId)
         .eq("environment", await getPaddleEnvironment())
@@ -23,7 +23,7 @@ export function createEntitlementDeps(): EntitlementDeps {
     },
     async readSubscriptionStatus(organizationId) {
       const { data, error } = await admin
-        .from("paddle_subscriptions")
+        .from("bill_subscriptions")
         .select("status, current_period_end, provider_event_id")
         .eq("organization_id", organizationId)
         .eq("environment", await getPaddleEnvironment())

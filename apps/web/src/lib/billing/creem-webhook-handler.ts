@@ -41,7 +41,7 @@ async function resolveIntent(
   environment: string,
 ): Promise<PurchaseIntent | null> {
   const { data, error } = await admin
-    .from("paddle_purchase_intents")
+    .from("bill_purchase_intents")
     .select(
       "checkout_ref, organization_id, price_id, plan_key, status, provider_transaction_id",
     )
@@ -96,7 +96,7 @@ export async function handleCreemWebhook(
     const action = await decideProjection(event, {
       alreadyCommitted: async (eventId) => {
         const { data, error } = await admin
-          .from("paddle_provider_events")
+          .from("bill_provider_events")
           .select("provider_event_id")
           .eq("environment", environment)
           .eq("provider", "creem")
@@ -128,7 +128,7 @@ export async function handleCreemWebhook(
 
     if (action.kind === "COMPLETE_TRANSACTION") {
       const { error: intentError } = await admin
-        .from("paddle_purchase_intents")
+        .from("bill_purchase_intents")
         .update({
           status: "COMPLETED",
           provider_transaction_id: action.providerTransactionId,
@@ -152,7 +152,7 @@ export async function handleCreemWebhook(
         }),
       );
       const { error: entError } = await admin
-        .from("paddle_entitlements")
+        .from("bill_entitlements")
         .upsert(entitlementRows, {
           onConflict: "environment,organization_id,metric_key",
         });
@@ -160,7 +160,7 @@ export async function handleCreemWebhook(
 
       if (action.subscription) {
         const { data: existingSub, error: subLookupError } = await admin
-          .from("paddle_subscriptions")
+          .from("bill_subscriptions")
           .select("current_period_end")
           .eq("environment", environment)
           .eq("provider", "creem")
@@ -171,7 +171,7 @@ export async function handleCreemWebhook(
           .maybeSingle();
         if (subLookupError) throw new Error("CREEM_SUBSCRIPTION_LOOKUP_FAILED");
 
-        const { error: subError } = await admin.from("paddle_subscriptions").upsert(
+        const { error: subError } = await admin.from("bill_subscriptions").upsert(
           {
             organization_id: Number(action.organizationId),
             environment,
@@ -198,7 +198,7 @@ export async function handleCreemWebhook(
 
     if (action.kind === "SYNC_SUBSCRIPTION") {
       const { data: existingSub, error: subLookupError } = await admin
-        .from("paddle_subscriptions")
+        .from("bill_subscriptions")
         .select("current_period_end")
         .eq("environment", environment)
         .eq("provider", "creem")
@@ -206,7 +206,7 @@ export async function handleCreemWebhook(
         .maybeSingle();
       if (subLookupError) throw new Error("CREEM_SUBSCRIPTION_LOOKUP_FAILED");
 
-      const { error: subError } = await admin.from("paddle_subscriptions").upsert(
+      const { error: subError } = await admin.from("bill_subscriptions").upsert(
         {
           organization_id: Number(action.organizationId),
           environment,
@@ -231,7 +231,7 @@ export async function handleCreemWebhook(
     }
 
     const { error: eventError } = await admin
-      .from("paddle_provider_events")
+      .from("bill_provider_events")
       .upsert(
         {
           environment,

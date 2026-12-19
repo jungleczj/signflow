@@ -100,7 +100,7 @@ export async function POST(request: Request) {
         { status: 503 },
       );
 
-    const { error: insertError } = await admin.from("paddle_purchase_intents").insert({
+    const { error: insertError } = await admin.from("bill_purchase_intents").insert({
       organization_id: organization.organizationId,
       environment: config.environment,
       provider: "creem",
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
           : "CREEM_CHECKOUT_FAILED";
       // No webhook can commit an intent that never reached the provider.
       await admin
-        .from("paddle_purchase_intents")
+        .from("bill_purchase_intents")
         .update({ status: "EXPIRED" })
         .eq("checkout_ref", checkoutRef)
         .eq("status", "PENDING");
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
     }
 
     await admin
-      .from("paddle_purchase_intents")
+      .from("bill_purchase_intents")
       .update({ provider_checkout_id: session.checkoutId })
       .eq("checkout_ref", checkoutRef);
 
@@ -171,7 +171,7 @@ export async function POST(request: Request) {
   if (!serverPriceId)
     return Response.json({ code: "PLAN_PRICE_UNAVAILABLE" }, { status: 503 });
 
-  const { error: insertError } = await admin.from("paddle_purchase_intents").insert({
+  const { error: insertError } = await admin.from("bill_purchase_intents").insert({
     organization_id: organization.organizationId,
     environment: config.environment,
     provider: "paddle",

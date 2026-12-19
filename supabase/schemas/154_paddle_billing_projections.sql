@@ -10,7 +10,7 @@
 -- or entitlement values; it only receives an opaque checkout reference that
 -- the webhook resolves here. This keeps client-controlled custom_data out of
 -- the authorization path (see ADR-0003 trust boundary).
-create table app.paddle_purchase_intents (
+create table app.bill_purchase_intents (
   id bigint generated always as identity primary key,
   organization_id bigint not null references app.organizations (id) on delete restrict,
   environment text not null,
@@ -31,9 +31,9 @@ create table app.paddle_purchase_intents (
 );
 
 create index paddle_intents_org_idx
-  on app.paddle_purchase_intents (organization_id, environment, status);
+  on app.bill_purchase_intents (organization_id, environment, status);
 
-create table app.paddle_provider_events (
+create table app.bill_provider_events (
   id bigint generated always as identity primary key,
   environment text not null,
   provider_event_id text not null,
@@ -50,10 +50,10 @@ create table app.paddle_provider_events (
   constraint paddle_events_provider_event_unique unique (environment, provider_event_id)
 );
 
-create index paddle_provider_events_occurred_idx
-  on app.paddle_provider_events (environment, occurred_at);
+create index provider_events_occurred_idx
+  on app.bill_provider_events (environment, occurred_at);
 
-create table app.paddle_subscriptions (
+create table app.bill_subscriptions (
   id bigint generated always as identity primary key,
   organization_id bigint not null references app.organizations (id) on delete restrict,
   environment text not null,
@@ -66,17 +66,17 @@ create table app.paddle_subscriptions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   version bigint not null default 1,
-  constraint paddle_subscriptions_environment_check check (environment in ('sandbox', 'live')),
-  constraint paddle_subscriptions_org_positive check (organization_id > 0),
-  constraint paddle_subscriptions_status_not_blank check (btrim(status) <> ''),
-  constraint paddle_subscriptions_version_positive check (version > 0),
-  constraint paddle_subscriptions_provider_unique unique (environment, provider_subscription_id)
+  constraint subscriptions_environment_check check (environment in ('sandbox', 'live')),
+  constraint subscriptions_org_positive check (organization_id > 0),
+  constraint subscriptions_status_not_blank check (btrim(status) <> ''),
+  constraint subscriptions_version_positive check (version > 0),
+  constraint subscriptions_provider_unique unique (environment, provider_subscription_id)
 );
 
-create index paddle_subscriptions_org_idx
-  on app.paddle_subscriptions (organization_id, environment, status);
+create index subscriptions_org_idx
+  on app.bill_subscriptions (organization_id, environment, status);
 
-create table app.paddle_entitlements (
+create table app.bill_entitlements (
   id bigint generated always as identity primary key,
   organization_id bigint not null references app.organizations (id) on delete restrict,
   environment text not null,
@@ -85,52 +85,52 @@ create table app.paddle_entitlements (
   provider_subscription_id text not null,
   provider_event_id text not null,
   updated_at timestamptz not null default now(),
-  constraint paddle_entitlements_environment_check check (environment in ('sandbox', 'live')),
-  constraint paddle_entitlements_org_positive check (organization_id > 0),
-  constraint paddle_entitlements_metric_not_blank check (btrim(metric_key) <> ''),
-  constraint paddle_entitlements_quota_nonnegative check (quota >= 0),
+  constraint entitlements_environment_check check (environment in ('sandbox', 'live')),
+  constraint entitlements_org_positive check (organization_id > 0),
+  constraint entitlements_metric_not_blank check (btrim(metric_key) <> ''),
+  constraint entitlements_quota_nonnegative check (quota >= 0),
   -- entitlement is a local projection keyed by org + environment + metric;
   -- a single active subscription supplies each metric's quota.
-  constraint paddle_entitlements_unique unique (environment, organization_id, metric_key)
+  constraint entitlements_unique unique (environment, organization_id, metric_key)
 );
 
-create index paddle_entitlements_org_idx
-  on app.paddle_entitlements (organization_id, environment);
+create index entitlements_org_idx
+  on app.bill_entitlements (organization_id, environment);
 
-alter table app.paddle_purchase_intents enable row level security;
-alter table app.paddle_purchase_intents force row level security;
-alter table app.paddle_provider_events enable row level security;
-alter table app.paddle_provider_events force row level security;
-alter table app.paddle_subscriptions enable row level security;
-alter table app.paddle_subscriptions force row level security;
-alter table app.paddle_entitlements enable row level security;
-alter table app.paddle_entitlements force row level security;
+alter table app.bill_purchase_intents enable row level security;
+alter table app.bill_purchase_intents force row level security;
+alter table app.bill_provider_events enable row level security;
+alter table app.bill_provider_events force row level security;
+alter table app.bill_subscriptions enable row level security;
+alter table app.bill_subscriptions force row level security;
+alter table app.bill_entitlements enable row level security;
+alter table app.bill_entitlements force row level security;
 
 -- Data API grants: tenant tables need explicit SELECT to active members.
 -- Writes go only through server-side webhook processing with the service role;
 -- no client is granted INSERT/UPDATE/DELETE.
-grant select on app.paddle_subscriptions to authenticated;
-grant select on app.paddle_entitlements to authenticated;
+grant select on app.bill_subscriptions to authenticated;
+grant select on app.bill_entitlements to authenticated;
 
-create policy paddle_subscriptions_select
-  on app.paddle_subscriptions for select
+create policy subscriptions_select
+  on app.bill_subscriptions for select
   to authenticated
   using (
     exists (
       select 1 from app.organization_members m
-      where m.organization_id = app.paddle_subscriptions.organization_id
+      where m.organization_id = app.bill_subscriptions.organization_id
         and m.user_id = auth.uid()
         and m.status = 'active'
     )
   );
 
-create policy paddle_entitlements_select
-  on app.paddle_entitlements for select
+create policy entitlements_select
+  on app.bill_entitlements for select
   to authenticated
   using (
     exists (
       select 1 from app.organization_members m
-      where m.organization_id = app.paddle_entitlements.organization_id
+      where m.organization_id = app.bill_entitlements.organization_id
         and m.user_id = auth.uid()
         and m.status = 'active'
     )

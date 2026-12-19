@@ -96,42 +96,42 @@ from app.billing_plans;
 
 -- Provider discriminator on the shared projection tables. Existing rows are
 -- Paddle history by definition.
-alter table app.paddle_purchase_intents
+alter table app.bill_purchase_intents
   add column if not exists provider text not null default 'paddle',
   add column if not exists provider_checkout_id text,
   add column if not exists provider_subscription_id text;
-alter table app.paddle_purchase_intents
+alter table app.bill_purchase_intents
   drop constraint if exists paddle_intents_provider_check;
-alter table app.paddle_purchase_intents
+alter table app.bill_purchase_intents
   add constraint paddle_intents_provider_check
   check (provider in ('paddle', 'creem'));
 create index if not exists paddle_intents_provider_checkout_idx
-  on app.paddle_purchase_intents (environment, provider_checkout_id)
+  on app.bill_purchase_intents (environment, provider_checkout_id)
   where provider_checkout_id is not null;
 create index if not exists paddle_intents_provider_subscription_idx
-  on app.paddle_purchase_intents (environment, provider_subscription_id)
+  on app.bill_purchase_intents (environment, provider_subscription_id)
   where provider_subscription_id is not null;
-create or replace view api.paddle_purchase_intents as
-select * from app.paddle_purchase_intents;
+create or replace view api.bill_purchase_intents as
+select * from app.bill_purchase_intents;
 
-alter table app.paddle_provider_events
+alter table app.bill_provider_events
   add column if not exists provider text not null default 'paddle';
-alter table app.paddle_provider_events
+alter table app.bill_provider_events
   drop constraint if exists paddle_events_provider_check;
-alter table app.paddle_provider_events
+alter table app.bill_provider_events
   add constraint paddle_events_provider_check
   check (provider in ('paddle', 'creem'));
-create or replace view api.paddle_provider_events as
-select * from app.paddle_provider_events;
+create or replace view api.bill_provider_events as
+select * from app.bill_provider_events;
 
-alter table app.paddle_subscriptions
+alter table app.bill_subscriptions
   add column if not exists provider text not null default 'paddle';
-alter table app.paddle_subscriptions
-  drop constraint if exists paddle_subscriptions_provider_check;
-alter table app.paddle_subscriptions
-  add constraint paddle_subscriptions_provider_check
+alter table app.bill_subscriptions
+  drop constraint if exists subscriptions_provider_check;
+alter table app.bill_subscriptions
+  add constraint subscriptions_provider_check
   check (provider in ('paddle', 'creem'));
-create index if not exists paddle_subscriptions_provider_idx
-  on app.paddle_subscriptions (environment, provider, organization_id);
-create or replace view api.paddle_subscriptions as
-select * from app.paddle_subscriptions;
+create index if not exists subscriptions_provider_idx
+  on app.bill_subscriptions (environment, provider, organization_id);
+create or replace view api.bill_subscriptions as
+select * from app.bill_subscriptions;

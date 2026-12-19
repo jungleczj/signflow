@@ -8,7 +8,7 @@
 --
 -- No direct client access: force RLS, no role granted on the base table, and
 -- a service-role-only `api` view for server-verified use. The tenant reads
--- its own entitlement projection from `app.paddle_entitlements` (existing RLS).
+-- its own entitlement projection from `app.bill_entitlements` (existing RLS).
 
 create table app.billing_usage_events (
   id bigint generated always as identity primary key,

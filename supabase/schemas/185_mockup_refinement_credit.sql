@@ -45,18 +45,18 @@ begin
  if v_job.status<>'QUEUED' or v_job.ready_at is not null then
   raise exception using errcode='40001',message='MOCKUP_CREDIT_COMMAND_STALE';
  end if;
- select s.status,s.current_period_end into v_status,v_end from app.paddle_subscriptions s
+ select s.status,s.current_period_end into v_status,v_end from app.bill_subscriptions s
   where s.organization_id=v_job.organization_id and s.environment=p_environment
   order by provider_event_id desc limit 1;
  v_subscribed:=coalesce(v_status in ('active','trialing') and (v_end is null or v_end>now()),false);
  if v_status is null then
-  select exists(select 1 from app.paddle_purchase_intents i where i.organization_id=v_job.organization_id
+  select exists(select 1 from app.bill_purchase_intents i where i.organization_id=v_job.organization_id
    and i.environment=p_environment and i.status='COMPLETED') into v_subscribed;
  end if;
  if p_gate_mode='enforce' and not v_subscribed then
   raise exception using errcode='55000',message='MOCKUP_CREDIT_QUOTA_EXCEEDED';
  end if;
- select quota into v_quota from app.paddle_entitlements where organization_id=v_job.organization_id
+ select quota into v_quota from app.bill_entitlements where organization_id=v_job.organization_id
   and environment=p_environment and metric_key='ai_image_credits_per_month';
  select coalesce(sum(case event_kind when 'RESERVE' then quantity when 'RELEASE' then -quantity else 0 end),0)
  into v_balance from app.billing_usage_events where organization_id=v_job.organization_id

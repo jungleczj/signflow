@@ -6,7 +6,7 @@ create or replace function private.workspace_has_paid_plan(p_organization_id big
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1
-    from app.paddle_purchase_intents as intent
+    from app.bill_purchase_intents as intent
     where intent.organization_id = p_organization_id
       and intent.environment = 'sandbox'
       and intent.status = 'COMPLETED'

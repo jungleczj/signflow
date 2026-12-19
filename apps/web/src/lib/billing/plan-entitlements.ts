@@ -27,7 +27,7 @@ export type QuotaMap = Readonly<Record<MetricKey, number>>;
 
 /**
  * Sentinel for an unlimited quota (Scale seats, PO override 2026-12-10).
- * Never persisted directly: `paddle_entitlements.quota` is `integer >= 0`, so
+ * Never persisted directly: `entitlements.quota` is `integer >= 0`, so
  * webhook writes map this to STORED_UNLIMITED. Gate logic treats the sentinel
  * as "no cap" instead of a numeric ceiling.
  */
