@@ -61,11 +61,12 @@ import {
   MockupGenerationLifecycleClientError,
   restoreMockupGeneration,
 } from "../../../../../src/lib/projects/mockup-generation-lifecycle-client";
-import type {
-  GeneratedMockupGeneration,
-  MockupAsset,
-  MockupSign,
-  MockupWorkspace,
+import {
+  visibleMockupGeneration,
+  type GeneratedMockupGeneration,
+  type MockupAsset,
+  type MockupSign,
+  type MockupWorkspace,
 } from "../../../../../src/lib/projects/mockup-read-model";
 import {
   LIGHTING_OPTIONS,
@@ -3227,6 +3228,13 @@ export function MockupEditor({
   const selectedMockupSummary = selectedSign?.generatedMockups?.find(
     (generation) => generation.photoVersionId === currentPhotoId,
   );
+  // A failed edit can leave an available review between the last approval
+  // and the latest job. Match the image used by the project and Proposal.
+  const visibleMockup = selectedMockupSummary
+    ? visibleMockupGeneration(selectedMockupSummary, cleanPlateId)
+    : null;
+  const availableReviewId =
+    visibleMockup?.status === "MANUAL_REVIEW" ? visibleMockup.jobId : null;
   const generationPhotoKey =
     currentSignId && currentPhotoId
       ? `${projectId}:${currentSignId}:${currentPhotoId}:${cleanPlateId ?? "original"}`
@@ -3410,7 +3418,7 @@ export function MockupEditor({
     const candidate = refinementSource;
     if (
       !candidate ||
-      candidate.autoRefine !== true ||
+      !automaticRefinementPending ||
       loadedGenerationId !== candidate.id ||
       autoRefineRequested.current.has(candidate.id) ||
       (!candidate.refinementRequired?.day &&
@@ -3420,7 +3428,13 @@ export function MockupEditor({
       return;
     autoRefineRequested.current.add(candidate.id);
     queueMicrotask(() => refineMockupRef.current(true));
-  }, [refinementSource, canRefine, generationPhotoKey, loadedGenerationId]);
+  }, [
+    refinementSource,
+    automaticRefinementPending,
+    canRefine,
+    generationPhotoKey,
+    loadedGenerationId,
+  ]);
   const { previewMode, nightImageAvailable, imageUrl, showingCandidate } =
     mockupCanvasPreview(
       previewGeneration,
@@ -3476,7 +3490,7 @@ export function MockupEditor({
       cleanPlateId,
       selectedMockupSummary,
     )
-      ? selectedMockupSummary
+      ? (visibleMockup ?? selectedMockupSummary)
       : null;
 
   const initialGeneratedPlacement = useMemo(
@@ -3680,9 +3694,18 @@ export function MockupEditor({
     const reviewJobId =
       completed && completed.summary === selectedMockupSummary
         ? completed.reviewJobId
-        : selectedMockupSummary?.latestStatus === "MANUAL_REVIEW"
-          ? selectedMockupSummary.latestJobId
-          : null;
+        : (availableReviewId ??
+          (selectedMockupSummary?.latestStatus === "MANUAL_REVIEW"
+            ? selectedMockupSummary.latestJobId
+            : null));
+    // Fetch both in parallel, but do not price an old approval while the
+    // selected version's dimensions are still loading.
+    const preferReview =
+      !!availableReviewId &&
+      reviewJobId === availableReviewId &&
+      !automaticParent;
+    let restoringReview = preferReview;
+    let approvedFallback: MockupGenerationJob | null = null;
     setGeneration((current) => ({
       photoKey: key,
       refining:
@@ -3700,6 +3723,7 @@ export function MockupEditor({
           : null,
       saved:
         current?.photoKey === key &&
+        (!preferReview || current.displayCandidate?.id === reviewJobId) &&
         current.saved?.id === selectedMockupSummary?.currentJobId
           ? current.saved
           : null,
@@ -3715,6 +3739,10 @@ export function MockupEditor({
         (savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0) !==
           photoReadEpoch
       ) {
+        return;
+      }
+      if (restoringReview && job?.status === "SUCCEEDED") {
+        approvedFallback = job;
         return;
       }
       setGeneration((current) =>
@@ -3813,29 +3841,33 @@ export function MockupEditor({
         // The independent generation read still restores Composition fields.
       });
     }
-    if (reviewJobId && !pendingJobId) {
+    if (reviewJobId && (!pendingJobId || preferReview)) {
       void loadMockupGenerationJob(projectId, reviewJobId, {
         signal: controller.signal,
       })
         .then(({ job }) => {
+          const terminal = completedReviewsByPhoto.current.get(photoKey);
           if (
             controller.signal.aborted ||
             (savedMockupReadEpochByPhoto.current.get(photoKey) ?? 0) !==
               photoReadEpoch ||
-            completedReviewsByPhoto.current.get(photoKey) !== completed ||
+            (terminal !== completed && terminal?.reviewJobId !== reviewJobId) ||
             job.id !== reviewJobId
           )
             return;
           const candidate = mockupDisplayCandidate(job, cleanPlateId);
           if (candidate) {
+            // The server can still display an older result after it stops
+            // being eligible for another refinement.
             if (
+              job.id === availableReviewId ||
               candidate.refinementRequired?.day ||
               candidate.refinementRequired?.night
             )
-              // Automatic eligibility is persisted and returned by the server.
               setGeneration((current) =>
                 current?.photoKey === key &&
-                !current.pendingJobId &&
+                (!current.pendingJobId ||
+                  current.pendingJobId === pendingJobId) &&
                 !current.starting
                   ? { ...current, displayCandidate: candidate }
                   : current,
@@ -3887,6 +3919,10 @@ export function MockupEditor({
         })
         .catch(() => {
           // Keep the saved image visible if the review link cannot refresh.
+        })
+        .finally(() => {
+          restoringReview = false;
+          if (approvedFallback) applyCurrentGeneration(approvedFallback);
         });
     }
     const archivedJobId = readArchivedMockupId(key);
@@ -3918,6 +3954,7 @@ export function MockupEditor({
     currentSignId,
     currentPhotoId,
     selectedMockupSummary,
+    availableReviewId,
     reviewArtworkId,
     prewarmSavedMockupPreview,
     readSavedMockupGeneration,
@@ -4378,14 +4415,22 @@ export function MockupEditor({
           return;
         }
         terminalObserved = true;
-        completedReviewsByPhoto.current.set(
-          mockupPhotoKey(projectId, currentSignId, currentPhotoId),
-          {
-            summary: selectedMockupSummary,
-            completedJobId: jobId,
-            reviewJobId: job.status === "MANUAL_REVIEW" ? job.id : null,
-          },
-        );
+        const photoKey = mockupPhotoKey(projectId, currentSignId, currentPhotoId);
+        const prior = completedReviewsByPhoto.current.get(photoKey);
+        const priorReviewId =
+          prior && prior.summary === selectedMockupSummary
+            ? prior.reviewJobId
+            : availableReviewId;
+        completedReviewsByPhoto.current.set(photoKey, {
+          summary: selectedMockupSummary,
+          completedJobId: jobId,
+          reviewJobId:
+            job.status === "MANUAL_REVIEW"
+              ? job.id
+              : job.status === "FAILED"
+                ? priorReviewId
+                : null,
+        });
         if (job.status === "SUCCEEDED" || job.status === "MANUAL_REVIEW")
           publishProjectArtifactChange(projectId);
         if (job.status === "SUCCEEDED") {
@@ -4409,7 +4454,7 @@ export function MockupEditor({
                 ...current,
                 saved: job.status === "SUCCEEDED" ? job : current.saved,
                 displayCandidate:
-                  current.refining && job.status === "FAILED"
+                  job.status === "FAILED"
                     ? current.displayCandidate
                     : mockupDisplayCandidate(
                         job,
@@ -4500,6 +4545,7 @@ export function MockupEditor({
     generationPhotoKey,
     currentGeneration?.pendingJobId,
     selectedMockupSummary,
+    availableReviewId,
     cleanPlateId,
     projectId,
     currentSignId,

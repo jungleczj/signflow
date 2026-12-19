@@ -905,35 +905,140 @@ test("prices a legacy width-only job using its artwork and reference despite a l
 test("restores the same available mockup and specs as Proposal after a newer job fails", async ({
   page,
 }) => {
-  await page.routeWebSocket(/example\.supabase\.co/, (socket) => socket.close());
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
   const fixture = await installFixture(page, false, false, false, true);
   fixture.state.refined = true;
   fixture.state.frozenCards = true;
   fixture.state.failureAfterReview = true;
+  // The older approved job can finish loading before the visible review.
+  await page.route(/\/mockup\/generation\?jobId=91$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await route.fallback();
+  });
   const budgets: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.pathname.endsWith("/budget-estimate") && url.searchParams.get("photoId") === "72")
+    if (
+      url.pathname.endsWith("/budget-estimate") &&
+      url.searchParams.get("photoId") === "72"
+    )
       budgets.push(url.searchParams.get("generationId") ?? "");
   });
   const after = page.getByRole("img", { name: "After cleanup", exact: true });
   const checkEditor = async () => {
     await expect(after).toHaveAttribute("src", /4{64}/);
-    await expect(page.locator("#mockup-proposal-details")).toContainText("3 ft 6 in");
+    await expect(page.locator("#mockup-proposal-details")).toContainText(
+      "3 ft 6 in",
+    );
     await expect.poll(() => budgets.at(-1)).toBe("91");
+    expect(budgets).not.toContain("88");
   };
   await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
   await checkEditor();
-  await page.getByRole("button", { name: "View Main storefront, photo 2" }).click();
+  await page
+    .getByRole("button", { name: "View Main storefront, photo 2" })
+    .click();
   await expect(after).toHaveAttribute("src", /2{64}/);
-  await page.getByRole("button", { name: "View Main storefront, photo 1" }).click();
+  await page
+    .getByRole("button", { name: "View Main storefront, photo 1" })
+    .click();
   await checkEditor();
+  budgets.length = 0;
   await page.reload();
   await checkEditor();
-  await page.getByRole("button", {name: "Build Proposal", exact: true}).click();
-  await expect(page.getByAltText("Day mockup").first()).toHaveAttribute("src", /4{64}/);
-  await expect(page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/)).toBeVisible();
+  await page
+    .getByRole("button", { name: "Build Proposal", exact: true })
+    .click();
+  await expect(page.getByAltText("Day mockup").first()).toHaveAttribute(
+    "src",
+    /4{64}/,
+  );
+  await expect(
+    page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/),
+  ).toBeVisible();
   await expect(page.getByText("$2,017.50").first()).toBeVisible();
+  expect(budgets).not.toContain("88");
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("restores the same available mockup after a temporary review read error clears", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.refined = true;
+  fixture.state.frozenCards = true;
+  fixture.state.failureAfterReview = true;
+  const read = /\/mockup\/generation\?jobId=91$/;
+  await page.route(read, (route) =>
+    route.fulfill({ status: 503, json: { code: "MOCKUP_DATABASE_FAILED" } }),
+  );
+  const after = page.getByRole("img", { name: "After cleanup", exact: true });
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await expect(after).toHaveAttribute("src", /1{64}/);
+  await page.unroute(read);
+  await page.reload();
+  await expect(after).toHaveAttribute("src", /4{64}/);
+  await expect(page.locator("#mockup-proposal-details")).toContainText(
+    "3 ft 6 in",
+  );
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("restores the same available mockup when a pending edit fails during recovery", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.refined = true;
+  fixture.state.frozenCards = true;
+  fixture.state.failureAfterReview = true;
+  await page.addInitScript(() =>
+    sessionStorage.setItem(
+      "signflow:mockup-generation-pending:42:8:72:original",
+      "92",
+    ),
+  );
+  await page.route(/\/mockup\/generation\?jobId=92$/, (route) =>
+    route.fulfill({
+      json: {
+        job: {
+          id: "92",
+          status: "FAILED",
+          cleanupVersionId: null,
+          dayUrl: null,
+          nightUrl: null,
+          nightView: false,
+          errorCode: "MOCKUP_PROVIDER_TIMEOUT",
+        },
+      },
+    }),
+  );
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await expect(
+    page.getByText(/The image provider could not be reached/),
+  ).toBeVisible();
+  const after = page.getByRole("img", { name: "After cleanup", exact: true });
+  await expect(after).toHaveAttribute("src", /4{64}/);
+  await page
+    .getByRole("button", { name: "View Main storefront, photo 2" })
+    .click();
+  await expect(after).toHaveAttribute("src", /2{64}/);
+  await page
+    .getByRole("button", { name: "View Main storefront, photo 1" })
+    .click();
+  await expect(after).toHaveAttribute("src", /4{64}/);
+  await expect(page.locator("#mockup-proposal-details")).toContainText(
+    "3 ft 6 in",
+  );
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
