@@ -11,6 +11,7 @@ export async function loadMockupWorkspace(
   projectId: string,
   options: Readonly<{
     signal?: AbortSignal;
+    fetcher?: typeof fetch;
     selectedDisplay?: Readonly<{ signId?: string; photoId?: string }>;
   }> = {},
 ): Promise<MockupWorkspace> {
@@ -23,7 +24,7 @@ export async function loadMockupWorkspace(
     ? AbortSignal.any([options.signal, deadline.signal])
     : deadline.signal;
   try {
-    const response = await fetch(
+    const response = await (options.fetcher ?? fetch)(
       `/api/projects/${encodeURIComponent(projectId)}/mockup`,
       {
         cache: "no-store", credentials: "same-origin", signal,

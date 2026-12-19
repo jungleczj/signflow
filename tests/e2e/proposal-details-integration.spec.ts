@@ -1043,6 +1043,150 @@ test("restores the same available mockup when a pending edit fails during recove
   expect(fixture.unexpected).toEqual([]);
 });
 
+test("Proposal preview recovers its exact measurements and price after transient reads", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  const reads = new Map<string, number>();
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const target =
+      url.pathname === "/api/projects/42/mockup" ||
+      (url.pathname.endsWith("/mockup/generation") &&
+        url.searchParams.get("jobId") === "88") ||
+      (url.pathname.endsWith("/budget-estimate") &&
+        url.searchParams.get("generationId") === "88") ||
+      url.pathname === "/api/pricing-settings";
+    if (!target || request.method() !== "GET") return route.fallback();
+    const count = (reads.get(url.pathname) ?? 0) + 1;
+    reads.set(url.pathname, count);
+    if (count > 1) return route.fallback();
+    if (url.pathname.endsWith("/budget-estimate")) return route.abort("failed");
+    return route.fulfill({ status: 503, body: "Service unavailable" });
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  await expect(
+    page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/),
+  ).toBeVisible();
+  await expect(page.getByText("$2,017.50").first()).toBeVisible();
+  expect([...reads.values()]).toEqual([2, 2, 2, 2]);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("Proposal preview never retries a denied estimate or displays the previous price", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  let denied = 0;
+  let bookReads = 0;
+  await page.route("**/api/pricing-settings", async (route) => {
+    bookReads++;
+    await route.fallback();
+  });
+  await page.route("**/budget-estimate?*", async (route) => {
+    if (
+      new URL(route.request().url()).searchParams.get("generationId") !== "91"
+    )
+      return route.fallback();
+    denied++;
+    return route.fulfill({ status: 403, json: { code: "ACCESS_DENIED" } });
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  await expect(page.getByText("$2,017.50").first()).toBeVisible();
+  fixture.state.refined = true;
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("signflow:project-artifacts-changed", {
+        detail: { version: 1, projectId: "42" },
+      }),
+    ),
+  );
+  await expect(page.getByAltText("Day mockup").first()).toHaveAttribute(
+    "src",
+    /4{64}/,
+  );
+  await expect.poll(() => denied).toBe(1);
+  await expect(
+    page.getByText("Pricing details unavailable").first(),
+  ).toBeVisible();
+  await expect(page.getByText("$2,017.50")).toHaveCount(0);
+  expect(denied).toBe(1);
+  expect(bookReads).toBe(1);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("Proposal preview clears existing details when workspace access is revoked", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  await expect(page.getByText("$2,017.50").first()).toBeVisible();
+  let denied = 0;
+  await page.route("**/api/projects/42/mockup", async (route) => {
+    denied++;
+    return route.fulfill({ status: 403, json: { code: "ACCESS_DENIED" } });
+  });
+  await page.evaluate(() =>
+    window.dispatchEvent(
+      new CustomEvent("signflow:project-artifacts-changed", {
+        detail: { version: 1, projectId: "42" },
+      }),
+    ),
+  );
+  await expect(page.getByAltText("Day mockup")).toHaveCount(0);
+  await expect(page.getByText(/Concept A · 3 ft 6 in/)).toHaveCount(0);
+  await expect(page.getByText("$2,017.50")).toHaveCount(0);
+  expect(denied).toBe(1);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("Proposal preview stops after a second failed detail read and keeps other concepts", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  let attempts = 0;
+  await page.route(/\/mockup\/generation\?jobId=88$/, (route) => {
+    attempts++;
+    return route.fulfill({
+      status: 500,
+      json: { code: "MOCKUP_DATABASE_FAILED" },
+    });
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  await expect.poll(() => attempts).toBe(2);
+  await expect(
+    page.getByRole("button", { name: "Export PDF", exact: true }),
+  ).toBeEnabled();
+  await expect(page.getByAltText("Day mockup").nth(1)).toHaveAttribute(
+    "src",
+    /2{64}/,
+  );
+  await expect(page.getByText("$2,017.50")).toHaveCount(0);
+  expect(attempts).toBe(2);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
 test("shows frozen measurements and budget for the displayed review pair, including after Refine", async ({
   page,
 }) => {

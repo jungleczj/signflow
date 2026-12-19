@@ -139,6 +139,32 @@ const COMPANY_FOOTER = {
   shortContact: "Signflow: support@signflow.app",
 };
 
+// Retry just the failed preview GET. Replaying the whole load would also
+// repeat successful price book reads and could mix different generations.
+const readPreview: typeof fetch = async (url, init) => {
+  if (
+    typeof url !== "string" ||
+    !url.startsWith("/api/") ||
+    (init?.method ?? "GET") !== "GET"
+  )
+    return fetch(url, init);
+  try {
+    const response = await fetch(url, init);
+    if (
+      response.redirected ||
+      response.headers.has("Retry-After") ||
+      ![408, 500, 502, 503, 504].includes(response.status)
+    )
+      return response;
+    void response.body?.cancel().catch(() => {});
+  } catch (error) {
+    if (!(error instanceof TypeError) || init?.signal?.aborted) throw error;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  init?.signal?.throwIfAborted();
+  return fetch(url, init);
+};
+
 export function ProposalEditorScreen({
   projectId,
   signId,
@@ -214,9 +240,22 @@ export function ProposalEditorScreen({
 
   useEffect(() => {
     const controller = new AbortController();
+    const readWorkspace: typeof fetch = async (url, init) => {
+      const response = await readPreview(url, init);
+      if (
+        !controller.signal.aborted &&
+        [401, 403, 404].includes(response.status)
+      ) {
+        setWorkspace(null);
+        setProject(null);
+        setProjectWorkspace(null);
+        controller.abort();
+      }
+      return response;
+    };
     void (async () => {
       try {
-        const response = await fetch(
+        const response = await readWorkspace(
           `/api/projects/${encodeURIComponent(projectId)}`,
           {
             signal: controller.signal,
@@ -233,9 +272,11 @@ export function ProposalEditorScreen({
       } catch {
         // The editor still renders with a generic title when project data is unavailable.
       }
+      if (controller.signal.aborted) return;
       try {
         const mockups = await loadMockupWorkspace(projectId, {
           signal: controller.signal,
+          fetcher: readWorkspace,
           selectedDisplay: { signId, photoId },
         });
         if (!controller.signal.aborted) setWorkspace(mockups);
@@ -283,7 +324,7 @@ export function ProposalEditorScreen({
         projectId,
         sign.id,
         photo.id,
-        { currentJobId: concept.generationId, signal },
+        { currentJobId: concept.generationId, signal, fetcher: readPreview },
       );
       if (
         signal.aborted ||
@@ -342,7 +383,7 @@ export function ProposalEditorScreen({
           photoId: photo.id,
           generationId: job.id,
         },
-        (url, init) => fetch(url, { ...init, signal }),
+        (url, init) => readPreview(url, { ...init, signal }),
         "PREVIEW",
       );
       if (value && !signal.aborted) setBudget({ concept, value });
