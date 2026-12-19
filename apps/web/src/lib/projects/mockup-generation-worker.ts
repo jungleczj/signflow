@@ -2632,14 +2632,29 @@ export async function executeMockupGenerationJob(
       try {
         if (deadlineAt - Date.now() - PROVIDER_HEADROOM_MS < 1_000)
           throw new Error("MOCKUP_REVIEW_DEADLINE");
+        // readFrame already verified the unchanged view in this attempt.
+        // Always read back a newly stored render, even if its hash is identical.
+        const refinement = claim.refinement;
+        const reusedDay =
+          refinement &&
+          !refinement.required.day &&
+          day === refinement.currentDay
+            ? refinementCurrent?.day
+            : null;
+        const reusedNight =
+          refinement &&
+          !refinement.required.night &&
+          night === refinement.currentNight
+            ? refinementCurrent?.night
+            : null;
         const [configuration, render] = await Promise.allSettled([
           runStage("review_profile", () =>
             d.loadReviewProfile!(jobId, claim.leaseToken),
           ),
           runStage("review_load", () =>
             Promise.all([
-              d.loadBlob(day!.path),
-              night ? d.loadBlob(night.path) : Promise.resolve(null),
+              reusedDay ?? d.loadBlob(day!.path),
+              night ? (reusedNight ?? d.loadBlob(night.path)) : null,
             ]),
           ),
         ]);

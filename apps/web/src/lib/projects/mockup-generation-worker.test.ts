@@ -5904,6 +5904,27 @@ describe("mockup generation worker", () => {
       if (scenario === "NO_CONFIG") expect(modes).toEqual([]);
       else if (scenario === "EMPTY") expect(modes).toEqual(["NIGHT"]);
       else {
+        const saved = vi.mocked(d.completeAttempt).mock.calls[0]![0];
+        const loads = vi.mocked(d.loadBlob).mock;
+        const stores = vi.mocked(d.storeBlob).mock;
+        for (const [frame, edited] of [
+          [saved.day, dayOnly || both],
+          [saved.night!, !dayOnly],
+        ] as const) {
+          const reads = loads.invocationCallOrder.filter(
+            (_, i) => loads.calls[i]![0] === frame.path,
+          );
+          if (edited) {
+            // Even identical model pixels must be read back after storage.
+            const write = stores.invocationCallOrder
+              .filter((_, i) => stores.calls[i]![0] === frame.path)
+              .at(-1);
+            expect(write).toBeDefined();
+            expect(reads.at(-1)).toBeGreaterThan(write!);
+          } else {
+            expect(reads).toHaveLength(1);
+          }
+        }
         if (scenario === "DAY" || scenario === "NIGHT")
           expect(d.recordCandidate).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -5966,7 +5987,6 @@ describe("mockup generation worker", () => {
           }
         }
         if (appended) {
-          const saved = vi.mocked(d.completeAttempt).mock.calls[0]![0];
           expect(requests[0]!.prompt).toContain(
             "Retain every other installed sign",
           );
