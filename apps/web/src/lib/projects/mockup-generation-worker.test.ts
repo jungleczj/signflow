@@ -25,6 +25,25 @@ import type { MockupVisualReviewResult } from "./mockup-visual-review-provider";
 const hash = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
 
+const imageResponse = (bytes: Uint8Array) =>
+  Response.json({
+    candidates: [
+      {
+        content: {
+          parts: [
+            {
+              inlineData: {
+                mimeType: "image/png",
+                data: Buffer.from(bytes).toString("base64"),
+              },
+            },
+          ],
+        },
+      },
+    ],
+    usageMetadata: { promptTokenCount: 120, totalTokenCount: 140 },
+  });
+
 async function fixture() {
   const clean = new Uint8Array(
     await sharp({
@@ -111,23 +130,7 @@ async function fixture() {
   ]);
   const fetcher = vi.fn(
     async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      Response.json({
-        candidates: [
-          {
-            content: {
-              parts: [
-                {
-                  inlineData: {
-                    mimeType: "image/png",
-                    data: Buffer.from(rendered).toString("base64"),
-                  },
-                },
-              ],
-            },
-          },
-        ],
-        usageMetadata: { promptTokenCount: 120, totalTokenCount: 140 },
-      }),
+      imageResponse(rendered),
   );
   const completeJob = vi.fn(async () => {});
   const d: MockupGenerationWorkerDependencies = {
@@ -6025,43 +6028,121 @@ describe("mockup generation worker", () => {
     },
   );
 
-  it.each([false, true])(
-    "checks position and direction on a textured facade under uneven light (shift=%s)",
-    async (shift) => {
-      const width = 384;
-      const clean = Buffer.alloc(width * width);
-      const night = Buffer.alloc(width * width);
-      for (let y = 0; y < width; y++) {
-        for (let x = 0; x < width; x++) {
-          const i = y * width + x;
-          // A repeating grille can have an edge within two pixels in *both*
-          // directions even after the window moves relative to its neighbors.
-          const panel = x >= 38 && x < 146 && y >= 80 && y < 303;
-          const value = panel
-            ? 62 + (x % 6 < 3 ? 136 : 0)
-            : 150 + (x % 29 < 3 || y % 19 < 2 ? 58 : 0);
-          clean[i] = value;
-          const moved = shift && x >= 43 && x < 150 && y >= 80 && y < 303;
-          night[i] = Math.round(
-            shift
-              ? clean[i - (moved ? 3 : 0)] * 0.5
-              : value * 0.23 + 17 + x * 0.08,
-          );
+  async function texturedFacade(
+    lighting: "uniform" | "offset" | "horizontal" | "vertical",
+    edit: "none" | "shift" | "remove" | "add",
+  ) {
+    const width = 384;
+    const clean = Buffer.alloc(width * width);
+    const night = Buffer.alloc(width * width);
+    for (let y = 0; y < width; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        // A repeating grille can have an edge within two pixels in *both*
+        // directions even after the window moves relative to its neighbors.
+        const panel = x >= 38 && x < 146 && y >= 80 && y < 303;
+        const value = panel
+          ? 62 + (x % 6 < 3 ? 136 : 0)
+          : 150 + (x % 29 < 3 || y % 19 < 2 ? 58 : 0);
+        clean[i] = value;
+        const moved =
+          edit === "shift" && x >= 43 && x < 150 && y >= 80 && y < 303;
+        const surface = moved ? clean[i - 3] : value;
+        if (lighting === "offset")
+          night[i] = Math.round(value * 0.23 + 17 + x * 0.08);
+        else if (lighting === "uniform") night[i] = Math.round(surface * 0.5);
+        else {
+          const gain =
+            lighting === "horizontal"
+              ? 0.16 + (0.47 * x) / (width - 1)
+              : 0.13 + (0.37 * y) / (width - 1);
+          night[i] = Math.round(17 + surface * gain);
+          if (edit === "remove" && panel)
+            night[i] = Math.round(17 + 150 * gain);
+          if (edit === "add" && x >= 200 && x < 204 && y > 120 && y < 350)
+            night[i] = 235;
         }
       }
-      const photo = (bytes: Buffer) =>
-        sharp(bytes, { raw: { width, height: width, channels: 1 } })
+    }
+    const photo = (bytes: Buffer) =>
+      sharp(bytes, { raw: { width, height: width, channels: 1 } })
+        .png()
+        .toBuffer();
+    return Promise.all([photo(clean), photo(night)]);
+  }
+
+  it.each([
+    { lighting: "offset", edit: "none" },
+    { lighting: "uniform", edit: "shift" },
+    { lighting: "horizontal", edit: "none" },
+    { lighting: "vertical", edit: "none" },
+    { lighting: "horizontal", edit: "shift" },
+    { lighting: "horizontal", edit: "remove" },
+    { lighting: "vertical", edit: "add" },
+  ] as const)(
+    "checks position and direction on a textured facade under uneven light ($lighting, $edit)",
+    async ({ lighting, edit }) => {
+      const bounds = { left: 0.6, top: 0.1, right: 0.8, bottom: 0.22 };
+      const [reference, candidate] = await texturedFacade(lighting, edit);
+      expect(
+        await preservesEnvironmentStructure(reference, candidate, bounds, {
+          relighting: true,
+        }),
+      ).toBe(edit === "none");
+      if (lighting === "horizontal" || lighting === "vertical") {
+        expect(
+          await preservesEnvironmentStructure(reference, candidate, bounds),
+        ).toBe(false);
+      }
+    },
+  );
+
+  it.each(["none", "shift"] as const)(
+    "runs a paired render under side lighting without accepting a moved grille (%s)",
+    async (edit) => {
+      const { d, claim, artwork, fetcher, completeJob } = await fixture();
+      const [plate, night] = await texturedFacade("horizontal", edit);
+      const source = {
+        ...claim.cleanPlate,
+        hash: hash(plate),
+        path: `7/project-assets/${hash(plate)}`,
+      };
+      const load = d.loadBlob;
+      d.loadBlob = async (path) => (path === source.path ? plate : load(path));
+      d.claimJob = async () => ({
+        ...claim,
+        cleanPlate: source,
+        nightPrompt: "Build night sign",
+        placement: {
+          ...claim.placement,
+          centerX: 0.7,
+          centerY: 0.16,
+          widthRatio: 0.1875,
+        },
+      });
+      const face = await sharp(artwork).resize(72, 24).png().toBuffer();
+      const render = (scene: Buffer) =>
+        sharp(scene)
+          .composite([{ input: face, left: 233, top: 49 }])
           .png()
           .toBuffer();
-      const bounds = { left: 0.6, top: 0.1, right: 0.8, bottom: 0.22 };
-      expect(
-        await preservesEnvironmentStructure(
-          await photo(clean),
-          await photo(night),
-          bounds,
-          { relighting: true },
-        ),
-      ).toBe(!shift);
+      fetcher
+        .mockImplementationOnce(async () => imageResponse(await render(plate)))
+        .mockImplementationOnce(async () => imageResponse(await render(night)));
+      const status = await executeMockupGenerationJob(
+        "9",
+        "trace-side-light",
+        d,
+      );
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(status).toBe(edit === "none" ? "SUCCEEDED" : "FAILED");
+      expect(completeJob).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status,
+          errorCode:
+            edit === "none" ? null : "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+        }),
+      );
     },
   );
 
@@ -6936,24 +7017,6 @@ describe("bounded regeneration after image QA rejection", () => {
     }));
     return f;
   };
-  const imageResponse = (bytes: Uint8Array) =>
-    Response.json({
-      candidates: [
-        {
-          content: {
-            parts: [
-              {
-                inlineData: {
-                  mimeType: "image/png",
-                  data: Buffer.from(bytes).toString("base64"),
-                },
-              },
-            ],
-          },
-        },
-      ],
-      usageMetadata: { promptTokenCount: 120, totalTokenCount: 140 },
-    });
   const wrongAspect = async () =>
     new Uint8Array(
       await sharp({

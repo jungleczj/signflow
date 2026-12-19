@@ -4034,7 +4034,7 @@ export async function preservesEnvironmentStructure(
     referenceGrayscale,
     STRUCTURE_EDGE_THRESHOLD,
   );
-  const matches = (threshold: number) =>
+  const matches = (threshold: number | Float64Array) =>
     matchingStructureEdges(
       samples,
       referenceEdges,
@@ -4080,7 +4080,21 @@ export async function preservesEnvironmentStructure(
   if (medianAgreement < 0.9 || tiles[0].agreement < 0.7) return false;
   const gain = tiles.sort((a, b) => a.gain - b.gain)[middle].gain;
   if (gain < 0.12 || gain > 1) return false;
-  return matches(Math.max(24, STRUCTURE_EDGE_THRESHOLD * gain));
+  const threshold = Math.max(24, STRUCTURE_EDGE_THRESHOLD * gain);
+  if (matches(threshold)) return true;
+
+  // A storefront can be lit from one side. Recover faint edges on the
+  // darker side only when signed gradients agree at the same coordinates
+  // in every measured tile. Never hide extra edges on the brighter side.
+  if (tiles.some((tile) => tile.agreement < 0.9)) return false;
+  const thresholds = new Float64Array(STRUCTURE_TILE_COUNT ** 2).fill(threshold);
+  const size = STRUCTURE_EDGE_SIZE / STRUCTURE_TILE_COUNT;
+  for (const tile of tiles) {
+    if (tile.gain < 0.12 || tile.gain >= gain) continue;
+    const index = (tile.top / size) * STRUCTURE_TILE_COUNT + tile.left / size;
+    thresholds[index] = Math.max(24, STRUCTURE_EDGE_THRESHOLD * tile.gain);
+  }
+  return matches(thresholds);
 }
 
 function sceneGradientAgreement(
@@ -4270,10 +4284,15 @@ function matchingStructureEdges(
   return true;
 }
 
-function sceneEdges(grayscale: Buffer, edgeThreshold: number): Uint8Array {
+function sceneEdges(
+  grayscale: Buffer,
+  threshold: number | Float64Array,
+): Uint8Array {
   const edges = new Uint8Array(STRUCTURE_EDGE_SIZE ** 2);
   const width = STRUCTURE_EDGE_SIZE;
+  const tileSize = width / STRUCTURE_TILE_COUNT;
   for (let y = 1; y < width - 1; y += 1) {
+    const row = Math.floor(y / tileSize) * STRUCTURE_TILE_COUNT;
     for (let x = 1; x < width - 1; x += 1) {
       const topLeft = grayscale[(y - 1) * width + x - 1];
       const top = grayscale[(y - 1) * width + x];
@@ -4287,6 +4306,10 @@ function sceneEdges(grayscale: Buffer, edgeThreshold: number): Uint8Array {
         -topLeft + topRight - 2 * left + 2 * right - bottomLeft + bottomRight;
       const vertical =
         -topLeft - 2 * top - topRight + bottomLeft + 2 * bottom + bottomRight;
+      const edgeThreshold =
+        typeof threshold === "number"
+          ? threshold
+          : threshold[row + Math.floor(x / tileSize)];
       if (Math.abs(horizontal) + Math.abs(vertical) >= edgeThreshold) {
         edges[y * width + x] = 1;
       }
