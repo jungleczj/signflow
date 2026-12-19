@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getPaddleEnvironment } from "./paddle-runtime";
+import { getPaymentProvider, type PaymentProvider } from "./billing-provider";
 import { createAppAdminSupabaseClient } from "../supabase/app-admin";
 
 /**
@@ -46,6 +47,10 @@ type CatalogRow = Readonly<{
   paddle_price_id: string;
   paddle_monthly_price_id: string | null;
   paddle_annual_price_id: string | null;
+  creem_monthly_product_id: string | null;
+  creem_annual_product_id: string | null;
+  creem_display_monthly_cents: number | null;
+  creem_display_annual_cents: number | null;
 }>;
 
 export type BillingInterval = "month" | "year";
@@ -56,7 +61,7 @@ async function loadActiveRows(): Promise<CatalogRow[] | null> {
     const { data, error } = await admin
       .from("billing_plans")
       .select(
-        "plan_key, display_monthly_cents, display_annual_cents, paddle_price_id, paddle_monthly_price_id, paddle_annual_price_id",
+        "plan_key, display_monthly_cents, display_annual_cents, paddle_price_id, paddle_monthly_price_id, paddle_annual_price_id, creem_monthly_product_id, creem_annual_product_id, creem_display_monthly_cents, creem_display_annual_cents",
       )
       .eq("environment", await getPaddleEnvironment())
       .eq("active", true);
@@ -67,26 +72,66 @@ async function loadActiveRows(): Promise<CatalogRow[] | null> {
   }
 }
 
+/**
+ * Choose the display amounts for the active provider. Each merchant of record
+ * owns its own display columns; a missing/invalid Creem amount falls back to
+ * the Paddle column so an unconfigured provider never shows an empty price.
+ * These columns are written only after the provider accepted a price (via the
+ * sync script), so a provider failure never repaints the public page.
+ */
+function displayAmounts(
+  row: CatalogRow,
+  provider: PaymentProvider,
+): { monthly: number; annual: number } {
+  if (provider === "creem") {
+    const monthly =
+      Number.isInteger(row.creem_display_monthly_cents) &&
+      (row.creem_display_monthly_cents as number) >= 0
+        ? (row.creem_display_monthly_cents as number)
+        : row.display_monthly_cents;
+    const annual =
+      Number.isInteger(row.creem_display_annual_cents) &&
+      (row.creem_display_annual_cents as number) >= 0
+        ? (row.creem_display_annual_cents as number)
+        : row.display_annual_cents;
+    return { monthly, annual };
+  }
+  return {
+    monthly: row.display_monthly_cents,
+    annual: row.display_annual_cents,
+  };
+}
+
 /** Load all three plans for display. Values are server-owned. */
 export async function loadPlanPrices(): Promise<
   Readonly<Record<PlanKey, PlanPrice>>
 > {
-  const rows = await loadActiveRows();
+  const [rows, provider] = await Promise.all([
+    loadActiveRows(),
+    getPaymentProvider(),
+  ]);
   const byKey = new Map<string, CatalogRow>();
-  for (const row of rows ?? []) if (isPlanKey(row.plan_key)) byKey.set(row.plan_key, row);
+  for (const row of rows ?? [])
+    if (isPlanKey(row.plan_key)) byKey.set(row.plan_key, row);
 
   const result = {} as Record<PlanKey, PlanPrice>;
   for (const planKey of PLAN_KEYS) {
     const row = byKey.get(planKey);
+    const amounts = row
+      ? displayAmounts(row, provider)
+      : {
+          monthly: DISPLAY_FALLBACK[planKey].monthly,
+          annual: DISPLAY_FALLBACK[planKey].annual,
+        };
     result[planKey] = {
       planKey,
       displayMonthlyCents:
-        row && Number.isInteger(row.display_monthly_cents)
-          ? row.display_monthly_cents
+        row && Number.isInteger(amounts.monthly)
+          ? amounts.monthly
           : DISPLAY_FALLBACK[planKey].monthly,
       displayAnnualCents:
-        row && Number.isInteger(row.display_annual_cents)
-          ? row.display_annual_cents
+        row && Number.isInteger(amounts.annual)
+          ? amounts.annual
           : DISPLAY_FALLBACK[planKey].annual,
       priceId: row?.paddle_price_id?.startsWith("pri_")
         ? row.paddle_price_id
@@ -115,8 +160,38 @@ export async function resolvePlanPriceId(
   const priceId =
     interval === "year"
       ? row.paddle_annual_price_id
-      : row.paddle_monthly_price_id ?? row.paddle_price_id;
+      : (row.paddle_monthly_price_id ?? row.paddle_price_id);
   return priceId?.startsWith("pri_") ? priceId : null;
+}
+
+/**
+ * Resolve the CREEM product ID for a plan and interval. CREEM checkout takes a
+ * product (not a price) ID, so the annual product must be a distinct catalog
+ * row; an annual request never falls back to the monthly product.
+ */
+export async function resolvePlanProductId(
+  planKey: PlanKey,
+  interval: BillingInterval = "month",
+): Promise<string | null> {
+  const rows = await loadActiveRows();
+  const row = rows?.find((candidate) => candidate.plan_key === planKey);
+  if (!row) return null;
+  const productId =
+    interval === "year"
+      ? row.creem_annual_product_id
+      : row.creem_monthly_product_id;
+  return productId?.startsWith("prod_") ? productId : null;
+}
+
+/** Provider-aware checkout item resolver; the UI never supplies item IDs. */
+export async function resolveCheckoutItem(
+  planKey: PlanKey,
+  interval: BillingInterval,
+  provider: PaymentProvider,
+): Promise<string | null> {
+  return provider === "creem"
+    ? resolvePlanProductId(planKey, interval)
+    : resolvePlanPriceId(planKey, interval);
 }
 
 /** Format integer cents as the frozen artifact does: "$249", "$1,499". */

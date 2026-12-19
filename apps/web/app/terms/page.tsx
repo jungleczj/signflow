@@ -70,8 +70,9 @@ export default function TermsPage() {
 
       <LegalSection heading="Subscriptions and billing">
         <p>
-          Paid plans are billed through Paddle, which acts as merchant of
-          record. Prices, plan features, and billing intervals are shown at
+          Paid plans are billed through our merchant of record (currently Paddle
+          or CREEM), which acts as seller of record. Prices, plan features, and
+          billing intervals are shown at
           sign-up. A free trial may be offered; the applicable terms are shown
           when you start it. Cancellations and refunds are described in our{" "}
           <a href="/refund">Refund Policy</a>.

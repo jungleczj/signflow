@@ -78,9 +78,10 @@ export default function PrivacyPage() {
 
       <LegalSection heading="Billing and payments">
         <p>
-          Subscriptions are processed by Paddle, which acts as the merchant of
-          record for payments, invoices, taxes, and refunds. We do not collect
-          or store full payment card details; card data is handled by Paddle.
+          Subscriptions are processed by our merchant of record (currently
+          Paddle or CREEM), which acts as the seller of record for payments,
+          invoices, taxes, and refunds. We do not collect or store full payment
+          card details; card data is handled by the payment provider.
           We keep a record of your plan and subscription status so we can
           provide the features you have purchased. See our{" "}
           <a href="/refund">Refund Policy</a> for details about cancellations

@@ -58,6 +58,19 @@ describe("landing checkout script", () => {
     expect(script).not.toContain("paddle.Environment.set(intent.environment)");
   });
 
+  it("redirects a database-selected CREEM checkout to its hosted URL", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    const match = source.match(/const CHECKOUT_SCRIPT = `([\s\S]*?)`;/);
+    expect(match).not.toBeNull();
+    const script = match![1]!;
+    expect(script).toContain('intent.provider === "creem"');
+    expect(script).toContain("window.location.assign(intent.checkoutUrl)");
+    // Paddle.js must never be loaded for a CREEM-hosted checkout.
+    expect(script.indexOf('intent.provider === "creem"')).toBeLessThan(
+      script.indexOf("return loadPaddle()"),
+    );
+  });
+
   it("tags the post-payment return so the app can refresh entitlements", async () => {
     const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
     const match = source.match(/const CHECKOUT_SCRIPT = `([\s\S]*?)`;/);
@@ -80,6 +93,67 @@ describe("landing checkout script", () => {
     expect(script).toContain('event: "environment_updated"');
     expect(script).toContain("data-monthly-price-id");
     expect(script).toContain("data-annual-price-id");
+  });
+
+  it("repaints prices when a provider switch ships a snapshot", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    const match = source.match(
+      /function priceRealtimeScript[\s\S]*?return `([\s\S]*?)`;\n}/,
+    );
+    expect(match).not.toBeNull();
+    const script = match![1]!;
+
+    // The environment_updated handler must apply the snapshot carried by a
+    // billing_mode switch; otherwise switching provider leaves stale prices.
+    const envHandler = script.slice(
+      script.indexOf('event: "environment_updated"'),
+    );
+    expect(envHandler).toContain("payload.plans");
+    expect(envHandler).toContain("applyPlans(payload.plans)");
+  });
+});
+
+describe("provider switch realtime refresh migration", () => {
+  it("ships a forward migration that broadcasts prices on a mode switch", async () => {
+    const migration = await readFile(
+      new URL(
+        "../../../supabase/migrations/20261217200500_billing_switch_price_refresh.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    expect(migration).toContain(
+      "create or replace function private.billing_plan_price_snapshot",
+    );
+    expect(migration).toContain(
+      "create or replace function private.broadcast_billing_environment",
+    );
+    // Both the switch broadcast and the deploy bootstrap must carry plans.
+    expect(migration.match(/'plans', v_prices/g)?.length).toBeGreaterThanOrEqual(
+      2,
+    );
+    expect(migration).toContain("event => 'prices_updated'");
+  });
+
+  it("ships an anon receive policy and provider-scoped display price columns", async () => {
+    const migration = await readFile(
+      new URL(
+        "../../../supabase/migrations/20261217203000_billing_anon_realtime_provider_prices.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    // Without this policy anon can subscribe but receives no broadcasts.
+    expect(migration).toContain(
+      "create policy billing_plan_prices_broadcast_read",
+    );
+    expect(migration).toContain("realtime.messages for select to anon");
+    expect(migration).toContain("signflow_plan_prices");
+    // Provider-scoped display amounts.
+    expect(migration).toContain("creem_display_monthly_cents");
+    expect(migration).toContain("creem_display_annual_cents");
+    expect(migration).toContain("split_part(value, '_', 1)");
+    expect(migration).toContain(") = 'creem'");
   });
 });
 

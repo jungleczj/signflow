@@ -17,7 +17,7 @@ export default function RefundPage() {
       active="refund"
       title="Refund Policy"
       updated={UPDATED}
-      intro="This policy explains how cancellations and refunds work for SignFlow subscriptions. Payments are processed by Paddle, our merchant of record."
+      intro="This policy explains how cancellations and refunds work for SignFlow subscriptions. Payments are processed by our merchant of record (currently Paddle or CREEM)."
     >
       <LegalSection heading="Free trial">
         <p>
@@ -48,8 +48,9 @@ export default function RefundPage() {
 
       <LegalSection heading="Refund requests">
         <p>
-          Because Paddle is the merchant of record, refunds are reviewed and
-          issued through Paddle, subject to its refund terms. If something went
+          Because our Merchant of Record is the seller of record, refunds are
+          reviewed and issued through the provider that processed your charge,
+          subject to its refund terms. If something went
           wrong with a charge, you were billed in error, or a paid feature did
           not work as described, contact us and we will review your request and
           help process it.
@@ -58,7 +59,7 @@ export default function RefundPage() {
           To request a refund, email{" "}
           <a href="mailto:support@signflow.cn">support@signflow.cn</a> with
           your account email and a brief description of the issue. We do not
-          store your full payment card details; those are handled by Paddle.
+          store your full payment card details; those are handled by the payment provider.
         </p>
       </LegalSection>
 

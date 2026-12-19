@@ -1,6 +1,11 @@
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
-import { getPaddleEnvironment } from "../../../../src/lib/billing/paddle-runtime";
+import {
+  getPaddleEnvironment,
+} from "../../../../src/lib/billing/paddle-runtime";
+import { getPaymentProvider } from "../../../../src/lib/billing/billing-provider";
+import { readCreemRuntimeConfig } from "../../../../src/lib/billing/creem-runtime";
+import { createCreemCancelPort } from "../../../../src/lib/billing/creem-cancel";
 import { createPaddleCancelPort } from "../../../../src/lib/billing/paddle-cancel";
 import {
   handlePortalSession,
@@ -12,10 +17,12 @@ export const runtime = "nodejs";
 
 const ACTIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
 
-function productionDeps(): PortalSessionDeps {
+function productionDeps(
+  environment: string,
+  provider: "paddle" | "creem",
+): PortalSessionDeps {
   const supabasePromise = createServerSupabaseClient();
   const admin = createAppAdminSupabaseClient();
-  const cancelPort = createPaddleCancelPort();
 
   const membershipPromise = (async (): Promise<{
     organizationId: number;
@@ -44,12 +51,14 @@ function productionDeps(): PortalSessionDeps {
     currentOrgId: async () => (await membershipPromise)?.organizationId ?? null,
     isOwner: async () => (await membershipPromise)?.role === "owner",
     async findSubscription(organizationId) {
-      // Only the caller's own active subscription; latest event wins. The id
-      // comes from the verified webhook projection, never from client input.
+      // Only the caller's own active subscription for the currently selected
+      // vendor; the id comes from the verified webhook projection, never from
+      // client input.
       const { data, error } = await admin
         .from("paddle_subscriptions")
         .select("status, provider_subscription_id")
-        .eq("environment", await getPaddleEnvironment())
+        .eq("environment", environment)
+        .eq("provider", provider)
         .eq("organization_id", organizationId)
         .order("provider_event_id", { ascending: false });
       if (error) throw error;
@@ -59,19 +68,29 @@ function productionDeps(): PortalSessionDeps {
       return latest ? String(latest.provider_subscription_id ?? "") || null : null;
     },
     async cancelSubscription(subscriptionId) {
-      await cancelPort.cancel(subscriptionId);
+      if (provider === "creem") {
+        const config = await readCreemRuntimeConfig();
+        await createCreemCancelPort(config).cancel(subscriptionId);
+      } else {
+        await createPaddleCancelPort().cancel(subscriptionId);
+      }
       // Reflect the cancellation locally right away so entitlements update
       // without waiting for the webhook. The webhook later writes the same
-      // status idempotently. Best-effort: Paddle cancel already succeeded.
+      // status idempotently. Best-effort: provider cancel already succeeded.
       await admin
         .from("paddle_subscriptions")
         .update({ status: "canceled" })
-        .eq("environment", await getPaddleEnvironment())
+        .eq("environment", environment)
+        .eq("provider", provider)
         .eq("provider_subscription_id", subscriptionId);
     },
   };
 }
 
 export async function POST(): Promise<Response> {
-  return handlePortalSession(productionDeps());
+  const [environment, provider] = await Promise.all([
+    getPaddleEnvironment(),
+    getPaymentProvider(),
+  ]);
+  return handlePortalSession(productionDeps(environment, provider));
 }

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 
 import { readPaddleRuntimeConfig } from "../../../../src/lib/billing/paddle-runtime";
+import { handleCreemWebhook } from "../../../../src/lib/billing/creem-webhook-handler";
 import { decidePriceProjection } from "../../../../src/lib/billing/paddle-price-projection";
 import {
   decideProjection,
@@ -25,8 +26,28 @@ export const runtime = "nodejs";
  *   3. only then parse JSON and run the idempotent projection
  * Invalid signatures produce zero writes and a non-success response.
  */
+/**
+ * Both MoRs post to this URL. Dispatch on the signature header (never on the
+ * current database switch) so an in-flight event from the previous provider
+ * stays verifiable after a switch. Raw bytes are read exactly once.
+ */
 export async function POST(request: NextRequest) {
   const raw = new Uint8Array(await request.arrayBuffer());
+  const creemSignature = request.headers.get("creem-signature");
+  const paddleSignature = request.headers.get("paddle-signature");
+  if (creemSignature && paddleSignature)
+    return Response.json(
+      { code: "AMBIGUOUS_WEBHOOK_SIGNATURE" },
+      { status: 400 },
+    );
+  if (creemSignature) return handleCreemWebhook(raw, request.headers);
+  return handlePaddleWebhook(raw, request.headers);
+}
+
+async function handlePaddleWebhook(
+  raw: Uint8Array,
+  headers: Headers,
+): Promise<Response> {
   let config;
   try {
     config = await readPaddleRuntimeConfig();
@@ -38,7 +59,7 @@ export async function POST(request: NextRequest) {
   try {
     verifyPaddleWebhookSignature(
       raw,
-      request.headers.get("paddle-signature"),
+      headers.get("paddle-signature"),
       config.webhookSecret,
     );
   } catch (error) {
@@ -70,7 +91,10 @@ export async function POST(request: NextRequest) {
   if (event.eventType.startsWith("price.")) {
     const priceAction = decidePriceProjection(parsed);
     if (!priceAction)
-      return Response.json({ status: "ignored", reason: "PRICE_EVENT_UNMAPPED" });
+      return Response.json({
+        status: "ignored",
+        reason: "PRICE_EVENT_UNMAPPED",
+      });
     try {
       const skip = await projectPlanPrice(
         admin,
@@ -89,7 +113,10 @@ export async function POST(request: NextRequest) {
             payload_hash: payloadHash,
             occurred_at: event.occurredAt,
           },
-          { onConflict: "environment,provider_event_id", ignoreDuplicates: true },
+          {
+            onConflict: "environment,provider_event_id",
+            ignoreDuplicates: true,
+          },
         );
       if (eventError) throw new Error("PADDLE_EVENT_COMMIT_FAILED");
       return Response.json({ status: "processed", action: "SYNC_PLAN_PRICE" });
@@ -210,7 +237,8 @@ export async function POST(request: NextRequest) {
             action.subscription.providerSubscriptionId,
           )
           .maybeSingle();
-        if (subLookupError) throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
+        if (subLookupError)
+          throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
 
         const { error: subError } = await admin
           .from("paddle_subscriptions")
@@ -342,6 +370,10 @@ async function projectPlanPrice(
 
   const patch: Record<string, unknown> = {
     updated_at: new Date().toISOString(),
+    // The provider already accepted this price; publishing is safe now. The
+    // plan-row trigger would otherwise mark this as pending and suppress the
+    // realtime broadcast until a manual sync.
+    paddle_price_sync_pending: false,
   };
   if (action.providerUpdatedAt)
     patch.paddle_price_updated_at = action.providerUpdatedAt;

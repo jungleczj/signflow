@@ -34,7 +34,7 @@ contracts/domain → workflow-core → application adapters/UI
 ## 平台决策
 
 - Supabase Auth、PostgreSQL 17/PostGIS、private Storage、Realtime、Cron 和 Queues/`pgmq` 是后台基线；CPU/内存密集图像与 PDF 工作在独立 worker。见 [`ADR-0001`](./docs/adr/0001-adopt-supabase-backend.md)。
-- SaaS 商业交易事实源是 Paddle；Supabase 只保留验证事件及派生投影。见 [`ADR-0003`](./docs/adr/0003-adopt-paddle-billing.md)。
+- SaaS 商业交易事实源是数据库开关选中的 Merchant of Record（Paddle 或 CREEM）；Supabase 只保留验证事件及派生投影。见 [`ADR-0003`](./docs/adr/0003-adopt-paddle-billing.md) 与 [`ADR-0016`](./docs/adr/0016-creem-payment-provider-switch.md)。
 - 模型由服务端 registry 路由，金额、尺寸、几何、评分、权限和状态机使用确定性代码。见 [`ADR-0002`](./docs/adr/0002-server-managed-ai-routing-and-credits.md)。
 - 只有一个普通生产 Supabase 项目；不建设 dev/staging、Branching、系统测试租户或 reset 路径。见 [`ADR-0005`](./docs/adr/0005-single-project-cloud-supabase.md)。
 

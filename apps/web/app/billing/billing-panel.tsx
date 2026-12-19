@@ -6,8 +6,10 @@ import { broadcastEntitlementsRefresh } from "../../src/lib/billing/entitlement-
 import { PlanUsageCard } from "./plan-usage-card";
 
 type CheckoutIntent = Readonly<{
-  clientToken: string;
-  priceId: string;
+  provider?: "paddle" | "creem";
+  clientToken?: string;
+  priceId?: string;
+  checkoutUrl?: string;
   checkoutRef: string;
   environment: "sandbox" | "live";
   plan: string;
@@ -108,8 +110,20 @@ export function BillingPanel({
       return;
     }
     try {
+      if (current.provider === "creem") {
+        if (!current.checkoutUrl) throw new Error("CREEM_CHECKOUT_URL_MISSING");
+        // CREEM is a hosted checkout; no provider script or client token is
+        // needed, and no API key is exposed to the browser.
+        window.location.assign(current.checkoutUrl);
+        setStatus("checkout_open");
+        return;
+      }
+      if (!current.clientToken || !current.priceId)
+        throw new Error("PADDLE_INTENT_INCOMPLETE");
       const paddle = await loadPaddle();
-      paddle.Environment.set(current.environment);
+      paddle.Environment.set(
+        current.environment === "live" ? "production" : "sandbox",
+      );
       paddle.Initialize({
         token: current.clientToken,
         eventCallback: (event) => {
@@ -141,7 +155,7 @@ export function BillingPanel({
   return (
     <section className="billing-panel" aria-label="Billing">
       <h1>Billing</h1>
-      <p>Choose a plan. Payment is processed by Paddle in sandbox mode.</p>
+      <p>Choose a plan. Payment is processed by the active secure checkout provider.</p>
       <div className="billing-plans">
         {PLANS.map((plan) => (
           <button

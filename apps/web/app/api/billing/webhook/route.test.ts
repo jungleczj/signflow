@@ -32,6 +32,14 @@ describe("paddle webhook subscription plan_key projection", () => {
     expect(source).toContain('.from("billing_plans")');
   });
 
+  it("dispatches both providers by signature header, not by the DB switch", async () => {
+    const source = await readFile(new URL("./route.ts", import.meta.url), "utf8");
+    expect(source).toContain('headers.get("creem-signature")');
+    expect(source).toContain('headers.get("paddle-signature")');
+    expect(source).toContain("handleCreemWebhook(raw, request.headers)");
+    expect(source).not.toContain("getPaymentProvider()");
+  });
+
   it("ships a migration that constrains plan_key to the three plans", async () => {
     const migration = await readFile(
       new URL(

@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   userRpc: vi.fn(),
   sign: vi.fn(),
   checkAccess: vi.fn(),
+  chargeEnvironment: "sandbox" as "sandbox" | "live",
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: vi.fn() }));
@@ -41,6 +42,9 @@ vi.mock("../billing/access-control-server", () => ({
 }));
 vi.mock("../billing/access-control", () => ({
   checkAccess: mocks.checkAccess,
+}));
+vi.mock("../billing/paddle-runtime", () => ({
+  getPaddleEnvironment: async () => mocks.chargeEnvironment,
 }));
 
 import {
@@ -1432,6 +1436,23 @@ describe("bounded generation callback and DAY readback", () => {
 });
 
 describe("paid Refine service boundaries", () => {
+  it("charges in the active billing environment, not a hard-coded sandbox", async () => {
+    mocks.chargeEnvironment = "live";
+    const d = await createMockupGenerationServerDependencies();
+    await d.startRefinement!({
+      projectId: "11",
+      actorUserId: "actor-1",
+      currentJobId: "50",
+      idempotencyKey: "click-env-live",
+      traceId: "refine-trace-live",
+    });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
+      "start_mockup_refinement_with_prompt_log",
+      expect.objectContaining({ p_environment: "live" }),
+    );
+    mocks.chargeEnvironment = "sandbox";
+  });
+
   it("delegates the click to one transactional RPC using project and actor, without a second ledger write", async () => {
     const d = await createMockupGenerationServerDependencies();
     await expect(

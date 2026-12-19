@@ -218,6 +218,10 @@ function priceRealtimeScript(
                 payload.environment === "live"
               )
                 expectedEnvironment = payload.environment;
+              // A provider switch ships the current price snapshot in this
+              // same event. Repaint immediately instead of waiting for an
+              // unrelated billing_plans change; applyPlans is idempotent.
+              if (payload.plans) applyPlans(payload.plans);
             })
             .subscribe();
         }
@@ -365,6 +369,13 @@ const CHECKOUT_SCRIPT = `<script>
               if (!intent) return;
               clearAutoAttempt();
               setStatus("Opening secure checkout…");
+              if (intent.provider === "creem") {
+                if (typeof intent.checkoutUrl !== "string")
+                  throw new Error("CREEM_CHECKOUT_URL_MISSING");
+                window.location.assign(intent.checkoutUrl);
+                setStatus("Checkout opened in a secure Creem window.");
+                return;
+              }
               return loadPaddle().then(function (paddle) {
                 // Paddle.js accepts only "sandbox" and "production". The
                 // server reports our internal "live" label, which Paddle.js

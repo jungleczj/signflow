@@ -17,6 +17,8 @@ export type WebhookEvent = Readonly<{
   eventId: string;
   eventType: string;
   occurredAt: string;
+  /** Defaults to paddle; Creem events are normalized into this same shape. */
+  provider?: "paddle" | "creem";
   data: Readonly<{
     id?: string;
     customData?: Readonly<Record<string, unknown>>;
@@ -24,11 +26,11 @@ export type WebhookEvent = Readonly<{
     status?: string;
     customerId?: string;
     currentPeriodEnd?: string;
-    /** Paddle subscription.created carries the causing transaction's id. */
+    /** Subscription lifecycle events can echo the causing transaction's id. */
     transactionId?: string;
-    /** transaction.completed echoes the subscription it created (recurring plans). */
+    /** A completed checkout echoes the subscription it created (recurring plans). */
     subscriptionId?: string;
-    /** Paddle subscription management links (cancel / update / view). */
+    /** Provider management links (Paddle supplies these on subscription events). */
     managementUrls?: Readonly<Record<string, string>>;
   }>;
 }>;
@@ -145,6 +147,67 @@ function onlyItemForPrice(event: WebhookEvent, priceId: string): number {
   return quantity;
 }
 
+const CREEM_SUBSCRIPTION_EVENTS = new Set([
+  "subscription.active",
+  "subscription.trialing",
+  "subscription.paid",
+  "subscription.canceled",
+  "subscription.scheduled_cancel",
+  "subscription.past_due",
+  "subscription.unpaid",
+  "subscription.expired",
+  "subscription.update",
+  "subscription.paused",
+]);
+
+function providerOf(event: WebhookEvent): "paddle" | "creem" {
+  return event.provider ?? "paddle";
+}
+
+/** Map a CREEM checkout completion onto the shared transaction decision. */
+function canonicalEventType(event: WebhookEvent): string {
+  return providerOf(event) === "creem" && event.eventType === "checkout.completed"
+    ? "transaction.completed"
+    : event.eventType;
+}
+
+function isSubscriptionEvent(event: WebhookEvent): boolean {
+  const type = canonicalEventType(event);
+  return providerOf(event) === "creem"
+    ? CREEM_SUBSCRIPTION_EVENTS.has(type)
+    : type === "subscription.created" ||
+        type === "subscription.updated" ||
+        type === "subscription.canceled";
+}
+
+function validTransactionId(
+  provider: "paddle" | "creem",
+  id?: string,
+): id is string {
+  if (!id) return false;
+  return provider === "creem"
+    ? /^(tran_|txn_|tx_|ch_)[A-Za-z0-9_-]+$/.test(id)
+    : /^txn_/.test(id);
+}
+
+function validCustomerId(
+  provider: "paddle" | "creem",
+  id?: string,
+): id is string {
+  if (!id) return false;
+  return provider === "creem"
+    ? /^(cust_|ctm_)[A-Za-z0-9_-]+$/.test(id)
+    : /^ctm_/.test(id);
+}
+
+function projectionError(
+  provider: "paddle" | "creem",
+  paddleCode: string,
+  creemCode: string,
+): ProjectionError {
+  return new ProjectionError(provider === "creem" ? creemCode : paddleCode);
+}
+
 /**
  * Decide the projection for a verified event. `alreadyCommitted` models the
  * unique (environment, provider_event_id) gate: a replay resolves to IGNORE
@@ -156,6 +219,10 @@ export interface ProjectionDependencies {
   resolveIntentByTransaction?: (
     transactionId: string,
   ) => Promise<PurchaseIntent | null>;
+  /** Fallback for CREEM events without checkout metadata but with a known subscription id. */
+  resolveIntentBySubscription?: (
+    subscriptionId: string,
+  ) => Promise<PurchaseIntent | null>;
   alreadyCommitted: (eventId: string) => Promise<boolean>;
 }
 
@@ -163,30 +230,43 @@ export function decideProjection(
   event: WebhookEvent,
   dependencies: ProjectionDependencies,
 ): Promise<ProjectionAction> {
-  const { resolveIntent, resolveIntentByTransaction, alreadyCommitted } =
-    dependencies;
+  const {
+    resolveIntent,
+    resolveIntentByTransaction,
+    resolveIntentBySubscription,
+    alreadyCommitted,
+  } = dependencies;
   return (async () => {
+    const provider = providerOf(event);
+    const eventType = canonicalEventType(event);
     if (!event.eventId || !/^evt_/.test(event.eventId))
       throw new ProjectionError("PADDLE_EVENT_ID_INVALID");
     if (await alreadyCommitted(event.eventId))
       return { kind: "IGNORE", reason: "EVENT_ALREADY_COMMITTED" };
 
-    const isSubscriptionEvent =
-      event.eventType === "subscription.created" ||
-      event.eventType === "subscription.updated" ||
-      event.eventType === "subscription.canceled";
-
+    const subscriptionLike = isSubscriptionEvent(event);
     const ref = checkoutRefOf(event);
     let intent: PurchaseIntent | null = null;
     if (ref) {
       intent = await resolveIntent(ref);
-    } else if (isSubscriptionEvent && resolveIntentByTransaction) {
-      // Paddle subscription events carry the causing transaction id instead of
-      // the checkout custom_data. Match it back to the intent recorded when the
-      // transaction completed. Unknown references are retried by Paddle.
+    } else if (subscriptionLike) {
+      // Subscription events carry the causing transaction id or the provider
+      // subscription id instead of checkout metadata. Both are recorded by the
+      // completed checkout, so an unknown reference can be retried safely.
       const txnId = event.data.transactionId;
-      if (txnId && /^txn_/.test(txnId))
+      if (
+        txnId &&
+        validTransactionId(provider, txnId) &&
+        resolveIntentByTransaction
+      )
         intent = await resolveIntentByTransaction(txnId);
+      if (
+        !intent &&
+        event.data.id &&
+        /^sub_/.test(event.data.id) &&
+        resolveIntentBySubscription
+      )
+        intent = await resolveIntentBySubscription(event.data.id);
     }
     if (!ref && !intent)
       return { kind: "IGNORE", reason: "NO_CHECKOUT_REFERENCE" };
@@ -195,14 +275,18 @@ export function decideProjection(
     if (intent.status === "EXPIRED")
       return { kind: "IGNORE", reason: "INTENT_EXPIRED" };
     // Subscription entities don't always echo the billed items. Only enforce
-    // the price match when items are actually present on the event.
+    // the price/product match when items are actually present on the event.
     const billedItems = event.data.items;
     if (billedItems && billedItems.length > 0) {
       if (intent.priceId !== billedItems[0]?.priceId)
-        throw new ProjectionError("PADDLE_PRICE_MISMATCH");
+        throw projectionError(
+          provider,
+          "PADDLE_PRICE_MISMATCH",
+          "CREEM_PRODUCT_MISMATCH",
+        );
     }
 
-    if (event.eventType === "transaction.completed") {
+    if (eventType === "transaction.completed") {
       if (intent.status === "COMPLETED")
         return { kind: "IGNORE", reason: "INTENT_ALREADY_COMPLETED" };
       // Quantity is authoritative from the provider-billed line item, and must
@@ -211,23 +295,24 @@ export function decideProjection(
       const quotas = PLAN_QUOTAS[intent.planKey];
       if (!quotas) throw new ProjectionError("PADDLE_PLAN_QUOTAS_MISSING");
       const providerTransactionId = event.data.id;
-      if (!providerTransactionId || !/^txn_/.test(providerTransactionId))
-        throw new ProjectionError("PADDLE_TRANSACTION_ID_INVALID");
-      // Recurring checkouts make Paddle create a subscription alongside the
-      // completed transaction, and the transaction entity echoes its id and
-      // customer id. Persist it here so the subscription row exists even when
-      // a separate subscription.* event is never delivered/retried. One-time
-      // transactions have no subscription id and are intentionally skipped.
+      if (!validTransactionId(provider, providerTransactionId))
+        throw projectionError(
+          provider,
+          "PADDLE_TRANSACTION_ID_INVALID",
+          "CREEM_TRANSACTION_ID_INVALID",
+        );
+      // A recurring checkout creates a subscription with the completed
+      // transaction and echoes its id and customer. Persist it here so the
+      // subscription row exists even if a separate lifecycle event is missed.
       const txnSubscriptionId = event.data.subscriptionId;
       const txnCustomerId = event.data.customerId;
       const subscription =
         txnSubscriptionId &&
         /^sub_/.test(txnSubscriptionId) &&
-        txnCustomerId &&
-        /^ctm_/.test(txnCustomerId)
+        validCustomerId(provider, txnCustomerId)
           ? {
               providerSubscriptionId: txnSubscriptionId,
-              providerCustomerId: txnCustomerId,
+              providerCustomerId: txnCustomerId!,
               status: "active",
               currentPeriodEnd: event.data.currentPeriodEnd ?? null,
               managementUrls: event.data.managementUrls ?? null,
@@ -246,22 +331,26 @@ export function decideProjection(
       };
     }
 
-    if (
-      event.eventType === "subscription.created" ||
-      event.eventType === "subscription.updated" ||
-      event.eventType === "subscription.canceled"
-    ) {
+    if (subscriptionLike) {
       const providerSubscriptionId = event.data.id;
       if (!providerSubscriptionId || !/^sub_/.test(providerSubscriptionId))
-        throw new ProjectionError("PADDLE_SUBSCRIPTION_ID_INVALID");
+        throw projectionError(
+          provider,
+          "PADDLE_SUBSCRIPTION_ID_INVALID",
+          "CREEM_SUBSCRIPTION_ID_INVALID",
+        );
       const providerCustomerId = event.data.customerId;
-      if (!providerCustomerId || !/^ctm_/.test(providerCustomerId))
-        throw new ProjectionError("PADDLE_CUSTOMER_ID_INVALID");
+      if (!validCustomerId(provider, providerCustomerId))
+        throw projectionError(
+          provider,
+          "PADDLE_CUSTOMER_ID_INVALID",
+          "CREEM_CUSTOMER_ID_INVALID",
+        );
       return {
         kind: "SYNC_SUBSCRIPTION",
         organizationId: intent.organizationId,
         providerSubscriptionId,
-        providerCustomerId,
+        providerCustomerId: providerCustomerId!,
         priceId: intent.priceId,
         planKey: intent.planKey,
         status: event.data.status ?? "UNKNOWN",

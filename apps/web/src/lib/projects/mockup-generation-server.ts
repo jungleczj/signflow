@@ -339,9 +339,11 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
       const { createAccessControlDeps } = await import(
         "../billing/access-control-server"
       );
-      const { PADDLE_ENVIRONMENT } = await import(
-        "../billing/paddle-projection"
-      );
+      // The charge environment must follow the same billing_mode row as
+      // checkout and webhook projections; a hard-coded label would read
+      // sandbox entitlements after a switch to live.
+      const { getPaddleEnvironment } = await import("../billing/paddle-runtime");
+      const chargeEnvironment = await getPaddleEnvironment();
       const { data, error } = await workerSupabase.rpc(
         // No fallback to the old charging RPC if prompt storage is missing.
         "start_mockup_refinement_with_prompt_log",
@@ -352,7 +354,7 @@ export async function createMockupGenerationServerDependencies(): Promise<Mockup
           p_current_job_id: input.currentJobId,
           p_idempotency_key: input.idempotencyKey,
           p_trace_id: input.traceId,
-          p_environment: PADDLE_ENVIRONMENT,
+          p_environment: chargeEnvironment,
           p_gate_mode: createAccessControlDeps().mode ?? "enforce_subscribers",
         },
       );

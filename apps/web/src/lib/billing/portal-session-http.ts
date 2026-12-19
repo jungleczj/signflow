@@ -52,7 +52,10 @@ export async function handlePortalSession(
       code === "PADDLE_API_KEY_INVALID" ||
       code === "PADDLE_LIVE_KEY_NOT_ALLOWED" ||
       code === "PADDLE_SANDBOX_CONFIG_MISSING" ||
-      code === "PADDLE_LIVE_CONFIG_MISSING"
+      code === "PADDLE_LIVE_CONFIG_MISSING" ||
+      code === "CREEM_SANDBOX_CONFIG_MISSING" ||
+      code === "CREEM_LIVE_CONFIG_MISSING" ||
+      code.startsWith("CREEM_CANCEL_FAILED_")
         ? 503
         : 502;
     return json({ code }, status);

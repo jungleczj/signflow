@@ -24,7 +24,7 @@
 - Opportunity 转 Project 必须幂等；未经人工确认的公开信号不得自动建项目、群发、短信或拨号。
 - 无参考尺寸和参考线的 Mockup 必须标记 `VISUAL_ONLY`，不得显示为精确尺寸或 firm quote。
 - 发送后的 Quote/Proposal/Signature Ceremony/Executed Agreement/Production Handoff 不可变；修改产生新版本。
-- SaaS 订阅、税务、收据、退款和交易事实源使用 Paddle；Supabase 只保存已验证 webhook 的派生投影，不保存卡数据。
+- SaaS 订阅、税务、收据、退款和交易事实源使用数据库开关选中的 Merchant of Record（Paddle 或 CREEM）；Supabase 只保存已验证 webhook 的派生投影，不保存卡数据。切换供应商不得改变意图、事件幂等、权益和取消的业务语义。
 - 客户可接受的 Proposal 必须有 Seller 与 Client 两个授权签名；价格、条款、Concept 或内容 hash 改变后原签名失效并新建版本。
 - `Shop Location` 只表示订阅招牌公司的营业分店/网点，不是客户门店、Project Site 或 Sign Location。
 - Workflow Core 不得依赖招牌专用模块；招牌能力属于 `vertical-signage`，并以匹克球场 fixture 的同一契约证明可移植。

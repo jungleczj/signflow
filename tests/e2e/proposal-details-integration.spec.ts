@@ -83,6 +83,7 @@ async function installFixture(
   );
   const state = {
     reviewImages,
+    failureAfterReview: false,
     frozenCards: false,
     archivedPair: false,
     legacyFirstCard: false,
@@ -306,6 +307,18 @@ async function installFixture(
                       currentAt: null,
                       dayAsset: null,
                       nightAsset: null,
+                      ...(state.failureAfterReview && input.jobId === "88"
+                        ? {
+                            latestJobId: "92",
+                            latestStatus: "FAILED",
+                            currentJobId: "88",
+                            currentAt: timestamp,
+                            dayAsset: {
+                              ...generation.dayAsset,
+                              contentHash: input.dayHash,
+                            },
+                          }
+                        : {}),
                       available: {
                         jobId,
                         status: "MANUAL_REVIEW",
@@ -358,6 +371,22 @@ async function installFixture(
             input.jobId === url.searchParams.get("jobId") ||
             input.photoId === url.searchParams.get("photoVersionId"),
         ) ?? inputs[0];
+      if (state.failureAfterReview && url.searchParams.get("jobId") === "88") {
+        await fulfill({
+          job: {
+            id: "88",
+            status: "SUCCEEDED",
+            cleanupVersionId: null,
+            dayUrl: `/api/projects/${projectId}/assets/${input.dayHash}`,
+            nightUrl: null,
+            nightView: false,
+            artworkVersionId: input.artworkId,
+            errorCode: null,
+          },
+          traceId: "older-approved",
+        });
+        return;
+      }
       // The first photo spans 120 × 80 inches. Both jobs cover x=30..90,
       // but a per-card edit only reports the last text's x=70..90 at job level.
       const placed = (x: number, y: number, w: number, h: number) => ({
@@ -869,6 +898,42 @@ test("prices a legacy width-only job using its artwork and reference despite a l
     format: "Letter",
     printBackground: true,
   });
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("restores the same available mockup and specs as Proposal after a newer job fails", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) => socket.close());
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.refined = true;
+  fixture.state.frozenCards = true;
+  fixture.state.failureAfterReview = true;
+  const budgets: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/budget-estimate") && url.searchParams.get("photoId") === "72")
+      budgets.push(url.searchParams.get("generationId") ?? "");
+  });
+  const after = page.getByRole("img", { name: "After cleanup", exact: true });
+  const checkEditor = async () => {
+    await expect(after).toHaveAttribute("src", /4{64}/);
+    await expect(page.locator("#mockup-proposal-details")).toContainText("3 ft 6 in");
+    await expect.poll(() => budgets.at(-1)).toBe("91");
+  };
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await checkEditor();
+  await page.getByRole("button", { name: "View Main storefront, photo 2" }).click();
+  await expect(after).toHaveAttribute("src", /2{64}/);
+  await page.getByRole("button", { name: "View Main storefront, photo 1" }).click();
+  await checkEditor();
+  await page.reload();
+  await checkEditor();
+  await page.getByRole("button", {name: "Build Proposal", exact: true}).click();
+  await expect(page.getByAltText("Day mockup").first()).toHaveAttribute("src", /4{64}/);
+  await expect(page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/)).toBeVisible();
+  await expect(page.getByText("$2,017.50").first()).toBeVisible();
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
