@@ -9,9 +9,9 @@ comment on column app.bill_purchase_intents.billing_interval is
   'Server-owned billing interval chosen at checkout; month bills quantity 1, year bills quantity 12.';
 
 alter table app.bill_purchase_intents
-  drop constraint if exists paddle_intents_billing_interval_check;
+  drop constraint if exists bill_intents_billing_interval_check;
 alter table app.bill_purchase_intents
-  add constraint paddle_intents_billing_interval_check
+  add constraint bill_intents_billing_interval_check
   check (billing_interval is null or billing_interval in ('month', 'year'));
 
 -- A `select *` view does not expand automatically when a base column is added.

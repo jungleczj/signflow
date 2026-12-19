@@ -101,14 +101,14 @@ alter table app.bill_purchase_intents
   add column if not exists provider_checkout_id text,
   add column if not exists provider_subscription_id text;
 alter table app.bill_purchase_intents
-  drop constraint if exists paddle_intents_provider_check;
+  drop constraint if exists bill_intents_provider_check;
 alter table app.bill_purchase_intents
-  add constraint paddle_intents_provider_check
+  add constraint bill_intents_provider_check
   check (provider in ('paddle', 'creem'));
-create index if not exists paddle_intents_provider_checkout_idx
+create index if not exists bill_intents_provider_checkout_idx
   on app.bill_purchase_intents (environment, provider_checkout_id)
   where provider_checkout_id is not null;
-create index if not exists paddle_intents_provider_subscription_idx
+create index if not exists bill_intents_provider_subscription_idx
   on app.bill_purchase_intents (environment, provider_subscription_id)
   where provider_subscription_id is not null;
 create or replace view api.bill_purchase_intents as
@@ -117,9 +117,9 @@ select * from app.bill_purchase_intents;
 alter table app.bill_provider_events
   add column if not exists provider text not null default 'paddle';
 alter table app.bill_provider_events
-  drop constraint if exists paddle_events_provider_check;
+  drop constraint if exists bill_events_provider_check;
 alter table app.bill_provider_events
-  add constraint paddle_events_provider_check
+  add constraint bill_events_provider_check
   check (provider in ('paddle', 'creem'));
 create or replace view api.bill_provider_events as
 select * from app.bill_provider_events;

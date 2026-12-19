@@ -22,15 +22,15 @@ create table app.bill_purchase_intents (
   created_by uuid not null references auth.users (id) on delete restrict,
   created_at timestamptz not null default now(),
   completed_at timestamptz,
-  constraint paddle_intents_environment_check check (environment in ('sandbox', 'live')),
-  constraint paddle_intents_checkout_ref_format check (checkout_ref ~ '^pci_[0-9a-f]{32}$'),
-  constraint paddle_intents_status_check check (status in ('PENDING', 'COMPLETED', 'EXPIRED')),
-  constraint paddle_intents_plan_not_blank check (btrim(plan_key) <> ''),
-  constraint paddle_intents_checkout_ref_unique unique (checkout_ref),
-  constraint paddle_intents_transaction_unique unique (environment, provider_transaction_id)
+  constraint bill_intents_environment_check check (environment in ('sandbox', 'live')),
+  constraint bill_intents_checkout_ref_format check (checkout_ref ~ '^pci_[0-9a-f]{32}$'),
+  constraint bill_intents_status_check check (status in ('PENDING', 'COMPLETED', 'EXPIRED')),
+  constraint bill_intents_plan_not_blank check (btrim(plan_key) <> ''),
+  constraint bill_intents_checkout_ref_unique unique (checkout_ref),
+  constraint bill_intents_transaction_unique unique (environment, provider_transaction_id)
 );
 
-create index paddle_intents_org_idx
+create index bill_intents_org_idx
   on app.bill_purchase_intents (organization_id, environment, status);
 
 create table app.bill_provider_events (
@@ -41,13 +41,13 @@ create table app.bill_provider_events (
   payload_hash text not null,
   occurred_at timestamptz not null,
   received_at timestamptz not null default now(),
-  constraint paddle_events_environment_check check (environment in ('sandbox', 'live')),
-  constraint paddle_events_event_id_not_blank check (btrim(provider_event_id) <> ''),
-  constraint paddle_events_event_type_not_blank check (btrim(event_type) <> ''),
-  constraint paddle_events_payload_hash_format check (payload_hash ~ '^sha256:[0-9a-f]{64}$'),
+  constraint bill_events_environment_check check (environment in ('sandbox', 'live')),
+  constraint bill_events_event_id_not_blank check (btrim(provider_event_id) <> ''),
+  constraint bill_events_event_type_not_blank check (btrim(event_type) <> ''),
+  constraint bill_events_payload_hash_format check (payload_hash ~ '^sha256:[0-9a-f]{64}$'),
   -- ADR-0003 gate 4: one accepted event commits exactly once. Replays resolve
   -- to the same row instead of duplicating business effects.
-  constraint paddle_events_provider_event_unique unique (environment, provider_event_id)
+  constraint bill_events_provider_event_unique unique (environment, provider_event_id)
 );
 
 create index provider_events_occurred_idx
