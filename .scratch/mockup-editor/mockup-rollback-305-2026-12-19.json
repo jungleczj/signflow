@@ -1,0 +1,151 @@
+{
+  "now": "2026-12-19T08:35:26.034Z",
+  "verifiedProject": true,
+  "versions": [
+    "20261214162000",
+    "20261214162100",
+    "20261214162200",
+    "20261214162300",
+    "20261214162400",
+    "20261217063000"
+  ],
+  "historyCount": 151,
+  "sha": "7c6ca37464733c1f8bc7791ab6a410f0505454c5d1d796ba61f99900b9e526b5",
+  "exit": 0,
+  "markers": [
+    "step guards",
+    "step 201",
+    "step 202",
+    "step 203",
+    "step 204",
+    "step 205",
+    "step 206",
+    "step readiness",
+    "test readiness 00000",
+    "step project",
+    "test project 00000",
+    "step ranking",
+    "test ranking 00000",
+    "step prompt",
+    "test prompt 00000",
+    "step interrupt",
+    "test interrupt 00000",
+    "rollback 00000"
+  ],
+  "details": [
+    {
+      "project": {
+        "survey": "SURVEY_COMPLETE",
+        "hasRecent": true,
+        "hasCurrent": true
+      }
+    },
+    {
+      "ranking": {
+        "noEarlyRelease": true,
+        "remainsManualReview": true,
+        "allSevenPassPreferred": true,
+        "frozenInputsUnchanged": true,
+        "incompletePairExcluded": true,
+        "selectedReviewPreserved": true,
+        "manualRefineOnlyAfterThird": true,
+        "qualifiedDayRemainsUnchanged": true,
+        "deterministicQaFailureRespected": true,
+        "thirdRefineSelectsBestSavedPair": true
+      }
+    },
+    {
+      "prompt": {
+        "rlsForced": true,
+        "idempotentWrite": true,
+        "realAttemptPath": true,
+        "staleLeaseDenied": true,
+        "conflictingReplayDenied": true,
+        "transportFieldsRejected": true,
+        "parentAndTriggerRecorded": true,
+        "tenantActorDerivedFromJob": true,
+        "cleanupRunningPositivePath": false,
+        "terminalCleanupWriteDenied": true,
+        "fullFinalTextAndPartsPreserved": true,
+        "authenticatedAndAnonymousWriteDenied": true,
+        "privateTableNotReadableByProductRole": true
+      }
+    }
+  ],
+  "errors": [],
+  "unchanged": {
+    "job": true,
+    "count": true,
+    "cleanup": true,
+    "history": true,
+    "pointer": true,
+    "attempts": true,
+    "triggers": true,
+    "auditCount": true,
+    "noNewTrigger": true,
+    "archiveAbsent": true,
+    "rolesAndDefinitions": true
+  },
+  "archiveAbsent": true,
+  "triggerAbsent": true,
+  "dryRun": {
+    "refVerified": true,
+    "count": 151,
+    "drift": [
+      "20261128150000",
+      "20261205115000",
+      "20261206000000"
+    ],
+    "missing": [
+      "20261201070000",
+      "20261206130000",
+      "20261210113500",
+      "20261210120000",
+      "20261210151500",
+      "20261210153000",
+      "20261210160000",
+      "20261210163000",
+      "20261210170000",
+      "20261213103000",
+      "20261213110000",
+      "20261213113000"
+    ],
+    "dryRun": true,
+    "remoteVersionsPreserved": 151,
+    "pending": [
+      "20261214162000_project_flow_read_projection_repair.sql",
+      "20261214162100_mockup_refinement_claim_contract.sql",
+      "20261214162200_mockup_automatic_chain_cancellation.sql",
+      "20261214162300_mockup_automatic_best_available.sql",
+      "20261214162400_ai_image_request_prompt_records.sql",
+      "20261217063000_mockup_interrupted_refinement.sql"
+    ],
+    "sha256": [
+      "9f7e95ef59195c2377458d1ae04b7a8df9a1bf9c1137c85a10b0553206a8f361",
+      "3b4e502f16b78f6edefd8f6ce6dd0b30d17331030ac1c9e732a518abc9d1a032",
+      "9f8cea5cff422b58cd2cd6bac32b21d257fb305f514ff379686ed0b6f3b6631c",
+      "455157ee372fac756fc68c4b2a19dee345bc612f3c928e903fa7d0b06a6352b7",
+      "eab0581ca48e77a619459278dc8ade1103bd35d1a8c38e6499af77633413924f",
+      "83f7e52b561f9afc5bc75199c80ecf9d1e13f888857f89fc8857153ffd5aedda"
+    ]
+  },
+  "executedChecks": {
+    "guard190.sql": "fa7fc7d6855a35c807136362fbf7bde9bac0fa268186a019b9ba30fc1b1853f3",
+    "snapshot190.sql": "87fd9008a6cc72feb3ca47c0a3eb2f3586dcb1e605c204ddff920fdee077c8d8",
+    "project190.sql": "66401665485e066a4edf6bdc728d125ad4763cf1b9d189e4bb3be1ed2ee7bc8b",
+    "ranking190.sql": "c3ad9f09266ae1ae7319f709c18b98ebbd4e0f42250b7713d497daa273e150f1",
+    "prompt190.sql": "da6af71a0d60290d8a4ee6a5849677b07cf4558c52a86611e3173d0be1251d7d",
+    "interrupt190.sql": "55dfaf1eea79ba237c14ab288a24efc06131ae8f1289cda5a6e3b6237e5f0199",
+    "readiness": "ee78c3f658d64a261ba6a1839f4f087c8faeb21c3042ac0ee8a6cc0382de5c3a"
+  },
+  "scope": {
+    "newJobs": 0,
+    "providerCalls": 0,
+    "creditDeductions": 0,
+    "migrationApplied": false,
+    "hasNewerJobOnSamePhoto": true,
+    "newestInterruptedReplacementVerified": false,
+    "photoClassificationTested": false,
+    "realProviderPromptCaptured": false
+  }
+}
