@@ -1,0 +1,133 @@
+{
+  "preflight": {
+    "projectVerified": true,
+    "activeMockupJobs": 0,
+    "activeCleanupJobs": 0,
+    "actorActive": true,
+    "baselineMatched": true
+  },
+  "dryRun": {
+    "now": "2026-12-19T08:55:06.795Z",
+    "refVerified": true,
+    "count": 151,
+    "drift": [
+      "20261128150000",
+      "20261205115000",
+      "20261206000000"
+    ],
+    "missing": [
+      "20261201070000",
+      "20261206130000",
+      "20261210113500",
+      "20261210120000",
+      "20261210151500",
+      "20261210153000",
+      "20261210160000",
+      "20261210163000",
+      "20261210170000",
+      "20261213103000",
+      "20261213110000",
+      "20261213113000"
+    ],
+    "dryRun": true,
+    "remoteVersionsPreserved": 151,
+    "pending": [
+      "20261214162000_project_flow_read_projection_repair.sql",
+      "20261214162100_mockup_refinement_claim_contract.sql",
+      "20261214162200_mockup_automatic_chain_cancellation.sql",
+      "20261214162300_mockup_automatic_best_available.sql",
+      "20261214162400_ai_image_request_prompt_records.sql",
+      "20261217063000_mockup_interrupted_refinement.sql"
+    ],
+    "sha256": [
+      "9f7e95ef59195c2377458d1ae04b7a8df9a1bf9c1137c85a10b0553206a8f361",
+      "3b4e502f16b78f6edefd8f6ce6dd0b30d17331030ac1c9e732a518abc9d1a032",
+      "9f8cea5cff422b58cd2cd6bac32b21d257fb305f514ff379686ed0b6f3b6631c",
+      "455157ee372fac756fc68c4b2a19dee345bc612f3c928e903fa7d0b06a6352b7",
+      "eab0581ca48e77a619459278dc8ade1103bd35d1a8c38e6499af77633413924f",
+      "83f7e52b561f9afc5bc75199c80ecf9d1e13f888857f89fc8857153ffd5aedda"
+    ]
+  },
+  "push": {
+    "at": "2026-12-19T08:55:28.586Z",
+    "exit": 0,
+    "signal": null,
+    "listed": [
+      "20261214162000_project_flow_read_projection_repair.sql",
+      "20261214162100_mockup_refinement_claim_contract.sql",
+      "20261214162200_mockup_automatic_chain_cancellation.sql",
+      "20261214162300_mockup_automatic_best_available.sql",
+      "20261214162400_ai_image_request_prompt_records.sql",
+      "20261217063000_mockup_interrupted_refinement.sql"
+    ],
+    "finished": true
+  },
+  "readback": {
+    "at": "2026-12-19T08:56:19.719Z",
+    "history": {
+      "count": 157,
+      "preservation": {
+        "history": true,
+        "job": true,
+        "attempts": true,
+        "cleanup": true,
+        "pointer": true,
+        "auditCount": true
+      },
+      "applied": [
+        {
+          "version": "20261214162000",
+          "nameVerified": true,
+          "sqlMatches": true
+        },
+        {
+          "version": "20261214162100",
+          "nameVerified": true,
+          "sqlMatches": true
+        },
+        {
+          "version": "20261214162200",
+          "nameVerified": true,
+          "sqlMatches": true
+        },
+        {
+          "version": "20261214162300",
+          "nameVerified": true,
+          "sqlMatches": true
+        },
+        {
+          "version": "20261214162400",
+          "nameVerified": true,
+          "sqlMatches": true
+        },
+        {
+          "version": "20261217063000",
+          "nameVerified": true,
+          "sqlMatches": true
+        }
+      ],
+      "hasArchive": true,
+      "hasTrigger": true
+    },
+    "readiness": true,
+    "projection": {
+      "survey": "SURVEY_COMPLETE",
+      "hasRecent": true,
+      "hasCurrent": true
+    },
+    "checks": {
+      "trigger": true,
+      "triggerAcl": true,
+      "leaseGuard": true,
+      "replay": true,
+      "orphanExcluded": true,
+      "selectedReview": true,
+      "archiveColumns": true,
+      "archiveEmpty": true
+    }
+  },
+  "scripts": {
+    "approve193.mjs": "00137af50c7af3dd498d8d9e05fd539538286fb845421887c46f9ee68a893877",
+    "verify193.mjs": "92a207baa006fd9c22ee4534d7f53a5c4973c1fa9e05daf152d4b4ecf0e5dace"
+  }
+}
