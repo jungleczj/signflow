@@ -12,6 +12,23 @@
 export const CJK_FONT_PATH =
   "/fonts/cjk/noto-sans-sc-chinese-simplified-400-normal.woff2";
 
+const CJK_UNICODE_RANGE =
+  "U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+31C0-31EF, U+3200-33FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F";
+
+/**
+ * CJK @font-face rules for print. Each weight is declared explicitly: Chromium
+ * prefers Inter's exact-weight face over a `100 900` range face for body text,
+ * so a range declaration is never selected for Chinese and prints as tofu.
+ * An exact weight declared after Inter's face wins for CJK code points while
+ * Latin still uses Inter, keeping the frozen layout identical.
+ */
+export function cjkFontFaceRules(): string[] {
+  return [400, 500, 600, 700].map(
+    (weight) =>
+      `@font-face { font-family: "Inter"; font-style: normal; font-weight: ${weight}; font-display: swap; src: url("${CJK_FONT_PATH}") format("woff2"); unicode-range: ${CJK_UNICODE_RANGE}; }`,
+  );
+}
+
 export async function buildProposalPrintHtml(
   root: HTMLElement,
 ): Promise<string> {
@@ -87,11 +104,11 @@ export async function buildProposalPrintHtml(
     "*, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }",
     // The server prints in a fresh, unauthenticated Chromium with no system
     // CJK fonts, so Chinese proposal text (project names, addresses, notes)
-    // renders as tofu boxes. Register a self-hosted Simplified Chinese face on
-    // the same `Inter` family with a unicode-range: Chromium keeps Inter for
-    // all Latin glyphs and only uses this face for CJK code points, so the
+    // renders as tofu boxes. Register the self-hosted Simplified Chinese face
+    // on the same `Inter` family with a unicode-range: Chromium keeps Inter
+    // for all Latin glyphs and only uses this face for CJK code points, so the
     // frozen layout and typography stay identical while Chinese becomes legible.
-    `@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("${CJK_FONT_PATH}") format("woff2"); unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+31C0-31EF, U+3200-33FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F; }`,
+    ...cjkFontFaceRules(),
     // The signage pins use the editor's own CSS mask asset. The archived PDF is
     // rendered in a fresh browser session, so inline that exact asset instead
     // of re-creating the pin shape here. Without it Chromium keeps the label
