@@ -4110,6 +4110,7 @@ describe("mockup generation worker", () => {
       profile: { ...claim.profile, unitCostMicros: 10000 },
       remainingBudgetMicros: 7900000,
       reservedCostMicros: 50000,
+      previousQaFailure: "MOCKUP_NIGHT_BACKER_INVENTED",
       previousReview: {
         confidence: 0.78,
         checks: {
@@ -4141,6 +4142,10 @@ describe("mockup generation worker", () => {
     expect(imagePrompts[0]).toContain(
       "EACH small glyph a visible same-hue rear wall halo",
     );
+    expect(imagePrompts[0]).not.toContain("Keep bare wall between letters");
+    expect(imagePrompts[0]).not.toContain("wall between all glyphs");
+    expect(imagePrompts[0]).toContain("Only for separately mounted glyphs with Halo selected");
+    expect(imagePrompts[0]).toContain("Keep printed details on the same solid face");
     expect(imagePrompts[0]).not.toContain("dayLightsOff:");
 
     d.prepareAttempt = vi.fn(async () => ({

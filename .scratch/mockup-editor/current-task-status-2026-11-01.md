@@ -2664,3 +2664,5 @@
 - 2026-12-20 #305 本地提交 2199e7f，提交前另验 provider/server 四文件 175/175，2.76s。#310 / 目标 3（Proposal / Codex，IN_PROGRESS）本地构建被 f5e1003 新增的 document.fonts?.load 条件 TS2774 阻断，见 /private/tmp/sf-1220-check/build-2199e7f-red.log。只修能力判断，不改字体、签名与布局；重验导出链路。跨页实测首次 19/44，Dashboard 390px 宽溢出 2px，历史 UI 基线差异见 flow-chrome.log，保留失败并单独复验。旧图与无预算两项红测见 size-browser-red.log。
 
 - 2026-12-20 #302 集成复核（Codex，IN_REVIEW）首次并发构建环境下 3 个 worker 卡片用例触发 5s 计时器，保留 /private/tmp/sf-1220-check/price-broad.log。限制 Vitest 并发至 2，原有时限及断言不变，node /private/tmp/sf-1220-check/serial.mjs 退出 0，见 price-serial.log。apps/web 下 pnpm exec tsc --noEmit --incremental false 退出 0，见 tsc.log。完整 Chrome 用例尚在复核。
+
+- 2026-12-20 #302 本地提交 1316a0a。#300（Mockup / Codex，IN_REVIEW）OBSERVED 旧优化反馈仍强制字间露墙和小字独立背光，定向红测见 /private/tmp/sf-1220-check/feedback-red.log。OUR DESIGN 实心原稿上的印刷细节共用正面，单独安装且选择 Halo 才按字背光，保留白/黑填色。worker 与打印回归 188/188，112 文件合并检查 1702 通过、2 个已有真实用例跳过，退出 0，见 feedback-green2.log、price-serial.log。受限原图回放（replay.json）旧 120 DAY、121 NIGHT 的 3394 个实心内部像素各无完全同色点，各点最大通道绝对差中位 30、57。四次夜景结构均拒收。旧结果无法证明当前版合格。需 PO 确认是否提前采用原稿渲染，并另行授权新一轮实测。

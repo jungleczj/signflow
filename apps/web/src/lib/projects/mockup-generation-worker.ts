@@ -452,7 +452,7 @@ const REVIEW_RETRY_FIXES = {
   oldSignRemoved: "Remove only the replaced sign and its old hardware.",
   dayLightsOff: "In DAY, switch off all new sign lighting.",
   nightSignPresent:
-    "In NIGHT, illuminate every selected glyph. If ARTWORK has a tagline, give EACH small glyph a visible same-hue rear wall halo; dark print fails. Preserve its size, spacing and opaque face. Keep bare wall between letters; no shared bar or backer.",
+    "In NIGHT, restore the specified light to every illuminated component. Only for separately mounted glyphs with Halo selected, give EACH small glyph a visible same-hue rear wall halo. Keep printed details on the same solid face. Expose wall only through original transparent gaps. Preserve all sizes, spacing, colors and opaque surfaces.",
   sceneConsistency:
     "Preserve the facade; attach the sign to the wall perspective without an invented backer.",
   returnAppearance:
@@ -483,11 +483,11 @@ const QA_RETRY_FIXES: Readonly<Record<string, string>> = {
   MOCKUP_NIGHT_SCENE_UNCHANGED:
     "In NIGHT, transform the whole scene to coherent night exposure, not a local dark patch.",
   MOCKUP_NIGHT_SIGN_NOT_LIT:
-    "In NIGHT, illuminate every selected glyph. If ARTWORK has a lower tagline, it is part of the fabricated sign: give each small character its own visible rear wall halo in the selected LED hue, with no shared bar or backer.",
+    "In NIGHT, restore the selected lighting to all mounted components including small separate letters. Printed detail on a continuous opaque face shares that face and its lighting. Never cut a hole or cast rear light through the face.",
   MOCKUP_NIGHT_LIGHT_NOT_LOCALIZED:
-    "In NIGHT, make the selected sign light originate at each glyph and fade naturally across the wall.",
+    "In NIGHT, localize light to the selected physical components and let it fade naturally across exposed wall. Respect solid artwork and only the original transparent gaps.",
   MOCKUP_NIGHT_BACKER_INVENTED:
-    "Remove the invented dark rectangular backer; preserve the original wall between all glyphs.",
+    "Remove only the invented backer. Keep every solid area of ARTWORK including black or white fill. Reveal wall only in original transparent gaps.",
   MOCKUP_SIGN_FACE_COLOR_MISMATCH:
     "Match the selected face color exactly while preserving its material shading and distinct Return.",
 };
