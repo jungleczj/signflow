@@ -359,7 +359,9 @@ export async function readArtworkSegments(
       const sourceWidth = right - left;
       const sourceHeight = bottom - top;
       if (sourceWidth < 1 || sourceHeight < 1) continue;
-      const maxSide = 180;
+      // Avoid averaging fine cutouts into the surrounding face at preview size.
+      // Keep the raster and worst-case scan-line work bounded on mobile.
+      const maxSide = 2048;
       const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
       const width = Math.max(1, Math.round(sourceWidth * scale));
       const height = Math.max(1, Math.round(sourceHeight * scale));
@@ -387,7 +389,7 @@ export async function readArtworkSegments(
       let maxY = -1;
       for (let y = 0; y < height; y += 1) {
         for (let x = 0; x < width; x += 1) {
-          if (pixels[(y * width + x) * 4 + 3]! <= 24) continue;
+          if (pixels[(y * width + x) * 4 + 3]! === 0) continue;
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
@@ -413,10 +415,12 @@ export async function readArtworkSegments(
       for (let y = minY; y <= maxY; y += 1) {
         let runStart: number | null = null;
         for (let x = minX; x <= maxX + 1; x += 1) {
-          const opaque = x <= maxX && pixels[(y * width + x) * 4 + 3]! > 96;
+          const opaque = x <= maxX && pixels[(y * width + x) * 4 + 3]! > 0;
           if (opaque && runStart === null) runStart = x;
           if (!opaque && runStart !== null) {
             const cadY = originY + (maxY - y) * stepY;
+            if (segments.length >= 60_000)
+              throw new Error("CAD_TRACE_TOO_COMPLEX");
             segments.push({
               x1: originX + (runStart - minX) * stepX,
               y1: cadY,
@@ -595,14 +599,15 @@ export async function downloadProposalDxf(
               : element.artworkFallbackUrl,
         }
       : props;
-    artworkSegments.push(
-      ...(await readArtworkSegments(
-        source,
-        front,
-        undefined,
-        element?.artworkCrop,
-      )),
+    const segments = await readArtworkSegments(
+      source,
+      front,
+      undefined,
+      element?.artworkCrop,
     );
+    // An outline alone would be a misleading export for an unreadable card.
+    if (!segments.length) throw new Error("CAD_ARTWORK_UNAVAILABLE");
+    for (const segment of segments) artworkSegments.push(segment);
   }
   const blob = new Blob([buildProposalDxf(props, artworkSegments)], {
     type: "application/dxf;charset=utf-8",

@@ -2642,3 +2642,12 @@
 - **2026-12-20 #305 / #300 正面原稿与出图边界（Owner Mockup / Codex，IN_PROGRESS）** OBSERVED 对比 d7a3f24、738bca3 与 6af36c2，来源图参与定位，写回的是模型输出。任务 120 的完整请求同时包含源透明度规则、按字后发光、字间露墙和无面板要求。OUR DESIGN 本版限定优化图像引用、验收与现有生成路径，按字发光和露墙仅适用于源图确实分离的实体。新渲染器按用户决定保留到下一版。验收核对日夜、旧 Refine、位置参考有无、归档和评审，禁止再次付费。
 
 - **2026-12-20 #305 评审输入与夜景配对定向验证（Owner Mockup / Codex，IN_REVIEW）** OBSERVED [本次证据](generation-review-305-2026-12-20.md)。a7bcc3f 加本次 11 文件，提示词 73 项、109 文件隔离回归 1651 项通过，既有实付用例跳过 2 项。构建、ESLint、diff 核对均退出 0。运行中的跨页状态工作树红测分开复验。OUR DESIGN 按真实附件校准图名和审核，发光立体使用日景几何约束，保留独立字与实心图案的区别。实测 120–123 属于变更前，未声称本版已线上通过，下一步需独立授权再验证。
+
+## 2026-12-20 09:12 UTC 本轮目标与并行预检
+
+- 目标 1 / #305（Mockup / Codex，IN_PROGRESS）从 Generate 到最终日夜图和审核计时，目标 120 秒内稳定可回读。先复核 120–123 的耗时、失败路径与并发、重试及验收条件。
+- 目标 2 / #300、301、302、304、305、306、310（Mockup / Proposal / Codex，IN_PROGRESS）按既有编号验收。原始正面尺寸、位置、颜色、形状和孔洞在日夜均保持，只有 alpha=0 才空。先复现生成和逐卡尺寸差异，再联测 Cleanup、追加、规格、CAD 与 Proposal；保留原计费、权限和版本边界。
+- 目标 3 / #305、310（Projects / Codex，IN_PROGRESS）同项目 Dashboard、列表、详情、Survey、Mockup、Proposal 同步，以同一有效产物判断进度。验收包含刷新、撤销与生成失败回退。接续既有未提交状态修改，复核来源并做浏览器验证。
+- 分工：主线持有 worker、生成集成、Git 和本台账，独立包分别核验项目状态、尺寸计价、真实链路时延。共享工作区不改他人 PDF/签名和未归属文件，不并发云操作，不沿用已消耗的付费授权。汇合点为定向回归与 Chrome 纵向验证。
+
+- 2026-12-20 #306（Mockup / Codex，IN_REVIEW）OBSERVED Chrome 低 alpha 段 3 → 1.5，旧 CAD 边界和线段分别用 24/96。OUR DESIGN 仅全透明为空，扫描长边提高到 2048，限制每件 6 万段，读不到实体不生成空轮廓。pnpm exec playwright test tests/e2e/proposal-cad-crop.spec.ts --workers=1（Chrome）红 1，绿 4/4，4.0s；apps/web 下 pnpm exec vitest run proposal-cad-export.test.ts 7/7，1.65s；git diff --check 定向 0。证据 /private/tmp/sf-1220-check/cad-{red-chrome,green,unit}.log。大于采样范围仍有栅格分辨率限制，待编辑器联测与验收。

@@ -229,3 +229,40 @@ test("uncropped one-pixel artwork retains its full supplied height and invalid c
   ]);
   expect(result.invalid).toEqual([]);
 });
+
+test("CAD treats only zero alpha as empty, including at the extent", async ({
+  page,
+}) => {
+  await installFixture(page);
+  const spans = await page.evaluate(
+    async (url) => {
+      const cad = await import(url);
+      const canvas = document.createElement("canvas");
+      canvas.width = 6;
+      canvas.height = 2;
+      const context = canvas.getContext("2d")!;
+      const data = context.createImageData(6, 2);
+      for (let i = 0; i < 12; i++) {
+        data.data.set([255, 255, 255, [1, 255, 16, 0, 255, 24][i % 6]!], i * 4);
+      }
+      context.putImageData(data, 0, 0);
+      const blob = await new Promise<Blob>((resolve) =>
+        canvas.toBlob((png) => resolve(png!)),
+      );
+      const artworkUrl = URL.createObjectURL(blob);
+      const lines = await cad.readArtworkSegments(
+        { artworkUrl },
+        { x: 0, y: 0, width: 6, height: 2 },
+      );
+      URL.revokeObjectURL(artworkUrl);
+      return lines.map(({ x1, x2 }: { x1: number; x2: number }) => [x1, x2]);
+    },
+    await browserModule(),
+  );
+  expect(spans).toEqual([
+    [0, 3],
+    [4, 6],
+    [0, 3],
+    [4, 6],
+  ]);
+});
