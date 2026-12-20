@@ -136,7 +136,7 @@ export async function renderProposalPrintPdf(
       // face, so the Noto woff2 never loads and Chinese prints as boxes. Force
       // every declared face to load before generating the PDF. Failures are
       // swallowed: a missing display font must not block the whole print.
-      if (document.fonts?.load) {
+      if (typeof document.fonts?.load === "function") {
         await Promise.all(
           Array.from(document.fonts).map((face) =>
             face.load().catch(() => undefined),
