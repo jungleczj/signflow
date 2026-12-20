@@ -631,9 +631,93 @@ async function openProposal(page: Page, label = "Build Proposal") {
   ).toBeVisible();
 }
 
+async function openSellerSignature(page: Page) {
+  await page.getByRole("button", { name: "Signature", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Signflow signature" });
+  const canvas = dialog.locator("canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("Signature canvas is missing");
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 100, box.y + 40, { steps: 8 });
+  await page.mouse.up();
+  const submit = dialog.getByRole("button", { name: "Submit signature" });
+  await submit.focus();
+  await expect(submit).toBeFocused();
+  return { dialog, submit, alert: dialog.getByRole("alert") };
+}
+
+test("seller signature distinguishes loading from a preview-only price without sending either", async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  let resume!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/budget-estimate?*", async (route) => {
+    await ready;
+    await route.fallback();
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  await expect(
+    page.getByText("Concept A", { exact: true }).first(),
+  ).toBeVisible();
+  const { dialog, submit, alert } = await openSellerSignature(page);
+  try {
+    await submit.press("Enter");
+    await expect(alert).toContainText("loading");
+    expect(fixture.writes).toEqual([]);
+  } finally {
+    resume();
+  }
+  await expect(
+    page.getByText("Concept A · Budgetary estimate $2,017.50"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Export PDF", exact: true }),
+  ).toBeEnabled();
+  await submit.press("Enter");
+  await expect(alert).toContainText("Calculate");
+  await expect(submit).toBeFocused();
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [768, 1024],
+    [390, 844],
+    [360, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await alert.scrollIntoViewIfNeeded();
+    expect(
+      await dialog.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await dialog.screenshot({
+      path: testInfo.outputPath(`signature-${width}.png`),
+    });
+  }
+  expect(errors).toEqual([]);
+  expect(fixture.writes).toEqual([]);
+});
+
 test("saves a budget from the visible mockup and restores it in Build Proposal", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
     socket.close(),
   );
@@ -684,6 +768,75 @@ test("saves a budget from the visible mockup and restores it in Build Proposal",
   await expect(
     page.getByText(/Concept A · 3 ft 6 in W × 1 ft 3 in H/),
   ).toBeVisible();
+  const { dialog, submit, alert } = await openSellerSignature(page);
+  let prints = 0;
+  let submissions = 0;
+  await page.route(
+    "**/api/signatures/fixture/party-signature?role=CLIENT",
+    (route) =>
+      route.fulfill({
+        json: { status: "SELLER_SIGNED", signatureDataUrl: null },
+      }),
+  );
+  await page.route("**/api/proposal-pdf/print", async (route) => {
+    prints++;
+    const { html } = route.request().postDataJSON();
+    expect(html).toContain("$2,017.50");
+    expect(html).toContain('alt="Signflow authorization signature"');
+    expect(html).not.toContain("Submit signature");
+    expect(html).not.toContain("data-signature-overlay");
+    if (prints === 1) {
+      await route.fulfill({
+        status: 503,
+        json: { code: "PROPOSAL_PDF_RENDER_FAILED" },
+      });
+      return;
+    }
+    const pdf = await page.pdf({ format: "Letter", printBackground: true });
+    await route.fulfill({ contentType: "application/pdf", body: pdf });
+  });
+  await page.route("**/api/signatures/ceremonies", async (route) => {
+    submissions++;
+    const request = route.request();
+    expect(request.headers()["idempotency-key"]).toBeTruthy();
+    const data = await new Response(request.postDataBuffer(), {
+      headers: { "content-type": request.headers()["content-type"] },
+    }).formData();
+    expect(data.get("projectId")).toBe(projectId);
+    expect(JSON.parse(String(data.get("snapshot")))).toMatchObject({
+      priceCents: 201750,
+      proposalVersion: Number(data.get("expectedVersion")),
+    });
+    expect(data.get("signature")).toMatchObject({ type: "image/png" });
+    expect(data.get("proposalPdf")).toMatchObject({ type: "application/pdf" });
+    await route.fulfill({
+      status: 201,
+      json: { signUrl: "/sign/fixture", status: "SELLER_SIGNED" },
+    });
+  });
+  await submit.click();
+  await expect(alert).toContainText("PDF");
+  expect(prints).toBe(1);
+  expect(submissions).toBe(0);
+  await expect(
+    page.getByAltText("Signflow authorization signature"),
+  ).toHaveCount(0);
+  await dialog.screenshot({ path: testInfo.outputPath("print-error.png") });
+  await page.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("signflow.signature."))
+        throw new Error("QuotaExceededError");
+      setItem.call(this, key, value);
+    };
+  });
+  await submit.click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByAltText("Signflow authorization signature"),
+  ).toHaveCount(1);
+  expect(prints).toBe(2);
+  expect(submissions).toBe(1);
   expect(saves).toHaveLength(1);
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);

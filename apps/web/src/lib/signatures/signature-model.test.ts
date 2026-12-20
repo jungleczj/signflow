@@ -122,6 +122,22 @@ describe("signatureDownloadName", () => {
 });
 
 describe("signature helpers", () => {
+  it("distinguishes a price check from PDF generation, authentication and submission", () => {
+    expect(signatureMessage("PROPOSAL_SPECIFICATIONS_LOADING")).toContain(
+      "loading",
+    );
+    expect(signatureMessage("PROPOSAL_PRICE_REQUIRED")).toContain("Calculate");
+    expect(signatureMessage("PROPOSAL_PRICE_UNAVAILABLE")).not.toContain(
+      "Calculate",
+    );
+    expect(signatureMessage("PROPOSAL_PDF_RENDER_FAILED")).toContain("PDF");
+    expect(signatureMessage("PROPOSAL_PDF_TOO_LARGE")).toContain("too large");
+    expect(signatureMessage("SIGNATURE_UNAUTHORIZED")).toContain("Sign in");
+    expect(signatureMessage("SIGNATURE_CEREMONY_INPUT_INVALID")).toContain(
+      "proposal",
+    );
+  });
+
   it("formats prices as USD", () => {
     expect(signaturePriceLabel(1234567)).toBe("$12,345.67");
     expect(signaturePriceLabel(Number.NaN)).toBe("$0.00");

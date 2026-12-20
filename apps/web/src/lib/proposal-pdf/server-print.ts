@@ -1,15 +1,39 @@
 import "server-only";
 
+import { arch, platform } from "node:os";
 import { chromium } from "playwright";
+
+// Vercel has no Playwright browser cache. Share only the cold-start extraction,
+// never a browser or a cookie jar between signing requests.
+let executable: Promise<string> | undefined;
+async function printBrowser() {
+  if (process.env.VERCEL !== "1" || platform() !== "linux") {
+    return chromium.launch({ headless: true, args: ["--no-sandbox"] });
+  }
+  if (arch() !== "x64") throw new Error("PROPOSAL_PDF_BROWSER_UNSUPPORTED");
+  const { default: bundled } = await import("@sparticuz/chromium");
+  executable ??= bundled.executablePath().catch((error) => {
+    executable = undefined;
+    throw error;
+  });
+  return chromium.launch({
+    headless: true,
+    executablePath: await executable,
+    args: [
+      "--no-sandbox",
+      "--no-zygote",
+      "--single-process",
+      "--disable-dev-shm-usage",
+    ],
+  });
+}
 
 /** Render the standalone Proposal print HTML through Chromium's print engine. */
 export async function renderProposalPrintPdf(
   html: string,
+  origin: string,
 ): Promise<ArrayBuffer> {
-  const browser = await chromium.launch({
-    headless: true,
-    args: ["--no-sandbox"],
-  });
+  const browser = await printBrowser();
   try {
     // The iframe must load at the same size it will have on the printed page.
     // If it first loads in screen layout, Google Maps keeps the narrower canvas
@@ -19,7 +43,38 @@ export async function renderProposalPrintPdf(
       deviceScaleFactor: 1,
     });
     await page.emulateMedia({ media: "print" });
-    await page.setContent(html, { waitUntil: "domcontentloaded" });
+    // Use the app origin for its fonts and CSS in a fresh, unauthenticated
+    // context. The submitted HTML cannot run scripts or navigate the page.
+    const site = new URL(origin).origin;
+    const documentUrl = `${site}/__proposal_print__`;
+    let served = false;
+    await page.route("**/*", (route) => {
+      const request = route.request();
+      if (
+        !request.isNavigationRequest() ||
+        request.frame() !== page.mainFrame()
+      )
+        return route.continue();
+      if (served || request.url() !== documentUrl) return route.abort();
+      served = true;
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        headers: {
+          "content-security-policy": [
+            "default-src 'none'",
+            "base-uri 'self'",
+            `style-src 'unsafe-inline' ${site}/_next/static/`,
+            `font-src data: ${site}/_next/static/ ${site}/fonts/`,
+            `img-src data: ${site}/_next/static/ ${site}/project-assets/ ${site}/brand/`,
+            "frame-src https://www.google.com/maps https://www.google.com/maps/embed/v1/place",
+            "form-action 'none'",
+          ].join("; "),
+          "referrer-policy": "no-referrer",
+        },
+        body: html,
+      });
+    });
+    await page.goto(documentUrl, { waitUntil: "domcontentloaded" });
     await page.evaluate(async () => {
       // The serialized document keeps the original stylesheet links. They
       // must be applied before measuring the print layout.
@@ -45,6 +100,13 @@ export async function renderProposalPrintPdf(
             }),
         ),
       );
+      if (
+        Array.from(
+          document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+        ).some((link) => !link.sheet)
+      ) {
+        throw new Error("PROPOSAL_STYLES_MISSING");
+      }
       if (document.fonts?.ready) await document.fonts.ready;
       const waitForImage = (
         image: HTMLImageElement | SVGImageElement,
@@ -77,6 +139,15 @@ export async function renderProposalPrintPdf(
           document.querySelectorAll<SVGImageElement>("svg image"),
         ).map(waitForImage),
       ]);
+      if (
+        Array.from(
+          document.querySelectorAll<HTMLImageElement>(
+            "[data-proposal-page] img",
+          ),
+        ).some((image) => !image.naturalWidth)
+      ) {
+        throw new Error("PROPOSAL_IMAGE_MISSING");
+      }
     });
     // The site map is an iframe. A seller can sign immediately after opening
     // the page, so the archive path must not trust browser timing: wait until

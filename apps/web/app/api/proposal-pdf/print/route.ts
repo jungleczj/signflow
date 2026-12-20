@@ -1,5 +1,6 @@
 import { createServerSupabaseClient } from "../../../../src/lib/supabase/server";
 import { renderProposalPrintPdf } from "../../../../src/lib/proposal-pdf/server-print";
+import { authRequestOrigin } from "../../../../src/lib/auth/request-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const pdf = await renderProposalPrintPdf(html);
+    const pdf = await renderProposalPrintPdf(html, authRequestOrigin(request));
     return new Response(pdf, {
       headers: {
         "content-type": "application/pdf",
