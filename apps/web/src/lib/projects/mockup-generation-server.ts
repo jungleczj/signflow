@@ -97,6 +97,22 @@ function storageHttpStatus(error: unknown): number | null {
     : null;
 }
 
+function retryableStorageRead(error: unknown): boolean {
+  const value = record(error);
+  const status = storageHttpStatus(error) ?? Number(value.statusCode);
+  if (Number.isFinite(status))
+    return status === 408 || (status >= 500 && status < 600);
+  const original = record(value.originalError ?? error);
+  const cause = record(original.cause ?? original);
+  return [
+    "ECONNRESET",
+    "ETIMEDOUT",
+    "EAI_AGAIN",
+    "UND_ERR_SOCKET",
+    "UND_ERR_CONNECT_TIMEOUT",
+  ].includes(String(cause.code));
+}
+
 function retryableStorageUpload(error: unknown): boolean {
   const status = storageHttpStatus(error);
   if (status !== null) return status === 429 || status >= 500;
@@ -1185,10 +1201,19 @@ export function createMockupGenerationWorkerDependencies(): MockupGenerationWork
       return claim;
     },
     async loadBlob(path) {
-      const { data, error } = await bucket.download(path);
-      if (error || !data || data.size > 12 * 1024 * 1024)
-        throw new Error("MOCKUP_ASSET_READ_FAILED");
-      return new Uint8Array(await data.arrayBuffer());
+      // The key is immutable and the worker verifies its hash. A transient
+      // read failure must not force another render of an already saved image.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const { data, error } = await bucket.download(path);
+          if (error) throw error;
+          if (!data || data.size > 12 * 1024 * 1024) break;
+          return new Uint8Array(await data.arrayBuffer());
+        } catch (error) {
+          if (attempt > 0 || !retryableStorageRead(error)) break;
+        }
+      }
+      throw new Error("MOCKUP_ASSET_READ_FAILED");
     },
     async storeBlob(path, bytes) {
       const upload = async () => {

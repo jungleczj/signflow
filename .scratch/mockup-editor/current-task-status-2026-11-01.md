@@ -2655,3 +2655,8 @@
 - 2026-12-20 #306 本地提交 d556f05。#300 / #305（Mockup / Codex，IN_PROGRESS）OBSERVED 120–123 的评审关键时间合计 89.04 s，模型请求关键时间另约 70.30 s，不能按单轮时限推断全流程。等待原稿渲染规范决定及一次新实测权限。先验证 QA 不应按角落颜色推断背景，回放受限历史图片，不修改云数据。
 
 - 2026-12-20 #300（Mockup / Codex，IN_REVIEW）OBSERVED 夜间检查对不透明白底和 alpha 1 均误判为空，定向 2 例红。OUR DESIGN 移除角落取色和阈值扣底，定位、测量、日夜检查统一只认 alpha=0，单卡、组合与无标尺按新约束重算。apps/web 下 pnpm exec vitest run mockup-generation-worker.test.ts artwork-alpha-bounds.test.ts mockup-generated-color-qa.test.ts 退出 0，196/196，18.71s。证据 /private/tmp/sf-1220-check/{mask-red,mask-green,alpha-green}.log，定向 diff --check 0。此项只证明输入和检测，不等于模型输出符合，待真实端到端与验收。
+
+- 2026-12-20 #300 提交 b9d42e9。并行包分别完成阶段读源、规格旧图、出站截止时间验证后额度中断，主代理接续未提交改动、联测与验收。上次工作有进展，当前 HEAD f5e1003 含另一路 PDF 改动，独立检查。
+- 2026-12-20 目标 1 / #305（Mockup / Codex，IN_REVIEW）观察到图像准备、请求归档后可超时仍出站，存储临时错误会丢失读取。将归档计入请求超时，过期时禁止模型调用，未出站不记为请求。读取同一 hash 遇瞬态错误只补读一次，权限错误、限流、缺失均不补读。apps/web 下 pnpm exec vitest run mockup-generation-worker.test.ts mockup-generation-server.test.ts 260/260，16.55s；生成/审核 provider、fallback、aspect、worker、quality-retry、request-record 合并 352/352，20.11s。退出 0，git diff --check 0。证据 /private/tmp/sf-1220-check/{provider-red,provider-green-clock,provider-integrated,size-storage-red,size-storage-green2}.log。独立轮次各有预算，仍需实测全链路 120s，未发起新付费。
+
+- **2026-12-20 #150 原始地址证明与登记来源接续预检（Owner：Discovery / Codex，IN_PROGRESS）**：前轮fe7a529实际固化原件批次及Little Rock路径，属于progress；全国目标未完成。当前clock为12/20，12/14来源快照只作离线历史证据，不冒称新鲜。并行立即启动：parent_site_proof代理独占新原件地址证明模块/test，source_gap代理独占一个登记城市公开来源核验；Root独占当前DB只读导出、planner/runner集成、原件实际读取及云审查/台账/Git。共享Mockup/Proposal未提交修改保持、不纳入。核心验收：从原父bytes/hash/唯一ID/字段派生精确地址和unit，保留parent.address为空事实，再用当前版本原件路径读取；缺证明或多租户冲突继续待核。所有云副作用串行，不改UI、不建分支、不push发布。

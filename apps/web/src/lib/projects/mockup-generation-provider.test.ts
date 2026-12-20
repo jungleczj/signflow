@@ -223,6 +223,79 @@ describe("Gemini mockup image provider", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it.each([false, true])(
+    "stops before dispatch when prompt recording consumes the deadline (fallback: %s)",
+    async (fallback) => {
+      const onAttempt = vi.fn();
+      const costState = { estimatedCostMicros: 0, hasUnknownCost: false };
+      const fetcher = vi.fn(async () => {
+        vi.advanceTimersByTime(600);
+        return new Response(null, { status: 429 });
+      });
+      const base = await input(fetcher);
+      const backup = {
+        ...profile,
+        modelId: "backup",
+        routeKey: "image.mockup.generate.fallback.backup",
+        endpoint: profile.endpoint.replace(profile.modelId, "backup"),
+      };
+      const recordRequest = vi.fn(async () => {
+        if (!fallback || fetcher.mock.calls.length > 0)
+          vi.advanceTimersByTime(fallback ? 400 : 1000);
+      });
+      vi.useFakeTimers({ now: Date.parse("2026-12-20T00:00:00Z") });
+      try {
+        await expect(
+          generateMockupImage({
+            ...base,
+            profile: {
+              ...profile,
+              fallbackMaxUnitCostMicros: 500_000,
+              fallbackProfiles: [backup],
+            },
+            recordRequest,
+            costState,
+            onAttempt,
+          }),
+        ).rejects.toThrow("MOCKUP_WORKER_DEADLINE");
+        expect(recordRequest).toHaveBeenCalledTimes(fallback ? 2 : 1);
+        expect(fetcher).toHaveBeenCalledTimes(fallback ? 1 : 0);
+        expect(onAttempt).toHaveBeenCalledTimes(fallback ? 1 : 0);
+        expect(costState).toEqual({
+          estimatedCostMicros: 0,
+          hasUnknownCost: false,
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("only gives generation the time left after prompt recording", async () => {
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit) => {
+        vi.advanceTimersByTime(100);
+        init?.signal?.throwIfAborted();
+        return new Response(null, { status: 503 });
+      },
+    );
+    const base = await input(fetcher);
+    vi.useFakeTimers();
+    try {
+      await expect(
+        generateMockupImage({
+          ...base,
+          recordRequest: async () => {
+            vi.advanceTimersByTime(900);
+          },
+        }),
+      ).rejects.toThrow("MOCKUP_PROVIDER_TIMEOUT");
+      expect(fetcher).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sends only the source photograph for scene relighting", async () => {
     const source = await image();
     const fetcher = vi.fn(
@@ -892,7 +965,14 @@ describe("Gemini mockup image provider", () => {
     ).not.toContain("private hostname");
   });
 
-  it("aborts a slow provider request after the configured timeout", async () => {
+  it("aborts a slow provider request after the configured timeout", async ({
+    onTestFinished,
+  }) => {
+    // Freeze preparation time, leaving the actual fetch abort timer live.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const waiting = vi.fn(
       async (_url: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
         new Promise((_resolve, reject) => {
@@ -911,7 +991,13 @@ describe("Gemini mockup image provider", () => {
     expect(waiting).toHaveBeenCalledOnce();
   });
 
-  it("aborts a response that stalls while streaming its image body", async () => {
+  it("aborts a response that stalls while streaming its image body", async ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const streaming = vi.fn(
       async (_url: RequestInfo | URL, init?: RequestInit) => {
         const body = new ReadableStream({

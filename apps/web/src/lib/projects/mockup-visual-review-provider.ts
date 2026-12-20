@@ -666,6 +666,7 @@ function safeUsage(value: unknown): Readonly<Record<string, number>> {
 export async function reviewMockupCandidate(
   input: MockupVisualReviewInput,
 ): Promise<MockupVisualReviewResult> {
+  const deadlineAt = Date.now() + input.profile.timeoutMs;
   const approved = approvedPrompt(input.profile, input.current !== undefined);
   const collectAll = input.selectionMode === "COLLECT_ALL_PASS";
   // Hash the same rule that is sent and archived. Standalone reviews use
@@ -1003,14 +1004,17 @@ export async function reviewMockupCandidate(
       responseSchema: prompt.outputSchema,
     },
   });
+  if (Date.now() >= deadlineAt) throw new Error("MOCKUP_REVIEW_DEADLINE");
   await persistImageModelRequest(
     input.profile,
     requestBody,
     input.recordRequest,
   );
-  const controller = new AbortController();
   const startedAt = Date.now();
-  const timer = setTimeout(() => controller.abort(), input.profile.timeoutMs);
+  const remainingMs = deadlineAt - startedAt;
+  if (remainingMs < 1) throw new Error("MOCKUP_REVIEW_DEADLINE");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), remainingMs);
   try {
     let response: Response;
     try {

@@ -212,6 +212,34 @@ describe("generated image storage recovery", () => {
     });
   });
 
+  it.each([
+    { status: 503 },
+    { statusCode: "502" },
+    { originalError: { cause: { code: "ECONNRESET" } } },
+  ])(
+    "recovers one interrupted download of the same saved object (%j)",
+    async (error) => {
+      mocks.download
+        .mockResolvedValueOnce({ error })
+        .mockResolvedValueOnce({ data: new Blob([bytes]), error: null });
+      const d = createMockupGenerationWorkerDependencies();
+      await expect(d.loadBlob(path)).resolves.toEqual(new Uint8Array(bytes));
+      expect(mocks.download.mock.calls).toEqual([[path], [path]]);
+    },
+  );
+
+  it.each([403, 404, 429, 503])(
+    "fails closed on a persistent storage read %s",
+    async (status) => {
+      mocks.download.mockResolvedValue({ error: { status } });
+      const d = createMockupGenerationWorkerDependencies();
+      await expect(d.loadBlob(path)).rejects.toThrow(
+        "MOCKUP_ASSET_READ_FAILED",
+      );
+      expect(mocks.download).toHaveBeenCalledTimes(status === 503 ? 2 : 1);
+    },
+  );
+
   it("retries one transient upload only after a 404 confirms the hash is absent", async () => {
     mocks.upload
       .mockResolvedValueOnce({ error: { status: 503 } })

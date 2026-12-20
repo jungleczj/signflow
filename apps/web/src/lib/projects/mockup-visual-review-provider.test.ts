@@ -182,6 +182,39 @@ async function refinementFixture() {
 }
 
 describe("side-by-side refinement review", () => {
+  it.each([900, 1000])(
+    "charges %i ms of prompt recording to the review deadline",
+    async (recordMs) => {
+      const input = await refinementFixture();
+      const fetcher = vi.fn(
+        async (_url: RequestInfo | URL, init?: RequestInit) => {
+          vi.advanceTimersByTime(100);
+          init?.signal?.throwIfAborted();
+          return response(compared);
+        },
+      );
+      vi.useFakeTimers();
+      try {
+        await expect(
+          reviewMockupCandidate({
+            ...input,
+            fetcher,
+            recordRequest: async () => {
+              vi.advanceTimersByTime(recordMs);
+            },
+          }),
+        ).rejects.toThrow(
+          recordMs === 1000
+            ? "MOCKUP_REVIEW_DEADLINE"
+            : "MOCKUP_REVIEW_TIMEOUT",
+        );
+        expect(fetcher).toHaveBeenCalledTimes(recordMs === 1000 ? 0 : 1);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it.each([true, false])(
     "names only supplied evidence when a placement image is present: %s",
     async (present) => {

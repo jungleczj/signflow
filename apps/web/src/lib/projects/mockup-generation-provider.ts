@@ -357,14 +357,15 @@ async function generateImageRequest(
       budgetBlocked = true;
       continue;
     }
-    const remainingMs = deadlineAt - Date.now();
-    if (remainingMs < 1) throw new Error("MOCKUP_PROVIDER_TIMEOUT");
     const startedAt = Date.now();
+    const remainingMs = deadlineAt - startedAt;
+    if (remainingMs < 1) throw new Error("MOCKUP_PROVIDER_TIMEOUT");
     let result: MockupProviderResult;
     try {
       result = await generateSingleImageRequest(
         {
           ...input,
+          deadlineAt: Math.min(deadlineAt, startedAt + candidate.timeoutMs),
           profile: {
             ...candidate,
             timeoutMs: Math.min(candidate.timeoutMs, remainingMs),
@@ -374,6 +375,10 @@ async function generateImageRequest(
         requestSelfAssessment,
       );
     } catch (error) {
+      // Expired during preparation or archival. No model was contacted,
+      // so there is no provider attempt, uncertain spend or quota fallback.
+      if (error instanceof Error && error.message === "MOCKUP_WORKER_DEADLINE")
+        throw error;
       const httpStatus = mockupProviderHttpStatus(error);
       // A complete HTTP 200 response that fails image QA is a known paid
       // result. Account for it so the durable quality retry can spend its next
@@ -424,6 +429,7 @@ async function generateImageRequest(
 async function generateSingleImageRequest(
   input: Pick<MockupProviderRouting, "recordRequest"> &
     Readonly<{
+      deadlineAt: number;
       profile: MockupModelProfile;
       apiKey: string;
       prompt: string;
@@ -558,9 +564,12 @@ async function generateSingleImageRequest(
     },
   });
   // Persist the final assembled request before any paid provider submission.
+  if (Date.now() >= input.deadlineAt) throw new Error("MOCKUP_WORKER_DEADLINE");
   await persistImageModelRequest(profile, requestBody, input.recordRequest);
+  const remainingMs = input.deadlineAt - Date.now();
+  if (remainingMs < 1) throw new Error("MOCKUP_WORKER_DEADLINE");
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), profile.timeoutMs);
+  const timeout = setTimeout(() => controller.abort(), remainingMs);
   let response: Response;
   let bodyText = "";
   try {

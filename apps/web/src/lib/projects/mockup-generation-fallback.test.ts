@@ -237,10 +237,16 @@ describe("SignFlow image quota fallback", () => {
     }
   });
 
-  it("does not reset the stage deadline when a rate-limited response arrives late", async () => {
+  it("does not reset the stage deadline when a rate-limited response arrives late", async ({
+    onTestFinished,
+  }) => {
     const { input } = await setup([]);
+    vi.useFakeTimers({ now: Date.parse("2026-12-20T00:00:00Z") });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const transport = vi.fn(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 25));
+      vi.advanceTimersByTime(25);
       return new Response(null, { status: 429 });
     });
     await expect(
