@@ -2626,3 +2626,9 @@
 - **2026-12-19 #305 单景复用检查（Owner：Mockup / Codex，IN_PROGRESS）**：INFERRED 只改一景时，review_load 再次下载同一轮内已验过 hash 的未改景别，增加存储请求和故障机会。先用原有组合测试量化，保持新图上传回读与审核前 hash 校验，核对两种方向及追加卡片。
 
 - **2026-12-19 #305 单景复用实测（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 修复前五例未改景别下载两次。现只复用同轮已验原图，新结果仍回读，审核再次核验 hash。定向 213 项、类型、lint 和隔离构建通过。全量一次并发超时，原配置重跑 1,640 项通过，2 项既有云端开关未运行。[复核证据](refine-frame-read-305-2026-12-19.md)。付费请求尚未触发。
+
+- **2026-12-19 #300 / #305 原窗实测（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED d2a4d80 等五次提交已快进推送并回读，未发布应用。Playwright 未能定位原标签，负责人允许原 Chrome 操作。实际本地 19/50 单击全局 Generate，119 在 placement_reference 报 MOCKUP_PLACEMENT_OUTSIDE_PHOTO，前端保留旧图。接续只读对比 118/119 的几何、存储和计费，前端并行复核遇到额度限制，主线负责修复和验证。未重复点击。
+
+- **2026-12-19 #300 位置恢复复现（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 118、119 同一照片 26 / Cleanup 29 / Artwork 31。118 记录的宽度约 10.24%，119 发成 62% 且中心回默认，导致 780×585 照片顶部越界。119 终态失败，0 attempts、0 请求、0 计费记录。负责人批准修复后用原窗口同位置同大小再次点击一次，最多 3 次自动 Refine，逐轮输出原图。
+
+- **2026-12-20 #300 真实定位和出图（Owner Mockup / Codex，IN_REVIEW）** OBSERVED 6e57045 加三处位置恢复代码。修复前输入测试 2 红，修复后 93 通过，隔离构建退出 0，原图定位重放通过。原 Chrome 同一标签 Playwright 单击一次，120–123 四轮与 118 保存的 placement 完全一致，120 placement_reference 57 ms，单击后 31.47 s 预览已存。最终日景 120、夜景 121，浏览器解码与存储摘要相符。夜景环境核验仍未通过，不能视为全通过。

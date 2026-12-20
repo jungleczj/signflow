@@ -156,6 +156,74 @@ it("uses the edited artwork footprint and rejects invalid saved geometry", () =>
   ).toThrow("MOCKUP_PLACEMENT_INVALID");
 });
 
+it("regenerates the saved face at its confirmed size even with missing or stale browser placement", () => {
+  const placement = {
+    centerX: 0.2088098497423848,
+    centerY: 0.203359955652281,
+    widthRatio: 0.10241477753927367,
+    rotationDegrees: 0,
+  };
+  const saved = { artworkVersionId: "31", placement };
+  const stale = { "31": { x: 0.5, y: 0.35, width: 0.62 } };
+  for (const draft of [null, stale]) {
+    expect(generationPlacementForArtwork(draft, "31", saved)).toEqual(
+      placement,
+    );
+  }
+  // A new sibling and an explicit adjustment still use the editable canvas.
+  const edit = { x: 0.7, y: 0.2, width: 0.15 };
+  const expected = {
+    centerX: 0.7,
+    centerY: 0.2,
+    widthRatio: 0.15,
+    rotationDegrees: 0,
+  };
+  expect(generationPlacementForArtwork({ "32": edit }, "32", saved)).toEqual(
+    expected,
+  );
+  expect(generationPlacementForArtwork({ "31": edit }, "31")).toEqual(expected);
+});
+
+it("chooses each archived layer's placement, never the composite canvas or its visible crop", () => {
+  const canvas = {
+    centerX: 0.5,
+    centerY: 0.5,
+    widthRatio: 1,
+    rotationDegrees: 0,
+  };
+  const artwork = {
+    centerX: 0.27,
+    centerY: 0.2,
+    widthRatio: 0.12,
+    heightRatio: 0.14,
+    rotationDegrees: 4,
+  };
+  const text = { ...artwork, centerX: 0.6, rotationDegrees: 0 };
+  const saved = {
+    artworkVersionId: "77",
+    placement: canvas,
+    cardElements: [
+      {
+        kind: "artwork" as const,
+        id: "31",
+        artworkVersionId: "31",
+        placement: artwork,
+      },
+      {
+        kind: "text" as const,
+        id: "31",
+        artworkVersionId: "77",
+        placement: text,
+      },
+    ],
+  };
+  expect(generationPlacementForArtwork(null, "31", saved)).toEqual(artwork);
+  expect(generationPlacementForArtwork(null, "text-line:31", saved)).toEqual(
+    text,
+  );
+  expect(generationPlacementForArtwork(null, "77", saved)).not.toEqual(canvas);
+});
+
 it("preserves an optional normalized photo-height bound without inventing rotation", () => {
   expect(
     generationPlacementForArtwork(

@@ -4720,6 +4720,7 @@ export function MockupEditor({
       const placements = storedJson(
         `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`,
       );
+      const rendered = visibleGenerationInputs ?? currentBase;
       const count = currentPreviewArtworks.length + allTextLines.length;
       const placementFor = (id: string, index: number) => {
         const stored =
@@ -4737,6 +4738,12 @@ export function MockupEditor({
                 },
               },
           id,
+          intent === "GENERATE" &&
+            !placementEditing &&
+            rendered?.cleanupVersionId === cleanPlateId &&
+            !generatedOverlayArtworkIds.includes(id)
+            ? rendered
+            : null,
         );
       };
       let spec = artwork

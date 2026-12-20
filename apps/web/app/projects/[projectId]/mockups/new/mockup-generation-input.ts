@@ -4,7 +4,10 @@ import {
   type MockupPromptSpec,
   MockupColor,
 } from "@signflow/vertical-signage/mockup-prompt";
-import type { MockupGenerationCommand } from "../../../../../src/lib/projects/mockup-generation-client";
+import type {
+  MockupGenerationCommand,
+  MockupGenerationJob,
+} from "../../../../../src/lib/projects/mockup-generation-client";
 
 import {
   DEFAULT_MOCKUP_COMPOSITION_PREFERENCES,
@@ -147,7 +150,39 @@ export function compositionPreferencesFromSavedGeneration(
 export function generationPlacementForArtwork(
   savedPlacements: unknown,
   artworkId: string,
+  rendered?: Pick<
+    MockupGenerationJob,
+    "cardElements" | "cardTextLines" | "spec" | "artworkVersionId" | "placement"
+  > | null,
 ): MockupPromptPlacement {
+  // Hidden layers have no editable frame. Their browser entry can be an
+  // auto-created placeholder, even when this photo already has a saved render.
+  if (rendered) {
+    const text = artworkId.startsWith("text-line:");
+    const id = text ? artworkId.slice("text-line:".length) : artworkId;
+    const layer = rendered.cardElements?.find(
+      (item) => item.kind === (text ? "text" : "artwork") && item.id === id,
+    );
+    const composition = rendered.spec?.composition;
+    const archived =
+      layer?.placement ??
+      (text
+        ? (rendered.cardTextLines?.find((line) => line.id === id)?.placement ??
+          composition?.textLines.find((line) => line.id === id)?.placement)
+        : composition?.artworkElements.find(
+            (element) => element.artworkVersionId === id,
+          )?.placement);
+    if (archived) return archived;
+    // A composition's outer frame and a cropped face are not layer placements.
+    if (
+      !text &&
+      !composition &&
+      rendered.artworkVersionId === id &&
+      (!rendered.cardElements?.length || layer) &&
+      rendered.placement
+    )
+      return rendered.placement;
+  }
   const saved = record(record(savedPlacements)[artworkId]);
   const x = saved.x ?? 0.5;
   const y = saved.y ?? 0.35;
