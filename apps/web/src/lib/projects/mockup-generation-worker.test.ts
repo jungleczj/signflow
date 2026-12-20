@@ -9,6 +9,7 @@ import {
   hasDaylightEnvironment,
   preservesEnvironmentStructure,
   makePlacementReference,
+  placementDistanceField,
   type MockupGenerationClaim,
   type MockupGenerationWorkerDependencies,
 } from "./mockup-generation-worker";
@@ -173,7 +174,8 @@ it.each(["single", "batch", "unmeasured"] as const)(
   "archives the visible artwork without its transparent margins (%s)",
   async (mode) => {
     const { d, claim, fetcher, clean, artwork } = await fixture();
-    // At the editor's 30px canvas width, ink is 15x5px, off-centre.
+    // The faint corner is material too. Together with the central graphic
+    // it spans 200 x 60 source pixels (20 x 6 on the 30px editor canvas).
     // Measure before resizing: the provider's image is antialiased.
     const pixels = Buffer.alloc(300 * 100 * 4);
     pixels[3] = 16;
@@ -255,14 +257,14 @@ it.each(["single", "batch", "unmeasured"] as const)(
     const card = layers![0]!;
     expect(card.placement).toEqual(placement);
     expect(card.confirmedDimensions).toMatchObject({
-      widthInches: mode === "unmeasured" ? null : 3,
-      heightInches: mode === "unmeasured" ? null : 0.5,
+      widthInches: mode === "unmeasured" ? null : 4,
+      heightInches: mode === "unmeasured" ? null : 0.6,
       accuracy: mode === "unmeasured" ? "VISUAL_ONLY" : "FIELD_CALIBRATED",
       visiblePlacement: {
-        centerX: expect.closeTo(placement.centerX - 0.025, 8),
-        centerY: expect.closeTo(0.35625, 8),
-        widthRatio: 0.15,
-        heightRatio: 0.0625,
+        centerX: expect.closeTo(placement.centerX - 0.05, 8),
+        centerY: expect.closeTo(0.35, 8),
+        widthRatio: 0.2,
+        heightRatio: 0.075,
         rotationDegrees: 0,
       },
     });
@@ -7467,3 +7469,29 @@ it("does not call an image model or reviewer when a cancelled job is finalized d
   expect(d.completeAttempt).not.toHaveBeenCalled();
   expect(completeJob).not.toHaveBeenCalled();
 });
+
+it.each([255, 1, 0])(
+  "uses only source alpha for QA even with matching opaque corners (alpha %i)",
+  async (alpha) => {
+    const pixels = Buffer.alloc(20 * 20 * 4, 255);
+    for (let y = 5; y < 15; y++)
+      for (let x = 5; x < 15; x++)
+        pixels.writeUInt32BE(0x111111ff, (y * 20 + x) * 4);
+    pixels[(10 * 20 + 10) * 4 + 3] = alpha;
+    const bytes = await sharp(pixels, {
+      raw: { width: 20, height: 20, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    const field = await placementDistanceField(
+      { bytes, left: 0, top: 0, width: 20, height: 20 },
+      256,
+      256,
+    );
+    expect(field?.mask[0]).toBe(1);
+    expect(field?.mask[10 * 256 + 10]).toBe(alpha > 0 ? 1 : 0);
+    expect(field?.mask.reduce((sum, v) => sum + v, 0)).toBe(
+      alpha > 0 ? 400 : 399,
+    );
+  },
+);

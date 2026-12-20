@@ -18,13 +18,10 @@ export const FULL_ARTWORK_ALPHA_BOUNDS: NormalizedArtworkAlphaBounds = {
   height: 1,
 };
 
-// Ignore barely visible antialias/fringe pixels so isolated transparency
-// residue cannot expand the user's selection frame beyond the visible logo.
-const DEFAULT_VISIBLE_ALPHA_THRESHOLD = 16;
-
+// Only alpha zero is empty. A faint artwork edge still belongs to the face.
 export function findArtworkAlphaBounds(
   image: ArtworkAlphaImage,
-  alphaThreshold = DEFAULT_VISIBLE_ALPHA_THRESHOLD,
+  alphaThreshold = 0,
 ): NormalizedArtworkAlphaBounds | null {
   if (
     !Number.isInteger(image.width) ||

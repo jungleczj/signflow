@@ -44,7 +44,7 @@ describe("findArtworkAlphaBounds", () => {
         raw[offset + 3] = 255;
       }
     }
-    raw[3] = 16;
+    raw[(15 * width + 20) * 4 + 3] = 16;
 
     const png = await sharp(raw, {
       raw: { width, height, channels: 4 },
@@ -73,7 +73,7 @@ describe("findArtworkAlphaBounds", () => {
     });
   });
 
-  it("ignores isolated, nearly transparent pixels at the default threshold", () => {
+  it("includes every partially transparent pixel by default, even alpha 1", () => {
     const data = new Uint8ClampedArray(8 * 6 * 4);
     for (let y = 2; y <= 3; y += 1) {
       for (let x = 2; x <= 5; x += 1) {
@@ -84,10 +84,10 @@ describe("findArtworkAlphaBounds", () => {
     data[(5 * 8 + 7) * 4 + 3] = 16;
 
     expect(findArtworkAlphaBounds({ width: 8, height: 6, data })).toEqual({
-      left: 2 / 8,
-      top: 2 / 6,
-      width: 4 / 8,
-      height: 2 / 6,
+      left: 0,
+      top: 0,
+      width: 1,
+      height: 1,
     });
   });
 
@@ -101,11 +101,17 @@ describe("findArtworkAlphaBounds", () => {
     ).toBeNull();
   });
 
-  it("returns no visible bounds when all pixels are below the threshold", () => {
+  it("retains faint graphics unless an explicit threshold excludes them", () => {
     const data = new Uint8ClampedArray(2 * 2 * 4);
     for (let pixel = 0; pixel < 4; pixel += 1) data[pixel * 4 + 3] = 16;
 
-    expect(findArtworkAlphaBounds({ width: 2, height: 2, data })).toBeNull();
+    expect(findArtworkAlphaBounds({ width: 2, height: 2, data })).toEqual({
+      left: 0,
+      top: 0,
+      width: 1,
+      height: 1,
+    });
+    expect(findArtworkAlphaBounds({ width: 2, height: 2, data }, 16)).toBeNull();
   });
 
   it("excludes alpha values at or below the requested threshold", () => {

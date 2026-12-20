@@ -3717,7 +3717,7 @@ async function buildPlacementReference(
       y >= 0 &&
       x < info.width &&
       y < info.height &&
-      data[(y * info.width + x) * 4 + 3]! > 16;
+      data[(y * info.width + x) * 4 + 3]! > 0;
     for (let y = 0; y < info.height; y++)
       for (let x = 0; x < info.width; x++) {
         if (
@@ -3791,7 +3791,7 @@ type PlacementDistanceField = Readonly<{
   distance: Float32Array;
 }>;
 
-async function placementDistanceField(
+export async function placementDistanceField(
   placed: PlacedArtwork,
   photoWidth: number,
   photoHeight: number,
@@ -3807,56 +3807,19 @@ async function placementDistanceField(
   const right = Math.min(width, left + placedWidth);
   const bottom = Math.min(height, top + placedHeight);
   if (right <= left || bottom <= top) return null;
-  const { data, info } = await sharp(placed.bytes)
-    .resize(placedWidth, placedHeight, { fit: "fill" })
+  // A printed border, neutral fill or faint detail is still material. Never
+  // infer a cutout from the corner colours or threshold away non-zero alpha.
+  const alpha = await sharp(placed.bytes)
+    .resize(placedWidth, placedHeight, { fit: "fill", kernel: "nearest" })
     .ensureAlpha()
+    .extractChannel("alpha")
     .raw()
-    .toBuffer({ resolveWithObject: true });
-  const alphaMask = new Uint8Array(placedWidth * placedHeight);
-  let hasTransparentPixels = false;
-  for (let pixel = 0, offset = 0; pixel < alphaMask.length; pixel += 1) {
-    const alpha = data[offset + 3]!;
-    alphaMask[pixel] = alpha >= 24 ? 1 : 0;
-    if (alpha < 245) hasTransparentPixels = true;
-    offset += info.channels;
-  }
-  if (!hasTransparentPixels) {
-    const cornerOffsets = [
-      0,
-      (placedWidth - 1) * 4,
-      (placedHeight - 1) * placedWidth * 4,
-      (alphaMask.length - 1) * 4,
-    ];
-    const background = [0, 1, 2].map((channel) =>
-      Math.round(
-        cornerOffsets.reduce(
-          (sum, offset) => sum + data[offset + channel]!,
-          0,
-        ) / cornerOffsets.length,
-      ),
-    );
-    let foreground = 0;
-    for (let pixel = 0, offset = 0; pixel < alphaMask.length; pixel += 1) {
-      const difference =
-        Math.abs(data[offset]! - background[0]!) +
-        Math.abs(data[offset + 1]! - background[1]!) +
-        Math.abs(data[offset + 2]! - background[2]!);
-      if (difference >= 42) {
-        alphaMask[pixel] = 1;
-        foreground += 1;
-      } else {
-        alphaMask[pixel] = 0;
-      }
-      offset += info.channels;
-    }
-    if (foreground === 0) alphaMask.fill(1);
-  }
+    .toBuffer();
   const mask = new Uint8Array(width * height);
   for (let y = top; y < bottom; y += 1) {
     for (let x = left; x < right; x += 1) {
-      const sourceX = Math.min(placedWidth - 1, x - left);
-      const sourceY = Math.min(placedHeight - 1, y - top);
-      if (alphaMask[sourceY * placedWidth + sourceX]) mask[y * width + x] = 1;
+      if (alpha[(y - top) * placedWidth + x - left]! > 0)
+        mask[y * width + x] = 1;
     }
   }
   if (!mask.some(Boolean)) return null;
@@ -4154,7 +4117,9 @@ export async function preservesEnvironmentStructure(
   // darker side only when signed gradients agree at the same coordinates
   // in every measured tile. Never hide extra edges on the brighter side.
   if (tiles.some((tile) => tile.agreement < 0.9)) return false;
-  const thresholds = new Float64Array(STRUCTURE_TILE_COUNT ** 2).fill(threshold);
+  const thresholds = new Float64Array(STRUCTURE_TILE_COUNT ** 2).fill(
+    threshold,
+  );
   const size = STRUCTURE_EDGE_SIZE / STRUCTURE_TILE_COUNT;
   for (const tile of tiles) {
     if (tile.gain < 0.12 || tile.gain >= gain) continue;

@@ -2651,3 +2651,7 @@
 - 分工：主线持有 worker、生成集成、Git 和本台账，独立包分别核验项目状态、尺寸计价、真实链路时延。共享工作区不改他人 PDF/签名和未归属文件，不并发云操作，不沿用已消耗的付费授权。汇合点为定向回归与 Chrome 纵向验证。
 
 - 2026-12-20 #306（Mockup / Codex，IN_REVIEW）OBSERVED Chrome 低 alpha 段 3 → 1.5，旧 CAD 边界和线段分别用 24/96。OUR DESIGN 仅全透明为空，扫描长边提高到 2048，限制每件 6 万段，读不到实体不生成空轮廓。pnpm exec playwright test tests/e2e/proposal-cad-crop.spec.ts --workers=1（Chrome）红 1，绿 4/4，4.0s；apps/web 下 pnpm exec vitest run proposal-cad-export.test.ts 7/7，1.65s；git diff --check 定向 0。证据 /private/tmp/sf-1220-check/cad-{red-chrome,green,unit}.log。大于采样范围仍有栅格分辨率限制，待编辑器联测与验收。
+
+- 2026-12-20 #306 本地提交 d556f05。#300 / #305（Mockup / Codex，IN_PROGRESS）OBSERVED 120–123 的评审关键时间合计 89.04 s，模型请求关键时间另约 70.30 s，不能按单轮时限推断全流程。等待原稿渲染规范决定及一次新实测权限。先验证 QA 不应按角落颜色推断背景，回放受限历史图片，不修改云数据。
+
+- 2026-12-20 #300（Mockup / Codex，IN_REVIEW）OBSERVED 夜间检查对不透明白底和 alpha 1 均误判为空，定向 2 例红。OUR DESIGN 移除角落取色和阈值扣底，定位、测量、日夜检查统一只认 alpha=0，单卡、组合与无标尺按新约束重算。apps/web 下 pnpm exec vitest run mockup-generation-worker.test.ts artwork-alpha-bounds.test.ts mockup-generated-color-qa.test.ts 退出 0，196/196，18.71s。证据 /private/tmp/sf-1220-check/{mask-red,mask-green,alpha-green}.log，定向 diff --check 0。此项只证明输入和检测，不等于模型输出符合，待真实端到端与验收。
