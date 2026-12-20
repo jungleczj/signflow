@@ -14,14 +14,24 @@ const CLIENT_SIGNATURE_X_PT = 45;
 // PDF: `Date` ends at x≈37.8pt and the seller date starts at x≈335.6pt vs its
 // column edge 316.5pt, i.e. ~19pt in, so use the column edge + label width).
 const CLIENT_SIGNATURE_DATE_X_PT = 40;
-const CLIENT_SIGNATURE_BOTTOM_PT = 223;
+// The signature rule is pinned to the bottom of the frozen proposal page with
+// `margin-top: auto`, so its position is stable regardless of how much content
+// the terms page holds. Measured from the real Letter PDF: the rule sits at
+// 534pt from the top, i.e. 258pt from the bottom. The seller's signature image
+// floats 6px above that rule (44px tall, 816px page → 0.75pt/px), so the drawn
+// image bottom must start just above the 258pt rule, not on the caption below.
+const CLIENT_SIGNATURE_RULE_BOTTOM_PT = 258;
+const CLIENT_SIGNATURE_GAP_PT = 4.5;
+const CLIENT_SIGNATURE_BOTTOM_PT =
+  CLIENT_SIGNATURE_RULE_BOTTOM_PT + CLIENT_SIGNATURE_GAP_PT;
 const CLIENT_SIGNATURE_MAX_WIDTH_PT = 250;
 const CLIENT_SIGNATURE_MAX_HEIGHT_PT = 33;
 // Measured from the frozen proposal PDF: the seller-side `<small>` date line
 // (and the client-side `Date` label left in the frozen page) has its text
-// baseline at 176.25pt. Keep the stamped value on that exact baseline so both
+// baseline at 208.19pt from the bottom (word bbox yMax 583.81pt from the top
+// on a 792pt page). Keep the stamped value on that exact baseline so both
 // dates sit on the same line instead of the stamped value appearing lower.
-const CLIENT_SIGNATURE_DATE_Y_PT = 176.25;
+const CLIENT_SIGNATURE_DATE_Y_PT = 208.19;
 // Matches the seller-side CSS (10px on an 816px page printed to Letter).
 const CLIENT_SIGNATURE_DATE_SIZE_PT = 7.5;
 

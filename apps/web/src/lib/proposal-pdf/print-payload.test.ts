@@ -1,6 +1,8 @@
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 
-import { imageFetchCredentials } from "./print-payload";
+import { CJK_FONT_PATH, imageFetchCredentials } from "./print-payload";
 
 const site = "https://signflow.example";
 const page = `${site}/projects/42/proposal`;
@@ -43,4 +45,14 @@ it("omits credentials for a relative URL on another origin", () => {
 
 it("omits credentials for a malformed source instead of throwing", () => {
   expect(imageFetchCredentials("http://[", page, site)).toBe("omit");
+});
+
+it("ships a self-hosted CJK font so printed Chinese is not tofu", () => {
+  const fontPath = join(process.cwd(), "public", CJK_FONT_PATH);
+  expect(CJK_FONT_PATH).toBe(
+    "/fonts/cjk/noto-sans-sc-chinese-simplified-400-normal.woff2",
+  );
+  expect(existsSync(fontPath)).toBe(true);
+  // A real Simplified Chinese face is far larger than a truncated placeholder.
+  expect(statSync(fontPath).size).toBeGreaterThan(500_000);
 });

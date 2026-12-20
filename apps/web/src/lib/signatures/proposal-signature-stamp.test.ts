@@ -50,10 +50,29 @@ describe("stampClientSignatureIntoProposalPdf", () => {
       "2026-12-01T12:00:00.000Z",
     );
 
-    // The seller's `Date ...` line prints with a 176.25pt baseline, so the
-    // stamped value must use the same Y coordinate in the page content stream.
+    // The seller's `Date ...` line prints with a 208.19pt baseline (measured
+    // from the frozen Letter PDF), so the stamped value must use the same Y
+    // coordinate in the page content stream instead of landing below the line.
     expect(decodedContentStreams(stamped.bytes)).toContain(
-      "1 0 0 1 40 176.25 Tm",
+      "1 0 0 1 40 208.19 Tm",
+    );
+  });
+
+  it("places the signature above the signature rule, not on the caption", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([612, 792]);
+    const original = new Uint8Array(await doc.save());
+
+    const stamped = await stampClientSignatureIntoProposalPdf(
+      original,
+      PNG_1X1,
+    );
+
+    // The frozen Letter PDF pins the signature rule at 258pt from the bottom;
+    // the drawn image bottom must sit just above it (262.5pt). A regression to
+    // the old 223pt placed the ink on the "Client signature" caption instead.
+    expect(decodedContentStreams(stamped.bytes)).toContain(
+      "1 0 0 1 45 262.5 cm",
     );
   });
 

@@ -7,6 +7,11 @@
  * depends on html/body attributes, theme variables, global styles, web fonts
  * and ancestor wrappers. Dropping any of those changes the printed result.
  */
+
+/** Self-hosted Simplified Chinese face used only for CJK code points in print. */
+export const CJK_FONT_PATH =
+  "/fonts/cjk/noto-sans-sc-chinese-simplified-400-normal.woff2";
+
 export async function buildProposalPrintHtml(
   root: HTMLElement,
 ): Promise<string> {
@@ -80,6 +85,13 @@ export async function buildProposalPrintHtml(
     "@page { size: letter; margin: 0; }",
     "html, body { background: #fff !important; }",
     "*, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }",
+    // The server prints in a fresh, unauthenticated Chromium with no system
+    // CJK fonts, so Chinese proposal text (project names, addresses, notes)
+    // renders as tofu boxes. Register a self-hosted Simplified Chinese face on
+    // the same `Inter` family with a unicode-range: Chromium keeps Inter for
+    // all Latin glyphs and only uses this face for CJK code points, so the
+    // frozen layout and typography stay identical while Chinese becomes legible.
+    `@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("${CJK_FONT_PATH}") format("woff2"); unicode-range: U+2E80-2EFF, U+2F00-2FDF, U+3000-303F, U+31C0-31EF, U+3200-33FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F; }`,
     // The signage pins use the editor's own CSS mask asset. The archived PDF is
     // rendered in a fresh browser session, so inline that exact asset instead
     // of re-creating the pin shape here. Without it Chromium keeps the label

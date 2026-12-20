@@ -4,6 +4,8 @@ import { arch, platform } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
+import { CJK_FONT_PATH } from "./print-payload";
+
 // Vercel has no Playwright browser cache. Share only the cold-start extraction,
 // never a browser or a cookie jar between signing requests.
 let executable: Promise<string> | undefined;
@@ -58,12 +60,15 @@ export async function renderProposalPrintPdf(
       if (
         request.resourceType() === "font" &&
         url.origin === site &&
-        /^\/fonts\/inter\/inter-[4567]00\.ttf$/.test(url.pathname)
+        (/^\/fonts\/inter\/inter-[4567]00\.ttf$/.test(url.pathname) ||
+          url.pathname === CJK_FONT_PATH)
       ) {
         return route
           .fulfill({
             path: join(process.cwd(), "public", url.pathname),
-            contentType: "font/ttf",
+            contentType: url.pathname.endsWith(".woff2")
+              ? "font/woff2"
+              : "font/ttf",
           })
           .catch(() => route.continue());
       }
