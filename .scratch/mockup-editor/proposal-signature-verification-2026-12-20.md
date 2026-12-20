@@ -30,3 +30,12 @@
 ## 待核对
 
 负责人已要求将本次修复提交到远程。以远程默认分支的 `6e57045` 为基础，仅包含本次签名修改，保留并行的本地 Mockup 变更。Proposal / Codex 核对远程提交及 Vercel 构建状态。Product Owner 负责授权签署并验收客户预览。线上解除条件为实际登录会话打印返回 200、授权提交返回 201 且链接只对应一份新原件。保留现有双签、租户、幂等及版本约束。
+
+## 2026-12-20 线上打印 503 复核
+
+- OBSERVED · 生产健康检查和 Proposal 静态脚本确认首轮提交 `d7e6eb7` 已生效。负责人回报 11:18:11 的 `POST /api/proposal-pdf/print` 返回 503。打印发生在提交卖方签名前。无凭据空请求返回 401，三份公开样式可读。首轮把服务器异常合并为同一个 503，无法还原本次具体原因。安装依赖和发布成功不足以证明线上能打印。
+- OBSERVED · 在前述隔离目录，`node check-style.cjs` 以不可用的静态资源服务运行已编译的原打印代码，进程退出 0，但 `pdfinfo missing.pdf` 显示九页内容被错误拆成十九页。之前依赖二次访问外部样式的方案存在排版风险。它是否引发此次 503 仍属 INFERRED。
+- OUR DESIGN · 保留原签名与报价流程。序列化时按顺序嵌入当前编辑器已应用的 Next 样式，打印端优先用随函数打包的 Inter 字体，避免服务器再经公网取版面资源。同规模合成输入约增加 339 KB。旧页面若样式为空则停止打印。没有新增 UI。现有打印路由仅在已登录且有组织管理权限时接受固定样张检查，其他访问返回 404。自检不读取提案、不接受自定义内容、不归档、不签名。普通提交不返回内部错误详情。失败日志只含固定事件、阶段、跟踪编号和自检标识。
+- OBSERVED · `pnpm --dir apps/web exec vitest run app/api/proposal-pdf/print/route.test.ts` 首次退出 1，4 项失败。加上 `src/lib/proposal-pdf src/lib/signatures proposal-budget-persistence proposal-editor-model proposal-map` 后退出 0，84 项通过。产物为 `red-stage.log`、`stages-vitest.log`。以 `d7e6eb7` 为基线的 `python3 run.py build-stages`、`python3 trace.py`、`pnpm --dir apps/web exec tsc --noEmit --incremental false`、定向 ESLint 与 diff 检查退出 0。见 `build-stages.log`、`stages-tsc.log`、`stages-eslint.log`。ESLint 保留根目录 Pages 提示。
+- OBSERVED · `python3 run.py stages-proof 'saves a budget from'` 与 `python3 proof.py proof5 'saves a budget from'` 均退出 0。浏览器断言样式已内嵌，模拟打印失败零提交。真实打印引擎生成 9 页 Letter，`pdfinfo`、`pdftotext`、页码与金额断言退出 0。真实表单处理函数使用隔离的身份、存储与数据库替身，返回 201，创建及归档各一次。见 `stages-proof.log`、`proof5.log`、`proof5/*/signed.pdf`。本地 AWS Node 24 镜像验证了首版浏览器冷暖启动，`aws-baseline.log` 退出 0。新版本完整路由的额外容器测试因自动审批服务额度用尽未执行。
+- IN_REVIEW · Proposal / Codex 负责核对新版本上线与未登录拒绝。登录态线上打印仍待验证。由已登录的负责人在同一站点检查固定样张，若失败只反馈阶段名。若样张通过而真实打印失败，按 `proposal_pdf.render_failed` 的阶段继续定位，避免重复提交真实签名。

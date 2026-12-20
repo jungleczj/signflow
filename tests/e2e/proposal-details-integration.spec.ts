@@ -785,6 +785,10 @@ test("saves a budget from the visible mockup and restores it in Build Proposal",
     expect(html).toContain('alt="Signflow authorization signature"');
     expect(html).not.toContain("Submit signature");
     expect(html).not.toContain("data-signature-overlay");
+    // The deployment can change after this editor loaded. The PDF must not
+    // need to fetch an old Next build's stylesheets to recover its layout.
+    expect(html).toContain("data-proposal-print-css");
+    expect(html).not.toMatch(/<link\b[^>]*rel="stylesheet"/i);
     if (prints === 1) {
       await route.fulfill({
         status: 503,

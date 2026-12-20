@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   outputFileTracingIncludes: {
+    "/api/proposal-pdf/print": ["./public/fonts/inter/*.ttf"],
     "/api/projects/*/mockup/text-composition": ["./public/fonts/**/*.ttf"],
     "/api/projects/*/mockup/generation": ["./public/fonts/**/*.ttf"],
   },

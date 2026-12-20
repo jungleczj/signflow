@@ -24,12 +24,13 @@ export async function buildProposalPrintHtml(
     throw new Error("PROPOSAL_SPECIFICATIONS_LOADING");
 
   const clone = document.documentElement.cloneNode(true) as HTMLElement;
+  freezeProposalStyles(clone);
 
   // Interactive chrome is not part of the exported proposal. Remove it from
   // the clone so an open menu or signature dialog cannot leak into the PDF.
   clone
     .querySelectorAll(
-      'script, noscript, nextjs-portal, [data-nextjs-dialog-overlay], [data-signature-overlay], [aria-modal="true"], [role="dialog"], [role="menu"]',
+      'script, noscript, nextjs-portal, link[rel="preload"], link[rel="modulepreload"], [data-nextjs-dialog-overlay], [data-signature-overlay], [aria-modal="true"], [role="dialog"], [role="menu"]',
     )
     .forEach((node) => node.remove());
 
@@ -92,6 +93,35 @@ export async function buildProposalPrintHtml(
   head.appendChild(printRules);
 
   return `<!doctype html>\n${clone.outerHTML}`;
+}
+
+// A deployment can retire a CSS chunk while the seller still has this
+// proposal open. Freeze the rules already applied to that exact document,
+// in cascade order, before the clone's interactive elements are removed.
+function freezeProposalStyles(clone: HTMLElement) {
+  const selector = 'link[rel="stylesheet"]';
+  const originals = document.querySelectorAll<HTMLLinkElement>(selector);
+  clone.querySelectorAll<HTMLLinkElement>(selector).forEach((copy, index) => {
+    const link = originals[index];
+    const url = new URL(link.href);
+    if (
+      link.disabled ||
+      url.origin !== window.location.origin ||
+      !url.pathname.startsWith("/_next/static/")
+    ) {
+      copy.remove();
+      return;
+    }
+    const rules = link.sheet?.cssRules;
+    if (!rules?.length) throw new Error("PROPOSAL_STYLES_MISSING");
+    const style = document.createElement("style");
+    style.setAttribute("data-proposal-print-css", "");
+    if (link.media) style.media = link.media;
+    style.textContent = Array.from(rules, (rule) => rule.cssText)
+      .join("\n")
+      .replace(/<\/style/gi, "<\\/style");
+    copy.replaceWith(style);
+  });
 }
 
 /** 816px Letter page, 44px side padding, 150px detail column, 10px gap. */
