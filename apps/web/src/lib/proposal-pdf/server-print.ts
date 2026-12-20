@@ -1,6 +1,7 @@
 import "server-only";
 
 import { arch, platform } from "node:os";
+import { join } from "node:path";
 import { chromium } from "playwright";
 
 // Vercel has no Playwright browser cache. Share only the cold-start extraction,
@@ -11,11 +12,12 @@ async function printBrowser() {
     return chromium.launch({ headless: true, args: ["--no-sandbox"] });
   }
   if (arch() !== "x64") throw new Error("PROPOSAL_PDF_BROWSER_UNSUPPORTED");
-  const { default: bundled } = await import("@sparticuz/chromium");
-  executable ??= bundled.executablePath().catch((error) => {
-    executable = undefined;
-    throw error;
-  });
+  executable ??= import("@sparticuz/chromium")
+    .then(({ default: bundled }) => bundled.executablePath())
+    .catch(() => {
+      executable = undefined;
+      throw new Error("PROPOSAL_PDF_UNPACK_FAILED");
+    });
   return chromium.launch({
     headless: true,
     executablePath: await executable,
@@ -50,6 +52,21 @@ export async function renderProposalPrintPdf(
     let served = false;
     await page.route("**/*", (route) => {
       const request = route.request();
+      // The print weights ship with the function. Do not depend on a
+      // second trip through the public CDN to lay out every page.
+      const url = new URL(request.url());
+      if (
+        request.resourceType() === "font" &&
+        url.origin === site &&
+        /^\/fonts\/inter\/inter-[4567]00\.ttf$/.test(url.pathname)
+      ) {
+        return route
+          .fulfill({
+            path: join(process.cwd(), "public", url.pathname),
+            contentType: "font/ttf",
+          })
+          .catch(() => route.continue());
+      }
       if (
         !request.isNavigationRequest() ||
         request.frame() !== page.mainFrame()
@@ -76,8 +93,7 @@ export async function renderProposalPrintPdf(
     });
     await page.goto(documentUrl, { waitUntil: "domcontentloaded" });
     await page.evaluate(async () => {
-      // The serialized document keeps the original stylesheet links. They
-      // must be applied before measuring the print layout.
+      // Old editor tabs may still submit external stylesheet links.
       await Promise.all(
         Array.from(
           document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
@@ -103,7 +119,7 @@ export async function renderProposalPrintPdf(
       if (
         Array.from(
           document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
-        ).some((link) => !link.sheet)
+        ).some((link) => !link.sheet || !link.sheet.cssRules.length)
       ) {
         throw new Error("PROPOSAL_STYLES_MISSING");
       }
