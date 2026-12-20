@@ -535,7 +535,7 @@ async function generateSingleImageRequest(
   const parts = [
     {
       text: requestSelfAssessment
-        ? normalizeMockupAcceptancePrompt(input.prompt)
+        ? `${normalizeMockupAcceptancePrompt(input.prompt)}\nATTACHED IMAGES IN ORDER: ${preparedInputs.map(({ label }) => label).join(", ")}. Each label identifies only the image immediately after it.`
         : input.prompt,
     },
     ...preparedInputs.flatMap(({ label, image }) => [

@@ -182,6 +182,43 @@ async function refinementFixture() {
 }
 
 describe("side-by-side refinement review", () => {
+  it.each([true, false])(
+    "names only supplied evidence when a placement image is present: %s",
+    async (present) => {
+      const input = await fixture();
+      const fetcher = vi.fn(
+        async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+      );
+      await reviewMockupCandidate({
+        ...input,
+        fetcher,
+        placementReference: present ? input.cleanPlate : undefined,
+        profile: {
+          ...profile,
+          promptTemplate:
+            "Compare only the labeled frozen CLEAN_PLATE, ARTWORK, DAY_CANDIDATE and optional NIGHT_CANDIDATE. Compare with locked PLACEMENT_REFERENCE. Keep all seven checks.",
+        },
+      });
+      const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body))
+        .contents[0].parts;
+      const prompt = parts[0].text;
+      expect(prompt).not.toContain("Compare only the labeled frozen");
+      expect(prompt.includes("PLACEMENT_REFERENCE")).toBe(present);
+      expect(prompt).toContain(
+        present ? "locked PLACEMENT_REFERENCE" : "TARGET.placement",
+      );
+      expect(prompt).toContain("Keep all seven checks.");
+      expect(prompt).toContain(
+        "ATTACHED IMAGES IN ORDER: " +
+          parts
+            .flatMap((p: { inlineData?: unknown }, index: number) =>
+              p.inlineData ? [parts[index - 1].text.slice(0, -1)] : [],
+            )
+            .join(", "),
+      );
+    },
+  );
+
   it.each(["initial", "refinement"])(
     "hashes and sends the effective seven-check template only for durable %s review",
     async (kind) => {
@@ -266,6 +303,123 @@ describe("side-by-side refinement review", () => {
     const result = await reviewMockupCandidate({ ...input, fetcher });
     expect(result).toMatchObject(compared);
     expect(result.outputHash).toBe(hash(new TextEncoder().encode(json)));
+  });
+
+  it("counts the review JSON separately from provider signatures and thought metadata", async () => {
+    const input = await refinementFixture();
+    const answer = { ...compared, failures: [], optimizationNotes: "" };
+    const json = JSON.stringify(answer);
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: {
+              parts: [
+                { thought: true, text: "ignored" },
+                { thoughtSignature: "x".repeat(9000), text: json },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const review = await reviewMockupCandidate({
+      ...input,
+      profile: {
+        ...input.profile,
+        maxOutputBytes: 8192,
+        maxOutputTokens: 2048,
+      },
+      fetcher,
+    });
+    expect(review).toMatchObject(answer);
+    expect(review.outputHash).toBe(hash(Buffer.from(json)));
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("bounds UTF-8 bytes across all answer parts and caps response overhead", async () => {
+    const input = await refinementFixture();
+    const json = JSON.stringify({
+      ...compared,
+      verdict: "REJECT",
+      checks: { ...passingChecks, frontFaceShape: "FAIL" },
+      failures: [
+        { check: "frontFaceShape", reason: "圆角变方", fix: "恢复原圆角" },
+      ],
+      optimizationNotes: "恢复原圆角",
+    });
+    const bytes = Buffer.byteLength(json);
+    const read = (maxOutputBytes: number, signature = "") =>
+      reviewMockupCandidate({
+        ...input,
+        profile: { ...input.profile, maxOutputBytes },
+        fetcher: async () =>
+          Response.json({
+            candidates: [
+              {
+                finishReason: "STOP",
+                content: {
+                  parts: [
+                    { thoughtSignature: signature, text: json.slice(0, 100) },
+                    { text: json.slice(100) },
+                  ],
+                },
+              },
+            ],
+          }),
+      });
+    await expect(read(bytes)).resolves.toMatchObject({ verdict: "REJECT" });
+    await expect(read(bytes - 1)).rejects.toThrow(
+      "MOCKUP_REVIEW_OUTPUT_INVALID",
+    );
+    await expect(read(bytes, "x".repeat(70_000))).rejects.toThrow(
+      "MOCKUP_REVIEW_OUTPUT_INVALID",
+    );
+  });
+
+  it("diagnoses truncation without logging provider or user content", async () => {
+    const input = await fixture();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      await expect(
+        reviewMockupCandidate({
+          ...input,
+          fetcher: async () =>
+            Response.json({
+              candidates: [
+                {
+                  finishReason: "MAX_TOKENS",
+                  finishMessage: "private explanation",
+                  content: {
+                    parts: [
+                      {
+                        text: "private answer",
+                        thoughtSignature: "private signature",
+                      },
+                    ],
+                  },
+                },
+              ],
+              usageMetadata: { candidatesTokenCount: 2048, other: "private" },
+            }),
+        }),
+      ).rejects.toThrow("MOCKUP_REVIEW_OUTPUT_INVALID");
+      expect(warn).toHaveBeenCalledWith(
+        "mockup.review.invalid_output",
+        expect.objectContaining({
+          reason: "MAX_TOKENS",
+          responseBytes: expect.any(Number),
+          candidatesTokenCount: 2048,
+        }),
+      );
+      const log = JSON.stringify(warn.mock.calls);
+      expect(log).not.toContain("private");
+      expect(log).not.toContain(input.apiKey);
+      expect(log).not.toContain(input.profile.promptTemplate);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it.each(["MAX_TOKENS", "SAFETY"])(
@@ -1235,6 +1389,11 @@ describe("mockup visual review provider", () => {
     const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body))
       .contents[0].parts;
     expect(parts[4].inlineData.mimeType).toBe("image/png");
+    const raster = await sharp(
+      Buffer.from(parts[4].inlineData.data, "base64"),
+    ).metadata();
+    expect(raster.width).toBeGreaterThanOrEqual(256);
+    expect(raster.width).toBe(2 * raster.height!);
     expect(Buffer.from(artwork).toString()).toContain("<style>");
   });
 

@@ -147,3 +147,44 @@ it("bounds a stalled database record to five seconds before any provider call", 
     vi.useRealTimers();
   }
 });
+
+it("keeps each exact review label including numbered detail views next to its own image", () => {
+  const labels = [
+    "CLEAN_PLATE",
+    "ARTWORK",
+    "PLACEMENT_REFERENCE",
+    "CURRENT_DAY",
+    "CURRENT_NIGHT",
+    "DAY_CANDIDATE",
+    "NIGHT_CANDIDATE",
+    "ELEMENT_1_DAY_DETAIL",
+    "ELEMENT_12_NIGHT_DETAIL",
+    "ELEMENT_12_SOURCE_ARTWORK_DETAIL",
+    "PRIOR_DAY_FULL_FRAME",
+    "NIGHT_SIGN_DETAIL",
+    "PAIRED_DAY_REFERENCE image",
+  ];
+  const image = { inlineData: { mimeType: "image/png", data: "YQ==" } };
+  const parts = labels.flatMap((label) => [{ text: label + ":" }, image]);
+  const record = imageModelRequestRecord(
+    profile,
+    JSON.stringify({
+      contents: [
+        {
+          parts: [...parts, image, { text: "TASK: not a label" }, image],
+        },
+      ],
+    }),
+  );
+  expect(record.imageInputs.map((i) => i.label)).toEqual([
+    ...labels,
+    "IMAGE_14",
+    "IMAGE_15",
+  ]);
+  for (const [i, label] of labels.entries()) {
+    const input = record.imageInputs[i]!;
+    expect(
+      record.textParts.find((t) => t.index === input.index - 1)?.text,
+    ).toBe(label + ":");
+  }
+});

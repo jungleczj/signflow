@@ -113,6 +113,9 @@ describe("Gemini mockup image provider", () => {
     expect(text).toContain(
       "When any check is not PASS, use verdict REJECT or UNCERTAIN. Preserve all opaque graphics.",
     );
+    expect(text).toContain(
+      "ATTACHED IMAGES IN ORDER: CLEAN_PLATE, ARTWORK, PLACEMENT_REFERENCE, CURRENT_RENDER.",
+    );
     expect(records[0]).toContain(text);
   });
 
@@ -395,7 +398,9 @@ describe("Gemini mockup image provider", () => {
     );
     const payload = JSON.parse(String(request?.body));
     expect(payload.contents[0].parts).toEqual([
-      { text: "Create the selected sign" },
+      {
+        text: "Create the selected sign\nATTACHED IMAGES IN ORDER: CLEAN_PLATE, ARTWORK, PLACEMENT_REFERENCE. Each label identifies only the image immediately after it.",
+      },
       { text: "CLEAN_PLATE image:" },
       { inlineData: { mimeType: "image/png", data: expect.any(String) } },
       { text: "ARTWORK image:" },
@@ -677,7 +682,11 @@ describe("Gemini mockup image provider", () => {
     });
 
     const payload = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
-    expect(payload.contents[0].parts[0]).toEqual({ text: prompt });
+    expect(payload.contents[0].parts[0]).toEqual({
+      text:
+        prompt +
+        "\nATTACHED IMAGES IN ORDER: CLEAN_PLATE, ARTWORK, PLACEMENT_REFERENCE. Each label identifies only the image immediately after it.",
+    });
   });
 
   it("labels the optional latest render after the frozen reference images", async () => {

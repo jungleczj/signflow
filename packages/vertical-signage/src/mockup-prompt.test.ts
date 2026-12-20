@@ -1,3 +1,4 @@
+import { normalizeMockupAcceptancePrompt } from "./mockup-prompt";
 import { describe, expect, it } from "vitest";
 import {
   buildMockupPrompt,
@@ -1121,4 +1122,20 @@ describe("buildMockupPrompt with frozen text composition", () => {
     expect(prompt).toContain("ORIGINAL 2D FRONT-FACE SHAPE LOCK");
     expect(prompt).toContain("a".repeat(4000));
   });
+});
+
+it("keeps graphics inside one solid face out of per-letter mounting and Halo rules, including inherited Refine", () => {
+  for (const mode of ["DAY", "NIGHT"] as const) {
+    const prompt = buildMockupPrompt(baseSpec, placement, mode).text;
+    expect(prompt).toContain("only where ARTWORK is fully transparent");
+    expect(prompt).toContain("One continuous opaque logo");
+    expect(prompt).not.toContain("wall texture between and around every glyph");
+    if (mode === "NIGHT") expect(prompt).toContain("each detached glyph");
+  }
+  const inherited =
+    "Preserve the CLEAN_PLATE wall texture between and around every glyph at the requested scene exposure. In Halo mode every front face stays opaque and unlit while each glyph, including each small tagline character, casts its own soft rear glow onto the wall.";
+  const refined = normalizeMockupAcceptancePrompt(inherited);
+  expect(refined).toContain("only where ARTWORK is fully transparent");
+  expect(refined).toContain("each detached glyph");
+  expect(normalizeMockupAcceptancePrompt(refined)).toBe(refined);
 });

@@ -3513,7 +3513,7 @@ describe("mockup generation worker", () => {
       }
       expect(parts[0]!.text).toContain("one full-frame image-model step");
       expect(parts[0]!.text).toContain(
-        "each tagline character must have its own rear halo",
+        "each separately mounted tagline character must have its own rear halo",
       );
       expect(parts[0]!.text).toContain("without a separate exposure pass");
     },
@@ -4821,6 +4821,60 @@ describe("mockup generation worker", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("anchors illuminated dimensional NIGHT to the finished DAY even on parallel-capable jobs", async () => {
+    const { d, claim, fetcher, artwork } = await fixture();
+    const spec = {
+      ...claim.spec,
+      lighting: "Halo" as const,
+      led: { ...claim.spec.led, enabled: true },
+    };
+    d.resolvePhotoScene = async () => "DAY";
+    d.completeAttempt = vi.fn(async () => "MANUAL_REVIEW" as const);
+    d.loadReviewProfile = vi.fn(async () => {
+      throw new Error("No review after provider error");
+    });
+    d.claimJob = async () => ({
+      ...claim,
+      parallelViews: true,
+      spec,
+      dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+      nightPrompt: buildMockupPrompt(spec, claim.placement, "NIGHT").text,
+    });
+    d.prepareAttempt = async () => ({
+      state: "READY",
+      attemptNo: 1,
+      phase: "PRIMARY",
+      profile: { ...claim.profile, unitCostMicros: 10000 },
+      remainingBudgetMicros: 7900000,
+      reservedCostMicros: 50000,
+    });
+    const calls: string[][] = [];
+    fetcher.mockImplementation(async (_url, init) => {
+      const parts = JSON.parse(String(init?.body)).contents[0].parts;
+      calls.push(parts.map((p: { text?: string }) => p.text).filter(Boolean));
+      if (calls.length > 1) return new Response(null, { status: 403 });
+      const crop = Buffer.from(parts[2].inlineData.data, "base64");
+      const { width, height } = await sharp(crop).metadata();
+      return imageResponse(
+        await sharp(crop)
+          .composite([
+            {
+              input: Buffer.from(artwork),
+              left: Math.round(width! / 2) - 15,
+              top: Math.round(height! / 2) - 5,
+            },
+          ])
+          .png()
+          .toBuffer(),
+      );
+    });
+    await executeMockupGenerationJob("9", "illuminated-views", d);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]![0]).toContain("DAY");
+    expect(calls[1]).toContain("CURRENT_RENDER image:");
+    expect(calls[1]![0]).toContain("DAY sign's exact geometry");
+  });
+
   it("starts first-attempt DAY and NIGHT together from the same frozen DAY photo", async () => {
     const { d, claim, fetcher } = await fixture();
     d.resolvePhotoScene = async () => "DAY";
@@ -4856,6 +4910,13 @@ describe("mockup generation worker", () => {
     await executeMockupGenerationJob("9", "parallel-views", d);
     expect(started).toBe(2);
     expect(fetcher).toHaveBeenCalledTimes(2);
+    const night = fetcher.mock.calls
+      .map(([, init]) => JSON.parse(String(init?.body)).contents[0].parts)
+      .find((parts) => parts[0].text.includes("UNIFIED NIGHT RENDER"));
+    expect(night[0].text).not.toContain(
+      "CURRENT_RENDER is the accepted DAY output",
+    );
+    expect(night[0].text).toContain("No CURRENT_RENDER image is supplied");
   });
 
   it("uses the finished DAY result as the NIGHT geometry reference", async () => {
@@ -5730,14 +5791,16 @@ describe("mockup generation worker", () => {
       d.claimJob = vi.fn(async () => ({
         ...claim,
         cleanPlate: frame(plate),
-        nightPrompt: "Build night sign",
+        nightPrompt: buildMockupPrompt(claim.spec, claim.placement, "NIGHT")
+          .text,
         refinement: {
           parentJobId: "8",
           currentDay: dayFrame,
           currentNight: scenario === "MISSING_NIGHT" ? null : nightFrame,
           currentReview,
           previousReview: currentReview,
-          previousQaFailure: null,
+          previousQaFailure:
+            scenario === "NIGHT" ? "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT" : null,
           required: { day: dayOnly || both, night: !dayOnly },
         },
       }));
@@ -5821,6 +5884,7 @@ describe("mockup generation worker", () => {
             .join("\n");
           expect(labels).toContain("CURRENT_DAY");
           expect(labels).toContain("CURRENT_NIGHT");
+          expect(labels).toContain("PLACEMENT_REFERENCE:");
           if (appended) expect(labels).toContain("EXISTING");
           return Response.json({
             candidates: [
@@ -5973,10 +6037,21 @@ describe("mockup generation worker", () => {
               /CURRENT_RENDER[^.]+NIGHT photograph being refined/,
             );
             expect(prompt).not.toContain("CURRENT_RENDER only for the DAY");
+            expect(prompt).not.toContain(
+              "CURRENT_RENDER is the accepted DAY output",
+            );
             expect(prompt).not.toContain("replace only the selected card");
             expect(prompt).toContain(
               "TARGETED REPAIR PLAN FOR THIS NIGHT REFINE",
             );
+            if (scenario === "NIGHT") {
+              expect(prompt).toContain("sceneConsistency");
+              expect(prompt).toContain("CLEAN_PLATE");
+              expect(prompt).toContain("added fixtures");
+              expect(prompt).not.toContain(
+                "nightSignPresent, sceneConsistency",
+              );
+            }
             expect(prompt).toContain("The lower tagline remains dark.");
             expect(prompt).toContain(
               "Give each small tagline glyph its own selected LED halo",
@@ -6637,6 +6712,46 @@ describe("mockup generation worker", () => {
       .raw()
       .toBuffer();
     expect([...pixel.slice(0, 3)]).toEqual([204, 0, 204]);
+  });
+
+  it("renders a small SVG directly into a detailed transparent model reference without scaling the placement", async () => {
+    const { claim, d, fetcher } = await fixture();
+    const bytes = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect x="1" width="14" height="16" fill="#171003" rx="2"/><path fill="#df8210" d="M3 3h8v1H3z"/></svg>',
+    );
+    const path = `7/project-assets/${hash(bytes)}`;
+    await d.storeBlob(path, bytes);
+    d.claimJob = async () => ({
+      ...claim,
+      artwork: { path, hash: hash(bytes), mimeType: "image/svg+xml" },
+    });
+    await executeMockupGenerationJob("9", "svg-detail", d);
+    const parts = JSON.parse(String(fetcher.mock.calls[0]![1]?.body))
+      .contents[0].parts;
+    const png = (label: string) =>
+      sharp(
+        Buffer.from(
+          parts[
+            parts.findIndex(
+              (p: { text?: string }) => p.text === label + " image:",
+            ) + 1
+          ].inlineData.data,
+          "base64",
+        ),
+      );
+    const { data, info } = await png("ARTWORK")
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(info.width).toBe(512);
+    expect(data[3]).toBe(0);
+    expect([
+      ...data.slice((256 * 512 + 256) * 4, (256 * 512 + 256) * 4 + 4),
+    ]).toEqual([23, 16, 3, 255]);
+    expect(await png("PLACEMENT_REFERENCE").metadata()).toMatchObject({
+      width: 100,
+      height: 80,
+    });
   });
 
   it("submits the outline guide on the actual dimensional generation request", async () => {

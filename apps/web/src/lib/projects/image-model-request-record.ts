@@ -67,9 +67,12 @@ export function imageModelRequestRecord(
       const part = object(rawPart);
       if (typeof part.text === "string") {
         textParts.push({ index, role, text: part.text });
-        label = /^(?:[A-Z_]+ image:|[A-Z_]+ reference:)/.test(part.text)
-          ? part.text.split(":", 1)[0]!
-          : "";
+        // A review label is a standalone part ("ELEMENT_1_DAY_DETAIL:").
+        // Generation and Cleanup can append a description after their suffix.
+        label =
+          /^([A-Z][A-Z0-9_]* (?:image|reference)):/.exec(part.text)?.[1] ??
+          /^([A-Z][A-Z0-9_]*):$/.exec(part.text)?.[1] ??
+          "";
       } else {
         const inline = object(part.inlineData);
         const data =

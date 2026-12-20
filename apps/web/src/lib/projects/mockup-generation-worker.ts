@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { svgReferenceDensity } from "./mockup-svg-reference";
 import { findArtworkAlphaBounds } from "./artwork-alpha-bounds";
 import {
   createMockupQualityRetry,
@@ -455,13 +456,25 @@ const REVIEW_RETRY_FIXES = {
     "Keep the selected face and narrow physical Return distinct in color and depth.",
 } as const;
 
+const QA_CHECKS: Readonly<
+  Record<string, readonly (keyof typeof REVIEW_RETRY_FIXES)[]>
+> = {
+  MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT: ["sceneConsistency"],
+  MOCKUP_DAY_SCENE_NOT_TRANSFORMED: ["dayLightsOff"],
+  MOCKUP_NIGHT_SCENE_UNCHANGED: ["nightSignPresent"],
+  MOCKUP_NIGHT_SIGN_NOT_LIT: ["nightSignPresent"],
+  MOCKUP_NIGHT_LIGHT_NOT_LOCALIZED: ["nightSignPresent"],
+  MOCKUP_NIGHT_BACKER_INVENTED: ["sceneConsistency"],
+  MOCKUP_SIGN_FACE_COLOR_MISMATCH: ["artworkIdentity", "returnAppearance"],
+};
+
 const QA_RETRY_FIXES: Readonly<Record<string, string>> = {
   MOCKUP_OUTPUT_ASPECT_INVALID:
     "Keep the complete original photo frame and exact aspect ratio.",
   MOCKUP_OUTPUT_INVALID:
     "Return a complete, decodable photographic image without overlays.",
   MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT:
-    "Keep every original wall seam, door, window and building edge fixed in position.",
+    "Keep every original wall seam, door, window and building edge fixed in position. Align the facade with CLEAN_PLATE using its door corners and roof line. Restore displaced edges, missing texture and opening dimensions from that source. Remove only added fixtures, seams, reflections or panels absent from CLEAN_PLATE. Keep the requested exposure. Put cast light on the receiving wall, without redrawing architecture.",
   MOCKUP_DAY_SCENE_NOT_TRANSFORMED:
     "In DAY, render the whole scene in coherent daylight, with all sign lights off.",
   MOCKUP_NIGHT_SCENE_UNCHANGED:
@@ -485,12 +498,19 @@ function retryQaFeedback(
   if (!fix) throw new Error("MOCKUP_ATTEMPT_FEEDBACK_INVALID");
   if (code.includes("_DAY_") && mode !== "DAY") return "";
   if (code.includes("_NIGHT_") && mode !== "NIGHT") return "";
-  return `\nPREVIOUS DETERMINISTIC QA FAILURE ${code}: ${fix}`;
+  const checks = QA_CHECKS[code];
+  return (
+    `\nPREVIOUS DETERMINISTIC QA FAILURE ${code}: ${fix}` +
+    (checks
+      ? `\nREQUIRED ${mode} REPAIR (${checks.join(", ")}): The program check overrides any conflicting PASS for this view. Compare the repaired area with CLEAN_PLATE at the same coordinates before returning it. Keep the other view and unaffected regions fixed.`
+      : "")
+  );
 }
 
 function retryReviewFeedback(
   review: PreviousMockupReview | null | undefined,
   mode: "DAY" | "NIGHT",
+  qaFailure: string | null,
 ): string {
   if (!review) return "";
   const generatorNotes = generatorReviewFeedbackPrompt(
@@ -508,7 +528,7 @@ function retryReviewFeedback(
     if (unresolved.length) return generatorNotes;
     if (review.verdict === "REJECT" || review.verdict === "UNCERTAIN")
       return `\nPREVIOUS VISUAL REVIEW: The reviewer did not accept the ${mode} candidate even though every visible check was marked PASS. Rebuild this ${mode} view with unmistakable sign construction, wall contact and exact artwork identity and front-face shape; preserve every passing requirement and do not repeat the previous image.${generatorNotes}`;
-    if (review.verdict === "PASS") return "";
+    if (review.verdict === "PASS" || qaFailure) return generatorNotes;
     // Older attempt records can lack an overall verdict. A score alone is
     // not evidence of a defect and must not prompt a redesign.
     return `\nPREVIOUS VISUAL REVIEW: All seven check fields passed (confidence ${review.confidence.toFixed(2)}). Preserve them.${generatorNotes}`;
@@ -517,8 +537,12 @@ function retryReviewFeedback(
   const detailed = review.failures?.filter((item) =>
     failed.includes(item.check),
   );
-  const passing = Object.keys(REVIEW_RETRY_FIXES).filter(
-    (name) => review.checks[name as keyof typeof REVIEW_RETRY_FIXES] === "PASS",
+  const passing = (
+    Object.keys(REVIEW_RETRY_FIXES) as (keyof typeof REVIEW_RETRY_FIXES)[]
+  ).filter(
+    (name) =>
+      review.checks[name] === "PASS" &&
+      !(qaFailure && QA_CHECKS[qaFailure]?.includes(name)),
   );
   const repairPlan = failed.map((check, index) => {
     const evidence = detailed?.find((item) => item.check === check);
@@ -711,7 +735,7 @@ export async function executeMockupGenerationJob(
   > = {};
   const withRetryFeedback = (prompt: string, mode: "DAY" | "NIGHT") =>
     prompt +
-    retryReviewFeedback(previousReview, mode) +
+    retryReviewFeedback(previousReview, mode, previousQaFailure) +
     retryQaFeedback(previousQaFailure, mode);
   const generateMockupImageWithFeedback = async (
     input: Parameters<typeof generateMockupImage>[0],
@@ -944,9 +968,14 @@ export async function executeMockupGenerationJob(
         claim.cleanPlate.mimeType,
       );
       // Published text SVG dimensions are already frozen in CSS pixels.
+      let density = composition ? 72 : 144;
+      if (!composition && claim.artwork.mimeType === "image/svg+xml") {
+        const { width, height } = await imageSize(artworkBytes);
+        density = Math.max(density, svgReferenceDensity(width, height, 72));
+      }
       const artwork = await canonicalImage(
         artworkBytes,
-        composition ? 72 : 144,
+        density,
         claim.artwork.mimeType,
       );
       if (composition) {
@@ -2552,11 +2581,19 @@ export async function executeMockupGenerationJob(
             previousReview.inputHash === priorDay.failure.inputHash &&
             previousReview.outputHash === priorDay.failure.outputHash &&
             previousReview.modelId === priorDay.failure.modelId);
-      // For a DAY source the frozen artwork and placement are sufficient for
-      // both views. Start them together; neither must wait on the other model
-      // request. Incremental edits and refinements keep their parent references.
+      // An illuminated dimensional sign needs the actual installed DAY
+      // geometry. Appended cards keep their own prior night scene instead.
+      const needsDayGeometry =
+        !card &&
+        elementSpecifications.some(
+          ({ spec }) =>
+            dimensionalType(spec.signType) &&
+            spec.led.enabled &&
+            spec.lighting !== "Non-illuminated",
+        );
       const parallelNight =
         claim.parallelViews === true &&
+        !needsDayGeometry &&
         activeAttemptNo === 1 &&
         sourceScene === "DAY" &&
         !reuseDay &&
@@ -2700,6 +2737,13 @@ export async function executeMockupGenerationJob(
             apiKey: d.apiKey,
             cleanPlate: cleanBytes,
             artwork: artworkBytes,
+            placementReference: placementReference.bytes,
+            failedChecks: Object.fromEntries(
+              [...candidateFailures].flatMap(([mode, error]) => {
+                const failed = QA_CHECKS[error.message];
+                return failed ? [[mode, failed]] : [];
+              }),
+            ),
             day: dayBytes,
             night: nightBytes,
             hashes: {
@@ -3729,7 +3773,15 @@ function unifiedNightPrompt(
         : renderReference === "DAY"
           ? "Use CURRENT_RENDER only for the DAY sign's exact geometry and placement, never for its daylight exposure."
           : "No CURRENT_RENDER image is supplied; derive the installed sign geometry from ARTWORK, PLACEMENT_REFERENCE and the original wall.";
-  return `${prompt}\nUNIFIED NIGHT RENDER: CLEAN_PLATE is the original full-frame scene. In one full-frame image-model step, transform its complete ambient exposure into a coherent NIGHT photograph and install the specified 3D sign with its selected lighting. The scene exposure, physical sign, emitted light, wall reflections and contact shadows must be integrated together without a separate exposure pass or a bounded patch. Keep the same camera, wall texture, seams, building geometry and other objects. If CLEAN_PLATE is already NIGHT, preserve its existing night ambience while integrating the sign. For an oblique wall, align the sign plane, depth and contact shadows with the wall's perspective and vanishing lines, not with the camera plane. ${referenceRule} Every illuminated large and small glyph must receive its specified light; each tagline character must have its own rear halo when Halo is selected. Where no backer is selected, leave the existing wall visible between individual mounted letters: no black panel, dark rectangle or uniform shadow. Return the whole photograph.`;
+  // Frozen prompts may predate concurrent views and paired-day Refine.
+  // CURRENT_RENDER can be the editable night view, or absent altogether.
+  const alignedPrompt = prompt
+    .split("\n")
+    .filter(
+      (line) => !line.startsWith("NIGHT PAIRED INPUT — HARD REQUIREMENT:"),
+    )
+    .join("\n");
+  return `${alignedPrompt}\nUNIFIED NIGHT RENDER: CLEAN_PLATE is the original full-frame scene. In one full-frame image-model step, transform its complete ambient exposure into a coherent NIGHT photograph and install the specified 3D sign with its selected lighting. The scene exposure, physical sign, emitted light, wall reflections and contact shadows must be integrated together without a separate exposure pass or a bounded patch. Keep the same camera, wall texture, seams, building geometry and other objects. If CLEAN_PLATE is already NIGHT, preserve its existing night ambience while integrating the sign. For an oblique wall, align the sign plane, depth and contact shadows with the wall's perspective and vanishing lines, not with the camera plane. ${referenceRule} Every illuminated large and small glyph must receive its specified light; each separately mounted tagline character must have its own rear halo when Halo is selected. A printed detail on solid material shares its physical face and halo. Where no backer is selected, show the wall only through transparent gaps between mounted pieces. Retain solid original artwork of any color. Add no extra panel or uniform shadow. Return the whole photograph.`;
 }
 
 type PlacementDistanceField = Readonly<{

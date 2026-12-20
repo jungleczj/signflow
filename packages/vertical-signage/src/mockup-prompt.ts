@@ -57,7 +57,7 @@ export type BuiltMockupPrompt = Readonly<{
 
 const SIGN_TYPE_RULES: Readonly<Record<MockupSignType, string>> = {
   "Channel Letters":
-    "Build separate dimensional letter forms; show the specified face and return without inventing a surrounding cabinet.",
+    "Build separate dimensional forms only for physically separated letters or logo pieces; show the specified face and return without inventing a surrounding cabinet.",
   "Channel Shape (Beta)":
     "Build the supplied independent dimensional logo shapes; retain their exact contours and negative spaces without adding letters or a cabinet.",
   "Cabinet/Lightbox Sign":
@@ -152,7 +152,7 @@ const ORIGINAL_FRONT_FACE_SHAPE =
 
 /** Applies to new generation, inherited refinement prompts and independent review. */
 export const MOCKUP_ARTWORK_IDENTITY_LOCK =
-  "CONFIRMED 2D ARTWORK IDENTITY — SOURCE ALPHA IS THE ONLY CUTOUT AUTHORITY: Preserve every front graphic's exact paths, size, color regions, outlines and relative positions, including all internal symbols, strokes, borders and filled areas, not only the outer sign boundary. Only regions actually transparent in the frozen ARTWORK represent empty space or cutouts. Opaque black, white and colored pixels are solid artwork, never removable background. Preserve the original opacity and partially transparent edge coverage; never infer transparency from brightness, color, contrast, a flat border or semantic guesses. Do not add, remove, enlarge, shrink or connect holes, cutouts or negative spaces. A solid face or logo plate must stay solid in both DAY and NIGHT; no wall may become visible through any originally opaque area. Translucent light transmission is not a hole and never permits seeing the wall through an opaque source region. No-backer means no ADDITIONAL backing structure; it does not remove any opaque region already present in ARTWORK. Face disabled means no additional fabricated face, not permission to erase or hollow the source artwork. Preserve the confirmed 2D material-color regions; apply a CUSTOM color only to the named surface explicitly selected by the user, never infer a recolor or flatten other colored graphics. DAY, NIGHT and every refinement must share exactly the same projected front graphic, opaque/transparent topology, dimensions, relative layout and material-color assignments. Only the specified 3D depth, physically plausible shading and selected illumination may change; keep the confirmed front face intact. This identity lock takes priority over generic letter construction, no-backer, lighting and refinement instructions. Any altered front graphic or invented cutout is a failure, including a difference between DAY and NIGHT. Never treat a more attractive redesign as an improvement.";
+  "CONFIRMED 2D ARTWORK IDENTITY — SOURCE ALPHA IS THE ONLY CUTOUT AUTHORITY: Preserve every front graphic's exact paths, size, color regions, outlines and relative positions, including all internal symbols, strokes, borders and filled areas, not only the outer sign boundary. Only regions actually transparent in the frozen ARTWORK represent empty space or cutouts. Opaque black, white and colored pixels are solid artwork, never removable background. Preserve the original opacity and partially transparent edge coverage; never infer transparency from brightness, color, contrast, a flat border or semantic guesses. Do not add, remove, enlarge, shrink or connect holes, cutouts or negative spaces. One continuous opaque logo forms one physical face. Its internal colors, printed symbols and border share that surface. Never separate them into mounted parts, cut channels around them or add internal rear glow. With Halo, cast light from behind the physical contour onto exposed wall only. A solid face or logo plate must stay solid in both DAY and NIGHT; no wall may become visible through any originally opaque area. Translucent light transmission is not a hole and never permits seeing the wall through an opaque source region. No-backer means no ADDITIONAL backing structure; it does not remove any opaque region already present in ARTWORK. Face disabled means no additional fabricated face, not permission to erase or hollow the source artwork. Preserve the confirmed 2D material-color regions; apply a CUSTOM color only to the named surface explicitly selected by the user, never infer a recolor or flatten other colored graphics. DAY, NIGHT and every refinement must share exactly the same projected front graphic, opaque/transparent topology, dimensions, relative layout and material-color assignments. Only the specified 3D depth, physically plausible shading and selected illumination may change; keep the confirmed front face intact. This identity lock takes priority over generic letter construction, no-backer, lighting and refinement instructions. Any altered front graphic or invented cutout is a failure, including a difference between DAY and NIGHT. Never treat a more attractive redesign as an improvement.";
 
 const DAY_SUNLIGHT_AND_SHADOW =
   "DAY SUNLIGHT AND SHADOW: Use natural sunlight and sky fill for the sign's faces, returns and material highlights. Match the photograph's sunlight direction, color temperature and shadow softness. Cast contact and cast shadows onto the actual receiving surface according to extrusion depth, standoff distance and mounting contacts. Use soft daylight shadows without direct sun. Keep LEDs off and surroundings unchanged. Flat graphics stay flat.";
@@ -162,23 +162,38 @@ const ALL_CHECKS_PASS_RULE =
 
 /** Update only known legacy rules in frozen sign prompts and review profiles. */
 export function normalizeMockupAcceptancePrompt(prompt: string): string {
-  return prompt
-    .replaceAll(
-      "verdict PASS requires confidence at least 0.95 and all seven checks PASS.",
-      ALL_CHECKS_PASS_RULE,
-    )
-    .replaceAll(
-      "Overall PASS requires all seven checks to be PASS and confidence at least 0.95.",
-      ALL_CHECKS_PASS_RULE,
-    )
-    .replaceAll(
-      "If any check is FAIL or UNCERTAIN, or if you cannot finish a fully compliant image within 90 seconds, still return",
-      "Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return",
-    )
-    .replaceAll(
-      "When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN",
-      "When any check is not PASS, use verdict REJECT or UNCERTAIN",
-    );
+  return (
+    prompt
+      // Signed Refine inputs can still contain the earlier per-glyph instructions.
+      .replaceAll(
+        "wall texture between and around every glyph at the requested scene exposure",
+        "wall texture in the gaps only where ARTWORK is fully transparent at the requested scene exposure",
+      )
+      .replaceAll(
+        "each glyph, including each small tagline character, casts",
+        "each detached glyph, including each small tagline character, casts",
+      )
+      .replaceAll(
+        "Build separate dimensional letter forms;",
+        "Build separate dimensional forms only for physically separated letters or logo pieces;",
+      )
+      .replaceAll(
+        "verdict PASS requires confidence at least 0.95 and all seven checks PASS.",
+        ALL_CHECKS_PASS_RULE,
+      )
+      .replaceAll(
+        "Overall PASS requires all seven checks to be PASS and confidence at least 0.95.",
+        ALL_CHECKS_PASS_RULE,
+      )
+      .replaceAll(
+        "If any check is FAIL or UNCERTAIN, or if you cannot finish a fully compliant image within 90 seconds, still return",
+        "Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return",
+      )
+      .replaceAll(
+        "When any check is not PASS or the 90-second target is missed, use verdict REJECT or UNCERTAIN",
+        "When any check is not PASS, use verdict REJECT or UNCERTAIN",
+      )
+  );
 }
 
 const VISUAL_REVIEW_SELF_CHECK = `MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign's front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails. sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. ${ALL_CHECKS_PASS_RULE} Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.`;
@@ -296,13 +311,13 @@ function buildCompositionPrompt(
   if (renderMode === "NIGHT") {
     if (illuminatedElementIds.length) {
       lines.push(
-        `COMPLETE ARTWORK LIGHTING: For illuminated elements ${illuminatedElementIds.join(", ")}, build the selected light effect around every visible glyph and logo part in that element, including all small lower text and taglines; do not light only the large headline. Use that element's own SPEC lighting mode and LED color for every glyph: Halo keeps front faces opaque and unlit while each glyph, including each small tagline character, casts its own soft rear glow onto the wall; Front-lit lights each face; Combination does both. Never replace a row of small characters with one glowing bar or shared backer. Other elements keep their own selected lighting, including OFF. Preserve every glyph's original size and position.`,
+        `COMPLETE ARTWORK LIGHTING: For illuminated elements ${illuminatedElementIds.join(", ")}, build the selected light effect around every visible glyph and logo part in that element, including all small lower text and taglines; do not light only the large headline. Use that element's own SPEC lighting mode and LED color for every glyph: Halo keeps front faces opaque and unlit while each detached glyph, including each small tagline character, casts its own soft rear glow onto the wall; Front-lit lights each face; Combination does both. Never replace a row of small characters with one glowing bar or shared backer. Other elements keep their own selected lighting, including OFF. Preserve every glyph's original size and position.`,
       );
     }
   }
   if (noBackerElementIds.length) {
     lines.push(
-      `NO-BACKER WALL — DAY AND NIGHT: Elements ${noBackerElementIds.join(", ")} have no backer. Construct only their individual letters or logo shapes and selected mounting hardware directly on the existing wall. The transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Show the CLEAN_PLATE wall texture between and around every glyph at the requested scene exposure. Do not invent a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view. Only the physical glyphs, narrow contact shadows and selected local NIGHT lighting may cover the wall.`,
+      `NO-BACKER WALL — DAY AND NIGHT: Elements ${noBackerElementIds.join(", ")} have no backer. Construct only their individual letters or logo shapes and selected mounting hardware directly on the existing wall. The transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Show the CLEAN_PLATE wall texture in the gaps only where ARTWORK is fully transparent at the requested scene exposure. Do not invent a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view. Only the physical glyphs, narrow contact shadows and selected local NIGHT lighting may cover the wall.`,
     );
   }
   lines.push(
@@ -476,7 +491,7 @@ export function buildMockupPrompt(
   if (illuminated && renderMode === "NIGHT") {
     lines.push(
       `LIGHTING CONSTRUCTION: ${LIGHTING_RULES[spec.lighting as keyof typeof LIGHTING_RULES]}`,
-      `COMPLETE ARTWORK LIGHTING: Every visible glyph and logo part in ARTWORK, including all small lower text and taglines, is part of this sign and receives the selected ${spec.lighting} mode using ${colorDescription(spec.led.color)} LED light; do not light only the large headline. In Halo mode every front face stays opaque and unlit while each glyph, including each small tagline character, casts its own soft rear glow onto the wall. In Front-lit mode each face lights; Combination does both. Never turn a row of small characters into one glowing bar or shared backer. Preserve the original size and position of each glyph.`,
+      `COMPLETE ARTWORK LIGHTING: Every visible glyph and logo part in ARTWORK, including all small lower text and taglines, is part of this sign and receives the selected ${spec.lighting} mode using ${colorDescription(spec.led.color)} LED light; do not light only the large headline. In Halo mode every front face stays opaque and unlit while each detached glyph, including each small tagline character, casts its own soft rear glow onto the wall. In Front-lit mode each face lights; Combination does both. Never turn a row of small characters into one glowing bar or shared backer. Preserve the original size and position of each glyph.`,
     );
   }
   if (
@@ -486,7 +501,7 @@ export function buildMockupPrompt(
     )
   ) {
     lines.push(
-      "NO-BACKER WALL — DAY AND NIGHT: Construct only the individual letters or logo shapes and selected mounting hardware directly on the existing wall. Transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Preserve the CLEAN_PLATE wall texture between and around every glyph at the requested scene exposure. Do not add a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view; only physically local NIGHT light spill and narrow contact shadows may affect the wall.",
+      "NO-BACKER WALL — DAY AND NIGHT: Construct only the individual letters or logo shapes and selected mounting hardware directly on the existing wall. Transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Preserve the CLEAN_PLATE wall texture in the gaps only where ARTWORK is fully transparent at the requested scene exposure. Do not add a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view; only physically local NIGHT light spill and narrow contact shadows may affect the wall.",
     );
   }
 

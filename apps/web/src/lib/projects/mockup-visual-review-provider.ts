@@ -7,6 +7,7 @@ import {
 import { createHash } from "node:crypto";
 import { normalizeMockupAcceptancePrompt } from "@signflow/vertical-signage/mockup-prompt";
 import sharp from "sharp";
+import { svgReferenceDensity } from "./mockup-svg-reference";
 import type {
   MockupPromptPlacement,
   MockupPromptSpec,
@@ -128,6 +129,9 @@ export type MockupVisualReviewInput = Readonly<{
   profile: MockupVisualReviewProfile;
   apiKey: string;
   cleanPlate: Uint8Array;
+  /** Derived by the worker from the verified source, artwork and transform. */
+  placementReference?: Uint8Array;
+  failedChecks?: Partial<Record<"DAY" | "NIGHT", readonly CheckName[]>>;
   artwork: Uint8Array;
   day: Uint8Array;
   night: Uint8Array | null;
@@ -281,7 +285,10 @@ function assertLocalReviewSvg(bytes: Uint8Array): void {
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
 }
 
-async function modelImage(bytes: Uint8Array): Promise<
+async function modelImage(
+  bytes: Uint8Array,
+  standaloneArtwork = false,
+): Promise<
   Readonly<{
     bytes: Buffer;
     mimeType: "image/jpeg" | "image/png" | "image/webp";
@@ -304,7 +311,15 @@ async function modelImage(bytes: Uint8Array): Promise<
           metadata.width * metadata.height > 40_000_000))
     )
       throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
-    const resized = image.rotate().resize({
+    const source =
+      standaloneArtwork && metadata.format === "svg"
+        ? sharp(bytes, {
+            failOn: "error",
+            limitInputPixels: 40_000_000,
+            density: svgReferenceDensity(metadata.width!, metadata.height!, 72),
+          })
+        : image;
+    const resized = source.rotate().resize({
       width: 1024,
       height: 1024,
       fit: "inside",
@@ -740,9 +755,18 @@ export async function reviewMockupCandidate(
   // pre-append frames. CURRENT already supplies the full images in this case.
   const retainedCurrent =
     hasExisting && !input.prior ? input.current : undefined;
-  const promptTemplate = retainedCurrent
+  const baseTemplate = retainedCurrent
     ? `${prompt.promptTemplate}\nKeep every EXISTING element unchanged. Its PRIOR detail crops come from CURRENT_DAY${retainedCurrent.night ? " and CURRENT_NIGHT" : ""}. Compare each retained sign to its matching current view, including position, shape, size, graphics, colors and illumination. Only NEW elements are being refined against ARTWORK.`
     : prompt.promptTemplate;
+  // Older registry templates predate placement evidence and side-by-side review.
+  // An archived standalone candidate may have coordinates but no placement image.
+  const template = baseTemplate.replace(
+    "Compare only the labeled frozen CLEAN_PLATE, ARTWORK, DAY_CANDIDATE and optional NIGHT_CANDIDATE.",
+    "Compare the labeled evidence listed in ATTACHED IMAGES IN ORDER.",
+  );
+  const promptTemplate = input.placementReference
+    ? template
+    : template.replaceAll("PLACEMENT_REFERENCE", "TARGET.placement");
   const inputHash = createHash("sha256")
     .update(
       JSON.stringify({
@@ -757,7 +781,11 @@ export async function reviewMockupCandidate(
         priorHashes: input.prior?.hashes ?? null,
         currentHashes: input.current?.hashes,
         selectionMode: input.selectionMode ?? "LEGACY",
-        detailReviewVersion: 2,
+        placementReference: input.placementReference
+          ? createHash("sha256").update(input.placementReference).digest("hex")
+          : null,
+        failedChecks: input.failedChecks,
+        detailReviewVersion: 3,
       }),
     )
     .digest("hex");
@@ -765,6 +793,8 @@ export async function reviewMockupCandidate(
     ["CLEAN_PLATE", input.cleanPlate],
     ["ARTWORK", input.artwork],
   ];
+  if (input.placementReference)
+    frames.push(["PLACEMENT_REFERENCE", input.placementReference]);
   if (input.current) {
     frames.push(["CURRENT_DAY", input.current.day]);
     if (input.current.night)
@@ -773,7 +803,9 @@ export async function reviewMockupCandidate(
   frames.push(["DAY_CANDIDATE", input.day]);
   if (input.night) frames.push(["NIGHT_CANDIDATE", input.night]);
   const images = await Promise.all(
-    frames.map(([, bytes]) => modelImage(bytes)),
+    frames.map(([label, bytes]) =>
+      modelImage(bytes, label === "ARTWORK" && !composition),
+    ),
   );
   const elementDetails = elements
     ? await Promise.all(
@@ -817,7 +849,7 @@ export async function reviewMockupCandidate(
     ? await Promise.all(
         [input.prior.day, input.prior.night]
           .filter((bytes): bytes is Uint8Array => bytes !== null)
-          .map(modelImage),
+          .map((bytes) => modelImage(bytes)),
       )
     : [];
   const detailImages = elements
@@ -873,6 +905,11 @@ export async function reviewMockupCandidate(
       kind: element.kind,
       role: element.role,
       region: element.region,
+      source: elementDetails[index]?.source
+        ? `ELEMENT_${index + 1}_SOURCE_ARTWORK_DETAIL`
+        : element.role === "NEW"
+          ? "ARTWORK"
+          : undefined,
       selected,
     };
   });
@@ -880,7 +917,7 @@ export async function reviewMockupCandidate(
     {
       text: `${promptTemplate}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}\nREVIEW ENFORCEMENT: Any altered front graphic or invented cutout fails artworkIdentity and frontFaceShape; when DAY and NIGHT differ it also fails nightSignPresent.\nTARGET: ${JSON.stringify(colors)}${
         elements
-          ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against SOURCE_ARTWORK: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
+          ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against its source image listed in ELEMENTS: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
           : ""
       }`,
     },
@@ -938,6 +975,25 @@ export async function reviewMockupCandidate(
       });
     });
   }
+  const labels = parts.flatMap((entry, i) =>
+    entry.inlineData ? [String(parts[i - 1]?.text).replace(/:$/, "")] : [],
+  );
+  const first = parts[0]!;
+  first.text = [
+    first.text,
+    `ATTACHED IMAGES IN ORDER: ${labels.join(", ")}. Each label identifies only the image immediately after it.`,
+    input.placementReference
+      ? "Use PLACEMENT_REFERENCE for the confirmed footprint. Compare the outer path, internal color boundaries, gaps and solid regions of ARTWORK with each labeled candidate detail individually, then compare views. Ignore only depth and external shadows. If the evidence is insufficient, mark the affected check UNCERTAIN. Similar overall appearance is insufficient for PASS."
+      : "",
+    ...(input.failedChecks
+      ? Object.entries(input.failedChecks).map(
+          ([mode, checks]) =>
+            `PROGRAM CHECK on ${mode}_CANDIDATE failed: ${checks.join(", ")}. Inspect these specific failures against CLEAN_PLATE and ARTWORK. Do not approve an unresolved violation. Describe the location, visible discrepancy and precise edit for each failure. If it cannot be localized, report UNCERTAIN and the missing evidence. Do not invent defects.`,
+        )
+      : []),
+  ]
+    .filter(Boolean)
+    .join("\n");
   const requestBody = JSON.stringify({
     contents: [{ role: "user", parts }],
     generationConfig: {
@@ -979,57 +1035,84 @@ export async function reviewMockupCandidate(
     } catch {
       throw new Error("MOCKUP_REVIEW_PROVIDER_RESPONSE_FAILED");
     }
-    if (Buffer.byteLength(raw) > input.profile.maxOutputBytes)
+    // The registry caps answer bytes. Bound provider metadata independently,
+    // including signatures and escaped JSON, without logging provider text.
+    const responseBytes = Buffer.byteLength(raw);
+    let usage: Readonly<Record<string, number>> = {};
+    function invalid(reason: string): never {
+      console.warn("mockup.review.invalid_output", {
+        reason,
+        responseBytes,
+        ...usage,
+      });
       throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+    }
+    if (responseBytes > input.profile.maxOutputBytes + 65_536)
+      invalid("ENVELOPE_TOO_LARGE");
     let envelope: Record<string, unknown> | null;
     try {
       envelope = object(JSON.parse(raw));
     } catch {
-      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+      invalid("ENVELOPE_JSON");
     }
+    usage = safeUsage(envelope?.usageMetadata);
     const candidates = envelope?.candidates;
     if (!Array.isArray(candidates) || candidates.length !== 1)
-      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+      invalid("CANDIDATE_COUNT");
     const candidate = object(candidates[0]);
     if (
       candidate?.finishReason !== undefined &&
       candidate.finishReason !== "STOP"
     )
-      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
-    const content = object(candidate?.content);
-    const responseParts = content?.parts;
-    if (!Array.isArray(responseParts) || responseParts.length === 0)
-      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+      invalid(
+        candidate.finishReason === "MAX_TOKENS"
+          ? "MAX_TOKENS"
+          : "FINISH_REASON",
+      );
+    const responseParts = object(candidate?.content)?.parts;
+    if (!Array.isArray(responseParts) || !responseParts.length)
+      invalid("MISSING_PARTS");
     const textParts: string[] = [];
     for (const part of responseParts) {
       const value = object(part);
       if (value?.thought === true) continue;
-      if (typeof value?.text !== "string")
-        throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+      if (typeof value?.text !== "string") invalid("NON_TEXT_PART");
       textParts.push(value.text);
     }
     const answerText = textParts.join("");
-    if (!answerText.trim()) throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
-    let parsed: unknown;
+    if (!answerText.trim()) invalid("EMPTY_ANSWER");
+    if (Buffer.byteLength(answerText) > input.profile.maxOutputBytes)
+      invalid("ANSWER_TOO_LARGE");
+    let answerFields: Record<string, unknown> | null;
     try {
-      parsed = JSON.parse(answerText);
+      answerFields = object(JSON.parse(answerText));
     } catch {
-      throw new Error("MOCKUP_REVIEW_OUTPUT_INVALID");
+      invalid("ANSWER_JSON");
     }
-    const answerFields = object(parsed);
+    let assessment;
+    try {
+      assessment = {
+        ...parseResult(answerFields, collectAll),
+        ...(input.current
+          ? {
+              currentReview: parseResult(
+                answerFields?.currentReview,
+                collectAll,
+              ),
+              comparison: parseComparison(answerFields?.comparison),
+            }
+          : {}),
+      };
+    } catch {
+      invalid("ANSWER_SCHEMA");
+    }
     return {
-      ...parseResult(answerFields, collectAll),
-      ...(input.current
-        ? {
-            currentReview: parseResult(answerFields?.currentReview, collectAll),
-            comparison: parseComparison(answerFields?.comparison),
-          }
-        : {}),
+      ...assessment,
       inputHash,
       outputHash: createHash("sha256").update(answerText).digest("hex"),
       routeKey: input.profile.routeKey,
       modelId: input.profile.modelId,
-      usage: safeUsage(envelope?.usageMetadata),
+      usage,
       estimatedCostMicros: input.profile.unitCostMicros,
       elapsedMs: Date.now() - startedAt,
     };
