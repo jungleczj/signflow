@@ -294,3 +294,34 @@ export function projectField(
   const value = project?.[key];
   return typeof value === "string" ? value : "";
 }
+
+export type ProposalPublishAction =
+  | "SAVE_SURVEY"
+  | "SELECT_CONCEPT"
+  | "PUBLISH_PROPOSAL";
+
+/**
+ * The workflow is a forward-only state machine. Each action is legal only
+ * from a specific milestone (see advance_project_workflow). Derive the exact
+ * remaining actions from the milestone we actually start at, so saving an
+ * already-published proposal never replays SELECT_CONCEPT from
+ * `proposal_published` and gets a 409. An unknown or already-complete stage
+ * has no legal transition and must not trigger a save.
+ */
+export function proposalPublishActions(
+  milestone: string,
+): readonly ProposalPublishAction[] {
+  switch (milestone) {
+    case "details_complete":
+    case "codes_ready":
+      return ["SAVE_SURVEY", "SELECT_CONCEPT", "PUBLISH_PROPOSAL"];
+    case "survey_complete":
+      return ["SELECT_CONCEPT", "PUBLISH_PROPOSAL"];
+    case "concept_selected":
+      return ["PUBLISH_PROPOSAL"];
+    default:
+      // proposal_published, pricing_frozen, agreement_executed,
+      // handoff_released and unknown stages have no legal publish action.
+      return [];
+  }
+}

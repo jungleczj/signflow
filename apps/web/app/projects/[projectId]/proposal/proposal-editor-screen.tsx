@@ -52,6 +52,7 @@ import {
   DEFAULT_PROPOSAL_EDITOR_DRAFT,
   patchConceptConfig,
   proposalConceptsFromWorkspace,
+  proposalPublishActions,
   projectField,
   type ProposalConcept,
   type ProposalConceptConfig,
@@ -558,44 +559,56 @@ export function ProposalEditorScreen({
       setSaveError("Select a mockup concept before saving the proposal.");
       return;
     }
+    const milestone = projectField(project, "current_milestone");
+    const actions = proposalPublishActions(milestone);
+    // A published proposal is immutable. Replaying publish steps from a
+    // terminal milestone is illegal and surfaces as PROJECT_WORKFLOW_CONFLICT.
+    // Treat it as already saved instead of issuing a doomed write.
+    if (actions.length === 0) {
+      setSaveError(null);
+      setSaveState("PUBLISHED");
+      return;
+    }
+
     setSaveError(null);
     setSaveState("PUBLISHING");
     let version = projectVersion;
+    let currentMilestone = milestone;
     try {
-      const milestone = projectField(project, "current_milestone");
-
-      if (milestone === "details_complete" || milestone === "codes_ready") {
-        const measurementReference = fullProposalDetails
-          ? `Saved mockup measurement ${formatProposalDimension(fullProposalDetails.widthInches)} x ${formatProposalDimension(fullProposalDetails.heightInches)}`
-          : "Saved mockup measurement from proposal";
-        const conditions = `Survey evidence recorded for ${conceptName}`;
-        const saved = await submitProjectWorkflowAction({
+      for (const action of actions) {
+        let payload: Record<string, unknown>;
+        if (action === "SAVE_SURVEY") {
+          const measurementReference = fullProposalDetails
+            ? `Saved mockup measurement ${formatProposalDimension(fullProposalDetails.widthInches)} x ${formatProposalDimension(fullProposalDetails.heightInches)}`
+            : "Saved mockup measurement from proposal";
+          payload = {
+            measurementReference,
+            conditions: `Survey evidence recorded for ${conceptName}`,
+          };
+        } else if (action === "SELECT_CONCEPT") {
+          payload = { conceptName };
+        } else {
+          payload = { priceCents, published: true };
+        }
+        const result = await submitProjectWorkflowAction({
           projectId,
           expectedVersion: version,
-          action: "SAVE_SURVEY",
-          payload: { measurementReference, conditions },
+          action,
+          payload,
         });
-        version = saved.resultingVersion;
+        version = result.resultingVersion;
+        currentMilestone = result.milestone;
       }
-
-      if (milestone !== "concept_selected") {
-        const selected = await submitProjectWorkflowAction({
-          projectId,
-          expectedVersion: version,
-          action: "SELECT_CONCEPT",
-          payload: { conceptName },
-        });
-        version = selected.resultingVersion;
-      }
-
-      const result = await submitProjectWorkflowAction({
-        projectId,
-        expectedVersion: version,
-        action: "PUBLISH_PROPOSAL",
-        payload: { priceCents, published: true },
-      });
+      // Keep both fields in sync so an immediate "Save again" reads the
+      // terminal milestone and is treated as a no-op instead of replaying.
       setProject((current) =>
-        current ? { ...current, version: result.resultingVersion } : current,
+        current
+          ? {
+              ...current,
+              version,
+              current_milestone: currentMilestone,
+            }
+          : current,
       );
       setSaveState("PUBLISHED");
     } catch (error) {

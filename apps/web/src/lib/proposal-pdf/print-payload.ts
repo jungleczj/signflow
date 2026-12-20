@@ -184,6 +184,27 @@ async function waitForProposalReady(root: HTMLElement): Promise<void> {
   });
 }
 
+/**
+ * Credentials mode for inlining a proposal image. Same-origin asset proxies
+ * need the seller's session cookie, so they must send credentials. Signed
+ * storage URLs are public-by-token and answer with `Access-Control-Allow-
+ * Origin: *`; sending credentials makes the browser reject the response as a
+ * CORS failure and leaves the image un-inlined, which later fails the print
+ * gate with PROPOSAL_IMAGE_MISSING.
+ */
+export function imageFetchCredentials(
+  source: string,
+  baseUrl: string,
+  origin: string,
+): RequestCredentials {
+  try {
+    return new URL(source, baseUrl).origin === origin ? "include" : "omit";
+  } catch {
+    // A malformed URL cannot be a same-origin asset; fetch it without cookies.
+    return "omit";
+  }
+}
+
 async function inlineProposalImages(
   root: HTMLElement,
   clone: HTMLElement,
@@ -230,9 +251,19 @@ async function inlineProposalImages(
 
       for (const source of candidates) {
         try {
+          // Signed storage URLs are public-by-token and return
+          // `Access-Control-Allow-Origin: *`. `credentials: "include"` makes
+          // the browser reject that wildcard response as a CORS failure, so
+          // the artwork never gets inlined. Send credentials only to our own
+          // origin (the authenticated asset proxy); signed URLs carry their
+          // authorization in the URL itself.
           const response = await fetch(source, {
             cache: "force-cache",
-            credentials: "include",
+            credentials: imageFetchCredentials(
+              source,
+              window.location.href,
+              window.location.origin,
+            ),
           });
           if (!response.ok) continue;
           const blob = await response.blob();

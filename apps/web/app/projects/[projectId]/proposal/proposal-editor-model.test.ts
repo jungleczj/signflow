@@ -11,6 +11,7 @@ import {
   DEFAULT_PROPOSAL_EDITOR_DRAFT,
   patchConceptConfig,
   proposalConceptsFromWorkspace,
+  proposalPublishActions,
   proposalPricingTotal,
 } from "./proposal-editor-model";
 
@@ -410,4 +411,37 @@ it("shows per-element sizes and prices for new drafts and preserves each concept
   expect(draft.pricing.include).toBe(true);
   expect(conceptConfigFor(draft, "8:72").specs.perElementDimensions).toBe(false);
   expect(conceptConfigFor(draft, "8:73").specs.perElementDimensions).toBe(true);
+});
+
+it("derives publish steps only for milestones where they are legal", () => {
+  expect(proposalPublishActions("details_complete")).toEqual([
+    "SAVE_SURVEY",
+    "SELECT_CONCEPT",
+    "PUBLISH_PROPOSAL",
+  ]);
+  expect(proposalPublishActions("codes_ready")).toEqual([
+    "SAVE_SURVEY",
+    "SELECT_CONCEPT",
+    "PUBLISH_PROPOSAL",
+  ]);
+  expect(proposalPublishActions("survey_complete")).toEqual([
+    "SELECT_CONCEPT",
+    "PUBLISH_PROPOSAL",
+  ]);
+  expect(proposalPublishActions("concept_selected")).toEqual([
+    "PUBLISH_PROPOSAL",
+  ]);
+});
+
+it("never replays publish steps from a published or unknown milestone", () => {
+  for (const milestone of [
+    "proposal_published",
+    "pricing_frozen",
+    "agreement_executed",
+    "handoff_released",
+    "",
+    "something_new",
+  ]) {
+    expect(proposalPublishActions(milestone)).toEqual([]);
+  }
 });
