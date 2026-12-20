@@ -128,6 +128,21 @@ export async function renderProposalPrintPdf(
       ) {
         throw new Error("PROPOSAL_STYLES_MISSING");
       }
+      // The CJK face shares the `Inter` family with a unicode-range for CJK
+      // code points. Chromium only downloads a @font-face when layout actually
+      // selects it, and the seller's page renders fine without layout ever
+      // choosing the CJK face (the server has no system CJK font, so the glyph
+      // would be tofu). `document.fonts.ready` does NOT pull in an unselected
+      // face, so the Noto woff2 never loads and Chinese prints as boxes. Force
+      // every declared face to load before generating the PDF. Failures are
+      // swallowed: a missing display font must not block the whole print.
+      if (document.fonts?.load) {
+        await Promise.all(
+          Array.from(document.fonts).map((face) =>
+            face.load().catch(() => undefined),
+          ),
+        );
+      }
       if (document.fonts?.ready) await document.fonts.ready;
       const waitForImage = (
         image: HTMLImageElement | SVGImageElement,
