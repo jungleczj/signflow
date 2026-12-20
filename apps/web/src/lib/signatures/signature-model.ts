@@ -217,6 +217,28 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SIGNATURE_FILE_REQUIRED: "Add your signature before submitting.",
   SIGNATURE_FILE_TOO_LARGE: "Signature images must be 2 MB or smaller.",
   SIGNATURE_FILE_TYPE_INVALID: "Use a PNG or JPEG signature image.",
+  PROPOSAL_SPECIFICATIONS_LOADING:
+    "The proposal is still loading. Wait a moment and submit again.",
+  PROPOSAL_PRICE_REQUIRED:
+    "Go back to Mockup and click Calculate under Price estimate. Then reopen the proposal to sign.",
+  PROPOSAL_PRICE_UNAVAILABLE:
+    "We couldn't verify the saved price. Reload the proposal and try again.",
+  PROPOSAL_PDF_UNAUTHORIZED: "Sign in again to prepare the proposal PDF.",
+  PROPOSAL_PDF_RENDER_FAILED:
+    "We couldn't generate the proposal PDF. Please try again shortly.",
+  PROPOSAL_PDF_TOO_LARGE:
+    "The proposal is too large to upload. Reduce the image sizes and try again.",
+  PROPOSAL_PDF_INPUT_INVALID:
+    "We couldn't read the proposal for PDF generation. Reload the proposal and try again.",
+  SIGNATURE_UNAUTHORIZED: "Sign in again to submit your signature.",
+  SIGNATURE_CEREMONY_INPUT_INVALID:
+    "We couldn't verify the proposal details. Reload the proposal and try again.",
+  SIGNATURE_INVALID:
+    "We couldn't verify your signature. Check the proposal and try again.",
+  SIGNATURE_REQUEST_FAILED:
+    "We couldn't confirm your submission. Check the signing status before trying again.",
+  SIGNATURE_LINK_MISSING:
+    "We couldn't retrieve the signing link. Check the signing status before trying again.",
   PROPOSAL_PDF_MISSING:
     "We couldn't capture the proposal PDF. Please try again.",
   SIGNATURE_PDF_INVALID:
@@ -224,5 +246,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
 };
 
 export function signatureMessage(code: string | null | undefined): string {
-  return (code && MESSAGES[code]) || "Something went wrong. Please try again.";
+  return code && Object.hasOwn(MESSAGES, code)
+    ? MESSAGES[code]
+    : "Something went wrong. Please try again.";
 }

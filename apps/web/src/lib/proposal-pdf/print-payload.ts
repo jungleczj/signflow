@@ -29,7 +29,7 @@ export async function buildProposalPrintHtml(
   // the clone so an open menu or signature dialog cannot leak into the PDF.
   clone
     .querySelectorAll(
-      'script, noscript, nextjs-portal, [data-nextjs-dialog-overlay], [aria-modal="true"], [role="dialog"], [role="menu"]',
+      'script, noscript, nextjs-portal, [data-nextjs-dialog-overlay], [data-signature-overlay], [aria-modal="true"], [role="dialog"], [role="menu"]',
     )
     .forEach((node) => node.remove());
 

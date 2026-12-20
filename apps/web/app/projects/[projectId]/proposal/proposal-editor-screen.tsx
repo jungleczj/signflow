@@ -966,9 +966,7 @@ export function ProposalEditorScreen({
   const submitSellerSignature = useCallback(
     async (input: { signerName: string; signatureDataUrl: string }) => {
       if (loadingDetails) {
-        setSignatureError(
-          "Wait for the proposal specifications to finish loading.",
-        );
+        setSignatureError("PROPOSAL_SPECIFICATIONS_LOADING");
         return;
       }
       if (
@@ -976,7 +974,9 @@ export function ProposalEditorScreen({
         (!savedEstimate || signatureSnapshot.priceCents <= 0)
       ) {
         setSignatureError(
-          "Calculate and save the price estimate in the mockup before signing.",
+          shownBudget && !shownBudget.persisted
+            ? "PROPOSAL_PRICE_REQUIRED"
+            : "PROPOSAL_PRICE_UNAVAILABLE",
         );
         return;
       }
@@ -1014,6 +1014,9 @@ export function ProposalEditorScreen({
           headers: { "idempotency-key": crypto.randomUUID() },
           body: form,
         });
+        if (response.status === 413) {
+          throw new Error("PROPOSAL_PDF_TOO_LARGE");
+        }
         if (!response.ok) {
           const body = (await response.json().catch(() => null)) as {
             code?: string;
@@ -1030,21 +1033,28 @@ export function ProposalEditorScreen({
         setClientSignature(null);
         setSignatureLink(link);
         setSignatureStatus(status);
-        window.localStorage.setItem(
-          `signflow.signature.${projectId}`,
-          JSON.stringify({
-            signUrl: link,
-            status,
-            signatureDataUrl: input.signatureDataUrl,
-            signerName: input.signerName,
-            signedAt,
-          }),
-        );
+        try {
+          window.localStorage.setItem(
+            `signflow.signature.${projectId}`,
+            JSON.stringify({
+              signUrl: link,
+              status,
+              signatureDataUrl: input.signatureDataUrl,
+              signerName: input.signerName,
+              signedAt,
+            }),
+          );
+        } catch {
+          // The server already accepted the signature. Never prompt a resubmit
+          // just because the optional local cache is unavailable.
+        }
         setSignatureDialogOpen(false);
       } catch (error) {
         setSellerSignature(previousSellerSignature);
         setSignatureError(
-          error instanceof Error ? error.message : "SIGNATURE_REQUEST_FAILED",
+          error instanceof Error && /^(SIGNATURE|PROPOSAL)_/.test(error.message)
+            ? error.message
+            : "SIGNATURE_REQUEST_FAILED",
         );
       } finally {
         setSignatureBusy(false);
@@ -1058,6 +1068,7 @@ export function ProposalEditorScreen({
       loadingDetails,
       draft.pricing.include,
       savedEstimate,
+      shownBudget,
       signatureSnapshot,
     ],
   );

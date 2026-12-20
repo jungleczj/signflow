@@ -15,3 +15,4 @@
 - [ADR-0014：固定来源及公开商机联系人档案](./0014-public-discovery-source-contact-archive.md) — Accepted，限定本轮数据库档案，不含前端采用或外联
 - [ADR-0015：权威原始登记与独立渠道联系人核验](./0015-authoritative-contact-cross-verification.md) — Accepted，保留独立双源、唯一最高与禁止联系硬门；不代表采购权限或外联授权
 - [ADR-0016：可切换的 SaaS 收款服务商（Paddle / CREEM）](./0016-creem-payment-provider-switch.md) — Accepted，数据库开关即时切换，共享意图/事件/权益投影
+- [ADR-0017 签署用 Proposal 的服务端打印](./0017-proposal-print-chromium.md) — IN_REVIEW
