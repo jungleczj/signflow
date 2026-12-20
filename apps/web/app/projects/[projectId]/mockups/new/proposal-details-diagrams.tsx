@@ -41,7 +41,7 @@ export function isWhiteArtworkOnTransparent(
   let white = 0;
   for (let i = 0; i < pixels.length; i += 4) {
     const alpha = pixels[i + 3]!;
-    if (alpha <= 16) {
+    if (alpha === 0) {
       transparent += 1;
       continue;
     }
@@ -103,7 +103,12 @@ export async function readProposalArtwork(
       const sourceCrop = crop ?? { left: 0, top: 0, width: 1, height: 1 };
       const cropWidth = image.naturalWidth * sourceCrop.width,
         cropHeight = image.naturalHeight * sourceCrop.height;
-      const scale = Math.min(1, 1024 / Math.max(cropWidth, cropHeight));
+      const scale = Math.min(
+        1,
+        crop
+          ? 1024 / Math.max(cropWidth, cropHeight)
+          : Math.sqrt(1_048_576 / (cropWidth * cropHeight)),
+      );
       canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(cropWidth * scale));
       canvas.height = Math.max(1, Math.round(cropHeight * scale));
@@ -162,6 +167,17 @@ export async function readProposalArtwork(
   }
   throw new Error("ARTWORK_DIMENSIONS_UNAVAILABLE");
 }
+
+export async function readLegacyArtworkInk(url: string, signal: AbortSignal) {
+  try {
+    const artwork = await readProposalArtwork(url, null, signal);
+    artwork.dispose();
+    return artwork.ink;
+  } catch {
+    return null;
+  }
+}
+
 type TextBounds = Readonly<{
   label: string;
   left: number;

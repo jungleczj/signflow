@@ -1049,12 +1049,12 @@ async function exerciseCardGeneration(
           b.cardLayers?.find((layer) => layer.id === "10")?.confirmedDimensions,
         ).toEqual(oldArtwork.confirmedDimensions);
         // Moving the card keeps both physical dimensions. Only its visible
-        // centre changes to the new pixel-aligned position.
+        // centre follows the confirmed placement before rasterization.
         expect(movedArtwork.confirmedDimensions).toEqual({
           ...oldArtwork.confirmedDimensions,
           visiblePlacement: {
             ...oldArtwork.confirmedDimensions!.visiblePlacement,
-            centerY: Math.round(80 * 0.66) / 80,
+            centerY: 0.66,
           },
         });
       }
@@ -7493,5 +7493,34 @@ it.each([255, 1, 0])(
     expect(field?.mask.reduce((sum, v) => sum + v, 0)).toBe(
       alpha > 0 ? 400 : 399,
     );
+  },
+);
+
+it.each([true, false])(
+  "archives exact fractional dimensions without rounding to raster pixels (alpha channel %s)",
+  async (hasAlpha) => {
+    const { d, claim, artwork } = await fixture();
+    const source = hasAlpha
+      ? artwork
+      : await sharp(artwork).removeAlpha().png().toBuffer();
+    const path = `7/project-assets/${hash(source)}`;
+    const read = d.loadBlob;
+    d.loadBlob = async (key) => (key === path ? source : read(key));
+    d.claimJob = async () => ({
+      ...claim,
+      artwork: { ...claim.artwork, path, hash: hash(source) },
+      placement: { ...claim.placement, widthRatio: 0.304 },
+      confirmedScale: {
+        widthPpi: 5,
+        heightPpi: 10,
+        accuracy: "FIELD_CALIBRATED",
+      },
+    });
+    await executeMockupGenerationJob("9", "fractional-artwork", d);
+    const saved = vi.mocked(d.completeJob).mock.lastCall?.[0].day
+      ?.cardLayers?.[0]?.confirmedDimensions;
+    expect(saved?.widthInches).toBeCloseTo(30.4 / 5, 8);
+    expect(saved?.heightInches).toBeCloseTo(30.4 / 30, 8);
+    expect(saved?.visiblePlacement?.widthRatio).toBeCloseTo(0.304, 8);
   },
 );

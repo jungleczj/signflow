@@ -245,6 +245,11 @@ it("uses a checkerboard only for visible white ink on a transparent artwork", ()
     }
   expect(isWhiteArtworkOnTransparent(whiteLogo, 10, 10)).toBe(true);
 
+  const translucent = whiteLogo.slice();
+  for (let i = 3; i < translucent.length; i += 4)
+    if (translucent[i] === 0) translucent[i] = 1;
+  expect(isWhiteArtworkOnTransparent(translucent, 10, 10)).toBe(false);
+
   const darkLetter = whiteLogo.slice();
   darkLetter.set([80, 80, 80, 255], (3 * 10 + 3) * 4);
   expect(isWhiteArtworkOnTransparent(darkLetter, 10, 10)).toBe(false);

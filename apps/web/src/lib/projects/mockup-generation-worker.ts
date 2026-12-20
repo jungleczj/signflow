@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { svgReferenceDensity } from "./mockup-svg-reference";
-import { findArtworkAlphaBounds } from "./artwork-alpha-bounds";
+import {
+  FULL_ARTWORK_ALPHA_BOUNDS,
+  findArtworkAlphaBounds,
+} from "./artwork-alpha-bounds";
 import {
   createMockupQualityRetry,
   isMockupQualityFailure,
@@ -3044,42 +3047,55 @@ async function archiveLayerDimensions(
   ) {
     const image = sharp(source, { limitInputPixels: 40_000_000 });
     const { width, height, hasAlpha } = await image.metadata();
-    if (width && height && hasAlpha) {
-      const sample = Math.min(1, Math.sqrt(1_048_576 / (width * height)));
-      const { data, info } = await image
-        .resize(
-          Math.max(1, Math.round(width * sample)),
-          Math.max(1, Math.round(height * sample)),
-          { fit: "fill" },
-        )
-        .toColourspace("srgb")
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      const ink = findArtworkAlphaBounds({
-        width: info.width,
-        height: info.height,
-        data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length),
-      });
-      if (!ink)
-        return {
-          ...layer,
-          confirmedDimensions: {
-            widthInches: null,
-            heightInches: null,
-            accuracy: "VISUAL_ONLY",
-          },
-        };
-      if (ink.width < 1 || ink.height < 1) {
-        const w = photo.width * placement.widthRatio;
-        const h = (w * height) / width;
-        face = {
-          left: photo.width * placement.centerX + (ink.left - 0.5) * w,
-          top: photo.height * placement.centerY + (ink.top - 0.5) * h,
-          width: w * ink.width,
-          height: h * ink.height,
-        };
+    if (width && height) {
+      let ink = FULL_ARTWORK_ALPHA_BOUNDS;
+      if (hasAlpha) {
+        const sample = Math.min(1, Math.sqrt(1_048_576 / (width * height)));
+        const { data, info } = await image
+          .resize(
+            Math.max(1, Math.round(width * sample)),
+            Math.max(1, Math.round(height * sample)),
+            { fit: "fill" },
+          )
+          .toColourspace("srgb")
+          .ensureAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const bounds = findArtworkAlphaBounds({
+          width: info.width,
+          height: info.height,
+          data: new Uint8ClampedArray(
+            data.buffer,
+            data.byteOffset,
+            data.length,
+          ),
+        });
+        if (!bounds)
+          return {
+            ...layer,
+            confirmedDimensions: {
+              widthInches: null,
+              heightInches: null,
+              accuracy: "VISUAL_ONLY",
+            },
+          };
+        ink = bounds;
       }
+      // Keep physical measurements in placement coordinates. Rounding pixels
+      // belongs to rendering only. Mirror the reference image's "inside" fit.
+      const w = Math.min(
+        photo.width * placement.widthRatio,
+        placement.heightRatio === undefined
+          ? Infinity
+          : (photo.height * placement.heightRatio * width) / height,
+      );
+      const h = (w * height) / width;
+      face = {
+        left: photo.width * placement.centerX + (ink.left - 0.5) * w,
+        top: photo.height * placement.centerY + (ink.top - 0.5) * h,
+        width: w * ink.width,
+        height: h * ink.height,
+      };
     }
   }
   const w = scale?.widthPpi,

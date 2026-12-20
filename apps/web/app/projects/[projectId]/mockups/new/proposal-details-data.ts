@@ -11,6 +11,7 @@ import type { MockupPromptPlacement } from "@signflow/vertical-signage";
 import type { ProposalDetailsProps } from "./proposal-details";
 import { currentCoreMeasurementsForPhoto } from "../../survey-status-model";
 import type { ArtworkEstimates } from "./mockup-dimensions";
+import type { NormalizedArtworkAlphaBounds } from "../../../../../src/lib/projects/artwork-alpha-bounds";
 
 function specificationFields(
   spec: MockupGenerationJob["spec"],
@@ -149,6 +150,28 @@ function artworkUrl(asset: MockupAsset | null, projectId?: string) {
     : asset.assetUrl;
 }
 
+// Width-only jobs predate the frozen per-card dimensions. Their placement is
+// the canvas, not the sign face. Never remeasure an archived or composite job.
+export function legacyArtworkSource(
+  job: MockupGenerationJob | null | undefined,
+  artwork: MockupAsset | null | undefined,
+  photoId: string | undefined,
+  projectId?: string,
+) {
+  return job?.placement?.rotationDegrees === 0 &&
+    job.placement.heightRatio === undefined &&
+    !job.cardElements?.length &&
+    !job.spec?.composition &&
+    !job.cardTextLines?.length &&
+    artwork &&
+    artwork.id === job.artworkVersionId &&
+    artwork.photoVersionId === photoId &&
+    photoId &&
+    (job.status === "SUCCEEDED" || job.status === "MANUAL_REVIEW")
+    ? artworkUrl(artwork, projectId)
+    : null;
+}
+
 /** Editor draft estimates stay separate from the persisted generation inputs. */
 export function withArtworkPreviews(
   details: ProposalDetailsProps,
@@ -208,6 +231,7 @@ export function proposalDetailsForMockup(
     measurement: MockupMeasurement | null;
     measurements?: readonly MockupMeasurement[];
     artwork: MockupAsset | null;
+    legacyArtworkInk?: NormalizedArtworkAlphaBounds | null;
     artworks?: readonly MockupAsset[];
     photoArtworks?: readonly MockupAsset[];
     generation: MockupGenerationJob | null;
@@ -273,6 +297,9 @@ export function proposalDetailsForMockup(
     artwork && positive(artwork.widthPixels) && positive(artwork.heightPixels)
       ? artwork.widthPixels / artwork.heightPixels
       : null;
+  const legacyInk = legacyArtworkSource(job, artwork, photo.id, input.projectId)
+    ? (input.legacyArtworkInk ?? null)
+    : undefined;
   function dimensions(
     placement?: MockupPromptPlacement | null,
     ratio: number | null = aspect,
@@ -293,9 +320,18 @@ export function proposalDetailsForMockup(
     const heightPixels =
       placedHeightPixels ??
       (placedWidthPixels && ratio ? placedWidthPixels / ratio : null);
+    // Wait for authenticated pixels instead of flashing the full canvas
+    // width or calculating a budget for the transparent padding.
+    if (legacyInk === null) return { widthInches: null, heightInches: null };
     return {
-      widthInches: widthPixels && widthPpi ? widthPixels / widthPpi : null,
-      heightInches: heightPixels && heightPpi ? heightPixels / heightPpi : null,
+      widthInches:
+        widthPixels && widthPpi
+          ? (widthPixels * (legacyInk?.width ?? 1)) / widthPpi
+          : null,
+      heightInches:
+        heightPixels && heightPpi
+          ? (heightPixels * (legacyInk?.height ?? 1)) / heightPpi
+          : null,
     };
   }
   const textLines = job?.cardTextLines ?? spec?.composition?.textLines ?? [];

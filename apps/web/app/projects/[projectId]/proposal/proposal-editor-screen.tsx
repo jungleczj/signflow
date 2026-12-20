@@ -28,6 +28,7 @@ import {
   formatProposalMoney,
 } from "../mockups/new/proposal-details-model";
 import {
+  readLegacyArtworkInk,
   ProposalFrontView,
   ProposalSectionView,
 } from "../mockups/new/proposal-details-diagrams";
@@ -36,6 +37,7 @@ import {
   proposalArtworkForSign,
 } from "../mockups/new/proposal-details-artwork";
 import {
+  legacyArtworkSource,
   proposalDetailsForMockup,
   proposalMeasurementsForPhoto,
 } from "../mockups/new/proposal-details-data";
@@ -347,7 +349,15 @@ export function ProposalEditorScreen({
       if (!selected.generation) return;
       const measurements = proposalMeasurementsForPhoto(sign, photo.id);
       const drafts = draftArtworksForPhoto(job, photoArtworks);
+      const legacySource = measurements.length
+        ? legacyArtworkSource(job, selected.artwork, photo.id, projectId)
+        : null;
+      const legacyArtworkInk = legacySource
+        ? await readLegacyArtworkInk(legacySource, signal)
+        : null;
+      if (signal.aborted) return;
       const details = proposalDetailsForMockup({
+        legacyArtworkInk,
         projectId,
         signName: sign.name,
         photo,

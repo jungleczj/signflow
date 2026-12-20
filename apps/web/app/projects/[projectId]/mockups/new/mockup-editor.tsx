@@ -97,11 +97,13 @@ import {
 } from "../../../../../src/lib/projects/project-artifacts-events";
 import { findClearLabelOffset } from "./mockup-label-collision";
 import { ProposalDetails } from "./proposal-details";
+import { readLegacyArtworkInk } from "./proposal-details-diagrams";
 import {
   draftArtworksForPhoto,
   proposalArtworkForSign,
 } from "./proposal-details-artwork";
 import {
+  legacyArtworkSource,
   proposalDetailsForMockup,
   proposalMeasurementsForPhoto,
   withArtworkPreviews,
@@ -5828,6 +5830,40 @@ export function MockupEditor({
     selectedSign && selectedPhoto
       ? proposalMeasurementsForPhoto(selectedSign, selectedPhoto.id)
       : [];
+  const showingUnapprovedInputs =
+    visibleGenerationInputs && visibleGenerationInputs.status !== "SUCCEEDED";
+  const displayArtwork =
+    selectedSign && showingUnapprovedInputs
+      ? proposalArtworkForSign(
+          visibleGenerationInputs,
+          selectedSign.artworks,
+          currentPreviewArtworks,
+          selectedPhoto?.id,
+        )
+      : proposalArtwork;
+  const legacySource = proposalMeasurements.length
+    ? legacyArtworkSource(
+        displayArtwork?.generation,
+        displayArtwork?.artwork,
+        selectedPhoto?.id,
+        projectId,
+      )
+    : null;
+  const [legacyFace, setLegacyFace] = useState<{
+    source: string;
+    ink: Awaited<ReturnType<typeof readLegacyArtworkInk>>;
+  } | null>(null);
+  useEffect(() => {
+    if (!legacySource) return;
+    const controller = new AbortController();
+    void readLegacyArtworkInk(legacySource, controller.signal).then((ink) => {
+      if (!controller.signal.aborted)
+        setLegacyFace({ source: legacySource, ink });
+    });
+    return () => controller.abort();
+  }, [legacySource]);
+  const legacyArtworkInk =
+    legacyFace?.source === legacySource ? legacyFace.ink : null;
   const proposalDetails =
     selectedSign && selectedPhoto
       ? proposalDetailsForMockup({
@@ -5842,23 +5878,13 @@ export function MockupEditor({
             : currentPreviewArtworks,
           measurement: proposalMeasurements[0] ?? null,
           measurements: proposalMeasurements,
+          legacyArtworkInk: showingUnapprovedInputs ? null : legacyArtworkInk,
           generation: proposalArtwork?.generation ?? null,
           artwork: proposalArtwork?.artwork ?? null,
           savedAt: selectedMockupSummary?.currentAt ?? null,
         })
       : null;
 
-  const showingUnapprovedInputs =
-    visibleGenerationInputs && visibleGenerationInputs.status !== "SUCCEEDED";
-  const displayArtwork =
-    selectedSign && showingUnapprovedInputs
-      ? proposalArtworkForSign(
-          visibleGenerationInputs,
-          selectedSign.artworks,
-          currentPreviewArtworks,
-          selectedPhoto?.id,
-        )
-      : proposalArtwork;
   const displayProposalDetails =
     selectedSign && selectedPhoto && showingUnapprovedInputs
       ? proposalDetailsForMockup({
@@ -5871,6 +5897,7 @@ export function MockupEditor({
           ),
           measurement: proposalMeasurements[0] ?? null,
           measurements: proposalMeasurements,
+          legacyArtworkInk,
           generation: displayArtwork?.generation ?? null,
           artwork: displayArtwork?.artwork ?? null,
           includeCandidateInputs: true,
@@ -5880,6 +5907,7 @@ export function MockupEditor({
   const budgetGeneration = displayArtwork?.generation;
   const budgetReady =
     budgetGeneration &&
+    (!legacySource || legacyArtworkInk) &&
     !temporaryPreview &&
     !currentGeneration?.pendingJobId &&
     !currentGeneration?.starting &&

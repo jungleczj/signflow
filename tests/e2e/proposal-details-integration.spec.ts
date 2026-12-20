@@ -89,6 +89,7 @@ async function installFixture(
     legacyFirstCard: false,
     fullSet: false,
     legacyWidthOnly: false,
+    legacyPadded: false,
     unmeasured: false,
     refined: false,
     region: "TX",
@@ -600,7 +601,12 @@ async function installFixture(
                 ? Buffer.from(
                     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect x="10" y="10" width="300" height="40" fill="#123456"/><rect x="100" y="150" width="200" height="30" fill="#654321"/></svg>',
                   )
-                : image(400, 100, "#123456", true)
+                : image(
+                    400,
+                    100,
+                    "#123456",
+                    !state.legacyWidthOnly || state.legacyPadded,
+                  )
               : image(
                   input.width,
                   input.height,
@@ -1055,6 +1061,27 @@ test("prices a legacy width-only job using its artwork and reference despite a l
     format: "Letter",
     printBackground: true,
   });
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("excludes transparent padding from a legacy sign and its raceway budget", async ({
+  page,
+}) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) =>
+    socket.close(),
+  );
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.legacyWidthOnly = true;
+  fixture.state.legacyPadded = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  // A 60 x 15 in canvas has only 320 x 60 visible pixels of 400 x 100.
+  await expect(
+    page.getByText(/Concept A · 4 ft W × 9 in H · Calibration review required/),
+  ).toBeVisible();
+  await expect(
+    page.locator("[data-proposal-page]").filter({ hasText: "Pricing breakdown" }),
+  ).toContainText("$1,786.50");
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });

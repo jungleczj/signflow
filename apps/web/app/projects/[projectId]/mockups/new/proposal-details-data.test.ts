@@ -1119,3 +1119,78 @@ it("does not mistake a last-card placement for the raceway of archived cards mis
   expect(layout.accuracy).toBe("CALIBRATION_REVIEW_REQUIRED");
   await expect(preview(layout)).rejects.toThrow(/overall width/);
 });
+
+it("measures a width-only legacy job from the same visible face as the next generation", () => {
+  const artwork = {
+    ...photo,
+    id: "8",
+    photoVersionId: photo.id,
+    widthPixels: 16,
+    heightPixels: 16,
+  };
+  const placement = {
+    centerX: 0.2,
+    centerY: 0.2,
+    widthRatio: 0.10241477753927367,
+    rotationDegrees: 0,
+  };
+  const generation = {
+    id: "9",
+    status: "MANUAL_REVIEW",
+    errorCode: "MOCKUP_REFINEMENT_UNCHANGED",
+    cleanupVersionId: null,
+    dayUrl: "/day",
+    nightUrl: null,
+    artworkVersionId: artwork.id,
+    placement,
+  } as const;
+  const input = {
+    signName: "Legacy artwork",
+    photo: { ...photo, widthPixels: 780, heightPixels: 585 },
+    measurement: {
+      ...measurement,
+      pixelsPerInch: 2.00568519,
+      accuracy: "CALIBRATION_REVIEW_REQUIRED" as const,
+    },
+    generation,
+    artwork,
+    includeCandidateInputs: true,
+    legacyArtworkInk: { left: 1 / 16, top: 0, width: 14 / 16, height: 1 },
+  };
+  const details = proposalDetailsForMockup(input);
+  expect(details.widthInches).toBeCloseTo(34.84997846, 6);
+  expect(details.heightInches).toBeCloseTo(39.82854681, 6);
+  expect(details.accuracy).toBe("CALIBRATION_REVIEW_REQUIRED");
+  expect(details.elements?.[0]).toMatchObject({
+    widthInches: details.widthInches,
+    heightInches: details.heightInches,
+  });
+  expect(
+    proposalDetailsForMockup({ ...input, legacyArtworkInk: null }),
+  ).toMatchObject({
+    widthInches: null,
+    heightInches: null,
+    elements: [{ widthInches: null, heightInches: null }],
+  });
+  const confirmedDimensions = {
+    widthInches: 26,
+    heightInches: 31,
+    accuracy: "FIELD_CALIBRATED" as const,
+  };
+  expect(
+    proposalDetailsForMockup({
+      ...input,
+      generation: {
+        ...generation,
+        cardElements: [
+          {
+            id: artwork.id,
+            kind: "artwork",
+            artworkVersionId: artwork.id,
+            confirmedDimensions,
+          },
+        ],
+      },
+    }),
+  ).toMatchObject(confirmedDimensions);
+});
