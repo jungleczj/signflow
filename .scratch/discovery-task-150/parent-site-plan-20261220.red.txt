@@ -1,0 +1,13 @@
+.......E............
+======================================================================
+ERROR: test_missing_parent_site_can_only_use_byte_verified_original_proof (test_primary_batch_plan.PrimaryBatchPlanTest.test_missing_parent_site_can_only_use_byte_verified_original_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 35, in test_missing_parent_site_can_only_use_byte_verified_original_proof
+    from primary_parent_site import derive_parent_site
+ModuleNotFoundError: No module named 'primary_parent_site'
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.022s
+
+FAILED (errors=1)

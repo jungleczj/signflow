@@ -23,7 +23,26 @@ RULE='primary-batch-plan-v1'
 STRUCTURED={NYC:'NYC_DOB_NOW',SEATTLE:'SEATTLE_BUILDING',CHICAGO:'CHICAGO_PERMIT'}
 ALLOWED_TARGET={'sourceId','sourceVersion','sourceKey','leadId','leadKey','regionKey','renovationRecordId',
  'parentRecord','addressNeedle','unitNeedle','structuredAddress','structuredUnit','recordNeedle','url',
- 'fargoReport','publishedDocument','actorKey'}
+ 'fargoReport','publishedDocument','actorKey','originalSiteProof'}
+
+def verify_original_site(registry,binding):
+ """Validate an optional private byte proof without mutating the saved parent."""
+ evidence=binding.get('originalSiteProof');parent=binding.get('parentRecord',{})
+ if evidence is not None or any(k in parent for k in ('sourceId','sourceKey','sourceVersion','rawHash')):
+  check('address' in parent and 'unit' in parent,'PARENT_SITE_FIELDS_REQUIRED')
+ if evidence is None:
+  check(not ('address' in parent and parent['address'] is None and binding.get('addressNeedle') is not None),'PARENT_SITE')
+  return None
+ from primary_parent_site import verify_parent_site
+ check(isinstance(evidence,dict) and set(evidence)=={'parent','proof'},'ORIGINAL_SITE_PROOF')
+ original=evidence['parent'];check(isinstance(original,dict),'ORIGINAL_SITE_PROOF')
+ fields={'id':'id','sourceId':'source_id','recordId':'source_record_id','rawHash':'raw_hash','address':'address','unit':'unit'}
+ check(all(parent.get(k)==original.get(v) for k,v in fields.items()),'ORIGINAL_SITE_PARENT')
+ proof=verify_parent_site(evidence['proof'],registry,original)
+ check(proof['sourceKey']==parent.get('sourceKey') and proof['sourceVersion']==parent.get('sourceVersion')
+  and text(binding.get('addressNeedle')) and normalize(binding['addressNeedle']) in {normalize(v) for v in proof['addressVariants']}
+  and binding.get('unitNeedle')==proof['unit'],'ORIGINAL_SITE_BINDING')
+ return proof
 
 def check(ok,reason):
  if not ok:raise ValueError('PRIMARY_BATCH_'+reason)
@@ -135,7 +154,8 @@ def plan_primary_batch(registry,targets,*,project_ref,organization,actor):
   ps=by_id.get(parent['sourceId'])
   check(ps and ps['key']==parent['sourceKey'] and ps['version']==parent['sourceVersion'],'PARENT_SOURCE')
   check(parent['sourceKey']==s['key'] or s['key']=='contact:tdlr-tenant' and target['regionKey'].startswith('US:TX:'),'PARENT_SOURCE_KEY')
-  check((target['addressNeedle'] is None and parent['address'] is None
+  proof=verify_original_site(registry,target)
+  check((proof is not None or target['addressNeedle'] is None and parent['address'] is None
     or text(target['addressNeedle']) and text(parent['address'])
     and normalize(target['addressNeedle'])==normalize(parent['address']))
    and (parent.get('unit') is None and target.get('unitNeedle') is None
@@ -158,7 +178,7 @@ def plan_primary_batch(registry,targets,*,project_ref,organization,actor):
    originalSurfacesComplete=False,contactCount=None,missingFields=[],externalLookupAllowed=False,
    cloudWrites=0,networkRequests=0)
   def pending(action,reason):entry.update(action=action,reason=reason);entries.append(entry)
-  if parent['address'] is None:
+  if parent['address'] is None and target.get('originalSiteProof') is None:
    pending('REVIEW_PARENT_SITE','MISSING_IMMUTABLE_PARENT_ADDRESS');continue
   if (regions[target['regionKey']],s['id']) not in routes:
    pending('REVIEW_REGION_ROUTE','NO_EXACT_CURRENT_SOURCE_CONTACT_OR_DISCOVER_ROUTE');continue
@@ -170,7 +190,7 @@ def plan_primary_batch(registry,targets,*,project_ref,organization,actor):
   if kind not in (*STRUCTURED.values(),'TDLR_TABS','FARGO_PERMIT'):
    pending('REVIEW_PRIMARY_ADAPTER','NO_EXECUTABLE_ADAPTER_FOR_RECIPE');continue
   binding={k:deepcopy(target[k]) for k in ('sourceId','sourceVersion','leadId','leadKey','regionKey',
-   'renovationRecordId','parentRecord','addressNeedle','unitNeedle','structuredAddress','structuredUnit') if k in target}
+   'renovationRecordId','parentRecord','addressNeedle','unitNeedle','structuredAddress','structuredUnit','originalSiteProof') if k in target}
   binding['actorKey']=actor;binding['recordNeedle']=parent['recordId']
   try:
    if kind in STRUCTURED.values():

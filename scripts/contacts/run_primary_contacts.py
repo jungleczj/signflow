@@ -168,6 +168,8 @@ def run_manifest(manifest,directory,*,receipt=None,review_fixed_sources=False):
     source=matches[0]
     if any(s.get('key')==source['key'] and s.get('version',0)>source['version'] for s in sources): raise ValueError('PRIMARY_REGISTRY_SOURCE_DRIFT')
     if not binding.get('actorKey','').startswith('system:'): raise ValueError('PRIMARY_SYSTEM_ACTOR_REQUIRED')
+    from primary_batch_plan import verify_original_site
+    verify_original_site(manifest['registry'],binding)
     runner=run_primary_documents
     recipe=source.get('configuration',{}).get('primaryContactRecipe')
     if isinstance(recipe,dict) and recipe.get('kind') in ('NYC_DOB_NOW','CHICAGO_PERMIT','SEATTLE_BUILDING'):

@@ -214,3 +214,9 @@ OBSERVED：source380/381 分别关联 Des Moines region31 和 Minneapolis region
 OUR DESIGN：`primary_batch_plan.py` 从当前DB来源/精确地区路由和不可变父绑定生成原件读取manifest；缺配方、权限或原地址证明分别待核，不套联系人30天截断。`primary_existing_receipt.py` 用真实已存原件、绑定查询回执及当前实际响应重新计算既有runner fingerprint；同bytes时保留旧actor/观察时间，避免重复归档漂移。没有改变原件唯一键或来源版本的不可变合同。
 
 OBSERVED：实际48条输入为4可读、44条按原因待处理；4条实际读取成功，纽约3份与既存原件一致，真实回放均UNCHANGED_ARCHIVED/0重复命令，无新电话邮箱或数据库写入。Little Rock固定CLI从source9当前登记路由显式REVIEW读取，6HTTP/3页1137行、329许可；最终离线重放保留所有335原角色及行hash（包括被排除工程，不能视为目标门店联系人），14用途/字段待核。全源最新AppDate为12/4，未激活或接入ACTIVE扫描。详情链已精确绑定原号与完整地址，但餐饮卫生间工程不足以确认招牌需要；同店招牌/附件仍未读。此入口不是全国完成证明。程序、反例、真实DB前后相等及剩余门见[本轮证据](../../.scratch/discovery-task-150/primary-batch-little-rock-20261214.md)。
+
+## 2026-12-20 原件地址证明与当前归档
+
+OUR DESIGN：`primary_parent_site.py` 从不可变原body/hash、注册原版本、唯一记录号和固定原地址字段生成独立证明，不改父address列；批次及网络入口都验证完整父上下文和目标site/unit。新完整父元数据缺地址/unit键在联网前拒绝，旧minimal接口不视作DB证明。联系人不套30天窗口，未提供unit仍为NOT_PUBLISHED。
+
+OBSERVED：当前48条计划中可执行原件读取4→10，6新增路径12HTTP均成功；NYC原5角色、Chicago原7角色、Seattle3条映射角色空，phone/email均0。NYC两份变更原件＋robots共4快照、2搜索已入库，raw218→222/search138→140；source222/lead48/candidate19及父/旧原件hash不变，重复SQL零追加。真实回执复用5条UNCHANGED_ARCHIVED；Chicago1条因旧capturedSource312/v2与当前346/v3须版本桥接，保留待核，不重写历史。原件详情/Contacts/附件仍未查完。Huntington/Missoula补查未建立商业装修扫描能力，不计新增覆盖。合同、真实读取/云回读/独立审查及剩余范围见[本轮证据](../../.scratch/discovery-task-150/parent-site-batch-20261220.md)。任务150全地区目标仍IN_PROGRESS。

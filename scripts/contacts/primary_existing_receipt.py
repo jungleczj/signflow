@@ -1,4 +1,4 @@
-"""Reuse a verified existing NYC structured archive without rewriting old facts.
+"""Reuse a verified fixed-source structured archive without rewriting old facts.
 
 All inputs are private, supplied from the caller's scoped read-only DB query
 and actual current run. No network, SQL, receipt persistence or source changes.
@@ -7,9 +7,9 @@ A supplied archiveCommitted/fingerprint flag is never sufficient proof.
 import base64,binascii,json,re
 from datetime import datetime,timezone
 from hashlib import sha256
+from urllib.parse import urlsplit,parse_qs
 from primary_structured_runner import primary_row_request,run_primary_rows
-from primary_archive_sql import NYC_RECIPE,NYC_ENDPOINT,NYC_POLICY
-from primary_source_rows import NYC
+from primary_archive_sql import STRUCTURED_SOURCES
 
 PROJECT_REF='cqgahycxekkmjgowwldo'
 SCOPE='NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE'
@@ -34,12 +34,31 @@ def decoded(payload,expected):
  check(0<len(body)<=8000000 and digest(body)==expected,'RAW_HASH')
  return body
 
+def same_original_query(stored,current,source_key,record_id):
+ """Only the observed Chicago exact-single-ID IN spelling is equivalent."""
+ if not isinstance(stored,str) or not isinstance(current,str) or not stored or not current:return False
+ if stored==current:return True
+ from primary_source_rows import CHICAGO
+ if source_key!=CHICAGO or not isinstance(record_id,str) or not re.fullmatch(r'\d+',record_id):return False
+ try:
+  a,b=urlsplit(stored),urlsplit(current)
+  if (a.scheme,a.netloc,a.path,a.fragment)!=(b.scheme,b.netloc,b.path,b.fragment):return False
+  old=parse_qs(a.query,keep_blank_values=True,strict_parsing=True)
+  expected=parse_qs(b.query,keep_blank_values=True,strict_parsing=True)
+  if expected.get('$where')!=["permit_ = '"+record_id+"'"]:return False
+  expected['$where']=["permit_ in ('"+record_id+"')"]
+  return old==expected
+ except (ValueError,TypeError,AttributeError):return False
+
 def receipt_from_existing_original(run_manifest,run_result,*,original_body,snapshot):
  """Return a current-run receipt only after real stored evidence is validated.
 
  snapshot: projectRef, organization, observedAt, source (registry model plus
  latest), lead (normalized id/key/site/parent fields), parent (full DB row),
  originals and receipts (full original/search rows selected for this lead).
+ If the original parent address column is null, the binding must carry a full
+ originalSiteProof context identical to snapshot.parent; fixed-field byte proof
+ is revalidated without assigning the derived address to the saved parent.
  Missing DB rows return EXISTING_ARCHIVE_PENDING, never a committed receipt.
  An old record's actor/time remain unchanged; equality of immutable bytes and
  their source/site/subject facts permits the current runner to skip its write.
@@ -58,14 +77,15 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
  check(len(set(source_ids))==len(source_ids) and len(set(source_versions))==len(source_versions),'SOURCE_AMBIGUOUS')
  candidates=[s for s in registry['sources'] if s.get('id')==binding.get('sourceId') and s.get('version')==binding.get('sourceVersion')]
  check(len(candidates)==1,'SOURCE')
- source=candidates[0];current=snapshot.get('source')
+ source=candidates[0];current=snapshot.get('source');contract=STRUCTURED_SOURCES.get(source.get('key'))
+ check(contract is not None,'SOURCE_CONTRACT')
+ endpoint,policy,recipe=contract
  check(isinstance(current,dict) and current.get('latest') is True
-  and source.get('id')==345 and source.get('version')==4 and source.get('key')==NYC
-  and source.get('endpoint')==NYC_ENDPOINT and source.get('permissionUrl')==NYC_POLICY
+  and source.get('endpoint')==endpoint and source.get('permissionUrl')==policy
   and source.get('permission')=='PUBLIC_READ' and source.get('status') in ('VERIFIED','ACTIVE')
-  and source.get('configuration',{}).get('primaryContactRecipe')==NYC_RECIPE
+  and source.get('configuration',{}).get('primaryContactRecipe')==recipe
   and hashed(source.get('configurationHash')),'SOURCE_CONTRACT')
- check(not any(s.get('key')==NYC and s.get('version',0)>source['version'] for s in registry['sources']),'SOURCE_DRIFT')
+ check(not any(s.get('key')==source['key'] and s.get('version',0)>source['version'] for s in registry['sources']),'SOURCE_DRIFT')
  check(all(current.get(k)==source.get(k) for k in ('id','key','version','endpoint','permissionUrl',
   'permission','status','configurationHash','configuration')),'SOURCE_DRIFT')
  url=primary_row_request(source,binding)
@@ -79,7 +99,15 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
   and parent['id']==bp.get('id')==lead['parentRecordId']
   and parent.get('raw_hash')==lead['parentRecordHash']
   and parent.get('source_record_id')==lead['parentSourceRecordId']
-  and parent.get('address')==lead['address'] and parent.get('unit')==lead['unit'],'PARENT_SITE')
+  and parent.get('unit')==lead['unit'],'PARENT_SITE')
+ if parent.get('address') is None or 'originalSiteProof' in binding:
+  evidence=binding.get('originalSiteProof')
+  check(isinstance(evidence,dict) and evidence.get('parent')==parent,'PARENT_SITE_PROOF')
+  from primary_batch_plan import verify_original_site
+  try:site=verify_original_site(registry,binding)
+  except ValueError:raise ValueError('PRIMARY_EXISTING_PARENT_SITE_PROOF') from None
+  check(site is not None,'PARENT_SITE_PROOF')
+ else:check(parent['address']==lead['address'],'PARENT_SITE')
  parent_sources=[s for s in registry['sources'] if s.get('id')==parent.get('source_id')]
  check(len(parent_sources)==1 and parent_sources[0].get('key')==source['key']
   and (bp.get('sourceId') is None or bp['sourceId']==parent['source_id'])
@@ -109,7 +137,7 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
  check(len(originals)==1 and isinstance(originals[0],dict),'STORED_CARDINALITY')
  stored=originals[0];payload=stored.get('raw_payload')
  check(pid(stored.get('id')) and stored.get('source_id')==source['id']
-  and stored.get('source_record_id')==bp['recordId'] and stored.get('source_url')==url
+  and stored.get('source_record_id')==bp['recordId'] and same_original_query(stored.get('source_url'),url,source['key'],bp['recordId'])
   and stored.get('raw_hash')==command['rawHash'] and stored.get('permission_status')=='PUBLIC_READ'
   and stored.get('permission_url')==source['permissionUrl']
   and isinstance(stored.get('actor_key'),str) and stored['actor_key'].startswith('system:'),'STORED_ORIGINAL')
@@ -126,8 +154,16 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
   and all(extraction.get(k)=='NOT_RUN' for k in ('detailsStatus','contactsStatus','attachmentsStatus')),'STORED_EXTRACTION')
  row=extraction.get('structuredRow')
  check(isinstance(row,dict) and row.get('ruleVersion')=='official-structured-primary-fields-v1'
-  and row.get('capturedSource')==dict(id=source['id'],version=source['version']) and row.get('rowSelector')=='$[0]'
-  and all(row.get(k)==NYC_RECIPE[k] for k in ('idField','addressFields','unitField')),'STORED_ROW_PROOF')
+  and row.get('rowSelector')=='$[0]'
+  and all(row.get(k)==recipe[k] for k in ('idField','addressFields','unitField')),'STORED_ROW_PROOF')
+ captured=row.get('capturedSource')
+ check(isinstance(captured,dict) and set(captured)=={'id','version'},'STORED_ROW_PROOF')
+ if captured!=dict(id=source['id'],version=source['version']):
+  historical=[s for s in registry['sources'] if s.get('id')==captured['id'] and s.get('version')==captured['version']]
+  check(len(historical)==1 and historical[0].get('key')==source['key'] and captured['version']<source['version']
+   and historical[0].get('endpoint')==source['endpoint'] and historical[0].get('permissionUrl')==source['permissionUrl'],
+   'STORED_ROW_PROOF')
+  return dict(outcome='EXISTING_ARCHIVE_PENDING',archiveCommitted=False,reason='HISTORICAL_CAPTURE_VERSION_REPLAY_REQUIRED')
  if not subjects:check(row.get('mappedFieldsOutcome')=='EMPTY_MAPPED_FIELDS','STORED_EMPTY_FIELD_PROOF')
  ids=set();keys=set()
  for receipt in receipts:

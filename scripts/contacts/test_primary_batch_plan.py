@@ -30,6 +30,28 @@ def registry(sources):
 def plan(r,targets,**kw):return plan_primary_batch(r,targets,project_ref=REF,organization=ORG,actor=ACTOR,**kw)
 
 class PrimaryBatchPlanTest(unittest.TestCase):
+ def test_missing_parent_site_can_only_use_byte_verified_original_proof(self):
+  import base64
+  from primary_parent_site import derive_parent_site
+  s=structured();t=target(s);t['parentRecord']['address']=None
+  raw=json.dumps([dict(job_filing_number=t['parentRecord']['recordId'],house_no='100',street_name='Fictional St',borough='Brooklyn')]).encode()
+  s['url']=s['endpoint'];r=registry([s])
+  parent=dict(id=t['renovationRecordId'],source_id=s['id'],source_record_id=t['parentRecord']['recordId'],
+   source_url=s['endpoint'],observed_at='2026-12-01T00:00:00Z',permission_status='PUBLIC_READ',permission_url=s['permissionUrl'],
+   raw_hash='sha256:'+hashlib.sha256(raw).hexdigest(),address=None,unit=None,raw_payload=dict(format='http-response-bytes-base64-v1',body=base64.b64encode(raw).decode()))
+  t['parentRecord']['rawHash']=parent['raw_hash']
+  t['originalSiteProof']=dict(parent=parent,proof=derive_parent_site(r,parent))
+  p=plan(r,[t]);e=p['entries'][0]
+  self.assertEqual(e['action'],'READY_MANIFEST')
+  self.assertIsNone(e['manifest']['binding']['parentRecord']['address'])
+  self.assertEqual(e['manifest']['binding']['addressNeedle'],'100 Fictional St')
+  self.assertEqual(e['manifest']['binding']['originalSiteProof'],t['originalSiteProof'])
+  for change in (lambda x:x['originalSiteProof']['parent'].update(id=999),
+   lambda x:x['originalSiteProof']['proof'].update(address='200 Fictional St'),
+   lambda x:x.update(addressNeedle='200 Fictional St'),
+   lambda x:x.update(unitNeedle='2')):
+   bad=deepcopy(t);change(bad)
+   with self.assertRaises(ValueError):plan(r,[bad])
  def test_three_structured_recipes_use_existing_exact_requests_no_date_cutoff(self):
   sources=[structured(k,i+1) for i,k in enumerate((NYC,SEATTLE,CHICAGO))]
   r=plan(registry(sources),[target(s,i+1) for i,s in enumerate(sources)])

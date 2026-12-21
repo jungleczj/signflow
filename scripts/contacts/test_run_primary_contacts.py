@@ -48,6 +48,32 @@ class HTTP:
 
 
 class RunPrimaryContactsTest(unittest.TestCase):
+    def test_explicitly_missing_parent_site_cannot_read_without_original_byte_proof(self):
+        from run_primary_contacts import run_manifest
+        data=manifest();data['binding']['parentRecord']['address']=None
+        with tempfile.TemporaryDirectory() as directory, patch('run_primary_contacts.PublicOriginalTransport') as reader:
+            with self.assertRaisesRegex(ValueError,'PRIMARY_BATCH_PARENT_SITE'):
+                run_manifest(data,Path(directory)/'must-not-read')
+            reader.assert_not_called()
+
+    def test_malformed_original_site_proof_is_rejected_before_network(self):
+        from run_primary_contacts import run_manifest
+        data=manifest();data['binding']['originalSiteProof']={'verified':True}
+        data['binding']['parentRecord'].update(address=None,unit=None)
+        with tempfile.TemporaryDirectory() as directory, patch('run_primary_contacts.PublicOriginalTransport') as reader:
+            with self.assertRaisesRegex(ValueError,'PRIMARY_BATCH_ORIGINAL_SITE_PROOF'):
+                run_manifest(data,Path(directory)/'must-not-read')
+            reader.assert_not_called()
+
+    def test_full_parent_metadata_may_not_hide_missing_address_key(self):
+        from run_primary_contacts import run_manifest
+        for missing in ('address','unit'):
+            data=manifest();p=data['binding']['parentRecord'];p.update(sourceId=339,sourceVersion=2,rawHash='sha256:'+'a'*64,address=None,unit=None)
+            del p[missing]
+            with tempfile.TemporaryDirectory() as directory, patch('run_primary_contacts.PublicOriginalTransport') as reader:
+                with self.assertRaisesRegex(ValueError,'PRIMARY_BATCH_PARENT_SITE_FIELDS_REQUIRED'):
+                    run_manifest(data,Path(directory)/'must-not-read')
+                reader.assert_not_called()
     def test_same_primary_command_automatically_consumes_registered_fixed_source(self):
         from test_primary_external_research import registry,site,Reader
         data=manifest();fixed=registry()

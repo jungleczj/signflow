@@ -19,6 +19,7 @@ def fixture():
   b'<tr><td>Contact Phone Number</td><td>2125550140</td></tr>'
   b'<tr><td>Contact Email</td><td>gc@example.invalid</td></tr></table>')
  binding.update(leadId=77,leadKey='FIXTURE:FARGO:77',url=url,actorKey='system:fixture-fargo-worker')
+ binding['parentRecord'].update(address=binding['addressNeedle'],unit=binding.get('unitNeedle'))
  report={k:v for k,v in report.items() if k!='body'}|{'bodyBase64':b64encode(report['body']).decode()}
  binding['fargoReport']=report
  return source,binding,body,url
