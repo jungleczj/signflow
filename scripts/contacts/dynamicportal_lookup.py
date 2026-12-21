@@ -77,12 +77,14 @@ def application_detail(body,page_url,application_number,*,profile='ANCHORAGE'):
  check(len(values)<=100 and sum(len(k)+len(v) for k,v in values.items())<=1000000,'FORM_BUDGET')
  return dict(url=action,form=values,application_number=application_number,method='POST')
 
-def parse_application_detail(body,page_url,application_number):
+def parse_application_detail(body,page_url,application_number,*,profile='ANCHORAGE'):
  """Extract literal original fields; missing application date is not issue date."""
  from primary_application_fields import Document
+ origin,path,number_pattern=_profile(profile)
  parsed=urlsplit(page_url)
- check(parsed.scheme+'://'+parsed.netloc==ORIGIN and parsed.path==PATH and not parsed.fragment,'PUBLIC_ORIGIN')
- check(isinstance(body,bytes) and 0<len(body)<=2000000 and re.fullmatch(r'[A-Z]\d{2}-\d{3,6}',application_number),'DETAIL_INPUT')
+ check(parsed.scheme+'://'+parsed.netloc==origin and parsed.path==path and not parsed.fragment,'PUBLIC_ORIGIN')
+ check(isinstance(body,bytes) and 0<len(body)<=2000000 and isinstance(application_number,str)
+  and re.fullmatch(number_pattern,application_number),'DETAIL_INPUT')
  prefix='ctl00_ctl00_ContentPlaceHolder1_middlecolumn_ApplicationDetailControl1_TabContainer1_ApplicationDetailTab_'
  columns={'LabelProjectName':'projectName','LabelApplicationType':'applicationType','LabelApplicationNumber':'applicationNumber',
    'LabelSiteLocation':'siteLocation','LabelIssueDate':'issuedDateText','LabelDescriptionOfWork':'description',
@@ -90,7 +92,10 @@ def parse_application_detail(body,page_url,application_number):
  root=Document(body).root;result={}
  for label,field in columns.items():
   nodes=[n for n in root.walk() if n.tag=='span' and n.attrs.get('id')==prefix+label]
-  check(len(nodes)==1,'DETAIL_FIELD_SHAPE');result[field]=nodes[0].text() or None
+  # The Little Rock template may omit the project name and issue date.
+  optional_field=profile=='LITTLE_ROCK' and label in ('LabelProjectName','LabelIssueDate')
+  check(len(nodes)==1 or optional_field and not nodes,'DETAIL_FIELD_SHAPE')
+  result[field]=(nodes[0].text() or None) if nodes else None
  check(result['applicationNumber']==application_number,'DETAIL_APPLICATION')
  result.update(applicationDate=None,applicationDateStatus='NOT_PUBLISHED_IN_MAPPED_FIELDS',
    originalContacts=[],contactState='NO_DEDICATED_FIELDS_IN_THIS_DETAIL',attachments='NOT_RUN',

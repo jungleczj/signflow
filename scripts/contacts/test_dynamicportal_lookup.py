@@ -62,3 +62,18 @@ class DynamicPortalLookup(TestCase):
   self.assertEqual(r['originalContacts'],[]);self.assertEqual(r['contactsTab'],'NOT_RUN')
   self.assertFalse(r['confidenceCalculated'])
   with self.assertRaises(ValueError):parse_application_detail(raw,'https://www.muni.org'+PATH,'C26-9998')
+ def test_little_rock_detail_profile_allows_unpublished_name_and_issue_date(self):
+  prefix='ctl00_ctl00_ContentPlaceHolder1_middlecolumn_ApplicationDetailControl1_TabContainer1_ApplicationDetailTab_'
+  fields=dict(LabelApplicationType='Commercial Building App',LabelApplicationNumber='999999999',
+    LabelSiteLocation='100 Fictional St LITTLE ROCK AR 00000',LabelDescriptionOfWork='Fixture interior alteration',
+    LabelMilestone='REVIEW',LabelLegalOccupancy='',LabelDeclaredValue='0')
+  raw=''.join('<span id="'+prefix+k+'">'+v+'</span>' for k,v in fields.items()).encode()
+  url='https://permitpayment.littlerock.gov/ips_PD/Views/CDR/GeneralLookUp.aspx'
+  r=parse_application_detail(raw,url,'999999999',profile='LITTLE_ROCK')
+  self.assertIsNone(r['projectName'])
+  self.assertIsNone(r['issuedDateText'])
+  self.assertEqual(r['status'],'REVIEW')
+  self.assertIsNone(r['applicationDate'])
+  for changed in (url.replace('permitpayment.littlerock.gov','other.example'),url+'#other'):
+   with self.assertRaises(ValueError):parse_application_detail(raw,changed,'999999999',profile='LITTLE_ROCK')
+  with self.assertRaises(ValueError):parse_application_detail(raw,url,'999999998',profile='LITTLE_ROCK')
