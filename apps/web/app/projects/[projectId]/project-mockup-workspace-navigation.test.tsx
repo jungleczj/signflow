@@ -2,7 +2,29 @@ import * as React from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
-const hooks = vi.hoisted(() => ({ states: [] as unknown[], index: 0 }));
+const hooks = vi.hoisted(() => ({
+  states: [] as unknown[],
+  index: 0,
+  effects: [] as Array<() => void | (() => void)>,
+}));
+const reads = vi.hoisted(() => ({
+  workspace: vi.fn(),
+  checklist: vi.fn(),
+  subscribe: vi.fn(),
+}));
+vi.mock("../../../src/lib/projects/project-artifacts-events", () => ({
+  subscribeProjectArtifactChanges: reads.subscribe,
+}));
+vi.mock("../../../src/lib/projects/mockup-client", () => ({
+  loadMockupWorkspace: reads.workspace,
+}));
+vi.mock("./survey-checklist-state", () => ({
+  createSurveyChecklistController: () => ({
+    subscribe: () => () => {},
+    dispose: () => {},
+    load: reads.checklist,
+  }),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
@@ -19,7 +41,7 @@ vi.mock("react", async (importOriginal) => {
       return [value, vi.fn()];
     },
     useCallback: <T,>(callback: T) => callback,
-    useEffect: () => {},
+    useEffect: (effect: () => void | (() => void)) => hooks.effects.push(effect),
     useRef: (initial: unknown) => ({ current: initial }),
   };
 });
@@ -111,6 +133,42 @@ function renderAssets(mode: "survey" | "mockups") {
 
 beforeEach(() => {
   navigation.push.mockClear();
+  hooks.effects = [];
+  hooks.states = [];
+  hooks.index = 0;
+});
+
+it("refreshes the Survey checklist and ignores stale Mockup reads after a project change", async () => {
+  const onWorkspaceChange = vi.fn();
+  const current = { projectId: "42", organizationId: "7", signs: [sign] };
+  let completeOld!: (value: unknown) => void;
+  reads.workspace
+    .mockReturnValueOnce(new Promise((resolve) => { completeOld = resolve; }))
+    .mockResolvedValueOnce(current);
+  ProjectMockupWorkspace({
+    projectId: "42",
+    expectedProjectVersion: 1,
+    mode: "survey",
+    draft: emptyProjectStageDraft,
+    workflowState: "IDLE",
+    workflowError: null,
+    onDraftAction: vi.fn(),
+    onStageChange: vi.fn(),
+    onProjectRefresh: vi.fn(),
+    onWorkspaceChange,
+  });
+  const dispose = hooks.effects.map((effect) => effect());
+  try {
+    expect(reads.subscribe).toHaveBeenCalledWith("42", expect.any(Function));
+    reads.subscribe.mock.calls[0][1]();
+    await Promise.resolve();
+    completeOld({ ...current, signs: [] });
+    await Promise.resolve();
+    expect(reads.checklist.mock.calls).toEqual([["42"], ["42"]]);
+    expect(onWorkspaceChange.mock.calls).toEqual([[current]]);
+  } finally {
+    for (const cleanup of dispose) cleanup?.();
+  }
 });
 
 it("opens the canonical sign editor from Survey instead of mounting the inactive mockup stage", () => {

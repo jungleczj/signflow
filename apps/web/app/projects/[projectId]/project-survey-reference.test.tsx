@@ -38,8 +38,7 @@ it("requires a positive Width or Height core measurement before hiding the thumb
 });
 
 it("shows Ready for a current core Height measurement despite downstream calibration review", () => {
-  const html = renderToStaticMarkup(
-    React.createElement(ProjectSurveyReference, {
+  const props = {
       projectName: "Main storefront",
       projectStatusLabel: "Proposal Ready",
       projectId: "41",
@@ -103,13 +102,34 @@ it("shows Ready for a current core Height measurement despite downstream calibra
       onOpenSign: vi.fn(),
       onBack: vi.fn(),
       onPhotoChanged: vi.fn(async () => undefined),
-    }),
-  );
+    } as const;
+  const html = renderToStaticMarkup(React.createElement(ProjectSurveyReference, props));
 
   expect(html).toContain(">Ready</span>");
   expect(html).toContain("Project status: Proposal Ready");
   expect(html).toContain("1<small>/1</small>");
   expect(html).not.toContain("Calibration review required");
+
+  // A current Survey detail removed the core line. The Mockup snapshot
+  // still carries the earlier calibration until that projection catches up.
+  const afterRemoval = renderToStaticMarkup(
+    React.createElement(ProjectSurveyReference, {
+      ...props,
+      projectStatusLabel: "Survey in Progress",
+      currentSurveyEvidence: {
+        readySignCount: 0,
+        photos: [{
+          assignedSignId: "12",
+          photo: props.assets.signs[0].photos[0],
+          measurements: [],
+          ready: false,
+        }],
+      },
+    }),
+  );
+  expect(afterRemoval).toContain(">Needs calibration</span>");
+  expect(afterRemoval).toContain("0<small>/1</small>");
+  expect(afterRemoval).not.toContain(">Ready</span>");
 });
 
 it("offers camera or gallery on mobile instead of forcing the camera", () => {

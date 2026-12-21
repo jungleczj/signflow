@@ -16,6 +16,7 @@ import { subscribeProjectRealtimeChange } from "../../../../src/lib/projects/pro
 import { loadCurrentMockupGeneration } from "../../../../src/lib/projects/mockup-generation-client";
 import { submitProjectWorkflowAction } from "../../../../src/lib/projects/project-workflow-client";
 import type { MockupWorkspace } from "../../../../src/lib/projects/mockup-read-model";
+import { projectStatusInputFromRow, projectStatusPresentation } from "../../project-list-model";
 import { projectStageHref } from "../../project-ui-model";
 import { SignPinIcon } from "../../sign-map-editor";
 import {
@@ -515,7 +516,7 @@ export function ProposalEditorScreen({
     };
     const timer = window.setTimeout(() => {
       persist();
-      setSaveState("SAVED");
+      setSaveState((state) => state === "SAVING" ? "SAVED" : state);
     }, 400);
     window.addEventListener("pagehide", persist);
     return () => {
@@ -542,6 +543,13 @@ export function ProposalEditorScreen({
     [],
   );
 
+  const statusInput = projectStatusInputFromRow(project ?? {});
+  const statusLabel = projectStatusPresentation(
+    statusInput.currentMilestone,
+    statusInput.dealOutcome,
+    statusInput.surveyStatus,
+    statusInput.hasCurrentMockup,
+  ).label;
   const projectVersion =
     typeof project?.version === "number"
       ? project.version
@@ -569,12 +577,17 @@ export function ProposalEditorScreen({
       setSaveError("Select a mockup concept before saving the proposal.");
       return;
     }
-    const milestone = projectField(project, "current_milestone");
+    const milestone = statusInput.currentMilestone;
     const actions = proposalPublishActions(milestone);
     // A published proposal is immutable. Replaying publish steps from a
     // terminal milestone is illegal and surfaces as PROJECT_WORKFLOW_CONFLICT.
     // Treat it as already saved instead of issuing a doomed write.
     if (actions.length === 0) {
+      if (!["proposal_published", "agreement_executed", "handoff_released"].includes(milestone)) {
+        setSaveState("ERROR");
+        setSaveError("Refresh the project to verify its stage before saving.");
+        return;
+      }
       setSaveError(null);
       setSaveState("PUBLISHED");
       return;
@@ -632,6 +645,7 @@ export function ProposalEditorScreen({
   }, [
     project,
     projectVersion,
+    statusInput.currentMilestone,
     projectId,
     savedEstimate,
     activeConcept,
@@ -1778,7 +1792,7 @@ export function ProposalEditorScreen({
               </button>
               <div className={styles.saveStatus} aria-live="polite">
                 {saveState === "PUBLISHED"
-                  ? "✓ Proposal saved · status: Proposal Ready"
+                  ? `✓ Proposal saved · status: ${statusLabel}`
                   : saveState === "PUBLISHING"
                     ? "Saving proposal…"
                     : saveState === "ERROR"

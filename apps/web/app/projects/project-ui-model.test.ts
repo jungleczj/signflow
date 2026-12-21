@@ -69,6 +69,28 @@ describe("Project UI model", () => {
     expect(deriveProjectBlocker("survey", workspace)).toBeNull();
   });
 
+  it.each(["concept_selected", "pricing_frozen"] as const)(
+    "withdraws draft Proposal progress at %s if current evidence changes",
+    (currentMilestone) => {
+      const saved = { ...workspace, project: { ...workspace.project, currentMilestone } };
+      const stages = (surveyReady: boolean, mockupReady: boolean) =>
+        projectVisibleStages(saved, { surveyReady, mockupReady })
+          .filter((stage) => stage.key === "mockups" || stage.key === "proposal")
+          .map((stage) => stage.status);
+      expect(stages(true, true)).toEqual(["COMPLETE", "CURRENT"]);
+      expect(stages(false, true)).toEqual(["NEEDS_ATTENTION", "UPCOMING"]);
+      expect(stages(true, false)).toEqual(["NEEDS_ATTENTION", "UPCOMING"]);
+    },
+  );
+
+  it("keeps an executed proposal complete after survey changes", () => {
+    const stages = projectVisibleStages(
+      { ...workspace, project: { ...workspace.project, currentMilestone: "agreement_executed" } },
+      { surveyReady: false, mockupReady: false },
+    );
+    expect(stages.find((stage) => stage.key === "proposal")?.status).toBe("COMPLETE");
+  });
+
   it("does not let legacy milestones claim Survey or Mockups are complete without real artifacts", () => {
     const legacyWorkspace: ProjectWorkspaceView = {
       ...workspace,

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { checkProgress, type ChecklistSnapshot } from "@signflow/workflow-core";
 
 import { ApplicationShell } from "../../application-shell";
-import { projectStatusFromEvidence } from "../project-list-model";
+import { projectStatusFromEvidence, projectStatusInputFromRow } from "../project-list-model";
 import type { WorkspaceAccess } from "../../../src/lib/auth/workspace-access";
 import type { AccountIdentity } from "../../../src/lib/auth/account-presentation";
 import {
@@ -35,7 +35,7 @@ import { loadMockupWorkspace } from "../../../src/lib/projects/mockup-client";
 import { subscribeProjectArtifactChanges } from "../../../src/lib/projects/project-artifacts-events";
 import { subscribeProjectRealtimeChange } from "../../../src/lib/projects/project-realtime-events";
 import {
-  loadSurveyPhotoDetail,
+  loadSurveyOverviewPhotos,
   type SurveyPhotoDetailRecord,
 } from "../../../src/lib/projects/survey-photo-client";
 import { loadSurveyChecklist } from "../../../src/lib/projects/survey-checklist-client";
@@ -200,8 +200,8 @@ export function ProjectWorkspaceScreen({
   const [mockupWorkspace, setMockupWorkspace] =
     useState<MockupWorkspace | null>(null);
   const [surveyPhotoDetails, setSurveyPhotoDetails] = useState<Readonly<{
-    projectId: string;
-    byRootId: Readonly<Record<string, SurveyPhotoDetailRecord | null>>;
+    source: MockupWorkspace;
+    byRootId: Readonly<Record<string, SurveyPhotoDetailRecord>> | null;
   }> | null>(null);
   const [surveyChecklist, setSurveyChecklist] =
     useState<ChecklistSnapshot | null>(null);
@@ -223,9 +223,17 @@ export function ProjectWorkspaceScreen({
     (next: MockupWorkspace | null) => setMockupWorkspace(next),
     [],
   );
+  const handleSurveyChecklistChange = useCallback(
+    (snapshot: ChecklistSnapshot | null, error: string | null) => {
+      setSurveyChecklist(snapshot);
+      setSurveyChecklistError(error);
+    },
+    [],
+  );
 
   useEffect(() => {
-    if (!canLoadTenantData) return;
+    // The editable Survey controller publishes its version-merged snapshot.
+    if (!canLoadTenantData || activeStage === "survey") return;
     const controller = new AbortController();
     void loadSurveyChecklist(projectId, controller.signal)
       .then((snapshot) => {
@@ -261,7 +269,14 @@ export function ProjectWorkspaceScreen({
           traceId?: string;
           code?: string;
         };
+        if (controller.signal.aborted) return;
         setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
+        if (response.status === 401 || response.status === 403) {
+          setWorkspace(null);
+          setMockupWorkspace(null);
+          setSurveyChecklist(null);
+          setSurveyPhotoDetails(null);
+        }
         if (response.status === 401) {
           setResolvedAccess("PUBLIC");
           setState("AUTH_REQUIRED");
@@ -273,6 +288,7 @@ export function ProjectWorkspaceScreen({
         }
         if (!response.ok || !body.workspace) throw new Error();
         const normalized = workspaceFromApi(body.workspace);
+        if (normalized.project.id !== projectId) throw new Error("PROJECT_ID_MISMATCH");
         setResolvedAccess("MEMBER");
         setWorkspace(normalized);
         setActiveMapId((current) =>
@@ -289,62 +305,44 @@ export function ProjectWorkspaceScreen({
   }, [canLoadTenantData, projectId, refreshKey]);
 
   useEffect(() => {
-    if (!workspace || resolvedAccess !== "MEMBER") return;
-    let active = true;
-    void loadMockupWorkspace(projectId)
+    // The mounted Survey/Mockups panel owns its read and forwards it here.
+    if (
+      workspace?.project.id !== projectId ||
+      resolvedAccess !== "MEMBER" ||
+      activeStage === "survey" ||
+      activeStage === "mockups"
+    ) return;
+    const controller = new AbortController();
+    void loadMockupWorkspace(projectId, { signal: controller.signal })
       .then((next) => {
-        if (active) setMockupWorkspace(next);
+        if (!controller.signal.aborted) setMockupWorkspace(next);
       })
       .catch(() => {
-        if (active) setMockupWorkspace(null);
+        if (!controller.signal.aborted) setMockupWorkspace(null);
       });
-    return () => {
-      active = false;
-    };
-  }, [projectId, refreshKey, resolvedAccess, workspace]);
+    return () => controller.abort();
+  }, [projectId, refreshKey, resolvedAccess, workspace?.project.id, activeStage]);
 
-  const surveyProjectionPhotos = useMemo(
-    () => mockupWorkspace?.signs.flatMap((sign) => sign.photos) ?? [],
-    [mockupWorkspace],
-  );
   useEffect(() => {
-    if (!mockupWorkspace) return;
+    if (mockupWorkspace?.projectId !== projectId) return;
     let active = true;
-    if (surveyProjectionPhotos.length === 0) {
-      setSurveyPhotoDetails({ projectId, byRootId: {} });
-      return () => {
-        active = false;
-      };
-    }
-    void Promise.all(
-      surveyProjectionPhotos.map(async (photo) => {
-        const rootId = photo.originalPhotoVersionId ?? photo.id;
-        try {
-          return [
-            rootId,
-            await loadSurveyPhotoDetail(projectId, rootId),
-          ] as const;
-        } catch {
-          return null;
-        }
-      }),
-    ).then((entries) => {
-      if (!active) return;
-      setSurveyPhotoDetails({
-        projectId,
-        byRootId: Object.fromEntries(
-          entries.filter(
-            (entry): entry is readonly [string, SurveyPhotoDetailRecord] =>
-              entry !== null,
-          ),
-        ),
-      });
-    });
-    return () => {
-      active = false;
-    };
-  }, [mockupWorkspace, projectId, surveyProjectionPhotos]);
+    const roots = mockupWorkspace.signs.flatMap((sign) =>
+      sign.photos.map((photo) => photo.originalPhotoVersionId ?? photo.id),
+    );
+    void loadSurveyOverviewPhotos(projectId, roots).then(
+      (byRootId) => {
+        if (active) setSurveyPhotoDetails({ source: mockupWorkspace, byRootId });
+      },
+      () => {
+        if (active) setSurveyPhotoDetails({ source: mockupWorkspace, byRootId: null });
+      },
+    );
+    return () => { active = false; };
+  }, [mockupWorkspace, projectId]);
 
+  const currentDetails = surveyPhotoDetails?.source === mockupWorkspace
+    ? surveyPhotoDetails.byRootId
+    : undefined;
   const stageDraft = useMemo(
     () =>
       projectStageDraftFromEvents(
@@ -354,28 +352,25 @@ export function ProjectWorkspaceScreen({
     [workspace?.stageEvents, workspace?.signs],
   );
 
-  const visibleSigns = useMemo(
-    () =>
-      signPresentation?.projectId === projectId
-        ? signPresentation.signs
-        : (workspace?.signs ?? []),
-    [projectId, signPresentation, workspace?.signs],
-  );
+  // Draft pins and pending appearance changes stay visible while navigating.
+  // Only persisted Sign IDs can change Survey, Mockup or Proposal readiness.
+  const savedSigns = useMemo(() => workspace?.signs ?? [], [workspace?.signs]);
+  const visibleSigns = signPresentation?.projectId === projectId
+    ? signPresentation.signs
+    : savedSigns;
   const currentSurveyEvidence = useMemo(
     () =>
       currentSurveyOverviewEvidence(
-        visibleSigns,
+        savedSigns,
         mockupWorkspace?.signs ?? [],
-        surveyPhotoDetails?.projectId === projectId
-          ? surveyPhotoDetails.byRootId
-          : {},
+        currentDetails ?? {},
       ),
-    [visibleSigns, mockupWorkspace, surveyPhotoDetails, projectId],
+    [savedSigns, mockupWorkspace, currentDetails],
   );
   const surveyPhotoCount = currentSurveyEvidence.photos.length;
-  const surveyCard: ProjectSurveyCardState | null = mockupWorkspace
+  const surveyCard: ProjectSurveyCardState | null = currentDetails
     ? projectSurveyCardState({
-        signCount: visibleSigns.length,
+        signCount: savedSigns.length,
         readySignCount: currentSurveyEvidence.readySignCount,
         activePhotoCount: surveyPhotoCount,
         checklist: surveyChecklist
@@ -386,13 +381,14 @@ export function ProjectWorkspaceScreen({
     : null;
   const surveyComplete = surveyCard?.complete ?? false;
   const projectStatus =
-    workspace &&
-    mockupWorkspace &&
-    surveyChecklist &&
-    surveyPhotoDetails?.projectId === projectId
+    workspace?.project.id === projectId &&
+    mockupWorkspace?.projectId === projectId &&
+    surveyChecklist?.projectId === projectId &&
+    currentDetails
       ? projectStatusFromEvidence({
           milestone: workspace.project.currentMilestone,
-          signCount: visibleSigns.length,
+          dealOutcome: workspace.project.dealOutcome,
+          signCount: savedSigns.length,
           readySignCount: currentSurveyEvidence.readySignCount,
           activePhotoCount: surveyPhotoCount,
           checkedCount: checkProgress(surveyChecklist.items).completed,
@@ -406,6 +402,8 @@ export function ProjectWorkspaceScreen({
           ),
         })
       : null;
+  const projectStatusLabel = projectStatus?.label ??
+    (surveyChecklistError || currentDetails === null ? "Status unavailable" : "Loading status…");
   const currentPricingReady =
     mockupWorkspace?.signs.some(
       (sign) =>
@@ -422,7 +420,7 @@ export function ProjectWorkspaceScreen({
 
   const stages = useMemo<readonly ProjectVisibleStage[]>(() => {
     const mockupSignCoverage = currentMockupSignCoverage(
-      visibleSigns,
+      savedSigns,
       mockupWorkspace?.signs ?? [],
       currentSurveyEvidence,
     );
@@ -449,7 +447,7 @@ export function ProjectWorkspaceScreen({
     surveyComplete,
     surveyPhotoCount,
     workspace,
-    visibleSigns,
+    savedSigns,
   ]);
   const overviewSummary = useMemo(() => {
     const rendered = currentOverviewMockupCount(
@@ -464,7 +462,7 @@ export function ProjectWorkspaceScreen({
         0,
       ) ?? 0;
     const mockupSignCoverage = currentMockupSignCoverage(
-      visibleSigns,
+      savedSigns,
       mockupWorkspace?.signs ?? [],
       currentSurveyEvidence,
     );
@@ -472,9 +470,11 @@ export function ProjectWorkspaceScreen({
       signCount: visibleSigns.length,
       surveyorCount: workspace?.surveyors.length ?? 0,
       surveySaved: stageDraft.survey.saved,
-      surveyComplete,
+      surveyCard,
       surveyPhotoCount,
-      selectedConcept: stageDraft.mockup.selectedConcept,
+      selectedConcept: stageDraft.proposal.published || surveyComplete && rendered > 0
+        ? stageDraft.mockup.selectedConcept
+        : "",
       renderedConceptCount: rendered,
       reviewConceptCount: currentOverviewMockupReviewCount(
         mockupWorkspace?.signs ?? [],
@@ -489,10 +489,12 @@ export function ProjectWorkspaceScreen({
     currentSurveyEvidence,
     mockupWorkspace,
     stageDraft,
+    surveyCard,
     surveyComplete,
     surveyPhotoCount,
     workspace,
-    visibleSigns,
+    savedSigns,
+    visibleSigns.length,
   ]);
 
   const selectStage = useCallback(
@@ -724,10 +726,7 @@ export function ProjectWorkspaceScreen({
                           }
                         >
                           <span>
-                            {projectStatus?.label ??
-                              (surveyChecklistError
-                                ? "Status unavailable"
-                                : "Loading status…")}
+                            {projectStatusLabel}
                           </span>
                           <span aria-hidden="true">⌄</span>
                         </button>
@@ -966,8 +965,9 @@ export function ProjectWorkspaceScreen({
               onProjectRefresh={() => setRefreshKey((value) => value + 1)}
               onSignAppearanceChange={handleSignAppearanceChange}
               onMockupWorkspaceChange={handleMockupWorkspaceChange}
+              onSurveyChecklistChange={handleSurveyChecklistChange}
               mockupWorkspace={mockupWorkspace}
-              projectStatusLabel={projectStatus?.label ?? "Loading status…"}
+              projectStatusLabel={projectStatusLabel}
               currentSurveyEvidence={currentSurveyEvidence}
               surveyCard={surveyCard}
               surveyChecklistError={surveyChecklistError}
@@ -1225,6 +1225,7 @@ function StagePanelContent({
   onProjectRefresh,
   onSignAppearanceChange,
   onMockupWorkspaceChange,
+  onSurveyChecklistChange,
   mockupWorkspace,
   projectStatusLabel,
   currentSurveyEvidence,
@@ -1243,6 +1244,7 @@ function StagePanelContent({
   onProjectRefresh: () => void;
   onSignAppearanceChange: (signs: readonly SignAppearance[]) => void;
   onMockupWorkspaceChange: (workspace: MockupWorkspace | null) => void;
+  onSurveyChecklistChange: (snapshot: ChecklistSnapshot | null, error: string | null) => void;
   mockupWorkspace: MockupWorkspace | null;
   projectStatusLabel: string;
   currentSurveyEvidence: CurrentSurveyOverviewEvidence;
@@ -1261,6 +1263,7 @@ function StagePanelContent({
           onStageChange={onStageChange}
           onProjectRefresh={onProjectRefresh}
           onSignAppearanceChange={onSignAppearanceChange}
+          currentSurveyEvidence={currentSurveyEvidence}
           surveyCard={surveyCard}
           surveyChecklistError={surveyChecklistError}
         />
@@ -1281,6 +1284,7 @@ function StagePanelContent({
         signs={workspace.signs}
         expectedProjectVersion={workspace.project.version}
         mode="survey"
+        onSurveyChecklistChange={onSurveyChecklistChange}
         draft={draft}
         workflowState={workflowState}
         workflowError={workflowError}
@@ -1419,6 +1423,7 @@ function ProposalStage({
 function workspaceFromApi(value: unknown): WorkspaceScreenData {
   const workspace = value as Record<string, unknown>;
   const project = workspace.project as Record<string, unknown>;
+  const status = projectStatusInputFromRow(project);
   const sites = (workspace.sites as readonly Record<string, unknown>[]) ?? [];
   const location = sites[0] ?? {};
   const maps = (
@@ -1462,7 +1467,8 @@ function workspaceFromApi(value: unknown): WorkspaceScreenData {
       id: String(project.id),
       name: String(project.name),
       currentMilestone:
-        project.current_milestone as ProjectWorkspaceView["project"]["currentMilestone"],
+        status.currentMilestone as ProjectWorkspaceView["project"]["currentMilestone"],
+      dealOutcome: status.dealOutcome,
       version: Number(project.version),
       origin: project.origin as ProjectWorkspaceView["project"]["origin"],
     },

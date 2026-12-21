@@ -65,6 +65,8 @@ const STAGES = new Set([
   "codes_ready",
   "survey_complete",
   "concept_selected",
+  "pricing_frozen",
+  "proposal_published",
   "agreement_executed",
   "handoff_released",
 ]);
@@ -140,20 +142,45 @@ export function filterAndSortProjects(
 
 function matchesProjectStatus(item: ProjectListItem, status: string): boolean {
   if (status === "ALL") return true;
-  if (status === "survey_complete") {
-    return projectFilterStatus(item) === "SURVEY_COMPLETE";
-  }
-  if (status === "codes_ready" && item.surveyStatus) {
-    return projectFilterStatus(item) === "SURVEY_IN_PROGRESS";
-  }
-  if (status === item.currentMilestone) return true;
-  return projectFilterStatus(item) === status;
+  // Shared links can still carry a milestone. Match the visible badge, even
+  // after a new mockup or an invalidated measurement changed its meaning.
+  const current = projectFilterStatus(item);
+  if (status === "details_complete") return current === "NEEDS_SURVEY";
+  if (status === "codes_ready") return current === "SURVEY_IN_PROGRESS";
+  if (status === "survey_complete") return current === "SURVEY_COMPLETE";
+  if (status === "concept_selected") return current === "IN_DESIGN";
+  if (status === "proposal_published" || status === "pricing_frozen")
+    return current === "PROPOSAL_READY";
+  if (status === "agreement_executed" || status === "handoff_released")
+    return current === "DEAL_WON";
+  return current === status;
 }
 
 export type ProjectStatusInput = Pick<
   ProjectListItem,
   "currentMilestone" | "surveyStatus" | "hasCurrentMockup" | "dealOutcome"
 >;
+
+export function projectStatusInputFromRow(
+  row: Record<string, unknown>,
+): ProjectStatusInput {
+  const surveyStatus = row.survey_status ?? row.surveyStatus;
+  const dealOutcome = row.deal_outcome ?? row.dealOutcome;
+  return {
+    currentMilestone: String(
+      row.current_milestone ?? row.currentMilestone ?? "details_complete",
+    ),
+    surveyStatus:
+      surveyStatus === "NEEDS_SURVEY" ||
+      surveyStatus === "SURVEY_IN_PROGRESS" ||
+      surveyStatus === "SURVEY_COMPLETE"
+        ? surveyStatus
+        : undefined,
+    hasCurrentMockup: (row.has_current_mockup ?? row.hasCurrentMockup) === true,
+    dealOutcome:
+      dealOutcome === "WON" || dealOutcome === "LOST" ? dealOutcome : null,
+  };
+}
 
 export function projectFilterStatus(item: ProjectStatusInput): string {
   const label = projectStatusPresentation(
@@ -183,7 +210,7 @@ export function projectStatusPresentation(
   milestone: string,
   dealOutcome?: ProjectListItem["dealOutcome"],
   surveyStatus?: ProjectListItem["surveyStatus"],
-  hasCurrentMockup = false,
+  hasCurrentMockup?: boolean,
 ): ProjectStatusPresentation {
   if (dealOutcome === "LOST") {
     return { label: "Deal Lost", tone: "lost" };
@@ -205,6 +232,13 @@ export function projectStatusPresentation(
     return surveyStatus === "NEEDS_SURVEY"
       ? { label: "Needs Survey", tone: "survey" }
       : { label: "Survey in Progress", tone: "survey" };
+  }
+  if (
+    surveyStatus === "SURVEY_COMPLETE" &&
+    isUnpublishedDownstreamMilestone(milestone) &&
+    hasCurrentMockup === false
+  ) {
+    return { label: "Survey Complete", tone: "complete" };
   }
   if (milestone === "proposal_published" || milestone === "pricing_frozen") {
     return { label: "Proposal Ready", tone: "proposal" };
@@ -236,18 +270,18 @@ export function projectStatusPresentation(
 // The workspace computes its live Survey projection from the same facts that
 // projects_page uses for survey_status. Keep the header and list on one label
 // map even when the persisted lifecycle milestone lags current evidence.
-export function projectStatusFromEvidence(input: Readonly<{
-  milestone: string;
+type ProjectSurveyEvidence = Readonly<{
   signCount: number;
   readySignCount: number;
   activePhotoCount: number;
   checkedCount: number;
   checklistCount: number;
-  hasCurrentMockup: boolean;
-  dealOutcome?: ProjectListItem["dealOutcome"];
-}>): ProjectStatusPresentation {
-  const surveyStatus: NonNullable<ProjectListItem["surveyStatus"]> =
-    input.signCount > 0 &&
+}>;
+
+export function projectSurveyStatusFromEvidence(
+  input: ProjectSurveyEvidence,
+): NonNullable<ProjectListItem["surveyStatus"]> {
+  return input.signCount > 0 &&
     input.checklistCount > 0 &&
     input.readySignCount === input.signCount &&
     input.checkedCount === input.checklistCount
@@ -255,10 +289,17 @@ export function projectStatusFromEvidence(input: Readonly<{
       : input.activePhotoCount > 0 || input.checkedCount > 0
         ? "SURVEY_IN_PROGRESS"
         : "NEEDS_SURVEY";
+}
+
+export function projectStatusFromEvidence(input: ProjectSurveyEvidence & Readonly<{
+  milestone: string;
+  hasCurrentMockup: boolean;
+  dealOutcome?: ProjectListItem["dealOutcome"];
+}>): ProjectStatusPresentation {
   return projectStatusPresentation(
     input.milestone,
     input.dealOutcome,
-    surveyStatus,
+    projectSurveyStatusFromEvidence(input),
     input.hasCurrentMockup,
   );
 }

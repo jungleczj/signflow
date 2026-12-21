@@ -392,78 +392,7 @@ test("Project Details Survey card uses the current photo detail ahead of a stale
       },
     }),
   );
-  await page.route("**/api/projects/41/survey-checklist", (route) =>
-    route.fulfill({
-      json: {
-        snapshot: {
-          projectId: "41",
-          organizationId: "7",
-          templateKey: "signage.pm.default",
-          templateVersion: 1,
-          canEdit: true,
-          items: ["facade_type", "power_source", "width"].map((key) => ({
-            key,
-            label: key,
-            answerType: "CHECK",
-            checked: true,
-            answered: true,
-            version: 1,
-            savedAt: "2026-10-06T00:00:00.000Z",
-          })),
-        },
-      },
-    }),
-  );
-  await page.route("**/api/projects/41/survey-photos/100", (route) =>
-    route.fulfill({
-      json: {
-        workspace: {
-          projectId: "41",
-          signs: [
-            {
-              photos: [
-                {
-                  id: "101",
-                  originalPhotoVersionId: "100",
-                  stateVersion: 2,
-                  signId: "7",
-                  original: { contentHash: "b".repeat(64) },
-                  current: { contentHash: "c".repeat(64) },
-                  enhancementComparison: null,
-                  facadeDirection: null,
-                  note: "",
-                  measurements: [
-                    {
-                      key: "11111111-1111-4111-8111-111111111111",
-                      dimensionKind: "WIDTH",
-                      startX: 0.1,
-                      startY: 0.2,
-                      endX: 0.8,
-                      endY: 0.2,
-                      realLengthInches: 120,
-                      coreMeasurement: true,
-                      note: "",
-                    },
-                    {
-                      key: "22222222-2222-4222-8222-222222222222",
-                      dimensionKind: "HEIGHT",
-                      startX: 0.3,
-                      startY: 0.1,
-                      endX: 0.3,
-                      endY: 0.9,
-                      realLengthInches: 72,
-                      coreMeasurement: false,
-                      note: "",
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      },
-    }),
-  );
+  await routeReadyProjectSurvey(page, "101");
 
   await page.goto(`${baseUrl}/projects/41`);
   const card = page.locator("#site-survey");
@@ -518,11 +447,86 @@ test("workflow node clicks keep the long page and scroll to its matching section
   ).toBeGreaterThanOrEqual(70);
 });
 
-test("Project Details reflects a saved generated mockup without changing Proposal readiness", async ({
+test("Dashboard matches current project stages and refreshes after a saved mockup", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const issues: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") issues.push(message.text());
+  });
+  page.on("pageerror", (error) => issues.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await addCookieHeader(page.context(), fakeSession);
+  await routeProjectEntitlements(page);
+  await page.route("**/api/dashboard/metrics?**", (route) => route.fulfill({ json: { metrics: null } }));
+  let generated = false;
+  await page.route("**/api/projects?**", (route) =>
+    route.fulfill({
+      json: {
+        projects: [
+          { ...projectListFixture(), survey_status: "SURVEY_COMPLETE", has_current_mockup: generated },
+          { ...projectListFixture(), id: "42", deal_outcome: "LOST" },
+        ],
+        nextCursor: null,
+      },
+    }),
+  );
+  for (const [width, height] of [
+    [1440, 900], [1280, 720], [768, 1024], [390, 844], [360, 800],
+  ]) {
+    generated = false;
+    await page.setViewportSize({width, height});
+    await page.goto(`${baseUrl}/dashboard`);
+    const rows = page.locator(".pipeline-legend li");
+    const count = (label: string) => rows.filter({ hasText: label }).locator("strong");
+    await expect(count("Survey Complete")).toHaveText("1");
+    await expect(count("In Design")).toHaveText("0");
+    await expect(count("Deal Lost")).toHaveText("1");
+    await expect(count("Deal Won")).toHaveText("0");
+    generated = true;
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("signflow:project-artifacts-changed", {
+        detail: { version: 1, projectId: "41" },
+      })),
+    );
+    await expect(count("In Design")).toHaveText("1");
+    await expect(count("Survey Complete")).toHaveText("0");
+    const recent = page.locator('.recent-project-list a[href="/projects/41"]');
+    await recent.focus();
+    await expect(recent).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(recent).not.toBeFocused();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+      `Dashboard at ${width}×${height}`,
+    ).toBe(true);
+    await page.screenshot({path: test.info().outputPath(`dashboard-${width}.png`), fullPage: true});
+  }
+  expect(issues).toEqual([]);
+});
+
+test("Project Details counts a saved generated mockup in the Proposal draft", async ({
   page,
 }) => {
   await addCookieHeader(page.context(), fakeSession);
   await routeProject(page);
+  await routeReadyProjectSurvey(page, "100");
+  let ready = false;
+  const status = page.getByRole("button", { name: "Project status" });
+  const stages = page.locator(".project-stage-copy small");
+  await page.route("**/api/projects?**", (route) =>
+    route.fulfill({
+      json: {
+        projects: [
+          { ...projectListFixture(), survey_status: "SURVEY_COMPLETE", has_current_mockup: ready },
+        ],
+        nextCursor: null,
+      },
+    }),
+  );
   const photo = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNQUFD4DwACJAFg+6BaigAAAABJErkJggg==",
     "base64",
@@ -556,7 +560,7 @@ test("Project Details reflects a saved generated mockup without changing Proposa
               artworks: [],
               cleanups: [],
               concepts: [],
-              generatedMockups: [
+              generatedMockups: !ready ? [] : [
                 {
                   photoVersionId: "100",
                   activeCleanupVersionId: "91",
@@ -592,6 +596,25 @@ test("Project Details reflects a saved generated mockup without changing Proposa
     route.fulfill({ contentType: "image/png", body: photo }),
   );
 
+  await page.goto(`${baseUrl}/projects/41`);
+  await expect(status).toContainText("Survey Complete");
+  await expect(stages.nth(2)).toHaveText("No concepts yet");
+  await expect(stages.nth(3)).toHaveText("Needs mockup");
+  ready = true;
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("signflow:project-artifacts-changed", {
+      detail: { version: 1, projectId: "41" },
+    })),
+  );
+  await expect(status).toContainText("In Design");
+  await expect(stages.nth(1)).toHaveText("Survey complete");
+  await expect(stages.nth(2)).toHaveText("1 ready");
+  await expect(stages.nth(3)).toHaveText("Ready to prepare");
+  await page.goto(`${baseUrl}/projects?view=list`);
+  await expect(page.locator(".replicated-project-row")).toContainText("In Design");
+  await page.goto(`${baseUrl}/projects/41?stage=survey`);
+  await expect(page.getByTestId("project-survey-drilldown")).toContainText("Project status: In Design");
+
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 1280, height: 720 },
@@ -601,6 +624,8 @@ test("Project Details reflects a saved generated mockup without changing Proposa
   ]) {
     await page.setViewportSize(viewport);
     await page.goto(`${baseUrl}/projects/41`);
+    await expect(status).toContainText("In Design");
+    await expect(stages.nth(2)).toHaveText("1 ready");
     const mockups = page.locator("#mockups");
     await expect(mockups.locator(".reference-mockup-item")).toContainText(
       "Day + Night",
@@ -617,7 +642,7 @@ test("Project Details reflects a saved generated mockup without changing Proposa
       page.locator("#site-survey .reference-survey-pills"),
     ).toContainText("1 mockup");
     await expect(page.locator("#proposals")).toContainText(
-      "0 proposal-ready mockups",
+      "1 proposal-ready mockup",
     );
     expect(
       await page.evaluate(
@@ -2357,7 +2382,103 @@ test("Projects New Project entry has no plus or underline and creates from the s
   expect(signPlacement?.y).toBeLessThan(0.62);
 });
 
+async function routeReadyProjectSurvey(page: Page, currentPhotoId: "100" | "101" | null) {
+  await page.route("**/api/projects/41/survey-checklist", (route) =>
+    route.fulfill({
+      json: {
+        snapshot: {
+          projectId: "41",
+          organizationId: "7",
+          templateKey: "signage.pm.default",
+          templateVersion: 1,
+          canEdit: true,
+          items: ["facade_type", "power_source", "width"].map((key) => ({
+            key,
+            label: key,
+            answerType: "CHECK",
+            checked: currentPhotoId !== null,
+            answered: currentPhotoId !== null,
+            version: 1,
+            savedAt: "2026-10-06T00:00:00.000Z",
+          })),
+        },
+      },
+    }),
+  );
+  if (!currentPhotoId) return;
+  await page.route("**/api/projects/41/survey-photos/100", (route) =>
+    route.fulfill({
+      json: {
+        workspace: {
+          projectId: "41",
+          signs: [
+            {
+              photos: [
+                {
+                  id: currentPhotoId,
+                  originalPhotoVersionId: "100",
+                  stateVersion: 2,
+                  signId: "7",
+                  original: { contentHash: "b".repeat(64) },
+                  current: { contentHash: (currentPhotoId === "100" ? "b" : "c").repeat(64) },
+                  enhancementComparison: null,
+                  facadeDirection: null,
+                  note: "",
+                  measurements: [
+                    {
+                      key: "11111111-1111-4111-8111-111111111111",
+                      dimensionKind: "WIDTH",
+                      startX: 0.1,
+                      startY: 0.2,
+                      endX: 0.8,
+                      endY: 0.2,
+                      realLengthInches: 120,
+                      coreMeasurement: true,
+                      note: "",
+                    },
+                    {
+                      key: "22222222-2222-4222-8222-222222222222",
+                      dimensionKind: "HEIGHT",
+                      startX: 0.3,
+                      startY: 0.1,
+                      endX: 0.3,
+                      endY: 0.9,
+                      realLengthInches: 72,
+                      coreMeasurement: false,
+                      note: "",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    }),
+  );
+}
+
+async function routeProjectEntitlements(page: Page) {
+  await page.route("**/api/billing/entitlements", (route) =>
+    route.fulfill({
+      json: {
+        plan: null,
+        subscribed: false,
+        quotas: null,
+        features: [],
+        balances: {},
+        usage: { seats: 1, shop_locations: 0 },
+      },
+    }),
+  );
+}
+
 async function routeProject(page: Page) {
+  await routeProjectEntitlements(page);
+  await routeReadyProjectSurvey(page, null);
+  await page.route("**/api/projects/41/local-sign-codes?**", (route) =>
+    route.fulfill({ json: { codes: null, availability: "SIGN_LOCATION_REQUIRED" } }),
+  );
   const satelliteMap = await readFile(
     ".scratch/project-detail-reference/neutral-satellite-map.png",
   );

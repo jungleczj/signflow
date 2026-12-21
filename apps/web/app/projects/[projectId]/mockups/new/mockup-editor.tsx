@@ -95,6 +95,7 @@ import {
   publishProjectArtifactChange,
   subscribeProjectArtifactChanges,
 } from "../../../../../src/lib/projects/project-artifacts-events";
+import { subscribeProjectRealtimeChange } from "../../../../../src/lib/projects/project-realtime-events";
 import { findClearLabelOffset } from "./mockup-label-collision";
 import { ProposalDetails } from "./proposal-details";
 import { readLegacyArtworkInk } from "./proposal-details-diagrams";
@@ -2478,6 +2479,13 @@ function fallbackAppearance(
   };
 }
 
+// Rotating signed URLs alone must not reset a local draft or reload its price.
+function workspaceRevision(workspace: MockupWorkspace) {
+  return JSON.stringify(workspace, (key, value) =>
+    key.endsWith("Url") ? undefined : value,
+  );
+}
+
 export function MockupEditor({
   projectId,
   signId,
@@ -3047,7 +3055,6 @@ export function MockupEditor({
   }, [canRead, initialWorkspace, projectId, retry, signId]);
 
   useEffect(() => {
-    setProposalContext(null);
     if (!canRead) return;
     const controller = new AbortController();
     void fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
@@ -3077,18 +3084,10 @@ export function MockupEditor({
   }, [canRead, projectId, retry, metadataRefresh]);
 
   useEffect(() => {
-    if (!canRead || !proposalOpen) return;
-    const reloadLocation = () => {
-      setProposalContext(null);
-      setMetadataRefresh((value) => value + 1);
-    };
-    const stop = subscribeProjectArtifactChanges(projectId, reloadLocation);
-    window.addEventListener("focus", reloadLocation);
-    return () => {
-      stop();
-      window.removeEventListener("focus", reloadLocation);
-    };
-  }, [canRead, projectId, proposalOpen]);
+    if (!canRead) return;
+    // Realtime publishes through the same project-scoped browser channel.
+    return subscribeProjectRealtimeChange(projectId, () => {});
+  }, [canRead, projectId]);
 
   useEffect(
     () => () => {
@@ -3273,6 +3272,65 @@ export function MockupEditor({
     ? (archivedGenerationsByPhotoKey[generationPhotoKey] ?? null)
     : null;
   const lifecycleBusy = lifecycleBusyPhotoKey === generationPhotoKey;
+  const changingWorkspace = Boolean(
+    lifecycleBusy || artworkUploadBusy || newMockupBusy ||
+    currentGeneration?.pendingJobId || currentGeneration?.starting,
+  );
+  useEffect(() => {
+    if (!canRead || !workspace || changingWorkspace) return;
+    let pending: AbortController | undefined;
+    const reload = async () => {
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
+      let denied = false;
+      try {
+        const next = await loadMockupWorkspace(projectId, {
+          signal: controller.signal,
+          selectedDisplay: workspaceDisplaySelection.current,
+          fetcher: async (url, init) => {
+            const response = await fetch(url, init);
+            denied = [401, 403, 404].includes(response.status);
+            return response;
+          },
+        });
+        if (controller.signal.aborted) return;
+        if (next.organizationId !== workspace.organizationId) {
+          denied = true;
+          throw new Error("PROJECT_ACCESS_DENIED");
+        }
+        setMetadataRefresh((value) => value + 1);
+        if (workspaceRevision(next) === workspaceRevision(workspace)) return;
+        if (currentSignId && currentPhotoId) {
+          const summary = next.signs.find((sign) => sign.id === currentSignId)
+            ?.generatedMockups?.find((job) => job.photoVersionId === currentPhotoId);
+          if (summary?.currentJobId !== selectedMockupSummary?.currentJobId ||
+              summary?.latestJobId !== selectedMockupSummary?.latestJobId)
+            invalidateSavedMockupForPhoto(currentSignId, currentPhotoId);
+        }
+        setWorkspace(next);
+        revokeArtworkPreviewsIncludedIn(next);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        // Keep the last authorized snapshot during a temporary network outage.
+        if (!denied && !(error instanceof Error && error.message === "MOCKUP_PROJECT_MISMATCH"))
+          return;
+        setWorkspace(null);
+        setGeneration(null);
+        setProposalContext(null);
+        setStatus("ERROR");
+        setError("PROJECT_ACCESS_DENIED");
+      }
+    };
+    const stop = subscribeProjectArtifactChanges(projectId, () => void reload());
+    return () => {
+      pending?.abort();
+      stop();
+    };
+  }, [
+    canRead, workspace, changingWorkspace, projectId, currentSignId, currentPhotoId,
+    selectedMockupSummary, invalidateSavedMockupForPhoto,
+  ]);
   const previewGeneration = selectMockupPreviewJob(
     currentGeneration?.saved,
     cleanPlateId,
@@ -3825,7 +3883,11 @@ export function MockupEditor({
     const cachedJob = savedMockupJobsByPhoto.current.get(
       mockupPhotoKey(projectId, currentSignId, currentPhotoId),
     );
-    if (!automaticParent && cachedJob?.cleanupVersionId === cleanPlateId) {
+    if (
+      !automaticParent &&
+      cachedJob?.cleanupVersionId === cleanPlateId &&
+      (!selectedMockupSummary || cachedJob.id === selectedMockupSummary.currentJobId)
+    ) {
       applyCurrentGeneration(cachedJob);
     } else {
       void readCurrentGeneration()

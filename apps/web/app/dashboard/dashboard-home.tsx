@@ -9,7 +9,7 @@ import { useUpgradeDialog } from "../upgrade-dialog-context";
 import { useEntitlements } from "../settings/use-entitlements";
 import { projectDisplayName } from "../projects/project-ui-model";
 import { subscribeProjectArtifactChanges } from "../../src/lib/projects/project-artifacts-events";
-import type { ProjectStatusInput } from "../projects/project-list-model";
+import { projectStatusInputFromRow, type ProjectStatusInput } from "../projects/project-list-model";
 import type { ServerWorkspaceSession } from "../../src/lib/auth/server-workspace-access";
 import { displayRole } from "../../src/lib/auth/role-capabilities";
 import {
@@ -117,15 +117,7 @@ export function DashboardHome({ session }: Readonly<{ session: ServerWorkspaceSe
               name: typeof row.name === "string" ? row.name : "Untitled project",
             }),
             address: projectRowAddress(row),
-            currentMilestone: String(row.current_milestone ?? row.currentMilestone ?? "details_complete"),
-            surveyStatus:
-              row.survey_status === "NEEDS_SURVEY" ||
-              row.survey_status === "SURVEY_IN_PROGRESS" ||
-              row.survey_status === "SURVEY_COMPLETE"
-                ? row.survey_status
-                : undefined,
-            hasCurrentMockup: row.has_current_mockup === true,
-            dealOutcome: row.deal_outcome === "WON" || row.deal_outcome === "LOST" ? row.deal_outcome : null,
+            ...projectStatusInputFromRow(row),
           })));
           setHasMore(Boolean(page.nextCursor));
         }

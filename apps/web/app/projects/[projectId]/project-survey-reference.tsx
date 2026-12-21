@@ -1,12 +1,10 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { checkProgress, type ChecklistSnapshot } from "@signflow/workflow-core";
 
 import type {
-  MockupAsset,
-  MockupSign,
   MockupWorkspace,
 } from "../../../src/lib/projects/mockup-read-model";
 import {
@@ -17,13 +15,14 @@ import {
 import { SignPinIcon, type SignAppearance } from "../sign-map-editor";
 import styles from "./project-survey-reference.module.css";
 import {
-  hasCoreMeasurement,
   SurveyPhotoDialog,
   SurveyPhotoWithMeasurements,
-  type SurveyPhotoMeasurement,
 } from "./survey-photo-dialog";
 import { SurveyStatusDialog } from "./survey-status-dialog";
-import { isSurveyPhotoReady } from "./survey-status-model";
+import {
+  currentSurveyOverviewEvidence,
+  type CurrentSurveyOverviewEvidence,
+} from "./project-overview-model";
 
 type Props = Readonly<{
   projectName: string;
@@ -32,6 +31,7 @@ type Props = Readonly<{
   address: string;
   signs: readonly SignAppearance[];
   assets: MockupWorkspace | null;
+  currentSurveyEvidence?: CurrentSurveyOverviewEvidence;
   busy: boolean;
   error: string | null;
   onUpload: (signId: string, files: FileList | File[]) => void;
@@ -58,6 +58,7 @@ export function ProjectSurveyReference({
   address,
   signs,
   assets,
+  currentSurveyEvidence,
   busy,
   error,
   onUpload,
@@ -76,10 +77,6 @@ export function ProjectSurveyReference({
   const [photoDetail, setPhotoDetail] =
     useState<SurveyPhotoDetailRecord | null>(null);
   const [photoDetailError, setPhotoDetailError] = useState<string | null>(null);
-  const [thumbnailDetails, setThumbnailDetails] = useState<
-    Readonly<Record<string, SurveyPhotoDetailRecord | null>>
-  >({});
-  const thumbnailLoadSequence = useRef(0);
   const photoLoadSequence = useRef(0);
   const dismissedPhotoId = useRef<string | null>(null);
   const photoTrigger = useRef<HTMLButtonElement | null>(null);
@@ -92,99 +89,33 @@ export function ProjectSurveyReference({
   const generalCapture = useRef<HTMLInputElement>(null);
   const generalTrigger = useRef<HTMLButtonElement>(null);
   const assignDialog = useRef<HTMLDialogElement>(null);
-  const signAssets = new Map(
-    assets?.signs.map((sign) => [sign.id, sign]) ?? [],
-  );
-  const selectedSignAssets = assets?.signs.find((sign) =>
-    sign.photos.some(
-      (photo) =>
-        (photo.originalPhotoVersionId ?? photo.id) ===
-        selectedPhoto?.originalPhotoVersionId,
-    ),
-  );
-  const selectedSign = signs.find((sign) => sign.id === selectedSignAssets?.id);
-  const selectedPhotoIndex =
-    selectedSignAssets?.photos.findIndex(
-      (photo) =>
-        (photo.originalPhotoVersionId ?? photo.id) ===
-        selectedPhoto?.originalPhotoVersionId,
-    ) ?? -1;
-  const selectedPhotoAsset =
-    selectedPhotoIndex >= 0
-      ? selectedSignAssets?.photos[selectedPhotoIndex]
-      : undefined;
-  const photoCount = signs.reduce(
-    (count, sign) => count + (signAssets.get(sign.id)?.photos.length ?? 0),
-    0,
-  );
-  const photoEvidenceBySign = new Map(
-    signs.map((sign) => {
-      const signAssetsForPhoto = signAssets.get(sign.id);
-      return [
-        sign.id,
-        (signAssetsForPhoto?.photos ?? []).map((photo) =>
-          surveyPhotoEvidence(
-            photo,
-            signAssetsForPhoto,
-            thumbnailDetails[photo.originalPhotoVersionId ?? photo.id],
-          ),
-        ),
-      ] as const;
-    }),
-  );
-  const readyBySign = new Map(
-    signs.map((sign) => [
-      sign.id,
-      photoEvidenceBySign.get(sign.id)?.some((photo) => photo.ready) ?? false,
-    ]),
-  );
-  const evidence = {
-    ready: [...readyBySign.values()].filter(Boolean).length,
-    total: signs.length,
-  };
+  // Use the same photo versions, assignments and measurements as the
+  // project header. A separate thumbnail GET could resolve to an older state.
+  const current = currentSurveyEvidence ??
+    currentSurveyOverviewEvidence(signs, assets?.signs ?? [], {});
+  const photoEvidenceBySign = new Map<string, SurveyPhotoEvidence[]>();
+  const readyBySign = new Set<string>();
+  for (const entry of current.photos) {
+    const photos = photoEvidenceBySign.get(entry.assignedSignId) ?? [];
+    photos.push(entry);
+    photoEvidenceBySign.set(entry.assignedSignId, photos);
+    if (entry.ready) readyBySign.add(entry.assignedSignId);
+  }
+  const matchesSelected = ({ photo }: SurveyPhotoEvidence) =>
+    (photo.originalPhotoVersionId ?? photo.id) === selectedPhoto?.originalPhotoVersionId;
+  const selectedEntry = current.photos.find(matchesSelected);
+  const selectedSign = signs.find((sign) => sign.id === selectedEntry?.assignedSignId);
+  const selectedPhotoIndex = selectedSign
+    ? (photoEvidenceBySign.get(selectedSign.id)?.findIndex(matchesSelected) ?? -1)
+    : -1;
+  const selectedPhotoAsset = selectedEntry?.photo;
+  const photoCount = current.photos.length;
+  const evidence = { ready: current.readySignCount, total: signs.length };
   const readyCount = evidence.ready;
   const checks = checklist?.snapshot
     ? checkProgress(checklist.snapshot.items)
     : null;
   const nextCheck = checklist?.snapshot?.items.find((item) => !item.checked);
-  const activePhotos = useMemo(
-    () => assets?.signs.flatMap((entry) => entry.photos) ?? [],
-    [assets],
-  );
-
-  useEffect(() => {
-    const sequence = ++thumbnailLoadSequence.current;
-    const activeIds = new Set(
-      activePhotos.map((photo) => photo.originalPhotoVersionId ?? photo.id),
-    );
-    setThumbnailDetails((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([rootId]) => activeIds.has(rootId)),
-      ),
-    );
-    if (activePhotos.length === 0) {
-      return;
-    }
-    void Promise.all(
-      activePhotos.map(async (photo) => {
-        const originalId = photo.originalPhotoVersionId ?? photo.id;
-        try {
-          const record = await loadSurveyPhotoDetail(projectId, originalId);
-          return [originalId, record] as const;
-        } catch {
-          return [originalId, null] as const;
-        }
-      }),
-    ).then((entries) => {
-      if (thumbnailLoadSequence.current !== sequence) return;
-      setThumbnailDetails((current) => mergeThumbnailDetails(current, entries));
-    });
-    return () => {
-      if (thumbnailLoadSequence.current === sequence) {
-        thumbnailLoadSequence.current += 1;
-      }
-    };
-  }, [activePhotos, projectId]);
 
   useEffect(() => {
     const photoId = searchParams.get("photoId");
@@ -219,11 +150,6 @@ export function ProjectSurveyReference({
       .then((record) => {
         if (photoLoadSequence.current === sequence) {
           setPhotoDetail(record);
-          setThumbnailDetails((current) =>
-            mergeThumbnailDetails(current, [
-              [selectedPhoto.originalPhotoVersionId, record],
-            ]),
-          );
         }
       })
       .catch((reason) => {
@@ -279,9 +205,6 @@ export function ProjectSurveyReference({
         originalPhotoVersionId,
       );
       setPhotoDetail(next);
-      setThumbnailDetails((current) =>
-        mergeThumbnailDetails(current, [[originalPhotoVersionId, next]]),
-      );
     } else {
       closePhoto();
     }
@@ -506,7 +429,7 @@ export function ProjectSurveyReference({
                 key={sign.id}
                 sign={sign}
                 photos={photoEvidenceBySign.get(sign.id) ?? []}
-                ready={readyBySign.get(sign.id) ?? false}
+                ready={readyBySign.has(sign.id)}
                 busy={busy}
                 onUpload={onUpload}
                 onOpenSign={onOpenSign}
@@ -531,7 +454,7 @@ export function ProjectSurveyReference({
         evidence={{
           ...evidence,
           firstMissingLabel:
-            signs.find((sign) => !readyBySign.get(sign.id))?.pinLabel ?? null,
+            signs.find((sign) => !readyBySign.has(sign.id))?.pinLabel ?? null,
         }}
         onChange={(key, checked) => checklist?.onChange(key, checked)}
         onRetry={() => checklist?.onRetry()}
@@ -567,17 +490,7 @@ export function ProjectSurveyReference({
           photoNumber={selectedPhotoIndex + 1}
           sign={selectedSign}
           signs={signs}
-          calibrated={
-            photoEvidenceBySign
-              .get(selectedSign.id)
-              ?.find(
-                (evidence) =>
-                  (evidence.photo.originalPhotoVersionId ??
-                    evidence.photo.id) ===
-                  (selectedPhotoAsset.originalPhotoVersionId ??
-                    selectedPhotoAsset.id),
-              )?.ready ?? false
-          }
+          calibrated={selectedEntry.ready}
           detail={photoDetail.detail}
           onClose={closePhoto}
           onAssignSign={(signId) =>
@@ -803,7 +716,7 @@ function SurveySignCard({
               const originalPhotoVersionId =
                 photo.originalPhotoVersionId ?? photo.id;
               const measurements = evidence.measurements;
-              const measurementState = evidence.hasCoreMeasurement
+              const measurementState = evidence.ready
                 ? ", measurement saved"
                 : measurements === undefined
                   ? ""
@@ -838,71 +751,7 @@ function SurveySignCard({
   );
 }
 
-type SurveyPhotoEvidence = Readonly<{
-  photo: MockupAsset;
-  measurements?: readonly SurveyPhotoMeasurement[];
-  hasCoreMeasurement: boolean;
-  ready: boolean;
-}>;
-
-function mergeThumbnailDetails(
-  current: Readonly<Record<string, SurveyPhotoDetailRecord | null>>,
-  entries: readonly (readonly [string, SurveyPhotoDetailRecord | null])[],
-): Readonly<Record<string, SurveyPhotoDetailRecord | null>> {
-  const next = { ...current };
-  for (const [rootId, record] of entries) {
-    const previous = next[rootId];
-    if (
-      previous &&
-      (!record ||
-        previous.stateVersion > record.stateVersion ||
-        BigInt(previous.currentPhotoVersionId) >
-          BigInt(record.currentPhotoVersionId))
-    )
-      continue;
-    next[rootId] = record;
-  }
-  return next;
-}
-
-function surveyPhotoEvidence(
-  photo: MockupAsset,
-  sign: MockupSign | undefined,
-  detail: SurveyPhotoDetailRecord | null | undefined,
-): SurveyPhotoEvidence {
-  const projectedCoreMeasurement = isSurveyPhotoReady(sign, photo.id);
-  if (detail === undefined || detail === null)
-    return {
-      photo,
-      hasCoreMeasurement: projectedCoreMeasurement,
-      ready: projectedCoreMeasurement,
-    };
-  if (BigInt(detail.currentPhotoVersionId) < BigInt(photo.id)) {
-    return {
-      photo,
-      measurements: projectedCoreMeasurement ? undefined : [],
-      hasCoreMeasurement: projectedCoreMeasurement,
-      ready: projectedCoreMeasurement,
-    };
-  }
-  const originalPhotoVersionId = photo.originalPhotoVersionId ?? photo.id;
-  const measurements = detail.detail.measurements.filter(
-    (measurement) =>
-      measurement.photoVersionId === detail.currentPhotoVersionId,
-  );
-  const hasCore = hasCoreMeasurement(measurements);
-  return {
-    photo: {
-      ...photo,
-      id: detail.currentPhotoVersionId,
-      originalPhotoVersionId,
-      assetUrl: detail.currentAssetUrl,
-    },
-    measurements,
-    hasCoreMeasurement: hasCore,
-    ready: detail.detail.assignedSignId === sign?.id && hasCore,
-  };
-}
+type SurveyPhotoEvidence = CurrentSurveyOverviewEvidence["photos"][number];
 
 function Metric({
   label,

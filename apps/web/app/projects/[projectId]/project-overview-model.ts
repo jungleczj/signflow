@@ -8,6 +8,8 @@ import type {
 import type { SurveyPhotoDetailRecord } from "../../../src/lib/projects/survey-photo-client";
 import type { SurveyPhotoMeasurement } from "./survey-photo-dialog";
 import { DEFAULT_PROPOSAL_EDITOR_DRAFT } from "./proposal/proposal-editor-model";
+import { isSurveyPhotoReady } from "./survey-status-model";
+import { projectSurveyStatusFromEvidence } from "../project-list-model";
 
 export type ProjectOverviewSummary = Readonly<{
   details: string;
@@ -18,6 +20,7 @@ export type ProjectOverviewSummary = Readonly<{
 
 export type ProjectOverviewMockupDisplay = Readonly<{
   count: number;
+  previewNeedsReview?: boolean;
   previewAsset: Readonly<{
     assetUrl: string;
     widthPixels: number | null;
@@ -44,6 +47,7 @@ type RenderedConceptArtifact = ConceptInput &
   }>;
 
 type CurrentConceptSign<Concept extends ConceptInput> = Readonly<{
+  id?: string;
   photos: readonly Readonly<{
     id: string;
     cleanupSessionId?: string | null;
@@ -55,10 +59,23 @@ type CurrentConceptSign<Concept extends ConceptInput> = Readonly<{
 
 export type CurrentMockupEvidence = Readonly<{
   photos: readonly Readonly<{
+    assignedSignId?: string;
     photo: Readonly<{ id: string }>;
     measurements?: readonly Readonly<{ id: string; photoVersionId: string }>[];
   }>[];
 }>;
+
+function evidenceForSign(
+  signId: string | undefined,
+  evidence?: CurrentMockupEvidence,
+) {
+  if (!evidence) return null;
+  return new Map(
+    evidence.photos
+      .filter((entry) => entry.assignedSignId === undefined || entry.assignedSignId === signId)
+      .map((entry) => [entry.photo.id, entry]),
+  );
+}
 
 export function currentFieldCalibratedMeasurement<
   Measurement extends Readonly<{
@@ -68,6 +85,7 @@ export function currentFieldCalibratedMeasurement<
   }>,
 >(
   sign: Readonly<{
+    id?: string;
     photos: readonly Readonly<{ id: string }>[];
     measurements: readonly Measurement[];
   }>,
@@ -75,9 +93,7 @@ export function currentFieldCalibratedMeasurement<
   evidence?: CurrentMockupEvidence,
 ): Measurement | null {
   if (!sign.photos.some((photo) => photo.id === photoId)) return null;
-  const currentPhoto = evidence?.photos.find(
-    (entry) => entry.photo.id === photoId,
-  );
+  const currentPhoto = evidenceForSign(sign.id, evidence)?.get(photoId);
   if (evidence && !currentPhoto) return null;
   // Survey event IDs and legacy calibration IDs belong to different tables.
   // A loaded Survey detail supersedes the legacy projection even if IDs collide.
@@ -96,9 +112,7 @@ export function currentConcepts<Concept extends ConceptInput>(
   evidence?: CurrentMockupEvidence,
 ): readonly Concept[] {
   const currentPhotos = new Set(sign.photos.map((photo) => photo.id));
-  const evidenceByPhoto = evidence
-    ? new Map(evidence.photos.map((entry) => [entry.photo.id, entry]))
-    : null;
+  const evidenceByPhoto = evidenceForSign(sign.id, evidence);
   return sign.concepts.filter(
     (concept) =>
       currentPhotos.has(concept.photoVersionId) &&
@@ -171,9 +185,7 @@ export function currentSignMockupDisplay<
   evidence?: CurrentMockupEvidence,
 ): ProjectOverviewMockupDisplay {
   const currentPhotos = new Map(sign.photos.map((photo) => [photo.id, photo]));
-  const evidencePhotoIds = evidence
-    ? new Set(evidence.photos.map((entry) => entry.photo.id))
-    : null;
+  const evidenceByPhoto = evidenceForSign(sign.id, evidence);
   const generatedByPhoto = new Map<string, GeneratedMockupGeneration>();
 
   for (const generation of sign.generatedMockups ?? []) {
@@ -182,7 +194,7 @@ export function currentSignMockupDisplay<
     const visible = visibleMockupGeneration(generation, activeCleanupVersionId);
     if (
       !photo ||
-      (evidencePhotoIds && !evidencePhotoIds.has(photo.id)) ||
+      (evidenceByPhoto && !evidenceByPhoto.has(photo.id)) ||
       generation.activeCleanupVersionId !== activeCleanupVersionId ||
       !visible
     )
@@ -236,7 +248,7 @@ export function currentSignMockupDisplay<
         const photo = currentPhotos.get(generation.photoVersionId);
         return (
           photo !== undefined &&
-          (!evidencePhotoIds || evidencePhotoIds.has(photo.id)) &&
+          (!evidenceByPhoto || evidenceByPhoto.has(photo.id)) &&
           generation.activeCleanupVersionId ===
             (photo.activeCleanupVersionId ?? null) &&
           generation.latestJobId !== null &&
@@ -253,6 +265,10 @@ export function currentSignMockupDisplay<
 
   return {
     count: generated.length + legacyConcepts.length,
+    ...(previewGeneration?.available?.status === "MANUAL_REVIEW" &&
+    previewGeneration.available.jobId === previewGeneration.currentJobId
+      ? { previewNeedsReview: true }
+      : {}),
     previewAsset:
       previewGeneration?.dayAsset !== null &&
       previewGeneration?.dayAsset !== undefined
@@ -295,27 +311,23 @@ export function currentOverviewMockupReviewCount(
   signs: readonly OverviewMockupSign<RenderedConceptArtifact>[],
   evidence?: CurrentMockupEvidence,
 ): number {
-  const photoIds = evidence
-    ? new Set(evidence.photos.map((entry) => entry.photo.id))
-    : null;
-  return signs.reduce(
-    (total, sign) =>
-      total +
-      (sign.generatedMockups ?? []).filter((generation) => {
-        const photo = sign.photos.find(
-          (entry) => entry.id === generation.photoVersionId,
-        );
-        return (
-          photo &&
-          (!photoIds || photoIds.has(photo.id)) &&
-          visibleMockupGeneration(
-            generation,
-            photo.activeCleanupVersionId ?? null,
-          )?.status === "MANUAL_REVIEW"
-        );
-      }).length,
-    0,
-  );
+  return signs.reduce((total, sign) => {
+    const evidenceByPhoto = evidenceForSign(sign.id, evidence);
+    const reviews = (sign.generatedMockups ?? []).filter((generation) => {
+      const photo = sign.photos.find(
+        (entry) => entry.id === generation.photoVersionId,
+      );
+      return (
+        photo &&
+        (!evidenceByPhoto || evidenceByPhoto.has(photo.id)) &&
+        visibleMockupGeneration(
+          generation,
+          photo.activeCleanupVersionId ?? null,
+        )?.status === "MANUAL_REVIEW"
+      );
+    });
+    return total + reviews.length;
+  }, 0);
 }
 
 export function currentOverviewMockupCount(
@@ -401,6 +413,8 @@ export function currentMeasurementsForPhoto<
 
 export type CurrentSurveyOverviewEvidence = Readonly<{
   photos: readonly Readonly<{
+    assignedSignId: string;
+    ready: boolean;
     photo: MockupAsset;
     measurements?: readonly SurveyPhotoMeasurement[];
   }>[];
@@ -414,10 +428,7 @@ export function currentSurveyOverviewEvidence(
 ): CurrentSurveyOverviewEvidence {
   const activeIds = new Set(activeSigns.map((sign) => sign.id));
   const readyIds = new Set<string>();
-  const photos: Array<{
-    photo: MockupAsset;
-    measurements?: readonly SurveyPhotoMeasurement[];
-  }> = [];
+  const photos: Array<CurrentSurveyOverviewEvidence["photos"][number]> = [];
   const seenRootIds = new Set<string>();
 
   for (const sign of surveySigns) {
@@ -426,10 +437,14 @@ export function currentSurveyOverviewEvidence(
       if (seenRootIds.has(rootId)) continue;
       seenRootIds.add(rootId);
       const detail = details[rootId];
+      // Restore and reassignment can reuse an earlier photo ID. Compare the
+      // root's revision whenever available, including revision zero.
       const useDetail =
         detail !== null &&
         detail !== undefined &&
-        BigInt(detail.currentPhotoVersionId) >= BigInt(photo.id);
+        (photo.stateVersion !== undefined
+          ? detail.stateVersion >= photo.stateVersion
+          : BigInt(detail.currentPhotoVersionId) >= BigInt(photo.id));
       const assignedSignId = useDetail ? detail.detail.assignedSignId : sign.id;
       if (!activeIds.has(assignedSignId)) continue;
 
@@ -441,40 +456,31 @@ export function currentSurveyOverviewEvidence(
             measurements: detail.detail.measurements,
           },
         );
+        const ready = measurements.some(
+          (measurement) =>
+            (measurement.dimension === "WIDTH" ||
+              measurement.dimension === "HEIGHT") &&
+            measurement.core &&
+            Number.isFinite(measurement.length) &&
+            measurement.length > 0,
+        );
         photos.push({
+          assignedSignId,
+          ready,
           photo: {
             ...photo,
             id: detail.currentPhotoVersionId,
+            stateVersion: detail.stateVersion,
             originalPhotoVersionId: rootId,
             assetUrl: detail.currentAssetUrl,
           },
           measurements,
         });
-        if (
-          measurements.some(
-            (measurement) =>
-              (measurement.dimension === "WIDTH" ||
-                measurement.dimension === "HEIGHT") &&
-              measurement.core &&
-              Number.isFinite(measurement.length) &&
-              measurement.length > 0,
-          )
-        )
-          readyIds.add(assignedSignId);
+        if (ready) readyIds.add(assignedSignId);
       } else {
-        photos.push({ photo });
-        if (
-          sign.measurements.some(
-            (measurement) =>
-              measurement.photoVersionId === photo.id &&
-              (measurement.dimensionKind === "WIDTH" ||
-                measurement.dimensionKind === "HEIGHT") &&
-              measurement.coreMeasurement &&
-              Number.isFinite(measurement.realLengthInches) &&
-              measurement.realLengthInches > 0,
-          )
-        )
-          readyIds.add(assignedSignId);
+        const ready = isSurveyPhotoReady(sign, photo.id);
+        photos.push({ photo, assignedSignId, ready });
+        if (ready) readyIds.add(assignedSignId);
       }
     }
   }
@@ -532,17 +538,20 @@ export function projectSurveyCardState(
   )
     throw new Error("SURVEY_CARD_COUNTS_INVALID");
 
-  const complete =
-    signCount > 0 &&
-    checklist !== null &&
-    checklist.completed === checklist.total &&
-    readySignCount === signCount;
+  const surveyStatus = projectSurveyStatusFromEvidence({
+    signCount,
+    readySignCount,
+    activePhotoCount,
+    checkedCount: checklist?.completed ?? 0,
+    checklistCount: checklist?.total ?? 0,
+  });
+  const complete = surveyStatus === "SURVEY_COMPLETE";
   const progress = checklist
     ? `${checklist.completed + readySignCount}/${checklist.total + signCount}`
     : "—";
   const status = complete
     ? "Survey complete"
-    : activePhotoCount > 0 || surveySaved || (checklist?.completed ?? 0) > 0
+    : surveyStatus === "SURVEY_IN_PROGRESS" || (!checklist && surveySaved)
       ? "Survey in progress"
       : signCount > 0
         ? "Ready for survey"
@@ -740,17 +749,14 @@ function sameCoordinate(left: number, right: number): boolean {
   return Math.abs(left - right) <= 0.000001;
 }
 
-/**
- * 概览页 "proposal-ready mockups" 计数。
- * - 未发布 proposal：沿用 pricing-ready concept 数。
- * - 已发布（Proposal Ready）：至少计入 1 份已发布的 proposal，并与
- *   pricing-ready concept 数取较大值，保证状态切换后数字立刻跟着变化。
- */
+/** Count visible proposal drafts independently of eligibility for pricing. */
 export function proposalReadyMockupCount(input: {
-  pricingReadyConceptCount: number;
+  pricingReadyConceptCount?: number;
+  draftMockupCount?: number;
   proposalPublished: boolean;
 }): number {
-  const ready = Math.max(0, Math.floor(input.pricingReadyConceptCount) || 0);
+  const available = input.draftMockupCount ?? input.pricingReadyConceptCount ?? 0;
+  const ready = Math.max(0, Math.floor(available) || 0);
   return input.proposalPublished ? Math.max(1, ready) : ready;
 }
 
@@ -799,6 +805,7 @@ export function projectOverviewSummary(
     surveyorCount: number;
     surveySaved: boolean;
     surveyComplete?: boolean;
+    surveyCard?: ProjectSurveyCardState | null;
     surveyPhotoCount: number;
     selectedConcept: string;
     renderedConceptCount: number;
@@ -809,19 +816,19 @@ export function projectOverviewSummary(
     agreementExecuted: boolean;
   }>,
 ): ProjectOverviewSummary {
-  const surveyComplete = input.surveyComplete === true;
+  const surveyComplete = input.surveyCard?.complete ?? (input.surveyComplete === true);
   return {
     details:
       input.signCount > 0
         ? `${input.signCount} active ${input.signCount === 1 ? "location" : "locations"}`
         : "Add the first Sign",
-    survey: surveyComplete
+    survey: input.surveyCard?.status ?? (surveyComplete
       ? "Survey complete"
       : input.surveyPhotoCount > 0 || input.surveySaved
         ? "Survey in progress"
         : input.signCount > 0
           ? "Ready for survey"
-          : "Not started",
+          : "Not started"),
     mockups: !surveyComplete
       ? "Complete survey first"
       : (input.reviewConceptCount ?? 0) > 0
@@ -836,6 +843,7 @@ export function projectOverviewSummary(
       : input.proposalPublished
         ? "Awaiting signatures"
         : surveyComplete &&
+            input.mockupSignCoverage?.complete !== false &&
             input.selectedConcept &&
             (input.pricingReadyConceptCount ?? 0) > 0
           ? "Ready to build"

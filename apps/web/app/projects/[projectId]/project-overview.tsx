@@ -12,10 +12,6 @@ import {
 
 import type { MockupWorkspace } from "../../../src/lib/projects/mockup-read-model";
 import {
-  loadSurveyPhotoDetail,
-  type SurveyPhotoDetailRecord,
-} from "../../../src/lib/projects/survey-photo-client";
-import {
   deleteProjectSign,
   ProjectSignRequestError,
   submitProjectSign,
@@ -31,15 +27,10 @@ import {
   applyOptimisticMapPlacements,
   applySignMetadataIntents,
   currentOverviewMockupCount,
-  currentOverviewMockupReviewCount,
-  currentMockupSignCoverage,
-  currentPricingReadyConcepts,
   currentSignMockupDisplay,
-  currentSurveyOverviewEvidence,
-  projectOverviewSummary,
   proposalCoverPreview,
   proposalReadyMockupCount,
-  projectSurveyCardWithCurrentEvidence,
+  type CurrentSurveyOverviewEvidence,
   recordDraftMapPlacementChanges,
   recordSignMetadataIntent,
   reconcileOptimisticMapPlacements,
@@ -94,7 +85,8 @@ export function ProjectOverview({
   onStageChange,
   onProjectRefresh,
   onSignAppearanceChange,
-  surveyCard,
+  currentSurveyEvidence,
+  surveyCard: currentSurveyCard,
   surveyChecklistError,
 }: Readonly<{
   workspace: WorkspaceScreenData;
@@ -106,6 +98,7 @@ export function ProjectOverview({
   onProjectRefresh: () => void;
   onSignAppearanceChange: (signs: readonly SignAppearance[]) => void;
   surveyCard: ProjectSurveyCardState | null;
+  currentSurveyEvidence: CurrentSurveyOverviewEvidence;
   surveyChecklistError: string | null;
 }>) {
   const router = useRouter();
@@ -117,10 +110,6 @@ export function ProjectOverview({
   const [codesRefresh, setCodesRefresh] = useState(0);
   const manualCodesRefreshRef = useRef<number | null>(null);
   const [addressCopied, setAddressCopied] = useState(false);
-  const [surveyPhotoDetails, setSurveyPhotoDetails] = useState<Readonly<{
-    projectId: string;
-    byRootId: Readonly<Record<string, SurveyPhotoDetailRecord | null>>;
-  }> | null>(null);
   const signExpectedVersionRef = useRef(workspace.project.version);
   const persistedSignIdsRef = useRef(
     new Set(workspace.signs.map((sign) => sign.id)),
@@ -150,6 +139,10 @@ export function ProjectOverview({
     DEFAULT_PROPOSAL_EDITOR_DRAFT.accentColor,
   );
   const [coverPageLabel, setCoverPageLabel] = useState("Page 1 of 7");
+  const proposalConcepts = useMemo(
+    () => proposalConceptsFromWorkspace(mockupWorkspace, workspace.project.id),
+    [mockupWorkspace, workspace.project.id],
+  );
   useEffect(() => {
     setCoverDateLabel(new Date().toLocaleDateString("en-US"));
   }, []);
@@ -194,8 +187,7 @@ export function ProjectOverview({
     } catch {
       // Ignore unavailable or malformed local preferences.
     }
-    const concepts = proposalConceptsFromWorkspace(mockupWorkspace, projectId);
-    const logoConcept = logoChoice === "secondary" ? concepts[1] : concepts[0];
+    const logoConcept = proposalConcepts[logoChoice === "secondary" ? 1 : 0];
     // Mirror the Proposal cover: use the uploaded artwork (not the day
     // mockup photo) and recolor it only when the face is a custom colour.
     // "From artwork" leaves the artwork's own colour untouched.
@@ -216,32 +208,8 @@ export function ProjectOverview({
     setCoverAccentColor(accentColor);
     const totalPages = 6 + (includeMaps ? 1 : 0) + (includePricing ? 1 : 0);
     setCoverPageLabel(`Page 1 of ${totalPages}`);
-  }, [mockupWorkspace, workspace.project.id]);
-  const allPhotos = useMemo(
-    () => mockupWorkspace?.signs.flatMap((sign) => sign.photos) ?? [],
-    [mockupWorkspace],
-  );
-  const currentSurveyEvidence = useMemo(
-    () =>
-      currentSurveyOverviewEvidence(
-        mapEditorSigns,
-        mockupWorkspace?.signs ?? [],
-        surveyPhotoDetails?.projectId === workspace.project.id
-          ? surveyPhotoDetails.byRootId
-          : {},
-      ),
-    [mapEditorSigns, mockupWorkspace, surveyPhotoDetails, workspace.project.id],
-  );
+  }, [proposalConcepts, workspace.project.id]);
   const visiblePhotos = currentSurveyEvidence.photos;
-  const currentSurveyCard =
-    surveyCard && mockupWorkspace
-      ? projectSurveyCardWithCurrentEvidence(
-          surveyCard,
-          currentSurveyEvidence,
-          mapEditorSigns.length,
-          draft.survey.saved,
-        )
-      : surveyCard;
   const usedSignIds = useMemo(() => {
     const ids = new Set(signsWithProjectEvidence(mockupWorkspace?.signs ?? []));
     if (draft.survey.saved) mapEditorSigns.forEach((sign) => ids.add(sign.id));
@@ -251,14 +219,8 @@ export function ProjectOverview({
     mockupWorkspace?.signs ?? [],
     currentSurveyEvidence,
   );
-  const pricingReadyConceptCount =
-    mockupWorkspace?.signs.reduce(
-      (count, sign) =>
-        count + currentPricingReadyConcepts(sign, currentSurveyEvidence).length,
-      0,
-    ) ?? 0;
   const readyProposalCount = proposalReadyMockupCount({
-    pricingReadyConceptCount,
+    draftMockupCount: proposalConcepts.length,
     proposalPublished: draft.proposal.published,
   });
   const coverPreview = proposalCoverPreview({
@@ -270,28 +232,6 @@ export function ProjectOverview({
     showLogo: coverShowLogo,
     accentColor: coverAccentColor,
     pageLabel: coverPageLabel,
-  });
-  const mockupSignCoverage = currentMockupSignCoverage(
-    mapEditorSigns,
-    mockupWorkspace?.signs ?? [],
-    currentSurveyEvidence,
-  );
-  const summary = projectOverviewSummary({
-    signCount: mapEditorSigns.length,
-    surveyorCount: workspace.surveyors.length,
-    surveySaved: draft.survey.saved,
-    surveyComplete: currentSurveyCard?.complete ?? false,
-    surveyPhotoCount: visiblePhotos.length,
-    selectedConcept: draft.mockup.selectedConcept,
-    renderedConceptCount,
-    reviewConceptCount: currentOverviewMockupReviewCount(
-      mockupWorkspace?.signs ?? [],
-      currentSurveyEvidence,
-    ),
-    pricingReadyConceptCount,
-    mockupSignCoverage,
-    proposalPublished: draft.proposal.published,
-    agreementExecuted: draft.proposal.executed,
   });
   const mapEditorMaps = useMemo(
     () => workspaceMapsToDraftMaps(workspace),
@@ -306,6 +246,7 @@ export function ProjectOverview({
       ? currentSignMockupDisplay(mockupSign, currentSurveyEvidence)
       : {
           count: 0,
+          previewNeedsReview: false,
           previewAsset: null,
           hasNightView: false,
           latestStatus: null,
@@ -431,43 +372,6 @@ export function ProjectOverview({
     codesRefresh,
   ]);
 
-  useEffect(() => {
-    let active = true;
-    if (allPhotos.length === 0) {
-      setSurveyPhotoDetails({ projectId: workspace.project.id, byRootId: {} });
-      return () => {
-        active = false;
-      };
-    }
-    void Promise.all(
-      allPhotos.map(async (photo) => {
-        const rootPhotoId = photo.originalPhotoVersionId ?? photo.id;
-        try {
-          const record = await loadSurveyPhotoDetail(
-            workspace.project.id,
-            rootPhotoId,
-          );
-          return [rootPhotoId, record] as const;
-        } catch {
-          return null;
-        }
-      }),
-    ).then((entries) => {
-      if (!active) return;
-      setSurveyPhotoDetails({
-        projectId: workspace.project.id,
-        byRootId: Object.fromEntries(
-          entries.filter(
-            (entry): entry is readonly [string, SurveyPhotoDetailRecord] =>
-              entry !== null,
-          ),
-        ),
-      });
-    });
-    return () => {
-      active = false;
-    };
-  }, [allPhotos, workspace.project.id]);
 
   useEffect(() => {
     signExpectedVersionRef.current = Math.max(
@@ -1144,6 +1048,9 @@ export function ProjectOverview({
         <div className="reference-mockup-list">
           {mockupItems.map((sign) => {
             const asset = sign.previewAsset;
+            const reviewLabel = sign.previewNeedsReview
+              ? "Mockup needs review"
+              : "Mockup ready";
             const statusTitle =
               sign.latestStatus === "QUEUED"
                 ? "Mockup queued"
@@ -1200,10 +1107,10 @@ export function ProjectOverview({
                           </span>
                           <span
                             className="reference-mockup-ready"
-                            aria-label="Mockup ready"
-                            title="Mockup ready"
+                            aria-label={reviewLabel}
+                            title={reviewLabel}
                           >
-                            ✓
+                            {sign.previewNeedsReview ? "!" : "✓"}
                           </span>
                         </span>
                       </div>

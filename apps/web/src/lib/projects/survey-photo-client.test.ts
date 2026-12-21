@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   parseSurveyPhotoDetail,
+  loadSurveyOverviewPhotos,
   processSurveyPhoto,
   restoreSurveyPhotoEnhancement,
   restoreSurveyPhotoSquareUp,
@@ -216,6 +217,40 @@ describe("parseSurveyPhotoDetail", () => {
       expect(requests[0].body).toBe(requests[1].body);
     } finally {
       globalThis.fetch = originalFetch;
+    }
+  });
+});
+
+describe("loadSurveyOverviewPhotos", () => {
+  it("reads all active roots from one current, project-scoped snapshot", async () => {
+    const original = globalThis.fetch;
+    const reads: string[] = [];
+    const photo = (id: string) => ({
+      id,
+      originalPhotoVersionId: id,
+      signId: "24",
+      stateVersion: 2,
+      original: { contentHash: "a".repeat(64) },
+      current: { contentHash: "b".repeat(64) },
+      note: "",
+      measurements: [],
+    });
+    globalThis.fetch = async (request) => {
+      reads.push(String(request));
+      return Response.json({
+        workspace: { projectId: "11", signs: [{ photos: [photo("42"), photo("41")] }] },
+      });
+    };
+    try {
+      expect(await loadSurveyOverviewPhotos("11", [])).toEqual({});
+      const details = await loadSurveyOverviewPhotos("11", ["41", "42"]);
+      expect(reads).toEqual(["/api/projects/11/survey-photos/41"]);
+      expect(details["41"]?.currentPhotoVersionId).toBe("41");
+      expect(details["42"]?.currentPhotoVersionId).toBe("42");
+      await expect(loadSurveyOverviewPhotos("12", ["41"])).rejects.toThrow("SURVEY_PHOTO_INVALID");
+      await expect(loadSurveyOverviewPhotos("11", ["41", "43"])).rejects.toThrow("SURVEY_PHOTO_NOT_FOUND");
+    } finally {
+      globalThis.fetch = original;
     }
   });
 });

@@ -7,6 +7,7 @@ import {
   projectFilterStatus,
   projectStatusPresentation,
   projectStatusFromEvidence,
+  projectStatusInputFromRow,
   normalizeProjectListControls,
   type ProjectListControls,
   type ProjectListItem,
@@ -36,6 +37,21 @@ const projects: readonly ProjectListItem[] = [
 ];
 
 describe("Project list controls", () => {
+  it("shares the dashboard and list status fields regardless of API casing", () => {
+    const live = {
+      currentMilestone: "details_complete", surveyStatus: "SURVEY_COMPLETE",
+      hasCurrentMockup: true, dealOutcome: null,
+    };
+    const fromDb = projectStatusInputFromRow({
+      current_milestone: "details_complete", survey_status: "SURVEY_COMPLETE",
+      has_current_mockup: true, deal_outcome: null,
+    });
+    expect(fromDb).toEqual(live);
+    expect(projectStatusInputFromRow(live)).toEqual(fromDb);
+    expect(projectFilterStatus(fromDb)).toBe("IN_DESIGN");
+    expect(projectFilterStatus(projectStatusInputFromRow({ ...live, dealOutcome: "LOST" }))).toBe("DEAL_LOST");
+  });
+
   it("normalizes every requested status and sort option", () => {
     for (const stage of [
       "ALL",
@@ -203,7 +219,12 @@ describe("Project list controls", () => {
     expect(matching("SURVEY_IN_PROGRESS")).toEqual(["design-stale"]);
     expect(matching("NEEDS_SURVEY")).toEqual(["pricing-stale"]);
     expect(matching("PROPOSAL_READY")).toEqual(["published"]);
+    for (const stage of ["proposal_published", "pricing_frozen"])
+      expect(normalizeProjectListControls({ stage }).stage).toBe(stage);
+    expect(matching("proposal_published")).toEqual(["published"]);
+    expect(matching("pricing_frozen")).toEqual(["published"]);
     expect(matching("IN_DESIGN")).toEqual([]);
+    expect(matching("concept_selected")).toEqual([]);
     expect(
       projectStatusPresentation(
         "concept_selected",
@@ -231,6 +252,11 @@ describe("Project list controls", () => {
       hasCurrentMockup: true,
     };
     expect(projectFilterStatus(mockup)).toBe("IN_DESIGN");
+    expect(
+      filterAndSortProjects([mockup], {
+        view: "list", stage: "concept_selected", sort: "newest", query: "",
+      }),
+    ).toEqual([mockup]);
     expect(
       projectStatusPresentation(
         mockup.currentMilestone,
@@ -399,4 +425,13 @@ describe("Project list controls", () => {
     ).toEqual([]);
     expect(projects.map((project) => project.id)).toEqual(["2", "1"]);
   });
+});
+
+it("withdraws unpublished readiness after removal of the last current sign, preserving terminal milestones", () => {
+  for (const milestone of ["concept_selected", "pricing_frozen"]) {
+    expect(projectStatusPresentation(milestone, null, "SURVEY_COMPLETE", false).label).toBe("Survey Complete");
+  }
+  expect(projectStatusPresentation("proposal_published", null, "SURVEY_COMPLETE", false).label).toBe("Proposal Ready");
+  expect(projectStatusPresentation("agreement_executed", null, "NEEDS_SURVEY", false).label).toBe("Deal Won");
+  expect(projectStatusPresentation("concept_selected", "LOST", "NEEDS_SURVEY", false).label).toBe("Deal Lost");
 });

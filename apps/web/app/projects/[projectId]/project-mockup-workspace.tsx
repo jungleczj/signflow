@@ -40,6 +40,7 @@ import {
   currentFieldCalibratedMeasurement,
   currentPricingReadyConcepts,
   type CurrentMockupEvidence,
+  type CurrentSurveyOverviewEvidence,
 } from "./project-overview-model";
 
 type Props = Readonly<{
@@ -57,11 +58,16 @@ type Props = Readonly<{
   onStageChange: (stage: ProjectStageKey) => void;
   onProjectRefresh: () => void;
   onWorkspaceChange: (workspace: MockupWorkspace | null) => void;
-  currentSurveyEvidence?: CurrentMockupEvidence;
+  onSurveyChecklistChange?: (
+    snapshot: SurveyChecklistState["snapshot"],
+    error: string | null,
+  ) => void;
+  currentSurveyEvidence?: CurrentSurveyOverviewEvidence;
 }>;
 
 export function ProjectMockupWorkspace(props: Props) {
-  const { projectId, onWorkspaceChange, onProjectRefresh } = props;
+  const { projectId, onWorkspaceChange, onProjectRefresh, onSurveyChecklistChange } = props;
+  const latestRead = useRef<AbortController | null>(null);
   const [workspace, setWorkspace] = useState<MockupWorkspace | null>(null);
   const [activeSignId, setActiveSignId] = useState("");
   const [activeSurveyPhotoId, setActiveSurveyPhotoId] = useState<string | null>(
@@ -88,20 +94,27 @@ export function ProjectMockupWorkspace(props: Props) {
     if (props.mode !== "survey") return;
     const controller = createSurveyChecklistController();
     checklistController.current = controller;
-    const unsubscribe = controller.subscribe(() =>
-      setChecklist(controller.getState()),
-    );
+    const unsubscribe = controller.subscribe(() => {
+      const next = controller.getState();
+      setChecklist(next);
+      if (next.projectId === projectId && !next.loading)
+        onSurveyChecklistChange?.(next.snapshot, next.error?.message ?? null);
+    });
     void controller.load(projectId);
     return () => {
       unsubscribe();
       controller.dispose();
       checklistController.current = null;
     };
-  }, [projectId, props.mode]);
+  }, [projectId, props.mode, onSurveyChecklistChange]);
 
   const refresh = useCallback(async () => {
+    latestRead.current?.abort();
+    const controller = new AbortController();
+    latestRead.current = controller;
     try {
-      const next = await loadMockupWorkspace(projectId);
+      const next = await loadMockupWorkspace(projectId, { signal: controller.signal });
+      if (controller.signal.aborted) return null;
       setWorkspace(next);
       onWorkspaceChange(next);
       setActiveSignId((current) =>
@@ -113,6 +126,7 @@ export function ProjectMockupWorkspace(props: Props) {
       setError(null);
       return next;
     } catch (reason) {
+      if (controller.signal.aborted) return null;
       setState("ERROR");
       setError(
         reason instanceof Error ? reason.message : "MOCKUP_WORKSPACE_FAILED",
@@ -123,19 +137,18 @@ export function ProjectMockupWorkspace(props: Props) {
   }, [projectId, onWorkspaceChange]);
 
   const refreshAfterPhotoChange = useCallback(async () => {
-    const next = await loadMockupWorkspace(projectId);
-    setWorkspace(next);
-    onWorkspaceChange(next);
-    setError(null);
+    await refresh();
     onProjectRefresh();
-  }, [projectId, onWorkspaceChange, onProjectRefresh]);
+  }, [refresh, onProjectRefresh]);
 
   useEffect(() => {
     void refresh();
+    return () => latestRead.current?.abort();
   }, [refresh]);
   useEffect(
     () =>
       subscribeProjectArtifactChanges(projectId, () => {
+        void checklistController.current?.load(projectId);
         void refresh();
       }),
     [projectId, refresh],
@@ -237,6 +250,7 @@ export function ProjectMockupWorkspace(props: Props) {
         address={props.address ?? ""}
         signs={props.signs ?? []}
         assets={workspace}
+        currentSurveyEvidence={props.currentSurveyEvidence}
         busy={state === "SAVING"}
         error={error}
         onPhotoChanged={refreshAfterPhotoChange}

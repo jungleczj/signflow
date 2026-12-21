@@ -133,6 +133,27 @@ export async function openSurveyStatusFixture(
       },
     }),
   );
+  if (options.readySigns) {
+    await page.route("**/api/projects/41/survey-photos/*", (route) => {
+      const snapshot = signs.map((sign, index) => {
+        const id = String(100 + index);
+        const contentHash = String(index + 1).repeat(64);
+        return {
+          id: sign.id,
+          photos: [{
+            id, originalPhotoVersionId: id, signId: sign.id, stateVersion: 1,
+            original: { contentHash }, current: { contentHash }, note: "",
+            measurements: [{
+              key: "11111111-1111-4111-8111-111111111111", dimensionKind: "WIDTH",
+              startX: 0, startY: 0.5, endX: 1, endY: 0.5,
+              realLengthInches: 120, coreMeasurement: true, note: "",
+            }],
+          }],
+        };
+      });
+      return route.fulfill({ json: { workspace: { projectId: "41", signs: snapshot } } });
+    });
+  }
   await page.route("**/api/projects/41/survey-checklist", async (route) => {
     if (route.request().method() === "GET") {
       await route.fulfill(

@@ -200,6 +200,23 @@ async function request(
   return payload;
 }
 
+// The photo endpoint returns the full authorized Survey snapshot. Only the
+// selected dialog needs its additional per-photo enhancement comparison.
+export async function loadSurveyOverviewPhotos(
+  projectId: string,
+  rootIds: readonly string[],
+): Promise<Readonly<Record<string, SurveyPhotoDetailRecord>>> {
+  const first = rootIds[0];
+  if (!first) return {};
+  const result = (await request(projectId, first, "GET")) as Record<string, unknown>;
+  return Object.fromEntries(
+    [...new Set(rootIds)].map((rootId) => [
+      rootId,
+      parseSurveyPhotoDetail(result.workspace, projectId, rootId),
+    ]),
+  );
+}
+
 export async function loadSurveyPhotoDetail(
   projectId: string,
   rootPhotoId: string,

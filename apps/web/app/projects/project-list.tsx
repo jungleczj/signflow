@@ -17,6 +17,7 @@ import {
   normalizeProjectListControls,
   projectFilterStatus,
   projectStatusPresentation,
+  projectStatusInputFromRow,
   type ProjectListItem,
 } from "./project-list-model";
 
@@ -70,6 +71,7 @@ export function ProjectList({
           traceId?: string;
           code?: string;
         };
+        if (controller.signal.aborted) return;
         setTraceId(response.headers.get("x-trace-id") ?? body.traceId ?? null);
         if (response.status === 401) {
           setResolvedAccess("PUBLIC");
@@ -82,7 +84,6 @@ export function ProjectList({
           return;
         }
         if (!response.ok || !Array.isArray(body.projects)) throw new Error();
-        if (controller.signal.aborted) return;
         const projects = body.projects.map(projectListItem);
         setResolvedAccess("MEMBER");
         setItems(projects);
@@ -556,25 +557,13 @@ function ProjectActionMenu({
 
 function projectListItem(value: Record<string, unknown>): ProjectListItem {
   const updatedAt = String(value.updated_at ?? value.updatedAt ?? "");
-  const dealOutcome = value.deal_outcome ?? value.dealOutcome;
   const clientName = String(value.clientName ?? value.client_name ?? "");
   const name = String(value.name ?? "Untitled project");
-  const surveyStatus = value.survey_status ?? value.surveyStatus;
   return {
     id: String(value.id),
     clientName,
     name: projectDisplayName({ clientName, name }),
-    currentMilestone: String(
-      value.current_milestone ?? value.currentMilestone ?? "details_complete",
-    ),
-    surveyStatus:
-      surveyStatus === "NEEDS_SURVEY" ||
-      surveyStatus === "SURVEY_IN_PROGRESS" ||
-      surveyStatus === "SURVEY_COMPLETE"
-        ? surveyStatus
-        : undefined,
-    hasCurrentMockup:
-      value.has_current_mockup === true || value.hasCurrentMockup === true,
+    ...projectStatusInputFromRow(value),
     recentMockups: parseRecentMockups(value, String(value.id)),
     recentMockupCount: Number(
       value.recent_mockup_count ?? value.recentMockupCount ?? 0,
@@ -586,8 +575,6 @@ function projectListItem(value: Record<string, unknown>): ProjectListItem {
     mapCount: Number(value.map_count ?? value.mapCount ?? 0),
     createdAt: String(value.created_at ?? value.createdAt ?? updatedAt),
     updatedAt,
-    dealOutcome:
-      dealOutcome === "WON" || dealOutcome === "LOST" ? dealOutcome : null,
   };
 }
 

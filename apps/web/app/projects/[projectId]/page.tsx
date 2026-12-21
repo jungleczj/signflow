@@ -19,6 +19,7 @@ export default async function ProjectWorkspacePage({
   const session = await readServerWorkspaceSession();
   return (
     <ProjectWorkspaceScreen
+      key={projectId}
       projectId={projectId}
       access={session.access}
       accountIdentity={session.account}

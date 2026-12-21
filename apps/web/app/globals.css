@@ -7792,6 +7792,7 @@ select:focus-visible {
 }
 
 .dashboard-columns .product-panel {
+  min-width: 0;
   min-height: 292px;
   padding: 24px;
   background: var(--surface);
@@ -7881,6 +7882,12 @@ select:focus-visible {
 }
 .pipeline-segment-blue {
   background: #3b82f6;
+}
+.pipeline-segment-design {
+  background: #0891b2;
+}
+.pipeline-segment-lost {
+  background: #dc2626;
 }
 .pipeline-segment-purple {
   background: #7c3aed;

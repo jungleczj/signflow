@@ -16,33 +16,23 @@ export function dashboardAccessFromProjectResponse(status: number, body: unknown
   return Array.isArray((body as { projects?: unknown }).projects) ? "MEMBER" : "ERROR";
 }
 
-export type DashboardPipelineCounts = readonly [number, number, number, number, number];
+export const DASHBOARD_PIPELINE_STAGES = [
+  { status: "NEEDS_SURVEY", label: "Needs Survey", tone: "slate" },
+  { status: "SURVEY_IN_PROGRESS", label: "Survey in Progress", tone: "orange" },
+  { status: "SURVEY_COMPLETE", label: "Survey Complete", tone: "blue" },
+  { status: "IN_DESIGN", label: "In Design", tone: "design" },
+  { status: "PROPOSAL_READY", label: "Proposal Ready", tone: "purple" },
+  { status: "DEAL_WON", label: "Deal Won", tone: "green" },
+  { status: "DEAL_LOST", label: "Deal Lost", tone: "lost" },
+] as const;
 
 export function dashboardPipelineCounts(
   projects: readonly ProjectStatusInput[],
-): DashboardPipelineCounts {
-  const counts: [number, number, number, number, number] = [0, 0, 0, 0, 0];
+): readonly number[] {
+  const counts = new Map<string, number>();
   for (const project of projects) {
     const status = projectFilterStatus(project);
-    const group =
-      status === "NEEDS_SURVEY"
-        ? 0
-        : status === "SURVEY_IN_PROGRESS"
-          ? 1
-          : status === "SURVEY_COMPLETE" || status === "IN_DESIGN"
-            ? 2
-            : status === "PROPOSAL_READY"
-              ? 3
-              : 4;
-    counts[group] += 1;
+    counts.set(status, (counts.get(status) ?? 0) + 1);
   }
-  return counts;
+  return DASHBOARD_PIPELINE_STAGES.map(({ status }) => counts.get(status) ?? 0);
 }
-
-export const DASHBOARD_PIPELINE_STAGES = [
-  { label: "Needs Survey", tone: "slate" },
-  { label: "Survey in Progress", tone: "orange" },
-  { label: "Survey Complete", tone: "blue" },
-  { label: "Proposal Ready", tone: "purple" },
-  { label: "Deal Won", tone: "green" },
-] as const;

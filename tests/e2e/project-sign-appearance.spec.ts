@@ -27,10 +27,51 @@ async function setup(page: Page, surveyComplete = false, staleAppearanceRead = f
     maps: [{ id: "1", label: "Satellite map", map_type: "SATELLITE" }],
     signs: staleReads-- > 0 ? originalSigns : signs, contacts: [], surveyors: [], opportunityLinks: [], stageEvents: surveyComplete ? [{ milestone: "survey_complete", metadata: { measurementReference: "Measured reference", conditions: "Survey reviewed" } }] : [],
   } } }));
+  const createdAt = "2026-10-06T00:00:00.000Z";
+  await page.route("**/api/projects/41/survey-checklist", (route) =>
+    route.fulfill({ json: { snapshot: {
+      projectId: "41", organizationId: "7", templateKey: "signage.pm.default",
+      templateVersion: 1, canEdit: true,
+      items: ["facade_type", "power_source", "width"].map((key) => ({
+        key, label: key, answerType: "CHECK", checked: surveyComplete,
+        answered: surveyComplete, version: surveyComplete ? 1 : 0,
+        savedAt: surveyComplete ? createdAt : null,
+      })),
+    } } }),
+  );
+  const photo = (signId: string) => ({
+    id: String(100 + Number(signId)),
+    content_hash: Number(signId).toString(16).repeat(64),
+    mime_type: "image/png", width_pixels: 1200, height_pixels: 800, created_at: createdAt,
+  });
+  let missingLine = false;
+  if (surveyComplete) {
+    await page.route("**/api/projects/41/assets/**", (route) =>
+      route.fulfill({ contentType: "image/png", path: ".scratch/project-detail-reference/neutral-satellite-map.png" }),
+    );
+    await page.route("**/api/projects/41/survey-photos/*", (route) => {
+      const snapshot = signs.map(({ id: signId }) => {
+        const { id, content_hash: contentHash } = photo(signId);
+        return { id: signId, photos: [{
+          id, originalPhotoVersionId: id, signId, stateVersion: 1,
+          original: { contentHash }, current: { contentHash }, note: "",
+          measurements: missingLine && signId === "8" ? [] : [{
+            key: "11111111-1111-4111-8111-111111111111", dimensionKind: "WIDTH",
+            startX: 0.1, startY: 0.2, endX: 0.8, endY: 0.2,
+            realLengthInches: 120, coreMeasurement: true, note: "",
+          }],
+        }] };
+      });
+      return route.fulfill({ json: { workspace: { projectId: "41", signs: snapshot } } });
+    });
+  }
   // A different response order must not assign one Sign's appearance to another.
   await page.route("**/api/projects/41/mockup", (route) => route.fulfill({ json: { workspace: {
     projectId: "41", organizationId: "7",
-    signs: [...signs].reverse().map((sign) => ({ id: sign.id, name: sign.name, photos: [], measurements: [], artworks: [], cleanups: [], concepts: [] })),
+    signs: [...signs].reverse().map((sign) => ({
+      id: sign.id, name: sign.name, photos: surveyComplete ? [photo(sign.id)] : [],
+      measurements: [], artworks: [], cleanups: [], concepts: [],
+    })),
   } } }));
   let releaseSave: (() => void) | undefined;
   let holdSave = true;
@@ -45,7 +86,10 @@ async function setup(page: Page, surveyComplete = false, staleAppearanceRead = f
   });
   await page.goto(`${baseUrl}/projects/41`);
   await expect(page.getByRole("heading", { name: "Mockups", exact: true })).toBeVisible();
-  return () => { holdSave = false; releaseSave?.(); };
+  return Object.assign(
+    () => { holdSave = false; releaseSave?.(); },
+    { removeCoreLine: () => { missingLine = true; } },
+  );
 }
 
 test("Project header controls align to the right edge of the stage card", async ({ page }) => {
@@ -88,6 +132,8 @@ test("Active Sign count updates immediately on adding and removing a draft Sign"
 for (const complete of [false, true]) {
   test(`Survey ${complete ? "complete" : "in progress"} menu and primary action use the actual saved state`, async ({ page }) => {
     await setup(page, complete);
+    await expect(page.getByRole("button", { name: "Project status", exact: true }))
+      .toContainText(complete ? "Survey Complete" : "Needs Survey");
     const stage = page.locator(".project-stage-item").filter({ has: page.locator(".stage-menu-survey") });
     await stage.locator(":scope > button").focus();
     const menu = page.getByRole("menu", { name: "Site Survey actions" });
@@ -104,10 +150,32 @@ for (const complete of [false, true]) {
   });
 }
 
+test("an unplaced map draft keeps saved status; removing core evidence revokes Survey across views", async ({ page }) => {
+  const fixture = await setup(page, true);
+  const status = page.getByRole("button", { name: "Project status", exact: true });
+  await expect(status).toContainText("Survey Complete");
+  await page.getByRole("button", { name: "Add Sign", exact: true }).click();
+  await expect(page.locator(".project-stage-copy small").first()).toHaveText("5 active locations");
+  await expect(status).toContainText("Survey Complete");
+  await page.locator("#site-survey .reference-section-actions .button.primary").click();
+  const survey = page.getByTestId("project-survey-drilldown");
+  await expect(survey).toContainText("Project status: Survey Complete");
+  fixture.removeCoreLine();
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("signflow:project-artifacts-changed", {
+    detail: { version: 1, projectId: "41" },
+  })));
+  await expect(survey).toContainText("Project status: Survey in Progress");
+  await expect(survey.locator('[data-sign-id="8"]')).toContainText("Needs calibration");
+  await page.getByRole("button", { name: "Back to Project", exact: true }).click();
+  await expect(status).toContainText("Survey in Progress");
+  await expect(page.locator(".project-stage-copy small").nth(2)).toHaveText("Complete survey first");
+  await expect(page.locator("#site-survey .reference-survey-pills")).toContainText("Signs 3/4");
+});
+
 async function expectAppearance(page: Page, name: string, shape: string, color: string, label: string, border = "true") {
-  const item = page.locator(".reference-mockup-item").filter({ has: page.locator("header strong", { hasText: name }) });
+  const item = page.locator(".reference-mockup-item").filter({ has: page.locator(".reference-mockup-empty-label strong", { hasText: name }) });
   const icons = [
-    item.locator("header .sign-pin-icon"),
+    item.locator(".reference-mockup-empty-label .sign-pin-icon"),
     page.locator(`#project-stage-menu-mockups [data-sign-id="${styles.findIndex((sign) => sign.name === name) + 8}"] .sign-pin-icon`),
   ];
   for (const icon of icons) {
@@ -159,7 +227,9 @@ test("A stale workspace response cannot revert saved Sign appearance or remove a
   await expect(page.getByRole("button", { name: "Focus Sign 5", exact: true })).toBeVisible();
   // Unplaced drafts are visible for planning but cannot start work for a nonexistent persisted Sign.
   await expect(page.getByRole("menuitem", { name: "New mockup for Sign 5", exact: true })).toHaveCount(0);
-  await expect(page.locator(".reference-mockup-item").filter({ hasText: "Sign 5" }).getByRole("button", { name: "Create mockup", exact: true })).toBeDisabled();
+  const draft = page.locator(".reference-mockup-item").filter({ hasText: "Sign 5" });
+  await expect(draft).toContainText("Sign not saved yet");
+  await expect(draft.locator("a, button:enabled")).toHaveCount(0);
 });
 
 test("Sign appearance and drafts survive a stage switch while a save is pending", async ({ page }) => {
@@ -203,7 +273,7 @@ test("Four Sign shapes keep comparable size, centered labels and responsive layo
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844], [360, 800]]) {
     await page.setViewportSize({ width: width!, height: height! });
-    const icons = page.locator(".reference-mockup-item header .sign-pin-icon");
+    const icons = page.locator(".reference-mockup-item .reference-mockup-empty-label .sign-pin-icon");
     await expect(icons).toHaveCount(4);
     const geometry = await icons.evaluateAll((elements) => elements.map((element) => {
       const box = element.getBoundingClientRect();

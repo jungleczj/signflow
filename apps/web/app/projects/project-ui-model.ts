@@ -46,6 +46,7 @@ export type ProjectWorkspaceView = Readonly<{
     id: string;
     name: string;
     currentMilestone: ProjectMilestone;
+    dealOutcome?: "WON" | "LOST" | null;
     version: number;
     origin: "MANUAL" | "OPPORTUNITY_CONVERSION" | "CRM_IMPORT";
   }>;
@@ -126,6 +127,8 @@ export function projectVisibleStages(
   const currentIndex = MILESTONE_ORDER.indexOf(
     workspace.project.currentMilestone,
   );
+  const published = currentIndex >= MILESTONE_ORDER.indexOf("proposal_published");
+  const conceptSelected = currentIndex >= MILESTONE_ORDER.indexOf("concept_selected");
 
   return BASE_STAGES.map((stage) => {
     const completionIndex = MILESTONE_ORDER.indexOf(stage.completion);
@@ -143,6 +146,13 @@ export function projectVisibleStages(
       };
     }
     if (stage.key === "mockups" && artifacts) {
+      if (!published && !artifacts.surveyReady) {
+        return {
+          key: stage.key,
+          label: stage.label,
+          status: conceptSelected || artifacts.mockupReady ? "NEEDS_ATTENTION" : "UPCOMING",
+        };
+      }
       if (artifacts.mockupReviewRequired)
         return {
           key: stage.key,
@@ -156,21 +166,26 @@ export function projectVisibleStages(
         key: stage.key,
         label: stage.label,
         status:
-          currentIndex >= MILESTONE_ORDER.indexOf("concept_selected")
+          conceptSelected
             ? "NEEDS_ATTENTION"
             : artifacts.surveyReady
               ? "CURRENT"
               : "UPCOMING",
       };
     }
-    if (
-      stage.key === "proposal" &&
-      (currentIndex >= MILESTONE_ORDER.indexOf("concept_selected") ||
-        (artifacts?.surveyReady === true &&
-          artifacts.mockupReady === true)) &&
-      currentIndex < MILESTONE_ORDER.indexOf("agreement_executed")
-    ) {
-      return { key: stage.key, label: stage.label, status: "CURRENT" };
+    if (stage.key === "proposal") {
+      const ready = artifacts
+        ? artifacts.surveyReady && artifacts.mockupReady
+        : conceptSelected;
+      return {
+        key: stage.key,
+        label: stage.label,
+        status: currentIndex >= completionIndex
+          ? "COMPLETE"
+          : published || ready
+            ? "CURRENT"
+            : "UPCOMING",
+      };
     }
     return {
       key: stage.key,

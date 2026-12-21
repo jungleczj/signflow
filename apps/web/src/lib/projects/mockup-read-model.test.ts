@@ -71,6 +71,7 @@ describe("mockupWorkspaceFromApi", () => {
           photos: [
             {
               id: 21,
+              stateVersion: 7,
               content_hash: hash,
               mime_type: "image/png",
               width_pixels: 1200,
@@ -108,6 +109,7 @@ describe("mockupWorkspaceFromApi", () => {
 
     expect(workspace.signs[0]?.photos[0]).toMatchObject({
       id: "21",
+      stateVersion: 7,
       widthPixels: 1200,
       assetUrl: `/api/projects/12/assets/${hash}`,
     });

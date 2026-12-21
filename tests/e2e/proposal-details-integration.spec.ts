@@ -96,6 +96,7 @@ async function installFixture(
     city: "Austin",
     status: 200,
     published,
+    executed: false,
     reads: 0,
     onlineRefreshes: 0,
   };
@@ -175,7 +176,7 @@ async function installFixture(
             name: "Two Sign project",
             notes: "",
             origin: "MANUAL",
-            current_milestone: state.published
+            current_milestone: state.executed ? "agreement_executed" : state.published
               ? "proposal_published"
               : "concept_selected",
             version: 3,
@@ -1740,3 +1741,57 @@ for (const [width, height] of [
     expect(errors).toEqual([]);
   });
 }
+
+
+test("the open mockup editor replaces its displayed generation and estimate after a project change", async ({ page }) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) => socket.close());
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  const prices: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/budget-estimate"))
+      prices.push(url.searchParams.get("generationId") ?? "");
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8&photoId=72`);
+  const panel = page.locator("#mockup-proposal-details");
+  await expect(panel).toContainText("$2,017.50");
+  const notify = (id: string) => page.evaluate((projectId) =>
+    window.dispatchEvent(new CustomEvent("signflow:project-artifacts-changed", {
+      detail: { version: 1, projectId },
+    })), id);
+  fixture.state.refined = true;
+  await notify("43");
+  expect(prices).toEqual(["88"]);
+  await notify("42");
+  await expect.poll(() => prices.at(-1)).toBe("91");
+  await expect(panel).toContainText("$2,017.50");
+  await expect(page.locator('img[src*="' + "4".repeat(64) + '"]').first()).toBeVisible();
+  await page.route("**/api/projects/42/mockup", route =>
+    route.fulfill({ status: 403, json: { code: "PROJECT_ACCESS_DENIED" } }));
+  await notify("42");
+  await expect(panel).toHaveCount(0);
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("an executed agreement keeps the Deal Won status on Save again without publishing", async ({ page }) => {
+  const fixture = await installFixture(page, true);
+  let saved: unknown = null;
+  await page.route("**/api/projects/42/budget-estimate*", async (route) => {
+    if (route.request().method() === "PUT") {
+      saved = route.request().postDataJSON();
+      return route.fulfill({ json: { ok: true } });
+    }
+    await route.fulfill({ json: { saved } });
+  });
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  await expect(page.getByText("Budgetary estimate from saved pricing")).toBeVisible();
+  fixture.state.executed = true;
+  await page.goto(`${baseUrl}/projects/${projectId}/proposal`);
+  await expect(page.getByText(/Concept A · Budgetary estimate/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Save proposal", exact: true }).click();
+  await expect(page.getByText(/Proposal saved · status: Deal Won/)).toBeVisible();
+  expect(fixture.writes).toEqual([]);
+});

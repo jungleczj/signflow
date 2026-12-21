@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dashboardAccessFromProjectResponse, dashboardPipelineCounts, initialDashboardAccess } from "./dashboard-state";
+import { DASHBOARD_PIPELINE_STAGES, dashboardAccessFromProjectResponse, dashboardPipelineCounts, initialDashboardAccess } from "./dashboard-state";
 
 describe("dashboard workspace access", () => {
   it("does not ask a signed-in user to sign in while membership is pending", () => {
@@ -28,5 +28,9 @@ it("counts pricing and proposal projects in the same status group as the Project
     { currentMilestone: "pricing_frozen", surveyStatus: "SURVEY_COMPLETE" },
     { currentMilestone: "proposal_published", surveyStatus: "SURVEY_COMPLETE" },
     { currentMilestone: "agreement_executed", surveyStatus: "SURVEY_COMPLETE" },
-  ])).toEqual([1, 1, 2, 2, 1]);
+    { currentMilestone: "details_complete", dealOutcome: "LOST", surveyStatus: "NEEDS_SURVEY" },
+  ])).toEqual([1, 1, 1, 1, 2, 1, 1]);
+  expect(DASHBOARD_PIPELINE_STAGES.map(stage => stage.label)).toEqual([
+    "Needs Survey", "Survey in Progress", "Survey Complete", "In Design", "Proposal Ready", "Deal Won", "Deal Lost",
+  ]);
 });

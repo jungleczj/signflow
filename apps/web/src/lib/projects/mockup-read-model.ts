@@ -4,6 +4,7 @@ export type MockupAsset = Readonly<{
   id: string;
   photoVersionId?: string | null;
   originalPhotoVersionId?: string;
+  stateVersion?: number;
   cleanupSessionId?: string | null;
   cleanupSessionStatus?: string | null;
   activeCleanupVersionId?: string | null;
@@ -434,6 +435,9 @@ function assetFromApi(
       : {}),
     ...(asset.originalPhotoVersionId !== undefined
       ? { originalPhotoVersionId: positiveId(asset.originalPhotoVersionId) }
+      : {}),
+    ...(asset.stateVersion !== undefined || asset.state_version !== undefined
+      ? { stateVersion: nonNegativeInteger(asset.stateVersion ?? asset.state_version) }
       : {}),
     hash,
     contentType: requiredText(asset.mime_type),

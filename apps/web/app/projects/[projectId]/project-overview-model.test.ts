@@ -10,6 +10,8 @@ import {
   currentPricingReadyConcepts,
   currentSignMockupDisplay,
   currentOverviewMockupCount,
+  currentOverviewMockupReviewCount,
+  currentMockupSignCoverage,
   currentSurveyOverviewEvidence,
   projectSurveyCardWithCurrentEvidence,
   currentRenderedConceptCount,
@@ -170,6 +172,23 @@ describe("projectOverviewSummary", () => {
         agreementExecuted: false,
       }).proposal,
     ).toBe("Needs mockup");
+  });
+
+  it("keeps draft Proposal progress blocked when a second sign has no current image", () => {
+    const summary = projectOverviewSummary({
+      signCount: 2,
+      surveyorCount: 1,
+      surveySaved: true,
+      surveyComplete: true,
+      surveyPhotoCount: 2,
+      selectedConcept: "First sign only",
+      renderedConceptCount: 1,
+      pricingReadyConceptCount: 1,
+      mockupSignCoverage: { readySignCount: 1, signCount: 2, complete: false },
+      proposalPublished: false,
+      agreementExecuted: false,
+    });
+    expect(summary.proposal).toBe("Needs mockup");
   });
 
   it("keeps already-published Proposal status immutable when live Survey evidence is invalidated", () => {
@@ -385,6 +404,54 @@ describe("currentSignMockupDisplay", () => {
     ...overrides,
   });
 
+  it("drops generated and legacy outputs when Survey assigns the photo to a different Sign", () => {
+    const measurement = {
+      id: "line-1",
+      photoVersionId: "photo-1",
+      accuracy: "FIELD_CALIBRATED",
+    };
+    const sign = {
+      id: "sign-1",
+      photos: [{ id: "photo-1", activeCleanupVersionId: "cleanup-1" }],
+      measurements: [measurement],
+      concepts: [{
+        photoVersionId: "photo-1",
+        measurementVersionId: measurement.id,
+        accuracy: measurement.accuracy,
+        decision: "ACCEPTED",
+        renderJobs: [{ status: "SUCCEEDED", assets: [dayAsset] }],
+      }],
+      generatedMockups: [generated({
+        latestStatus: "MANUAL_REVIEW",
+        available: {
+          jobId: "job-1",
+          status: "MANUAL_REVIEW",
+          cleanupVersionId: "cleanup-1",
+          createdAt: dayAsset.createdAt,
+          faceColor: null,
+          dayAsset,
+          nightAsset,
+        },
+      })],
+    };
+    const evidence = (assignedSignId: string) => ({
+      photos: [{ assignedSignId, photo: { id: "photo-1" } }],
+    });
+    const before = evidence(sign.id);
+    expect(currentOverviewMockupReviewCount([sign], before)).toBe(1);
+    expect(currentPricingReadyConcepts(sign, before)).toHaveLength(1);
+    const moved = evidence("sign-2");
+    expect(currentSignMockupDisplay(sign, moved)).toMatchObject({
+      count: 0,
+      previewAsset: null,
+      latestStatus: null,
+    });
+    expect(currentOverviewMockupReviewCount([sign], moved)).toBe(0);
+    expect(currentPricingReadyConcepts(sign, moved)).toHaveLength(0);
+    expect(currentFieldCalibratedMeasurement(sign, "photo-1", moved)).toBeNull();
+    expect(currentMockupSignCoverage([sign], [sign], moved).complete).toBe(false);
+  });
+
   it("counts the saved visible review image without claiming that its QA passed", () => {
     const record = generated({
       currentJobId: null,
@@ -411,6 +478,7 @@ describe("currentSignMockupDisplay", () => {
     expect(currentSignMockupDisplay(sign)).toMatchObject({
       count: 1,
       previewAsset: { assetUrl: dayAsset.assetUrl },
+      previewNeedsReview: true,
       latestStatus: "MANUAL_REVIEW",
       hasNightView: true,
     });
@@ -729,6 +797,33 @@ describe("currentSignMockupDisplay", () => {
 });
 
 describe("projectSurveyCardState", () => {
+  it.each([
+    [0, 0, 1, "Survey in progress"],
+    [1, 3, 0, "Survey in progress"],
+    [0, 3, 0, "Ready for survey"],
+  ] as const)("uses current checklist %i/%i and %i photos for the card and navigation", (completed, total, photos, status) => {
+    const card = projectSurveyCardState({
+      signCount: 1,
+      readySignCount: photos,
+      activePhotoCount: photos,
+      checklist: { completed, total },
+      surveySaved: completed === 0,
+    });
+    expect(card).toMatchObject({ complete: false, status });
+    const summary = projectOverviewSummary({
+      signCount: 1,
+      surveyorCount: 0,
+      surveySaved: completed === 0,
+      surveyPhotoCount: photos,
+      surveyCard: card,
+      selectedConcept: "",
+      renderedConceptCount: 0,
+      proposalPublished: false,
+      agreementExecuted: false,
+    });
+    expect(summary.survey).toBe(status);
+  });
+
   it("uses every current detail measurement and its photo version ahead of a stale mockup projection", () => {
     const photo = {
       id: "10",
@@ -792,7 +887,9 @@ describe("projectSurveyCardState", () => {
     expect(evidence.readySignCount).toBe(1);
     expect(evidence.photos).toEqual([
       {
-        photo: { ...photo, id: "11", assetUrl: "/current-photo" },
+        assignedSignId: "sign-1",
+        ready: true,
+        photo: { ...photo, id: "11", stateVersion: 2, assetUrl: "/current-photo" },
         measurements: [
           line("width", "WIDTH", true),
           line("height", "HEIGHT", false),
@@ -920,6 +1017,7 @@ describe("projectSurveyCardState", () => {
       { "10": detail },
     );
     expect(evidence.photos).toHaveLength(1);
+    expect(evidence.photos[0]).toMatchObject({ assignedSignId: "sign-2", ready: false });
     expect(evidence.readySignCount).toBe(0);
     expect(
       projectSurveyCardWithCurrentEvidence(
@@ -948,6 +1046,45 @@ describe("projectSurveyCardState", () => {
         { "10": detail },
       ).photos,
     ).toHaveLength(0);
+  });
+
+  it.each([
+    { projectedId: "12", projectedVersion: 4, detailId: "10", detailVersion: 5 },
+    { projectedId: "10", projectedVersion: 5, detailId: "12", detailVersion: 4 },
+  ])("keeps the restored original when the detail is v$detailVersion and the projection is v$projectedVersion", ({
+    projectedId, projectedVersion, detailId, detailVersion,
+  }) => {
+    const photo = {
+      id: projectedId, stateVersion: projectedVersion, originalPhotoVersionId: "10",
+      hash: "a".repeat(64), assetUrl: "/photo/" + projectedId, contentType: "image/png",
+      widthPixels: 1200, heightPixels: 800, createdAt: "2026-10-06T00:00:00Z",
+    };
+    const sign = {
+      id: "7", name: "Storefront", photos: [photo],
+      artworks: [], cleanups: [], concepts: [],
+      measurements: projectedId === "10" ? [] : [{
+        id: "1", photoVersionId: "12", dimensionKind: "WIDTH", coreMeasurement: true,
+        accuracy: "CALIBRATION_REVIEW_REQUIRED", pixelsPerInch: 10,
+        realLengthInches: 120, verificationErrorPercent: null, createdAt: photo.createdAt,
+      }],
+    } as const;
+    const result = currentSurveyOverviewEvidence([sign], [sign], {
+      "10": {
+        stateVersion: detailVersion,
+        currentPhotoVersionId: detailId,
+        currentAssetUrl: "/photo/" + detailId,
+        currentProcessingKind: detailId === "10" ? "ORIGINAL" : "SQUARE_UP",
+        enhancementComparison: null,
+        detail: {
+          assignedSignId: "7", direction: null, notes: "",
+          originalAssetUrl: "/photo/10", measurements: [],
+        },
+      },
+    });
+    expect(result.photos[0]?.photo).toMatchObject({
+      id: "10", stateVersion: 5, assetUrl: "/photo/10",
+    });
+    expect(result.readySignCount).toBe(0);
   });
 
   it("does not let an older detail response replace a newer mockup photo projection", () => {
@@ -1004,8 +1141,21 @@ describe("projectSurveyCardState", () => {
         },
       },
     );
-    expect(evidence.photos).toEqual([{ photo }]);
+    expect(evidence.photos).toEqual([{ photo, assignedSignId: "sign-1", ready: true }]);
     expect(evidence.readySignCount).toBe(1);
+  });
+
+  it("keeps Survey and the project header incomplete for an unusable projected line", () => {
+    const sign = {
+      id: "7", name: "Storefront", artworks: [], cleanups: [], concepts: [],
+      photos: [{id:"11", assetUrl:"/photo", hash:"a".repeat(64), contentType:"image/png",
+        widthPixels:1200, heightPixels:800, createdAt:"2026-10-06T00:00:00Z"}],
+      measurements: [{id:"1", photoVersionId:"11", dimensionKind:"WIDTH", coreMeasurement:true,
+        accuracy:"VISUAL_ONLY", realLengthInches:120, pixelsPerInch:0,
+        verificationErrorPercent:null, createdAt:"2026-10-06T00:00:00Z"}],
+    } as const;
+    expect(surveyEvidenceCounts([sign], [sign]).ready).toBe(0);
+    expect(currentSurveyOverviewEvidence([sign], [sign], {}).readySignCount).toBe(0);
   });
 
   it("shows only measurements belonging to the current Project Details thumbnail version", () => {
@@ -1364,6 +1514,18 @@ describe("Sign metadata intents", () => {
 });
 
 describe("proposalReadyMockupCount", () => {
+  it("counts available 3D drafts without requiring a pricing decision or counting a photo twice", () => {
+    expect(proposalReadyMockupCount({
+      pricingReadyConceptCount: 0,
+      draftMockupCount: 2,
+      proposalPublished: false,
+    })).toBe(2);
+    expect(proposalReadyMockupCount({
+      pricingReadyConceptCount: 1,
+      draftMockupCount: 1,
+      proposalPublished: false,
+    })).toBe(1);
+  });
   it("keeps the pricing-ready count before publishing", () => {
     expect(
       proposalReadyMockupCount({
