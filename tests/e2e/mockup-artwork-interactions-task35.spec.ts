@@ -417,6 +417,7 @@ async function installTask35Fixture(
               ],
             },
             capabilities: {
+              generateMockups: true,
               imageCleanup: { available: true, code: "AVAILABLE" },
             },
           }),

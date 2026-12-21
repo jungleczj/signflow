@@ -256,3 +256,14 @@ describe("loadMockupWorkspace", () => {
     ).toEqual(["crop-save-stable-replay-key", "crop-save-stable-replay-key"]);
   });
 });
+
+it("does not apply a different project's generation permission or workspace", async () => {
+  const fetcher: typeof fetch = async () => Response.json({
+    workspace: { projectId: "11", organizationId: "7", signs: [] },
+    capabilities: { generateMockups: true },
+  });
+  await expect(loadMockupWorkspace("11", { fetcher })).resolves.toMatchObject({
+    canGenerateMockups: true,
+  });
+  await expect(loadMockupWorkspace("12", { fetcher })).rejects.toThrow("MOCKUP_PROJECT_MISMATCH");
+});

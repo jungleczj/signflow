@@ -2678,3 +2678,7 @@
 
 - **2026-12-21 #150 芝加哥历史原件回执复用（Owner：Discovery / Codex，IN_PROGRESS）**。OBSERVED 以前轮真实archive160、当前body和DB回执重算原12/11 append事务指纹。采集312/v2与归档346/v3绑定一致，已生成0600复用receipt，7原角色、0渠道、重跑归档命令0。原actor、config hash、receipt hash、captured version四个篡改拒绝。748联系人测试通过。当前1221 DB只读刷新在自动审批因额度未执行，三个并行实际复扫包同额度终止，NOLA待刷新检查点。Root完成独立离线工作，不将历史证据当当前扫描。本轮无新电话/邮箱或商机，持续保留51州级＋50城市/县全目标，证据chicago-history-20261221.md。
 - **2026-12-21 #150 芝加哥归档来源核验收尾（Owner：Discovery / Codex，IN_PROGRESS）**。最终要求12/11真实来源回读及当前注册表配置hash一致，再用已存完整搜索回执和原命令校验历史版本。六项篡改反例拒绝，实际原件160仍返回UNCHANGED_ARCHIVED和0写命令；私有v2回执已保存。实时复扫和全国范围保持未完成。
+
+- 2026-12-21 #310 本地提交 621a38d。目标 3 / #305 接续前轮进展。授权读取整组 Survey 快照，修复照片恢复时间判断，读入版本和归属红 4 绿 80 项，批读红 1 绿 28 项。并行任务已拆分，flow 结束前的落盘修改由主线复核，latency 因额度未写 worker，主线独占其余修改与提交，测试相互隔离。核实只读角色、切换页面保留已保存版本、已成交状态及新图替换旧价。证据 /private/tmp/sf-1220-check/{flow-restore-red,restore-green,batch-red,batch-green}.log。
+
+- 2026-12-21 #305（Mockup / Codex，IN_REVIEW）OBSERVED 未预载时 SSR 角色与已授权读回不一致，导致可取消链误判，反向存在只读者尝试自动优化风险。OUR DESIGN 项目和组织匹配后由服务端成员角色决定同一个生成权限，客户端默认拒绝，仅允许查看已存在日夜图。能力测试初红 4，pnpm exec vitest run 定向 6 文件 160 项通过。隔离 Next build-roles 退出 0。Playwright 先 41/43，复现首个请求还未提交即 reload 和夜图默认选中，改为等待首轮确认并验证昼夜切换，保留两次生成命令及只读零 POST 断言。Chrome mockup-text-generation、mockup-three-auto-refinements、proposal-cad-crop 43/43 与 Cleanup/Original/追加/尺寸定向 9/9，退出 0。证据 /private/tmp/sf-1220-check/{capability-green2,price-buildroles,roles-run,roles-single,roles-both,roles-green,cleanup-green}.log。diff --check 通过，无付费，真实质量、全链时限及负责人验收待核。

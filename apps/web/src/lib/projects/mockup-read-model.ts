@@ -166,6 +166,7 @@ export type SurveyPhotoCounts = Readonly<{
 }>;
 
 export type MockupWorkspace = Readonly<{
+  canGenerateMockups?: boolean;
   projectId: string;
   organizationId: string;
   signs: readonly MockupSign[];

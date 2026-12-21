@@ -447,3 +447,35 @@ test("reloading an automatic refinement reloads the parent pair before allowing 
   await expect(overlay).toHaveCount(0);
   expect(posts).toEqual(["?refine=83&automatic=1", "?cancel=84"]);
 });
+
+test("a read-only workspace cannot start a generation or an automatic refinement", async ({ page }) => {
+  const writes: string[] = [];
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) => socket.close());
+  await page.addInitScript(() =>
+    sessionStorage.setItem("signflow:mockup-generation-pending:42:8:72:original", "83"),
+  );
+  await installTextFixture(page, true, async (route) => {
+    const req = route.request();
+    if (!new URL(req.url()).pathname.endsWith("/mockup/generation")) return false;
+    if (req.method() !== "GET") writes.push(req.method());
+    await route.fulfill({ json: { job: {
+      id: "83", status: "MANUAL_REVIEW", cleanupVersionId: null,
+      dayUrl: `/api/projects/42/assets/${"d".repeat(64)}`,
+      nightUrl: `/api/projects/42/assets/${"e".repeat(64)}`,
+      nightView: true, artworkVersionId: "13", canRefine: true, autoRefine: true,
+      refinementRequired: { day: false, night: true },
+      errorCode: "MOCKUP_BEST_CANDIDATE_REVIEW_REQUIRED",
+    } } });
+    return true;
+  }, false, [], false);
+  await expect(page.getByText(/cannot generate mockups/)).toBeVisible();
+  const after = page.getByAltText("After cleanup", { exact: true });
+  await expect(after).toHaveAttribute("src", /e{64}/);
+  await page.getByRole("button", { name: "Day", exact: true }).click();
+  await expect(after).toHaveAttribute("src", /d{64}/);
+  await expect(after).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refine", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^(Update|Generate) Mockup$/ })).toBeDisabled();
+  await expect(page.getByTestId("mockup-generation-overlay")).toHaveCount(0);
+  expect(writes).toEqual([]);
+});

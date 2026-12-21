@@ -1,3 +1,4 @@
+import { capabilitiesForRole } from "../auth/role-capabilities";
 import type { ActiveProjectMembership } from "./project-http";
 import type {
   MockupCommand,
@@ -191,7 +192,11 @@ export async function preloadMockupWorkspace(
       workspace.organizationId !== result.organizationId
     )
       return null;
-    return { ...workspace, imageCleanup: result.capabilities.imageCleanup };
+    return {
+      ...workspace,
+      imageCleanup: result.capabilities.imageCleanup,
+      canGenerateMockups: result.capabilities.generateMockups,
+    };
   } catch {
     // The editor's normal client read remains available after a failed preload.
     return null;
@@ -236,6 +241,11 @@ async function readAuthorizedMockupWorkspace(
   }
   if (workspaceRead.status === "rejected") throw workspaceRead.reason;
   const workspace = workspaceRead.value;
+  const scope = record(workspace);
+  if (
+    scope?.projectId !== projectId ||
+    (scope.organizationId !== undefined && scope.organizationId !== context.organizationId)
+  ) return json("PROJECT_ACCESS_DENIED", 403, traceId, headers);
   const displayUrlSigningStartedAt = performance.now();
   const result = await workspaceWithDisplayUrls(
     workspace,
@@ -251,6 +261,9 @@ async function readAuthorizedMockupWorkspace(
     workspace: result.workspace,
     organizationId: context.organizationId,
     capabilities: {
+      generateMockups:
+        scope.organizationId === context.organizationId &&
+        capabilitiesForRole(context.role).generateMockups,
       imageCleanup: dependencies.imageCleanupCapability?.() ?? null,
     },
     serverTiming: [

@@ -9,6 +9,7 @@ export async function installTextFixture(
   intercept?: (route: Route) => Promise<boolean>,
   waitForEditable = true,
   generatedMockups: readonly Record<string, unknown>[] = [],
+  generateMockups = true,
 ) {
   await addCookieHeader(
     page.context(),
@@ -151,7 +152,7 @@ export async function installTextFixture(
             },
           ],
         },
-        capabilities: { imageCleanup: { available: true, code: "AVAILABLE" } },
+        capabilities: { generateMockups, imageCleanup: { available: true, code: "AVAILABLE" } },
       });
     if (url.pathname.endsWith("/mockup/generation")) return json({ job: null });
     if (url.pathname.endsWith("/mockup/cleanup-session"))

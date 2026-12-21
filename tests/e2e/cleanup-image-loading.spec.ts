@@ -209,6 +209,7 @@ async function installSavedCleanupFixture(
           ],
         },
         capabilities: {
+          generateMockups: true,
           imageCleanup: { available: true, code: "AVAILABLE" },
         },
       }),

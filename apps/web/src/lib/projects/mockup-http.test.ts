@@ -359,7 +359,7 @@ describe("Mockup command boundary", () => {
         projectId: "41",
         signs: [{ id: "12", photos: [], artworks: [], concepts: [] }],
       },
-      capabilities: { imageCleanup: null },
+      capabilities: { generateMockups: false, imageCleanup: null },
       traceId: "trace-mockup",
     });
   });
@@ -549,4 +549,36 @@ describe("Mockup command boundary", () => {
     expect(response.status).toBe(503);
     expect(deps.commands).toEqual([]);
   });
+});
+
+it.each([["owner", true], ["viewer", false], ["unrecognized", false]] as const)(
+  "returns the verified %s generation permission for the current workspace",
+  async (role, allowed) => {
+    const deps = dependencies();
+    deps.findActiveMembership = async () => ({
+      organizationId: "7", actorUserId: "user-1", role,
+    });
+    deps.port.loadWorkspace = async () => savedImageWorkspace().value;
+    const response = await handleMockupWorkspace(
+      new Request("https://signflow.test/api/projects/41/mockup"),
+      "41", deps,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      capabilities: { generateMockups: allowed },
+    });
+  },
+);
+
+it("rejects a workspace from a different organization before returning any sign or generation permission", async () => {
+  const deps = dependencies();
+  deps.port.loadWorkspace = async () => ({
+    ...savedImageWorkspace().value,
+    organizationId: "8",
+  });
+  const response = await handleMockupWorkspace(
+    new Request("https://signflow.test/api/projects/41/mockup"), "41", deps,
+  );
+  expect(response.status).toBe(403);
+  expect(await response.json()).toEqual({ code: "PROJECT_ACCESS_DENIED", traceId: "trace-mockup" });
 });

@@ -161,6 +161,7 @@ async function generationFixture(
         body: JSON.stringify({
           workspace: workspace(),
           capabilities: {
+            generateMockups: true,
             imageCleanup: { available: true, code: "AVAILABLE" },
           },
         }),
@@ -619,6 +620,8 @@ test("text generation: review leaves the source and draft visible without showin
   fixture.reviewNext();
   await addLine(page, "OAK");
   await generate(page).click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  await expect(page.getByTestId("mockup-generation-overlay")).toHaveCount(0);
   const after = page.getByAltText("After cleanup", { exact: true });
   await expect(after).toHaveAttribute("src", new RegExp("a{64}"));
   await expect(
@@ -648,6 +651,7 @@ test("text generation: review leaves the source and draft visible without showin
     .getByRole("button", { name: "Delete line 1", exact: true })
     .click();
   await expect(after).toHaveAttribute("src", new RegExp("a{64}"));
+  await expect(textInput(page)).toHaveCount(0);
   await generate(page).click();
   await expect.poll(() => fixture.commands.length).toBe(2);
   expect(fixture.commands[1]!.spec.composition).toBeUndefined();

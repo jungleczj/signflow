@@ -1878,7 +1878,7 @@ export function MockupGenerateActions({
   restoreBusy,
   onRestore,
 }: Readonly<{
-  onGenerate: () => void;
+  onGenerate?: () => void;
   busy: boolean;
   hasSavedMockup: boolean;
   error: string | null;
@@ -1894,7 +1894,7 @@ export function MockupGenerateActions({
         type="button"
         className={compositionStyles.generateButton}
         onClick={onGenerate}
-        disabled={busy}
+        disabled={busy || !onGenerate}
         aria-busy={busy}
       >
         {busy
@@ -2485,7 +2485,7 @@ export function MockupEditor({
   access,
   accountIdentity,
   initialWorkspace = null,
-  canGenerateMockups = true,
+  canGenerateMockups: initialCanGenerate = false,
   roleLabel,
 }: Readonly<{
   projectId: string;
@@ -2501,6 +2501,8 @@ export function MockupEditor({
   const [workspace, setWorkspace] = useState<MockupWorkspace | null>(
     canRead ? initialWorkspace : null,
   );
+  const canGenerateMockups = canRead &&
+    (workspace?.canGenerateMockups ?? initialCanGenerate);
   const [projectName, setProjectName] = useState<string | null>(null);
   const [proposalContext, setProposalContext] =
     useState<ProposalProjectContext | null>(null);
@@ -3389,7 +3391,7 @@ export function MockupEditor({
     loadRefinementPair,
   ]);
   const automaticRefinementPending = Boolean(
-    refinementSource?.autoRefine && !currentGeneration?.error,
+    canGenerateMockups && refinementSource?.autoRefine && !currentGeneration?.error,
   );
   const chainCancellationCandidate =
     currentGeneration?.refining &&
@@ -3411,6 +3413,7 @@ export function MockupEditor({
         chainCancellationCandidate,
     );
   const canRefine =
+    canGenerateMockups &&
     refinementSource?.canRefine === true &&
     !currentGeneration?.starting &&
     !currentGeneration?.pendingJobId &&
@@ -4559,7 +4562,7 @@ export function MockupEditor({
     target?: Readonly<{ kind: "artwork" | "text"; id: string }>,
     intent: "GENERATE" | "ADJUST" = "GENERATE",
   ): Promise<void> {
-    if (generationStartRef.current || currentGeneration?.pendingJobId) return;
+    if (!canGenerateMockups || generationStartRef.current || currentGeneration?.pendingJobId) return;
     if (!selectedSign || !selectedPhoto || !generationPhotoKey) return;
     const key = generationPhotoKey;
     const fail = (message: string) =>
@@ -6533,10 +6536,12 @@ export function MockupEditor({
                   preferences,
                 )
               }
-              onGenerateArtwork={(id) =>
-                void generateMockup({ kind: "artwork", id })
-              }
-              onGenerateLine={(id) => void generateMockup({ kind: "text", id })}
+              onGenerateArtwork={canGenerateMockups
+                ? (id) => void generateMockup({ kind: "artwork", id })
+                : undefined}
+              onGenerateLine={canGenerateMockups
+                ? (id) => void generateMockup({ kind: "text", id })
+                : undefined}
               onRemoveTextLineActionChange={registerRemoveTextLine}
               onRemoveArtworkActionChange={registerRemoveCurrentPhotoArtwork}
               onPreferencesChange={registerCompositionPreferences}
@@ -6606,7 +6611,7 @@ export function MockupEditor({
               }}
             />
             <MockupGenerateActions
-              onGenerate={() => void generateMockup()}
+              onGenerate={canGenerateMockups ? () => void generateMockup() : undefined}
               hasSavedMockup={Boolean(savedAfterImageUrl)}
               busy={Boolean(
                 currentGeneration?.starting ||

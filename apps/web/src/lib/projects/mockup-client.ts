@@ -39,7 +39,7 @@ export async function loadMockupWorkspace(
     );
     const body = (await response.json()) as {
       workspace?: unknown;
-      capabilities?: { imageCleanup?: MockupWorkspace["imageCleanup"] };
+      capabilities?: { imageCleanup?: MockupWorkspace["imageCleanup"]; generateMockups?: boolean };
       code?: string;
       databaseCode?: string;
       traceId?: string;
@@ -48,8 +48,11 @@ export async function loadMockupWorkspace(
       throw new Error(
         `${body.code ?? "MOCKUP_WORKSPACE_FAILED"}${body.databaseCode ? ` (${body.databaseCode})` : ""}${body.traceId ? ` · Trace ${body.traceId}` : ""}`,
       );
+    const workspace = mockupWorkspaceFromApi(body.workspace);
+    if (workspace.projectId !== projectId) throw new Error("MOCKUP_PROJECT_MISMATCH");
     return {
-      ...mockupWorkspaceFromApi(body.workspace),
+      ...workspace,
+      canGenerateMockups: body.capabilities?.generateMockups === true,
       imageCleanup: body.capabilities?.imageCleanup ?? null,
     };
   } catch (error) {
