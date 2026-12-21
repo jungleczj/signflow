@@ -3,6 +3,32 @@ import type { ChannelLetterBudgetResult } from "./proposal-price-calculation";
 import type { ProposalDetailsProps } from "./proposal-details";
 import { parseSavedEstimate } from "../../../../../src/lib/pricing/proposal-budget-estimate-http";
 
+// Retry just the failed preview GET. Replaying the whole load would also
+// repeat successful price book reads and could mix different generations.
+export const readPreview: typeof fetch = async (url, init) => {
+  if (
+    typeof url !== "string" ||
+    !url.startsWith("/api/") ||
+    (init?.method ?? "GET") !== "GET"
+  )
+    return fetch(url, init);
+  try {
+    const response = await fetch(url, init);
+    if (
+      response.redirected ||
+      response.headers.has("Retry-After") ||
+      ![408, 500, 502, 503, 504].includes(response.status)
+    )
+      return response;
+    void response.body?.cancel().catch(() => {});
+  } catch (error) {
+    if (!(error instanceof TypeError) || init?.signal?.aborted) throw error;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  init?.signal?.throwIfAborted();
+  return fetch(url, init);
+};
+
 export type SavedProposalBudgetScope = Readonly<{
   projectId: string;
   signId: string;
@@ -107,15 +133,13 @@ export async function loadPersistedBudget(
   // different generation's price, or fill missing card sizes from the layout.
   if (
     mode === "PREVIEW" &&
-    (details.accuracy === "VISUAL_ONLY" ||
-      details.elements?.some(
-        (item) =>
-          item.accuracy === "VISUAL_ONLY" ||
-          !item.widthInches ||
-          !item.heightInches,
-      ))
+    details.elements?.some((item) => !item.widthInches || !item.heightInches)
   )
     return null;
+  const savedOnly =
+    mode === "SAVED" ||
+    details.accuracy === "VISUAL_ONLY" ||
+    details.elements?.some((item) => item.accuracy === "VISUAL_ONLY");
   const query = new URLSearchParams({
     signId: details.signId,
     photoId: details.photoId,
@@ -129,7 +153,7 @@ export async function loadPersistedBudget(
   const body: unknown = await response.json();
   const payload = record(body);
   const saved = payload ? record(payload.saved) : null;
-  if (!saved && !(mode === "PREVIEW" && payload?.saved === null)) return null;
+  if (!saved && (savedOnly || payload?.saved !== null)) return null;
 
   // The scoped GET must succeed before reading the organization's price book.
   // Only an exact match is a saved estimate. A new Refine can show a budget
@@ -146,6 +170,6 @@ export async function loadPersistedBudget(
       ([key, value]) =>
         result.estimate[key as keyof typeof result.estimate] === value,
     );
-  if (!persisted && mode === "SAVED") return null;
+  if (!persisted && savedOnly) return null;
   return { result, persisted, savedAt: persisted ? checked.savedAt : null };
 }

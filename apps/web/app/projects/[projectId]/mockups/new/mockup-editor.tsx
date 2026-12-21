@@ -112,6 +112,7 @@ import {
 import { calculateSavedProposalBudget } from "./proposal-price-client";
 import {
   loadPersistedBudget,
+  readPreview,
   savePersistedBudget,
   type PersistedBudgetInput,
 } from "./proposal-budget-persistence";
@@ -6526,10 +6527,19 @@ export function MockupEditor({
                       return result;
                     }
               }
+              budgetRevision={metadataRefresh}
               onLoadBudget={
                 persistedBudgetDetails
-                  ? () =>
-                      loadPersistedBudget(persistedBudgetDetails, fetch, "PREVIEW")
+                  ? (signal) =>
+                      loadPersistedBudget(
+                        persistedBudgetDetails,
+                        async (url, init) => {
+                          const response = await readPreview(url, { ...init, signal });
+                          if (!response.ok) throw new Error("BUDGET_READ_FAILED");
+                          return response;
+                        },
+                        "PREVIEW",
+                      )
                   : undefined
               }
               localCodes={

@@ -133,11 +133,17 @@ export async function getBudgetEstimate(
   if (!scope)
     return Response.json({ code: "BUDGET_ESTIMATE_SCOPE_INVALID" }, { status: 400, headers: noStore });
   try {
-    const saved = parseSavedEstimate(
-      await dependencies.readEstimate({ projectId, ...scope }),
-    );
-    return Response.json(saved ? { saved } : { saved: null }, { headers: noStore });
-  } catch {
+    const row = await dependencies.readEstimate({ projectId, ...scope });
+    const saved = parseSavedEstimate(row);
+    // The RPC uses SQL NULL specifically for a missing scoped estimate.
+    if (row !== null && !saved) throw new Error("BUDGET_ESTIMATE_INVALID");
+    return Response.json({ saved }, { headers: noStore });
+  } catch (error) {
+    const failure = record(error);
+    if (failure?.code === "42501") {
+      const status = failure.message === "AUTHENTICATION_REQUIRED" ? 401 : 403;
+      return Response.json({ code: "BUDGET_ESTIMATE_ACCESS_DENIED" }, { status, headers: noStore });
+    }
     return Response.json({ code: "BUDGET_ESTIMATE_UNAVAILABLE" }, { status: 503, headers: noStore });
   }
 }

@@ -1795,3 +1795,100 @@ test("an executed agreement keeps the Deal Won status on Save again without publ
   await expect(page.getByText(/Proposal saved · status: Deal Won/)).toBeVisible();
   expect(fixture.writes).toEqual([]);
 });
+
+test("a saved estimate reopens automatically after a slow or transient read without asking to calculate again", async ({ page }) => {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) => socket.close());
+  const fixture = await installFixture(page, false, false, false, true);
+  fixture.state.frozenCards = true;
+  const saves: unknown[] = [];
+  let reads = 0;
+  let unavailable = false;
+  let retryReads = 0;
+  let visible = true;
+  let slow = false;
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/projects/42/budget-estimate*", async (route) => {
+    const request = route.request();
+    if (request.method() === "PUT") {
+      saves.push(request.postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    }
+    const query = Object.fromEntries(new URL(request.url()).searchParams);
+    if (query.photoId === "73") {
+      expect(query.generationId).toBe("89");
+      return route.fulfill({ json: { saved: null } });
+    }
+    if (query.photoId === "74") {
+      expect(query).toEqual({ signId: "9", photoId: "74", generationId: "90" });
+      return route.fulfill({ json: { saved: null } });
+    }
+    expect(query).toEqual({ signId: "8", photoId: "72", generationId: "88" });
+    if (unavailable) {
+      retryReads++;
+      return route.fulfill({ status: 503, json: {} });
+    }
+    if (slow) {
+      if (++reads === 1) return route.fulfill({ status: 503, json: {} });
+      await waiting;
+    }
+    await route.fulfill({ json: { saved: visible ? saves.at(-1) ?? null : null } });
+  });
+  const url = `${baseUrl}/projects/${projectId}/mockups/new?signId=8&photoId=`;
+  await page.goto(url + "72");
+  const panel = page.getByRole("region", { name: "Price estimate" });
+  const calculate = panel.getByRole("button", { name: "Calculate", exact: true });
+  const checkSaved = async () => {
+    await expect(panel).toContainText("Budgetary estimate from saved pricing");
+    await expect(panel).toContainText("$2,017.50");
+    await expect(panel).not.toContainText("Not saved");
+    await expect(panel.getByRole("button", { name: "View details" })).toBeVisible();
+    await expect(calculate).toHaveCount(0);
+  };
+  await calculate.click();
+  await checkSaved();
+  slow = true;
+  await page.reload();
+  try {
+    await expect.poll(() => reads).toBe(2);
+    await expect(panel).toContainText("Loading saved estimate");
+    await expect(panel).not.toContainText(/Calculate a budgetary estimate|unavailable|Not saved/);
+    await expect(calculate).toHaveCount(0);
+  } finally {
+    slow = false;
+    release();
+  }
+  await checkSaved();
+  unavailable = true;
+  await page.reload();
+  const retry = panel.getByRole("button", { name: "Retry loading estimate" });
+  await expect(retry).toBeVisible();
+  expect(retryReads).toBe(2);
+  await expect(calculate).toHaveCount(0);
+  await expect(panel).not.toContainText("Calculate a budgetary estimate");
+  unavailable = false;
+  await retry.click();
+  await checkSaved();
+  // A dimensional-letter design is outside the Channel Letters price book.
+  await page.goto(url + "73");
+  await expect(panel).toContainText("Price estimate unavailable");
+  await expect(retry).toHaveCount(0);
+  await expect(panel).not.toContainText("$2,017.50");
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=9&photoId=74`);
+  await expect(panel).toContainText("Not saved");
+  await expect(panel).not.toContainText("$2,017.50");
+  visible = false;
+  await page.goto(url + "72");
+  await expect(panel).toContainText("Not saved");
+  visible = true;
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("signflow:project-artifacts-changed", {
+      detail: { version: 1, projectId: "42" },
+    })),
+  );
+  await checkSaved();
+  await page.reload();
+  await checkSaved();
+  expect(saves).toHaveLength(1);
+  expect(fixture.unexpected).toEqual([]);
+});

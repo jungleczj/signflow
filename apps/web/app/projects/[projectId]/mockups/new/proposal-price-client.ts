@@ -15,6 +15,8 @@ type PriceInput = Pick<
   | "accuracy"
 >;
 
+export class ProposalPricingInputError extends Error {}
+
 export async function calculateSavedProposalBudget(
   details: PriceInput,
   fetcher: typeof fetch = fetch,
@@ -35,7 +37,7 @@ export async function calculateSavedProposalBudget(
         item.label !== "Artwork",
     )
   )
-    throw new Error(
+    throw new ProposalPricingInputError(
       "Pricing is available for configured Channel Letters and Channel Shape artwork.",
     );
   // The book has one lighting mode and raceway length per calculation.
@@ -47,7 +49,7 @@ export async function calculateSavedProposalBudget(
         (item.mounting && item.mounting !== details.mounting),
     )
   )
-    throw new Error(
+    throw new ProposalPricingInputError(
       "Calculate separate estimates for different lighting or mounting options.",
     );
   const items = elements.map((element) => ({
@@ -64,7 +66,7 @@ export async function calculateSavedProposalBudget(
     !details.illumination ||
     !details.mounting
   )
-    throw new Error(
+    throw new ProposalPricingInputError(
       "Complete the sign dimensions, lighting and mounting first.",
     );
   const racewayLengthInches = /raceway/i.test(details.mounting)
@@ -74,7 +76,7 @@ export async function calculateSavedProposalBudget(
     /raceway/i.test(details.mounting) &&
     (!racewayLengthInches || racewayLengthInches <= 0)
   )
-    throw new Error(
+    throw new ProposalPricingInputError(
       "A configured overall width is required for raceway pricing.",
     );
 
@@ -106,6 +108,6 @@ export async function calculateSavedProposalBudget(
     accuracy: details.accuracy,
   });
   if (!result)
-    throw new Error("The selected sign needs more verified pricing inputs.");
+    throw new ProposalPricingInputError("The selected sign needs more verified pricing inputs.");
   return result;
 }

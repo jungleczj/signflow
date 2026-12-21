@@ -21,6 +21,7 @@ import { projectStageHref } from "../../project-ui-model";
 import { SignPinIcon } from "../../sign-map-editor";
 import {
   loadPersistedBudget,
+  readPreview,
   type LoadedBudget,
 } from "../mockups/new/proposal-budget-persistence";
 import type { ProposalDetailsProps } from "../mockups/new/proposal-details";
@@ -141,32 +142,6 @@ const COMPANY_FOOTER = {
   contact: "support@signflow.app | https://signflow.app",
   address: "75 W Center St Provo, UT 84601",
   shortContact: "Signflow: support@signflow.app",
-};
-
-// Retry just the failed preview GET. Replaying the whole load would also
-// repeat successful price book reads and could mix different generations.
-const readPreview: typeof fetch = async (url, init) => {
-  if (
-    typeof url !== "string" ||
-    !url.startsWith("/api/") ||
-    (init?.method ?? "GET") !== "GET"
-  )
-    return fetch(url, init);
-  try {
-    const response = await fetch(url, init);
-    if (
-      response.redirected ||
-      response.headers.has("Retry-After") ||
-      ![408, 500, 502, 503, 504].includes(response.status)
-    )
-      return response;
-    void response.body?.cancel().catch(() => {});
-  } catch (error) {
-    if (!(error instanceof TypeError) || init?.signal?.aborted) throw error;
-  }
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  init?.signal?.throwIfAborted();
-  return fetch(url, init);
 };
 
 export function ProposalEditorScreen({
@@ -310,7 +285,14 @@ export function ProposalEditorScreen({
     concept ? (detailsByConcept.get(concept) ?? null) : null;
   const fullProposalDetails = detailsFor(activeConcept);
   const shownBudget = budget?.concept === activeConcept ? budget.value : null;
-  const savedEstimate = shownBudget?.persisted ? shownBudget.result : null;
+  // The editor can restore an explicitly saved visual-only budget for
+  // reference. It must not authorize a published price or signature.
+  const savedEstimate =
+    shownBudget?.persisted &&
+    fullProposalDetails?.accuracy !== "VISUAL_ONLY" &&
+    !fullProposalDetails?.elements?.some((item) => item.accuracy === "VISUAL_ONLY")
+      ? shownBudget.result
+      : null;
   const loadingDetails = loadedConcepts !== concepts;
 
   useEffect(() => {

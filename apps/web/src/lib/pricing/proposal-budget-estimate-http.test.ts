@@ -74,6 +74,27 @@ describe("budget estimate routes", () => {
     expect(await response.json()).toEqual({ saved: null });
   });
 
+  it.each([
+    ["AUTHENTICATION_REQUIRED", 401],
+    ["ACTIVE_MEMBERSHIP_REQUIRED", 403],
+    ["PROPOSAL_ESTIMATE_ACCESS_DENIED", 403],
+  ] as const)("reports %s without a retryable response", async (message, status) => {
+    const response = await getBudgetEstimate(new Request(url), 42, deps({
+      readEstimate: vi.fn().mockRejectedValue({ code: "42501", message }),
+    }));
+    expect(response.status).toBe(status);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual({ code: "BUDGET_ESTIMATE_ACCESS_DENIED" });
+  });
+
+  it("does not present a malformed saved row as an unpriced design", async () => {
+    const response = await getBudgetEstimate(new Request(url), 42, deps({
+      readEstimate: vi.fn(async () => ({ estimate: amounts })),
+    }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ code: "BUDGET_ESTIMATE_UNAVAILABLE" });
+  });
+
   it("rejects a malformed scope before touching dependencies", async () => {
     const dependency = deps();
     const response = await getBudgetEstimate(

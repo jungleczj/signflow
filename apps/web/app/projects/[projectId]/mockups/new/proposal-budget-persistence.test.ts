@@ -96,6 +96,9 @@ describe("proposal budget persistence", () => {
     const loaded = await loadPersistedBudget(details, fetcher as typeof fetch);
     expect(loaded?.result.estimate.totalCents).toBe(result.estimate.totalCents);
     expect(loaded?.savedAt).toBe("2026-11-24T00:00:00.000Z");
+    // A visual-only budget can be restored, never promoted to measured pricing.
+    expect(await loadPersistedBudget(details, fetcher as typeof fetch, "PREVIEW"))
+      .toMatchObject({ persisted: true, result: { trace: { inputs: { accuracy: "VISUAL_ONLY" } } } });
   });
 
   it("invalidates a saved estimate when the specification changed", async () => {

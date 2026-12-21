@@ -26,6 +26,7 @@ import {
   validateFabricationDraft,
   type FabricationDraft,
 } from "./proposal-fabrication-draft";
+import { ProposalPricingInputError } from "./proposal-price-client";
 import type { LoadedBudget } from "./proposal-budget-persistence";
 import type { ChannelLetterBudgetResult } from "./proposal-price-calculation";
 
@@ -104,7 +105,8 @@ export type ProposalDetailsProps = Readonly<{
   localCodes?: ReactNode;
   estimate?: ProposalEstimate | null;
   onCalculate?: () => Promise<ChannelLetterBudgetResult>;
-  onLoadBudget?: () => Promise<LoadedBudget | null>;
+  onLoadBudget?: (signal: AbortSignal) => Promise<LoadedBudget | null>;
+  budgetRevision?: number;
 }>;
 
 export function deriveReferencedDimensions(
@@ -677,6 +679,7 @@ function ProposalDetailsContent(
             estimate={props.estimate}
             onCalculate={props.onCalculate}
             onLoadBudget={props.onLoadBudget}
+            budgetRevision={props.budgetRevision}
           />
           {props.localCodes}
           <section className={styles.metadata} aria-label="Details">
@@ -766,10 +769,12 @@ function PriceEstimate({
   estimate,
   onCalculate,
   onLoadBudget,
+  budgetRevision,
 }: Readonly<{
   estimate: ProposalEstimate | null | undefined;
   onCalculate?: () => Promise<ChannelLetterBudgetResult>;
-  onLoadBudget?: () => Promise<LoadedBudget | null>;
+  onLoadBudget?: (signal: AbortSignal) => Promise<LoadedBudget | null>;
+  budgetRevision?: number;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -783,6 +788,8 @@ function PriceEstimate({
   const [loadingSaved, setLoadingSaved] = useState(Boolean(onLoadBudget));
   const [calculating, setCalculating] = useState(false);
   const [calculationError, setCalculationError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const loadBudget = useRef(onLoadBudget);
   loadBudget.current = onLoadBudget;
   useEffect(() => {
@@ -791,21 +798,30 @@ function PriceEstimate({
       setLoadingSaved(false);
       return;
     }
-    let active = true;
-    load()
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoadingSaved(true);
+    setLoadFailed(false);
+    load(signal)
       .then((loaded) => {
-        if (!active || !loaded || !validEstimate(loaded.result.estimate)) return;
-        if (loaded.persisted) setCalculated(loaded.result);
-        else setPreviewCents(loaded.result.estimate.totalCents);
+        if (signal.aborted) return;
+        const result = loaded && validEstimate(loaded.result.estimate)
+          ? loaded.result
+          : null;
+        setCalculated(loaded?.persisted ? result : null);
+        setPreviewCents(!loaded?.persisted && result ? result.estimate.totalCents : null);
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        if (signal.aborted) return;
+        setCalculated(null);
+        setPreviewCents(null);
+        setLoadFailed(!(error instanceof ProposalPricingInputError));
+      })
       .finally(() => {
-        if (active) setLoadingSaved(false);
+        if (!signal.aborted) setLoadingSaved(false);
       });
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [budgetRevision, retry]);
   const currentEstimate = calculated?.estimate ?? estimate;
   const available = validEstimate(currentEstimate);
   const hasRange =
@@ -852,9 +868,13 @@ function PriceEstimate({
               ? calculated
                 ? "Budgetary estimate from saved pricing"
                 : "Estimate from the selected quote"
-              : previewCents !== null
-                ? `Budgetary estimate ${formatProposalMoney(previewCents)} · Not saved`
-                : "Price estimate unavailable"}
+              : loadingSaved
+                ? "Loading saved estimate…"
+                : loadFailed
+                  ? "Could not load the saved estimate."
+                  : previewCents !== null
+                    ? `Budgetary estimate ${formatProposalMoney(previewCents)} · Not saved`
+                    : "Price estimate unavailable"}
           </p>
         </div>
       </div>
@@ -1025,12 +1045,20 @@ function PriceEstimate({
             </div>
           </dialog>
         </>
+      ) : loadingSaved ? null : loadFailed ? (
+        <button
+          className={styles.button}
+          type="button"
+          onClick={() => setRetry((value) => value + 1)}
+        >
+          Retry loading estimate
+        </button>
       ) : (
         <>
           <button
             className={styles.button}
             type="button"
-            disabled={!onCalculate || calculating || loadingSaved}
+            disabled={!onCalculate || calculating}
             title={
               !onCalculate
                 ? "An organization price book is required"
@@ -1060,11 +1088,7 @@ function PriceEstimate({
               }
             }}
           >
-            {loadingSaved
-              ? "Loading saved estimate…"
-              : calculating
-                ? "Calculating…"
-                : "Calculate"}
+            {calculating ? "Calculating…" : "Calculate"}
           </button>
           <div className={styles.priceUnavailable}>
             {calculationError ? <p role="alert">{calculationError}</p> : null}
