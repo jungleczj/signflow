@@ -1139,3 +1139,29 @@ it("keeps graphics inside one solid face out of per-letter mounting and Halo rul
   expect(refined).toContain("each detached glyph");
   expect(normalizeMockupAcceptancePrompt(refined)).toBe(refined);
 });
+
+it("judges printed details on the same face for single, combined and inherited artwork", () => {
+  const inherited = normalizeMockupAcceptancePrompt(
+    "NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails.",
+  );
+  const oldGate = normalizeMockupAcceptancePrompt(
+    "NIGHT SMALL-TEXT RELEASE GATE: Inspect the sign at its size in the complete CLEAN_PLATE frame. If the large name glows but any small line remains dark print, the image is unfinished: render that line as individual dimensional glyphs, each casting visible same-hue light onto the existing wall. Keep the wall visible between glyphs; never add a panel, glowing bar or dark patch. Preserve the small line's exact size, spelling, spacing and placement.",
+  );
+  expect(oldGate).not.toContain("Keep the wall visible between glyphs");
+  expect(oldGate).toContain("Only for separately mounted letters with Halo selected");
+  expect(oldGate).toContain("original alpha is zero");
+  expect(normalizeMockupAcceptancePrompt(oldGate)).toBe(oldGate);
+  for (const text of [
+    buildMockupPrompt(baseSpec, placement, "NIGHT").text,
+    buildMockupPrompt({ ...baseSpec, composition: textComposition },
+      { ...placement, heightRatio: 0.3 }, "NIGHT").text,
+    inherited,
+  ]) {
+    expect(text).not.toContain("an unlit tagline fails");
+    expect(text).not.toContain("Keep the wall visible between glyphs");
+    expect(text).not.toContain("render that line as individual dimensional glyphs");
+    expect(text).toContain("Printed details share the solid face");
+    expect(text).toContain("separately mounted");
+    expect(normalizeMockupAcceptancePrompt(text)).toBe(text);
+  }
+});

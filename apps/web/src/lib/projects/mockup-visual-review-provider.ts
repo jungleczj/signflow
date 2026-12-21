@@ -5,7 +5,7 @@ import {
 } from "./image-model-request-record";
 
 import { createHash } from "node:crypto";
-import { normalizeMockupAcceptancePrompt } from "@signflow/vertical-signage/mockup-prompt";
+import { normalizeMockupAcceptancePrompt, normalizeMockupArtworkPrompt } from "@signflow/vertical-signage/mockup-prompt";
 import sharp from "sharp";
 import { svgReferenceDensity } from "./mockup-svg-reference";
 import type {
@@ -671,14 +671,12 @@ export async function reviewMockupCandidate(
   const collectAll = input.selectionMode === "COLLECT_ALL_PASS";
   // Hash the same rule that is sent and archived. Standalone reviews use
   // their original registry contract, including its confidence threshold.
-  const prompt = collectAll
-    ? {
-        ...approved,
-        promptTemplate: normalizeMockupAcceptancePrompt(
-          approved.promptTemplate,
-        ),
-      }
-    : approved;
+  const prompt = {
+    ...approved,
+    promptTemplate: collectAll
+      ? normalizeMockupAcceptancePrompt(approved.promptTemplate)
+      : normalizeMockupArtworkPrompt(approved.promptTemplate),
+  };
   let composition: ReturnType<typeof validateMockupTextComposition> | null =
     null;
   try {

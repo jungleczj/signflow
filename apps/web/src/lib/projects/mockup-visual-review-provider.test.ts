@@ -252,6 +252,29 @@ describe("side-by-side refinement review", () => {
     },
   );
 
+  it.each([true, false])(
+    "preserves solid printed graphics in inherited Halo review rules (durable=%s)",
+    async (durable) => {
+      const input = await refinementFixture();
+      const legacy = "For Halo, the opaque face may stay unlit, but each large and small glyph must cast visible localized rear/wall light. A bright main word with an unlit tagline fails.";
+      const threshold = "Overall PASS requires all seven checks to be PASS and confidence at least 0.95.";
+      const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        response(compared),
+      );
+      await reviewMockupCandidate({
+        ...input,
+        profile: { ...profile, refinement: { ...refinement, promptTemplate: legacy + " " + threshold } },
+        ...(durable ? { selectionMode: "COLLECT_ALL_PASS" as const } : {}),
+        fetcher,
+      });
+      const text = JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).contents[0].parts[0].text;
+      expect(text).not.toContain(legacy);
+      expect(text).toContain("Printed details share the solid face");
+      expect(text).toContain("separately mounted");
+      expect(text.includes(threshold)).toBe(!durable);
+    },
+  );
+
   it.each(["initial", "refinement"])(
     "hashes and sends the effective seven-check template only for durable %s review",
     async (kind) => {

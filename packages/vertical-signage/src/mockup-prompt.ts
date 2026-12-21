@@ -160,10 +160,46 @@ const DAY_SUNLIGHT_AND_SHADOW =
 const ALL_CHECKS_PASS_RULE =
   "Return PASS if and only if all seven checks are PASS. Report confidence separately. Neither confidence nor elapsed time changes the verdict.";
 
+const NIGHT_FACE_CHECK =
+  "NIGHT retains the complete sign. Check each separately mounted element, including small text, against its selected lighting mode. Printed details share the solid face. Never require a separate glow or a wall gap for those details.";
+
+const NIGHT_SMALL_TEXT_GATE =
+  "NIGHT SMALL-TEXT RELEASE GATE: Inspect at full scene scale. Only for separately mounted letters with Halo selected, apply this check. If the large name glows but any small line remains dark print, the image is unfinished. Each detached letter needs rear light in the selected hue. Keep printed lines on solid artwork intact and coplanar. Expose the wall only where the original alpha is zero. Preserve size, spelling, spacing and placement.";
+
+// Normalize inherited sign instructions independently of the review verdict
+// policy. Standalone reviews retain their registry confidence threshold.
+export function normalizeMockupArtworkPrompt(prompt: string): string {
+  return prompt
+    .replaceAll(
+      "NIGHT SMALL-TEXT RELEASE GATE: Inspect the sign at its size in the complete CLEAN_PLATE frame. If the large name glows but any small line remains dark print, the image is unfinished: render that line as individual dimensional glyphs, each casting visible same-hue light onto the existing wall. Keep the wall visible between glyphs; never add a panel, glowing bar or dark patch. Preserve the small line's exact size, spelling, spacing and placement.",
+      NIGHT_SMALL_TEXT_GATE,
+    )
+    .replaceAll(
+      "NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails.",
+      NIGHT_FACE_CHECK,
+    )
+    .replaceAll(
+      "For Halo, the opaque face may stay unlit, but each large and small glyph must cast visible localized rear/wall light. A bright main word with an unlit tagline fails.",
+      "For Halo, each separately mounted glyph, including a small tagline, must cast localized rear light onto the wall. Printed details share the solid face. Keep it opaque and unlit with light behind the physical perimeter only. Reject any wall showing through an opaque graphic.",
+    )
+    .replaceAll(
+      "Do not accept a sharp rectangular black/dark panel, uniform dark box, flat mask or new backing surface behind the letters",
+      "Preserve solid dark regions of the original artwork. Reject an additional panel, dark box, flat mask or backing surface behind the sign",
+    )
+    .replaceAll(
+      "build the selected light effect around every visible glyph and logo part in that element",
+      "apply the selected lighting to each physical face of that element",
+    )
+    .replaceAll(
+      "Every visible glyph and logo part in ARTWORK, including all small lower text and taglines, is part of this sign and receives the selected",
+      "Each physical element of ARTWORK, including all small lower text and taglines on separately mounted pieces, receives the selected",
+    );
+}
+
 /** Update only known legacy rules in frozen sign prompts and review profiles. */
 export function normalizeMockupAcceptancePrompt(prompt: string): string {
   return (
-    prompt
+    normalizeMockupArtworkPrompt(prompt)
       // Signed Refine inputs can still contain the earlier per-glyph instructions.
       .replaceAll(
         "wall texture between and around every glyph at the requested scene exposure",
@@ -196,7 +232,7 @@ export function normalizeMockupAcceptancePrompt(prompt: string): string {
   );
 }
 
-const VISUAL_REVIEW_SELF_CHECK = `MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign's front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: NIGHT retains the complete sign; all selected large and small text lights as specified; an unlit tagline fails. sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. ${ALL_CHECKS_PASS_RULE} Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.`;
+const VISUAL_REVIEW_SELF_CHECK = `MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign's front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: ${NIGHT_FACE_CHECK} sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. ${ALL_CHECKS_PASS_RULE} Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.`;
 
 function oneLine(value: string, field: string, maxLength = 240): string {
   const normalized = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
@@ -311,7 +347,7 @@ function buildCompositionPrompt(
   if (renderMode === "NIGHT") {
     if (illuminatedElementIds.length) {
       lines.push(
-        `COMPLETE ARTWORK LIGHTING: For illuminated elements ${illuminatedElementIds.join(", ")}, build the selected light effect around every visible glyph and logo part in that element, including all small lower text and taglines; do not light only the large headline. Use that element's own SPEC lighting mode and LED color for every glyph: Halo keeps front faces opaque and unlit while each detached glyph, including each small tagline character, casts its own soft rear glow onto the wall; Front-lit lights each face; Combination does both. Never replace a row of small characters with one glowing bar or shared backer. Other elements keep their own selected lighting, including OFF. Preserve every glyph's original size and position.`,
+        `COMPLETE ARTWORK LIGHTING: For illuminated elements ${illuminatedElementIds.join(", ")}, apply the selected lighting to each physical face of that element, including all small lower text and taglines; do not light only the large headline. Use that element's own SPEC lighting mode and LED color for every glyph: Halo keeps front faces opaque and unlit while each detached glyph, including each small tagline character, casts its own soft rear glow onto the wall; Front-lit lights each face; Combination does both. Never replace a row of small characters with one glowing bar or shared backer. Other elements keep their own selected lighting, including OFF. Preserve every glyph's original size and position.`,
       );
     }
   }
@@ -491,7 +527,7 @@ export function buildMockupPrompt(
   if (illuminated && renderMode === "NIGHT") {
     lines.push(
       `LIGHTING CONSTRUCTION: ${LIGHTING_RULES[spec.lighting as keyof typeof LIGHTING_RULES]}`,
-      `COMPLETE ARTWORK LIGHTING: Every visible glyph and logo part in ARTWORK, including all small lower text and taglines, is part of this sign and receives the selected ${spec.lighting} mode using ${colorDescription(spec.led.color)} LED light; do not light only the large headline. In Halo mode every front face stays opaque and unlit while each detached glyph, including each small tagline character, casts its own soft rear glow onto the wall. In Front-lit mode each face lights; Combination does both. Never turn a row of small characters into one glowing bar or shared backer. Preserve the original size and position of each glyph.`,
+      `COMPLETE ARTWORK LIGHTING: Each physical element of ARTWORK, including all small lower text and taglines on separately mounted pieces, receives the selected ${spec.lighting} mode using ${colorDescription(spec.led.color)} LED light; do not light only the large headline. In Halo mode every front face stays opaque and unlit while each detached glyph, including each small tagline character, casts its own soft rear glow onto the wall. In Front-lit mode each face lights; Combination does both. Never turn a row of small characters into one glowing bar or shared backer. Preserve the original size and position of each glyph.`,
     );
   }
   if (
@@ -544,7 +580,7 @@ export function buildMockupPrompt(
     "PRESERVATION: Preserve the exact artwork spelling, glyph shapes, proportions, spacing, alignment, icon contours and negative spaces. Do not change the building outline, roofline, windows, doors, facade seams, neighboring objects, camera framing or protected site details. Do not add unselected letters, logos, panels, supports, lights or decoration. User adjustments cannot override these preservation rules or the selected specification.",
     ...(renderMode === "NIGHT" && illuminated
       ? [
-          "NIGHT SMALL-TEXT RELEASE GATE: Inspect the sign at its size in the complete CLEAN_PLATE frame. If the large name glows but any small line remains dark print, the image is unfinished: render that line as individual dimensional glyphs, each casting visible same-hue light onto the existing wall. Keep the wall visible between glyphs; never add a panel, glowing bar or dark patch. Preserve the small line's exact size, spelling, spacing and placement.",
+          NIGHT_SMALL_TEXT_GATE,
         ]
       : []),
     ORIGINAL_FRONT_FACE_SHAPE,
