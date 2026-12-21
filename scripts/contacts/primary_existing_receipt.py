@@ -50,7 +50,7 @@ def same_original_query(stored,current,source_key,record_id):
   return old==expected
  except (ValueError,TypeError,AttributeError):return False
 
-def receipt_from_existing_original(run_manifest,run_result,*,original_body,snapshot):
+def receipt_from_existing_original(run_manifest,run_result,*,original_body,snapshot,archive_history=None):
  """Return a current-run receipt only after real stored evidence is validated.
 
  snapshot: projectRef, organization, observedAt, source (registry model plus
@@ -62,6 +62,9 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
  Missing DB rows return EXISTING_ARCHIVE_PENDING, never a committed receipt.
  An old record's actor/time remain unchanged; equality of immutable bytes and
  their source/site/subject facts permits the current runner to skip its write.
+ A captured version different from the archive version also requires the old
+ append command and its source readback to agree with the original DB receipt
+ and current response. archive_history carries {manifest, archiveSource}.
  """
  check(all(isinstance(x,dict) for x in (run_manifest,run_result,snapshot)),'INPUT')
  check(run_manifest.get('projectRef')==snapshot.get('projectRef')==PROJECT_REF
@@ -158,12 +161,14 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
   and all(row.get(k)==recipe[k] for k in ('idField','addressFields','unitField')),'STORED_ROW_PROOF')
  captured=row.get('capturedSource')
  check(isinstance(captured,dict) and set(captured)=={'id','version'},'STORED_ROW_PROOF')
+ historical_source=None
  if captured!=dict(id=source['id'],version=source['version']):
   historical=[s for s in registry['sources'] if s.get('id')==captured['id'] and s.get('version')==captured['version']]
   check(len(historical)==1 and historical[0].get('key')==source['key'] and captured['version']<source['version']
-   and historical[0].get('endpoint')==source['endpoint'] and historical[0].get('permissionUrl')==source['permissionUrl'],
+   and historical[0].get('endpoint')==source['endpoint'] and historical[0].get('permissionUrl')==source['permissionUrl']
+   and historical[0].get('permission')=='PUBLIC_READ' and historical[0].get('status') in ('VERIFIED','ACTIVE'),
    'STORED_ROW_PROOF')
-  return dict(outcome='EXISTING_ARCHIVE_PENDING',archiveCommitted=False,reason='HISTORICAL_CAPTURE_VERSION_REPLAY_REQUIRED')
+  historical_source=historical[0]
  if not subjects:check(row.get('mappedFieldsOutcome')=='EMPTY_MAPPED_FIELDS','STORED_EMPTY_FIELD_PROOF')
  ids=set();keys=set()
  for receipt in receipts:
@@ -178,5 +183,46 @@ def receipt_from_existing_original(run_manifest,run_result,*,original_body,snaps
   checked_at=instant(receipt.get('checked_at'))
   check(stored_observed<=checked_at<=checked,'RECEIPT_OBSERVATION')
   ids.add(receipt['id']);keys.add(receipt['search_key'])
+ if historical_source is not None:
+  if archive_history is None:
+   return dict(outcome='EXISTING_ARCHIVE_PENDING',archiveCommitted=False,reason='HISTORICAL_CAPTURE_VERSION_REPLAY_REQUIRED')
+  check(isinstance(archive_history,dict) and set(archive_history)=={'manifest','archiveSource'},'HISTORICAL_MANIFEST')
+  check_appended_archive(archive_history,run_manifest,run_result,source,historical_source,stored,lead,receipts)
  return dict(archiveCommitted=True,fingerprint=replay['fingerprint'],rule=RULE,
   storedRawRecordId=stored['id'],storedObservedAt=stored['observed_at'],boundSearchReceiptIds=sorted(ids))
+
+
+def check_appended_archive(history,run_manifest,run_result,source,historical_source,stored,lead,receipts):
+ """Project actual stored rows into the established append-version verifier."""
+ from structured_primary_archive import receipt_from_readback
+
+ manifest=history['manifest'];archive_source=history['archiveSource']
+ check(isinstance(manifest,dict) and manifest.get('sourceMode','APPEND_REVIEWED_VERSION')=='APPEND_REVIEWED_VERSION',
+       'HISTORICAL_MANIFEST')
+ check(isinstance(archive_source,dict) and all(archive_source.get(k)==source.get(k) for k in (
+       'id','key','version','kind','endpoint','status','permissionUrl','configurationHash')),'HISTORICAL_SOURCE')
+ originals=[record for record in manifest.get('records',[]) if record.get('kind')=='ORIGINAL']
+ archived_source=manifest.get('source',{})
+ check(len(originals)==1 and archived_source.get('id')==historical_source['id']
+       and archived_source.get('version')==historical_source['version']
+       and archived_source.get('configurationHash')==historical_source.get('configurationHash')
+       and originals[0].get('url')==stored['source_url']
+       and originals[0].get('recordId')==stored['source_record_id'], 'HISTORICAL_MANIFEST')
+ receipt_key=str(manifest.get('intentKey'))+':PRIMARY'
+ matching=[receipt for receipt in receipts if receipt['search_key']==receipt_key]
+ check(len(matching)==1,'HISTORICAL_RECEIPT')
+ receipt=matching[0]
+ extraction=stored['raw_payload']['primaryExtraction']
+ row=extraction['structuredRow']
+ readback=dict(projectRef=PROJECT_REF, sourceConfigurationHash=historical_source['configurationHash'],
+    archiveSource=archive_source,
+    parents=[dict(leadId=lead['id'],parentRecordId=lead['parentRecordId'],rawHash=lead['parentRecordHash'])],
+    originals=[dict(leadId=receipt['lead_id'],sourceId=stored['source_id'],rawRecordId=stored['id'],
+        receiptKey=receipt['search_key'],receiptNotesHash=digest(receipt['notes'].encode()),
+        resultCount=receipt['result_count'],outcome=receipt['outcome'],actorKey=stored['actor_key'],
+        rawHash=stored['raw_hash'],parentRecordId=str(extraction['parentRecordId']),
+        capturedSource=row['capturedSource'],rowSelector=row['rowSelector'], observedAt=stored['observed_at'],
+        subjects=len(extraction['subjects']),contacts=len(extraction['contacts']),hashValid=True,
+        **{k:extraction[k] for k in ('detailsStatus','contactsStatus','attachmentsStatus','confidenceCalculated')})])
+ confirmation=receipt_from_readback(manifest,run_result,readback,run_manifest=run_manifest)
+ check(confirmation==dict(archiveCommitted=True,fingerprint=run_result['fingerprint']),'HISTORICAL_RECEIPT')

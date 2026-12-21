@@ -2671,4 +2671,10 @@
 
 - 2026-12-21 目标 1–3 续验（Projects / Mockup / Proposal，Codex，IN_PROGRESS）上轮有进展，#300 反馈防误切本地提交 df20c85，字体兼容由并行 PDF 提交 f102d8a 收录。当前 HEAD 4e37210。首次全组浏览器测试在 3238 正式入口的本地样例出现 9 个 Proposal 断言、2 个 Cancel 角色及 1 个项目加载失败，单独复跑后者通过。并行预检后 flow、latency、sizes 分别只读复核跨页、取消、报价，主线独占实现、集成和提交，云数据及模型不写。复测 #301、304 原照片与已存图切换，#310 按原第 2175 行自动展开规格卡、点击才进入 Proposal 长页，保留所有原有写入与权限断言，核对已成单状态。
 
+- **2026-12-21 #150 当前申请源并行复扫预检（Owner：Discovery / Codex，IN_PROGRESS）**：前轮fbe8f3f已改变实际原件归档/可执行绑定与幂等路径，为progress，全国目标未达。当前clock12/21，先取当前DB注册表/检查点，再按11/22–12/22半开30天实际申请复扫：Seattle/source_gap、Austin/parent_site、LA/existing_receipt分别独占各自origin及独立文件；Root独占NOLA durable增量/每周全量、DB审查/写/台账/Git。均复用已有注册recipe/reviewer/普通公开transport，失败或滞后真实保留，不改UI/权限/来源配置、不用issued/updated替代申请日，不重试已拒绝资源；仅Root串行限定云归档，不建分支或push。核心输出为当前真实早期门店候选及可回放原件，不以扫描目录或旧记录数量代新商机。
+
+
 - 2026-12-21 #310（Proposal / Codex，IN_REVIEW）OBSERVED 已存图有尺寸但尚无持久预算时编辑器空白，旧自动化又与负责人要求的进页自动展开规格冲突。OUR DESIGN 严格按所选图和同项目价格簿只读预估，Not saved 不进入签署或已存金额，Calculate 后才保存。规格变更仅重置估价子组件，保留制作草稿。Chrome 样例核对三张图各自来源、每张规格切换、勾选价格页后金额、手动计算和刷新、PDF 失败恢复及五个视口。应用构建 INTEGRATION=1 python3 /private/tmp/sf-1220-check/build-budget.py 退出 0，Google Chrome Playwright proposal-details-integration.spec.ts 31/31 退出 0，6 文件 Vitest 125/125 退出 0，diff --check 0。证据同目录 budget-31.log、budget-final.log、price-buildbudget.log、price-all.log、price-nav.log。未用新付款或签署真实合同。上轮并行复核后 flow、latency 实施阶段因额度中止，主线接续现存差异，不把未验收内容计作完成。
+
+- **2026-12-21 #150 芝加哥历史原件回执复用（Owner：Discovery / Codex，IN_PROGRESS）**。OBSERVED 以前轮真实archive160、当前body和DB回执重算原12/11 append事务指纹。采集312/v2与归档346/v3绑定一致，已生成0600复用receipt，7原角色、0渠道、重跑归档命令0。原actor、config hash、receipt hash、captured version四个篡改拒绝。748联系人测试通过。当前1221 DB只读刷新在自动审批因额度未执行，三个并行实际复扫包同额度终止，NOLA待刷新检查点。Root完成独立离线工作，不将历史证据当当前扫描。本轮无新电话/邮箱或商机，持续保留51州级＋50城市/县全目标，证据chicago-history-20261221.md。
+- **2026-12-21 #150 芝加哥归档来源核验收尾（Owner：Discovery / Codex，IN_PROGRESS）**。最终要求12/11真实来源回读及当前注册表配置hash一致，再用已存完整搜索回执和原命令校验历史版本。六项篡改反例拒绝，实际原件160仍返回UNCHANGED_ARCHIVED和0写命令；私有v2回执已保存。实时复扫和全国范围保持未完成。

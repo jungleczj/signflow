@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/chicago-history-20261221.verify.py", line 34, in <module>
+    receipt = receipt_from_existing_original(manifest, result, original_body=body, snapshot=snapshot, archived_manifest=old)
+TypeError: receipt_from_existing_original() got an unexpected keyword argument 'archived_manifest'
