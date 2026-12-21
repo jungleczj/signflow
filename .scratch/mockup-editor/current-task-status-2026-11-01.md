@@ -2711,3 +2711,7 @@
 - 2026-12-21 #150 当前六地区申请复扫（Owner Discovery / Codex，IN_PROGRESS）。OBSERVED 额度恢复后取222来源版本/101目标地区的当前注册表，REVIEW6/ACTIVE0，四源子包先恢复执行、NYC/Fargo由Root不同origin并发。当前30天实读686行/33候选/15GET。LA6＋NYC1新增候选及7raw已入库且重复零追加，匿名接口实际读到7新增；48→55，未认定供应商未选，所有新候选sign仍NOT_CHECKED。Austin1新原件同号2角色/2电话字段直接归档不评分，完整楼栋未证实故未绑定。NYC新lead83实读3原角色/0渠道、2快照/1搜索已入库，真实回执校验3反例拒绝，原SQL重复一致。NOLA一条地址/坐标变化未核，检查点rev4不动。748测试/workspace退出0。证据 .scratch/discovery-task-150/current-candidates-20261221.md。剩余95地区配方和各地区原件三面/招牌/主体/外部补齐维持全目标，未推送。
 
 - 2026-12-21 #150 本轮原件重复读取（Owner Discovery / Codex，IN_PROGRESS）。NYC lead83 实际归档回读生成0600 receipt后，正常2GET返回UNCHANGED_ARCHIVED/0归档命令/0写，完成本轮新增申请→候选→原字段→归档→再次读取的限定闭环。先一次自动审批deadline未执行，确认目录未创建后按允许重试一次成功。官方原件含3角色且无电话邮箱，详情/Contacts/附件仍NOT_RUN，全101地区目标不缩减。
+
+- 2026-12-21 #150 本地版本记录（Owner Discovery / Codex，IN_PROGRESS）。六地区复扫、真实入库和原件回执复用已本地提交 d0ae11f8a336b99666f19e389a1c3cebee0ccf89，46 项路径仅当前任务脚本、脱敏证据和台账追加，索引清洁。Little Rock 新轮读取和三个独立包在自动审批额度耗尽后未运行，恢复时间更新为本地 19:55。
+
+- 2026-12-21 #150 Phoenix 新官方来源（Discovery / Codex，IN_PROGRESS）。在独立市府 GIS Plan Review 图层实读 robots404、字段200、聚合200 共3GET。近30天按Permit Enter Date聚合150，最新12/18 UTC；未证实为实际申请日期与足量在审门店覆盖，候选计数null、详情/Contacts/附件未读，无新增线索或注册表写。最初ArcGIS大写别名导致本地解析停止，保留实际原字节，修复后零联网重放并通过大小写、空值与歧义反例。证据 .scratch/discovery-task-150/phoenix-map-20261221.md。后续验证时间语义、商用覆盖和原件同号之后再接共用ArcGIS扫描。
