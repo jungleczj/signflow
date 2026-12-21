@@ -2715,3 +2715,9 @@
 - 2026-12-21 #150 本地版本记录（Owner Discovery / Codex，IN_PROGRESS）。六地区复扫、真实入库和原件回执复用已本地提交 d0ae11f8a336b99666f19e389a1c3cebee0ccf89，46 项路径仅当前任务脚本、脱敏证据和台账追加，索引清洁。Little Rock 新轮读取和三个独立包在自动审批额度耗尽后未运行，恢复时间更新为本地 19:55。
 
 - 2026-12-21 #150 Phoenix 新官方来源（Discovery / Codex，IN_PROGRESS）。在独立市府 GIS Plan Review 图层实读 robots404、字段200、聚合200 共3GET。近30天按Permit Enter Date聚合150，最新12/18 UTC；未证实为实际申请日期与足量在审门店覆盖，候选计数null、详情/Contacts/附件未读，无新增线索或注册表写。最初ArcGIS大写别名导致本地解析停止，保留实际原字节，修复后零联网重放并通过大小写、空值与歧义反例。证据 .scratch/discovery-task-150/phoenix-map-20261221.md。后续验证时间语义、商用覆盖和原件同号之后再接共用ArcGIS扫描。
+
+- 2026-12-21 #150 Phoenix 来源核验本地版本 3af47f8eff816ac7f194dcbb4e78f7b65944a211。真实聚合、私有回应重放与工作区检查通过，固定来源和全地区闭环继续。
+
+- 2026-12-21 #150 SHAPE PHX 与原附件执行预检（Discovery / Codex，IN_PROGRESS）。上一轮实际6城市复扫、7候选入库及Phoenix GIS实读属于 progress。独立来源包为查证市府当前SHAPE PHX正式生产申请/许可图层的实际可读字段、日期和类型，独占phoenix-shape-20261221.*，采用元数据/聚合限定访问。核心程序包比较现有原件worker与公开PDF处理，先用实际原件路径消除附件阻断，禁止仅靠测试虚报联系人。Root独占云端写入、台账和Git，来源候选及角色不变更覆盖/采购事实。三位子代理实时状态仍为19:55恢复，当前15:30，独立包由Root并行安全检查。任务验收仍是登记的101地区可重复跑通。
+
+- 2026-12-21 #150 SHAPE PHX 与 NOLA 公开附件（Discovery / Codex，IN_PROGRESS）。Phoenix 正式生产周更申请投影4GET全成功，30天CREATED_DATE聚合169行、20组合，114行命中规划词、1行招牌词、未见字面tenant improvement/commercial building类别；建档与提交日关系仍未证实，未升级扫描覆盖。NOLA已发布精确PDF同域2GET取得25,554,271字节/36页完整原件，与旧截断前缀一致，逐文件hash和封面地址验证。封面第1页20和35行两个号码分别绑定CIVIL/STRUCTURAL和MEP ENGINEER原角色，不评分、不推采购权。原归档4MB/HTML合同与大附件格式不同，此次原文件、原值和关联证明保存在0600本机私有目录，云归档待实现可核验完整大文件；其它页主体/WhatsApp未宣称完成。证据 .scratch/discovery-task-150/{phoenix-shape,nola-attachment}-20261221.md。剩余全目标继续。
