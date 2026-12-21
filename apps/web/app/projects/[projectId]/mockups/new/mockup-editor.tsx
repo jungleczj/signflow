@@ -6432,7 +6432,7 @@ export function MockupEditor({
         proposalDetails ? (
           <div id="mockup-proposal-details">
             <ProposalDetails
-              key={`${selectedSign.id}:${selectedPhoto.id}:${persistedBudgetDetails?.generationId ?? "pending"}`}
+              key={`${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "pending"}`}
               fabricationDraftKey={
                 workspace?.organizationId
                   ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "uncreated"}`
@@ -6463,13 +6463,8 @@ export function MockupEditor({
               }
               onLoadBudget={
                 persistedBudgetDetails
-                  ? async () => {
-                      const loaded = await loadPersistedBudget(
-                        persistedBudgetDetails,
-                        fetch,
-                      );
-                      return loaded?.result ?? null;
-                    }
+                  ? () =>
+                      loadPersistedBudget(persistedBudgetDetails, fetch, "PREVIEW")
                   : undefined
               }
               localCodes={

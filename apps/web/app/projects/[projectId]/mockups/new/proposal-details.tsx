@@ -26,6 +26,7 @@ import {
   validateFabricationDraft,
   type FabricationDraft,
 } from "./proposal-fabrication-draft";
+import type { LoadedBudget } from "./proposal-budget-persistence";
 import type { ChannelLetterBudgetResult } from "./proposal-price-calculation";
 
 export type ProposalEstimate = Readonly<{
@@ -103,7 +104,7 @@ export type ProposalDetailsProps = Readonly<{
   localCodes?: ReactNode;
   estimate?: ProposalEstimate | null;
   onCalculate?: () => Promise<ChannelLetterBudgetResult>;
-  onLoadBudget?: () => Promise<ChannelLetterBudgetResult | null>;
+  onLoadBudget?: () => Promise<LoadedBudget | null>;
 }>;
 
 export function deriveReferencedDimensions(
@@ -661,6 +662,18 @@ function ProposalDetailsContent(
       {!input.specificationOnly && (
         <>
           <PriceEstimate
+            key={JSON.stringify([
+              Boolean(input.onLoadBudget),
+              input.signType,
+              input.widthInches,
+              input.accuracy,
+              input.illumination,
+              input.mounting,
+              input.elements?.map((item) => [
+                item.id, item.signType, item.widthInches, item.heightInches,
+                item.letterCount, item.accuracy, item.illumination, item.mounting,
+              ]),
+            ])}
             estimate={props.estimate}
             onCalculate={props.onCalculate}
             onLoadBudget={props.onLoadBudget}
@@ -756,7 +769,7 @@ function PriceEstimate({
 }: Readonly<{
   estimate: ProposalEstimate | null | undefined;
   onCalculate?: () => Promise<ChannelLetterBudgetResult>;
-  onLoadBudget?: () => Promise<ChannelLetterBudgetResult | null>;
+  onLoadBudget?: () => Promise<LoadedBudget | null>;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -766,6 +779,7 @@ function PriceEstimate({
   const [overrideCents, setOverrideCents] = useState<number | null>(null);
   const [calculated, setCalculated] =
     useState<ChannelLetterBudgetResult | null>(null);
+  const [previewCents, setPreviewCents] = useState<number | null>(null);
   const [loadingSaved, setLoadingSaved] = useState(Boolean(onLoadBudget));
   const [calculating, setCalculating] = useState(false);
   const [calculationError, setCalculationError] = useState("");
@@ -780,7 +794,9 @@ function PriceEstimate({
     let active = true;
     load()
       .then((loaded) => {
-        if (active && loaded) setCalculated(loaded);
+        if (!active || !loaded || !validEstimate(loaded.result.estimate)) return;
+        if (loaded.persisted) setCalculated(loaded.result);
+        else setPreviewCents(loaded.result.estimate.totalCents);
       })
       .catch(() => {})
       .finally(() => {
@@ -836,7 +852,9 @@ function PriceEstimate({
               ? calculated
                 ? "Budgetary estimate from saved pricing"
                 : "Estimate from the selected quote"
-              : "Price estimate unavailable"}
+              : previewCents !== null
+                ? `Budgetary estimate ${formatProposalMoney(previewCents)} · Not saved`
+                : "Price estimate unavailable"}
           </p>
         </div>
       </div>

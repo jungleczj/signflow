@@ -623,9 +623,16 @@ async function installFixture(
 }
 
 async function openProposal(page: Page, label = "Build Proposal") {
+  await page.routeWebSocket(/example\.supabase\.co/, (socket) => socket.close());
   await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
   const trigger = page.getByRole("button", { name: label, exact: true });
   await expect(trigger).toBeVisible();
+  const details = page.locator("#mockup-proposal-details [data-proposal-details]");
+  await expect(details).toHaveCount(1);
+  await expect(
+    details.getByRole("region", { name: "Price estimate", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Hide Editor", exact: true }).click();
   await expect(page.locator("[data-proposal-details]")).toHaveCount(0);
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -749,8 +756,11 @@ test("saves a budget from the visible mockup and restores it in Build Proposal",
     exact: true,
   });
   await expect(calculate).toBeEnabled({ timeout: 15000 });
+  await expect(panel).toContainText("Budgetary estimate $2,017.50 · Not saved");
+  expect(saves).toHaveLength(0);
   await calculate.click();
   await expect(panel).toContainText("Budgetary estimate from saved pricing");
+  await expect(panel).not.toContainText("Budgetary estimate $2,017.50 · Not saved");
   expect(saves).toHaveLength(1);
   expect(saves[0]).toMatchObject({
     ...scope,
@@ -1572,16 +1582,21 @@ for (const viewport of [
   });
 }
 
-test("Build Proposal opens the editor where pricing overrides update the total", async ({
+test("Build Proposal displays the selected estimate and retains the total when toggled", async ({
   page,
 }) => {
   const fixture = await installFixture(page);
   await openProposal(page);
-  await expect(page.getByText("Total: $0.00", { exact: true })).toBeVisible();
-  await page.getByLabel("Materials", { exact: true }).fill("1200.50");
-  await expect(
-    page.getByText("Total: $1200.50", { exact: true }),
-  ).toBeVisible();
+  const pricing = page.locator("[data-proposal-page]").filter({
+    hasText: "Pricing breakdown",
+  });
+  const toggle = page.getByRole("switch", { name: "Include pricing page" });
+  await expect(page.getByText("Concept A · Budgetary estimate $2,325.00")).toBeVisible();
+  await expect(pricing).toContainText("$2,325.00");
+  await toggle.click();
+  await expect(pricing).toHaveCount(0);
+  await toggle.click();
+  await expect(pricing).toContainText("$2,325.00");
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
@@ -1598,10 +1613,14 @@ test("the editor builds concepts from generated mockups without business writes"
   await expect(
     page.getByText("Main storefront", { exact: true }).first(),
   ).toBeVisible();
-  await expect(page.locator('img[alt="Day mockup"]')).toHaveAttribute(
-    "src",
-    new RegExp(`/api/projects/${projectId}/assets/`),
-  );
+  const images = page.locator('img[alt="Day mockup"]');
+  await expect(images).toHaveCount(inputs.length);
+  for (const [index, input] of inputs.entries()) {
+    await expect(images.nth(index)).toHaveAttribute(
+      "src",
+      `/api/projects/${projectId}/assets/${input.dayHash}`,
+    );
+  }
   expect(fixture.writes).toEqual([]);
   expect(fixture.unexpected).toEqual([]);
 });
@@ -1654,10 +1673,15 @@ test("the editor renders concept specs and honors specification toggles", async 
     page.getByText("Concept A", { exact: true }).first(),
   ).toBeVisible();
   const options = page.getByRole("switch", { name: "Options", exact: true });
-  await expect(options).toHaveAttribute("aria-checked", "false");
-  await options.click();
-  await expect(options).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByText("Flush", { exact: true })).toBeVisible();
+  await expect(options).toHaveCount(3);
+  await expect(options.nth(1)).toHaveAttribute("aria-checked", "false");
+  await options.nth(1).click();
+  await expect(options.nth(1)).toHaveAttribute("aria-checked", "true");
+  await expect(options.first()).toHaveAttribute("aria-checked", "false");
+  const second = page.locator("[data-proposal-page]").filter({
+    has: page.locator('img[alt="Day mockup"]'),
+  }).nth(1);
+  await expect(second).toContainText("Flush Mount");
   const notes = page.getByRole("textbox", { name: "Notes / terms" });
   await notes.fill("Net 30");
   await expect(notes).toHaveValue("Net 30");
@@ -1690,7 +1714,9 @@ for (const [width, height] of [
     await expect(
       page.getByRole("complementary", { name: "Proposal Controls" }),
     ).toBeVisible();
-    await expect(page.locator('img[alt="Day mockup"]')).toBeVisible();
+    const days = page.locator('img[alt="Day mockup"]');
+    await expect(days).toHaveCount(inputs.length);
+    for (const day of await days.all()) await expect(day).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page.evaluate(() =>
