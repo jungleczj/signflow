@@ -2721,3 +2721,9 @@
 - 2026-12-21 #150 SHAPE PHX 与原附件执行预检（Discovery / Codex，IN_PROGRESS）。上一轮实际6城市复扫、7候选入库及Phoenix GIS实读属于 progress。独立来源包为查证市府当前SHAPE PHX正式生产申请/许可图层的实际可读字段、日期和类型，独占phoenix-shape-20261221.*，采用元数据/聚合限定访问。核心程序包比较现有原件worker与公开PDF处理，先用实际原件路径消除附件阻断，禁止仅靠测试虚报联系人。Root独占云端写入、台账和Git，来源候选及角色不变更覆盖/采购事实。三位子代理实时状态仍为19:55恢复，当前15:30，独立包由Root并行安全检查。任务验收仍是登记的101地区可重复跑通。
 
 - 2026-12-21 #150 SHAPE PHX 与 NOLA 公开附件（Discovery / Codex，IN_PROGRESS）。Phoenix 正式生产周更申请投影4GET全成功，30天CREATED_DATE聚合169行、20组合，114行命中规划词、1行招牌词、未见字面tenant improvement/commercial building类别；建档与提交日关系仍未证实，未升级扫描覆盖。NOLA已发布精确PDF同域2GET取得25,554,271字节/36页完整原件，与旧截断前缀一致，逐文件hash和封面地址验证。封面第1页20和35行两个号码分别绑定CIVIL/STRUCTURAL和MEP ENGINEER原角色，不评分、不推采购权。原归档4MB/HTML合同与大附件格式不同，此次原文件、原值和关联证明保存在0600本机私有目录，云归档待实现可核验完整大文件；其它页主体/WhatsApp未宣称完成。证据 .scratch/discovery-task-150/{phoenix-shape,nola-attachment}-20261221.md。剩余全目标继续。
+
+- 2026-12-21 #150 来源与公开附件本地版本 7db3d24c9b576a4ec461c3d54c2880ad086a1306。11 个文件仅 Phoenix/NOLA 本次脱敏证据、程序和台账新增。大附件及电话仍为私有本机原件，未写云。
+
+- 2026-12-21 #150 大附件归档预检（Discovery / Codex，IN_PROGRESS）。上一轮保存同号公开完整PDF及2个工程角色字段并提交7db3d24，属于 progress。核心先核生产中NOLA原父证据、当前OneStop来源权限及候选重复范围，再用可保留完整字节的可重复归档。独立来源包核已登记城市固定可读入口。Root独占共享写入、台账、Git；三代理本轮仍报告19:55额度恢复，Root以独立读取/离线复核推进。私有原件不入日志/仓库，同店、角色、采购权和WhatsApp分开判定，不自动外联。评分本地未提交改动独立保留。
+
+- 2026-12-21 #150 NOLA 大附件直归档与 Little Rock 复扫（Discovery / Codex，IN_PROGRESS）。OBSERVED 唯一生产源335/父127/lead34精确绑定，One Stop更新公开脚本后3GET重新证实同号同址原PDF链接，脱敏详情不含隐藏状态。新增唯一专用私有桶discovery-originals，完整25,554,271字节哈希回读和匿名/公网拒绝。按已审SQL写source384/v1、CONTACT路由1、raw329、ENGINEER原角色电话2、evidence4、receipt1，无评分或外联，原样重跑全零，父记录与回读不变。两个电话仅待审，采购/可达/WhatsApp未知；尚未评完其它页。Little Rock恢复后按新版registry固定source9窗口5GET/2页710行→210许可、202排除/8待核、215原角色，最近申请12/04，当前仅REVIEW，离线精确重放。证据 .scratch/discovery-task-150/{nola-attachment,little-rock-current}-20261221.md。任务150全101地区不缩减。
