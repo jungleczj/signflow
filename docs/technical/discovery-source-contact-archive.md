@@ -220,3 +220,7 @@ OBSERVED：实际48条输入为4可读、44条按原因待处理；4条实际读
 OUR DESIGN：`primary_parent_site.py` 从不可变原body/hash、注册原版本、唯一记录号和固定原地址字段生成独立证明，不改父address列；批次及网络入口都验证完整父上下文和目标site/unit。新完整父元数据缺地址/unit键在联网前拒绝，旧minimal接口不视作DB证明。联系人不套30天窗口，未提供unit仍为NOT_PUBLISHED。
 
 OBSERVED：当前48条计划中可执行原件读取4→10，6新增路径12HTTP均成功；NYC原5角色、Chicago原7角色、Seattle3条映射角色空，phone/email均0。NYC两份变更原件＋robots共4快照、2搜索已入库，raw218→222/search138→140；source222/lead48/candidate19及父/旧原件hash不变，重复SQL零追加。真实回执复用5条UNCHANGED_ARCHIVED；Chicago1条因旧capturedSource312/v2与当前346/v3须版本桥接，保留待核，不重写历史。原件详情/Contacts/附件仍未查完。Huntington/Missoula补查未建立商业装修扫描能力，不计新增覆盖。合同、真实读取/云回读/独立审查及剩余范围见[本轮证据](../../.scratch/discovery-task-150/parent-site-batch-20261220.md)。任务150全地区目标仍IN_PROGRESS。
+
+## 2026-12-21 当前申请复扫
+
+OBSERVED。当前注册表的 101 个目标地区只有 6 个具备 REVIEW 扫描配方，ACTIVE 为 0。按真实申请日 11/22–12/22 半开窗口，实际复扫 686 行、33 候选；LA 新增 6 条、NYC 新增 1 条及各自不可变申请快照，旧线索保留，原 SQL 重放零追加，匿名接口可读这 7 条。Austin 新申请的 2 个原角色和 2 个电话字段已作为同号原件归档，楼栋地址未核实，保持未绑定；NYC 新申请 3 原角色已直接归档，电话邮箱 0，不评分。NOLA 一条地址/坐标变化保留冲突，未推进检查点。原件详情、Contacts、附件及招牌/主体/外部补齐全链仍有缺口。实际范围、可重复程序及云端读回见[本轮证据](../../.scratch/discovery-task-150/current-candidates-20261221.md)。任务150保持 IN_PROGRESS。

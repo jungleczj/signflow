@@ -1,0 +1,1 @@
+{"outcome": "UNCHANGED_ARCHIVED", "requests": 2, "archiveCommandCount": 0, "originalContactCount": 0, "archiveCommitted": true, "transportFailures": [], "transportStops": [], "fixedResearch": {"outcome": "NOT_RUN", "searchOutcome": "NOT_RUN", "reason": "SITE_REQUIRED", "readerCalls": 0, "candidateCount": 0}, "cloudWrites": 0}
