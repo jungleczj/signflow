@@ -344,6 +344,72 @@ test("finishing the checklist with every Sign ready synchronizes all Survey comp
   ).toHaveCount(0);
 });
 
+test("a saved Survey checkbox updates four open tabs and undo restores their stage", async ({
+  context, page,
+}) => {
+  test.setTimeout(60_000);
+  await context.routeWebSocket(/supabase\.co/, (socket) => socket.close());
+  const { commands, getSnapshot } = await openSurveyStatusFixture(page, {
+    readySigns: true, signs: 1, checked: ["facade_type", "power_source"],
+  });
+  const [dashboard, list, overview] = await Promise.all(
+    Array.from({ length: 3 }, () => context.newPage()),
+  );
+  for (const tab of [dashboard, list]) {
+    await routeProjectEntitlements(tab);
+    await tab.route("**/api/dashboard/metrics?**", (route) =>
+      route.fulfill({ json: { metrics: null } }),
+    );
+    await tab.route("**/api/projects?**", (route) => {
+      const done = getSnapshot().items.every((item) => item.checked);
+      return route.fulfill({ json: {
+        projects: [{
+          ...projectListFixture(),
+          survey_status: done ? "SURVEY_COMPLETE" : "SURVEY_IN_PROGRESS",
+          has_current_mockup: false,
+        }],
+        nextCursor: null,
+      } });
+    });
+  }
+  await openSurveyStatusFixture(overview, {
+    readySigns: true, signs: 1, checked: ["facade_type", "power_source"],
+  });
+  await overview.route("**/api/projects/41/survey-checklist", (route) =>
+    route.fulfill({ json: { snapshot: getSnapshot() } }),
+  );
+  await Promise.all([
+    dashboard.goto(`${baseUrl}/dashboard`),
+    list.goto(`${baseUrl}/projects?view=list`),
+    overview.getByRole("button", { name: "Back to Project" }).click(),
+  ]);
+  const stage = async (completed: boolean) => {
+    const label = completed ? "Survey Complete" : "Survey in Progress";
+    const legend = dashboard.locator(".pipeline-legend li");
+    await Promise.all([
+      expect(legend.filter({ hasText: label }).locator("strong")).toHaveText("1"),
+      expect(legend.filter({ hasText: "In Design" }).locator("strong")).toHaveText("0"),
+      expect(list.locator(".replicated-project-row")).toContainText(label),
+      expect(overview.getByRole("button", { name: "Project status", exact: true })).toContainText(label),
+      expect(page.getByTestId("project-survey-drilldown")).toContainText("Project status: " + label),
+    ]);
+  };
+  await stage(false);
+  await page.bringToFront();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  const width = page.getByRole("checkbox", { name: "Width", exact: true });
+  await width.click();
+  await expect(width).toBeChecked();
+  await stage(true);
+  await width.click();
+  await expect(width).not.toBeChecked();
+  await stage(false);
+  expect(commands).toMatchObject([
+    { itemKey: "width", checked: true, expectedVersion: 0 },
+    { itemKey: "width", checked: false, expectedVersion: 1 },
+  ]);
+});
+
 test("Project Details Survey card uses the current photo detail ahead of a stale mockup projection", async ({
   page,
 }) => {
