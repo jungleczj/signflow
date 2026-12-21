@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "purpose": "VISUAL_REVIEW_CANDIDATE_SCREEN_ONLY",
+  "promptSource": "supabase/schemas/120_mockup_visual_review_sign_lighting.sql",
+  "promptSourceSha256": "ed0c90b05e5bd687c93416164c7fc315c374d099ff0fa69a3faca72ee54a2f3e",
+  "cases": [
+    {
+      "id": "synthetic-right-day-halo-violation",
+      "provenance": "SYNTHETIC_SPIKE_ONLY; storefront variant consistency IN_REVIEW",
+      "candidateManifest": ".scratch/mockup-editor/evaluation/runs/right-day/manifest.json",
+      "assets": {
+        "cleanPlate": {
+          "path": ".scratch/phase-0-validation/evidence/synthetic-storefront-spike/storefront-day-right.png",
+          "sha256": "23aead34a91aa1ac2c9eb0e19a96da7ef2471e6108a3d8271eb03586debf7ef7"
+        },
+        "artwork": {
+          "path": ".scratch/mockup-editor/evaluation/runs/right-day/artwork.png",
+          "sha256": "43eb3ea37372953c9c5323a114f9209f13184eae7f9524b5809e62abc7314ef0"
+        },
+        "day": {
+          "path": ".scratch/mockup-editor/evaluation/runs/right-day/candidate.jpg",
+          "sha256": "d701ce36175cd9d1119e23486f85a3f93a7153fa2f3519a6d11458fc2b129f23"
+        },
+        "night": null
+      },
+      "gold": {
+        "verdict": "REJECT",
+        "requiredChecks": {
+          "dayLightsOff": "FAIL"
+        },
+        "rationale": "The DAY candidate visibly casts purple halo light around the letters although DAY illumination must be off. Other checks have no gold label."
+      }
+    }
+  ]
+}

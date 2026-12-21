@@ -1,0 +1,22 @@
+{
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:seattle-nj-reviewed:20261207",
+  "idempotencyKey": "task150:seattle-nj-archive-v1:20261207",
+  "organization": null,
+  "sharedPublicResearchArchive": true,
+  "insertCounts": {
+    "source_catalog": 4,
+    "region_source_routes": 4,
+    "field_mappings": 14,
+    "records": 8,
+    "leads": 3
+  },
+  "newContactCandidates": 0,
+  "newQualifiedContacts": 0,
+  "autoActiveSources": 0,
+  "schemaAuthTenantProjectOrOutreachChanged": false,
+  "sqlSha256": "461fde9e0b3ff39528ffd43093a287a4e4555a1caaa50380d97f34de68cb55e8",
+  "sqlBytes": 103273,
+  "dateSemantics": "Seattle complete-application acceptance day; NJ issued-only monthly profile",
+  "sameStoreSignNeverExcludes": true
+}

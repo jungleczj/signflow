@@ -1,0 +1,55 @@
+...F.....E...E...E
+======================================================================
+ERROR: test_missing_saved_facts_can_be_explicitly_recomputed_from_verified_originals (test_discovery_archive_packet.ArchivePacketTest.test_missing_saved_facts_can_be_explicitly_recomputed_from_verified_originals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 108, in test_missing_saved_facts_can_be_explicitly_recomputed_from_verified_originals
+    packet=self.build(facts_mode='RECOMPUTE_FROM_CAPTURE')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 100, in build
+    return build_packet(self.data, capture_directory=self.directory, region_key=REGION,
+                        source_key='fixture-source', source_id=7, source_version=2,
+                        manifest_hash=self.manifest_hash, since=SINCE, through=THROUGH,
+                        mode='REVIEW', **patch)
+TypeError: build_packet() got an unexpected keyword argument 'facts_mode'
+
+======================================================================
+ERROR: test_recompute_never_overrides_a_present_conflicting_facts_file (test_discovery_archive_packet.ArchivePacketTest.test_recompute_never_overrides_a_present_conflicting_facts_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 116, in test_recompute_never_overrides_a_present_conflicting_facts_file
+    self.build(facts_mode='RECOMPUTE_FROM_CAPTURE')
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 100, in build
+    return build_packet(self.data, capture_directory=self.directory, region_key=REGION,
+                        source_key='fixture-source', source_id=7, source_version=2,
+                        manifest_hash=self.manifest_hash, since=SINCE, through=THROUGH,
+                        mode='REVIEW', **patch)
+TypeError: build_packet() got an unexpected keyword argument 'facts_mode'
+
+======================================================================
+ERROR: test_unknown_facts_mode_fails_closed (test_discovery_archive_packet.ArchivePacketTest.test_unknown_facts_mode_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 126, in test_unknown_facts_mode_fails_closed
+    with self.assertRaisesRegex(ScanError,'PACKET_FACTS_MODE_INVALID'):self.build(facts_mode='IGNORE')
+                                                                       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 100, in build
+    return build_packet(self.data, capture_directory=self.directory, region_key=REGION,
+                        source_key='fixture-source', source_id=7, source_version=2,
+                        manifest_hash=self.manifest_hash, since=SINCE, through=THROUGH,
+                        mode='REVIEW', **patch)
+TypeError: build_packet() got an unexpected keyword argument 'facts_mode'
+
+======================================================================
+FAIL: test_future_capture_observation_cannot_become_original_evidence (test_discovery_archive_packet.ArchivePacketTest.test_future_capture_observation_cannot_become_original_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 122, in test_future_capture_observation_cannot_become_original_evidence
+    with self.assertRaisesRegex(ScanError,'PACKET_OBSERVED_TIME_IN_FUTURE'):self.build()
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.061s
+
+FAILED (failures=1, errors=3)

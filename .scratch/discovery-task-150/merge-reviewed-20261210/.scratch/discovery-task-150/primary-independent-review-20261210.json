@@ -1,0 +1,161 @@
+{
+  "command": [
+    "pnpm",
+    "--dir",
+    "apps/web",
+    "exec",
+    "vitest",
+    "run",
+    "src/lib/opportunities/discovery-archive-model.test.ts",
+    "src/lib/opportunities/contact-read-model.test.ts"
+  ],
+  "exitCode": 0,
+  "observedAt": "2026-12-10T00:51:27.590515+00:00",
+  "sources": {
+    "apps/web/src/lib/opportunities/discovery-archive-model.ts": "6561c854735c10adacd23676feeda08d66504a954583ef169bc3d5cc63236055",
+    "apps/web/src/lib/opportunities/contact-read-model.ts": "0d84a8fb65ed6a6f2f4d71df3b86e28af2d868a8927405bcf86ba27ceb98b120",
+    "apps/web/src/lib/opportunities/discovery-archive-model.test.ts": "f8c6b24eac0266cffad380fde9e859711090f8477dbc7389ba78b8077f2d5444",
+    "apps/web/src/lib/opportunities/contact-read-model.test.ts": "821b1e88dc1ce220de061ec8c58a4727b2bc89fed939c13efe13a120eec0fb17",
+    "supabase/schemas/162_discovery_primary_application_contacts.sql": "8b351745a5d872edb26ea24e8bca91bb7e3fda8800d623e2516a4b4684e876e0"
+  },
+  "initialReview": {
+    "directedTestsPassed": 242,
+    "finding": "P2_UNKNOWN_BUSINESS_DISPLAY_NAME_MISMATCH",
+    "proof": "Initial independent probe: projectDiscoveryArchive contacts=1; readOpportunityContacts contacts=0; canonical RED reproduced before fix."
+  },
+  "finalReview": {
+    "status": "IN_REVIEW",
+    "codeReleaseBlockers": 0,
+    "fixedFinding": "P2_UNKNOWN_BUSINESS_DISPLAY_NAME_MISMATCH",
+    "changedFiles": [
+      "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "apps/web/src/lib/opportunities/discovery-archive-model.test.ts"
+    ],
+    "targetedTestsPassed": 243,
+    "fullWebTestsPassed": 2719,
+    "fullWebTestsSkipped": 4,
+    "formatExitCode": 0,
+    "lintExitCode": 0,
+    "typecheckExitCode": 0,
+    "diffCheckExitCode": 0,
+    "redTestExitCode": 1,
+    "greenTestExitCode": 0,
+    "schemaMigrationByteEquality": true,
+    "cloudOperations": 0,
+    "gitMutations": 0,
+    "deploymentVerified": false,
+    "observedAt": "2026-12-10T00:55:32.346431+00:00",
+    "sources": {
+      "apps/web/src/lib/opportunities/discovery-archive-model.ts": "faa9546333abd13644a6e8a6af22c47bb6f2442bce31b14f672a85fbf94d9692",
+      "apps/web/src/lib/opportunities/contact-read-model.ts": "0d84a8fb65ed6a6f2f4d71df3b86e28af2d868a8927405bcf86ba27ceb98b120",
+      "apps/web/src/lib/opportunities/discovery-archive-model.test.ts": "092574e3966108d00d890b103fb27fd53ff6f9573a05b1ead040d0e80ac405cf",
+      "apps/web/src/lib/opportunities/contact-read-model.test.ts": "821b1e88dc1ce220de061ec8c58a4727b2bc89fed939c13efe13a120eec0fb17",
+      "supabase/schemas/162_discovery_primary_application_contacts.sql": "8b351745a5d872edb26ea24e8bca91bb7e3fda8800d623e2516a4b4684e876e0"
+    },
+    "fargoMemberContactVisibilityVerified": false
+  },
+  "checks": [
+    {
+      "command": [
+        "pnpm",
+        "--dir",
+        "apps/web",
+        "exec",
+        "vitest",
+        "run",
+        "src/lib/opportunities/discovery-archive-model.test.ts",
+        "-t",
+        "keeps an original contractor contact readable when business identity is unknown"
+      ],
+      "exitCode": 1,
+      "artifact": "primary-independent-review-20261210.red.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "--dir",
+        "apps/web",
+        "exec",
+        "vitest",
+        "run",
+        "src/lib/opportunities/discovery-archive-model.test.ts",
+        "src/lib/opportunities/contact-read-model.test.ts"
+      ],
+      "exitCode": 0,
+      "artifact": "primary-independent-review-20261210.green.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "--dir",
+        "apps/web",
+        "test"
+      ],
+      "exitCode": 0,
+      "artifact": "primary-independent-review-20261210.full-web-tests.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--check",
+        "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+        "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+        "apps/web/src/lib/opportunities/contact-read-model.ts",
+        "apps/web/src/lib/opportunities/contact-read-model.test.ts"
+      ],
+      "exitCode": 0,
+      "artifact": "primary-independent-review-20261210.format.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "--dir",
+        "apps/web",
+        "exec",
+        "eslint",
+        "src/lib/opportunities/discovery-archive-model.ts",
+        "src/lib/opportunities/discovery-archive-model.test.ts",
+        "src/lib/opportunities/contact-read-model.ts",
+        "src/lib/opportunities/contact-read-model.test.ts",
+        "--max-warnings=0"
+      ],
+      "exitCode": 0,
+      "artifact": "primary-independent-review-20261210.lint.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "--dir",
+        "apps/web",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "artifact": "primary-independent-review-20261210.typecheck.log"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+        "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+        "apps/web/src/lib/opportunities/contact-read-model.ts",
+        "apps/web/src/lib/opportunities/contact-read-model.test.ts"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "parentReportedFargoReadback": {
+    "evidence": "Parent actual database readback reported after independent code verification",
+    "archivedOriginalContactRows": 2,
+    "archiveSuppressionStatus": "UNASSESSED",
+    "memberPublishedContactRows": 0,
+    "withheldContactRows": 2,
+    "reason": "Existing schema162 contact_suppression requires CLEAR; no suppression relaxation or SQL change authorized",
+    "nextGateOwner": "parent",
+    "nextGate": "Evidence-backed bounded suppression assessment and organization/API readback; keep withheld without supporting evidence"
+  }
+}

@@ -1,0 +1,3284 @@
+{
+  "observed_at_utc": "2026-12-05T07:15:53.750357+00:00",
+  "source": "https://data.austintexas.gov/resource/n8ck-xkda.json",
+  "query_url": "https://data.austintexas.gov/resource/n8ck-xkda.json?%24select=permit_number%2Cfolderrsn%2Creferencefile%2Cproject_name%2Cfolder_description%2Csub_type%2Cwork_class%2Cfolder_section%2Cstatus_current%2Cstatus_date%2Capplied_date%2Cissued_date%2Cpropertyrsn%2Cweb_link%2Cremodel_repair_footage&%24where=applied_date+%3E%3D+%272026-11-05T00%3A00%3A00%27+AND+applied_date+%3C+%272026-12-06T00%3A00%3A00%27+AND+sub_type+like+%27C-%25%27+AND+work_class+in+%28%27Remodel%27%2C%27Addition+and+Remodel%27%29&%24order=applied_date+DESC%2Cpermit_number+DESC&%24limit=1000",
+  "raw_selected_response_sha256": "b1cfe86ddb31b24aa746aee0a7f502de1aff0eb17230437941e1c42f27ae153a",
+  "count": 201,
+  "rows": [
+    {
+      "permit_number": "2026-157097 PR",
+      "folderrsn": "13813687",
+      "project_name": "415 COLORADO ST",
+      "folder_description": "100 SF of new ground floor building addition to house an ATM and night drop box for Texas Capital Bank. (1st Floor)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-12-04T08:46:01.000",
+      "applied_date": "2026-12-04T00:00:00.000",
+      "propertyrsn": "91634",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813687"
+      }
+    },
+    {
+      "permit_number": "2026-157093 PR",
+      "folderrsn": "13813683",
+      "project_name": "13201 MC CALLEN PASS",
+      "folder_description": "Install 2 new electrical panels in data center for secondary source of power. No architectural scope, no mechanical scope, no plumbing scope. No access control, no change of use. Please refer to E1.1",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-12-04T08:34:00.000",
+      "applied_date": "2026-12-04T00:00:00.000",
+      "propertyrsn": "225935",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813683"
+      }
+    },
+    {
+      "permit_number": "2026-157087 PR",
+      "folderrsn": "13813677",
+      "project_name": "9600 GREAT HILLS TRL UNIT 325E",
+      "folder_description": "Newly demised suite for office spec suite. Carving out a small portion of previously created suite 350E for newly demised suite 325E. No change of use. No access control.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Pending",
+      "status_date": "2026-12-04T08:27:36.000",
+      "applied_date": "2026-12-04T00:00:00.000",
+      "propertyrsn": "3540891",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813677"
+      }
+    },
+    {
+      "permit_number": "2026-156804 PR",
+      "folderrsn": "13813384",
+      "referencefile": "2026-156804 PR",
+      "project_name": "8701 MENCHACA RD BLDG 1 UNIT 212",
+      "folder_description": "INTERIOR FINISH OUT FOR OFFICE.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:37:21.000",
+      "applied_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "8010475",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813384"
+      }
+    },
+    {
+      "permit_number": "2026-156750 PR",
+      "folderrsn": "13813309",
+      "referencefile": "2026-156750 PR",
+      "project_name": "8701 MENCHACA RD BLDG 1 UNIT 202",
+      "folder_description": "INTERIOR FINISH OUT FOR OFFICE.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:38:28.000",
+      "applied_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "8010411",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813309"
+      }
+    },
+    {
+      "permit_number": "2026-156716 PR",
+      "folderrsn": "13813269",
+      "referencefile": "2026-156716 PR",
+      "project_name": "10801 N MOPAC EXPY SVRD NB",
+      "folder_description": "TPO Roof Replacement Only \u00bf Existing Office Building.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-03T11:55:18.000",
+      "applied_date": "2026-12-03T00:00:00.000",
+      "issued_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "201751",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813269"
+      }
+    },
+    {
+      "permit_number": "2026-156670 PR",
+      "folderrsn": "13813217",
+      "referencefile": "2026-156670 PR",
+      "project_name": "2112 RUTLAND DR UNIT 160",
+      "folder_description": "Install 8 bays of selective teardrop steel pallet storage racks in existing warehouse: 12 upright frames 42\"D x 144\"H, 96\" step beams, wire decks; anchored to existing slab w/ 1/2\" x 3-3/4\" anchors. N",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:59:36.000",
+      "applied_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "434218",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813217"
+      }
+    },
+    {
+      "permit_number": "2026-156584 PR",
+      "folderrsn": "13813120",
+      "project_name": "11515 BURNET RD UNIT 1040",
+      "folder_description": "Interior finish-out for new Admi/Bus/Prof office.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-12-03T13:49:35.000",
+      "applied_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "9563668",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13813120"
+      }
+    },
+    {
+      "permit_number": "2026-156366 PR",
+      "folderrsn": "13812884",
+      "project_name": "10400 BROWNIE DR",
+      "folder_description": "Re-place siding on existing multifamily building \nQT",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-12-02T15:51:54.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "711843",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812884"
+      }
+    },
+    {
+      "permit_number": "2026-156228 PR",
+      "folderrsn": "13812729",
+      "referencefile": "2026-156228 PR",
+      "project_name": "8204 BRODIE LN UNIT 105",
+      "folder_description": "Tenants Finish-Out",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T12:01:56.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "5063423",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812729"
+      }
+    },
+    {
+      "permit_number": "2026-156206 PR",
+      "folderrsn": "13812704",
+      "referencefile": "2026-156206 PR",
+      "project_name": "211 E ALPINE RD UNIT 300",
+      "folder_description": "Change of use to retail only. No work proposed. Space will be used to sell fabrics and sewing supplies.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:36.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "3091688",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812704"
+      }
+    },
+    {
+      "permit_number": "2026-156191 PR",
+      "folderrsn": "13812689",
+      "referencefile": "2026-156191 PR",
+      "project_name": "3120 PALM WAY UNIT 150",
+      "folder_description": "Interior renovation of an existing restaurant space - Suite 150\n\n2026 156539 FR",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T16:08:02.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "5310973",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812689"
+      }
+    },
+    {
+      "permit_number": "2026-156151 PR",
+      "folderrsn": "13812649",
+      "referencefile": "2026-156151 PR",
+      "project_name": "3906 MENCHACA RD",
+      "folder_description": "CHANGE OF USE from Admin/Office to Medical Office with Interior Non-Structural Finish Out.: Non-load bearing partition walls, flooring, electrical, paint/finishes. No Structural, Exterior or Site work",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:19:36.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "556186",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812649"
+      }
+    },
+    {
+      "permit_number": "2026-156148 PR",
+      "folderrsn": "13812644",
+      "referencefile": "2026-156148 PR",
+      "project_name": "211 E ALPINE RD UNIT 400",
+      "folder_description": "Change of use to retail only. No work proposed. Space will be used to sell antiques and art.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T10:04:26.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "3091689",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812644"
+      }
+    },
+    {
+      "permit_number": "2026-156129 PR",
+      "folderrsn": "13812625",
+      "referencefile": "2026-156129 PR",
+      "project_name": "91 RED RIVER ST UNIT 900",
+      "folder_description": "Interior Tenant Improvement of 3,100sqft.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T15:11:17.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "6516264",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812625"
+      }
+    },
+    {
+      "permit_number": "2026-156125 PR",
+      "folderrsn": "13812621",
+      "referencefile": "2026-156125 PR",
+      "project_name": "4410 E WILLIAM CANNON DR",
+      "folder_description": "remodel and change of use of existing 1,152 sq ft office building into restaurant including demolition, enclosure of the existing 313 sq ft front porch, two new restrooms, and a grease interceptor. CO",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:36.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "218847",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812621"
+      }
+    },
+    {
+      "permit_number": "2026-156076 PR",
+      "folderrsn": "13812569",
+      "referencefile": "2026-156076 PR",
+      "project_name": "5110 MANOR RD",
+      "folder_description": "Addition and renovation for an existing school.",
+      "sub_type": "C- 437 Addn, Alter, Convn-NonRes",
+      "work_class": "Addition and Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:37.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "184620",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812569"
+      }
+    },
+    {
+      "permit_number": "2026-156046 PR",
+      "folderrsn": "13812538",
+      "referencefile": "2026-156046 PR",
+      "project_name": "801 W WELLS BRANCH PKWY UNIT 280",
+      "folder_description": "CHANGE OF USE from Retail to Medical Office, including tenant finish-out.\n\n2026 155463 DA -Pending",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:19:36.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "8057650",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812538"
+      }
+    },
+    {
+      "permit_number": "2026-156016 PR",
+      "folderrsn": "13812500",
+      "project_name": "4500 S PLEASANT VALLEY RD BLDG 1 UNIT 105",
+      "folder_description": "Remove existing interior office located in center of warehouse. Existing warehouse to remain. Fire alarm and fire sprinkler systems to be modified as required and reinspected. No exterior demo.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-12-03T08:17:44.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "5617174",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812500"
+      }
+    },
+    {
+      "permit_number": "2026-155980 PR",
+      "folderrsn": "13812435",
+      "referencefile": "2026-155980 PR",
+      "project_name": "901 W KOENIG LN BLDG EV1",
+      "folder_description": "Installation of (2) dual port level 3 DCFC EV Chargers. City of Austin Fleet Mobility Services Department Electrification Infrastructure Phase 4.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:37.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "9547225",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812435"
+      }
+    },
+    {
+      "permit_number": "2026-155966 PR",
+      "folderrsn": "13812406",
+      "referencefile": "2026-155966 PR",
+      "project_name": "8222 1/2 JAMESTOWN DR",
+      "folder_description": "Upgrade antennas to existing wireless telecommunications facility. No battery backups or generators proposed",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T16:41:51.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "179339",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812406"
+      }
+    },
+    {
+      "permit_number": "2026-155958 PR",
+      "folderrsn": "13812383",
+      "referencefile": "2026-155958 PR",
+      "project_name": "4311 MEDICAL PKWY",
+      "folder_description": "Commercial Roof Replacement -4,000 sf (40 squares)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-02T08:31:44.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "issued_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "711794",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812383"
+      }
+    },
+    {
+      "permit_number": "2026-155953 PR",
+      "folderrsn": "13812377",
+      "referencefile": "2026-155953 PR",
+      "project_name": "6421 BURNET LN",
+      "folder_description": "Change of Use to Retail.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T16:02:06.000",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "propertyrsn": "482744",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812377"
+      }
+    },
+    {
+      "permit_number": "2026-155641 PR",
+      "folderrsn": "13812015",
+      "referencefile": "2026-155641 PR",
+      "project_name": "7685 NORTHCROSS DR",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (Pool House)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T12:41:36.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "394894",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812015"
+      }
+    },
+    {
+      "permit_number": "2026-155631 PR",
+      "folderrsn": "13812005",
+      "referencefile": "2026-155631 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 9",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (9)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T12:25:54.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307399",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812005"
+      }
+    },
+    {
+      "permit_number": "2026-155618 PR",
+      "folderrsn": "13811989",
+      "referencefile": "2026-155618 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 8",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (8)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T12:16:49.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307398",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811989"
+      }
+    },
+    {
+      "permit_number": "2026-155611 PR",
+      "folderrsn": "13811982",
+      "referencefile": "2026-155611 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 7",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (7)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T12:04:22.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307397",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811982"
+      }
+    },
+    {
+      "permit_number": "2026-155591 PR",
+      "folderrsn": "13811958",
+      "referencefile": "2026-155591 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 6",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (6)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T11:27:02.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307396",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811958"
+      }
+    },
+    {
+      "permit_number": "2026-155578 PR",
+      "folderrsn": "13811945",
+      "referencefile": "2026-155578 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 5",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (5)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T11:08:25.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307395",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811945"
+      }
+    },
+    {
+      "permit_number": "2026-155569 PR",
+      "folderrsn": "13811931",
+      "referencefile": "2026-155569 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 4",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (4)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T10:56:45.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307394",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811931"
+      }
+    },
+    {
+      "permit_number": "2026-155546 PR",
+      "folderrsn": "13811908",
+      "referencefile": "2026-155546 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 3",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (3)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T10:46:58.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307393",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811908"
+      }
+    },
+    {
+      "permit_number": "2026-155491 PR",
+      "folderrsn": "13811843",
+      "referencefile": "2026-155491 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 2",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (2)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T09:42:47.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3361975",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811843"
+      }
+    },
+    {
+      "permit_number": "2026-155483 PR",
+      "folderrsn": "13811834",
+      "referencefile": "2026-155483 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 1",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (1)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T09:31:17.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3361974",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811834"
+      }
+    },
+    {
+      "permit_number": "2026-155473 PR",
+      "folderrsn": "13811821",
+      "referencefile": "2026-155473 PR",
+      "project_name": "816 CONGRESS AVE UNIT 1290",
+      "folder_description": "Interior remodel to create suite 1290 from suite 1200 in existing adm/bus/professional office.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-03T11:13:36.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "9568777",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811821"
+      }
+    },
+    {
+      "permit_number": "2026-155469 PR",
+      "folderrsn": "13811817",
+      "referencefile": "2026-155469 PR",
+      "project_name": "7685 NORTHCROSS DR",
+      "folder_description": "Re-roof and Chimney Cricket Install on Existing Commercial Building (Activity Center)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T09:17:34.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "394894",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811817"
+      }
+    },
+    {
+      "permit_number": "2026-155450 PR",
+      "folderrsn": "13811793",
+      "referencefile": "2026-155450 PR",
+      "project_name": "8537 N CAPITAL OF TEXAS HWY NB",
+      "folder_description": "Interior remodel to existing multifamily to replace HVAC, ce insulation, drywall, doors, trim, cabinetry, countertops, fixtures, flooring, backsplashes, and tub surrounds as needed. Units 1073 and 207",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:19:13.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "243492",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811793"
+      }
+    },
+    {
+      "permit_number": "2026-155437 PR",
+      "folderrsn": "13811780",
+      "referencefile": "2026-155437 PR",
+      "project_name": "7685 NORTHCROSS DR",
+      "folder_description": "re-roof and cricket install on existing commercial building (SHED)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T08:35:04.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "394894",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811780"
+      }
+    },
+    {
+      "permit_number": "2026-155426 PR",
+      "folderrsn": "13811768",
+      "referencefile": "2026-155426 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 11",
+      "folder_description": "re-roof and cricket install on existing commercial building",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T08:27:12.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307401",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811768"
+      }
+    },
+    {
+      "permit_number": "2026-155417 PR",
+      "folderrsn": "13811758",
+      "referencefile": "2026-155417 PR",
+      "project_name": "7685 NORTHCROSS DR BLDG 10",
+      "folder_description": "re-roof and cricket roof addition to existing commercial building",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T08:12:44.000",
+      "applied_date": "2026-12-01T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "3307400",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811758"
+      }
+    },
+    {
+      "permit_number": "2026-155218 PR",
+      "folderrsn": "13811539",
+      "referencefile": "2026-155218 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 30",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T15:42:22.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501044",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811539"
+      }
+    },
+    {
+      "permit_number": "2026-155217 PR",
+      "folderrsn": "13811538",
+      "referencefile": "2026-155217 PR",
+      "project_name": "1701 SIMOND AVE UNIT 106B",
+      "folder_description": "Finish out of shell space for medical office. no access control. no hazmat. no med gas.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T16:10:21.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "9560880",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811538"
+      }
+    },
+    {
+      "permit_number": "2026-155211 PR",
+      "folderrsn": "13811532",
+      "referencefile": "2026-155211 PR",
+      "project_name": "1110 SAYERS ST",
+      "folder_description": "Roof mounted solar electric. Existing warehouse.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T09:40:20.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "1160518",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811532"
+      }
+    },
+    {
+      "permit_number": "2026-155204 PR",
+      "folderrsn": "13811525",
+      "referencefile": "2026-155204 PR",
+      "project_name": "1206 E 9TH ST",
+      "folder_description": "Provide an accessible ramp to existing office building.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T13:01:34.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "443462",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811525"
+      }
+    },
+    {
+      "permit_number": "2026-155176 PR",
+      "folderrsn": "13811497",
+      "referencefile": "2026-155176 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 29",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T15:44:59.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501043",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811497"
+      }
+    },
+    {
+      "permit_number": "2026-155162 PR",
+      "folderrsn": "13811483",
+      "referencefile": "2026-155162 PR",
+      "project_name": "1012 REINLI ST",
+      "folder_description": "AFTER THE FACT permit for completed repair of existing exterior steel stair at the south entrance of an existing 2 story R-2 multifamily building, per Tucker Engineering structural inspection report d",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T13:38:19.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "776300",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811483"
+      }
+    },
+    {
+      "permit_number": "2026-155129 PR",
+      "folderrsn": "13811435",
+      "referencefile": "2026-155129 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 28",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T14:12:22.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501042",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811435"
+      }
+    },
+    {
+      "permit_number": "2026-155097 PR",
+      "folderrsn": "13811403",
+      "referencefile": "2026-155097 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 27",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T13:40:59.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501041",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811403"
+      }
+    },
+    {
+      "permit_number": "2026-155087 PR",
+      "folderrsn": "13811393",
+      "referencefile": "2026-155087 PR",
+      "project_name": "9900 N IH 35 SVRD SB",
+      "folder_description": "Re-roof existing commercial building",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T13:35:41.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "79578",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811393"
+      }
+    },
+    {
+      "permit_number": "2026-154995 PR",
+      "folderrsn": "13811288",
+      "referencefile": "2026-154995 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 26",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T12:09:32.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501040",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811288"
+      }
+    },
+    {
+      "permit_number": "2026-154972 PR",
+      "folderrsn": "13811265",
+      "referencefile": "2026-154972 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 21",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T11:43:05.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501035",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811265"
+      }
+    },
+    {
+      "permit_number": "2026-154931 PR",
+      "folderrsn": "13811223",
+      "referencefile": "2026-154931 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 20",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T11:25:28.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501034",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811223"
+      }
+    },
+    {
+      "permit_number": "2026-154930 PR",
+      "folderrsn": "13811222",
+      "referencefile": "2026-154930 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 25",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T11:29:46.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501039",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811222"
+      }
+    },
+    {
+      "permit_number": "2026-154883 PR",
+      "folderrsn": "13811169",
+      "referencefile": "2026-154883 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 19",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T10:38:29.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501033",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811169"
+      }
+    },
+    {
+      "permit_number": "2026-154863 PR",
+      "folderrsn": "13811149",
+      "referencefile": "2026-154863 PR",
+      "project_name": "3600 PRESIDENTIAL BLVD BLDG 7035",
+      "folder_description": "ePlan: BAUS Review- Interior Remodel to Existing Office Space (1,855 SF)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In E-Review",
+      "status_date": "2026-12-04T09:56:44.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3288106",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811149"
+      }
+    },
+    {
+      "permit_number": "2026-154849 PR",
+      "folderrsn": "13811134",
+      "referencefile": "2026-154849 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 18",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T10:00:10.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501032",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811134"
+      }
+    },
+    {
+      "permit_number": "2026-154845 PR",
+      "folderrsn": "13811130",
+      "project_name": "221 W 6TH ST",
+      "folder_description": "Interior remodel of existing corridor and restrooms. (Procore 7th Floor)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-30T09:59:58.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "624380",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811130"
+      }
+    },
+    {
+      "permit_number": "2026-154806 PR",
+      "folderrsn": "13811087",
+      "referencefile": "2026-154806 PR",
+      "project_name": "407 TILLERY ST UNIT 419",
+      "folder_description": "Change of use + retroactive TI: Suite 419 automotive (S-1) to recording studio (Group B), ~1962 sf. Partitions, restroom finishes, plumbing and Electrical per signed 10.25.26 plan set.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:19:12.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "9568729",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811087"
+      }
+    },
+    {
+      "permit_number": "2026-154785 PR",
+      "folderrsn": "13811063",
+      "referencefile": "2026-154785 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 24",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T09:57:13.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501038",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811063"
+      }
+    },
+    {
+      "permit_number": "2026-154777 PR",
+      "folderrsn": "13811055",
+      "referencefile": "2026-154777 PR",
+      "project_name": "610 E STASSNEY LN UNIT C2",
+      "folder_description": "Change of Use from Financial Services to Vape Shop - Install peel & stick flooring, painting & install showcase towers for product display.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T10:01:48.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3307667",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811055"
+      }
+    },
+    {
+      "permit_number": "2026-154756 PR",
+      "folderrsn": "13811027",
+      "referencefile": "2026-154756 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 23",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T09:52:59.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501037",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13811027"
+      }
+    },
+    {
+      "permit_number": "2026-154733 PR",
+      "folderrsn": "13810995",
+      "referencefile": "2026-154733 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 22",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T09:55:56.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3501036",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810995"
+      }
+    },
+    {
+      "permit_number": "2026-154707 PR",
+      "folderrsn": "13810967",
+      "project_name": "1905 E 12TH ST",
+      "folder_description": "ePlan: Commercial Expedited Review - [APPROVED] Change of Use from Retail to Coffee Shop.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Upload",
+      "status_date": "2026-11-30T07:42:02.000",
+      "applied_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "638114",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810967"
+      }
+    },
+    {
+      "permit_number": "2026-154393 PR",
+      "folderrsn": "13810633",
+      "project_name": "6800 WEST GATE BLVD UNIT 137",
+      "folder_description": "Change of Use from Office to Personal Services (Hair Salon) Cristinas Braiding Studio LLC.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-25T14:29:56.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "580185",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810633"
+      }
+    },
+    {
+      "permit_number": "2026-154391 PR",
+      "folderrsn": "13810631",
+      "project_name": "12625 N IH 35 SVRD NB",
+      "folder_description": "Reroof. Existing retail.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-25T14:26:00.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3124110",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810631"
+      }
+    },
+    {
+      "permit_number": "2026-154388 PR",
+      "folderrsn": "13810628",
+      "referencefile": "2026-154388 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 7",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T14:39:57.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501021",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810628"
+      }
+    },
+    {
+      "permit_number": "2026-154369 PR",
+      "folderrsn": "13810605",
+      "referencefile": "2026-154369 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 6",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T14:03:40.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501020",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810605"
+      }
+    },
+    {
+      "permit_number": "2026-154352 PR",
+      "folderrsn": "13810585",
+      "referencefile": "2026-154352 PR",
+      "project_name": "2901 MEDICAL ARTS ST",
+      "folder_description": "Build-out of existing 3,758 sq. ft. space for mercantile use. Demo, new walls, ceilings, finishes, and MEP associated with these improvements.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T07:45:46.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "515486",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810585"
+      }
+    },
+    {
+      "permit_number": "2026-154349 PR",
+      "folderrsn": "13810582",
+      "referencefile": "2026-154349 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 8",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T13:55:50.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501022",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810582"
+      }
+    },
+    {
+      "permit_number": "2026-154318 PR",
+      "folderrsn": "13810545",
+      "referencefile": "2026-154318 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 17",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T12:54:50.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501031",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810545"
+      }
+    },
+    {
+      "permit_number": "2026-154315 PR",
+      "folderrsn": "13810542",
+      "referencefile": "2026-154315 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 14",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T12:14:15.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501028",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810542"
+      }
+    },
+    {
+      "permit_number": "2026-154302 PR",
+      "folderrsn": "13810527",
+      "referencefile": "2026-154302 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 5",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:55:01.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501019",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810527"
+      }
+    },
+    {
+      "permit_number": "2026-154301 PR",
+      "folderrsn": "13810526",
+      "referencefile": "2026-154301 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 9",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:44:11.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501023",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810526"
+      }
+    },
+    {
+      "permit_number": "2026-154286 PR",
+      "folderrsn": "13810507",
+      "referencefile": "2026-154286 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 10",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:31:28.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501024",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810507"
+      }
+    },
+    {
+      "permit_number": "2026-154283 PR",
+      "folderrsn": "13810504",
+      "referencefile": "2026-154283 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 4",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:29:49.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501018",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810504"
+      }
+    },
+    {
+      "permit_number": "2026-154279 PR",
+      "folderrsn": "13810476",
+      "referencefile": "2026-154279 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 16",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:30:55.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501030",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810476"
+      }
+    },
+    {
+      "permit_number": "2026-154277 PR",
+      "folderrsn": "13810474",
+      "referencefile": "2026-154277 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 13",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:09:33.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501027",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810474"
+      }
+    },
+    {
+      "permit_number": "2026-154260 PR",
+      "folderrsn": "13810456",
+      "referencefile": "2026-154260 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 11",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T10:49:04.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501025",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810456"
+      }
+    },
+    {
+      "permit_number": "2026-154248 PR",
+      "folderrsn": "13810444",
+      "referencefile": "2026-154248 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 3",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T10:42:57.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501017",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810444"
+      }
+    },
+    {
+      "permit_number": "2026-154238 PR",
+      "folderrsn": "13810434",
+      "referencefile": "2026-154238 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 2",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily,",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T10:26:19.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501016",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810434"
+      }
+    },
+    {
+      "permit_number": "2026-154235 PR",
+      "folderrsn": "13810431",
+      "referencefile": "2026-154235 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 15",
+      "folder_description": "Re-roof existing commercial property",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T13:54:27.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501029",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810431"
+      }
+    },
+    {
+      "permit_number": "2026-154206 PR",
+      "folderrsn": "13810395",
+      "referencefile": "2026-154206 PR",
+      "project_name": "8201 E RIVERSIDE DR BLDG 4",
+      "folder_description": "Interior remodel for existing office and warehouse. 2 apps",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-02T11:20:57.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "209411",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810395"
+      }
+    },
+    {
+      "permit_number": "2026-154185 PR",
+      "folderrsn": "13810372",
+      "referencefile": "2026-154185 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 12",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:27:01.000",
+      "applied_date": "2026-11-25T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "3501026",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810372"
+      }
+    },
+    {
+      "permit_number": "2026-154125 PR",
+      "folderrsn": "13810284",
+      "project_name": "9701 METRIC BLVD UNIT B",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Manufacturing Facility, Scope of Work to include First Floor Areas (14,290 SF).",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-03T10:52:22.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "189465",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810284"
+      }
+    },
+    {
+      "permit_number": "2026-154050 PR",
+      "folderrsn": "13810204",
+      "referencefile": "2026-154050 PR",
+      "project_name": "14001 AVERY RANCH BLVD BLDG 1",
+      "folder_description": "Reroof - Replacing Shingles - Like for Like. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-24T15:36:03.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "issued_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "3501015",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810204"
+      }
+    },
+    {
+      "permit_number": "2026-154039 PR",
+      "folderrsn": "13810193",
+      "referencefile": "2026-154039 PR",
+      "project_name": "11400 RESEARCH BLVD SVRD SB",
+      "folder_description": "Interior renovation of Service Shop buildings at West Austin Chevrolet.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:12:23.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "992180",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810193"
+      }
+    },
+    {
+      "permit_number": "2026-154025 PR",
+      "folderrsn": "13810176",
+      "referencefile": "2026-154025 PR",
+      "project_name": "2219 WESTLAKE DR UNIT 100",
+      "folder_description": "Interior remodel existing admin office space (App 1 - Suite 100). Interior remodel existing admin office space. 2nd floor (App 2 - Suite 200).",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:11:57.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "256719",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810176"
+      }
+    },
+    {
+      "permit_number": "2026-153966 PR",
+      "folderrsn": "13810099",
+      "referencefile": "2026-153966 PR",
+      "project_name": "301 CHICON ST UNIT C",
+      "folder_description": "INTERIOR TENANT REMODEL FROM PROFESSIONAL SERVICES (BARBER SHOP) TO RESTAURANT (LIMITED). 2,012 +/- SF TOTAL FLOOR AREA. NEW GREASE TRAP. 2026-153660 DA.  2026-154007 FR.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T13:40:27.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "3505604",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810099"
+      }
+    },
+    {
+      "permit_number": "2026-153948 PR",
+      "folderrsn": "13810080",
+      "referencefile": "2026-153948 PR",
+      "project_name": "4801 SOUTHWEST PKWY BLDG 2 UNIT 230",
+      "folder_description": "interior remodel of existing office space",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T14:12:49.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "5072970",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810080"
+      }
+    },
+    {
+      "permit_number": "2026-153912 PR",
+      "folderrsn": "13810041",
+      "referencefile": "2026-153912 PR",
+      "project_name": "4622 BURNET RD",
+      "folder_description": "Roof replacement.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T14:47:27.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "797528",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13810041"
+      }
+    },
+    {
+      "permit_number": "2026-153856 PR",
+      "folderrsn": "13809977",
+      "referencefile": "2026-153856 PR",
+      "project_name": "112 WILL DAVIS DR UNIT 115",
+      "folder_description": "Change of Use and interior remodel an existing white box space into a fully operation coffee shop. \n\n2026 153878 FR",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T14:37:31.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "9568551",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809977"
+      }
+    },
+    {
+      "permit_number": "2026-153761 PR",
+      "folderrsn": "13809854",
+      "referencefile": "2026-153761 PR",
+      "project_name": "12901 N IH 35 SVRD NB BLDG A",
+      "folder_description": "Interior remodel existing retail suite for landlord scope. scope includes upgrades to elec and HVAC swap for future tenant.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:49:52.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "3093956",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809854"
+      }
+    },
+    {
+      "permit_number": "2026-153735 PR",
+      "folderrsn": "13809828",
+      "referencefile": "2026-153735 PR",
+      "project_name": "10901 STONELAKE BLVD UNIT FLR2",
+      "folder_description": "interior modification on level 2 of an existing single tenant office building to create a multi-tenant corridor. This Project scope is under 10,000 sq ft and does not include plumbing in scope. \n\nNOTE",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-04T09:03:29.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "issued_date": "2026-12-04T00:00:00.000",
+      "propertyrsn": "9568059",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809828"
+      }
+    },
+    {
+      "permit_number": "2026-153720 PR",
+      "folderrsn": "13809813",
+      "referencefile": "2026-153720 PR",
+      "project_name": "3822 BERKMAN DR",
+      "folder_description": "This proposed project consists of the preparation and installation of a free-standing pneumatic vacuum residential elevator (Cube Model) within the residence. The elevator is designed to operate witho",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T07:40:18.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "5939181",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809813"
+      }
+    },
+    {
+      "permit_number": "2026-153677 PR",
+      "folderrsn": "13809748",
+      "referencefile": "2026-153677 PR",
+      "project_name": "6400 1/2 MENCHACA RD",
+      "folder_description": "T-Mobile is upgrading equipment at existing cell tower (adding a mount, mw and cable). No change to tower height or compound size.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-24T14:42:59.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "issued_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "223067",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809748"
+      }
+    },
+    {
+      "permit_number": "2026-153659 PR",
+      "folderrsn": "13809729",
+      "referencefile": "2026-153659 PR",
+      "project_name": "10901 STONELAKE BLVD UNIT 250",
+      "folder_description": "Interior modification on Level 2 of an existing single-tenant office building to create Unit 250. Keeping as much existing infrastructure as possible. Will have some demo and some new partitions. Exis",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:02:44.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "9565606",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809729"
+      }
+    },
+    {
+      "permit_number": "2026-153640 PR",
+      "folderrsn": "13809706",
+      "referencefile": "2026-153640 PR",
+      "project_name": "115 E ST ELMO RD",
+      "folder_description": "Electrical upgrades to interior space to accommodate new equipment.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:19:12.000",
+      "applied_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "183940",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809706"
+      }
+    },
+    {
+      "permit_number": "2026-153512 PR",
+      "folderrsn": "13809566",
+      "referencefile": "2026-153512 PR",
+      "project_name": "211 E ALPINE RD",
+      "folder_description": "simple re-roof",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-23T16:15:01.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "issued_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "753248",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809566"
+      }
+    },
+    {
+      "permit_number": "2026-153500 PR",
+      "folderrsn": "13809554",
+      "referencefile": "2026-153500 PR",
+      "project_name": "5301 SOUTHWEST PKWY UNIT FLR3",
+      "folder_description": "interior remodel - elevator lobby",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-24T12:19:15.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "issued_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "8023902",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809554"
+      }
+    },
+    {
+      "permit_number": "2026-153486 PR",
+      "folderrsn": "13809538",
+      "project_name": "9500 S IH 35 SVRD SB BLDG A",
+      "folder_description": "Interior alteration of the existing patio area to create new Adult Retail and Bedding Center sales floor space within the existing building footprint. No change to the building area or overall occupan",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-24T08:56:19.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "3189885",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809538"
+      }
+    },
+    {
+      "permit_number": "2026-153398 PR",
+      "folderrsn": "13809438",
+      "referencefile": "2026-153398 PR",
+      "project_name": "7951 SHOAL CREEK BLVD BLDG 2",
+      "folder_description": "Interior remodel of various areas for the expansion of the existing nursing school. No new structures will be constructed. All interior remodel.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T11:08:26.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "5705354",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809438"
+      }
+    },
+    {
+      "permit_number": "2026-153379 PR",
+      "folderrsn": "13809419",
+      "referencefile": "2026-153379 PR",
+      "project_name": "11501 ALTERRA PKWY UNIT 130",
+      "folder_description": "Remodel of existing millwork and break room area. \n\nATTN ELEC INSP: The submitted electrical plans indicate a GFCI receptacle behind a refrigerator. The GFCI protection required in 210.8(A) and (B) sh",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T09:44:25.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "5561247",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809419"
+      }
+    },
+    {
+      "permit_number": "2026-153352 PR",
+      "folderrsn": "13809392",
+      "project_name": "1300 E ANDERSON LN SVRD WB BLDG A",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Lt. Manufacturing facility",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-03T10:12:04.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "394113",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809392"
+      }
+    },
+    {
+      "permit_number": "2026-153328 PR",
+      "folderrsn": "13809368",
+      "referencefile": "2026-153328 PR",
+      "project_name": "3908 AVENUE B",
+      "folder_description": "Interior renovation of 4,463sf in an existing building. NO EXTERIOR WORK. Renovation will convert existing room to 6 screening suites, and existing adjacent spaces to an accessory service bar & kitche",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T09:59:30.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "163322",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809368"
+      }
+    },
+    {
+      "permit_number": "2026-153315 PR",
+      "folderrsn": "13809355",
+      "referencefile": "2026-153315 PR",
+      "project_name": "919 E 32ND ST",
+      "folder_description": "replace (4) rooftop DX units serving ORs 11, 12 , 14, and 15 with (4) new chilled water AHUs; new air cooled chiller plant and pumping skid, new electrical panel and ATS, new structural steel equipmen",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T08:25:36.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "171975",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809355"
+      }
+    },
+    {
+      "permit_number": "2026-153271 PR",
+      "folderrsn": "13809311",
+      "project_name": "78 RAINEY ST BLDG 2",
+      "folder_description": "ePlan: Commercial Expedited Review - First Time Finish out of Shell Space to Restaurant (2902 SF)",
+      "sub_type": "C-1002 Commercial Remodel & Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Upload",
+      "status_date": "2026-11-23T12:21:57.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "5753422",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809311"
+      }
+    },
+    {
+      "permit_number": "2026-153265 PR",
+      "folderrsn": "13809305",
+      "referencefile": "2026-153265 PR",
+      "project_name": "4616 W HOWARD LN BLDG 6 UNIT 600",
+      "folder_description": "Tenant build-out of existing building in an existing business park. Exterior work involves relocation of storm inlets, installation of pad-mounted mechanical equipment, re-striping of parking, pavemen",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:37.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "3369439",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809305"
+      }
+    },
+    {
+      "permit_number": "2026-153232 PR",
+      "folderrsn": "13809263",
+      "referencefile": "2026-153232 PR",
+      "project_name": "8501 N CAPITAL OF TEXAS HWY NB",
+      "folder_description": "Balcony replacement exterior only (Units 1003, 2001, 2002, 2003, 2004, and 3002)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-02T10:30:40.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "802749",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809263"
+      }
+    },
+    {
+      "permit_number": "2026-153216 PR",
+      "folderrsn": "13809247",
+      "project_name": "6301 E STASSNEY LN BLDG 8",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Light Manufacturing (11,934 SF).",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-03T13:52:53.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "3215674",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809247"
+      }
+    },
+    {
+      "permit_number": "2026-153211 PR",
+      "folderrsn": "13809242",
+      "referencefile": "2026-153211 PR",
+      "project_name": "4330 GAINES RANCH LOOP UNIT 220",
+      "folder_description": "INTERIOR REMODEL - CREATING NEW OFFICE AND STORAGE AREA IN AN EXISTING OFFICE.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T08:53:30.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "5793762",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809242"
+      }
+    },
+    {
+      "permit_number": "2026-153198 PR",
+      "folderrsn": "13809227",
+      "referencefile": "2026-153198 PR",
+      "project_name": "701 E PARMER LN BLDG PS3",
+      "folder_description": "Remodel in a portion of an existing building and the addition of new exterior mechanical and electrical equipment.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-01T13:20:43.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "3039419",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809227"
+      }
+    },
+    {
+      "permit_number": "2026-153196 PR",
+      "folderrsn": "13809225",
+      "referencefile": "2026-153196 PR",
+      "project_name": "11921 N MOPAC EXPY SVRD NB UNIT FLR4",
+      "folder_description": "Interior alteration of existing multi-user restrooms (2 apps - West and East restrooms)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T09:47:28.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "9568609",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809225"
+      }
+    },
+    {
+      "permit_number": "2026-153183 PR",
+      "folderrsn": "13809212",
+      "referencefile": "2026-153183 PR",
+      "project_name": "701 E PARMER LN BLDG PS3",
+      "folder_description": "Installation of new server equipment, limited exterior work, demo raised access flooring, construction of new floors, finishes, and MEP, and limited landscaping.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-02T09:48:17.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "3039419",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809212"
+      }
+    },
+    {
+      "permit_number": "2026-153126 PR",
+      "folderrsn": "13809150",
+      "referencefile": "2026-153126 PR",
+      "project_name": "205 E RIVERSIDE DR",
+      "folder_description": "Interior remodel to reception area in an existing business office. No mechanical or plumbing scope. No access control. No change of use.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-02T09:42:19.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "753758",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809150"
+      }
+    },
+    {
+      "permit_number": "2026-153099 PR",
+      "folderrsn": "13809122",
+      "project_name": "1312 DALTON LN BLDG 6",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Warehouse Building Scope of Work to Include Addition of Steel and Concrete Mezzanine and New Conference Rooms, Break Areas and Office",
+      "sub_type": "C- 437 Addn, Alter, Convn-NonRes",
+      "work_class": "Addition and Remodel",
+      "status_current": "Awaiting Upload",
+      "status_date": "2026-11-23T07:39:25.000",
+      "applied_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "6479114",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13809122"
+      }
+    },
+    {
+      "permit_number": "2026-152874 PR",
+      "folderrsn": "13808895",
+      "referencefile": "2026-152874 PR",
+      "project_name": "5106 VILLAGE SQUARE DR",
+      "folder_description": "Mendez Middle School in Austin, TX is updating Building A (Care Center) with new finishes and minor layout changes.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-30T14:24:24.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "305518",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808895"
+      }
+    },
+    {
+      "permit_number": "2026-152827 PR",
+      "folderrsn": "13808836",
+      "referencefile": "2026-152827 PR",
+      "project_name": "5710 N LAMAR BLVD",
+      "folder_description": "The proposed construction consists of approximately 240 LF of new 94\" (7'-10\") tall high security fence with curved top panels, a vehicular gate, and a pedestrian gate at Austin Travis County EMS Stat",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T16:39:07.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "821475",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808836"
+      }
+    },
+    {
+      "permit_number": "2026-152822 PR",
+      "folderrsn": "13808831",
+      "referencefile": "2026-152822 PR",
+      "project_name": "5202 BALCONES DR",
+      "folder_description": "Replace 16 Windows like for like and cosmetic stucco over existing siding in rear of building.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-23T11:51:31.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "issued_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "871850",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808831"
+      }
+    },
+    {
+      "permit_number": "2026-152815 PR",
+      "folderrsn": "13808824",
+      "referencefile": "2026-152815 PR",
+      "project_name": "2500 1/2 W 35TH ST",
+      "folder_description": "Remove (3) AHLOA radios and Install (3) AHLOB radios in their place. No electrical work.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T11:59:53.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "228392",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808824"
+      }
+    },
+    {
+      "permit_number": "2026-152809 PR",
+      "folderrsn": "13808816",
+      "referencefile": "2026-152809 PR",
+      "project_name": "6201 SNEED CV BLDG 3",
+      "folder_description": "repairs to building 3 patio walls, stairs, and walkways. structural repairs to building 3 including repair/replacement of damaged exterior patio wall framing and studs, repair of deteriorated beams an",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-01T08:36:58.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "3523781",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808816"
+      }
+    },
+    {
+      "permit_number": "2026-152626 PR",
+      "folderrsn": "13808575",
+      "referencefile": "2026-152626 PR",
+      "project_name": "3014 W WILLIAM CANNON DR BLDG 14",
+      "folder_description": "Installing 46 pilings. Existing apartment building.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T14:34:41.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "240091",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808575"
+      }
+    },
+    {
+      "permit_number": "2026-152586 PR",
+      "folderrsn": "13808513",
+      "referencefile": "2026-152586 PR",
+      "project_name": "1717 W 6TH ST UNIT 375",
+      "folder_description": "Interior tenant improvement of existing office suite. No change of use.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-23T10:41:28.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "issued_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "5712551",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808513"
+      }
+    },
+    {
+      "permit_number": "2026-152476 PR",
+      "folderrsn": "13808356",
+      "referencefile": "2026-152476 PR",
+      "project_name": "9228 TUSCANY WAY",
+      "folder_description": "Install a new 500kw natural gas fired back up generator with a 10x20 concrete pad ro replace the existing 100kw generator.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T07:35:34.000",
+      "applied_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "5680086",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808356"
+      }
+    },
+    {
+      "permit_number": "2026-152196 PR",
+      "folderrsn": "13808044",
+      "referencefile": "2026-152196 PR",
+      "project_name": "3200 PALM WAY UNIT 132",
+      "folder_description": "INTERIOR REMODEL TO EXISTING RETAIL SPACE #132",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-03T10:55:51.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "issued_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "5760298",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808044"
+      }
+    },
+    {
+      "permit_number": "2026-152185 PR",
+      "folderrsn": "13808032",
+      "referencefile": "2026-152185 PR",
+      "project_name": "4631 AIRPORT BLVD UNIT 122",
+      "folder_description": "Interior remodel - demo and new walls. Existing retail.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-23T14:54:47.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "issued_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "422410",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808032"
+      }
+    },
+    {
+      "permit_number": "2026-152170 PR",
+      "folderrsn": "13808008",
+      "referencefile": "2026-152170 PR",
+      "project_name": "9233 WATERFORD CENTRE BLVD UNIT 100",
+      "folder_description": "Interior remodel and demise to two flex office / warehouse suites. New overhead door and insulation (App 1 - Suite 100). Restroom interior remodel (App 2 - Suite 100). Interior remodel and demise to t",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-30T09:02:05.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "6085699",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13808008"
+      }
+    },
+    {
+      "permit_number": "2026-152096 PR",
+      "folderrsn": "13807926",
+      "referencefile": "2026-152096 PR",
+      "project_name": "1908 KRAMER LN UNIT 300",
+      "folder_description": "Interior and exterior remodel with change of use for office/manufacturing/warehouse. No access control. No High Pile Storage. All hazmat stored below MAQ. New RTU, structural plans included. Exterior",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T07:45:46.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "5078280",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807926"
+      }
+    },
+    {
+      "permit_number": "2026-152051 PR",
+      "folderrsn": "13807881",
+      "referencefile": "2026-152051 PR",
+      "project_name": "5908 AURORA DR",
+      "folder_description": "Building a 1/2 wall and 30\" full height non load bearing wall, front counter. Add back a sink that was removed but shown on the original plan set.  Add 7 new circuits (previously spares) in existing p",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-30T13:11:34.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "95222",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807881"
+      }
+    },
+    {
+      "permit_number": "2026-152003 PR",
+      "folderrsn": "13807827",
+      "referencefile": "2026-152003 PR",
+      "project_name": "321 W BEN WHITE BLVD SVRD EB UNIT 203",
+      "folder_description": "Fire restoration. Combine Suite 203 (1,879.0 SF) and Suite 204 (976.3 SF) into one 2,855.3 SF space, addressed as Suite 203, and return to shell for future tenant finish-out under separate permit. Int",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-30T11:15:35.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "590530",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807827"
+      }
+    },
+    {
+      "permit_number": "2026-151912 PR",
+      "folderrsn": "13807728",
+      "referencefile": "2026-151912 PR",
+      "project_name": "9809 CURLEW DR",
+      "folder_description": "Roof mounted solar electric.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-20T10:53:37.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "issued_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "68868",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807728"
+      }
+    },
+    {
+      "permit_number": "2026-151908 PR",
+      "folderrsn": "13807721",
+      "referencefile": "2026-151908 PR",
+      "project_name": "811 BARTON SPRINGS RD UNIT 300",
+      "folder_description": "This is an interior remodel of an existing space. This includes demolition of walls, flooring, ceiling and plumbing updates.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:24:59.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "3135706",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807721"
+      }
+    },
+    {
+      "permit_number": "2026-151868 PR",
+      "folderrsn": "13807676",
+      "referencefile": "2026-151868 PR",
+      "project_name": "9079 JOLLYVILLE RD",
+      "folder_description": "Replacing stair treads, detaching and reattaching guardrails, metal paint, wood and soffit repairs.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-01T08:42:52.000",
+      "applied_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "387362",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807676"
+      }
+    },
+    {
+      "permit_number": "2026-151795 PR",
+      "folderrsn": "13807599",
+      "referencefile": "2026-151795 PR",
+      "project_name": "7600 WOODROW AVE",
+      "folder_description": "Addition of a fire-egress stairwell to an exterior walkway alley.  (No Interior work)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T10:10:10.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "558404",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807599"
+      }
+    },
+    {
+      "permit_number": "2026-151756 PR",
+      "folderrsn": "13807552",
+      "referencefile": "2026-151756 PR",
+      "project_name": "9700 E US 290 HWY SVRD WB BLDG 34",
+      "folder_description": "Interior remodel existing lt manuf facility",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-03T10:02:20.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "issued_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "3046720",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807552"
+      }
+    },
+    {
+      "permit_number": "2026-151735 PR",
+      "folderrsn": "13807531",
+      "referencefile": "2026-151735 PR",
+      "project_name": "201 BARTON SPRINGS RD",
+      "folder_description": "Fire remediation - restore unit to original condition after minor fire damage. See inspectors assessment report. New insulation, drywall, lay-in ceiling panels, LED lights, cabinets, countertops floor",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T09:50:33.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "120619",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807531"
+      }
+    },
+    {
+      "permit_number": "2026-151459 PR",
+      "folderrsn": "13807217",
+      "referencefile": "2026-151459 PR",
+      "project_name": "7600 WOODROW AVE",
+      "folder_description": "Modify exterior door from 32 inches to 36 inches. Widen the opening and adjust framing; install New 36-inch commercial exterior door and frame with panic/crash bar for Existing Crestview Baptist Churc",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-19T16:02:40.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "issued_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "558404",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807217"
+      }
+    },
+    {
+      "permit_number": "2026-151449 PR",
+      "folderrsn": "13807207",
+      "referencefile": "2026-151449 PR",
+      "project_name": "5335 BURNET RD",
+      "folder_description": "Exterior reclad-shell cosmetic improvement to an existing building. Work is limited to cosmetic improvement to existing exterior wall, demo old awning and put up new awnings and paint, replace exterio",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-01T10:39:09.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "271376",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807207"
+      }
+    },
+    {
+      "permit_number": "2026-151391 PR",
+      "folderrsn": "13807142",
+      "referencefile": "2026-151391 PR",
+      "project_name": "2409 MANOR RD",
+      "folder_description": "Remove current roof and put TPO roof on. Existing retail.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-18T10:29:03.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "issued_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "164120",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807142"
+      }
+    },
+    {
+      "permit_number": "2026-151358 PR",
+      "folderrsn": "13807096",
+      "referencefile": "2026-151358 PR",
+      "project_name": "5707 SOUTHWEST PKWY BLDG 2",
+      "folder_description": "Replacement of existing double door for new doors with delayed egress. New electrical work for new door hardware.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T11:22:23.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "5069440",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807096"
+      }
+    },
+    {
+      "permit_number": "2026-151286 PR",
+      "folderrsn": "13807012",
+      "referencefile": "2026-151286 PR",
+      "project_name": "5113 SOUTHWEST PKWY UNIT 350",
+      "folder_description": "Interior renovation to existing office space, to expand existing office into neighboring suite. Access control requested.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-25T13:21:12.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "issued_date": "2026-11-25T00:00:00.000",
+      "propertyrsn": "5055429",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13807012"
+      }
+    },
+    {
+      "permit_number": "2026-151269 PR",
+      "folderrsn": "13806991",
+      "project_name": "1300 E ANDERSON LN SVRD WB BLDG B",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Manufacturing Phase 2 (4,000 SF).",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-03T12:45:13.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "319815",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806991"
+      }
+    },
+    {
+      "permit_number": "2026-151264 PR",
+      "folderrsn": "13806986",
+      "project_name": "1300 E ANDERSON LN SVRD WB BLDG B",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Manufacturing (4,000 SF).",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-03T09:40:43.000",
+      "applied_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "319815",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806986"
+      }
+    },
+    {
+      "permit_number": "2026-151072 PR",
+      "folderrsn": "13806770",
+      "referencefile": "2026-151072 PR",
+      "project_name": "3000 OAK SPRINGS DR",
+      "folder_description": "Interior alteration of approximately 500 sq ft of existing mix use space.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T12:52:47.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "628456",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806770"
+      }
+    },
+    {
+      "permit_number": "2026-151027 PR",
+      "folderrsn": "13806720",
+      "referencefile": "2026-151027 PR",
+      "project_name": "401 CONGRESS AVE UNIT 1700",
+      "folder_description": "Interior modification on Level 17 of an existing office building. New non-rated partition infill (6'Lx 10'H) of an existing opening to demise Suite 1700 into two tenant suites. No Demo. No MEP drawing",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-20T07:52:38.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "issued_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "3197836",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806720"
+      }
+    },
+    {
+      "permit_number": "2026-150908 PR",
+      "folderrsn": "13806582",
+      "referencefile": "2026-150908 PR",
+      "project_name": "405 N LAMAR BLVD UNIT 100",
+      "folder_description": "Interior Alterations on the 1st Floor (Phase 1, 2, and 3)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T07:45:46.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "propertyrsn": "5060087",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806582"
+      }
+    },
+    {
+      "permit_number": "2026-150694 PR",
+      "folderrsn": "13806349",
+      "referencefile": "2026-150694 PR",
+      "project_name": "3507 CHAPMAN LN",
+      "folder_description": "Partial Tear off of the existing roof system. We will install 1.2 inch polyiso and 60 MIL TPO mechanically attached. No structural modification will be preformed by MRB.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-17T10:16:29.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "issued_date": "2026-11-17T00:00:00.000",
+      "propertyrsn": "658934",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806349"
+      }
+    },
+    {
+      "permit_number": "2026-150664 PR",
+      "folderrsn": "13806316",
+      "referencefile": "2026-150664 PR",
+      "project_name": "6929 AIRPORT BLVD BLDG B UNIT 140",
+      "folder_description": "TENANT FINISH-OUT AND CHANGE OF USE: VACANT RETAIL SPACE TO CHILDREN'S. CLAW ARCADE (A-3). INTERIOR REMODEL, NEW ROOFTOP UNIT (RTU), NEW 300A ELECTRICAL SERVICE.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-23T15:39:44.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "propertyrsn": "8159815",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806316"
+      }
+    },
+    {
+      "permit_number": "2026-150618 PR",
+      "folderrsn": "13806262",
+      "project_name": "7051 BURLESON RD",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Office/Warehouse (124,313 SF).",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-04T07:48:47.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "propertyrsn": "6502020",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806262"
+      }
+    },
+    {
+      "permit_number": "2026-150596 PR",
+      "folderrsn": "13806236",
+      "referencefile": "2026-150596 PR",
+      "project_name": "11200 LAKELINE MALL DR UNIT B01A",
+      "folder_description": "Change of Use from commercial retail to indoor children's playground. Interior modular setup only, no structural alterations or demolition.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:56.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "propertyrsn": "9568630",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806236"
+      }
+    },
+    {
+      "permit_number": "2026-150556 PR",
+      "folderrsn": "13806189",
+      "referencefile": "2026-150556 PR",
+      "project_name": "1030 NORWOOD PARK BLVD",
+      "folder_description": "Add new gate to The Fix Solutions tenant space located on the interior of the store. No MEP.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-19T10:48:43.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "issued_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "539428",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806189"
+      }
+    },
+    {
+      "permit_number": "2026-150554 PR",
+      "folderrsn": "13806187",
+      "referencefile": "2026-150554 PR",
+      "project_name": "8522 CONNOR LN UNIT 160",
+      "folder_description": "Install High Pile Racking. \nNo other improvements. No Hazardous materials. As built plans from office finish out included for reference. Unit 160",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-24T11:17:26.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "issued_date": "2026-11-24T00:00:00.000",
+      "propertyrsn": "8123327",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806187"
+      }
+    },
+    {
+      "permit_number": "2026-150551 PR",
+      "folderrsn": "13806184",
+      "referencefile": "2026-150551 PR",
+      "project_name": "601 BRUSHY ST UNIT 107",
+      "folder_description": "Interior remodel of existing residential condominium Unit 107: reconfigure interior stairs/floor openings with new framing incl. new party-wall column; Level 1-3 layout changes; replace rooftop pool o",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-25T10:00:08.000",
+      "applied_date": "2026-11-17T00:00:00.000",
+      "propertyrsn": "3273479",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13806184"
+      }
+    },
+    {
+      "permit_number": "2026-150345 PR",
+      "folderrsn": "13805942",
+      "referencefile": "2026-150345 PR",
+      "project_name": "11301 LAKELINE BLVD BLDG 8 UNIT 115",
+      "folder_description": "Electrical work only (no architectural/interior build-out). This project is limited solely to installing a dedicated 400A, 480Y/277V service connection and empty panelboard (H115) for an existing shel",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-23T12:11:28.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "9563617",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805942"
+      }
+    },
+    {
+      "permit_number": "2026-150296 PR",
+      "folderrsn": "13805880",
+      "referencefile": "2026-150296 PR",
+      "project_name": "1507 W NORTH LOOP BLVD",
+      "folder_description": "Change of use of the existing front tenant space (approx. 867 sq ft) from retail to personal improvement service. Pilates studio with 6 reformers. no construction, demo, or alterations. existing walls",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-01T12:46:10.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "689398",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805880"
+      }
+    },
+    {
+      "permit_number": "2026-150269 PR",
+      "folderrsn": "13805852",
+      "referencefile": "2026-150269 PR",
+      "project_name": "2613 S LAMAR BLVD",
+      "folder_description": "Construction of a 781 s.f. roof cover over an existing paved patio. This will include new lighting and fans and roll down screens for the covered patio. 2026-091584 DA.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-23T10:32:36.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "489874",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805852"
+      }
+    },
+    {
+      "permit_number": "2026-150253 PR",
+      "folderrsn": "13805832",
+      "referencefile": "2026-150253 PR",
+      "project_name": "9700 E US 290 HWY SVRD WB UNIT B32",
+      "folder_description": "Interior remodel existing lt manuf facility",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T10:34:34.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "3080653",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805832"
+      }
+    },
+    {
+      "permit_number": "2026-150223 PR",
+      "folderrsn": "13805801",
+      "referencefile": "2026-150223 PR",
+      "project_name": "5315 E BEN WHITE BLVD SVRD EB BLDG 1",
+      "folder_description": "Change of use, existing 1-story Building 1 (built 2010): Automotive Sales to Maintenance and Service Facilities (internal CapMetro bike-share maintenance; S-1 shop and B offices). Fire damage repair,",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T09:56:19.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "3358553",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805801"
+      }
+    },
+    {
+      "permit_number": "2026-150209 PR",
+      "folderrsn": "13805787",
+      "referencefile": "2026-150209 PR",
+      "project_name": "2600 VIA FORTUNA BLDG 1 UNIT 300",
+      "folder_description": "Interior alteration of approx. (3,510 SF) of existing interior space. Existing suite 300 will absorb existing suite 350.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-23T11:32:12.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "issued_date": "2026-11-23T00:00:00.000",
+      "propertyrsn": "3504380",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805787"
+      }
+    },
+    {
+      "permit_number": "2026-150106 PR",
+      "folderrsn": "13805673",
+      "referencefile": "2026-150106 PR",
+      "project_name": "3711 S MOPAC EXPY SVRD NB BLDG 1 UNIT 400",
+      "folder_description": "interior alteration of an existing office space including an electronics testing/r&d lab without utilization of hazardous materials",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T07:48:37.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "3384039",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805673"
+      }
+    },
+    {
+      "permit_number": "2026-150020 PR",
+      "folderrsn": "13805583",
+      "referencefile": "2026-150020 PR",
+      "project_name": "11801 DOMAIN BLVD",
+      "folder_description": "1. REMOVE AND REPLACE THE ENTIRE EXISTING DECK, INCLUDING DECKING AND SUPPORTING WOOD STRUCTURE, WITH NEW PRESSURE-TREATEDLUMBER. 2. THE EXISTING DECK FOOTPRINT AND OVERALL DIMENSIONS SHALL REMAIN UNC",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T09:49:21.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "3334465",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805583"
+      }
+    },
+    {
+      "permit_number": "2026-150014 PR",
+      "folderrsn": "13805577",
+      "referencefile": "2026-150014 PR",
+      "project_name": "901 W BEN WHITE BLVD SVRD EB",
+      "folder_description": "ePlan Review: Interior Remodel Existing Hospital 1st Floor Areas",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update - Fee Paid",
+      "status_date": "2026-12-03T10:12:46.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "597393",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805577"
+      }
+    },
+    {
+      "permit_number": "2026-149930 PR",
+      "folderrsn": "13805481",
+      "project_name": "9401 CARGO AVE",
+      "folder_description": "ePlan: BAUS Review- Provide Four Power Outlets with Cords at the North Side Loading Docks to Charge Refrigeration Units for Airport Provisioning Trucks.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "e-Prerequisite Review Pending",
+      "status_date": "2026-12-04T09:12:07.000",
+      "applied_date": "2026-11-16T00:00:00.000",
+      "propertyrsn": "195739",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805481"
+      }
+    },
+    {
+      "permit_number": "2026-149858 PR",
+      "folderrsn": "13805388",
+      "project_name": "509 W 11TH ST",
+      "folder_description": "Project consists of the Demo of Existing Partition Walls and a Small Section of CMU Wall to Build Two Additional Holding Cells, Two Interview Rooms, and an Attorney Lobby for CAFA",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-15T14:57:54.000",
+      "applied_date": "2026-11-15T00:00:00.000",
+      "propertyrsn": "420885",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805388"
+      }
+    },
+    {
+      "permit_number": "2026-149655 PR",
+      "folderrsn": "13805179",
+      "referencefile": "2026-149655 PR",
+      "project_name": "10801 N MOPAC EXPY SVRD NB BLDG 1 UNIT 350",
+      "folder_description": "Interior remodel of existing office space. No change of use. No access control.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-23T10:00:05.000",
+      "applied_date": "2026-11-13T00:00:00.000",
+      "propertyrsn": "3220181",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805179"
+      }
+    },
+    {
+      "permit_number": "2026-149631 PR",
+      "folderrsn": "13805155",
+      "project_name": "9079 JOLLYVILLE RD",
+      "folder_description": "REPLACE STAIR TREAD, DETACHING AND REATTACHING GUARDRAILS, METAL PAINT, WOOD AND SOFIT REPAIRS.\n\nProject created in error, applicant filed without all the necessary information. Will create new PR onc",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "VOID",
+      "status_date": "2026-11-13T15:00:16.000",
+      "applied_date": "2026-11-13T00:00:00.000",
+      "propertyrsn": "387362",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805155"
+      }
+    },
+    {
+      "permit_number": "2026-149589 PR",
+      "folderrsn": "13805095",
+      "referencefile": "2026-149589 PR",
+      "project_name": "1701 KRAMER LN",
+      "folder_description": "TOWER WORK: INSTALL (4) ANTENNA(s) EXISTING (15) ANTENNA(s), (9) RRH(s), (3) OVP(s), (6) 7/8\" COAX, (2) 1-1/4\" (6X12) HYBRID, AND (1) 1-5/8\" (12X24) HYBRID CABLE(s) TO REMAIN GROUND WORK: EXISTING (3)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-20T15:12:18.000",
+      "applied_date": "2026-11-13T00:00:00.000",
+      "issued_date": "2026-11-20T00:00:00.000",
+      "propertyrsn": "135141",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13805095"
+      }
+    },
+    {
+      "permit_number": "2026-149489 PR",
+      "folderrsn": "13804989",
+      "referencefile": "2026-149489 PR",
+      "project_name": "8522 CONNOR LN UNIT 150",
+      "folder_description": "The scope of work is for an interior build-out of an 849 sf office suite in a concrete tilt wall building. The office suite will consist of a corridor, break-room, IT room, janitor space, and restroom",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-03T10:24:53.000",
+      "applied_date": "2026-11-13T00:00:00.000",
+      "propertyrsn": "8123326",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804989"
+      }
+    },
+    {
+      "permit_number": "2026-149464 PR",
+      "folderrsn": "13804964",
+      "referencefile": "2026-149464 PR",
+      "project_name": "9229 WATERFORD CENTRE BLVD UNIT 300",
+      "folder_description": "We are replacing expired permit 2025-149374 BP for interior remodel of flex industrial. Same scope as previously approved, plus we now also include a demising wall creating two separate suites. Minor",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-30T10:09:05.000",
+      "applied_date": "2026-11-13T00:00:00.000",
+      "propertyrsn": "9563621",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804964"
+      }
+    },
+    {
+      "permit_number": "2026-149359 PR",
+      "folderrsn": "13804808",
+      "referencefile": "2026-149359 PR",
+      "project_name": "4211 S LAMAR BLVD NB BLDG B UNIT 4",
+      "folder_description": "small interior remodel: remove two glass partition walls and three knee walls; construct three rooms at front. remove partition between two dressing rooms to form one room. update electrical panel sch",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-23T10:20:54.000",
+      "applied_date": "2026-11-13T00:00:00.000",
+      "propertyrsn": "541851",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804808"
+      }
+    },
+    {
+      "permit_number": "2026-149082 PR",
+      "folderrsn": "13804497",
+      "referencefile": "2026-149082 PR",
+      "project_name": "1250 S CAPITAL OF TEXAS HWY SB BLDG 1",
+      "folder_description": "Interior Remodel - Elevator Lobby, Commissary, Meeting Room",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-20T15:58:10.000",
+      "applied_date": "2026-11-12T00:00:00.000",
+      "propertyrsn": "3072529",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804497"
+      }
+    },
+    {
+      "permit_number": "2026-149035 PR",
+      "folderrsn": "13804447",
+      "referencefile": "2026-149035 PR",
+      "project_name": "401 W 4TH ST",
+      "folder_description": "Interior remodel Structural demo to prepare for new connecting stair in separate package.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-18T12:55:33.000",
+      "applied_date": "2026-11-12T00:00:00.000",
+      "issued_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "3041247",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804447"
+      }
+    },
+    {
+      "permit_number": "2026-149026 PR",
+      "folderrsn": "13804438",
+      "project_name": "730 W STASSNEY LN",
+      "folder_description": "Exterior renovations to existing commercial building, including new exterior elevator tower and expanded canopies. 5844 SF of remodel work and 825 SF of new canopies. 2026-125669 DA.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-12T13:47:50.000",
+      "applied_date": "2026-11-12T00:00:00.000",
+      "propertyrsn": "223937",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804438"
+      }
+    },
+    {
+      "permit_number": "2026-148880 PR",
+      "folderrsn": "13804270",
+      "referencefile": "2026-148880 PR",
+      "project_name": "701 E PARMER LN BLDG PS2",
+      "folder_description": "THIS PROJECT IS FOR MEP SYSTEMS UPGRADE AND EXPANSION,  ALONG WITH THE ADDITION OF SERVER RACKS AND ASSOCIATED EQUIPMENT IN AN EXISTING BUILDING.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-03T21:44:17.000",
+      "applied_date": "2026-11-12T00:00:00.000",
+      "propertyrsn": "3393066",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804270"
+      }
+    },
+    {
+      "permit_number": "2026-148871 PR",
+      "folderrsn": "13804261",
+      "referencefile": "2026-148871 PR",
+      "project_name": "1106 RIO GRANDE ST",
+      "folder_description": "Interior demolition and renovation, including window and stair repairs and replacements. No new construction for Pease Community Campus. \n\nPeace Elementary School- AISD Project",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:52:43.000",
+      "applied_date": "2026-11-12T00:00:00.000",
+      "propertyrsn": "428678",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13804261"
+      }
+    },
+    {
+      "permit_number": "2026-148354 PR",
+      "folderrsn": "13803725",
+      "referencefile": "2026-148354 PR",
+      "project_name": "6804 N CAPITAL OF TEXAS HWY SB BLDG 5",
+      "folder_description": "Foundation repair at building 5. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-13T12:43:42.000",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "issued_date": "2026-11-13T00:00:00.000",
+      "propertyrsn": "144162",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803725"
+      }
+    },
+    {
+      "permit_number": "2026-148267 PR",
+      "folderrsn": "13803635",
+      "referencefile": "2026-148267 PR",
+      "project_name": "11515 BURNET RD UNIT 1080",
+      "folder_description": "Finish out of existing shell space. Proposed admin/bus/office.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-23T09:41:21.000",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "propertyrsn": "9563670",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803635"
+      }
+    },
+    {
+      "permit_number": "2026-148252 PR",
+      "folderrsn": "13803613",
+      "referencefile": "2026-148252 PR",
+      "project_name": "4424 JACKSON AVE",
+      "folder_description": "Drywall Restoration following Domestic Hot Water System Replacement.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-20T14:14:27.000",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "propertyrsn": "5574407",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803613"
+      }
+    },
+    {
+      "permit_number": "2026-148053 PR",
+      "folderrsn": "13803400",
+      "referencefile": "2026-148053 PR",
+      "project_name": "100 CONGRESS AVE",
+      "folder_description": "2 applications\n\nunit 1625: Interior demo and finish out of existing office suite. No change of use. \n\nunit 1650: Interior demo and finish out of existing office suite. No change of use. New card reade",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-24T13:36:47.000",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "propertyrsn": "191686",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803400"
+      }
+    },
+    {
+      "permit_number": "2026-147922 PR",
+      "folderrsn": "13803248",
+      "referencefile": "2026-147922 PR",
+      "project_name": "11515 BURNET RD UNIT 1060",
+      "folder_description": "Finish out of existing shell space. (Floor 10)",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-01T14:29:37.000",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "propertyrsn": "9563669",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803248"
+      }
+    },
+    {
+      "permit_number": "2026-147857 PR",
+      "folderrsn": "13803182",
+      "project_name": "1212 E 7TH ST UNIT 101",
+      "folder_description": "SINGLE STORY COMMERCIAL FINISH OUT IN AN EXISTING I-A SHELL SPACE, ROUGHLY 1,300+/- GROSS SQFT. THIS WAS ORIGINALLY PROPOSED FOR ADMIN. OFFICE & IS NOW PROPOSED FOR A COFFEE SHOP. THE EXISTING HOTEL A",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-10T09:54:20.000",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "propertyrsn": "5428272",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803182"
+      }
+    },
+    {
+      "permit_number": "2026-147597 PR",
+      "folderrsn": "13802902",
+      "project_name": "7551 METRO CENTER DR BLDG 10 UNIT 100",
+      "folder_description": "ePlan: Commercial Expedited Review - Interior Remodel to Existing Suite, to Include Lab/Workshop, Shipping/Receiving, Office, Assembly/Town Hall and Support Spaces. Exterior Work to Include; Replaceme",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update - Fees Due",
+      "status_date": "2026-12-02T06:44:36.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "propertyrsn": "3083137",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802902"
+      }
+    },
+    {
+      "permit_number": "2026-147551 PR",
+      "folderrsn": "13802846",
+      "referencefile": "2026-147551 PR",
+      "project_name": "200 CONGRESS AVE UNIT 46TX",
+      "folder_description": "Doors being replaced, updated lighting and mechanical linear diffusors. Roll down smoke screen added to elevator lobby (removing fire double doors). Millwork cladding on walls and ceilings. No new wal",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-20T14:49:33.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "propertyrsn": "5115626",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802846"
+      }
+    },
+    {
+      "permit_number": "2026-147452 PR",
+      "folderrsn": "13802735",
+      "referencefile": "2026-147452 PR",
+      "project_name": "1508 FERGUSON LN",
+      "folder_description": "Interior remodel of an existing pet cremation facility\n\nATTN ELEC INSP: The two to six disconnects as permitted in 225.33 shall be grouped. Each disconnect shall be marked to indicate the load served.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-03T09:23:49.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "issued_date": "2026-12-03T00:00:00.000",
+      "propertyrsn": "245333",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802735"
+      }
+    },
+    {
+      "permit_number": "2026-147365 PR",
+      "folderrsn": "13802647",
+      "referencefile": "2026-147365 PR",
+      "project_name": "55 N IH 35 SVRD NB",
+      "folder_description": "Limited exterior modification at main entrance and interior renovation of existing 2-story building that includes removing part of the existing 2nd floor slab and reinforcing existing structure for ne",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-20T09:33:32.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "propertyrsn": "879392",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802647"
+      }
+    },
+    {
+      "permit_number": "2026-147334 PR",
+      "folderrsn": "13802616",
+      "referencefile": "2026-147334 PR",
+      "project_name": "4635 BOSTON LN UNIT 200",
+      "folder_description": "Interior remodel of existing professional office. This tenant does medical training with dummies for medical professionals. Med gas is not used, nor are any life saving exercises on humans. Med gas is",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-18T09:46:37.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "propertyrsn": "5675718",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802616"
+      }
+    },
+    {
+      "permit_number": "2026-147311 PR",
+      "folderrsn": "13802593",
+      "referencefile": "2026-147311 PR",
+      "project_name": "4900 E OLTORF ST BLDG 4",
+      "folder_description": "foundation repair. installing 20 interior pilings.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-19T15:48:06.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "issued_date": "2026-11-19T00:00:00.000",
+      "propertyrsn": "3029913",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802593"
+      }
+    },
+    {
+      "permit_number": "2026-147296 PR",
+      "folderrsn": "13802578",
+      "referencefile": "2026-147296 PR",
+      "project_name": "1310 1/2 RUTHERFORD LN",
+      "folder_description": "Remove (3) AHLOA radios and (3) AEHC antennas. Install (3) AHLOB radios and (3) AVHA antennas. Each replacement model is of the same size and smaller weight than the model currently installed. No elec",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-12T08:36:00.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "issued_date": "2026-11-12T00:00:00.000",
+      "propertyrsn": "228399",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802578"
+      }
+    },
+    {
+      "permit_number": "2026-147213 PR",
+      "folderrsn": "13802487",
+      "referencefile": "2026-147213 PR",
+      "project_name": "555 E 5TH ST UNIT 521",
+      "folder_description": "Interior remodel that includes a structural element",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-02T11:10:31.000",
+      "applied_date": "2026-11-09T00:00:00.000",
+      "propertyrsn": "3189300",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802487"
+      }
+    },
+    {
+      "permit_number": "2026-146989 PR",
+      "folderrsn": "13802241",
+      "referencefile": "2026-146989 PR",
+      "project_name": "2904 PALM WAY UNIT FLR18",
+      "folder_description": "Interior remodel for a 1,864 SF training room. Existing office building.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-12-01T09:33:55.000",
+      "applied_date": "2026-11-06T00:00:00.000",
+      "issued_date": "2026-12-01T00:00:00.000",
+      "propertyrsn": "8044557",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802241"
+      }
+    },
+    {
+      "permit_number": "2026-146928 PR",
+      "folderrsn": "13802171",
+      "referencefile": "2026-146928 PR",
+      "project_name": "3637 FAR WEST BLVD UNIT B",
+      "folder_description": "Interior remodel w/ change of use from retail to restaurant. 2026-118131 DA.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T09:20:34.000",
+      "applied_date": "2026-11-06T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "703090",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802171"
+      }
+    },
+    {
+      "permit_number": "2026-146905 PR",
+      "folderrsn": "13802144",
+      "referencefile": "2026-146905 PR",
+      "project_name": "9828 GREAT HILLS TRL UNIT 700",
+      "folder_description": "INTERIOR TENANT FIT-OUT WITHIN AN EXISTING BUILDING. WORK INCLUDES, BUT NOT LIMITED TO CONSTRUCTION OF INTERIOR PARTITIONS, LIGHTING, MECHANICAL, ELECTRICAL, PLUMBING AND NEW  MILLWORK FIXTURES. COSME",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-02T15:26:16.000",
+      "applied_date": "2026-11-06T00:00:00.000",
+      "propertyrsn": "120084",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13802144"
+      }
+    },
+    {
+      "permit_number": "2026-146753 PR",
+      "folderrsn": "13801971",
+      "referencefile": "2026-146753 PR",
+      "project_name": "1628 OHLEN RD",
+      "folder_description": "Installation of shelving for merchandise, partition fitting rooms, and plug-and -play register\u00a0counters. No Mechanical, electrical, or plumbing. No change to existing Fire Protection systems.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-20T09:29:11.000",
+      "applied_date": "2026-11-06T00:00:00.000",
+      "propertyrsn": "248562",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801971"
+      }
+    },
+    {
+      "permit_number": "2026-146750 PR",
+      "folderrsn": "13801968",
+      "project_name": "503 1/2 WALLER ST",
+      "folder_description": "AE approved temporary service Loop to install temporary interior lighting and wall mounted packs to present shell building to perspective tenants.\nTemporary service is not for construction or remodeli",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Prerequisite Review Approved",
+      "status_date": "2026-11-06T11:00:10.000",
+      "applied_date": "2026-11-06T00:00:00.000",
+      "propertyrsn": "9565580",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801968"
+      }
+    },
+    {
+      "permit_number": "2026-146705 PR",
+      "folderrsn": "13801917",
+      "referencefile": "2026-146705 PR",
+      "project_name": "1301 W 38TH ST UNIT 200",
+      "folder_description": "INTERIOR REMODEL-EQUIPMENT EXCHANGE IN X-RAY RM. ADD EXAM RMS AND PROCEDURE RMS.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-18T14:04:09.000",
+      "applied_date": "2026-11-06T00:00:00.000",
+      "issued_date": "2026-11-18T00:00:00.000",
+      "propertyrsn": "5062574",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801917"
+      }
+    },
+    {
+      "permit_number": "2026-146387 PR",
+      "folderrsn": "13801532",
+      "referencefile": "2026-146387 PR",
+      "project_name": "4361 S CONGRESS AVE BLDG 4",
+      "folder_description": "Exterior: Remove siding, uncover existing door that had been covered up. Replace door, waterproof, install hardie lap siding. Existing multifamily.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-20T09:24:02.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "propertyrsn": "5379691",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801532"
+      }
+    },
+    {
+      "permit_number": "2026-146183 PR",
+      "folderrsn": "13801286",
+      "referencefile": "2026-146183 PR",
+      "project_name": "919 E 32ND ST",
+      "folder_description": "Replace old AHU and MAU in Penthouse 1 with new models, and clean the duct work. Cleaning of the duct work is the only reason for work on floors 2-5.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-12-02T09:33:46.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "propertyrsn": "171975",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801286"
+      }
+    },
+    {
+      "permit_number": "2026-146175 PR",
+      "folderrsn": "13801272",
+      "referencefile": "2026-146175 PR",
+      "project_name": "13091 POND SPRINGS RD",
+      "folder_description": "Exterior wall remodeling (3 apps - 3 Buildings)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-17T08:57:58.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "propertyrsn": "512446",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801272"
+      }
+    },
+    {
+      "permit_number": "2026-146151 PR",
+      "folderrsn": "13801235",
+      "referencefile": "2026-146151 PR",
+      "project_name": "13015 1/2 N LAMAR BLVD",
+      "folder_description": "Installation of a 120' Wireless Communications Tower within a fenced compound.  H-frame for power & fiber.",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-19T09:02:52.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "propertyrsn": "8174028",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801235"
+      }
+    },
+    {
+      "permit_number": "2026-146124 PR",
+      "folderrsn": "13801207",
+      "referencefile": "2026-146124 PR",
+      "project_name": "8110 E US 290 HWY SVRD WB UNIT 220",
+      "folder_description": "Finish out for door and window showroom and warehouse. Existing shell space.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "In Review",
+      "status_date": "2026-12-04T08:05:09.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "propertyrsn": "9567057",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801207"
+      }
+    },
+    {
+      "permit_number": "2026-146108 PR",
+      "folderrsn": "13801167",
+      "referencefile": "2026-146108 PR",
+      "project_name": "9219 ANDERSON MILL RD UNIT 211",
+      "folder_description": "Repair balconies per structural engineer's drawing. (Units 211, 212, 221, 523, and 723- 5 apps)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T15:34:05.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "952779",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801167"
+      }
+    },
+    {
+      "permit_number": "2026-146071 PR",
+      "folderrsn": "13801129",
+      "referencefile": "2026-146071 PR",
+      "project_name": "4606 BURLESON RD UNIT 120",
+      "folder_description": "Interior tenant finish-out of Suite 120 (1,334 SF) for a new photography studio, Group B, with 1 restroom, breakroom sink and office. Change of use per approved SPE 2026-102475 DA. No new SF.",
+      "sub_type": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "status_current": "Awaiting Update",
+      "status_date": "2026-11-13T12:47:06.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "propertyrsn": "9556760",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801129"
+      }
+    },
+    {
+      "permit_number": "2026-146024 PR",
+      "folderrsn": "13801082",
+      "referencefile": "2026-146024 PR",
+      "project_name": "9219 ANDERSON MILL RD UNIT 320",
+      "folder_description": "Repair balconies per structural engineer's drawing. (Units 320, 321, 323, 420, and 421- 5 apps)",
+      "sub_type": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "status_current": "Approved",
+      "status_date": "2026-11-30T15:10:50.000",
+      "applied_date": "2026-11-05T00:00:00.000",
+      "issued_date": "2026-11-30T00:00:00.000",
+      "propertyrsn": "953043",
+      "web_link": {
+        "url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13801082"
+      }
+    }
+  ]
+}

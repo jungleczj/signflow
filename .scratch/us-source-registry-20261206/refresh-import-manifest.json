@@ -1,0 +1,9 @@
+{
+  "lead_keys_scoped": 2,
+  "contact_candidates_added_at_most": 1,
+  "independent_original_interviews_added": 1,
+  "new_source_paths_at_most": 1,
+  "automatic_contact_promotion": false,
+  "tenant_or_project_writes": 0,
+  "sql_sha256": "01e527242c6787452cda4969655c3e60482bcbc74c4488d176796d83f1072c12"
+}

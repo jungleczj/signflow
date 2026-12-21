@@ -1,0 +1,89 @@
+{
+  "asOf": "2026-12-21T12:00:00Z",
+  "examples": {
+    "signDemandAndChecked": 86,
+    "signDemandUnknown": 80,
+    "bothChecksMissing": 70,
+    "signApplicationFound": 61
+  },
+  "summaries": [
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "records": 7,
+      "scored": 7,
+      "beforeRange": [
+        36,
+        44
+      ],
+      "afterRange": [
+        53,
+        61
+      ],
+      "atOrAbove80": 0
+    },
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "records": 18,
+      "scored": 18,
+      "beforeRange": [
+        29,
+        46
+      ],
+      "afterRange": [
+        46,
+        63
+      ],
+      "atOrAbove80": 0
+    },
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "records": 5,
+      "scored": 1,
+      "beforeRange": [
+        39,
+        39
+      ],
+      "afterRange": [
+        56,
+        56
+      ],
+      "atOrAbove80": 0
+    },
+    {
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "records": 2,
+      "scored": 2,
+      "beforeRange": [
+        30,
+        38
+      ],
+      "afterRange": [
+        47,
+        55
+      ],
+      "atOrAbove80": 0
+    },
+    {
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "records": 2,
+      "scored": 2,
+      "beforeRange": [
+        30,
+        36
+      ],
+      "afterRange": [
+        47,
+        53
+      ],
+      "atOrAbove80": 0
+    },
+    {
+      "regionKey": "US:ND:CITY:FARGO",
+      "records": 1,
+      "scored": 0,
+      "beforeRange": null,
+      "afterRange": null,
+      "atOrAbove80": 0
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Using workdir .scratch/discovery-task-150/cli-checkpoint-reviewed-20261211
+Initialising login role...
+failed to read SQL file: open /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/checkpoint-nola-delta-preflight-20261211.sql: no such file or directory
+Try rerunning the command with --debug to troubleshoot the error.

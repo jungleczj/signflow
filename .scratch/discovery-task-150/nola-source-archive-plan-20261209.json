@@ -1,0 +1,22 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:nola-fixed-source:20261209",
+  "idempotencyKey": "task150:nola-fixed-source-v1:20261209",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 17,
+    "records": 3
+  },
+  "sourceKey": "us-la-new-orleans-submitted-building",
+  "sourceVersion": 1,
+  "regionKey": "US:LA:CITY:NEW_ORLEANS",
+  "status": "VERIFIED",
+  "autoRefresh": false,
+  "earlyLeadReady": false,
+  "leadContactAuthTenantProjectSchemaWrites": 0,
+  "sqlSha256": "257b3136907afa9fcc03fef61fdd9b8da5c0dd9d1142d268d2986bad43440f37",
+  "sqlBytes": 396111,
+  "readback": "Exact actor-scoped counts, raw body hashes, configuration equality; old issued-source version unchanged; fresh DB export then REVIEW re-run."
+}

@@ -1,0 +1,43 @@
+{
+  "date_asia_shanghai": "2026-12-07",
+  "provider": "CapCut desktop",
+  "requested_style": "自然聊天，像博主讲教程",
+  "selected_ui_label": "清爽男大",
+  "rendered_timeline_label": "Happy Freshman",
+  "search_query": "自然",
+  "script": "capcut-input/sample.txt",
+  "source_export": "auditions/1207(1).MP3",
+  "sample": "auditions/capcut-male-conversational-02.mp3",
+  "processing": [
+    "trim outer silence 3.1s–14.45s",
+    "loudness normalization -18 LUFS; peak ceiling -1.5 dBTP"
+  ],
+  "speed_change": false,
+  "music": false,
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "sample_rate": "44100",
+        "channels": 2
+      }
+    ],
+    "format": {
+      "duration": "11.350000",
+      "size": "274015"
+    }
+  },
+  "sha256": "a2783bcee246bdc485c8c3d1b4accd1ee4d241259abe98692c527714c4845832",
+  "verification": {
+    "ui_audio_export_completed": true,
+    "old_town_crier_track_muted_observed": true,
+    "source_differs_from_rejected_audition": true,
+    "mp3_full_decode_exit_code": 0,
+    "paid_prompt_or_purchase_encountered": false,
+    "listened_by_agent": false,
+    "audition_approved_by_user": false
+  },
+  "next_action": "User auditions new sample; full narration remains unchanged."
+}

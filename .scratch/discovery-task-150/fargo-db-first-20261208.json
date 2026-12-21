@@ -1,0 +1,42 @@
+{
+  "plan": {
+    "regionCount": 1,
+    "readyTargets": 1,
+    "allRegionsRunnable": true,
+    "mode": "REVIEW",
+    "regions": [
+      {
+        "regionKey": "US:ND:CITY:FARGO",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+            "sourceVersion": 2,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      }
+    ]
+  },
+  "reads": [
+    {
+      "regionKey": "US:ND:CITY:FARGO",
+      "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+      "sourceVersion": 2,
+      "archiveCommitted": false,
+      "outcome": "COMPLETE",
+      "recordCount": 12,
+      "candidateCount": 0,
+      "allPagesComplete": true,
+      "requests": 2
+    }
+  ],
+  "since": "2026-11-09",
+  "throughExclusive": "2026-12-09",
+  "cloudWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "allRegionsRunnable": true,
+  "allReadyReadsComplete": true
+}

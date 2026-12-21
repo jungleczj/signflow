@@ -1,0 +1,1 @@
+[{"id":"synthetic-right-day-halo-violation","verdict":"REJECT","checks":{"artworkIdentity":"PASS","oldSignRemoved":"PASS","dayLightsOff":"FAIL","nightSignPresent":"PASS","sceneConsistency":"PASS","returnAppearance":"PASS"}}]

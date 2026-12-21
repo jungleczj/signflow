@@ -1,0 +1,63 @@
+# 固定来源与联系人证据数据库
+
+OUR DESIGN；2026-12-05；状态 IN_REVIEW。延续 Discover 第一阶段，用户已明确要求数据库表与 Supabase 前滚部署。本轮不改 UI、不启动 Follow-ups、不发送消息。
+
+## 表与列
+
+全部为 `private.discovery_*`，服务端专用，非 Data API；显式拒绝 PUBLIC/anon/authenticated，强制 RLS。此处保存跨地域公开来源研究档案，不是租户 CRM；没有创建假 organization、Client 或 Project。实际租户采用仍走原有公开应用服务及 org/actor/idempotency/suppression 合同。现有 `app.contacts` 依赖 client，不拿它存未转客户的线索。
+
+| 表后缀               | 关键列 / 职责                                                                                                                                                                                                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| regions              | region_key、parent_id、region_type、state_code、name、official_url、coverage_status/notes、checked_at；国家→州→城市/县                                                                                                                                                            |
+| source_catalog       | source_key＋source_version、source_kind/channel_key、platform、source_url/api_endpoint、access_method、publication_stage、update_frequency、verification/status、permission、sample_readable、early_lead_ready、configuration；配置版本不可变，路由取同 source_key 最新已核验版本 |
+| region_source_routes | region_id、source_id、purpose、priority、coverage_scope；固定地域路由，州级优先仅适用于真实覆盖的辖区                                                                                                                                                                             |
+| field_mappings       | source_id、source_field、canonical_field、data_type、semantics；跨来源统一表头，未知字段留 raw_payload，不能自动 ALTER                                                                                                                                                            |
+| records              | source_id/record_id/url、observed_at、raw_hash、permission、applied_on/issued_on、source_status、地址/unit、source_time_text、raw_payload；原始证据不可变                                                                                                                         |
+| leads                | lead_key、region_id、renovation_record_id、business/entity_name、identity_record/status、地址/unit、planned_use、applied_on、sign_check_status/time/evidence、supplier_selection/record、qualification_version                                                                    |
+| contact_candidates   | candidate_key、lead_id、PERSON/BUSINESS_CHANNEL、name/business/role、channel/value、identity/evidence、buyer_authority/evidence、reachability/evidence、confidence、permission、suppression                                                                                       |
+| contact_evidence     | candidate_id、record_id、claim_type、first_party、independence_key、rationale；每个联系方式可有多条独立证据                                                                                                                                                                       |
+| contact_searches     | search_key、lead_id、source_id、outcome、checked_at、evidence_record_id、result_count、notes；未查不是零结果，FOUND 必须有证据                                                                                                                                                    |
+
+所有表有 system actor_key 和创建时间，稳定 key 支持幂等插入；租户写入尚未增加，不能把 system actor 当作租户成员。日期使用 date 保存来源名义日期，观察时间用 UTC timestamptz；来源无时区时保留原文，不能虚构精确 UTC 事件时刻。
+
+`private.discovery_region_channel_results` 为 security_invoker 视图，按每条 lead/source 最新尝试计算搜索分母/FOUND/不可用数。FOUND 是找到结果，并不等于验证了采购人；自动学习排序须另结合角色、当前门店和联系方式验证，样本不足不得产生虚构成功率。
+
+## 最薄链路
+
+查询地区 → 固定来源/版本 → 近期真实装修申请 → 店铺用途审核 → 同址同单元招牌排查 → 主体/租户资料 → 官网/社媒佐证 → 候选联系人及具体出处。缺口保留 UNKNOWN/AMBIGUOUS；招牌未匹配不是供应商未定证明。公开联系信息也不是外联同意。
+
+首轮 51 州级辖区来源研究表是导航和覆盖缺口登记，不是完整全国城市接入。技术样本可读与早期申请适用/许可/时效分别记录。本轮不启用定时全国采集；滚动任务须只读 ACTIVE 且有许可的固定路由。共同平台保留 provider_platform，后续复用 connector，不逐城编写独立爬虫。
+
+实体优先实例：Austin PR `2026-147857` → 1212 E 7th Unit101 咖啡店 → [TDLR TABS2027003554](https://www.tdlr.texas.gov/TABS/Projects/TABS2027003554) 明确 Muse Coffee、同单元、租户 → [开店采访](https://whatnow.com/austin/restaurants/muse-coffee-plans-first-brick-and-mortar-cafe/) 与 [品牌官网](https://www.brewedatmuse.com/) 佐证经营品牌。TDLR OWNER 是物业，TENANT 才是本案经营者线索。电话可达和招牌采购权限仍 UNKNOWN。另一条 4410 William Cannon 尚未锁定本次租户，不绑定旧同址商家为买方。
+
+## 部署与风险
+
+只新增 schema 文件149，机械生成单一前滚 migration。先查唯一 ref 与远端历史，无漂移后 remote dry-run；写入后按固定 key 读回。源快照以抓取原始响应字节的 SHA256 保存；摘要和人工结论不能冒充原始响应。新增来源失败时暂停路由、保留版本，不删除历史。失败只以新迁移前滚，无 reset/rollback。
+
+验收/实际命令与缺口见 `.scratch/us-source-registry-20261205/verification.md`。阶段最高 IN_REVIEW；前端与租户采用未在本轮接入，不能宣称用户页面已显示这些新增档案。
+
+## 2026-12-05 实测状态
+
+- 已实际部署9表、1视图；来源目录51州级辖区、115个许可相关入口，另26种联系人/身份查找路径。来源默认未自动启用，不把参考目录当已实现连接器。
+- 两条Austin装修线索、Muse一条公示租户电话候选已入库。Muse的官网佐证门店；采访可经搜索索引读到，但直接HTTP403，数据库将该路径记UNAVAILABLE，不冒充全文抓取。
+- 完整4410 PR确实含source owner/other字段，已私有归档；与同址税务经营者未匹配，仍不认定为新餐厅买方。
+- Travis DBA规范网址通过官方核验后新增v2，保留初始未核验v1；2019-09-01起法人DBA不在县级办理，不能无差别只查县。
+- 本轮52条lead×channel路径中46条NOT_RUN。身份/渠道发现机制有存储与实证，尚无自动跑遍26来源的生产调度器，不能宣称多渠道覆盖已完成。
+
+## 2026-12-06 字段补全合同（OUR DESIGN / IN_REVIEW）
+
+用户明确授权补齐数据库商机页面缺失字段。新增schema156以既有private.discovery_leads的显式业务列保存许可编号、类型、work/subtype、完整scope、官方地点城市/州/邮编、坐标、行业、官网、报道开业预期；每组字段关联immutable discovery_records证据。联系人值不进这组字段。地图使用原许可Point坐标，无假坐标或付费地理编码；两源ZIP冲突保留CONFLICT与说明，不静默择一。官网/开业报道各有独立record FK，施工完成日期不当开业日期。
+
+既有public/member RPC仅新增facts白名单结构，原auth/membership/suppression/多源唯一最高联系人发布门、匿名contacts恒空和原始payload隐藏保持原合同。原部署schema149/150/153及migration不修改，用新156事实源机械生成前滚。既有公开RPC的授权范围不扩大；归档仍非租户Opportunity、不自动建Project。
+
+前端沿既有Overview/Contact & email/Evidence布局补真实值并移除产品主视图中的数据库key/rule内部槽。行业由实际restaurant/coffee scope标注；优先级复用phase1-v2规则与date-only时效，以OUR DESIGN按名义日计算，不为未通过的候选电话/邮箱加reachability分，也不表示采购概率。评分非联系人置信度。距离因缺seller服务中心继续null。
+
+## 2026-12-06 实际字段与核验读回（OBSERVED）
+
+schema156已机械生成前滚20261206020000并部署；字段均带records FK，两条许可各有真实Point坐标。4410 ZIP为官方地址参照78744；Muse父地址78702与TDLR单元78701冲突，邮编留空并在详情显示原因。Muse官网和采访报道的开业预期已入库；报道预期不是正式开业日期。前端真实DB API穿测详情、两地图点、CSV两行、五视口/键盘/焦点/Reduced Motion通过，未使用业务mock。评分61/59来自既有phase1-v2，未为候选联系人添加可达性分。评分专用浏览器入口避免把Node crypto导入客户端。
+
+schema157及前滚20261206030000按[ADR-0015](../adr/0015-authoritative-contact-cross-verification.md)升级成员联系人读取规则：原始官方TENANT联系方式可作为可信主证据，仍需第二独立联系方式及两组身份、无冲突、唯一最高和组织suppression。Roadtrippers的Yelp衍生商家目录中唯一电话链接与TDLR同号，明确为同品牌现有truck的业务电话；原采访链接旧经营点与新店，不把两个地址混成同一门店。该目录与其他Yelp镜像只计一组。原始HTML字节及hash已归档，未把号码写入源码/fixture/本报告。
+
+最终回读：2 leads、2 candidates、10证据关联、20 raw records，全部hash有效。Muse个人候选为唯一合格最高；实际现有成员读取1条，品牌邮箱不发布。匿名contacts仍为0，采购权限/号码可达/供应商选择仍UNKNOWN。只读云端合同实测包括单源拒绝、同family与同原始组镜像拒绝、非权威主来源拒绝、冲突拒绝、同分拒绝、无登录及跨组织拒绝。没有创建Auth/租户/Project或外联。固定许可来源115，联系人/身份来源路径29（包含新地址参照），自动启用来源0；目录不等同持续自动采集。
+
+状态IN_REVIEW，实际命令/退出状态与验收证据以[本轮报告](../../.scratch/us-source-registry-20261206/two-lead-flow-report.md)为准。Owner Codex；未闭合项为4410新租户、实际采购职责及负责人UI验收；下一动作继续本次入驻主体证据核验，不能将旧同址商家替代。

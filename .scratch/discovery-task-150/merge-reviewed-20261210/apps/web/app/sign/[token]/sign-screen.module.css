@@ -1,0 +1,433 @@
+.page {
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text-primary);
+  font-family: inherit;
+}
+
+.topbar {
+  height: 68px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.topbarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 1280px);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.brandMark {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.secureBadge {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.main {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.intro {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  color: var(--signal);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.intro h1,
+.stateCard h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.address {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.toneNeutral {
+  border-color: var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.toneSuccess {
+  border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+  color: var(--success);
+}
+
+.toneWarning {
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--border));
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+  color: var(--warning);
+}
+
+.toneDanger {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  color: var(--danger);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.documentCard,
+.signCard,
+.stateCard,
+.centerState {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.documentCard,
+.signCard {
+  padding: 20px;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cardHeader h2,
+.signCard h2,
+.stateCard h1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cardHeader h2 {
+  margin: 0;
+}
+
+.cardSubtitle {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.documentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.secondaryButton,
+.downloadLink,
+.primaryLink,
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.secondaryButton,
+.downloadLink {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.secondaryButton {
+  cursor: pointer;
+}
+
+.primaryLink,
+.submit {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.secondaryButton:hover,
+.downloadLink:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.primaryLink:hover,
+.submit:hover {
+  background: var(--action-primary-hover);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: min(68vh, 720px);
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+}
+
+.documentPlaceholder {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  min-height: 420px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  text-align: center;
+}
+
+.documentPlaceholder p {
+  max-width: 460px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.frameNote {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form h2 {
+  margin: 0;
+}
+
+.formIntro,
+.blockedText,
+.success p,
+.stateCard p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.field input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consent input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--action-primary);
+}
+
+.submit {
+  width: 100%;
+}
+
+.submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.secondaryButton:focus-visible,
+.downloadLink:focus-visible,
+.primaryLink:focus-visible,
+.submit:focus-visible,
+.field input:focus-visible,
+.consent input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.success,
+.stateCard,
+.centerState {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.success h2 {
+  margin: 0;
+}
+
+.stateCard,
+.centerState {
+  width: min(100%, 640px);
+  margin: 48px auto;
+  padding: 32px;
+}
+
+.centerState {
+  color: var(--text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 920px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .frame {
+    height: 56vh;
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbarInner {
+    padding: 0 16px;
+  }
+
+  .main {
+    padding: 24px 16px 48px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .documentCard,
+  .signCard {
+    padding: 16px;
+  }
+
+  .documentActions {
+    width: 100%;
+  }
+
+  .documentActions > * {
+    flex: 1 1 auto;
+  }
+
+  .frame {
+    height: 52vh;
+    min-height: 280px;
+  }
+
+  .stateCard,
+  .centerState {
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secondaryButton,
+  .downloadLink,
+  .primaryLink,
+  .submit {
+    transition: none;
+  }
+}

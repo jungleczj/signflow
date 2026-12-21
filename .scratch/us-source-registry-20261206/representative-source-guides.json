@@ -1,0 +1,50 @@
+[
+  {
+    "state": "CT",
+    "sourceKey": "us-ct-bridgeport-park-city-search",
+    "evidenceUrl": "https://www.bridgeportct.gov/government/departments/city-attorney/records-request",
+    "finding": "Official city records guidance identifies Park City Portal for permits, plans, inspections, code cases and licenses since 2021. Record-level application reads remain unverified."
+  },
+  {
+    "state": "PA",
+    "sourceKey": "PA-PHILADELPHIA-ECLIPSE",
+    "evidenceUrl": "https://www.phila.gov/departments/department-of-licenses-and-inspections/eclipse-faqs/",
+    "finding": "Official L&I FAQ confirms eCLIPSE permits/applications and search. Dashboard association can require account linkage; no anonymous application feed has been verified in this sample."
+  },
+  {
+    "state": "RI",
+    "sourceKey": "RI-PROVIDENCE-OPENGOV",
+    "evidenceUrl": "https://www.providenceri.gov/inspection/online-permitting/",
+    "finding": "Official city e-Permitting instructions identify the registered ViewPoint Cloud portal and state-account reuse. Applying requires registration; anonymous record-level access remains unverified."
+  },
+  {
+    "state": "SC",
+    "sourceKey": "SC-CHARLESTON-CSS",
+    "evidenceUrl": "https://www.charleston-sc.gov/856/Permit-Center",
+    "finding": "Official city permit center lists commercial alterations and signs through CSS. Certain application types remain email-based; do not claim a complete application stream."
+  },
+  {
+    "state": "SD",
+    "sourceKey": "SD-SIOUXFALLS-CSS",
+    "evidenceUrl": "https://www.siouxfalls.gov/business-permits/permits-licenses-inspections/inspections/building-inspections",
+    "finding": "Official city guidance describes CSS permits/plans, commercial plan types and up to 1000 exported search records. Registration approval applies to account functions; current application rows are not yet read."
+  },
+  {
+    "state": "VT",
+    "sourceKey": "VT-BURLINGTON-OPENGOV",
+    "evidenceUrl": "https://www.burlingtonvt.gov/276/Permitting-Inspections",
+    "finding": "Official department identifies OpenGov as its permit/inspection records system and project portals for permit applications. No current public application API sample verified."
+  },
+  {
+    "state": "VA",
+    "sourceKey": "VA-RICHMOND-CSS",
+    "evidenceUrl": "https://rva.gov/planning-development-review/online-permit-portal",
+    "finding": "Official city OPP guidance covers commercial/residential building, plans and status; some property searches work without login. Applying needs registration. Linked portal may show maintenance; do not claim current record availability."
+  },
+  {
+    "state": "WY",
+    "sourceKey": "WY-CHEYENNE-OPENGOV",
+    "evidenceUrl": "https://www.cheyennecity.org/Your-Government/Departments/Compliance-Department/Building-Permitting-Licensing",
+    "finding": "Official city page confirms OpenGov and address/parcel searches. Its explicit historical coverage statement concerns residential records after 2009; commercial pending-application completeness remains unverified."
+  }
+]

@@ -1,0 +1,80 @@
+[
+  {
+    "width": 390,
+    "initial": [
+      "$249",
+      "$649",
+      "$1,499"
+    ],
+    "external": [
+      "fonts.googleapis.com",
+      "www.google.com"
+    ],
+    "png": {
+      "/landing/assets/storefront-before.png": 2529422,
+      "/landing/assets/site-survey-phone-capture.png": 1983580,
+      "/landing/assets/storefront-after.png": 2517195,
+      "/landing/assets/proposal-template-page.png": 1365062
+    },
+    "pngBytes": 8395259,
+    "monthly": [
+      "$249",
+      "$649",
+      "$1,499"
+    ],
+    "annual": [
+      "$224",
+      "$584",
+      "$1,349"
+    ],
+    "intents": [
+      {
+        "plan": "starter"
+      },
+      {
+        "plan": "starter"
+      }
+    ],
+    "login": "/login?next=%2Fopportunities",
+    "errors": 0
+  },
+  {
+    "width": 1440,
+    "initial": [
+      "$249",
+      "$649",
+      "$1,499"
+    ],
+    "external": [
+      "fonts.googleapis.com",
+      "www.google.com"
+    ],
+    "png": {
+      "/landing/assets/storefront-before.png": 2529422,
+      "/landing/assets/site-survey-phone-capture.png": 1983580,
+      "/landing/assets/storefront-after.png": 2517195,
+      "/landing/assets/proposal-template-page.png": 1365062
+    },
+    "pngBytes": 8395259,
+    "monthly": [
+      "$249",
+      "$649",
+      "$1,499"
+    ],
+    "annual": [
+      "$224",
+      "$584",
+      "$1,349"
+    ],
+    "intents": [
+      {
+        "plan": "starter"
+      },
+      {
+        "plan": "starter"
+      }
+    ],
+    "login": "/login?next=%2Fopportunities",
+    "errors": 0
+  }
+]

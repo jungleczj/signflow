@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/sources/recent-sync-service.test.ts (4 tests) 12ms
+ ✓ src/lib/sources/sync-http.test.ts (5 tests) 15ms
+ ✓ app/opportunities/load-member-discovery.test.ts (10 tests) 17ms
+ ✓ src/lib/opportunities/discovery-http.test.ts (3 tests) 10ms
+ ✓ src/lib/opportunities/discovery-service.test.ts (7 tests) 27ms
+
+ Test Files  5 passed (5)
+      Tests  29 passed (29)
+   Start at  17:53:25
+   Duration  1.45s (transform 792ms, setup 0ms, collect 1.30s, tests 81ms, environment 1ms, prepare 812ms)
+

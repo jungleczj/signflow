@@ -1,0 +1,347 @@
+{
+  "id": "3syk-w9eu",
+  "url": "https://data.austintexas.gov/api/views/3syk-w9eu.json",
+  "checkedAt": "2026-12-03T10:48:09.051Z",
+  "columns": [
+    {
+      "name": "Permit Type",
+      "fieldName": "permittype",
+      "type": "text"
+    },
+    {
+      "name": "Permit Type Desc",
+      "fieldName": "permit_type_desc",
+      "type": "text"
+    },
+    {
+      "name": "Permit Num",
+      "fieldName": "permit_number",
+      "type": "text"
+    },
+    {
+      "name": "Permit Class Mapped",
+      "fieldName": "permit_class_mapped",
+      "type": "text"
+    },
+    {
+      "name": "Permit Class",
+      "fieldName": "permit_class",
+      "type": "text"
+    },
+    {
+      "name": "Work Class",
+      "fieldName": "work_class",
+      "type": "text"
+    },
+    {
+      "name": "Condominium",
+      "fieldName": "condominium",
+      "type": "text"
+    },
+    {
+      "name": "Project Name",
+      "fieldName": "permit_location",
+      "type": "text"
+    },
+    {
+      "name": "Description",
+      "fieldName": "description",
+      "type": "text"
+    },
+    {
+      "name": "TCAD ID",
+      "fieldName": "tcad_id",
+      "type": "text"
+    },
+    {
+      "name": "Property Legal Description",
+      "fieldName": "legal_description",
+      "type": "text"
+    },
+    {
+      "name": "Applied Date",
+      "fieldName": "applieddate",
+      "type": "calendar_date"
+    },
+    {
+      "name": "Issued Date",
+      "fieldName": "issue_date",
+      "type": "calendar_date"
+    },
+    {
+      "name": "Day Issued",
+      "fieldName": "day_issued",
+      "type": "text"
+    },
+    {
+      "name": "Calendar Year Issued",
+      "fieldName": "calendar_year_issued",
+      "type": "number"
+    },
+    {
+      "name": "Fiscal Year Issued",
+      "fieldName": "fiscal_year_issued",
+      "type": "number"
+    },
+    {
+      "name": "Issued In Last 30 Days",
+      "fieldName": "issued_in_last_30_days",
+      "type": "text"
+    },
+    {
+      "name": "Issuance Method",
+      "fieldName": "issue_method",
+      "type": "text"
+    },
+    {
+      "name": "Status Current",
+      "fieldName": "status_current",
+      "type": "text"
+    },
+    {
+      "name": "Status Date",
+      "fieldName": "statusdate",
+      "type": "calendar_date"
+    },
+    {
+      "name": "Expires Date",
+      "fieldName": "expiresdate",
+      "type": "calendar_date"
+    },
+    {
+      "name": "Completed Date",
+      "fieldName": "completed_date",
+      "type": "calendar_date"
+    },
+    {
+      "name": "Total Existing Bldg SQFT",
+      "fieldName": "total_existing_bldg_sqft",
+      "type": "number"
+    },
+    {
+      "name": "Remodel Repair SQFT",
+      "fieldName": "remodel_repair_sqft",
+      "type": "number"
+    },
+    {
+      "name": "Total New Add SQFT",
+      "fieldName": "total_new_add_sqft",
+      "type": "number"
+    },
+    {
+      "name": "Total Valuation Remodel",
+      "fieldName": "total_valuation_remodel",
+      "type": "number"
+    },
+    {
+      "name": "Total Job Valuation",
+      "fieldName": "total_job_valuation",
+      "type": "number"
+    },
+    {
+      "name": "Number Of Floors",
+      "fieldName": "number_of_floors",
+      "type": "number"
+    },
+    {
+      "name": "Housing Units",
+      "fieldName": "housing_units",
+      "type": "number"
+    },
+    {
+      "name": "Building Valuation",
+      "fieldName": "building_valuation",
+      "type": "number"
+    },
+    {
+      "name": "Building Valuation Remodel",
+      "fieldName": "building_valuation_remodel",
+      "type": "number"
+    },
+    {
+      "name": "Electrical Valuation",
+      "fieldName": "electrical_valuation",
+      "type": "number"
+    },
+    {
+      "name": "Electrical Valuation Remodel",
+      "fieldName": "electrical_valuation_remodel",
+      "type": "number"
+    },
+    {
+      "name": "Mechanical Valuation",
+      "fieldName": "mechanical_valuation",
+      "type": "number"
+    },
+    {
+      "name": "Mechanical Valuation Remodel",
+      "fieldName": "mechanical_valuation_remodel",
+      "type": "number"
+    },
+    {
+      "name": "Plumbing Valuation",
+      "fieldName": "plumbing_valuation",
+      "type": "number"
+    },
+    {
+      "name": "Plumbing Valuation Remodel",
+      "fieldName": "plumbing_valuation_remodel",
+      "type": "number"
+    },
+    {
+      "name": "MedGas Valuation",
+      "fieldName": "medgas_valuation",
+      "type": "number"
+    },
+    {
+      "name": "MedGas Valuation Remodel",
+      "fieldName": "medgas_valuation_remodel",
+      "type": "number"
+    },
+    {
+      "name": "Original Address 1",
+      "fieldName": "original_address1",
+      "type": "text"
+    },
+    {
+      "name": "Original City",
+      "fieldName": "original_city",
+      "type": "text"
+    },
+    {
+      "name": "Original State",
+      "fieldName": "original_state",
+      "type": "text"
+    },
+    {
+      "name": "Original Zip",
+      "fieldName": "original_zip",
+      "type": "number"
+    },
+    {
+      "name": "Council District",
+      "fieldName": "council_district",
+      "type": "number"
+    },
+    {
+      "name": "Jurisdiction",
+      "fieldName": "jurisdiction",
+      "type": "text"
+    },
+    {
+      "name": "Link",
+      "fieldName": "link",
+      "type": "url"
+    },
+    {
+      "name": "Project ID",
+      "fieldName": "project_id",
+      "type": "number"
+    },
+    {
+      "name": "Master Permit Num",
+      "fieldName": "masterpermitnum",
+      "type": "number"
+    },
+    {
+      "name": "Latitude",
+      "fieldName": "latitude",
+      "type": "number"
+    },
+    {
+      "name": "Longitude",
+      "fieldName": "longitude",
+      "type": "number"
+    },
+    {
+      "name": "Location",
+      "fieldName": "location",
+      "type": "location"
+    },
+    {
+      "name": "Contractor Trade",
+      "fieldName": "contractor_trade",
+      "type": "text"
+    },
+    {
+      "name": "Contractor Company Name",
+      "fieldName": "contractor_company_name",
+      "type": "text"
+    },
+    {
+      "name": "Contractor Full Name",
+      "fieldName": "contractor_full_name",
+      "type": "text"
+    },
+    {
+      "name": "Contractor Phone",
+      "fieldName": "contractor_phone",
+      "type": "text"
+    },
+    {
+      "name": "Contractor Address 1",
+      "fieldName": "contractor_address1",
+      "type": "text"
+    },
+    {
+      "name": "Contractor Address 2",
+      "fieldName": "contractor_address2",
+      "type": "text"
+    },
+    {
+      "name": "Contractor City",
+      "fieldName": "contractor_city",
+      "type": "text"
+    },
+    {
+      "name": "Contractor Zip",
+      "fieldName": "contractor_zip",
+      "type": "text"
+    },
+    {
+      "name": "Applicant Full Name",
+      "fieldName": "applicant_full_name",
+      "type": "text"
+    },
+    {
+      "name": "Applicant Organization",
+      "fieldName": "applicant_org",
+      "type": "text"
+    },
+    {
+      "name": "Applicant Phone",
+      "fieldName": "applicant_phone",
+      "type": "text"
+    },
+    {
+      "name": "Applicant Address 1",
+      "fieldName": "applicant_address1",
+      "type": "text"
+    },
+    {
+      "name": "Applicant Address 2",
+      "fieldName": "applicant_address2",
+      "type": "text"
+    },
+    {
+      "name": "Applicant City",
+      "fieldName": "applicant_city",
+      "type": "text"
+    },
+    {
+      "name": "Applicant Zip",
+      "fieldName": "applicantzip",
+      "type": "text"
+    },
+    {
+      "name": "Certificate Of Occupancy",
+      "fieldName": "certificate_of_occupancy",
+      "type": "text"
+    },
+    {
+      "name": "Total Lot SQFT",
+      "fieldName": "total_lot_sq_ft",
+      "type": "number"
+    }
+  ]
+}

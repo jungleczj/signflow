@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-mockup-generation-baseline/apps/web
+
+ ✓ src/lib/projects/mockup-card-composite.test.ts (3 tests) 11ms
+ ✓ src/lib/projects/mockup-generation-http.test.ts (36 tests) 107ms
+ ✓ src/lib/projects/mockup-generation-server.test.ts (16 tests) 35ms
+ ✓ src/lib/projects/mockup-generation-worker.test.ts (64 tests) 2488ms
+   ✓ accumulates Artwork and text in DAY and NIGHT and replaces only the edited card  501ms
+
+ Test Files  4 passed (4)
+      Tests  119 passed (119)
+   Start at  19:55:42
+   Duration  3.05s (transform 583ms, setup 0ms, collect 1.11s, tests 2.64s, environment 0ms, prepare 179ms)
+

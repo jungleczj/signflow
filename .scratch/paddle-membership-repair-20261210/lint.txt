@@ -1,0 +1,23 @@
+$ turbo run lint --filter='./apps/*' --filter='./packages/*'
+turbo 2.5.6
+
+• Packages in scope: @signflow/ingest-worker, @signflow/opportunity-core, @signflow/source-connectors, @signflow/test-fixtures, @signflow/vertical-signage, @signflow/web, @signflow/workflow-core
+• Running lint in 7 packages
+• Remote caching disabled
+@signflow/workflow-core:lint: cache miss, executing a33bf01e56b4cb1c
+@signflow/source-connectors:lint: cache miss, executing 5732c9b22ab2b8d6
+@signflow/opportunity-core:lint: cache miss, executing 2ac6e81cbf8fd69f
+@signflow/workflow-core:lint: $ eslint src --max-warnings=0
+@signflow/source-connectors:lint: $ eslint src --max-warnings=0
+@signflow/opportunity-core:lint: $ eslint src --max-warnings=0
+@signflow/vertical-signage:lint: cache miss, executing 5d775d88151380e8
+@signflow/ingest-worker:lint: cache miss, executing 78863cfe8c89441a
+@signflow/ingest-worker:lint: $ eslint src --max-warnings=0
+@signflow/vertical-signage:lint: $ eslint src --max-warnings=0
+@signflow/web:lint: cache miss, executing fcbe15fd9125b483
+@signflow/web:lint: $ eslint app src --max-warnings=0
+
+ Tasks:    6 successful, 6 total
+Cached:    0 cached, 6 total
+  Time:    32.883s 
+

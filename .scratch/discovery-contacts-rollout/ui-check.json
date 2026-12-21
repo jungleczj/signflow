@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-03T11:37:21.574Z",
+  "status": "PASS",
+  "scope": "UI contract with explicit API/tile fixtures, not real data/auth verification",
+  "checks": [
+    {
+      "name": "Designed card layout and page-level export replace the legacy list",
+      "status": "PASS"
+    },
+    {
+      "name": "Production Discover/Contacts use one complete catalog and filter before local pagination",
+      "status": "PASS"
+    },
+    {
+      "name": "Real-coordinate dots, clusters, selection and source list stay linked",
+      "status": "PASS"
+    },
+    {
+      "name": "Contacts show source facts, linked opportunity, suppressed-free selectable CSV",
+      "status": "PASS"
+    },
+    {
+      "name": "Public office lookup is explicitly requested, namespaced and provenance checked",
+      "status": "PASS"
+    },
+    {
+      "name": "Selection cannot export stale contact snapshots after fresh source reads",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsupported coverage never becomes a zero-opportunity result or a translated dataset",
+      "status": "PASS"
+    },
+    {
+      "name": "Five viewports preserve shell, scoped tables, keyboard and reduced motion",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "writes": []
+}

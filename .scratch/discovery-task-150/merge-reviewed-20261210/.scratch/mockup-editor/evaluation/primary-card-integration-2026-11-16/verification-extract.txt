@@ -1,0 +1,23 @@
+primary-before-red.log (exit 1):
+Received: undefined
+1 failed
+
+primary-unit.log (exit 0):
+Test Files  8 passed (8)
+Tests  207 passed (207)
+
+primary-full-web.log (exit 0):
+Test Files  164 passed | 2 skipped (166)
+Tests  1487 passed | 2 skipped (1489)
+
+primary-browser.log (exit 0):
+✓  12 ../signflow-mockup-generation-baseline/tests/e2e/mockup-text-generation.spec.ts:540:5 › card generation: preserved text upload followed by a missing card RPC keeps the saved 3D (1.8s)
+✓  21 ../signflow-mockup-generation-baseline/tests/e2e/mockup-text-generation.spec.ts:710:5 › card generation: artwork bypasses unrelated unfinished text (1.0s)
+✓  22 ../signflow-mockup-generation-baseline/tests/e2e/mockup-text-generation.spec.ts:735:5 › card generation: Artwork, text and Artwork update keep the saved parent across reloads (3.0s)
+✓  23 ../signflow-mockup-generation-baseline/tests/e2e/mockup-text-generation.spec.ts:828:5 › card generation: a pure text row uses real preparation, SVG upload and generation handlers (841ms)
+42 passed (1.2m)
+
+primary-existing-flows.log (exit 0):
+✓  1 ../signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:903:5 › includes the selected photo ID when uploading replacement artwork (1.0s)
+✓  2 ../signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:1133:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (3.2s)
+2 passed (6.2s)

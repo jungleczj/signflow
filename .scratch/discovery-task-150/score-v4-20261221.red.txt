@@ -1,0 +1,69 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti
+
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 22ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 24ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 24ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 25ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 27ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 28ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 32ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 34ms
+ ❯ packages/opportunity-core/src/score-breakdown.test.ts (18 tests | 1 failed) 34ms
+   ✓ calculateOpportunityScore > ranks recent renovation above an equally recent sign filing and keeps the latter scored 1ms
+   × calculateOpportunityScore > puts recent, corroborated signage work in the 80s without inflating an unchecked site 9ms
+     → expected { policyVersion: 'phase1-v3', …(9) } to match object { intent: 48, timing: 26, …(2) }
+(6 matching properties omitted from actual)
+   ✓ calculateOpportunityScore > reduces a renovation score when its same-store sign application is found without discarding it 1ms
+   ✓ calculateOpportunityScore > gives every more recent application a higher time score across the whole 30-day window 1ms
+   ✓ calculateOpportunityScore > does not refresh old renovation age using a newer sign application 15ms
+   ✓ calculateOpportunityScore > does not reward NOT_CHECKED as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward AMBIGUOUS as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward SOURCE_UNAVAILABLE as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward STALE as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward NEEDS_REVIEW as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not score a confirmed no-signage job as an actionable signage opportunity 0ms
+   ✓ calculateOpportunityScore > keeps unproven future signage need separate from a verified permit requirement 0ms
+   ✓ calculateOpportunityScore > returns a bounded integer breakdown and policy version 0ms
+   ✓ calculateOpportunityScore > is invariant to signal ordering across 100 deterministic replays 5ms
+   ✓ calculateOpportunityScore > caps every component and clamps duplicate penalties to zero 0ms
+   ✓ calculateOpportunityScore > rejects invalid instants instead of allowing nondeterministic time 1ms
+   ✓ calculateOpportunityScore > awards no fit or reachability points when those facts are absent 0ms
+   ✓ calculateOpportunityScore > separates recent evidence by age instead of collapsing it into one score 0ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 17ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/opportunity-core/src/score-breakdown.test.ts > calculateOpportunityScore > puts recent, corroborated signage work in the 80s without inflating an unchecked site
+AssertionError: expected { policyVersion: 'phase1-v3', …(9) } to match object { intent: 48, timing: 26, …(2) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "bucket": "HOT",
+-   "intent": 48,
++   "intent": 40,
+    "timing": 26,
+-   "total": 86,
++   "total": 78,
+  }
+
+ ❯ packages/opportunity-core/src/score-breakdown.test.ts:87:22
+     85|       phase1ScorePolicy,
+     86|     );
+     87|     expect(verified).toMatchObject({ intent: 48, timing: 26, total: 86…
+       |                      ^
+     88|     expect(unchecked).toMatchObject({ penalties: 25, total: 61, bucket…
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 187 passed (188)
+   Start at  15:37:51
+   Duration  2.48s (transform 1.51s, setup 0ms, collect 1.79s, tests 285ms, environment 2ms, prepare 1.67s)
+

@@ -1,0 +1,25 @@
+{
+  "evidenceLabel": "OUR DESIGN",
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:chicago-reviewed:20261207",
+  "idempotencyKey": "task150:chicago-source-archive-v1:20261207",
+  "organization": null,
+  "sharedPublicResearchArchive": true,
+  "insertCounts": {
+    "source_catalog": 6,
+    "region_source_routes": 7,
+    "field_mappings": 20,
+    "records": 11
+  },
+  "newLeads": 0,
+  "newCandidates": 0,
+  "newSearches": 0,
+  "autoActiveSources": 0,
+  "schemaOrAuthOrProjectsChanged": false,
+  "publicationHold": "City disclaimer must be added within explicitly approved UI scope before publishing the prepared lead. No contact is qualified.",
+  "preparedQualifiedRenovationCount": 1,
+  "observedDirectionDistanceMetres": 839,
+  "newQualifiedContacts": 0,
+  "sqlSha256": "fdc5b27e094b3172c1a5597c01a2a7b444f956f9703017e0d40d285fb44e8862",
+  "sqlBytes": 1012312
+}

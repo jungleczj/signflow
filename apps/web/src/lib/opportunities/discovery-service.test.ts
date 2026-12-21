@@ -140,7 +140,7 @@ describe("current member discovery", () => {
       organizationId: "7",
       stage: "REVIEW",
       version: 4,
-      scorePolicyVersion: "phase1-v3",
+      scorePolicyVersion: "phase1-v4",
       signalDate: "2026-12-02T00:00:00.000Z",
     });
     expect(r.workspace.opportunities[0]?.score).not.toBe(51);

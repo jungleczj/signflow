@@ -1,0 +1,20 @@
+E
+======================================================================
+ERROR: test_primary_application_fields (unittest.loader._FailedTest.test_primary_application_fields)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_primary_application_fields
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 2, in <module>
+    from primary_application_fields import extract_application_fields, fargo_detail_link
+ImportError: cannot import name 'fargo_detail_link' from 'primary_application_fields' (/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_application_fields.py)
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

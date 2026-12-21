@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "publicArtifactsChecked": 9,
+  "privateMetadataSampleValuesChecked": 44,
+  "leakCount": 0,
+  "sqlExecutionPerformed": false,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

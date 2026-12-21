@@ -1,0 +1,30 @@
+{
+  "label": "OBSERVED source values; no supplier/identity inference",
+  "checkedAt": "2026-12-06T13:34:37.054861+00:00",
+  "sourceKey": "us-la-new-orleans-permits",
+  "regionKey": "US:LA:CITY:NEW_ORLEANS",
+  "queryWindow": {
+    "fromInclusive": "2026-11-07",
+    "throughExclusive": "2026-12-07",
+    "field": "filingdate"
+  },
+  "httpRequests": 5,
+  "queryGroupRows": 61,
+  "recentAllRecordCount": 675,
+  "recentIssuedDatePresent": 675,
+  "allPublishedUnissuedCount": 0,
+  "recentUnissuedRenovationGroups": 0,
+  "businessRenovationRecordsRead": 1,
+  "businessRenovationIssuedAlready": 1,
+  "eligibleEarlyCandidatesFromThisSourceAndWindow": 0,
+  "contactsSearched": 0,
+  "sourceHasEarlierPendingCoverage": "NO_UNISSUED_ROWS_OBSERVED_IN_PUBLISHED_DATA",
+  "sourceLabelNotEnoughToEstablishPendingCoverage": true,
+  "licenseInCapturedOfficialMetadata": "CC0_10",
+  "robotsAllowsResourceApi": true,
+  "sourceAutoactivated": false,
+  "newLeadImported": 0,
+  "permissionReview": "Raw metadata CC0 and prior ordinary GET robots allow; no login, bypass or outreach. New fixed-source version prepared for reviewed scope only.",
+  "actualResponseHashesValid": true,
+  "personalFieldsRequested": false
+}

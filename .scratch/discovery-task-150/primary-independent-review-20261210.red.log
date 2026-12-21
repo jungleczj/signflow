@@ -1,0 +1,179 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts (137 tests | 1 failed | 136 skipped) 14ms
+   ↓ projectDiscoveryArchive > direct official application contact records > carries one exact original PHONE proof into Contacts without a multisource score
+   ↓ projectDiscoveryArchive > direct official application contact records > carries one exact original EMAIL proof into Contacts without a multisource score
+   × projectDiscoveryArchive > direct official application contact records > keeps an original contractor contact readable when business identity is unknown 13ms
+     → expected undefined to match object { …(4) }
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: MERCHANT_ORIGIN
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_SOURCE_KEY
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_PATH
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_HASH
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_RECORD
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_FIELD
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: NO_EVIDENCE
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: ROLE_PROMOTION
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_SCORE
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: CONFLICT
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_FAMILIES
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_TIME
+   ↓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION_URL
+   ↓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: contact:tdlr-tenant
+   ↓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-la-new-orleans-submitted-building
+   ↓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-ny-nyc-dob-now-job-application-filings
+   ↓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-il-chicago-issued-permits
+   ↓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: WA-SEATTLE-BUILDING-PERMITS
+   ↓ projectDiscoveryArchive > direct official application contact records > retains a primary suppression and keeps unknown permission rejected
+   ↓ projectDiscoveryArchive > direct official application contact records > does not create contact rows for an anonymous public archive or a name-only original
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New residential building with a fitness room.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Repair-only work for the fitness venue.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Commercial shell only; no fitness tenant established.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New office building with fitness equipment.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New warehouse building for fitness equipment storage.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building, not a fitness venue.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building with no gym or fitness venue.
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":"Remodel / Repair"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitType":"Remodel / Repair"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitNumber":"2612-9998-NEWC"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":null}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"description":null}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"qualificationVersion":"fargo-open-commercial-storefront-v1"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-10-01"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-12-10"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-02-30"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"sourceKey":"unreviewed-government-source"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"recordId":"2612-9999-REN"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"permissionStatus":"NOT_ALLOWED"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"rawHash":"sha256:invalid"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"url":"https://unrelated.example.com/application"}
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building
+   ↓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged
+   ↓ projectDiscoveryArchive > retains a reviewed Overture Places source with its actual S3 record URL and official license attribution
+   ↓ projectDiscoveryArchive > keeps the exact parent renovation STORE_MATCH as opportunity evidence without treating it as personal identity
+   ↓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_RECORD
+   ↓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_HASH
+   ↓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_PERMISSION
+   ↓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PERSONAL_IDENTITY
+   ↓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PRIMARY_CONTACT
+   ↓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_S3_HOST
+   ↓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: NON_PLACES_PATH
+   ↓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_ATTRIBUTION
+   ↓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: WRONG_SOURCE_KEY
+   ↓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: UNRELEASED_PATH
+   ↓ projectDiscoveryArchive > carries a newly registered, DB-qualified business phone through Contacts without a per-website code change
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MIRROR
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: ONE_CONTACT_GROUP
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NO_PRIMARY
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MISSING_CLAIM
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: UNAPPROVED_PERMISSION
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: FOREIGN_PERMISSION_ORIGIN
+   ↓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NOT_V2
+   ↓ projectDiscoveryArchive > retains a same-store sign-application match and lowers its priority instead of excluding it
+   ↓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: null
+   ↓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: ""
+   ↓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "   "
+   ↓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Business not identified"
+   ↓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown"
+   ↓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown business"
+   ↓ projectDiscoveryArchive > keeps an actual brand as the display title ahead of its planned use
+   ↓ projectDiscoveryArchive > does not label an independently verified contact's merchant as a planned use
+   ↓ projectDiscoveryArchive > keeps actual PostgreSQL offset/microsecond provenance visible through the Contacts reader
+   ↓ projectDiscoveryArchive > accepts corroborated official tenant contacts with an independent directory without inventing a merchant-published phone
+   ↓ projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy
+   ↓ projectDiscoveryArchive > withholds unsafe enrichment links, incomplete coordinate pairs and unsupported opening claims
+   ↓ projectDiscoveryArchive > preserves application evidence and uncertainty without manufacturing a tenant aggregate or score
+   ↓ projectDiscoveryArchive > retains a verified tenant contact's exact original provenance and independent unknowns
+   ↓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"organizationId":"8"}
+   ↓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {}
+   ↓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"regionKey":"US-TX-DALLAS"}
+   ↓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-04
+   ↓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-12-06
+   ↓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-31
+   ↓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-20T08:00:00Z
+   ↓ projectDiscoveryArchive > does not substitute observation time for rejected application date not-a-date
+   ↓ projectDiscoveryArchive > includes both nominal calendar-date bounds without inventing a timezone
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"rawHash":"sha256:short"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-12-06T00:00:00.000Z"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-11-31T00:00:00.000Z"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"javascript:alert(1)"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://user:secret@permits.example.com/application/one"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://127.0.0.1/one"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionStatus":"NOT_ALLOWED"}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionUrl":null}
+   ↓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"recordId":""}
+   ↓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Residential interior repair"}
+   ↓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Office-only suite"}
+   ↓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Commercial shell; tenant not established"}
+   ↓ projectDiscoveryArchive > does not promote an unqualified archive record: {"qualificationVersion":""}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CANDIDATE"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"UNKNOWN"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CONFLICT"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"REVIEW_REQUIRED"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"NOT_ALLOWED"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[]}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[{"sourceKey":"contact:tdlr-tenant","recordId":"TABS2027009999","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999","observedAt":"2026-12-04T08:00:00.000Z","rawHash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","permissionStatus":"PUBLIC_READ","permissionUrl":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999"}]}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"CANDIDATE","independentIdentityChannels":2,"independentContactChannels":1,"score":70,"ruleVersion":"fixture-v1"}}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"VERIFIED_MULTI_SOURCE","independentIdentityChannels":2,"independentContactChannels":1,"score":90,"ruleVersion":"fixture-v1"}}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"contactValue":"https://example.com/phone"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"EMAIL","contactValue":"guessed-at-example.com"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"FACEBOOK","contactValue":"https://facebook.com/share/not-profile"}
+   ↓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"INSTAGRAM","contactValue":"https://example.com/fictionalcafe"}
+   ↓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027008888"}
+   ↓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"sourceKey":"unreviewed.source"}
+   ↓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"recordId":"another-record"}
+   ↓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"rawHash":"bad-hash"}
+   ↓ projectDiscoveryArchive > keeps a known suppression decision on the evidenced contact
+   ↓ projectDiscoveryArchive > does not count mirrored bytes as two independent contact sources
+   ↓ projectDiscoveryArchive > accepts database UTC offsets with microseconds while keeping original provenance
+   ↓ projectDiscoveryArchive > permits an explicitly unregistered empty region without pretending it was checked
+   ↓ projectDiscoveryArchive > returns frozen detached evidence without mutating the source archive
+   ↓ projectDiscoveryArchive > rechecks sign observations from 2026-12-03T08:00:00.000Z and keeps supplier selection unknown
+   ↓ projectDiscoveryArchive > rechecks sign observations from 2026-12-06T08:00:00.000Z and keeps supplier selection unknown
+   ↓ projectDiscoveryArchive > rechecks sign observations from null and keeps supplier selection unknown
+   ↓ projectDiscoveryArchive > does not treat an unscoped no-match claim as an up-to-date sign search
+   ↓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope
+   ↓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope
+   ↓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > direct official application contact records > keeps an original contractor contact readable when business identity is unknown
+AssertionError: expected undefined to match object { …(4) }
+
+- Expected: 
+{
+  "businessName": "Restaurant finish-out",
+  "purchasingAuthority": "UNCONFIRMED",
+  "role": "CONTRACTOR",
+  "verification": {
+    "score": null,
+    "sourceRole": "CONTRACTOR",
+    "state": "PRIMARY_APPLICATION_RECORD",
+  },
+}
+
++ Received: 
+undefined
+
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts:226:22
+    224|       expect(record?.contacts).toHaveLength(1);
+    225|       const [actual] = readOpportunityContacts(record ? [record] : []);
+    226|       expect(actual).toMatchObject({
+       |                      ^
+    227|         businessName: "Restaurant finish-out",
+    228|         role: "CONTRACTOR",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 136 skipped (137)
+   Start at  08:52:59
+   Duration  841ms (transform 125ms, setup 0ms, collect 140ms, tests 14ms, environment 0ms, prepare 54ms)
+

@@ -1,0 +1,184 @@
+{
+  "evidenceLabel": "OBSERVED / bounded current-tenant research; identity remains unproven",
+  "verifiedAt": "2026-12-11T03:16:34.324633+00:00",
+  "leadId": 35,
+  "sourceRecordId": "1127554",
+  "sourceId": 335,
+  "sourceVersion": 1,
+  "targetUse": "Ice cream production kitchen and customer retail shop",
+  "existingUse": "Veterinary/chiropractic spaces, explicitly former in current application",
+  "currentTenantBinding": "UNPROVEN",
+  "businessNamePublished": false,
+  "contactCandidatePublished": false,
+  "primarySurfaceRead": {
+    "details": "READ",
+    "contacts": "READ",
+    "attachments": "NO_VISIBLE_LINKS",
+    "roles": [
+      "CONTRACTOR"
+    ],
+    "contactChannels": 0,
+    "rawProofReady": false,
+    "storedRedactedBytesVerified": true,
+    "originalBytesNotPersisted": true,
+    "limitation": "Only the stored redacted capture can be reread; original response hash is a reported identifier, not byte-verified here."
+  },
+  "budgets": {
+    "webSearchOrOpenOperations": 8,
+    "webLimit": 8,
+    "normalHttpAttempts": 7,
+    "httpLimit": 8,
+    "httpResponseCaptures": 6,
+    "paidAiCalls": 0
+  },
+  "httpRawReadback": [
+    {
+      "originKey": "neighborhood-property-record",
+      "kind": "ROBOTS",
+      "status": 200,
+      "rawHash": "sha256:4c4bd0847fe8b79bc7d471e4b832c29d7196ccc2eeef6808babe6b43768fb67b",
+      "observedAt": "2026-12-11T03:13:33.859554+00:00",
+      "bytes": 153
+    },
+    {
+      "originKey": "neighborhood-property-record",
+      "kind": "PUBLIC_DIRECTORY_OR_PROPERTY_PAGE",
+      "status": 200,
+      "rawHash": "sha256:533431ba5459b92e60b25974de6d2b485a620d919d5c1429726786ee5a2294f6",
+      "observedAt": "2026-12-11T03:13:38.352202+00:00",
+      "bytes": 198295
+    },
+    {
+      "originKey": "commercial-property-record",
+      "kind": "ROBOTS",
+      "status": 200,
+      "rawHash": "sha256:b424f9b33cbe7338159416befd9238f0867e1131eb578ecf71f56d373349b693",
+      "observedAt": "2026-12-11T03:13:41.833120+00:00",
+      "bytes": 248
+    },
+    {
+      "originKey": "commercial-property-record",
+      "kind": "PUBLIC_DIRECTORY_OR_PROPERTY_PAGE",
+      "status": 200,
+      "rawHash": "sha256:2e86c87afb1488a094a41707b305fb58377c0ce8559b58bdce04335f3e2e2d7b",
+      "observedAt": "2026-12-11T03:13:44.203622+00:00",
+      "bytes": 110013
+    },
+    {
+      "originKey": "official-business-directory-entry",
+      "kind": "ROBOTS",
+      "status": 200,
+      "rawHash": "sha256:c3f510ea6bf826f95a1c6883b38f0ff618ee156d90a950fb7334a6b3516f92c9",
+      "observedAt": "2026-12-11T03:13:53.940981+00:00",
+      "bytes": 567
+    },
+    {
+      "originKey": "official-business-directory-entry",
+      "kind": "PUBLIC_DIRECTORY_OR_PROPERTY_PAGE",
+      "status": 200,
+      "rawHash": "sha256:28d1685c2362480db299f21a471aaa57d24360f3b7f489e379c9fae359c77b08",
+      "observedAt": "2026-12-11T03:14:00.922028+00:00",
+      "bytes": 24606
+    }
+  ],
+  "channelOutcomes": [
+    {
+      "key": "neighborhood-property-record",
+      "entryUrl": "https://townofcarrolltonwatch.org/wordpress/property-transfers/",
+      "status": "UNAVAILABLE",
+      "reason": "LOGIN_OR_CHALLENGE_MARKER_STOPPED_NOT_ORIGIN_WIDE_DENIAL",
+      "requests": 2,
+      "recordsQueried": false,
+      "currentTenantEvidenceAccepted": false
+    },
+    {
+      "key": "commercial-property-record",
+      "entryUrl": "https://elifinrealty.com/properties/orleans/streets/maple-st/",
+      "status": "UNAVAILABLE",
+      "reason": "LOGIN_OR_CHALLENGE_MARKER_STOPPED_NOT_ORIGIN_WIDE_DENIAL",
+      "requests": 2,
+      "recordsQueried": false,
+      "currentTenantEvidenceAccepted": false
+    },
+    {
+      "key": "official-business-directory-entry",
+      "entryUrl": "https://coraweb.sos.la.gov/CommercialSearch/CommercialSearch.aspx",
+      "status": "UNAVAILABLE",
+      "reason": "LOGIN_OR_CHALLENGE_MARKER_STOPPED_NOT_ORIGIN_WIDE_DENIAL",
+      "requests": 2,
+      "recordsQueried": false,
+      "currentTenantEvidenceAccepted": false
+    },
+    {
+      "key": "official-food-directory-entry",
+      "entryUrl": "https://eatsafe.la.gov/",
+      "status": "UNAVAILABLE",
+      "reason": "URLError",
+      "requests": 1,
+      "recordsQueried": false,
+      "currentTenantEvidenceAccepted": false
+    }
+  ],
+  "identityEvidenceGroupsAccepted": 0,
+  "contactEvidenceGroupsAccepted": 0,
+  "independencePolicy": "Property/MLS/land-record reprints are one underlying record family; same address/history alone never proves current tenant.",
+  "notProven": [
+    "Current merchant/legal operator or brand for the new ice cream project.",
+    "Any legacy license phone belongs to this operator.",
+    "Public merchant WhatsApp account or LinkedIn current role.",
+    "Purchase authority, reachability, or supplier status."
+  ],
+  "nextFixedChannels": [
+    {
+      "key": "official-food-directory-entry",
+      "url": "https://eatsafe.la.gov/",
+      "state": "UNAVAILABLE_NO_ROBOTS_RESPONSE",
+      "action": "Restore normally readable official entry/robots evidence before any exact-address food-establishment query; no TLS/robots bypass."
+    },
+    {
+      "key": "official-business-directory-entry",
+      "url": "https://coraweb.sos.la.gov/CommercialSearch/CommercialSearch.aspx",
+      "state": "CAPTCHA_MARKER_NO_QUERY",
+      "action": "Keep automatic query stopped. A lawful public merchant/DBA name must first be observed; property LLC cannot substitute for the tenant."
+    },
+    {
+      "key": "existing-city-occupational-license",
+      "state": "PREVIOUSLY_READ_HISTORICAL_ONLY",
+      "action": "Reuse saved historical rows; future fixed incremental public-name/address record changes must explicitly bind the new operator and current use before comparing phones. No repeat download in this task."
+    }
+  ],
+  "allFixedChannelsExhausted": false,
+  "aiFallbackEligible": false,
+  "inputs": [
+    {
+      "path": "private/discovery-contact-review-20261205/task150-common-archive-nola-20261210/packet.private.json",
+      "sha256": "sha256:3b2f543b459cc782318d22b18fd6c4d7cb0b41c7402341eb05223a64e7366d81"
+    },
+    {
+      "path": "private/discovery-contact-review-20261205/task150-nola-primary-three-20261210/details-terminal.private.json",
+      "sha256": "sha256:a480369939f1a70d3aee03debb78869e5be9d5bd160ecae608db9c7364b2d77f"
+    },
+    {
+      "path": "private/discovery-contact-review-20261205/task150-nola-license-three-20261211/result.private.json",
+      "sha256": "sha256:aabad51e810808092cab95f525e2ff15eb515c6f4677608084c0d98056f6dc9f"
+    },
+    {
+      "path": "private/discovery-contact-review-20261205/task150-nola-current-tenant-20261211/http-result.private.json",
+      "sha256": "sha256:49429cd1ca420ce1d615f49ca8303eba296259a9bf1b2f4be2e5be4e68d2e169"
+    },
+    {
+      "path": ".scratch/discovery-task-150/nola-current-tenant-20261211.web.json",
+      "sha256": "sha256:bd04aa72ce3a06f2096b35df6bf49415c4cfa230d47d8f465a81acf36fc6feed"
+    },
+    {
+      "path": "private/discovery-contact-review-20261205/task150-nola-current-tenant-20261211/result.private.json",
+      "sha256": "sha256:bc7714b32d435c44baa8d9836fad6ecfee81e17973c774a3a7331185335c3910"
+    }
+  ],
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "outreach": false,
+  "newSourceActivated": false,
+  "sourceRegistrationState": "Local discovered/access-limited evidence only; no DB catalog write authorized in this subtask.",
+  "contactValuesInSafeOutput": false
+}

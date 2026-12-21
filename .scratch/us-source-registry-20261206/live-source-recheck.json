@@ -1,0 +1,91 @@
+{
+  "checkedAt": "2026-12-06T01:19:02.254793+00:00",
+  "mode": "READ_ONLY",
+  "items": [
+    {
+      "recordId": "13812621",
+      "permitNumber": "2026-156125 PR",
+      "address": "4410 E WILLIAM CANNON DR",
+      "appliedOn": "2026-12-02",
+      "sourceStatus": "In Review",
+      "sourceUrl": "https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=13812621&%24select=permit_number%2Cfolderrsn%2Cproject_name%2Cfolder_description%2Capplied_date%2Cissued_date%2Cstatus_current",
+      "sourceHash": "sha256:14b85d3a2354b3a486041eace3c93aac3b31458c9adcf4921459eeb0e8dd62d2",
+      "observedAt": "2026-12-06T01:18:54.150206+00:00",
+      "applicationUnchanged": true,
+      "storefrontUseStillExplicit": true,
+      "supplierSelection": "UNKNOWN",
+      "signCheck": {
+        "project_id": "13812621",
+        "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+        "sb_rows": 5,
+        "sign_construction_rows": 32,
+        "prior_records": 37,
+        "same_unit_records": [],
+        "uncertain_unit_records": [],
+        "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%254410%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+        "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%254410%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+      },
+      "state": "NO_MATCH_IN_QUERIED_PUBLIC_DATA"
+    },
+    {
+      "recordId": "13803182",
+      "permitNumber": "2026-147857 PR",
+      "address": "1212 E 7TH ST UNIT 101",
+      "appliedOn": "2026-11-10",
+      "sourceStatus": "Prerequisite Review Approved",
+      "sourceUrl": "https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=13803182&%24select=permit_number%2Cfolderrsn%2Cproject_name%2Cfolder_description%2Capplied_date%2Cissued_date%2Cstatus_current",
+      "sourceHash": "sha256:8da7ecb328acb5c5079bf4f68a03d0199f46ed0b2e8df64c20bc5fc76b1922a2",
+      "observedAt": "2026-12-06T01:18:54.515993+00:00",
+      "applicationUnchanged": true,
+      "storefrontUseStillExplicit": true,
+      "supplierSelection": "UNKNOWN",
+      "signCheck": {
+        "project_id": "13803182",
+        "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+        "sb_rows": 23,
+        "sign_construction_rows": 63,
+        "prior_records": 86,
+        "same_unit_records": [],
+        "uncertain_unit_records": [],
+        "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%251212%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+        "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%251212%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+      },
+      "state": "NO_MATCH_IN_QUERIED_PUBLIC_DATA"
+    }
+  ],
+  "sourceRequests": [
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%254410%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-06T01:18:54.151289+00:00",
+      "status": 200,
+      "response_hash": "sha256:30c822cd6c4b9f96ffab1d4df74a8da8f3c8c0416208874ef6bc8978107f271a",
+      "rows": 5
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%251212%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-06T01:18:54.516225+00:00",
+      "status": 200,
+      "response_hash": "sha256:c25c5e9d88522aeec962a5604a27ff7a16a90e97bb5c26bc8b4accddd48d6ae8",
+      "rows": 23
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%251212%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-06T01:18:55.749709+00:00",
+      "status": 200,
+      "response_hash": "sha256:cb5ac43d3fbe28dda8cf1f441ddfc487e2b78b12cd169e73b5bc56b5a842f3af",
+      "rows": 63
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%254410%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-06T01:18:55.501656+00:00",
+      "status": 200,
+      "response_hash": "sha256:ab13397b66b7e788625941046ed156f096bcf9f395ba4365d0a127b2b10da081",
+      "rows": 32
+    }
+  ],
+  "limitation": "Negative match is scoped to queried public datasets and publication lag; not confirmation of absent application or supplier-open procurement."
+}

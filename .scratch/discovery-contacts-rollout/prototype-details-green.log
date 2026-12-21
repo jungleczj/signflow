@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/opportunity-inspector.test.ts (3 tests) 8ms
+ ✓ app/opportunities/discovery-details.test.ts (3 tests) 42ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  17:05:52
+   Duration  746ms (transform 174ms, setup 0ms, collect 250ms, tests 51ms, environment 0ms, prepare 167ms)
+

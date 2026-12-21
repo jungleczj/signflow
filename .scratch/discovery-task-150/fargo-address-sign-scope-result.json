@@ -1,0 +1,13 @@
+{
+  "method": "NORMAL_PUBLIC_BASIC_ADDRESS_SEARCH",
+  "address": "5600 14 Ave N",
+  "priorOriginRequests": 55,
+  "followupRequestLimit": 25,
+  "cloudWrites": 0,
+  "signStatus": "NOT_CHECKED",
+  "outcome": "STOPPED",
+  "reason": "READ_BOUNDARY_OR_BUDGET_STOPPED",
+  "requests": 30,
+  "preventedRequests": 5,
+  "cumulativeOriginRequests": 85
+}

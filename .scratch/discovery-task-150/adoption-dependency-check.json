@@ -1,0 +1,14 @@
+[
+  {
+    "signature": "private.authenticated_create_project(jsonb)",
+    "sourceFile": "supabase/schemas/47_project_create_roster_upgrade.sql",
+    "exactBodyMatches": true,
+    "cloudBodySha256": "b3980b6daebf695372137d759a49dfcfbbe4b848f9d98187869f768d0ee93feb"
+  },
+  {
+    "signature": "private.adopt_discovery_lead(bigint,text,uuid,text,text,text)",
+    "sourceFile": "supabase/schemas/158_discovery_opportunity_adoption.sql",
+    "exactBodyMatches": true,
+    "cloudBodySha256": "4e78c311144613460094b52fec8ba7dbcb92dbff270b0746b173434458463adf"
+  }
+]

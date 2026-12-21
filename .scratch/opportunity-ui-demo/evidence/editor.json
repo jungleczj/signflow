@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-03T06:51:48.984Z",
+  "base": "http://127.0.0.1:3107/",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Authorship and media are separate immutable metadata, with safe human takeover",
+      "status": "PASS"
+    },
+    {
+      "name": "History has inline image and attachment slots; takeover opens a persistent composer",
+      "status": "PASS"
+    },
+    {
+      "name": "Email labels support add/edit/remove, real drag, and accessible cross-field moves",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending email input survives repaint and invalid or empty To blocks manual sending",
+      "status": "PASS"
+    },
+    {
+      "name": "Local images and attachment metadata can be selected, edited, removed and retained",
+      "status": "PASS"
+    },
+    {
+      "name": "Quoting matches the message channel; Email details expand only for Email",
+      "status": "PASS"
+    },
+    {
+      "name": "A manual send preserves references/media and only Seller UI shows Human or AI labels",
+      "status": "PASS"
+    },
+    {
+      "name": "Paused conversations can be taken over, and explicit return retains their prior pause",
+      "status": "PASS"
+    },
+    {
+      "name": "Five viewports, mobile Move control, keyboard focus and reduced motion",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "unexpected": []
+}

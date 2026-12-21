@@ -1,0 +1,10 @@
+{
+  "priorRequests": 42,
+  "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+  "cloudWrites": 0,
+  "status": 200,
+  "outcome": "READABLE",
+  "bytes": 465298,
+  "requests": 2,
+  "cumulativeRequests": 44
+}

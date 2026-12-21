@@ -1,0 +1,29 @@
+...........F...F...
+======================================================================
+FAIL: test_region_and_exact_latest_source_route_required (test_primary_batch_plan.PrimaryBatchPlanTest.test_region_and_exact_latest_source_route_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 63, in test_region_and_exact_latest_source_route_required
+    self.assertEqual(plan(r,[t])['entries'][0]['action'],'REVIEW_REGION_ROUTE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'READY_MANIFEST' != 'REVIEW_REGION_ROUTE'
+- READY_MANIFEST
++ REVIEW_REGION_ROUTE
+
+
+======================================================================
+FAIL: test_source_old_version_route_does_not_authorize_current_source (test_primary_batch_plan.PrimaryBatchPlanTest.test_source_old_version_route_does_not_authorize_current_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 73, in test_source_old_version_route_does_not_authorize_current_source
+    self.assertEqual(plan(r,[target(s)])['entries'][0]['action'],'REVIEW_REGION_ROUTE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'READY_MANIFEST' != 'REVIEW_REGION_ROUTE'
+- READY_MANIFEST
++ REVIEW_REGION_ROUTE
+
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.012s
+
+FAILED (failures=2)

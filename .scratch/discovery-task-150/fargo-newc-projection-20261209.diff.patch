@@ -1,0 +1,312 @@
+diff --git a/apps/web/src/lib/opportunities/discovery-archive-model.test.ts b/apps/web/src/lib/opportunities/discovery-archive-model.test.ts
+index 76711bc..496c9cc 100644
+--- a/apps/web/src/lib/opportunities/discovery-archive-model.test.ts
++++ b/apps/web/src/lib/opportunities/discovery-archive-model.test.ts
+@@ -147,6 +147,188 @@ function catalogContact() {
+ }
+ 
+ describe("projectDiscoveryArchive", () => {
++  describe("reviewed Fargo new customer-facing buildings", () => {
++    const fargoScope = {
++      organizationId: "7",
++      regionKey: "US:ND:CITY:FARGO",
++      asOf: "2026-12-09T08:00:00.000Z",
++    };
++    function newBuilding(patch: Record<string, unknown> = {}) {
++      return {
++        ...item(),
++        regionKey: fargoScope.regionKey,
++        address: "100 Fictional Fitness Ave",
++        unit: null,
++        businessName: null,
++        identityStatus: "UNKNOWN",
++        plannedUse: "New fitness venue building",
++        appliedOn: "2026-12-07",
++        qualificationVersion: "fargo-open-commercial-storefront-v2",
++        signCheckStatus: "NOT_CHECKED",
++        signCheckedAt: null,
++        signCheckEvidence: {},
++        contacts: [],
++        renovationEvidence: provenance({
++          sourceKey: "us-nd-fargo-commercial-plan-reviews",
++          recordId: "2612-9999-NEWC",
++          url: "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
++          permissionUrl: "https://permits.fargond.gov/",
++          observedAt: "2026-12-08T08:00:00.000Z",
++          permitNumber: "2612-9999-NEWC",
++          recordStatus: "Pending",
++        }),
++        facts: {
++          permitNumber: "2612-9999-NEWC",
++          permitType: "New Building",
++          workClass: "New Building",
++          description:
++            "New building for a customer-facing fitness venue; signage scope requires verification.",
++          industryLabel: "Fitness venue",
++          city: "Fargo",
++          stateCode: "ND",
++          sourceAgency: "City of Fargo",
++        },
++        ...patch,
++      };
++    }
++    function project(patch: Record<string, unknown> = {}) {
++      return projectDiscoveryArchive(
++        {
++          ...envelope([newBuilding(patch)]),
++          regionKey: fargoScope.regionKey,
++          checkedAt: fargoScope.asOf,
++        },
++        fargoScope,
++      );
++    }
++
++    it("preserves a sourced fitness NEWC without inventing renovation intent or contacts", () => {
++      const [record] = project();
++      expect(record).toMatchObject({
++        signal: "New building",
++        signalDate: "2026-12-07",
++        score: null,
++        bucket: "UNSCORED",
++        scorePolicyVersion: null,
++        scoreBreakdown: null,
++        contacts: [],
++        discovery: {
++          plannedUse: "New fitness venue building",
++          identityStatus: "UNKNOWN",
++          supplierSelection: "UNKNOWN",
++          qualificationVersion: "fargo-open-commercial-storefront-v2",
++          facts: {
++            permitNumber: "2612-9999-NEWC",
++            permitType: "New Building",
++            workClass: "New Building",
++          },
++          signCheck: { status: "NOT_CHECKED" },
++        },
++      });
++      expect(record?.evidence[0]).toMatchObject({
++        recordId: "2612-9999-NEWC",
++        rawHash: provenance().rawHash,
++        sourcePermissionStatus: "PUBLIC_READ",
++      });
++    });
++
++    it("uses actual building class for an already qualified retail NEWC too", () => {
++      const [record] = project({
++        plannedUse: "New retail store building",
++        facts: {
++          ...newBuilding().facts,
++          description: "New building for a customer-facing retail store.",
++          industryLabel: "Retail store",
++        },
++      });
++      expect(record?.signal).toBe("New building");
++      expect(record?.score).toBeNull();
++    });
++
++    it.each([
++      "New residential building with a fitness room.",
++      "Repair-only work for the fitness venue.",
++      "Commercial shell only; no fitness tenant established.",
++      "New office building with fitness equipment.",
++      "New warehouse building for fitness equipment storage.",
++      "New building, not a fitness venue.",
++      "New building with no gym or fitness venue.",
++    ])("rejects an incompatible or negated scope: %s", (description) => {
++      expect(
++        project({ facts: { ...newBuilding().facts, description } }),
++      ).toEqual([]);
++    });
++
++    it.each([
++      { workClass: "Remodel / Repair" },
++      { permitType: "Remodel / Repair" },
++      { permitNumber: "2612-9998-NEWC" },
++      { workClass: null },
++      { description: null },
++    ])("requires compatible source-backed building facts: %j", (patch) => {
++      expect(project({ facts: { ...newBuilding().facts, ...patch } })).toEqual(
++        [],
++      );
++    });
++
++    it.each([
++      { qualificationVersion: "fargo-open-commercial-storefront-v1" },
++      { plannedUse: "New fitness venue building storefront" },
++      { appliedOn: "2026-10-01" },
++      { appliedOn: "2026-12-10" },
++      { appliedOn: "2026-02-30" },
++    ])("does not bypass qualification, use or date gates: %j", (patch) => {
++      expect(project(patch)).toEqual([]);
++    });
++
++    it.each([
++      { sourceKey: "unreviewed-government-source" },
++      { recordId: "2612-9999-REN" },
++      { permissionStatus: "NOT_ALLOWED" },
++      { rawHash: "sha256:invalid" },
++      { url: "https://unrelated.example.com/application" },
++    ])("requires exact permitted primary provenance: %j", (patch) => {
++      expect(
++        project({
++          renovationEvidence: {
++            ...newBuilding().renovationEvidence,
++            ...patch,
++          },
++        }),
++      ).toEqual([]);
++    });
++
++    it("keeps the contact publication gate for a qualified new building", () => {
++      const [record] = project({
++        contacts: [contact({ identityStatus: "CANDIDATE" })],
++      });
++      expect(record).toBeDefined();
++      expect(record?.contacts).toEqual([]);
++      expect(readOpportunityContacts(record ? [record] : [])).toEqual([]);
++    });
++
++    it("keeps actual Fargo renovation scoring and labels unchanged", () => {
++      const [record] = project({
++        plannedUse: "New restaurant tenant interior renovation",
++        renovationEvidence: {
++          ...newBuilding().renovationEvidence,
++          recordId: "2612-9998-REN",
++        },
++        facts: {
++          ...newBuilding().facts,
++          permitNumber: "2612-9998-REN",
++          permitType: "Remodel / Repair",
++          workClass: "Commercial interior renovation",
++          description: "Interior renovation for a new restaurant tenant.",
++          industryLabel: "Restaurant",
++        },
++      });
++      expect(record?.signal).toBe("Tenant improvement");
++      expect(record?.scorePolicyVersion).toBe("phase1-v3");
++      expect(record?.scoreBreakdown?.intent).toBe(40);
++    });
++  });
++
+   function overtureContact() {
+     const value = catalogContact();
+     value.evidenceProvenance = value.evidenceProvenance.map((source, index) =>
+diff --git a/apps/web/src/lib/opportunities/discovery-archive-model.ts b/apps/web/src/lib/opportunities/discovery-archive-model.ts
+index a0b2bb2..b41c0c4 100644
+--- a/apps/web/src/lib/opportunities/discovery-archive-model.ts
++++ b/apps/web/src/lib/opportunities/discovery-archive-model.ts
+@@ -195,7 +195,7 @@ export function projectDiscoveryArchive(
+         value.businessName === null || typeof value.businessName === "string"
+       ) ||
+       !text(value.qualificationVersion) ||
+-      !storefront(value.plannedUse) ||
++      !text(value.plannedUse) ||
+       !identity(value.identityStatus) ||
+       !dateOnly(value.appliedOn) ||
+       value.appliedOn < since ||
+@@ -208,6 +208,9 @@ export function projectDiscoveryArchive(
+       continue;
+     const source = readProvenance(value.renovationEvidence, asOf);
+     if (!source) continue;
++    const facts = readStorefrontFacts(value.facts);
++    const construction = archiveConstruction(value, facts, source);
++    if (!construction) continue;
+     const id = `discovery:${value.id}`;
+     if (seen.has(id)) throw new Error("DISCOVERY_ARCHIVE_DUPLICATE_ID");
+     seen.add(id);
+@@ -237,7 +240,6 @@ export function projectDiscoveryArchive(
+         : null;
+     // Planned use labels the opportunity; it does not establish a merchant.
+     const businessName = identifiedBusinessName ?? value.plannedUse.trim();
+-    const facts = readStorefrontFacts(value.facts);
+     const street =
+       value.unit &&
+       !new RegExp(
+@@ -301,7 +303,10 @@ export function projectDiscoveryArchive(
+       }),
+     ]);
+     const score =
+-      facts?.permitNumber && facts.description && facts.industryLabel
++      construction === "TENANT_IMPROVEMENT" &&
++      facts?.permitNumber &&
++      facts.description &&
++      facts.industryLabel
+         ? calculateOpportunityScore(
+             {
+               // Score calendar dates without claiming a precise source event time.
+@@ -346,7 +351,10 @@ export function projectDiscoveryArchive(
+         organizationId: scope.organizationId,
+         businessName,
+         address,
+-        signal: "Tenant improvement",
++        signal:
++          construction === "NEW_BUILDING"
++            ? "New building"
++            : "Tenant improvement",
+         // A source DATE is kept as a nominal date, never a fabricated instant.
+         signalDate: value.appliedOn,
+         distance: null,
+@@ -895,6 +903,63 @@ function signStatus(value: unknown): value is SignCheckStatus {
+   );
+ }
+ 
++function archiveConstruction(
++  value: Record<string, unknown>,
++  facts: DiscoveryStorefrontFacts | null,
++  source: DiscoveryArchiveProvenance,
++): "NEW_BUILDING" | "TENANT_IMPROVEMENT" | null {
++  const fargoSource = "us-nd-fargo-commercial-plan-reviews";
++  const fargoRule = "fargo-open-commercial-storefront-v2";
++  const plannedUse = text(value.plannedUse) ? value.plannedUse.trim() : "";
++  const fargo =
++    source.sourceKey === fargoSource ||
++    String(value.qualificationVersion).startsWith(
++      "fargo-open-commercial-storefront-",
++    );
++  const declaredNewBuilding =
++    source.recordId.endsWith("-NEWC") ||
++    facts?.permitType === "New Building" ||
++    facts?.workClass === "New Building" ||
++    /\bbuilding\b/i.test(plannedUse);
++  if (fargo && declaredNewBuilding) {
++    // A NEWC record cannot fall through to the keyword-based renovation path.
++    // This is the already reviewed source rule, not a global fitness allowlist.
++    const use =
++      /^New (fitness venue|retail store|restaurant|coffee shop) building$/i.exec(
++        plannedUse,
++      );
++    const description = facts?.description?.replace(/\s+/g, " ") ?? "";
++    if (
++      value.qualificationVersion !== fargoRule ||
++      value.regionKey !== "US:ND:CITY:FARGO" ||
++      source.sourceKey !== fargoSource ||
++      new URL(source.url).origin !== "https://permits.fargond.gov" ||
++      !/^\d{4}-\d{4}-NEWC$/.test(source.recordId) ||
++      facts?.permitNumber !== source.recordId ||
++      facts.permitType !== "New Building" ||
++      facts.workClass !== "New Building" ||
++      !use ||
++      /\b(?:residential|dwelling|apartment|warehouse|office|repair|shell)\b/i.test(
++        description,
++      ) ||
++      /\b(?:no|not|without)\b.{0,80}\b(?:fitness|gym|basketball|retail|restaurant|coffee|cafe)\b/i.test(
++        description,
++      )
++    )
++      return null;
++    const customerUse =
++      use[1]!.toLowerCase() === "fitness venue"
++        ? /\b(?:fitness|gym|basketball facility)\b/i
++        : use[1]!.toLowerCase() === "coffee shop"
++          ? /\b(?:coffee shop|cafe)\b/i
++          : use[1]!.toLowerCase() === "restaurant"
++            ? /\brestaurant\b/i
++            : /\bretail(?: store| space)?\b/i;
++    return customerUse.test(description) ? "NEW_BUILDING" : null;
++  }
++  return storefront(plannedUse) ? "TENANT_IMPROVEMENT" : null;
++}
++
+ function storefront(value: unknown): value is string {
+   return (
+     text(value) &&

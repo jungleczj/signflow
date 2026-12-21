@@ -1,0 +1,31 @@
+{
+  "hash": "8d1a2fcf",
+  "configHash": "f01c7a44",
+  "lockfileHash": "90351b03",
+  "browserHash": "8b49ed6b",
+  "optimized": {
+    "react": {
+      "src": "../../../../node_modules/.pnpm/react@19.1.1/node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "f559be40",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../../../node_modules/.pnpm/react-dom@19.1.1_react@19.1.1/node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "855a532b",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../../../node_modules/.pnpm/react@19.1.1/node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "a6faa5a2",
+      "needsInterop": true
+    }
+  },
+  "chunks": {
+    "chunk-2ISXZQSS": {
+      "file": "chunk-2ISXZQSS.js"
+    }
+  }
+}

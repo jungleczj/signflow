@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "keyboard": true,
+      "navigationStable": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "keyboard": true,
+      "navigationStable": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "keyboard": true,
+      "navigationStable": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "keyboard": true,
+      "navigationStable": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "keyboard": true,
+      "navigationStable": true
+    }
+  ],
+  "publicSourcePreview": true,
+  "missingZipNotInvented": true,
+  "loginReturnPreserved": true,
+  "invalidSourceBlocked": true,
+  "independentManualForm": true,
+  "reducedMotion": true,
+  "consoleErrors": 0,
+  "authenticatedWriteJourney": "UNVERIFIED",
+  "writes": 0
+}

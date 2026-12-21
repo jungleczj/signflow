@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SignFlow · Pricing settings UI preview</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url("../../apps/web/public/fonts/inter/inter-400.ttf");
+      }
+      @font-face {
+        font-family: Inter;
+        src: url("../../apps/web/public/fonts/inter/inter-600.ttf");
+        font-weight: 600;
+      }
+      :root {
+        --canvas: #f5f5f4;
+        --sidebar: #edeceb;
+        --surface: #fff;
+        --subtle: #fafaf9;
+        --selected: #dfddd9;
+        --text: #0a0a0a;
+        --secondary: #6b6864;
+        --border: #d6d3d1;
+        --border-subtle: #e7e5e4;
+        --focus: #6d5ce7;
+        --success: #16845b;
+        --signal: #e8752b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          14px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      button,
+      select {
+        font: inherit;
+      }
+      button,
+      a,
+      select {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 4px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      svg {
+        display: block;
+      }
+      .icon {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 256px;
+        background: var(--sidebar);
+        border-right: 1px solid var(--border-subtle);
+        padding: 25px 18px;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        z-index: 10;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -1.4px;
+      }
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+      .workspace {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 30px 0 20px;
+        padding: 14px 5px;
+        border-bottom: 1px solid var(--border);
+      }
+      .avatar {
+        background: #fff;
+        border: 1px solid var(--border-subtle);
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .workspace small {
+        display: block;
+        color: var(--secondary);
+        font-size: 11px;
+      }
+      .sidebar nav a,
+      .utilities a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        margin: 2px 0;
+        color: #57534e;
+      }
+      .sidebar nav a.active {
+        background: var(--selected);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .utilities {
+        margin-top: auto;
+        padding-top: 28px;
+      }
+      .user {
+        border-top: 1px solid var(--border);
+        margin-top: 15px;
+        padding: 18px 7px 0;
+        display: flex;
+        gap: 10px;
+      }
+      .user .avatar {
+        background: #292524;
+        color: white;
+      }
+      .user small {
+        display: block;
+        color: var(--secondary);
+        font-size: 11px;
+      }
+      .column {
+        margin-left: 256px;
+        min-width: 0;
+      }
+      .topbar {
+        height: 48px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        background: var(--surface);
+        font-size: 12px;
+        color: var(--secondary);
+      }
+      .topbar strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .preview {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 30px;
+        background: #ebe9e5;
+        color: #57534e;
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+      }
+      .preview strong {
+        color: #292524;
+      }
+      .preview label {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .preview select {
+        max-width: 100%;
+        border: 1px solid var(--border);
+        background: #fff;
+        border-radius: 5px;
+        padding: 5px 8px;
+        font-size: 11px;
+        color: #292524;
+      }
+      main {
+        max-width: 1580px;
+        margin: auto;
+        padding: 26px 32px 56px;
+      }
+      .page {
+        min-width: 0;
+      }
+      .settingsTabs {
+        display: flex;
+        gap: 3px;
+        margin: -6px 0 27px;
+        padding: 4px;
+        border-radius: 15px;
+        background: var(--surface-hover);
+      }
+      .settingsTabs a {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 7px 9px;
+        border-radius: 12px;
+        color: var(--text-secondary);
+        font-size: 12px;
+        text-decoration: none;
+        text-align: center;
+      }
+      .settingsTabs a[aria-current="page"] {
+        background: var(--surface);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-xs);
+      }
+      .settingsTabs a:hover {
+        color: var(--text-primary);
+      }
+      .heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .heading h1 {
+        margin: 0 0 6px;
+        font-size: 25px;
+        font-weight: 650;
+        letter-spacing: -0.7px;
+        line-height: 1.2;
+      }
+      .heading p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .saveButton {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 9px 15px;
+        border: 0;
+        border-radius: 13px;
+        color: var(--surface);
+        background: var(--action-primary);
+        font: inherit;
+        font-size: 13px;
+        cursor: not-allowed;
+        opacity: 0.65;
+      }
+      .saveButton svg {
+        width: 18px;
+        height: 18px;
+      }
+      .previewNote {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin: 15px 0 27px;
+        color: var(--text-secondary);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .previewNote p {
+        margin: 0;
+      }
+      .previewBadge {
+        padding: 3px 8px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: var(--surface);
+        white-space: nowrap;
+      }
+      .unsaved {
+        margin-left: auto;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 218px minmax(0, 1fr);
+        align-items: start;
+        gap: 27px;
+      }
+      .categories {
+        min-width: 0;
+      }
+      .navGroup {
+        padding: 0 0 19px;
+      }
+      .navGroup + .navGroup {
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+      .navGroup h2 {
+        margin: 0 0 10px;
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.035em;
+        line-height: 1.5;
+        text-transform: uppercase;
+      }
+      .navGroup button {
+        display: block;
+        width: 100%;
+        min-height: 38px;
+        margin: 2px 0;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .navGroup button:hover:enabled {
+        background: var(--surface-hover);
+        color: var(--text-primary);
+      }
+      .navGroup button.selected {
+        background: var(--surface-selected);
+        color: var(--text-primary);
+      }
+      .navGroup button:disabled {
+        color: var(--text-secondary);
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+      .navGroup p {
+        margin: 10px 10px 0;
+        color: var(--text-secondary);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .mobileCategories {
+        display: none;
+      }
+      .card {
+        min-width: 0;
+        padding: 29px 25px 25px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow-xs);
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 620;
+        letter-spacing: -0.2px;
+      }
+      .card p {
+        margin: 7px 0 0;
+        color: var(--text-secondary);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .card summary {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        list-style: none;
+        cursor: pointer;
+      }
+      .card summary::-webkit-details-marker,
+      .mobileCategories summary::-webkit-details-marker {
+        display: none;
+      }
+      .chevron {
+        flex: 0 0 auto;
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        color: var(--text-secondary);
+      }
+      details:not([open]) > summary > .chevron {
+        transform: rotate(180deg);
+      }
+      .signDetails > summary {
+        margin: 0 6px 46px;
+      }
+      .signDetails:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .twoColumns,
+      .threeColumns {
+        display: grid;
+        min-width: 0;
+        gap: 18px;
+      }
+      .twoColumns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .threeColumns {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .field {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 9px;
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 450;
+      }
+      .inputWrap {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: transparent;
+        box-shadow: var(--shadow-xs);
+      }
+      .inputWrap > span {
+        flex: 0 0 auto;
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+      .inputWrap input {
+        width: 100%;
+        min-width: 0;
+        min-height: 38px;
+        padding: 7px 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 14px;
+      }
+      .inputWrap:focus-within {
+        outline: 2px solid var(--text-primary);
+        outline-offset: 2px;
+      }
+      .field small {
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 1.5;
+      }
+      .field select {
+        max-width: 100%;
+        min-height: 40px;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        font: inherit;
+      }
+      .advanced {
+        margin-top: 26px;
+      }
+      .advanced > summary {
+        align-items: center;
+        margin: 0 6px 19px;
+        color: var(--text-secondary);
+        font-size: 13px;
+      }
+      .advanced > summary .chevron {
+        margin: 0;
+      }
+      .advanced:not([open]) > summary {
+        margin-bottom: 0;
+      }
+      .materialPanel,
+      .laborPanel {
+        padding: 19px 16px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 13px;
+        background: var(--surface-subtle);
+      }
+      .materialPanel fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .materialPanel fieldset + fieldset {
+        margin-top: 23px;
+      }
+      .materialPanel legend {
+        margin: 0 0 10px;
+        padding: 0;
+        font-size: 13px;
+        font-weight: 570;
+      }
+      .sectionHeading {
+        margin: 0 0 28px;
+      }
+      .sectionHeading + .field {
+        margin-bottom: 24px;
+      }
+      .page a:focus-visible,
+      .page button:focus-visible,
+      .page summary:focus-visible {
+        outline: 2px solid var(--text-primary);
+        outline-offset: 3px;
+      }
+      @media (max-width: 1180px) {
+        .layout {
+          grid-template-columns: 170px minmax(0, 1fr);
+          gap: 20px;
+        }
+        .card {
+          padding: 25px 20px;
+        }
+        .settingsTabs a {
+          font-size: 11px;
+          padding-inline: 6px;
+        }
+        .threeColumns {
+          gap: 12px;
+        }
+        .laborPanel {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 950px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .desktopCategories {
+          display: none;
+        }
+        .mobileCategories {
+          display: block;
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          background: var(--surface);
+        }
+        .mobileCategories > summary {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          font-size: 12px;
+          list-style: none;
+          cursor: pointer;
+        }
+        .mobileCategories > summary strong {
+          margin-left: auto;
+          font-size: 12px;
+          font-weight: 550;
+        }
+        .mobileCategories .chevron {
+          margin: 0;
+        }
+        .mobileCategories .categoryNav {
+          padding: 6px 14px 0;
+        }
+        .settingsTabs {
+          flex-wrap: wrap;
+        }
+        .settingsTabs a {
+          flex-basis: calc(25% - 3px);
+        }
+        .heading {
+          flex-wrap: wrap;
+          gap: 15px;
+        }
+        .threeColumns {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .signDetails > summary {
+          margin-bottom: 30px;
+        }
+        .unsaved {
+          margin-left: 0;
+        }
+      }
+      @media (max-width: 480px) {
+        .settingsTabs {
+          margin-top: 0;
+          margin-bottom: 22px;
+        }
+        .settingsTabs a {
+          font-size: 11px;
+          min-height: 36px;
+        }
+        .heading h1 {
+          font-size: 24px;
+        }
+        .heading p {
+          font-size: 13px;
+        }
+        .previewNote {
+          margin-bottom: 20px;
+        }
+        .card {
+          padding: 23px 16px;
+          border-radius: 15px;
+        }
+        .twoColumns {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .materialPanel,
+        .laborPanel {
+          padding: 17px 13px;
+        }
+        .layout {
+          gap: 18px;
+        }
+        .mobileCategories > summary {
+          flex-wrap: wrap;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .page *,
+        .page *::before,
+        .page *::after {
+          animation: none;
+          transition: none;
+          scroll-behavior: auto;
+        }
+      }
+
+      :root {
+        --surface-subtle: var(--subtle);
+        --surface-selected: var(--selected);
+        --surface-hover: #e9e7e4;
+        --text-primary: var(--text);
+        --text-secondary: var(--secondary);
+        --action-primary: #171717;
+        --shadow-xs: 0 1px 2px #0000000a;
+      }
+      .settingsTabs button {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 7px 9px;
+        border: 0;
+        border-radius: 12px;
+        color: var(--text-secondary);
+        background: transparent;
+        font: inherit;
+        font-size: 13px;
+      }
+      .settingsTabs button.active {
+        background: var(--surface);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-xs);
+      }
+      .settingsTabs button:disabled {
+        opacity: 0.65;
+      }
+      .utilities a.active {
+        background: var(--selected);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .heading h1 {
+        font-size: 25px;
+      }
+      .panels {
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mobile-nav {
+        display: none;
+      }
+      @media (max-width: 767px) {
+        .sidebar {
+          display: none;
+        }
+        .column {
+          margin-left: 0;
+        }
+        .topbar {
+          padding: 0 18px;
+        }
+        main {
+          padding: 22px 16px 110px;
+        }
+        .mobile-nav {
+          position: fixed;
+          inset: auto 0 0;
+          z-index: 20;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          padding: 9px 8px max(10px, env(safe-area-inset-bottom));
+          background: var(--surface);
+          border-top: 1px solid var(--border);
+        }
+        .mobile-nav a {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 1px;
+          color: var(--secondary);
+          font-size: 10px;
+          border-radius: 6px;
+        }
+        .mobile-nav a.active {
+          color: var(--text);
+          background: var(--selected);
+        }
+        .mobile-nav .icon {
+          width: 18px;
+          height: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      style="position: absolute; width: 0; height: 0; overflow: hidden"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="home" viewBox="0 0 24 24">
+          <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z" />
+        </symbol>
+        <symbol id="folder" viewBox="0 0 24 24">
+          <path d="M3 6h7l2 3h9v12H3z" />
+        </symbol>
+        <symbol id="signal" viewBox="0 0 24 24">
+          <path d="m12 3 9 9-9 9-9-9zM12 8v5m0 3v.1" />
+        </symbol>
+        <symbol id="image" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8" cy="8" r="1.5" />
+          <path d="m3 17 5-5 4 4 4-6 5 7" />
+        </symbol>
+        <symbol id="file" viewBox="0 0 24 24">
+          <path d="M5 3h9l5 5v13H5zM14 3v6h5M9 14h6m-6 3h6" />
+        </symbol>
+        <symbol id="settings" viewBox="0 0 24 24">
+          <path
+            d="m9 3-.6 3-3 1-2.4 2 2 3-.2 3 2.7 1.5 1 3h6l1-3 2.7-1.5-.2-3 2-3-2.4-2-3-1-.6-3z"
+          />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m7 12 3 3 7-7" />
+        </symbol>
+        <symbol id="share" viewBox="0 0 24 24">
+          <circle cx="5" cy="12" r="3" />
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <path d="m8 11 7-5M8 14l7 4" />
+        </symbol>
+        <symbol id="edit" viewBox="0 0 24 24">
+          <path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4" />
+        </symbol>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z" />
+        </symbol>
+        <symbol id="refresh" viewBox="0 0 24 24">
+          <path
+            d="M20 8a8 8 0 0 0-14-2L3 9m0-6v6h6m-5 7a8 8 0 0 0 14 2l3-3m0 6v-6h-6"
+          />
+        </symbol>
+        <symbol id="trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+        </symbol>
+        <symbol id="ruler" viewBox="0 0 24 24">
+          <path d="M3 21 21 3v18zM9 16l2 2m2-6 2 2m2-6 2 2" />
+        </symbol>
+        <symbol id="calculator" viewBox="0 0 24 24">
+          <rect x="5" y="2" width="14" height="20" rx="2" />
+          <path
+            d="M8 6h8M8 10h1m3 0h1m3 0h.1M8 14h1m3 0h1m3 0h.1M8 18h1m3 0h1m3 0h.1"
+          />
+        </symbol>
+        <symbol id="eye" viewBox="0 0 24 24">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+      </defs>
+    </svg>
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="../../" aria-label="SignFlow home"
+        ><img src="../../apps/web/public/brand/signflow-mark.svg" alt="" /><span
+          >signflow</span
+        ></a
+      >
+      <div class="workspace">
+        <span class="avatar">SF</span
+        ><span>SignFlow<small>Design preview workspace</small></span>
+      </div>
+      <nav>
+        <a href="#page-top"
+          ><svg class="icon"><use href="#home" /></svg>Home</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#signal" /></svg>Opportunities</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#folder" /></svg>Projects</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#image" /></svg>Artwork</a
+        ><a href="#page-top"
+          ><svg class="icon"><use href="#file" /></svg>Templates</a
+        >
+      </nav>
+      <div class="utilities">
+        <a class="active" aria-current="page" href="#page-top"
+          ><svg class="icon"><use href="#settings" /></svg>Settings</a
+        >
+        <div class="user">
+          <span class="avatar">SF</span
+          ><span>Design review<small>No account data</small></span>
+        </div>
+      </div>
+    </aside>
+    <div class="column" id="page-top">
+      <header class="topbar">
+        <span>Settings &nbsp; / &nbsp; <strong>Pricing</strong></span
+        ><span>UI preview</span>
+      </header>
+      <main class="page">
+        <nav class="settingsTabs" aria-label="Settings sections">
+          <button disabled>General</button><button disabled>Team</button
+          ><button class="active" aria-current="page">Pricing</button
+          ><button disabled>Account</button>
+        </nav>
+        <header class="heading">
+          <div>
+            <h1>Pricing settings</h1>
+            <p>Set default rates for labor, materials, and sign fabrication.</p>
+          </div>
+          <button
+            class="saveButton"
+            type="button"
+            disabled
+            aria-describedby="pricing-preview-note"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M5 3h12l4 4v14H3V3h2Z" />
+              <path d="M7 3v6h9V3M7 21v-8h10v8" /></svg
+            >Save changes
+          </button>
+        </header>
+        <div class="previewNote" id="pricing-preview-note">
+          <span class="previewBadge">Configuration preview</span>
+          <p>Changes are temporary and do not affect quotes.</p>
+          <span class="unsaved" role="status" id="preview-status"
+            >Preview values · not saved</span
+          >
+        </div>
+        <div class="layout">
+          <aside class="categories">
+            <div class="desktopCategories">
+              <nav class="categoryNav" aria-label="Pricing categories">
+                <div class="navGroup">
+                  <h2>Core</h2>
+                  <button data-section="general">General</button
+                  ><button data-section="labor">Labor Rates</button>
+                </div>
+                <div class="navGroup">
+                  <h2>Sign types</h2>
+                  <button
+                    data-section="channel-letters"
+                    class="selected"
+                    aria-current="page"
+                  >
+                    Channel Letters</button
+                  ><button disabled>Channel Shape</button
+                  ><button disabled>Cabinet Signs</button
+                  ><button disabled>Monument Signs</button
+                  ><button disabled>Vinyl Graphics</button
+                  ><button disabled>Dimensional Letters</button
+                  ><button disabled>Pylon Signs</button
+                  ><button disabled>Wayfinding & ADA</button
+                  ><button disabled>Digital / LED Signs</button
+                  ><button disabled>Other Signs</button>
+                </div>
+                <div class="navGroup">
+                  <h2>Library</h2>
+                  <button disabled>Custom Materials</button>
+                  <p>
+                    Additional sign types and custom materials are planned for a
+                    later release.
+                  </p>
+                </div>
+              </nav>
+            </div>
+            <details class="mobileCategories">
+              <summary>
+                Pricing category
+                <strong id="mobile-category-name">Channel Letters</strong
+                ><svg
+                  class="chevron"
+                  viewBox="0 0 20 20"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                >
+                  <path d="m6 12 4-4 4 4" />
+                </svg>
+              </summary>
+              <nav class="categoryNav" aria-label="Pricing categories">
+                <div class="navGroup">
+                  <h2>Core</h2>
+                  <button data-section="general">General</button
+                  ><button data-section="labor">Labor Rates</button>
+                </div>
+                <div class="navGroup">
+                  <h2>Sign types</h2>
+                  <button
+                    data-section="channel-letters"
+                    class="selected"
+                    aria-current="page"
+                  >
+                    Channel Letters</button
+                  ><button disabled>Channel Shape</button
+                  ><button disabled>Cabinet Signs</button
+                  ><button disabled>Monument Signs</button
+                  ><button disabled>Vinyl Graphics</button
+                  ><button disabled>Dimensional Letters</button
+                  ><button disabled>Pylon Signs</button
+                  ><button disabled>Wayfinding & ADA</button
+                  ><button disabled>Digital / LED Signs</button
+                  ><button disabled>Other Signs</button>
+                </div>
+                <div class="navGroup">
+                  <h2>Library</h2>
+                  <button disabled>Custom Materials</button>
+                  <p>
+                    Additional sign types and custom materials are planned for a
+                    later release.
+                  </p>
+                </div>
+              </nav>
+            </details>
+          </aside>
+          <div class="panels">
+            <section
+              class="card"
+              id="panel-channel-letters"
+              aria-label="Channel Letters configuration"
+            >
+              <details class="signDetails" open>
+                <summary>
+                  <span
+                    ><h2>Channel Letters</h2>
+                    <p>Rates by vertical inch ($/inch)</p></span
+                  ><svg
+                    class="chevron"
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="m6 12 4-4 4 4" />
+                  </svg>
+                </summary>
+                <div class="threeColumns">
+                  <label class="field" for="pricing-base-rate"
+                    ><span>Base rate per inch</span
+                    ><span class="inputWrap"
+                      ><span aria-hidden="true">$</span
+                      ><input
+                        id="pricing-base-rate"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="26"
+                        aria-label="Base rate per inch" /></span></label
+                  ><label class="field" for="pricing-electrical"
+                    ><span>Electrical hookup</span
+                    ><span class="inputWrap"
+                      ><span aria-hidden="true">$</span
+                      ><input
+                        id="pricing-electrical"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="500"
+                        aria-label="Electrical hookup" /></span></label
+                  ><label class="field" for="pricing-raceway"
+                    ><span>Raceway per foot</span
+                    ><span class="inputWrap"
+                      ><span aria-hidden="true">$</span
+                      ><input
+                        id="pricing-raceway"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="60"
+                        aria-label="Raceway per foot" /></span
+                  ></label>
+                </div>
+                <details class="advanced" open>
+                  <summary>
+                    Advanced material costs<svg
+                      class="chevron"
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    >
+                      <path d="m6 12 4-4 4 4" />
+                    </svg>
+                  </summary>
+                  <div class="materialPanel">
+                    <fieldset>
+                      <legend>Aluminum returns</legend>
+                      <div class="twoColumns">
+                        <label class="field" for="pricing-aluminum-base"
+                          ><span>Base per letter</span
+                          ><span class="inputWrap"
+                            ><span aria-hidden="true">$</span
+                            ><input
+                              id="pricing-aluminum-base"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value="50"
+                              aria-label="Aluminum returns: Base per letter" /></span></label
+                        ><label class="field" for="pricing-aluminum-inch"
+                          ><span>Per inch</span
+                          ><span class="inputWrap"
+                            ><span aria-hidden="true">$</span
+                            ><input
+                              id="pricing-aluminum-inch"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value="6"
+                              aria-label="Aluminum returns: Per inch" /></span
+                        ></label>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Acrylic faces</legend>
+                      <div class="twoColumns">
+                        <label class="field" for="pricing-acrylic-base"
+                          ><span>Base per letter</span
+                          ><span class="inputWrap"
+                            ><span aria-hidden="true">$</span
+                            ><input
+                              id="pricing-acrylic-base"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value="35"
+                              aria-label="Acrylic faces: Base per letter" /></span></label
+                        ><label class="field" for="pricing-acrylic-inch"
+                          ><span>Per inch</span
+                          ><span class="inputWrap"
+                            ><span aria-hidden="true">$</span
+                            ><input
+                              id="pricing-acrylic-inch"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value="4"
+                              aria-label="Acrylic faces: Per inch" /></span
+                        ></label>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>LED lighting</legend>
+                      <div class="twoColumns">
+                        <label class="field" for="pricing-led-module"
+                          ><span>Per module</span
+                          ><span class="inputWrap"
+                            ><span aria-hidden="true">$</span
+                            ><input
+                              id="pricing-led-module"
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value="4"
+                              aria-label="LED lighting: Per module" /></span></label
+                        ><label class="field" for="pricing-led-count"
+                          ><span>Modules per letter</span
+                          ><span class="inputWrap"
+                            ><input
+                              id="pricing-led-count"
+                              type="number"
+                              min="0"
+                              step="1"
+                              value="10"
+                              aria-label="LED lighting: Modules per letter"
+                              aria-describedby="pricing-led-count-hint"
+                            /><span aria-hidden="true">modules</span></span
+                          ><small id="pricing-led-count-hint"
+                            >Average module count.</small
+                          ></label
+                        >
+                      </div>
+                    </fieldset>
+                  </div>
+                </details>
+                <details class="advanced" open>
+                  <summary>
+                    Advanced labor hours<svg
+                      class="chevron"
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    >
+                      <path d="m6 12 4-4 4 4" />
+                    </svg>
+                  </summary>
+                  <div class="threeColumns laborPanel">
+                    <label class="field" for="pricing-production-hours"
+                      ><span>Production per letter</span
+                      ><span class="inputWrap"
+                        ><input
+                          id="pricing-production-hours"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value="0.5"
+                          aria-label="Production per letter"
+                        /><span aria-hidden="true">hrs</span></span
+                      ></label
+                    ><label class="field" for="pricing-installation-base"
+                      ><span>Installation base</span
+                      ><span class="inputWrap"
+                        ><input
+                          id="pricing-installation-base"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value="4"
+                          aria-label="Installation base"
+                        /><span aria-hidden="true">hrs</span></span
+                      ></label
+                    ><label class="field" for="pricing-installation-letter"
+                      ><span>Installation per letter</span
+                      ><span class="inputWrap"
+                        ><input
+                          id="pricing-installation-letter"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value="0.25"
+                          aria-label="Installation per letter"
+                        /><span aria-hidden="true">hrs</span></span
+                      ></label
+                    >
+                  </div>
+                </details>
+              </details>
+            </section>
+            <section
+              class="card"
+              id="panel-general"
+              aria-label="General configuration"
+              hidden
+            >
+              <header class="sectionHeading">
+                <h2>General</h2>
+                <p>Shared defaults for the pricing configuration.</p>
+              </header>
+              <label class="field"
+                >Currency<select aria-label="Currency" disabled>
+                  <option>USD — US Dollar ($)</option>
+                </select></label
+              >
+              <div class="twoColumns">
+                <label class="field" for="pricing-material-markup"
+                  ><span>Material markup</span
+                  ><span class="inputWrap"
+                    ><input
+                      id="pricing-material-markup"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="1.75"
+                      aria-label="Material markup"
+                    /><span aria-hidden="true">×</span></span
+                  ></label
+                ><label class="field" for="pricing-travel-rate"
+                  ><span>Travel per mile</span
+                  ><span class="inputWrap"
+                    ><span aria-hidden="true">$</span
+                    ><input
+                      id="pricing-travel-rate"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="2"
+                      aria-label="Travel per mile"
+                      aria-describedby="pricing-travel-rate-hint" /></span
+                  ><small id="pricing-travel-rate-hint"
+                    >Round-trip distance.</small
+                  ></label
+                ><label class="field" for="pricing-minimum-charge"
+                  ><span>Minimum job charge</span
+                  ><span class="inputWrap"
+                    ><span aria-hidden="true">$</span
+                    ><input
+                      id="pricing-minimum-charge"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="500"
+                      aria-label="Minimum job charge" /></span></label
+                ><label class="field" for="pricing-rush-multiplier"
+                  ><span>Rush multiplier</span
+                  ><span class="inputWrap"
+                    ><input
+                      id="pricing-rush-multiplier"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="1.5"
+                      aria-label="Rush multiplier"
+                    /><span aria-hidden="true">×</span></span
+                  ></label
+                >
+              </div>
+            </section>
+            <section
+              class="card"
+              id="panel-labor"
+              aria-label="Labor Rates configuration"
+              hidden
+            >
+              <header class="sectionHeading">
+                <h2>Labor Rates</h2>
+                <p>Hourly defaults for production, installation, and design.</p>
+              </header>
+              <div class="threeColumns">
+                <label class="field" for="pricing-production-rate"
+                  ><span>Production</span
+                  ><span class="inputWrap"
+                    ><span aria-hidden="true">$</span
+                    ><input
+                      id="pricing-production-rate"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="65"
+                      aria-label="Production"
+                    /><span aria-hidden="true">/hr</span></span
+                  ></label
+                ><label class="field" for="pricing-installation-rate"
+                  ><span>Installation</span
+                  ><span class="inputWrap"
+                    ><span aria-hidden="true">$</span
+                    ><input
+                      id="pricing-installation-rate"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="95"
+                      aria-label="Installation"
+                    /><span aria-hidden="true">/hr</span></span
+                  ></label
+                ><label class="field" for="pricing-design-rate"
+                  ><span>Design</span
+                  ><span class="inputWrap"
+                    ><span aria-hidden="true">$</span
+                    ><input
+                      id="pricing-design-rate"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="75"
+                      aria-label="Design"
+                    /><span aria-hidden="true">/hr</span></span
+                  ></label
+                >
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a href="#page-top"
+        ><svg class="icon" aria-hidden="true"><use href="#home" /></svg>Home</a
+      ><a href="#page-top"
+        ><svg class="icon" aria-hidden="true"><use href="#signal" /></svg
+        >Opportunities</a
+      ><a href="#page-top"
+        ><svg class="icon" aria-hidden="true"><use href="#folder" /></svg
+        >Projects</a
+      ><a href="#page-top" class="active" aria-current="page"
+        ><svg class="icon" aria-hidden="true"><use href="#settings" /></svg
+        >More</a
+      >
+    </nav>
+    <script>
+      const sections = {
+        general: "General",
+        labor: "Labor Rates",
+        "channel-letters": "Channel Letters",
+      };
+      document.querySelectorAll("[data-section]").forEach((button) =>
+        button.addEventListener("click", () => {
+          const section = button.dataset.section;
+          document
+            .querySelectorAll(".panels > section")
+            .forEach(
+              (panel) => (panel.hidden = panel.id !== `panel-${section}`),
+            );
+          document.querySelectorAll("[data-section]").forEach((item) => {
+            item.classList.toggle("selected", item.dataset.section === section);
+            if (item.dataset.section === section)
+              item.setAttribute("aria-current", "page");
+            else item.removeAttribute("aria-current");
+          });
+          document.querySelector("#mobile-category-name").textContent =
+            sections[section];
+        }),
+      );
+      const inputs = [...document.querySelectorAll("input")];
+      const originals = inputs.map((input) => input.value);
+      inputs.forEach((input) =>
+        input.addEventListener("input", () => {
+          const dirty = inputs.some(
+            (element, index) => element.value !== originals[index],
+          );
+          document.querySelector("#preview-status").textContent = dirty
+            ? "Unsaved preview changes"
+            : "Preview values · not saved";
+        }),
+      );
+    </script>
+  </body>
+</html>

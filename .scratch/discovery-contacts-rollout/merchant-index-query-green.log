@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/opportunities/merchant-contact-service.test.ts (11 tests) 40ms
+ ✓ src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 296ms
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  09:36:07
+   Duration  2.49s (transform 431ms, setup 0ms, collect 610ms, tests 336ms, environment 0ms, prepare 397ms)
+

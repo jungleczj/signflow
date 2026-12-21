@@ -1,0 +1,53 @@
+{
+  "status": "IN_REVIEW",
+  "targetCount": 3,
+  "requests": 1,
+  "requestBudget": 8,
+  "httpResponses": 1,
+  "httpStatuses": {
+    "302": 1
+  },
+  "detailStates": {
+    "NOT_RUN": 3
+  },
+  "contactsStates": {
+    "NOT_RUN": 3
+  },
+  "attachmentStates": {
+    "NOT_RUN": 3
+  },
+  "visiblePublishedFollowupLinks": 0,
+  "subjectsExtracted": 0,
+  "contactRowsExtracted": 0,
+  "extractionStatus": "NOT_RUN_ACCESS_RULES_UNAVAILABLE",
+  "retries": 0,
+  "cloudWrites": 0,
+  "confidenceCalculated": false,
+  "productionSignflowRequests": 0,
+  "privateResults": "private/discovery-contact-review-20261205/task150-seattle-primary-detail-20261210/results.private.json",
+  "outcome": "PRIMARY_ACCESS_RULES_UNAVAILABLE",
+  "contactRowsState": "NOT_RUN",
+  "subjectsState": "NOT_RUN",
+  "reversePermitFactsState": "NOT_RUN",
+  "notFoundConclusions": 0,
+  "sourceReadPermission": "NOT_ESTABLISHED_FOR_ORIGINAL_PORTAL",
+  "robots": {
+    "httpStatus": 302,
+    "url": "https://services.seattle.gov/robots.txt",
+    "location": "https://services.seattle.gov/Portal",
+    "contentType": "text/html; charset=UTF-8",
+    "rawHash": "sha256:330aeefc9368ffc7dfe16cc9d88a0e5e4bfd6bf642b8bd2ca400950b2076710b",
+    "observedAt": "2026-12-10T01:18:26.434545+00:00",
+    "bytes": 158
+  },
+  "blockedOwner": "parent",
+  "nextGate": "A later independently permitted official original-detail access observation; preserve NOT_RUN until access rules are established. No retry, guessed URL or alternate proxy.",
+  "verification": {
+    "exitCode": 0,
+    "syntaxAstPassed": true,
+    "capturedResponseHashesVerified": 1,
+    "exactOriginalLinkTargetsVerified": 3,
+    "sourceCodeChanged": false,
+    "privatePermissionsVerified": true
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "startedAt": "2026-12-04T01:36:15.393Z",
+  "finishedAt": "2026-12-04T01:39:03.665Z",
+  "catalogCount": 188,
+  "processed": 188,
+  "states": {
+    "SOURCE_UNAVAILABLE": 166,
+    "NO_PUBLIC_MATCH": 20,
+    "IDENTITY_UNKNOWN": 2
+  },
+  "websiteCandidates": 0,
+  "websitesRead": 0,
+  "pagesReady": 0,
+  "phoneCount": 0,
+  "emailCount": 0,
+  "personCount": 0,
+  "requests": [
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 20,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 504,
+      "rows": 0,
+      "isJson": false,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 20,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 504,
+      "rows": 0,
+      "isJson": false,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 20,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 200,
+      "rows": 745,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 20,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 200,
+      "rows": 1000,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": true
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 2,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 19,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 200,
+      "rows": 1000,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": true
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 11,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 9,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 504,
+      "rows": 0,
+      "isJson": false,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 22,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 200,
+      "rows": 1000,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": true
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 20,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 504,
+      "rows": 0,
+      "isJson": false,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 20,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 504,
+      "rows": 0,
+      "isJson": false,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 8,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 200,
+      "rows": 1000,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": true
+    }
+  ],
+  "rawResponsesSaved": false,
+  "personalContactFieldsPrinted": false,
+  "cloudWrites": 0
+}

@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "boundary": "ANONYMOUS_START_AND_ERROR_CALLBACK_ONLY",
+  "checks": [
+    {
+      "path": "/auth/google/start?next=%2Fopportunities",
+      "status": 307,
+      "redirectPath": "/auth/v1/authorize",
+      "redirectOrigin": "https://cqgahycxekkmjgowwldo.supabase.co",
+      "callback": "http://localhost:3000/auth/callback?next=%2Fopportunities"
+    },
+    {
+      "path": "/auth/callback",
+      "status": 307,
+      "redirectPath": "/login",
+      "redirectOrigin": "http://localhost:3000"
+    }
+  ]
+}

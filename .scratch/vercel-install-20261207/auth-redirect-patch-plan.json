@@ -1,0 +1,17 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:vercel-auth-redirect:20261207",
+  "organization": "NOT_APPLICABLE_PROJECT_AUTH_CONFIGURATION",
+  "idempotencyKey": "auth-redirect:66c62ed4c76270f396a239a8522223e43f444e41eea966c92d18d3a83b807fd5",
+  "expectedBeforeHash": "3d99294d1bd425a3b23eaeb5e6c8dc8d4fb1b8a7983d2435683e4505a2e1776c",
+  "patch": {
+    "site_url": "https://signflow.cn",
+    "uri_allow_list": "https://signflow.cn/**,https://www.signflow.cn/**,https://signflow-signflow2.vercel.app/**,https://signflow-*-signflow2.vercel.app/**,http://localhost:3000/**,http://127.0.0.1:3000/**"
+  },
+  "changedFields": [
+    "site_url",
+    "uri_allow_list"
+  ],
+  "userAccountSessionProviderSecretsOrDatabaseWrites": false,
+  "afterVerification": "GET same two fields plus all unrelated config fingerprint unchanged; real-user OAuth still requires user retry"
+}

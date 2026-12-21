@@ -1,0 +1,27 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "status": "AWAITING_EXPLICIT_EXCEPTION",
+  "pendingReviewed": [
+    "20261206150000_discovery_adoption_integrity.sql"
+  ],
+  "excludedUnreviewed": [
+    "20261202050000",
+    "20261202060000",
+    "20261202070000",
+    "20261202080000",
+    "20261202090000",
+    "20261206140000"
+  ],
+  "historyDifferent": [
+    "20261128150000",
+    "20261205115000",
+    "20261206000000"
+  ],
+  "historyWithoutStatements": [
+    "20261201070000",
+    "20261206130000"
+  ],
+  "remoteVersions": 123,
+  "cloudWritesThisRepair": 0,
+  "resolution": "Do not modify historical SQL, schema or migration history; owner decision pending."
+}

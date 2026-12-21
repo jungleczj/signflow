@@ -234,6 +234,86 @@ export function imageFetchCredentials(
   }
 }
 
+/**
+ * Longest edge, in pixels, kept when an image is inlined into the print HTML.
+ * Proposal mockups are rendered at a few hundred CSS pixels on a Letter page,
+ * so a 1024px source already exceeds the print resolution. Stored originals can
+ * be several megabytes; inlining them verbatim as base64 makes the serialized
+ * document exceed the server's 8 MB body cap and fails signing. Downscaling
+ * only the frozen copy leaves the approved master and its hash untouched.
+ */
+export const INLINE_IMAGE_MAX_EDGE_PX = 1024;
+const INLINE_IMAGE_MIME = "image/webp";
+const INLINE_IMAGE_QUALITY = 0.82;
+
+/**
+ * Pure sizing helper: return the dimensions an image should be redrawn at, or
+ * null when it already fits and must be left byte-for-byte unchanged. Keeps the
+ * aspect ratio and never enlarges an image.
+ */
+export function imageInlineTargetSize(
+  width: number,
+  height: number,
+  maxEdge: number = INLINE_IMAGE_MAX_EDGE_PX,
+): { width: number; height: number } | null {
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0 ||
+    !Number.isFinite(maxEdge) ||
+    maxEdge <= 0
+  )
+    return null;
+  if (width <= maxEdge && height <= maxEdge) return null;
+  const scale = maxEdge / Math.max(width, height);
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+/**
+ * Decode an image blob and, only when it is larger than the print needs,
+ * redraw it into a compact data URL. WebP keeps transparency (logos, sign
+ * pins). Any decode/encode failure returns the original bytes so a single
+ * unusual asset can never break proposal PDF generation.
+ */
+async function inlineImageAsCompactDataUrl(blob: Blob): Promise<string> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    return blobToDataUrl(blob);
+  }
+  const target = imageInlineTargetSize(bitmap.width, bitmap.height);
+  if (!target) {
+    bitmap.close();
+    return blobToDataUrl(blob);
+  }
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = target.width;
+    canvas.height = target.height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close();
+      return blobToDataUrl(blob);
+    }
+    context.drawImage(bitmap, 0, 0, target.width, target.height);
+    const compact = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, INLINE_IMAGE_MIME, INLINE_IMAGE_QUALITY),
+    );
+    bitmap.close();
+    return compact?.size && compact.size < blob.size
+      ? await blobToDataUrl(compact)
+      : await blobToDataUrl(blob);
+  } catch {
+    bitmap.close();
+    return blobToDataUrl(blob);
+  }
+}
+
 async function inlineProposalImages(
   root: HTMLElement,
   clone: HTMLElement,
@@ -297,7 +377,11 @@ async function inlineProposalImages(
           if (!response.ok) continue;
           const blob = await response.blob();
           if (!blob.size) continue;
-          const dataUrl = await blobToDataUrl(blob);
+          // Full-resolution mockups are multi-megabyte PNGs. Inlining them
+          // verbatim as base64 can push the serialized proposal past the
+          // server's body cap and break signing; shrink the frozen copy to
+          // print resolution before embedding it.
+          const dataUrl = await inlineImageAsCompactDataUrl(blob);
           if (copy.tagName.toLowerCase() === "image") {
             copy.setAttribute("href", dataUrl);
             copy.setAttribute("xlink:href", dataUrl);

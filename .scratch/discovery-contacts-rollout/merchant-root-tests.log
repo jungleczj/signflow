@@ -1,0 +1,672 @@
+npm warn Unknown project config "shared-workspace-lockfile". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> signflow@0.0.0 test
+> node --test scripts/db/*.test.mjs scripts/g1/*.test.mjs scripts/verify-workspace.test.mjs prototypes/signflow-landing-page/landing-app-integration.test.mjs .scratch/phase-1-opportunity-discovery/g1-readiness.test.cjs && node scripts/verify-workspace.mjs && turbo run test --filter='./apps/*' --filter='./packages/*'
+
+✔ missing G1 evidence fails closed (1.846084ms)
+✔ all quantified G1 conditions produce GO (1.942083ms)
+✔ a P0 tenant-isolation failure cannot be averaged away (0.268667ms)
+✔ the 800ms boundary and missing evidence references are NO_GO (0.187458ms)
+✔ missing signage qualification evidence fails closed (0.181875ms)
+✔ CO-only, duplicates, imprecise merges, or broken evidence links cannot pass G1 (0.211709ms)
+✔ four source evidence must remain in two strong intent groups instead of one address-only collapse (0.210625ms)
+✖ the Product Owner-approved landing artifact is byte-frozen (14.429167ms)
+✔ the landing page, authentication surface, application shell, and app icon share the exact compact transparent A-06 SignFlow mark (4.666875ms)
+✔ the accepted landing keeps the approved opportunity CTA and login gate (1.435125ms)
+✔ the accepted landing is served unchanged in appearance by the first-party Next root route (7.3515ms)
+✔ development and production Next servers never share build output (11.185625ms)
+✖ the server mirror remains byte-identical to the accepted landing source (9.518125ms)
+✔ authentication is presented only as a landing-page dialog (4.095042ms)
+✔ the workspace logo returns to the existing public landing page (0.817292ms)
+✔ accepts only the fixed SignFlow production project ref (3.139625ms)
+✔ successful cleanup saves and activates the version in one completion transaction (5.059958ms)
+✔ auto-apply migration is generated from the schema source (2.486875ms)
+✔ cutover is an append-only mechanically generated migration (15.53375ms)
+✔ eligibility excludes prior authorization attempts and keeps the same $5 cap (4.200042ms)
+✔ budget evaluation parser repair is a new append-only migration composed from schema 66 (5.594041ms)
+✔ the failed migration remains an unchanged historical artifact, not executable validation (1.327417ms)
+✔ IF comparison CASE expressions keep WHEN THEN inside parentheses (0.427542ms)
+✔ unbounded time is accepted only with explicit budget mode, JSON null and reviewed rates (0.146458ms)
+✔ legacy 24-hour scopes retain their existing expiry and recovery rules (0.127666ms)
+✔ budget evaluation retains exact actor, tenant, start, membership and spent request counting (0.153583ms)
+✔ owner conversion rejects missing, mixed, changed-price or approved profiles (0.190708ms)
+✔ conversion preserves the original start and quota and only changes evaluation time mode (0.550209ms)
+✔ existing claim serializes per-route quota and recovery never reaches a paid lease (7.474833ms)
+✔ Cleanup conversation migration is mechanically generated from its schema (10.2115ms)
+✔ normal model execution migration is mechanically generated from its schema (1.894459ms)
+✔ correction text is read only from the command matching the live job lease (1.952167ms)
+✔ normal Cleanup routes allow pending models after a user command, without evaluation or spend gates (2.281916ms)
+✔ detect timeout change has one generated forward migration (13.887542ms)
+✔ only the pending owner-scoped detect route moves from 60 to 180 seconds (2.186333ms)
+✔ the detection model correction is a new forward composition, not an edit of deployed schema 62 (8.503666ms)
+✔ only the incompatible pending detection profile changes; no model is approved or evaluated by the migration (1.419792ms)
+✔ Cleanup sends the current image directly to the image model and persists the result (8.33425ms)
+✔ direct image-model migration is generated from schema 79 (2.118958ms)
+✔ scoped pending evaluation is a separate forward migration composed from schema 64 (7.753458ms)
+✔ expired scoped leases can be recovered after quota exhaustion without a new paid claim (1.701542ms)
+✔ HTTP 400 no-charge rule is a new generated, append-only migration (8.185458ms)
+✔ only completed failed DETECT jobs with exact provider HTTP 400 codes release reservation (1.481833ms)
+✔ Gemini generation and refinement use a conservative US$0.50 route ceiling (0.74825ms)
+✔ tenant, actor, period, profile, membership, lock and six-dollar cap remain intact (1.8725ms)
+✔ forward migration switches only existing pending generation profiles and is idempotent (1.500375ms)
+✔ Cleanup removes the complete light field caused by an illuminated sign (9.731458ms)
+✔ illuminated-sign prompt migration is generated from schema 80 (2.077375ms)
+✔ new Interactions route keeps the exact six-dollar budget and owner guards (14.849917ms)
+✔ Interactions route has exactly one mechanically generated forward migration (6.108375ms)
+✔ the Nano Banana route correction has one generated forward migration (7.690667ms)
+✔ the eligibility gate changes only the fill URL, not the six-dollar safety rules (1.414208ms)
+✔ only both pending Google fill profiles receive the supported URL (1.719042ms)
+✔ cleanup forward migration mechanically equals schema 62 (7.051791ms)
+✔ cleanup sessions freeze tenant/sign/current-photo baseline and reuse immutable output versions (1.758375ms)
+✔ guarded commands lock, check exact scope/revision and audit idempotent result (0.972667ms)
+✔ worker claims once and ambiguous expired lease goes to manual review (0.854333ms)
+✔ public bridges are invoker and expose no privileged table writes (1.070375ms)
+✔ new concepts honor Apply/Original and Refine carries cumulative masks (2.057458ms)
+✔ read returns separate jobs, candidates and versions and registry stays pending (1.005625ms)
+✔ seven-dollar cap retains the existing cost ledger and Interactions route (7.695833ms)
+✔ seven-dollar cap has exactly one mechanically generated forward migration (5.252458ms)
+✔ concurrent routes acquire the same Registry locks before the paid budget recheck (2.517959ms)
+✔ US$6 budget has one append-only schema and a matching generated forward migration (11.842958ms)
+✔ eligibility preserves scope and route guards while enforcing the shared US$6 cap (2.321542ms)
+✔ forward update accepts only the existing three-route US$5 scope or identical US$6 rerun (2.100875ms)
+✔ claim lock remains the same shared pre-spend anchor from schema 67 (1.489041ms)
+✔ spend-cap migration is exactly generated from a new append-only schema (28.3055ms)
+✔ paid eligibility is scoped to the existing tenant, actor, membership, and model profile (8.150292ms)
+✔ budget, not a request count or calendar expiry, gates every new paid call (5.938209ms)
+✔ all started routes count; only validated success cost discounts the failure reservation (5.599709ms)
+✔ claim serializes the shared spend check before a new provider lease (1.678709ms)
+✔ Cleanup Registry prompts reconstruct any sign environment with invisible seams (16.094ms)
+✔ the forward migration is mechanically identical to schema 78 (3.193334ms)
+✔ runs only approved SQL contracts against the fixed production project (6.014667ms)
+✔ rejects a mismatched project before executing SQL (0.827ms)
+✔ fails the deployment gate when a SQL contract exits non-zero (0.383ms)
+✔ fails the deployment gate when pgTAP reports a failed assertion with exit zero (0.263334ms)
+✔ Data API exposes only security-invoker read models (1.706166ms)
+✔ authenticated command bridges bind actor to auth.uid (0.276083ms)
+✔ anonymous clients have no schema, view, or command privileges (0.255041ms)
+✔ migration 由 schema 生成：首行是 source 头且去掉首行后逐字节一致 (2.918167ms)
+✔ 反馈表包含 ticket、附件字段、幂等键与状态约束 (0.366584ms)
+✔ 附件桶是私有桶并限制 4MB 与四种 MIME (0.526791ms)
+✔ 表启用 RLS 且撤销所有直接角色权限 (0.259375ms)
+✔ create 与 read 函数只授予 service_role 执行权限 (0.329833ms)
+✔ SQL 侧校验字段长度、附件数量/大小、通知邮箱与幂等冲突 (0.129125ms)
+✔ composes schema files in the explicit order with stable boundaries (17.600291ms)
+✔ writes exactly the composed migration and refuses an existing output (7.490209ms)
+✔ committed opportunity migration is an exact ordered schema composition (4.950042ms)
+✔ committed ingestion migration is an exact ordered schema composition (1.86975ms)
+✔ committed review scoring migration is an exact ordered schema composition (3.773792ms)
+✔ committed Data API migration is an exact ordered schema composition (1.424042ms)
+✔ terminal operation guard migration is an exact schema composition (1.59575ms)
+✔ live opportunity pipeline migration is an exact schema composition (1.72575ms)
+✔ source sync state migration is an exact schema composition (1.643334ms)
+✔ score policy security migration is an exact schema composition (1.622459ms)
+✔ opportunity workspace API migration is an exact ordered schema composition (1.568666ms)
+✔ opportunity workspace pagination migration is an exact ordered schema composition (1.844958ms)
+✔ source sync failure migration is an exact ordered schema composition (1.605833ms)
+✔ real Survey and Mockup migration is an exact schema composition (1.653667ms)
+✔ Mockup command migration is an exact schema composition (1.69725ms)
+✔ Mockup workspace projection fix is an exact forward migration (2.319042ms)
+✔ Mockup cleanup finalizer is an exact forward migration (1.267542ms)
+✖ Mockup cleanup projection is an exact forward migration (3.757291ms)
+✔ ingestion schema defines private idempotency, cursor, quarantine, and outbox (10.421708ms)
+✔ ingestion mutation is one private invoker-rights transaction with bounded payload (3.790959ms)
+✔ queue payload is constrained to organization, signal, and trace identifiers (3.513833ms)
+✔ cloud ingestion contract proves replay and immutable evidence behavior (4.26075ms)
+✔ only the current six-check-approved exact input may be reused (6.343459ms)
+✔ reuse patch is mechanically generated and rejects an unknown source function (3.060291ms)
+✔ replacement is guarded by explicit expected render and active assignment scope (13.330834ms)
+✔ an invisible stale Cleanup pointer does not block a fresh upload (2.108709ms)
+✔ queued and running jobs block replacement before creating the new artwork (2.917375ms)
+✔ only selected photo current pointer and selected assignment are invalidated, histories stay immutable (7.783625ms)
+✔ completion serializes on the same photo before row locking and guards active artwork (5.886208ms)
+✔ forward migration is an exact mechanical copy of schema source and retains restricted API grants (2.14925ms)
+✔ card generation has a dedicated service-role start gate with the existing parameter list (12.858292ms)
+✔ start and claim bind only a visible same-source parent, with explicit null and mode parity (2.51ms)
+✔ worker completion and review both recheck the frozen parent before promotion (2.367ms)
+✔ cumulative paired restore validates both saved mode sets before changing the same photo (2.935666ms)
+✔ card migration is a mechanical forward copy (5.773958ms)
+✔ readback exposes authorized frozen text snapshots without exposing layer records (4.29825ms)
+✔ Mockup command permission repair migration matches its reviewed schema source (12.663708ms)
+✔ Mockup command derives actor and organization instead of trusting payload fields (12.50975ms)
+✔ Mockup command supports the real artifact lifecycle (4.470417ms)
+✔ Mockup API exposes only authenticated wrappers and an active-member projection (4.620542ms)
+✔ Mockup workspace projection uses the persisted concept decision timestamp (2.248417ms)
+✔ cleanup completion is server-only and enforces output state consistency (1.804125ms)
+✔ Mockup workspace preserves the cleanup version selected by each concept (1.397708ms)
+✔ multi-element attempts remove only the frozen unsupported gate (12.2485ms)
+✔ multi-element review migration is a mechanical schema copy (5.627542ms)
+✔ publish patch is pinned to the exact existing selection function (3.522792ms)
+✔ mockup domain persists every real artifact as a tenant-scoped version (16.95775ms)
+✔ photo and artwork storage is private, content-addressed and tenant scoped (3.053458ms)
+✔ immutable source artifacts and accepted concepts cannot be overwritten (2.591041ms)
+✔ accuracy, render states and deterministic sign type are database constrained (3.394ms)
+✔ image providers are versioned in the private model registry and default to pending evaluation (2.126291ms)
+✔ start refuses superseded photo artwork before creating a paid job (11.770917ms)
+✔ claim locks photo before job and refuses superseded artwork before RUNNING (2.848625ms)
+✔ guard migration is an exact generated, append-only forward migration (3.279875ms)
+✔ saved generation readback returns only the frozen photo composition inputs (11.091166ms)
+✔ forward migration exactly matches the declarative schema source (3.300291ms)
+✔ Task 44 postcheck verifies the API wrapper and role grants (6.362959ms)
+✔ postcheck rejects the known pre-schema92 read function (2.083292ms)
+✔ mockup generation lifecycle migration is composed from schema source (55.5505ms)
+✔ archive is a persistent reversible pointer change, not content deletion (15.229958ms)
+✔ restore requires the original authorized current source and an empty current slot (11.556958ms)
+✔ only authenticated callers can invoke the guarded lifecycle API (13.392708ms)
+✔ server routes execute lifecycle commands with the signed-in Supabase client (10.440958ms)
+✔ matched restore reactivates the exact artwork before restoring the photo pointer without deleting immutable history (17.854667ms)
+✔ placement readback stays tenant scoped and returns saved job geometry (12.603375ms)
+✔ the placement readback migration matches its schema source exactly (9.381875ms)
+✔ a no-Cleanup generation uses only its selected current photo as source (35.520583ms)
+✔ saved raw-photo jobs can complete and be read back only while their source remains current (1.806125ms)
+✔ project read projection includes direct generations with no Cleanup session (2.161958ms)
+✔ Upload Artwork replaces or appends only within the selected photo and replays safely (2.427084ms)
+✖ forward migration exactly matches the declarative source (6.052042ms)
+✔ image fallbacks are distinct registry candidates without invented approval or cost (58.244584ms)
+✔ only evaluated task-compatible budgeted models enter the ordered flat snapshot (11.211375ms)
+✔ claim retains every prior lease, tenant, source and card guard (3.046875ms)
+✔ fallback migration is mechanically composed from its schema source (7.465583ms)
+✔ keep-current upload appends an assignment and skips the current-pointer archive and audit together (18.295708ms)
+✔ keep-current upload rejects assigning a deduplicated legacy Artwork for the first time (1.792334ms)
+✔ existing authorization, photo lock, replay and concurrency guards apply before recording a keep-current upload (2.166208ms)
+✔ forward migration reproduces the schema source and retains authenticated-only RPC execution (3.311666ms)
+✔ reviewer checks oblique-wall perspective within scene consistency (32.96525ms)
+✔ perspective reviewer migration is generated from its source (2.43825ms)
+✔ photo artwork assignment is immutable, tenant scoped, and not directly writable (8.991459ms)
+✔ artwork upload atomically binds the immutable artwork to the selected photo (7.048166ms)
+✔ workspace returns photo ownership and generation rejects cross-photo artwork reuse (1.852708ms)
+✔ the forward migration is a byte-for-byte composition of schema sources (4.48275ms)
+✔ photo-scoped workspace repair layers on the canonical Survey and mockup projections (6.807625ms)
+✔ the forward migration exactly matches the repaired schema source (1.918ms)
+✔ retry feedback patches only the owner-approved prepare function baseline (6.460083ms)
+✔ READY carries only the newest reviewed checks and confidence for this job (0.961ms)
+✔ retry feedback migration is generated from its schema source (2.098209ms)
+✔ verdict feedback patches only the installed previous-review function (18.870042ms)
+✔ READY retains prior checks and confidence and adds verdict and trace hashes (12.24875ms)
+✔ verdict feedback migration is generated from its schema source (4.912708ms)
+✔ prompt storage removes only the maximum while retaining non-empty prompts (27.910708ms)
+✔ forward migration exactly matches the declarative schema source (2.750333ms)
+✔ only a fully stored queued mockup can be claimed or recovered (16.704125ms)
+✔ read/start queue expiry preserves a bounded recovery window (1.585084ms)
+✔ recovery migration is an exact generated forward migration (3.010208ms)
+✔ saved element readback uses published layers before initial composition (15.009ms)
+✔ rendered element readback migration is mechanically generated (2.909958ms)
+✔ six-check visual verdict and early-publication confidence are separate (16.776209ms)
+✔ confidence correction matches the reviewer prompt after the perspective migration (2.828209ms)
+✔ confidence correction migration is generated from its source (3.146833ms)
+✔ owner direct use is a forward-only, exact-route reviewer exception (2.026417ms)
+✔ every latest reviewer gate has one bounded null-evaluation predicate (2.56775ms)
+✔ candidate evidence is durable, scoped, private and linked to its canonical job (9.712292ms)
+✔ one paid attempt is reserved before the call, bounded by a job budget (1.698208ms)
+✔ only six-check PASS candidates can publish, with early .95 and final best selection (1.093708ms)
+✔ known QA failure may retry, uncertain paid submission cannot (1.410958ms)
+✔ forward migration exactly matches source schema and is non-destructive (4.501333ms)
+✔ temporary candidate stays within authenticated same-project job read (7.842208ms)
+✔ temporary image changes only for a stronger reviewed candidate (1.606583ms)
+✔ preview migration matches reviewed source (1.949083ms)
+✔ terminal broadcast migration is generated from its schema source (6.024ms)
+✔ only active organization members may subscribe to a job's private broadcast (1.788916ms)
+✔ one best-effort wake-up follows each new terminal status (1.472084ms)
+✔ registry tables carry officiality and accessibility, not three fields (2.327667ms)
+✔ three fields remain in the original archive snapshot table (8.552ms)
+✔ migration is mechanically sourced from the schema (0.4665ms)
+✔ source registry and evidence preserve tenant-scoped provenance (10.112167ms)
+✔ signal provenance is constrained to the exact immutable raw snapshot (3.178375ms)
+✔ raw snapshots are append-only and private payload is not granted to clients (2.238667ms)
+✔ opportunity and review schemas enforce deterministic human-only lifecycle (4.704583ms)
+✔ cross-table opportunity links require the same organization (2.708125ms)
+✔ every opportunity actor and assignee must be an active member of the same organization (2.415792ms)
+✔ review mutation is implemented as a private atomic CAS function (1.144792ms)
+✔ cloud contract exercises immutable, tenant, RLS, grant, lifecycle, and idempotency behavior (3.489666ms)
+✔ every exposed opportunity table forces tenant RLS and uses explicit grants (5.282166ms)
+✔ workspace RPC is one bounded tenant-scoped set-based projection (1.705666ms)
+✔ workspace page RPC uses a stable tenant-scoped keyset cursor (0.418042ms)
+✔ workspace page RPC is executable only by authenticated users (0.367125ms)
+✔ workspace RPC is executable only by authenticated users (0.188125ms)
+✔ organization Surveyors are tenant-owned, audited, idempotent, and admin-managed (11.133625ms)
+✔ Surveyor roster projection is actor-bound and tenant-scoped (2.114584ms)
+✔ Surveyor roster mutations carry organization, actor, idempotency, hash, and trace (2.234542ms)
+✔ Project Details update is atomic, versioned, and roster-compatible (2.914417ms)
+✔ Project Workspace distinguishes roster and legacy member Surveyors (1.315417ms)
+✔ Project Details Data API access is explicit (3.397666ms)
+✔ manual Project creation persists selected roster Surveyors after the forward upgrade (2.958ms)
+✔ Project Details migration is the exact generated forward composition (8.136417ms)
+✔ Project Workspace legacy helper is private but executable by the authenticated wrapper (2.524416ms)
+✔ Project Workspace permission fix is an exact standalone forward migration (2.377083ms)
+✔ Project map asset migration is the exact reviewed forward composition (10.532417ms)
+✔ PROJECT_MAP_ASSET_HASH requires lowercase SHA-256 for imported maps (9.867334ms)
+✔ PROJECT_MAP_ASSET_STORAGE keeps the bucket private and paths tenant scoped (2.426208ms)
+✔ PROJECT_MAP_ASSET_EXISTS rejects an imported map without its stored object (3.687667ms)
+✔ Project schema fact sources compose in the reviewed dependency order (12.692084ms)
+✖ committed Project dual-entry migration is the exact reviewed composition (9.062209ms)
+✔ upstream mockup migration is composed from the declarative source (10.023959ms)
+✔ Projects list derives recency through the authorized batched mockup helper (4.840917ms)
+✔ the Phase 2 remote verifier remains read-only and handles missing migration history (6.73525ms)
+✔ PROJECT schema fact-source files are all present (30.819709ms)
+✔ PROJECT_ORGANIZATION_REQUIRED: every Project aggregate table is tenant-owned (3.712542ms)
+✔ PROJECT tenant relationships use organization-scoped foreign keys (3.001541ms)
+✔ PROJECT_ORIGIN_LINK_UNIQUE and PROJECT_PRIMARY_CONTACT_UNIQUE are active-row invariants (2.703792ms)
+✔ PROJECT_SIGN_MAP_PIN_UNIQUE constrains one normalized placement per Sign and Map (1.793916ms)
+✔ PROJECT_STAGE_EVENT_APPEND_ONLY rejects update and delete (5.393959ms)
+✔ accepted New Project optional notes and Surveyor assignments survive creation (7.975083ms)
+✔ PROJECT_COMMAND_IDEMPOTENCY_REQUIRED and actor membership guard every Project command (3.369958ms)
+✔ Opportunity conversion is idempotent across different request keys (3.119166ms)
+✔ Project Opportunity link replay returns its original audit envelope (1.615ms)
+✔ PROJECT_RLS_REQUIRED and PROJECT_ACTIVE_MEMBERSHIP_REQUIRED cover every exposed table (7.358917ms)
+✔ Project list and workspace projections remain tenant-scoped and keyset-paginated (2.603542ms)
+✔ PROJECT_DATA_API_GRANTS_EXPLICIT denies anon writes and exposes only approved RPCs (3.918333ms)
+✔ business deletion retains immutable evidence and removes the active Sign and its pins (28.744958ms)
+✔ business deletion migration exactly composes its reviewed schema source (11.262208ms)
+✔ Project Sign command migration is the exact reviewed forward composition (30.6805ms)
+✔ ADD_PROJECT_SIGN derives tenant and actor from the authenticated session (8.15825ms)
+✔ ADD_PROJECT_SIGN is versioned, idempotent and audited (2.472625ms)
+✔ ADD_PROJECT_SIGN exposes only the authenticated API wrapper (4.274291ms)
+✔ Sign management adds the observed fourth shape (14.668834ms)
+✔ Sign update and delete commands are tenant scoped, versioned, idempotent and audited (2.9875ms)
+✔ Sign management migration is the exact reviewed schema composition (3.444666ms)
+✔ Project Sign placement migration is the exact reviewed forward composition (11.062291ms)
+✔ Project Sign placement runtime fix is the exact reviewed forward composition (7.697708ms)
+✔ Project Sign placement runtime reapply keeps the reviewed schema 50 definition (2.67ms)
+✔ adding a map Sign persists the Sign and placement atomically (7.988916ms)
+✔ moving a Sign upserts one tenant-scoped placement without deleting other Signs (7.084625ms)
+✔ only authenticated callers can execute placement commands (1.943792ms)
+✔ Project workflow deployed migration stays unchanged and forward-only (8.267375ms)
+✔ EXECUTE_AGREEMENT reaches the deployed function through a replace patch (2.349833ms)
+✔ project status forward migration is generated from its schema source (8.651041ms)
+✔ project list returns live Survey and current Mockup status without writes (1.8395ms)
+✔ Projects page Survey status migration is generated from the new schema source (10.19975ms)
+✔ Projects page keeps its existing contract and derives Survey status from live projections (4.271125ms)
+✔ shared Survey projections exclude removed, stale, reassigned and superseded evidence (2.034875ms)
+✔ migration 由 schema 生成：首行是 source 头且去掉首行后逐字节一致 (3.459209ms)
+✔ 表包含全部业务列且恰好有两个唯一约束 (2.524083ms)
+✔ 表与序列启用 RLS 并撤销所有角色权限 (0.339375ms)
+✔ 三个函数均被创建并按契约 revoke/grant (0.864667ms)
+✔ 入参校验包含金额一致性、sha256 正则与身份/成员校验 (0.218334ms)
+✔ 保存逻辑为幂等写入：加锁、冲突分支与 upsert 分支均存在 (0.183667ms)
+✔ manual entity candidates and score versions are tenant scoped and immutable (1.836375ms)
+✔ assignment, next action, and suppression use atomic audited commands (0.193791ms)
+✔ assignment and next action reject every terminal opportunity stage (0.253792ms)
+✔ review and score tables are read only to authenticated clients (0.196792ms)
+✔ private scoring policy table enables and forces row level security (0.188042ms)
+✔ defines ordinary identity tables without environment-specific fields (8.721625ms)
+✔ forces RLS on every exposed identity table (1.493584ms)
+✔ authorizes through active membership and separate CRUD policies (1.970125ms)
+✔ sign code archive has an identical schema-derived forward migration (17.978583ms)
+✔ published archive is append only and not directly exposed to clients (2.277875ms)
+✔ city discovery is private, retry bounded and cannot publish candidate rules (1.572042ms)
+✔ RPC authenticates project membership before reading the latest published key (1.615209ms)
+✔ candidate completion migration is generated from its schema source (8.943917ms)
+✔ candidate is bound to its claimed check and remains private (1.550084ms)
+✔ city-key correction migration is mechanically generated (7.57325ms)
+✔ city-key correction changes only normalization, preserving authorization and idempotency (1.77925ms)
+✔ discovery queue migration is generated from its schema source (7.070167ms)
+✔ source discovery is scoped, leased, bounded, and cannot publish legal rules (1.643542ms)
+✔ nullable-source publication is generated from the new forward schema (8.641583ms)
+✔ missing source-byte baseline is explicit while publication stays authorized and append-only (1.483417ms)
+✔ reviewed publication migration is generated from the schema source (15.575167ms)
+✔ publication is service-role only, authorized, append-only and idempotent (1.878791ms)
+✔ migration 由 schema 机械生成：source 头 + 去掉首行逐字节一致 (3.559375ms)
+✔ 四张签名仪式表包含契约字段与唯一约束 (0.744708ms)
+✔ 原始 token 不入库、不外泄；只存固定长度哈希 (0.477375ms)
+✔ 私有读视图仅供服务端生成签字版 PDF 使用 (0.133458ms)
+✔ 表启用 RLS 并撤销所有直接角色权限，只走 RPC (0.276666ms)
+✔ 七个 RPC 均为 security definer、空 search_path、精确 revoke/grant (1.665291ms)
+✔ 写操作携带组织/actor/幂等，幂等回放有事务锁与冲突检测 (0.242208ms)
+✔ 执行 RPC 校验双签、hash 一致并以 ceremony.created_by 作为 workflow actor (0.176584ms)
+✔ workflow 事实源白名单含 EXECUTE_AGREEMENT 并写 agreement_executed (0.166125ms)
+✔ workflow 前滚 migration 与事实源函数逐字一致（仅 create or replace 差异） (0.337709ms)
+✔ completed signature ceremonies always write the agreement_executed event (1.535041ms)
+✔ project milestone changes are broadcast to authorized members (0.946375ms)
+✔ 所有新增 migration 通过数据库安全规则校验 (6.20675ms)
+✔ source failure recording is authenticated, tenant-scoped and cursor-safe (6.293958ms)
+✔ source failure RPC is unavailable to public and anon (1.739042ms)
+✔ forward migration is mechanically identical to schema source (8.67775ms)
+✔ schema defines rule-tier and official link reachability columns (0.315458ms)
+✔ schema enforces state-source completeness (0.193416ms)
+✔ RPC returns the new tier and link columns (0.12775ms)
+✔ official reference rows render derived three fields without a review placeholder (0.766584ms)
+✔ tenant checklist schema, immutable versions and exact RPC grants (13.089833ms)
+✔ generated migration equals schema composition byte for byte (7.939667ms)
+✔ read and save select the registered template identity without replacing its bound version (2.622083ms)
+✔ enhancement Restore forward migration exactly composes schema 59 (58.75575ms)
+✔ restore uses an audited versioned command and exposes the immediate enhancement source (1.470458ms)
+✔ new forward migration is the exact schema 58 composition (8.786666ms)
+✔ Mockup measurement projection retains only current legacy calibration and current Survey events (7.570375ms)
+✔ pgTAP contract covers legacy, merged, reassigned and processed states (2.484792ms)
+✔ Survey current photo is a real Mockup version with one active root (7.797125ms)
+✔ forward migration is the exact schema composition (3.504958ms)
+✔ local SQL contract covers reassignment, processing, counts and history (4.295ms)
+✔ Square Up Restore forward migration exactly composes schema 60 (10.824792ms)
+✔ Square Up Restore is a tenant-scoped, audited, one-step lineage command (1.927834ms)
+✔ rejects every destructive SQL class in the cloud-only baseline (7.058083ms)
+✔ accepts additive schema changes with bounded data updates (2.15775ms)
+✔ does not treat semicolons inside a dollar-quoted prompt as statement boundaries (0.538667ms)
+✔ root exposes short manual G1 cloud gate commands (1.686958ms)
+✔ manual G1 commands are explicitly gated and cannot run sync or admin paths (0.36425ms)
+✔ 500-record performance measurement reports p95 at the limit as NO_GO (3.369709ms)
+✔ performance timing includes response body parsing (0.50225ms)
+✔ a sub-500 first-sync cohort reports measured performance and a quantitative NO_GO (1.658791ms)
+✔ performance measurement rejects preview-shaped or cross-organization cohorts (0.762625ms)
+✔ performance measurement uses authenticated real data and never a fixture selector (0.44375ms)
+✔ cloud gate fails closed on missing or bad tenant evidence (0.383792ms)
+✔ UI gate requires every E2E, viewport capture, a11y, and reviewed baseline (0.215417ms)
+✔ manual cloud receipt gate requires real reads and no-write cross-tenant isolation (0.613ms)
+✔ merges cross-page sites without losing source evidence (16.861666ms)
+✔ selects a deterministic round-robin sample across bucket and signal strata (0.462833ms)
+✔ never requests more review records than the population (0.144333ms)
+✔ selects an independent evidence audit cohort per source (0.481042ms)
+✔ selects only multi-source sites for merge precision review (0.289792ms)
+✔ treats repeated display labels as collisions, not exact entity duplicates (2.923041ms)
+✔ reports the same source evidence assigned to two opportunity identities as an exact duplicate (0.374834ms)
+✔ reports terminal population, merge, multi-source, and CO-only metrics (1.1285ms)
+✔ exports RFC4180-safe qualification and merge worksheets (2.716ms)
+✔ imports completed worksheets without changing source evidence (3.105583ms)
+✔ fails closed on missing rows, unknown verdicts, and missing negative reasons (2.140833ms)
+✔ rejects edits to the immutable opportunity and evidence columns (1.46825ms)
+✔ fails closed when review decisions are missing (2.046833ms)
+✔ fails when qualified precision is below 70 percent (0.219458ms)
+✔ passes exactly at the 70/30 acceptance boundary (1.370917ms)
+✔ requires a reason for every false positive (0.177708ms)
+✔ fails closed when merge review is incomplete or below 98 percent (0.323292ms)
+✔ accepts merge precision exactly at 98 percent (0.397833ms)
+✔ accepts four sources with 20 distinct readable record links each (26.507583ms)
+✔ uses the dedicated evidence audit cohort when the quality sample is sparse (2.233208ms)
+✔ fails closed when a source has fewer than 20 links (0.4805ms)
+✔ rejects machine JSON URLs and links that do not carry the record id (2.863917ms)
+✔ reports an unreachable human-readable page as broken (1.669625ms)
+✔ accepts a workspace with the seven cloud-safe root commands (23.324625ms)
+✔ rejects reset commands even when all required commands exist (10.041333ms)
+✔ rejects a root test gate that omits workspace package tests (7.623959ms)
+✔ rejects unquoted wildcard filters that zsh expands before Turbo (5.352625ms)
+✔ rejects private or Supabase-managed schemas exposed through the Data API (5.654542ms)
+ℹ tests 375
+ℹ suites 0
+ℹ pass 370
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2524.912542
+
+✖ failing tests:
+
+test at prototypes/signflow-landing-page/landing-app-integration.test.mjs:15:1
+✖ the Product Owner-approved landing artifact is byte-frozen (14.429167ms)
+  AssertionError [ERR_ASSERTION]: Landing-page content changed. Do not update this hash without new written Product Owner approval.
+  + actual - expected
+  
+  + 'c6e743e1f48611dd2ea512159ced1086eff08fa62d705cc04ce1ac091efe8fb3'
+  - '74891051d7c11c4439021a248e8977ba01a2a194e6ba1b3e836083de2cd15977'
+  
+      at TestContext.<anonymous> (file:///Users/chenzhijiang/Documents/ChatGPT/totti/prototypes/signflow-landing-page/landing-app-integration.test.mjs:19:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'c6e743e1f48611dd2ea512159ced1086eff08fa62d705cc04ce1ac091efe8fb3',
+    expected: '74891051d7c11c4439021a248e8977ba01a2a194e6ba1b3e836083de2cd15977',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at prototypes/signflow-landing-page/landing-app-integration.test.mjs:115:1
+✖ the server mirror remains byte-identical to the accepted landing source (9.518125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+  
+    '<!doctype html>\n' +
+      '<html lang="en">\n' +
+      '  <head>\n' +
+      '    <meta charset="utf-8" />\n' +
+      '    <meta name="viewport" content="width=device-width, initial-scale=1" />\n' +
+  ...
+      '    <title>SignFlow — Find and win more signage deals.</title>\n' +
+  -   '    <script>\n' +
+  -   '      try {\n' +
+  -   '        const selected = localStorage.getItem("signflow-theme");\n' +
+  -   '        document.documentElement.dataset.theme =\n' +
+  -   '          selected === "light" || selected === "dark"\n' +
+  -   '            ? selected\n' +
+  -   '            : matchMedia("(prefers-color-scheme: dark)").matches\n' +
+  -   '              ? "dark"\n' +
+  -   '              : "light";\n' +
+  -   '      } catch {\n' +
+  -   '        document.documentElement.dataset.theme = matchMedia(\n' +
+  -   '          "(prefers-color-scheme: dark)",\n' +
+  -   '        ).matches\n' +
+  -   '          ? "dark"\n' +
+  -   '          : "light";\n' +
+  -   '      }\n' +
+  -   '    </script>\n' +
+      '    <link rel="preconnect" href="https://fonts.googleapis.com" />\n' +
+      '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n' +
+      '    <link\n' +
+      '      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@1&amp;display=swap"\n' +
+      '      rel="stylesheet"\n' +
+  ...
+      '      }\n' +
+  -   '      :root[data-theme="dark"] {\n' +
+  -   '        color-scheme: dark;\n' +
+  -   '        --sky: #293846;\n' +
+  -   '        --canvas: #1b1c1e;\n' +
+  -   '        --surface: #292b2d;\n' +
+  -   '        --ink: #f4f3ef;\n' +
+  -   '        --muted: #c2bfbb;\n' +
+  -   '        --faint: #a29d97;\n' +
+  -   '        --border: rgb(255 255 255 / 18%);\n' +
+  -   '        --signal-dark: #f0a36e;\n' +
+  -   '        --signal-tint: #38261e;\n' +
+  -   '        --success-tint: #18392d;\n' +
+  -   '        --shadow-card: 0 1px 2px rgb(0 0 0 / 25%), 0 16px 50px rgb(0 0 0 / 22%);\n' +
+  -   '        --shadow-nav: 0 12px 42px rgb(0 0 0 / 30%);\n' +
+  -   '      }\n' +
+      '\n' +
+      '      * {\n' +
+      '        box-sizing: border-box;\n' +
+      '      }\n' +
+      '      html {\n' +
+  ...
+      '\n' +
+  +   '      /* Signflow transparent header that condenses into a floating pill. */\n' +
+  -   '      /* Vuely-like transparent header that condenses into a floating pill. */\n' +
+      '      .site-header {\n' +
+      '        position: fixed;\n' +
+      '        z-index: 50;\n' +
+      '        top: 0;\n' +
+      '        left: 0;\n' +
+  ...
+      '      }\n' +
+  -   '      .site-theme-button {\n' +
+  -   '        width: 40px;\n' +
+  -   '        height: 40px;\n' +
+  -   '        flex: 0 0 auto;\n' +
+  -   '        display: grid;\n' +
+  -   '        place-items: center;\n' +
+  -   '        border: 1px solid var(--border);\n' +
+  -   '        border-radius: 50%;\n' +
+  -   '        background: var(--surface);\n' +
+  -   '        color: var(--ink);\n' +
+  -   '        cursor: pointer;\n' +
+  -   '      }\n' +
+  -   '      .site-theme-button:hover {\n' +
+  -   '        border-color: var(--signal);\n' +
+  -   '      }\n' +
+      '\n' +
+      '      .hero {\n' +
+      '        position: relative;\n' +
+      '        min-height: 676px;\n' +
+      '        overflow: hidden;\n' +
+  ...
+      '            rgb(255 255 255 / 68%) 0 29%,\n' +
+  +   '            transparent 31%\n' +
+  +   '          );\n' +
+  +   '      }\n' +
+  +   '      .hero::after {\n' +
+  +   '        width: 650px;\n' +
+  +   '        height: 260px;\n' +
+  +   '        right: -190px;\n' +
+  +   '        top: 185px;\n' +
+  +   '        background:\n' +
+  +   '          radial-gradient(\n' +
+  +   '            ellipse at 50% 55%,\n' +
+  +   '            rgb(255 255 255 / 90%) 0 35%,\n' +
+  +   '            transparent 37%\n' +
+  +   '          ),\n' +
+  +   '          radial-gradient(\n' +
+  +   '            ellipse at 36% 43%,\n' +
+  +   '            rgb(255 255 255 / 70%) 0 24%,\n' +
+  +   '            transparent 26%\n' +
+  +   '          ),\n' +
+  +   '          radial-gradient(\n' +
+  +   '            ellipse at 74% 62%,\n' +
+  +   '            rgb(255 255 255 / 64%) 0 28%,\n' +
+  +   '            transparent 30%\n' +
+  +   '          );\n' +
+  +   '      }\n' +
+  +   '      .hero-content {\n' +
+  +   '        position: relative;\n' +
+  +   '        z-index: 2;\n' +
+  +   '      }\n' +
+  +   '      .hero h1 {\n' +
+  +   '        max-width: 1200px;\n' +
+  +   '        margin: auto;\n' +
+  +   '      }\n' +
+  +   '      .hero .lead {\n' +
+  +   '        max-width: 760px;\n' +
+  +   '        margin: 28px auto 0;\n' +
+  +   '        font-size: 21px;\n' +
+  +   '      }\n' +
+  +   '      .hero-actions {\n' +
+  +   '        display: flex;\n' +
+  +   '        justify-content: center;\n' +
+  +   '        gap: 12px;\n' +
+  +   '        margin-top: 34px;\n' +
+  +   '      }\n' +
+  +   '\n' +
+  +   '      .logo-band {\n' +
+  +   '        overflow: hidden;\n' +
+  +   '        padding: 22px 0 30px;\n' +
+  +   '        background: var(--canvas);\n' +
+  +   '      }\n' +
+  +   '      .logo-band > p {\n' +
+  +   '        margin: 0 0 18px;\n' +
+  +   '        color: #857e76;\n' +
+  +   '        font-size: 11px;\n' +
+  +   '        font-weight: 800;\n' +
+  +   '        text-align: center;\n' +
+  +   '        letter-spacing: 0.2em;\n' +
+  +   '        text-transform: uppercase;\n' +
+  +   '      }\n' +
+  +   '      .marquee {\n' +
+  +   '        display: flex;\n' +
+  +   '        overflow: hidden;\n' +
+  +   '        mask-'... 109434 more characters
+  -   '            '... 113326 more characters
+  
+      at TestContext.<anonymous> (file:///Users/chenzhijiang/Documents/ChatGPT/totti/prototypes/signflow-landing-page/landing-app-integration.test.mjs:121:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1" />\n    <meta\n      name="description"\n      content="SignFlow finds local signage opportunities and turns site surveys into mockups, pricing, and signed proposals."\n    />\n    <title>SignFlow — Find and win more signage deals.</title>\n    <link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link\n      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@1&amp;display=swap"\n      rel="stylesheet"\n    />\n    <style>\n      :root {\n        color-scheme: light;\n        --sky: #c9ddf2;\n        --canvas: #f7efe5;\n        --surface: #ffffff;\n        --ink: #0a0a0a;\n        --muted: #67635f;\n        --faint: #918b84;\n        --border: rgb(10 10 10 / 12%);\n        --signal: #e8752b;\n        --signal-dark: #b94f12;\n        --signal-tint: #fff0e5;\n        --success: #16845b;\n        --success-tint: #e9f6f0;\n        --shadow-card:\n          0 1px 2px rgb(20 16 12 / 8%), 0 16px 50px rgb(49 34 23 / 8%);\n        --shadow-nav: 0 12px 42px rgb(34 25 18 / 13%);\n        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n        --ease-ui: cubic-bezier(0, 0, 0.2, 1);\n        --content: 1120px;\n        --display:\n          "Arial Rounded MT Bold", "Avenir Next", Inter, ui-sans-serif,\n          -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;\n        --body:\n          Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",\n          sans-serif;\n      }\n\n      * {\n        box-sizing: border-box;\n      }\n      html {\n        scroll-behavior: smooth;\n      }\n      body {\n        margin: 0;\n        color: var(--ink);\n        background: var(--canvas);\n        font-family: var(--body);\n        font-size: 16px;\n        line-height: 1.5;\n        -webkit-font-smoothing: antialiased;\n      }\n      body.menu-open {\n        overflow: hidden;\n      }\n      a {\n        color: inherit;\n        text-decoration: none;\n      }\n      button,\n      input {\n        font: inherit;\n      }\n      button {\n        color: inherit;\n      }\n      svg {\n        display: block;\n      }\n      img {\n        max-width: 100%;\n      }\n      ::selection {\n        color: white;\n        background: var(--signal);\n      }\n      :focus-visible {\n        outline: 3px solid var(--signal);\n        outline-offset: 3px;\n      }\n      .skip-link {\n        position: fixed;\n        z-index: 100;\n        top: 8px;\n        left: 8px;\n        padding: 9px 14px;\n        border-radius: 999px;\n        color: white;\n        background: var(--ink);\n        transform: translateY(-150%);\n        transition: transform 150ms var(--ease-ui);\n      }\n      .skip-link:focus {\n        transform: none;\n      }\n      .shell {\n        width: min(calc(100% - 48px), var(--content));\n        margin-inline: auto;\n      }\n      .section {\n        padding: 112px 0;\n      }\n      .eyebrow {\n        display: block;\n        margin-bottom: 14px;\n        color: var(--signal-dark);\n        font-size: 12px;\n        font-weight: 800;\n        letter-spacing: 0.14em;\n        text-transform: uppercase;\n      }\n      h1,\n      h2,\n      h3 {\n        font-family: var(--display);\n      }\n      h1 {\n        margin: 0;\n        font-size: clamp(58px, 6.4vw, 82px);\n        line-height: 1.04;\n        letter-spacing: -0.052em;\n      }\n      h2 {\n        margin: 0;\n        font-size: clamp(38px, 4.1vw, 48px);\n        line-height: 1.05;\n        letter-spacing: -0.04em;\n      }\n      h3 {\n        margin: 0;\n        letter-spacing: -0.025em;\n      }\n      .lead {\n        color: var(--muted);\n        font-size: 18px;\n        line-height: 1.58;\n      }\n\n      .button {\n        min-height: 50px;\n        display: inline-flex;\n        align-items: center;\n        justify-content: center;\n        gap: 9px;\n        padding: 0 27px;\n        border: 1px solid rgb(10 10 10 / 12%);\n        border-radius: 999px;\n        font-size: 15px;\n        font-weight: 700;\n        cursor: pointer;\n        background: rgb(255 255 255 / 72%);\n        box-shadow: 0 1px 2px rgb(10 10 10 / 7%);\n        transition:\n          color 200ms var(--ease-ui),\n          background 200ms var(--ease-ui),\n          transform 200ms var(--ease-ui),\n          box-shadow 200ms var(--ease-ui);\n      }\n      .button:hover {\n        transform: translateY(-2px);\n        box-shadow: 0 8px 22px rgb(20 14 10 / 12%);\n      }\n      .button:active {\n        transform: scale(0.98);\n      }\n      .button.dark {\n        color: white;\n        border-color: var(--ink);\n        background: var(--ink);\n      }\n      .button.dark:hover {\n        background: #252321;\n      }\n      .button.light {\n        background: rgb(255 255 255 / 74%);\n        backdrop-filter: blur(12px);\n      }\n      .button.small {\n        min-height: 44px;\n        padding-inline: 22px;\n        font-size: 14px;\n      }\n\n      /* Signflow transparent header that condenses into a floating pill. */\n      .site-header {\n        position: fixed;\n        z-index: 50;\n        top: 0;\n        left: 0;\n        right: 0;\n        pointer-events: none;\n      }\n      .nav-shell {\n        width: min(calc(100% - 48px), 1160px);\n        height: 96px;\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        gap: 30px;\n        margin: 0 auto;\n        padding: 0;\n        border: 1px solid transparent;\n        border-radius: 999px;\n        pointer-events: auto;\n        transition:\n          width 420ms var(--ease-out),\n          height 420ms var(--ease-out),\n          margin-top 420ms var(--ease-out),\n          padding 420ms var(--ease-out),\n          background 280ms ease,\n          border-color 280ms ease,\n          box-shadow 280ms ease,\n          backdrop-filter 280ms ease;\n      }\n      .site-header[data-condensed="true"] .nav-shell {\n        width: min(calc(100% - 48px), 1020px);\n        height: 78px;\n        margin-top: 12px;\n        padding: 0 26px;\n        border-color: rgb(255 255 255 / 54%);\n        background: rgb(247 239 229 / 72%);\n        box-shadow: var(--shadow-nav);\n        backdrop-filter: blur(22px) saturate(125%);\n      }\n      .brand {\n        display: inline-flex;\n        align-items: center;\n        gap: 12px;\n        flex: 0 0 auto;\n        font-family: var(--display);\n        font-size: 28px;\n        font-weight: 800;\n        letter-spacing: -0.045em;\n      }\n      .brand-symbol {\n        display: block;\n        width: 42px;\n        height: 42px;\n        flex: 0 0 auto;\n        object-fit: contain;\n      }\n      .nav-links {\n        display: flex;\n        align-items: center;\n        gap: 34px;\n        font-size: 15px;\n        font-weight: 600;\n      }\n      .nav-links a {\n        position: relative;\n        padding: 8px 0;\n      }\n      .nav-links a::after {\n        content: "";\n        position: absolute;\n        left: 0;\n        right: 100%;\n        bottom: 3px;\n        height: 2px;\n        border-radius: 2px;\n        background: var(--signal);\n        transition: right 180ms var(--ease-out);\n      }\n      .nav-links a:hover::after {\n        right: 0;\n      }\n      .menu-button {\n        display: none;\n        width: 44px;\n        height: 44px;\n        place-items: center;\n        border: 1px solid var(--border);\n        border-radius: 50%;\n        background: rgb(255 255 255 / 68%);\n      }\n      .menu-button svg {\n        width: 20px;\n      }\n\n      .hero {\n        position: relative;\n        min-height: 676px;\n        overflow: hidden;\n        padding: 166px 0 72px;\n        text-align: center;\n        background: linear-gradient(\n          180deg,\n          var(--sky) 0%,\n          #d8e5ef 33%,\n          var(--canvas) 82%\n        );\n      }\n      .hero .shell {\n        width: min(calc(100% - 48px), 1220px);\n      }\n      .hero::before,\n      .hero::after {\n        content: "";\n        position: absolute;\n        pointer-events: none;\n        filter: blur(2px);\n        opacity: 0.94;\n      }\n      .hero::before {\n        width: 600px;\n        height: 250px;\n        left: -170px;\n        top: 125px;\n        background:\n          radial-gradient(\n            ellipse at 50% 55%,\n            rgb(255 255 255 / 88%) 0 34%,\n            transparent 36%\n          ),\n          radial-gradient(\n            ellipse at 62% 40%,\n            rgb(255 255 255 / 72%) 0 25%,\n            transparent 27%\n          ),\n          radial-gradient(\n            ellipse at 30% 65%,\n            rgb(255 255 255 / 68%) 0 29%,\n            transparent 31%\n          );\n      }\n      .hero::after {\n        width: 650px;\n        height: 260px;\n        right: -190px;\n        top: 185px;\n        background:\n          radial-gradient(\n            ellipse at 50% 55%,\n            rgb(255 255 255 / 90%) 0 35%,\n            transparent 37%\n          ),\n          radial-gradient(\n            ellipse at 36% 43%,\n            rgb(255 255 255 / 70%) 0 24%,\n            transparent 26%\n          ),\n          radial-gradient(\n            ellipse at 74% 62%,\n            rgb(255 255 255 / 64%) 0 28%,\n            transparent 30%\n          );\n      }\n      .hero-content {\n        position: relative;\n        z-index: 2;\n      }\n      .hero h1 {\n        max-width: 1200px;\n        margin: auto;\n      }\n      .hero .lead {\n        max-width: 760px;\n        margin: 28px auto 0;\n        font-size: 21px;\n      }\n      .hero-actions {\n        display: flex;\n        justify-content: center;\n        gap: 12px;\n        margin-top: 34px;\n      }\n\n      .logo-band {\n        overflow: hidden;\n        padding: 22px 0 30px;\n        background: var(--canvas);\n      }\n      .logo-band > p {\n        margin: 0 0 18px;\n        color: #857e76;\n        font-size: 11px;\n        font-weight: 800;\n        text-align: center;\n        letter-spacing: 0.2em;\n        text-transform: uppercase;\n      }\n      .marquee {\n        display: flex;\n        overflow: hidden;\n        mask-'... 109434 more characters,
+    expected: '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1" />\n    <meta\n      name="description"\n      content="SignFlow finds local signage opportunities and turns site surveys into mockups, pricing, and signed proposals."\n    />\n    <title>SignFlow — Find and win more signage deals.</title>\n    <script>\n      try {\n        const selected = localStorage.getItem("signflow-theme");\n        document.documentElement.dataset.theme =\n          selected === "light" || selected === "dark"\n            ? selected\n            : matchMedia("(prefers-color-scheme: dark)").matches\n              ? "dark"\n              : "light";\n      } catch {\n        document.documentElement.dataset.theme = matchMedia(\n          "(prefers-color-scheme: dark)",\n        ).matches\n          ? "dark"\n          : "light";\n      }\n    </script>\n    <link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link\n      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@1&amp;display=swap"\n      rel="stylesheet"\n    />\n    <style>\n      :root {\n        color-scheme: light;\n        --sky: #c9ddf2;\n        --canvas: #f7efe5;\n        --surface: #ffffff;\n        --ink: #0a0a0a;\n        --muted: #67635f;\n        --faint: #918b84;\n        --border: rgb(10 10 10 / 12%);\n        --signal: #e8752b;\n        --signal-dark: #b94f12;\n        --signal-tint: #fff0e5;\n        --success: #16845b;\n        --success-tint: #e9f6f0;\n        --shadow-card:\n          0 1px 2px rgb(20 16 12 / 8%), 0 16px 50px rgb(49 34 23 / 8%);\n        --shadow-nav: 0 12px 42px rgb(34 25 18 / 13%);\n        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n        --ease-ui: cubic-bezier(0, 0, 0.2, 1);\n        --content: 1120px;\n        --display:\n          "Arial Rounded MT Bold", "Avenir Next", Inter, ui-sans-serif,\n          -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;\n        --body:\n          Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",\n          sans-serif;\n      }\n      :root[data-theme="dark"] {\n        color-scheme: dark;\n        --sky: #293846;\n        --canvas: #1b1c1e;\n        --surface: #292b2d;\n        --ink: #f4f3ef;\n        --muted: #c2bfbb;\n        --faint: #a29d97;\n        --border: rgb(255 255 255 / 18%);\n        --signal-dark: #f0a36e;\n        --signal-tint: #38261e;\n        --success-tint: #18392d;\n        --shadow-card: 0 1px 2px rgb(0 0 0 / 25%), 0 16px 50px rgb(0 0 0 / 22%);\n        --shadow-nav: 0 12px 42px rgb(0 0 0 / 30%);\n      }\n\n      * {\n        box-sizing: border-box;\n      }\n      html {\n        scroll-behavior: smooth;\n      }\n      body {\n        margin: 0;\n        color: var(--ink);\n        background: var(--canvas);\n        font-family: var(--body);\n        font-size: 16px;\n        line-height: 1.5;\n        -webkit-font-smoothing: antialiased;\n      }\n      body.menu-open {\n        overflow: hidden;\n      }\n      a {\n        color: inherit;\n        text-decoration: none;\n      }\n      button,\n      input {\n        font: inherit;\n      }\n      button {\n        color: inherit;\n      }\n      svg {\n        display: block;\n      }\n      img {\n        max-width: 100%;\n      }\n      ::selection {\n        color: white;\n        background: var(--signal);\n      }\n      :focus-visible {\n        outline: 3px solid var(--signal);\n        outline-offset: 3px;\n      }\n      .skip-link {\n        position: fixed;\n        z-index: 100;\n        top: 8px;\n        left: 8px;\n        padding: 9px 14px;\n        border-radius: 999px;\n        color: white;\n        background: var(--ink);\n        transform: translateY(-150%);\n        transition: transform 150ms var(--ease-ui);\n      }\n      .skip-link:focus {\n        transform: none;\n      }\n      .shell {\n        width: min(calc(100% - 48px), var(--content));\n        margin-inline: auto;\n      }\n      .section {\n        padding: 112px 0;\n      }\n      .eyebrow {\n        display: block;\n        margin-bottom: 14px;\n        color: var(--signal-dark);\n        font-size: 12px;\n        font-weight: 800;\n        letter-spacing: 0.14em;\n        text-transform: uppercase;\n      }\n      h1,\n      h2,\n      h3 {\n        font-family: var(--display);\n      }\n      h1 {\n        margin: 0;\n        font-size: clamp(58px, 6.4vw, 82px);\n        line-height: 1.04;\n        letter-spacing: -0.052em;\n      }\n      h2 {\n        margin: 0;\n        font-size: clamp(38px, 4.1vw, 48px);\n        line-height: 1.05;\n        letter-spacing: -0.04em;\n      }\n      h3 {\n        margin: 0;\n        letter-spacing: -0.025em;\n      }\n      .lead {\n        color: var(--muted);\n        font-size: 18px;\n        line-height: 1.58;\n      }\n\n      .button {\n        min-height: 50px;\n        display: inline-flex;\n        align-items: center;\n        justify-content: center;\n        gap: 9px;\n        padding: 0 27px;\n        border: 1px solid rgb(10 10 10 / 12%);\n        border-radius: 999px;\n        font-size: 15px;\n        font-weight: 700;\n        cursor: pointer;\n        background: rgb(255 255 255 / 72%);\n        box-shadow: 0 1px 2px rgb(10 10 10 / 7%);\n        transition:\n          color 200ms var(--ease-ui),\n          background 200ms var(--ease-ui),\n          transform 200ms var(--ease-ui),\n          box-shadow 200ms var(--ease-ui);\n      }\n      .button:hover {\n        transform: translateY(-2px);\n        box-shadow: 0 8px 22px rgb(20 14 10 / 12%);\n      }\n      .button:active {\n        transform: scale(0.98);\n      }\n      .button.dark {\n        color: white;\n        border-color: var(--ink);\n        background: var(--ink);\n      }\n      .button.dark:hover {\n        background: #252321;\n      }\n      .button.light {\n        background: rgb(255 255 255 / 74%);\n        backdrop-filter: blur(12px);\n      }\n      .button.small {\n        min-height: 44px;\n        padding-inline: 22px;\n        font-size: 14px;\n      }\n\n      /* Vuely-like transparent header that condenses into a floating pill. */\n      .site-header {\n        position: fixed;\n        z-index: 50;\n        top: 0;\n        left: 0;\n        right: 0;\n        pointer-events: none;\n      }\n      .nav-shell {\n        width: min(calc(100% - 48px), 1160px);\n        height: 96px;\n        display: flex;\n        align-items: center;\n        justify-content: space-between;\n        gap: 30px;\n        margin: 0 auto;\n        padding: 0;\n        border: 1px solid transparent;\n        border-radius: 999px;\n        pointer-events: auto;\n        transition:\n          width 420ms var(--ease-out),\n          height 420ms var(--ease-out),\n          margin-top 420ms var(--ease-out),\n          padding 420ms var(--ease-out),\n          background 280ms ease,\n          border-color 280ms ease,\n          box-shadow 280ms ease,\n          backdrop-filter 280ms ease;\n      }\n      .site-header[data-condensed="true"] .nav-shell {\n        width: min(calc(100% - 48px), 1020px);\n        height: 78px;\n        margin-top: 12px;\n        padding: 0 26px;\n        border-color: rgb(255 255 255 / 54%);\n        background: rgb(247 239 229 / 72%);\n        box-shadow: var(--shadow-nav);\n        backdrop-filter: blur(22px) saturate(125%);\n      }\n      .brand {\n        display: inline-flex;\n        align-items: center;\n        gap: 12px;\n        flex: 0 0 auto;\n        font-family: var(--display);\n        font-size: 28px;\n        font-weight: 800;\n        letter-spacing: -0.045em;\n      }\n      .brand-symbol {\n        display: block;\n        width: 42px;\n        height: 42px;\n        flex: 0 0 auto;\n        object-fit: contain;\n      }\n      .nav-links {\n        display: flex;\n        align-items: center;\n        gap: 34px;\n        font-size: 15px;\n        font-weight: 600;\n      }\n      .nav-links a {\n        position: relative;\n        padding: 8px 0;\n      }\n      .nav-links a::after {\n        content: "";\n        position: absolute;\n        left: 0;\n        right: 100%;\n        bottom: 3px;\n        height: 2px;\n        border-radius: 2px;\n        background: var(--signal);\n        transition: right 180ms var(--ease-out);\n      }\n      .nav-links a:hover::after {\n        right: 0;\n      }\n      .menu-button {\n        display: none;\n        width: 44px;\n        height: 44px;\n        place-items: center;\n        border: 1px solid var(--border);\n        border-radius: 50%;\n        background: rgb(255 255 255 / 68%);\n      }\n      .menu-button svg {\n        width: 20px;\n      }\n      .site-theme-button {\n        width: 40px;\n        height: 40px;\n        flex: 0 0 auto;\n        display: grid;\n        place-items: center;\n        border: 1px solid var(--border);\n        border-radius: 50%;\n        background: var(--surface);\n        color: var(--ink);\n        cursor: pointer;\n      }\n      .site-theme-button:hover {\n        border-color: var(--signal);\n      }\n\n      .hero {\n        position: relative;\n        min-height: 676px;\n        overflow: hidden;\n        padding: 166px 0 72px;\n        text-align: center;\n        background: linear-gradient(\n          180deg,\n          var(--sky) 0%,\n          #d8e5ef 33%,\n          var(--canvas) 82%\n        );\n      }\n      .hero .shell {\n        width: min(calc(100% - 48px), 1220px);\n      }\n      .hero::before,\n      .hero::after {\n        content: "";\n        position: absolute;\n        pointer-events: none;\n        filter: blur(2px);\n        opacity: 0.94;\n      }\n      .hero::before {\n        width: 600px;\n        height: 250px;\n        left: -170px;\n        top: 125px;\n        background:\n          radial-gradient(\n            ellipse at 50% 55%,\n            rgb(255 255 255 / 88%) 0 34%,\n            transparent 36%\n          ),\n          radial-gradient(\n            ellipse at 62% 40%,\n            rgb(255 255 255 / 72%) 0 25%,\n            transparent 27%\n          ),\n          radial-gradient(\n            ellipse at 30% 65%,\n            rgb(255 255 255 / 68%) 0 29%,\n            '... 113326 more characters,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/db/generate-schema-migration.test.mjs:311:1
+✖ Mockup cleanup projection is an exact forward migration (3.757291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+  
+    '-- source: supabase/schemas/41_mockup_workspace_cleanup_projection.sql\n' +
+      'create or replace function api.project_mockup_workspace(\n' +
+      '  p_actor_user_id uuid,\n' +
+      '  p_project_id bigint\n' +
+      ')\n' +
+  ...
+      "          'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,\n" +
+  +   "          'height_pixels', artwork.height_pixels, 'created_at', artwork.created_at\n" +
+  -   "          'height_pixels', artwork.height_pixels,\n" +
+  -   "          'photo_version_id', assignment.photo_version_id::text,\n" +
+  -   "          'created_at', artwork.created_at\n" +
+      '        ) order by artwork.created_at desc)\n' +
+  +   '          from signage.artwork_versions as artwork where artwork.organization_id = v_organization_id\n' +
+  -   '          from signage.artwork_versions as artwork\n' +
+  -   '          left join signage.photo_artwork_assignments as assignment\n' +
+  -   '            on assignment.organization_id = artwork.organization_id\n' +
+  -   '            and assignment.project_id = artwork.project_id\n' +
+  -   '            and assignment.sign_id = artwork.sign_id\n' +
+  -   '            and assignment.artwork_version_id = artwork.id\n' +
+  -   '          where artwork.organization_id = v_organization_id\n' +
+      "            and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),\n" +
+      "        'cleanups', coalesce((select jsonb_agg(jsonb_build_object(\n" +
+      "          'id', cleanup.id::text, 'status', cleanup.status,\n" +
+      "          'clean_plate_hash', cleanup.clean_plate_hash, 'created_at', cleanup.created_at\n" +
+      '        ) order by cleanup.created_at desc)\n' +
+  
+      at TestContext.<anonymous> (file:///Users/chenzhijiang/Documents/ChatGPT/totti/scripts/db/generate-schema-migration.test.mjs:324:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "-- source: supabase/schemas/41_mockup_workspace_cleanup_projection.sql\ncreate or replace function api.project_mockup_workspace(\n  p_actor_user_id uuid,\n  p_project_id bigint\n)\nreturns jsonb\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  v_organization_id bigint;\n  v_result jsonb;\nbegin\n  if auth.uid() is distinct from p_actor_user_id then\n    raise exception using errcode = '42501', message = 'ACTOR_MISMATCH';\n  end if;\n  select project.organization_id into v_organization_id\n  from app.projects as project\n  where project.id = p_project_id\n    and private.has_active_membership(project.organization_id);\n  if v_organization_id is null then\n    raise exception using errcode = '42501', message = 'PROJECT_ACCESS_DENIED';\n  end if;\n\n  select jsonb_build_object(\n    'projectId', p_project_id::text,\n    'organizationId', v_organization_id::text,\n    'signs', coalesce((\n      select jsonb_agg(jsonb_build_object(\n        'id', sign.id::text,\n        'name', sign.name,\n        'photos', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', photo.id::text, 'content_hash', photo.content_hash,\n          'mime_type', photo.mime_type, 'width_pixels', photo.width_pixels,\n          'height_pixels', photo.height_pixels, 'captured_at', photo.captured_at,\n          'created_at', photo.created_at\n        ) order by photo.created_at desc)\n          from signage.photo_versions as photo where photo.organization_id = v_organization_id\n            and photo.project_id = p_project_id and photo.sign_id = sign.id), '[]'::jsonb),\n        'measurements', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', measurement.id::text, 'photo_version_id', measurement.photo_version_id::text,\n          'accuracy', measurement.accuracy, 'pixels_per_inch', measurement.pixels_per_inch,\n          'real_length_inches', measurement.real_length_inches,\n          'verification_error_percent', measurement.verification_error_percent,\n          'created_at', measurement.created_at\n        ) order by measurement.created_at desc)\n          from signage.measurement_versions as measurement where measurement.organization_id = v_organization_id\n            and measurement.project_id = p_project_id and measurement.sign_id = sign.id), '[]'::jsonb),\n        'artworks', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', artwork.id::text, 'content_hash', artwork.content_hash,\n          'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,\n          'height_pixels', artwork.height_pixels, 'created_at', artwork.created_at\n        ) order by artwork.created_at desc)\n          from signage.artwork_versions as artwork where artwork.organization_id = v_organization_id\n            and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),\n        'cleanups', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', cleanup.id::text, 'status', cleanup.status,\n          'clean_plate_hash', cleanup.clean_plate_hash, 'created_at', cleanup.created_at\n        ) order by cleanup.created_at desc)\n          from signage.cleanup_versions as cleanup where cleanup.organization_id = v_organization_id\n            and cleanup.project_id = p_project_id and cleanup.sign_id = sign.id), '[]'::jsonb),\n        'concepts', coalesce((select jsonb_agg(\n          jsonb_build_object(\n            'id', concept.id::text, 'photo_version_id', concept.photo_version_id::text,\n            'artwork_version_id', concept.artwork_version_id::text,\n            'measurement_version_id', concept.measurement_version_id::text,\n            'cleanup_version_id', concept.cleanup_version_id::text,\n            'artwork_hash', concept.artwork_hash, 'accuracy', concept.accuracy,\n            'visual_adjustments', concept.visual_adjustments, 'created_at', concept.created_at,\n            'signSpec', jsonb_build_object(\n              'sign_type', spec.sign_type, 'raceway', spec.raceway, 'face_color', spec.face_color\n            ),\n            'placement', jsonb_build_object(\n              'anchor_x', placement.anchor_x, 'anchor_y', placement.anchor_y,\n              'width_ratio', placement.width_ratio, 'width_inches', placement.width_inches,\n              'rotation_degrees', placement.rotation_degrees\n            ),\n            'renderJobs', coalesce((select jsonb_agg(\n              jsonb_build_object(\n                'id', render.id::text, 'status', render.status,\n                'assets', coalesce((select jsonb_agg(jsonb_build_object(\n                  'id', asset.id::text, 'asset_kind', asset.asset_kind,\n                  'content_hash', asset.content_hash, 'mime_type', asset.mime_type,\n                  'width_pixels', null, 'height_pixels', null, 'created_at', asset.created_at\n                ) order by asset.id)\n                  from signage.render_assets as asset\n                  where asset.organization_id = v_organization_id and asset.render_job_id = render.id), '[]'::jsonb)\n              ) order by render.created_at desc)\n              from signage.render_jobs as render\n              where render.organization_id = v_organization_id and render.concept_version_id = concept.id), '[]'::jsonb),\n            'decision', (select jsonb_build_object(\n              'decision', decision.decision,\n              'note', decision.note,\n              'created_at', decision.decided_at\n            )\n              from signage.concept_decisions as decision\n              where decision.organization_id = v_organization_id and decision.concept_version_id = concept.id)\n          ) order by concept.created_at desc)\n          from signage.sign_concept_versions as concept\n          join signage.sign_spec_versions as spec on spec.organization_id = concept.organization_id and spec.id = concept.sign_spec_version_id\n          join signage.placement_versions as placement on placement.organization_id = concept.organization_id and placement.id = concept.placement_version_id\n          where concept.organization_id = v_organization_id and concept.project_id = p_project_id\n            and concept.sign_id = sign.id), '[]'::jsonb)\n      ) order by sign.id)\n      from signage.signs as sign\n      where sign.organization_id = v_organization_id and sign.project_id = p_project_id\n    ), '[]'::jsonb)\n  ) into v_result;\n  return v_result;\nend;\n$$;\n\nrevoke all on function api.project_mockup_workspace(uuid, bigint)\nfrom public, anon, service_role;\ngrant execute on function api.project_mockup_workspace(uuid, bigint)\nto authenticated;\n",
+    expected: "-- source: supabase/schemas/41_mockup_workspace_cleanup_projection.sql\ncreate or replace function api.project_mockup_workspace(\n  p_actor_user_id uuid,\n  p_project_id bigint\n)\nreturns jsonb\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  v_organization_id bigint;\n  v_result jsonb;\nbegin\n  if auth.uid() is distinct from p_actor_user_id then\n    raise exception using errcode = '42501', message = 'ACTOR_MISMATCH';\n  end if;\n  select project.organization_id into v_organization_id\n  from app.projects as project\n  where project.id = p_project_id\n    and private.has_active_membership(project.organization_id);\n  if v_organization_id is null then\n    raise exception using errcode = '42501', message = 'PROJECT_ACCESS_DENIED';\n  end if;\n\n  select jsonb_build_object(\n    'projectId', p_project_id::text,\n    'organizationId', v_organization_id::text,\n    'signs', coalesce((\n      select jsonb_agg(jsonb_build_object(\n        'id', sign.id::text,\n        'name', sign.name,\n        'photos', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', photo.id::text, 'content_hash', photo.content_hash,\n          'mime_type', photo.mime_type, 'width_pixels', photo.width_pixels,\n          'height_pixels', photo.height_pixels, 'captured_at', photo.captured_at,\n          'created_at', photo.created_at\n        ) order by photo.created_at desc)\n          from signage.photo_versions as photo where photo.organization_id = v_organization_id\n            and photo.project_id = p_project_id and photo.sign_id = sign.id), '[]'::jsonb),\n        'measurements', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', measurement.id::text, 'photo_version_id', measurement.photo_version_id::text,\n          'accuracy', measurement.accuracy, 'pixels_per_inch', measurement.pixels_per_inch,\n          'real_length_inches', measurement.real_length_inches,\n          'verification_error_percent', measurement.verification_error_percent,\n          'created_at', measurement.created_at\n        ) order by measurement.created_at desc)\n          from signage.measurement_versions as measurement where measurement.organization_id = v_organization_id\n            and measurement.project_id = p_project_id and measurement.sign_id = sign.id), '[]'::jsonb),\n        'artworks', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', artwork.id::text, 'content_hash', artwork.content_hash,\n          'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,\n          'height_pixels', artwork.height_pixels,\n          'photo_version_id', assignment.photo_version_id::text,\n          'created_at', artwork.created_at\n        ) order by artwork.created_at desc)\n          from signage.artwork_versions as artwork\n          left join signage.photo_artwork_assignments as assignment\n            on assignment.organization_id = artwork.organization_id\n            and assignment.project_id = artwork.project_id\n            and assignment.sign_id = artwork.sign_id\n            and assignment.artwork_version_id = artwork.id\n          where artwork.organization_id = v_organization_id\n            and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),\n        'cleanups', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', cleanup.id::text, 'status', cleanup.status,\n          'clean_plate_hash', cleanup.clean_plate_hash, 'created_at', cleanup.created_at\n        ) order by cleanup.created_at desc)\n          from signage.cleanup_versions as cleanup where cleanup.organization_id = v_organization_id\n            and cleanup.project_id = p_project_id and cleanup.sign_id = sign.id), '[]'::jsonb),\n        'concepts', coalesce((select jsonb_agg(\n          jsonb_build_object(\n            'id', concept.id::text, 'photo_version_id', concept.photo_version_id::text,\n            'artwork_version_id', concept.artwork_version_id::text,\n            'measurement_version_id', concept.measurement_version_id::text,\n            'cleanup_version_id', concept.cleanup_version_id::text,\n            'artwork_hash', concept.artwork_hash, 'accuracy', concept.accuracy,\n            'visual_adjustments', concept.visual_adjustments, 'created_at', concept.created_at,\n            'signSpec', jsonb_build_object(\n              'sign_type', spec.sign_type, 'raceway', spec.raceway, 'face_color', spec.face_color\n            ),\n            'placement', jsonb_build_object(\n              'anchor_x', placement.anchor_x, 'anchor_y', placement.anchor_y,\n              'width_ratio', placement.width_ratio, 'width_inches', placement.width_inches,\n              'rotation_degrees', placement.rotation_degrees\n            ),\n            'renderJobs', coalesce((select jsonb_agg(\n              jsonb_build_object(\n                'id', render.id::text, 'status', render.status,\n                'assets', coalesce((select jsonb_agg(jsonb_build_object(\n                  'id', asset.id::text, 'asset_kind', asset.asset_kind,\n                  'content_hash', asset.content_hash, 'mime_type', asset.mime_type,\n                  'width_pixels', null, 'height_pixels', null, 'created_at', asset.created_at\n                ) order by asset.id)\n                  from signage.render_assets as asset\n                  where asset.organization_id = v_organization_id and asset.render_job_id = render.id), '[]'::jsonb)\n              ) order by render.created_at desc)\n              from signage.render_jobs as render\n              where render.organization_id = v_organization_id and render.concept_version_id = concept.id), '[]'::jsonb),\n            'decision', (select jsonb_build_object(\n              'decision', decision.decision,\n              'note', decision.note,\n              'created_at', decision.decided_at\n            )\n              from signage.concept_decisions as decision\n              where decision.organization_id = v_organization_id and decision.concept_version_id = concept.id)\n          ) order by concept.created_at desc)\n          from signage.sign_concept_versions as concept\n          join signage.sign_spec_versions as spec on spec.organization_id = concept.organization_id and spec.id = concept.sign_spec_version_id\n          join signage.placement_versions as placement on placement.organization_id = concept.organization_id and placement.id = concept.placement_version_id\n          where concept.organization_id = v_organization_id and concept.project_id = p_project_id\n            and concept.sign_id = sign.id), '[]'::jsonb)\n      ) order by sign.id)\n      from signage.signs as sign\n      where sign.organization_id = v_organization_id and sign.project_id = p_project_id\n    ), '[]'::jsonb)\n  ) into v_result;\n  return v_result;\nend;\n$$;\n\nrevoke all on function api.project_mockup_workspace(uuid, bigint)\nfrom public, anon, service_role;\ngrant execute on function api.project_mockup_workspace(uuid, bigint)\nto authenticated;\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/db/mockup-generation-without-cleanup-contract.test.mjs:84:1
+✖ forward migration exactly matches the declarative source (6.052042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+  
+    '-- source: supabase/schemas/89_mockup_generation_without_cleanup.sql\n' +
+      '-- Task 40: a new installation may use the selected Survey photo directly.\n' +
+      '-- NULL cleanup_version_id records that the immutable photo version is the\n' +
+      '-- source. A non-NULL value still requires the active succeeded Cleanup plate.\n' +
+      'alter table signage.mockup_generation_jobs\n' +
+  ...
+      "  if v_job.status = 'QUEUED' and v_job.created_at < now() - interval '2 minutes' then\n" +
+  +   '    update signage.mockup_generati'... 35940 more characters
+  -   '    update signage.mockup_generati'... 36309 more characters
+  
+      at TestContext.<anonymous> (file:///Users/chenzhijiang/Documents/ChatGPT/totti/scripts/db/mockup-generation-without-cleanup-contract.test.mjs:91:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "-- source: supabase/schemas/89_mockup_generation_without_cleanup.sql\n-- Task 40: a new installation may use the selected Survey photo directly.\n-- NULL cleanup_version_id records that the immutable photo version is the\n-- source. A non-NULL value still requires the active succeeded Cleanup plate.\nalter table signage.mockup_generation_jobs\n  alter column cleanup_version_id drop not null;\n\n-- Artwork binaries and their photo associations remain for provenance. Only\n-- the active selection for one photo changes when Upload Artwork replaces it.\nalter table signage.photo_artwork_assignments\n  add column superseded_at timestamptz;\n\ncreate function private.mockup_generation_source_is_current(\n  p_organization_id bigint,\n  p_project_id bigint,\n  p_sign_id bigint,\n  p_photo_version_id bigint,\n  p_cleanup_version_id bigint\n) returns boolean\nlanguage sql\nstable\nset search_path = ''\nas $$\n  select private.cleanup_photo_is_current(\n    p_organization_id, p_project_id, p_sign_id, p_photo_version_id\n  ) and case when p_cleanup_version_id is null then not exists (\n    select 1 from signage.cleanup_sessions as session\n    where session.organization_id = p_organization_id\n      and session.project_id = p_project_id\n      and session.sign_id = p_sign_id\n      and session.baseline_photo_version_id = p_photo_version_id\n      and session.active_cleanup_version_id is not null\n  ) else exists (\n    select 1 from signage.cleanup_sessions as session\n    join signage.cleanup_versions as cleanup\n      on cleanup.organization_id = session.organization_id\n      and cleanup.project_id = session.project_id\n      and cleanup.sign_id = session.sign_id\n      and cleanup.photo_version_id = session.baseline_photo_version_id\n      and cleanup.id = session.active_cleanup_version_id\n    where session.organization_id = p_organization_id\n      and session.project_id = p_project_id\n      and session.sign_id = p_sign_id\n      and session.baseline_photo_version_id = p_photo_version_id\n      and session.active_cleanup_version_id = p_cleanup_version_id\n      and cleanup.status = 'SUCCEEDED'\n      and cleanup.clean_plate_hash is not null\n  ) end\n$$;\nrevoke all on function private.mockup_generation_source_is_current(\n  bigint,bigint,bigint,bigint,bigint\n) from public, anon, authenticated, service_role;\n\ncreate or replace function private.start_mockup_generation(\n  p_actor_user_id uuid, p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint,\n  p_cleanup_version_id bigint, p_artwork_version_id bigint,\n  p_manifest jsonb, p_day_prompt text, p_night_prompt text,\n  p_prompt_version text, p_idempotency_key text, p_command_hash text,\n  p_trace_id text\n) returns jsonb language plpgsql security definer set search_path = '' as $$\ndeclare v_org bigint; v_actor uuid := p_actor_user_id;\n  v_job signage.mockup_generation_jobs%rowtype;\nbegin\n  if coalesce(auth.jwt()->>'role','') <> 'service_role'\n  then raise exception using errcode = '42501', message = 'MOCKUP_START_DENIED'; end if;\n  if v_actor is null then raise exception using errcode = '42501', message = 'AUTHENTICATION_REQUIRED'; end if;\n  if p_project_id is null or p_sign_id is null or p_photo_version_id is null\n    or p_artwork_version_id is null\n    or p_manifest is null or jsonb_typeof(p_manifest) <> 'object'\n    or p_command_hash !~ '^[0-9a-f]{64}$'\n    or char_length(coalesce(p_idempotency_key,'')) not between 1 and 200\n    or char_length(coalesce(p_day_prompt,'')) not between 1 and 12000\n    or (p_night_prompt is not null and char_length(p_night_prompt) not between 1 and 12000)\n    or p_prompt_version <> 'mockup-sign-v1' or btrim(coalesce(p_trace_id,'')) = ''\n  then raise exception using errcode = '22023', message = 'MOCKUP_COMMAND_INVALID'; end if;\n  select project.organization_id into v_org from app.projects as project\n    join app.organization_members as member on member.organization_id = project.organization_id\n      and member.user_id = v_actor and member.status = 'active'\n    join app.organizations as organization on organization.id = member.organization_id\n      and organization.status = 'active'\n    where project.id = p_project_id\n      and member.role in ('owner','admin','sales','estimator','designer','surveyor')\n    for share of member, organization;\n  if not found then raise exception using errcode = '42501', message = 'PROJECT_ACCESS_DENIED'; end if;\n  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(\n    'mockup-photo:' || v_org || ':' || p_project_id || ':' || p_sign_id || ':' || p_photo_version_id, 0));\n  -- A queued callback that never claimed the job could not have submitted a\n  -- paid model request. Release it to a terminal state before idempotency and\n  -- the one-active-photo index are checked.\n  update signage.mockup_generation_jobs set status = 'FAILED',\n    error_code = 'MOCKUP_QUEUE_EXPIRED', completed_at = now()\n    where organization_id = v_org and project_id = p_project_id\n      and sign_id = p_sign_id and photo_version_id = p_photo_version_id\n      and status = 'QUEUED' and created_at < now() - interval '2 minutes';\n  update signage.mockup_generation_jobs set status = 'MANUAL_REVIEW',\n    error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS', completed_at = now()\n    where organization_id = v_org and project_id = p_project_id\n      and sign_id = p_sign_id and photo_version_id = p_photo_version_id\n      and status = 'RUNNING' and started_at < now() - interval '6 minutes';\n  select * into v_job from signage.mockup_generation_jobs\n    where organization_id = v_org and idempotency_key = p_idempotency_key;\n  if found then\n    if v_job.command_hash <> p_command_hash or v_job.actor_user_id <> v_actor\n    then raise exception using errcode = '23505', message = 'MOCKUP_IDEMPOTENCY_CONFLICT'; end if;\n    return jsonb_build_object('id', v_job.id::text, 'organizationId',v_org::text,\n      'status', v_job.status, 'replayed', true);\n  end if;\n  -- An expired claimed request may have been charged or completed externally.\n  -- A new key must not create another paid request until that result is\n  -- reconciled by an operator.\n  perform 1 from signage.mockup_generation_jobs where organization_id = v_org\n    and project_id = p_project_id and sign_id = p_sign_id\n    and photo_version_id = p_photo_version_id and status = 'MANUAL_REVIEW'\n    and error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS';\n  if found then raise exception using errcode = '55000',\n    message = 'MOCKUP_PREVIOUS_RESULT_UNCONFIRMED'; end if;\n  perform 1 from signage.mockup_generation_jobs where organization_id = v_org\n    and project_id = p_project_id and sign_id = p_sign_id\n    and photo_version_id = p_photo_version_id and status in ('QUEUED','RUNNING');\n  if found then raise exception using errcode = '23505', message = 'MOCKUP_JOB_ALREADY_RUNNING'; end if;\n  perform 1 from signage.signs where organization_id = v_org and project_id = p_project_id\n    and id = p_sign_id and deleted_at is null;\n  if not found then raise exception using errcode = '23503', message = 'MOCKUP_SIGN_NOT_FOUND'; end if;\n  perform 1 from signage.photo_versions where organization_id = v_org and project_id = p_project_id\n    and sign_id = p_sign_id and id = p_photo_version_id;\n  if not found or not private.mockup_generation_source_is_current(\n    v_org,p_project_id,p_sign_id,p_photo_version_id,p_cleanup_version_id\n  ) then raise exception using errcode = '23514', message = 'MOCKUP_SOURCE_STALE'; end if;\n  perform 1 from signage.artwork_versions where organization_id = v_org and project_id = p_project_id\n    and sign_id = p_sign_id and id = p_artwork_version_id;\n  if not found then raise exception using errcode = '23503', message = 'MOCKUP_ARTWORK_NOT_FOUND'; end if;\n  perform 1 from private.ai_model_registry where route_key = 'image.mockup.generate'\n    and provider = 'GOOGLE' and purpose = 'SIGN_MOCKUP'\n    and model_id = 'gemini-nano-banana-2.1'\n    and request_limits->>'endpoint' =\n      'https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-2.1:generateContent'\n    and ((status = 'APPROVED' and evaluated_at is not null)\n      or status = 'PENDING_EVALUATION');\n  if not found then raise exception using errcode = '55000', message = 'MOCKUP_MODEL_NOT_APPROVED'; end if;\n  insert into signage.mockup_generation_jobs (\n    organization_id,project_id,sign_id,photo_version_id,cleanup_version_id,\n    artwork_version_id,actor_user_id,idempotency_key,command_hash,prompt_version,\n    manifest,day_prompt,night_prompt,trace_id\n  ) values (\n    v_org,p_project_id,p_sign_id,p_photo_version_id,p_cleanup_version_id,\n    p_artwork_version_id,v_actor,p_idempotency_key,p_command_hash,p_prompt_version,\n    p_manifest,p_day_prompt,p_night_prompt,p_trace_id\n  ) returning * into v_job;\n  return jsonb_build_object('id', v_job.id::text, 'organizationId',v_org::text,\n    'status', v_job.status, 'replayed', false);\nend;\n$$;\n\ncreate or replace function private.claim_mockup_generation(p_job_id bigint)\nreturns jsonb language plpgsql security definer set search_path = '' as $$\ndeclare v_job signage.mockup_generation_jobs%rowtype;\n  v_cleanup signage.cleanup_versions%rowtype;\n  v_photo signage.photo_versions%rowtype;\n  v_artwork signage.artwork_versions%rowtype;\n  v_registry private.ai_model_registry%rowtype;\nbegin\n  if coalesce(auth.jwt()->>'role','') <> 'service_role'\n  then raise exception using errcode = '42501', message = 'MOCKUP_WORKER_DENIED'; end if;\n  select * into v_job from signage.mockup_generation_jobs where id = p_job_id for update;\n  if not found then raise exception using errcode = '23503', message = 'MOCKUP_JOB_NOT_FOUND'; end if;\n  if v_job.status = 'RUNNING' and v_job.started_at < now() - interval '6 minutes' then\n    update signage.mockup_generation_jobs set status = 'MANUAL_REVIEW',\n      error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS', completed_at = now()\n      where id = p_job_id;\n    return null;\n  end if;\n  if v_job.status = 'QUEUED' and v_job.created_at < now() - interval '2 minutes' then\n    update signage.mockup_generati"... 35940 more characters,
+    expected: "-- source: supabase/schemas/89_mockup_generation_without_cleanup.sql\n-- Task 40: a new installation may use the selected Survey photo directly.\n-- NULL cleanup_version_id records that the immutable photo version is the\n-- source. A non-NULL value still requires the active succeeded Cleanup plate.\nalter table signage.mockup_generation_jobs\n  alter column cleanup_version_id drop not null;\n\n-- Artwork binaries and their photo associations remain for provenance. Only\n-- the active selection for one photo changes when Upload Artwork replaces it.\nalter table signage.photo_artwork_assignments\n  add column superseded_at timestamptz;\n\ncreate function private.mockup_generation_source_is_current(\n  p_organization_id bigint,\n  p_project_id bigint,\n  p_sign_id bigint,\n  p_photo_version_id bigint,\n  p_cleanup_version_id bigint\n) returns boolean\nlanguage sql\nstable\nset search_path = ''\nas $$\n  select private.cleanup_photo_is_current(\n    p_organization_id, p_project_id, p_sign_id, p_photo_version_id\n  ) and case when p_cleanup_version_id is null then not exists (\n    select 1 from signage.cleanup_sessions as session\n    where session.organization_id = p_organization_id\n      and session.project_id = p_project_id\n      and session.sign_id = p_sign_id\n      and session.baseline_photo_version_id = p_photo_version_id\n      and session.active_cleanup_version_id is not null\n  ) else exists (\n    select 1 from signage.cleanup_sessions as session\n    join signage.cleanup_versions as cleanup\n      on cleanup.organization_id = session.organization_id\n      and cleanup.project_id = session.project_id\n      and cleanup.sign_id = session.sign_id\n      and cleanup.photo_version_id = session.baseline_photo_version_id\n      and cleanup.id = session.active_cleanup_version_id\n    where session.organization_id = p_organization_id\n      and session.project_id = p_project_id\n      and session.sign_id = p_sign_id\n      and session.baseline_photo_version_id = p_photo_version_id\n      and session.active_cleanup_version_id = p_cleanup_version_id\n      and cleanup.status = 'SUCCEEDED'\n      and cleanup.clean_plate_hash is not null\n  ) end\n$$;\nrevoke all on function private.mockup_generation_source_is_current(\n  bigint,bigint,bigint,bigint,bigint\n) from public, anon, authenticated, service_role;\n\ncreate or replace function private.start_mockup_generation(\n  p_actor_user_id uuid, p_project_id bigint, p_sign_id bigint, p_photo_version_id bigint,\n  p_cleanup_version_id bigint, p_artwork_version_id bigint,\n  p_manifest jsonb, p_day_prompt text, p_night_prompt text,\n  p_prompt_version text, p_idempotency_key text, p_command_hash text,\n  p_trace_id text\n) returns jsonb language plpgsql security definer set search_path = '' as $$\ndeclare v_org bigint; v_actor uuid := p_actor_user_id;\n  v_job signage.mockup_generation_jobs%rowtype;\nbegin\n  if coalesce(auth.jwt()->>'role','') <> 'service_role'\n  then raise exception using errcode = '42501', message = 'MOCKUP_START_DENIED'; end if;\n  if v_actor is null then raise exception using errcode = '42501', message = 'AUTHENTICATION_REQUIRED'; end if;\n  if p_project_id is null or p_sign_id is null or p_photo_version_id is null\n    or p_artwork_version_id is null\n    or p_manifest is null or jsonb_typeof(p_manifest) <> 'object'\n    or p_command_hash !~ '^[0-9a-f]{64}$'\n    or char_length(coalesce(p_idempotency_key,'')) not between 1 and 200\n    or char_length(coalesce(p_day_prompt,'')) not between 1 and 12000\n    or (p_night_prompt is not null and char_length(p_night_prompt) not between 1 and 12000)\n    or p_prompt_version <> 'mockup-sign-v1' or btrim(coalesce(p_trace_id,'')) = ''\n  then raise exception using errcode = '22023', message = 'MOCKUP_COMMAND_INVALID'; end if;\n  select project.organization_id into v_org from app.projects as project\n    join app.organization_members as member on member.organization_id = project.organization_id\n      and member.user_id = v_actor and member.status = 'active'\n    join app.organizations as organization on organization.id = member.organization_id\n      and organization.status = 'active'\n    where project.id = p_project_id\n      and member.role in ('owner','admin','sales','estimator','designer','surveyor')\n    for share of member, organization;\n  if not found then raise exception using errcode = '42501', message = 'PROJECT_ACCESS_DENIED'; end if;\n  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(\n    'mockup-photo:' || v_org || ':' || p_project_id || ':' || p_sign_id || ':' || p_photo_version_id, 0));\n  -- A queued callback that never claimed the job could not have submitted a\n  -- paid model request. Release it to a terminal state before idempotency and\n  -- the one-active-photo index are checked.\n  update signage.mockup_generation_jobs set status = 'FAILED',\n    error_code = 'MOCKUP_QUEUE_EXPIRED', completed_at = now()\n    where organization_id = v_org and project_id = p_project_id\n      and sign_id = p_sign_id and photo_version_id = p_photo_version_id\n      and status = 'QUEUED' and created_at < now() - interval '2 minutes';\n  update signage.mockup_generation_jobs set status = 'MANUAL_REVIEW',\n    error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS', completed_at = now()\n    where organization_id = v_org and project_id = p_project_id\n      and sign_id = p_sign_id and photo_version_id = p_photo_version_id\n      and status = 'RUNNING' and started_at < now() - interval '6 minutes';\n  select * into v_job from signage.mockup_generation_jobs\n    where organization_id = v_org and idempotency_key = p_idempotency_key;\n  if found then\n    if v_job.command_hash <> p_command_hash or v_job.actor_user_id <> v_actor\n    then raise exception using errcode = '23505', message = 'MOCKUP_IDEMPOTENCY_CONFLICT'; end if;\n    return jsonb_build_object('id', v_job.id::text, 'organizationId',v_org::text,\n      'status', v_job.status, 'replayed', true);\n  end if;\n  -- An expired claimed request may have been charged or completed externally.\n  -- A new key must not create another paid request until that result is\n  -- reconciled by an operator.\n  perform 1 from signage.mockup_generation_jobs where organization_id = v_org\n    and project_id = p_project_id and sign_id = p_sign_id\n    and photo_version_id = p_photo_version_id and status = 'MANUAL_REVIEW'\n    and error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS';\n  if found then raise exception using errcode = '55000',\n    message = 'MOCKUP_PREVIOUS_RESULT_UNCONFIRMED'; end if;\n  perform 1 from signage.mockup_generation_jobs where organization_id = v_org\n    and project_id = p_project_id and sign_id = p_sign_id\n    and photo_version_id = p_photo_version_id and status in ('QUEUED','RUNNING');\n  if found then raise exception using errcode = '23505', message = 'MOCKUP_JOB_ALREADY_RUNNING'; end if;\n  perform 1 from signage.signs where organization_id = v_org and project_id = p_project_id\n    and id = p_sign_id and deleted_at is null;\n  if not found then raise exception using errcode = '23503', message = 'MOCKUP_SIGN_NOT_FOUND'; end if;\n  perform 1 from signage.photo_versions where organization_id = v_org and project_id = p_project_id\n    and sign_id = p_sign_id and id = p_photo_version_id;\n  if not found or not private.mockup_generation_source_is_current(\n    v_org,p_project_id,p_sign_id,p_photo_version_id,p_cleanup_version_id\n  ) then raise exception using errcode = '23514', message = 'MOCKUP_SOURCE_STALE'; end if;\n  perform 1 from signage.artwork_versions where organization_id = v_org and project_id = p_project_id\n    and sign_id = p_sign_id and id = p_artwork_version_id;\n  if not found then raise exception using errcode = '23503', message = 'MOCKUP_ARTWORK_NOT_FOUND'; end if;\n  perform 1 from private.ai_model_registry where route_key = 'image.mockup.generate'\n    and provider = 'GOOGLE' and purpose = 'SIGN_MOCKUP'\n    and model_id = 'gemini-nano-banana-2.1'\n    and request_limits->>'endpoint' =\n      'https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-2.1:generateContent'\n    and ((status = 'APPROVED' and evaluated_at is not null)\n      or status = 'PENDING_EVALUATION');\n  if not found then raise exception using errcode = '55000', message = 'MOCKUP_MODEL_NOT_APPROVED'; end if;\n  insert into signage.mockup_generation_jobs (\n    organization_id,project_id,sign_id,photo_version_id,cleanup_version_id,\n    artwork_version_id,actor_user_id,idempotency_key,command_hash,prompt_version,\n    manifest,day_prompt,night_prompt,trace_id\n  ) values (\n    v_org,p_project_id,p_sign_id,p_photo_version_id,p_cleanup_version_id,\n    p_artwork_version_id,v_actor,p_idempotency_key,p_command_hash,p_prompt_version,\n    p_manifest,p_day_prompt,p_night_prompt,p_trace_id\n  ) returning * into v_job;\n  return jsonb_build_object('id', v_job.id::text, 'organizationId',v_org::text,\n    'status', v_job.status, 'replayed', false);\nend;\n$$;\n\ncreate or replace function private.claim_mockup_generation(p_job_id bigint)\nreturns jsonb language plpgsql security definer set search_path = '' as $$\ndeclare v_job signage.mockup_generation_jobs%rowtype;\n  v_cleanup signage.cleanup_versions%rowtype;\n  v_photo signage.photo_versions%rowtype;\n  v_artwork signage.artwork_versions%rowtype;\n  v_registry private.ai_model_registry%rowtype;\nbegin\n  if coalesce(auth.jwt()->>'role','') <> 'service_role'\n  then raise exception using errcode = '42501', message = 'MOCKUP_WORKER_DENIED'; end if;\n  select * into v_job from signage.mockup_generation_jobs where id = p_job_id for update;\n  if not found then raise exception using errcode = '23503', message = 'MOCKUP_JOB_NOT_FOUND'; end if;\n  if v_job.status = 'RUNNING' and v_job.started_at < now() - interval '6 minutes' then\n    update signage.mockup_generation_jobs set status = 'MANUAL_REVIEW',\n      error_code = 'MOCKUP_PAID_SUBMISSION_AMBIGUOUS', completed_at = now()\n      where id = p_job_id;\n    return null;\n  end if;\n  if v_job.status = 'QUEUED' and v_job.created_at < now() - interval '2 minutes' then\n    update signage.mockup_generati"... 36309 more characters,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/db/project-migration-composition.test.mjs:31:1
+✖ committed Project dual-entry migration is the exact reviewed composition (9.062209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+  
+    '-- source: supabase/schemas/31_project_domain.sql\n' +
+      'create schema if not exists signage;\n' +
+      '\n' +
+      'revoke all on schema signage from public, anon, authenticated;\n' +
+      'grant usage on schema signage to authenticated, service_role;\n' +
+  ...
+      "  constraint project_stage_events_metadata_object check (jsonb_typeof(metadata) = 'object'),\n" +
+  +   '  constraint project_stage_events_org_id_unique unique (organization_id, id'... 54150 more characters
+  -   '  constraint project_stage_events_org_id_unique unique (organization_id, id'... 55107 more characters
+  
+      at TestContext.<anonymous> (file:///Users/chenzhijiang/Documents/ChatGPT/totti/scripts/db/project-migration-composition.test.mjs:43:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "-- source: supabase/schemas/31_project_domain.sql\ncreate schema if not exists signage;\n\nrevoke all on schema signage from public, anon, authenticated;\ngrant usage on schema signage to authenticated, service_role;\n\ncreate table app.clients (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  name text not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint clients_name_not_blank check (btrim(name) <> ''),\n  constraint clients_version_positive check (version > 0),\n  constraint clients_org_id_unique unique (organization_id, id)\n);\n\ncreate table app.contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  email text,\n  phone text,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint contacts_name_not_blank check (btrim(name) <> ''),\n  constraint contacts_email_not_blank check (email is null or btrim(email) <> ''),\n  constraint contacts_phone_not_blank check (phone is null or btrim(phone) <> ''),\n  constraint contacts_version_positive check (version > 0),\n  constraint contacts_org_id_unique unique (organization_id, id),\n  constraint contacts_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.client_locations (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  address_line_1 text not null,\n  city text not null,\n  region text not null,\n  postal_code text not null,\n  country_code text not null default 'US',\n  latitude numeric(9, 6),\n  longitude numeric(9, 6),\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint client_locations_address_not_blank check (btrim(address_line_1) <> ''),\n  constraint client_locations_city_not_blank check (btrim(city) <> ''),\n  constraint client_locations_region_not_blank check (btrim(region) <> ''),\n  constraint client_locations_postal_not_blank check (btrim(postal_code) <> ''),\n  constraint client_locations_country_check check (country_code = 'US'),\n  constraint client_locations_latitude_check check (\n    latitude is null or latitude between -90 and 90\n  ),\n  constraint client_locations_longitude_check check (\n    longitude is null or longitude between -180 and 180\n  ),\n  constraint client_locations_coordinates_together check (\n    (latitude is null) = (longitude is null)\n  ),\n  constraint client_locations_version_positive check (version > 0),\n  constraint client_locations_org_id_unique unique (organization_id, id),\n  constraint client_locations_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.projects (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  notes text not null default '',\n  origin text not null,\n  external_import_ref text,\n  current_milestone text not null default 'details_complete',\n  created_by_user_id uuid not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint projects_name_not_blank check (btrim(name) <> ''),\n  constraint projects_origin_check check (\n    origin in ('MANUAL', 'OPPORTUNITY_CONVERSION', 'CRM_IMPORT')\n  ),\n  constraint projects_external_import_check check (\n    (origin = 'CRM_IMPORT' and btrim(coalesce(external_import_ref, '')) <> '')\n    or (origin <> 'CRM_IMPORT' and external_import_ref is null)\n  ),\n  constraint projects_milestone_check check (\n    current_milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint projects_version_positive check (version > 0),\n  constraint projects_org_id_unique unique (organization_id, id),\n  constraint projects_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict,\n  constraint projects_creator_membership_fk foreign key (\n    organization_id,\n    created_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate table app.project_sites (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  client_location_id bigint not null,\n  label text not null default 'Project location',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  constraint project_sites_label_not_blank check (btrim(label) <> ''),\n  constraint project_sites_org_id_unique unique (organization_id, id),\n  constraint project_sites_project_unique unique (organization_id, project_id),\n  constraint project_sites_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_sites_location_fk foreign key (organization_id, client_location_id)\n    references app.client_locations (organization_id, id) on delete restrict\n);\n\ncreate table app.project_contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  contact_id bigint not null,\n  role text not null,\n  added_at timestamptz not null default now(),\n  removed_at timestamptz,\n  constraint project_contacts_role_check check (role in ('PRIMARY', 'ADDITIONAL')),\n  constraint project_contacts_removed_check check (\n    removed_at is null or removed_at >= added_at\n  ),\n  constraint project_contacts_org_id_unique unique (organization_id, id),\n  constraint project_contacts_project_contact_unique unique (\n    organization_id,\n    project_id,\n    contact_id\n  ),\n  constraint project_contacts_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_contacts_contact_fk foreign key (organization_id, contact_id)\n    references app.contacts (organization_id, id) on delete restrict\n);\n\ncreate unique index project_primary_contact_active_unique\non app.project_contacts (organization_id, project_id)\nwhere role = 'PRIMARY' and removed_at is null;\n\ncreate table app.project_opportunity_links (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  opportunity_id bigint not null,\n  link_role text not null,\n  linked_by_user_id uuid not null,\n  linked_at timestamptz not null default now(),\n  unlinked_by_user_id uuid,\n  unlinked_at timestamptz,\n  constraint project_opportunity_links_role_check check (\n    link_role in ('ORIGIN', 'RELATED')\n  ),\n  constraint project_opportunity_links_unlink_check check (\n    (unlinked_at is null and unlinked_by_user_id is null)\n    or (unlinked_at is not null and unlinked_by_user_id is not null and unlinked_at >= linked_at)\n  ),\n  constraint project_opportunity_links_org_id_unique unique (organization_id, id),\n  constraint project_opportunity_links_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_opportunity_fk foreign key (\n    organization_id,\n    opportunity_id\n  ) references app.opportunities (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_linker_fk foreign key (\n    organization_id,\n    linked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict,\n  constraint project_opportunity_links_unlinker_fk foreign key (\n    organization_id,\n    unlinked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate unique index project_origin_opportunity_active_unique\non app.project_opportunity_links (organization_id, opportunity_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_origin_project_active_unique\non app.project_opportunity_links (organization_id, project_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_related_opportunity_active_unique\non app.project_opportunity_links (organization_id, project_id, opportunity_id)\nwhere link_role = 'RELATED' and unlinked_at is null;\n\ncreate table app.project_stage_events (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  milestone text not null,\n  actor_user_id uuid not null,\n  trace_id text not null,\n  metadata jsonb not null default '{}'::jsonb,\n  occurred_at timestamptz not null default now(),\n  constraint project_stage_events_milestone_check check (\n    milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint project_stage_events_trace_not_blank check (btrim(trace_id) <> ''),\n  constraint project_stage_events_metadata_object check (jsonb_typeof(metadata) = 'object'),\n  constraint project_stage_events_org_id_unique unique (organization_id, id"... 54150 more characters,
+    expected: "-- source: supabase/schemas/31_project_domain.sql\ncreate schema if not exists signage;\n\nrevoke all on schema signage from public, anon, authenticated;\ngrant usage on schema signage to authenticated, service_role;\n\ncreate table app.clients (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  name text not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint clients_name_not_blank check (btrim(name) <> ''),\n  constraint clients_version_positive check (version > 0),\n  constraint clients_org_id_unique unique (organization_id, id)\n);\n\ncreate table app.contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  email text,\n  phone text,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint contacts_name_not_blank check (btrim(name) <> ''),\n  constraint contacts_email_not_blank check (email is null or btrim(email) <> ''),\n  constraint contacts_phone_not_blank check (phone is null or btrim(phone) <> ''),\n  constraint contacts_version_positive check (version > 0),\n  constraint contacts_org_id_unique unique (organization_id, id),\n  constraint contacts_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.client_locations (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  address_line_1 text not null,\n  city text not null,\n  region text not null,\n  postal_code text not null,\n  country_code text not null default 'US',\n  latitude numeric(9, 6),\n  longitude numeric(9, 6),\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint client_locations_address_not_blank check (btrim(address_line_1) <> ''),\n  constraint client_locations_city_not_blank check (btrim(city) <> ''),\n  constraint client_locations_region_not_blank check (btrim(region) <> ''),\n  constraint client_locations_postal_not_blank check (btrim(postal_code) <> ''),\n  constraint client_locations_country_check check (country_code = 'US'),\n  constraint client_locations_latitude_check check (\n    latitude is null or latitude between -90 and 90\n  ),\n  constraint client_locations_longitude_check check (\n    longitude is null or longitude between -180 and 180\n  ),\n  constraint client_locations_coordinates_together check (\n    (latitude is null) = (longitude is null)\n  ),\n  constraint client_locations_version_positive check (version > 0),\n  constraint client_locations_org_id_unique unique (organization_id, id),\n  constraint client_locations_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.projects (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  notes text not null default '',\n  origin text not null,\n  external_import_ref text,\n  current_milestone text not null default 'details_complete',\n  created_by_user_id uuid not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint projects_name_not_blank check (btrim(name) <> ''),\n  constraint projects_origin_check check (\n    origin in ('MANUAL', 'OPPORTUNITY_CONVERSION', 'CRM_IMPORT')\n  ),\n  constraint projects_external_import_check check (\n    (origin = 'CRM_IMPORT' and btrim(coalesce(external_import_ref, '')) <> '')\n    or (origin <> 'CRM_IMPORT' and external_import_ref is null)\n  ),\n  constraint projects_milestone_check check (\n    current_milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint projects_version_positive check (version > 0),\n  constraint projects_org_id_unique unique (organization_id, id),\n  constraint projects_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict,\n  constraint projects_creator_membership_fk foreign key (\n    organization_id,\n    created_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate table app.project_sites (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  client_location_id bigint not null,\n  label text not null default 'Project location',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  constraint project_sites_label_not_blank check (btrim(label) <> ''),\n  constraint project_sites_org_id_unique unique (organization_id, id),\n  constraint project_sites_project_unique unique (organization_id, project_id),\n  constraint project_sites_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_sites_location_fk foreign key (organization_id, client_location_id)\n    references app.client_locations (organization_id, id) on delete restrict\n);\n\ncreate table app.project_contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  contact_id bigint not null,\n  role text not null,\n  added_at timestamptz not null default now(),\n  removed_at timestamptz,\n  constraint project_contacts_role_check check (role in ('PRIMARY', 'ADDITIONAL')),\n  constraint project_contacts_removed_check check (\n    removed_at is null or removed_at >= added_at\n  ),\n  constraint project_contacts_org_id_unique unique (organization_id, id),\n  constraint project_contacts_project_contact_unique unique (\n    organization_id,\n    project_id,\n    contact_id\n  ),\n  constraint project_contacts_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_contacts_contact_fk foreign key (organization_id, contact_id)\n    references app.contacts (organization_id, id) on delete restrict\n);\n\ncreate unique index project_primary_contact_active_unique\non app.project_contacts (organization_id, project_id)\nwhere role = 'PRIMARY' and removed_at is null;\n\ncreate table app.project_opportunity_links (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  opportunity_id bigint not null,\n  link_role text not null,\n  linked_by_user_id uuid not null,\n  linked_at timestamptz not null default now(),\n  unlinked_by_user_id uuid,\n  unlinked_at timestamptz,\n  constraint project_opportunity_links_role_check check (\n    link_role in ('ORIGIN', 'RELATED')\n  ),\n  constraint project_opportunity_links_unlink_check check (\n    (unlinked_at is null and unlinked_by_user_id is null)\n    or (unlinked_at is not null and unlinked_by_user_id is not null and unlinked_at >= linked_at)\n  ),\n  constraint project_opportunity_links_org_id_unique unique (organization_id, id),\n  constraint project_opportunity_links_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_opportunity_fk foreign key (\n    organization_id,\n    opportunity_id\n  ) references app.opportunities (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_linker_fk foreign key (\n    organization_id,\n    linked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict,\n  constraint project_opportunity_links_unlinker_fk foreign key (\n    organization_id,\n    unlinked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate unique index project_origin_opportunity_active_unique\non app.project_opportunity_links (organization_id, opportunity_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_origin_project_active_unique\non app.project_opportunity_links (organization_id, project_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_related_opportunity_active_unique\non app.project_opportunity_links (organization_id, project_id, opportunity_id)\nwhere link_role = 'RELATED' and unlinked_at is null;\n\ncreate table app.project_stage_events (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  milestone text not null,\n  actor_user_id uuid not null,\n  trace_id text not null,\n  metadata jsonb not null default '{}'::jsonb,\n  occurred_at timestamptz not null default now(),\n  constraint project_stage_events_milestone_check check (\n    milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint project_stage_events_trace_not_blank check (btrim(trace_id) <> ''),\n  constraint project_stage_events_metadata_object check (jsonb_typeof(metadata) = 'object'),\n  constraint project_stage_events_org_id_unique unique (organization_id, id"... 55107 more characters,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,28 @@
+{
+  "label": "OBSERVED",
+  "task": 150,
+  "source_key_proposed": "contact:nc-abc-permittee-search",
+  "source_url": "https://abc2.nc.gov/Search/Permit",
+  "discovery_url": "https://www.abc.nc.gov/permits-audit/general-permit-information",
+  "source_kind": "IDENTITY",
+  "access_method": "Public official search by business/address; untested",
+  "permission": "REVIEW_REQUIRED",
+  "status": "PAUSED",
+  "robots_status": "UNAVAILABLE_HTTP403_NOT_A_DISALLOW",
+  "search_outcome": "NOT_RUN",
+  "contact_count": 0,
+  "activation": "NOT_ACTIVE",
+  "reason": "Robots request returned403; no form or search queried through this path. Does not imply no permit or no business.",
+  "evidence": [
+    {
+      "name": "robots",
+      "url": "https://abc2.nc.gov/robots.txt",
+      "observedAt": "2026-12-07T03:58:09.921364+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "status": 403,
+      "bytes": 4548,
+      "sha256": "65fa3ece08524775a21e7b054bf29521537c7ead07e6f1ec4824672b575ea9e0"
+    }
+  ],
+  "cloud_writes": 0
+}

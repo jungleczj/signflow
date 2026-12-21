@@ -1,0 +1,40 @@
+.....EF..........
+======================================================================
+ERROR: test_missing_parent_address_is_pending_without_blocking_other_ready_target (test_primary_batch_plan.PrimaryBatchPlanTest.test_missing_parent_address_is_pending_without_blocking_other_ready_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 47, in test_missing_parent_address_is_pending_without_blocking_other_ready_target
+    b=target(s,2);r=plan(registry([s]),[b,a])
+                    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 27, in plan
+    def plan(r,targets,**kw):return plan_primary_batch(r,targets,project_ref=REF,organization=ORG,actor=ACTOR,**kw)
+                                    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 111, in plan_primary_batch
+    check(all(pid(target.get(k)) for k in ('sourceId','sourceVersion','leadId','renovationRecordId'))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and all(text(target.get(k)) for k in ('leadKey','regionKey','addressNeedle'))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and (target.get('unitNeedle') is None or text(target['unitNeedle'])),'TARGET')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 29, in check
+    if not ok:raise ValueError('PRIMARY_BATCH_'+reason)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_BATCH_TARGET
+
+======================================================================
+FAIL: test_missing_parent_address_may_not_borrow_derived_site (test_primary_batch_plan.PrimaryBatchPlanTest.test_missing_parent_address_may_not_borrow_derived_site)
+----------------------------------------------------------------------
+ValueError: PRIMARY_BATCH_PARENT
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 57, in test_missing_parent_address_may_not_borrow_derived_site
+    with self.assertRaisesRegex(ValueError,'PRIMARY_BATCH_PARENT_SITE'):plan(registry([s]),[t])
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "PRIMARY_BATCH_PARENT_SITE" does not match "PRIMARY_BATCH_PARENT"
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.018s
+
+FAILED (failures=1, errors=1)

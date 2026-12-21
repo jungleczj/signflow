@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "url": "https://aca-prod.accela.com/OMAHA/Cap/CapHome.aspx?module=Permits&TabName=Permits",
+  "contentType": "application/x-www-form-urlencoded",
+  "executed": false,
+  "operation": "READ_EXISTING_PUBLIC_APPLICATIONS",
+  "requiresExplicitPostAuthorization": true,
+  "fields": {
+    "__EVENTTARGET": "ctl00$PlaceHolderMain$btnNewSearch",
+    "__EVENTARGUMENT": "",
+    "ctl00$PlaceHolderMain$ddlSearchType": "0",
+    "ctl00$PlaceHolderMain$generalSearchForm$ddlGSPermitType": "Permits/BUILDING/COMMERCIAL/REMODEL EXISTING SPACE",
+    "ctl00$PlaceHolderMain$generalSearchForm$txtGSStartDate": "11/11/2026",
+    "ctl00$PlaceHolderMain$generalSearchForm$txtGSEndDate": "12/10/2026"
+  },
+  "opaqueStateFieldNames": [
+    "ACA_CS_FIELD",
+    "Submit",
+    "__VIEWSTATE",
+    "__VIEWSTATEENCRYPTED",
+    "__VIEWSTATEGENERATOR",
+    "ctl00$HDExpressionParam",
+    "ctl00$HeaderNavigation$hdnShoppingCartItemNumber",
+    "ctl00$HeaderNavigation$hdnShowReportLink",
+    "ctl00$PlaceHolderMain$generalSearchForm$ctl00_PlaceHolderMain_generalSearchForm_txtGSStreetName_watermark_exd_ClientState",
+    "ctl00$PlaceHolderMain$generalSearchForm$txtGSEndDate_ext_ClientState",
+    "ctl00$PlaceHolderMain$generalSearchForm$txtGSNumber$ctl00_PlaceHolderMain_generalSearchForm_txtGSNumber_ChildControl0_watermark_exd_ClientState",
+    "ctl00$PlaceHolderMain$generalSearchForm$txtGSNumber$ctl00_PlaceHolderMain_generalSearchForm_txtGSNumber_ChildControl1_watermark_exd_ClientState",
+    "ctl00$PlaceHolderMain$generalSearchForm$txtGSStartDate_ext_ClientState",
+    "ctl00$PlaceHolderMain$hfASIExpanded",
+    "ctl00$PlaceHolderMain$hfGridId",
+    "ctl00$PlaceHolderMain$txtHiddenDate_ext_ClientState"
+  ],
+  "opaqueStatePolicy": "COPY_CURRENT_ANONYMOUS_FORM_IN_MEMORY_ONLY_NEVER_LOG_OR_PERSIST",
+  "dateSemantics": "SEARCH_DATE_LABEL_ONLY_APPLICATION_DATE_UNCONFIRMED",
+  "stopOn": [
+    "LOGIN_REQUIRED",
+    "CHALLENGE_OBSERVED",
+    "HTTP_401",
+    "HTTP_403",
+    "HTTP_429"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:chicago-published:20261207",
+  "idempotencyKey": "task150:chicago-publish-v2:20261207",
+  "organization": null,
+  "insertCounts": {
+    "leads": 1,
+    "contact_candidates": 1,
+    "contact_evidence": 3,
+    "contact_searches": 8
+  },
+  "newQualifiedContacts": 0,
+  "newSchemasOrAuthOrProjects": false,
+  "allBuyerSupplierReachabilityUnknown": true,
+  "sameStoreSignNeverExcludes": true,
+  "sourceStatementUiApproval": "2026-12-07 explicit user response",
+  "sqlSha256": "6852493a4a06ae00a2f77e76d470aa3e9e75f9a444139053e31283c25ad85193",
+  "sqlBytes": 16909
+}

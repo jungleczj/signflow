@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "recordId": "13812621",
+      "permitNumber": "2026-156125 PR",
+      "coordinatesFromOfficialPR": true,
+      "postalStatus": "VERIFIED",
+      "hasWebsite": false,
+      "hasReportedOpening": false,
+      "contactPublished": false
+    },
+    {
+      "recordId": "13803182",
+      "permitNumber": "2026-147857 PR",
+      "coordinatesFromOfficialPR": true,
+      "postalStatus": "CONFLICT",
+      "hasWebsite": true,
+      "hasReportedOpening": true,
+      "contactPublished": false
+    }
+  ],
+  "sql_sha256": "1cc07b441df6c3d684d2212ae96272cc747aa00a3f704d53037f5f2f05e138c6",
+  "scope": "TWO_EXACT_LEAD_KEYS_ONLY"
+}

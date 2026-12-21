@@ -1,0 +1,71 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts (4 tests | 4 failed) 8ms
+   × automatic merchant contact discovery > rereads real physical address instead of treating project name as an address, then verifies website contacts 6ms
+     → expected [] to have a length of 2 but got +0
+   × automatic merchant contact discovery > does not call a former tenant or a same-address unmatched company a buyer 0ms
+     → Cannot read properties of undefined (reading 'state')
+   × automatic merchant contact discovery > keeps directory business phone as a routing contact and distinguishes website failures 0ms
+     → Cannot read properties of undefined (reading 'state')
+   × automatic merchant contact discovery > does not turn source or OSM failure into a no-match and rejects unsafe input before requests 0ms
+     → Cannot read properties of undefined (reading 'state')
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > rereads real physical address instead of treating project name as an address, then verifies website contacts
+AssertionError: expected [] to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:19:22
+     17|       readWebsite: async url => ({ state: "READY", html, url }),
+     18|     });
+     19|     expect(requests).toHaveLength(2);
+       |                      ^
+     20|     expect(new URL(requests[0]!.url).searchParams.get("$select")).toCo…
+     21|     expect(requests[1]!.body).not.toContain("QA Taylor");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > does not call a former tenant or a same-address unmatched company a buyer
+TypeError: Cannot read properties of undefined (reading 'state')
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:33:31
+     31|       readWebsite: async () => { throw new Error("must not fetch wrong…
+     32|     });
+     33|     expect(result.results[0]!.state).toBe("NO_PUBLIC_MATCH");
+       |                               ^
+     34|     expect(result.results[0]!.contacts).toEqual([]);
+     35|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > keeps directory business phone as a routing contact and distinguishes website failures
+TypeError: Cannot read properties of undefined (reading 'state')
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:42:33
+     40|         readWebsite: async url => ({ state, html: "", url }),
+     41|       });
+     42|       expect(result.results[0]!.state).toBe(state === "ROBOTS_DENIED" …
+       |                                 ^
+     43|       expect(result.results[0]!.contacts).toMatchObject([{ name: null,…
+     44|       expect(result.results[0]!.purchasingAuthority).toBe("UNCONFIRMED…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > does not turn source or OSM failure into a no-match and rejects unsafe input before requests
+TypeError: Cannot read properties of undefined (reading 'state')
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:51:31
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  20:23:50
+   Duration  639ms (transform 94ms, setup 0ms, collect 82ms, tests 8ms, environment 0ms, prepare 111ms)
+

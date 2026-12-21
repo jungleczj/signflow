@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-mockup-generation-baseline/apps/web
+
+ ✓ src/lib/projects/mockup-generation-client.test.ts (12 tests) 11ms
+stderr | app/projects/[projectId]/mockups/new/cleanup-controls.test.tsx > loads the 2D artwork overlay as an image variant, not a download
+Image with src "/api/projects/11/assets/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?variant=display" is using a query string which is not configured in images.localPatterns. This config will be required starting in Next.js 16.
+Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpatterns
+
+ ✓ app/projects/[projectId]/mockups/new/cleanup-controls.test.tsx (22 tests) 24ms
+ ✓ app/projects/[projectId]/mockups/new/mockup-generation-input.test.ts (13 tests) 23ms
+ ✓ app/projects/[projectId]/mockups/new/cleanup-controls-session.test.tsx (6 tests) 20ms
+ ✓ app/projects/[projectId]/mockups/new/mockup-editor.test.tsx (27 tests) 22ms
+
+ Test Files  5 passed (5)
+      Tests  80 passed (80)
+   Start at  19:30:48
+   Duration  901ms (transform 710ms, setup 0ms, collect 1.38s, tests 99ms, environment 1ms, prepare 370ms)
+

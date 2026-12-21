@@ -9,6 +9,7 @@ import type {
 import {
   conceptConfigFor,
   DEFAULT_PROPOSAL_EDITOR_DRAFT,
+  isProposalSaved,
   patchConceptConfig,
   proposalConceptsFromWorkspace,
   proposalPublishActions,
@@ -443,5 +444,26 @@ it("never replays publish steps from a published or unknown milestone", () => {
     "something_new",
   ]) {
     expect(proposalPublishActions(milestone)).toEqual([]);
+  }
+});
+
+it("only treats published-or-later milestones as signable", () => {
+  for (const milestone of [
+    "details_complete",
+    "codes_ready",
+    "survey_complete",
+    "concept_selected",
+    "",
+    "something_new",
+  ]) {
+    expect(isProposalSaved(milestone)).toBe(false);
+  }
+  for (const milestone of [
+    "proposal_published",
+    "pricing_frozen",
+    "agreement_executed",
+    "handoff_released",
+  ]) {
+    expect(isProposalSaved(milestone)).toBe(true);
   }
 });

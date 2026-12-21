@@ -1,0 +1,218 @@
+{
+  "generatedAt": "2026-11-30T09:08:13.073Z",
+  "purpose": "Reproducible sign-code three-metric discovery corpus. Re-run sync script to refresh sources; hashes pin the exact bytes used for the 2026-11-30 extraction.",
+  "sources": [
+    {
+      "id": "locus-sections-0",
+      "name": "LOCUS v1.1 sections part 0",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/sections/part-00000.parquet",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-s0.parquet",
+      "bytes": 238853061,
+      "sha256": "171e7d88cd47a3a1b4a0e2e8b3f37169892bb499473c78c020c77731542b8e50",
+      "downloadedAt": "2026-11-30T08:16:56.322Z"
+    },
+    {
+      "id": "locus-sections-1",
+      "name": "LOCUS v1.1 sections part 1",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/sections/part-00001.parquet",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-s1.parquet",
+      "bytes": 207336144,
+      "sha256": "0f43811a14d7fbaf62bb9346832aac0919d72cc0d545433fb69ec10c3a54b291",
+      "downloadedAt": "2026-11-30T08:21:14.376Z"
+    },
+    {
+      "id": "locus-sections-2",
+      "name": "LOCUS v1.1 sections part 2",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/sections/part-00002.parquet",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-s2.parquet",
+      "bytes": 214018193,
+      "sha256": "be11346704ce728cf9a2e9e76e2dca7ad88c494de782382e802ac0f09800c32f",
+      "downloadedAt": "2026-11-30T08:22:45.365Z"
+    },
+    {
+      "id": "locus-sections-3",
+      "name": "LOCUS v1.1 sections part 3",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/sections/part-00003.parquet",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-s3.parquet",
+      "bytes": 224170542,
+      "sha256": "c81097479b0b19c2ab3e2a69695a5a5762a284222f728ec41642c08af0ada9ba",
+      "downloadedAt": "2026-11-30T08:24:41.419Z"
+    },
+    {
+      "id": "locus-sections-4",
+      "name": "LOCUS v1.1 sections part 4",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/sections/part-00004.parquet",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-s4.parquet",
+      "bytes": 216600647,
+      "sha256": "cab7bf0a8562492f0a6a9f5f94f63fc58f427106a146b3898004a85e3e4d8366",
+      "downloadedAt": "2026-11-30T08:26:23.370Z"
+    },
+    {
+      "id": "locus-sections-5",
+      "name": "LOCUS v1.1 sections part 5",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/sections/part-00005.parquet",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-s5.parquet",
+      "bytes": 190324768,
+      "sha256": "785f7697bb0667c5cb44366778ad22f5e5eb77a6dff496e1e24440c6b6a9b21e",
+      "downloadedAt": "2026-11-30T08:27:51.639Z"
+    },
+    {
+      "id": "locus-manifest",
+      "name": "LOCUS v1.1 manifest",
+      "source": "LocalLaws/LOCUS-v1",
+      "url": "https://huggingface.co/datasets/LocalLaws/LOCUS-v1/resolve/main/manifest.json",
+      "revision": "99354c417ed5cda88bf3f4bf36a3336fd24f101f",
+      "license": "cc-by-nc-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/locus-manifest.json",
+      "status": "not-cached-locally",
+      "bytes": 33727,
+      "sha256": "3689764485390efa64a91b8ac6d010f49884bfc948f13b3efe5c9604d5268189",
+      "downloadedAt": "2026-11-30T09:08:26.775Z"
+    },
+    {
+      "id": "zenodo-sign-rules",
+      "name": "Zenodo 54-city sign rules CSV",
+      "source": "Zenodo record 22943185",
+      "url": "https://zenodo.org/records/22943185/files/us-city-sign-code-rules-2026.csv?download=1",
+      "revision": "2026-08",
+      "license": "cc-by-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/us-city-sign-code-rules-2026.csv",
+      "bytes": 360391,
+      "sha256": "44f60c19c98731f17a77b18782ced24d91474667762bfad74a57c362dcb29a92",
+      "downloadedAt": "2026-11-30T08:09:26.193Z"
+    },
+    {
+      "id": "zenodo-sign-index",
+      "name": "Zenodo 54-city sign code index CSV",
+      "source": "Zenodo record 22943185",
+      "url": "https://zenodo.org/records/22943185/files/us-city-sign-codes-index-2026.csv?download=1",
+      "revision": "2026-08",
+      "license": "cc-by-4.0",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/us-city-sign-codes-index-2026.csv",
+      "bytes": 10676,
+      "sha256": "0e5162ba4097890f8ebc79cfc41215a8acc029f9dcecdf954bac6d3518ded11e",
+      "downloadedAt": "2026-11-30T08:09:27.510Z"
+    },
+    {
+      "id": "aml-source-rows",
+      "name": "American Municipal Law official-source merge rows",
+      "source": "endomorphosis/american_municipal_law",
+      "url": "https://huggingface.co/datasets/endomorphosis/american_municipal_law/resolve/main/american_law/drop_ipfs_us_municipal_merge_source_rows.jsonl",
+      "revision": "dfc6ba0b3f5c7aa556a8f7888e7471674ecbceda",
+      "license": "other",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/aml-source-rows.jsonl",
+      "bytes": 8299863,
+      "sha256": "2b31bfabf206e902e6bae257170a04bb596c858d97b1345876ca97c5d9cf5b7b",
+      "downloadedAt": "2026-11-30T07:34:18.518Z"
+    },
+    {
+      "id": "census-gazetteer-places-2025-zip",
+      "name": "Census 2025 Gazetteer incorporated places ZIP",
+      "source": "US Census Bureau",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip",
+      "revision": "2025",
+      "license": "public-domain",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/2025_Gaz_place_national.zip",
+      "bytes": 1214053,
+      "sha256": "49644173a453469d9bd77fb7a493b027f87567e209edaf2078aac7543ac2ee29",
+      "downloadedAt": "2026-11-30T03:55:40.552Z"
+    },
+    {
+      "id": "census-gazetteer-places-2025-txt",
+      "name": "Census 2025 Gazetteer incorporated places TXT",
+      "source": "US Census Bureau",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_place_national.zip",
+      "revision": "2025",
+      "license": "public-domain",
+      "cachePath": ".scratch/local-sign-codes-research/source-cache/2025_Gaz_place_national.txt",
+      "derivedFrom": "census-gazetteer-places-2025-zip",
+      "bytes": 3288984,
+      "sha256": "15f4977a010cc42308f4d5ddc5e19f26ef63fc035f20745333a14b78aa08d3fa",
+      "downloadedAt": "2025-09-08T18:24:19.000Z"
+    }
+  ],
+  "derivedCaches": [
+    {
+      "id": "aml-html-cache",
+      "path": ".scratch/local-sign-codes-research/hf-cache",
+      "fileCount": 774,
+      "totalBytes": 225059704,
+      "description": "Per-city AML HTML parquet files downloaded on demand by extract_dataset_candidates.py; source rows and dataset revision are pinned above."
+    }
+  ],
+  "derivedArtifacts": [
+    {
+      "id": "locus-v2-candidates-2026-11-30",
+      "path": ".scratch/local-sign-codes-research/locus-v2-candidates-2026-11-30.json",
+      "extractor": ".scratch/local-sign-codes-research/sign_metric_extractor_v2.py",
+      "sourceIds": [
+        "locus-sections-0",
+        "locus-sections-1",
+        "locus-sections-2",
+        "locus-sections-3",
+        "locus-sections-4",
+        "locus-sections-5"
+      ],
+      "allCandidates": 504,
+      "selectedCandidates": 204,
+      "minScore": 45,
+      "jurisdictionKeyRule": "scripts/sign-codes/build-municipal-registry-import.mjs jurisdictionKey()",
+      "generatedAt": "2026-11-30T10:51:31.700581+00:00",
+      "description": "Re-runnable v2 extraction output with registry-compatible keys and quality gates."
+    },
+    {
+      "id": "city-verified-v2-high-confidence-204",
+      "path": "supabase/exports/city_verified_v2_high_confidence_204.sql",
+      "rows": 204,
+      "targetTable": "app.sign_code_city_metric_archive",
+      "metricOrigin": "CITY_VERIFIED",
+      "sourceScope": "MUNICIPAL_CONDITIONAL",
+      "description": "Idempotent per-jurisdiction seed for registry-compatible high-confidence city triples."
+    },
+    {
+      "id": "storefront-source-url-backfill-2026-11-30",
+      "path": "supabase/exports/city_verified_source_url_backfill.sql",
+      "auditPath": ".scratch/local-sign-codes-research/source-url-backfill-2026-11-30.json",
+      "generator": ".scratch/local-sign-codes-research/backfill_source_urls.py",
+      "eligibleRows": 502,
+      "updatedRows": 460,
+      "targetTable": "app.sign_code_city_metric_archive",
+      "targetColumn": "source_url",
+      "sourceRules": [
+        "Official municipal-code URL from the pinned AML/Zenodo/registry corpora when available for the same jurisdiction.",
+        "Otherwise a LOCUS Dataset Viewer URL filtered to the exact source document_id used to extract the three metrics.",
+        "Billboard, off-premises, outdoor-advertising, highway, interstate and freeway evidence is excluded."
+      ],
+      "generatedAt": "2026-11-30T11:49:12Z"
+    },
+    {
+      "id": "billboard-highway-rows-downgrade-2026-11-30",
+      "path": "supabase/exports/city_verified_billboard_rows_downgrade.sql",
+      "rows": 133,
+      "targetTable": "app.sign_code_city_metric_archive",
+      "fromMetricOrigin": "CITY_VERIFIED",
+      "toMetricOrigin": "NONE",
+      "reason": "Evidence cited billboard, off-premises, outdoor-advertising, highway, interstate or freeway signs, not storefront/on-premise signs.",
+      "generatedAt": "2026-11-30T11:49:12Z"
+    }
+  ],
+  "updatedAt": "2026-11-30T11:49:12Z"
+}

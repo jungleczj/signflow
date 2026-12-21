@@ -1,0 +1,16 @@
+F
+======================================================================
+FAIL: test_committed_receipt_requires_exact_actual_archive_readback (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_committed_receipt_requires_exact_actual_archive_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 84, in test_committed_receipt_requires_exact_actual_archive_readback
+    self.assertTrue(callable(getattr(archive,'receipt_from_readback',None)),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    'ARCHIVE_READBACK_RECEIPT_REQUIRED')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ARCHIVE_READBACK_RECEIPT_REQUIRED
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

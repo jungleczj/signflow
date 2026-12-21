@@ -1,0 +1,60 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/discovery-contact-scope.test.ts (2 tests | 2 failed) 8ms
+   × Contacts discovery scope > shows a merchant matched on a later opportunity page alongside current-page source contacts 6ms
+     → expected [] to deeply equal [ 'page-one', 'later-merchant' ]
+   × Contacts discovery scope > does not borrow a merchant outside the current filtered catalog or from a different organization 1ms
+     → expected [] to deeply equal [ 'first' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/discovery-contact-scope.test.ts > Contacts discovery scope > shows a merchant matched on a later opportunity page alongside current-page source contacts
+AssertionError: expected [] to deeply equal [ 'page-one', 'later-merchant' ]
+
+- Expected
++ Received
+
+- [
+-   "page-one",
+-   "later-merchant",
+- ]
++ []
+
+ ❯ app/opportunities/discovery-contact-scope.test.ts:9:94
+      7|   it('shows a merchant matched on a later opportunity page alongside c…
+      8|     const items=[record('page-one'),record('later-merchant',true),reco…
+      9|     expect(discoveryViewContacts(items,new Set(['page-one'])).map(item…
+       |                                                                                              ^
+     10|   });
+     11|   it('does not borrow a merchant outside the current filtered catalog …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  app/opportunities/discovery-contact-scope.test.ts > Contacts discovery scope > does not borrow a merchant outside the current filtered catalog or from a different organization
+AssertionError: expected [] to deeply equal [ 'first' ]
+
+- Expected
++ Received
+
+- [
+-   "first",
+- ]
++ []
+
+ ❯ app/opportunities/discovery-contact-scope.test.ts:13:93
+     11|   it('does not borrow a merchant outside the current filtered catalog …
+     12|     const first=record('first');const merchant=record('merchant',true);
+     13|     expect(discoveryViewContacts([first],new Set(['first'])).map(item=…
+       |                                                                                             ^
+     14|     expect(discoveryViewContacts([first,{...merchant,organizationId:'d…
+     15|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  09:43:27
+   Duration  691ms (transform 78ms, setup 0ms, collect 72ms, tests 8ms, environment 0ms, prepare 91ms)
+

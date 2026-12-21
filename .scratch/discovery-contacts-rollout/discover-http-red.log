@@ -1,0 +1,31 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/discovery-http.test.ts (3 tests | 1 failed) 10ms
+   ✓ member discovery HTTP > denies unauthenticated reads before accessing the tenant 3ms
+   × member discovery HTTP > denies actors without active membership instead of returning a public fallback 5ms
+     → expected 502 to be 403 // Object.is equality
+   ✓ member discovery HTTP > never exposes provider errors or payloads 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/discovery-http.test.ts > member discovery HTTP > denies actors without active membership instead of returning a public fallback
+AssertionError: expected 502 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 502
+
+ ❯ src/lib/opportunities/discovery-http.test.ts:7:236
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  17:02:07
+   Duration  758ms (transform 191ms, setup 0ms, collect 225ms, tests 10ms, environment 0ms, prepare 84ms)
+

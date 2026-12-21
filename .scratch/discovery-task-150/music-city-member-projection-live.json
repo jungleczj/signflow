@@ -1,0 +1,18 @@
+{
+  "state": "PASS",
+  "checkedAt": "2026-12-06T14:15:43.962Z",
+  "actualDatabaseEnvelopes": 2,
+  "actualProductionProjection": true,
+  "opportunities": 5,
+  "contacts": 2,
+  "personContacts": 1,
+  "businessChannels": 1,
+  "dynamicSourceMetadataRetained": true,
+  "csvRows": 2,
+  "contactTableTextPresent": true,
+  "projectPrefillAndCommandContactsPreserved": true,
+  "buyerAuthorityUnconfirmed": true,
+  "retainedHtmlOrCsvFiles": 0,
+  "browserOAuthJourney": false,
+  "actualProjectWrites": 0
+}

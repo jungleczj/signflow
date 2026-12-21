@@ -1,0 +1,1 @@
+select (select count(*) from private.discovery_leads where lead_key in ('US:TX:AUSTIN:PR:13812621','US:TX:AUSTIN:PR:13803182')) as exact_leads, (select count(*) from private.discovery_source_catalog where source_key in ('contact:austin-food-inspections','contact:austin-water-permittees','contact:austin-food-organics','contact:austin-abc-details')) as existing_new_sources;

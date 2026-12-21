@@ -1,0 +1,37 @@
+{
+  "evidenceLabel": "OBSERVED source fields; OUR DESIGN conservative qualification",
+  "sourceRowsRead": 57,
+  "acceptedForFurtherReview": 2,
+  "items": [
+    {
+      "recordId": "B01493325-I1",
+      "address": "5801 5 AVENUE Brooklyn",
+      "bin": "3016046",
+      "review": {
+        "appliedOn": "2026-12-03",
+        "dateSemantics": "SOURCE_INITIAL_FILING_DAY",
+        "plannedUse": "New restaurant tenant interior renovation",
+        "publicScope": "Interior renovation or conversion for a new restaurant tenant.",
+        "signageNeed": "UNKNOWN",
+        "supplierSelection": "UNKNOWN",
+        "buyerAuthority": "UNKNOWN",
+        "ruleVersion": "nyc-initial-storefront-v2"
+      }
+    },
+    {
+      "recordId": "M01454872-I1",
+      "address": "200 VESEY STREET Manhattan",
+      "bin": "1000059",
+      "review": {
+        "appliedOn": "2026-11-10",
+        "dateSemantics": "SOURCE_INITIAL_FILING_DAY",
+        "plannedUse": "Retail storefront replacement",
+        "publicScope": "Replacement of a retail store storefront.",
+        "signageNeed": "UNKNOWN",
+        "supplierSelection": "UNKNOWN",
+        "buyerAuthority": "UNKNOWN",
+        "ruleVersion": "nyc-initial-storefront-v2"
+      }
+    }
+  ]
+}

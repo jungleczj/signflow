@@ -1,0 +1,169 @@
+{
+  "observedAt": "2026-12-10T08:27:53.361Z",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "results": {
+    "paddle_purchase_intents": {
+      "status": 200,
+      "count": 14,
+      "rows": [
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-06T01:07:02.540953+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-07T09:40:24.176107+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "growth",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T01:54:22.165711+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "growth",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T01:57:21.088637+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "growth",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T02:12:44.295572+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "growth",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T02:19:05.777019+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "growth",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T02:45:05.870852+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T02:45:22.503305+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "growth",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T02:46:08.635379+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T03:14:59.507309+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T03:15:26.720717+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T03:15:54.478953+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "PENDING",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T03:37:26.377922+00:00",
+          "completed_at": null
+        },
+        {
+          "status": "COMPLETED",
+          "plan_key": "starter",
+          "environment": "sandbox",
+          "created_at": "2026-12-10T08:19:35.285037+00:00",
+          "completed_at": "2026-12-10T08:20:06.693+00:00"
+        }
+      ]
+    },
+    "paddle_provider_events": {
+      "status": 200,
+      "count": 1,
+      "rows": [
+        {
+          "event_type": "transaction.completed",
+          "environment": "sandbox",
+          "occurred_at": "2026-12-10T08:20:05.682122+00:00",
+          "received_at": "2026-12-10T08:20:07.152314+00:00"
+        }
+      ]
+    },
+    "paddle_subscriptions": {
+      "status": 200,
+      "count": 0,
+      "rows": []
+    },
+    "paddle_entitlements": {
+      "status": 200,
+      "count": 6,
+      "rows": [
+        {
+          "metric_key": "shop_locations",
+          "quota": 1,
+          "environment": "sandbox",
+          "updated_at": "2026-12-10T08:20:06.867272+00:00"
+        },
+        {
+          "metric_key": "seats",
+          "quota": 3,
+          "environment": "sandbox",
+          "updated_at": "2026-12-10T08:20:06.867272+00:00"
+        },
+        {
+          "metric_key": "new_projects_per_month",
+          "quota": 10,
+          "environment": "sandbox",
+          "updated_at": "2026-12-10T08:20:06.867272+00:00"
+        },
+        {
+          "metric_key": "ai_image_credits_per_month",
+          "quota": 50,
+          "environment": "sandbox",
+          "updated_at": "2026-12-10T08:20:06.867272+00:00"
+        },
+        {
+          "metric_key": "raw_signals_per_month",
+          "quota": 2000,
+          "environment": "sandbox",
+          "updated_at": "2026-12-10T08:20:06.867272+00:00"
+        },
+        {
+          "metric_key": "places_enrichments_per_month",
+          "quota": 200,
+          "environment": "sandbox",
+          "updated_at": "2026-12-10T08:20:06.867272+00:00"
+        }
+      ]
+    }
+  }
+}

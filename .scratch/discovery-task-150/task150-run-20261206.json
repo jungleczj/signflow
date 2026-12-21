@@ -1,0 +1,192 @@
+{
+  "task_reference": 150,
+  "evidence_label": "OBSERVED",
+  "observed_at": "2026-12-06T04:35:46.798074+00:00",
+  "chain": "scripts/contacts/build-discovery-archive.py helpers",
+  "scope": {
+    "states": 51,
+    "registered_sources": 115,
+    "endpoint_sources_attempted": 18,
+    "window_start": "2026-11-07",
+    "window_end": "2026-12-06"
+  },
+  "attempts": [
+    {
+      "source_id": "us-ar-little-rock-open-permits",
+      "jurisdiction": "Little Rock",
+      "category": "PUBLIC_SEARCH",
+      "publication_stage": "OPEN_PERMITS_APPLICATION_STAGE_UNCONFIRMED",
+      "endpoint": "https://maps.littlerock.gov/server/rest/services/Permits/MapServer/0/query",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "us-ca-los-angeles-issued-building",
+      "jurisdiction": "Los Angeles",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_PERMIT",
+      "endpoint": "https://data.lacity.org/resource/pi9x-tg5x.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "us-co-denver-commercial-issued",
+      "jurisdiction": "Denver",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_PAID_COMMERCIAL_PERMIT",
+      "endpoint": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_DEV_COMMERCIALCONSTPERMIT_P/FeatureServer/317/query",
+      "outcome": "READABLE",
+      "row_count": 100,
+      "raw_sha256": "sha256:569e21a94d477ded889363c12a4cdde0296b300c8b6e6a608f4685546131a694"
+    },
+    {
+      "source_id": "us-de-state-building-permits",
+      "jurisdiction": "Delaware",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_NEW_STRUCTURES_ONLY",
+      "endpoint": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/3/query",
+      "outcome": "READABLE",
+      "row_count": 100,
+      "raw_sha256": "sha256:b13240529d6a5d90598d193e3c9705fe5830a513ea4587a2aa7be92676d8e8ce"
+    },
+    {
+      "source_id": "us-de-state-approved-development",
+      "jurisdiction": "Delaware",
+      "category": "APPLICATION",
+      "publication_stage": "APPROVED_DEVELOPMENT_APPLICATION_ONLY",
+      "endpoint": "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/2/query",
+      "outcome": "READABLE",
+      "row_count": 100,
+      "raw_sha256": "sha256:22c2b5e5ad5c2a89af6815b6c78a4bdfd6b54ac69783a035ceb51033438dc361"
+    },
+    {
+      "source_id": "us-hi-honolulu-static-permits",
+      "jurisdiction": "City and County of Honolulu",
+      "category": "PUBLIC_SEARCH",
+      "publication_stage": "HISTORICAL_STATIC_PERMIT_SNAPSHOT",
+      "endpoint": "https://data.honolulu.gov/resource/4vab-c87q.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "us-il-chicago-issued-permits",
+      "jurisdiction": "Chicago",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_PERMIT_EXCLUDES_VOID_REVOKED",
+      "endpoint": "https://data.cityofchicago.org/resource/ydr8-5enu.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "us-ky-louisville-active-construction",
+      "jurisdiction": "Louisville Metro / Jefferson County",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ACTIVE_CONSTRUCTION_PERMIT_WITH_ISSUE_DATE",
+      "endpoint": "https://services1.arcgis.com/79kfd2K6fskCAkyg/ArcGIS/rest/services/active_construction_permits/FeatureServer/0/query",
+      "outcome": "READABLE",
+      "row_count": 100,
+      "raw_sha256": "sha256:a2d38255d0facffa5dcf173415953005796ad2dc079b6d070333cb7dbf66d66a"
+    },
+    {
+      "source_id": "us-la-new-orleans-permits",
+      "jurisdiction": "New Orleans",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_OBSERVED_PENDING_NOT_DEMONSTRATED",
+      "endpoint": "https://data.nola.gov/resource/rcm3-fn58.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "us-md-baltimore-issued-building-permits",
+      "jurisdiction": "Baltimore",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_PERMIT",
+      "endpoint": "https://baltegis.baltimorecity.gov/mapping/rest/services/Housing/DHCD_Open_Baltimore_Datasets/FeatureServer/3/query",
+      "outcome": "READABLE",
+      "row_count": 100,
+      "raw_sha256": "sha256:7f8af15823a1e54098a85b9674f4cacf58c63cff4f5612d1e504356b97c055d6"
+    },
+    {
+      "source_id": "us-nj-state-construction-permits-issued",
+      "jurisdiction": "New Jersey DCA",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_ONLY_MOST_MUNICIPALITIES_NOT_ALL",
+      "endpoint": "https://data.nj.gov/resource/w9se-dmra.json",
+      "outcome": "HTTPError",
+      "row_count": 0
+    },
+    {
+      "source_id": "us-ny-nyc-dob-now-job-application-filings",
+      "jurisdiction": "New York City",
+      "category": "APPLICATION",
+      "publication_stage": "JOB_APPLICATION_FILINGS_MIXED_LIFECYCLE",
+      "endpoint": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "TN-NASHVILLE-APPLICATIONS",
+      "jurisdiction": "Nashville and Davidson County",
+      "category": "APPLICATION",
+      "publication_stage": "ACTIVE_APPLICATIONS_NOT_YET_ISSUED",
+      "endpoint": "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Building_Permit_Applications_Feature_Layer_view/FeatureServer/0/query",
+      "outcome": "READABLE",
+      "row_count": 100,
+      "raw_sha256": "sha256:b529911401d8365002dd2b5bf4cb02fbf183ce0676734011029a37b03237771d"
+    },
+    {
+      "source_id": "TX-AUSTIN-PLAN-REVIEW",
+      "jurisdiction": "Austin",
+      "category": "APPLICATION",
+      "publication_stage": "PLAN_REVIEW_APPLICATIONS_INCLUDING_IN_REVIEW",
+      "endpoint": "https://data.austintexas.gov/resource/n8ck-xkda.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "TX-AUSTIN-SIGN-BANNER",
+      "jurisdiction": "Austin",
+      "category": "SIGN_APPLICATION",
+      "publication_stage": "MIXED_ISSUED_PENDING_IN_REVIEW_INCOMPLETE",
+      "endpoint": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "TX-AUSTIN-ISSUED-CONSTRUCTION",
+      "jurisdiction": "Austin",
+      "category": "ISSUED_PERMIT",
+      "publication_stage": "ISSUED_PERMITS_WITH_HISTORICAL_APPLIED_DATE",
+      "endpoint": "https://data.austintexas.gov/resource/3syk-w9eu.json",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "UT-SLC-ACTIVE-BUILDING-LAYER",
+      "jurisdiction": "Salt Lake City",
+      "category": "APPLICATION",
+      "publication_stage": "ACTIVE_BUILDING_PERMITS_APPLICATION_STATUS",
+      "endpoint": "https://maps.slc.gov/server/rest/services/Accela/Accela_Permits_v2/MapServer/1/query",
+      "outcome": "URLError",
+      "row_count": 0
+    },
+    {
+      "source_id": "WA-SEATTLE-BUILDING-PERMITS",
+      "jurisdiction": "Seattle",
+      "category": "APPLICATION",
+      "publication_stage": "ISSUED_AND_IN_PROGRESS_APPLICATIONS",
+      "endpoint": "https://data.seattle.gov/resource/76t5-zqzr.json",
+      "outcome": "URLError",
+      "row_count": 0
+    }
+  ],
+  "candidate_count": 0,
+  "candidates": [],
+  "contact_channel_count": 24,
+  "sql_path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-scan/task150-scan.local.sql",
+  "limitations": [
+    "Candidates are flagged, not confirmed storefront opportunities.",
+    "All registered contact paths are NOT_RUN; no contact is published without the Muse-style evidence chain.",
+    "No cloud writes, Project creation, outreach or paid query was performed."
+  ]
+}

@@ -1,0 +1,29 @@
+Running 1 test using 1 worker
+
+(node:19460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/mockup-photo-loading-task55.spec.ts:447:5 › workspace refresh after a delayed artwork upload signs the currently selected photo (922ms)
+
+
+  1) tests/e2e/mockup-photo-loading-task55.spec.ts:447:5 › workspace refresh after a delayed artwork upload signs the currently selected photo
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "selected"
+    Received: undefined
+
+      86 |   await page.route(`**/api/projects/${projectId}/mockup`, (route) => {
+      87 |     workspaceHeaders.push(route.request().headers());
+    > 88 |     expect(route.request().headers()["x-mockup-display-scope"]).toBe(
+         |                                                                 ^
+      89 |       "selected",
+      90 |     );
+      91 |     expect(route.request().headers()["x-mockup-sign-id"]).toBe("8");
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:88:65
+
+    Error Context: test-results/mockup-photo-loading-task5-9889e-he-currently-selected-photo/error-context.md
+
+  1 failed
+    tests/e2e/mockup-photo-loading-task55.spec.ts:447:5 › workspace refresh after a delayed artwork upload signs the currently selected photo

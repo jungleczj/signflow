@@ -1,0 +1,24 @@
+[
+  {
+    "label": "robots",
+    "url": "https://www.tdlr.texas.gov/robots.txt",
+    "finalUrl": "https://www.tdlr.texas.gov/robots.txt",
+    "httpStatus": 200,
+    "observedAt": "2026-12-10T01:20:25.326753+00:00",
+    "rawHash": "sha256:8a0e89933d2b177962c04dce760a46918401869460da80567b6b560b46f66417",
+    "bytes": 503,
+    "contentType": "text/plain",
+    "projectAllowed": true,
+    "policyAllowed": true
+  },
+  {
+    "label": "policy",
+    "url": "https://www.tdlr.texas.gov/disclaimer.htm",
+    "finalUrl": "https://www.tdlr.texas.gov/disclaimer.htm",
+    "httpStatus": 200,
+    "observedAt": "2026-12-10T01:20:26.409582+00:00",
+    "rawHash": "sha256:cdd5f24acdfa5933d875c64dad5f09f2525e9c55f96bd74edd527bdfeda329f8",
+    "bytes": 61418,
+    "contentType": "text/html"
+  }
+]

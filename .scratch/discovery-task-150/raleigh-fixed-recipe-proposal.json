@@ -1,0 +1,51 @@
+{
+  "boundary": "LOCAL_REVIEW_PROPOSAL_NOT_DB_CONFIG",
+  "source": {
+    "key": "us-nc-raleigh-building-applications",
+    "version": 1,
+    "kind": "APPLICATION",
+    "status": "VERIFIED",
+    "permission": "PUBLIC_READ",
+    "endpoint": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Building_Permits/FeatureServer/0/query",
+    "configuration": {
+      "candidateRule": "raleigh-first-tenant-fitout-v1",
+      "autoRefresh": false,
+      "scanRecipe": {
+        "version": 1,
+        "platform": "ARCGIS",
+        "stream": "APPLICATIONS",
+        "idField": "permitnum",
+        "idMode": "TEXT",
+        "dateField": "applieddate",
+        "dateMode": "UTC_EPOCH_MS",
+        "select": [
+          "permitnum",
+          "permittypemapped",
+          "permitclassmapped",
+          "description",
+          "originaladdress1",
+          "originalcity",
+          "originalstate",
+          "originalzip",
+          "pin",
+          "applieddate",
+          "issueddate",
+          "coissueddate",
+          "statuscurrent",
+          "latitude_perm",
+          "longitude_perm",
+          "OBJECTID"
+        ],
+        "baseWhere": "permittypemapped = 'Building' AND permitclassmapped = 'Non-Residential'"
+      }
+    }
+  },
+  "permissionBasis": {
+    "officialItem": "https://www.arcgis.com/home/item.html?id=bdfad82b15344d37beb28d7f90b6c4be",
+    "officialDatasetLicenseInfo": "Open Raleigh Data Policy",
+    "policyUrl": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR21/Open%20Raleigh%20Data%20Policy.pdf",
+    "publicApiUseGuide": "https://raleighnc.gov/apps-maps-and-open-data/services/gis-and-open-data",
+    "readPermissionNotPublicDomain": true,
+    "personalFieldsSelected": false
+  }
+}

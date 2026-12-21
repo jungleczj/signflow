@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "label": "OBSERVED",
+  "reviewStatus": "IN_REVIEW",
+  "owner": "task150-root",
+  "scope": "READ_ONLY_ARCHIVE_CONTRACT_REVIEW",
+  "completedAt": "2026-12-08T13:18:17.565680+00:00",
+  "httpRequests": 0,
+  "cloudReads": 0,
+  "cloudWrites": 0,
+  "codeChanges": 0,
+  "sqlChanges": 0,
+  "ledgerChanges": 0,
+  "target": {
+    "sourceRecordId": "2612-0165-NEWC",
+    "address": "5600 14 Ave N",
+    "sourceType": "New Building",
+    "filedOriginal": "12/07/26",
+    "appliedOn": "2026-12-07",
+    "plannedUse": "New fitness venue building",
+    "signalStage": "NEW_CUSTOMER_FACING_BUILDING",
+    "qualificationVersion": "fargo-open-commercial-storefront-v2",
+    "brand": "PickUp USA Fitness",
+    "signageNeed": "UNKNOWN",
+    "supplierSelection": "UNKNOWN",
+    "buyerAuthority": "UNKNOWN"
+  },
+  "findings": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "line": 198,
+      "rule": "storefront helper at line898 omits fitness/gym",
+      "effect": "Qualified new fitness building silently omitted"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "line": 312,
+      "rule": "Fixed TENANT_IMPROVEMENT scoring input",
+      "effect": "New construction receives TI intent 40 if projection gate passes"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "line": 349,
+      "rule": "Fixed Tenant improvement output label",
+      "effect": "New building misrepresented as renovation"
+    }
+  ],
+  "archiveFeasibleWithExistingSchema": true,
+  "migrationRequiredForMinimalCorrection": false,
+  "minimalCorrection": {
+    "qualification": "Keep original source-backed customer-facing NEWC qualification and negative/provenance/date gates; do not rewrite use to pass regex",
+    "signal": "Use actual construction class in existing string signal field",
+    "score": "Use existing null score / UNSCORED branch for new construction until separately reviewed policy; retain TI scoring for actual TI",
+    "contacts": "No contact gate relaxation; zero contacts is valid for a qualified candidate"
+  },
+  "syntheticExecution": {
+    "actualCurrentProductionFunction": "projectDiscoveryArchive",
+    "mode": "LOCAL_SYNTHETIC_CONTRACT_REPLAY",
+    "newFitnessBuildingProjectedCount": 0,
+    "counterfactualRetailBuildingProjectedCount": 1,
+    "counterfactualRetailBuildingSignal": "Tenant improvement",
+    "counterfactualRetailBuildingIntent": 40,
+    "notPermissionToRewritePlannedUse": true,
+    "exitCode": 0,
+    "noTenantOrAuthCreated": true
+  },
+  "verification": {
+    "savedRawHashChecks": 5,
+    "exactReportRecordParsed": true,
+    "actualApplicationDetailLink": "https://permits.fargond.gov/PrmtView.aspx?ref=5Q5S3N",
+    "method": "Python stdlib strict existing HTML parser and saved manifest hash verification; Node stdin TypeScript in-memory transpilation executes current production projection, only synthetic local-scope DTO",
+    "exitCode": 0,
+    "existingFailureStillPresent": true
+  },
+  "sourceEvidence": [
+    {
+      "kind": "ROBOTS",
+      "url": "https://permits.fargond.gov/robots.txt",
+      "status": 404,
+      "observedAt": "2026-12-08T12:45:44.315603+00:00",
+      "rawHash": "sha256:dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "bytes": 1245,
+      "manifest": "private/discovery-contact-review-20261205/task150-fargo-v3-repeat-20261208/c477a681161dd5911229b9df/manifest.json"
+    },
+    {
+      "url": "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
+      "status": 200,
+      "observedAt": "2026-12-08T12:45:48.975604+00:00",
+      "rawHash": "sha256:e2a5069584fc2d49652e1a9e51c25289ef27936609871c4af085a04533c45c38",
+      "bytes": 465298,
+      "manifest": "private/discovery-contact-review-20261205/task150-fargo-v3-repeat-20261208/c477a681161dd5911229b9df/manifest.json"
+    },
+    {
+      "kind": "PUBLIC_PROJECT_DETAIL",
+      "url": "https://permits.fargond.gov/PrmtView.aspx?ref=5Q5S3N",
+      "status": 200,
+      "observedAt": "2026-12-08T12:51:07.837757+00:00",
+      "rawHash": "sha256:ead17e70e4a0ad2e4f8b9be546a99b8e6fc91e0942e1e8cca6780ddb41424482",
+      "bytes": 48811,
+      "manifest": "private/discovery-contact-review-20261205/task150-fargo-sign-and-detail-20261208/manifest.json"
+    },
+    {
+      "kind": "FARGO_PAGE",
+      "url": "https://www.pickupusafitness.com/locations/fargo-nd",
+      "status": 200,
+      "observedAt": "2026-12-08T12:44:38.666583+00:00",
+      "rawHash": "sha256:f40a7f3906164545e7d4c25cbb70b7b753dd3d868f4d498690d705f183349f8e",
+      "bytes": 34154,
+      "manifest": "private/discovery-contact-review-20261205/task150-fargo-pickup-firstparty-20261208/manifest.json"
+    },
+    {
+      "kind": "LOCATION_INDEX",
+      "url": "https://www.pickupusafitness.com/locations",
+      "status": 200,
+      "observedAt": "2026-12-08T12:44:39.988088+00:00",
+      "rawHash": "sha256:e3ce816df7cd3bda337f2a7cf2f341f2a4d48a907725198ce177ddc55e752580",
+      "bytes": 34733,
+      "manifest": "private/discovery-contact-review-20261205/task150-fargo-pickup-firstparty-20261208/manifest.json"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "sha256": "388b5e0824d6ffc6695dc2e42129e7dbe5d26c6875fb315a8a56a54d187f79e4"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/read-model.ts",
+      "sha256": "1d96071de4f969b6327b42f458eab998a625d26cbd0a94019a3c5ddd8cb4109f"
+    },
+    {
+      "path": "packages/opportunity-core/src/score-policy.ts",
+      "sha256": "c489eb59e1b94022aa6b78dafa78431dfe91b5710d428336b3567aef55f24927"
+    },
+    {
+      "path": "supabase/schemas/149_discovery_source_contacts.sql",
+      "sha256": "441ffadd4a0b434191216b8767e056c8e6f9809fd51b91e3077347a898efbf54"
+    },
+    {
+      "path": "supabase/schemas/156_discovery_storefront_fields.sql",
+      "sha256": "72bf971dc0a59567a2cced028d6b2bd1a2d2e627935b3f3d04c8d7aabfba0672"
+    },
+    {
+      "path": "supabase/schemas/157_discovery_contact_authority.sql",
+      "sha256": "f38e764011e17bcfe6405d03562b61cadfe1b330de08b08dbe699caba1a53dee"
+    },
+    {
+      "path": "supabase/schemas/158_discovery_opportunity_adoption.sql",
+      "sha256": "ae46b305ef5a6962d416c371b290fb4b6adf64e7f834a70b178194387989eee8"
+    },
+    {
+      "path": "docs/research/us-sign-lead-source-catalog.md",
+      "sha256": "c73498b9728eceab05232ffefa71d676efda9ff2fcb028da9db25d0e307cc8db"
+    }
+  ],
+  "remainingGate": {
+    "owner": "root/backend maintainer",
+    "impact": "Lead archive storage can succeed while Discover drops or mislabels NEWC; no current fix claimed",
+    "release": "Source-shaped NEWC positive + exclusions + UNSCORED/TI regression + member/public/CSV/adoption/contact boundaries verified on implementation diff"
+  },
+  "noNationwideCoverageClaim": true
+}

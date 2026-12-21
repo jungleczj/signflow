@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/billing/plan-entitlements.test.ts (7 tests) 11ms
+ ✓ src/lib/billing/quota-gate.test.ts (10 tests) 7ms
+ ✓ src/lib/billing/entitlement-display.test.ts (6 tests) 8ms
+ ✓ src/lib/billing/usage-ledger.test.ts (8 tests) 14ms
+ ✓ src/lib/billing/paddle-projection.test.ts (20 tests) 14ms
+ ✓ src/lib/billing/paddle-signature.test.ts (17 tests) 58ms
+ ✓ src/lib/billing/checkout-organization.test.ts (4 tests) 12ms
+ ✓ src/lib/billing/access-control.test.ts (7 tests) 24ms
+
+ Test Files  8 passed (8)
+      Tests  79 passed (79)
+   Start at  16:56:19
+   Duration  1.52s (transform 1.21s, setup 0ms, collect 2.06s, tests 148ms, environment 6ms, prepare 2.25s)
+

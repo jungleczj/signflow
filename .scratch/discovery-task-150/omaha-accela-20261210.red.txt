@@ -1,0 +1,92 @@
+FFEEEEFF
+======================================================================
+ERROR: test_hidden_challenge_widget_is_not_reported_as_visible_captcha (test_accela_public_fields.AccelaPublicFieldsTests.test_hidden_challenge_widget_is_not_reported_as_visible_captcha)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 61, in test_hidden_challenge_widget_is_not_reported_as_visible_captcha
+    self.assertFalse(p['challengeObserved'])
+                     ~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'challengeObserved'
+
+======================================================================
+ERROR: test_hidden_state_names_are_retained_without_values (test_accela_public_fields.AccelaPublicFieldsTests.test_hidden_state_names_are_retained_without_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 40, in test_hidden_state_names_are_retained_without_values
+    self.assertIn('__VIEWSTATE',p['opaqueStateFields'])
+                                ~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'opaqueStateFields'
+
+======================================================================
+ERROR: test_observed_navigation_page_url_is_discovered_without_guessing_api (test_accela_public_fields.AccelaPublicFieldsTests.test_observed_navigation_page_url_is_discovered_without_guessing_api)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 66, in test_observed_navigation_page_url_is_discovered_without_guessing_api
+    self.assertIn(PAGE,p['observedSearchUrls'])
+                       ~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'observedSearchUrls'
+
+======================================================================
+ERROR: test_only_observed_commercial_type_and_postback_are_in_contract (test_accela_public_fields.AccelaPublicFieldsTests.test_only_observed_commercial_type_and_postback_are_in_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 45, in test_only_observed_commercial_type_and_postback_are_in_contract
+    c=search_contract(p,type_label='Remodel of Existing Spaces',since=date(2026,11,11),through=date(2026,12,11))
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 7, in search_contract
+    def search_contract(*args, **kwargs):raise ValueError('UNIMPLEMENTED')
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: UNIMPLEMENTED
+
+======================================================================
+FAIL: test_explicit_login_required_is_not_a_public_search (test_accela_public_fields.AccelaPublicFieldsTests.test_explicit_login_required_is_not_a_public_search)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 36, in test_explicit_login_required_is_not_a_public_search
+    self.assertEqual(p['status'],'LOGIN_REQUIRED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'LOGIN_REQUIRED'
+- UNIMPLEMENTED
++ LOGIN_REQUIRED
+
+
+======================================================================
+FAIL: test_generic_login_and_script_captcha_token_do_not_prove_a_gate (test_accela_public_fields.AccelaPublicFieldsTests.test_generic_login_and_script_captcha_token_do_not_prove_a_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 25, in test_generic_login_and_script_captcha_token_do_not_prove_a_gate
+    self.assertEqual(p['status'],'PUBLIC_SEARCH_FORM_OBSERVED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'PUBLIC_SEARCH_FORM_OBSERVED'
+- UNIMPLEMENTED
++ PUBLIC_SEARCH_FORM_OBSERVED
+
+
+======================================================================
+FAIL: test_real_visible_challenge_stops_form_contract (test_accela_public_fields.AccelaPublicFieldsTests.test_real_visible_challenge_stops_form_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 30, in test_real_visible_challenge_stops_form_contract
+    self.assertEqual(p['status'],'CHALLENGE_OBSERVED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'CHALLENGE_OBSERVED'
+- UNIMPLEMENTED
++ CHALLENGE_OBSERVED
+
+
+======================================================================
+FAIL: test_unobserved_type_and_cross_origin_form_action_are_rejected (test_accela_public_fields.AccelaPublicFieldsTests.test_unobserved_type_and_cross_origin_form_action_are_rejected)
+----------------------------------------------------------------------
+ValueError: UNIMPLEMENTED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_fields.py", line 54, in test_unobserved_type_and_cross_origin_form_action_are_rejected
+    with self.assertRaisesRegex(ValueError,'TYPE_LABEL_NOT_OBSERVED'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "TYPE_LABEL_NOT_OBSERVED" does not match "UNIMPLEMENTED"
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+FAILED (failures=4, errors=4)

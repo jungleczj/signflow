@@ -1,0 +1,52 @@
+{
+  "boundary": "REPEATED_PUBLIC_READS_FROM_LIVE_DB_RECIPES_NO_NEW_DB_OR_CONTACT_PUBLICATION",
+  "regionsPlanned": 101,
+  "readyTargets": 4,
+  "repeatComplete": 3,
+  "allRegionsRunnable": false,
+  "cloudWrites": 0,
+  "checkpointsAdvanced": 0,
+  "rows": [
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "sourceVersion": 3,
+      "firstOutcome": "COMPLETE",
+      "repeatOutcome": "STOPPED",
+      "reason": "SOURCE_HTTP_503"
+    },
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "sourceVersion": 2,
+      "firstOutcome": "COMPLETE",
+      "repeatOutcome": "COMPLETE",
+      "recordCount": 190,
+      "candidateCount": 9,
+      "candidateFactsSame": true,
+      "candidateFactsSha256": "82d63b68fddf6f9ae4ec03bd5dd26739f1c544c6fca3421e2ae5d958316de9fa"
+    },
+    {
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "sourceVersion": 3,
+      "firstOutcome": "COMPLETE",
+      "repeatOutcome": "COMPLETE",
+      "recordCount": 67,
+      "candidateCount": 3,
+      "candidateFactsSame": true,
+      "candidateFactsSha256": "892d7f8de66fa4f08404e09ed79844d6c83c6d740bba65533b181b66da329cdb"
+    },
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "sourceKey": "us-ca-los-angeles-submitted-building",
+      "sourceVersion": 2,
+      "firstOutcome": "COMPLETE",
+      "repeatOutcome": "COMPLETE",
+      "recordCount": 260,
+      "candidateCount": 17,
+      "candidateFactsSame": true,
+      "candidateFactsSha256": "7b87b91deab1ee3fc3bc104316a5a0f44f13ccf527216e291f6da947618d884e"
+    }
+  ]
+}

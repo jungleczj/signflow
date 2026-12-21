@@ -1,0 +1,10 @@
+{
+  "cause": "CLI harness supplied abbreviation instead of exact original Location Address",
+  "sourceHashUnchanged": true,
+  "canonicalStoreAddressMatchesOriginal": true,
+  "recordNeedleMatches": true,
+  "unitNeedleMatches": true,
+  "businessOrContactChanged": false,
+  "previousRunPreserved": true,
+  "ruleNotWeakened": true
+}

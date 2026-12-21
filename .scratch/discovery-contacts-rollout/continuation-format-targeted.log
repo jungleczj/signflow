@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/sources/sync-http.test.ts (5 tests) 14ms
+ ✓ src/lib/opportunities/read-model.test.ts (7 tests) 7ms
+ ✓ src/lib/sources/public-opportunity-service.test.ts (22 tests) 52ms
+
+ Test Files  3 passed (3)
+      Tests  34 passed (34)
+   Start at  17:28:01
+   Duration  1.17s (transform 491ms, setup 0ms, collect 637ms, tests 73ms, environment 1ms, prepare 309ms)
+

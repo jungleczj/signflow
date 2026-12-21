@@ -1,0 +1,104 @@
+{
+  "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+  "sourceVersion": 3,
+  "endpoint": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json",
+  "registryFile": "private/discovery-contact-review-20261205/task150-runtime-registry-193-20261208.json",
+  "registryHash": "sha256:74e28c8ae193581103235d26ea132223780b7e8d96271ec886b512dea5a0bf59",
+  "recipeHash": "sha256:b7e4a77d2cf6cfdc8f8001bc21fd9c2f1e195cbac3eb070972aa16b042115926",
+  "startedAt": "2026-12-08T12:52:19.526051+00:00",
+  "window": {
+    "sinceInclusive": "2026-11-09",
+    "throughExclusive": "2026-12-09"
+  },
+  "requestLimit": 4,
+  "retries": 0,
+  "cloudWrites": 0,
+  "configurationWrites": 0,
+  "sourceActivated": false,
+  "checkpointAdvanced": false,
+  "offline": {
+    "evidenceLabel": "OBSERVED_OLD_SNAPSHOT_ONLY",
+    "path": "private/discovery-contact-review-20261205/task150-nyc-source-review-v2/initial-gc-cohort-rows.response",
+    "observedAt": "2026-12-06T14:25:11.398555+00:00",
+    "rawHash": "sha256:edb6c27e78258c74add7cfc0da3fe2b4fba7ecd98abe0aa531d85cd7b2d6a761",
+    "rows": 57,
+    "matchesSavedV3BasePredicate": 57,
+    "rowsInPriorWindow": 57,
+    "rowsInCurrentWindow": 56,
+    "dateMin": "2026-11-08T00:00:00.000",
+    "dateMax": "2026-12-04T00:00:00.000",
+    "jobTypeCounts": {
+      "Alteration": 51,
+      "Alteration CO": 6
+    },
+    "notProofOfCurrentSourceRecovery": true
+  },
+  "controls": [
+    {
+      "label": "KNOWN_ANCHOR",
+      "status": 200,
+      "observedAt": "2026-12-08T12:52:31.104758+00:00",
+      "rawHash": "sha256:18c7f959e604be13590195d0f5a4b204824e4ca10cc7be92c1ad03098ad6f880",
+      "bytes": 143,
+      "rowCount": 1
+    },
+    {
+      "label": "SAVED_V3_CURRENT_WINDOW",
+      "status": 503,
+      "observedAt": "2026-12-08T12:52:33.302438+00:00",
+      "rawHash": "sha256:b9b27bf8a66b2001d38bc94c81c8a4e89ccf87a72e177f911c200409ff923953",
+      "bytes": 77
+    }
+  ],
+  "currentCohortCount": null,
+  "allPagesComplete": false,
+  "anchorSourceFields": {
+    "filing_date": "2026-12-03T00:00:00.000",
+    "general_construction_work_type_": "YES",
+    "job_type": "Alteration"
+  },
+  "outcome": "STOPPED",
+  "reason": "SOURCE_CONTROL_HTTP_503",
+  "repeatabilityProven": false,
+  "requests": 4,
+  "finishedAt": "2026-12-08T12:54:13.487164+00:00",
+  "manifest": "private/discovery-contact-review-20261205/task150-nyc-reliability-20261208/manifest.json",
+  "shortDayControl": {
+    "label": "SAVED_V3_SHORT_DAY",
+    "sinceInclusive": "2026-12-03",
+    "throughExclusive": "2026-12-04",
+    "samePredicateSelectOrderLimit": true,
+    "robotsReusedFromCurrentObservation": true,
+    "repeatabilityProven": false,
+    "status": 200,
+    "observedAt": "2026-12-08T12:54:13.485869+00:00",
+    "rawHash": "sha256:ce04fd3d3bff5a9589bc60557fb28982759e12ec18fcfa2b355f98d11f364582",
+    "bytes": 4394,
+    "rowCount": 7,
+    "allPagesComplete": true,
+    "anchorIncluded": true,
+    "rowsWithinWindow": true,
+    "allInitialGCAlterations": true,
+    "outcome": "SHORT_COHORT_READ_OBSERVED",
+    "manifest": "private/discovery-contact-review-20261205/task150-nyc-reliability-20261208/short-day-control/manifest.json",
+    "existingReviewerCandidateCount": 1,
+    "reviewerVersion": "nyc-initial-storefront-v2",
+    "signScopeChecked": false,
+    "buyerIdentityChecked": false,
+    "firstPermitDatePresent": 0,
+    "priorSnapshotSameDayRows": 5,
+    "currentRecordSetChangedFromPriorSnapshot": true
+  },
+  "verification": {
+    "outcome": "PASS",
+    "mode": "OFFLINE_ONLY",
+    "httpRequests": 0,
+    "verifiedAt": "2026-12-08T13:02:46.340103+00:00",
+    "rawManifestEntries": 4,
+    "rawHashChecks": 4,
+    "controlOnlyDatesChanged": true,
+    "notProofOf30DayRecoveryOrRepeatability": true,
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/nyc-reliability-20261208.py --verify-only",
+    "exitCode": 0
+  }
+}

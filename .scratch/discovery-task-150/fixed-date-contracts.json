@@ -1,0 +1,53 @@
+{
+  "label": "OBSERVED source metadata; no claim of record ingestion",
+  "sources": [
+    {
+      "sourceKey": "us-ca-los-angeles-issued-building",
+      "sourceDescription": "The Department of Building and Safety issues permits for the construction, remodeling, and repair of buildings and structures in the City of Los Angeles. Permits are categorized into building permits, electrical permits, and mechanical permits (which include plumbing, HVAC systems, fire sprinklers, elevators, and pressure vessels). Depending on the complexity of a project, a permit may be issued the same day with Express Permit or e-Permit (\"No Plan Check\" category), or a permit may require that the plans be reviewed (\"Plan Check\" category) by a Building and Safety Plan Check personnel.",
+      "dateFields": [
+        {
+          "fieldName": "submitted_date",
+          "description": "Date permit was submitted"
+        }
+      ],
+      "license": null,
+      "rawMetadataHash": "3d55ef64fc1b9b9929e2cf39962d708753d884db95f2f2d5515141d0bafbb3b7"
+    },
+    {
+      "sourceKey": "us-il-chicago-issued-permits",
+      "sourceDescription": "Building permits issued by the City of Chicago from 2006 to the present, excluding permits that have been voided or revoked after issuance. Most types of permits are issued subject to payment of the applicable permit fee. Work under a permit may not begin until the applicable permit fee is paid. \n\nFor more information about building permits, see http://www.chicago.gov/permit.",
+      "dateFields": [
+        {
+          "fieldName": "application_start_date",
+          "description": "Date when City began reviewing permit application"
+        }
+      ],
+      "license": "SEE_TERMS_OF_USE",
+      "rawMetadataHash": "6c7c80f89ba6172bd4228d8d29d817ca7862012055d7e49f7cb2a51bc447534f"
+    },
+    {
+      "sourceKey": "us-hi-honolulu-static-permits",
+      "sourceDescription": "This file is a static view of Building Permit data.  This snapshot of data is an extract from the source database as of the moment of the snapshot's creation.  A snapshot does not reflect changes that occur in the live data source.\nThis snapshot was created on August 11, 2025. It will be updated in the first quarter of 2027.",
+      "dateFields": [
+        {
+          "fieldName": "createddate",
+          "description": ""
+        }
+      ],
+      "license": null,
+      "rawMetadataHash": "db8b1874b52968046ab7ed1d2d803369c4f452472c72e4d1c2a811fbd30a9a51"
+    },
+    {
+      "sourceKey": "us-nj-state-construction-permits-issued",
+      "sourceDescription": "Data received as of 10/19/2026.\n\nN.J.A.C. 5:23-4.5 (d) requires municipalities to report to DCA monthly, information on each construction permit issued. \nContains information about construction permits issued in New Jersey, including demolition permits.\nData is collected from most, but not all municipalities that issue permits.\nIt is processed and updated monthly.\nData is purged from this dataset after 60 months have elapsed since the data was received.\n\nAccuracy of this data is not guaranteed, it may contain errors, and may not be complete.  Data for permits issued in the immediate previous two months has not been reviewed.\n\nNote that this i",
+      "dateFields": [
+        {
+          "fieldName": "permitdate",
+          "description": "This is the date the permit was issued."
+        }
+      ],
+      "license": "PUBLIC_DOMAIN",
+      "rawMetadataHash": "061c39c71b05d79bfe540fcbe12fdd98b5844133ec18689b2649a088789ddb7a"
+    }
+  ]
+}

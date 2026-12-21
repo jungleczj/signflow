@@ -1,0 +1,2 @@
+Warning: React version was set to "detect" in eslint-plugin-react settings, but the "react" package is not installed. Assuming latest React version for linting.
+Pages directory cannot be found at /Users/chenzhijiang/Documents/ChatGPT/totti/pages or /Users/chenzhijiang/Documents/ChatGPT/totti/src/pages. If using a custom path, please configure with the `no-html-link-for-pages` rule in your eslint config file.

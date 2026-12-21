@@ -1,0 +1,42 @@
+{
+  "plan": {
+    "regionCount": 1,
+    "readyTargets": 1,
+    "allRegionsRunnable": true,
+    "mode": "REVIEW",
+    "regions": [
+      {
+        "regionKey": "US:LA:CITY:NEW_ORLEANS",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-la-new-orleans-submitted-building",
+            "sourceVersion": 1,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      }
+    ]
+  },
+  "reads": [
+    {
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "sourceKey": "us-la-new-orleans-submitted-building",
+      "sourceVersion": 1,
+      "archiveCommitted": false,
+      "outcome": "COMPLETE",
+      "recordCount": 56,
+      "candidateCount": 4,
+      "allPagesComplete": true,
+      "requests": 2
+    }
+  ],
+  "since": "2026-11-10",
+  "throughExclusive": "2026-12-10",
+  "cloudWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "allRegionsRunnable": true,
+  "allReadyReadsComplete": true
+}

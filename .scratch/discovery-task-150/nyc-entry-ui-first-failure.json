@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "checkedAt": "2026-12-06T14:54:40.853Z",
+  "origin": "http://localhost:3000",
+  "businessApisMocked": false,
+  "tilesIntercepted": true,
+  "personalContactScreenshots": false,
+  "authenticatedSubmission": "UNVERIFIED",
+  "cloudIntegrity": "UNVERIFIED_BY_THIS_ANONYMOUS_BROWSER_RUN",
+  "step": "actual APIs",
+  "failure": "Expected values to be strictly equal:\n\n5 !== 7\n",
+  "consoleAndPageErrors": 0,
+  "consoleDiagnostics": [],
+  "errors": [],
+  "chunkFailures": [],
+  "failedResponses": [],
+  "writes": 0
+}

@@ -1,0 +1,130 @@
+
+Running 4 tests using 1 worker
+
+(node:44908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/cleanup-image-loading.spec.ts:935:5 › keeps the active composition state while switching photo thumbnails (6.9s)
+(node:44984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/e2e/cleanup-image-loading.spec.ts:1138:5 › includes the selected photo ID when uploading replacement artwork (5.6s)
+(node:45039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45039) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/e2e/cleanup-image-loading.spec.ts:1332:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (1.1s)
+(node:45058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:45058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/e2e/cleanup-image-loading.spec.ts:1523:5 › hides the 3D remove control while preserving preview and archived restore (6.8s)
+
+
+  1) tests/e2e/cleanup-image-loading.spec.ts:935:5 › keeps the active composition state while switching photo thumbnails 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m()[22m failed
+
+    Locator:  getByRole('button', { name: 'Cabinet/Lightbox Sign', exact: true })
+    Expected: visible
+    Received: <element(s) not found>
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('button', { name: 'Cabinet/Lightbox Sign', exact: true })[22m
+
+
+      1075 |   await expect(page.getByRole("button", { name: "Expand" })).toBeVisible();
+      1076 |   await page.getByRole("button", { name: "Expand" }).click();
+    > 1077 |   await expect(selectedSignType).toBeVisible();
+           |                                  ^
+      1078 |
+      1079 |   const nightView = page.getByRole("switch", { name: "Generate night view" });
+      1080 |   await expect(nightView).toHaveAttribute("aria-checked", "true");
+        at /Users/chenzhijiang/Documents/ChatGPT/totti/tests/e2e/cleanup-image-loading.spec.ts:1077:34
+
+    Error Context: .scratch/mockup-editor/evaluation/task55-fixture-contracts-2026-11-14/red-artifacts/cleanup-image-loading-keep-97754--switching-photo-thumbnails/error-context.md
+
+  2) tests/e2e/cleanup-image-loading.spec.ts:1138:5 › includes the selected photo ID when uploading replacement artwork › Expect "poll toBe" 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      1175 |   });
+      1176 |
+    > 1177 |   await expect.poll(() => uploadRequestSeen).toBe(true);
+           |   ^
+      1178 |   await expect.poll(() => uploadBody).toContain("photoVersionId");
+      1179 |   await expect
+      1180 |     .poll(() => uploadBody)
+        at /Users/chenzhijiang/Documents/ChatGPT/totti/tests/e2e/cleanup-image-loading.spec.ts:1177:3
+
+    Error Context: .scratch/mockup-editor/evaluation/task55-fixture-contracts-2026-11-14/red-artifacts/cleanup-image-loading-incl-54cc8-loading-replacement-artwork/error-context.md
+
+  3) tests/e2e/cleanup-image-loading.spec.ts:1332:5 › committing a changed 3D sign adjustment regenerates and replaces both previews 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoMatchObject[2m([22m[32mexpected[39m[2m)[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [2m  Object {[22m
+    [2m    "artworkVersionId": "13",[22m
+    [2m    "cleanupVersionId": "22",[22m
+    [32m-   "nightView": true,[39m
+    [31m+   "nightView": false,[39m
+    [2m    "photoVersionId": "72",[22m
+    [2m    "signId": "8",[22m
+    [2m  }[22m
+
+      1464 |   await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
+      1465 |   await expect.poll(() => submitted).not.toBeNull();
+    > 1466 |   expect(submitted).toMatchObject({
+           |                     ^
+      1467 |     signId,
+      1468 |     photoVersionId,
+      1469 |     cleanupVersionId,
+        at /Users/chenzhijiang/Documents/ChatGPT/totti/tests/e2e/cleanup-image-loading.spec.ts:1466:21
+
+    Error Context: .scratch/mockup-editor/evaluation/task55-fixture-contracts-2026-11-14/red-artifacts/cleanup-image-loading-comm-72d6a--and-replaces-both-previews/error-context.md
+
+  4) tests/e2e/cleanup-image-loading.spec.ts:1523:5 › hides the 3D remove control while preserving preview and archived restore 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveAttribute[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator: locator('img[alt="After cleanup"]')
+    Expected pattern: [32m/7777777777777777777777777777777777777777777777777777777777777777/[39m
+    Received string:  [31m"http://127.0.0.1:3000/api/projects/42/assets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"[39m
+    Timeout: 5000ms
+
+    Call log:
+    [2m  - Expect "toHaveAttribute" with timeout 5000ms[22m
+    [2m  - waiting for locator('img[alt="After cleanup"]')[22m
+    [2m    9 × locator resolved to <img decoding="async" data-nimg="fill" alt="After cleanup" fetchpriority="high" class="cleanup-controls_comparisonPhoto__vsTXz" src="http://127.0.0.1:3000/api/projects/42/assets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"/>[22m
+    [2m      - unexpected value "http://127.0.0.1:3000/api/projects/42/assets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"[22m
+
+
+      1630 |   ).toBeVisible();
+      1631 |   await page.getByRole("button", { name: "Restore removed mockup" }).click();
+    > 1632 |   await expect(page.locator('img[alt="After cleanup"]')).toHaveAttribute(
+           |                                                          ^
+      1633 |     "src",
+      1634 |     new RegExp(mockupHash),
+      1635 |   );
+        at /Users/chenzhijiang/Documents/ChatGPT/totti/tests/e2e/cleanup-image-loading.spec.ts:1632:58
+
+    Error Context: .scratch/mockup-editor/evaluation/task55-fixture-contracts-2026-11-14/red-artifacts/cleanup-image-loading-hide-5469c-review-and-archived-restore/error-context.md
+
+  4 failed
+    tests/e2e/cleanup-image-loading.spec.ts:935:5 › keeps the active composition state while switching photo thumbnails 
+    tests/e2e/cleanup-image-loading.spec.ts:1138:5 › includes the selected photo ID when uploading replacement artwork 
+    tests/e2e/cleanup-image-loading.spec.ts:1332:5 › committing a changed 3D sign adjustment regenerates and replaces both previews 
+    tests/e2e/cleanup-image-loading.spec.ts:1523:5 › hides the 3D remove control while preserving preview and archived restore 

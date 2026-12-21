@@ -1,0 +1,193 @@
+{
+  "id": "gwh9-jnip",
+  "name": "Building and Safety - Building Permits Submitted from 2020 to Present (N)",
+  "licenseId": null,
+  "lastRowUpdate": 1796060013,
+  "columns": [
+    {
+      "field": "permit_nbr",
+      "type": "text",
+      "description": "Permit number"
+    },
+    {
+      "field": "primary_address",
+      "type": "text",
+      "description": "Primary address associated with permit"
+    },
+    {
+      "field": "zip_code",
+      "type": "text",
+      "description": "Zip code"
+    },
+    {
+      "field": "cd",
+      "type": "number",
+      "description": "Council District"
+    },
+    {
+      "field": "pin_nbr",
+      "type": "text",
+      "description": "Parcel Number"
+    },
+    {
+      "field": "apn",
+      "type": "text",
+      "description": "Assessor Parcel Number"
+    },
+    {
+      "field": "zone",
+      "type": "text",
+      "description": "Zone"
+    },
+    {
+      "field": "apc",
+      "type": "text",
+      "description": "Area Planning Commission"
+    },
+    {
+      "field": "cpa",
+      "type": "text",
+      "description": "Community Plan Area"
+    },
+    {
+      "field": "cnc",
+      "type": "text",
+      "description": "Certified Neighborhood Council"
+    },
+    {
+      "field": "hl",
+      "type": "text",
+      "description": "Hillside Ordinance Area"
+    },
+    {
+      "field": "ct",
+      "type": "text",
+      "description": "Census Tract"
+    },
+    {
+      "field": "permit_group",
+      "type": "text",
+      "description": "Indicates permit group"
+    },
+    {
+      "field": "permit_type",
+      "type": "text",
+      "description": "Indicates permit sub group"
+    },
+    {
+      "field": "permit_sub_type",
+      "type": "text",
+      "description": "Indicates permit sub type"
+    },
+    {
+      "field": "use_code",
+      "type": "text",
+      "description": "Code for permit use"
+    },
+    {
+      "field": "use_desc",
+      "type": "text",
+      "description": "Description of permit use"
+    },
+    {
+      "field": "submitted_date",
+      "type": "calendar_date",
+      "description": "Date permit was submitted"
+    },
+    {
+      "field": "issue_date",
+      "type": "calendar_date",
+      "description": "Date permit was issued"
+    },
+    {
+      "field": "cofo_date",
+      "type": "calendar_date",
+      "description": "Date CofO was issued"
+    },
+    {
+      "field": "du_changed",
+      "type": "text",
+      "description": "Dwelling Unit change"
+    },
+    {
+      "field": "adu_changed",
+      "type": "text",
+      "description": "Accessory Dwelling Unit change"
+    },
+    {
+      "field": "junior_adu",
+      "type": "text",
+      "description": "Junior Dwelling unit change"
+    },
+    {
+      "field": "square_footage",
+      "type": "number",
+      "description": "Square footage"
+    },
+    {
+      "field": "status_desc",
+      "type": "text",
+      "description": "Status of permit"
+    },
+    {
+      "field": "status_date",
+      "type": "calendar_date",
+      "description": "Permit status date"
+    },
+    {
+      "field": "valuation",
+      "type": "text",
+      "description": "Estimated value of work to be done"
+    },
+    {
+      "field": "construction",
+      "type": "text",
+      "description": "Construction type of building"
+    },
+    {
+      "field": "height",
+      "type": "text",
+      "description": "Height of building"
+    },
+    {
+      "field": "type_lat_lon",
+      "type": "text",
+      "description": "Type of Lat and Lon"
+    },
+    {
+      "field": "lat",
+      "type": "number",
+      "description": "Latitude of record"
+    },
+    {
+      "field": "lon",
+      "type": "number",
+      "description": "Longitude of record"
+    },
+    {
+      "field": "work_desc",
+      "type": "text",
+      "description": "Permit description of work"
+    },
+    {
+      "field": "ev",
+      "type": "text",
+      "description": "Electric Vehicle"
+    },
+    {
+      "field": "solar",
+      "type": "text",
+      "description": "Solar"
+    },
+    {
+      "field": "business_unit",
+      "type": "text",
+      "description": "Business Unit"
+    },
+    {
+      "field": "refresh_time",
+      "type": "calendar_date",
+      "description": "Last time data was refreshed"
+    }
+  ]
+}

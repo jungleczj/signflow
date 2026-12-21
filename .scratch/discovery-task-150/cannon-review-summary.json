@@ -1,0 +1,253 @@
+{
+  "artifact_kind": "CANNON_ENTITY_REVIEW_EVIDENCE",
+  "task_reference": 150,
+  "owner": "Codex cannon_entity_review",
+  "observed_at": "2026-12-06T03:50:27.759213+00:00",
+  "scope": {
+    "permit_number": "2026-156125 PR",
+    "folderrsn": "13812621",
+    "business_site": "4410 E William Cannon Dr, Austin, TX",
+    "mode": "read-only public research and private local matching; no product, shared contract or cloud database changes"
+  },
+  "conclusion": {
+    "label": "INFERRED",
+    "current_2026_tenant_identity": "UNKNOWN",
+    "publishable_current_tenant_contacts": 0,
+    "buyer_authority": "UNKNOWN",
+    "supplier_selected": "UNKNOWN",
+    "reason": "The existing permit party fields do not match any of the four archived same-address taxpayer records, and the additional bounded address records and historical zoning documents provide no direct link to the 2026 restaurant operator. This is an evidence gap, not proof that a business is absent."
+  },
+  "local_private_matching": {
+    "label": "OBSERVED",
+    "input_hashes": {
+      "cannon-pr-full.response": {
+        "sha256": "55ac7ef7709c32660eb6af35653b76e86b5cdc951b6ec19e77fb76604e66bf97",
+        "bytes": 1236
+      },
+      "cannon-sales-tax.response": {
+        "sha256": "c080411c8bd6fedfed8db7d986a2e041d1c9482196514349f69cee8b12164338",
+        "bytes": 1354
+      },
+      "cannon-candidates.json": {
+        "sha256": "1fa3fd0232c5eded81016f625cf10a1ba08394ef6ba37b38e62d35f48f86ec17",
+        "bytes": 338881
+      },
+      "cannon-cross-verification-20261205.json": {
+        "sha256": "6fc22be719c0ffed83b7bb7ca2f902a2ffe31cb1b19a05e3dd0147c35612a8be",
+        "bytes": 2840
+      }
+    },
+    "pr_fields_compared": [
+      "owner_full_name",
+      "owner_organization_name",
+      "other_full_name",
+      "other_organization_name"
+    ],
+    "tax_rows_compared": 4,
+    "pair_comparisons": 16,
+    "owner_and_other_organization_identical": true,
+    "organization_entity_type": "UNDETERMINED",
+    "normalized_taxpayer_matches": 0,
+    "token_order_ignored_taxpayer_matches": 0,
+    "maximum_taxpayer_token_jaccard": 0.0,
+    "normalized_location_alias_matches": 0,
+    "token_order_ignored_location_alias_matches": 0,
+    "duplicate_organization_fields_are_independent_evidence": false,
+    "matching_scores_are_probabilities": false,
+    "taxpayer_source_url": "https://data.texas.gov/resource/3kx8-uryv.json?%24where=address_number%3D%274410%27+AND+upper%28address_text%29+like+%27%25WILLIAM%25CANNON%25%27+AND+upper%28loc_city%29%3D%27AUSTIN%27&%24limit=100",
+    "permit_source_url": "https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=13812621"
+  },
+  "bounded_official_address_queries": {
+    "label": "OBSERVED",
+    "results": [
+      {
+        "key": "same-address-plan-reviews",
+        "http_status": 200,
+        "outcome": "READABLE",
+        "row_count": 2,
+        "source_url": "https://data.austintexas.gov/resource/n8ck-xkda.json?%24where=upper%28project_name%29+%3D+%274410+E+WILLIAM+CANNON+DR%27&%24limit=100&%24order=applied_date+DESC",
+        "limit_reached": false,
+        "raw_sha256": "4f2967f67ee73318fa0227f7877c65e837cccdf0432f9086edf530186eb5142b",
+        "records": [
+          {
+            "permit": "2026-156125 PR",
+            "applied_date": "2026-12-02T00:00:00.000",
+            "record_id": "13812621",
+            "target_record": true,
+            "mentions_restaurant": true
+          },
+          {
+            "permit": "2019-234139 PR",
+            "applied_date": "2019-12-10T00:00:00.000",
+            "record_id": "12376760",
+            "target_record": false,
+            "mentions_restaurant": false
+          }
+        ]
+      },
+      {
+        "key": "same-address-construction",
+        "http_status": 200,
+        "outcome": "READABLE",
+        "row_count": 8,
+        "source_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24where=upper%28original_address1%29+%3D+%274410+E+WILLIAM+CANNON+DR%27&%24limit=200&%24order=applieddate+DESC%2Cproject_id+DESC",
+        "limit_reached": false,
+        "raw_sha256": "c5b983016d5d3c69ce3a9936c77816b2e7e0c1c92716266f0969645ae822184b",
+        "records": [
+          {
+            "permit": "2020-085928 BP",
+            "applied_date": "2019-12-10T00:00:00.000",
+            "record_id": "12486085",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2001-000497 BP",
+            "applied_date": "2001-04-09T00:00:00.000",
+            "record_id": "681842",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2000-002487 PP",
+            "applied_date": "2000-07-18T00:00:00.000",
+            "record_id": "3727788",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2000-002487 BP",
+            "applied_date": "2000-07-18T00:00:00.000",
+            "record_id": "675345",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2000-004325 EP",
+            "applied_date": "2000-01-12T00:00:00.000",
+            "record_id": "4269727",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2000-004325 PP",
+            "applied_date": "2000-01-12T00:00:00.000",
+            "record_id": "3709202",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2000-004325 MP",
+            "applied_date": "2000-01-12T00:00:00.000",
+            "record_id": "3360205",
+            "target_record": false,
+            "mentions_restaurant": false
+          },
+          {
+            "permit": "2000-004325 BP",
+            "applied_date": "2000-01-12T00:00:00.000",
+            "record_id": "653058",
+            "target_record": false,
+            "mentions_restaurant": false
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Exact project_name and original_address1 filters do not cover every alternate address representation or permit dataset.",
+      "A nonmatch does not establish absence of a permit, tenant, or selected supplier.",
+      "Historical co-located mobile food businesses and property owners are not assigned as the new restaurant tenant."
+    ]
+  },
+  "historical_official_sources": {
+    "label": "OBSERVED",
+    "sources": [
+      {
+        "source_url": "https://services.austintexas.gov/edims/document.cfm?id=297628",
+        "raw_sha256": "9c760759f2a760ff1e8556b87bd9250d6b672dcd8b67494bb0bef555d004bcc7",
+        "outcome": "UNAVAILABLE_TEXT_EXTRACTION"
+      },
+      {
+        "source_url": "https://services.austintexas.gov/edims/document.cfm?id=295684",
+        "raw_sha256": "bff10863cc16014201e8eb1511daa7a3411372a0f34dd1c13c0958b4a3959357",
+        "outcome": "UNAVAILABLE_TEXT_EXTRACTION"
+      },
+      {
+        "source_url": "https://services.austintexas.gov/edims/document.cfm?id=316386",
+        "raw_sha256": "4e989a36916d3eb41f3a0623634b8e1e55b585bcd64af094049c3e423cb4108f",
+        "outcome": "READABLE_HISTORICAL"
+      }
+    ],
+    "ocr_comparison": {
+      "source_url": "https://services.austintexas.gov/edims/document.cfm?id=295684",
+      "pages_ocr": [
+        1,
+        2
+      ],
+      "extracted_characters": 5195,
+      "target_address_present": true,
+      "years": [
+        "1981",
+        "1991",
+        "2000",
+        "2001",
+        "2005",
+        "2011",
+        "2016",
+        "2017",
+        "2018"
+      ],
+      "pr_names_present": {
+        "owner_full_name": false,
+        "owner_organization_name": false,
+        "other_full_name": false,
+        "other_organization_name": false
+      },
+      "contains_2026_pr": false
+    },
+    "conclusion": "2018/2019 historical zoning material did not supply a direct association with the 2026 restaurant; scanned documents without text were not treated as negative identity evidence."
+  },
+  "public_search": {
+    "label": "OBSERVED",
+    "queries": [
+      "\"4410\" \"William Cannon\" restaurant new",
+      "\"2026-156125\" restaurant",
+      "\"4410 E William Cannon\" opening",
+      "\"4410 E William Cannon\" restaurant 2026",
+      "\"4410 East William Cannon\" restaurant",
+      "\"4410\" \"William Cannon\" \"new restaurant\""
+    ],
+    "outcome": "No qualifying direct current-tenant evidence located in these bounded result sets.",
+    "raw_search_page_archived": false,
+    "limitation": "Search discovery only; no source absence claim and no raw-content hash asserted."
+  },
+  "access_boundaries": {
+    "abc_protection": "NOT_ALLOWED; not retried or bypassed",
+    "prior_gis_path": "NOT_RERUN; known failed positive controls are not treated as a valid negative source",
+    "global_taxpayer_name_query": {
+      "outcome": "NOT_RUN_AUTO_REVIEW_REJECTED",
+      "request_executed": false,
+      "reason": "Automatic approval review rejected sending the potentially personal organization-name field to an external Texas API because private local matching did not authorize that external disclosure.",
+      "next_action_if_required": "Obtain explicit owner approval for the specific external payload; no alternate tool or indirect retry."
+    },
+    "outreach": false,
+    "paid_queries": false,
+    "cloud_mutations": false
+  },
+  "remaining_gap": {
+    "owner": "Codex / data owner",
+    "impact": "Second Austin lead has no verified current operator or publishable contact.",
+    "release_condition": "Direct public association between the current 2026 restaurant application and a named business/tenant, followed by independent identity/contact cross-verification.",
+    "next_verification": "Use a new public tenant document or first-party opening notice; preserve original-source independence and the unique highest qualified candidate gate."
+  },
+  "evidence_directory": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-cannon-review",
+  "validation": {
+    "private_name_verbatim_leak_count": 0,
+    "email_pattern_count": 0,
+    "original_input_hashes_unchanged": true,
+    "local_pair_comparisons": 16,
+    "private_directory_mode": "0o700",
+    "command_exit_code": 0,
+    "no_cross_owner_file_writes": true
+  }
+}

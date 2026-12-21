@@ -1,0 +1,22 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/url-state.test.ts (2 tests) 4ms
+ ✓ app/opportunities/opportunity-api-error.test.ts (2 tests) 5ms
+ ✓ app/opportunities/complete-source-sync.test.ts (2 tests) 5ms
+ ✓ app/opportunities/google-map-model.test.ts (4 tests) 6ms
+ ✓ app/opportunities/load-all-pages.test.ts (3 tests) 8ms
+ ✓ src/lib/opportunities/read-model.test.ts (7 tests) 10ms
+ ✓ app/opportunities/load-public-opportunities.test.ts (4 tests) 10ms
+ ✓ app/opportunities/preview-review.test.ts (3 tests) 5ms
+ ✓ src/lib/sources/public-opportunity-http.test.ts (3 tests) 25ms
+ ✓ app/opportunities/preview-session.test.ts (3 tests) 4ms
+ ✓ app/opportunities/opportunity-model.test.ts (4 tests) 6ms
+ ✓ app/opportunities/preview-data.test.ts (1 test) 2ms
+ ✓ app/opportunities/opportunity-export.test.ts (1 test) 3ms
+
+ Test Files  13 passed (13)
+      Tests  39 passed (39)
+   Start at  15:05:54
+   Duration  1.28s (transform 993ms, setup 0ms, collect 1.26s, tests 95ms, environment 3ms, prepare 1.59s)
+

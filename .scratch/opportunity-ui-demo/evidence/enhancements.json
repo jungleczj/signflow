@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-02T09:35:19.880Z",
+  "baseUrl": "http://127.0.0.1:3107",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Visible AI entry, separate recipients and editable sequence",
+      "status": "PASS"
+    },
+    {
+      "name": "Business-mailbox guide collects no password or authorization",
+      "status": "PASS"
+    },
+    {
+      "name": "Contact selection preserves hidden selections and shares draft edits",
+      "status": "PASS"
+    },
+    {
+      "name": "Schedule queue, week navigation and time editing",
+      "status": "PASS"
+    },
+    {
+      "name": "Schedule review reuses edited draft and refreshes its status",
+      "status": "PASS"
+    },
+    {
+      "name": "Pause, resume and simulated reply stop the remaining contact plan",
+      "status": "PASS"
+    },
+    {
+      "name": "Market plans are isolated and retain their own local changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Selected recipients enter the three-step demo plan without reviving stopped contacts",
+      "status": "PASS"
+    },
+    {
+      "name": "Five viewports, keyboard dialogs and reduced motion",
+      "status": "PASS"
+    },
+    {
+      "name": "Reload resets plan and drafts; no sending or business API requests",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "requests": []
+}

@@ -1,0 +1,38 @@
+{
+  "label": "OBSERVED",
+  "rule": "raleigh-first-tenant-fitout-v1",
+  "building_rows": 111,
+  "candidates": [
+    {
+      "sourceRecordId": "BLDNR-056560-2026",
+      "appliedOn": "2026-11-24",
+      "dateSemantics": "SOURCE_APPLIED_DATE_UTC",
+      "plannedUse": "First tenant storefront interior completion in vacant shell",
+      "sourcedBusinessName": "Vinnie's Restaurant",
+      "identityStatus": "UNVERIFIED",
+      "scopePotentiallyTruncated": true,
+      "qualification": "CANDIDATE_REQUIRES_IDENTITY_AND_SIGN_REVIEW",
+      "signageNeed": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN",
+      "ruleVersion": "raleigh-first-tenant-fitout-v1"
+    }
+  ],
+  "typed_sign_rows": 8,
+  "sign_data_sha256": "bbe0a486a95917bf89e4120ce91be865e90a472ac49562d99ff258a7ba4c7252",
+  "sign_pending_completeness": "UNKNOWN",
+  "contacts_published": 0,
+  "cloud_writes": 0,
+  "inputs": [
+    {
+      "file": "raleigh-30day-commercial-building",
+      "sha256": "1dd87a7c8abc171fb7e1f69f607471791be9dc5532d142af90e5a955f292374d",
+      "truncated": true
+    },
+    {
+      "file": "raleigh-30day-commercial-building-page2",
+      "sha256": "92583fd8a8b74cb82e2648b3f01c3a7de550af8af400e109d05cba0c8f2390e9",
+      "truncated": false
+    }
+  ]
+}

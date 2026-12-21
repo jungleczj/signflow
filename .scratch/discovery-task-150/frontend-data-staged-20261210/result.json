@@ -1,0 +1,18 @@
+{
+  "origin": "https://signflow-bcd06yrnq-signflow2.vercel.app",
+  "purpose": "actual anonymous archive→API→page",
+  "businessDataMocked": false,
+  "memberContactView": "NOT_VERIFIED",
+  "outcome": "FAIL",
+  "reason": "TimeoutError",
+  "checks": [],
+  "errors": [
+    "CONSOLE_ERROR",
+    "CONSOLE_ERROR",
+    "CONSOLE_ERROR",
+    "CONSOLE_ERROR",
+    "CONSOLE_ERROR",
+    "CONSOLE_ERROR"
+  ],
+  "writes": []
+}

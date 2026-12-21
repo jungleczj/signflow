@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-03T01:14:12.184Z",
+  "base": "file:///Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/opportunity-ui-demo/preview.html",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Default opens an already populated three-column schedule with three groups",
+      "status": "PASS"
+    },
+    {
+      "name": "Global pause freezes demo mailbox and worker; resume continues automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "Incoming reply replans itself with no simulation or schedule button",
+      "status": "PASS"
+    },
+    {
+      "name": "Individual pause blocks a timed event; resume lets timeout follow-up run itself",
+      "status": "PASS"
+    },
+    {
+      "name": "Row details show the conversation and one action; draft and rules stay collapsed",
+      "status": "PASS"
+    },
+    {
+      "name": "Human requests and stopped contacts stay out of automatic sending",
+      "status": "PASS"
+    },
+    {
+      "name": "Optional calendar has one event per conversation",
+      "status": "PASS"
+    },
+    {
+      "name": "Advanced response and silence policies remain available inside Details",
+      "status": "PASS"
+    },
+    {
+      "name": "Full conversation remains accessible beyond the three-message preview",
+      "status": "PASS"
+    },
+    {
+      "name": "Single-contact start cannot include a separate existing bulk selection",
+      "status": "PASS"
+    },
+    {
+      "name": "Single-contact inspection preserves export selection; one action starts new outreach",
+      "status": "PASS"
+    },
+    {
+      "name": "Contact and opportunity CSV exports remain directly usable",
+      "status": "PASS"
+    },
+    {
+      "name": "Five viewports, mobile details, keyboard focus and reduced motion",
+      "status": "PASS"
+    },
+    {
+      "name": "Refresh resets fictional data; no actual AI, mail or write requests",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "unexpected": []
+}

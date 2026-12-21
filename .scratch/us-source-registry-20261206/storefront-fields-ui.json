@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-06T02:49:02.711Z",
+  "items": [
+    {
+      "recordId": "13812621",
+      "permit": true,
+      "scope": true,
+      "industry": true,
+      "coordinates": true,
+      "unconfirmedContactsNotPublished": true
+    },
+    {
+      "recordId": "13803182",
+      "permit": true,
+      "scope": true,
+      "industry": true,
+      "coordinates": true,
+      "unconfirmedContactsNotPublished": true
+    }
+  ],
+  "mapPoints": 2,
+  "csvRows": 2,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "keyboard": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "keyboard": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "keyboard": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "keyboard": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "keyboard": true
+    }
+  ],
+  "reducedMotion": true,
+  "consoleAndPageErrors": 0,
+  "realBusinessAPIs": true,
+  "personalContactScreenshots": false
+}

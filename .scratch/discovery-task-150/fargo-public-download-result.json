@@ -1,0 +1,14 @@
+{
+  "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+  "method": "NORMAL_PUBLIC_DOWNLOAD_BUTTON",
+  "outcome": "DOWNLOADED_PENDING_SCHEMA_REVIEW",
+  "cloudWrites": 0,
+  "qualifiedContacts": 0,
+  "bytes": 107952,
+  "sha256": "3ffd560500749ca9661da3e762a67a5cd070abc4ab7362084e371dda9d86189e",
+  "filename": "export.csv",
+  "observedAt": "2026-12-07T11:51:48.222Z",
+  "requests": 17,
+  "preventedRequests": 0,
+  "pageErrorTypes": []
+}

@@ -1,0 +1,13 @@
+test_duplicate_conflicting_fields_refuse_instead_of_taking_first (test_primary_application_fields.PrimaryFieldsTest.test_duplicate_conflicting_fields_refuse_instead_of_taking_first) ... ok
+test_fargo_contact_type_gc_not_buyer (test_primary_application_fields.PrimaryFieldsTest.test_fargo_contact_type_gc_not_buyer) ... ok
+test_fargo_details_only_follow_exact_report_record_published_link (test_primary_application_fields.PrimaryFieldsTest.test_fargo_details_only_follow_exact_report_record_published_link) ... ok
+test_missing_and_government_footer_are_not_business_contacts (test_primary_application_fields.PrimaryFieldsTest.test_missing_and_government_footer_are_not_business_contacts) ... ok
+test_nola_description_section_and_license_keep_role_entity_not_footer (test_primary_application_fields.PrimaryFieldsTest.test_nola_description_section_and_license_keep_role_entity_not_footer) ... ok
+test_public_attachment_links_are_actual_visible_and_not_writes (test_primary_application_fields.PrimaryFieldsTest.test_public_attachment_links_are_actual_visible_and_not_writes) ... ok
+test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) ... ok
+test_tdlr_roles_fields_and_contact_without_confidence (test_primary_application_fields.PrimaryFieldsTest.test_tdlr_roles_fields_and_contact_without_confidence) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.003s
+
+OK

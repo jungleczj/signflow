@@ -1,0 +1,311 @@
+{
+  "started_at": "2026-12-04T07:08:55.945973+00:00",
+  "finished_at": "2026-12-04T07:09:33.565678+00:00",
+  "catalog_count": 0,
+  "catalog_snapshot_at": "2026-12-04T07:08:56.046Z",
+  "sample_policy": "latest_event_then_id_desc_first_100_in_fixed_30_day_window",
+  "window_start": "2026-11-04T00:00:00",
+  "window_end": "2026-12-04T23:59:59",
+  "baseline": {
+    "sample_size": 0,
+    "states": {},
+    "contacts": {},
+    "requests": []
+  },
+  "source_summary": [
+    {
+      "source": "AllThePlaces",
+      "license": "CC0-1.0",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license_url": "https://www.alltheplaces.xyz/",
+      "requests": [
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/latest.json",
+          "http_status": 200,
+          "bytes": 665,
+          "sha256": "747bc0249bbcf177488ee08cd3c438689d1b8ae7eeca71319a6942140d279e3a"
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/tacodeli_us.geojson",
+          "http_status": 200,
+          "bytes": 13370,
+          "sha256": "72ea7bd6db0db304cf666ab4ce8100540b391bf637515e0013b977c7f446db76",
+          "spider": "tacodeli_us",
+          "downloaded_records": 17,
+          "bounds_summary": {
+            "records": 10,
+            "field_present_counts": {
+              "name_or_brand": 10,
+              "website": 10,
+              "phone": 9,
+              "email": 0,
+              "social": 0,
+              "address": 10,
+              "source_uri": 10
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/torchys_tacos_us.geojson",
+          "http_status": 200,
+          "bytes": 91549,
+          "sha256": "57d18ffde030391cd02cbad5463973dd0504d25ea0a6742bbcea0f0b901c5bed",
+          "spider": "torchys_tacos_us",
+          "downloaded_records": 120,
+          "bounds_summary": {
+            "records": 10,
+            "field_present_counts": {
+              "name_or_brand": 10,
+              "website": 10,
+              "phone": 10,
+              "email": 0,
+              "social": 0,
+              "address": 10,
+              "source_uri": 10
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        }
+      ],
+      "source_role": "first_party_store_locator_aggregate_not_person_database",
+      "release": "2026-11-28-13-32-35",
+      "summary": {
+        "records": 20,
+        "field_present_counts": {
+          "name_or_brand": 20,
+          "website": 20,
+          "phone": 19,
+          "email": 0,
+          "social": 0,
+          "address": 20,
+          "source_uri": 20
+        },
+        "person_or_purchasing_authority_verified": 0
+      },
+      "availability": "records_read",
+      "usable_for_sample_matching": true,
+      "limitations": [
+        "selected_brand_only_not_citywide_coverage",
+        "phone_can_be_store_routing_not_named_decision_maker",
+        "no_opportunity_match_or_current_tenant_verified_here"
+      ]
+    },
+    {
+      "source": "Overture",
+      "metadata_url": "https://stac.overturemaps.org/catalog.json",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license": "source_specific_CDLA-Permissive-2.0_Apache-2.0_CC0",
+      "license_url": "https://docs.overturemaps.org/attribution/",
+      "request": {
+        "url": "https://stac.overturemaps.org/catalog.json",
+        "http_status": 200,
+        "bytes": 10979,
+        "sha256": "6ffc4a25985e49db010e6dd64c1d6c2017ba77968f4b9d18b3a9cd4baf26679a"
+      },
+      "release": "2026-11-18.0",
+      "error_type": "IOException",
+      "http_status": null,
+      "availability": "bounded_read_failed",
+      "usable_for_sample_matching": false
+    }
+  ],
+  "summary": {
+    "sample_size": 0,
+    "matched_candidates": 0,
+    "directory_phone_records": 0,
+    "directory_email_records": 0,
+    "website_jobs_including_controls": 6,
+    "websites_read_including_controls": 6,
+    "website_states": {},
+    "named_related_people": 0,
+    "person_direct_channels": 0,
+    "social_merchant_records": 0,
+    "franchise_ownership_not_verified": 0
+  },
+  "source_controls": {
+    "records": 6,
+    "website_states": {
+      "READY": 3,
+      "UNAVAILABLE": 3
+    },
+    "website_with_social": 3,
+    "social_candidates": 24,
+    "platform_counts": {
+      "facebook": 6,
+      "x": 6,
+      "instagram": 6,
+      "linkedin": 3,
+      "tiktok": 3
+    },
+    "named_related_people": 0,
+    "person_direct_channels": 0
+  },
+  "control_rows": [
+    {
+      "sample_key": "84a307e4d8fdd5851da4dd1ddda1048665b8c0d293d28b95242d1955d045f3ce",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "READY",
+      "social": {
+        "sample_hash": "fd7db422c467c739472c0c69f3f4091c0d02705193f992a9c7c73d5d3e430eb2",
+        "candidate_count": 8,
+        "platform_counts": {
+          "facebook": 2,
+          "x": 2,
+          "instagram": 2,
+          "linkedin": 1,
+          "tiktok": 1
+        },
+        "contact_state_counts": {
+          "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED": 8
+        },
+        "link_hashes": [
+          "19cdaa980088a4eac7a9497c999a13734da272518f311e7b48b82b196283be1c",
+          "39d7b5a30bc8e09e624150fe4919659dbab1c2e492bd6b2317a3036120b6e988",
+          "3bbc519dcb4c747119ad3bc91a74269118f8da22a21bec1f42d26b16ce714005",
+          "7a10a75e2499d718dcf65f91a19ad3c9772176d50b425c7e121a8f782b5839bf",
+          "7e040445ce9c26f47629cd5947b7ab35db9923639f0ea2331f22fed3ae78ddad",
+          "c3ba09826034f5e9be2e070938a69c8175fd85988a06d8409a8a1d672354345e",
+          "d4861282ed1cba0e9fd7502a395fe363d2d486adf823677c9a258dabe9d99404",
+          "fe162f22b5ad33ce6a47078cc8041b0391d484ca2a1f08c5990e26aaacafe48a"
+        ],
+        "named_people_obtained": 0,
+        "purchase_authority_confirmed": 0,
+        "platform_profile_requests": 0
+      },
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "website_identity_matches": true,
+      "first_party_phone": true,
+      "first_party_email": false
+    },
+    {
+      "sample_key": "67008354006e37ca400d750fb7ee67c04df72f5818866c91cd80d0f5a6129853",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "READY",
+      "social": {
+        "sample_hash": "6518540116bfec7149a6d0a8f3bef3cea73357e796590118c796120488e530fc",
+        "candidate_count": 8,
+        "platform_counts": {
+          "facebook": 2,
+          "x": 2,
+          "instagram": 2,
+          "linkedin": 1,
+          "tiktok": 1
+        },
+        "contact_state_counts": {
+          "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED": 8
+        },
+        "link_hashes": [
+          "19cdaa980088a4eac7a9497c999a13734da272518f311e7b48b82b196283be1c",
+          "39d7b5a30bc8e09e624150fe4919659dbab1c2e492bd6b2317a3036120b6e988",
+          "3bbc519dcb4c747119ad3bc91a74269118f8da22a21bec1f42d26b16ce714005",
+          "7a10a75e2499d718dcf65f91a19ad3c9772176d50b425c7e121a8f782b5839bf",
+          "7e040445ce9c26f47629cd5947b7ab35db9923639f0ea2331f22fed3ae78ddad",
+          "c3ba09826034f5e9be2e070938a69c8175fd85988a06d8409a8a1d672354345e",
+          "d4861282ed1cba0e9fd7502a395fe363d2d486adf823677c9a258dabe9d99404",
+          "fe162f22b5ad33ce6a47078cc8041b0391d484ca2a1f08c5990e26aaacafe48a"
+        ],
+        "named_people_obtained": 0,
+        "purchase_authority_confirmed": 0,
+        "platform_profile_requests": 0
+      },
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "website_identity_matches": true,
+      "first_party_phone": true,
+      "first_party_email": false
+    },
+    {
+      "sample_key": "9a73e2b67587da17541cdfa0ff7477b8417bf67efb1c17ee624509a62beabd2e",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "READY",
+      "social": {
+        "sample_hash": "14529d2acb32ddf42ce7189a1c30f60974f4df68abd5474a45be904ff29d4298",
+        "candidate_count": 8,
+        "platform_counts": {
+          "facebook": 2,
+          "x": 2,
+          "instagram": 2,
+          "linkedin": 1,
+          "tiktok": 1
+        },
+        "contact_state_counts": {
+          "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED": 8
+        },
+        "link_hashes": [
+          "19cdaa980088a4eac7a9497c999a13734da272518f311e7b48b82b196283be1c",
+          "39d7b5a30bc8e09e624150fe4919659dbab1c2e492bd6b2317a3036120b6e988",
+          "3bbc519dcb4c747119ad3bc91a74269118f8da22a21bec1f42d26b16ce714005",
+          "7a10a75e2499d718dcf65f91a19ad3c9772176d50b425c7e121a8f782b5839bf",
+          "7e040445ce9c26f47629cd5947b7ab35db9923639f0ea2331f22fed3ae78ddad",
+          "c3ba09826034f5e9be2e070938a69c8175fd85988a06d8409a8a1d672354345e",
+          "d4861282ed1cba0e9fd7502a395fe363d2d486adf823677c9a258dabe9d99404",
+          "fe162f22b5ad33ce6a47078cc8041b0391d484ca2a1f08c5990e26aaacafe48a"
+        ],
+        "named_people_obtained": 0,
+        "purchase_authority_confirmed": 0,
+        "platform_profile_requests": 0
+      },
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "website_identity_matches": true,
+      "first_party_phone": true,
+      "first_party_email": false
+    },
+    {
+      "sample_key": "30574830f75021f517da7af709a4199015f1447954d06dcd674a0de2f1d15a03",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "UNAVAILABLE",
+      "social": {},
+      "named_related_person": false,
+      "person_direct_channel": false
+    },
+    {
+      "sample_key": "4d6d3500d155be3d40607aae032aab42325db4851b0f5ad3ab425fdbf16c0458",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "UNAVAILABLE",
+      "social": {},
+      "named_related_person": false,
+      "person_direct_channel": false
+    },
+    {
+      "sample_key": "1262af11c88aece3365f0e29f9a38d8f3ee93fda0305149d57a04fe6019a816a",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "UNAVAILABLE",
+      "social": {},
+      "named_related_person": false,
+      "person_direct_channel": false
+    }
+  ],
+  "rows": [],
+  "http_events": [
+    {
+      "host": "127.0.0.1",
+      "status": 200,
+      "bytes": 355
+    }
+  ],
+  "raw_records_saved": false,
+  "personal_fields_printed": false,
+  "cloud_writes": 0,
+  "outreach": 0,
+  "api_cost_usd": 0,
+  "limitations": [
+    "Match candidates require human evidence review; no purchasing authority confirmation.",
+    "Existing structured website parser was exercised; ordinary body-text role extraction was not implemented. Phone reachability was not tested.",
+    "Social candidates published by a website do not prove platform ownership or a named buyer.",
+    "No authenticated social API or personal inbox accessed.",
+    "Only baseline first20 shares its denominator; new-source100 is not an apples-to-apples improvement claim."
+  ]
+}

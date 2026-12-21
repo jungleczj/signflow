@@ -1,0 +1,18 @@
+{
+  "apps/web/app/projects/[projectId]/mockup-text-lines.tsx": {
+    "sha256": "61b0cbf88c43170bc762a05dfc5a364091d1de18cca2762e97238ac880760119",
+    "bytes": 15067
+  },
+  "apps/web/app/projects/[projectId]/mockup-text-lines.module.css": {
+    "sha256": "00c68d1611c123ef137645352171d221f2ba9adbed5134567de219b0b028f075",
+    "bytes": 5624
+  },
+  "tests/e2e/mockup-generate-alignment-task56.spec.ts": {
+    "sha256": "4dd3e506c232ecbfa723c7444d8d7838ebcae6ecb9775e2b253853b50154e691",
+    "bytes": 5459
+  },
+  "task56.diff": {
+    "sha256": "48d13bac205180488af1a5f6867d921fc9877c6722beff401be5291e98640bf6",
+    "bytes": 10111
+  }
+}

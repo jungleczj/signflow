@@ -1,0 +1,92 @@
+test_duplicate_conflicting_fields_refuse_instead_of_taking_first (test_primary_application_fields.PrimaryFieldsTest.test_duplicate_conflicting_fields_refuse_instead_of_taking_first) ... FAIL
+test_fargo_contact_type_gc_not_buyer (test_primary_application_fields.PrimaryFieldsTest.test_fargo_contact_type_gc_not_buyer) ... ERROR
+test_missing_and_government_footer_are_not_business_contacts (test_primary_application_fields.PrimaryFieldsTest.test_missing_and_government_footer_are_not_business_contacts) ... ok
+test_public_attachment_links_are_actual_visible_and_not_writes (test_primary_application_fields.PrimaryFieldsTest.test_public_attachment_links_are_actual_visible_and_not_writes) ... FAIL
+test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) ... 
+  test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) (url='https://evil.example/', kind='TDLR_TABS') ... FAIL
+  test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) (url='https://www.tdlr.texas.gov/Login', kind='TDLR_TABS') ... FAIL
+  test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) (url='https://permits.fargond.gov/PrmtView.aspx', kind='BAD') ... FAIL
+test_tdlr_roles_fields_and_contact_without_confidence (test_primary_application_fields.PrimaryFieldsTest.test_tdlr_roles_fields_and_contact_without_confidence) ... FAIL
+
+======================================================================
+ERROR: test_fargo_contact_type_gc_not_buyer (test_primary_application_fields.PrimaryFieldsTest.test_fargo_contact_type_gc_not_buyer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 18, in test_fargo_contact_type_gc_not_buyer
+    self.assertEqual(r['subjects'][0]['role'],'CONTRACTOR')
+                     ~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_duplicate_conflicting_fields_refuse_instead_of_taking_first (test_primary_application_fields.PrimaryFieldsTest.test_duplicate_conflicting_fields_refuse_instead_of_taking_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 36, in test_duplicate_conflicting_fields_refuse_instead_of_taking_first
+    with self.assertRaisesRegex(ValueError,'PRIMARY_FIELD_CONFLICT'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_public_attachment_links_are_actual_visible_and_not_writes (test_primary_application_fields.PrimaryFieldsTest.test_public_attachment_links_are_actual_visible_and_not_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 31, in test_public_attachment_links_are_actual_visible_and_not_writes
+    self.assertEqual(r['attachments'],[{'url':'https://permits.fargond.gov/Documents/fixture.pdf','label':'Application attachment'}])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [{'url': 'https://permits.fargond.gov/Docu[50 chars]nt'}]
+
+Second list contains 1 additional elements.
+First extra element 0:
+{'url': 'https://permits.fargond.gov/Documents/fixture.pdf', 'label': 'Application attachment'}
+
+- []
++ [{'label': 'Application attachment',
++   'url': 'https://permits.fargond.gov/Documents/fixture.pdf'}]
+
+======================================================================
+FAIL: test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) (url='https://evil.example/', kind='TDLR_TABS')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 41, in test_source_origin_and_invalid_html_guard
+    with self.subTest(url=url,kind=kind),self.assertRaises(ValueError):
+                                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) (url='https://www.tdlr.texas.gov/Login', kind='TDLR_TABS')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 41, in test_source_origin_and_invalid_html_guard
+    with self.subTest(url=url,kind=kind),self.assertRaises(ValueError):
+                                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) (url='https://permits.fargond.gov/PrmtView.aspx', kind='BAD')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 41, in test_source_origin_and_invalid_html_guard
+    with self.subTest(url=url,kind=kind),self.assertRaises(ValueError):
+                                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_tdlr_roles_fields_and_contact_without_confidence (test_primary_application_fields.PrimaryFieldsTest.test_tdlr_roles_fields_and_contact_without_confidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 9, in test_tdlr_roles_fields_and_contact_without_confidence
+    self.assertEqual([v['role'] for v in r['subjects']],['TENANT','PROPERTY_OWNER'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['TENANT', 'PROPERTY_OWNER']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'TENANT'
+
+- []
++ ['TENANT', 'PROPERTY_OWNER']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+FAILED (failures=6, errors=1)

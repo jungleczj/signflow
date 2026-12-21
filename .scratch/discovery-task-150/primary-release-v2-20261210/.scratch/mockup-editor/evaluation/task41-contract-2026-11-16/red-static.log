@@ -1,0 +1,1117 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-mockup-generation-baseline/apps/web
+
+·x·
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/projects/[projectId]/mockups/new/mockup-bottom-layout.test.ts > Mockup photo bottom controls > fits the action buttons on one row without horizontal scrolling
+AssertionError: expected '.workspace {\n  box-sizing: border-bo…' to match /@media\s*\(max-width:\s*767px\)[\s\S]…/
+
+- Expected:
+/@media\s*\(max-width:\s*767px\)[\s\S]*?\.photoActionBar\s*\{[^}]*gap:\s*0[^}]*\}/
+
++ Received:
+".workspace {
+  box-sizing: border-box;
+  width: auto;
+  margin-inline: 0;
+  min-width: 0;
+  min-height: calc(100dvh - 60px);
+  height: auto;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  gap: 20px;
+  padding: 30px 30px 24px;
+  overflow: visible;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.heading {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.backLink {
+  flex-basis: 100%;
+  width: fit-content;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #0f172a;
+}
+
+.heading h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.slash {
+  color: #94a3b8;
+  font-size: 19px;
+}
+
+.mockupName {
+  color: #334155;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pin {
+  width: 30.6px;
+  height: 30.6px;
+}
+
+.stage {
+  min-width: 0;
+  width: 100%;
+  height: 72vh;
+  box-sizing: border-box;
+  position: relative;
+  outline: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #080808;
+  box-shadow: 0 16px 25px rgb(15 23 42 / 12%);
+}
+
+.generationOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 58%);
+  color: #fff;
+  text-align: center;
+}
+
+.generationOverlayMessage {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(90%, 480px);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 70%);
+  font-weight: 600;
+}
+
+.generationSpinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid rgb(255 255 255 / 45%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: generationSpin 0.8s linear infinite;
+}
+
+@keyframes generationSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoActionButton {
+    transition: none;
+  }
+
+  .generationSpinner {
+    animation: none;
+  }
+}
+
+.cardHeader,
+.cardFooter {
+  position: absolute;
+  z-index: 12;
+  left: 16px;
+  right: 16px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.cardHeader {
+  top: 16px;
+  min-height: 37px;
+}
+
+.cardFooter {
+  bottom: 16px;
+}
+
+.cardHeader > *,
+.cardFooter > * {
+  pointer-events: auto;
+}
+
+.cleanupControlsSlot {
+  min-width: 0;
+}
+
+.mediaWell {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #080808;
+}
+
+.appendedComposition {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  min-width: 0;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.photoFrame {
+  position: relative;
+  box-sizing: border-box;
+  container-type: inline-size;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #080808;
+}
+
+.photoFrame > div,
+.photoFrame > div > div,
+.photoFrame img {
+  border-radius: 0;
+}
+
+.photo {
+  object-fit: contain;
+  object-position: center;
+  border-radius: 7px;
+}
+
+.topControls,
+.bottomControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topControls {
+  z-index: 4;
+  justify-content: flex-end;
+}
+
+.groupControl .popover {
+  right: 0;
+  left: auto;
+}
+
+.bottomControls {
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  justify-content: space-between;
+}
+
+.controlWithPopover {
+  position: relative;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.displayModeSelector {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 37px;
+  padding: 2px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 5px;
+  background: rgb(15 23 42 / 82%);
+  box-shadow: 0 2px 5px rgb(15 23 42 / 18%);
+  backdrop-filter: blur(8px);
+}
+
+.displayModeSelector button {
+  min-height: 31px;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.displayModeSelector button:hover:not(:disabled) {
+  color: #fff;
+}
+
+.displayModeSelector button.activeDisplayMode {
+  background: #0284c7;
+  color: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.displayModeSelector button:disabled {
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.overlayButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 6px;
+  background: rgb(15 23 42 / 82%);
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 20%);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.overlayButton:hover {
+  background: rgb(15 23 42 / 95%);
+}
+
+.overlayButton svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.overlayButton svg:last-child:not(:first-child) {
+  width: 12px;
+  height: 12px;
+}
+
+.popover {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(280px, calc(100vw - 56px));
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 16px 30px rgb(15 23 42 / 22%);
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.popover strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.popover p {
+  margin: 0;
+}
+
+.cleanupPopover {
+  width: min(288px, calc(100vw - 56px));
+  padding: 12px;
+}
+
+.cleanupPopover label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cleanupPopover textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px;
+  resize: vertical;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cleanupPopover textarea::placeholder {
+  color: #94a3b8;
+}
+
+.cleanupPopover textarea:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+}
+
+.cleanupActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cleanupActions span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.cleanupActions button {
+  min-height: 29px;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cleanupActions button:hover {
+  background: #1d4ed8;
+}
+
+.cleanupPopover .cleanupFeedback {
+  margin-top: 10px;
+  color: #b45309;
+  font-size: 11px;
+}
+
+.groupControl .popover {
+  left: auto;
+  right: 0;
+}
+
+.gridBadge,
+.unitSelector {
+  box-sizing: border-box;
+  height: 30px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 5px;
+  background: rgb(15 23 42 / 82%);
+  color: #fff;
+  box-shadow: 0 2px 5px rgb(15 23 42 / 18%);
+  backdrop-filter: blur(8px);
+}
+
+.gridBadge {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  padding: 0 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unitSelector {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 2px;
+}
+
+.unitSelector button {
+  min-width: 31px;
+  min-height: 24px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.unitSelector button:hover {
+  color: #fff;
+}
+
+.unitSelector button.activeUnit {
+  background: #0284c7;
+  color: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 20%);
+}
+
+.footer {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.photoActionBar {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: clamp(0px, 0.25vw, 4px);
+  margin-top: 10px;
+  padding: 2px 0;
+}
+
+.photoActionButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0px, 0.25vw, 4px);
+  padding: 0 clamp(0px, 0.15vw, 8px);
+  border: 1px solid #e1e4e8;
+  border-radius: 11px;
+  background: #fff;
+  color: #17191c;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+  font: inherit;
+  font-size: clamp(7px, 1.1vw, 14px);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.photoActionButton:hover {
+  border-color: #cbd0d6;
+  background: #f8f9fa;
+  box-shadow: 0 2px 5px rgb(15 23 42 / 10%);
+}
+
+.photoActionButton:focus-visible,
+.artworkActions .artworkIconButton:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.photoActionButton svg {
+  display: block;
+  width: clamp(7px, 1.25vw, 18px);
+  height: clamp(7px, 1.25vw, 18px);
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.photoActionDownload {
+  border-color: #151515;
+  background: #151515;
+  color: #fff;
+}
+
+.photoActionDownload:hover {
+  border-color: #2b2b2b;
+  background: #2b2b2b;
+}
+
+.photoActionCloseDeal {
+  border-color: #08a77b;
+  background: #08a77b;
+  color: #fff;
+}
+
+.photoActionCloseDeal:hover {
+  border-color: #078d68;
+  background: #078d68;
+}
+
+.photoActionHideEditor {
+  border-color: #f1f2f3;
+  background: #f1f2f3;
+}
+
+.photoActionHideEditor:hover {
+  background: #e8eaed;
+}
+
+.photoActionDelete {
+  border-color: #ed4e54;
+  background: #ed4e54;
+  color: #fff;
+}
+
+.photoActionDelete:hover {
+  border-color: #d93f45;
+  background: #d93f45;
+}
+
+.photoActionChevron {
+  width: clamp(4px, 0.5vw, 7px);
+  height: clamp(4px, 0.5vw, 7px);
+  flex: 0 0 auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.artworkActions .artworkIconButton {
+  box-sizing: border-box;
+  display: grid;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #18191b;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.artworkActions .artworkIconButton:hover {
+  background: #f2f3f5;
+}
+
+.artworkActions .artworkIconButton svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.artworkActions .removeArtworkButton {
+  color: #cf7376;
+}
+
+.cleanupStatusSlot {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
+.cleanupStatusSlot:empty {
+  display: none;
+}
+
+.thumbnails {
+  min-width: 0;
+  max-width: calc(100% - 120px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.thumbnailButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+  cursor: pointer;
+}
+
+.thumbnailButton:hover {
+  border-color: #94a3b8;
+}
+
+.thumbnailButton.thumbnailSelected {
+  border: 2px solid #facc15;
+  padding: 3px 4px;
+  background: #fffbeb;
+}
+
+.thumbnailButton .pin {
+  width: 26px;
+  height: 26px;
+}
+
+.thumbnailImage {
+  position: relative;
+  display: block;
+  width: 37px;
+  height: 29px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  background: #e2e8f0;
+}
+
+.thumbnailImage img {
+  object-fit: cover;
+}
+
+.message {
+  align-self: center;
+  justify-self: center;
+  max-width: 420px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+  color: #475569;
+  font-size: 14px;
+}
+
+.message h2 {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 17px;
+}
+
+.message p {
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.message a,
+.message button {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.workspace button:focus-visible,
+.workspace a:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .photoActionBar {
+    gap: 4px;
+  }
+
+  .photoActionButton {
+    gap: 2px;
+    padding-inline: clamp(2px, 0.3vw, 4px);
+    font-size: clamp(10.5px, calc(6px + 0.7vw), 12px);
+  }
+
+  .photoActionButton svg {
+    width: clamp(11px, 1.4vw, 14px);
+    height: clamp(11px, 1.4vw, 14px);
+  }
+}
+
+@media (max-width: 767px) {
+  .photoActionBar {
+    justify-content: space-between;
+    gap: 1px;
+    padding: 0;
+  }
+
+  .photoActionButton {
+    flex: 0 1 auto;
+    min-height: 28px;
+    gap: 0;
+    padding-inline: 0;
+    font-size: clamp(8px, calc(5px + 1vw), 12px);
+  }
+
+  .photoActionButton svg,
+  .photoActionChevron {
+    display: none;
+  }
+
+  .workspace {
+    min-height: calc(100dvh - 48px - 65px);
+    height: auto;
+    min-height: 420px;
+    grid-template-rows: auto auto auto auto;
+    gap: 12px;
+    padding: 16px 12px 12px;
+    overflow: visible;
+  }
+
+  .stage {
+    height: 70vh;
+  }
+
+  .cardHeader,
+  .cardFooter {
+    left: 10px;
+    right: 10px;
+  }
+
+  .cardHeader {
+    top: 10px;
+  }
+
+  .cardFooter {
+    bottom: 10px;
+  }
+
+  .heading h1,
+  .mockupName {
+    font-size: 15px;
+  }
+
+  .topControls,
+  .bottomControls {
+    min-width: 0;
+  }
+
+  .overlayButton {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .displayModeSelector button {
+    min-height: 26px;
+    padding-inline: 5px;
+    font-size: 10px;
+  }
+
+  .displayModeSelector {
+    height: 32px;
+  }
+
+  .gridBadge {
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 9px;
+  }
+
+  .unitSelector button {
+    min-width: 25px;
+    min-height: 21px;
+    padding: 1px 4px;
+    font-size: 9px;
+  }
+
+  .thumbnails {
+    max-width: calc(100% - 104px);
+  }
+}
+
+@media (max-width: 374px) {
+  .photoActionButton {
+    letter-spacing: -0.2px;
+  }
+}
+
+@container (max-width: 250px) {
+  .bottomControls {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .gridBadge {
+    max-width: 100%;
+  }
+
+  .unitSelector {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .unitSelector button {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace *,
+  .workspace *::before,
+  .workspace *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.photoFrame img[alt=\"After cleanup\"],
+.photoFrame img[alt^=\"Site photo for \"] {
+  cursor: zoom-in;
+}
+
+.photoZoomTrigger {
+  position: absolute;
+  z-index: 13;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  min-height: 38px;
+  padding: 8px 14px;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: rgb(15 23 42 / 88%);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  cursor: zoom-in;
+  white-space: nowrap;
+}
+
+.photoFrame:hover .photoZoomTrigger,
+.photoZoomTrigger:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Keep the active comparison slider clear for consecutive pointer drags. */
+.photoFrame:has(input[aria-label=\"Before and after comparison\"]:focus)
+  .photoZoomTrigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoZoomTrigger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.photoZoomDialog {
+  box-sizing: border-box;
+  width: min(96vw, 1700px);
+  max-width: min(96vw, 1700px);
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: #080808;
+  color: #fff;
+  box-shadow: 0 24px 72px rgb(0 0 0 / 45%);
+}
+
+.photoZoomDialog::backdrop {
+  background: rgb(2 6 23 / 88%);
+}
+
+.photoZoomContent {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 12px;
+}
+
+.photoZoomHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.photoZoomHeader h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.photoZoomMode {
+  display: inline-block;
+  margin-top: 3px;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.photoZoomClose {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 5px;
+  background: rgb(15 23 42 / 88%);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photoZoomClose > span:first-child {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.photoZoomMedia {
+  position: relative;
+  justify-self: center;
+  max-width: 88vw;
+  max-height: 72dvh;
+  overflow: hidden;
+  background: #080808;
+}
+
+.photoZoomImage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+}
+
+.photoZoomArtwork {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.photoZoomArtwork img {
+  object-fit: contain;
+}
+
+.photoZoomBefore {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.photoZoomComparison {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.photoZoomComparison input {
+  width: 100%;
+  accent-color: #0284c7;
+  cursor: ew-resize;
+}
+
+.photoZoomComparison input:focus-visible,
+.photoZoomClose:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+}
+
+.photoZoomCurrentPhoto {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 12px;
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+"
+
+ ❯ app/projects/[projectId]/mockups/new/mockup-bottom-layout.test.ts:41:17
+     39|     expect(rule(".photoActionButton")).toMatch(/font-size:\s*clamp\(/);
+     40|     expect(rule(".photoActionButton")).toMatch(/white-space:\s*nowrap/…
+     41|     expect(css).toMatch(
+       |                 ^
+     42|       /@media\s*\(max-width:\s*767px\)[\s\S]*?\.photoActionBar\s*\{[^}…
+     43|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  09:16:58
+   Duration  258ms (transform 45ms, setup 0ms, collect 42ms, tests 4ms, environment 0ms, prepare 35ms)

@@ -1,0 +1,9 @@
+{
+  "priorRequests": 4,
+  "totalRequestCap": 8,
+  "cloudWrites": 0,
+  "allPagesComplete": true,
+  "outcome": "COMPLETE_REGISTRY_BATCH_PENDING_STORE_REVIEW",
+  "requests": 5,
+  "capturedRecords": 1478
+}

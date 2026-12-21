@@ -349,7 +349,13 @@ export function projectDiscoveryArchive(
                   Boolean(contact.email) &&
                   contact.discovery.suppressionStatus === "CLEAR",
               ),
-              signApplicationStatus: signCheck.status,
+              // An older positive match still documents a filing. An older
+              // negative search still needs a fresh check.
+              signApplicationStatus:
+                signCheck.status === "STALE" &&
+                signCheck.reportedStatus === "MATCH_FOUND"
+                  ? "MATCH_FOUND"
+                  : signCheck.status,
               // Current archive proves renovation and sign-query scope. It
               // does not yet prove a non-exempt future sign installation.
               signageNeed: "UNKNOWN",

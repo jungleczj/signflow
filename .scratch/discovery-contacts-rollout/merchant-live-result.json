@@ -1,0 +1,44 @@
+{
+  "startedAt": "2026-12-03T12:35:05.610Z",
+  "finishedAt": "2026-12-03T12:35:18.200Z",
+  "catalogCount": 197,
+  "processed": 20,
+  "states": {
+    "SOURCE_UNAVAILABLE": 20
+  },
+  "websiteCandidates": 0,
+  "websitesRead": 0,
+  "pagesReady": 0,
+  "phoneCount": 0,
+  "emailCount": 0,
+  "personCount": 0,
+  "requests": [
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 1,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "municipal",
+      "status": 200,
+      "rows": 19,
+      "isJson": true,
+      "hasRemark": false,
+      "truncated": false
+    },
+    {
+      "provider": "osm",
+      "status": 200,
+      "rows": 0,
+      "isJson": false,
+      "hasRemark": false,
+      "truncated": false
+    }
+  ],
+  "rawResponsesSaved": false,
+  "personalContactFieldsPrinted": false,
+  "cloudWrites": 0
+}

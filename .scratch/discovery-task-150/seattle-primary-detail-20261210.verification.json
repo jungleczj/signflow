@@ -1,0 +1,18 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/seattle-primary-detail-20261210.verify.py",
+  "exitCode": 0,
+  "observedAt": "2026-12-10T01:21:06.684840+00:00",
+  "rawHashesVerified": 1,
+  "targetsVerified": 3,
+  "networkRequestAttempts": 1,
+  "httpResponses": 1,
+  "robotsHttpStatus": 302,
+  "originalDetailGetAttempts": 0,
+  "contactsGetAttempts": 0,
+  "attachmentGetAttempts": 0,
+  "contactsNoValueClaims": 0,
+  "confidenceCalculated": false,
+  "cloudWrites": 0,
+  "productionSignflowRequests": 0,
+  "scriptRawHash": "sha256:4671d9358f9165982668201455f2e53088f3b22bebf7e431e1e4c596fe1aeaba"
+}

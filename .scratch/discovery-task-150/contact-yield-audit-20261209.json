@@ -1,0 +1,73 @@
+{
+  "label": "OBSERVED unless explicitly recommendations",
+  "status": "RESEARCH_COMPLETE_IMPLEMENTATION_GAPS_REMAIN",
+  "scope": "Shared public archive; before tenant suppression; no real member session read",
+  "archiveObservedAt": "2026-12-08T13:18:54.463473+00:00",
+  "dedupObservedAt": "2026-12-09T00:42:09.411331+00:00",
+  "leads": 28,
+  "identifiedBusinessCount": 5,
+  "leadsWithExecutedSearch": 9,
+  "searchOutcomes": {
+    "AMBIGUOUS": 8,
+    "FOUND": 9,
+    "NOT_ALLOWED": 3,
+    "NOT_FOUND": 7,
+    "NOT_RUN": 50,
+    "UNAVAILABLE": 1
+  },
+  "scenarios": {
+    "raw": {
+      "candidateRows": 7,
+      "uniqueDestinations": 6,
+      "leadCount": 4,
+      "includesConflict": true
+    },
+    "publicNonconflictingNoCrosscheck": {
+      "candidateRows": 6,
+      "uniqueDestinations": 5,
+      "leadCount": 3,
+      "verifiedBuyer": false
+    },
+    "removeOnlyFamilyCountGate": {
+      "candidateRows": 5,
+      "leadCount": 3,
+      "publishedWinnersIfKeepUniqueHighest": 3
+    },
+    "strictEligible": {
+      "candidateRows": 4,
+      "uniqueDestinations": 3,
+      "leadCount": 3
+    },
+    "strictWinners": {
+      "candidateRows": 3,
+      "uniqueDestinations": 3,
+      "leadCount": 3
+    }
+  },
+  "confirmedBuyerCount": 0,
+  "verifiedReachabilityCount": 0,
+  "candidateChannelCounts": {
+    "EMAIL": 1,
+    "FACEBOOK": 1,
+    "PHONE": 5
+  },
+  "candidateKindCounts": {
+    "BUSINESS_CHANNEL": 5,
+    "PERSON": 2
+  },
+  "deployedGateMatchesRepository": true,
+  "gateFingerprint": "ebbf276f8b207cd0fad72fc1c3805679",
+  "noRuleChange": true,
+  "cloudWrites": 0,
+  "sourceDenominatorCaveat": "Search attempts present only for9 leads; NOT_RUN not searched; absent archival results not proof of internet absence.",
+  "researchSources": [
+    {
+      "title": "Clay official waterfall lesson",
+      "url": "https://university.clay.com/lessons/enrich-people-waterfalls-clay-101"
+    },
+    {
+      "title": "Hunter source and verification fields",
+      "url": "https://help.hunter.io/en/articles/1922737-what-information-can-i-find-with-the-domain-search"
+    }
+  ]
+}

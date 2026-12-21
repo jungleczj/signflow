@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/packages/opportunity-core
+
+ ✓ src/state-machine.test.ts (12 tests) 5ms
+ ✓ src/normalization-time.test.ts (2 tests) 7ms
+ ✓ src/signal.test.ts (8 tests) 6ms
+ ✓ src/review-command.test.ts (8 tests) 10ms
+ ✓ src/entity-candidate.test.ts (3 tests) 35ms
+ ✓ src/score-breakdown.test.ts (6 tests) 38ms
+ ✓ src/compliance-commands.test.ts (7 tests) 12ms
+ ✓ src/public-api.test.ts (1 test) 3ms
+
+ Test Files  8 passed (8)
+      Tests  47 passed (47)
+   Start at  17:22:37
+   Duration  1.52s (transform 745ms, setup 0ms, collect 1.69s, tests 115ms, environment 2ms, prepare 1.70s)
+

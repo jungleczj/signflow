@@ -1,0 +1,47 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "bytes": 119729,
+    "hasSignFlow": true,
+    "hasOpportunitiesLink": true
+  },
+  {
+    "path": "/opportunities",
+    "status": 200,
+    "bytes": 25477,
+    "hasOpportunities": true
+  },
+  {
+    "path": "/api/public-opportunities",
+    "status": 200,
+    "bytes": 45660,
+    "jsonKeys": [
+      "items",
+      "sourceCount",
+      "completedSources",
+      "degradedSources",
+      "quarantined",
+      "rawRecords",
+      "qualifiedRecords",
+      "filteredRecords",
+      "nextCursor",
+      "traceId",
+      "totalCount",
+      "snapshotAt"
+    ],
+    "errorCode": null,
+    "returnedItems": 11,
+    "totalCount": 11
+  },
+  {
+    "path": "/auth/google/start?next=%2Fopportunities",
+    "status": 307,
+    "bytes": 0,
+    "redirectOrigin": "https://cqgahycxekkmjgowwldo.supabase.co",
+    "redirectPath": "/auth/v1/authorize",
+    "oauthCallbackOrigin": "https://signflow-oqktdq5ir-signflow2.vercel.app",
+    "oauthCallbackPath": "/auth/callback",
+    "callbackNext": "/opportunities"
+  }
+]

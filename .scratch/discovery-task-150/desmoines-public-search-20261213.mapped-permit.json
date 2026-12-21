@@ -1,0 +1,1 @@
+{"status": "STOPPED", "module": "Permit", "reason": "HTTP_STOP", "requests": 2, "http": [{"status": 404, "bytes": 1245}, {"status": 500, "bytes": 36}], "cityOpportunityCount": null}

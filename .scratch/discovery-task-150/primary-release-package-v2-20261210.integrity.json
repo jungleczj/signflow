@@ -1,0 +1,44 @@
+{
+  "label": "OBSERVED",
+  "checkedAt": "2026-12-10T00:57:29.555635+00:00",
+  "baseCommit": "f0d6353a230b0706f7e287bef0e2ee8a1fa3ee26",
+  "trackedEntryCount": 2603,
+  "manifestHashMismatches": [],
+  "workspaceOverlayMatches": [
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+      "match": true
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.ts",
+      "match": true
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "match": true
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "match": true
+    }
+  ],
+  "extraPaths": [
+    "apps/web/node_modules",
+    "node_modules"
+  ],
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "f0d6353a230b0706f7e287bef0e2ee8a1fa3ee26",
+      "--",
+      "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+      "apps/web/src/lib/opportunities/contact-read-model.ts",
+      "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "apps/web/src/lib/opportunities/discovery-archive-model.ts"
+    ],
+    "exitCode": 0,
+    "output": ""
+  }
+}

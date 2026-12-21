@@ -1,0 +1,48 @@
+....F..EE...E..........
+======================================================================
+ERROR: test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight (test_discovery_checkpoint.DiscoveryCheckpointTest.test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 181, in test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight
+    self.preflight.update(previousCheckpoint=prior,existingReceipt=self.receipt(original))
+                                                                   ~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 159, in receipt
+    'pageContexts':[{**x['context'],'recordId':91+i} for i,x in enumerate(plan['pages'])]},
+                       ~^^^^^^^^^^^
+KeyError: 'context'
+
+======================================================================
+ERROR: test_immutable_receipt_replays_history_before_current_checkpoint_cas (test_discovery_checkpoint.DiscoveryCheckpointTest.test_immutable_receipt_replays_history_before_current_checkpoint_cas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 166, in test_immutable_receipt_replays_history_before_current_checkpoint_cas
+    self.preflight.update(previousCheckpoint=prior,existingReceipt=self.receipt(original))
+                                                                   ~~~~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 159, in receipt
+    'pageContexts':[{**x['context'],'recordId':91+i} for i,x in enumerate(plan['pages'])]},
+                       ~^^^^^^^^^^^
+KeyError: 'context'
+
+======================================================================
+ERROR: test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices (test_discovery_checkpoint.DiscoveryCheckpointTest.test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 187, in test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices
+    p=self.plan();page=p['pages'][0];payload=page['payload'];context=page['context']
+                                                                     ~~~~^^^^^^^^^^^
+KeyError: 'context'
+
+======================================================================
+FAIL: test_daily_overlap_reuses_identical_raw_page_and_keeps_occurrence_in_checkpoint_context (test_discovery_checkpoint.DiscoveryCheckpointTest.test_daily_overlap_reuses_identical_raw_page_and_keeps_occurrence_in_checkpoint_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 210, in test_daily_overlap_reuses_identical_raw_page_and_keeps_occurrence_in_checkpoint_context
+    self.assertEqual(a['payload'],b['payload'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'for[512 chars]-11-10', 'windowThrough': '2026-12-10', 'sourc[181 chars]-12'} != {'for[512 chars]-11-11', 'windowThrough': '2026-12-11', 'sourc[181 chars]-12'}
+Diff is 1060 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.511s
+
+FAILED (failures=1, errors=3)

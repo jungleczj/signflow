@@ -1,0 +1,16 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/opportunity-export.test.ts (3 tests) 6ms
+ ✓ app/opportunities/permit-contact-request.test.ts (2 tests) 4ms
+ ✓ src/lib/opportunities/permit-contact-http.test.ts (4 tests) 20ms
+ ✓ src/lib/opportunities/permit-contact-service.test.ts (18 tests) 17ms
+ ✓ src/lib/opportunities/contact-read-model.test.ts (41 tests) 11ms
+ ✓ app/opportunities/public-contact-lookup.test.ts (2 tests) 14ms
+ ✓ app/opportunities/contacts-panel.test.ts (9 tests) 81ms
+
+ Test Files  7 passed (7)
+      Tests  79 passed (79)
+   Start at  19:34:23
+   Duration  1.63s (transform 1.02s, setup 0ms, collect 1.41s, tests 152ms, environment 2ms, prepare 1.31s)
+

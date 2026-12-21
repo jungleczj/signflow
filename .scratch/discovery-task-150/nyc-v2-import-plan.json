@@ -1,0 +1,26 @@
+{
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:nyc-reviewed:20261206",
+  "idempotencyKey": "task150:nyc-storefront-v2:20261206",
+  "organization": null,
+  "sharedPublicResearchArchive": true,
+  "newSourceVersions": 4,
+  "newRoutes": 5,
+  "newMappings": 17,
+  "newRawRecords": 9,
+  "newLeads": 2,
+  "newContactSearches": 2,
+  "newContactCandidates": 0,
+  "sourceAutoactivated": false,
+  "schemaChanged": false,
+  "signStatus": [
+    "NO_MATCH_IN_SCOPE",
+    "AMBIGUOUS"
+  ],
+  "buyerAuthority": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "signageNeed": "UNKNOWN",
+  "sourceExact503Fallback": "Actual successful57row capture, never a fabricated per-row response",
+  "sqlBytes": 108280,
+  "sqlSha256": "fe317fff4d01995fcc862a14e20eab738412a653b710c8d19ea020d3c198e392"
+}

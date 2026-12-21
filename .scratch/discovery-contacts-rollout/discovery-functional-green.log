@@ -1,0 +1,29 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/sources/recent-sync-service.test.ts (4 tests | 1 failed) 26ms
+   ✓ recent source refresh > starts at latest instead of historical cursor and preserves the historical checkpoint 12ms
+   ✓ recent source refresh > follows recent cursors inside one bounded request and reports incomplete coverage 1ms
+   × recent source refresh > records failure instead of marking a broken source complete 8ms
+     → Cannot read properties of undefined (reading 'catch')
+   ✓ recent source refresh > rejects cancelled requests and a missing configuration 3ms
+ ✓ src/lib/opportunities/read-model.test.ts (7 tests) 10ms
+ ✓ src/lib/opportunities/discovery-service.test.ts (6 tests) 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/sources/recent-sync-service.test.ts > recent source refresh > records failure instead of marking a broken source complete
+TypeError: Cannot read properties of undefined (reading 'catch')
+ ❯ src/lib/sources/recent-sync-service.ts:34:212
+
+ ❯ syncRecentSources src/lib/sources/recent-sync-service.ts:17:14
+ ❯ src/lib/sources/recent-sync-service.test.ts:9:163
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 16 passed (17)
+   Start at  17:00:31
+   Duration  3.43s (transform 813ms, setup 0ms, collect 1.14s, tests 73ms, environment 1ms, prepare 938ms)
+

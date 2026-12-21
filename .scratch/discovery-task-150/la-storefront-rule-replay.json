@@ -1,0 +1,132 @@
+{
+  "sourceKey": "us-ca-los-angeles-submitted-building",
+  "cohortRows": 260,
+  "candidateCount": 17,
+  "latestSubmissionDay": "2026-11-25",
+  "sourceFreshness": "DELAYED",
+  "publishedLeads": 0,
+  "cloudWrites": 0,
+  "supplierSelection": "UNKNOWN",
+  "ruleVersion": "la-submitted-new-storefront-v1",
+  "candidatePermits": [
+    {
+      "permitNumber": "26016-10000-31514",
+      "submittedOn": "2026-11-10",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": "Retail",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-31606",
+      "submittedOn": "2026-11-10",
+      "sourceStatus": "Quality Review Completed",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-20000-31564",
+      "submittedOn": "2026-11-10",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": "Restaurant",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-31746",
+      "submittedOn": "2026-11-12",
+      "sourceStatus": "Quality Review Completed",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-31786",
+      "submittedOn": "2026-11-12",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": "Restaurant - Take Out",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-31841",
+      "submittedOn": "2026-11-12",
+      "sourceStatus": "Quality Review Completed",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-20000-31031",
+      "submittedOn": "2026-11-12",
+      "sourceStatus": "Quality Review Completed",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-31891",
+      "submittedOn": "2026-11-13",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": "Coffee Shop",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32123",
+      "submittedOn": "2026-11-17",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": "Retail",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-20000-32308",
+      "submittedOn": "2026-11-18",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": "Barber Shop",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32591",
+      "submittedOn": "2026-11-20",
+      "sourceStatus": "PC Assigned",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32659",
+      "submittedOn": "2026-11-23",
+      "sourceStatus": "Corrections Issued",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32696",
+      "submittedOn": "2026-11-23",
+      "sourceStatus": "PC in Progress",
+      "useLabel": "Restaurant",
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32815",
+      "submittedOn": "2026-11-24",
+      "sourceStatus": "Submitted",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32876",
+      "submittedOn": "2026-11-24",
+      "sourceStatus": "Submitted",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-31915",
+      "submittedOn": "2026-11-25",
+      "sourceStatus": "Submitted",
+      "useLabel": null,
+      "unissued": true
+    },
+    {
+      "permitNumber": "26016-10000-32935",
+      "submittedOn": "2026-11-25",
+      "sourceStatus": "Submitted",
+      "useLabel": null,
+      "unissued": true
+    }
+  ]
+}

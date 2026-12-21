@@ -1,0 +1,16 @@
+{
+  "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/gemini-personal-agent-cn.mp4",
+  "duration_seconds": 334.633333,
+  "bytes": 41831279,
+  "sha256": "5319f9ff24b42c2304c76c5051b568640536c5aa2bb0aa3e74ac2940d95b6d9c",
+  "width": 1920,
+  "height": 1080,
+  "fps": "30/1",
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "subtitle_count": 57,
+  "last_subtitle_end": 332.782,
+  "full_video_audio_decode_exit": 0,
+  "technical_checks": "PASS",
+  "visual_review": "See visual-review.txt; technical checks do not replace pixel inspection."
+}

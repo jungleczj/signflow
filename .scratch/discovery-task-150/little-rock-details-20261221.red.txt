@@ -1,0 +1,13 @@
+..E......
+======================================================================
+ERROR: test_little_rock_detail_profile_allows_the_unpublished_project_name (test_dynamicportal_lookup.DynamicPortalLookup.test_little_rock_detail_profile_allows_the_unpublished_project_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_dynamicportal_lookup.py", line 72, in test_little_rock_detail_profile_allows_the_unpublished_project_name
+    r=parse_application_detail(raw,url,'999999999',profile='LITTLE_ROCK')
+TypeError: parse_application_detail() got an unexpected keyword argument 'profile'
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+FAILED (errors=1)

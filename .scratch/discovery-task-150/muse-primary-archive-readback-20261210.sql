@@ -1,0 +1,20 @@
+with s as (select id,source_version,status,permission_status,configuration from private.discovery_source_catalog where source_key='contact:tdlr-tenant' and source_version=2),
+cs as (select c.* from private.discovery_contact_candidates c where c.lead_id=2 and c.verification_method='PRIMARY_APPLICATION_RECORD'),
+rr as (select r.* from private.discovery_records r join s on s.id=r.source_id),
+q as (select * from private.discovery_contact_searches where search_key='task150:muse:primary-v1:20261210:PRIMARY')
+select jsonb_build_object('projectRef','cqgahycxekkmjgowwldo','checkedAt',statement_timestamp(),
+'source',(select jsonb_build_object('id',id,'version',source_version,'status',status,'permission',permission_status,'recipeKind',configuration#>>'{primaryContactRecipe,kind}','noConfidenceCalculation',configuration#>'{primaryContactRecipe,noConfidenceCalculation}') from s),
+'primaryRows',(select count(*) from cs),'primaryProofs',(select count(*) from cs where private.discovery_primary_contact_proof(id) is not null),
+'roles',coalesce((select jsonb_agg(jsonb_build_object('id',id,'role',role_label,'channel',channel,'method',verification_method,'suppression',suppression_status,'buyerAuthority',buyer_authority,'reachability',reachability)) from cs),'[]'::jsonb),
+'oldTenantIdPreserved',exists(select 1 from cs where id=1 and candidate_key='US:TX:AUSTIN:13803182:TABS:TENANT:PHONE' and suppression_status='CLEAR' and confidence_level='VERIFIED_IDENTITY_CHANNEL'),
+'oldEvidenceRetained',(select count(*)=7 from private.discovery_contact_evidence where id in(1,2,3,4,12,13,14) and candidate_id=1),
+'newRawRecords',(select count(*) from rr),'rawHashAllValid',(select bool_and(raw_hash='sha256:'||encode(sha256(decode(raw_payload->>'body','base64')),'hex')) from rr),
+'originalSubjects',(select jsonb_array_length(raw_payload#>'{primaryExtraction,subjects}') from rr where source_record_id='TABS2027003554'),
+'originalContacts',(select jsonb_array_length(raw_payload#>'{primaryExtraction,contacts}') from rr where source_record_id='TABS2027003554'),
+'previousCandidateRetained',(select jsonb_array_length(raw_payload#>'{primaryExtraction,previousCandidates}')=1 and raw_payload#>>'{primaryExtraction,previousCandidates,0,verificationMethod}'='EXTERNAL_MULTISOURCE' from rr where source_record_id='TABS2027003554'),
+'oldOriginalUnchanged',exists(select 1 from private.discovery_records where id=3 and source_id=120 and observed_at='2026-12-05T08:26:06.006315+00:00'::timestamptz and raw_hash='sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02'),
+'newEvidence',(select count(*) from private.discovery_contact_evidence where actor_key='system:task150:muse-primary:20261210'),
+'newRoute',(select count(*) from private.discovery_region_source_routes r join s on s.id=r.source_id where region_id=87 and purpose='CONTACT'),
+'receipt',(select jsonb_build_object('id',id,'outcome',outcome,'count',result_count,'notes',notes) from q),
+'archiveCounts',jsonb_build_object('leads',(select count(*) from private.discovery_leads),'candidates',(select count(*) from private.discovery_contact_candidates),'records',(select count(*) from private.discovery_records),'sourceVersions',(select count(*) from private.discovery_source_catalog))
+) as readback;

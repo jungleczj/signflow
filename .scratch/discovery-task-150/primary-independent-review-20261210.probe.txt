@@ -1,0 +1,14 @@
+import { it, expect } from "vitest";
+import { projectDiscoveryArchive } from "../../apps/web/src/lib/opportunities/discovery-archive-model";
+import { readOpportunityContacts } from "../../apps/web/src/lib/opportunities/contact-read-model";
+
+it("independent probe: original contractor remains readable when business identity is unknown", () => {
+  const proof = { sourceKey: "us-nd-fargo-commercial-plan-reviews", recordId: "fixture-detail", url: "https://permits.fargond.gov/PrmtView.aspx?ref=FIXTURE", observedAt: "2026-12-04T08:00:00.000Z", rawHash: `sha256:${"b".repeat(64)}`, permissionStatus: "PUBLIC_READ", permissionUrl: "https://permits.fargond.gov/", fieldSelector: "table[0] td:Contact Phone Number" };
+  const contact = { id:"31",name:"Fictional Contractor",role:"CONTRACTOR",contactKind:"PERSON",channel:"PHONE",contactValue:"+1 212 555 0140",identityStatus:"VERIFIED",buyerAuthority:"UNKNOWN",reachability:"UNKNOWN",permissionStatus:"PUBLIC_BUSINESS",suppressionStatus:"CLEAR", verification: { state:"PRIMARY_APPLICATION_RECORD",method:"PRIMARY_APPLICATION_RECORD",ruleVersion:"primary-application-record-v1",score:null,sourceRole:"CONTRACTOR",hasConflict:false,primaryRecord:proof }, evidenceProvenance:[proof] };
+  const scope={organizationId:"7",regionKey:"US:ND:CITY:FARGO",asOf:"2026-12-05T12:00:00.000Z"};
+  const row={id:"11",leadKey:"fixture-lead",organizationId:"7",regionKey:scope.regionKey,businessName:null,address:"100 Fictional Ave",unit:null,plannedUse:"Restaurant finish-out",appliedOn:"2026-11-20",signCheckStatus:"NOT_CHECKED",signCheckedAt:null,signCheckEvidence:{},identityStatus:"UNKNOWN",qualificationVersion:"fargo-open-commercial-storefront-v2",renovationEvidence:{...proof,recordId:"2611-9999-REN"},contacts:[contact]};
+  const records=projectDiscoveryArchive({regionKey:scope.regionKey,coverageStatus:"PARTIAL",checkedAt:scope.asOf,sourceStatus:[],items:[row]},scope);
+  expect(records).toHaveLength(1);
+  expect(records[0].contacts).toHaveLength(1);
+  expect(readOpportunityContacts(records)).toHaveLength(1);
+});

@@ -1,0 +1,105 @@
+{
+  "scanned": 36,
+  "rows": [
+    {
+      "jurisdictionKey": "US:NC:CITY:BOLIVIA:GENERAL",
+      "gnis": "2405298",
+      "city": "Bolivia",
+      "state": "NC",
+      "sourceUrls": [
+        "https://townofbolivia.org/wp-content/uploads/2026/02/Zoning-Ordinance-DEC-2025-with-TOC-Hyperlinked.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "Zoning Ordinance DEC 2025 with TOC Hyperlinked",
+            "url": "https://townofbolivia.org/wp-content/uploads/2026/02/Zoning-Ordinance-DEC-2025-with-TOC-Hyperlinked.pdf"
+          }
+        ],
+        "maxArea": "20 sq ft \u2014 Permitted Signs a) Identification signs: Not more than 2 signs per principal use and a combined maximum area of 20 sq. ft. b) Home occupation signs: 1 sign and ",
+        "height": "35 ft \u2014 Maximum Building Height 35 ft. 5.",
+        "permit": "Permit required \u2014 For purposes of the vesting protections of this subsection, a sign permit is not an initial development permit.",
+        "summary": {
+          "applicability": "Bolivia, NC official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "20 sq ft",
+            "condition": "Permitted Signs a) Identification signs: Not more than 2 signs per principal use and a combined maximum area of 20 sq. ft. b) Home occupation signs: 1 sign and a maximum of 2 sq."
+          },
+          "height": {
+            "value": "35 ft",
+            "condition": "Maximum Building Height 35 ft. 5."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "For purposes of the vesting protections of this subsection, a sign permit is not an initial development permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Bolivia, NC"
+      },
+      "payloadSha256": "8a9ef610b8f4b5420a574a8dd14367d7138841ac94079abe17a326e426a92577",
+      "sourceSha256": "fc1347a9f668f1447e0850ba1266e9733ed9fd192440191dbd138abbe5744bfb",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:OH:CITY:MENDON:GENERAL",
+      "gnis": "2399312",
+      "city": "Mendon",
+      "state": "OH",
+      "sourceUrls": [
+        "https://www.villageofmendon.com/files/zoning/zoning_code%20original.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "~ Zoning Code",
+            "url": "https://www.villageofmendon.com/files/zoning/zoning_code%20original.pdf"
+          }
+        ],
+        "maxArea": "20 sq ft \u2014 a nonconforming use shall be permitted on the same premises of such use, provided the area of such sign does not exceed 20 square feet.",
+        "height": "40 ft \u2014 (H) Free-standing signs shall not be over 40 feet in height, shall have its base located off the street right-of-way line, shall be at least 14 feet above the s",
+        "permit": "Permit required \u2014 (A) A separate permit shall be required for the erection of signs regulated in this chapter, except that no permit shall be required for marquee sign",
+        "summary": {
+          "applicability": "Mendon, OH official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "20 sq ft",
+            "condition": "a nonconforming use shall be permitted on the same premises of such use, provided the area of such sign does not exceed 20 square feet."
+          },
+          "height": {
+            "value": "40 ft",
+            "condition": "(H) Free-standing signs shall not be over 40 feet in height, shall have its base located off the street right-of-way line, shall be at least 14 feet above the sidewalk;"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "(A) A separate permit shall be required for the erection of signs regulated in this chapter, except that no permit shall be required for marquee sign"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Mendon, OH"
+      },
+      "payloadSha256": "d164a368bad210326d855838d54742f33ea83f87ef5090a50f23341a6d644cd7",
+      "sourceSha256": "53261978d6afdde0a0b6fb63f597bc142f727fb9bb3d5c148d98fbf867a6f424",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    }
+  ]
+}

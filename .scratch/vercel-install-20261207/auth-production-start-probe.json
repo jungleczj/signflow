@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "host": "signflow.cn",
+      "providerHost": "cqgahycxekkmjgowwldo.supabase.co",
+      "callbackOrigin": "https://signflow.cn",
+      "callbackPath": "/auth/callback",
+      "destination": "/opportunities",
+      "noLocalhost": true
+    },
+    {
+      "host": "www.signflow.cn",
+      "providerHost": "cqgahycxekkmjgowwldo.supabase.co",
+      "callbackOrigin": "https://www.signflow.cn",
+      "callbackPath": "/auth/callback",
+      "destination": "/opportunities",
+      "noLocalhost": true
+    }
+  ],
+  "realGoogleLoginPerformed": false
+}

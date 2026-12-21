@@ -1,0 +1,55 @@
+
+Running 1 test using 1 worker
+
+(node:96628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:96628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[probe-composition] {
+  src: [32m'http://127.0.0.1:3020/api/projects/42/assets/9999999999999999999999999999999999999999999999999999999999999999?variant=display'[39m,
+  complete: [33mfalse[39m,
+  naturalWidth: [33m0[39m,
+  naturalHeight: [33m0[39m,
+  rect: {
+    x: [33m586.734375[39m,
+    y: [33m277.2890625[39m,
+    width: [33m426.53125[39m,
+    height: [33m170.609375[39m,
+    top: [33m277.2890625[39m,
+    right: [33m1013.265625[39m,
+    bottom: [33m447.8984375[39m,
+    left: [33m586.734375[39m
+  }
+} { x: [33m454.40625[39m, y: [33m181.171875[39m, width: [33m691.1875[39m, height: [33m518.390625[39m }
+  ✘  1 tests/e2e/cleanup-image-loading.spec.ts:681:5 › keeps the active composition state while switching photo thumbnails (992ms)
+
+
+  1) tests/e2e/cleanup-image-loading.spec.ts:681:5 › keeps the active composition state while switching photo thumbnails 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoEqual[2m([22m[32mexpected[39m[2m) // deep equality[22m
+
+    [32m- Expected  - 3[39m
+    [31m+ Received  + 3[39m
+
+    [2m  Array [[22m
+    [32m-   0,[39m
+    [32m-   0,[39m
+    [32m-   0,[39m
+    [31m+   22,[39m
+    [31m+   163,[39m
+    [31m+   74,[39m
+    [2m  ][22m
+
+      720 |   };
+      721 |   console.log("[probe-composition]", await artworkPreview.evaluate((el: HTMLImageElement) => ({src:el.src,complete:el.complete,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,rect:el.getBoundingClientRect().toJSON()})), await comparisonPhoto.boundingBox());
+    > 722 |   expect(await previewPixel()).toEqual([0, 0, 0]);
+          |                                ^
+      723 |   const comparisonSlider = page.getByRole("slider", {
+      724 |     name: "Before and after comparison",
+      725 |   });
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:722:32
+
+    Error Context: test-results/cleanup-image-loading-keep-97754--switching-photo-thumbnails/error-context.md
+
+  1 failed
+    tests/e2e/cleanup-image-loading.spec.ts:681:5 › keeps the active composition state while switching photo thumbnails 

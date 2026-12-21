@@ -1,0 +1,74 @@
+.page {
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: auto;
+  background: #f8fafc;
+  color: #111827;
+}
+
+.state {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #f8fafc;
+  color: #111827;
+}
+
+.state button {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: white;
+  cursor: pointer;
+}
+
+.prompt {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  top: 50%;
+  width: min(420px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  margin: 0;
+  border: 1px solid #d7dee9;
+  border-radius: 16px;
+  padding: 20px;
+  background: #fff;
+  box-shadow: 0 20px 60px #0f172a30;
+  color: #111827;
+}
+
+.prompt::backdrop {
+  background: rgb(15 23 42 / 38%);
+}
+
+.prompt h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.prompt p {
+  margin: 0 0 20px;
+  color: #64748b;
+}
+.prompt div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prompt button {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  cursor: pointer;
+}
+.prompt button:first-child {
+  border-color: #111827;
+  background: #111827;
+  color: white;
+}

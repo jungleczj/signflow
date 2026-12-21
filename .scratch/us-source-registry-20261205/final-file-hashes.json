@@ -1,0 +1,6 @@
+{
+  "supabase/schemas/149_discovery_source_contacts.sql": "441ffadd4a0b434191216b8767e056c8e6f9809fd51b91e3077347a898efbf54",
+  "supabase/migrations/20261205090000_discovery_source_contact_archive.sql": "77d620b291bcf19380fbe4dbf6abb9316e4de4c2d2bfff1306a447880e236fd2",
+  "supabase/tests/discovery_archive.contract.sql": "fa1b5d3b6405623f19514227ed29152e63aa095f2c40a46b4d0e0ba81e52e035",
+  "scripts/contacts/build-discovery-archive.py": "30f34b5f155a0c480ff7a968638dca01ad12aca941e2f17e0a9f64d3011851ad"
+}

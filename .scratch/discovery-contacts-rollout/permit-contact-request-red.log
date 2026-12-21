@@ -1,0 +1,48 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/permit-contact-request.test.ts (2 tests | 1 failed) 10ms
+   × permit contact request > uses linked numeric permit IDs without forwarding arbitrary URLs or contact data 9ms
+     → expected [] to deeply equal [ { id: 'one', …(4) } ]
+   ✓ permit contact request > skips unsupported sources and already retrieved source records 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/permit-contact-request.test.ts > permit contact request > uses linked numeric permit IDs without forwarding arbitrary URLs or contact data
+AssertionError: expected [] to deeply equal [ { id: 'one', …(4) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "address": "100 Test St, Austin, TX 78701",
+-     "businessName": "Test business one",
+-     "evidence": [
+-       {
+-         "recordId": "12345",
+-         "sourceKey": "austin.construction_permits.commercial",
+-       },
+-     ],
+-     "id": "one",
+-     "organizationId": "test-organization",
+-   },
+- ]
++ []
+
+ ❯ app/opportunities/permit-contact-request.test.ts:9:49
+      7|     const record = opportunityTestRecord("one");
+      8|     record.evidence = [{ ...record.evidence[0]!, sourceKey: "austin.co…
+      9|     expect(buildPermitContactRequest([record])).toEqual([{
+       |                                                 ^
+     10|       id: record.id, organizationId: record.organizationId, businessNa…
+     11|       evidence: [{ sourceKey: "austin.construction_permits.commercial"…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  19:03:42
+   Duration  1.06s (transform 89ms, setup 0ms, collect 81ms, tests 10ms, environment 0ms, prepare 118ms)
+

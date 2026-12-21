@@ -1,0 +1,1956 @@
+{
+  "evidenceLabel": "OBSERVED",
+  "observedAt": "2026-12-06T07:59:58.932886+00:00",
+  "scope": "Existing ten Seattle Building keyword candidates only; five bounded anonymous GET requests; no contacts or owner/contractor fields requested, no external messages, no DB writes.",
+  "source": {
+    "title": "Trade Permits",
+    "datasetId": "c87v-5hwh",
+    "endpoint": "https://data.seattle.gov/resource/c87v-5hwh.json",
+    "license": "PUBLIC_DOMAIN",
+    "permissionObservation": "Official dataset metadata; production source activation remains root review responsibility.",
+    "permittypeForSigns": "Sign, Awning and Canopy",
+    "permittypemappedForObservedSigns": "Trade",
+    "parcelFieldPresent": false,
+    "applicationDateSemantics": "Date SDCI accepted a complete application; text date-only retained.",
+    "issuedDateSemantics": "IssuedDate absent generally means still in review; terminal/current status is considered separately.",
+    "descriptionLimitation": "Source explicitly permits changing/truncating descriptions; raw descriptions remain private, no contact inference."
+  },
+  "verification": {
+    "httpRequestBudget": 5,
+    "httpRequestsExecuted": 5,
+    "allHttp200": true,
+    "rawResponseHashesValid": 5,
+    "candidateSourceHashValid": true,
+    "robots": "ALLOWED_FOR_METADATA_AND_RECORD_PATHS",
+    "dateScope": "All available source sign dates; no status/issued-date exclusion.",
+    "countResult": 55,
+    "rowsFetched": 55,
+    "recordLimit": 101,
+    "boundedResponseCompleteByCount": true,
+    "pendingPositiveControlRows": 3,
+    "pendingControlHasIssuedDate": false,
+    "pendingControlApplicationDateMax": "2026-12-03",
+    "publishedStatuses": {
+      "Completed": 45,
+      "Canceled": 1,
+      "Expired": 6,
+      "Reviews In Process": 1,
+      "Issued": 2
+    }
+  },
+  "results": {
+    "buildingCandidates": 10,
+    "candidatesWithScopedSignRecords": 9,
+    "candidatesWithCanonicalStreetAddressRecords": 6,
+    "candidatesWithScopedPendingRecords": 1,
+    "candidatesWithScopedDiscoveryWindowSigns": 2,
+    "candidatesWithNoMatchInLimitedScope": [
+      "7158270-CN"
+    ],
+    "newTenantSignConfirmed": 0
+  },
+  "items": [
+    {
+      "buildingPermit": "7162664-CN",
+      "publishedAddress": "10324 AURORA AVE N",
+      "appliedOn": "2026-12-02",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 9,
+      "canonicalStreetAddressRecordCount": 0,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 1,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6236446-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6236446-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-12-23",
+          "issuedOn": "2010-01-06",
+          "completedOn": "2010-04-27",
+          "status": "Completed",
+          "publishedAddress": "10342 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 39.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6278160-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6278160-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2011-03-24",
+          "issuedOn": "2011-03-30",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "10338 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 24.6,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6326909-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6326909-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2012-07-11",
+          "issuedOn": "2012-08-01",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "10326 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6474373-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6474373-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2015-05-26",
+          "issuedOn": "2015-05-26",
+          "completedOn": "2015-08-25",
+          "status": "Completed",
+          "publishedAddress": "10342 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 39.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6693965-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6693965-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2018-10-23",
+          "issuedOn": "2018-10-23",
+          "completedOn": "2019-01-28",
+          "status": "Completed",
+          "publishedAddress": "10326 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": true,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6753052-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6753052-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2019-10-17",
+          "issuedOn": "2019-10-18",
+          "completedOn": "2019-11-07",
+          "status": "Completed",
+          "publishedAddress": "10326 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": true,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6800784-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6800784-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2020-09-22",
+          "issuedOn": "2020-10-05",
+          "completedOn": "2020-11-16",
+          "status": "Completed",
+          "publishedAddress": "10342 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 39.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6857011-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6857011-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2021-09-10",
+          "issuedOn": "2021-09-10",
+          "completedOn": "2021-11-15",
+          "status": "Completed",
+          "publishedAddress": "10338 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 24.6,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "7173584-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7173584-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2026-12-01",
+          "issuedOn": "2026-12-01",
+          "completedOn": null,
+          "status": "Issued",
+          "publishedAddress": "10342 AURORA AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 39.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": true,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "ISSUED",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7172815-CN",
+      "publishedAddress": "5000 15TH AVE NW",
+      "appliedOn": "2026-12-02",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 1,
+      "canonicalStreetAddressRecordCount": 1,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "7073576-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7073576-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2025-03-11",
+          "issuedOn": "2025-03-11",
+          "completedOn": "2025-06-05",
+          "status": "Completed",
+          "publishedAddress": "5000 15TH AVE NW",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7173345-CN",
+      "publishedAddress": "2616 NE 46TH ST",
+      "appliedOn": "2026-12-02",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 13,
+      "canonicalStreetAddressRecordCount": 1,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6214865-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6214865-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-04-29",
+          "issuedOn": "2009-04-29",
+          "completedOn": "2009-05-13",
+          "status": "Completed",
+          "publishedAddress": "2625 NE VILLAGE LN",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6284628-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6284628-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2011-05-27",
+          "issuedOn": "2011-06-02",
+          "completedOn": "2011-08-05",
+          "status": "Completed",
+          "publishedAddress": "4614 VILLAGE CT NE",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": true,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6370964-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6370964-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2013-06-24",
+          "issuedOn": "2013-06-27",
+          "completedOn": "2013-10-18",
+          "status": "Completed",
+          "publishedAddress": "2635 NE VILLAGE LN",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6492085-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6492085-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2015-09-01",
+          "issuedOn": "2015-09-03",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "2643 NE VILLAGE LN",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6495916-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6495916-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2015-09-23",
+          "issuedOn": "2015-09-29",
+          "completedOn": "2015-10-22",
+          "status": "Completed",
+          "publishedAddress": "2626 NE 46TH ST",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6502853-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6502853-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2015-10-30",
+          "issuedOn": "2015-11-02",
+          "completedOn": "2016-02-11",
+          "status": "Completed",
+          "publishedAddress": "4609 VILLAGE TER NE",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6564416-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6564416-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2016-10-28",
+          "issuedOn": "2016-11-02",
+          "completedOn": "2016-12-14",
+          "status": "Expired",
+          "publishedAddress": "2616 NE 46TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6737074-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6737074-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2019-07-17",
+          "issuedOn": "2019-07-17",
+          "completedOn": null,
+          "status": "Expired",
+          "publishedAddress": "2613 NE UNIVERSITY VILLAGE ST",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6774629-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6774629-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2020-03-10",
+          "issuedOn": "2020-03-10",
+          "completedOn": "2020-07-09",
+          "status": "Completed",
+          "publishedAddress": "4619 VILLAGE TER NE",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6804245-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6804245-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2020-10-13",
+          "issuedOn": "2020-10-13",
+          "completedOn": "2020-10-30",
+          "status": "Completed",
+          "publishedAddress": "2635 NE VILLAGE LN",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6862349-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6862349-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2021-10-13",
+          "issuedOn": "2021-10-13",
+          "completedOn": "2021-11-16",
+          "status": "Completed",
+          "publishedAddress": "2620 NE 46TH ST",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6895606-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6895606-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2022-04-28",
+          "issuedOn": "2022-04-28",
+          "completedOn": null,
+          "status": "Expired",
+          "publishedAddress": "2613 NE UNIVERSITY VILLAGE ST",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6963102-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6963102-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2023-05-11",
+          "issuedOn": "2023-05-11",
+          "completedOn": "2023-06-13",
+          "status": "Completed",
+          "publishedAddress": "2635 NE VILLAGE LN",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7163828-CN",
+      "publishedAddress": "104 12TH AVE",
+      "appliedOn": "2026-11-30",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 4,
+      "canonicalStreetAddressRecordCount": 4,
+      "pendingByPublishedStatusCount": 1,
+      "discoveryWindowSignCount": 1,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6956899-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6956899-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2023-04-11",
+          "issuedOn": "2023-04-11",
+          "completedOn": "2024-01-24",
+          "status": "Completed",
+          "publishedAddress": "104 12TH AVE",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6998375-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6998375-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2023-12-13",
+          "issuedOn": null,
+          "completedOn": null,
+          "status": "Reviews In Process",
+          "publishedAddress": "104 12TH AVE",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": true,
+          "signLifeCycle": "PENDING_PUBLISHED_STATUS",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "7070539-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7070539-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2025-02-24",
+          "issuedOn": "2025-02-24",
+          "completedOn": null,
+          "status": "Expired",
+          "publishedAddress": "104 12TH AVE",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "7173300-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7173300-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2026-11-30",
+          "issuedOn": "2026-12-01",
+          "completedOn": null,
+          "status": "Issued",
+          "publishedAddress": "104 12TH AVE",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": false,
+          "appliedInDiscoveryWindow": true,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "ISSUED",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7167951-CN",
+      "publishedAddress": "316 1ST AVE S",
+      "appliedOn": "2026-11-24",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 5,
+      "canonicalStreetAddressRecordCount": 0,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6189178-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6189178-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2008-07-25",
+          "issuedOn": "2008-07-28",
+          "completedOn": "2008-11-19",
+          "status": "Completed",
+          "publishedAddress": "314 1ST AVE S",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 13.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6232899-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6232899-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-11-12",
+          "issuedOn": "2009-11-23",
+          "completedOn": "2009-12-14",
+          "status": "Completed",
+          "publishedAddress": "314 1ST AVE S",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 13.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6250047-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6250047-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2010-05-26",
+          "issuedOn": "2010-05-27",
+          "completedOn": "2010-07-12",
+          "status": "Completed",
+          "publishedAddress": "101 S MAIN ST",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": true,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 36.6,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6357662-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6357662-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2013-03-19",
+          "issuedOn": "2013-04-02",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "314 1ST AVE S",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 13.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6399165-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6399165-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2014-01-09",
+          "issuedOn": "2014-01-13",
+          "completedOn": "2014-10-07",
+          "status": "Completed",
+          "publishedAddress": "314 1ST AVE S",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 13.5,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7165719-CN",
+      "publishedAddress": "4130 E MADISON ST",
+      "appliedOn": "2026-11-18",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 3,
+      "canonicalStreetAddressRecordCount": 2,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6345075-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6345075-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2012-12-06",
+          "issuedOn": "2012-12-10",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "4122 E MADISON ST",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": true,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 14.7,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6555146-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6555146-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2016-09-12",
+          "issuedOn": "2016-09-14",
+          "completedOn": null,
+          "status": "Canceled",
+          "publishedAddress": "4130 E MADISON ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6958972-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6958972-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2023-04-21",
+          "issuedOn": "2023-04-21",
+          "completedOn": "2024-09-24",
+          "status": "Completed",
+          "publishedAddress": "4130 E MADISON ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7171984-CN",
+      "publishedAddress": "915 NW 45TH ST",
+      "appliedOn": "2026-11-17",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 10,
+      "canonicalStreetAddressRecordCount": 8,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6079788-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6079788-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2005-11-21",
+          "issuedOn": "2005-11-30",
+          "completedOn": "2006-07-14",
+          "status": "Completed",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6210186-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6210186-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-03-06",
+          "issuedOn": "2009-03-17",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": false,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6230412-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6230412-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-10-16",
+          "issuedOn": "2009-10-28",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6230464-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6230464-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-10-16",
+          "issuedOn": "2009-10-29",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "4400 11TH AVE NW",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6458023-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6458023-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2015-02-06",
+          "issuedOn": "2015-02-10",
+          "completedOn": "2015-05-07",
+          "status": "Completed",
+          "publishedAddress": "4400 11TH AVE NW",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6469815-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6469815-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2015-04-21",
+          "issuedOn": "2015-04-29",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6733227-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6733227-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2019-06-20",
+          "issuedOn": "2019-09-19",
+          "completedOn": "2019-11-13",
+          "status": "Completed",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6804376-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6804376-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2020-10-14",
+          "issuedOn": "2020-10-14",
+          "completedOn": "2021-01-29",
+          "status": "Completed",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "7008031-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7008031-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2024-02-12",
+          "issuedOn": "2024-02-13",
+          "completedOn": null,
+          "status": "Expired",
+          "publishedAddress": "915 NW 45TH ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "7069468-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7069468-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2025-02-13",
+          "issuedOn": "2025-02-13",
+          "completedOn": "2025-04-15",
+          "status": "Completed",
+          "publishedAddress": "915 NW 45th ST",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7170560-CN",
+      "publishedAddress": "83 COLUMBIA ST",
+      "appliedOn": "2026-11-16",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 3,
+      "canonicalStreetAddressRecordCount": 0,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6125606-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6125606-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2007-01-17",
+          "issuedOn": "2007-01-22",
+          "completedOn": "2007-04-09",
+          "status": "Completed",
+          "publishedAddress": "721 1ST AVE",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 35.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6306016-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6306016-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2012-01-04",
+          "issuedOn": "2012-01-12",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "723 1ST AVE",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 35.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6377374-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6377374-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2013-08-07",
+          "issuedOn": "2013-08-14",
+          "completedOn": "2014-09-11",
+          "status": "Completed",
+          "publishedAddress": "701 1ST AVE",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 35.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    },
+    {
+      "buildingPermit": "7158270-CN",
+      "publishedAddress": "5801 ROOSEVELT WAY NE",
+      "appliedOn": "2026-11-14",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "NO_MATCH_IN_ADDRESS_AND_COORDINATE_QUERY_SCOPE",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 0,
+      "canonicalStreetAddressRecordCount": 0,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": []
+    },
+    {
+      "buildingPermit": "7171277-CN",
+      "publishedAddress": "1501 QUEEN ANNE AVE N",
+      "appliedOn": "2026-11-09",
+      "candidateUnit": "UNKNOWN",
+      "signCheck": "SIGN_RECORDS_REQUIRE_SCOPE_REVIEW",
+      "locationScope": "All published sign history matching house/street tokens or coordinate box with 40m half-width; not a parcel search.",
+      "matchedRecordCount": 7,
+      "canonicalStreetAddressRecordCount": 4,
+      "pendingByPublishedStatusCount": 0,
+      "discoveryWindowSignCount": 0,
+      "parcelCheck": "UNAVAILABLE_NO_PARCEL_FIELD",
+      "sameSuiteStatus": "UNKNOWN",
+      "sameTenantStatus": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "coverageCompleteness": "PARTIAL_ADDRESS_AND_COORDINATE_SCOPE_NO_PARCEL_OR_UNIT_COMPLETENESS",
+      "records": [
+        {
+          "recordId": "6109736-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6109736-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2006-08-17",
+          "issuedOn": "2006-08-31",
+          "completedOn": "2008-07-16",
+          "status": "Completed",
+          "publishedAddress": "1501 QUEEN ANNE AVE N",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6134214-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6134214-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2007-03-30",
+          "issuedOn": "2007-04-05",
+          "completedOn": "2007-06-11",
+          "status": "Completed",
+          "publishedAddress": "1507 QUEEN ANNE AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 30.7,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6141857-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6141857-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2007-06-12",
+          "issuedOn": "2007-06-12",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "1507 QUEEN ANNE AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 30.7,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6182992-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6182992-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2008-06-02",
+          "issuedOn": "2008-08-08",
+          "completedOn": null,
+          "status": "Completed",
+          "publishedAddress": "1501 QUEEN ANNE AVE N",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6205061-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6205061-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2009-01-07",
+          "issuedOn": "2009-01-16",
+          "completedOn": "2009-03-12",
+          "status": "Completed",
+          "publishedAddress": "1515 QUEEN ANNE AVE N",
+          "locationRelationship": "NEARBY_DIFFERENT_PUBLISHED_ADDRESS",
+          "scopeMatchedBy": {
+            "addressTokens": false,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 33.3,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6564105-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6564105-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2016-10-27",
+          "issuedOn": "2016-11-07",
+          "completedOn": null,
+          "status": "Expired",
+          "publishedAddress": "1501 QUEEN ANNE AVE N",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": true
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        },
+        {
+          "recordId": "6606915-SB",
+          "sourceUrl": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6606915-SB",
+          "permittype": "Sign, Awning and Canopy",
+          "permittypemapped": "Trade",
+          "appliedOn": "2017-07-10",
+          "issuedOn": "2017-07-19",
+          "completedOn": "2017-12-04",
+          "status": "Completed",
+          "publishedAddress": "1501 QUEEN ANNE AVE N",
+          "locationRelationship": "SAME_CANONICAL_STREET_ADDRESS_UNIT_UNKNOWN",
+          "scopeMatchedBy": {
+            "addressTokens": true,
+            "coordinateBox40mHalfWidth": true
+          },
+          "publishedWorkSignals": {
+            "mentionsSign": true,
+            "mentionsAwning": false,
+            "mentionsCanopy": false
+          },
+          "distanceMeters": 0.0,
+          "appliedBeforeRenovationApplication": true,
+          "appliedInDiscoveryWindow": false,
+          "appearsPendingByPublishedStatus": false,
+          "signLifeCycle": "HISTORICAL_TERMINAL",
+          "sameSuiteStatus": "UNKNOWN",
+          "sameTenantStatus": "UNKNOWN",
+          "sameProjectStatus": "UNKNOWN",
+          "bindingDecision": "MANUAL_SITE_SUITE_TENANT_REVIEW_REQUIRED_NO_AUTOMATIC_BINDING"
+        }
+      ]
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "robots",
+      "url": "https://data.seattle.gov/robots.txt",
+      "observedAt": "2026-12-06T07:55:15.664706+00:00",
+      "httpStatus": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "rawPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-seattle-signs/robots.response",
+      "rawHash": "5da90161f831c882114321586b3fdb1c84f9b43ad22a8c0785553df3888c23b0",
+      "byteCount": 1747
+    },
+    {
+      "label": "trade-metadata",
+      "url": "https://data.seattle.gov/api/views/c87v-5hwh.json",
+      "observedAt": "2026-12-06T07:55:18.855065+00:00",
+      "httpStatus": 200,
+      "contentType": "application/json; charset=utf-8",
+      "rawPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-seattle-signs/trade-metadata.response",
+      "rawHash": "cf93a08f30a8b83b66912573bb0dc54ae8a6d8fc7fe6f9bc853c6073744ebc24",
+      "byteCount": 39810
+    },
+    {
+      "label": "candidate-sign-count",
+      "url": "https://data.seattle.gov/resource/c87v-5hwh.json?%24select=count%28%2A%29+as+row_count&%24where=%28upper%28permittypemapped%29+LIKE+%27%25SIGN%25%27+OR+upper%28permittype%29+LIKE+%27%25SIGN%25%27%29+AND+%28%28upper%28originaladdress1%29+LIKE+%2710324%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25AURORA%25%27%29+OR+%28latitude+between+47.70381609+and+47.70453555+AND+longitude+between+-122.34495632+and+-122.34388722%29+OR+%28upper%28originaladdress1%29+LIKE+%275000%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2515TH%25%27%29+OR+%28latitude+between+47.66496626+and+47.66568572+AND+longitude+between+-122.37642451+and+-122.37535621%29+OR+%28upper%28originaladdress1%29+LIKE+%272616%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2546TH%25%27%29+OR+%28latitude+between+47.66161071+and+47.66233017+AND+longitude+between+-122.29944877+and+-122.29838053%29+OR+%28upper%28originaladdress1%29+LIKE+%27104%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2512TH%25%27%29+OR+%28latitude+between+47.60156467+and+47.60228413+AND+longitude+between+-122.31696268+and+-122.31589568%29+OR+%28upper%28originaladdress1%29+LIKE+%27316%25%27+AND+upper%28originaladdress1%29+LIKE+%27%251ST%25%27%29+OR+%28latitude+between+47.59910592+and+47.59982538+AND+longitude+between+-122.33435050+and+-122.33328354%29+OR+%28upper%28originaladdress1%29+LIKE+%274130%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25MADISON%25%27%29+OR+%28latitude+between+47.63518381+and+47.63590327+AND+longitude+between+-122.27931960+and+-122.27825190%29+OR+%28upper%28originaladdress1%29+LIKE+%27915%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2545TH%25%27%29+OR+%28latitude+between+47.66021365+and+47.66093311+AND+longitude+between+-122.36912302+and+-122.36805482%29+OR+%28upper%28originaladdress1%29+LIKE+%2783%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25COLUMBIA%25%27%29+OR+%28latitude+between+47.60235830+and+47.60307776+AND+longitude+between+-122.33612225+and+-122.33505523%29+OR+%28upper%28originaladdress1%29+LIKE+%275801%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25ROOSEVELT%25%27%29+OR+%28latitude+between+47.67055156+and+47.67127102+AND+longitude+between+-122.31823503+and+-122.31716661%29+OR+%28upper%28originaladdress1%29+LIKE+%271501%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25QUEEN%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25ANNE%25%27%29+OR+%28latitude+between+47.63215731+and+47.63287677+AND+longitude+between+-122.35806794+and+-122.35700032%29%29",
+      "observedAt": "2026-12-06T07:56:00.177453+00:00",
+      "httpStatus": 200,
+      "contentType": "application/json;charset=utf-8",
+      "rawPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-seattle-signs/candidate-sign-count.response",
+      "rawHash": "e69cd2fb16d197f1797eed92dc7729730d82941a1e81e3d03192775298ac2ef8",
+      "byteCount": 21
+    },
+    {
+      "label": "candidate-sign-records",
+      "url": "https://data.seattle.gov/resource/c87v-5hwh.json?%24select=permitnum%2Cpermitclass%2Cpermitclassmapped%2Cpermittype%2Cpermittypemapped%2Cdescription%2Capplieddate%2Cissueddate%2Cexpiresdate%2Ccompleteddate%2Cstatuscurrent%2Coriginaladdress1%2Coriginalcity%2Coriginalstate%2Coriginalzip%2Clink%2Clatitude%2Clongitude&%24where=%28upper%28permittypemapped%29+LIKE+%27%25SIGN%25%27+OR+upper%28permittype%29+LIKE+%27%25SIGN%25%27%29+AND+%28%28upper%28originaladdress1%29+LIKE+%2710324%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25AURORA%25%27%29+OR+%28latitude+between+47.70381609+and+47.70453555+AND+longitude+between+-122.34495632+and+-122.34388722%29+OR+%28upper%28originaladdress1%29+LIKE+%275000%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2515TH%25%27%29+OR+%28latitude+between+47.66496626+and+47.66568572+AND+longitude+between+-122.37642451+and+-122.37535621%29+OR+%28upper%28originaladdress1%29+LIKE+%272616%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2546TH%25%27%29+OR+%28latitude+between+47.66161071+and+47.66233017+AND+longitude+between+-122.29944877+and+-122.29838053%29+OR+%28upper%28originaladdress1%29+LIKE+%27104%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2512TH%25%27%29+OR+%28latitude+between+47.60156467+and+47.60228413+AND+longitude+between+-122.31696268+and+-122.31589568%29+OR+%28upper%28originaladdress1%29+LIKE+%27316%25%27+AND+upper%28originaladdress1%29+LIKE+%27%251ST%25%27%29+OR+%28latitude+between+47.59910592+and+47.59982538+AND+longitude+between+-122.33435050+and+-122.33328354%29+OR+%28upper%28originaladdress1%29+LIKE+%274130%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25MADISON%25%27%29+OR+%28latitude+between+47.63518381+and+47.63590327+AND+longitude+between+-122.27931960+and+-122.27825190%29+OR+%28upper%28originaladdress1%29+LIKE+%27915%25%27+AND+upper%28originaladdress1%29+LIKE+%27%2545TH%25%27%29+OR+%28latitude+between+47.66021365+and+47.66093311+AND+longitude+between+-122.36912302+and+-122.36805482%29+OR+%28upper%28originaladdress1%29+LIKE+%2783%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25COLUMBIA%25%27%29+OR+%28latitude+between+47.60235830+and+47.60307776+AND+longitude+between+-122.33612225+and+-122.33505523%29+OR+%28upper%28originaladdress1%29+LIKE+%275801%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25ROOSEVELT%25%27%29+OR+%28latitude+between+47.67055156+and+47.67127102+AND+longitude+between+-122.31823503+and+-122.31716661%29+OR+%28upper%28originaladdress1%29+LIKE+%271501%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25QUEEN%25%27+AND+upper%28originaladdress1%29+LIKE+%27%25ANNE%25%27%29+OR+%28latitude+between+47.63215731+and+47.63287677+AND+longitude+between+-122.35806794+and+-122.35700032%29%29&%24order=permitnum+ASC&%24limit=101",
+      "observedAt": "2026-12-06T07:56:33.713591+00:00",
+      "httpStatus": 200,
+      "contentType": "application/json;charset=utf-8",
+      "rawPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-seattle-signs/candidate-sign-records.response",
+      "rawHash": "a890048b59fe0e29443e683586860f6d9802c833c5354897ddeae0e83bd3060b",
+      "byteCount": 37666
+    },
+    {
+      "label": "recent-pending-sign-control",
+      "url": "https://data.seattle.gov/resource/c87v-5hwh.json?%24select=permitnum%2Cpermittype%2Cpermittypemapped%2Capplieddate%2Cissueddate%2Cstatuscurrent&%24where=%28upper%28permittypemapped%29+LIKE+%27%25SIGN%25%27+OR+upper%28permittype%29+LIKE+%27%25SIGN%25%27%29+AND+applieddate+IS+NOT+NULL+AND+issueddate+IS+NULL&%24order=applieddate+DESC%2Cpermitnum+DESC&%24limit=3",
+      "observedAt": "2026-12-06T07:56:39.277762+00:00",
+      "httpStatus": 200,
+      "contentType": "application/json;charset=utf-8",
+      "rawPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-seattle-signs/recent-pending-sign-control.response",
+      "rawHash": "a3620e201b8bc65d6ceb148a1d2ba406c14ec69d5f6bcf9ac0dd1b02910bfb57",
+      "byteCount": 478
+    }
+  ],
+  "limitations": [
+    "Street tokens and coordinate proximity are search expansion, not proof of same parcel, building, tenant or suite.",
+    "Sign, Awning and Canopy is a combined permit category. A category match alone does not prove the work includes a sign; description work-word flags are only source-text observations.",
+    "Different published addresses can be adjacent tenants, alternate building entrances or different parcels; no tenant identity was invented.",
+    "Historical completed/expired/canceled signs are kept separate from current pending or issued signs; an old application still marked Reviews In Process remains pending evidence.",
+    "Missing parcel and suite fields mean an empty scoped result cannot establish citywide no-sign/no-application status or an open supplier decision.",
+    "Only the published API snapshot was checked; lag, missing/unaddressable coordinates and truncated/changing descriptions limit completeness.",
+    "All candidate entity/purchasing/contact qualification remains outside this sign lookup; no new lead or contact was automatically published."
+  ],
+  "nextActionOwner": "Codex/data owner",
+  "nextAction": "Review current/pending exact-address matches first using official linked record details to verify floor/suite/tenant; preserve nearby and historical matches separately. No more HTTP requests in this package."
+}

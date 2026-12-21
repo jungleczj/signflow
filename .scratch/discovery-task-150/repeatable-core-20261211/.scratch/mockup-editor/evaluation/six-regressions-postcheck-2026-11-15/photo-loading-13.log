@@ -1,0 +1,22 @@
+
+Running 13 tests using 1 worker
+
+(node:12000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1440 (874ms)
+  ✓   2 tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1280 (704ms)
+  ✓   3 tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 768 (689ms)
+  ✓   4 tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 390 (710ms)
+  ✓   5 tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 360 (676ms)
+  ✓   6 tests/e2e/mockup-photo-loading-task55.spec.ts:433:5 › does not preview a saved 3D from a different Cleanup version (689ms)
+  ✓   7 tests/e2e/mockup-photo-loading-task55.spec.ts:444:5 › retries an expired thumbnail once using the thumbnail proxy (699ms)
+  ✓   8 tests/e2e/mockup-photo-loading-task55.spec.ts:476:5 › keeps the authorized saved 3D when its Composition details temporarily fail (711ms)
+  ✓   9 tests/e2e/mockup-photo-loading-task55.spec.ts:491:5 › refreshes an expired saved 3D URL without clearing the saved job (914ms)
+  ✓  10 tests/e2e/mockup-photo-loading-task55.spec.ts:524:5 › workspace refresh after a delayed artwork upload signs the currently selected photo (1.2s)
+  ✓  11 tests/e2e/mockup-photo-loading-task55.spec.ts:571:5 › a signed image that fails before details never replaces its working fallback after details arrive (881ms)
+  ✓  12 tests/e2e/mockup-photo-loading-task55.spec.ts:618:5 › a local rerender keeps the current Cleanup read and its unchanged saved version does not reload the workspace (885ms)
+  ✓  13 tests/e2e/mockup-photo-loading-task55.spec.ts:672:5 › a genuinely newer saved Cleanup version still refreshes the workspace once (708ms)
+
+  13 passed (10.8s)

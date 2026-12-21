@@ -1,0 +1,23 @@
+{
+  "dependency": "duckdb",
+  "version": "1.4.3",
+  "alreadyDeclared": "scripts/contacts/requirements.txt",
+  "license": "MIT",
+  "target": "private/contact-directory-runtime-20261207",
+  "wheel": {
+    "url": "https://files.pythonhosted.org/packages/35/28/6b0a7830828d4e9a37420d87e80fe6171d2869a9d3d960bf5d7c3b8c7ee4/duckdb-1.4.3-cp314-cp314-macosx_11_0_arm64.whl",
+    "filename": "duckdb-1.4.3-cp314-cp314-macosx_11_0_arm64.whl",
+    "sha256": "130c6760f6c573f9c9fe9aba56adba0fab48811a4871b7b8fd667318b4a3e8da",
+    "bytes": 13748905
+  },
+  "extension": {
+    "url": "https://extensions.duckdb.org/v1.4.3/osx_arm64/httpfs.duckdb_extension.gz",
+    "trust": "HTTPS plus DuckDB built-in signature verification on LOAD; never allow unsigned",
+    "target": "private/contact-directory-runtime-20261207/extensions/v1.4.3/osx_arm64/httpfs.duckdb_extension"
+  },
+  "cost": "Existing free open-source runtime only; no paid provider",
+  "alternative": "Existing configured temporary runtime paths are missing; schema and frontend changes will not repair them.",
+  "cloudAuthTenantWrites": 0,
+  "autoInstallOrUnsigned": false,
+  "licenseSource": "https://raw.githubusercontent.com/duckdb/duckdb/v1.4.3/LICENSE"
+}

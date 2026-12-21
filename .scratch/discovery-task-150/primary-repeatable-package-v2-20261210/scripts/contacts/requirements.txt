@@ -1,0 +1,2 @@
+# Isolated read-only directory tool; do not add to application dependencies.
+duckdb==1.4.3

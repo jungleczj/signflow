@@ -1,0 +1,25 @@
+{
+  "sourceRawHash": "sha256:2c457220a24c94bb2d018b6e05831d5c62c2cfb537d1bbbbbf4658c8b34b6856",
+  "reportRows": 414,
+  "oldRuleCandidates": 0,
+  "newRuleCandidates": 1,
+  "candidates": [
+    {
+      "project": "2612-0165-NEWC",
+      "facts": {
+        "appliedOn": "2026-12-07",
+        "dateSemantics": "SOURCE_FILED_NOMINAL_DAY",
+        "plannedUse": "New fitness venue building",
+        "publicScope": "New building for a customer-facing fitness venue; signage scope requires verification.",
+        "signageNeed": "UNKNOWN",
+        "supplierSelection": "UNKNOWN",
+        "buyerAuthority": "UNKNOWN",
+        "ruleVersion": "fargo-open-commercial-storefront-v2",
+        "signalStage": "NEW_CUSTOMER_FACING_BUILDING",
+        "sourceReviewCaution": "NONE"
+      }
+    }
+  ],
+  "cloudWrites": 0,
+  "newContacts": 0
+}

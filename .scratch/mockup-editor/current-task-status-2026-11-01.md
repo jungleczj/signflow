@@ -2419,8 +2419,8 @@
 
 - **2026-12-13 #150 Anchorage原件与NOLA增量（IN_PROGRESS，Root）**：OBSERVED source4原公开入口→官方11月明细PDF→许可号匿名只读搜索→唯一结果事件→详情，真实4HTTP展开并按固定字段提取。新PDF MIME方法只修406内容协商，不改认证/UA/robots；HTML base已按原文修正。详情仅签发11/12、Complete，无提交日期和专用电话/邮箱，不入近期商机；Contacts/附件NOT_RUN。LasVegas独立GIS最新签发年份2022且entered-year字段异常，新状态页403即停，不算城市0。NOLA source335/region37按durable revision3增量12/07–12/14完整16申请/0候选，两HTTP；实际1数据页307/1回执CAS至revision4，观察时刻08:18:34Z、lastFullScan不变，重放raw/checkpoint增量0，商机48不变。675全套、新门户/PDF6测、workspace通过，证据 .scratch/discovery-task-150/anchorage-vegas-20261213.md。OKC代理因额度中止，已读指南但门户未通；Root继续其它地区原件和当前申请，不宣称全量接通。
 
-
 - **2026-12-13 #150 当前数据替代路径预检（IN_PROGRESS，Root）**：上一轮5033fff为真实进展，原件链和增量已读回，非全目标完成。当前无本任务未提交代码，cleanup他人改动不纳入。OKC代理额度至20:29限制，未重试或假称并行；Root采用独立HTTP origin并发2核LasVegas同源公开服务目录的替代当前数据及已登记Milwaukee公开数据门户，先查历史拒绝，拒绝路径不重试。Root独占新脚本、台账与云，不改现有UI；核心仍以近期实际申请/用途/原件联系人为验收，目录和issued-only明确不算接通。
+
 
 ## 2026-12-13 Mockup 300/301/302/304/305 用户编号需求接续
 
@@ -2441,6 +2441,7 @@
 - **2026-12-13 #300 复核（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 当前普通/组合 DAY/NIGHT 保持正面轮廓与已确认尺寸，frontFaceShape 已纳入七项审核。当前快照 70/70 prompt 测试、7/7 SQL 合同通过（退出0）；证据 `.scratch/mockup-editor/front-face-300-verification-2026-12-13.md`。未运行付费图像验证，不宣称输出验收完成；下一动作与305部署后合并实测圆角、宽高和位置。
 
 - **2026-12-13 20:29 并行恢复（300–306，IN_PROGRESS）**：配额恢复后已立即启动 preview_contract（302规格UI/306浏览器断点）、cancel_worker（301逐卡批量像素合成/underlay）、history（305一次自动Refine与严格替换SQL/helper）；Root负责editor、HTTP/client/server、301/302 SQL、304云端门和集成/提交。共享合同为小写cardElements白名单、DB派生confirmedDimensionsByCard；worker/SQL先协调，不相互覆盖。300复核提交14d0cd3。负责人最新授权修复后由Playwright发起一次真实付费E2E；验证限制一条真实用户旅程，不批量重试或改权限。
+
 - **2026-12-13 #306 定向修复（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 灰按钮因排除全部draft及单元素只读外层尺寸；另离屏lazy Artwork未解码导致第三卡尺寸缺失。改为有参考尺的真实2D尺寸可导出、逐卡自身宽高及Artwork、不重复轮廓段、编辑图eager读取真实alpha。24项CAD/规格组件测试、TS/lint及浏览器2条通过；浏览器含上传/改尺寸、连续追加3卡、真实DXF FRONT端点差12/7.44/8.2667、五视口零溢出/键盘/刷新/删除。证据 `.scratch/mockup-editor/cad-306-verification-2026-12-13.md`；待部署后与主链路付费E2E同验，不将其称整体完成。
 
 - **2026-12-13 #304 定向验证（Owner：Mockup / Codex，IN_REVIEW）**：修复跨照片fallback及会话APPLIED缺引用回原图；RESTORED明确只取母图。194状态/归属projection机械迁移20261213170000已单项及合并远程预演ROLLBACK，旧144历史及业务数据不变；34项Cleanup规则及关联规格共69项通过。证据 `.scratch/mockup-editor/cleanup-304-verification-2026-12-13.md`。生产部署等待本次4项历史例外批准，下一动作新登录浏览器刷新/Original实测；不宣称线上完成。
@@ -2469,14 +2470,9 @@
 
 - **2026-12-14 #305 已存候选单笔恢复验证（Owner：Mockup / Codex，IN_REVIEW）**：recover-job109-saved-candidates.sql 已完成真实事务预演：四项迁移后，109完整第一轮日夜可恢复为MANUAL_REVIEW/BEST_CANDIDATE_REVIEW_REQUIRED，保留QA_FAILED/NIGHT=false、不改正式指针/第三轮attempt/费用/积分；两次执行仅一条审计和幂等回执，旧任务不自动Refine。最终ROLLBACK并比较job/attempt/current、审计/回执记录、Registry/函数/144历史均未变，正常分配序列可能空号但未回拨。证据 trace-2fc88545-diagnosis-2026-12-14.md 与私有trace109-selector/recovery-preflight.log，退出0。此前轮询保护提交ce1dbfa（159项/tsc/lint过）。该修正尚未持久执行，不称图片已恢复或完整E2E通过；下一动作仍为获四项限定例外且正常登录后，成组发布、单笔恢复及原授权真实付费完整旅程验收。
 
-- **2026-12-14 #306 组合CAD实体修复验证（Owner：Mockup / Codex，IN_REVIEW）**：真实PNG红测复现两卡均导出整个组合（80/80条而非20/60）；按每卡artworkCrop裁切，拒绝无效crop、不泄露邻卡，取消94%图表内边距，ARTWORK按已确认宽高双轴映射且覆盖完整像素边界。3条实际Chromium/Canvas及DXF下载测试通过（含独立轴80×12、1px和无效crop），236项关联集成测试/tsc/lint退出0。证据 cad-306-verification-2026-12-13.md 与 /private/tmp/signflow-cad-crop-final43.log。代理额度中断后Root审查并补充双轴验证，未改其它UI；下一动作成组发布后真实旅程再次下载核对，仍未上线/未DONE。
-
-- **2026-12-14 #302 轴参考尺确认值一致性（Owner：Mockup / Codex，IN_REVIEW）**：修复DB DESC默认NULLS FIRST使通用尺抢在WIDTH/HEIGHT前的错配，轴与核心参考尺显式NULLS LAST，与前端确认预览保持一致。197机械生成；实际PG函数ORDER表达式用通用10/WIDTH20/HEIGHT30验证选20/30，限定四项remote事务ROLLBACK及全部依赖编译通过，144历史/函数权限/Registry未变。证据 numbered-generation-verification-2026-12-13.md、numbered-rollout43.log；不将预演当真实归档付费E2E或上线。下一动作仍为获限定四项例外、成组发布后核对真实每卡尺寸及刷新。
-
 - **2026-12-14 09:32 300+ 接续并行预检与新增状态验收（Owner：Mockup / Codex，IN_PROGRESS）**：用户继续并补充全程项目状态随流程流转核对，不新增编号。代理配额已恢复，立即启动只读review_generation305（交付/审核/Refine/取消）、review_cards300_306（卡片/尺寸/CAD及Project Details/Survey/Pricing/Proposal关联状态）、review_sql_release109（四项SQL及单笔恢复权限/幂等）。三代理不写共享文件或云，Root独占实现/台账/Git/构建/云副作用，汇合后定向验证。Root核对中断无未完成变更丢失，HEAD fd675b5，另有他人next-env开发生成变更保持；最新补丁构建将在隔离副本完成。真实E2E追加逐步记录持久化摘要、计数、进度、可用动作/阻断原因、刷新一致性；未达系统QA的可见首图不得误作正式报价输入。四项例外与独立Playwright登录仍未有明确答复，测试进程23037实时可用但Project access required，当前不发付费或发布。
 
 - **2026-12-14 #150 当前源与原件批次接续预检（Owner：Discovery / Codex，IN_PROGRESS）**：前轮实际DC最近30行读取为progress：缺申请日期/地址、单条明细500，不入有效商机；Vegas新目录仅OpportunityZones、Milwaukee按10秒限制后403停读。当前分支仍codex/discovery-reviewed-20261207，不改其他UI、分支或发布。并行已实际恢复：Jacksonville代理限定独立来源包，Minneapolis代理限定官方说明/已存目录，原件代理独占新primary_batch_plan及测试；Root独占Little Rock实际只读、48条DB回补scope/集成与云审查，副作用串行。Little Rock source9本日robots404及图层/公共门户均200，旧TLS失败边界已改变，最新5条真实AppDate为12/4（非Issued/Modified替代）；下一步按30天申请查询、门店资格/招牌同店核对，再原件联系人。新批次只生成可证明绑定的执行清单，无recipe/缺证明仍待核，不算原件无联系人。全国目标保持完整，未验收城市不称已覆盖。
-
 
 - **2026-12-14 09:38 300+ 并行复核发现与所有权收敛（Owner：Mockup / Codex，IN_PROGRESS）**：305 UNCHANGED子任务保留父图却取被丢弃候选QA，可能把NIGHT仍失败标为perfect；Root拥有195/机械迁移/SQL回归修复，缺持久基准导致付费不能替换问题由review_sql_release109只读设计最短持久化方案。302参考尺排序DESC默认NULLS FIRST，混用通用与WIDTH/HEIGHT尺可与前端确认值不一致；Root拥有197/机械迁移/归档合同修复。306组合文字CAD漏传artworkCrop、整图轮廓重复；review_cards300_306获得proposal-cad-export.ts及其测试独占写权限，先最小复现再修复验证，不改其它UI；状态关联继续只读核对。review_generation305继续只读浏览器/首图取消合同。Root统一台账/Git/云及最终汇合，不重叠写文件，所有云/付费副作用仍不并行。每项定向验证后分别提交，当前不宣称已上线。
 
@@ -2484,12 +2480,17 @@
 
 - **2026-12-14 09:54 #305 超时及状态联动合同补充（Owner：Mockup / Codex，IN_PROGRESS）**：确认197超时只改状态会清空已显示首图；Root最小修复在同一授权读事务中保留已存候选，Refine超时保留父图，均MANUAL_REVIEW且不改attempt/未知费用/正式current，回归覆盖终态再按照片读取（刷新）。195终态广播复用既有project-artifacts私有合同，仅含projectId触发ProjectWorkspace/List权威重读，不改业务阶段或UI。196新start不再调用旧orphan helper把未知费用强写0；准备仍限定新job的lease/attempt，新生成不受旧终态attempt阻塞，旧证据原样保留。上述均未部署schema草稿机械重生，四项范围不增加；新增实际PG回归只在ROLLBACK事务执行，不改Auth行或新建租户/任务。
 
-- **2026-12-14 #305 首图/Refine与项目状态汇合验证（Owner：Mockup / Codex，IN_REVIEW）**：修复UNCHANGED错误拼接弃图QA、缺基准永不能替换、旧图load提前授权新job、超时丢首图及后台完成不通知概览。只在缺基准时用同hash已持久CURRENT评审，后续固定；保留父required及真实失败检查。197超时终态/刷新保留候选或父图、不批准；196不再把旧未知费用改0。终态私有project通知+浏览器既有无数据通道唤醒授权重读，不改业务阶段/Pricing审批合同/不可变Proposal。实际PG回滚红绿、三种基准比较、超时授权读及刷新通过；236关联测试、65项目状态测试（有4项重叠）、4新增浏览器、19 SQL/脚本合同、tsc/lint过。四项组合remote/CLI仅四项、18函数/31依赖/144历史读回一致，未生产写/付费。证据 numbered-generation-verification-2026-12-13.md及其中日志；302补查=fcd8a7d，306补查=af97c99。代理配额再次耗尽后Root接管，所有改动审查归属清楚。下一动作：最新源码生产构建、审批及正常登录后成组发布并跑原授权真实付费E2E，逐步核对全程状态，不以本地绿标DONE。
+- **2026-12-14 #306 组合CAD实体修复验证（Owner：Mockup / Codex，IN_REVIEW）**：真实PNG红测复现两卡均导出整个组合（80/80条而非20/60）；按每卡artworkCrop裁切，拒绝无效crop、不泄露邻卡，取消94%图表内边距，ARTWORK按已确认宽高双轴映射且覆盖完整像素边界。3条实际Chromium/Canvas及DXF下载测试通过（含独立轴80×12、1px和无效crop），236项关联集成测试/tsc/lint退出0。证据 cad-306-verification-2026-12-13.md 与 /private/tmp/signflow-cad-crop-final43.log。代理额度中断后Root审查并补充双轴验证，未改其它UI；下一动作成组发布后真实旅程再次下载核对，仍未上线/未DONE。
 
+- **2026-12-14 #302 轴参考尺确认值一致性（Owner：Mockup / Codex，IN_REVIEW）**：修复DB DESC默认NULLS FIRST使通用尺抢在WIDTH/HEIGHT前的错配，轴与核心参考尺显式NULLS LAST，与前端确认预览保持一致。197机械生成；实际PG函数ORDER表达式用通用10/WIDTH20/HEIGHT30验证选20/30，限定四项remote事务ROLLBACK及全部依赖编译通过，144历史/函数权限/Registry未变。证据 numbered-generation-verification-2026-12-13.md、numbered-rollout43.log；不将预演当真实归档付费E2E或上线。下一动作仍为获限定四项例外、成组发布后核对真实每卡尺寸及刷新。
+
+- **2026-12-14 #305 首图/Refine与项目状态汇合验证（Owner：Mockup / Codex，IN_REVIEW）**：修复UNCHANGED错误拼接弃图QA、缺基准永不能替换、旧图load提前授权新job、超时丢首图及后台完成不通知概览。只在缺基准时用同hash已持久CURRENT评审，后续固定；保留父required及真实失败检查。197超时终态/刷新保留候选或父图、不批准；196不再把旧未知费用改0。终态私有project通知+浏览器既有无数据通道唤醒授权重读，不改业务阶段/Pricing审批合同/不可变Proposal。实际PG回滚红绿、三种基准比较、超时授权读及刷新通过；236关联测试、65项目状态测试（有4项重叠）、4新增浏览器、19 SQL/脚本合同、tsc/lint过。四项组合remote/CLI仅四项、18函数/31依赖/144历史读回一致，未生产写/付费。证据 numbered-generation-verification-2026-12-13.md及其中日志；302补查=fcd8a7d，306补查=af97c99。代理配额再次耗尽后Root接管，所有改动审查归属清楚。下一动作：最新源码生产构建、审批及正常登录后成组发布并跑原授权真实付费E2E，逐步核对全程状态，不以本地绿标DONE。
 
 - **2026-12-14 #150 原件批次与Little Rock固定程序验证（Owner：Discovery / Codex，IN_PROGRESS）**：实际48条DB线索按当前源/精确地区路由生成4就绪、6父地址待证、35缺配方、3权限待核；4条8HTTP实际原件读取成功。纽约39/40/50各3原角色无phone/email，Fargo32为既有GC两渠道。写库前查明纽约相同bytes已在154/157/188，拟SQL全部未执行；新existing-receipt程序以真实原件/父号/hash/地址/当前配方/DB回执重算runner，3条均UNCHANGED_ARCHIVED且0重复命令，原actor/observed不改。Little Rock DB source9固定CLI实跑6HTTP/3页1137行→329许可，AppDate最新12/4、10天延迟；21原字段保留所有335承包商角色及原行hash，14待核/315排除，无确认新招牌商机。匿名原号→唯一结果→详情4HTTP且完整地址精确绑定，餐饮卫生间工程不足以证明新店/招牌；同店招牌/附件未读仍NOT_RUN。726联系人测试、workspace、CLI原6份HTTP零网络重放及DB前后hash/计数相等均通过；云写0/新商机0/新phone-email0。并行Jacksonville仍DNS前失败、Minneapolis未证申请日且数据origin历史403，均不计零商机/接通。证据 primary-batch-little-rock-20261214.md。下一动作：继续旧父地址原字段绑定、缺原件配方及剩余已登记地区；全部51州级＋50城县目标保持，未标完成、未push或发布。
 
 - **2026-12-14 300+ 最新集成提交/构建与待真实验收（Owner：Mockup / Codex，IN_REVIEW）**：306=af97c99，302=fcd8a7d，305=aebd9c3。当前完整Mockup规则74文件/1047项通过、2个既有云开关未跑；65项目状态合同（有重叠）、4新增本地浏览器及3条CAD增强复验、19 SQL/付费观察保护均过，tsc/lint退出0。aebd9c3隔离生产构建退出0，862应用/包源码hash匹配工作区，其他会话next-env开发变更保留；四项remote/CLI预演仅四项、18函数指纹及144历史一致、活动job0。证据 numbered-generation-verification-2026-12-13.md 与私有mockup-full43/final-build43/numbered-*43日志。用户新增全程项目状态已纳入读回验收及通知补丁，未改阶段/Pricing审批/不可变版本合同；需真实生成前后逐步读回证明。当前仍无四项例外明确批准，独立Playwright仍未登录，未push/正式迁移/109恢复/付费，不标DONE。下一动作待两个前置解除，重核云快照→四项成组发布→109限定恢复→原授权一次真实付费E2E，记录首轮日夜实际浏览器加载耗时、Refine、逐卡尺寸/CAD与跨页状态。
+
+- **2026-12-14 #150 本轮版本记录（IN_PROGRESS，Root）**：本地提交fe7a52956c100d7f9023ebdfab310f38265a0033，仅本轮程序/合成测试/脱敏证据及150台账段落；未混入Mockup未提交内容，未push/发布。当前57文件独立提交、726联系人测试与工作区验证通过，真实48条规划/4原件读取/3既存原件复用及Little Rock固定CLI均有同diff证据，全国验收仍未达到。
 
 - **2026-12-14 #305 发布例外批准与预览回归排查（Owner：Mockup / Codex，IN_PROGRESS）**：负责人本轮明确回复“允许迁移”，对应待答问题中仅20261213170000/170500/171000/172000四项历史差异例外，保留144旧历史，不带其它待迁移项；不再重复索要批准。最新14条浏览器复跑12通过/2失败（1440与768的Night先回预览未及时变Refining/可取消），日志final-browser44.log含Maximum update depth，Root正在同3159隔离fixture采集堆栈最小修复，未跳过断言或放宽门。审批后下一动作：完成此失败回归→最新SQL remote dry-run/快照→正式仅四项迁移/读回→成组代码部署；付费真实E2E仍需独立Playwright正常登录，既有授权不再问费用。代理当前额度限制，Root接管，无新并行写冲突；共享云/Git由Root串行。
 
@@ -2503,27 +2504,25 @@
 
 - **2026-12-14 300+ Chrome人工操作等待复核（Owner：Product Owner / Mockup，IN_REVIEW）**：本续轮为verified wait：实时CUA读取现有Google Chrome，窗口已切到用户其它工作页面，先前同app并发点击保护仍待协调回复。按人工优先及已发“可以继续/稍后”问题，不切换用户正在使用的页面、不点击付费Generate/Refine、不重建Chromium窗口；现有Chrome已登录事实不变，登录不是阻断。四项生产迁移/1ead0df上线/109恢复已完成，但原授权真实付费旅程及全程前端状态仍缺证据。当前同一Chrome并发阻断复核第2个goal轮次，目标保持active，不增加外围实现制造进展；下一动作仅在负责人方便暂时停止同Chrome操作后，继续既定真实验收。
 
+- **2026-12-14 #305 Reference111真实故障接续（Owner：Mockup / Codex，IN_PROGRESS）**：用户提供09331707-c6bd-471b-9a5d-10e748d61f08、project19/job111日志：RUNNING读RPC连续500/DATABASE_FAILED，AI_REVIEW_OUTPUT_INVALID后环境QA失败，fail_attempt成功、终态读/签名恢复。本轮并行预检将关键路径拆为DB preview原始错误复现与review envelope/schema解析，两者文件互不依赖；代理状态实际仍配额限制到14:29，Root接管并批量并行只读/本地检查，不伪称代理运行。Root独占临时复现脚本、可能新前滚schema/迁移、server/reviewer与测试、台账及所有云/Git写；无UI修改、不重试付费。先只读真实scope→回滚事务复现原SQL错误及本地评审红测→最小修复→定向/集成验证→diff/云门→独立提交。四项原迁移已部署，禁止修改195/197既有历史或把此前四项例外擅自扩到新迁移；需要新迁移时先完成具体review/dry-run。用户消息不是新编号，不新增台账任务号，继续305。
+
 - **2026-12-14 #300/#305 用户最新规则及提示词核对（Owner：Mockup / Codex，IN_PROGRESS）**：用户明确实心DAY不可在NIGHT变镂空，只有冻结2D源图的透明区域具有镂空语义；正面图案、图形大小、颜色、轮廓不得擅改，3D仅增加合法厚度、材质受光与已选灯光。当前请求先整理生产实际Generate/Refine及运行时追加提示词并逐段中译，不把待修文案冒充已上线。INFERRED：colorizeCustomFaceArtwork在CUSTOM颜色时凭四角/边缘颜色猜测背景并改alpha，违反新透明语义，需实测修复；单图模板同时存在approximate footprint与尺寸硬锁，需去除歧义。305新规则：首图先预览，全部审核通过才结束进度；最多3次自动Refine仍不通过则保留最优可用版本、停止加载并提示手动Refine。并行预检：提示词/alpha和DB/轮询/三次Refine文件可分，代理仍实际配额限制（list_agents核实），Root接管，云/Git/付费严格串行；本次先生产只读核对与本地alpha红绿，不额外调用模型。原有生产迁移历史例外不扩展。下一动作：导出不含PII的模板对照→明确现有缺口→alpha及强约束定向验证；305数据库与进度门继续保持待修，不提前宣称完成。
 
+- **2026-12-14 #310 Build Proposal内容恢复（Owner：Proposal / Codex，NOT_STARTED）**：用户明确编号需求“build proposal 页面很多内容都被移除了，请恢复”。验收：对照本仓库原验收页面/最近完整实现确认丢失区块，恢复页面既有内容和交互，保留发送后不可变、双签名、价格/内容变更签名失效等合同，不顺手重设计其他页面；当前diff定向验证和真实/浏览器证据后独立提交。并行预检：Proposal页面/测试与Mockup提示词文件独立，委派可用审查代理只读追溯基线及删除提交，禁止其云写/付费/改共享台账；Root负责集成、恢复实现和Git。若代理额度仍限制，记录事实后Root并行工具检索接管。下一动作：读相关spec/UI证据及git历史，定位原页面完整区块与缺失原因，再建立具体恢复合同。
+
 - **2026-12-14 #300 原稿实心/图案锁本地验证（Owner：Mockup / Codex，IN_REVIEW）**：生产110/111基础模板逐字核实及完整英中对照已落generate-refine-prompts-en-zh-2026-12-14.md，明确已部署与工作区待部署边界。CUSTOM预处理黑/白/灰不透明PNG被错误改alpha的3条红测已复现，最小删除RGB猜背景逻辑；最终HTTP边界覆盖旧任务Refine继承模板，普通/组合Generate及独立审核统一保护全部正面图案/原alpha，去除approximate footprint歧义。worker/reviewer183项、prompt72项、web tsc、定向eslint、diff检查均退出0；首次反馈测试冲突已修且保留原断言。证据artwork-300-alpha-verification-2026-12-14.md及私有opaque-*49/50日志。未运行新付费、未改旧任务/积分/生产模板，真实日夜不改图案及性能仍待部署后E2E，不标DONE。下一动作独立本地提交该补丁，再与305/310公共读合同修复集成发布。
-
-- **2026-12-14 #300 局部提示词重写漏锁修复（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 全量回归揭露局部裁剪普通/组合/独立Night/DayFromNight仍把基础confirmed锁重写为approximate footprint/size；真实113 DAY完整出站记录同样包含该旧措辞。现统一确认正面宽高/位置/原稿轮廓/圆角/透明语义，保留正确墙面透视，不改Cleanup或其它UI。旧断言改为confirmed硬锁并新增9个分支，29局部测试、完整1403规则/2个既有云端开关未跑、TS/lint/隔离构建通过，864源码hash一致；证据local-shape-lock-300-verification-2026-12-14.md及私有local-shape-lock81/mockup-full82/prompt-build82。Git暂存因自动审批服务额度错误未执行，300独立提交待服务恢复，未上线/未真实付费轮廓验收，不标DONE。
-
-- **2026-12-14 #302 单 Artwork 规格归档漏口收尾（Owner：Mockup / Codex，IN_REVIEW）**：审查红测确认初次单 Artwork 结果缺 cardLayers，虽然 manifest 已有冻结参考尺。现对新 confirmedScale 合同存单卡冻结尺寸及 DAY 背景 underlay，null 保持 VISUAL_ONLY，NIGHT 不改模型整帧；旧任务不猜尺寸。190 worker/review、完整1410项/2既有云开关、TS/lint/隔离build通过；追加3条本地定向覆盖有/无校准以及首张单Artwork→追加文字→移动原牌，两卡规格持续保留。证据 standalone-card-302-verification-2026-12-14.md；只分离本任务实现/测试，不混入305。300局部锁修复已本地提交5879897。真实新出图/刷新/CAD仍待发布验收，未标DONE。
-
-
-- **2026-12-14 #305 Reference111真实故障接续（Owner：Mockup / Codex，IN_PROGRESS）**：用户提供09331707-c6bd-471b-9a5d-10e748d61f08、project19/job111日志：RUNNING读RPC连续500/DATABASE_FAILED，AI_REVIEW_OUTPUT_INVALID后环境QA失败，fail_attempt成功、终态读/签名恢复。本轮并行预检将关键路径拆为DB preview原始错误复现与review envelope/schema解析，两者文件互不依赖；代理状态实际仍配额限制到14:29，Root接管并批量并行只读/本地检查，不伪称代理运行。Root独占临时复现脚本、可能新前滚schema/迁移、server/reviewer与测试、台账及所有云/Git写；无UI修改、不重试付费。先只读真实scope→回滚事务复现原SQL错误及本地评审红测→最小修复→定向/集成验证→diff/云门→独立提交。四项原迁移已部署，禁止修改195/197既有历史或把此前四项例外擅自扩到新迁移；需要新迁移时先完成具体review/dry-run。用户消息不是新编号，不新增台账任务号，继续305。
 
 - **2026-12-14 #305 三项批准迁移与真实角色回读（Owner：Mockup / Codex，IN_REVIEW）**：Root已完成预览42501真实角色复现，用户明确批准仅153000/153100/153200历史例外；remote ROLLBACK和CLI限定dry-run后正式仅三项成功，148→151、原148历史digest不变、job/正式current不变。project19实际最新112在新available合同日夜可读且activity=true。200限定同scope既有parent链最多3auto、MANUAL不重置；editor按actualURLs解码、相同保图可继续、false标志server/client保留、最终停止提示手动；review合法非thought多part红绿、截断/安全仍拒绝。302定向测试、8SQL/权限合同、2观察保护及tsc/lint过；Google Chrome旧图绑定、五视口取消过、三auto保图/停止/刷新过；不把fixture当真实付费。证据flow-regression-root-cause-2026-12-14.md、approved-three-readback56及chrome-*55/56。300先前补丁本地提交26b08f2。下一动作305独立提交、310卡片恢复集成、生产代码部署后执行原授权真实旅程及完整最终prompt捕获；保持全链路目标未完成。
 
 - **2026-12-14 #305 真实Refine根因与最新三次择优规则（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 原生Google Chrome一次真实旅程113→114→115→116首轮65.36秒保存，三auto分别65.70/71.34/69.60秒，仍NIGHT程序QA失败，未通过全链路验收。193覆盖claim后漏refinement，4轮同模式真实出站提示词hash相同、无CURRENT_RENDER，是“Refine重复普通生成”的确证根因；8次完整英文与中译在evaluation/actual-request-113-2026-12-14/README.md。202恢复字段/有效成员/五分钟，worker归档独立PASS时的程序QA失败；203取消保父图；用户最新明确三次后选四轮最优，204保持MANUAL、保留来源审核、已合格且同hashDAY不重送。用户分别批准201–203及204限定ROLLBACK，真实角色调用/拒绝/幂等/择优/停链通过，151历史、函数ACL、job/attempt/current/audit摘要回滚一致，0新任务/0模型调用/0费用。363关联规则、Chrome两条auto/cancel、tsc/lint过，证据refine-dispatch-305-verification-2026-12-14.md及私有refinement-preflight68/best-selection-preflight70。201–204未正式部署，app未上线，任务不标DONE。负责人最新要求每次完整最终提示词持久保存数据库后台，Root继续实现此记录入口与受限查询表；310待审核图进入PDF的处理仍待原问题答复。下一动作独立提交已验证305补丁、隔离构建、实现实际请求记录→限定正式迁移门→成组发布及真实验收，不再无界重复付费。
 
+- **2026-12-14 #300 局部提示词重写漏锁修复（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 全量回归揭露局部裁剪普通/组合/独立Night/DayFromNight仍把基础confirmed锁重写为approximate footprint/size；真实113 DAY完整出站记录同样包含该旧措辞。现统一确认正面宽高/位置/原稿轮廓/圆角/透明语义，保留正确墙面透视，不改Cleanup或其它UI。旧断言改为confirmed硬锁并新增9个分支，29局部测试、完整1403规则/2个既有云端开关未跑、TS/lint/隔离构建通过，864源码hash一致；证据local-shape-lock-300-verification-2026-12-14.md及私有local-shape-lock81/mockup-full82/prompt-build82。Git暂存因自动审批服务额度错误未执行，300独立提交待服务恢复，未上线/未真实付费轮廓验收，不标DONE。
+
 - **2026-12-14 #305 完整请求数据库归档与逐轮修复（Owner：Mockup / Codex，IN_REVIEW）**：负责人明确每次完整最终提示词须保存在数据库后台。新增205事实源/机械迁移，private.ai_image_request_prompts保存实际最终文本与分段顺序、附件标签/hash、模型/模式/任务/父轮/触发方式；服务端有效lease/active membership派生org/actor，强制RLS、无产品角色直读写、冲突重放拒绝；不存headers/密钥/图像bytes。Mockup Generate/Refine/审核/场景转换分类及Cleanup请求均在提交前确认归档，失败不发付费调用。Refine对每条失败强化原因与具体修复计划、锁住PASS；夜景修复另带真实PAIRED_DAY_REFERENCE，避免只有待修夜景而缺合格DAY几何，不重复生成合格图。完整84文件1403项通过/2个既有云开关未跑，22SQL/观察合同、TS/lint、工作区/迁移校验与隔离构建过；864源码hash一致。205真实角色回滚合同已准备但未执行；201–204此前限定ROLLBACK已过，均未正式迁移。证据docs/technical/ai-image-request-prompts.md及private prompt-record-*、mockup-full82、contracts83。自动审批服务额度错误拦住Git暂存/提交，非风险否决；未执行被拦操作、不绕过，不声称后台归档已上线。下一动作服务恢复后205真实角色预演/精确5项dry-run及本次历史差异门→按编号分离提交→数据库先行成组发布→Chrome真实验收，整体目标继续active。
 
+- **2026-12-14 #302 单 Artwork 规格归档漏口收尾（Owner：Mockup / Codex，IN_REVIEW）**：审查红测确认初次单 Artwork 结果缺 cardLayers，虽然 manifest 已有冻结参考尺。现对新 confirmedScale 合同存单卡冻结尺寸及 DAY 背景 underlay，null 保持 VISUAL_ONLY，NIGHT 不改模型整帧；旧任务不猜尺寸。190 worker/review、完整1410项/2既有云开关、TS/lint/隔离build通过；追加3条本地定向覆盖有/无校准以及首张单Artwork→追加文字→移动原牌，两卡规格持续保留。证据 standalone-card-302-verification-2026-12-14.md；只分离本任务实现/测试，不混入305。300局部锁修复已本地提交5879897。真实新出图/刷新/CAD仍待发布验收，未标DONE。
+
 - **2026-12-14 #305 当前方案收尾与发布前门（Owner：Mockup / Codex，IN_REVIEW）**：按负责人最新决定，新几何渲染方案仅研究、下版迭代，当前方案继续七项审核全过即停、最多3次auto、三次未过选四轮最优；完整请求后台表private.ai_image_request_prompts。1412项/2个既有云开关、22SQL合同、web TS及33文件lint、db/workspace验证、隔离构建通过，864源码hash一致；Google Chrome四条earlyPASS/三次/取消与Proposal六条五视口/新图同步通过。额度预检改读项目组织、1024字意见不丢。205获本次限定ROLLBACK批准，真实Mockup全文/attempt/租户派生/幂等/角色拒绝通过，151历史及函数/业务/照片/Cleanup摘要回滚一致，0新任务/0费用；已分类照片及终态Cleanup保持不可变，只测拒绝，正向归档留真实授权流程回读，不冒充已实测。CLI限定dry-run仅201–205五项，3条历史SQL差异/12缺原文仍需本次正式例外。300局部锁5879897、302单卡归档3759b04已独立本地提交。证据current-release-305-verification-2026-12-14.md与数据库JSON；未正式迁移或上线、未重新付费，不标DONE。下一动作提交305/310→取得正式五项例外→DB先行成组发布→既有授权真实Chrome/Playwright验收。
-
-
-- **2026-12-14 #310 Build Proposal内容恢复（Owner：Proposal / Codex，NOT_STARTED）**：用户明确编号需求“build proposal 页面很多内容都被移除了，请恢复”。验收：对照本仓库原验收页面/最近完整实现确认丢失区块，恢复页面既有内容和交互，保留发送后不可变、双签名、价格/内容变更签名失效等合同，不顺手重设计其他页面；当前diff定向验证和真实/浏览器证据后独立提交。并行预检：Proposal页面/测试与Mockup提示词文件独立，委派可用审查代理只读追溯基线及删除提交，禁止其云写/付费/改共享台账；Root负责集成、恢复实现和Git。若代理额度仍限制，记录事实后Root并行工具检索接管。下一动作：读相关spec/UI证据及git历史，定位原页面完整区块与缺失原因，再建立具体恢复合同。
 
 - **2026-12-14 #310 左卡恢复与最优图同步验证（Owner：Proposal / Codex，IN_REVIEW）**：OBSERVED 非JSX删除，而是首图MANUAL后仍只读SUCCEEDED/current使Concept数组为空；复用305可用图恢复全部原卡。用户已批准本页窄屏工具栏及最优候选进入Proposal/PDF，无需人工确认；现左卡/新PDF共用当前最优图，页面保持打开时通过既有无数据失效通知授权重读，新Refine图同步，已发文件走原版本机制。Chrome六条最终回归全过，覆盖五视口零溢出/工具栏/焦点/ReducedMotion/零pageerror+consoleerror/刷新和新图同步；红测旧hash确证、未放宽断言。1412规则/2云开关、TS/lint/隔离build过，864源码hash一致。证据proposal-cards-310-verification-2026-12-14.md及五视口PNG。305本地提交92bfbad；当前仍未上线或生产PDF/签署验收，不标DONE，下一动作独立提交310后与五项正式迁移/当前方案发布汇合。
 
@@ -2541,6 +2540,8 @@
 
 - **2026-12-15 本地提交复核（Owner：Mockup / Proposal / Codex，IN_REVIEW）**：305 已存图授权回读 657e0a4，310 逐卡规格与所选概念价格 7361397。两个提交相互独立。未迁移、未发布、未重新计费；保留历史台账及其他工作区变动。
 
+- **2026-12-15 #310 当前照片版本再核对（Owner：Proposal / Codex，IN_REVIEW）**：OBSERVED 提交后只读复查，原诊断任务 116 精确限定查询已无匹配行，首次范围检查连接超时。限定项目 19、同一招牌和照片、原活动成员的只读查询（node /private/tmp/signflow-latency.C9oYhp/proposal-scope130.mjs，退出 0）确认当前可用和最新任务均为 118，已有 Cleanup、核心标尺、原稿，正式通过指针为空。node /private/tmp/signflow-latency.C9oYhp/proposal-real118-check.mjs 退出 0，118 为 MANUAL_REVIEW，auto=false，日夜哈希都在，缺逐卡冻结和已存预算；以提交后的尺寸/计价代码在内存中得到一件图稿、正宽高和正预算，保留 CALIBRATION_REVIEW_REQUIRED。无生产写入、出图或费用，未打印金额与图片。前文 116 属于当时的历史快照。下一步发布后按当前照片重新读取可用任务，验收真实 Chrome 页面、导出与持久化范围。
+
 - **2026-12-15 #305 最新任务时序复核（Owner：Mockup / Codex，IN_PROGRESS）**：当前照片已从 116 切到 118。验收为按同一有效成员、项目、招牌、照片关联，核实 118 真实父链、耗时、审核与停链原因，对比当前代码的实际行为。主代理负责唯一生产只读及实现验证，独立只读复核刷新恢复与时间预算。无生成、扣费、发布或云写入。下一步仅取状态与耗时摘要。
 
 - **2026-12-15 #305 轮询恢复合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 只读回溯 118，114–116 自动三次夜景环境 QA 失败，117/118 为手动请求，分别 8.08/18.30 秒后保图，尝试记录停在 CALL_STARTED，未存审核，不能据此判断模型是否收到或拒收。201–205 版本计数 0。对照现有进度区与审核合同，当前验收为浏览器存储缺失也能由同照片同 Cleanup 的最新进行中任务恢复，已终止/过期/不同底图不重放，自动子任务刷新后重新载入原日夜图才可取消，三次结束提示刷新保留。前序并行两包受限中断，刷新路径已收到只读定位，评审路径恢复独立只读检查。Root 独占改动、验证和提交。
@@ -2556,12 +2557,12 @@
 - **2026-12-17 #305 审核停链与扣分防护回归（Owner：Mockup / Codex，IN_REVIEW）**：修复请求出口七项规则冲突、长反馈中断、单景沿用的选优证据、审核超时首图不可读和新应用对旧库的 Refine 先扣费风险。109 文件 1610 通过、2 云测跳过，生产构建与 870 项哈希、数据库脚本 21 项通过。见 mockup-review-stop-305-verification-2026-12-17.md。生产 201–205 均未部署，等待修订版授权。后续核对末轮异常保图和真实发布旅程。
 
 - **2026-12-17 #305 本地提交复核（Owner：Mockup / Codex，IN_REVIEW）**：审核与防护本地提交 7a1e994。新增 scripts/db/mockup-refinement-readiness.contract.sql 只用合成审核输入和目录权限静态核对，尚未执行生产事务预演。
-
+ 
 - **2026-12-17 #302 追加招牌后再优化的规格存档（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 当前普通新增卡 A 再 B，Refine 后即使 A 像素仍在，存档可能只剩 B，Proposal 少计 A。目标是在沿用已核实的父图层和尺寸时仅修复本轮元素，未修改卡片仍有独立规格和报价。DAY 保护前卡像素，NIGHT 保持整张模型输出，评审同时核对前卡和新卡。先补场景红测，后验证渲染、逐卡存档、审核和 Proposal 预算。无 UI 变更或新增付费动作。
 
-- **2026-12-17 #302 多卡 Refine 回归（Owner：Mockup / Codex，IN_REVIEW）**：保护前卡像素、规格、尺寸和逐卡评审。10 个 worker 场景及 39 项 reviewer 通过，109 文件 1615 通过 2 跳过。Google Chrome 32/33，双卡尺寸和价格 PDF 通过，另一项 #301 的位置问题独立追踪。见 mockup-refined-cards-302-verification-2026-12-17.md。未发布或重新付费。
-
 - **2026-12-17 #301 卡片提交位置追溯（Owner：Mockup / Codex，IN_PROGRESS）**：本轮 Google Chrome 隔离回归 33 项中，mockup-text-generation.spec.ts:731 收到 0.5 而非 0.25；核查旧版本、当前默认值与实际已确认的卡片位置，无关文字不能改动已有确认位置和宽度，未有证据前不改界面、不放宽验收。
+
+- **2026-12-17 #302 多卡 Refine 回归（Owner：Mockup / Codex，IN_REVIEW）**：保护前卡像素、规格、尺寸和逐卡评审。10 个 worker 场景及 39 项 reviewer 通过，109 文件 1615 通过 2 跳过。Google Chrome 32/33，双卡尺寸和价格 PDF 通过，另一项 #301 的位置问题独立追踪。见 mockup-refined-cards-302-verification-2026-12-17.md。未发布或重新付费。
 
 - **2026-12-17 #302 本地提交复核（Owner：Mockup / Codex，IN_REVIEW）**：多卡 Refine 逐卡规格和像素保护已独立提交 84d1c4a。
 
@@ -2579,11 +2580,15 @@
 
 - **2026-12-17 #302 透明边距归档合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 1000×500 照片、5 px/in、宽比 .3、300×100 源稿只保留中心 150×50 实心图形。在内存复现编辑器按可见像素 30×10 in，worker 按画布归档 60×20 in。要求新生成归档与编辑器的可见轮廓尺寸一致，保留原始编辑和合成位置、既有冻结记录及无标尺约束。下一步先红测再定向验证单卡与多卡。
 
-- **2026-12-17 #302 透明边距归档回归（Owner：Mockup / Codex，IN_REVIEW）**：新图使用与编辑器一致的可见轮廓测量并保存 visiblePlacement，保留画布、底图区域和旧记录。worker 167、client 31、相关 109 文件 1625 项通过，两项云端跳过。类型和隔离生产构建退出 0。下一步上线后核对真实存档与 Proposal。[验证](mockup-transparent-302-verification-2026-12-17.md)。
-
 - **2026-12-17 #301 追加回归隔离合同（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED checked-chrome154.log 中追加后重载、混合日夜两项的业务断言通过，但测试示例域名的实时连接被浏览器拒绝，错误数组非空。只将末项已有的示例域名 WebSocket 隔离移至同文件内存 fixture，保留错误断言和实际业务逻辑，原组全部重跑。
 
+- **2026-12-17 #302 透明边距归档回归（Owner：Mockup / Codex，IN_REVIEW）**：新图使用与编辑器一致的可见轮廓测量并保存 visiblePlacement，保留画布、底图区域和旧记录。worker 167、client 31、相关 109 文件 1625 项通过，两项云端跳过。类型和隔离生产构建退出 0。下一步上线后核对真实存档与 Proposal。[验证](mockup-transparent-302-verification-2026-12-17.md)。
+
+- **2026-12-17 #302 透明边距本地提交（Owner：Mockup / Codex，IN_REVIEW）**：可见尺寸和编辑画布分开归档，提交 de80522。保留旧档，没有线上数据写入。
+
 - **2026-12-17 #301 追加回归隔离验证（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 内存 fixture 统一处理虚构示例库的实时连接，未拦截真实域名或过滤控制台。python3 /private/tmp/signflow-latency.C9oYhp/check-chrome155.py 用 Google Chrome 重跑原 38 项退出 0，checked-chrome155.log 含两条此前失败的 #19、#20 及批量和单卡生成。pnpm exec eslint --max-warnings=0 两份 E2E 与 git diff --check 退出 0。仍需授权后实际登录验收。
+
+- **2026-12-17 #301 追加隔离本地提交（Owner：Mockup / Codex，IN_REVIEW）**：本机示例实时连接隔离与原有断言回归已本地提交 0cbacc0。
 
 - **2026-12-17 #310 显示复核（Owner：Proposal / Codex，IN_PROGRESS）**：OBSERVED 已恢复的价格和逐件规格可在 38 项 Chrome 回归中读到，但当前预览用例还要手动打开逐件尺寸表。OUR DESIGN 仅将新草稿的已有 Per-element dimensions 默认显示，既有用户已关选择和已发文件不变。验证初次打开、单个方案关闭、刷新、重新开启和金额不变。
 
@@ -2595,9 +2600,15 @@
 
 - **2026-12-18 #310 追加生成计价回归（Owner：Proposal / Codex，IN_REVIEW）**：OBSERVED 已在本地复核同图追加、Refine、旧图尺寸、短表及 40 件分页。双卡 PDF 第 5 页尺寸与图纸齐全，第 8 页 4,599.50 美元。40 件第 5 至 7 页逐行核对，第 10 页 83,073.00 美元。Chrome 39 项、Vitest 1,633 项通过，2 个云端测试未执行。证据见 [逐件计价和 PDF](proposal-archived-layout-310-2026-12-18.md)。只读复核生产仍为 151 条，201–206 未迁移。下一步在数据库与应用发布获准后核对真实项目并由负责人验收。
 
+- **2026-12-18 #310 本地提交复核（Owner：Proposal / Codex，IN_REVIEW）**：逐件规格、追加招牌预算与 PDF 分页本地提交 b8b924e，提交后已核对 12 个文件及空暂存区。未推送、未发布，等待正式链路复核与负责人验收。
+
+- **2026-12-18 #300 / #305 / #306 提交后复核（Owner：Mockup / Codex，IN_REVIEW）**：b8b924e 上 Google Chrome Playwright 运行 proposal-cad-crop.spec.ts 的 3 项通过，检查实际 DXF 中双卡轮廓、尺寸和裁切。pnpm exec vitest run --root packages/vertical-signage src/mockup-prompt.test.ts 72 项通过。node --test scripts/db/ 下 mockup-interrupted-refinement、ai-image-request-prompts、mockup-flow-repair-forward、mockup-browser-loaded-refinement、project-mockup-upstream-projection-contract、project-workflow-migration-composition、projects-page-consistent-status-contract、projects-page-survey-status-contract 八份文件 35 项通过。三个命令均退出 0，记录在 /private/tmp/signflow-latency.C9oYhp/ 的 cad170.log、prompts170.log、contracts170.log。SQL 为静态合同。node release149.mjs 退出 0，只读确认生产最新 20261214153200，未建立 private.ai_image_request_prompts。下一步仍为修订版 201–206 事务预演与历史差异审批，尚未验证新版本真实出图。
+
 - **2026-12-19 #305 夜景结构检测复核（Owner：Mockup / Codex，IN_PROGRESS）**：并行预检按生成审核与项目读取拆分，只读复核因额度中断后恢复项目读取包，主代理独占 worker 与定向测试。OBSERVED 旧真实链路的夜景 QA 曾失败。INFERRED 在同位置受不同强度照明时，全局阈值可能遗漏暗区结构，尚不能判定历史任务属于误判。下一步用同一固定立面复现，验证未移动的明暗渐变、移窗、移除和新增竖线，保持七项审核、局部和全局重叠及位移约束。
 
 - **2026-12-19 #305 夜景结构回归（Owner：Mockup / Codex，IN_REVIEW）**：原 worker 在两种照明梯度和一项配对生成上误拒，修复后同组 9 项通过。未改变七项审核、结构重叠率和位移保护。Vitest 1,640 通过、2 云端项未执行，类型、lint、隔离构建退出 0。见[照明回归证据](night-structure-305-verification-2026-12-19.md)。下一步为正式发布后的真实旅程及负责人验收。
+
+- **2026-12-19 #305 夜景本地提交（Owner：Mockup / Codex，IN_REVIEW）**：提交 3c635cc，夜景结构检测、回归测试和证据已独立存档，未推送、未发布。
 
 - **2026-12-19 #301 追加底图恢复复核（Owner：Mockup / Codex，IN_PROGRESS）**：INFERRED 项目摘要和 Proposal 使用同照片同 Cleanup 的 available，当后续任务失败，编辑器可能改用较老的 current。验收要求为刷新、切图后恢复同一可用版本和规格，不把待审当达标、不对已失去资格的旧任务发起自动优化。下一步按既有界面在隔离 Chrome 中验证，主代理负责编辑器、测试及台账。
 
@@ -2605,11 +2616,15 @@
 
 - **2026-12-19 #301 追加底图恢复回归（Owner：Mockup / Codex，IN_REVIEW）**：OBSERVED 编辑器在新一次生成失败后使用与 Proposal 同源的历史可用图，改正了旧图先计价、刷新未恢复和接续等待结束丢图。Chrome 3 个定向及总计 42 个场景、Vitest 1,640 项（2 个云端用例跳过）、35 个 SQL 静态合同、类型检查、ESLint 和两个构建均通过。见 [跨页恢复核验](mockup-available-301-verification-2026-12-19.md)。待正式版本和真实授权复核，不改变已签文档或系统审核结果。
 
+- **2026-12-19 #301 追加恢复本地提交（Owner：Mockup / Codex，IN_REVIEW）**：1790f22 已核对 4 个文件和空暂存区。集成基线 d532e4b 已在同名远程分支。本次未推送、未发布。
+
+- **2026-12-19 #305 上线前只读核对（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED node release149.mjs、review-dry185.mjs 和 check-scope185.mjs 均退出 0。生产仍为 151 条，20261214153200，201–206 均缺，完整提示词表未建。当前六项 dry-run 清单及摘要与 12 月 17 日完全相同，旧历史仍有 3 处不同和 12 条无原文。任务 116 为既有日夜结果，来源和授权有效，但同照片已有后续任务，不能再承担“最新”正向场景。旧预演不覆盖修订后的 204、205 和新增 206。未迁移，未改生产。下一步核对可复用的无副作用预演场景与当前显示版本的读回条件。
+
 - **2026-12-19 #310 价格与尺寸临时读取故障复核（Owner：Proposal / Codex，IN_PROGRESS）**：INFERRED 浏览器读取同版本图的 generation 详情失败时静默跳过整项，预算接口暂时失败时也会丢价格。验收要求为同一版本单次临时故障后自动恢复可见尺寸和预算，权限拒绝或失效时不串用旧图、旧价，不重发任何写操作。并行预检将只读核对分给独立代理，主代理负责现有 Proposal 预览和隔离 Chrome，避免改动其他页面与发布文件。
 
 - **2026-12-19 #310 价格与尺寸临时读取回归（Owner：Proposal / Codex，IN_REVIEW）**：OBSERVED 修复已验证一次 503、预算连接中断、拒绝访问、两次持续失败、权限撤回。Google Chrome 46/46、Vitest 1,640 项通过及 2 项云端跳过、两个构建、类型和 ESLint 退出 0。见 [临时故障验证](proposal-transient-310-verification-2026-12-19.md)。待发布后核验真实项目及验收。
 
-- **2026-12-19 #305 上线前只读核对（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED node release149.mjs、review-dry185.mjs 和 check-scope185.mjs 均退出 0。生产仍为 151 条，20261214153200，201–206 均缺，完整提示词表未建。当前六项 dry-run 清单及摘要与 12 月 17 日完全相同，旧历史仍有 3 处不同和 12 条无原文。任务 116 为既有日夜结果，来源和授权有效，但同照片已有后续任务，不能再承担“最新”正向场景。旧预演不覆盖修订后的 204、205 和新增 206。未迁移，未改生产。下一步核对可复用的无副作用预演场景与当前显示版本的读回条件。
+- **2026-12-19 #310 临时故障修复提交（Owner：Proposal / Codex，IN_REVIEW）**：本地版本 8f4b757，限定 5 个文件，未推送。仅同一预览版本的临时读取错误补读一次。
 
 - **2026-12-19 #305 本次预演授权（Owner：Mockup / Codex，IN_PROGRESS）**：负责人仅批准当前 201–206 一次限定事务回滚，先看结果再决定正式迁移。只模拟 116 和同项目既有终态 Cleanup。保护既有后续任务、活动成员、同照片作用域、租约及历史。独立只读复核已确认 206 在存在更新任务时必须拒绝终态覆盖。事务所有权由主代理独占，本轮不授权正式迁移或付费。
 
@@ -2629,19 +2644,22 @@
 
 - **2026-12-19 #300 / #305 原窗实测（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED d2a4d80 等五次提交已快进推送并回读，未发布应用。Playwright 未能定位原标签，负责人允许原 Chrome 操作。实际本地 19/50 单击全局 Generate，119 在 placement_reference 报 MOCKUP_PLACEMENT_OUTSIDE_PHOTO，前端保留旧图。接续只读对比 118/119 的几何、存储和计费，前端并行复核遇到额度限制，主线负责修复和验证。未重复点击。
 
+- **2026-12-19 目标第 3 项 / #305 / #310 跨页流转（Owner：Projects / Mockup / Codex，IN_PROGRESS）**：用户要求同一项目所有页面同步。对照首页、列表、详情、Survey、Mockup、Proposal 的状态来源和刷新，核对有可用图、尚在生成和历史图保留的场景，避免用单独 Survey 状态代替项目阶段。并行只读核对，主线负责实现、数据库读回和集成。
+
 - **2026-12-19 #300 位置恢复复现（Owner：Mockup / Codex，IN_PROGRESS）**：OBSERVED 118、119 同一照片 26 / Cleanup 29 / Artwork 31。118 记录的宽度约 10.24%，119 发成 62% 且中心回默认，导致 780×585 照片顶部越界。119 终态失败，0 attempts、0 请求、0 计费记录。负责人批准修复后用原窗口同位置同大小再次点击一次，最多 3 次自动 Refine，逐轮输出原图。
 
 - **2026-12-20 #300 真实定位和出图（Owner Mockup / Codex，IN_REVIEW）** OBSERVED 6e57045 加三处位置恢复代码。修复前输入测试 2 红，修复后 93 通过，隔离构建退出 0，原图定位重放通过。原 Chrome 同一标签 Playwright 单击一次，120–123 四轮与 118 保存的 placement 完全一致，120 placement_reference 57 ms，单击后 31.47 s 预览已存。最终日景 120、夜景 121，浏览器解码与存储摘要相符。夜景环境核验仍未通过，不能视为全通过。
-
 - **2026-12-20 #305 真实四轮复核（Owner Mockup / Codex，IN_PROGRESS）** OBSERVED 120–123 后端逐轮 49.88、46.79、50.37、55.71 s。三次只优化夜景，选 121 并出现手动继续提示。九次请求归档摘要正确。121 视觉七项 PASS、置信度 0.70，夜景程序 QA 未通过，另三次评审输出无效。核对正文与元数据限额、意见强化和耗时，禁止再次付费点击。并行分析已返回，子代理额度耗尽，剩余实现由主线接管。
-
+- **2026-12-20 #302 / #310 真实规格复核（Owner Mockup / Proposal / Codex，IN_PROGRESS）** OBSERVED 位置相同，生成后宽度显示从 39.83 in 变成 34.85 in，预算估价暂不可用。检查透明边距、已保存尺寸与报价来源，保持 VISUAL_ONLY，禁止挪用旧版本报价。
 - **2026-12-20 #300 / #305 输入检查（Owner Mockup / Codex，IN_PROGRESS）** 位置修复本地 6af36c2。OBSERVED 120–123 共 9 条真实请求，5 条含源 Alpha 与正面形状冻结规则，首轮日夜并发与旧版日景传夜景有差异。评审图片前有准确文字标签，记录器丢失短标签和带数字的标签。按请求下标重建交付清单，保留历史，核验每图与标签和正文对应。
-
 - **2026-12-20 #305 误判与修复方向（Owner Mockup / Codex，IN_PROGRESS）** OBSERVED 任务 121 的候选及原图七项均 PASS 0.70，比较 SAME 0.70，未留建议。NIGHT 四轮程序检查均未通过。每次修改都收到同一 5 张图与同样文字，不能视为逐轮改进。目标为避免丢失明确失败，按实际图片标注用途，提供原始大小细节、适用检查和可执行步骤，评审和程序结果分开保留。12 月 10 日版本核对日景先行与当时的限制，不切换供应商。
 
 - **2026-12-20 #305 / #300 正面原稿与出图边界（Owner Mockup / Codex，IN_PROGRESS）** OBSERVED 对比 d7a3f24、738bca3 与 6af36c2，来源图参与定位，写回的是模型输出。任务 120 的完整请求同时包含源透明度规则、按字后发光、字间露墙和无面板要求。OUR DESIGN 本版限定优化图像引用、验收与现有生成路径，按字发光和露墙仅适用于源图确实分离的实体。新渲染器按用户决定保留到下一版。验收核对日夜、旧 Refine、位置参考有无、归档和评审，禁止再次付费。
+- **2026-12-20 目标第 3 项 / #305 / #310 跨页状态核验（Owner Projects / Codex，IN_PROGRESS）** OBSERVED Dashboard 合并了设计中与已勘测，丢单计为赢单。OUR DESIGN 首页按项目原有七种状态逐项统计，项目各页按实时图、清单、阶段证据刷新，已发布记录保持不变。并行分包，主代理负责 Dashboard 和验收，flow_map 限项目页面状态与定向测试。
 
 - **2026-12-20 #305 评审输入与夜景配对定向验证（Owner Mockup / Codex，IN_REVIEW）** OBSERVED [本次证据](generation-review-305-2026-12-20.md)。a7bcc3f 加本次 11 文件，提示词 73 项、109 文件隔离回归 1651 项通过，既有实付用例跳过 2 项。构建、ESLint、diff 核对均退出 0。运行中的跨页状态工作树红测分开复验。OUR DESIGN 按真实附件校准图名和审核，发光立体使用日景几何约束，保留独立字与实心图案的区别。实测 120–123 属于变更前，未声称本版已线上通过，下一步需独立授权再验证。
+
+- **2026-12-20 #305 本地提交与目标第 3 项集成（Owner Projects / Mockup / Codex，IN_REVIEW）** d628629 为生成和评审本地提交。跨页先红后绿，已发现无图片却勾选 Survey、价格条件替代可用图、旧阶段覆盖当前证据的问题。工作区按父子页面实际读图和清单重算，草稿可用图与报价资格分别判断。待合并验证 Dashboard、详情、Survey 和 Mockup 的状态、回退与五视口。
 
 ## 2026-12-20 09:12 UTC 本轮目标与并行预检
 
@@ -2663,23 +2681,27 @@
 
 - 2026-12-20 #305 本地提交 2199e7f，提交前另验 provider/server 四文件 175/175，2.76s。#310 / 目标 3（Proposal / Codex，IN_PROGRESS）本地构建被 f5e1003 新增的 document.fonts?.load 条件 TS2774 阻断，见 /private/tmp/sf-1220-check/build-2199e7f-red.log。只修能力判断，不改字体、签名与布局；重验导出链路。跨页实测首次 19/44，Dashboard 390px 宽溢出 2px，历史 UI 基线差异见 flow-chrome.log，保留失败并单独复验。旧图与无预算两项红测见 size-browser-red.log。
 
+- 2026-12-20 #302（Mockup / Proposal / Codex，IN_REVIEW）OBSERVED 旧版同图只记录画布宽度，透明边距导致旧版 39.83 in 和新图 34.85 in 不一致。OUR DESIGN 仅对同照片、同授权原稿、无冻结明细的宽度旧任务读取 alpha，可见 14/16，得 34.85 in，仍需校准。没有原图或标尺时不认定精确尺寸。新规格按实际等比缩放的浮点尺寸冻结，已归档版本不改。apps/web 下 pnpm exec vitest run proposal-details-data.test.ts proposal-details.test.tsx mockup-editor.test.tsx 95/95，worker 与 server 260/260，Chrome 隔离构建的宽度旧图及带边距样例各通过，后者显示 4 ft × 9 in、$1,786.50，无写。定向检查与构建退出 0，见 /private/tmp/sf-1220-check/{size-legacy-red,size-legacy-green,size-storage-red,size-storage-green2,price-buildall,price-all}.log。需真实再验收。前次提交 2199e7f 的共享台账同时带入一条并发 #150 预检文字，未提交该任务代码，后续按段隔离。
+
 - 2026-12-20 #302 集成复核（Codex，IN_REVIEW）首次并发构建环境下 3 个 worker 卡片用例触发 5s 计时器，保留 /private/tmp/sf-1220-check/price-broad.log。限制 Vitest 并发至 2，原有时限及断言不变，node /private/tmp/sf-1220-check/serial.mjs 退出 0，见 price-serial.log。apps/web 下 pnpm exec tsc --noEmit --incremental false 退出 0，见 tsc.log。完整 Chrome 用例尚在复核。
 
 - 2026-12-20 #302 本地提交 1316a0a。#300（Mockup / Codex，IN_REVIEW）OBSERVED 旧优化反馈仍强制字间露墙和小字独立背光，定向红测见 /private/tmp/sf-1220-check/feedback-red.log。OUR DESIGN 实心原稿上的印刷细节共用正面，单独安装且选择 Halo 才按字背光，保留白/黑填色。worker 与打印回归 188/188，112 文件合并检查 1702 通过、2 个已有真实用例跳过，退出 0，见 feedback-green2.log、price-serial.log。受限原图回放（replay.json）旧 120 DAY、121 NIGHT 的 3394 个实心内部像素各无完全同色点，各点最大通道绝对差中位 30、57。四次夜景结构均拒收。旧结果无法证明当前版合格。需 PO 确认是否提前采用原稿渲染，并另行授权新一轮实测。
 
+- 2026-12-21 目标 1–3 续验（Projects / Mockup / Proposal，Codex，IN_PROGRESS）上轮有进展，#300 反馈防误切本地提交 df20c85，字体兼容由并行 PDF 提交 f102d8a 收录。当前 HEAD 4e37210。首次全组浏览器测试在 3238 正式入口的本地样例出现 9 个 Proposal 断言、2 个 Cancel 角色及 1 个项目加载失败，单独复跑后者通过。并行预检后 flow、latency、sizes 分别只读复核跨页、取消、报价，主线独占实现、集成和提交，云数据及模型不写。复测 #301、304 原照片与已存图切换，#310 按原第 2175 行自动展开规格卡、点击才进入 Proposal 长页，保留所有原有写入与权限断言，核对已成单状态。
+
 - **2026-12-20 #150 原地址证明及六条原件实读（Owner：Discovery / Codex，IN_PROGRESS）**：当前DB仍48线索/222来源/102地区；原件bytes/hash/唯一ID/固定字段派生6条空父地址的独立证明，父address不回填，unit仍NOT_PUBLISHED。完整父元数据缺地址/unit键网络前拒绝，legacyminimal不称DB证明；独立review复现并验24篡改拒绝。规划可执行4→10，6条12HTTP均200，NYC2+3原角色、Chicago7、Seattle3条映射空，0电话邮箱，DETAIL/CONTACTS/附件仍NOT_RUN。NYC两新hash受限归档4raw/2search，旧父48/49等及已有原件hash保持，source/lead/candidate不改；同SQL复跑零追加。当前raw222/search140、lead48/candidate19/source222。原回执扩到三固定source，5条真实UNCHANGED_ARCHIVED；Chicago旧capture312/v2历史桥接待核，无成功fingerprint、不重复归档。两次真实回放揭示where拼写及版本边界后停止继续放宽；只允同号单值IN形式并保留OR/多值/额外参数拒绝，历史版本继续待核。并行Huntington仅住宅/CO选项，Missoula robots传输失败，未算城市0或接通。证据parent-site-batch-20261220.md及cloud实际回读；748联系人测试和workspace/差异检查过。下一动作：Chicago历史版本桥接、35缺配方/3源状态及全地区实际原件/Contacts/附件和外部补充；不标全国完成，不push/发布。
 
-- 2026-12-21 目标 1–3 续验（Projects / Mockup / Proposal，Codex，IN_PROGRESS）上轮有进展，#300 反馈防误切本地提交 df20c85，字体兼容由并行 PDF 提交 f102d8a 收录。当前 HEAD 4e37210。首次全组浏览器测试在 3238 正式入口的本地样例出现 9 个 Proposal 断言、2 个 Cancel 角色及 1 个项目加载失败，单独复跑后者通过。并行预检后 flow、latency、sizes 分别只读复核跨页、取消、报价，主线独占实现、集成和提交，云数据及模型不写。复测 #301、304 原照片与已存图切换，#310 按原第 2175 行自动展开规格卡、点击才进入 Proposal 长页，保留所有原有写入与权限断言，核对已成单状态。
+- **2026-12-21 #150 本轮本地版本记录（Owner：Discovery / Codex，IN_PROGRESS）**：12/20实际原件读取/受限云归档/重复零追加与748测试已独立提交fbe8f3f077afb501a517b6b9b14229010d377765，42文件仅任务150实现/脱敏证据/台账增量，其他Proposal/Mockup未提交改动保留。最终5条回执可复用、Chicago历史capture版本桥接保留待核；10可读不等于全国完成，没有push/发布。
 
 - **2026-12-21 #150 当前申请源并行复扫预检（Owner：Discovery / Codex，IN_PROGRESS）**：前轮fbe8f3f已改变实际原件归档/可执行绑定与幂等路径，为progress，全国目标未达。当前clock12/21，先取当前DB注册表/检查点，再按11/22–12/22半开30天实际申请复扫：Seattle/source_gap、Austin/parent_site、LA/existing_receipt分别独占各自origin及独立文件；Root独占NOLA durable增量/每周全量、DB审查/写/台账/Git。均复用已有注册recipe/reviewer/普通公开transport，失败或滞后真实保留，不改UI/权限/来源配置、不用issued/updated替代申请日，不重试已拒绝资源；仅Root串行限定云归档，不建分支或push。核心输出为当前真实早期门店候选及可回放原件，不以扫描目录或旧记录数量代新商机。
 
-
 - 2026-12-21 #310（Proposal / Codex，IN_REVIEW）OBSERVED 已存图有尺寸但尚无持久预算时编辑器空白，旧自动化又与负责人要求的进页自动展开规格冲突。OUR DESIGN 严格按所选图和同项目价格簿只读预估，Not saved 不进入签署或已存金额，Calculate 后才保存。规格变更仅重置估价子组件，保留制作草稿。Chrome 样例核对三张图各自来源、每张规格切换、勾选价格页后金额、手动计算和刷新、PDF 失败恢复及五个视口。应用构建 INTEGRATION=1 python3 /private/tmp/sf-1220-check/build-budget.py 退出 0，Google Chrome Playwright proposal-details-integration.spec.ts 31/31 退出 0，6 文件 Vitest 125/125 退出 0，diff --check 0。证据同目录 budget-31.log、budget-final.log、price-buildbudget.log、price-all.log、price-nav.log。未用新付款或签署真实合同。上轮并行复核后 flow、latency 实施阶段因额度中止，主线接续现存差异，不把未验收内容计作完成。
 
-- **2026-12-21 #150 芝加哥历史原件回执复用（Owner：Discovery / Codex，IN_PROGRESS）**。OBSERVED 以前轮真实archive160、当前body和DB回执重算原12/11 append事务指纹。采集312/v2与归档346/v3绑定一致，已生成0600复用receipt，7原角色、0渠道、重跑归档命令0。原actor、config hash、receipt hash、captured version四个篡改拒绝。748联系人测试通过。当前1221 DB只读刷新在自动审批因额度未执行，三个并行实际复扫包同额度终止，NOLA待刷新检查点。Root完成独立离线工作，不将历史证据当当前扫描。本轮无新电话/邮箱或商机，持续保留51州级＋50城市/县全目标，证据chicago-history-20261221.md。
-- **2026-12-21 #150 芝加哥归档来源核验收尾（Owner：Discovery / Codex，IN_PROGRESS）**。最终要求12/11真实来源回读及当前注册表配置hash一致，再用已存完整搜索回执和原命令校验历史版本。六项篡改反例拒绝，实际原件160仍返回UNCHANGED_ARCHIVED和0写命令；私有v2回执已保存。实时复扫和全国范围保持未完成。
-
 - 2026-12-21 #310 本地提交 621a38d。目标 3 / #305 接续前轮进展。授权读取整组 Survey 快照，修复照片恢复时间判断，读入版本和归属红 4 绿 80 项，批读红 1 绿 28 项。并行任务已拆分，flow 结束前的落盘修改由主线复核，latency 因额度未写 worker，主线独占其余修改与提交，测试相互隔离。核实只读角色、切换页面保留已保存版本、已成交状态及新图替换旧价。证据 /private/tmp/sf-1220-check/{flow-restore-red,restore-green,batch-red,batch-green}.log。
+
+- **2026-12-21 #150 芝加哥历史原件回执复用（Owner：Discovery / Codex，IN_PROGRESS）**。OBSERVED 以前轮真实archive160、当前body和DB回执重算原12/11 append事务指纹。采集312/v2与归档346/v3绑定一致，已生成0600复用receipt，7原角色、0渠道、重跑归档命令0。原actor、config hash、receipt hash、captured version四个篡改拒绝。748联系人测试通过。当前1221 DB只读刷新在自动审批因额度未执行，三个并行实际复扫包同额度终止，NOLA待刷新检查点。Root完成独立离线工作，不将历史证据当当前扫描。本轮无新电话/邮箱或商机，持续保留51州级＋50城市/县全目标，证据chicago-history-20261221.md。
+
+- **2026-12-21 #150 芝加哥归档来源核验收尾（Owner：Discovery / Codex，IN_PROGRESS）**。最终要求12/11真实来源回读及当前注册表配置hash一致，再用已存完整搜索回执和原命令校验历史版本。六项篡改反例拒绝，实际原件160仍返回UNCHANGED_ARCHIVED和0写命令；私有v2回执已保存。实时复扫和全国范围保持未完成。
 
 - 2026-12-21 #305（Mockup / Codex，IN_REVIEW）OBSERVED 未预载时 SSR 角色与已授权读回不一致，导致可取消链误判，反向存在只读者尝试自动优化风险。OUR DESIGN 项目和组织匹配后由服务端成员角色决定同一个生成权限，客户端默认拒绝，仅允许查看已存在日夜图。能力测试初红 4，pnpm exec vitest run 定向 6 文件 160 项通过。隔离 Next build-roles 退出 0。Playwright 先 41/43，复现首个请求还未提交即 reload 和夜图默认选中，改为等待首轮确认并验证昼夜切换，保留两次生成命令及只读零 POST 断言。Chrome mockup-text-generation、mockup-three-auto-refinements、proposal-cad-crop 43/43 与 Cleanup/Original/追加/尺寸定向 9/9，退出 0。证据 /private/tmp/sf-1220-check/{capability-green2,price-buildroles,roles-run,roles-single,roles-both,roles-green,cleanup-green}.log。diff --check 通过，无付费，真实质量、全链时限及负责人验收待核。
 
@@ -2693,26 +2715,28 @@
 
 - 2026-12-21 目标 1 / #305 本地提交 8e2c5da。#310（Proposal / Codex，IN_REVIEW）OBSERVED 首次预算读取 503 提示重算，数据库非空异常伪装成无估价、拒绝权限返回 503，VISUAL_ONLY 已存预算无法恢复。OUR DESIGN 进页和同项目事件读回准确版本的已存估价与明细。临时故障限一次只读重试，读取时或持续失败均不要求重新估价。401/403 不自动重试，不重复保存，不同照片与已失效计价输入不串用。只有预算性质的已存 VISUAL_ONLY 限展示，不能作为签署价格。Chrome 实测保存一次后刷新、慢读、再读、切换三图、同一版本异页保存、Build Proposal 和 PDF。证据 /private/tmp/sf-1220-check/，sync-new、return-red、return-type、return-api-red 曾失败。修复后 return-api-green 142/142，node merged.mjs 运行 pnpm exec vitest run --maxWorkers=2 台账 112 文件清单，price-merged.log 1716 通过，两个既有真实云端任务未启用。INTEGRATION=1 python3 build-pricescope.py 退出 0，与上次隔离构建仅差 API 和其测试，9 文件 eslint 及 git diff --check 退出 0。Playwright Chrome，price-merged-browser.log 34/34、roles-verify.log 43/43、flow-verify.log 16/16、cleanup-verify.log 9/9，均退出 0。覆盖 #301 追加、#302 尺寸、#304 读回、#305 自动停止和角色、#306 CAD 的本地接口样例。未写生产、不替代真实付费 E2E 或负责人验收。
 
+- 2026-12-21 #150 持续执行预检（Owner Discovery / Codex，IN_PROGRESS）。上一轮已真实写入 LA6、NYC1、Austin1原件，并以原 SQL 零追加重放和匿名接口核对，属于 progress。此轮先完成 NYC 新候选原件字段→原始角色归档，Root 独占数据库、共享台账与 Git。独立来源包补查未可运行城市，文件限定于各自同名前缀；子代理实时状态仍报15:07额度恢复，当前14:57，暂不可并行，恢复后再分派。所有101登记辖区全链验收维持，六条 REVIEW recipe 及七条新候选不视为全国完成，未复扫的详情、联系人栏与公开附件保持 NOT_RUN。禁止推送和新分支。
+
 - 2026-12-21 #310 本地提交 89b4162。#300（Mockup / Codex，IN_PROGRESS）OBSERVED 复核已部署规范 120、190 的评审正文，旧 Halo 评审仍要求每个字背后有光且副标题不亮即失败，和实心面板印刷图冲突。对标原稿透明约束，对生成、旧任务和独立评审发出的具体文字加红测，保留独立评审原置信度、七项检查、禁擅改已部署 SQL。当前主线同时持有生成模板、评审和台账，独立运行两包测试。
 
 - 2026-12-21 #300（Mockup / Codex，IN_REVIEW）OBSERVED 回放上次同一真实点击的 9 份已归档请求，5 份生成/优化自检和 4 份独立评审均含小字不亮判失败，4 份夜景还强制把暗色小字拆成实体并露墙。OUR DESIGN 仅独立安装且选中相应照明的部件需独立发光，暗色实心底和面上印刷保持一体，适用于普通、组合、旧 Refine 和评审。根目录 tsc 编译 mockup-prompt.ts 后 node /private/tmp/sf-1220-check/alpha-review-replay.cjs 退出 0，9 份已知冲突命中合计 38→0，二次归一化相同，仅输出汇总。没有改写历史档案、置信度、数据库或重发请求。先红 1+2，packages/vertical-signage 下 pnpm exec vitest run --maxWorkers=2 232/232，apps/web 三文件 265/265，lint、vertical-signage typecheck、隔离 Next 与 git diff --check 退出 0。见 /private/tmp/sf-1220-check/{alpha-review-replay.json,vertical-solid.log,solid-review-green.log,solid-type.log,solid-lint.log,price-buildsolid.log}。负责人待定确定性正面规则和新付费权限，Mockup 研发再以原始图逐轮复核。新生成的像素及耗时尚无实测。
 
 - 2026-12-21 #300 本地提交 656de02。目标 3（Projects / Codex，IN_PROGRESS）继续验证跨标签页链路。此前用例在单页模拟项目通知，进一步以真实 Survey 勾选、撤回触发项目广播，同时打开 Dashboard、Projects、项目详情，验证已打开的其他标签无需刷新即更新；仅使用隔离接口样例，不对租户操作。集成阶段主线持有同一场景文件。
 
+- 2026-12-21 #150 当前六地区申请复扫（Owner Discovery / Codex，IN_PROGRESS）。OBSERVED 额度恢复后取222来源版本/101目标地区的当前注册表，REVIEW6/ACTIVE0，四源子包先恢复执行、NYC/Fargo由Root不同origin并发。当前30天实读686行/33候选/15GET。LA6＋NYC1新增候选及7raw已入库且重复零追加，匿名接口实际读到7新增；48→55，未认定供应商未选，所有新候选sign仍NOT_CHECKED。Austin1新原件同号2角色/2电话字段直接归档不评分，完整楼栋未证实故未绑定。NYC新lead83实读3原角色/0渠道、2快照/1搜索已入库，真实回执校验3反例拒绝，原SQL重复一致。NOLA一条地址/坐标变化未核，检查点rev4不动。748测试/workspace退出0。证据 .scratch/discovery-task-150/current-candidates-20261221.md。剩余95地区配方和各地区原件三面/招牌/主体/外部补齐维持全目标，未推送。
+
 - 2026-12-21 目标 3（Projects / Codex，IN_REVIEW）。对照 [Vuely 页面 01、03、06、08](../../docs/ui-evidence/vuely-video-frame-baseline.md) 和阶段同步合同，OBSERVED 同一 Chrome 上下文同时开 Survey、Dashboard、Projects、Project overview。勾选并撤回最后一个 Width，版本 0、1 各保存一次，另三页在后台自动从 Survey in Progress 变 Survey Complete 再回退，In Design 始终为 0。无伪造广播，接口用隔离共享快照，未验证生产跨设备。首测 locator.check 在异步储存返回前已取值失败，保留 multi-tab.log，改用实际点击并等候勾选状态与各页标签。Playwright project-detail-replication.spec.ts -g 'updates four open tabs' --workers=1 --repeat-each=3 退出 0，3/3，24.1s。pnpm exec eslint tests/e2e/project-detail-replication.spec.ts 和 git diff --check 退出 0，保留 ESLint 既有根目录 Pages 和 React 版本提示。证据 /private/tmp/sf-1220-check/{multi-updated,multi-close-lint}.log。
 - 2026-12-21 目标 1–3 汇合（Mockup / Projects / Proposal / Codex，IN_REVIEW）。OBSERVED 656de02 隔离 Next 构建四处变动逐文件复核一致，端口 3247。/private/tmp/sf-1220-check/ 下 node close.mjs 运行 pnpm exec vitest run --maxWorkers=2 退出 0，1718 通过，2 个既有云端用例跳过，见 price-close.log。Google Chrome playwright test --workers=1 定向运行项目阶段三套含四页同步 17/17、Cleanup 与编辑器四套选例 9/9、文字生成与自动优化、CAD、Proposal 明细四套 77/77，分别退出 0，共 103 项，见 close-flow.log、close-cleanup.log、close-77.log。覆盖 #301 追加、#302 分卡、#304 底图、#305 自动优化、#306 CAD、#310 自动显示原估价和五视口。旧 44 项广测初跑 25 失败中部分已定向通过，旧菜单和旧入口等仍保留原记录，未声明全套通过。OUR DESIGN [3D 真实验收](generation-fidelity-2026-12-21.md)仍受整图渲染约束及上次真实点击权限已耗尽限制。PO 需决定是否提前改为原稿正面锁定并修订夜景约束、是否允许项目 19 招牌 50 原位置一次新生成最多三次自动优化。研发下一步核对新日夜图、逐点保真、完整时钟与重开估价。未新增付费、未发布，待负责人书面验收。
 
 - 2026-12-21 目标 3 四标签页同步验证本地提交 42948e3，代码与本轮台账两文件，未推送。
 
-- 2026-12-21 【旧方案】3D 招牌本地验证基线（Mockup / Projects / Proposal，IN_REVIEW）。应用代码与 42948e3 一致，沿用整图模型生成及审核，包含原稿透明判定、估价回显、项目流程同步。尚未启用原稿正面锁定渲染。待负责人体验当前效果，严格保真与完整流程 120 秒内稳定出图仍待真实验收。本次只记录版本，没有发起新的生成、推送或发布。
-
-- 2026-12-21 #150 持续执行预检（Owner Discovery / Codex，IN_PROGRESS）。上一轮已真实写入 LA6、NYC1、Austin1原件，并以原 SQL 零追加重放和匿名接口核对，属于 progress。此轮先完成 NYC 新候选原件字段→原始角色归档，Root 独占数据库、共享台账与 Git。独立来源包补查未可运行城市，文件限定于各自同名前缀；子代理实时状态仍报15:07额度恢复，当前14:57，暂不可并行，恢复后再分派。所有101登记辖区全链验收维持，六条 REVIEW recipe 及七条新候选不视为全国完成，未复扫的详情、联系人栏与公开附件保持 NOT_RUN。禁止推送和新分支。
-
-- 2026-12-21 #150 当前六地区申请复扫（Owner Discovery / Codex，IN_PROGRESS）。OBSERVED 额度恢复后取222来源版本/101目标地区的当前注册表，REVIEW6/ACTIVE0，四源子包先恢复执行、NYC/Fargo由Root不同origin并发。当前30天实读686行/33候选/15GET。LA6＋NYC1新增候选及7raw已入库且重复零追加，匿名接口实际读到7新增；48→55，未认定供应商未选，所有新候选sign仍NOT_CHECKED。Austin1新原件同号2角色/2电话字段直接归档不评分，完整楼栋未证实故未绑定。NYC新lead83实读3原角色/0渠道、2快照/1搜索已入库，真实回执校验3反例拒绝，原SQL重复一致。NOLA一条地址/坐标变化未核，检查点rev4不动。748测试/workspace退出0。证据 .scratch/discovery-task-150/current-candidates-20261221.md。剩余95地区配方和各地区原件三面/招牌/主体/外部补齐维持全目标，未推送。
-
 - 2026-12-21 #150 本轮原件重复读取（Owner Discovery / Codex，IN_PROGRESS）。NYC lead83 实际归档回读生成0600 receipt后，正常2GET返回UNCHANGED_ARCHIVED/0归档命令/0写，完成本轮新增申请→候选→原字段→归档→再次读取的限定闭环。先一次自动审批deadline未执行，确认目录未创建后按允许重试一次成功。官方原件含3角色且无电话邮箱，详情/Contacts/附件仍NOT_RUN，全101地区目标不缩减。
 
+- 2026-12-21 【旧方案】3D 招牌本地验证基线（Mockup / Projects / Proposal，IN_REVIEW）。应用代码与 42948e3 一致，沿用整图模型生成及审核，包含原稿透明判定、估价回显、项目流程同步。尚未启用原稿正面锁定渲染。待负责人体验当前效果，严格保真与完整流程 120 秒内稳定出图仍待真实验收。本次只记录版本，没有发起新的生成、推送或发布。
+
 - 2026-12-21 #150 本地版本记录（Owner Discovery / Codex，IN_PROGRESS）。六地区复扫、真实入库和原件回执复用已本地提交 d0ae11f8a336b99666f19e389a1c3cebee0ccf89，46 项路径仅当前任务脚本、脱敏证据和台账追加，索引清洁。Little Rock 新轮读取和三个独立包在自动审批额度耗尽后未运行，恢复时间更新为本地 19:55。
+
+- 2026-12-21 【旧方案】本地提交 530fdce 验证入口复核（IN_REVIEW）。OBSERVED git diff --quiet 530fdce 核对应用、静态资源与招牌模块退出 0。curl 本机 localhost:3000 通过 ::1 访问旧方案编辑器返回 200，未登录生成查询返回 401。检查 apps/web/.next-dev/server/app 下编辑器与生成 route 编译产物，均包含本次修改，开发代理本地 TCP 探测退出 0。127.0.0.1:3000 为其他应用，3224 为较早的构建。未发起生成或修改服务，待负责人体验。
 
 - 2026-12-21 #150 Phoenix 新官方来源（Discovery / Codex，IN_PROGRESS）。在独立市府 GIS Plan Review 图层实读 robots404、字段200、聚合200 共3GET。近30天按Permit Enter Date聚合150，最新12/18 UTC；未证实为实际申请日期与足量在审门店覆盖，候选计数null、详情/Contacts/附件未读，无新增线索或注册表写。最初ArcGIS大写别名导致本地解析停止，保留实际原字节，修复后零联网重放并通过大小写、空值与歧义反例。证据 .scratch/discovery-task-150/phoenix-map-20261221.md。后续验证时间语义、商用覆盖和原件同号之后再接共用ArcGIS扫描。
 
@@ -2728,6 +2752,14 @@
 
 - 2026-12-21 #150 NOLA 大附件直归档与 Little Rock 复扫（Discovery / Codex，IN_PROGRESS）。OBSERVED 唯一生产源335/父127/lead34精确绑定，One Stop更新公开脚本后3GET重新证实同号同址原PDF链接，脱敏详情不含隐藏状态。新增唯一专用私有桶discovery-originals，完整25,554,271字节哈希回读和匿名/公网拒绝。按已审SQL写source384/v1、CONTACT路由1、raw329、ENGINEER原角色电话2、evidence4、receipt1，无评分或外联，原样重跑全零，父记录与回读不变。两个电话仅待审，采购/可达/WhatsApp未知；尚未评完其它页。Little Rock恢复后按新版registry固定source9窗口5GET/2页710行→210许可、202排除/8待核、215原角色，最近申请12/04，当前仅REVIEW，离线精确重放。证据 .scratch/discovery-task-150/{nola-attachment,little-rock-current}-20261221.md。任务150全101地区不缩减。
 
+- 2026-12-21 #150 大附件归档本地版本 ea53db18bce3a72d672e1d8e12123026279ee935。范围20路径，不含私有证据及评分改动；748联系人测试、真实云读回及重放、匿名对象拒绝、workspace通过。
+
 - 2026-12-21 #150 Little Rock 待审许可复核预检（Discovery / Codex，IN_PROGRESS）。上一轮 NOLA 生产原件/2电话和 Little Rock 210许可真实复扫属于 progress。当前核心包核对辖区已保存的8个待审许可，五个只存在承包商执照字段差异，三个需核用途。文件所有权限定 Little Rock reviewer/定向测试/本轮证据；Root 独占共享台账、云/Git。三代理的最新状态仍因额度暂不可用，独立来源核查与有限的正规公开详情读取由 Root 交错执行。合格门槛、同店证明、权限和采购权仍独立，禁止以缺联系人推断采购开放。101地区维持全量目标。
 
 - 2026-12-21 #150 Little Rock 三条官方详情复核（Discovery / Codex，IN_PROGRESS）。OBSERVED 5组42行冲突均为非建筑申请，仅原承包商执照字段不同；3条剩余许可通过已登记市政府公开表完成同号同址核对，详情补入合法用途字段但仍不能确认顾客到店用途。Applicant属于站点导航，联系人栏、附件、同店招牌保持NOT_RUN。实际11请求，脱敏详情重复重放2次一致，新增合格商机／联系人／云写入均0，累计机会保持55。Milwaukee已登记LMS技术控制保留NOT_ALLOWED，核到独立地图目录与营业执照入口，仍未核到可自动读的新装修申请源。验收为固定原件回放及749联系人测试、workspace通过，证据 .scratch/discovery-task-150/little-rock-details-20261221.md。下一步按辖区继续补可读申请源与完整原件路径，未就绪保持待核；评分为独立本地变更，不纳入本次提交。
+
+- 2026-12-21 #150 Little Rock 详情核查本地版本 `8a3790a72e41bd371f13676cb80dfb0b4b4a4bdf`。精确提交7个路径，保留其它未提交改动。两次离线重放、749联系人脚本测试和 workspace 验证通过，未推送。
+
+- 2026-12-21 #150 New Orleans 公开原件与纽约招牌核查预检（Discovery / Codex，IN_PROGRESS）。上一轮真实3份Little Rock原件、重放和提交8a3790a，属于 progress。核心包复核已经云端归档的New Orleans 36页公开原附件，识别未处理字段与原件角色，按原页/原号/地址去重。独立来源包核纽约官方招牌申请是否含在审、实际提交日与原申请号，用于新商机后续同店核查。Root独占台账、Git和精确云写；三位子代理现仍报告19:55额度恢复，Root并发处理独立来源读取和离线解析。验收须区分申请/签发、原件与派生、个人与商务、日程与状态；只读不足不得证明无联系人。101地区全量目标不变。
+
+- 2026-12-21 #302 既有规格卡问题复核（Mockup / Codex，IN_PROGRESS）。OBSERVED 负责人截图 Front view 2 ft 9.73 in × 6.09 in 和校准提示、虚线均在，图案不可见。对照既有正面图与透明合同，验收要求同一元素图稿实际可见，不能以图像节点存在代替可见像素，保留宽高、原色、不透明区域、裁切与校准提示。并行预检为主线持有图稿读取和显示、浏览器像素回归及台账，独立只读检查素材映射。限定本地，不变更 530fdce 旧生成方案，不发起付费生成或云写入。

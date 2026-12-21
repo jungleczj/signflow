@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-06T15:02:59.915Z",
+  "origin": "http://localhost:3000",
+  "businessApisMocked": false,
+  "tilesIntercepted": true,
+  "personalContactScreenshots": false,
+  "authenticatedSubmission": "UNVERIFIED",
+  "cloudIntegrity": "UNVERIFIED_BY_THIS_ANONYMOUS_BROWSER_RUN",
+  "defaultCountryCount": 7,
+  "newYorkStateAndCity": 2,
+  "newYorkSignStatusesRetained": true,
+  "defaultCountrySelected": true,
+  "cannonTitleAndDetailsMatch": true,
+  "texasStateAndAustinCity": 2,
+  "tennesseeStateAndNashvilleCity": 3,
+  "anonymousContacts": 0,
+  "sourceForms": [
+    {
+      "source": "unknown_operator",
+      "clientNameMatches": true,
+      "addressMatches": true,
+      "anonymousContactsEmpty": true,
+      "returnParametersPreserved": true
+    },
+    {
+      "source": "identified_business",
+      "clientNameMatches": true,
+      "addressMatches": true,
+      "anonymousContactsEmpty": true,
+      "returnParametersPreserved": true
+    },
+    {
+      "source": "new_nyc_candidate",
+      "clientNameMatches": true,
+      "addressMatches": true,
+      "anonymousContactsEmpty": true,
+      "returnParametersPreserved": true
+    }
+  ],
+  "detailLoginReturnPreserved": true,
+  "projectErrorChunkStatus": 200,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true,
+      "projectFormChecked": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true,
+      "projectFormChecked": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true,
+      "projectFormChecked": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true,
+      "projectFormChecked": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true,
+      "projectFormChecked": true
+    }
+  ],
+  "reducedMotion": true,
+  "consoleAndPageErrors": 0,
+  "consoleDiagnostics": [],
+  "chunkFailures": [],
+  "failedResponses": [],
+  "writes": 0
+}

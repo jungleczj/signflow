@@ -53,11 +53,53 @@ describe("calculateOpportunityScore", () => {
       },
       phase1ScorePolicy,
     );
-    expect(renovation.policyVersion).toBe("phase1-v3");
-    expect(renovation.intent).toBe(40);
+    expect(renovation.policyVersion).toBe("phase1-v4");
+    expect(renovation.intent).toBe(48);
     expect(sign.intent).toBe(15);
     expect(sign.total).toBeGreaterThan(0);
     expect(sign.total).toBeLessThan(renovation.total);
+  });
+
+  it("gives a recent, checked storefront 80 points while keeping the unknown need visible in the score", () => {
+    const input = {
+      ...baseInput,
+      signals: [
+        {
+          sourceKey: "official:review",
+          signalType: "TENANT_IMPROVEMENT",
+          effectiveAt: "2026-08-29T00:00:00.000Z",
+        },
+      ],
+      inServiceRadius: false,
+      hasWebsite: false,
+      hasPhone: false,
+      hasPublicBusinessEmail: false,
+    };
+    const verified = calculateOpportunityScore(input, phase1ScorePolicy);
+    const checked = calculateOpportunityScore(
+      { ...input, signageNeed: "UNKNOWN" },
+      phase1ScorePolicy,
+    );
+    const unchecked = calculateOpportunityScore(
+      {
+        ...input,
+        signApplicationStatus: "NOT_CHECKED",
+        signageNeed: "UNKNOWN",
+      },
+      phase1ScorePolicy,
+    );
+    expect(verified).toMatchObject({
+      intent: 48,
+      timing: 26,
+      total: 86,
+      bucket: "HOT",
+    });
+    expect(checked).toMatchObject({ penalties: 6, total: 80, bucket: "HOT" });
+    expect(unchecked).toMatchObject({
+      penalties: 16,
+      total: 70,
+      bucket: "REVIEW",
+    });
   });
 
   it("reduces a renovation score when its same-store sign application is found without discarding it", () => {
@@ -201,23 +243,36 @@ describe("calculateOpportunityScore", () => {
       { ...baseInput, signageNeed: "UNKNOWN" },
       phase1ScorePolicy,
     );
-    expect(verified.total - unknown.total).toBe(15);
+    expect(verified.total - unknown.total).toBe(6);
   });
   it("returns a bounded integer breakdown and policy version", () => {
     const score = calculateOpportunityScore(baseInput, phase1ScorePolicy);
 
     expect(score).toMatchObject({
-      policyVersion: "phase1-v3",
-      intent: 40,
+      policyVersion: "phase1-v4",
+      intent: 48,
       timing: 29,
-      fit: 12,
-      reachability: 10,
-      corroboration: 5,
+      fit: 11,
+      reachability: 6,
+      corroboration: 4,
       penalties: 0,
-      total: 96,
+      total: 98,
       bucket: "HOT",
     });
     expect(Number.isInteger(score.total)).toBe(true);
+  });
+
+  it("allows a fully supported opportunity to reach 100 points", () => {
+    const [registration, renovation] = baseInput.signals;
+    const score = calculateOpportunityScore(
+      {
+        ...baseInput,
+        signals: [registration, { ...renovation, effectiveAt: baseInput.asOf }],
+        multiLocation: true,
+      },
+      phase1ScorePolicy,
+    );
+    expect(score).toMatchObject({ total: 100, bucket: "HOT" });
   });
 
   it("is invariant to signal ordering across 100 deterministic replays", () => {
@@ -250,8 +305,8 @@ describe("calculateOpportunityScore", () => {
       phase1ScorePolicy,
     );
 
-    expect(score.intent).toBe(40);
-    expect(score.fit).toBe(15);
+    expect(score.intent).toBe(48);
+    expect(score.fit).toBe(12);
     expect(score.penalties).toBe(125);
     expect(score.total).toBe(0);
     expect(score.bucket).toBe("ARCHIVE");

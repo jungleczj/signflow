@@ -1,0 +1,38 @@
+[
+  {
+    "origin": "http://localhost:3000",
+    "region": "US",
+    "errorType": "HTTPError",
+    "message": "HTTP Error 502: Bad Gateway"
+  },
+  {
+    "origin": "http://localhost:3000",
+    "region": "US:ND:CITY:FARGO",
+    "errorType": "HTTPError",
+    "message": "HTTP Error 502: Bad Gateway"
+  },
+  {
+    "origin": "http://localhost:3000",
+    "region": "US:TX:CITY:AUSTIN",
+    "errorType": "HTTPError",
+    "message": "HTTP Error 502: Bad Gateway"
+  },
+  {
+    "origin": "https://signflow.cn",
+    "region": "US",
+    "errorType": "HTTPError",
+    "message": "HTTP Error 403: Forbidden"
+  },
+  {
+    "origin": "https://signflow.cn",
+    "region": "US:ND:CITY:FARGO",
+    "errorType": "HTTPError",
+    "message": "HTTP Error 403: Forbidden"
+  },
+  {
+    "origin": "https://signflow.cn",
+    "region": "US:TX:CITY:AUSTIN",
+    "errorType": "HTTPError",
+    "message": "HTTP Error 403: Forbidden"
+  }
+]

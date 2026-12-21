@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-gap-20261213.verify.py", line 44, in <module>
+    assert normalize(row['Project']) in visible and normalize(row['Address']) in visible
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

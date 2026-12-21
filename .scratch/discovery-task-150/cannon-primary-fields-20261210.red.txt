@@ -1,0 +1,167 @@
+test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) ... 
+  test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row=[]) ... FAIL
+  test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={}) ... FAIL
+  test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={'folderrsn': None}) ... FAIL
+  test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={'folderrsn': True}) ... FAIL
+  test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={'folderrsn': '12345 OR 1=1'}) ... FAIL
+test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) ... 
+  test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://attacker.invalid/path') ... FAIL
+  test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://abc.austintexas.gov/Login') ... FAIL
+  test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=999') ... FAIL
+  test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=12345&t_selected_folderrsn=999') ... FAIL
+test_generic_phone_email_and_scope_text_are_not_fixed_official_channels (test_austin_primary_fields.AustinPrimaryFieldsTest.test_generic_phone_email_and_scope_text_are_not_fixed_official_channels) ... ERROR
+test_original_published_detail_must_match_same_record_without_guessing_contacts_links (test_austin_primary_fields.AustinPrimaryFieldsTest.test_original_published_detail_must_match_same_record_without_guessing_contacts_links) ... FAIL
+test_owner_and_other_original_name_business_groups_survive_without_channels (test_austin_primary_fields.AustinPrimaryFieldsTest.test_owner_and_other_original_name_business_groups_survive_without_channels) ... FAIL
+test_placeholder_names_and_nonstring_fields_are_not_subjects (test_austin_primary_fields.AustinPrimaryFieldsTest.test_placeholder_names_and_nonstring_fields_are_not_subjects) ... ok
+test_subject_business_only_keeps_no_invented_person (test_austin_primary_fields.AustinPrimaryFieldsTest.test_subject_business_only_keeps_no_invented_person) ... FAIL
+
+======================================================================
+ERROR: test_generic_phone_email_and_scope_text_are_not_fixed_official_channels (test_austin_primary_fields.AustinPrimaryFieldsTest.test_generic_phone_email_and_scope_text_are_not_fixed_official_channels)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 33, in test_generic_phone_email_and_scope_text_are_not_fixed_official_channels
+    self.assertEqual(r['contacts'],[]);self.assertIsNone(r['subjects'][0]['phone'])
+                                                         ~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 60, in test_bad_input_or_missing_record_identity_fails_before_extraction
+    with self.subTest(row=row),self.assertRaises(ValueError):parse_austin_primary_row(row)
+                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 60, in test_bad_input_or_missing_record_identity_fails_before_extraction
+    with self.subTest(row=row),self.assertRaises(ValueError):parse_austin_primary_row(row)
+                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={'folderrsn': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 60, in test_bad_input_or_missing_record_identity_fails_before_extraction
+    with self.subTest(row=row),self.assertRaises(ValueError):parse_austin_primary_row(row)
+                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={'folderrsn': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 60, in test_bad_input_or_missing_record_identity_fails_before_extraction
+    with self.subTest(row=row),self.assertRaises(ValueError):parse_austin_primary_row(row)
+                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) (row={'folderrsn': '12345 OR 1=1'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 60, in test_bad_input_or_missing_record_identity_fails_before_extraction
+    with self.subTest(row=row),self.assertRaises(ValueError):parse_austin_primary_row(row)
+                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://attacker.invalid/path')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 49, in test_bad_published_detail_is_retained_as_unverified_evidence_not_followed
+    self.assertEqual(r['links'],[]);self.assertEqual(r['linkState'],'UNVERIFIED_RECORD_RELATION')
+                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_PUBLISHED_LINK_FIELD' != 'UNVERIFIED_RECORD_RELATION'
+- NO_PUBLISHED_LINK_FIELD
++ UNVERIFIED_RECORD_RELATION
+
+
+======================================================================
+FAIL: test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://abc.austintexas.gov/Login')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 49, in test_bad_published_detail_is_retained_as_unverified_evidence_not_followed
+    self.assertEqual(r['links'],[]);self.assertEqual(r['linkState'],'UNVERIFIED_RECORD_RELATION')
+                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_PUBLISHED_LINK_FIELD' != 'UNVERIFIED_RECORD_RELATION'
+- NO_PUBLISHED_LINK_FIELD
++ UNVERIFIED_RECORD_RELATION
+
+
+======================================================================
+FAIL: test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 49, in test_bad_published_detail_is_retained_as_unverified_evidence_not_followed
+    self.assertEqual(r['links'],[]);self.assertEqual(r['linkState'],'UNVERIFIED_RECORD_RELATION')
+                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_PUBLISHED_LINK_FIELD' != 'UNVERIFIED_RECORD_RELATION'
+- NO_PUBLISHED_LINK_FIELD
++ UNVERIFIED_RECORD_RELATION
+
+
+======================================================================
+FAIL: test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) (url='https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=12345&t_selected_folderrsn=999')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 49, in test_bad_published_detail_is_retained_as_unverified_evidence_not_followed
+    self.assertEqual(r['links'],[]);self.assertEqual(r['linkState'],'UNVERIFIED_RECORD_RELATION')
+                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NO_PUBLISHED_LINK_FIELD' != 'UNVERIFIED_RECORD_RELATION'
+- NO_PUBLISHED_LINK_FIELD
++ UNVERIFIED_RECORD_RELATION
+
+
+======================================================================
+FAIL: test_original_published_detail_must_match_same_record_without_guessing_contacts_links (test_austin_primary_fields.AustinPrimaryFieldsTest.test_original_published_detail_must_match_same_record_without_guessing_contacts_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 39, in test_original_published_detail_must_match_same_record_without_guessing_contacts_links
+    self.assertEqual(r['links'],[{'surface':'DETAIL','url':url,'fieldSelector':'$.web_link.url','outcome':'NOT_RUN'}])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [{'surface': 'DETAIL', 'url': 'https://abc[140 chars]UN'}]
+
+Second list contains 1 additional elements.
+First extra element 0:
+{'surface': 'DETAIL', 'url': 'https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=12345', 'fieldSelector': '$.web_link.url', 'outcome': 'NOT_RUN'}
+
+- []
++ [{'fieldSelector': '$.web_link.url',
++   'outcome': 'NOT_RUN',
++   'surface': 'DETAIL',
++   'url': 'https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=12345'}]
+
+======================================================================
+FAIL: test_owner_and_other_original_name_business_groups_survive_without_channels (test_austin_primary_fields.AustinPrimaryFieldsTest.test_owner_and_other_original_name_business_groups_survive_without_channels)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 11, in test_owner_and_other_original_name_business_groups_survive_without_channels
+    self.assertEqual([s['role'] for s in r['subjects']],['PROPERTY_OWNER','PERMIT_CONTACT'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['PROPERTY_OWNER', 'PERMIT_CONTACT']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'PROPERTY_OWNER'
+
+- []
++ ['PROPERTY_OWNER', 'PERMIT_CONTACT']
+
+======================================================================
+FAIL: test_subject_business_only_keeps_no_invented_person (test_austin_primary_fields.AustinPrimaryFieldsTest.test_subject_business_only_keeps_no_invented_person)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_austin_primary_fields.py", line 27, in test_subject_business_only_keeps_no_invented_person
+    self.assertEqual(len(r['subjects']),1);self.assertIsNone(r['subjects'][0]['name'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.007s
+
+FAILED (failures=12, errors=1)

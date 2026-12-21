@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-06T13:43:27.004762+00:00",
+  "scope": "Current priority-score change, source catalogue evidence and entry repair; does not prove task150 complete",
+  "scoringRule": "phase1-v3",
+  "matchedSignKept": true,
+  "matchedSameStoreSignDeduction": 25,
+  "timing": "30-day daily decay; renovation event dates only when TI exists",
+  "coreTests": {
+    "command": "cd packages/opportunity-core && ../../node_modules/.bin/vitest run",
+    "exitCode": 0,
+    "passed": 58
+  },
+  "webTests": {
+    "command": "cd apps/web && ../../node_modules/.bin/vitest run",
+    "exitCode": 0,
+    "passed": 2621,
+    "skippedExistingExplicitCloudGates": 4,
+    "log": "/private/tmp/task150-scoring-final-web-suite.log"
+  },
+  "pythonTests": {
+    "command": "python3 -m unittest discover -s scripts/contacts -p 'test_*.py' -q",
+    "exitCode": 0,
+    "passed": 55
+  },
+  "staticDatabaseContracts": {
+    "exitCode": 0,
+    "passed": 4
+  },
+  "typecheck": {
+    "webExitCode": 0,
+    "coreExitCode": 0
+  },
+  "scopedEslint": {
+    "webExitCode": 0,
+    "coreExitCode": 0
+  },
+  "formatAndScopedDiffCheck": {
+    "exitCode": 0
+  },
+  "browser": {
+    "command": "node .scratch/discovery-task-150/check-current-entry-ui.mjs",
+    "exitCode": 0,
+    "artifact": ".scratch/discovery-task-150/entry-ui-result.json",
+    "businessApisMocked": false,
+    "businessWrites": 0,
+    "viewports": 5,
+    "consoleErrors": 0,
+    "chunkFailures": 0,
+    "previousUnclassifiedConsoleFailure": ".scratch/discovery-task-150/entry-ui-v3-first-run.json"
+  },
+  "actualApiScoreReadback": ".scratch/discovery-task-150/score-v3-live-readback.json",
+  "sourceArchiveReadback": ".scratch/discovery-task-150/nola-source-readback.json",
+  "leadsInLastSourceReadback": 5,
+  "contactCandidatesInLastSourceReadback": 2,
+  "rawRecordsInLastSourceReadback": 33,
+  "allRawHashesValid": true,
+  "newNolaLeads": 0,
+  "newNolaContacts": 0,
+  "authenticatedProjectSubmission": "UNVERIFIED",
+  "adoption160Migration": "UNAPPLIED; history exception pending",
+  "sourceLimitations": "51 state/DC + 50 locality registry remains broader than record-level verified coverage. NYC/Raleigh are research candidates, not published or valid buyers."
+}

@@ -1,0 +1,371 @@
+{
+  "artifactKind": "TASK150_CANNON_CURRENT_IDENTITY_READONLY_EVIDENCE_NOT_LEDGER",
+  "taskNumber": 150,
+  "status": "IN_REVIEW",
+  "owner": "Root task150; evidence subagent only",
+  "observedAt": "2026-12-08T13:20:17.740098+00:00",
+  "labels": {
+    "facts": "OBSERVED",
+    "recommendations": "OUR DESIGN",
+    "absence": "Bounded results only, not proof no registration/no business"
+  },
+  "scope": {
+    "targetFolderrsn": "13812621",
+    "permitNumber": "2026-156125 PR",
+    "commercialAddressQueryOnly": true,
+    "noPersonalNameQueries": true,
+    "noDbWrites": true,
+    "noLedgerWrites": true,
+    "noProductCodeWrites": true,
+    "noOutreach": true,
+    "noPaidServices": true
+  },
+  "budget": {
+    "maximumNewHttpRequests": 12,
+    "actualNewHttpRequests": 12,
+    "remaining": 0,
+    "perOrigin": {
+      "https://data.texas.gov": 4,
+      "https://data.austintexas.gov": 3,
+      "https://www.tccsearch.org": 2,
+      "https://www.tdlr.texas.gov": 3
+    },
+    "redirectFollowingDisabled": true,
+    "requestsIncludeRobotsAndMetadata": true
+  },
+  "priorEvidenceReuse": {
+    "inputHashes": [
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-pr-full.response",
+        "rawHash": "55ac7ef7709c32660eb6af35653b76e86b5cdc951b6ec19e77fb76604e66bf97"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-sales-tax.response",
+        "rawHash": "c080411c8bd6fedfed8db7d986a2e041d1c9482196514349f69cee8b12164338"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-candidates.json",
+        "rawHash": "1fa3fd0232c5eded81016f625cf10a1ba08394ef6ba37b38e62d35f48f86ec17"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-cross-verification-20261205.json",
+        "rawHash": "6fc22be719c0ffed83b7bb7ca2f902a2ffe31cb1b19a05e3dd0147c35612a8be"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-cannon-review/review-summary.json",
+        "rawHash": "4d2475eaa912eacaf0b21b89a5d9ce18121dfb6203a204f2935ac050ed7d55df"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-cannon-review/same-address-construction.response",
+        "rawHash": "c5b983016d5d3c69ce3a9936c77816b2e7e0c1c92716266f0969645ae822184b"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-continuation-20261206/travis-dba-public-guidance.response",
+        "rawHash": "84c6014ac7c7e5a726575e842757f72c5a50485ca89dea81b5f5e2b03b79155b"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-continuation-20261206/tabc-public-guidance.response",
+        "rawHash": "19b20265492f6e24415a678ffb6df2288fc0d0abd68cfc5406f6b5a2371f0fc2"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-continuation-20261206/source-reads-1.json",
+        "rawHash": "d230d0b7ab0ff26c5f88957854fabdda2a065bd56bad4f41be1dfc89b90a3fae"
+      },
+      {
+        "path": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/cannon-continuation-20261206/source-reads-2.json",
+        "rawHash": "ecaa8fc78dfd895a0fe3e52a7a5ee532f6fe264353188c4daa898e081ce64b8c"
+      }
+    ],
+    "priorPrTaxPairComparisons": 16,
+    "priorTaxContactBinding": "REJECTED_NOT_CURRENT_TENANT_EVIDENCE",
+    "priorHistoricalZoning": "NOT_CURRENT_2026_TENANT_EVIDENCE",
+    "abcDetailRoute": "PRIOR_CATALOG_PAUSED_NOT_ALLOWED_NO_NEW_REQUEST",
+    "loopnet": "PRIOR_ROBOTS_NOT_ALLOWED_NO_NEW_REQUEST",
+    "texasApiPersonalName": "PRIOR_AUTO_REVIEW_REJECTED_NOT_RUN_NO_NEW_REQUEST",
+    "tdlrCoverageCorrection": "Prior LocationAddress was house number only; one historical result was not a full-street match. New complete-street and house/city control queries separately recorded."
+  },
+  "findings": {
+    "planReview": {
+      "returnedRows": 1,
+      "currentStatus": "In Review",
+      "appliedOn": "2026-12-02T00:00:00.000",
+      "statusDate": "2026-12-07T08:52:08.000",
+      "updateDate": "2026-12-07T12:05:24.2525387",
+      "officeAndRestaurantInScope": true,
+      "hasTenantField": false,
+      "ownerOrOtherFieldsNotTreatedAsTenant": true
+    },
+    "salesTax": {
+      "returnedRows": 4,
+      "limit": 100,
+      "truncated": false,
+      "sameCompositeIdsAsPrior": true,
+      "newRowsWith2026PermitOrFirstSale": 0,
+      "localPrTaxPairComparisons": 16,
+      "normalizedPrRoleToTaxNameMatches": 0,
+      "oldAutoFoodTruckOrOtherBusinessesNotBoundToCurrentRestaurant": true
+    },
+    "construction": {
+      "returnedRows": 8,
+      "limit": 201,
+      "truncated": false,
+      "applied2026Rows": 0,
+      "sameRawHashAsPrior": true
+    },
+    "countyDba": {
+      "entryStatus": 403,
+      "accessOutcome": "UNAVAILABLE",
+      "merchantQueryOutcome": "NOT_RUN",
+      "stoppedImmediately": true,
+      "officialGuidanceLinkReused": true
+    },
+    "tabc": {
+      "metadataRowsUpdatedAt": "2026-12-07T13:39:07+00:00",
+      "proposedAddressAndApplicationDateColumnsObserved": true,
+      "queryIncludesCurrentAndProposedBusinessAddress": true,
+      "returnedRows": 0,
+      "limit": 101,
+      "truncated": false,
+      "outcome": "NOT_FOUND_IN_SCOPED_SOURCE",
+      "doesNotProveNoAlcoholPlanOrNoRestaurant": true
+    },
+    "tdlr": {
+      "fullStreetReturned": 0,
+      "fullStreetFiltered": 0,
+      "houseCityReturned": 1,
+      "houseCityFiltered": 1,
+      "houseCityEstimatedStartYears": [
+        "2010"
+      ],
+      "current2026CandidateCount": 0,
+      "historicalCandidateNotBoundToTargetStreetOrTenant": true
+    }
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "kind": "robots",
+      "url": "https://data.texas.gov/robots.txt",
+      "origin": "https://data.texas.gov",
+      "observedAt": "2026-12-08T13:14:29.159736+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "725fbc594a19c77a1b3689f3836c75caa8e924c1aea0e0c8f6d6360cd5e063da",
+      "rawFile": "01-robots-725fbc594a19c77a1b3689f3836c75caa8e924c1aea0e0c8f6d6360cd5e063da.response",
+      "bytes": 1745,
+      "contentType": "text/plain; charset=utf-8",
+      "targetAllowed": true
+    },
+    {
+      "sequence": 2,
+      "kind": "sales-tax-exact-address",
+      "url": "https://data.texas.gov/resource/3kx8-uryv.json?%24where=address_number%3D%274410%27+AND+upper%28address_text%29+like+%27%25WILLIAM%25CANNON%25%27+AND+upper%28loc_city%29%3D%27AUSTIN%27&%24limit=100",
+      "origin": "https://data.texas.gov",
+      "observedAt": "2026-12-08T13:14:31.985926+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "d5d8d00909e86ffe72b7f6ca608c764a1345127ad650eaf7af0cf7e357592351",
+      "rawFile": "02-sales-tax-exact-address-d5d8d00909e86ffe72b7f6ca608c764a1345127ad650eaf7af0cf7e357592351.response",
+      "bytes": 3171,
+      "contentType": "application/json;charset=utf-8"
+    },
+    {
+      "sequence": 3,
+      "kind": "tabc-metadata",
+      "url": "https://data.texas.gov/api/views/7hf9-qc9f.json",
+      "origin": "https://data.texas.gov",
+      "observedAt": "2026-12-08T13:14:33.103036+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "113f7c523b73c8f62d02c222266b847b523aa933ee56f1a9a738cb995ba717a8",
+      "rawFile": "03-tabc-metadata-113f7c523b73c8f62d02c222266b847b523aa933ee56f1a9a738cb995ba717a8.response",
+      "bytes": 77416,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "sequence": 4,
+      "kind": "robots",
+      "url": "https://data.austintexas.gov/robots.txt",
+      "origin": "https://data.austintexas.gov",
+      "observedAt": "2026-12-08T13:14:34.687548+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "07a546fd50dcd8be5a22eb7fb85f04ab58190af251538a1193ce6fb073bfe93a",
+      "rawFile": "04-robots-07a546fd50dcd8be5a22eb7fb85f04ab58190af251538a1193ce6fb073bfe93a.response",
+      "bytes": 1751,
+      "contentType": "text/plain; charset=utf-8",
+      "targetAllowed": true
+    },
+    {
+      "sequence": 5,
+      "kind": "current-pr",
+      "url": "https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=13812621&%24limit=2",
+      "origin": "https://data.austintexas.gov",
+      "observedAt": "2026-12-08T13:14:36.840746+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "04a6f6604b0927293d35ea8aad681dfe531ad2761b88a2373b2ad679276e9be0",
+      "rawFile": "05-current-pr-04a6f6604b0927293d35ea8aad681dfe531ad2761b88a2373b2ad679276e9be0.response",
+      "bytes": 1236,
+      "contentType": "application/json;charset=utf-8"
+    },
+    {
+      "sequence": 6,
+      "kind": "same-address-construction",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24where=upper%28original_address1%29%3D%274410+E+WILLIAM+CANNON+DR%27&%24limit=201&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "origin": "https://data.austintexas.gov",
+      "observedAt": "2026-12-08T13:14:37.991341+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "c5b983016d5d3c69ce3a9936c77816b2e7e0c1c92716266f0969645ae822184b",
+      "rawFile": "06-same-address-construction-c5b983016d5d3c69ce3a9936c77816b2e7e0c1c92716266f0969645ae822184b.response",
+      "bytes": 12253,
+      "contentType": "application/json;charset=utf-8"
+    },
+    {
+      "sequence": 7,
+      "kind": "robots",
+      "url": "https://www.tccsearch.org/robots.txt",
+      "origin": "https://www.tccsearch.org",
+      "observedAt": "2026-12-08T13:14:45.532082+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "3073d1e371afb3271c7666148766fedc5145f7d8440f7114062db79b7bd58add",
+      "rawFile": "07-robots-3073d1e371afb3271c7666148766fedc5145f7d8440f7114062db79b7bd58add.response",
+      "bytes": 2676,
+      "contentType": "text/plain; charset=utf-8",
+      "targetAllowed": true
+    },
+    {
+      "sequence": 8,
+      "kind": "county-dba-index-entry",
+      "url": "https://www.tccsearch.org/",
+      "origin": "https://www.tccsearch.org",
+      "observedAt": "2026-12-08T13:14:45.985863+00:00",
+      "status": 403,
+      "outcome": "UNAVAILABLE",
+      "rawHash": "84eebaab57810f32b767c2143156bdfa120506e360951918d416e52e12811e3d",
+      "rawFile": "08-county-dba-index-entry-84eebaab57810f32b767c2143156bdfa120506e360951918d416e52e12811e3d.response",
+      "bytes": 5098,
+      "contentType": "text/html; charset=UTF-8"
+    },
+    {
+      "sequence": 9,
+      "kind": "tabc-exact-address",
+      "url": "https://data.texas.gov/resource/7hf9-qc9f.json?%24where=%28%28upper%28address%29+like+%274410+%25WILLIAM%25CANNON%25%27+AND+upper%28city%29%3D%27AUSTIN%27%29+OR+%28upper%28proposed_loc_line_1%29+like+%274410+%25WILLIAM%25CANNON%25%27+AND+upper%28proposed_city%29%3D%27AUSTIN%27%29%29&%24limit=101",
+      "origin": "https://data.texas.gov",
+      "observedAt": "2026-12-08T13:15:50.676549+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "rawFile": "09-tabc-exact-address-37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570.response",
+      "bytes": 3,
+      "contentType": "application/json;charset=utf-8"
+    },
+    {
+      "method": "GET",
+      "sequence": 10,
+      "kind": "robots",
+      "url": "https://www.tdlr.texas.gov/robots.txt",
+      "origin": "https://www.tdlr.texas.gov",
+      "observedAt": "2026-12-08T13:17:07.578040+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "8a0e89933d2b177962c04dce760a46918401869460da80567b6b560b46f66417",
+      "rawFile": "10-robots-8a0e89933d2b177962c04dce760a46918401869460da80567b6b560b46f66417.response",
+      "bytes": 503,
+      "contentType": "text/plain",
+      "targetAllowed": true
+    },
+    {
+      "method": "POST",
+      "sequence": 11,
+      "kind": "tdlr-exact-address",
+      "url": "https://www.tdlr.texas.gov/TABS/Search/SearchProjects",
+      "origin": "https://www.tdlr.texas.gov",
+      "observedAt": "2026-12-08T13:17:09.064648+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "fa945ce42f5393123da40004c70c5e53bad9b219ef3c6ea8fe4eab84e7870c51",
+      "rawFile": "11-tdlr-exact-address-fa945ce42f5393123da40004c70c5e53bad9b219ef3c6ea8fe4eab84e7870c51.response",
+      "bytes": 79,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "method": "POST",
+      "sequence": 12,
+      "kind": "tdlr-house-number-city",
+      "url": "https://www.tdlr.texas.gov/TABS/Search/SearchProjects",
+      "origin": "https://www.tdlr.texas.gov",
+      "observedAt": "2026-12-08T13:18:05.835446+00:00",
+      "status": 200,
+      "outcome": "READABLE",
+      "rawHash": "8a27d5440bba514e22cc49646ef80aca793c35999f92d3cef830d6d89de01e24",
+      "rawFile": "12-tdlr-house-number-city-8a27d5440bba514e22cc49646ef80aca793c35999f92d3cef830d6d89de01e24.response",
+      "bytes": 624,
+      "contentType": "application/json; charset=utf-8"
+    }
+  ],
+  "sourceCandidates": [
+    {
+      "sourceKeyCandidate": "contact:texas-tabc-license-public-data",
+      "sourceUrl": "https://data.texas.gov/dataset/TABC-License-Information/7hf9-qc9f/data",
+      "apiEndpoint": "https://data.texas.gov/resource/7hf9-qc9f.json",
+      "channelKey": "alcohol-license",
+      "independenceKey": "texas-tabc",
+      "discoveryVia": "Saved original TABC public guidance outbound link",
+      "apiReadable": true,
+      "businessPositiveSampleRead": false,
+      "permission": "PUBLIC_READ_BOUNDED_ROBOTS_ALLOWED",
+      "recommendedLifecycle": "DISCOVERED",
+      "canActivate": false,
+      "reason": "Valid metadata/query read, but no business-positive/contact cross-verification in this package",
+      "databaseRegisteredByThisPackage": false
+    },
+    {
+      "sourceKeyCandidate": "contact:travis-county-assumed-name-index",
+      "sourceUrl": "https://www.tccsearch.org/",
+      "channelKey": "county-dba",
+      "independenceKey": "travis-county-clerk",
+      "discoveryVia": "Saved original County Clerk DBA guidance outbound link",
+      "recommendedLifecycle": "DISCOVERED",
+      "recommendedCatalogStatus": "PAUSED",
+      "permission": "REVIEW_REQUIRED_HTTP403",
+      "canActivate": false,
+      "databaseRegisteredByThisPackage": false
+    }
+  ],
+  "publicationGate": {
+    "currentLegalOperatingEntity": "UNKNOWN",
+    "currentStoreBrand": "UNKNOWN",
+    "newContactCandidates": 0,
+    "eligiblePublishedContacts": 0,
+    "buyerAuthority": "UNKNOWN",
+    "reachability": "UNKNOWN",
+    "supplierSelection": "UNKNOWN",
+    "independentCurrentTenantGroups": 0,
+    "websiteAndSocialFollowup": "NOT_RUN_NO_CURRENT_SUBJECT_IDENTIFIED",
+    "suppression": "RECHECK_REQUIRED_AT_TENANT_ADOPTION"
+  },
+  "nextAction": {
+    "owner": "Root task150",
+    "impact": "No current tenant or public buyer can be published; old directory leads remain rejected",
+    "changedAction": "Reuse official TABC proposed-address route for future early-entity checks; stop county index and ABC retries while restricted, and correct old TDLR house-only coverage label",
+    "fixedReplayInputs": [
+      "Official PR exact folderrsn",
+      "Official construction exact normalized business address",
+      "Official sales-tax house/street/city",
+      "TABC existing OR proposed address with explicit limit",
+      "TDLR full street plus separate house/city candidate control"
+    ],
+    "releaseCondition": "New original current-tenant field/document or independently verified 2026 business location/DBA linked to this office-to-restaurant conversion; then cross-verify website/social contact",
+    "noUnscheduledMonitoringOrAdditionalRequests": true
+  },
+  "verification": {
+    "hashCount": 12,
+    "boundedQueriesNoLimitHit": true,
+    "allRawBytesPrivate": true,
+    "localComparisonPrivate": true,
+    "zeroPersonalContactValuesInPublicOutputs": true
+  }
+}

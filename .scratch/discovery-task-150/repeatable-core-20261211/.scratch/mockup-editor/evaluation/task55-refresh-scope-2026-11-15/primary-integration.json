@@ -1,0 +1,22 @@
+[
+  {
+    "file": "apps/web/src/lib/projects/mockup-workspace-display.ts",
+    "beforeSha256": "4101a4e2a366934cbb498e455977d3ff8cd2b9245012c8499b2242bbac29caf2",
+    "afterSha256": "bf0c57fd1c3a980dc8cb911bc99d25fa20b4d82c199c105c01ad57bdc374edfa"
+  },
+  {
+    "file": "apps/web/src/lib/projects/mockup-photo-loading-task55.test.ts",
+    "beforeSha256": "575ac4a91e7d4cef9b8f4eb8d07973e3be6b654d1c1cda13c75591c9c56b3250",
+    "afterSha256": "207a08f06d5d81cc42bdefab2ce43917ab2a865a4be0061c126ffd336969aa52"
+  },
+  {
+    "file": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+    "beforeSha256": "38389ab97c5ed48e3cb58aec0a32d576c601a9088fdbf422b777b44047ea0570",
+    "afterSha256": "b28fd56d04144871849f7628223ef1858cf5cbffc847faa7dfb1c21671fe12fd"
+  },
+  {
+    "file": "tests/e2e/mockup-photo-loading-task55.spec.ts",
+    "beforeSha256": "bf7d35f61808546421d39788af1354215fc589b03fa20f2c1952d5c76b610e7c",
+    "afterSha256": "9075683fd9b3bc9ef96820fda37f47fe9b739dec6c0d2f4fb6e08c541078cf38"
+  }
+]

@@ -1,0 +1,1202 @@
+{
+  "sourceKey": "us-ca-los-angeles-submitted-building",
+  "dataset": "gwh9-jnip",
+  "sourceDateField": "submitted_date",
+  "since": "2026-11-08",
+  "throughExclusive": "2026-12-08",
+  "publicationLicense": "NOT_SPECIFIED_IN_METADATA_REVIEW_REQUIRED",
+  "sourceActivated": false,
+  "cloudWrites": 0,
+  "aggregates": {
+    "recent-counts": [
+      {
+        "rows": "2007",
+        "issued": "305",
+        "latest_submitted": "2026-11-28T00:00:00.000",
+        "source_refresh": "2026-11-28T00:00:00.000"
+      }
+    ],
+    "recent-commercial-scope-groups": [
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Dwelling - Single Family",
+        "rows": "242"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "169"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "167"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "rows": "150"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "131"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Accessory Dwelling Unit",
+        "rows": "97"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Pool/Spa - Private",
+        "rows": "96"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Grading - Hillside",
+        "rows": "65"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Dwelling - Single Family",
+        "rows": "63"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "rows": "58"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Demolition",
+        "rows": "53"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "46"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Apartment",
+        "rows": "46"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "43"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Office",
+        "rows": "41"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Accessory Dwelling Unit",
+        "rows": "33"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "use_desc": "Wall Sign",
+        "rows": "25"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "24"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Duplex",
+        "rows": "24"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "rows": "21"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Grading - Non-Hillside",
+        "rows": "20"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Dwelling - Single Family",
+        "rows": "19"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "rows": "19"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Accessory Dwelling Unit",
+        "rows": "17"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Offsite",
+        "rows": "14"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Commercial",
+        "rows": "14"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Retaining Wall",
+        "rows": "14"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Restaurant",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Retail",
+        "rows": "12"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Demolition",
+        "rows": "12"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Garage - Private",
+        "rows": "11"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Patio Cover",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Garage - Private",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "rows": "6"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Demolition",
+        "rows": "6"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Fence Wall",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Duplex",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Apartment",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Retaining Wall",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Medical Office",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Commercial",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Miscellaneous Bldg/Structure",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Offsite",
+        "use_desc": "Sign Demolition",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Garage - Private",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Condo-Multi Family",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Apartment",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Apartment",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "use_desc": "Projecting Sign",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Apartment",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Pool/Spa - Public",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Carport",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Office business or professional",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Shoring (Temporary)",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Duplex",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Fence Wall",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "Commercial",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Condo-Single Family",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Telecommunication Transmitter - wireless",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Apartment",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Grading - Non-Hillside",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Warehouse",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Massage Parlor",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Miscellaneous Bldg/Structure",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Coffee Shop",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Grading - Hillside",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Miscellaneous Bldg/Structure",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Grading - Non-Hillside",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Telecommunication Transmitter - wireless",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Junior Accessory Dwelling Unit",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Accessory Dwelling Unit",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Garage - Private",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Recreation Room",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Apartment",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Sewage Disposal or Treatment Plant",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Barber Shop",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Miscellaneous Bldg/Structure",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Miscellaneous Bldg/Structure",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Accessory Dwelling Unit",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Tennis Courts privately operated",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Artist-in-Residence",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Private School",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Storage Building",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Condo-Single Family",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Restaurant - Take Out",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Shoring (Permanent)",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Shoring (Temporary)",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Duplex",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "use_desc": "Pole Sign",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Theater",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Restaurant",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Dental Clinic",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Carport",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Shoring (Temporary)",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "use_desc": "Accessory Living Quarters",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "use_desc": "Coffee Roasting",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "use_desc": "Apartment",
+        "rows": "1"
+      }
+    ],
+    "recent-unissued-types": [
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "150"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "86"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "75"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "72"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Corrections Issued",
+        "rows": "66"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "60"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "60"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Assigned",
+        "rows": "59"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "58"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "49"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "49"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "42"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted",
+        "rows": "41"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Assigned",
+        "rows": "37"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "36"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Quality Review Completed",
+        "rows": "34"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Corrections Issued",
+        "rows": "34"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Quality Review Completed",
+        "rows": "34"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Info Complete",
+        "rows": "31"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "status_desc": "Corrections Issued",
+        "rows": "29"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "26"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "26"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "21"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "20"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "20"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Quality Review Completed",
+        "rows": "19"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Quality Review Completed",
+        "rows": "17"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "16"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC in Progress",
+        "rows": "16"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Info Complete",
+        "rows": "15"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Quality Review Completed",
+        "rows": "14"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Quality Review Completed",
+        "rows": "14"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Quality Review Completed",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Corrections Issued",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Submitted",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "13"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "11"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC in Progress",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Corrections Issued",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Verifications in Progress",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Offsite",
+        "status_desc": "PC Assigned",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC in Progress",
+        "rows": "10"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Submitted",
+        "rows": "9"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "9"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Assigned",
+        "rows": "9"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Corrections Issued",
+        "rows": "8"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "8"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Quality Review Completed",
+        "rows": "7"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Info Complete",
+        "rows": "7"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC in Progress",
+        "rows": "7"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted",
+        "rows": "6"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Corrections Issued",
+        "rows": "6"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "6"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Assigned",
+        "rows": "6"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "status_desc": "Submitted",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Offsite",
+        "status_desc": "Submitted",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Assigned",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Assigned",
+        "rows": "5"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC in Progress",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Nonbldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Corrections Issued",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Assigned",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC in Progress",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "4"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Verifications in Progress",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Offsite",
+        "status_desc": "Corrections Issued",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Approved",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Assigned",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "status_desc": "PC Assigned",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Assigned",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Quality Review Completed",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Quality Review Completed",
+        "rows": "3"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Verifications in Progress",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Sign",
+        "permit_sub_type": "Onsite",
+        "status_desc": "Verifications in Progress",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Info Complete",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Verifications in Progress",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Corrections Issued",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Assigned",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Verifications in Progress",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-New",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC in Progress",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Swimming-Pool/Spa",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Info Complete",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Approved",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC in Progress",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC Assigned",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "2"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Submitted for Quality Review",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Alter/Repair",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Ready to Issue",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC in Progress",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "PC Info Complete",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Grading",
+        "permit_sub_type": "Commercial",
+        "status_desc": "PC Approved",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Demolition",
+        "permit_sub_type": "1 or 2 Family Dwelling",
+        "status_desc": "Verifications in Progress",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Nonbldg-New",
+        "permit_sub_type": "Apartment",
+        "status_desc": "Corrections Issued",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Apartment",
+        "status_desc": "PC in Progress",
+        "rows": "1"
+      },
+      {
+        "permit_type": "Bldg-Addition",
+        "permit_sub_type": "Commercial",
+        "status_desc": "Quality Review Completed",
+        "rows": "1"
+      }
+    ]
+  }
+}

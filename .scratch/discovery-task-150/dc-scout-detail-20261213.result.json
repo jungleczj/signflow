@@ -1,0 +1,1 @@
+{"status": "STOPPED", "reason": "HTTP_STOP", "requests": 2, "http": [{"status": 200, "bytes": 1248}, {"status": 500, "bytes": 83}], "cityOpportunityCount": null, "cloudWrites": 0}

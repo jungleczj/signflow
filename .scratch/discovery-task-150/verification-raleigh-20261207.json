@@ -1,0 +1,34 @@
+{
+  "task": 150,
+  "status": "IN_PROGRESS",
+  "scope": "Raleigh source-specific deterministic first-tenant classifier; not full city runner",
+  "evidence": "OBSERVED",
+  "commands": [
+    {
+      "command": "python3 -m unittest discover -s scripts/contacts -p test_raleigh_storefront.py",
+      "before_exit": 1,
+      "after_exit": 0,
+      "tests": 7,
+      "logs": [
+        "/private/tmp/task150-raleigh-red.log",
+        "/private/tmp/task150-raleigh-green.log"
+      ]
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+      "exit_code": 0,
+      "tests": 93,
+      "log": "/private/tmp/task150-raleigh-full-python.log"
+    }
+  ],
+  "actual_saved_source_replay": ".scratch/discovery-task-150/raleigh-rule-replay.json",
+  "source_review": ".scratch/discovery-task-150/raleigh-sign-review-summary.json",
+  "qualified_buyers": 0,
+  "cloud_writes": 0,
+  "remaining": [
+    "source privacy/robots approval",
+    "exact merchant identity + independent contact sources",
+    "reusable online city runner and incremental receipt",
+    "repeat-run online verification"
+  ]
+}

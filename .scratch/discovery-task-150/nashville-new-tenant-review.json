@@ -1,0 +1,70 @@
+{
+  "observedRawRows": 23,
+  "items": [
+    {
+      "recordId": "T2026100432",
+      "appliedOn": "2026-12-02",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New retail storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new retail tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026100113",
+      "appliedOn": "2026-12-01",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New restaurant storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new restaurant tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026098186",
+      "appliedOn": "2026-11-23",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New shop storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new shop tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026098509",
+      "appliedOn": "2026-11-23",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New retail storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new retail tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026097164",
+      "appliedOn": "2026-11-18",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New restaurant storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new restaurant tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026096031",
+      "appliedOn": "2026-11-16",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New retail storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new retail tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026095263",
+      "appliedOn": "2026-11-12",
+      "dateSemantics": "SOURCE_ENTRY_DAY",
+      "plannedUse": "New retail storefront tenant interior renovation",
+      "publicScope": "Interior renovation for a new retail tenant.",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    }
+  ],
+  "rule": "nashville-new-storefront-v1",
+  "notProcurementConfirmation": true
+}

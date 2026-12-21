@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-06T09:15:44.549Z",
+  "status": "PASS",
+  "tilesIntercepted": false,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "pageStatus": 200,
+  "tiles": {
+    "requested": 16,
+    "loaded": 16,
+    "failed": 0
+  },
+  "consoleAndPageErrors": 0,
+  "errors": [],
+  "tileResponses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "failures": [],
+  "scope": "Single actual public Austin page; browser-generated visible OSM requests only. This does not prove all region maps, uptime or authenticated access."
+}

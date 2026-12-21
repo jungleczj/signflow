@@ -1,0 +1,136 @@
+{
+  "target_visual": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/gemini-personal-agent-cn.mp4",
+  "preserve_original_video": true,
+  "segments": [
+    {
+      "chapter": "01",
+      "title": "这次真的交办一个任务",
+      "visual_start": 1.0,
+      "visual_end": 31.455645,
+      "target_duration": 30.455645,
+      "narration": "让人工智能给建议很容易。 今天，我们看看它能不能把事情往前做完。 我把三款入门麦克风交给 Gemini，让它查官网、做对比，再交回一份表格。 这次确实拿到了可以下载的文件。 但拿到文件，还不算结束。 接下来，我们从任务入口开始，一起看它怎么执行，怎么核对，以及定时任务应该怎么写。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "02",
+      "title": "先找到任务入口",
+      "visual_start": 31.455645,
+      "visual_end": 62.694521,
+      "target_duration": 31.238876,
+      "narration": "打开 Gemini 首页，输入框下面有对话和任务两个选项。 点击任务，页面就切换到交办模式。 这里展示的是拍摄账号当前真正能看到的界面。 免费任务功能有地区和账号条件，并不是全球所有人都能直接用。 入口找不到时，先检查官方支持范围、个人账号和历史记录设置，别把普通聊天当作任务模式。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "03",
+      "title": "把需求说清楚",
+      "visual_start": 62.694521,
+      "visual_end": 96.757751,
+      "target_duration": 34.06323,
+      "narration": "这次的目标很具体：研究三款用于桌面教程的麦克风。 我要求比较拾音类型、连接方式、耳机监听、静音控制和电脑兼容性。 每款都要附厂商来源，查不到就写未核实，价格还要标出查询日期。 最后再加上边界：只查公开网页，不读取私人应用，不购买，也不联系任何人。 这样的要求，才方便我们在最后逐项验收。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "04",
+      "title": "观察真实执行过程",
+      "visual_start": 96.757751,
+      "visual_end": 129.393023,
+      "target_duration": 32.635272,
+      "narration": "现在提交任务。 画面里的等待过程做了加速，关键输入和结果保留下来。 这次界面先显示网页搜索，再提取官方手册规格，接着核对美元价格。 它还展示了生成表格、检查预览和调整排版的步骤。 这里看到的是这次任务的执行记录。 并不是每个任务都会打开一个能观看的远程浏览器。 所以，讲解要跟着实际出现的界面走。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "05",
+      "title": "文件生成后先验货",
+      "visual_start": 129.393023,
+      "visual_end": 162.700753,
+      "target_duration": 33.30772999999999,
+      "narration": "结果交回来了：一份中文对比表，还有可以展开的表格预览。 我们把它打开，先看标题、查询日期，再看比较维度和来源列是否齐全。 表格里有些价格写着未核实。 保留未知，比填一个没有依据的数字更有用。 点击导出，再选下载，这次拿到了真正的电子表格文件。 文件可以交给后续工作使用，但里面的结论仍需要检查。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "06",
+      "title": "打开来源核对一项",
+      "visual_start": 162.700753,
+      "visual_end": 196.10789799999998,
+      "target_duration": 33.407144999999986,
+      "narration": "接下来，点开罗德麦克风对应的官网链接。 先确认品牌和型号，再在页面里找到输出接口这一项。 这里官网写的是 USB-C，旁边还能看到耳机输出、位深和采样率等规格。 我们只核对了这几个可见字段，不能因此宣布整张表所有内容都正确。 链接能打开，是检查的起点；把原文和表格逐项对上，才是核对。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "07",
+      "title": "留意版本差异",
+      "visual_start": 196.10789799999998,
+      "visual_end": 228.000127,
+      "target_duration": 31.892229000000015,
+      "narration": "这次还有一个值得注意的地方：产品页和旧说明书，也可能写得不一样。 例如山逊这款麦克风，当前官网标注一种接口，官网链接的说明书仍有旧接口描述。 遇到这种情况，应该再确认具体版本和库存，不能把不同资料混成一个确定答案。 同样，资料研究不能代替真实音质测试。 本片不根据这张表直接推荐购买。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "08",
+      "title": "把重复工作写成计划",
+      "visual_start": 228.000127,
+      "visual_end": 260.43308499999995,
+      "target_duration": 32.43295799999996,
+      "narration": "一次研究做完了，下一步可以考虑重复检查。 我们打开左侧的已安排页面，在输入框写清产品名称、每天白天检查什么， 以及输出要带来源和时间。 这里也明确写了，只用公开网页，不读取个人应用，不购买或联系商家。 注意，这次没有点击发送，也没有创建或启用排程。 你看到的是在真实页面里填写的计划草稿。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "09",
+      "title": "排程的使用边界",
+      "visual_start": 260.43308499999995,
+      "visual_end": 296.8043969999999,
+      "target_duration": 36.37131199999993,
+      "narration": "定时任务并不等于随时实时监控。 按照官方说明，免费版和谷歌的 Plus 方案，可以把单个任务安排为每天最多运行一次， 并选择大致时间窗口。 精确时间、更高频率和部分监控能力，需要更高订阅，实际执行也可能延迟。 本片没有验证长期自动运行，也不承诺所有任务在电脑关机后都能继续。 真正启用之前，还要看自己账号当前显示的计划和权限。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    },
+    {
+      "chapter": "10",
+      "title": "这次实测的结论",
+      "visual_start": 296.8043969999999,
+      "visual_end": 333.63158399999986,
+      "target_duration": 36.82718699999998,
+      "narration": "回看这次操作，三个结果是清楚的。 第一，任务模式确实开始执行公开资料研究，并生成了可下载的表格。 第二，我们打开厂商页面，核对了一部分规格，同时保留了未核实和版本差异。 第三，排程只做到输入草稿，没有启用。 如果你也想上手，就先交给它一个范围明确、结果能检查的小任务。 把目标说清楚，观察过程，打开产物，再核对来源。",
+      "new_audio_duration": null,
+      "fit_status": "awaiting_voice_source"
+    }
+  ],
+  "source_evidence": "edit/final-frames/contact.jpg and edit/overlays/visual-edl.json",
+  "generation_status": "Original Town Crier audition rejected. New Happy Freshman audition generated/exported successfully on 2026-12-07; awaiting feedback.",
+  "authorization": "Use CapCut free Chinese male AI voice. Audition first; no paid generation, purchases, or trials.",
+  "voice_source": "CapCut free Chinese male voice; specific voice awaits audition.",
+  "script_characters": 1421,
+  "next_gate": "User listens to second audition before full narration replacement.",
+  "selected_voice": {
+    "provider": "CapCut desktop",
+    "ui_label": "清爽男大",
+    "timeline_label": "Happy Freshman",
+    "status": "second_audition_generated_not_approved"
+  },
+  "previous_voice_attempt": {
+    "generation_status": "Awaiting service credits: checked totalCredits=0 on 2026-12-06. Request prepared but not submitted.",
+    "selected_voice": {
+      "name": "James Gao - Calm, Friendly and Warm",
+      "voiceId": "4VZIsMPtgggwNg7OXbPY",
+      "language": "zh",
+      "gender": "male",
+      "selection": "User selected the male audition on 2026-12-06."
+    },
+    "estimated_max_credits": 56,
+    "script_characters": 1421
+  },
+  "budget": 0,
+  "capcut_inputs": "capcut-input/manifest.json",
+  "capcut_connection_status": "Connected profile confirmed on 2026-12-07; plugin has no TTS generation action, native CapCut TTS used.",
+  "capcut_desktop_project": "1207 (new project created for audition)",
+  "requested_voice_style": "自然聊天，像博主讲教程",
+  "latest_audition": "auditions/capcut-male-conversational-02.mp3"
+}

@@ -1,0 +1,306 @@
+{
+  "rows": [
+    {
+      "jurisdictionKey": "US:CA:FONTANA:GENERAL",
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Fontana §30-743 / §30-746 — Ordinance 1974 sign standards",
+            "url": "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search="
+          },
+          {
+            "title": "Fontana current code — Ordinance 1974 codification record",
+            "url": "https://library.municode.com/ca/fontana/codes/zoning_and_development_code?nodeId=ZODECOTA"
+          },
+          {
+            "title": "Fontana Design Review Sign Checklist",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs"
+          },
+          {
+            "title": "Fontana January 2026 fees — sign items 1496–1500, 1514–1518",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/48598"
+          }
+        ],
+        "maxArea": "Limits vary by zoning and sign type — Fontana Tables 30-742–745.",
+        "height": "Height varies by sign type and zoning — Fontana Tables 30-742–745.",
+        "permit": "City sign review; permit and plan-check fees depend on sign type.",
+        "summary": {
+          "applicability": "Fontana permanent signs · Confirm zone / sign program",
+          "maxArea": {
+            "value": "By sign type",
+            "condition": "Tables 30-742–745"
+          },
+          "permit": {
+            "value": "City sign review",
+            "condition": "Fees depend on sign type"
+          },
+          "height": {
+            "value": "By sign type",
+            "condition": "Tables 30-742–745"
+          }
+        },
+        "guidance": [
+          "Fontana permanent-sign standards distinguish residential, commercial/mixed-use, industrial and public uses; select the actual zoning and sign classification before applying a numeric limit.",
+          "The city sign checklist requires the site, building elevations, sign dimensions, materials and illumination; the applicable ordinance or approved sign program governs review."
+        ],
+        "limitations": [
+          "Conditional city reference: confirm city jurisdiction, zoning, frontage and any approved sign program; this is not a permit approval or a total fee quote."
+        ]
+      },
+      "sourceSha256": null,
+      "sourceHashes": {
+        "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search=": "bb5f7fda53f7320521a024171a65a52700d64268e67ef25ff7c89bd9a97b573f",
+        "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs": "3a88fe5ac922b232fa641900eb4ca1a25a022c5e43dbef9719829f4c4e59d7a1",
+        "https://www.fontanaca.gov/DocumentCenter/View/48598": "63653372e72ec1495b417c161c3bdebac89a9755be6a806a8761c1ec665f47cc"
+      },
+      "qualifyingSources": [
+        "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search=",
+        "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs",
+        "https://www.fontanaca.gov/DocumentCenter/View/48598"
+      ],
+      "reviewedAt": "2026-11-30T03:56:03.910Z",
+      "extractionNote": "Conditional reviewed reference. Source byte baseline not archived; publish only after explicit reviewer approval."
+    },
+    {
+      "jurisdictionKey": "US:CA:FONTANA:COMMERCIAL_WALL",
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-22",
+        "sources": [
+          {
+            "title": "Fontana §30-743 / §30-746 — Ordinance 1974 sign standards",
+            "url": "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search="
+          },
+          {
+            "title": "Fontana current code — Ordinance 1974 codification record",
+            "url": "https://library.municode.com/ca/fontana/codes/zoning_and_development_code?nodeId=ZODECOTA"
+          },
+          {
+            "title": "Fontana Design Review Sign Checklist",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs"
+          },
+          {
+            "title": "Fontana January 2026 fees — sign items 1496–1500, 1514–1518",
+            "url": "https://www.fontanaca.gov/DocumentCenter/View/48598"
+          }
+        ],
+        "maxArea": "If a commercial wall sign: 1 sq ft per linear ft of business frontage; 100/150 sq ft caps by frontage.",
+        "height": "Wall signs must not extend above the eave line; letter-height conditions also apply.",
+        "permit": "City sign review; $105 wall permit + $71 issuance; other fees extra.",
+        "summary": {
+          "applicability": "Commercial wall signs · Confirm zone / sign program",
+          "maxArea": {
+            "value": "1 sq ft / frontage ft",
+            "condition": "<100 ft: cap 100 sq ft · ≥100 ft: cap 150 sq ft"
+          },
+          "permit": {
+            "value": "$105 + $71",
+            "condition": "Wall permit + issuance · Extra fees apply"
+          },
+          "height": {
+            "value": "At/below eave line",
+            "condition": "Letter-height rules apply"
+          }
+        },
+        "guidance": [
+          "For nonresidential C-1/C-2/RMU/FBC wall signs, frontage below 100 ft has a 100 sq ft cap; frontage of 100 ft or more has a combined primary/secondary cap of 150 sq ft. Downtown and approved sign programs can differ.",
+          "Multi-tenant commercial frontage below 50 ft: letters are limited to the greater of 24 inches or 70% of adjacent surface height. Wall projection is limited to 12 inches (§30-746(f)).",
+          "The 2026 fee schedule separately lists a $195 wall-sign plan check and $71 plan-check issuance item; planning, electrical and other applicable charges are not included in the permit items above."
+        ],
+        "limitations": [
+          "Conditional city reference: confirm city jurisdiction, zoning, frontage and any approved sign program; this is not a permit approval or a total fee quote."
+        ]
+      },
+      "sourceSha256": null,
+      "sourceHashes": {
+        "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search=": "bb5f7fda53f7320521a024171a65a52700d64268e67ef25ff7c89bd9a97b573f",
+        "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs": "3a88fe5ac922b232fa641900eb4ca1a25a022c5e43dbef9719829f4c4e59d7a1",
+        "https://www.fontanaca.gov/DocumentCenter/View/48598": "63653372e72ec1495b417c161c3bdebac89a9755be6a806a8761c1ec665f47cc"
+      },
+      "qualifyingSources": [
+        "https://fontana.legistar.com/LegislationDetail.aspx?GUID=657B18C5-3186-4163-992B-C5DBF22FCA61&ID=7642599&Options=&Search=",
+        "https://www.fontanaca.gov/DocumentCenter/View/8255/Checklist-for-Signs",
+        "https://www.fontanaca.gov/DocumentCenter/View/48598"
+      ],
+      "reviewedAt": "2026-11-30T03:56:03.910Z",
+      "extractionNote": "Conditional reviewed reference. Source byte baseline not archived; publish only after explicit reviewer approval."
+    },
+    {
+      "jurisdictionKey": "US:TX:CITY:FORT_WORTH:GENERAL",
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-27",
+        "sources": [
+          {
+            "title": "Fort Worth §6.408 — attached on-premise sign standards",
+            "url": "https://codelibrary.amlegal.com/codes/ftworth/latest/ftworth_tx/0-0-0-38831"
+          },
+          {
+            "title": "Fort Worth sign permit requirements",
+            "url": "https://www.fortworthtexas.gov/departments/development-services/permits/sign"
+          },
+          {
+            "title": "Fort Worth sign fee schedule",
+            "url": "https://www.fortworthtexas.gov/files/assets/public/v/2/development-services/documents/applications/sign-fee-schedule.pdf"
+          }
+        ],
+        "maxArea": "§6.408: 10% of facade (cap 500 sq ft) for attached signs in E–K districts; confirm zoning and exceptions.",
+        "permit": "City sign permit required: $33 application plus display-area, height and electrical components.",
+        "height": "Roof signs: max 4 ft above roof/parapet; no single numeric wall-sign height.",
+        "summary": {
+          "applicability": "Fort Worth attached signs · Confirm zone, classification & exceptions",
+          "maxArea": {
+            "value": "10% facade; cap 500 sq ft",
+            "condition": "E–K districts; >15 ft: 1.5 sq ft/ft; 1,340 sq ft tenant cap"
+          },
+          "permit": {
+            "value": "$33 + area/height/electrical",
+            "condition": "Separate permit per sign; total needs dimensions & amps"
+          },
+          "height": {
+            "value": "Roof: max 4 ft above roof",
+            "condition": "No single wall height; check frontage, 3 ft projection"
+          }
+        },
+        "guidance": [
+          "§6.408 governs attached on-premise signs in commercial/industrial districts E–K, subject to exceptions. Confirm the site's zoning district and sign classification before applying any numeric limit.",
+          "Facade sign area is capped at 10% (500 sq ft); structures above 15 ft instead use 1.5 sq ft per linear foot of facade, and a tenant's total attached signage is capped at 1,340 sq ft.",
+          "Attached sign length is at most 75% of building or space frontage (whichever is less); projection is at most 3 ft; roof signs may extend at most 4 ft above the roof or parapet.",
+          "The city fee schedule lists a $33 application fee plus display-area, height-above-grade and electrical-amperage components; a total cannot be quoted without the actual sign dimensions, height and load."
+        ],
+        "limitations": [
+          "Conditional Fort Worth reference: confirm city jurisdiction, zoning district, sign classification and any approved sign program. This is neither a permit approval nor a fee quote.",
+          "The online codification may lag official legislation; the application could not fetch these official pages live, so the values come from a reviewed 2026-11-27 source inspection."
+        ]
+      },
+      "sourceSha256": null,
+      "sourceHashes": {
+        "https://www.fortworthtexas.gov/departments/development-services/permits/sign": "514ab44da979bf5e4b205f1f1fd369efd852b95adc5750e85b999477d36e3ce6",
+        "https://www.fortworthtexas.gov/files/assets/public/v/2/development-services/documents/applications/sign-fee-schedule.pdf": "6de2d4f9df0c8ff7ba5620c40fa9e4f6689e4a34f70dc15ec5cd618c026973ac"
+      },
+      "qualifyingSources": [
+        "https://www.fortworthtexas.gov/departments/development-services/permits/sign",
+        "https://www.fortworthtexas.gov/files/assets/public/v/2/development-services/documents/applications/sign-fee-schedule.pdf"
+      ],
+      "reviewedAt": "2026-11-30T03:56:03.910Z",
+      "extractionNote": "Conditional reviewed reference. Source byte baseline not archived; publish only after explicit reviewer approval."
+    },
+    {
+      "jurisdictionKey": "US:UT:CITY:SANDY:GENERAL",
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "Sandy City Code ch. 21-26 — Signage and Outdoor Advertising",
+            "url": "https://library.municode.com/ut/sandy/codes/city_code?nodeId=COOR_TIT21LADECO_CH21-26SIOUAD"
+          },
+          {
+            "title": "Sandy City sign permit requirements",
+            "url": "https://sandy.utah.gov/signs"
+          }
+        ],
+        "maxArea": "I-15 pylon signs cap at 200 sq ft under §21-26-12 Attachment B; other sign types vary by zoning and classification.",
+        "permit": "§21-26-2: permit required to erect, install, paint or change the face of a permanent sign; noncommercial opinion signs are exempt.",
+        "height": "Pylon signs cap at 25 ft under §21-26-7; other signs vary by type and zoning.",
+        "summary": {
+          "applicability": "Sandy permanent signs · Confirm zone & classification",
+          "maxArea": {
+            "value": "Up to 200 sq ft",
+            "condition": "I-15 pylon formula: 100 + 1 sq ft per frontage ft over 100 ft"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Permanent signs; noncommercial opinion signs exempt"
+          },
+          "height": {
+            "value": "25 ft",
+            "condition": "Measured from nearest freeway lane or frontage road, whichever is greater"
+          }
+        },
+        "guidance": [
+          "Sandy City Code §21-26-2 requires a sign permit for new, added, enlarged or face-changed signs; permits expire after 180 days unless tied to a building permit.",
+          "Sandy City Code §21-26-7 allows qualifying I-15 parcels a pylon sign no taller than 25 ft above the nearest traveled freeway lane or frontage road, whichever is greater.",
+          "Sandy City Code §21-26-12 and Attachment B size a qualifying freeway pylon sign at 100 sq ft plus 1 sq ft per lineal ft of frontage beyond 100 ft, up to 200 sq ft; pylon use also requires at least 7 acres or 300 ft of frontage and a 30 ft setback.",
+          "The city's official sign page confirms that permanent signs require a permit and links the Cityworks application; no numeric fee was imported because the Utah city fee schedule was not directly verified."
+        ],
+        "limitations": [
+          "Conditional Sandy reference: confirm city jurisdiction, zoning, sign classification, I-15 eligibility, frontage and any approved sign program. This is neither a permit approval nor a fee quote.",
+          "The Municode codification may lag official legislation and direct live retrieval returned 403; values come from a reviewed 2026-11-30 source inspection.",
+          "Sandy, Oregon fee figures are not applicable to Sandy, Utah and are not included."
+        ]
+      },
+      "sourceSha256": null,
+      "sourceHashes": {
+        "https://sandy.utah.gov/signs": "8ba4fcbe13c895dfccae9c64b90f29c17c0619c1648a0bf09e294061e29ac4e5"
+      },
+      "qualifyingSources": [
+        "https://sandy.utah.gov/signs"
+      ],
+      "reviewedAt": "2026-11-30T03:56:03.910Z",
+      "extractionNote": "Conditional reviewed reference. Source byte baseline not archived; publish only after explicit reviewer approval."
+    },
+    {
+      "jurisdictionKey": "US:UT:CITY:SANDY:FREEWAY_PYLON",
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "Sandy City Code ch. 21-26 — Signage and Outdoor Advertising",
+            "url": "https://library.municode.com/ut/sandy/codes/city_code?nodeId=COOR_TIT21LADECO_CH21-26SIOUAD"
+          },
+          {
+            "title": "Sandy City sign permit requirements",
+            "url": "https://sandy.utah.gov/signs"
+          }
+        ],
+        "maxArea": "§21-26-12 Attachment B: 100 sq ft + 1 sq ft per frontage ft over 100 ft, capped at 200 sq ft for qualifying I-15 pylon signs.",
+        "permit": "§21-26-2: permit required to erect, install, paint or change the face of a permanent sign; noncommercial opinion signs are exempt.",
+        "height": "§21-26-7: max 25 ft above the nearest traveled I-15 lane or frontage road, whichever is greater.",
+        "summary": {
+          "applicability": "Sandy I-15 pylon signs · Confirm frontage & classification",
+          "maxArea": {
+            "value": "Up to 200 sq ft",
+            "condition": "I-15 pylon formula: 100 + 1 sq ft per frontage ft over 100 ft"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Permanent signs; noncommercial opinion signs exempt"
+          },
+          "height": {
+            "value": "25 ft",
+            "condition": "Measured from nearest freeway lane or frontage road, whichever is greater"
+          }
+        },
+        "guidance": [
+          "Sandy City Code §21-26-2 requires a sign permit for new, added, enlarged or face-changed signs; permits expire after 180 days unless tied to a building permit.",
+          "Sandy City Code §21-26-7 allows qualifying I-15 parcels a pylon sign no taller than 25 ft above the nearest traveled freeway lane or frontage road, whichever is greater.",
+          "Sandy City Code §21-26-12 and Attachment B size a qualifying freeway pylon sign at 100 sq ft plus 1 sq ft per lineal ft of frontage beyond 100 ft, up to 200 sq ft; pylon use also requires at least 7 acres or 300 ft of frontage and a 30 ft setback.",
+          "The city's official sign page confirms that permanent signs require a permit and links the Cityworks application; no numeric fee was imported because the Utah city fee schedule was not directly verified."
+        ],
+        "limitations": [
+          "Conditional Sandy reference: confirm city jurisdiction, zoning, sign classification, I-15 eligibility, frontage and any approved sign program. This is neither a permit approval nor a fee quote.",
+          "The Municode codification may lag official legislation and direct live retrieval returned 403; values come from a reviewed 2026-11-30 source inspection.",
+          "Sandy, Oregon fee figures are not applicable to Sandy, Utah and are not included."
+        ]
+      },
+      "sourceSha256": null,
+      "sourceHashes": {
+        "https://sandy.utah.gov/signs": "8ba4fcbe13c895dfccae9c64b90f29c17c0619c1648a0bf09e294061e29ac4e5"
+      },
+      "qualifyingSources": [
+        "https://sandy.utah.gov/signs"
+      ],
+      "reviewedAt": "2026-11-30T03:56:03.910Z",
+      "extractionNote": "Conditional reviewed reference. Source byte baseline not archived; publish only after explicit reviewer approval."
+    }
+  ]
+}

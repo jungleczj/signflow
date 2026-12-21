@@ -1,0 +1,12 @@
+{
+  "sourceArtifact": ".scratch/discovery-task-150/fargo-address-sign-scope-result.json",
+  "originalArtifactPreserved": true,
+  "outcome": "STOPPED",
+  "signStatus": "NOT_CHECKED",
+  "requestAttempts": 30,
+  "preventedRequests": 5,
+  "permittedRequests": 25,
+  "priorOriginRequestAttempts": 55,
+  "cumulativeOriginRequestUpperBound": 80,
+  "counterCaveat": "Original requests counter counted attempted browser requests including aborted ones and did not distinguish origin; original cumulativeOriginRequests=85 is not actual sent count. Permitted count is25, upper bound80. No subsequent network request."
+}

@@ -1,0 +1,79 @@
+{
+  "events": [
+    {
+      "event": "HOST_RESOLVER_MANAGER_REQUEST",
+      "phase": 1,
+      "source": 3,
+      "data": {
+        "host": "https://signflow.cn",
+        "network_anonymization_key": "null"
+      }
+    },
+    {
+      "event": "HOST_RESOLVER_MANAGER_REQUEST",
+      "phase": 2,
+      "source": 3,
+      "data": {
+        "net_error": -105
+      }
+    },
+    {
+      "event": "HOST_RESOLVER_MANAGER_REQUEST",
+      "phase": 1,
+      "source": 21,
+      "data": {
+        "host": "127.0.0.1:7897",
+        "network_anonymization_key": "null"
+      }
+    },
+    {
+      "event": "TRANSPORT_CONNECT_JOB_CONNECT_ATTEMPT",
+      "phase": 0,
+      "source": 21,
+      "data": {
+        "address": "127.0.0.1:7897"
+      }
+    },
+    {
+      "event": "SSL_CONNECT",
+      "phase": 2,
+      "source": 24,
+      "data": {
+        "net_error": -100
+      }
+    },
+    {
+      "event": "HOST_RESOLVER_MANAGER_REQUEST",
+      "phase": 1,
+      "source": 21,
+      "data": {
+        "host": "127.0.0.1:7897",
+        "network_anonymization_key": "null"
+      }
+    },
+    {
+      "event": "TRANSPORT_CONNECT_JOB_CONNECT_ATTEMPT",
+      "phase": 0,
+      "source": 21,
+      "data": {
+        "address": "127.0.0.1:7897"
+      }
+    },
+    {
+      "event": "SSL_CONNECT",
+      "phase": 2,
+      "source": 27,
+      "data": {
+        "net_error": -100
+      }
+    },
+    {
+      "event": "SSL_CONNECT_JOB_CONNECT",
+      "phase": 2,
+      "source": 21,
+      "data": {
+        "net_error": -100
+      }
+    }
+  ]
+}

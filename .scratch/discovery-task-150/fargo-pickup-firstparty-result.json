@@ -1,0 +1,20 @@
+{
+  "cloudWrites": 0,
+  "contactCertified": false,
+  "FARGO_PAGE": {
+    "status": 200,
+    "bytes": 34154,
+    "hasFargo": true,
+    "comingSoon": true,
+    "hasPermitAddress": false
+  },
+  "LOCATION_INDEX": {
+    "status": 200,
+    "bytes": 34733,
+    "hasFargo": true,
+    "comingSoon": false,
+    "hasPermitAddress": true
+  },
+  "outcome": "OFFICIAL_BRAND_READ",
+  "requests": 3
+}

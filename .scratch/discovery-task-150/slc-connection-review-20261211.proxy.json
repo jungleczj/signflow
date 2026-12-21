@@ -1,0 +1,25 @@
+{
+  "evidenceLabel": "OBSERVED / command-only existing rule-proxy comparison",
+  "sourceId": 321,
+  "proxyConfiguredInUserApp": true,
+  "workerPreviouslyInheritedProxy": false,
+  "globalModeChanged": false,
+  "proxyConfigChanged": false,
+  "rawHeaderStatuses": [
+    200
+  ],
+  "sourceBodyBytes": 0,
+  "rawHash": null,
+  "robotsTextObserved": false,
+  "crawlDelay": null,
+  "metadataAllowedByRobots": null,
+  "curlErrorPresent": true,
+  "recordsRead": 0,
+  "sourceActivated": false,
+  "curlExitCode": 35,
+  "sourceHttpStatus": null,
+  "proxyTunnelEstablished": true,
+  "originTlsResponse": "TLS_HANDSHAKE_FAILURE_BEFORE_HTTP",
+  "originHttp200Observed": false,
+  "nextAction": "STOP_THIS_PACKAGE; no certificate/proxy/node/mode changes or source records"
+}

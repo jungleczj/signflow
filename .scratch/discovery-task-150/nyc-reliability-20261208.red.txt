@@ -1,0 +1,336 @@
+...FFFFFFFFFFFFFF..........FFFFFFFFF..FFF..
+======================================================================
+FAIL: test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty (test_fixed_source_scan.FixedSourceScanContract.test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty) (count=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 182, in test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty
+    self.assertEqual(result['outcome'], 'PARTIAL_BUDGET')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'COMPLETE' != 'PARTIAL_BUDGET'
+- COMPLETE
++ PARTIAL_BUDGET
+
+
+======================================================================
+FAIL: test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty (test_fixed_source_scan.FixedSourceScanContract.test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty) (count=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 182, in test_daily_page_budget_is_shared_across_days_even_when_a_day_is_empty
+    self.assertEqual(result['outcome'], 'PARTIAL_BUDGET')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'COMPLETE' != 'PARTIAL_BUDGET'
+- COMPLETE
++ PARTIAL_BUDGET
+
+
+======================================================================
+FAIL: test_daily_scan_finishes_same_day_keyset_and_empty_day_before_next_day (test_fixed_source_scan.FixedSourceScanContract.test_daily_scan_finishes_same_day_keyset_and_empty_day_before_next_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 160, in test_daily_scan_finishes_same_day_keyset_and_empty_day_before_next_day
+    self.assertEqual(result['recordIds'], ['1', '2', '0'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['1', '2'] != ['1', '2', '0']
+
+Second list contains 1 additional elements.
+First extra element 2:
+'0'
+
+- ['1', '2']
++ ['1', '2', '0']
+?          +++++
+
+
+======================================================================
+FAIL: test_daily_source_response_cannot_leak_another_day_inside_the_full_window (test_fixed_source_scan.FixedSourceScanContract.test_daily_source_response_cannot_leak_another_day_inside_the_full_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 206, in test_daily_source_response_cannot_leak_another_day_inside_the_full_window
+    with self.assertRaisesRegex(ScanError, 'SOURCE_WINDOW_MISMATCH'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'SOCRATA', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'NOMINAL_ISO', 'idMode': 'TEXT', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'SOCRATA', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'NOMINAL_ISO', 'idMode': 'TEXT', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': 0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'SOCRATA', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'NOMINAL_ISO', 'idMode': 'TEXT', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': 2})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'SOCRATA', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'NOMINAL_ISO', 'idMode': 'TEXT', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'SOCRATA', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'NOMINAL_ISO', 'idMode': 'TEXT', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': '1'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'ARCGIS', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'UTC_EPOCH_MS', 'idMode': 'INTEGER', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days (test_fixed_source_scan.FixedSourceScanContract.test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days) (recipe={'version': 1, 'platform': 'SOCRATA', 'stream': 'APPLICATIONS', 'idField': 'record_id', 'dateField': 'applied', 'dateMode': 'UTC_EPOCH_MS', 'idMode': 'TEXT', 'select': ['record_id', 'applied', 'scope'], 'baseWhere': "class = 'Commercial'", 'dateSliceDays': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 217, in test_date_slicing_rejects_unsupported_platform_mode_and_non_integer_days
+    scan_source(s, region_key='US:XX', since=date(2026, 11, 24), through=date(2026, 11, 27),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/fixed_source_scan.py", line 172, in scan_source
+    response = read(url)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 218, in <lambda>
+    read=lambda _: self.fail('invalid slicing must reject before reading'), capture=lambda _: None, mode='REVIEW')
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: invalid slicing must reject before reading
+
+======================================================================
+FAIL: test_failed_daily_page_is_captured_and_stops_before_later_day (test_fixed_source_scan.FixedSourceScanContract.test_failed_daily_page_is_captured_and_stops_before_later_day) (message='SOURCE_HTTP_500')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 199, in test_failed_daily_page_is_captured_and_stops_before_later_day
+    with self.assertRaisesRegex(ScanError, message):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_failed_daily_page_is_captured_and_stops_before_later_day (test_fixed_source_scan.FixedSourceScanContract.test_failed_daily_page_is_captured_and_stops_before_later_day) (message='SOURCE_HTTP_503')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 199, in test_failed_daily_page_is_captured_and_stops_before_later_day
+    with self.assertRaisesRegex(ScanError, message):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_failed_daily_page_is_captured_and_stops_before_later_day (test_fixed_source_scan.FixedSourceScanContract.test_failed_daily_page_is_captured_and_stops_before_later_day) (message='SOURCE_SCHEMA_DRIFT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 199, in test_failed_daily_page_is_captured_and_stops_before_later_day
+    with self.assertRaisesRegex(ScanError, message):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='maxPages', value=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='maxPages', value=61)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='maxPages', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='maxPages', value='60')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='requestLimit', value=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='requestLimit', value=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='requestLimit', value=65)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='requestLimit', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_invalid_saved_budgets_stop_before_robots_or_any_source_request (test_run_discovery.DiscoveryRunContract.test_invalid_saved_budgets_stop_before_robots_or_any_source_request) (key='requestLimit', value='64')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 70, in test_invalid_saved_budgets_stop_before_robots_or_any_source_request
+    self.assertEqual(result['reads'][0]['reason'], 'SCAN_RUNTIME_BUDGET_INVALID')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'IndexError' != 'SCAN_RUNTIME_BUDGET_INVALID'
+- IndexError
++ SCAN_RUNTIME_BUDGET_INVALID
+
+
+======================================================================
+FAIL: test_saved_daily_limits_complete_every_day_beyond_the_legacy_five_pages (test_run_discovery.DiscoveryRunContract.test_saved_daily_limits_complete_every_day_beyond_the_legacy_five_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 39, in test_saved_daily_limits_complete_every_day_beyond_the_legacy_five_pages
+    self.assertEqual(row['requests'], 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 7
+
+======================================================================
+FAIL: test_saved_page_ceiling_is_not_reset_for_the_next_day (test_run_discovery.DiscoveryRunContract.test_saved_page_ceiling_is_not_reset_for_the_next_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 54, in test_saved_page_ceiling_is_not_reset_for_the_next_day
+    self.assertEqual(result['reads'][0]['outcome'], 'PARTIAL_BUDGET')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'COMPLETE' != 'PARTIAL_BUDGET'
+- COMPLETE
++ PARTIAL_BUDGET
+
+
+======================================================================
+FAIL: test_saved_request_ceiling_returns_partial_without_requesting_the_next_day (test_run_discovery.DiscoveryRunContract.test_saved_request_ceiling_returns_partial_without_requesting_the_next_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 45, in test_saved_request_ceiling_returns_partial_without_requesting_the_next_day
+    self.assertEqual(row['outcome'], 'PARTIAL_BUDGET')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'COMPLETE' != 'PARTIAL_BUDGET'
+- COMPLETE
++ PARTIAL_BUDGET
+
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.144s
+
+FAILED (failures=26)

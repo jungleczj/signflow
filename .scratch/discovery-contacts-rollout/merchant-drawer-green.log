@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/discovery-details.test.ts (4 tests) 29ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:47:56
+   Duration  914ms (transform 135ms, setup 0ms, collect 159ms, tests 29ms, environment 0ms, prepare 88ms)
+

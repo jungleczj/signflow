@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/merge-reviewed-20261210/apps/web
+
+ ✓ src/lib/opportunities/contact-read-model.test.ts (106 tests) 21ms
+ ✓ src/lib/opportunities/discovery-archive-model.test.ts (137 tests) 35ms
+
+ Test Files  2 passed (2)
+      Tests  243 passed (243)
+   Start at  17:18:51
+   Duration  939ms (transform 316ms, setup 0ms, collect 396ms, tests 56ms, environment 0ms, prepare 266ms)
+

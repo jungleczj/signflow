@@ -1,0 +1,174 @@
+{
+  "label": "OBSERVED probe results; reviewed qualification INVALID",
+  "reason": "Any-date and broad storefront scope failed the canonical gate. API400/bad URL is a connector query failure, not proof that an official source is unavailable. Original raw evidence is preserved; generatedSQL must not deploy.",
+  "rawRows": 329,
+  "qualifiedRows": 0,
+  "attempts": [
+    {
+      "sourceKey": "us-ar-little-rock-open-permits",
+      "publicationStage": "OPEN_PERMITS_APPLICATION_STAGE_UNCONFIRMED",
+      "probeOutcome": "URLError",
+      "httpStatus": null,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-ca-los-angeles-issued-building",
+      "publicationStage": "ISSUED_PERMIT",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-co-denver-commercial-issued",
+      "publicationStage": "ISSUED_PAID_COMMERCIAL_PERMIT",
+      "probeOutcome": "READABLE",
+      "httpStatus": null,
+      "reviewedOutcome": "RAW_RECORD_RESPONSE_UNQUALIFIED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-de-state-building-permits",
+      "publicationStage": "ISSUED_NEW_STRUCTURES_ONLY",
+      "probeOutcome": "READABLE",
+      "httpStatus": null,
+      "reviewedOutcome": "RAW_RECORD_RESPONSE_UNQUALIFIED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-de-state-approved-development",
+      "publicationStage": "APPROVED_DEVELOPMENT_APPLICATION_ONLY",
+      "probeOutcome": "READABLE",
+      "httpStatus": null,
+      "reviewedOutcome": "RAW_RECORD_RESPONSE_UNQUALIFIED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-hi-honolulu-static-permits",
+      "publicationStage": "HISTORICAL_STATIC_PERMIT_SNAPSHOT",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-il-chicago-issued-permits",
+      "publicationStage": "ISSUED_PERMIT_EXCLUDES_VOID_REVOKED",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-ky-louisville-active-construction",
+      "publicationStage": "ACTIVE_CONSTRUCTION_PERMIT_WITH_ISSUE_DATE",
+      "probeOutcome": "READABLE",
+      "httpStatus": null,
+      "reviewedOutcome": "RAW_RECORD_RESPONSE_UNQUALIFIED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-la-new-orleans-permits",
+      "publicationStage": "ISSUED_OBSERVED_PENDING_NOT_DEMONSTRATED",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-md-baltimore-issued-building-permits",
+      "publicationStage": "ISSUED_PERMIT",
+      "probeOutcome": "READABLE",
+      "httpStatus": null,
+      "reviewedOutcome": "RAW_RECORD_RESPONSE_UNQUALIFIED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-nj-state-construction-permits-issued",
+      "publicationStage": "ISSUED_ONLY_MOST_MUNICIPALITIES_NOT_ALL",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "publicationStage": "JOB_APPLICATION_FILINGS_MIXED_LIFECYCLE",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "TN-NASHVILLE-APPLICATIONS",
+      "publicationStage": "ACTIVE_APPLICATIONS_NOT_YET_ISSUED",
+      "probeOutcome": "READABLE",
+      "httpStatus": null,
+      "reviewedOutcome": "RAW_RECORD_RESPONSE_UNQUALIFIED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "publicationStage": "PLAN_REVIEW_APPLICATIONS_INCLUDING_IN_REVIEW",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "TX-AUSTIN-SIGN-BANNER",
+      "publicationStage": "MIXED_ISSUED_PENDING_IN_REVIEW_INCOMPLETE",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "TX-AUSTIN-ISSUED-CONSTRUCTION",
+      "publicationStage": "ISSUED_PERMITS_WITH_HISTORICAL_APPLIED_DATE",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "UT-SLC-ACTIVE-BUILDING-LAYER",
+      "publicationStage": "ACTIVE_BUILDING_PERMITS_APPLICATION_STATUS",
+      "probeOutcome": "URLError",
+      "httpStatus": null,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    },
+    {
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "publicationStage": "ISSUED_AND_IN_PROGRESS_APPLICATIONS",
+      "probeOutcome": "HTTPError",
+      "httpStatus": 403,
+      "reviewedOutcome": "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED",
+      "qualifiedLeadCount": 0,
+      "contactSearch": "NOT_RUN"
+    }
+  ],
+  "outcomes": {
+    "HTTP_OR_NETWORK_FAILURE_UNDIAGNOSED": 12,
+    "RAW_RECORD_RESPONSE_UNQUALIFIED": 6
+  }
+}

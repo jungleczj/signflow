@@ -1,0 +1,12 @@
+apps/web/app/opportunities/public-contact-lookup.tsx 69ms
+apps/web/app/opportunities/public-contact-lookup.test.ts 7ms
+apps/web/app/opportunities/contacts-panel.tsx 63ms
+apps/web/app/opportunities/contacts-panel.test.ts 38ms
+apps/web/app/opportunities/discovery-workspace.module.css 35ms
+apps/web/app/opportunities/opportunity-workspace.tsx 550ms
+apps/web/src/lib/opportunities/read-model.ts 50ms (unchanged)
+apps/web/src/lib/opportunities/contact-read-model.ts 56ms
+apps/web/src/lib/opportunities/contact-read-model.test.ts 35ms
+apps/web/src/lib/opportunities/nppes-contact-service.ts 72ms (unchanged)
+apps/web/src/lib/opportunities/nppes-contact-service.test.ts 147ms
+docs/adr/0009-free-public-healthcare-office-contacts.md 109ms (unchanged)

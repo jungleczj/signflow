@@ -1,0 +1,112 @@
+{
+  "evidenceLabel": "OBSERVED / fixed official-license lookup and local tests",
+  "verifiedAt": "2026-12-11T02:13:19.280327+00:00",
+  "requests": 3,
+  "requestLimit": 5,
+  "savedResponseHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+  "savedResponseRows": 4,
+  "businessPhoneFields": 3,
+  "uniquePhoneValues": 3,
+  "targetChecks": [
+    {
+      "recordId": "1125714",
+      "rows": 0,
+      "rowProofs": [],
+      "unselectedFields": []
+    },
+    {
+      "recordId": "1125686",
+      "rows": 3,
+      "rowProofs": [
+        {
+          "rowSelector": "$[0]",
+          "sourceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+          "sourceObservationPreserved": true
+        },
+        {
+          "rowSelector": "$[2]",
+          "sourceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+          "sourceObservationPreserved": true
+        },
+        {
+          "rowSelector": "$[3]",
+          "sourceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+          "sourceObservationPreserved": true
+        }
+      ],
+      "unselectedFields": [
+        "ownername",
+        "streetdirection",
+        "streetsuffix"
+      ]
+    },
+    {
+      "recordId": "1127554",
+      "rows": 1,
+      "rowProofs": [
+        {
+          "rowSelector": "$[1]",
+          "sourceHash": "sha256:c15c37fb9ffe49888682a54c05f686fd8c67e9b7f4bf2fed66d8f39cc760d31c",
+          "sourceObservationPreserved": true
+        }
+      ],
+      "unselectedFields": [
+        "ownername",
+        "streetdirection",
+        "streetsuffix"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_nola_license_fields.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nola-license-three-20261211.targeted.txt"
+    },
+    {
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/nola-license-three-20261211.contacts.txt"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/nola_license_fields.py",
+      "hash": "sha256:6c5e3a2383ae1e1fd538325bd87a95b9208046fab2b406cf1b4b27b10315b335"
+    },
+    {
+      "path": "scripts/contacts/test_nola_license_fields.py",
+      "hash": "sha256:6335c9f543d4ab7facd368fa280a7146bc0673cb401eea533660cbfcc6486acc"
+    }
+  ],
+  "privateValuesInSourceOrSafeEvidence": false,
+  "rowsBoundToOriginalResponseSelectors": true,
+  "allPhoneCandidatesStillUnverified": true,
+  "currentRenovationTenant": "UNKNOWN",
+  "whatsapp": "NOT_RUN",
+  "linkedin": "NOT_RUN",
+  "externalIndependentComparison": "NOT_RUN",
+  "databaseCalls": 0,
+  "gitCalls": 0,
+  "networkCallsByThisVerifier": 0,
+  "contactsPublished": 0,
+  "oneStopAttachmentStatus": "NOT_RUN_INCOMPLETE_DOCUMENT"
+}

@@ -1,0 +1,140 @@
+   ▲ Next.js 15.5.2
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Skipped not serializable cache item 'Compilation/modules|javascript/auto|/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/next-flight-css-loader.js??ruleSet[1].rules[14].oneOf[5].use[0]!/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[1]!/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!/Users/chenzhijiang/Documents/ChatGPT/totti/apps/web/app/opportunities/discovery-workspace.module.css|ssr': No serializer registered for Warning
+<w> while serializing webpack/lib/cache/PackFileCacheStrategy.PackContentItems -> webpack/lib/NormalModule -> Array { 1 items } -> webpack/lib/ModuleWarning -> Warning
+ ⚠ Compiled with warnings in 9.6s
+
+./app/opportunities/discovery-workspace.module.css
+Warning
+
+(347:3) autoprefixer: start value has mixed support, consider using flex-start instead
+
+Import trace for requested module:
+./app/opportunities/discovery-workspace.module.css
+./app/opportunities/opportunity-workspace.tsx
+
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (108kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (259kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Skipped not serializable cache item 'Compilation/modules|/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!/Users/chenzhijiang/Documents/ChatGPT/totti/apps/web/app/opportunities/discovery-workspace.module.css': No serializer registered for Warning
+<w> while serializing webpack/lib/cache/PackFileCacheStrategy.PackContentItems -> webpack/lib/NormalModule -> Array { 1 items } -> webpack/lib/ModuleWarning -> Warning
+ ⚠ Compiled with warnings in 5.6s
+
+./app/opportunities/discovery-workspace.module.css.webpack[javascript/auto]!=!../../node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!../../node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./app/opportunities/discovery-workspace.module.css
+Warning
+
+(347:3) autoprefixer: start value has mixed support, consider using flex-start instead
+
+Import trace for requested module:
+./app/opportunities/discovery-workspace.module.css.webpack[javascript/auto]!=!../../node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[2]!../../node_modules/.pnpm/next@15.5.2_react-dom@19.1.1_react@19.1.1__react@19.1.1/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[14].oneOf[5].use[3]!./app/opportunities/discovery-workspace.module.css
+./app/opportunities/discovery-workspace.module.css
+./app/opportunities/opportunity-workspace.tsx
+
+ ✓ Compiled successfully in 16.3s
+   Linting and checking validity of types ...
+
+   We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+   The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+   	- include was updated to add '.next-discovery-check/types/**/*.ts'
+
+   Collecting page data ...
+   Generating static pages (0/17) ...
+   Generating static pages (4/17) 
+   Generating static pages (8/17) 
+   Generating static pages (12/17) 
+ ✓ Generating static pages (17/17)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                Size  First Load JS
+┌ ƒ /                                                     291 B         102 kB
+├ ○ /_not-found                                           995 B         103 kB
+├ ƒ /api/account                                          291 B         102 kB
+├ ƒ /api/artwork-library                                  291 B         102 kB
+├ ƒ /api/artwork-library/[id]                             291 B         102 kB
+├ ƒ /api/artwork-library/asset/[assetHash]                291 B         102 kB
+├ ƒ /api/dashboard/metrics                                291 B         102 kB
+├ ƒ /api/feedback                                         291 B         102 kB
+├ ƒ /api/health                                           291 B         102 kB
+├ ƒ /api/internal/mockup-generation/dispatch              291 B         102 kB
+├ ƒ /api/internal/mockup-generation/review                291 B         102 kB
+├ ƒ /api/internal/sign-code-discovery/dispatch            291 B         102 kB
+├ ƒ /api/onboarding                                       291 B         102 kB
+├ ƒ /api/opportunities                                    291 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]                    291 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/assign             291 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/next-action        291 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/review             291 B         102 kB
+├ ƒ /api/opportunities/[opportunityId]/suppress           291 B         102 kB
+├ ƒ /api/organization/surveyors                           291 B         102 kB
+├ ƒ /api/organization/surveyors/[surveyorId]              291 B         102 kB
+├ ƒ /api/pricing-settings                                 291 B         102 kB
+├ ƒ /api/project-addresses/autocomplete                   291 B         102 kB
+├ ƒ /api/project-addresses/resolve                        291 B         102 kB
+├ ƒ /api/projects                                         291 B         102 kB
+├ ƒ /api/projects/[projectId]                             291 B         102 kB
+├ ƒ /api/projects/[projectId]/assets/[assetHash]          291 B         102 kB
+├ ƒ /api/projects/[projectId]/budget-estimate             291 B         102 kB
+├ ƒ /api/projects/[projectId]/local-sign-codes            291 B         102 kB
+├ ƒ /api/projects/[projectId]/maps/[mapId]/asset          291 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup                      291 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/cleanup              291 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/cleanup-preview      291 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/cleanup-session      291 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/generation           291 B         102 kB
+├ ƒ /api/projects/[projectId]/mockup/text-composition     291 B         102 kB
+├ ƒ /api/projects/[projectId]/opportunities               291 B         102 kB
+├ ƒ /api/projects/[projectId]/signs                       291 B         102 kB
+├ ƒ /api/projects/[projectId]/signs/[signId]              291 B         102 kB
+├ ƒ /api/projects/[projectId]/signs/[signId]/placement    291 B         102 kB
+├ ƒ /api/projects/[projectId]/survey-checklist            291 B         102 kB
+├ ƒ /api/projects/[projectId]/survey-photos/[photoId]     291 B         102 kB
+├ ƒ /api/projects/[projectId]/workflow                    291 B         102 kB
+├ ƒ /api/projects/map-assets                              291 B         102 kB
+├ ƒ /api/projects/project-assets                          291 B         102 kB
+├ ƒ /api/projects/project-assets/render                   291 B         102 kB
+├ ƒ /api/proposal-pdf/print                               291 B         102 kB
+├ ƒ /api/public-business-contacts                         291 B         102 kB
+├ ƒ /api/public-opportunities                             291 B         102 kB
+├ ƒ /api/signatures/[token]                               291 B         102 kB
+├ ƒ /api/signatures/[token]/client                        291 B         102 kB
+├ ƒ /api/signatures/[token]/document                      291 B         102 kB
+├ ƒ /api/signatures/[token]/party-signature               291 B         102 kB
+├ ƒ /api/signatures/ceremonies                            291 B         102 kB
+├ ƒ /api/signatures/refresh-document                      291 B         102 kB
+├ ƒ /api/sources/sync                                     291 B         102 kB
+├ ƒ /api/workspace-members                                291 B         102 kB
+├ ƒ /api/workspace-settings                               291 B         102 kB
+├ ƒ /artwork                                            7.98 kB         128 kB
+├ ƒ /auth/callback                                        291 B         102 kB
+├ ƒ /auth/confirm                                         291 B         102 kB
+├ ƒ /auth/google/start                                    291 B         102 kB
+├ ƒ /auth/sign-out                                        291 B         102 kB
+├ ƒ /dashboard                                          6.64 kB         127 kB
+├ ○ /icon.svg                                               0 B            0 B
+├ ○ /login                                              3.52 kB         181 kB
+├ ○ /onboarding                                         2.12 kB         107 kB
+├ ƒ /opportunities                                      19.4 kB         140 kB
+├ ƒ /opportunities/[opportunityId]                        291 B         102 kB
+├ ƒ /projects                                           6.31 kB         127 kB
+├ ƒ /projects/[projectId]                               41.9 kB         258 kB
+├ ƒ /projects/[projectId]/mockups/new                   80.9 kB         302 kB
+├ ƒ /projects/[projectId]/proposal                      20.4 kB         238 kB
+├ ƒ /projects/[projectId]/survey-photos/[photoId]/edit  10.6 kB         118 kB
+├ ƒ /projects/new                                       3.38 kB         137 kB
+├ ƒ /proposal-templates                                   184 B         121 kB
+├ ƒ /settings                                             14 kB         134 kB
+└ ƒ /sign/[token]                                        180 kB         354 kB
++ First Load JS shared by all                            102 kB
+  ├ chunks/57541b84-dd8ec3fcb1cad26b.js                 54.2 kB
+  ├ chunks/8058-0e3490db2ec2bd4e.js                     45.8 kB
+  └ other shared chunks (total)                          2.1 kB
+
+
+ƒ Middleware                                            93.2 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

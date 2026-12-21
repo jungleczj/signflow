@@ -1,0 +1,29 @@
+{
+  "evidenceLabel": "OBSERVED / official navigation links; not a verified data capture",
+  "regionKey": "US:AR:CITY:LITTLE_ROCK",
+  "registeredRegionSourceId": 9,
+  "officialNavigationUrl": "https://littlerock.gov/government/mayors-office/initiatives/city-of-lr-data/",
+  "newPublishedLinks": [
+    {
+      "purpose": "PERMIT_RESEARCH_CANDIDATE",
+      "url": "https://littlerock.gov/wp-content/uploads/Planning_and_Development_Permits_-_January_2019_to_Year_to_Date_20260430.csv",
+      "filenameDateHint": "2026-04-30; not verified as actual data maximum",
+      "actualApplicationDateField": null,
+      "actualLatestApplicationDate": null
+    },
+    {
+      "purpose": "BUSINESS_IDENTITY_RESEARCH_CANDIDATE",
+      "url": "https://littlerock.gov/wp-content/uploads/Business_Licenses_20260430.csv",
+      "filenameDateHint": "2026-04-30; not verified as actual data maximum",
+      "actualContactFields": null,
+      "currentMerchantBinding": null
+    }
+  ],
+  "accessResult": "WEB_TOOL_CSV_FORMAT_UNSUPPORTED; normal fetch not yet run; not website access denial",
+  "rawProofReady": false,
+  "permissionStatus": "REVIEW_REQUIRED",
+  "sourceActivated": false,
+  "contactsClaimed": 0,
+  "dbWrites": 0,
+  "nextGate": "Normal robots and source license/schema/data-currency verification; stale or missing application date cannot become recent opportunities; identity license rows cannot stand alone for current tenant"
+}

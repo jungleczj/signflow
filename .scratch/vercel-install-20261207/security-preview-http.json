@@ -1,0 +1,24 @@
+[
+  {
+    "path": "/",
+    "cliExit": 2,
+    "http": null,
+    "bytes": 0,
+    "hasSignFlow": false,
+    "hasOpportunitiesLink": false
+  },
+  {
+    "path": "/opportunities",
+    "cliExit": 2,
+    "http": null,
+    "bytes": 0,
+    "hasOpportunities": false
+  },
+  {
+    "path": "/api/public-opportunities",
+    "cliExit": 2,
+    "http": null,
+    "bytes": 0,
+    "json": false
+  }
+]

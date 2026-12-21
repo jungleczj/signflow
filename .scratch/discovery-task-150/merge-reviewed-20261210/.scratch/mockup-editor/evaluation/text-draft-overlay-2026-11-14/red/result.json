@@ -1,0 +1,7 @@
+{
+  "command": "E2E_BASE_URL=http://127.0.0.1:3000 pnpm exec playwright test tests/e2e/mockup-text-draft-overlay.spec.ts --workers=1",
+  "exitCode": 1,
+  "testsFailed": 1,
+  "failure": "After Add Line and input Oak & Pine, [data-artwork-id^=\"text-line:\"] img absent for 5000ms while saved After d\u2026 is present",
+  "testSha256": "4bae97d249eb17c41c68dd8a1be05cdb8e5eed734efd08c12f57a9936a412db4"
+}

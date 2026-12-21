@@ -1,0 +1,267 @@
+/**
+ * Serialize the Proposal editor exactly as the seller sees it. The server then
+ * prints this document with Chromium, so the archived PDF uses the same DOM,
+ * CSS, fonts and print stylesheet as the seller's Export PDF flow.
+ *
+ * Cloning the whole document (instead of only the page nodes) matters: layout
+ * depends on html/body attributes, theme variables, global styles, web fonts
+ * and ancestor wrappers. Dropping any of those changes the printed result.
+ */
+export async function buildProposalPrintHtml(
+  root: HTMLElement,
+): Promise<string> {
+  const pages = Array.from(
+    root.querySelectorAll<HTMLElement>("[data-proposal-page]"),
+  );
+  if (!pages.length) throw new Error("PROPOSAL_PAGES_MISSING");
+
+  const clone = document.documentElement.cloneNode(true) as HTMLElement;
+
+  // Interactive chrome is not part of the exported proposal. Remove it from
+  // the clone so an open menu or signature dialog cannot leak into the PDF.
+  clone
+    .querySelectorAll(
+      'script, noscript, nextjs-portal, [data-nextjs-dialog-overlay], [aria-modal="true"], [role="dialog"], [role="menu"]',
+    )
+    .forEach((node) => node.remove());
+
+  // The seller's editor renders the client's signature as a live preview once
+  // they sign. The frozen proposal must NOT bake it in: the executed document
+  // is produced by stamping the client's mark over the original later, so
+  // keeping it here would draw the signature twice. Reset the client date label
+  // to the plain placeholder for the same reason.
+  clone
+    .querySelectorAll("[data-client-signature-preview]")
+    .forEach((node) => node.remove());
+  clone.querySelectorAll("[data-client-signature-date]").forEach((node) => {
+    node.textContent = "Date";
+  });
+
+  // A map iframe or image may still be lazy outside the visible preview.
+  clone
+    .querySelectorAll('[loading="lazy"]')
+    .forEach((node) => node.setAttribute("loading", "eager"));
+
+  // Spec diagrams finish asynchronously. If the seller signs immediately,
+  // their <image> nodes may not exist yet when we freeze the page. Give the
+  // live DOM a short, bounded window to paint every proposal image before we
+  // serialize it.
+  await waitForProposalReady(root);
+  // The archived PDF is rendered in a different browser session. Inline every
+  // image the seller can see, including authenticated asset routes, so the
+  // server does not need the seller's cookies to reproduce the page.
+  await inlineProposalImages(root, clone);
+  const signPinMaskDataUrl = await fetchSignPinMaskDataUrl();
+
+  // Google Maps sizes its canvas when the iframe is created. Give the cloned
+  // iframe the final print dimensions up front; otherwise it loads narrow and
+  // leaves a grey area after print CSS expands the frame.
+  clone.querySelectorAll("[data-proposal-page] iframe").forEach((frame) => {
+    frame.setAttribute("width", String(PRINT_MAP_WIDTH_PX));
+    frame.setAttribute("height", String(PRINT_MAP_HEIGHT_PX));
+    (frame as HTMLElement).style.width = `${PRINT_MAP_WIDTH_PX}px`;
+    (frame as HTMLElement).style.height = `${PRINT_MAP_HEIGHT_PX}px`;
+  });
+
+  const head = clone.querySelector("head");
+  if (!head) throw new Error("PROPOSAL_PRINT_HEAD_MISSING");
+
+  head.querySelector("base")?.remove();
+  const base = document.createElement("base");
+  base.setAttribute("href", window.location.origin);
+  head.prepend(base);
+
+  const printRules = document.createElement("style");
+  printRules.textContent = [
+    "@page { size: letter; margin: 0; }",
+    "html, body { background: #fff !important; }",
+    "*, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }",
+    // The signage pins use the editor's own CSS mask asset. The archived PDF is
+    // rendered in a fresh browser session, so inline that exact asset instead
+    // of re-creating the pin shape here. Without it Chromium keeps the label
+    // but drops the waterdrop marker.
+    signPinMaskDataUrl
+      ? `.sign-pin-waterdrop { -webkit-mask: url("${signPinMaskDataUrl}") center / auto 112% no-repeat !important; mask: url("${signPinMaskDataUrl}") center / auto 112% no-repeat !important; }`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  head.appendChild(printRules);
+
+  return `<!doctype html>\n${clone.outerHTML}`;
+}
+
+/** 816px Letter page, 44px side padding, 150px detail column, 10px gap. */
+const PRINT_MAP_WIDTH_PX = 816 - 44 * 2 - 150 - 10;
+const PRINT_MAP_HEIGHT_PX = 360;
+
+const IMAGE_SETTLE_TIMEOUT_MS = 4_000;
+
+/**
+ * Wait until every asynchronous component inside the proposal has settled
+ * before freezing it for the archive:
+ *  - HTML mockup <img> nodes are decoded;
+ *  - SVG spec-diagram <image> nodes have a usable href (a real asset URL or
+ *    an inlined data URL — a bare `blob:` href is still acceptable here because
+ *    `inlineProposalImages` replaces it with the source asset bytes);
+ *  - the `Loading artwork…` placeholder has been swapped for the real image.
+ *
+ * Uses a MutationObserver so React can finish its async artwork effect, with a
+ * bounded deadline so a broken asset can never block signing indefinitely.
+ */
+async function waitForProposalReady(root: HTMLElement): Promise<void> {
+  const isDecoded = (image: HTMLImageElement | SVGImageElement): boolean => {
+    if (image instanceof HTMLImageElement) return image.complete;
+    const href =
+      image.getAttribute("href") ?? image.getAttribute("xlink:href") ?? "";
+    return Boolean(href);
+  };
+  const hasPlaceholder = () =>
+    Array.from(root.querySelectorAll("text")).some((node) =>
+      (node.textContent ?? "").includes("Loading artwork"),
+    );
+  const isSettled = (): boolean => {
+    if (hasPlaceholder()) return false;
+    return Array.from(
+      root.querySelectorAll<HTMLImageElement | SVGImageElement>(
+        "[data-proposal-page] img, [data-proposal-page] svg image",
+      ),
+    ).every(isDecoded);
+  };
+
+  if (isSettled()) return;
+  await new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      observer.disconnect();
+      window.clearInterval(tick);
+      window.clearTimeout(timeout);
+      resolve();
+    };
+    const observer = new MutationObserver(() => {
+      if (isSettled()) finish();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    const tick = window.setInterval(() => {
+      if (isSettled()) finish();
+    }, 120);
+    const timeout = window.setTimeout(finish, IMAGE_SETTLE_TIMEOUT_MS);
+  });
+}
+
+async function inlineProposalImages(
+  root: HTMLElement,
+  clone: HTMLElement,
+): Promise<void> {
+  const originals = Array.from(
+    root.querySelectorAll<HTMLElement>("img, image"),
+  );
+  const copies = Array.from(
+    clone.querySelectorAll<HTMLElement>(
+      "[data-proposal-page] img, [data-proposal-page] image",
+    ),
+  );
+  await Promise.all(
+    copies.map(async (copy) => {
+      const copySource = imageSource(copy);
+      if (!copySource || copySource.startsWith("data:")) return;
+      // Match by URL instead of DOM order: the cloned document also contains
+      // toolbar/branding images, so index-based pairing can inline the wrong
+      // asset and leave the proposal images broken in the archived PDF.
+      const original = originals.find(
+        (image) =>
+          imageSources(image).includes(copySource) ||
+          imageSources(image).includes(
+            image.getAttribute("data-artwork-source") ?? "",
+          ),
+      );
+
+      // Spec diagrams render into SVG <image href="blob:...">. Blob URLs are
+      // scoped to the seller's render process and may already be revoked, so
+      // they cannot survive the fresh server-side print session. Prefer the
+      // real asset URL recorded on data-artwork-source, then the live image's
+      // resolved src, and only fall back to the (possibly dead) blob URL.
+      const artworkSource =
+        (original ?? copy).getAttribute("data-artwork-source") ?? "";
+      const resolvedSource =
+        (original as HTMLImageElement | undefined)?.currentSrc ?? "";
+      const candidates = [
+        artworkSource,
+        resolvedSource,
+        copySource,
+      ].filter(
+        (candidate) => candidate && !candidate.startsWith("data:"),
+      );
+
+      for (const source of candidates) {
+        try {
+          const response = await fetch(source, {
+            cache: "force-cache",
+            credentials: "include",
+          });
+          if (!response.ok) continue;
+          const blob = await response.blob();
+          if (!blob.size) continue;
+          const dataUrl = await blobToDataUrl(blob);
+          if (copy.tagName.toLowerCase() === "image") {
+            copy.setAttribute("href", dataUrl);
+            copy.setAttribute("xlink:href", dataUrl);
+          } else {
+            copy.setAttribute("src", dataUrl);
+            copy.removeAttribute("srcset");
+          }
+          return;
+        } catch {
+          // Try the next candidate. A revoked blob URL must not strand the
+          // proposal image when the original asset is still reachable.
+        }
+      }
+      // Keep the original URL if none could be inlined; the server may still
+      // be able to load a public asset directly.
+    }),
+  );
+}
+
+function imageSource(image: HTMLElement): string {
+  return (
+    image.getAttribute("href") ??
+    image.getAttribute("xlink:href") ??
+    image.getAttribute("src") ??
+    ""
+  );
+}
+
+function imageSources(image: HTMLElement): string[] {
+  const htmlImage = image as HTMLImageElement;
+  return [
+    image.getAttribute("href") ?? "",
+    image.getAttribute("xlink:href") ?? "",
+    htmlImage.getAttribute("src") ?? "",
+    htmlImage.currentSrc ?? "",
+  ].filter(Boolean);
+}
+
+async function fetchSignPinMaskDataUrl(): Promise<string | null> {
+  try {
+    const response = await fetch("/project-assets/sign-waterdrop-mask.png", {
+      cache: "force-cache",
+      credentials: "include",
+    });
+    if (!response.ok) return null;
+    return await blobToDataUrl(await response.blob());
+  } catch {
+    return null;
+  }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () =>
+      reject(reader.error ?? new Error("IMAGE_READ_FAILED"));
+    reader.readAsDataURL(blob);
+  });
+}

@@ -1,0 +1,80 @@
+..FFFFFFF.F.......
+======================================================================
+FAIL: test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence) (payload={'error': {'code': 403}, 'features': []})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 72, in test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence
+    with self.subTest(payload=payload),self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+                                       ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence) (payload=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 72, in test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence
+    with self.subTest(payload=payload),self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+                                       ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence) (payload={'features': {}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 72, in test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence
+    with self.subTest(payload=payload),self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+                                       ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence) (payload={'features': [{'attributes': None}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 72, in test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence
+    with self.subTest(payload=payload),self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+                                       ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence) (payload={'features': [{'other': {}}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 72, in test_arcgis_error_or_wrong_envelope_cannot_become_original_evidence
+    with self.subTest(payload=payload),self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+                                       ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_arcgis_original_poc_binds_exact_feature_and_keeps_unknown_authority (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_original_poc_binds_exact_feature_and_keeps_unknown_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 50, in test_arcgis_original_poc_binds_exact_feature_and_keeps_unknown_authority
+    self.assertEqual(result.get('outcome'),'EXTRACTED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NOT_CONFIGURED' != 'EXTRACTED'
+- NOT_CONFIGURED
++ EXTRACTED
+
+
+======================================================================
+FAIL: test_arcgis_row_cannot_be_replaced_by_same_id_different_fields (test_primary_row_dispatch.PrimaryRowDispatchTest.test_arcgis_row_cannot_be_replaced_by_same_id_different_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 64, in test_arcgis_row_cannot_be_replaced_by_same_id_different_fields
+    with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_MISMATCH'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_historical_arcgis_without_observed_status_and_current_paused_source_are_not_publishable (test_primary_row_dispatch.PrimaryRowDispatchTest.test_historical_arcgis_without_observed_status_and_current_paused_source_are_not_publishable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 77, in test_historical_arcgis_without_observed_status_and_current_paused_source_are_not_publishable
+    with self.assertRaisesRegex(ValueError,'PRIMARY_ROW_CAPTURE_INVALID'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.005s
+
+FAILED (failures=8)

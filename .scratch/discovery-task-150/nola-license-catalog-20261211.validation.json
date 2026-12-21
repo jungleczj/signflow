@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "validation": "OFFLINE_GENERATED_SQL_VALUES_AND_PRIVACY_SCOPE_NOT_SERVER_EXECUTION",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 15,
+    "records": 1
+  },
+  "completeSchemaProjectionColumns": 31,
+  "metadataPersonalCacheColumnsExcluded": 22,
+  "originalRobotsBodyVerified": true,
+  "metadataNotMisrepresentedAsOriginalBytes": true,
+  "licenseRowsExcluded": true,
+  "policy335ReferencedNotDuplicated": true,
+  "externalMultisourceAndScoreGateRequired": true,
+  "sqlSha256": "sha256:bf573f1414398d703886d84e643b1674f62797ad654409db6c4be3337c432e66",
+  "sqlBytes": 49186,
+  "privatePermissions": "0700/0600",
+  "networkRequests": 0,
+  "databaseReads": 0,
+  "databaseWrites": 0,
+  "gitOperations": 0
+}

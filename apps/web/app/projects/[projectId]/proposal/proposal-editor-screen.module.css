@@ -85,6 +85,13 @@
   display: inline-flex;
 }
 
+.signatureSaveNotice {
+  max-width: 220px;
+  color: var(--danger, #dc2626);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 .signatureButton,
 .signatureMenuTrigger {
   display: inline-flex;

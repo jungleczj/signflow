@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-07T01:07:34.720Z",
+  "businessApisMocked": false,
+  "tilesIntercepted": true,
+  "piiOrCsvBodiesRetained": false,
+  "memberAuthorization": "UNVERIFIED_NOT_SIMULATED",
+  "newProjectOrOutreach": false,
+  "defaultCountryCount": 8,
+  "chicagoAndIllinoisCount": 1,
+  "otherRegionsUnchanged": true,
+  "anonymousContacts": 0,
+  "sourceAttributionMatchesReviewedTerms": true,
+  "csvRows": 1,
+  "csvAttributionOnce": true,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "noticeShownOnce": true,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "noticeShownOnce": true,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "noticeShownOnce": true,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "noticeShownOnce": true,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "noticeShownOnce": true,
+      "keyboardFocusRestored": true,
+      "fixedNavigation": true
+    }
+  ],
+  "reducedMotion": true,
+  "consoleErrors": 0,
+  "writes": 0
+}

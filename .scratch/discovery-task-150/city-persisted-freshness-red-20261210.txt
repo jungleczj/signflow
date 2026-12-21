@@ -1,0 +1,17 @@
+.........F...
+======================================================================
+FAIL: test_persisted_stale_application_fact_survives_a_new_process_without_sidecar_observations (test_city_readiness.CityReadinessTests.test_persisted_stale_application_fact_survives_a_new_process_without_sidecar_observations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 92, in test_persisted_stale_application_fact_survives_a_new_process_without_sidecar_observations
+    self.assertEqual(job['action'],'FIND_CURRENT_APPLICATION_SOURCE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SCAN_APPLICATIONS' != 'FIND_CURRENT_APPLICATION_SOURCE'
+- SCAN_APPLICATIONS
++ FIND_CURRENT_APPLICATION_SOURCE
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.003s
+
+FAILED (failures=1)

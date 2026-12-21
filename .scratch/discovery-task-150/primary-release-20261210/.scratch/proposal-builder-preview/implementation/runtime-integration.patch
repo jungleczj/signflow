@@ -1,0 +1,426 @@
+--- a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
+@@ -86,6 +86,14 @@
+   subscribeProjectArtifactChanges,
+ } from "../../../../../src/lib/projects/project-artifacts-events";
+ import { findClearLabelOffset } from "./mockup-label-collision";
++import { ProposalDetails } from "./proposal-details";
++import { proposalDetailsForMockup } from "./proposal-details-data";
++import {
++  proposalProjectContext,
++  proposalSignLocation,
++  type ProposalProjectContext,
++} from "./proposal-context";
++import { LocalSignCodesCard } from "./local-sign-codes-card";
+ 
+ import {
+   MockupTextLinesEditor,
+@@ -640,7 +648,16 @@
+   );
+ }
+ 
+-export function MockupPhotoActionBar() {
++export function MockupPhotoActionBar({
++  proposalExists = false,
++  onOpenProposal,
++  proposalExpanded = false,
++}: Readonly<{
++  proposalExists?: boolean;
++  onOpenProposal?: () => void;
++  proposalExpanded?: boolean;
++}> = {}) {
++  const proposalLabel = proposalExists ? "Edit Proposal" : "Build Proposal";
+   return (
+     <div
+       className={styles.photoActionBar}
+@@ -676,10 +693,13 @@
+       <button
+         type="button"
+         className={styles.photoActionButton}
+-        aria-label="Edit Proposal"
++        aria-label={proposalLabel}
++        onClick={onOpenProposal}
++        aria-expanded={proposalExpanded}
++        aria-controls="mockup-proposal-details"
+       >
+         <ActionIcon name="proposal" />
+-        <span>Edit Proposal</span>
++        <span>{proposalLabel}</span>
+       </button>
+       <button
+         type="button"
+@@ -1909,6 +1929,14 @@
+     canRead ? initialWorkspace : null,
+   );
+   const [projectName, setProjectName] = useState<string | null>(null);
++  const [proposalContext, setProposalContext] =
++    useState<ProposalProjectContext | null>(null);
++  const [proposalOpen, setProposalOpen] = useState(false);
++  const [metadataRefresh, setMetadataRefresh] = useState(0);
++  const [metadataStatus, setMetadataStatus] = useState<
++    "LOADING" | "READY" | "ERROR"
++  >("LOADING");
++  const proposalPanel = useRef<HTMLDivElement>(null);
+   const [signAppearances, setSignAppearances] = useState<
+     Record<string, SignAppearance>
+   >({});
+@@ -2346,29 +2374,59 @@
+           );
+         });
+     }
+-    void fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
+-      cache: "no-store",
+-      credentials: "same-origin",
+-    })
+-      .then(async (response) =>
+-        response.ok
+-          ? ((await response.json()) as { workspace?: unknown }).workspace
+-          : null,
+-      )
+-      .then((value) => {
+-        if (!active) return;
+-        const metadata = projectMetadataFromApi(value);
+-        setProjectName(metadata.name);
+-        setSignAppearances(metadata.appearances);
+-      })
+-      .catch(() => {
+-        /* The photo workspace remains usable if project metadata is unavailable. */
+-      });
+     return () => {
+       active = false;
+       controller.abort();
+     };
+   }, [canRead, initialWorkspace, projectId, retry, signId]);
++
++  useEffect(() => {
++    setProposalContext(null);
++    if (!canRead) return;
++    const controller = new AbortController();
++    setMetadataStatus("LOADING");
++    void fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
++      cache: "no-store",
++      credentials: "same-origin",
++      signal: controller.signal,
++    })
++      .then(async (response) => {
++        if (!response.ok) throw new Error("PROJECT_LOCATION_UNAVAILABLE");
++        const body = (await response.json()) as { workspace?: unknown };
++        if (!body.workspace || typeof body.workspace !== "object")
++          throw new Error("PROJECT_LOCATION_INVALID");
++        return body.workspace;
++      })
++      .then((value) => {
++        if (controller.signal.aborted) return;
++        const metadata = projectMetadataFromApi(value);
++        setProjectName(metadata.name);
++        setSignAppearances(metadata.appearances);
++        setProposalContext(proposalProjectContext(value));
++        setMetadataStatus("READY");
++      })
++      .catch(() => {
++        if (controller.signal.aborted) return;
++        setProposalContext(null);
++        setMetadataStatus("ERROR");
++      });
++    return () => controller.abort();
++  }, [canRead, projectId, retry, metadataRefresh]);
++
++  useEffect(() => {
++    if (!canRead || !proposalOpen) return;
++    const reloadLocation = () => {
++      setProposalContext(null);
++      setMetadataStatus("LOADING");
++      setMetadataRefresh((value) => value + 1);
++    };
++    const stop = subscribeProjectArtifactChanges(projectId, reloadLocation);
++    window.addEventListener("focus", reloadLocation);
++    return () => {
++      stop();
++      window.removeEventListener("focus", reloadLocation);
++    };
++  }, [canRead, projectId, proposalOpen]);
+ 
+   useEffect(
+     () => () => {
+@@ -4884,7 +4942,72 @@
+           </div>
+         </div>
+         {status === "READY" && photoChoices.length > 0 ? (
+-          <MockupPhotoActionBar />
++          <MockupPhotoActionBar
++            proposalExists={proposalContext?.proposalExists ?? false}
++            proposalExpanded={proposalOpen}
++            onOpenProposal={() => {
++              setProposalOpen(true);
++              requestAnimationFrame(() => {
++                proposalPanel.current?.focus({ preventScroll: true });
++                proposalPanel.current?.scrollIntoView({
++                  block: "start",
++                  behavior: window.matchMedia(
++                    "(prefers-reduced-motion: reduce)",
++                  ).matches
++                    ? "instant"
++                    : "smooth",
++                });
++              });
++            }}
++          />
++        ) : null}
++        {proposalOpen && status === "READY" && selectedSign && selectedPhoto ? (
++          <div id="mockup-proposal-details" ref={proposalPanel} tabIndex={-1}>
++            <ProposalDetails
++              key={`${selectedSign.id}:${selectedPhoto.id}`}
++              fabricationDraftKey={
++                workspace?.organizationId
++                  ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${previewGeneration?.id ?? "uncreated"}`
++                  : undefined
++              }
++              {...proposalDetailsForMockup({
++                projectId,
++                signName: selectedSign.name,
++                photo: selectedPhoto,
++                artworks: selectedSign.artworks,
++                measurement: referenceMeasurement,
++                generation: previewGeneration,
++                artwork: previewGeneration
++                  ? (selectedSign.artworks.find(
++                      (asset) =>
++                        asset.id === previewGeneration.artworkVersionId,
++                    ) ?? null)
++                  : (currentPreviewArtworks[0] ?? null),
++                savedAt: selectedMockupSummary?.currentAt ?? null,
++              })}
++              localCodes={
++                <LocalSignCodesCard
++                  signType={previewGeneration?.spec?.signType ?? null}
++                  location={
++                    proposalContext
++                      ? proposalSignLocation(proposalContext, selectedSign.id)
++                      : null
++                  }
++                  loading={metadataStatus === "LOADING"}
++                  error={
++                    metadataStatus === "ERROR"
++                      ? "The project location could not be loaded. Refresh to retry."
++                      : null
++                  }
++                  onRefresh={() => {
++                    setProposalContext(null);
++                    setMetadataStatus("LOADING");
++                    setMetadataRefresh((value) => value + 1);
++                  }}
++                />
++              }
++            />
++          </div>
+         ) : null}
+         {status === "READY" && selectedSign && selectedPhoto ? (
+           <div className={styles.appendedComposition}>
+--- a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.test.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.test.tsx
+@@ -680,7 +680,7 @@
+ });
+ 
+ it("renders the thumbnail action row as enabled, non-submitting controls", () => {
+-  const html = renderToStaticMarkup(React.createElement(MockupPhotoActionBar));
++  const html = renderToStaticMarkup(<MockupPhotoActionBar proposalExists />);
+ 
+   expect(html).toContain('role="group" aria-label="Mockup actions"');
+   for (const label of [
+--- a/tests/e2e/mockup-artwork-interactions-task35.spec.ts
++++ b/tests/e2e/mockup-artwork-interactions-task35.spec.ts
+@@ -1550,7 +1550,7 @@
+       "Download",
+       "Close Deal",
+       "Share",
+-      "Edit Proposal",
++      "Build Proposal",
+       "Hide Editor",
+       "Refine",
+       "New Mockup",
+--- a/apps/web/src/lib/projects/mockup-generation-server.ts
++++ b/apps/web/src/lib/projects/mockup-generation-server.ts
+@@ -4,6 +4,7 @@
+   readMockupCardTextArtworkVersionIds,
+   readMockupCardTextLines,
+ } from "./mockup-card-update";
++import { readMockupCardTextGeometry } from "./mockup-card-text-geometry";
+ import { createMockupTextPreparationDependencies } from "./mockup-text-prepare-server";
+ 
+ import { createHash } from "node:crypto";
+@@ -278,6 +279,7 @@
+           startedAt: signStartedAt,
+         });
+       const cardTextLines = readMockupCardTextLines(row.cardTextLines);
++      const cardTextGeometry = readMockupCardTextGeometry(row.cardTextLines);
+       const cardTextArtworkVersionIds = readMockupCardTextArtworkVersionIds(
+         row.cardTextArtworkVersionIds,
+       );
+@@ -300,6 +302,7 @@
+           ? { artworkVersionId: row.artworkVersionId }
+           : {}),
+         ...(cardTextLines ? { cardTextLines } : {}),
++        ...(cardTextGeometry ? { cardTextGeometry } : {}),
+         ...(cardTextArtworkVersionIds ? { cardTextArtworkVersionIds } : {}),
+         errorCode: typeof row.errorCode === "string" ? row.errorCode : null,
+       };
+--- a/apps/web/src/lib/projects/mockup-generation-client.ts
++++ b/apps/web/src/lib/projects/mockup-generation-client.ts
+@@ -8,6 +8,10 @@
+   readMockupCardTextLines,
+   type MockupCardUpdate,
+ } from "./mockup-card-update";
++import {
++  readMockupCardTextGeometry,
++  type MockupCardTextGeometry,
++} from "./mockup-card-text-geometry";
+ import type {
+   MockupPromptPlacement,
+   MockupPromptSpec,
+@@ -53,6 +57,7 @@
+   nightView?: boolean;
+   artworkVersionId?: string;
+   cardTextLines?: readonly MockupTextLineInput[];
++  cardTextGeometry?: readonly MockupCardTextGeometry[];
+   cardTextArtworkVersionIds?: readonly string[];
+   errorCode: string | null;
+ }>;
+@@ -277,6 +282,7 @@
+   const errorCode =
+     rawJob.errorCode === null ? null : safeCode(rawJob.errorCode);
+   const cardTextLines = readMockupCardTextLines(rawJob.cardTextLines);
++  const cardTextGeometry = readMockupCardTextGeometry(rawJob.cardTextGeometry);
+   const cardTextArtworkVersionIds = readMockupCardTextArtworkVersionIds(
+     rawJob.cardTextArtworkVersionIds,
+   );
+@@ -313,6 +319,7 @@
+     ...(nightView !== undefined ? { nightView } : {}),
+     ...(artworkVersionId ? { artworkVersionId } : {}),
+     ...(cardTextLines ? { cardTextLines } : {}),
++    ...(cardTextGeometry ? { cardTextGeometry } : {}),
+     ...(cardTextArtworkVersionIds ? { cardTextArtworkVersionIds } : {}),
+     errorCode,
+   };
+--- a/apps/web/src/lib/projects/mockup-generation-http.ts
++++ b/apps/web/src/lib/projects/mockup-generation-http.ts
+@@ -6,6 +6,7 @@
+   type MockupCardUpdate,
+ } from "./mockup-card-update";
+ import type { MockupTextLineInput } from "@signflow/vertical-signage/mockup-text-composition";
++import type { MockupCardTextGeometry } from "./mockup-card-text-geometry";
+ import {
+   buildMockupPrompt,
+   type MockupPromptPlacement,
+@@ -43,6 +44,7 @@
+   nightView?: boolean;
+   artworkVersionId?: string;
+   cardTextLines?: readonly MockupTextLineInput[];
++  cardTextGeometry?: readonly MockupCardTextGeometry[];
+   cardTextArtworkVersionIds?: readonly string[];
+   errorCode: string | null;
+ }>;
+--- a/apps/web/src/lib/projects/mockup-generation-client.test.ts
++++ b/apps/web/src/lib/projects/mockup-generation-client.test.ts
+@@ -44,6 +44,37 @@
+ };
+ 
+ describe("mockup generation browser client", () => {
++  it("keeps only validated public card geometry from a job response", async () => {
++    const bounds = { x: 0.1, y: 0.2, width: 0.6, height: 0.4 };
++    const responseJob = {
++      id: "83",
++      status: "SUCCEEDED",
++      cleanupVersionId: "42",
++      dayUrl: "https://example.test/day.png",
++      nightUrl: null,
++      errorCode: null,
++      cardTextGeometry: [
++        {
++          id: "saved-line",
++          bounds: { ...bounds, token: "private-token" },
++          underlayPath: "private-object-path",
++          token: "private-token",
++        },
++      ],
++    };
++    const fetcher = async () => Response.json({ job: responseJob });
++    const { job } = await loadMockupGenerationJob("11", "83", { fetcher });
++    expect(job.cardTextGeometry).toEqual([{ id: "saved-line", bounds }]);
++    expect(JSON.stringify(job)).not.toContain("private-token");
++    expect(JSON.stringify(job)).not.toContain("private-object-path");
++    responseJob.cardTextGeometry[0]!.bounds.width = 1;
++    const { job: invalid } = await loadMockupGenerationJob("11", "83", {
++      fetcher,
++    });
++    expect(invalid.cardTextGeometry).toBeUndefined();
++    expect(invalid.dayUrl).toBe(responseJob.dayUrl);
++  });
++
+   it("submits the selected original photo when Cleanup was never run", async () => {
+     const fetcher = vi.fn(
+       async (_url: RequestInfo | URL, _init?: RequestInit) =>
+--- a/apps/web/src/lib/projects/mockup-generation-server.test.ts
++++ b/apps/web/src/lib/projects/mockup-generation-server.test.ts
+@@ -354,7 +354,20 @@
+       );
+     const row = {
+       ...savedRow(line.placement),
+-      cardTextLines: [{ ...line, underlayPath: "private-object-path" }],
++      cardTextLines: [
++        {
++          ...line,
++          bounds: {
++            x: 0.1,
++            y: 0.2,
++            width: 0.6,
++            height: 0.4,
++            token: "private-token",
++          },
++          underlayPath: "private-object-path",
++          token: "private-token",
++        },
++      ],
+       cardTextArtworkVersionIds: ["41", "41", "42"],
+     };
+     mocks.userRpc.mockResolvedValue({ data: row, error: null });
+@@ -367,16 +380,31 @@
+     );
+     const responseJob = (await response.json()).job;
+     expect(responseJob.cardTextLines).toEqual([line]);
++    expect(responseJob.cardTextGeometry).toEqual([
++      { id: line.id, bounds: { x: 0.1, y: 0.2, width: 0.6, height: 0.4 } },
++    ]);
+     expect(responseJob.cardTextArtworkVersionIds).toEqual(["41", "42"]);
+     expect(
+       (await loadMockupGenerationJob("11", "51", { fetcher })).job
+         .cardTextLines,
+     ).toEqual([line]);
++    expect(
++      (await loadMockupGenerationJob("11", "51", { fetcher })).job
++        .cardTextGeometry,
++    ).toEqual(responseJob.cardTextGeometry);
++    expect(JSON.stringify(responseJob)).not.toContain("private-object-path");
++    expect(JSON.stringify(responseJob)).not.toContain("private-token");
+ 
+     mocks.userRpc.mockResolvedValue({
+       data: {
+         ...row,
+-        cardTextLines: [{ ...line, placement: null }],
++        cardTextLines: [
++          {
++            ...line,
++            placement: null,
++            bounds: { x: 0.9, y: 0, width: 0.5, height: 0.1 },
++          },
++        ],
+         cardTextArtworkVersionIds: ["9223372036854775808"],
+       },
+       error: null,
+@@ -385,6 +413,7 @@
+     expect(job.dayUrl).toBe("https://storage.example/day.png");
+     expect(job.cardTextLines).toBeUndefined();
+     expect(job.cardTextArtworkVersionIds).toBeUndefined();
++    expect(job.cardTextGeometry).toBeUndefined();
+   });
+ 
+   it.each([0, -0.001, Number.NaN, Number.POSITIVE_INFINITY, 1.001])(

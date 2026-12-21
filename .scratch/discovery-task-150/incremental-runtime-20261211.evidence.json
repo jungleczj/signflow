@@ -1,0 +1,92 @@
+{
+  "evidenceLabel": "OBSERVED / synthetic real-transport boundary tests; no external network",
+  "verifiedAt": "2026-12-11T03:53:42.346390+00:00",
+  "planSignature": "(registry_snapshot, checkpoint_snapshot, *, source_key, region_key, review=False, now=None)",
+  "runSignature": "(registry_snapshot, checkpoint_snapshot, *, source_key, region_key, raw_directory, review=False, now=None)",
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_run_incremental_discovery.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/incremental-runtime-20261211.targeted.txt"
+    },
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/incremental-runtime-20261211.contacts.txt"
+    },
+    {
+      "check": "standard-library-cli",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-S",
+        "scripts/contacts/run_incremental_discovery.py",
+        "--help"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/run_incremental_discovery.py",
+      "sha256": "sha256:8cdc939789b1aee72f5f86ba093a13fb44e56064e4f3c3ae7a5ae71c1df72082"
+    },
+    {
+      "path": "scripts/contacts/test_run_incremental_discovery.py",
+      "sha256": "sha256:0d271413fd9c0307bcd807040cdcb96215f5c3014ca07cb9436c4ad5edd03b07"
+    }
+  ],
+  "syntaxAndWhitespaceExitCode": 0,
+  "integrationEvidence": [
+    "Recent durable checkpoint drives actual scanner URL application date [2026-12-04,2026-12-11).",
+    "Weekly last_full_scan selects thirty-day [2026-11-11,2026-12-11) source request.",
+    "Saved daily recipe completes seven real mocked-HTTP day URLs with robots+7 requests, original maxPages60/requestLimit64 unchanged.",
+    "Zero candidates still save immutable [] response and candidate-facts.json []; full original registry replays packet successfully.",
+    "Old source-version checkpoint is validated then ignored for the new Scope; baseline selected.",
+    "Only selected logical-source routes are used in an in-memory view; original registry remains byte-equivalent as data.",
+    "Malformed/non-durable/future/wrong-project/denied/paused/unrouted/unqualified/budget-bad inputs reject before HTTP.",
+    "403 and partial page budget preserve STOPPED/PARTIAL outcomes and never claim archive/watermark advancement."
+  ],
+  "checkpointSnapshotContract": {
+    "projectRef": "cqgahycxekkmjgowwldo",
+    "capturedAt": "aware UTC",
+    "checkpoints": "array of full snake-case DB rows with durable_committed:true from reviewed committed readback",
+    "wrappers": [
+      "direct object",
+      "rows[0].snapshot"
+    ],
+    "futureRows": "rejected",
+    "olderVersionRows": "not used for current scope"
+  },
+  "limitations": [
+    "No source revision field: daily seven-day overlap plus weekly thirty-day reconciliation, not a complete change feed.",
+    "Registry exports lacking PostgreSQL configurationHash bind the existing immutable source id/version/Scope; final DB CAS must still verify current PG configuration hash.",
+    "durable_committed is reviewed snapshot provenance metadata, not a new database column or cryptographic assertion.",
+    "Actual production NOLA incremental read and durable checkpoint advancement remain root-owned follow-up."
+  ],
+  "realNetworkRequests": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "checkpointsAdvanced": 0,
+  "archiveCommitted": false,
+  "sourcesActivated": 0
+}

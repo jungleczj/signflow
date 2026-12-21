@@ -1,0 +1,18 @@
+{
+  "evidenceLabel": "OBSERVED / refreshed registry matches exact captured source and field mappings",
+  "checkedAt": "2026-12-11T02:15:04.440458+00:00",
+  "sourceId": 331,
+  "sourceVersion": 3,
+  "currentSnapshot": ".scratch/discovery-task-150/source-config-20261211.json",
+  "currentSnapshotHash": "sha256:db8810b6d676797233c95e3906f3753268cb99ead4a73d18f9a6bd6c97d23246",
+  "privatePacketHash": "sha256:614c9e48721a63d5ad31e632e264464391d897cbe82860d0f12579df868ec725",
+  "sourceExactMatch": true,
+  "fieldMappingsExactMatch": true,
+  "discoverRoutePresent": true,
+  "candidateLimit": 3,
+  "currentWindowEligible": 3,
+  "industryPolicy": "NULL; no inference from description",
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0
+}

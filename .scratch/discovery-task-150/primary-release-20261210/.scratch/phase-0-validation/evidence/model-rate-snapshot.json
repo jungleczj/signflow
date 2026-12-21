@@ -1,0 +1,22 @@
+{
+  "version": "2026-08-31",
+  "observedAt": "2026-08-31T03:29:44Z",
+  "currency": "USD unless explicitly CNY",
+  "comparisonRule": "Provider list price is an input only. Production ranking uses total cost per system-QA-accepted result, including retries, image inputs, worker, storage and rejection rate.",
+  "rates": [
+    {"provider":"OpenAI","model":"gpt-image-2","unit":"per 1M tokens","imageInput":8,"cachedImageInput":2,"imageOutput":30,"textInput":5,"cachedTextInput":1.25,"textOutput":10,"source":"https://developers.openai.com/api/docs/models/gpt-image-2"},
+    {"provider":"Google","model":"gemini-3.1-flash-image","unit":"per output image","resolution":"1K","price":0.067,"source":"https://ai.google.dev/gemini-api/docs/pricing"},
+    {"provider":"Google","model":"gemini-3.1-flash-image","unit":"per output image","resolution":"2K","price":0.101,"source":"https://ai.google.dev/gemini-api/docs/pricing"},
+    {"provider":"Google","model":"gemini-3.1-flash-lite-image","unit":"per output image","resolution":"1K","price":0.0336,"source":"https://ai.google.dev/gemini-api/docs/pricing"},
+    {"provider":"Black Forest Labs","model":"FLUX.1 Fill Pro","unit":"per image","price":0.05,"source":"https://docs.bfl.ai/quick_start/pricing"},
+    {"provider":"Black Forest Labs","model":"FLUX.1 Kontext Pro","unit":"per image","price":0.04,"source":"https://docs.bfl.ai/quick_start/pricing"},
+    {"provider":"Alibaba Cloud","model":"wanx2.1-imageedit","unit":"per image","currency":"CNY","price":0.14,"source":"https://help.aliyun.com/en/model-studio/wanx-image-edit-api-reference"}
+  ],
+  "budgetAssumptions": {
+    "providerCostPerAcceptedImage": 0.22,
+    "workerStorageEgressPerAcceptedImage": 0.02,
+    "pressureAllowancePerAcceptedImage": 0.24,
+    "safetyMarginFloorPct": 60,
+    "notes": "No paid model call was authorized or executed. Quality, retry rate and regional/DPA gates remain unmeasured."
+  }
+}

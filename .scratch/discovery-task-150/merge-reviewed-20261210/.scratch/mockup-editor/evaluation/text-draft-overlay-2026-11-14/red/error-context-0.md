@@ -1,0 +1,318 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - complementary "Primary navigation" [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - link "Back to SignFlow home" [ref=e6] [cursor=pointer]:
+            - /url: /
+            - generic [ref=e7] [cursor=pointer]: signflow
+          - button "System theme. Change theme" [ref=e8] [cursor=pointer]:
+            - generic [ref=e9] [cursor=pointer]: ◐
+        - button "Current workspace" [ref=e10] [cursor=pointer]:
+          - generic [ref=e11] [cursor=pointer]:
+            - strong [ref=e12] [cursor=pointer]: \
+            - generic [ref=e13] [cursor=pointer]: SignFlow
+          - img [ref=e14] [cursor=pointer]
+        - navigation [ref=e16]:
+          - link "Home" [ref=e17] [cursor=pointer]:
+            - /url: /dashboard
+            - img [ref=e18] [cursor=pointer]
+            - generic [ref=e21] [cursor=pointer]: Home
+          - generic [ref=e22]:
+            - link "Projects" [ref=e23] [cursor=pointer]:
+              - /url: /projects
+              - img [ref=e24] [cursor=pointer]
+              - generic [ref=e26] [cursor=pointer]: Projects
+            - generic [ref=e27]:
+              - link "Work Library" [ref=e28] [cursor=pointer]:
+                - /url: /artwork
+              - link "Proposal Templates" [ref=e29] [cursor=pointer]:
+                - /url: /proposal-templates
+        - region "Recent Projects" [ref=e30]:
+          - heading "Recent Projects" [level=2] [ref=e31]
+          - link "Text preview fixture" [ref=e32] [cursor=pointer]:
+            - /url: /projects/42?stage=mockups
+        - generic [ref=e33]:
+          - link "Shortcuts" [ref=e34] [cursor=pointer]:
+            - /url: /settings?tab=preferences#shortcuts
+            - img [ref=e35] [cursor=pointer]
+            - generic [ref=e38] [cursor=pointer]: Shortcuts
+          - link "Tutorials" [ref=e39] [cursor=pointer]:
+            - /url: /dashboard#tutorials
+            - img [ref=e40] [cursor=pointer]
+            - generic [ref=e43] [cursor=pointer]: Tutorials
+          - link "Videos" [ref=e44] [cursor=pointer]:
+            - /url: /dashboard#videos
+            - img [ref=e45] [cursor=pointer]
+            - generic [ref=e48] [cursor=pointer]: Videos
+          - button "Sign out" [ref=e50] [cursor=pointer]:
+            - img [ref=e51] [cursor=pointer]
+            - generic [ref=e53] [cursor=pointer]: Sign out
+    - generic [ref=e54]:
+      - banner [ref=e55]:
+        - generic [ref=e56]:
+          - generic [ref=e57]: Projects
+          - generic [ref=e58]:
+            - generic [ref=e59]: /
+            - text: Text preview fixture
+          - generic [ref=e60]:
+            - generic [ref=e61]: /
+            - strong [ref=e62]: New mockup
+      - main [ref=e63]:
+        - generic [ref=e64]:
+          - link "← Back to Project" [ref=e65] [cursor=pointer]:
+            - /url: /projects/42?stage=mockups
+          - generic [ref=e68]: S8
+          - heading "Main storefront" [level=1] [ref=e69]
+          - generic [ref=e70]: /
+          - generic [ref=e71]: Mockup 1
+        - region "Photo for Main storefront" [ref=e72]:
+          - generic:
+            - generic [ref=e76]:
+              - button "Cleanup" [ref=e77] [cursor=pointer]
+              - button "Cleanup options" [ref=e78] [cursor=pointer]: ⌄
+            - generic [ref=e79]:
+              - group "Mockup preview mode" [ref=e80]:
+                - button "Day" [pressed] [ref=e81] [cursor=pointer]
+                - button "Night" [disabled] [ref=e82]
+              - button "Adjust 3D sign position and size" [ref=e83] [cursor=pointer]: Adjust
+              - button "Group" [ref=e85] [cursor=pointer]:
+                - img [ref=e86] [cursor=pointer]
+                - text: Group
+          - generic [ref=e89]:
+            - generic [ref=e91]:
+              - img "After cleanup" [ref=e92]
+              - generic:
+                - img "Before cleanup"
+              - slider "Before and after comparison" [ref=e93]: "0"
+              - generic:
+                - generic: ›
+            - button "Open enlarged photo": Click to zoom
+          - generic [ref=e94]:
+            - generic [ref=e95]: VISUAL_ONLY · No scale
+            - group "Display unit" [ref=e96]:
+              - button "IN" [pressed] [ref=e97] [cursor=pointer]
+              - button "FT" [ref=e98] [cursor=pointer]
+              - button "CM" [ref=e99] [cursor=pointer]
+              - button "M" [ref=e100] [cursor=pointer]
+              - button "PX" [ref=e101] [cursor=pointer]
+          - generic: Before
+          - generic: After
+        - group "Project site photos" [ref=e103]:
+          - button "View Main storefront, photo 1" [pressed] [ref=e104] [cursor=pointer]:
+            - generic [ref=e107] [cursor=pointer]: S8
+          - button "View Main storefront, photo 2" [ref=e109] [cursor=pointer]:
+            - generic [ref=e112] [cursor=pointer]: S8
+        - group "Mockup actions" [ref=e114]:
+          - button "Download" [ref=e115] [cursor=pointer]:
+            - img [ref=e116] [cursor=pointer]
+            - generic [ref=e119] [cursor=pointer]: Download
+          - button "Close Deal" [ref=e121] [cursor=pointer]:
+            - img [ref=e122] [cursor=pointer]
+            - generic [ref=e125] [cursor=pointer]: Close Deal
+          - button "Share" [ref=e126] [cursor=pointer]:
+            - img [ref=e127] [cursor=pointer]
+            - generic [ref=e132] [cursor=pointer]: Share
+          - button "Edit Proposal" [ref=e134] [cursor=pointer]:
+            - img [ref=e135] [cursor=pointer]
+            - generic [ref=e139] [cursor=pointer]: Edit Proposal
+          - button "Hide Editor" [ref=e140] [cursor=pointer]:
+            - img [ref=e141] [cursor=pointer]
+            - generic [ref=e143] [cursor=pointer]: Hide Editor
+          - button "Refine" [ref=e144] [cursor=pointer]:
+            - img [ref=e145] [cursor=pointer]
+            - generic [ref=e148] [cursor=pointer]: Refine
+          - button "New Mockup" [ref=e149] [cursor=pointer]:
+            - img [ref=e150] [cursor=pointer]
+            - generic [ref=e152] [cursor=pointer]: New Mockup
+          - button "Delete" [ref=e153] [cursor=pointer]:
+            - img [ref=e154] [cursor=pointer]
+            - generic [ref=e156] [cursor=pointer]: Delete
+        - generic [ref=e157]:
+          - region "Composition" [ref=e158]:
+            - generic [ref=e159]:
+              - heading "Composition" [level=2] [ref=e160]
+              - button "Collapse" [expanded] [ref=e161] [cursor=pointer]:
+                - text: Collapse
+                - generic [ref=e162] [cursor=pointer]: ⌃
+            - generic [ref=e163]:
+              - generic [ref=e164]: Artwork
+              - generic [ref=e165]:
+                - article [ref=e166]:
+                  - generic [ref=e167]:
+                    - button "Channel Letters" [ref=e171] [cursor=pointer]: Channel Letters
+                    - generic [ref=e173]:
+                      - button "Generate mockup for artwork 1" [ref=e174]: Generate Mockup
+                      - button "Crop artwork" [ref=e175] [cursor=pointer]:
+                        - img [ref=e176] [cursor=pointer]
+                      - button "Remove artwork" [ref=e179] [cursor=pointer]:
+                        - img [ref=e180] [cursor=pointer]
+                  - paragraph [ref=e182]: 400 × 300 px
+                  - generic [ref=e183]:
+                    - generic [ref=e184]: Fabrication
+                    - generic [ref=e185]:
+                      - button "Halo" [ref=e187] [cursor=pointer]: Halo
+                      - button "Flush Mount" [ref=e190] [cursor=pointer]: Flush Mount
+                      - button "Acrylic" [ref=e193] [cursor=pointer]: Acrylic
+                    - generic [ref=e195]:
+                      - generic [ref=e196]:
+                        - switch "Face fabrication" [ref=e197] [cursor=pointer]
+                        - generic [ref=e199]:
+                          - strong [ref=e200]: Face
+                          - radiogroup "Face color source" [ref=e201]:
+                            - generic [ref=e202]:
+                              - radio "From artwork" [checked] [ref=e203]
+                              - text: From artwork
+                            - generic [ref=e204]:
+                              - radio "Custom color" [ref=e205]
+                              - text: Custom color
+                        - generic [ref=e206] [cursor=pointer]:
+                          - generic [ref=e207] [cursor=pointer]: Face color
+                          - textbox "Face color" [ref=e209] [cursor=pointer]: "#f4f0e6"
+                          - generic [ref=e210] [cursor=pointer]: "#F4F0E6"
+                      - generic [ref=e211]:
+                        - switch "Return fabrication" [ref=e212] [cursor=pointer]
+                        - generic [ref=e214]:
+                          - strong [ref=e215]: Return
+                          - radiogroup "Return color source" [ref=e216]:
+                            - generic [ref=e217]:
+                              - radio "From artwork" [checked] [ref=e218]
+                              - text: From artwork
+                            - generic [ref=e219]:
+                              - radio "Custom color" [ref=e220]
+                              - text: Custom color
+                        - generic [ref=e221] [cursor=pointer]:
+                          - generic [ref=e222] [cursor=pointer]: Return color
+                          - textbox "Return color" [ref=e224] [cursor=pointer]: "#000000"
+                          - generic [ref=e225] [cursor=pointer]: "#000000"
+                      - generic [ref=e226]:
+                        - switch "LED fabrication" [checked] [ref=e227] [cursor=pointer]
+                        - generic [ref=e229]:
+                          - strong [ref=e230]: LED
+                          - radiogroup "LED color source" [ref=e231]:
+                            - generic [ref=e232]:
+                              - radio "From artwork" [checked] [ref=e233]
+                              - text: From artwork
+                            - generic [ref=e234]:
+                              - radio "Custom color" [ref=e235]
+                              - text: Custom color
+                        - generic [ref=e236] [cursor=pointer]:
+                          - generic [ref=e237] [cursor=pointer]: LED color
+                          - textbox "LED color" [ref=e239] [cursor=pointer]: "#ffffff"
+                          - generic [ref=e240] [cursor=pointer]: "#FFFFFF"
+                - generic [ref=e241]:
+                  - generic [ref=e242] [cursor=pointer]:
+                    - text: Upload Artwork
+                    - button "Upload Artwork" [ref=e243]
+                  - button "+ Add another artwork" [ref=e244]
+                  - button "Choose File" [ref=e245]
+                  - button "Import from Library" [ref=e246]
+              - region "Text Lines" [ref=e247]:
+                - generic [ref=e248]:
+                  - strong [ref=e249]: Text Lines
+                  - button "+ Add Line" [ref=e250] [cursor=pointer]
+                - article "Line 1" [ref=e251]:
+                  - generic [ref=e252]:
+                    - button "Reorder line 1" [disabled] [ref=e253]:
+                      - generic [ref=e254]: ⠿
+                    - generic [ref=e255]: Line 1
+                    - generic [ref=e256]: Primary
+                    - combobox "Line 1 sign type" [ref=e257]:
+                      - option "Select a sign type…" [selected]
+                      - option "Channel Letters"
+                      - option "Channel Shape (Beta)"
+                      - option "Cabinet/Lightbox Sign"
+                      - option "Dimensional Letters"
+                      - option "Vinyl (Beta)"
+                      - option "Monument Sign (Beta)"
+                      - option "Pylon Sign (Beta)"
+                      - option "Vehicle Wrap (Beta)"
+                      - option "Window Graphics (Beta)"
+                      - option "Wall Mural (Beta)"
+                      - option "Banner (Beta)"
+                      - option "Blade Sign (Beta)"
+                    - generic [ref=e258]:
+                      - button "Generate mockup for line 1" [ref=e259] [cursor=pointer]: Generate Mockup
+                      - button "Delete line 1" [ref=e261] [cursor=pointer]:
+                        - img [ref=e262] [cursor=pointer]
+                  - textbox "Line 1 text" [active] [ref=e264]: Oak & Pine
+                  - generic [ref=e265]:
+                    - generic [ref=e266]:
+                      - generic [ref=e267]: Typography
+                      - combobox "Line 1 font" [ref=e268]:
+                        - option "Inter" [selected]
+                        - option "Arial"
+                        - option "Georgia"
+                        - option "Anton"
+                        - option "Bebas Neue"
+                        - option "Lobster"
+                        - option "Pacifico"
+                        - option "Alfa Slab One"
+                      - group "Line 1 font weight" [ref=e269]:
+                        - button "Line 1 font weight 300" [ref=e270] [cursor=pointer]: Lt
+                        - button "Line 1 font weight 400" [pressed] [ref=e271] [cursor=pointer]: Reg
+                        - button "Line 1 font weight 500" [ref=e272] [cursor=pointer]: Med
+                        - button "Line 1 font weight 600" [ref=e273] [cursor=pointer]: Semi
+                        - button "Line 1 font weight 700" [ref=e274] [cursor=pointer]: Bold
+                        - button "Line 1 font weight 800" [ref=e275] [cursor=pointer]: Ext
+                        - button "Line 1 font weight 900" [ref=e276] [cursor=pointer]: Blk
+                      - generic [ref=e277]:
+                        - generic [ref=e278]: Outline
+                        - slider "Line 1 outline" [ref=e279]: "0"
+                        - status [ref=e280]: "0"
+                      - generic [ref=e281]:
+                        - generic [ref=e282]: Spacing
+                        - slider "Line 1 spacing" [ref=e283]: "0"
+                        - status [ref=e284]: "0.00"
+                    - generic [ref=e285]:
+                      - generic [ref=e286]: Fabrication
+                      - generic [ref=e287]:
+                        - generic [ref=e288]:
+                          - generic [ref=e289]: Lighting
+                          - combobox "Line 1 lighting" [ref=e290] [cursor=pointer]:
+                            - option "Front-lit"
+                            - option "Halo" [selected]
+                            - option "Combination"
+                            - option "Non-illuminated"
+                        - generic [ref=e291]:
+                          - generic [ref=e292]: Mount
+                          - combobox "Line 1 mount" [ref=e293] [cursor=pointer]:
+                            - option "Flush Mount" [selected]
+                            - option "Raceway Mount"
+                            - option "Backer Mount"
+                        - generic [ref=e294]:
+                          - generic [ref=e295]: Material
+                          - combobox "Line 1 material" [ref=e296] [cursor=pointer]:
+                            - option "Acrylic" [selected]
+                            - option "Polycarbonate"
+                            - option "Aluminum"
+                      - generic [ref=e297]:
+                        - generic [ref=e298]:
+                          - generic [ref=e299]: Face
+                          - textbox "Line 1 Face color" [ref=e300]: "#f4f0e6"
+                          - generic [ref=e301]: "#F4F0E6"
+                        - generic [ref=e302]:
+                          - generic [ref=e303]: Return
+                          - textbox "Line 1 Return color" [ref=e304]: "#000000"
+                          - generic [ref=e305]: "#000000"
+                        - generic [ref=e306]:
+                          - generic [ref=e307]: LED
+                          - textbox "Line 1 LED color" [ref=e308]: "#ffffff"
+                          - generic [ref=e309]: "#FFFFFF"
+                - paragraph [ref=e310]: Text preview · Draft saved in this browser
+                - status [ref=e311]: Line 1 added
+          - region "Night View" [ref=e312]:
+            - generic [ref=e313]: ☾
+            - generic [ref=e314]:
+              - strong [ref=e315]: Night View
+              - generic [ref=e316]: Also generate an illuminated night version
+            - switch "Generate night view" [checked] [ref=e317] [cursor=pointer]
+          - button "Update Mockup" [ref=e320] [cursor=pointer]
+    - button "Feedback" [ref=e321] [cursor=pointer]:
+      - generic [ref=e322] [cursor=pointer]: ✦
+      - text: Feedback
+  - alert [ref=e323]
+```

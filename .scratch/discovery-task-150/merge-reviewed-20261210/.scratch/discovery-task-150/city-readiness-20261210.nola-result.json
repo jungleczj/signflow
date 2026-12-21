@@ -1,0 +1,21 @@
+{
+  "registryHash": "sha256:08af2abbda878d8af1997e9ecd81e627ac60e169fa6ad89ec150ac9b5443f4d1",
+  "reads": [
+    {
+      "jobKey": "sha256:9ff4943e48115787740eb7dd6a6c25937c69d80418415a713c8902e006215129",
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "sourceId": 335,
+      "sourceKey": "us-la-new-orleans-submitted-building",
+      "sourceVersion": 1,
+      "outcome": "COMPLETE",
+      "allPagesComplete": true,
+      "requests": 2,
+      "recordCount": 56,
+      "candidateCount": 3
+    }
+  ],
+  "cloudWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "allRegionsRunnable": false
+}

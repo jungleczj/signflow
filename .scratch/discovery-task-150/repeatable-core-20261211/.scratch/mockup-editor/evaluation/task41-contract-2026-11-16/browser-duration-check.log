@@ -1,0 +1,33 @@
+
+Running 1 test using 1 worker
+
+(node:91964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:91964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] tests/e2e/mockup-artwork-interactions-task35.spec.ts:1475:5 › Task 41 keeps all photo action labels on one row at supported viewports
+  1) tests/e2e/mockup-artwork-interactions-task35.spec.ts:1475:5 › Task 41 keeps all photo action labels on one row at supported viewports
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "0s"
+    Received: "1e-05s"
+
+      1572 |       ).toBe(measurements[0].top);
+      1573 |       expect(item.whiteSpace).toBe("nowrap");
+    > 1574 |       expect(item.transitionDuration).toBe("0s");
+           |                                       ^
+      1575 |       if (width < 768) expect(item.iconVisible).toBe(false);
+      1576 |       expect(
+      1577 |         item.labelLeft,
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/mockup-artwork-interactions-task35.spec.ts:1574:39
+
+    Error Context: test-results/mockup-artwork-interaction-e38ee--row-at-supported-viewports/error-context.md
+
+
+  1 failed
+    tests/e2e/mockup-artwork-interactions-task35.spec.ts:1475:5 › Task 41 keeps all photo action labels on one row at supported viewports

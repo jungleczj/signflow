@@ -1,0 +1,47 @@
+[
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/raw/01_research-take.mov",
+    "bytes": 43607131,
+    "sha256": "360f66d4d12c59da2c1e00c56b87d39a047cb39c33a4b02af2c264eee0ffbc2c"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/raw/02_results-and-sources.mov",
+    "bytes": 79611352,
+    "sha256": "18693566c5e8f725a58c54d277963dc65bb8edbae7fa3a7225b325ea2176aef5"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/raw/03_schedule-and-intro.mov",
+    "bytes": 27646549,
+    "sha256": "b722073a239eb160c3fc8051d1d6c8bd6fa7fc1e7fbc19b23f427fe5271cd160"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/raw/gemini-microphone-comparison.xlsx",
+    "bytes": 8257,
+    "sha256": "671f55b9a7ec3d26216f27bd8e1a08fc564aadac81437265af88fa816034e95d"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/01_open.mp4",
+    "bytes": 247406,
+    "sha256": "ec0773554a99354c26d0e884cd8a89c8738c884589a1eb8c3c8accb77092e97b"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/02_workflow.mp4",
+    "bytes": 300699,
+    "sha256": "db91069a185b70d856554882c6c1a15f61e2bb9aa3eefbac3522019fe72069bb"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/03_schedule.mp4",
+    "bytes": 162732,
+    "sha256": "aa29682b7fde8a13c4a05781fd816ead026e65e08b3320ad772a4332bb5f2bf1"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/04_conclusion.mp4",
+    "bytes": 296849,
+    "sha256": "87e46ba860fe9d4148c9d59aa45374d7c0423f7b1f5360380a34594c25988d9b"
+  },
+  {
+    "file": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/05_microphone_concept.mp4",
+    "bytes": 224184,
+    "sha256": "39bd941efa44b1cacc3530d7669f7824ca56629e0f522b01e85ca8035596b020"
+  }
+]

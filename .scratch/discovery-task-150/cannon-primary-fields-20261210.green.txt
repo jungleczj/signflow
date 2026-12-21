@@ -1,0 +1,13 @@
+test_bad_input_or_missing_record_identity_fails_before_extraction (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_input_or_missing_record_identity_fails_before_extraction) ... ok
+test_bad_published_detail_is_retained_as_unverified_evidence_not_followed (test_austin_primary_fields.AustinPrimaryFieldsTest.test_bad_published_detail_is_retained_as_unverified_evidence_not_followed) ... ok
+test_generic_phone_email_and_scope_text_are_not_fixed_official_channels (test_austin_primary_fields.AustinPrimaryFieldsTest.test_generic_phone_email_and_scope_text_are_not_fixed_official_channels) ... ok
+test_original_published_detail_must_match_same_record_without_guessing_contacts_links (test_austin_primary_fields.AustinPrimaryFieldsTest.test_original_published_detail_must_match_same_record_without_guessing_contacts_links) ... ok
+test_owner_and_other_original_name_business_groups_survive_without_channels (test_austin_primary_fields.AustinPrimaryFieldsTest.test_owner_and_other_original_name_business_groups_survive_without_channels) ... ok
+test_placeholder_names_and_nonstring_fields_are_not_subjects (test_austin_primary_fields.AustinPrimaryFieldsTest.test_placeholder_names_and_nonstring_fields_are_not_subjects) ... ok
+test_same_name_in_two_original_groups_keeps_both_roles_without_independent_corroboration (test_austin_primary_fields.AustinPrimaryFieldsTest.test_same_name_in_two_original_groups_keeps_both_roles_without_independent_corroboration) ... ok
+test_subject_business_only_keeps_no_invented_person (test_austin_primary_fields.AustinPrimaryFieldsTest.test_subject_business_only_keeps_no_invented_person) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

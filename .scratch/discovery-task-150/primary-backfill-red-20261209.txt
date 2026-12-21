@@ -1,0 +1,140 @@
+test_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete) ... ERROR
+test_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked) ... ERROR
+test_original_contact_is_direct_without_confidence_or_external_search (test_primary_backfill.PrimaryBackfillTest.test_original_contact_is_direct_without_confidence_or_external_search) ... FAIL
+test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) ... 
+  test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) (reason='PRIMARY_RAW_HASH_MISMATCH') ... FAIL
+  test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) (reason='PRIMARY_RECORD_BINDING_MISMATCH') ... FAIL
+  test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) (reason='PRIMARY_ADDRESS_BINDING_MISMATCH') ... FAIL
+test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) ... ERROR
+test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule (test_primary_backfill.PrimaryBackfillTest.test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule) ... ERROR
+test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) ... 
+  test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'sourceVersion': True}) ... FAIL
+  test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'leadId': None}) ... FAIL
+  test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'observedAt': '2026-12-08T08:00:00'}) ... FAIL
+  test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'sourceKey': ''}) ... FAIL
+  test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'surfaces': {'DETAIL': 'MADE_UP'}}) ... FAIL
+
+======================================================================
+ERROR: test_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 59, in test_linked_unread_attachment_prevents_claiming_complete
+    self.assertEqual(r['surfaceStatus'],'INCOMPLETE')
+                     ~^^^^^^^^^^^^^^^^^
+KeyError: 'surfaceStatus'
+
+======================================================================
+ERROR: test_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 51, in test_missing_original_value_enables_fallback_only_after_all_surfaces_checked
+    self.assertTrue(process_primary_document(j,body)['needsExternalLookup'])
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'needsExternalLookup'
+
+======================================================================
+ERROR: test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 38, in test_raw_hash_record_address_and_unread_surface_stop_false_absence
+    self.assertEqual(r['surfaceStatus'],'INCOMPLETE')
+                     ~^^^^^^^^^^^^^^^^^
+KeyError: 'surfaceStatus'
+
+======================================================================
+ERROR: test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule (test_primary_backfill.PrimaryBackfillTest.test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 43, in test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule
+    receipt={'fingerprint':r['fingerprint'],'archiveCommitted':True}
+                           ~^^^^^^^^^^^^^^^
+KeyError: 'fingerprint'
+
+======================================================================
+FAIL: test_original_contact_is_direct_without_confidence_or_external_search (test_primary_backfill.PrimaryBackfillTest.test_original_contact_is_direct_without_confidence_or_external_search)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 23, in test_original_contact_is_direct_without_confidence_or_external_search
+    self.assertEqual(r['outcome'],'READY_TO_ARCHIVE')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'NOT_IMPLEMENTED' != 'READY_TO_ARCHIVE'
+- NOT_IMPLEMENTED
++ READY_TO_ARCHIVE
+
+
+======================================================================
+FAIL: test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) (reason='PRIMARY_RAW_HASH_MISMATCH')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 35, in test_raw_hash_record_address_and_unread_surface_stop_false_absence
+    with self.subTest(reason=reason),self.assertRaisesRegex(ValueError,reason):
+                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) (reason='PRIMARY_RECORD_BINDING_MISMATCH')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 35, in test_raw_hash_record_address_and_unread_surface_stop_false_absence
+    with self.subTest(reason=reason),self.assertRaisesRegex(ValueError,reason):
+                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) (reason='PRIMARY_ADDRESS_BINDING_MISMATCH')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 35, in test_raw_hash_record_address_and_unread_surface_stop_false_absence
+    with self.subTest(reason=reason),self.assertRaisesRegex(ValueError,reason):
+                                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'sourceVersion': True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 65, in test_unsafe_job_and_non_utc_observation_refused
+    with self.subTest(patch=patch),self.assertRaises(ValueError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'leadId': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 65, in test_unsafe_job_and_non_utc_observation_refused
+    with self.subTest(patch=patch),self.assertRaises(ValueError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'observedAt': '2026-12-08T08:00:00'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 65, in test_unsafe_job_and_non_utc_observation_refused
+    with self.subTest(patch=patch),self.assertRaises(ValueError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'sourceKey': ''})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 65, in test_unsafe_job_and_non_utc_observation_refused
+    with self.subTest(patch=patch),self.assertRaises(ValueError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) (patch={'surfaces': {'DETAIL': 'MADE_UP'}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 65, in test_unsafe_job_and_non_utc_observation_refused
+    with self.subTest(patch=patch),self.assertRaises(ValueError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+FAILED (failures=9, errors=4)

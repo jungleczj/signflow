@@ -1,0 +1,224 @@
+{
+  "label": "OBSERVED",
+  "package": "#150 Portland Maine isolated read-only source evidence",
+  "requestedLocalDate": "2026-12-12",
+  "reportGeneratedAt": "2026-12-12T00:28:14.041701+00:00",
+  "registryPath": ".scratch/discovery-task-150/source-config-after-nyc-v4-20261211.json",
+  "registryFileHash": "sha256:07db0299edecb74fe45e63e3ede7d6316e24c83a76c60e60c338c34ffe96d286",
+  "registryCapturedAt": "2026-12-11T09:00:14.023431+00:00",
+  "source": {
+    "id": 45,
+    "key": "us-me-portland-css",
+    "version": 1,
+    "status": "VERIFIED",
+    "permission": "REVIEW_REQUIRED",
+    "kind": "PUBLIC_SEARCH",
+    "endpoint": null,
+    "url": "https://css.portlandmaine.gov/"
+  },
+  "region": {
+    "checkedAt": null,
+    "coverageStatus": "PARTIAL",
+    "id": 39,
+    "key": "US:ME:CITY:PORTLAND",
+    "name": "Portland",
+    "parentId": 38,
+    "stateCode": "ME",
+    "type": "CITY"
+  },
+  "route": {
+    "coverageScope": "Portland; no extrapolation beyond verified jurisdiction",
+    "priority": 20,
+    "purpose": "DIRECTORY",
+    "regionId": 39,
+    "sourceId": 45
+  },
+  "contract": {
+    "input": "Actual recent commercial renovation application and exact original record/site/unit",
+    "output": "Repeatable application-date rows with original role/contact provenance, or genuine access stop",
+    "owner": "portland-me-source agent; root integration and ledger",
+    "ownedSafePrefix": ".scratch/discovery-task-150/portland-me-source-20261212",
+    "ownedPrivateDirectory": "private/discovery-contact-review-20261205/portland-me-source-20261212",
+    "parallelSharedState": "No shared code, DB, cloud, UI, Git or task-ledger mutation"
+  },
+  "priorEvidence": {
+    "path": ".scratch/discovery-task-150/source-matrix.json",
+    "observedAt": "2026-12-06T03:46:53.920847+00:00",
+    "url": "https://css.portlandmaine.gov/",
+    "exception": "URLError",
+    "robots": "UNAVAILABLE_NOT_A_DISALLOW",
+    "outcome": "UNAVAILABLE",
+    "httpStatus": null,
+    "priorDenialFound": false
+  },
+  "officialNavigationEvidence": {
+    "method": "WEB_SEARCH_INDEX_ONLY_NOT_RAW_SOURCE_CAPTURE",
+    "officialUrls": [
+      "https://www.portlandmaine.gov/building-permits-0",
+      "https://www.portlandmaine.gov/permitting-inspections",
+      "https://www.portlandmaine.gov/citizen-self-service",
+      "https://selfservice.portlandmaine.gov/css/default.aspx"
+    ],
+    "officialInstructionAsset": "https://content.civicplus.com/api/assets/f73d42ec-a622-47a3-b194-2f3e6b57e0c7",
+    "observations": [
+      "Official registration instructions identify css.portlandmaine.gov as CSS entry.",
+      "Account requirement describes permit submission, not proof that anonymous search requires login.",
+      "Official self-service homepage search index distinguishes tax service from Permitting & Planning EnerGov; exact downstream href NOT_READ."
+    ],
+    "webOpens": [
+      {
+        "url": "https://www.portlandmaine.gov/citizen-self-service",
+        "outcome": "WEB_TOOL_INTERNAL_ERROR_NO_RAW_HTTP_STATUS"
+      },
+      {
+        "url": "https://www.portlandmaine.gov/permitting-inspections",
+        "outcome": "WEB_TOOL_INTERNAL_ERROR_NO_RAW_HTTP_STATUS"
+      }
+    ],
+    "canonicalStatus": "REGISTERED_CSS_CONFIRMED_IN_OFFICIAL_INDEX; alternate homepage downstream href not captured; no guessed endpoint"
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "name": "css-robots",
+      "url": "https://css.portlandmaine.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-12T00:26:06.723422+00:00",
+      "outcome": "UNAVAILABLE",
+      "blocked": true,
+      "reason": "TRANSPORT_UNAVAILABLE",
+      "errorType": "URLError",
+      "transportCauseType": "SSLEOFError",
+      "safeTransportCause": "TLS_EOF",
+      "durationSeconds": 5.1894,
+      "bytes": 0
+    },
+    {
+      "sequence": 2,
+      "name": "selfservice-robots",
+      "url": "https://selfservice.portlandmaine.gov/robots.txt",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "observedAt": "2026-12-12T00:26:35.793488+00:00",
+      "outcome": "UNAVAILABLE",
+      "blocked": true,
+      "reason": "TRANSPORT_UNAVAILABLE",
+      "errorType": "URLError",
+      "transportCauseType": "SSLEOFError",
+      "safeTransportCause": "TLS_EOF",
+      "durationSeconds": 5.1609,
+      "bytes": 0
+    }
+  ],
+  "transportAssessment": {
+    "execution": "require_escalated for both actual HTTP commands",
+    "strictTls": true,
+    "sameExistingProxy": true,
+    "userAgent": "SignFlow-public-source-review/1.0",
+    "safeCause": "URLError/SSLEOFError/TLS_EOF",
+    "policyDenialClaimed": false,
+    "websiteDownClaimed": false,
+    "globalNetworkBlockClaimed": false,
+    "originRetries": 0,
+    "denialBypass": false,
+    "emptySourceHashInvented": false
+  },
+  "status": "STOPPED_BEFORE_RECORD_READ",
+  "sourceSurfaces": {
+    "terms": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE",
+    "publicUi": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE",
+    "publishedApi": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE",
+    "applicationSearch": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE",
+    "originalDetail": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE",
+    "contactTab": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE",
+    "publicAttachments": "NOT_RUN_ROBOTS_TRANSPORT_UNAVAILABLE"
+  },
+  "fieldContracts": {
+    "applicationDateField": null,
+    "applicationDateSemantics": "NOT_RUN",
+    "recordIdField": null,
+    "storefrontUseFields": null,
+    "addressUnitFields": null,
+    "pendingCoverage": "NOT_RUN",
+    "pagination": "NOT_RUN",
+    "originalRoleFields": null,
+    "phoneEmailFields": null,
+    "sourceRefreshFrequency": "UNKNOWN"
+  },
+  "counts": {
+    "rawApplicationRows": null,
+    "recentApplicationRows": null,
+    "storefrontCandidates": null,
+    "originalSubjects": null,
+    "phoneFieldsFound": null,
+    "emailFieldsFound": null,
+    "publicAttachments": null
+  },
+  "conditions": {
+    "buyerAuthority": "UNKNOWN",
+    "reachability": "UNKNOWN",
+    "supplierSelection": "UNKNOWN",
+    "sameSiteUnitSignCheck": "NOT_CHECKED",
+    "whatsapp": "NOT_RUN",
+    "linkedin": "NOT_RUN",
+    "externalSupplementation": "NOT_RUN"
+  },
+  "budget": {
+    "maxNormalHttp": 10,
+    "normalHttpUsed": 2,
+    "normalHttpResponses": 0,
+    "measuredHttpSeconds": 10.3503,
+    "searchPostUsed": 0,
+    "webSearchCalls": 2,
+    "webSearchQueries": 4,
+    "webOpenCalls": 1,
+    "webOpenedUrls": 2,
+    "normalRequestsAfterOriginStop": 0
+  },
+  "minimalRecipe": null,
+  "activationAllowed": false,
+  "usableApplicationPathAccepted": false,
+  "effects": {
+    "cloudWrites": 0,
+    "dbWrites": 0,
+    "authWrites": 0,
+    "gitWrites": 0,
+    "uiWrites": 0,
+    "sharedProgramEdits": 0,
+    "sourceVersionsWritten": 0,
+    "sourcesActivated": 0,
+    "contactsPublished": 0,
+    "outreach": 0,
+    "paidCalls": 0
+  },
+  "remainingGate": {
+    "owner": "root / Discovery data owner",
+    "impact": "No current commercial renovation or original-contact coverage established; counts are unknown.",
+    "releaseCondition": "Normal readable robots and applicable terms/public UI; actual UI-published application-date query with unissued/pagination; exact row/site/unit/storefront and original contact/detail/attachment provenance.",
+    "nextAction": "Separately authorized bounded access-recovery check of current official canonical; no TLS/credential bypass or guessed CSS endpoint."
+  },
+  "verification": {
+    "outcome": "PASS",
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/portland-me-source-20261212.verify.py",
+    "exitCode": 0,
+    "checks": [
+      "Exact latest source45/v1, region39 and DIRECTORY route",
+      "Two actual URLError/SSLEOFError/TLS_EOF outcomes, noHTTP/body/hash",
+      "Private0700/0600 and no post-stop requests",
+      "Unknown record/contact counts null, no invented recipe/version",
+      "AST/JSON/public-email/trailing-whitespace checks"
+    ],
+    "formatting": {
+      "firstCheckExitCode": 1,
+      "scope": "Markdown alignment only",
+      "formatWriteExitCode": 0,
+      "finalCheckCommand": "pnpm exec prettier --check .scratch/discovery-task-150/portland-me-source-20261212.md .scratch/discovery-task-150/portland-me-source-20261212.json .scratch/discovery-task-150/portland-me-source-20261212.source-proposal.json",
+      "finalCheckExitCode": 0
+    },
+    "gitDiffCheck": {
+      "exitCode": 0,
+      "scope": "Owned file paths; untracked files additionally checked by standalone verifier"
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "evidenceLabel": "OBSERVED; no successful current source read",
+  "sourceId": 84,
+  "sourceKey": "OR-PORTLAND-PERMIT-REPORTS",
+  "sourceVersion": 1,
+  "regionKey": "US:OR:CITY:PORTLAND",
+  "sourcePermissionUnchanged": "REVIEW_REQUIRED",
+  "sourceStatusUnchanged": "VERIFIED",
+  "registeredEntry": "https://www.portlandmaps.com/reports/",
+  "recordEndpoint": null,
+  "priorAccessAudit": {
+    "observed403Found": false,
+    "evidence": [
+      ".scratch/discovery-task-150/portland-fixed-source-review-20261207.json",
+      "private/discovery-contact-review-20261205/task150-portland-reports/requests.json",
+      "private/discovery-contact-review-20261205/task150-source-probe/robots-manifest.json"
+    ],
+    "outcome": "Earlier robots attempts UNAVAILABLE; no saved successful maps policy/report body. Existing cumulative counters are not combined into a new unique-attempt count."
+  },
+  "currentAttempt": {
+    "observedAt": "2026-12-10T09:23:44.929997+00:00",
+    "kind": "ROBOTS",
+    "method": "GET",
+    "outcome": "UNAVAILABLE",
+    "errorType": "URLError",
+    "bytes": 0,
+    "httpResponseReceived": false
+  },
+  "httpStatus": null,
+  "rawHash": null,
+  "rawProofReady": false,
+  "requestBudget": {
+    "maximum": 8,
+    "attempted": 1,
+    "httpResponses": 0,
+    "unused": 7,
+    "retries": 0
+  },
+  "outcome": "STOPPED",
+  "reason": "ROBOTS_TRANSPORT_UNAVAILABLE",
+  "interpretation": "No HTTP response. Neither HTTP403, parsed robots Disallow, login nor CAPTCHA was observed. TLS/proxy/DNS failure boundary is not diagnosed from URLError alone. Do not change host, tool, cookie, method or proxy to bypass this stop.",
+  "surfaces": {
+    "TERMS": "NOT_RUN",
+    "REPORTS_MENU": "NOT_RUN",
+    "COMMERCIAL_RECEIVED_REPORT": "NOT_RUN",
+    "RECORD_DETAIL": "NOT_RUN",
+    "CONTACTS": "NOT_RUN",
+    "ATTACHMENTS": "NOT_RUN"
+  },
+  "recordCount": null,
+  "qualifiedStorefrontLeadCount": null,
+  "originalRoles": {
+    "OWNER": "NOT_OBSERVED",
+    "APPLICANT": "NOT_OBSERVED",
+    "CONTRACTOR": "NOT_OBSERVED"
+  },
+  "originalContactFields": {
+    "name": "NOT_RUN",
+    "phone": "NOT_RUN",
+    "email": "NOT_RUN"
+  },
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "dateSemantics": "UNVERIFIED_FOR_CURRENT_COMMERCIAL_REPORT",
+  "pagination": {
+    "observed": false,
+    "allPagesComplete": false,
+    "continuation": null
+  },
+  "existingDifferentSource": {
+    "evidence": ".scratch/discovery-task-150/portland-intake-summary.json",
+    "officialUrl": "https://www.portland.gov/ppd/documents/daily-permit-request-list/download",
+    "rows": 75,
+    "sourceDateLabel": "Submittal Date",
+    "scope": "Historical daily mixed intake queue; missing commercial/residential, work/use and entity scope. Municipal preissuance staff are not merchant buyers. It does not establish PortlandMaps commercial report/contact fields."
+  },
+  "nextOwner": "parent Discovery source owner",
+  "nextGate": "Independent allowed-access recovery evidence for the exact registered origin before a newly allocated run. Then observe reports menu, visible terms and commercial received/intake report, exact date semantics, complete pagination and published original detail/contact surfaces. No guessed export/private API endpoint.",
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/portland-source-20261210.verify.py",
+    "exitCode": 0,
+    "checks": [
+      "Exact source84/v1",
+      "One request only; terminal transport stop",
+      "UTC",
+      "No response/hash fabricated",
+      "Private0700/0600",
+      "NOT_RUN descendants",
+      "Read runner AST"
+    ]
+  },
+  "inputHashes": {
+    "registrySnapshot": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+    "currentPrivateManifest": "sha256:40f4f0b4487130844cbc9b32d1f8f434c2bc5ab1c20f5882718cc6cc20cc0e2d",
+    "readScript": "sha256:3a061ad3aff7012460bddb8a2ad2a825193e41c0b225152c20a86f433c311e28",
+    "priorPortlandReview": "sha256:a4e0c573086cd9f2cb8f93b37b59eb2a6d78ca75a0e0d9736d0f194d31facb9c"
+  },
+  "cloudWrites": 0,
+  "databaseReads": 0,
+  "databaseWrites": 0,
+  "authTenantReads": 0,
+  "sourceActivations": 0,
+  "contactsPublished": 0,
+  "gitOperations": 0,
+  "sharedSourceEdits": 0
+}

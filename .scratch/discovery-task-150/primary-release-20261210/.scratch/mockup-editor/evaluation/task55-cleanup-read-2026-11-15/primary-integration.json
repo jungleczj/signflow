@@ -1,0 +1,17 @@
+[
+  {
+    "file": "apps/web/app/projects/[projectId]/mockups/new/cleanup-controls-session.tsx",
+    "beforeSha256": "7c6ace92044289b10029964b4374d6524332a344b96127b3eb84e69f764c5a3f",
+    "afterSha256": "8517ea809aaea94aaafca94f593dcf5a1258e393ff8da521ab6b6062d6efd29e"
+  },
+  {
+    "file": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+    "beforeSha256": "b28fd56d04144871849f7628223ef1858cf5cbffc847faa7dfb1c21671fe12fd",
+    "afterSha256": "a8a3d81ffe851f1b10adb9e2e71d4f3438c6a612bc656d41ce17952ef2c23abb"
+  },
+  {
+    "file": "tests/e2e/mockup-photo-loading-task55.spec.ts",
+    "beforeSha256": "9075683fd9b3bc9ef96820fda37f47fe9b739dec6c0d2f4fb6e08c541078cf38",
+    "afterSha256": "20ad7c6be0aa871a4fa6cca8dd8af023448b9a302613801d5aa302f1f746cf0e"
+  }
+]

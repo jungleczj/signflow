@@ -1,0 +1,17 @@
+...........F..
+======================================================================
+FAIL: test_scope_utf8_encoding_matches_postgres_json_string_encoding (test_incremental_search.IncrementalDiscoveryContract.test_scope_utf8_encoding_matches_postgres_json_string_encoding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_incremental_search.py", line 9, in test_scope_utf8_encoding_matches_postgres_json_string_encoding
+    self.assertEqual(scope.key(),sha256(canonical.encode('utf-8')).hexdigest())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '24c4264e1dd8c466c9ed0869af294d0025343f0a825639be2e9c18f142d8619d' != 'cb1fa738a7ee11367a41ed279b0d582fe35878189c65c96cd25b48562a23facf'
+- 24c4264e1dd8c466c9ed0869af294d0025343f0a825639be2e9c18f142d8619d
++ cb1fa738a7ee11367a41ed279b0d582fe35878189c65c96cd25b48562a23facf
+
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.002s
+
+FAILED (failures=1)

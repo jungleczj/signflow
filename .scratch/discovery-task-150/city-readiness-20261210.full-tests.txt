@@ -1,0 +1,321 @@
+.....................................................................................................................................................................................EEEEEEEEEEEEEEEEEEEEEEEEEEEEE...................................................................................
+======================================================================
+ERROR: test_generated_sql_guards_drift_cas_receipt_and_postconditions (test_primary_archive_sql.PrimaryArchiveSQLTest.test_generated_sql_guards_drift_cas_receipt_and_postconditions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 97, in test_generated_sql_guards_drift_cas_receipt_and_postconditions
+    sql=render_primary_archive_sql(manifest())
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['subjectIndex'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['role'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['name'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['value'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['fieldSelector'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['score'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['confidence'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_cross_subject_role_value_or_selector_and_fake_scores (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_cross_subject_role_value_or_selector_and_fake_scores) (keys=['channel'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 72, in test_refuses_cross_subject_role_value_or_selector_and_fake_scores
+    data=manifest(); data['tuples'][0].update(patch); render_primary_archive_sql(data)
+                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['httpStatus'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['httpStatus'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['bodyBase64'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['rawHash'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['observedAt'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['observedAt'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['url'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_refuses_unread_malformed_future_or_non_utc_response (test_primary_archive_sql.PrimaryArchiveSQLTest.test_refuses_unread_malformed_future_or_non_utc_response) (keys=['parentRecordId'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 65, in test_refuses_unread_malformed_future_or_non_utc_response
+    data=manifest(); data['records'][0].update(patch); render_primary_archive_sql(data)
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['projectRef'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['organization'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['actorKey'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['intentKey'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['records'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['tuples'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['records'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_rejects_wrong_scope_project_actor_or_unbounded_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_rejects_wrong_scope_project_actor_or_unbounded_commands) (keys=['tuples'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 57, in test_rejects_wrong_scope_project_actor_or_unbounded_commands
+    render_primary_archive_sql({**manifest(), **patch})
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_renders_deterministically_without_mutating_reviewed_input (test_primary_archive_sql.PrimaryArchiveSQLTest.test_renders_deterministically_without_mutating_reviewed_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 45, in test_renders_deterministically_without_mutating_reviewed_input
+    sql = render_primary_archive_sql(data)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_requires_exact_permission_records_and_current_source_fingerprint (test_primary_archive_sql.PrimaryArchiveSQLTest.test_requires_exact_permission_records_and_current_source_fingerprint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 81, in test_requires_exact_permission_records_and_current_source_fingerprint
+    with self.assertRaises(ValueError): render_primary_archive_sql(data)
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_sql_literal_cannot_close_the_dollar_block (test_primary_archive_sql.PrimaryArchiveSQLTest.test_sql_literal_cannot_close_the_dollar_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 110, in test_sql_literal_cannot_close_the_dollar_block
+    sql=render_primary_archive_sql(data)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+======================================================================
+ERROR: test_upgrade_requires_exact_old_tuple_suppression_and_confidence (test_primary_archive_sql.PrimaryArchiveSQLTest.test_upgrade_requires_exact_old_tuple_suppression_and_confidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 85, in test_upgrade_requires_exact_old_tuple_suppression_and_confidence
+    with self.assertRaises(ValueError): render_primary_archive_sql(data)
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 5, in render_primary_archive_sql
+    raise NotImplementedError('PRIMARY_ARCHIVE_NOT_IMPLEMENTED')
+NotImplementedError: PRIMARY_ARCHIVE_NOT_IMPLEMENTED
+
+----------------------------------------------------------------------
+Ran 272 tests in 0.711s
+
+FAILED (errors=29)

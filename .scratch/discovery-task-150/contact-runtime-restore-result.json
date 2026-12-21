@@ -1,0 +1,11 @@
+{
+  "status": "PARTIAL_RUNTIME_EXTENSION_UNAVAILABLE",
+  "dependencyVersion": "1.4.3",
+  "wheelHashVerified": true,
+  "wheelInstalled": true,
+  "extensionDownload": "HTTP403_STOPPED_NO_RETRY",
+  "extensionUrl": "https://extensions.duckdb.org/v1.4.3/osx_arm64/httpfs.duckdb_extension.gz",
+  "signedExtensionLoaded": false,
+  "environmentFilesChanged": false,
+  "cloudWrites": 0
+}

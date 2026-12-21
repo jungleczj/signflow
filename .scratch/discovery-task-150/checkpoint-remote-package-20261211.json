@@ -1,0 +1,21 @@
+{
+  "workdir": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/cli-checkpoint-reviewed-20261211",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actualAppliedVersionsCopied": 136,
+  "allCopiedFilesExactRepositoryBytes": true,
+  "newMigration": "20261211032459_discovery_scan_checkpoints.sql",
+  "newMigrationHash": "3f77f54bdde543d5fc61b60d7e187aa3d3ed3f532f111e01faa139732eb9d725",
+  "unrelatedPendingMigrationsHeld": [
+    "20261206140000_discovery_muse_postal_resolution.sql",
+    "20261202060000_generation_face_color_projection.sql",
+    "20261206150000_discovery_adoption_integrity.sql",
+    "20261202080000_artwork_library.sql",
+    "20261202090000_workspace_member_commands.sql",
+    "20261202070000_workspace_settings.sql",
+    "20261211111000_paddle_subscription_management_urls.sql",
+    "20261202050000_projects_page_recent_mockups.sql"
+  ],
+  "fakeHistoryFilesCreated": 0,
+  "databaseHistoryWrites": 0,
+  "dryRunPending": true
+}

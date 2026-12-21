@@ -1,0 +1,28 @@
+{
+  "status": "REVIEWED",
+  "reviewedAt": "2026-12-09T07:48:00.498507+00:00",
+  "files": [
+    {
+      "path": "scripts/contacts/los_angeles_business_registry.py",
+      "sha256": "3f8b31567fc42c2b29de66ac9d29d56f1c410bf879a5fdff745f233bda1f8636",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    },
+    {
+      "path": "scripts/contacts/test_los_angeles_business_registry.py",
+      "sha256": "7556520a71d01348dca687c81daa17be494673ffaf0905d0cafae252d3879c6f",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    }
+  ],
+  "findings": [],
+  "limitations": [
+    "Exact city-label equality is conservative; aliases/unresolved cities are not guessed",
+    "NAICS is versioned coarse contextual support/conflict, not tenant identity",
+    "FOUND applies only to supplied source rows; caller must establish complete bounded cohort",
+    "No phone/email/website field inferred; no current-tenant or contact publication"
+  ],
+  "sourceOwnershipReturned": true,
+  "httpRequests": 0,
+  "cloudWrites": 0
+}

@@ -1,0 +1,55 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts (27 tests | 1 failed) 14ms
+   ✓ readOpportunityContacts > returns only explicitly supplied contacts with matching source evidence 4ms
+   ✓ readOpportunityContacts > does not invent a person, owner, or email when contacts are absent 0ms
+   ✓ readOpportunityContacts > preserves unknown role, explicit contractor role, and suppression without verification claims 0ms
+   ✓ readOpportunityContacts > accepts an exact http evidence API URL 1ms
+   ✓ readOpportunityContacts > accepts an exact https evidence API URL 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"sourceKey":"another.source"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"recordId":"another-record"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"rawHash":"sha256:another"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"url":"https://example.test/another-record"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"observedAt":"2026-09-02T01:00:00.000Z"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"observedAt":"not-an-instant"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"license":"PUBLIC_DOMAIN"} 0ms
+   ✓ readOpportunityContacts > does not borrow evidence from another opportunity 0ms
+   ✓ readOpportunityContacts > rejects cross-organization inputs and explicit mismatched ownership 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: null 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"VERIFIED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"OUTREACH_CONSENT","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"not-an-email","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":5125550101,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":null} 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > returns immutable copies and does not mutate source-provided contact data 0ms
+   × accepts independent government organization-phone evidence without changing purchase evidence 7ms
+     → expected [] to have a length of 1 but got +0
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/contact-read-model.test.ts > accepts independent government organization-phone evidence without changing purchase evidence
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts:194:44
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  15:41:27
+   Duration  685ms (transform 97ms, setup 0ms, collect 97ms, tests 14ms, environment 0ms, prepare 87ms)
+

@@ -1,0 +1,43 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "preflightCheckedAt": "2026-12-11T01:48:21.123647+00:00",
+  "source": {
+    "configurationHash": "sha256:bc4296f946d972b1beb57f589b18e58575c2a8cfbba5a1c36113b84d309f3286",
+    "id": 335,
+    "key": "us-la-new-orleans-submitted-building",
+    "latest": true,
+    "permission": "PUBLIC_READ",
+    "permissionUrl": "https://nola.gov/nola/media/CAO/Policy/No-AA135-Data-Policy.pdf",
+    "status": "VERIFIED",
+    "version": 1
+  },
+  "region": {
+    "id": 37,
+    "key": "US:LA:CITY:NEW_ORLEANS",
+    "name": "New Orleans",
+    "stateCode": "LA"
+  },
+  "actor": "system:task150-common-archive",
+  "idempotency": "task150:nola-common-scan-archive:20261210:v1",
+  "newRawLimit": 3,
+  "newLeadLimit": 3,
+  "deferred": 0,
+  "contactWrites": 0,
+  "tenantAuthWrites": 0,
+  "sourceWrites": 0,
+  "sqlSha256": "sha256:fee60fa092939b534b6fe65eb664d71b18949b268055a86bb8531d63d17e830a",
+  "sqlBytes": 187814,
+  "canonicalBody": true,
+  "identityStatus": "UNKNOWN",
+  "signCheckStatus": "NOT_CHECKED",
+  "signageNeed": "UNKNOWN",
+  "buyerAuthority": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "contactSurfaces": "NOT_RUN",
+  "baseCounts": {
+    "contacts": 12,
+    "leads": 29,
+    "records": 115
+  }
+}

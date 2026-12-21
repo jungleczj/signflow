@@ -1,0 +1,19 @@
+{
+  "status": "FAIL",
+  "checkedAt": "2026-12-06T13:37:38.383Z",
+  "origin": "http://localhost:3000",
+  "businessApisMocked": false,
+  "tilesIntercepted": true,
+  "personalContactScreenshots": false,
+  "authenticatedSubmission": "UNVERIFIED",
+  "cloudIntegrity": "UNVERIFIED_BY_THIS_ANONYMOUS_BROWSER_RUN",
+  "step": "five viewport discover",
+  "failure": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'CONSOLE_ERROR'\n+ ]\n- []\n",
+  "consoleAndPageErrors": 1,
+  "errors": [
+    "CONSOLE_ERROR"
+  ],
+  "chunkFailures": [],
+  "failedResponses": [],
+  "writes": 0
+}

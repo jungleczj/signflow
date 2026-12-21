@@ -1,0 +1,141 @@
+{
+  "label": "OBSERVED",
+  "scope": "#150 single authorized Portland Maine local-route diagnostic, not application integration",
+  "generatedAt": "2026-12-12T00:42:54.246424+00:00",
+  "existingSource": {
+    "id": 45,
+    "version": 1,
+    "key": "us-me-portland-css",
+    "url": "https://css.portlandmaine.gov/"
+  },
+  "priorEvidenceUnchanged": ".scratch/discovery-task-150/portland-me-source-20261212.json",
+  "priorRouteObservation": "Prior Python commands explicitly set HTTPS_PROXY/HTTP_PROXY/ALL_PROXY to127.0.0.1:7897 and used urllib.request.getproxies(); no proven no-proxy/direct control exists.",
+  "localPortChecks": [
+    {
+      "executionPermission": "use_default",
+      "result": {
+        "checkedAt": "2026-12-12T00:40:28.979397+00:00",
+        "target": "127.0.0.1:7897",
+        "readCredentials": false,
+        "tcpConnected": false,
+        "errorType": "PermissionError"
+      },
+      "meaning": "Sandbox PermissionError does not prove the proxy port is closed."
+    },
+    {
+      "executionPermission": "require_escalated",
+      "result": {
+        "checkedAt": "2026-12-12T00:40:44.673954+00:00",
+        "target": "127.0.0.1:7897",
+        "readCredentials": false,
+        "tcpConnected": true,
+        "executionPermission": "require_escalated"
+      },
+      "meaning": "TCP connection accepted; no proxy configuration/credentials read."
+    }
+  ],
+  "request": {
+    "url": "https://css.portlandmaine.gov/robots.txt",
+    "method": "GET",
+    "observedAt": "2026-12-12T00:41:32.611695+00:00",
+    "route": "EXISTING_LOCAL_HTTP_PROXY_127.0.0.1:7897",
+    "executionPermission": "require_escalated",
+    "userAgent": "SignFlow-public-source-review/1.0",
+    "strictTls": true,
+    "redirectsFollowed": 0,
+    "accountOrCredentialsRead": false,
+    "proxyConnectStatus": 200,
+    "finalSourceHttpStatus": null,
+    "curlExitCode": 35,
+    "safeErrorType": "TLS_ERROR_SYSCALL",
+    "sslVerifyResult": 1,
+    "elapsedSeconds": 5.084146,
+    "bytes": 0,
+    "capturedBytesHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sourceResponseComplete": false,
+    "sourceRawHash": null,
+    "responseFile": "robots.response",
+    "normalRequestCount": 1,
+    "sourceAccessAccepted": false,
+    "continuationAllowed": false,
+    "outcome": "UNAVAILABLE_STOPPED"
+  },
+  "interpretation": {
+    "localProxyTcpConnectable": true,
+    "proxyTunnelEstablished": true,
+    "sourceTlsHandshakeCompleted": false,
+    "finalSourceHttpReceived": false,
+    "sourceHttp200Claimed": false,
+    "sourcePolicyDenialClaimed": false,
+    "directVsProxyA_BComparisonPerformed": false,
+    "sslVerifyResultZeroMeansSuccess": false,
+    "conclusion": "Existing proxy accepted CONNECT, then strict source TLS failed with curl35 SSL_ERROR_SYSCALL; source availability/policy not established.",
+    "failureLocationLimit": "Does not identify whether interruption occurred at proxy outbound path or source-side TLS; no alternative route tested."
+  },
+  "configChanges": {
+    "globalProxy": false,
+    "proxyMode": false,
+    "proxyNode": false,
+    "dns": false,
+    "certificates": false,
+    "tlsStrength": false,
+    "userAgent": false,
+    "credentials": false
+  },
+  "budget": {
+    "maxInitialRequests": 1,
+    "initialRequestsUsed": 1,
+    "initialSecondsLimit": 15,
+    "initialBytesLimit": 102400,
+    "actualSeconds": 5.084146,
+    "actualBytes": 0,
+    "maximumConditionalAdditionalRequests": 4,
+    "conditionalAdditionalRequestsUsed": 0,
+    "reasonNoContinuation": "Strict source TLS failed; no final200/404 policy or entry read."
+  },
+  "dataStatus": {
+    "sourceRobotsPolicy": "NOT_RUN",
+    "terms": "NOT_RUN",
+    "entry": "NOT_RUN",
+    "applicationSearch": "NOT_RUN",
+    "actualApplyReceivedDate": "NOT_RUN",
+    "storefrontRows": "NOT_RUN",
+    "originalSubjects": "NOT_RUN",
+    "originalPhoneEmail": "NOT_RUN",
+    "detailContactsAttachments": "NOT_RUN"
+  },
+  "recordCount": null,
+  "contactCount": null,
+  "sourceChanged": false,
+  "sourceActivated": false,
+  "effects": {
+    "cloudWrites": 0,
+    "dbWrites": 0,
+    "authWrites": 0,
+    "gitWrites": 0,
+    "uiWrites": 0,
+    "sharedCodeEdits": 0,
+    "oldEvidenceChanges": 0,
+    "outreach": 0,
+    "paidCalls": 0
+  },
+  "nextGate": {
+    "owner": "root / network/source access owner",
+    "impact": "Localproxy reachability distinguished from source HTTP; no usable Portland application or original-contact read.",
+    "releaseCondition": "Separate authorization/access recovery showing normal source TLS and readable robots/terms/public entry; keep existing denial/credential restrictions.",
+    "samePackageAction": "STOPPED; no more requests or route changes."
+  },
+  "verification": {
+    "outcome": "PASS",
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/portland-me-route-diagnostic-20261212.verify.py",
+    "exitCode": 0,
+    "checks": [
+      "Sandbox PermissionError separated from authorized TCP success",
+      "CONNECT200 separated from final sourceHTTP null/curl35",
+      "Empty bytes hash not sourceRawHash",
+      "Private0700/0600; source request1/no continuation",
+      "No config/old-evidence/DB/Git/UI changes",
+      "JSON/AST/whitespace/public-email checks"
+    ]
+  }
+}

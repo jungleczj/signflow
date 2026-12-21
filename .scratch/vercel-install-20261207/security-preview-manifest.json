@@ -1,0 +1,15 @@
+{
+  "path": "/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/signflow-vercel-security-preview-yyx_pul7",
+  "commit": "c4cb4691e5b0ab7d3a598086723d9af0430641fb",
+  "target": "preview",
+  "physical_exclusions": [
+    ".scratch",
+    "docs",
+    ".github",
+    ".superpowers"
+  ],
+  "only_runtime_override": "crons:[] in isolated preview only",
+  "private_files": 0,
+  "env_values": 0,
+  "verified_manifest_hashes_match": true
+}

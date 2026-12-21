@@ -1,0 +1,14 @@
+{
+  "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+  "cloudWrites": 0,
+  "retries": 0,
+  "controls": [
+    {
+      "label": "KNOWN_ANCHOR",
+      "status": 503
+    }
+  ],
+  "outcome": "STOPPED",
+  "reason": "SOURCE_CONTROL_HTTP_503",
+  "requests": 2
+}

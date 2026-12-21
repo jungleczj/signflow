@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-mockup-generation-baseline/apps/web
+
+ ✓ src/lib/projects/mockup-client.test.ts (9 tests) 7ms
+ ✓ src/lib/projects/mockup-http.test.ts (10 tests) 11ms
+ ✓ src/lib/projects/mockup-photo-loading-task55.test.ts (6 tests) 7ms
+ ✓ app/projects/[projectId]/mockups/new/mockup-editor.test.tsx (27 tests) 24ms
+ ✓ app/projects/[projectId]/mockups/new/page.test.tsx (6 tests) 46ms
+
+ Test Files  5 passed (5)
+      Tests  58 passed (58)
+   Start at  20:01:19
+   Duration  696ms (transform 482ms, setup 0ms, collect 1.06s, tests 94ms, environment 1ms, prepare 210ms)

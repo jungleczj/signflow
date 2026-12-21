@@ -1,0 +1,10 @@
+{
+  "path": "/var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/signflow-vercel-preview-b3c60b1-f4w4xx97",
+  "commit": "b3c60b10cc92af7a99975e20766d00eb2c81d1e8",
+  "target": "preview",
+  "only_override": "apps/web/vercel.json crons:[]; production schedules unchanged",
+  "original_cron_hash": "fd34a52292f1d706a1b351c611bbab333c8cb0b59015357f6625ce204dcf0091",
+  "private_research_included": false,
+  "env_values_included": false,
+  "upload_only_override": ".vercelignore excludes research/docs/private; retained canonical landing/prototypes and app resources"
+}

@@ -1,0 +1,22 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/sources/recent-sync-service.test.ts [ src/lib/sources/recent-sync-service.test.ts ]
+Error: Cannot find module './recent-sync-service' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/apps/web/src/lib/sources/recent-sync-service.test.ts'
+ ❯ src/lib/sources/recent-sync-service.test.ts:2:1
+
+
+Caused by: Error: Failed to load url ./recent-sync-service (resolved id: ./recent-sync-service) in /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web/src/lib/sources/recent-sync-service.test.ts. Does the file exist?
+ ❯ loadAndTransform ../../node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:58:42
+   Duration  868ms (transform 54ms, setup 0ms, collect 0ms, tests 0ms, environment 0ms, prepare 122ms)
+

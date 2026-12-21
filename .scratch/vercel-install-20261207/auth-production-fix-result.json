@@ -1,0 +1,21 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:production-auth-origin:20261207",
+  "idempotencyKey": "production-auth:534e5aeb445da7f8a45e6b4a4cd291212963ac90401e1cb0e3468e4bdb0d5aaa",
+  "action": "PATCH_APPLIED",
+  "checkedAt": "2026-12-07T09:00:43.592796+00:00",
+  "site_url": "https://signflow.cn",
+  "allowedRedirects": [
+    "https://signflow.cn/**",
+    "https://www.signflow.cn/**",
+    "http://localhost:3000/**"
+  ],
+  "hostnameWildcards": false,
+  "unrelatedFieldsUnchanged": true,
+  "unrelatedChangedFieldNames": [],
+  "authUserWrites": 0,
+  "schemaChanges": 0,
+  "realGoogleConsentAndSessionExchange": "USER_VERIFIED_LOGIN_RETURNED_TO_SIGNFLOW_CN",
+  "acceptanceBasis": "User explicitly answered \u5df2\u8fd4\u56de signflow.cn\uff0c\u767b\u5f55\u6b63\u5e38",
+  "acceptedAt": "2026-12-07T09:04:17.327442+00:00"
+}

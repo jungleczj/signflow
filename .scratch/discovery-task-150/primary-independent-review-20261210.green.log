@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/opportunities/contact-read-model.test.ts (106 tests) 26ms
+ ✓ src/lib/opportunities/discovery-archive-model.test.ts (137 tests) 57ms
+
+ Test Files  2 passed (2)
+      Tests  243 passed (243)
+   Start at  08:53:45
+   Duration  1.07s (transform 272ms, setup 0ms, collect 326ms, tests 83ms, environment 0ms, prepare 229ms)
+

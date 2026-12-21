@@ -1,0 +1,245 @@
+{
+  "status": "IN_REVIEW",
+  "mode": "COMPLETE_CAPTURED_COHORT_OFFLINE_REPLAY",
+  "verifiedAt": "2026-12-09T07:46:38.549505+00:00",
+  "asOf": "2026-12-09",
+  "sourceCohortComplete": true,
+  "sourceRows": 1478,
+  "sourcePageRows": [
+    1000,
+    478
+  ],
+  "targets": 17,
+  "sourceAttempts": 17,
+  "outcomeCounts": {
+    "AMBIGUOUS": 4,
+    "FOUND": 1,
+    "NOT_FOUND": 12
+  },
+  "candidateRowsAcrossTargets": 2,
+  "uniqueCandidateAccounts": 2,
+  "ambiguousUnitCandidateRows": 1,
+  "earlierRegistrationCandidateRows": 1,
+  "sourceRecordIdsBusinessAndDbaPrivateOnly": true,
+  "sourceContainsPhoneOrEmailFields": false,
+  "contactsCreated": 0,
+  "currentTenant": "UNKNOWN",
+  "identity": "UNKNOWN",
+  "buyer": "UNKNOWN",
+  "canBind": false,
+  "httpRequests": 0,
+  "cloudWrites": 0,
+  "perLead": [
+    {
+      "leadId": 31,
+      "outcome": "AMBIGUOUS",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1473,
+        "INDUSTRY_CONFLICT": 5
+      }
+    },
+    {
+      "leadId": 30,
+      "outcome": "FOUND",
+      "candidateCount": 1,
+      "exactLocationCount": 1,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1475,
+        "INDUSTRY_CONFLICT": 2
+      }
+    },
+    {
+      "leadId": 29,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 28,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 27,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 26,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 25,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 24,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 23,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 22,
+      "outcome": "AMBIGUOUS",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1476,
+        "INDUSTRY_CONFLICT": 2
+      }
+    },
+    {
+      "leadId": 21,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 20,
+      "outcome": "AMBIGUOUS",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1471,
+        "DIFFERENT_UNIT": 4,
+        "INDUSTRY_CONFLICT": 3
+      }
+    },
+    {
+      "leadId": 19,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 18,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 17,
+      "outcome": "AMBIGUOUS",
+      "candidateCount": 1,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 1,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1475,
+        "INDUSTRY_CONFLICT": 2
+      }
+    },
+    {
+      "leadId": 16,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    },
+    {
+      "leadId": 15,
+      "outcome": "NOT_FOUND",
+      "candidateCount": 0,
+      "exactLocationCount": 0,
+      "ambiguousLocationCount": 0,
+      "rejectionCounts": {
+        "DIFFERENT_STREET": 1478
+      }
+    }
+  ],
+  "privateResult": "private/discovery-contact-review-20261205/task150-la-business-pages-20261209/matcher-candidates.private.json",
+  "privateResultHash": "sha256:c3b8bf1adfe1e526073ae334bb3bd0a8b9ea79c5c18a9a6064244a5425ea404e",
+  "inputHashes": {
+    "targets": "sha256:5b83717f750434bac50759d6818f39e212c710bfca25479f05842feb3c6f0dff",
+    "rows": "sha256:5c5cd069d15ae0339c34f92153aa3f58a915233effbab01c61763e6c1fda992f",
+    "metadata": "sha256:42d50ab2538bd52e444eac2f26fbadf155afb5e1c531cce58e5cc6af56ef2988"
+  },
+  "industryConflictLeadCount": 5,
+  "industryConflictOnlyAmbiguousLeads": 3,
+  "knownDifferentUnitRows": 4,
+  "verification": {
+    "targeted": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts/contacts python3 -m unittest test_los_angeles_business_registry",
+      "redExit": 1,
+      "redTests": 12,
+      "redFailingAssertionsOrSubtests": 25,
+      "greenExit": 0,
+      "greenTests": 13
+    },
+    "regression": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+      "exitCode": 0,
+      "passedTests": 202
+    },
+    "actualReplay": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/la-business-matching-20261209.replay.py",
+      "exitCode": 0,
+      "privateMode": "0600",
+      "sourcePagesAndMergedRowsEqual": true,
+      "sourceAccountsStrictlyIncreasingAndUnique": true,
+      "fullProvidedCohortProven": true
+    },
+    "sourceReview": ".scratch/discovery-task-150/la-business-matching-20261209.source-review.json"
+  },
+  "sourceOwnershipReturned": true
+}

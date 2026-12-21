@@ -1,0 +1,35 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/opportunities/contact-read-model.test.ts (27 tests) 14ms
+ ❯ app/opportunities/public-contact-lookup.test.ts (2 tests | 1 failed) 37ms
+   ✓ free public office contact lookup > limits lookups to named healthcare businesses with complete source addresses 4ms
+   × free public office contact lookup > shows a deliberate lookup and its limited scope instead of auto-enriching or sending 31ms
+     → expected '<section class="_publicLookup_8d8568"…' to contain 'not verified as a decision-maker'
+ ✓ src/lib/opportunities/nppes-contact-service.test.ts (28 tests) 189ms
+ ✓ app/opportunities/contacts-panel.test.ts (7 tests) 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/public-contact-lookup.test.ts > free public office contact lookup > shows a deliberate lookup and its limited scope instead of auto-enriching or sending
+AssertionError: expected '<section class="_publicLookup_8d8568"…' to contain 'not verified as a decision-maker'
+
+Expected: "not verified as a decision-maker"
+Received: "<section class="_publicLookup_8d8568" aria-label="Free public business contacts"><h3>Free public contact lookup</h3><p>CMS NPPES covers healthcare organizations only. It may provide a public office phone, not an email or a person verified as a decision-maker.</p><ul><li><div><strong>Example Dental Clinic</strong><small role="status">Exact business name and address required</small></div><button type="button" class="button secondary">Look up public office phone</button></li></ul></section>"
+
+ ❯ app/opportunities/public-contact-lookup.test.ts:13:121
+     11|  it("shows a deliberate lookup and its limited scope instead of auto-e…
+     12|   const html=renderToStaticMarkup(createElement(PublicContactLookup,{r…
+     13|   expect(html).toContain("Look up public office phone");expect(html).t…
+       |                                                                                                                         ^
+     14|   expect(html).not.toContain("Start outreach");
+     15|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 63 passed (64)
+   Start at  15:44:18
+   Duration  1.47s (transform 791ms, setup 0ms, collect 1.16s, tests 326ms, environment 1ms, prepare 559ms)
+

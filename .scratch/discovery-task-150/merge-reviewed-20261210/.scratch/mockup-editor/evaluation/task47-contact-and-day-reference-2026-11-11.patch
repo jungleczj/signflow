@@ -1,0 +1,295 @@
+--- a/apps/web/src/lib/projects/mockup-night-sign-region.ts
++++ b/apps/web/src/lib/projects/mockup-night-sign-region.ts
+@@ -342,6 +342,7 @@
+   sourceHeight: number,
+   region: SignRegion,
+   preserveHaloWallLight = false,
++  preserveMountingContact = false,
+ ): PixelBounds {
+   if (
+     ![bounds.left, bounds.top, bounds.right, bounds.bottom].every(
+@@ -388,9 +389,13 @@
+       ),
+     ),
+   );
++  // DAY must retain the model's narrow return/contact band before blending.
++  // Keep its existing outer cutoff so nearby architecture gains no edit area.
+   const solidPadding = preserveHaloWallLight
+     ? Math.min(padding / 3, Math.min(right - left, bottom - top) * 0.16)
+-    : 0;
++    : preserveMountingContact
++      ? Math.min(padding / 2, Math.min(right - left, bottom - top) * 0.16)
++      : 0;
+   return { left, top, right, bottom, padding, solidPadding };
+ }
+
+@@ -419,6 +424,7 @@
+     localPatch: Uint8Array;
+     editBounds?: NormalizedSignBounds;
+     preserveHaloWallLight?: boolean;
++    preserveMountingContact?: boolean;
+   }>,
+ ): Promise<
+   Readonly<{
+@@ -476,6 +482,7 @@
+         height,
+         region,
+         input.preserveHaloWallLight,
++        input.preserveMountingContact,
+       )
+     : null;
+   const border = Math.max(
+@@ -565,6 +572,7 @@
+     base: input.dayScene,
+     localPatch: input.localDayPatch,
+     editBounds: input.editBounds,
++    preserveMountingContact: true,
+   });
+   return { day: result.image, changedPixels: result.changedPixels };
+ }
+--- a/apps/web/src/lib/projects/mockup-night-sign-region.test.ts
++++ b/apps/web/src/lib/projects/mockup-night-sign-region.test.ts
+@@ -118,6 +118,66 @@
+ }
+
+ describe("night-source sign region stages", () => {
++  it("preserves the same model contact pixels in DAY and Halo NIGHT without widening DAY edits", async () => {
++    const w = 600,
++      h = 400;
++    const region = { left: 120, top: 60, width: 360, height: 280 };
++    const base = await sharp({
++      create: { width: w, height: h, channels: 3, background: "#202020" },
++    })
++      .png()
++      .toBuffer();
++    const pixels = Buffer.alloc(region.width * region.height * 3, 32);
++    const setPixel = (x: number, y: number, color: number[]) =>
++      pixels.set(
++        color,
++        ((y - region.top) * region.width + x - region.left) * 3,
++      );
++    const face = [70, 120, 40];
++    const contact = [14, 17, 12];
++    const sidewall = [105, 100, 40];
++    setPixel(300, 180, face);
++    setPixel(236, 180, sidewall); // 4px outside the front-face bound
++    setPixel(300, 136, contact); // the same narrow mounting/contact band
++    setPixel(233, 180, [90, 80, 60]); // existing DAY feather band
++    setPixel(228, 180, [200, 200, 200]); // beyond existing DAY edit support
++    setPixel(263, 70, [220, 220, 220]); // unrelated architecture in the ROI
++    const patch = await rawImage(pixels, region.width, region.height);
++    const editBounds = { left: 0.4, top: 0.35, right: 0.6, bottom: 0.55 };
++    const [day, night] = await Promise.all([
++      mergeGeneratedDaySignRegion({
++        sourceWidth: w,
++        sourceHeight: h,
++        region,
++        dayScene: base,
++        localDayPatch: patch,
++        editBounds,
++      }),
++      mergeGeneratedNightSignRegion({
++        sourceWidth: w,
++        sourceHeight: h,
++        region,
++        nightBase: base,
++        localNightPatch: patch,
++        nightBaseSignFree: true,
++        editBounds,
++        preserveHaloWallLight: true,
++      }),
++    ]);
++    for (const image of [day.day, night.night]) {
++      const output = await sharp(image.bytes).removeAlpha().raw().toBuffer();
++      expect(pixel(output, w, 300, 180)).toEqual(face);
++      expect(pixel(output, w, 236, 180)).toEqual(sidewall);
++      expect(pixel(output, w, 300, 136)).toEqual(contact);
++      expect(pixel(output, w, 263, 70)).toEqual([32, 32, 32]);
++      expect(pixel(output, w, 119, 180)).toEqual([32, 32, 32]);
++    }
++    const dayOutput = await sharp(day.day.bytes).removeAlpha().raw().toBuffer();
++    expect(pixel(dayOutput, w, 233, 180)[0]).toBeGreaterThan(32);
++    expect(pixel(dayOutput, w, 233, 180)[0]).toBeLessThan(90);
++    expect(pixel(dayOutput, w, 228, 180)).toEqual([32, 32, 32]);
++  });
++
+   it("retains model-rendered Halo wall light beyond the return while keeping the far scene exact", async () => {
+     const w = 600,
+       h = 400;
+@@ -210,8 +270,12 @@
+       expect(pixel(raw, width, 67, 47)).toEqual([20, 20, 20]);
+       expect(pixel(raw, width, 10, 10)).toEqual([20, 20, 20]);
+       expect(pixel(raw, width, 35, 35)).toEqual([20, 20, 20]);
+-      expect(pixel(raw, width, 39, 35)[0]).toBeGreaterThan(20);
+-      expect(pixel(raw, width, 39, 35)[0]).toBeLessThan(180);
++      if (output === day.day) {
++        expect(pixel(raw, width, 39, 35)).toEqual([180, 180, 180]);
++      } else {
++        expect(pixel(raw, width, 39, 35)[0]).toBeGreaterThan(20);
++        expect(pixel(raw, width, 39, 35)[0]).toBeLessThan(180);
++      }
+     }
+   });
+
+--- a/apps/web/src/lib/projects/mockup-generation-worker.ts
++++ b/apps/web/src/lib/projects/mockup-generation-worker.ts
+@@ -881,10 +881,22 @@
+       };
+       if (claim.nightPrompt && !night) {
+         const nightStartedAt = Date.now();
++        // NIGHT must reference the exact DAY image the user can review. The
++        // raw provider patch may contain geometry or wall changes discarded
++        // by the protected-region merge.
++        const savedDayReference: MockupProviderImage = {
++          bytes: new Uint8Array(
++            await sharp(mergedDay.day.bytes)
++              .extract(prepared.region)
++              .png()
++              .toBuffer(),
++          ),
++          mimeType: "image/png",
++        };
+         const localNightResult = await requestLocal(
+           "NIGHT",
+           claim.nightPrompt,
+-          localDayImage,
++          savedDayReference,
+         );
+         const localNightImage = await runStage(
+           "sign_region_qa",
+--- a/apps/web/src/lib/projects/mockup-generation-worker.test.ts
++++ b/apps/web/src/lib/projects/mockup-generation-worker.test.ts
+@@ -11,6 +11,7 @@
+   type MockupGenerationClaim,
+   type MockupGenerationWorkerDependencies,
+ } from "./mockup-generation-worker";
++import { prepareNightSourceSignRegion } from "./mockup-night-sign-region";
+
+ const hash = (bytes: Uint8Array) =>
+   createHash("sha256").update(bytes).digest("hex");
+@@ -366,6 +367,125 @@
+     },
+   );
+
++  it("references the saved DAY crop rather than discarded provider pixels when generating NIGHT", async () => {
++    const { d, claim, clean, artwork } = await fixture();
++    const dark = new Uint8Array(
++      await sharp(clean).linear(0.2).png().toBuffer(),
++    );
++    const darkPath = `7/project-assets/${hash(dark)}`;
++    const stored = new Map<string, Uint8Array>();
++    let savedDayPath: string | null = null;
++    d.completeJob = vi.fn(async (input) => {
++      savedDayPath = input.day?.path ?? null;
++    });
++    d.resolvePhotoScene = vi.fn(async () => "NIGHT" as const);
++    d.claimJob = vi.fn(async () => ({
++      ...claim,
++      cleanPlate: { path: darkPath, hash: hash(dark), mimeType: "image/png" },
++      approvedDayScene: {
++        path: claim.cleanPlate.path,
++        hash: hash(clean),
++        mimeType: "image/png" as const,
++        widthPixels: 100,
++        heightPixels: 80,
++        sourceHash: hash(dark),
++      },
++      dayPrompt: buildMockupPrompt(claim.spec, claim.placement, "DAY").text,
++      nightPrompt: buildMockupPrompt(claim.spec, claim.placement, "NIGHT").text,
++    }));
++    d.loadBlob = vi.fn(async (path) =>
++      path === darkPath
++        ? dark
++        : path === claim.cleanPlate.path
++          ? clean
++          : artwork,
++    );
++    d.storeBlob = vi.fn(async (path, bytes) => {
++      stored.set(path, bytes);
++    });
++    let nightReference: Buffer | undefined;
++    let providerDayPatch: Buffer | undefined;
++    d.fetcher = vi.fn(async (_url, init) => {
++      const parts = JSON.parse(String(init?.body)).contents[0].parts;
++      const placementIndex = parts.findIndex(
++        (part: { text?: string }) => part.text === "PLACEMENT_REFERENCE image:",
++      );
++      let image: Buffer = Buffer.from(
++        parts[placementIndex + 1].inlineData.data,
++        "base64",
++      );
++      const renderIndex = parts.findIndex(
++        (part: { text?: string }) => part.text === "CURRENT_RENDER image:",
++      );
++      if (renderIndex >= 0) {
++        nightReference = Buffer.from(
++          parts[renderIndex + 1].inlineData.data,
++          "base64",
++        );
++      } else {
++        image = await sharp(image)
++          .composite([
++            {
++              input: Buffer.from(
++                '<svg width="2" height="2"><rect width="2" height="2" fill="#ff0000"/></svg>',
++              ),
++              left: 0,
++              top: 0,
++            },
++          ])
++          .png()
++          .toBuffer();
++        providerDayPatch = image;
++      }
++      return Response.json({
++        candidates: [
++          {
++            content: {
++              parts: [
++                {
++                  inlineData: {
++                    mimeType: "image/png",
++                    data: image.toString("base64"),
++                  },
++                },
++              ],
++            },
++          },
++        ],
++      });
++    }) as typeof fetch;
++
++    expect(
++      await executeMockupGenerationJob("9", "trace-saved-day-reference", d),
++    ).toBe("MANUAL_REVIEW");
++    expect(savedDayPath).not.toBeNull();
++    const { region } = await prepareNightSourceSignRegion({
++      sourceWidth: 100,
++      sourceHeight: 80,
++      bounds: { left: 0.35, top: 0.3125, right: 0.65, bottom: 0.4375 },
++      nightBase: dark,
++      dayScene: clean,
++      nightPlacementReference: dark,
++      dayPlacementReference: clean,
++    });
++    const savedCrop = await sharp(stored.get(savedDayPath!)!)
++      .extract(region)
++      .removeAlpha()
++      .raw()
++      .toBuffer();
++    const referencePixels = await sharp(nightReference!)
++      .removeAlpha()
++      .raw()
++      .toBuffer();
++    const discardedPixels = await sharp(providerDayPatch!)
++      .removeAlpha()
++      .raw()
++      .toBuffer();
++    expect(hash(savedCrop)).not.toBe(hash(discardedPixels));
++    expect(hash(referencePixels)).toBe(hash(savedCrop));
++    expect(d.fetcher).toHaveBeenCalledTimes(2);
++  });
++
+   it("measures a NIGHT-source Halo against its original scene and retains a failed light review", async () => {
+     const { d, claim, clean, artwork, completeJob } = await fixture();
+     const dark = new Uint8Array(

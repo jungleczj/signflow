@@ -1,0 +1,167 @@
+{
+  "id": "8wgz-z8nv",
+  "url": "https://data.austintexas.gov/api/views/8wgz-z8nv.json",
+  "checkedAt": "2026-12-03T10:48:08.209Z",
+  "columns": [
+    {
+      "name": "PERMIT_ID",
+      "fieldName": "permit_id",
+      "type": "text"
+    },
+    {
+      "name": "CALENDAR_YEAR",
+      "fieldName": "calendar_year",
+      "type": "text"
+    },
+    {
+      "name": "FISCAL_YEAR",
+      "fieldName": "fiscal_year",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_LOCATION_NAME",
+      "fieldName": "permit_location_name",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_NUMBER",
+      "fieldName": "permit_number",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_CONDITION",
+      "fieldName": "permit_condition",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_DESCRIPTION",
+      "fieldName": "permit_description",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_IN_DATE",
+      "fieldName": "permit_in_date",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_EXPIRE_DATE",
+      "fieldName": "permit_expire_date",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_FINAL_DATE",
+      "fieldName": "permit_final_date",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_PARENT_ID",
+      "fieldName": "permit_parent_id",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_STATUS",
+      "fieldName": "permit_status",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_SUB_TYPE",
+      "fieldName": "permit_sub_type",
+      "type": "text"
+    },
+    {
+      "name": "PERMIT_WORK_TYPE",
+      "fieldName": "permit_work_type",
+      "type": "text"
+    },
+    {
+      "name": "INSTALLATION_DATE",
+      "fieldName": "installation_date",
+      "type": "text"
+    },
+    {
+      "name": "REMOVAL_DATE",
+      "fieldName": "removal_date",
+      "type": "text"
+    },
+    {
+      "name": "BANNER_DIRECTION",
+      "fieldName": "banner_direction",
+      "type": "text"
+    },
+    {
+      "name": "BANNER_LOCATION",
+      "fieldName": "banner_location",
+      "type": "text"
+    },
+    {
+      "name": "ENGINEERING_REQ",
+      "fieldName": "engineering_req",
+      "type": "text"
+    },
+    {
+      "name": "ILLUMINATION_TYPE",
+      "fieldName": "illumination_type",
+      "type": "text"
+    },
+    {
+      "name": "SIGN_IN_ETJ",
+      "fieldName": "sign_in_etj",
+      "type": "text"
+    },
+    {
+      "name": "SIGN_VARIANCE_REQ",
+      "fieldName": "sign_variance_req",
+      "type": "text"
+    },
+    {
+      "name": "SUBMITTED_501C3",
+      "fieldName": "submitted_501c3",
+      "type": "text"
+    },
+    {
+      "name": "TOTAL_SIGN_FACE_AREA",
+      "fieldName": "total_sign_face_area",
+      "type": "text"
+    },
+    {
+      "name": "CITY",
+      "fieldName": "city",
+      "type": "text"
+    },
+    {
+      "name": "STATE",
+      "fieldName": "state",
+      "type": "text"
+    },
+    {
+      "name": "ZIP_CODE",
+      "fieldName": "zip_code",
+      "type": "text"
+    },
+    {
+      "name": "COUNCIL_DISTRICT",
+      "fieldName": "council_district",
+      "type": "text"
+    },
+    {
+      "name": "LATITUDE",
+      "fieldName": "latitude",
+      "type": "text"
+    },
+    {
+      "name": "LONGITUDE",
+      "fieldName": "longitude",
+      "type": "text"
+    },
+    {
+      "name": "APPLICANT_NAME",
+      "fieldName": "applicant_name",
+      "type": "text"
+    },
+    {
+      "name": "APPLICANT_ORGANIZATION",
+      "fieldName": "applicant_organization",
+      "type": "text"
+    }
+  ]
+}

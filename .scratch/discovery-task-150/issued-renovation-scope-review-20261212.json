@@ -1,0 +1,256 @@
+{
+  "label": "OBSERVED / implementation facts and cached field proofs; recommendations OUR DESIGN",
+  "scope": "#150 read-only issued-renovation source-scope audit; no network or writes except these two report artifacts",
+  "generatedAt": "2026-12-12T00:49:02.809278+00:00",
+  "registryPath": ".scratch/discovery-task-150/source-config-after-nyc-v4-20261211.json",
+  "registryHash": "sha256:07db0299edecb74fe45e63e3ede7d6316e24c83a76c60e60c338c34ffe96d286",
+  "registryCapturedAt": "2026-12-11T09:00:14.023431+00:00",
+  "codeHashes": {
+    "AGENTS.md": "sha256:804ea3f600f0f81a329e1f90ff619afab592ac23bad896656d332f24480ce6e4",
+    "scripts/contacts/fixed_source_scan.py": "sha256:bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb",
+    "scripts/contacts/city_readiness.py": "sha256:a0647abfa6ccd8397d466eacdf996598b3ddb462c97920e6e85512c204b942db",
+    "scripts/contacts/source_dispatch.py": "sha256:54e5ebfc9985551960b66af7c216368e32d2b78c04e7703aa8535784e5c4bd4b",
+    "scripts/contacts/discovery_archive_packet.py": "sha256:99876dcca75f77cdbf21896bb657fb59da65190b21b5aaaef7712015b2cddd1b",
+    "scripts/contacts/chicago_storefront.py": "sha256:02a52eae5373db7a70f2dc2c6799571afd9cc58fd4dd2b72032f96e8d3511295",
+    "supabase/schemas/149_discovery_source_contacts.sql": "sha256:441ffadd4a0b434191216b8767e056c8e6f9809fd51b91e3077347a898efbf54"
+  },
+  "reviewWindow": {
+    "sinceInclusive": "2026-11-12",
+    "throughExclusive": "2026-12-12",
+    "calendarDays": 30,
+    "cachedCoverageOnly": true,
+    "unobservedTail": "2026-12-07 through2026-12-12 not covered by the saved11-row broad query; exact one-record followup2026-12-11 does not fill citywide tail."
+  },
+  "conclusion": {
+    "blanketKindGateExists": true,
+    "userIntentDoesNotBanAllIssuedRenovationEvidence": true,
+    "gateIsCurrentIntentionalApplicationStreamContract": true,
+    "kindIsNotSoleImplementationGap": true,
+    "bestExistingReviewCandidateCities": ["Chicago"],
+    "fullyProvenInitialFiledDatePlusStorefrontCitiesInExaminedIssuedEvidence": 0,
+    "existingChicagoRuleCandidateCountInCachedRowsCurrentWindow": 1,
+    "newUniqueLeadCount": 0,
+    "sourceKindChangeRecommended": false,
+    "nationwideEarlyApplicationCoverageClaim": false,
+    "shortFinding": "Chicago is an existing source-labelled issued subset with real application-review-start and storefront renovation evidence. It is appropriate only as a pending verification candidate with that exact event label; it is not proof of first submission within30days or pending coverage."
+  },
+  "codeContract": {
+    "sourceKinds": {
+      "path": "supabase/schemas/149_discovery_source_contacts.sql:25",
+      "meaning": "APPLICATION and ISSUED_PERMIT are distinct immutable source publication classifications; both stored by archive."
+    },
+    "registeredSource": {
+      "path": "scripts/contacts/fixed_source_scan.py:36",
+      "error": "SOURCE_REGISTRY_APPLICATION_REQUIRED",
+      "checksAfterKind": [
+        "latest DISCOVER route",
+        "scanRecipe",
+        "mapped id/date cursor"
+      ]
+    },
+    "planner": {
+      "path": "scripts/contacts/city_readiness.py:132",
+      "issuedReason": "ISSUED_ONLY_SOURCE",
+      "action": "FIND_APPLICATION_SOURCE"
+    },
+    "dispatch": {
+      "path": "scripts/contacts/source_dispatch.py:39",
+      "issuedRejected": true,
+      "chicagoRuleInSharedRules": false
+    },
+    "packet": {
+      "path": "scripts/contacts/discovery_archive_packet.py:132",
+      "callsRegisteredSource": true
+    },
+    "recipeStream": {
+      "path": "scripts/contacts/fixed_source_scan.py:66",
+      "required": "APPLICATIONS"
+    },
+    "tests": [
+      "scripts/contacts/test_fixed_source_scan.py:55",
+      "scripts/contacts/test_city_readiness.py:33"
+    ]
+  },
+  "chicago": {
+    "snapshotSource": {
+      "id": 312,
+      "key": "us-il-chicago-issued-permits",
+      "version": 2,
+      "kind": "ISSUED_PERMIT",
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED",
+      "endpoint": "https://data.cityofchicago.org/resource/ydr8-5enu.json"
+    },
+    "laterSavedArchiveEvidence": {
+      "path": ".scratch/discovery-task-150/chicago-primary-delivery-20261211.json",
+      "reportedAppend": "312/v2 ->346/v3",
+      "reportedKindPreserved": "ISSUED_PERMIT",
+      "notIncludedInSuppliedRegistrySnapshot": true
+    },
+    "sourceDateField": "application_start_date",
+    "officialDateSemantics": "Date when City began reviewing permit application",
+    "exactFiledDateProven": false,
+    "issueField": "issue_date",
+    "issueDateNeverRefreshesAge": true,
+    "metadataProof": {
+      "path": "private/discovery-contact-review-20261205/task150-source-probe/us-il-chicago-issued-permits-metadata.response",
+      "rawHash": "sha256:6c7c80f89ba6172bd4228d8d29d817ca7862012055d7e49f7cb2a51bc447534f",
+      "licenseId": "SEE_TERMS_OF_USE"
+    },
+    "permissionBasis": {
+      "savedSourcePermission": "PUBLIC_READ",
+      "requiresCityDisclaimer": true,
+      "approvedExistingNoticeEvidence": ".scratch/discovery-task-150/chicago-reviewed-summary.md",
+      "newPermissionInferred": false
+    },
+    "rawCohortProof": {
+      "manifest": "private/discovery-contact-review-20261205/task150-three-issued-review/chicago/requests.json",
+      "path": "private/discovery-contact-review-20261205/task150-three-issued-review/chicago/storefront-rows.response",
+      "hash": "sha256:aa72ecaf821dfaba8cce76a185a92e349dc78f4120a4695f2cc003f53713529d",
+      "observedAt": "2026-12-06T14:26:52.727349+00:00",
+      "httpStatus": 200,
+      "matchedQueryCount": 11,
+      "returnedRows": 11,
+      "queryLimit": 100,
+      "originalWindow": ["2026-11-07", "2026-12-07"],
+      "completeOnlyForSavedKeywordQuery": true
+    },
+    "offlineReplay": {
+      "rule": "chicago-initial-storefront-v1",
+      "currentWindowEligibleInSavedRows": 1,
+      "appliedReviewStartDays": ["2026-11-12"],
+      "issueDays": ["2026-11-16"],
+      "firstFloor": true,
+      "actualNewRestaurantTenantAlteration": true,
+      "pureRepairOrUnspecifiedShellAccepted": false,
+      "recordIdAndAddressInternalJoinMatch": true,
+      "allResultsAlreadyArchived": true,
+      "newLeadCount": 0
+    },
+    "laterExactReadProof": {
+      "manifest": "private/discovery-contact-review-20261205/chicago-primary-read-20261211/manifest.json",
+      "rawHash": "sha256:35b7eadc4733833f4fecc2f8248efe885708c167282768c720d3c482e07376de",
+      "observedAt": "2026-12-11T09:43:34.937389+00:00",
+      "rowCount": 1,
+      "matchesOriginalIdDatesAddress": true,
+      "originalRoleCount": 7,
+      "phoneEmailFieldCount": 0,
+      "noContactValuesCopied": true
+    },
+    "signScope": {
+      "savedSameAddressIssuedSignRows": 3,
+      "sameBuildingDoesNotMeanSameTenant": true,
+      "pendingSigns": "NOT_PROVEN",
+      "sameTenantMatch": "AMBIGUOUS",
+      "sameTenantAppliedSignEffect": "LOWER_PRIORITY_NOT_EXCLUDE",
+      "signageNeed": "UNKNOWN",
+      "supplierSelection": "UNKNOWN",
+      "buyerAuthority": "UNKNOWN"
+    },
+    "actualGate": "SOURCE_REGISTRY_APPLICATION_REQUIRED",
+    "queueJob": {
+      "sourceId": 312,
+      "sourceVersion": 2,
+      "reasons": ["ISSUED_ONLY_SOURCE"],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false
+    },
+    "additionalGaps": [
+      "scanRecipe absent in supplied source configuration",
+      "Chicago reviewer not in shared source_dispatch.RULES",
+      "No complete current30day actual application cohort",
+      "Initial submitted/Filed date not demonstrated by review-start event",
+      "Exact unit/current merchant, sign need/applicability/exemption and pending sign coverage not completed"
+    ]
+  },
+  "nolaNotSecondCity": {
+    "sourceId": 305,
+    "version": 2,
+    "kind": "ISSUED_PERMIT",
+    "permission": "PUBLIC_READ",
+    "dateField": "filingdate",
+    "officialDateSemantics": "Date that the application was submitted to Safety & Permits",
+    "metadataHash": "sha256:2d7cd86ed8f30fdcbd1a9f5da28cb368fd8fbb4a404c1ced9827e0f8c78d83a6",
+    "actualRowsProof": {
+      "manifest": "private/discovery-contact-review-20261205/task150-new-orleans/requests.json",
+      "rawHash": "sha256:5d8932353d9f1aa11d3471a257d2c15b7e8cf434f76b5576863593d144dcbd24",
+      "observedAt": "2026-12-06T13:23:07.466285+00:00",
+      "rows": 1,
+      "filedDay": "2026-11-18",
+      "issuedDay": "2026-11-24"
+    },
+    "onlyBusinessUseRenovationDoesNotProveStorefront": true,
+    "shopOrNewTenantScopeSupported": false,
+    "notPublishedAsEligibleCandidate": true,
+    "allPublishedUnissuedCountWas0InSavedQuery": true,
+    "noCitywideAbsenceInference": true,
+    "actualGate": "SOURCE_REGISTRY_APPLICATION_REQUIRED",
+    "queueJob": {
+      "sourceId": 305,
+      "sourceVersion": 2,
+      "reasons": ["DISCOVERY_ROUTE_REQUIRED", "ISSUED_ONLY_SOURCE"],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false
+    }
+  },
+  "otherSourcesNotPromoted": [
+    {
+      "source": "Denver13/v1",
+      "reason": "DATE_RECEIVED exact filing semantics unconfirmed, truncated issued-ordered1000-row cache; prior offline31recent received/25TenantFinish with no explicit storefront use; later services1robots403. No qualifying city from that."
+    },
+    {
+      "source": "Austin98/v1",
+      "reason": "Has historicalapplieddate but snapshot permissionREVIEW_REQUIRED, DIRECTORY only/no recipe; stronger accepted PR source alreadyexists. This audit did not establish a second strict issued-subset example from its private rows."
+    },
+    {
+      "source": "Philadelphia341/v1 andDC catalog research",
+      "reason": "No actual application date in complete observed schema; cannot use issue/systemdates."
+    },
+    {
+      "source": "NJ319/v2",
+      "reason": "No initial filing or storefront address in monthlyissued reporting; excluded from exact storefront candidate use."
+    }
+  ],
+  "minimumSafeInterpretation": {
+    "status": "OUR DESIGN / recommendation only, no implementation authorization inferred",
+    "allow": "Source-labelled, already-issued renovation review candidate only where existing evidence proves actual relevant application milestone and concrete storefront work; retain original date semantics and uncertainty.",
+    "reject": "Do not relabelISSUED_PERMIT asAPPLICATION, silently broadenAPPLICATIONS checkpoint scope, claim pending coverage, substitute issue/update for application age, manufacture sign need or exclude same-store sign applications.",
+    "strictFiledRequirement": "If eligibility requires first submitted/Filed date within30days, Chicago review-start must remain pending that verification; examined issued evidence supplies no fullyqualified city for all conditions.",
+    "nextStep": "Root may review a narrow explicitly labelled issued-subset ingestion path only after resolving date eligibility and adding source-specific recipe/rule/coverage gates; no broadkind-bypass patch. Existing Chicago lead is reused/deduplicated, not countedagain."
+  },
+  "effects": {
+    "networkRequests": 0,
+    "dbReads": 0,
+    "dbWrites": 0,
+    "codeEdits": 0,
+    "ledgerEdits": 0,
+    "gitWrites": 0,
+    "sourceKindEdits": 0,
+    "sourceActivations": 0,
+    "newLeads": 0,
+    "contactValuesPublished": 0
+  },
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' [read-only issued-scope replay recorded in tool run] PY",
+    "exitCode": 0,
+    "checks": [
+      "Current registry pure kind/planner probes",
+      "Chicago11cohort raw hash/count equality",
+      "Chicago deterministic current-window replay1alreadyexistingcandidate",
+      "Later exactone-row raw/robots hashes and ID/date/address equality",
+      "NOLA filedmetadata + exactrow andunissuedaggregate rawhashes",
+      "No issue/update date fallback or contactvalue output"
+    ],
+    "notAFullCityScan": true,
+    "finalArtifactChecks": {
+      "outcome": "PASS",
+      "exitCode": 0,
+      "codeHashesStable": true,
+      "publicEmailValues": 0,
+      "scope": "Bothownedreports; JSON, trailingwhitespace, existingkindgateanddatedistinction assertions",
+      "prettierWriteExitCode": 0,
+      "prettierCheckExitCode": 0,
+      "noNewVerifierOrCodeFile": true
+    }
+  }
+}

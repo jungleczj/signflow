@@ -1,0 +1,18 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:fargo-scope-correction:20261208",
+  "idempotencyKey": "task150:fargo-scope-correction-v3:20261208",
+  "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+  "baseId": 333,
+  "newVersion": 3,
+  "insertCounts": {
+    "sources": 1,
+    "routes": 1,
+    "mappings": 10
+  },
+  "otherWrites": 0,
+  "sqlSha256": "9da7d2bb201ff15b70ad53cabb4e8278f1b78862aca4fda41246b6c4a3f0ae14",
+  "oldVersionsPreserved": true,
+  "rawLeadContactTenantAuthSchemaWrites": 0
+}

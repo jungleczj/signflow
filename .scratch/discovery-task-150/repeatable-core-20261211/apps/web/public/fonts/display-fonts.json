@@ -1,0 +1,70 @@
+{
+  "sourceRepository": "https://github.com/google/fonts",
+  "sourceRevision": "29b4ec6df2522a8aee279414b78a07910b065874",
+  "downloadedAt": "2026-11-14T02:29:42.913412+00:00",
+  "fonts": [
+    {
+      "family": "Anton",
+      "weight": 400,
+      "file": "anton/Anton-Regular.ttf",
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "bytes": 170812,
+      "license": "SIL-OFL-1.1",
+      "licenseFile": "anton/OFL.txt",
+      "licenseSha256": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4",
+      "sourceUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/anton/Anton-Regular.ttf",
+      "licenseUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/anton/OFL.txt"
+    },
+    {
+      "family": "Bebas Neue",
+      "weight": 400,
+      "file": "bebas-neue/BebasNeue-Regular.ttf",
+      "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+      "bytes": 61400,
+      "license": "SIL-OFL-1.1",
+      "licenseFile": "bebas-neue/OFL.txt",
+      "licenseSha256": "72082f6cb4d04be2ecf7cc7d9e1e7d73787f0af8a5a278a47cade70c16b78341",
+      "sourceUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/bebasneue/BebasNeue-Regular.ttf",
+      "licenseUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/bebasneue/OFL.txt"
+    },
+    {
+      "family": "Lobster",
+      "weight": 400,
+      "file": "lobster/Lobster-Regular.ttf",
+      "sha256": "d6568e697fd50cedc0be04d8aae4127fe95add607e7bff954ca88604be80c205",
+      "bytes": 406076,
+      "license": "SIL-OFL-1.1",
+      "licenseFile": "lobster/OFL.txt",
+      "licenseSha256": "88aece7d90f2bb7049719f11619a560af22af3451af141f12aa4f46bb157a99b",
+      "sourceUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/lobster/Lobster-Regular.ttf",
+      "licenseUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/lobster/OFL.txt",
+      "downloadUrl": "https://cdn.jsdelivr.net/gh/google/fonts@29b4ec6df2522a8aee279414b78a07910b065874/ofl/lobster/Lobster-Regular.ttf",
+      "verifiedOfficialGitBlob": "f30b6f66cea410dac2227c04daf40e64c6a8ae4f",
+      "officialBlobMetadataUrl": "https://api.github.com/repos/google/fonts/contents/ofl/lobster?ref=29b4ec6df2522a8aee279414b78a07910b065874"
+    },
+    {
+      "family": "Pacifico",
+      "weight": 400,
+      "file": "pacifico/Pacifico-Regular.ttf",
+      "sha256": "5b6c0d5334a7bf77dea52b975c5a0c408878c0f7115ed5b6fb151f634b7bf701",
+      "bytes": 329380,
+      "license": "SIL-OFL-1.1",
+      "licenseFile": "pacifico/OFL.txt",
+      "licenseSha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "sourceUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/pacifico/Pacifico-Regular.ttf",
+      "licenseUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/pacifico/OFL.txt"
+    },
+    {
+      "family": "Alfa Slab One",
+      "weight": 400,
+      "file": "alfa-slab-one/AlfaSlabOne-Regular.ttf",
+      "sha256": "28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d",
+      "bytes": 97376,
+      "license": "SIL-OFL-1.1",
+      "licenseFile": "alfa-slab-one/OFL.txt",
+      "licenseSha256": "e315abc82a78710c7242e2f2e6529651fd631d4d50e6ad98ea194f9b54c3d701",
+      "sourceUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/alfaslabone/AlfaSlabOne-Regular.ttf",
+      "licenseUrl": "https://github.com/google/fonts/raw/29b4ec6df2522a8aee279414b78a07910b065874/ofl/alfaslabone/OFL.txt"
+    }
+  ]
+}

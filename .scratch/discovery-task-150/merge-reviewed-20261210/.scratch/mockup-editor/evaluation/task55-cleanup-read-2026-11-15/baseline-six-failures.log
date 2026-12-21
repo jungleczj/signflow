@@ -1,0 +1,191 @@
+Running 6 tests using 1 worker
+
+(node:39439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/cleanup-image-loading.spec.ts:484:5 › waits for saved Before and After fixture images to decode before switching (6.1s)
+(node:39488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/e2e/cleanup-image-loading.spec.ts:681:5 › keeps the active composition state while switching photo thumbnails (881ms)
+(node:39502) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39502) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/e2e/cleanup-image-loading.spec.ts:874:5 › includes the selected photo ID when uploading replacement artwork (5.5s)
+(node:39528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 tests/e2e/cleanup-image-loading.spec.ts:1067:5 › committing a changed 3D sign adjustment regenerates and replaces both previews (1.0s)
+(node:39536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 tests/e2e/cleanup-image-loading.spec.ts:1257:5 › generates on the saved clean plate and restores the latest mockup after A-B-A and reload (723ms)
+(node:39566) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39566) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 tests/e2e/cleanup-image-loading.spec.ts:1603:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges (6.3s)
+
+
+  1) tests/e2e/cleanup-image-loading.spec.ts:484:5 › waits for saved Before and After fixture images to decode before switching
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('button', { name: 'View Cafe pylon, photo 1' }).locator('img')
+    Expected string: "low"
+    Received string: "auto"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 5000ms
+      - waiting for getByRole('button', { name: 'View Cafe pylon, photo 1' }).locator('img')
+        9 × locator resolved to <img alt="" width="128" height="96" loading="eager" decoding="async" fetchpriority="auto" src="/api/projects/42/assets/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee?variant=thumbnail"/>
+          - unexpected value "auto"
+
+
+      588 |       .getByRole("button", { name: "View Cafe pylon, photo 1" })
+      589 |       .locator("img"),
+    > 590 |   ).toHaveAttribute("fetchpriority", "low");
+          |     ^
+      591 |   await expect(
+      592 |     page
+      593 |       .getByRole("button", { name: "View Illuminated storefront, photo 2" })
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:590:5
+
+    Error Context: test-results/cleanup-image-loading-wait-eaa26--to-decode-before-switching/error-context.md
+
+  2) tests/e2e/cleanup-image-loading.spec.ts:681:5 › keeps the active composition state while switching photo thumbnails
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   0,
+    -   0,
+    -   0,
+    +   22,
+    +   163,
+    +   74,
+      ]
+
+      719 |     return [...data];
+      720 |   };
+    > 721 |   expect(await previewPixel()).toEqual([0, 0, 0]);
+          |                                ^
+      722 |   const comparisonSlider = page.getByRole("slider", {
+      723 |     name: "Before and after comparison",
+      724 |   });
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:721:32
+
+    Error Context: test-results/cleanup-image-loading-keep-97754--switching-photo-thumbnails/error-context.md
+
+  3) tests/e2e/cleanup-image-loading.spec.ts:874:5 › includes the selected photo ID when uploading replacement artwork › Expect "poll toBe"
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      910 |   });
+      911 |
+    > 912 |   await expect.poll(() => uploadRequestSeen).toBe(true);
+          |   ^
+      913 |   await expect.poll(() => uploadBody).toContain("photoVersionId");
+      914 |   await expect
+      915 |     .poll(() => uploadBody)
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:912:3
+
+    Error Context: test-results/cleanup-image-loading-incl-54cc8-loading-replacement-artwork/error-context.md
+
+  4) tests/e2e/cleanup-image-loading.spec.ts:1067:5 › committing a changed 3D sign adjustment regenerates and replaces both previews
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "artworkVersionId": "13",
+        "cleanupVersionId": "22",
+    -   "nightView": true,
+    +   "nightView": false,
+        "photoVersionId": "72",
+        "signId": "8",
+      }
+
+      1198 |   await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
+      1199 |   await expect.poll(() => submitted).not.toBeNull();
+    > 1200 |   expect(submitted).toMatchObject({
+           |                     ^
+      1201 |     signId,
+      1202 |     photoVersionId,
+      1203 |     cleanupVersionId,
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:1200:21
+
+    Error Context: test-results/cleanup-image-loading-comm-72d6a--and-replaces-both-previews/error-context.md
+
+  5) tests/e2e/cleanup-image-loading.spec.ts:1257:5 › generates on the saved clean plate and restores the latest mockup after A-B-A and reload
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Generate Mockup' }) resolved to 2 elements:
+        1) <button type="button" aria-label="Generate mockup for artwork 1">Generate Mockup</button> aka getByRole('button', { name: 'Generate mockup for artwork' })
+        2) <button type="button" aria-busy="false" class="project-mockup-composition_generateButton__v6BEi">Generate Mockup</button> aka getByRole('button', { name: 'Generate Mockup', exact: true })
+
+    Call log:
+      - waiting for getByRole('button', { name: 'Generate Mockup' })
+
+
+      1356 |     page.getByRole("img", { name: "2D artwork preview" }),
+      1357 |   ).toBeVisible();
+    > 1358 |   await page.getByRole("button", { name: "Generate Mockup" }).click();
+           |                                                               ^
+      1359 |   await expect.poll(() => submitted).not.toBeNull();
+      1360 |   const overlay = page.getByTestId("mockup-generation-overlay");
+      1361 |   await expect(overlay).toBeVisible();
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:1358:63
+
+    Error Context: test-results/cleanup-image-loading-gene-9717c-ckup-after-A-B-A-and-reload/error-context.md
+
+  6) tests/e2e/cleanup-image-loading.spec.ts:1603:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByRole('slider', { name: 'Before and after comparison' })
+    Expected string: "100"
+    Received string: "50"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveValue" with timeout 5000ms
+      - waiting for getByRole('slider', { name: 'Before and after comparison' })
+        9 × locator resolved to <input min="0" step="5" max="100" value="50" type="range" role="slider" aria-valuemin="0" aria-valuenow="50" aria-valuemax="100" aria-orientation="horizontal" aria-valuetext="50% before cleanup" class="cleanup-controls_divider__T1Pvu" aria-label="Before and after comparison"/>
+          - unexpected value "50"
+
+
+      1707 |   await expect(slider).toHaveValue("50");
+      1708 |   await dragTo((photoBox?.x ?? 0) + (photoBox?.width ?? 0) - 1);
+    > 1709 |   await expect(slider).toHaveValue("100");
+           |                        ^
+      1710 |   await expect(handle).toHaveAttribute("data-edge", "end");
+      1711 |   await expect(handle).toContainText("‹");
+      1712 |   await dragTo((photoBox?.x ?? 0) + 1);
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/cleanup-image-loading.spec.ts:1709:24
+
+    Error Context: test-results/cleanup-image-loading-keep-9d3dc-parison-to-both-image-edges/error-context.md
+
+  6 failed
+    tests/e2e/cleanup-image-loading.spec.ts:484:5 › waits for saved Before and After fixture images to decode before switching
+    tests/e2e/cleanup-image-loading.spec.ts:681:5 › keeps the active composition state while switching photo thumbnails
+    tests/e2e/cleanup-image-loading.spec.ts:874:5 › includes the selected photo ID when uploading replacement artwork
+    tests/e2e/cleanup-image-loading.spec.ts:1067:5 › committing a changed 3D sign adjustment regenerates and replaces both previews
+    tests/e2e/cleanup-image-loading.spec.ts:1257:5 › generates on the saved clean plate and restores the latest mockup after A-B-A and reload
+    tests/e2e/cleanup-image-loading.spec.ts:1603:5 › keeps the photo inside a full-width dark card and drags comparison to both image edges

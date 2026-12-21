@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-04T06:57:23.504178+00:00",
+  "scope": "ROBOTS_AND_WEBSITE_LINK_PARSER_ONLY",
+  "pii_written": false,
+  "self_test": {
+    "state": "PASS",
+    "synthetic_parser_checks": 9,
+    "candidate_count": 4
+  },
+  "platform_policy_states": {
+    "facebook": {
+      "state": "TOKEN_AND_PUBLIC_PAGE_ACCESS_REVIEW_REQUIRED",
+      "contact_state": "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED",
+      "without_token_api_fields": [],
+      "source": "https://developers.facebook.com/documentation/development/features-reference/page-public-metadata-access",
+      "reason": "Pages API access is separate from a website publishing a Page link."
+    },
+    "instagram": {
+      "state": "TOKEN_AND_PROFESSIONAL_ACCOUNT_REQUIRED_KNOWN_USERNAME",
+      "contact_state": "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED",
+      "without_token_api_fields": [],
+      "source": "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/business_discovery",
+      "reason": "Business Discovery needs a known username and authorized access; no general public email/phone fields."
+    },
+    "linkedin": {
+      "state": "NO_OPEN_STRANGER_PEOPLE_CONTACT_API",
+      "contact_state": "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED",
+      "without_token_api_fields": [],
+      "source": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "reason": "Open profile/email scopes concern the consenting member; broader people/sales access is restricted."
+    },
+    "whatsapp": {
+      "state": "PUBLISHED_CLICK_TO_CHAT_ROUTE_NO_DIRECTORY_LOOKUP",
+      "contact_state": "WEBSITE_PUBLISHED_CHANNEL_ROUTE_ONLY",
+      "without_token_api_fields": [],
+      "source": "https://faq.whatsapp.com/5913398998672934",
+      "reason": "A website-published route may identify a business channel, not a named buyer or opt-in to messages."
+    },
+    "youtube": {
+      "state": "API_KEY_REQUIRED_FOR_PUBLIC_CHANNEL_API",
+      "contact_state": "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED",
+      "without_token_api_fields": [],
+      "source": "https://developers.google.com/youtube/data/reference/rest/v3/channels",
+      "reason": "Public API reads require project credentials; channel resources do not expose business inquiry email."
+    },
+    "tiktok": {
+      "state": "USER_AUTHORIZATION_REQUIRED_DISPLAY_API",
+      "contact_state": "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED",
+      "without_token_api_fields": [],
+      "source": "https://developers.tiktok.com/doc/display-api-get-started/",
+      "reason": "Display API reads authorized users; Research API is not for this commercial lead use."
+    },
+    "x": {
+      "state": "API_AUTHORIZATION_AND_PAID_CREDITS_REQUIRED",
+      "contact_state": "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED",
+      "without_token_api_fields": [],
+      "source": "https://docs.x.com/x-api/users/lookup/introduction",
+      "reason": "Public user lookup is a credentialed API capability, not an anonymous contact directory."
+    }
+  },
+  "http_probes": [
+    {
+      "platform": "facebook",
+      "url": "https://www.facebook.com/robots.txt",
+      "observed_at": "2026-12-04T06:57:17.994385+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": 200,
+      "body_hash": "077f48005abaa8752ba8b70cd4053df4eadab4e23d5f3489c75ba7e70ad615d7",
+      "bytes_read": 61677,
+      "state": "ROBOTS_READ_ONLY",
+      "generic_path": "/business/",
+      "robots_allows_generic_path_for_research_agent": false,
+      "crawl_delay": null
+    },
+    {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/robots.txt",
+      "observed_at": "2026-12-04T06:57:17.995238+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": 200,
+      "body_hash": "0aee13890b6a7453a9d15fb5bdbb5efa15ea2a9a45552ef0a4d57c90a9831587",
+      "bytes_read": 6481,
+      "state": "ROBOTS_READ_ONLY",
+      "generic_path": "/business/",
+      "robots_allows_generic_path_for_research_agent": false,
+      "crawl_delay": null
+    },
+    {
+      "platform": "linkedin",
+      "url": "https://www.linkedin.com/robots.txt",
+      "observed_at": "2026-12-04T06:57:17.995655+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": 200,
+      "body_hash": "494156f4c40fd3726ba9df98fdb743841ed36264f6e34b0728890ca5ee17daa6",
+      "bytes_read": 123023,
+      "state": "ROBOTS_READ_ONLY",
+      "generic_path": "/company/",
+      "robots_allows_generic_path_for_research_agent": false,
+      "crawl_delay": null
+    },
+    {
+      "platform": "whatsapp",
+      "url": "https://wa.me/robots.txt",
+      "observed_at": "2026-12-04T06:57:17.996196+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": 200,
+      "body_hash": "6ceebd7d44206c973321a46e46b94102a8edcc37eea87394b2dd94ffe713df8d",
+      "bytes_read": 1525,
+      "state": "ROBOTS_READ_ONLY",
+      "generic_path": "/",
+      "robots_allows_generic_path_for_research_agent": true,
+      "crawl_delay": null
+    },
+    {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/robots.txt",
+      "observed_at": "2026-12-04T06:57:18.201424+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": 200,
+      "body_hash": "96f8640ca357626e7d9a894057fef8b5746eb838c29ed68fc176af58c9348c6f",
+      "bytes_read": 792,
+      "state": "ROBOTS_READ_ONLY",
+      "generic_path": "/channel/",
+      "robots_allows_generic_path_for_research_agent": true,
+      "crawl_delay": null
+    },
+    {
+      "platform": "tiktok",
+      "url": "https://www.tiktok.com/robots.txt",
+      "observed_at": "2026-12-04T06:57:18.378840+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": null,
+      "state": "NETWORK_UNAVAILABLE_NO_PERMISSION_ASSUMED"
+    },
+    {
+      "platform": "x",
+      "url": "https://x.com/robots.txt",
+      "observed_at": "2026-12-04T06:57:18.430107+00:00",
+      "request_count": 1,
+      "redirect_followed": false,
+      "profile_requests": 0,
+      "contact_fields_obtained": 0,
+      "http_status": 200,
+      "body_hash": "8307d26fa8e8042778d1c5e70f9034319685586978d2996e7d2863d43850883f",
+      "bytes_read": 3082,
+      "state": "ROBOTS_READ_ONLY",
+      "generic_path": "/",
+      "robots_allows_generic_path_for_research_agent": false,
+      "crawl_delay": 1
+    }
+  ],
+  "request_count": 7,
+  "real_merchant_html_samples": 0,
+  "real_merchant_social_candidates": 0,
+  "contacts_obtained_from_platforms": 0,
+  "caveat": "Robots responses are technical crawl evidence, not API access, terms approval, ownership proof, or outreach consent.",
+  "execution_attempts": {
+    "initial_sandbox_network_unavailable_attempts": 7,
+    "approved_public_network_probe_attempts": 7,
+    "total_attempts": 14,
+    "actual_http_responses": 6
+  },
+  "verification": {
+    "parser_self_test_exit": 0,
+    "ast_parse_exit": 0,
+    "profile_http_requests": 0
+  }
+}

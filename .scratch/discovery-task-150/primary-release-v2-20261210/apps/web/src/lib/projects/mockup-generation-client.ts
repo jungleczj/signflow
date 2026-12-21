@@ -1,0 +1,564 @@
+import {
+  validateMockupTextComposition,
+  type MockupTextLineInput,
+} from "@signflow/vertical-signage/mockup-text-composition";
+import {
+  isMockupCardUpdate,
+  readMockupCardTextArtworkVersionIds,
+  readMockupCardTextLines,
+  type MockupCardUpdate,
+} from "./mockup-card-update";
+import {
+  readMockupCardTextGeometry,
+  type MockupCardTextGeometry,
+} from "./mockup-card-text-geometry";
+import type {
+  MockupPromptPlacement,
+  MockupPromptSpec,
+} from "@signflow/vertical-signage";
+import {
+  readRenderedArtworkVersionIds,
+  readRenderedTextLineIds,
+} from "./mockup-rendered-elements";
+
+type FetchMockupGeneration = typeof fetch;
+
+export type MockupGenerationStatus =
+  | "QUEUED"
+  | "RUNNING"
+  | "SUCCEEDED"
+  | "FAILED"
+  | "MANUAL_REVIEW";
+
+export type MockupGenerationCommand = Readonly<{
+  projectId: string;
+  signId: string;
+  photoVersionId: string;
+  cleanupVersionId: string | null;
+  artworkVersionId: string;
+  idempotencyKey: string;
+  spec: MockupPromptSpec;
+  placement: MockupPromptPlacement;
+  nightView: boolean;
+  cardUpdate?: MockupCardUpdate;
+}>;
+
+export type MockupGenerationStart = Readonly<{
+  jobId: string;
+  status: MockupGenerationStatus;
+  traceId: string | null;
+}>;
+
+export type MockupGenerationJob = Readonly<{
+  id: string;
+  status: MockupGenerationStatus;
+  cleanupVersionId: string | null;
+  dayUrl: string | null;
+  nightUrl: string | null;
+  /** Unsaved candidate for this running job; it is never the current result. */
+  preview?: Readonly<{
+    candidateId: string;
+    dayUrl: string;
+    nightUrl: string | null;
+  }> | null;
+  placement?: MockupPromptPlacement | null;
+  /** Frozen generation input, available on reads from the composition readback migration. */
+  spec?: MockupPromptSpec;
+  nightView?: boolean;
+  artworkVersionId?: string;
+  cardTextLines?: readonly MockupTextLineInput[];
+  cardTextGeometry?: readonly MockupCardTextGeometry[];
+  cardTextArtworkVersionIds?: readonly string[];
+  renderedArtworkVersionIds?: readonly string[];
+  renderedTextLineIds?: readonly string[];
+  errorCode: string | null;
+}>;
+
+export type MockupGenerationRead = Readonly<{
+  job: MockupGenerationJob;
+  traceId: string | null;
+}>;
+
+export type MockupGenerationCurrentRead = Readonly<{
+  job: MockupGenerationJob | null;
+  traceId: string | null;
+}>;
+
+export class MockupGenerationClientError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+    readonly traceId: string | null,
+  ) {
+    super(code);
+    this.name = "MockupGenerationClientError";
+  }
+}
+
+export async function submitMockupGeneration(
+  command: MockupGenerationCommand,
+  options: Readonly<{
+    fetcher?: FetchMockupGeneration;
+    signal?: AbortSignal;
+  }> = {},
+): Promise<MockupGenerationStart> {
+  if (
+    !positiveId(command.projectId) ||
+    !positiveId(command.signId) ||
+    !positiveId(command.photoVersionId) ||
+    (command.cleanupVersionId !== null &&
+      !positiveId(command.cleanupVersionId)) ||
+    !positiveId(command.artworkVersionId) ||
+    !/^[A-Za-z0-9._:-]{1,128}$/.test(command.idempotencyKey)
+  ) {
+    throw new MockupGenerationClientError(
+      "MOCKUP_GENERATION_COMMAND_INVALID",
+      0,
+      null,
+    );
+  }
+  if (
+    command.cardUpdate !== undefined &&
+    !isMockupCardUpdate(command.cardUpdate)
+  )
+    throw new MockupGenerationClientError(
+      "MOCKUP_CARD_UPDATE_INVALID",
+      0,
+      null,
+    );
+  const response = await (options.fetcher ?? fetch)(
+    `/api/projects/${encodeURIComponent(command.projectId)}/mockup/generation`,
+    {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: {
+        "content-type": "application/json",
+        "idempotency-key": command.idempotencyKey,
+      },
+      body: JSON.stringify({
+        signId: command.signId,
+        photoVersionId: command.photoVersionId,
+        cleanupVersionId: command.cleanupVersionId,
+        artworkVersionId: command.artworkVersionId,
+        spec: command.spec,
+        placement: command.placement,
+        nightView: command.nightView,
+        ...(command.cardUpdate ? { cardUpdate: command.cardUpdate } : {}),
+      }),
+      ...(options.signal ? { signal: options.signal } : {}),
+    },
+  );
+  const body = await responseObject(response);
+  const traceId =
+    safeTrace(response.headers.get("x-trace-id")) ?? safeTrace(body.traceId);
+  if (!response.ok)
+    throw new MockupGenerationClientError(
+      safeCode(body.code) ?? "MOCKUP_GENERATION_START_FAILED",
+      response.status,
+      traceId,
+    );
+  const jobId = positiveId(body.jobId);
+  const status = generationStatus(body.status);
+  if (!jobId || !status)
+    throw new MockupGenerationClientError(
+      "MOCKUP_GENERATION_RESPONSE_INVALID",
+      response.status,
+      traceId,
+    );
+  return { jobId, status, traceId };
+}
+
+export async function loadMockupGenerationJob(
+  projectId: string,
+  jobId: string,
+  options: Readonly<{
+    fetcher?: FetchMockupGeneration;
+    signal?: AbortSignal;
+  }> = {},
+): Promise<MockupGenerationRead> {
+  if (!positiveId(projectId) || !positiveId(jobId))
+    throw new MockupGenerationClientError(
+      "MOCKUP_GENERATION_QUERY_INVALID",
+      0,
+      null,
+    );
+  const query = new URLSearchParams({ jobId });
+  const response = await (options.fetcher ?? fetch)(
+    `/api/projects/${encodeURIComponent(projectId)}/mockup/generation?${query}`,
+    {
+      cache: "no-store",
+      credentials: "same-origin",
+      ...(options.signal ? { signal: options.signal } : {}),
+    },
+  );
+  const body = await responseObject(response);
+  const traceId =
+    safeTrace(response.headers.get("x-trace-id")) ?? safeTrace(body.traceId);
+  if (!response.ok)
+    throw new MockupGenerationClientError(
+      safeCode(body.code) ?? "MOCKUP_GENERATION_READ_FAILED",
+      response.status,
+      traceId,
+    );
+  return {
+    job: parseJob(body.job, response.status, traceId, jobId),
+    traceId,
+  };
+}
+
+export async function loadCurrentMockupGeneration(
+  projectId: string,
+  signId: string,
+  photoVersionId: string,
+  options: Readonly<{
+    /** The authorized workspace projection's current job for this photo. */
+    currentJobId?: string | null;
+    fetcher?: FetchMockupGeneration;
+    signal?: AbortSignal;
+  }> = {},
+): Promise<MockupGenerationCurrentRead> {
+  if (
+    !positiveId(projectId) ||
+    !positiveId(signId) ||
+    !positiveId(photoVersionId)
+  )
+    throw new MockupGenerationClientError(
+      "MOCKUP_GENERATION_QUERY_INVALID",
+      0,
+      null,
+    );
+  if (options.currentJobId) {
+    const readOptions = {
+      ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+      ...(options.signal ? { signal: options.signal } : {}),
+    };
+    return loadMockupGenerationJob(
+      projectId,
+      options.currentJobId,
+      readOptions,
+    );
+  }
+  const query = new URLSearchParams({ signId, photoVersionId });
+  const response = await (options.fetcher ?? fetch)(
+    `/api/projects/${encodeURIComponent(projectId)}/mockup/generation?${query}`,
+    {
+      cache: "no-store",
+      credentials: "same-origin",
+      ...(options.signal ? { signal: options.signal } : {}),
+    },
+  );
+  const body = await responseObject(response);
+  const traceId =
+    safeTrace(response.headers.get("x-trace-id")) ?? safeTrace(body.traceId);
+  if (!response.ok)
+    throw new MockupGenerationClientError(
+      safeCode(body.code) ?? "MOCKUP_GENERATION_READ_FAILED",
+      response.status,
+      traceId,
+    );
+  if (body.job === null) return { job: null, traceId };
+  return { job: parseJob(body.job, response.status, traceId), traceId };
+}
+
+function parseJob(
+  value: unknown,
+  responseStatus: number,
+  traceId: string | null,
+  expectedId?: string,
+): MockupGenerationJob {
+  const rawJob = record(value);
+  const id = positiveId(rawJob.id);
+  const cleanupVersionId =
+    rawJob.cleanupVersionId === null
+      ? null
+      : positiveId(rawJob.cleanupVersionId);
+  const status = generationStatus(rawJob.status);
+  const dayUrl = assetUrl(rawJob.dayUrl);
+  const nightUrl = assetUrl(rawJob.nightUrl);
+  const preview = mockupGenerationPreview(rawJob.preview);
+  const placement = mockupPromptPlacement(rawJob.placement);
+  const spec =
+    rawJob.spec === undefined || rawJob.spec === null
+      ? undefined
+      : mockupPromptSpec(rawJob.spec);
+  const nightView =
+    rawJob.nightView === undefined || rawJob.nightView === null
+      ? undefined
+      : typeof rawJob.nightView === "boolean"
+        ? rawJob.nightView
+        : null;
+  const artworkVersionId =
+    rawJob.artworkVersionId === undefined || rawJob.artworkVersionId === null
+      ? undefined
+      : positiveId(rawJob.artworkVersionId);
+  const errorCode =
+    rawJob.errorCode === null ? null : safeCode(rawJob.errorCode);
+  const cardTextLines = readMockupCardTextLines(rawJob.cardTextLines);
+  const cardTextGeometry = readMockupCardTextGeometry(rawJob.cardTextGeometry);
+  const cardTextArtworkVersionIds = readMockupCardTextArtworkVersionIds(
+    rawJob.cardTextArtworkVersionIds,
+  );
+  const renderedArtworkVersionIds = readRenderedArtworkVersionIds(
+    rawJob.renderedArtworkVersionIds,
+  );
+  const renderedTextLineIds = readRenderedTextLineIds(
+    rawJob.renderedTextLineIds,
+  );
+  if (
+    !id ||
+    (rawJob.cleanupVersionId !== null && !cleanupVersionId) ||
+    (expectedId && id !== expectedId) ||
+    !status ||
+    dayUrl === undefined ||
+    nightUrl === undefined ||
+    (rawJob.preview !== undefined && preview === undefined) ||
+    (rawJob.placement !== undefined && placement === undefined) ||
+    (rawJob.spec !== undefined && rawJob.spec !== null && spec === undefined) ||
+    nightView === null ||
+    (rawJob.artworkVersionId !== undefined &&
+      rawJob.artworkVersionId !== null &&
+      artworkVersionId === null) ||
+    errorCode === undefined ||
+    (status === "SUCCEEDED" && !dayUrl)
+  ) {
+    throw new MockupGenerationClientError(
+      "MOCKUP_GENERATION_RESPONSE_INVALID",
+      responseStatus,
+      traceId,
+    );
+  }
+  return {
+    id,
+    status,
+    cleanupVersionId,
+    dayUrl,
+    nightUrl,
+    ...(rawJob.preview !== undefined ? { preview } : {}),
+    ...(rawJob.placement !== undefined ? { placement } : {}),
+    ...(spec ? { spec } : {}),
+    ...(nightView !== undefined ? { nightView } : {}),
+    ...(artworkVersionId ? { artworkVersionId } : {}),
+    ...(cardTextLines ? { cardTextLines } : {}),
+    ...(cardTextGeometry ? { cardTextGeometry } : {}),
+    ...(cardTextArtworkVersionIds ? { cardTextArtworkVersionIds } : {}),
+    ...(renderedArtworkVersionIds ? { renderedArtworkVersionIds } : {}),
+    ...(renderedTextLineIds ? { renderedTextLineIds } : {}),
+    errorCode,
+  };
+}
+
+function mockupGenerationPreview(
+  value: unknown,
+): MockupGenerationJob["preview"] | undefined {
+  if (value === undefined || value === null) return value;
+  const candidate = record(value);
+  const candidateId =
+    typeof candidate.candidateId === "string" &&
+    /^[A-Za-z0-9._:-]{1,128}$/.test(candidate.candidateId)
+      ? candidate.candidateId
+      : null;
+  const dayUrl = assetUrl(candidate.dayUrl);
+  const nightUrl = assetUrl(candidate.nightUrl);
+  if (!candidateId || !dayUrl || nightUrl === undefined) return undefined;
+  return { candidateId, dayUrl, nightUrl };
+}
+
+function mockupPromptSpec(value: unknown): MockupPromptSpec | undefined {
+  const candidate = record(value);
+  const signTypes = new Set([
+    "Channel Letters",
+    "Channel Shape (Beta)",
+    "Cabinet/Lightbox Sign",
+    "Dimensional Letters",
+    "Vinyl (Beta)",
+    "Monument Sign (Beta)",
+    "Pylon Sign (Beta)",
+    "Vehicle Wrap (Beta)",
+    "Window Graphics (Beta)",
+    "Wall Mural (Beta)",
+    "Banner (Beta)",
+    "Blade Sign (Beta)",
+  ]);
+  const materials = new Set(["Acrylic", "Polycarbonate", "Aluminum"]);
+  const mountings = new Set(["Flush Mount", "Raceway Mount", "Backer Mount"]);
+  const lightingModes = new Set([
+    "Front-lit",
+    "Halo",
+    "Combination",
+    "Non-illuminated",
+  ]);
+  const validColor = (input: unknown): boolean => {
+    const color = record(input);
+    return (
+      color.source === "ARTWORK" ||
+      (color.source === "CUSTOM" &&
+        typeof color.srgb === "string" &&
+        /^#[0-9a-f]{6}$/i.test(color.srgb))
+    );
+  };
+  const validPart = (input: unknown): boolean => {
+    const part = record(input);
+    return typeof part.enabled === "boolean" && validColor(part.color);
+  };
+  const backer = record(candidate.backer);
+  if (
+    typeof candidate.signType !== "string" ||
+    !signTypes.has(candidate.signType) ||
+    typeof candidate.fabrication !== "string" ||
+    !candidate.fabrication.trim() ||
+    typeof candidate.material !== "string" ||
+    !materials.has(candidate.material) ||
+    typeof candidate.mounting !== "string" ||
+    !mountings.has(candidate.mounting) ||
+    typeof candidate.lighting !== "string" ||
+    !lightingModes.has(candidate.lighting) ||
+    !validPart(candidate.face) ||
+    !validPart(candidate.return) ||
+    !validPart(candidate.led) ||
+    (backer.enabled !== false &&
+      (backer.enabled !== true ||
+        typeof backer.material !== "string" ||
+        !validColor(backer.color)))
+  ) {
+    return undefined;
+  }
+  if (candidate.composition !== undefined) {
+    try {
+      validateMockupTextComposition(candidate.composition);
+    } catch {
+      return undefined;
+    }
+  }
+  return candidate as unknown as MockupPromptSpec;
+}
+
+async function responseObject(
+  response: Response,
+): Promise<Record<string, unknown>> {
+  if (
+    response.redirected &&
+    response.url &&
+    /\/(?:sign-in|login)(?:\/|$)/.test(new URL(response.url).pathname)
+  ) {
+    throw new MockupGenerationClientError(
+      "AUTHENTICATION_REQUIRED",
+      response.status,
+      null,
+    );
+  }
+  const contentType = response.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    ?.trim()
+    .toLowerCase();
+  if (contentType !== "application/json" && !contentType?.endsWith("+json"))
+    throw new MockupGenerationClientError(
+      "MOCKUP_GENERATION_RESPONSE_INVALID",
+      response.status,
+      safeTrace(response.headers.get("x-trace-id")),
+    );
+  try {
+    const body: unknown = await response.json();
+    if (body && typeof body === "object" && !Array.isArray(body))
+      return body as Record<string, unknown>;
+  } catch {
+    // A proxy may return private content; never surface JSON parser details.
+  }
+  throw new MockupGenerationClientError(
+    "MOCKUP_GENERATION_RESPONSE_INVALID",
+    response.status,
+    safeTrace(response.headers.get("x-trace-id")),
+  );
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function positiveId(value: unknown): string | null {
+  const candidate = String(value ?? "");
+  return /^[1-9]\d*$/.test(candidate) ? candidate : null;
+}
+
+function safeCode(value: unknown): string | null {
+  return typeof value === "string" && /^[A-Z][A-Z0-9_]{1,99}$/.test(value)
+    ? value
+    : null;
+}
+
+function safeTrace(value: unknown): string | null {
+  return typeof value === "string" && /^[A-Za-z0-9-]{1,80}$/.test(value)
+    ? value
+    : null;
+}
+
+function generationStatus(value: unknown): MockupGenerationStatus | null {
+  return value === "QUEUED" ||
+    value === "RUNNING" ||
+    value === "SUCCEEDED" ||
+    value === "FAILED" ||
+    value === "MANUAL_REVIEW"
+    ? value
+    : null;
+}
+
+function assetUrl(value: unknown): string | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== "string" || !value) return undefined;
+  try {
+    const parsed = new URL(value, "http://localhost");
+    if (
+      parsed.protocol !== "https:" &&
+      !(value.startsWith("/") && !value.startsWith("//"))
+    )
+      return undefined;
+    return value;
+  } catch {
+    return undefined;
+  }
+}
+
+function mockupPromptPlacement(
+  value: unknown,
+): MockupPromptPlacement | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const placement = record(value);
+  const { centerX, centerY, widthRatio, heightRatio, rotationDegrees } =
+    placement;
+  if (
+    typeof centerX !== "number" ||
+    !Number.isFinite(centerX) ||
+    centerX < 0 ||
+    centerX > 1 ||
+    typeof centerY !== "number" ||
+    !Number.isFinite(centerY) ||
+    centerY < 0 ||
+    centerY > 1 ||
+    typeof widthRatio !== "number" ||
+    !Number.isFinite(widthRatio) ||
+    widthRatio < 0.01 ||
+    widthRatio > 1 ||
+    (heightRatio !== undefined &&
+      (typeof heightRatio !== "number" ||
+        !Number.isFinite(heightRatio) ||
+        heightRatio < 0.01 ||
+        heightRatio > 1)) ||
+    typeof rotationDegrees !== "number" ||
+    !Number.isFinite(rotationDegrees) ||
+    rotationDegrees < -180 ||
+    rotationDegrees > 180
+  ) {
+    return undefined;
+  }
+  return {
+    centerX,
+    centerY,
+    widthRatio,
+    ...(typeof heightRatio === "number" ? { heightRatio } : {}),
+    rotationDegrees,
+  };
+}

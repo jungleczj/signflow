@@ -1,0 +1,20 @@
+{
+  "sourceKeys": [
+    "contact:visionworks-official",
+    "contact:daddys-hot-chicken-official",
+    "contact:music-city-thrift-official"
+  ],
+  "leadKeys": [
+    "US:TN:NASHVILLE:APPLICATION:T2026100432",
+    "US:TN:NASHVILLE:APPLICATION:T2026097164",
+    "US:TN:NASHVILLE:APPLICATION:T2026098509"
+  ],
+  "rawRecords": 3,
+  "searchAttempts": 3,
+  "outcome": "AMBIGUOUS",
+  "newPeople": 0,
+  "sourceAutoactivation": false,
+  "sqlBytes": 781112,
+  "sqlSha256": "ae0d8e5da44ead881098ed225baf5eab78522d586360dabe2c752de5ad0c8a06",
+  "sqlPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-nashville-archive/reviewed-three-contact-attempts.local.sql"
+}

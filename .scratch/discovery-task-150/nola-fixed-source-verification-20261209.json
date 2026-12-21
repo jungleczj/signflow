@@ -1,0 +1,69 @@
+{
+  "status": "NOLA_RECIPE_SAVED_AND_REAL_READ_REPEAT_VERIFIED_FULL_GOAL_INCOMPLETE",
+  "window": {
+    "since": "2026-11-10",
+    "throughExclusive": "2026-12-10"
+  },
+  "reads": [
+    {
+      "basis": "proposal",
+      "candidateCount": 4,
+      "candidateIds": [
+        "1125030",
+        "1125714",
+        "1125686",
+        "1127554"
+      ],
+      "factsHash": "sha256:9c14aaf5935c0ad80793daac3e1f3921b03840abe1fe19fe5ed5fe99c5710793",
+      "httpRequests": 2,
+      "rawHashesValid": true
+    },
+    {
+      "basis": "database",
+      "candidateCount": 4,
+      "candidateIds": [
+        "1125030",
+        "1125714",
+        "1125686",
+        "1127554"
+      ],
+      "factsHash": "sha256:9c14aaf5935c0ad80793daac3e1f3921b03840abe1fe19fe5ed5fe99c5710793",
+      "httpRequests": 2,
+      "rawHashesValid": true
+    }
+  ],
+  "databaseSourceId": 335,
+  "databaseSourceVersion": 1,
+  "databaseSourceKey": "us-la-new-orleans-submitted-building",
+  "sourceVersions": 194,
+  "archivedRawRecords": 92,
+  "archivedLeads": 28,
+  "archivedContactCandidates": 7,
+  "newLeadWrites": 0,
+  "newContactWrites": 0,
+  "configuredApplicationRecipes": 6,
+  "registeredRegionalDenominator": 101,
+  "allRegionsRunnable": false,
+  "autoRefresh": false,
+  "signScope": "Dataset advertised types do not establish sign coverage; empty sign query not evidence of absence",
+  "newContactChannelsRegistered": 0,
+  "tests": {
+    "contactsUnittest": 181,
+    "exitCode": 0,
+    "log": ".scratch/discovery-task-150/nola-contacts-green-20261209.txt"
+  },
+  "sqlSha256": "257b3136907afa9fcc03fef61fdd9b8da5c0dd9d1142d268d2986bad43440f37",
+  "outstanding": [
+    "NOLA current merchant identity/sign applicability and contact pipeline",
+    "Cannon current operator and multisource contact",
+    "Fargo source-backed NEWC production projection fix and sign scope",
+    "NYC 30day source reliability",
+    "All remaining registered city/state routes and repeatability"
+  ],
+  "sourceDataRequestBudget": {
+    "cumulativePackage": 14,
+    "cap": 14,
+    "policyMIMECorrection": 1,
+    "original406Retained": true
+  }
+}

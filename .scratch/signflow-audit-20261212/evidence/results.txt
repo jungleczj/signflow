@@ -1,0 +1,86 @@
+[type2]
+ Tasks:    6 successful, 6 total
+Cached:    0 cached, 6 total
+  Time:    28.557s 
+
+[lint]
+ Tasks:    6 successful, 6 total
+Cached:    0 cached, 6 total
+  Time:    24.16s 
+
+[workspace]
+Workspace verification passed.
+
+[db]
+Database migration validation passed.
+
+[finalformat]
+[warn] Code style issues found in 326 files. Run Prettier with --write to fix.
+
+[finalcheck]
+✖ the Product Owner-approved landing artifact is byte-frozen (27.941958ms)
+✖ the landing page, authentication surface, application shell, and app icon share the exact compact transparent A-06 SignFlow mark (7.73375ms)
+✖ the server mirror remains byte-identical to the accepted landing source (7.835916ms)
+✖ Mockup cleanup projection is an exact forward migration (6.080416ms)
+✖ forward migration exactly matches the declarative source (4.502791ms)
+✖ committed Project dual-entry migration is the exact reviewed composition (5.243ms)
+ℹ tests 384
+ℹ suites 0
+ℹ pass 378
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5486.864166
+test at prototypes/signflow-landing-page/landing-app-integration.test.mjs:15:1
+test at prototypes/signflow-landing-page/landing-app-integration.test.mjs:26:1
+test at prototypes/signflow-landing-page/landing-app-integration.test.mjs:115:1
+test at scripts/db/generate-schema-migration.test.mjs:311:1
+test at scripts/db/mockup-generation-without-cleanup-contract.test.mjs:84:1
+test at scripts/db/project-migration-composition.test.mjs:31:1
+
+[units]
+@signflow/workflow-core:test:  Test Files  3 passed (3)
+@signflow/workflow-core:test:       Tests  22 passed (22)
+@signflow/source-connectors:test:  Test Files  2 passed (2)
+@signflow/source-connectors:test:       Tests  34 passed (34)
+@signflow/opportunity-core:test:  Test Files  8 passed (8)
+@signflow/opportunity-core:test:       Tests  58 passed (58)
+@signflow/ingest-worker:test:  Test Files  5 passed (5)
+@signflow/ingest-worker:test:       Tests  115 passed (115)
+@signflow/vertical-signage:test:  Test Files  7 passed (7)
+@signflow/vertical-signage:test:       Tests  222 passed (222)
+@signflow/web:test:  Test Files  301 passed | 4 skipped (305)
+@signflow/web:test:       Tests  2873 passed | 4 skipped (2877)
+ Tasks:    6 successful, 6 total
+Cached:    0 cached, 6 total
+  Time:    1m9.688s 
+
+[contacts2]
+Ran 538 tests in 5.270s
+OK
+
+[build]
+   ▲ Next.js 15.5.29
+ ✓ Compiled successfully in 61s
+┌ ƒ /                                                     314 B         103 kB
+├ ƒ /opportunities                                        28 kB         159 kB
+├ ○ /robots.txt                                           314 B         103 kB
+└ ○ /sitemap.xml                                          314 B         103 kB
+
+[business-check]
+stdout | audit-local.test.ts > frozen document must stay intact after both signatures
+document refresh 200 [ 'put ORIGINAL.pdf', 'remove SIGNED.pdf' ]
+stdout | audit-local.test.ts > unavailable signature image cannot yield archived signed PDF
+signature unavailable 200 [ 'put SIGNED.pdf' ] original returned true
+stdout | audit-local.test.ts > settlement must recover on retry when reservation already succeeded
+retry { used: 0, reserved: 1 }
+stdout | audit-local.test.ts > characterize default quota after cancellation
+cancel default mode true NO_ENTITLEMENT
+stdout | audit-local.test.ts > payment retry cannot be acknowledged if projection never finished
+completed intent / event missing IGNORE INTENT_ALREADY_COMPLETED
+stdout | audit-local.test.ts > a truncated catalog should not look complete
+truncated catalog 200 1 0 null
+stdout | audit-local.test.ts > concept pending calibration review cannot become field calibrated
+calibration review projected as FIELD_CALIBRATED
+      Tests  6 failed | 1 passed (7)

@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "status": "SYNTHETIC_SPIKE_ONLY",
+  "qualifiesAsRealFieldCapture": false,
+  "generator": {
+    "path": "BUILT_IN_IMAGE_GEN",
+    "requestedModel": "image-2",
+    "modelIdEvidence": "NOT_EXPOSED_BY_BUILT_IN_TOOL",
+    "claim": "Do not use this manifest as proof of an exact provider model ID."
+  },
+  "master": {
+    "fixture": "storefront-day-front.png",
+    "sha256": "sha256:717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623"
+  },
+  "variants": [
+    {
+      "fixture": "storefront-night-front.png",
+      "sha256": "sha256:f009215817f552212e1c4fd7da5de16dd6c99238fc0716c9ff78a8f8465fcf46",
+      "parentSha256": "sha256:717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623",
+      "transformation": "NIGHT_RELIGHT"
+    },
+    {
+      "fixture": "storefront-day-left.png",
+      "sha256": "sha256:5bd0bb9699bacd76b5fb5998e53213f197de5e466a1461b8d0e3b36c39302e4a",
+      "parentSha256": "sha256:717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623",
+      "transformation": "LEFT_VIEWPOINT"
+    },
+    {
+      "fixture": "storefront-day-right.png",
+      "sha256": "sha256:23aead34a91aa1ac2c9eb0e19a96da7ef2471e6108a3d8271eb03586debf7ef7",
+      "parentSha256": "sha256:717690c2cb1c122bfcbab6f815d5bba15f90e0c5a000d2b926923babd1b55623",
+      "transformation": "RIGHT_VIEWPOINT"
+    }
+  ],
+  "requiredInvariants": [
+    "building_mass_and_roofline",
+    "sign_band_geometry",
+    "door_window_count_and_relative_positions",
+    "facade_materials",
+    "curb_and_road",
+    "visible_surrounding_environment"
+  ],
+  "consistencyReview": {
+    "status": "IN_REVIEW",
+    "rule": "Reject any variant with structural or surrounding-environment drift before evaluation."
+  }
+}

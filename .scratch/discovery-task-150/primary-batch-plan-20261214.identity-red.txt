@@ -1,0 +1,43 @@
+....E....E.....
+======================================================================
+ERROR: test_identity_field_conflicts_still_fail_closed (test_primary_batch_plan.PrimaryBatchPlanTest.test_identity_field_conflicts_still_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 117, in test_identity_field_conflicts_still_fail_closed
+    with self.assertRaisesRegex(ValueError,'PRIMARY_BATCH_DOCUMENT_IDENTITY_CONFLICT'):primary_batch_plan.document_identity(body)
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'primary_batch_plan' has no attribute 'document_identity'
+
+======================================================================
+ERROR: test_repeated_role_labels_do_not_conflict_with_document_identity (test_primary_batch_plan.PrimaryBatchPlanTest.test_repeated_role_labels_do_not_conflict_with_document_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 142, in plan_primary_batch
+    url,binding['recordNeedle']=document_url(s,binding,target['publishedDocument'],by_id)
+                                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 61, in document_url
+    except ValueError:raise ValueError('PRIMARY_BATCH_DOCUMENT_FIELDS') from None
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_BATCH_DOCUMENT_FIELDS
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 109, in test_repeated_role_labels_do_not_conflict_with_document_identity
+    self.assertEqual(plan(r,[t])['entries'][0]['action'],'READY_MANIFEST')
+                     ~~~~^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 27, in plan
+    def plan(r,targets,**kw):return plan_primary_batch(r,targets,project_ref=REF,organization=ORG,actor=ACTOR,**kw)
+                                    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 147, in plan_primary_batch
+    check(False,'INVALID_TARGET_PROOF_'+str(e) if re.fullmatch('[A-Z_]+',str(e)) else 'INVALID_TARGET_PROOF')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 29, in check
+    if not ok:raise ValueError('PRIMARY_BATCH_'+reason)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_BATCH_INVALID_TARGET_PROOF_PRIMARY_BATCH_DOCUMENT_FIELDS
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.013s
+
+FAILED (errors=2)

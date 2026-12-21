@@ -1,0 +1,33 @@
+{
+  "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+  "basisSourceVersion": 2,
+  "status": "LOCAL_REVIEW_PROPOSAL_NOT_DB_CONFIG",
+  "scanRecipe": {
+    "version": 1,
+    "platform": "SOCRATA",
+    "stream": "APPLICATIONS",
+    "idField": "permitnum",
+    "dateField": "applieddate",
+    "dateMode": "NOMINAL_ISO",
+    "idMode": "TEXT",
+    "select": [
+      "permitnum",
+      "permitclassmapped",
+      "permittypemapped",
+      "permittypedesc",
+      "description",
+      "applieddate",
+      "issueddate",
+      "completeddate",
+      "statuscurrent",
+      "originaladdress1",
+      "originalcity",
+      "originalstate",
+      "originalzip",
+      "link",
+      "latitude",
+      "longitude"
+    ],
+    "baseWhere": "permitclassmapped = 'Non-Residential' AND permittypemapped = 'Building' AND permittypedesc = 'Addition/Alteration'"
+  }
+}

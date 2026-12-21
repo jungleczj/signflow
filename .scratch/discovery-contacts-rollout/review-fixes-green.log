@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/url-state.test.ts (3 tests) 8ms
+ ✓ src/lib/opportunities/discovery-query.test.ts (15 tests) 13ms
+ ✓ app/opportunities/opportunity-model.test.ts (4 tests) 8ms
+ ✓ src/lib/sources/public-opportunity-http.test.ts (11 tests) 60ms
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  16:23:12
+   Duration  2.13s (transform 832ms, setup 0ms, collect 1.01s, tests 89ms, environment 1ms, prepare 651ms)
+

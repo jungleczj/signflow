@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "businessApisMocked": false,
+  "fixtureRecords": false,
+  "contactsValuesCaptured": false,
+  "catalogCount": 28,
+  "laCount": 17,
+  "csvRows": 17,
+  "sourceLinks": true,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false
+    }
+  ],
+  "keyboardFocus": true,
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "writes": 0
+}

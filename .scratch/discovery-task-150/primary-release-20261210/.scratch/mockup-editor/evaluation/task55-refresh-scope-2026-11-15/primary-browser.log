@@ -1,0 +1,19 @@
+Running 11 tests using 1 worker
+
+(node:25975) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25975) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1440 (1.9s)
+  ✓   2 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1280 (735ms)
+  ✓   3 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 768 (729ms)
+  ✓   4 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 390 (690ms)
+  ✓   5 tests/e2e/mockup-photo-loading-task55.spec.ts:242:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 360 (714ms)
+  ✓   6 tests/e2e/mockup-photo-loading-task55.spec.ts:373:5 › does not preview a saved 3D from a different Cleanup version (500ms)
+  ✓   7 tests/e2e/mockup-photo-loading-task55.spec.ts:384:5 › retries an expired thumbnail once using the thumbnail proxy (761ms)
+  ✓   8 tests/e2e/mockup-photo-loading-task55.spec.ts:416:5 › keeps the authorized saved 3D when its Composition details temporarily fail (740ms)
+  ✓   9 tests/e2e/mockup-photo-loading-task55.spec.ts:431:5 › refreshes an expired saved 3D URL without clearing the saved job (894ms)
+  ✓  10 tests/e2e/mockup-photo-loading-task55.spec.ts:464:5 › workspace refresh after a delayed artwork upload signs the currently selected photo (1.2s)
+  ✓  11 tests/e2e/mockup-photo-loading-task55.spec.ts:511:5 › a signed image that fails before details never replaces its working fallback after details arrive (788ms)
+
+  11 passed (10.3s)

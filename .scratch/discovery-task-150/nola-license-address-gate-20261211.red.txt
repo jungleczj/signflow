@@ -1,0 +1,33 @@
+...F..
+======================================================================
+FAIL: test_other_address_is_retained_with_no_binding_or_contact_promotion (test_nola_license_fields.NolaLicenseFieldsTest.test_other_address_is_retained_with_no_binding_or_contact_promotion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_nola_license_fields.py", line 59, in test_other_address_is_retained_with_no_binding_or_contact_promotion
+    self.assertEqual(parsed['contactCandidates'], [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'role': 'BUSINESS_SUBJECT', 'businessNam[377 chars]ED'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'role': 'BUSINESS_SUBJECT', 'businessName': 'Fixture Shop LLC', 'channel': 'PHONE', 'contactValue': '2125550140', 'fieldSelector': '$.phonenumber', 'verificationMethod': 'EXTERNAL_MULTISOURCE', 'publicationStatus': 'CANDIDATE_NOT_VERIFIED', 'buyerAuthority': 'UNKNOWN', 'reachability': 'UNKNOWN', 'supplierSelection': 'UNKNOWN', 'whatsappStatus': 'NOT_RUN', 'linkedinStatus': 'NOT_RUN', 'suppressionStatus': 'UNASSESSED'}
+
++ []
+- [{'businessName': 'Fixture Shop LLC',
+-   'buyerAuthority': 'UNKNOWN',
+-   'channel': 'PHONE',
+-   'contactValue': '2125550140',
+-   'fieldSelector': '$.phonenumber',
+-   'linkedinStatus': 'NOT_RUN',
+-   'publicationStatus': 'CANDIDATE_NOT_VERIFIED',
+-   'reachability': 'UNKNOWN',
+-   'role': 'BUSINESS_SUBJECT',
+-   'supplierSelection': 'UNKNOWN',
+-   'suppressionStatus': 'UNASSESSED',
+-   'verificationMethod': 'EXTERNAL_MULTISOURCE',
+-   'whatsappStatus': 'NOT_RUN'}]
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=1)

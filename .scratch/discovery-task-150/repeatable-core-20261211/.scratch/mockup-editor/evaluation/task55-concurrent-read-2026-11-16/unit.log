@@ -1,0 +1,9 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-mockup-generation-baseline/apps/web
+
+·························
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  09:25:49
+   Duration  1.73s (transform 605ms, setup 0ms, collect 978ms, tests 118ms, environment 1ms, prepare 605ms)

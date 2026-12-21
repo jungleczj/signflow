@@ -1,0 +1,52 @@
+......FEF..E..........
+======================================================================
+ERROR: test_immutable_receipt_replays_history_before_current_checkpoint_cas (test_discovery_checkpoint.DiscoveryCheckpointTest.test_immutable_receipt_replays_history_before_current_checkpoint_cas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 163, in test_immutable_receipt_replays_history_before_current_checkpoint_cas
+    replay=self.plan()
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 44, in plan
+    def plan(self,**changes):return build_checkpoint_plan(**{**self.args(),**changes})
+                                    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/discovery_checkpoint.py", line 101, in build_checkpoint_plan
+    _check(previous is None or point >= _instant(previous['completed_through']), 'REGRESSION')
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/discovery_checkpoint.py", line 23, in _check
+    raise ValueError('CHECKPOINT_' + rule)
+ValueError: CHECKPOINT_REGRESSION
+
+======================================================================
+ERROR: test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices (test_discovery_checkpoint.DiscoveryCheckpointTest.test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 184, in test_page_occurrence_metadata_matches_actual_manifest_sequence_and_slices
+    self.assertEqual(payload['pageIndex'],1)
+                     ~~~~~~~^^^^^^^^^^^^^
+KeyError: 'pageIndex'
+
+======================================================================
+FAIL: test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight (test_discovery_checkpoint.DiscoveryCheckpointTest.test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight)
+----------------------------------------------------------------------
+ValueError: CHECKPOINT_REGRESSION
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 180, in test_historical_key_reuse_with_changed_body_is_rejected_with_latest_preflight
+    with self.assertRaisesRegex(ValueError,'CHECKPOINT_IDEMPOTENCY_DRIFT'):self.plan()
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "CHECKPOINT_IDEMPOTENCY_DRIFT" does not match "CHECKPOINT_REGRESSION"
+
+======================================================================
+FAIL: test_immutable_source_and_raw_tables_are_not_locked_with_update_privilege (test_discovery_checkpoint.DiscoveryCheckpointTest.test_immutable_source_and_raw_tables_are_not_locked_with_update_privilege)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 192, in test_immutable_source_and_raw_tables_are_not_locked_with_update_privilege
+    self.assertNotIn('for share',line.lower())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'for share' unexpectedly found in " select * into strict s from private.discovery_source_catalog where id=(j#>>'{source,id}')::bigint for share;"
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.191s
+
+FAILED (failures=2, errors=2)

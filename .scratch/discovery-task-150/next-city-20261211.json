@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "evidenceLabel": "OBSERVED raw HTTP/metadata; official web-only discovery separated; OUR DESIGN next-version candidate",
+  "scope": "Task150 one registered city; this evidence is not another status ledger or a completed city integration",
+  "selectedCity": {
+    "regionId": 21,
+    "regionKey": "US:GA:CITY:ATLANTA",
+    "sourceId": 23,
+    "sourceKey": "us-ga-atlanta-permit-tracker",
+    "sourceVersion": 1,
+    "currentKind": "PUBLIC_SEARCH",
+    "currentPermission": "REVIEW_REQUIRED"
+  },
+  "selectionBasis": "Official registered GIS documentation describes an exportable tracker including submitted/in-review/issued states; prior gis.atlantaga.gov robots404 and no403. Providence Viewpoint old403 not retried. Portland/Albuquerque repeated transport failures and known services/services1/services2 origins avoided.",
+  "requestedApplicationWindow": {
+    "sinceInclusive": "2026-11-12",
+    "throughExclusive": "2026-12-12",
+    "days": 30,
+    "actualRecordQueryExecuted": false
+  },
+  "outcome": "STOPPED_BEFORE_APPLICATION_RECORDS",
+  "stop": {
+    "origin": "https://services5.arcgis.com",
+    "url": "https://services5.arcgis.com/robots.txt",
+    "status": 403,
+    "observedAt": "2026-12-11T03:16:39.214337+00:00",
+    "rawHash": "sha256:82e45382e7d625da9fd553fe7ffad1cc3723573f619e00b822f856bfa7919749",
+    "bytes": 11,
+    "reason": "Current robots HTTP403; policy unavailable, not parsed Disallow. No FeatureServer metadata/query or post-denial alternative request occurred."
+  },
+  "actualRawEvidence": {
+    "gisOriginRobots": 404,
+    "officialShell": 200,
+    "openDataService": {
+      "url": "https://gis.atlantaga.gov/dpcd/rest/services/OpenDataService1/FeatureServer/layers?f=json",
+      "layers": 35,
+      "metadataCompleteForThisService": true,
+      "isBuildingApplicationTracker": false,
+      "containsGeometryPlanningSpecialUseNotConstructionIntake": true,
+      "dangerousDateField": {
+        "layerId": 24,
+        "layerName": "ZoningSpecialUsePermits",
+        "field": "DATE_APP",
+        "alias": "Date of Approval",
+        "rejectedAsApplicationDate": true
+      },
+      "auditDatesNotApplicationDates": ["CREATED_DATE", "LAST_EDITED_DATE"]
+    },
+    "publicClientPath": {
+      "htmlBaseHref": "./cdn/33/",
+      "wrongBaseAsset404": "Initial parser missed HTMLbase, requested /jimu-core/init.js once; path never retried. An overbroad origin guard prevented /index.js before HTTP. Reader was corrected to distinguish asset404 from access403 and enforce no URL replay.",
+      "mime406": "Same actually published /cdn/33/index.js returned406 explicitly because client did not accept MIME. One Accept-only correction added JavaScript and returned200; no URL/host/auth/cookie/proxy change.",
+      "rootConfig": "Public/config.json200 is a legacy WebAppBuilder config without permit endpoint links. It is not accepted as active tracker configuration or current permit evidence."
+    }
+  },
+  "discoveredPermitService": {
+    "url": "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/Building_Permit_latest/FeatureServer",
+    "evidence": "Official ArcGIS item/service search result only; no raw body from service in this package",
+    "itemUrl": "https://www.arcgis.com/home/item.html?id=05f2290a1fb1409288963bb880b2f222",
+    "officialRelationship": "Item description identifies official building permit data for the tracker at gis.atlantaga.gov; current raw lineage/configuration binding not established.",
+    "webReportedItemUpdated": "2026-01-29",
+    "webTimestampIsApplicationFreshnessProof": false,
+    "rawMetadataStatus": "NOT_RUN_ACCESS_STOP",
+    "rawRecordStatus": "NOT_RUN_ACCESS_STOP"
+  },
+  "recordCount": null,
+  "recentApplicationCount": null,
+  "qualifiedStorefrontCandidates": null,
+  "applicationDateSemantics": "NOT_VERIFIED",
+  "descriptionScope": "NOT_READ_FROM_APPLICATION_RECORDS",
+  "originalContactFields": {
+    "applicant": "NOT_RUN",
+    "contractor": "NOT_RUN",
+    "owner": "NOT_RUN",
+    "phone": "NOT_RUN",
+    "email": "NOT_RUN"
+  },
+  "primarySurfaces": {
+    "DETAIL": "NOT_RUN",
+    "CONTACTS": "NOT_RUN",
+    "ATTACHMENTS": "NOT_RUN"
+  },
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "permission": {
+    "source23Unchanged": "REVIEW_REQUIRED",
+    "datasetReuseLicense": "NOT_ESTABLISHED",
+    "officialItemWebNoSpecialRestrictionsNotApproval": true,
+    "noOutreachConsent": true
+  },
+  "budget": {
+    "ordinaryHttpLimit": 12,
+    "ordinaryGetAttempts": 10,
+    "httpResponses": 10,
+    "unused": 2,
+    "sameUrlAcceptCorrectionRequests": 1,
+    "asset404Retries": 0,
+    "requestsAfterServices5Denial": 0,
+    "preventedByLocalGuardBeforeNetwork": 1,
+    "webDocumentationToolCallsSeparatelyAllowed": 5,
+    "webSearchQueries": 8,
+    "webOpenOperations": 1
+  },
+  "requestProofs": [
+    {
+      "sequence": 1,
+      "kind": "ROBOTS",
+      "url": "https://gis.atlantaga.gov/robots.txt",
+      "observedAt": "2026-12-11T03:10:03.409917+00:00",
+      "status": 404,
+      "bytes": 1245,
+      "rawHash": "sha256:dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 2,
+      "kind": "OFFICIAL_CATALOG",
+      "url": "https://gis.atlantaga.gov/",
+      "observedAt": "2026-12-11T03:10:27.983864+00:00",
+      "status": 200,
+      "bytes": 12602,
+      "rawHash": "sha256:6e50404451163cd0adc4865485754dc6cd2599c8b1382efe7070b79e7b501140",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 3,
+      "kind": "METADATA",
+      "url": "https://gis.atlantaga.gov/dpcd/rest/services/OpenDataService1/FeatureServer/layers?f=json",
+      "observedAt": "2026-12-11T03:11:26.809650+00:00",
+      "status": 200,
+      "bytes": 394186,
+      "rawHash": "sha256:ed61311d599c8e2a59c8c74f2c7452602360494f50b938d8dd81c8691428763b",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 4,
+      "kind": "PUBLIC_CLIENT",
+      "url": "https://gis.atlantaga.gov/jimu-core/init.js",
+      "observedAt": "2026-12-11T03:11:53.005293+00:00",
+      "status": 404,
+      "bytes": 1245,
+      "rawHash": "sha256:dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "outcome": "UNAVAILABLE"
+    },
+    {
+      "sequence": 5,
+      "kind": "PUBLIC_APP",
+      "url": "https://gis.atlantaga.gov/cdn/33/index.js",
+      "observedAt": "2026-12-11T03:12:55.009541+00:00",
+      "status": 406,
+      "bytes": 1346,
+      "rawHash": "sha256:2416fed1f11e00beab950c013307f6d6ab2ece9a6845c8423f3da35464f02096",
+      "outcome": "UNAVAILABLE"
+    },
+    {
+      "sequence": 6,
+      "kind": "PUBLIC_APP_MIME_CORRECTION",
+      "url": "https://gis.atlantaga.gov/cdn/33/index.js",
+      "observedAt": "2026-12-11T03:13:42.200313+00:00",
+      "status": 200,
+      "bytes": 13166,
+      "rawHash": "sha256:5fcb7300d2420e32f633269374d5cb179709bf0eb9b55ce5cbb8c34c32877b7f",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 7,
+      "kind": "PUBLIC_RUNTIME",
+      "url": "https://gis.atlantaga.gov/cdn/33/jimu-core/init.js",
+      "observedAt": "2026-12-11T03:14:23.861676+00:00",
+      "status": 200,
+      "bytes": 37762,
+      "rawHash": "sha256:edda502b9cd7059734faf0f4e285d3069e6222df9b2f76209ee4ad4752c9a0c1",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 8,
+      "kind": "PUBLIC_RUNTIME_MODULE",
+      "url": "https://gis.atlantaga.gov/cdn/33/jimu-core/index.js",
+      "observedAt": "2026-12-11T03:15:09.767843+00:00",
+      "status": 200,
+      "bytes": 730756,
+      "rawHash": "sha256:03dd7904e13771b5a9b2a5413a957a255d2456ba45c05e0aa2508fac105143ce",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 9,
+      "kind": "PUBLIC_CONFIG",
+      "url": "https://gis.atlantaga.gov/config.json",
+      "observedAt": "2026-12-11T03:15:54.398971+00:00",
+      "status": 200,
+      "bytes": 74459,
+      "rawHash": "sha256:e85f33b4a47edb06471ad88835e6fe3c79606789686ee444350e21e4a89f74b3",
+      "outcome": "READ"
+    },
+    {
+      "sequence": 10,
+      "kind": "ROBOTS",
+      "url": "https://services5.arcgis.com/robots.txt",
+      "observedAt": "2026-12-11T03:16:39.214337+00:00",
+      "status": 403,
+      "bytes": 11,
+      "rawHash": "sha256:82e45382e7d625da9fd553fe7ffad1cc3723573f619e00b822f856bfa7919749",
+      "outcome": "NOT_ALLOWED"
+    }
+  ],
+  "nextOwner": "parent Discovery source owner",
+  "nextGate": "No further request to the denied origin in this task. An independently allowed source/access recovery plus verified actual application date, complete current commercial renovation scope, record/site/unit and original-role/contact evidence is required. Do not spend the remaining budget on alternate hosts or report zero opportunities.",
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/next-city-20261211.verify.py",
+    "exitCode": 0,
+    "rawHashesVerified": 10,
+    "sourceVersionVerified": true,
+    "privatePermissions": "0700/0600",
+    "assertions": [
+      "12request bound",
+      "services5 denial is final request",
+      "all downstream NOT_RUN",
+      "DATE_APP actual alias rejected",
+      "no record counts fabricated",
+      "MIME and HTMLbase failures preserved"
+    ]
+  },
+  "inputHashes": {
+    "snapshot": "sha256:db8810b6d676797233c95e3906f3753268cb99ead4a73d18f9a6bd6c97d23246",
+    "privateManifest": "sha256:6b99085b8affcc64fc4302393385252023ca5dfe51c183c07adb64194e6c17c7",
+    "reader": "sha256:d24790021d3cfcc9c2dbb6422fd66267d1be8cec9862704d0ef9b9b658f7fe9c"
+  },
+  "databaseReads": 0,
+  "databaseWrites": 0,
+  "gitOperations": 0,
+  "branchCreates": 0,
+  "sharedSourceEdits": 0,
+  "ledgerEdits": 0,
+  "sourcesActivated": 0,
+  "contactsPublished": 0,
+  "outreach": 0
+}

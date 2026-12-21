@@ -1,0 +1,112 @@
+{
+  "evidenceLabel": "OBSERVED / bounded official published path review; stopped at robots HTTP403",
+  "verifiedAt": "2026-12-12T00:29:40.094808+00:00",
+  "leadId": 40,
+  "sourceId": 345,
+  "sourceVersion": 4,
+  "parentRecordId": 141,
+  "archivedPrimaryFields": {
+    "alreadyArchived": true,
+    "rawRecordId": 157,
+    "rawHash": "sha256:04a85cc6e8cac6536fb112a3dbc04b6c8c5e802993277e6784df680d4eed0c14",
+    "subjects": 3,
+    "contactsIn23FieldCapture": 0,
+    "confidenceCalculated": false,
+    "proof": ".scratch/discovery-task-150/nyc-live-primary-20261211.actual.json"
+  },
+  "requestBudget": 8,
+  "requestAttempts": 5,
+  "httpResponses": 4,
+  "beforeHttpSandboxFailures": 1,
+  "officialPublishedRoute": [
+    {
+      "origin": "CACHED_OFFICIAL_DOB_DIRECTORY",
+      "url": "https://www.nyc.gov/site/buildings/dob/building-applications-permits.page",
+      "observedAt": "2026-12-06T14:38:44.733043+00:00",
+      "rawHash": "sha256:cf99ef73866ff9b5aa7b88ebb0b3c18902bc1034af0aa8fce8179950d9f67714",
+      "publishedHref": "http://www.nyc.gov/dobnow",
+      "reviewScheme": "HTTPS"
+    },
+    {
+      "url": "https://www.nyc.gov/robots.txt",
+      "status": 200,
+      "observedAt": "2026-12-12T00:26:58.327243+00:00",
+      "rawHash": "sha256:2bc363ecd41731d45a1e4fbdf6f7cfc7a6a88b746ab35bb36c4e80d36d23995a",
+      "bytes": 36,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "url": "https://www.nyc.gov/dobnow",
+      "status": 301,
+      "observedAt": "2026-12-12T00:27:14.944188+00:00",
+      "rawHash": "sha256:9e17cb15dd75bbbd5dbb984eda674863c3b10ab72613cf8a39a00c3e11a8492a",
+      "bytes": 162,
+      "contentType": "text/html",
+      "location": "https://www.nyc.gov/assets/buildings/redirects/dobnow.html"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/buildings/redirects/dobnow.html",
+      "status": 200,
+      "observedAt": "2026-12-12T00:27:24.197884+00:00",
+      "rawHash": "sha256:8f01db1902266c0fdd7efae530f312a2246e0587ff8f7f3506818992d002d261",
+      "bytes": 3458,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "url": "https://a810-dobnow.nyc.gov/robots.txt",
+      "status": 403,
+      "observedAt": "2026-12-12T00:27:41.242766+00:00",
+      "rawHash": "sha256:b7dd59d5364c68f9497a5cbb9cd229a139bf07c2a56a2099a41aa3959e7d3280",
+      "bytes": 233,
+      "contentType": "text/html"
+    }
+  ],
+  "publicPortalUrl": "https://a810-dobnow.nyc.gov/publish",
+  "portalLinkEvidence": "HTML_META_REFRESH_EXPLICIT_OFFICIAL_REDIRECT",
+  "portalUrlRequested": false,
+  "originalJobQuerySubmitted": false,
+  "routeOutcome": "NOT_ALLOWED",
+  "blocker": "OFFICIAL_PUBLIC_PORTAL_ROBOTS_HTTP403",
+  "detailsStatus": "NOT_RUN",
+  "contactsStatus": "NOT_RUN",
+  "attachmentsStatus": "NOT_RUN",
+  "surfaceBlockReason": "Portal robots preflight was denied before any lead-specific detail/Contacts/attachment request.",
+  "newOriginalContactsExtracted": 0,
+  "originalContactAbsenceClaimed": false,
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "externalLookupRun": false,
+  "aiRun": false,
+  "paidCalls": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "outreachWrites": 0,
+  "runtimeSourceChanges": 0,
+  "newSourceVersions": 0,
+  "sharedFilesChanged": 0,
+  "privateDirectory": "private/discovery-contact-review-20261205/nyc-original-detail-20261212",
+  "bindingProofHash": "sha256:9df931bae684115362e7eacc1d3ec3275ab687ab21dbd760c93c4473749621b1",
+  "commands": [
+    {
+      "command": "python3 .scratch/discovery-task-150/nyc-original-detail-20261212.fetch.py <official URL>",
+      "processExitCode": 0,
+      "fetchOutcome": "HTTP403_STOP_RECORDED"
+    },
+    {
+      "command": "python3 .scratch/discovery-task-150/nyc-original-detail-20261212.verify.py",
+      "processExitCode": 0
+    }
+  ],
+  "nextAction": {
+    "owner": "root",
+    "action": "Retain immutable archive and this blocked official route. Resume only when this normal public route is permitted; do not retry/alternate around the observed403.",
+    "releaseCondition": "Allowed official portal robots and documented public exact job/detail/attachment path with permission and record/site/unit proof."
+  },
+  "limitations": [
+    "The live portal publish page itself was not requested after robots403.",
+    "The archived API role/name fields remain valid; this review does not undo or repeat their completed archive.",
+    "No cross-system BIS job equivalence or other building/unit contact was inferred.",
+    "Absence of a phone/email in fixed23fields does not prove absence in unread original surfaces."
+  ]
+}

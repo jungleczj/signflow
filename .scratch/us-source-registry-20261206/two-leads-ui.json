@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-06T01:22:16.236Z",
+  "recordCount": 2,
+  "details": [
+    {
+      "recordId": "13812621",
+      "sourceLinkShown": true,
+      "candidateNotPublished": true
+    },
+    {
+      "recordId": "13803182",
+      "sourceLinkShown": true,
+      "candidateNotPublished": true
+    }
+  ],
+  "csvRows": 2,
+  "visibleValidContacts": 0,
+  "memberUnauthorizedStatus": 401,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false
+    }
+  ],
+  "consoleAndPageErrors": 0,
+  "unexpectedWrites": 0,
+  "businessAPIsMocked": false,
+  "screenshotsSaved": false
+}

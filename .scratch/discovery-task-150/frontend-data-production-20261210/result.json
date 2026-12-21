@@ -1,0 +1,52 @@
+{
+  "origin": "https://signflow.cn",
+  "purpose": "actual anonymous archive→API→page",
+  "businessDataMocked": false,
+  "memberContactView": "NOT_VERIFIED",
+  "outcome": "FAIL",
+  "reason": "AssertionError",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "cards": 1,
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": [],
+  "writes": [
+    "POST",
+    "POST",
+    "POST",
+    "POST",
+    "POST",
+    "POST",
+    "POST",
+    "POST",
+    "POST"
+  ]
+}

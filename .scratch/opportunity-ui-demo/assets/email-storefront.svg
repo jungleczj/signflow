@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title description">
+  <title id="title">Fictional storefront reference</title>
+  <desc id="description">A simple illustration for demo email media. This is not a photograph of a real business.</desc>
+  <rect width="640" height="360" fill="#eef1e9"/>
+  <rect y="304" width="640" height="56" fill="#d5dacc"/>
+  <rect x="92" y="68" width="456" height="238" rx="4" fill="#faf9f2" stroke="#87927c" stroke-width="3"/>
+  <rect x="116" y="86" width="408" height="53" rx="3" fill="#64765a"/>
+  <text x="320" y="118" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="20" letter-spacing="3">DEMO STOREFRONT</text>
+  <path d="M112 154h416l18 35H94z" fill="#9cad8f"/>
+  <path d="M112 154h52l-6 35H94m122-35h52l-2 35h-56m110-35h52l4 35h-56m106-35h52l12 35h-56" fill="#e4e9d9"/>
+  <rect x="120" y="199" width="155" height="89" fill="#cfdfdf" stroke="#85958c" stroke-width="3"/>
+  <rect x="365" y="199" width="155" height="89" fill="#cfdfdf" stroke="#85958c" stroke-width="3"/>
+  <rect x="291" y="193" width="58" height="112" fill="#afc0b5" stroke="#718474" stroke-width="3"/>
+  <path d="M197 200v87m245-87v87" stroke="#85958c" stroke-width="3"/>
+  <circle cx="338" cy="253" r="3" fill="#53674f"/>
+  <text x="320" y="337" text-anchor="middle" fill="#58644f" font-family="Arial,sans-serif" font-size="13">Fictional reference illustration · Demo only</text>
+</svg>

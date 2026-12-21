@@ -1,0 +1,14 @@
+{
+  "mode": "OFFLINE_CAPTURED_SOURCE_REPLAY_ONLY",
+  "projectedRows": 1,
+  "sourceRecordId": "2612-0165-NEWC",
+  "signal": "New building",
+  "score": null,
+  "bucket": "UNSCORED",
+  "contacts": 0,
+  "rawHash": "sha256:e2a5069584fc2d49652e1a9e51c25289ef27936609871c4af085a04533c45c38",
+  "rawSourceHashVerified": true,
+  "httpRequests": 0,
+  "cloudWrites": 0,
+  "notAuthenticatedApiOrDbReadback": true
+}

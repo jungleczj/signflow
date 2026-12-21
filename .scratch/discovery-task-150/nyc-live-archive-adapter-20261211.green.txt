@@ -1,0 +1,38 @@
+..E
+======================================================================
+ERROR: test_private_live_capture_uses_actual_literals_and_reuses_current_source (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_private_live_capture_uses_actual_literals_and_reuses_current_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 44, in test_private_live_capture_uses_actual_literals_and_reuses_current_source
+    item=self.build()
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 38, in build
+    return archive.build_archive_manifest(m,r,original_body=body,preflight=p,
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        permission_records=permissions,intent_key='fixture:structured-original:39')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/structured_primary_archive.py", line 76, in build_archive_manifest
+    render_primary_archive_sql(item)  # Existing deterministic literal/provenance/CAS contract.
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 232, in render_primary_archive_sql
+    _validate(manifest)
+    ~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 189, in _validate
+    _nyc_primary(data, original)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 72, in _nyc_primary
+    _check(isinstance(copied, dict) and _id(lead.get('regionId')) and copied.get('regionId') == lead['regionId']
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and isinstance(copied.get('routes'), list) and len(copied['routes']) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and isinstance(copied.get('fieldMappings'), list) and 1 <= len(copied['fieldMappings']) <= 30,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           'NYC_DISCOVERY_COPY')
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 44, in _check
+    raise ValueError('PRIMARY_ARCHIVE_' + rule)
+ValueError: PRIMARY_ARCHIVE_NYC_DISCOVERY_COPY
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.009s
+
+FAILED (errors=1)

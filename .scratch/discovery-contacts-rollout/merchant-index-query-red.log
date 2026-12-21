@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts (11 tests | 1 failed) 174ms
+   ✓ automatic merchant contact discovery > rereads an exact commercial CO ID using physical address and project-name fields 64ms
+   ✓ automatic merchant contact discovery > resolves each tax location using the whole taxpayer:location ID and published business site fields 11ms
+   ✓ automatic merchant contact discovery > batches all four existing sources once and then makes one bounded directory query 11ms
+   ✓ automatic merchant contact discovery > does not borrow another location of the same taxpayer or guess missing physical-address metadata 2ms
+   ✓ automatic merchant contact discovery > rejects CO/tax ID injection and a combined reference budget above forty before I/O 3ms
+   ✓ automatic merchant contact discovery > does not label a directory mainline repeated on a person as a direct buyer phone 8ms
+   ✓ automatic merchant contact discovery > does not treat malformed directory elements as a genuine empty search 1ms
+   × automatic merchant contact discovery > rereads real physical address instead of treating project name as an address, then verifies website contacts 44ms
+     → expected '[out:json][timeout:12];nwr["name"]["a…' to contain '["addr:housenumber"="100"]'
+   ✓ automatic merchant contact discovery > does not call a former tenant or a same-address unmatched company a buyer 5ms
+   ✓ automatic merchant contact discovery > keeps directory business phone as a routing contact and distinguishes website failures 4ms
+   ✓ automatic merchant contact discovery > does not turn source or OSM failure into a no-match and rejects unsafe input before requests 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > rereads real physical address instead of treating project name as an address, then verifies website contacts
+AssertionError: expected '[out:json][timeout:12];nwr["name"]["a…' to contain '["addr:housenumber"="100"]'
+
+Expected: "["addr:housenumber"="100"]"
+Received: "[out:json][timeout:12];nwr["name"]["addr:housenumber"~"^(100)$"](30.0,-98.05,30.65,-97.4);out tags center 1000;"
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:416:19
+    414|     expect(requests[1]!.body).not.toContain("QA Juniper");
+    415|     const query=new URLSearchParams(requests[1]!.body).get('data');
+    416|     expect(query).toContain('["addr:housenumber"="100"]');
+       |                   ^
+    417|     expect(query).not.toContain('["addr:housenumber"~');
+    418|     expect(result.results[0]).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  09:35:31
+   Duration  2.31s (transform 652ms, setup 0ms, collect 891ms, tests 174ms, environment 0ms, prepare 106ms)
+

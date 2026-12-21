@@ -1,0 +1,285 @@
+import type {
+  GeneratedMockupGeneration,
+  MockupWorkspace,
+  MockupSign,
+} from "../../../../src/lib/projects/mockup-read-model";
+
+export type ProposalConcept = Readonly<{
+  id: string;
+  label: string;
+  signId: string;
+  photoId: string;
+  generationId: string;
+  signName: string;
+  signType: string;
+  beforeUrl: string | null;
+  dayUrl: string | null;
+  nightUrl: string | null;
+  faceColor: string;
+  raceway: boolean;
+  widthInches: number | null;
+  heightInches: number | null;
+  accuracy: string;
+  artworkUrl: string | null;
+  artworkFallbackUrl: string | null;
+  artworkAspectRatio: number | null;
+  faceMaterial: string | null;
+  returnMaterial: string | null;
+  illumination: string | null;
+  mounting: string | null;
+}>;
+
+export type ProposalConceptConfig = Readonly<{
+  mapLabel: string;
+  images: Readonly<{ before: boolean; day: boolean; night: boolean }>;
+  specs: Readonly<{
+    measurement: boolean;
+    crossSection: boolean;
+    perElementDimensions: boolean;
+    colors: boolean;
+    options: boolean;
+    signElements: boolean;
+  }>;
+}>;
+
+export type ProposalEditorDraft = Readonly<{
+  conceptId: string;
+  companyLogo: boolean;
+  companyTitle: boolean;
+  companyLogoChoice: "none" | "primary" | "secondary";
+  notes: string;
+  accentColor: string;
+  includeMaps: boolean;
+  // Legacy single-concept fields, kept so saved drafts from before the
+  // multi-concept editor still hydrate. Per-concept values live in
+  // conceptConfigs and take precedence when present.
+  mapLabel: string;
+  images: Readonly<{ before: boolean; day: boolean; night: boolean }>;
+  specs: Readonly<{
+    measurement: boolean;
+    crossSection: boolean;
+    perElementDimensions: boolean;
+    colors: boolean;
+    options: boolean;
+    signElements: boolean;
+  }>;
+  conceptConfigs: Readonly<Record<string, ProposalConceptConfig>>;
+  pricing: Readonly<{
+    materials: string;
+    labor: string;
+    installation: string;
+    addOns: string;
+    include: boolean;
+  }>;
+  payment: Readonly<{
+    depositPercent: string;
+    balancePercent: string;
+  }>;
+}>;
+
+export const DEFAULT_PROPOSAL_EDITOR_DRAFT: ProposalEditorDraft = {
+  conceptId: "",
+  companyLogo: true,
+  companyTitle: true,
+  companyLogoChoice: "primary",
+  notes: "",
+  accentColor: "#90C1E7",
+  includeMaps: false,
+  mapLabel: "No linked map label",
+  images: { before: true, day: true, night: true },
+  specs: {
+    measurement: false,
+    crossSection: false,
+    perElementDimensions: false,
+    colors: true,
+    options: false,
+    signElements: false,
+  },
+  conceptConfigs: {},
+  pricing: {
+    materials: "0",
+    labor: "0",
+    installation: "0",
+    addOns: "0",
+    include: true,
+  },
+  payment: {
+    depositPercent: "50",
+    balancePercent: "50",
+  },
+};
+
+const firstUrl = (
+  assets: readonly { assetUrl?: string | null }[] | undefined,
+) => assets?.find((asset) => Boolean(asset.assetUrl))?.assetUrl ?? null;
+
+function conceptFromGeneration(
+  sign: MockupSign,
+  generation: GeneratedMockupGeneration,
+  index: number,
+  projectId?: string,
+): ProposalConcept {
+  const concept = sign.concepts.find(
+    (item) => item.photoVersionId === generation.photoVersionId,
+  );
+  const photo = sign.photos.find(
+    (item) => item.id === generation.photoVersionId,
+  );
+  const artwork =
+    sign.artworks.find((item) => item.id === concept?.artworkVersionId) ??
+    sign.artworks.find(
+      (item) => item.photoVersionId === generation.photoVersionId,
+    ) ??
+    null;
+  const measurement = sign.measurements.find(
+    (item) =>
+      item.photoVersionId === generation.photoVersionId &&
+      (item.coreMeasurement ||
+        item.accuracy === "FIELD_CALIBRATED" ||
+        item.accuracy === "CALIBRATION_REVIEW_REQUIRED") &&
+      item.pixelsPerInch > 0 &&
+      item.realLengthInches > 0,
+  );
+  const beforeUrl = photo?.assetUrl ?? firstUrl(sign.photos);
+  const artworkWidth = artwork?.widthPixels ?? null;
+  const artworkHeight = artwork?.heightPixels ?? null;
+  const aspect =
+    artworkWidth && artworkHeight ? artworkWidth / artworkHeight : null;
+  const photoWidth = photo?.widthPixels ?? null;
+  const widthPixels =
+    photoWidth && concept && concept.placement.widthRatio > 0
+      ? photoWidth * concept.placement.widthRatio
+      : null;
+  const heightPixels = widthPixels && aspect ? widthPixels / aspect : null;
+  const ppi = measurement?.pixelsPerInch ?? null;
+  const widthInches = widthPixels && ppi ? widthPixels / ppi : null;
+  const heightInches = heightPixels && ppi ? heightPixels / ppi : null;
+  const artworkUrl =
+    artwork && projectId && /^[a-f0-9]{64}$/.test(artwork.hash)
+      ? `/api/projects/${projectId}/assets/${artwork.hash}?download=1`
+      : (artwork?.assetUrl ?? generation.dayAsset?.assetUrl ?? null);
+  const accuracy =
+    concept?.accuracy === "FIELD_CALIBRATED" ||
+    concept?.accuracy === "CALIBRATION_REVIEW_REQUIRED"
+      ? "FIELD_CALIBRATED"
+      : "VISUAL_ONLY";
+  return {
+    id: `${sign.id}:${generation.photoVersionId}`,
+    label: `Concept ${String.fromCharCode(65 + (index % 26))}`,
+    signId: sign.id,
+    photoId: generation.photoVersionId,
+    // The saved budget is keyed to the job that produced the displayed day
+    // asset. That is currentJobId (the SUCCEEDED/pointer job), while
+    // latestJobId may be a later MANUAL_REVIEW/FAILED retry with no budget.
+    generationId:
+      generation.currentJobId ?? generation.latestJobId ?? "uncreated",
+    signName: sign.name,
+    signType: concept?.spec.signType ?? "Channel Letters",
+    beforeUrl,
+    dayUrl: generation.dayAsset?.assetUrl ?? null,
+    nightUrl: generation.nightAsset?.assetUrl ?? null,
+    // Prefer the face colour frozen in the successful generation manifest;
+    // sign_spec_versions is empty in production so concept.spec.faceColor is
+    // usually "—". Falls back to the spec value for older workspaces.
+    faceColor:
+      generation.faceColor ??
+      (concept?.spec.faceColor && /^#[0-9a-f]{6}$/i.test(concept.spec.faceColor)
+        ? concept.spec.faceColor
+        : "—"),
+    raceway: concept?.spec.raceway ?? false,
+    widthInches,
+    heightInches,
+    accuracy,
+    artworkUrl,
+    artworkFallbackUrl: generation.dayAsset?.assetUrl ?? beforeUrl,
+    artworkAspectRatio: aspect,
+    faceMaterial: null,
+    returnMaterial: null,
+    illumination: "Halo",
+    mounting: concept?.spec.raceway ? "Raceway" : "Flush Mount",
+  };
+}
+
+export function proposalConceptsFromWorkspace(
+  workspace: MockupWorkspace | null,
+  projectId?: string,
+): readonly ProposalConcept[] {
+  if (!workspace) return [];
+  const concepts: ProposalConcept[] = [];
+  for (const sign of workspace.signs) {
+    for (const generation of sign.generatedMockups ?? []) {
+      if (!generation.dayAsset?.assetUrl) continue;
+      concepts.push(
+        conceptFromGeneration(sign, generation, concepts.length, projectId),
+      );
+    }
+  }
+  return concepts;
+}
+
+/** Per-concept configuration with a safe fallback to legacy single-concept fields. */
+export function conceptConfigFor(
+  draft: ProposalEditorDraft,
+  conceptId: string | undefined,
+): ProposalConceptConfig {
+  const stored = conceptId ? draft.conceptConfigs[conceptId] : undefined;
+  if (stored) return stored;
+  return {
+    mapLabel: draft.mapLabel,
+    images: draft.images,
+    specs: draft.specs,
+  };
+}
+
+/** Replace one concept's configuration while keeping the rest intact. */
+export function patchConceptConfig(
+  draft: ProposalEditorDraft,
+  conceptId: string,
+  patch: Omit<Partial<ProposalConceptConfig>, "images" | "specs"> & {
+    images?: Partial<ProposalConceptConfig["images"]>;
+    specs?: Partial<ProposalConceptConfig["specs"]>;
+  },
+): ProposalEditorDraft {
+  const current = conceptConfigFor(draft, conceptId);
+  return {
+    ...draft,
+    conceptConfigs: {
+      ...draft.conceptConfigs,
+      [conceptId]: {
+        ...current,
+        ...patch,
+        images: { ...current.images, ...patch.images },
+        specs: { ...current.specs, ...patch.specs },
+      },
+    },
+  };
+}
+
+export function proposalDraftWithConcept(
+  draft: ProposalEditorDraft,
+  concept: ProposalConcept,
+): ProposalEditorDraft {
+  return { ...draft, conceptId: concept.id };
+}
+
+export function proposalPricingTotal(
+  pricing: ProposalEditorDraft["pricing"],
+): number {
+  return [
+    pricing.materials,
+    pricing.labor,
+    pricing.installation,
+    pricing.addOns,
+  ].reduce((sum, value) => {
+    const amount = Number.parseFloat(value);
+    return sum + (Number.isFinite(amount) ? amount : 0);
+  }, 0);
+}
+
+export function projectField(
+  project: Readonly<Record<string, unknown>> | null,
+  key: string,
+): string {
+  const value = project?.[key];
+  return typeof value === "string" ? value : "";
+}

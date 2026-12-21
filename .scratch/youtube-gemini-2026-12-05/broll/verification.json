@@ -1,0 +1,172 @@
+[
+  {
+    "clip": "01_open",
+    "duration": 7.0,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_streams": 0,
+    "frames": 210,
+    "probe_exit": 0,
+    "full_decode_exit": 0,
+    "sha256": "ec0773554a99354c26d0e884cd8a89c8738c884589a1eb8c3c8accb77092e97b",
+    "ffprobe_command": [
+      "/opt/homebrew/bin/ffprobe",
+      "-v",
+      "error",
+      "-show_streams",
+      "-show_format",
+      "-of",
+      "json",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/01_open.mp4"
+    ],
+    "full_decode_command": [
+      "/opt/homebrew/bin/ffmpeg",
+      "-v",
+      "error",
+      "-i",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/01_open.mp4",
+      "-f",
+      "null",
+      "-"
+    ]
+  },
+  {
+    "clip": "02_workflow",
+    "duration": 7.0,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_streams": 0,
+    "frames": 210,
+    "probe_exit": 0,
+    "full_decode_exit": 0,
+    "sha256": "db91069a185b70d856554882c6c1a15f61e2bb9aa3eefbac3522019fe72069bb",
+    "ffprobe_command": [
+      "/opt/homebrew/bin/ffprobe",
+      "-v",
+      "error",
+      "-show_streams",
+      "-show_format",
+      "-of",
+      "json",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/02_workflow.mp4"
+    ],
+    "full_decode_command": [
+      "/opt/homebrew/bin/ffmpeg",
+      "-v",
+      "error",
+      "-i",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/02_workflow.mp4",
+      "-f",
+      "null",
+      "-"
+    ]
+  },
+  {
+    "clip": "03_schedule",
+    "duration": 7.0,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_streams": 0,
+    "frames": 210,
+    "probe_exit": 0,
+    "full_decode_exit": 0,
+    "sha256": "aa29682b7fde8a13c4a05781fd816ead026e65e08b3320ad772a4332bb5f2bf1",
+    "ffprobe_command": [
+      "/opt/homebrew/bin/ffprobe",
+      "-v",
+      "error",
+      "-show_streams",
+      "-show_format",
+      "-of",
+      "json",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/03_schedule.mp4"
+    ],
+    "full_decode_command": [
+      "/opt/homebrew/bin/ffmpeg",
+      "-v",
+      "error",
+      "-i",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/03_schedule.mp4",
+      "-f",
+      "null",
+      "-"
+    ]
+  },
+  {
+    "clip": "04_conclusion",
+    "duration": 7.0,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_streams": 0,
+    "frames": 210,
+    "probe_exit": 0,
+    "full_decode_exit": 0,
+    "sha256": "87e46ba860fe9d4148c9d59aa45374d7c0423f7b1f5360380a34594c25988d9b",
+    "ffprobe_command": [
+      "/opt/homebrew/bin/ffprobe",
+      "-v",
+      "error",
+      "-show_streams",
+      "-show_format",
+      "-of",
+      "json",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/04_conclusion.mp4"
+    ],
+    "full_decode_command": [
+      "/opt/homebrew/bin/ffmpeg",
+      "-v",
+      "error",
+      "-i",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/04_conclusion.mp4",
+      "-f",
+      "null",
+      "-"
+    ]
+  },
+  {
+    "clip": "05_microphone_concept",
+    "duration": 7.0,
+    "width": 1920,
+    "height": 1080,
+    "fps": "30/1",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "audio_streams": 0,
+    "frames": 210,
+    "probe_exit": 0,
+    "full_decode_exit": 0,
+    "sha256": "39bd941efa44b1cacc3530d7669f7824ca56629e0f522b01e85ca8035596b020",
+    "ffprobe_command": [
+      "/opt/homebrew/bin/ffprobe",
+      "-v",
+      "error",
+      "-show_streams",
+      "-show_format",
+      "-of",
+      "json",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/05_microphone_concept.mp4"
+    ],
+    "full_decode_command": [
+      "/opt/homebrew/bin/ffmpeg",
+      "-v",
+      "error",
+      "-i",
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/broll/05_microphone_concept.mp4",
+      "-f",
+      "null",
+      "-"
+    ]
+  }
+]

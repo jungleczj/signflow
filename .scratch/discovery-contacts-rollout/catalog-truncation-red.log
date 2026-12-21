@@ -1,0 +1,49 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/sources/public-opportunity-service.test.ts (21 tests | 1 failed) 37ms
+   × loadPublicOpportunityBatch > retains all qualified candidates across a raw collection page when explicitly collecting a catalog 23ms
+     → expected [ { …(20) }, { …(20) }, …(48) ] to have a length of 60 but got 50
+   ✓ loadPublicOpportunityBatch > reads all four public sources and returns real provenance without a tenant 2ms
+   ✓ loadPublicOpportunityBatch > preserves all four qualified sources while keeping stable project and business intent boundaries 2ms
+   ✓ loadPublicOpportunityBatch > keeps different master permits at 6801 River Place in separate opportunities 1ms
+   ✓ loadPublicOpportunityBatch > keeps the same master permit at different sites in separate opportunities 0ms
+   ✓ loadPublicOpportunityBatch > does not merge the 1201 W 38th boiler-room project into the ASC Women's Ambulance sign 0ms
+   ✓ loadPublicOpportunityBatch > does not mix the 400 Lavaca sign with an unrelated mechanical subproject 0ms
+   ✓ loadPublicOpportunityBatch > groups derived records under one stable master-permit intent while retaining every evidence item 0ms
+   ✓ loadPublicOpportunityBatch > falls back to project id when master is absent and attaches CO only to the matching primary project 0ms
+   ✓ loadPublicOpportunityBatch > does not count a mirrored source row as a second evidence item or corroborating source 0ms
+   ✓ loadPublicOpportunityBatch > merges sign and tax records only when the same site has the same strong business identity 0ms
+   ✓ loadPublicOpportunityBatch > does not let an unrelated tax registration create a standalone opportunity 0ms
+   ✓ loadPublicOpportunityBatch > keeps sales-tax locations as corroboration instead of standalone queue items 0ms
+   ✓ loadPublicOpportunityBatch > starts from a bounded 30-day discovery window instead of scanning 180 days 0ms
+   ✓ loadPublicOpportunityBatch > returns at most the requested ranked shortlist 1ms
+   ✓ loadPublicOpportunityBatch > does not merge project records when the site is missing even if the master permit matches 0ms
+   ✓ loadPublicOpportunityBatch > does not treat a generic sign-work description as a strong business identity 0ms
+   ✓ loadPublicOpportunityBatch > falls back to source record identity for construction records without a project relation 0ms
+   ✓ loadPublicOpportunityBatch > does not publish a certificate of occupancy as a standalone opportunity 0ms
+   ✓ loadPublicOpportunityBatch > continues only unfinished sources and preserves degraded source state 2ms
+   ✓ loadPublicOpportunityBatch > rejects malformed cursors and bounded input violations 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/sources/public-opportunity-service.test.ts > loadPublicOpportunityBatch > retains all qualified candidates across a raw collection page when explicitly collecting a catalog
+AssertionError: expected [ { …(20) }, { …(20) }, …(48) ] to have a length of 60 but got 50
+
+- Expected
++ Received
+
+- 60
++ 50
+
+ ❯ src/lib/sources/public-opportunity-service.test.ts:34:26
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  17:03:22
+   Duration  816ms (transform 186ms, setup 0ms, collect 216ms, tests 37ms, environment 0ms, prepare 82ms)
+

@@ -1,0 +1,11 @@
+{
+  "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+  "method": "NORMAL_PUBLIC_VIEW_BUTTON",
+  "cloudWrites": 0,
+  "qualifiedContacts": 0,
+  "priorRequests": 21,
+  "outcome": "STOPPED",
+  "reason": "Expected values to be strictly equal:\n\n302 !== 200\n",
+  "requests": 21,
+  "cumulativeRequests": 42
+}

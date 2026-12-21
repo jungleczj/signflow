@@ -1,0 +1,97 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/permit-contact-http.test.ts (4 tests | 4 failed) 10ms
+   × public permit-contact HTTP > passes a bounded public record lookup and returns its result without tenant writes 8ms
+     → expected 501 to be 200 // Object.is equality
+   × public permit-contact HTTP > rejects cross-origin and non-JSON requests before calling the provider 1ms
+     → expected 501 to be 403 // Object.is equality
+   × public permit-contact HTTP > bounds streamed input, malformed JSON and opportunity count 1ms
+     → expected 501 to be 413 // Object.is equality
+   × public permit-contact HTTP > reports domain validation without exposing provider response details 0ms
+     → expected 501 to be 400 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/permit-contact-http.test.ts > public permit-contact HTTP > passes a bounded public record lookup and returns its result without tenant writes
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ src/lib/opportunities/permit-contact-http.test.ts:21:29
+     19|     const lookup = vi.fn(async () => ({ results: [] }));
+     20|     const response = await handlePermitContactLookup(request('{"opport…
+     21|     expect(response.status).toBe(200);
+       |                             ^
+     22|     expect(await response.json()).toMatchObject({ results: [] });
+     23|     expect(lookup).toHaveBeenCalledOnce();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/opportunities/permit-contact-http.test.ts > public permit-contact HTTP > rejects cross-origin and non-JSON requests before calling the provider
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ src/lib/opportunities/permit-contact-http.test.ts:28:116
+     26|   it("rejects cross-origin and non-JSON requests before calling the pr…
+     27|     const lookup = vi.fn();
+     28|     expect((await handlePermitContactLookup(request('{}', { origin: "h…
+       |                                                                                                                    ^
+     29|     expect((await handlePermitContactLookup(request('{}', { "content-t…
+     30|     expect(lookup).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/opportunities/permit-contact-http.test.ts > public permit-contact HTTP > bounds streamed input, malformed JSON and opportunity count
+AssertionError: expected 501 to be 413 // Object.is equality
+
+- Expected
++ Received
+
+- 413
++ 501
+
+ ❯ src/lib/opportunities/permit-contact-http.test.ts:34:94
+     32|   it("bounds streamed input, malformed JSON and opportunity count", as…
+     33|     const lookup = vi.fn();
+     34|     expect((await handlePermitContactLookup(request('x'.repeat(65537))…
+       |                                                                                              ^
+     35|     for (const value of ['bad-json', '{}', JSON.stringify({ opportunit…
+     36|       expect((await handlePermitContactLookup(request(value), { lookup…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/lib/opportunities/permit-contact-http.test.ts > public permit-contact HTTP > reports domain validation without exposing provider response details
+AssertionError: expected 501 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 501
+
+ ❯ src/lib/opportunities/permit-contact-http.test.ts:47:31
+     45|         lookup: async () => { throw new Error(message); },
+     46|       });
+     47|       expect(response.status).toBe(status);
+       |                               ^
+     48|       expect(await response.json()).toMatchObject({ code });
+     49|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  19:02:45
+   Duration  626ms (transform 80ms, setup 0ms, collect 71ms, tests 10ms, environment 0ms, prepare 74ms)
+

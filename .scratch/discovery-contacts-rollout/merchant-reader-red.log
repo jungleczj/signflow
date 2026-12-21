@@ -1,0 +1,149 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts (20 tests | 20 failed) 16ms
+   × merchant website network boundary > rejects nonpublic target 127.0.0.1 7ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 10.0.0.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 172.16.5.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 192.168.1.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 169.254.169.254 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 0.0.0.0 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 100.64.1.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 198.18.0.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 192.0.2.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 224.0.0.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 255.255.255.255 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target ::1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target fc00::1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target fe80::1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target ::ffff:127.0.0.1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > rejects nonpublic target 2001:db8::1 0ms
+     → expected true to be false // Object.is equality
+   × merchant website network boundary > pins the validated public address and reads robots before the merchant page 3ms
+     → expected { state: 'UNAVAILABLE', html: '' } to match object { state: 'READY', …(1) }
+   × merchant website network boundary > does not request forbidden targets, mixed public/private DNS or a robots deny 1ms
+     → expected 'UNAVAILABLE' to be 'ROBOTS_DENIED' // Object.is equality
+   × merchant website network boundary > fails closed on robots server errors and refuses redirects to another origin 0ms
+     → expected +0 to be 1 // Object.is equality
+   × robots selection > uses crawler-specific groups, merges duplicates and chooses the longest path 0ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 127.0.0.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 10.0.0.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 172.16.5.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 192.168.1.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 169.254.169.254
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 0.0.0.0
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 100.64.1.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 198.18.0.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 192.0.2.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 224.0.0.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 255.255.255.255
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target ::1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target fc00::1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target fe80::1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target ::ffff:127.0.0.1
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > rejects nonpublic target 2001:db8::1
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts:6:36
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > pins the validated public address and reads robots before the merchant page
+AssertionError: expected { state: 'UNAVAILABLE', html: '' } to match object { state: 'READY', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "html": "<html>QA</html>",
+-   "state": "READY",
++   "html": "",
++   "state": "UNAVAILABLE",
+  }
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts:14:101
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > does not request forbidden targets, mixed public/private DNS or a robots deny
+AssertionError: expected 'UNAVAILABLE' to be 'ROBOTS_DENIED' // Object.is equality
+
+Expected: "ROBOTS_DENIED"
+Received: "UNAVAILABLE"
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts:30:101
+     28|     expect(requests).toBe(0);
+     29|     const denied = createMerchantSiteReader({ resolve: async () => [{ …
+     30|     expect((await denied.read("https://merchant.example.com", new Abor…
+       |                                                                                                     ^
+     31|     expect(requests).toBe(1);
+     32|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > merchant website network boundary > fails closed on robots server errors and refuses redirects to another origin
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts:37:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > robots selection > uses crawler-specific groups, merges duplicates and chooses the longest path
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts:47:51
+     45|     const robots = "User-agent: *\nDisallow: /\n\nUser-agent: SignFlow…
+     46|     expect(robotsAllows(robots, "/about")).toBe(true);
+     47|     expect(robotsAllows(robots, "/private/team")).toBe(false);
+       |                                                   ^
+     48|     expect(robotsAllows(robots, "/private/contact")).toBe(true);
+     49|     expect(robotsAllows(robots, "/hidden")).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  20 failed (20)
+   Start at  20:16:45
+   Duration  690ms (transform 90ms, setup 0ms, collect 87ms, tests 16ms, environment 0ms, prepare 80ms)
+

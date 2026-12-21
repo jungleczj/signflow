@@ -1,0 +1,762 @@
+{
+  "plan": {
+    "regionCount": 101,
+    "readyTargets": 4,
+    "allRegionsRunnable": false,
+    "mode": "REVIEW",
+    "regions": [
+      {
+        "regionKey": "US:AL",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:AL:CITY:BIRMINGHAM",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:AK",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:AK:CITY:MUNICIPALITY_OF_ANCHORAGE",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:AZ",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:AZ:CITY:PHOENIX",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-az-phoenix-plan-review-search",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:AR",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:AR:CITY:LITTLE_ROCK",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:CA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:CO",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:CO:CITY:DENVER",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-co-denver-application-search",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:CT",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:CT:CITY:BRIDGEPORT",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:DE",
+        "regionType": "STATE",
+        "targets": [
+          {
+            "sourceKey": "us-de-state-approved-development",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_NOT_ACTIVE"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:DE:CITY:WILMINGTON",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:FL",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:FL:CITY:JACKSONVILLE_DUVAL_COUNTY",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:ME:CITY:PORTLAND",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:GA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:GA:CITY:ATLANTA",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:HI",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:ID",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:ID:CITY:BOISE",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-id-boise-building-search",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:IL",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:IL:CITY:CHICAGO",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-il-chicago-application-status",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          },
+          {
+            "sourceKey": "us-il-chicago-issued-permits",
+            "sourceVersion": 2,
+            "outcome": "ISSUED_ONLY_SOURCE"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:IN",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:IN:CITY:INDIANAPOLIS_MARION_COUNTY",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:IA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:IA:CITY:DES_MOINES",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:KS",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:KS:COUNTY:WICHITA_SEDGWICK_COUNTY_MABCD",
+        "regionType": "COUNTY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:KY",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-ky-louisville-application-search",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:LA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:LA:CITY:NEW_ORLEANS",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:ME",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MD",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MD:CITY:BALTIMORE",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MA:CITY:BOSTON",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MI",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MI:CITY:DETROIT",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MN",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MN:CITY:MINNEAPOLIS",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MS",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MS:CITY:JACKSON",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MO",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MO:CITY:KANSAS_CITY",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MT",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:MT:CITY:MISSOULA",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NE",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NE:CITY:OMAHA",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NV",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NV:CITY:LAS_VEGAS",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NH",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NH:CITY:CONCORD",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NJ",
+        "regionType": "STATE",
+        "targets": [
+          {
+            "sourceKey": "us-nj-state-construction-permits-issued",
+            "sourceVersion": 2,
+            "outcome": "ISSUED_ONLY_SOURCE"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:NJ:CITY:JERSEY_CITY",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NM",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NM:CITY:ALBUQUERQUE",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NY",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+            "sourceVersion": 3,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      },
+      {
+        "regionKey": "US:NC",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:NC:CITY:RALEIGH",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:ND",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:ND:CITY:FARGO",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:OH",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:OH:CITY:COLUMBUS",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:OK",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:OK:CITY:OKLAHOMA_CITY",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:OR",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:OR:CITY:PORTLAND",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "OR-PORTLAND-PERMIT-REPORTS",
+            "sourceVersion": 1,
+            "outcome": "SOURCE_PERMISSION_REQUIRED"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:PA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:PA:CITY:PHILADELPHIA",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:RI",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:RI:CITY:PROVIDENCE",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:SC",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:SC:CITY:CHARLESTON",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:SD",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:SD:CITY:SIOUX_FALLS",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:TN",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "TN-NASHVILLE-APPLICATIONS",
+            "sourceVersion": 2,
+            "outcome": "SOURCE_NOT_ACTIVE"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:TX",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:TX:CITY:AUSTIN",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+            "sourceVersion": 2,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      },
+      {
+        "regionKey": "US:UT",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "UT-SLC-ACTIVE-BUILDING-LAYER",
+            "sourceVersion": 2,
+            "outcome": "SOURCE_NOT_ACTIVE"
+          }
+        ],
+        "outcome": "SOURCE_REQUIRES_WORK"
+      },
+      {
+        "regionKey": "US:VT",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:VT:CITY:BURLINGTON",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:VA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:VA:CITY:RICHMOND",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WA",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WA:CITY:SEATTLE",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+            "sourceVersion": 3,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      },
+      {
+        "regionKey": "US:WV",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WV:CITY:HUNTINGTON",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WI",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WI:CITY:MILWAUKEE",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WY",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:WY:CITY:CHEYENNE",
+        "regionType": "CITY",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:DC",
+        "regionType": "STATE",
+        "targets": [],
+        "outcome": "NO_DISCOVERY_ROUTE"
+      },
+      {
+        "regionKey": "US:CA:CITY:LOS_ANGELES",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-ca-los-angeles-submitted-building",
+            "sourceVersion": 2,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      }
+    ]
+  },
+  "reads": [
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "sourceVersion": 3,
+      "archiveCommitted": false,
+      "outcome": "STOPPED",
+      "reason": "SOURCE_HTTP_503",
+      "requests": 2
+    },
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "sourceVersion": 2,
+      "archiveCommitted": false,
+      "outcome": "COMPLETE",
+      "recordCount": 190,
+      "candidateCount": 9,
+      "allPagesComplete": true,
+      "requests": 3
+    },
+    {
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "sourceVersion": 3,
+      "archiveCommitted": false,
+      "outcome": "COMPLETE",
+      "recordCount": 67,
+      "candidateCount": 3,
+      "allPagesComplete": true,
+      "requests": 2
+    },
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "sourceKey": "us-ca-los-angeles-submitted-building",
+      "sourceVersion": 2,
+      "archiveCommitted": false,
+      "outcome": "COMPLETE",
+      "recordCount": 260,
+      "candidateCount": 17,
+      "allPagesComplete": true,
+      "requests": 4
+    }
+  ],
+  "since": "2026-11-08",
+  "throughExclusive": "2026-12-08",
+  "cloudWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "allRegionsRunnable": false,
+  "allReadyReadsComplete": false
+}

@@ -1,0 +1,13 @@
+{
+  "sourceKey": "us-ca-los-angeles-submitted-building",
+  "sourceDateField": "submitted_date",
+  "recordCount": 260,
+  "allPagesComplete": true,
+  "pages": 3,
+  "outcome": "COMPLETE",
+  "rawArchive": "PRIVATE_LOCAL_ONLY_NOT_DB_COMMITTED",
+  "publicReadBasis": "Official data.gov DCAT accessLevel public plus source robots allow; reuse license still unspecified, no publication/activation.",
+  "sourceActivated": false,
+  "cloudWrites": 0,
+  "publishedLeads": 0
+}

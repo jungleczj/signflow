@@ -1,0 +1,1 @@
+{"status": "STOPPED", "reason": "POLICY_RATE_REVIEW", "requests": 1, "http": [{"status": 200, "bytes": 190}], "cityOpportunityCount": null}

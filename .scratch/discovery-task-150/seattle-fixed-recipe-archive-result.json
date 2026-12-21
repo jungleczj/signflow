@@ -1,0 +1,15 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:seattle-fixed-recipe:20261207",
+  "idempotencyKey": "task150:seattle-fixed-recipe-v3:20261207",
+  "sqlSha256": "163ebf2fdd2772db59784850b638f1e7281f816ef6c16739dc3fe8c7dd487621",
+  "exitCode": 0,
+  "execution": "APPLIED_READBACK_AND_DB_REPLAY_VERIFIED",
+  "sourceVersion": 3,
+  "fieldMappings": 6,
+  "routes": 1,
+  "actualRawHashVerified": true,
+  "rows67": true,
+  "twiceFromDbRecipe": true,
+  "sourceStillVerifiedNotActive": true
+}

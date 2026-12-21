@@ -1,0 +1,1633 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti
+
+ ✓ apps/web/src/lib/opportunities/discovery-archive-model.test.ts (144 tests) 70ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (144 tests) 71ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (144 tests) 76ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (144 tests) 127ms
+ ❯ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (137 tests | 2 failed) 134ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original PHONE proof into Contacts without a multisource score 9ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original EMAIL proof into Contacts without a multisource score 2ms
+   ✓ projectDiscoveryArchive > direct official application contact records > keeps an original contractor contact readable when business identity is unknown 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: MERCHANT_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_PATH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_HASH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_RECORD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_FIELD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: NO_EVIDENCE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: ROLE_PROMOTION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_SCORE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: CONFLICT 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_FAMILIES 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_TIME 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION_URL 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: contact:tdlr-tenant 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-la-new-orleans-submitted-building 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-ny-nyc-dob-now-job-application-filings 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-il-chicago-issued-permits 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: WA-SEATTLE-BUILDING-PERMITS 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > retains a primary suppression and keeps unknown permission rejected 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > does not create contact rows for an anonymous public archive or a name-only original 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New residential building with a fitness room. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Repair-only work for the fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Commercial shell only; no fitness tenant established. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New office building with fitness equipment. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New warehouse building for fitness equipment storage. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building, not a fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building with no gym or fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitType":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitNumber":"2612-9998-NEWC"} 56ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"description":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"qualificationVersion":"fargo-open-commercial-storefront-v1"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-10-01"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-12-10"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-02-30"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"sourceKey":"unreviewed-government-source"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"recordId":"2612-9999-REN"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"rawHash":"sha256:invalid"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"url":"https://unrelated.example.com/application"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building 0ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged 27ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > retains a reviewed Overture Places source with its actual S3 record URL and official license attribution 2ms
+   ✓ projectDiscoveryArchive > keeps the exact parent renovation STORE_MATCH as opportunity evidence without treating it as personal identity 1ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_RECORD 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_HASH 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PERSONAL_IDENTITY 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PRIMARY_CONTACT 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_S3_HOST 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: NON_PLACES_PATH 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_ATTRIBUTION 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: UNRELEASED_PATH 0ms
+   ✓ projectDiscoveryArchive > carries a newly registered, DB-qualified business phone through Contacts without a per-website code change 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MIRROR 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: ONE_CONTACT_GROUP 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NO_PRIMARY 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MISSING_CLAIM 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: UNAPPROVED_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: FOREIGN_PERMISSION_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NOT_V2 0ms
+   ✓ projectDiscoveryArchive > retains a same-store sign-application match and lowers its priority instead of excluding it 1ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: null 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "   " 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Business not identified" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown business" 0ms
+   ✓ projectDiscoveryArchive > keeps an actual brand as the display title ahead of its planned use 0ms
+   ✓ projectDiscoveryArchive > does not label an independently verified contact's merchant as a planned use 0ms
+   ✓ projectDiscoveryArchive > keeps actual PostgreSQL offset/microsecond provenance visible through the Contacts reader 0ms
+   ✓ projectDiscoveryArchive > accepts corroborated official tenant contacts with an independent directory without inventing a merchant-published phone 2ms
+   × projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy 7ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > withholds unsafe enrichment links, incomplete coordinate pairs and unsupported opening claims 0ms
+   ✓ projectDiscoveryArchive > preserves application evidence and uncertainty without manufacturing a tenant aggregate or score 1ms
+   ✓ projectDiscoveryArchive > retains a verified tenant contact's exact original provenance and independent unknowns 0ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"organizationId":"8"} 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {} 0ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"regionKey":"US-TX-DALLAS"} 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-04 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-12-06 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-31 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-20T08:00:00Z 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date not-a-date 0ms
+   ✓ projectDiscoveryArchive > includes both nominal calendar-date bounds without inventing a timezone 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"rawHash":"sha256:short"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-12-06T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-11-31T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"javascript:alert(1)"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://user:secret@permits.example.com/application/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://127.0.0.1/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionUrl":null} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"recordId":""} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Residential interior repair"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Office-only suite"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Commercial shell; tenant not established"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"qualificationVersion":""} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CANDIDATE"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"UNKNOWN"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CONFLICT"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"REVIEW_REQUIRED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[{"sourceKey":"contact:tdlr-tenant","recordId":"TABS2027009999","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999","observedAt":"2026-12-04T08:00:00.000Z","rawHash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","permissionStatus":"PUBLIC_READ","permissionUrl":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999"}]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"CANDIDATE","independentIdentityChannels":2,"independentContactChannels":1,"score":70,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"VERIFIED_MULTI_SOURCE","independentIdentityChannels":2,"independentContactChannels":1,"score":90,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"contactValue":"https://example.com/phone"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"EMAIL","contactValue":"guessed-at-example.com"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"FACEBOOK","contactValue":"https://facebook.com/share/not-profile"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"INSTAGRAM","contactValue":"https://example.com/fictionalcafe"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027008888"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"sourceKey":"unreviewed.source"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"recordId":"another-record"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"rawHash":"bad-hash"} 0ms
+   ✓ projectDiscoveryArchive > keeps a known suppression decision on the evidenced contact 0ms
+   ✓ projectDiscoveryArchive > does not count mirrored bytes as two independent contact sources 0ms
+   ✓ projectDiscoveryArchive > accepts database UTC offsets with microseconds while keeping original provenance 0ms
+   ✓ projectDiscoveryArchive > permits an explicitly unregistered empty region without pretending it was checked 0ms
+   ✓ projectDiscoveryArchive > returns frozen detached evidence without mutating the source archive 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-03T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-06T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from null and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > does not treat an unscoped no-match claim as an up-to-date sign search 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+ ❯ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (137 tests | 2 failed) 140ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original PHONE proof into Contacts without a multisource score 9ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original EMAIL proof into Contacts without a multisource score 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > keeps an original contractor contact readable when business identity is unknown 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: MERCHANT_ORIGIN 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_PATH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_HASH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_RECORD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_FIELD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: NO_EVIDENCE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: ROLE_PROMOTION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_SCORE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: CONFLICT 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_FAMILIES 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_TIME 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION_URL 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: contact:tdlr-tenant 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-la-new-orleans-submitted-building 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-ny-nyc-dob-now-job-application-filings 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-il-chicago-issued-permits 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: WA-SEATTLE-BUILDING-PERMITS 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > retains a primary suppression and keeps unknown permission rejected 2ms
+   ✓ projectDiscoveryArchive > direct official application contact records > does not create contact rows for an anonymous public archive or a name-only original 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New residential building with a fitness room. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Repair-only work for the fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Commercial shell only; no fitness tenant established. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New office building with fitness equipment. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New warehouse building for fitness equipment storage. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building, not a fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building with no gym or fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitType":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitNumber":"2612-9998-NEWC"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"description":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"qualificationVersion":"fargo-open-commercial-storefront-v1"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-10-01"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-12-10"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-02-30"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"sourceKey":"unreviewed-government-source"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"recordId":"2612-9999-REN"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"rawHash":"sha256:invalid"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"url":"https://unrelated.example.com/application"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building 0ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged 11ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > retains a reviewed Overture Places source with its actual S3 record URL and official license attribution 1ms
+   ✓ projectDiscoveryArchive > keeps the exact parent renovation STORE_MATCH as opportunity evidence without treating it as personal identity 1ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_RECORD 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_HASH 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PERSONAL_IDENTITY 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PRIMARY_CONTACT 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_S3_HOST 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: NON_PLACES_PATH 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_ATTRIBUTION 6ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: UNRELEASED_PATH 1ms
+   ✓ projectDiscoveryArchive > carries a newly registered, DB-qualified business phone through Contacts without a per-website code change 2ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MIRROR 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: ONE_CONTACT_GROUP 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NO_PRIMARY 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MISSING_CLAIM 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: UNAPPROVED_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: FOREIGN_PERMISSION_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NOT_V2 4ms
+   ✓ projectDiscoveryArchive > retains a same-store sign-application match and lowers its priority instead of excluding it 1ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: null 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "   " 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Business not identified" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown business" 1ms
+   ✓ projectDiscoveryArchive > keeps an actual brand as the display title ahead of its planned use 0ms
+   ✓ projectDiscoveryArchive > does not label an independently verified contact's merchant as a planned use 3ms
+   ✓ projectDiscoveryArchive > keeps actual PostgreSQL offset/microsecond provenance visible through the Contacts reader 1ms
+   ✓ projectDiscoveryArchive > accepts corroborated official tenant contacts with an independent directory without inventing a merchant-published phone 4ms
+   × projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy 2ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > withholds unsafe enrichment links, incomplete coordinate pairs and unsupported opening claims 0ms
+   ✓ projectDiscoveryArchive > preserves application evidence and uncertainty without manufacturing a tenant aggregate or score 1ms
+   ✓ projectDiscoveryArchive > retains a verified tenant contact's exact original provenance and independent unknowns 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"organizationId":"8"} 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {} 0ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"regionKey":"US-TX-DALLAS"} 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-04 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-12-06 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-31 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-20T08:00:00Z 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date not-a-date 0ms
+   ✓ projectDiscoveryArchive > includes both nominal calendar-date bounds without inventing a timezone 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"rawHash":"sha256:short"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-12-06T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-11-31T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"javascript:alert(1)"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://user:secret@permits.example.com/application/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://127.0.0.1/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionUrl":null} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"recordId":""} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Residential interior repair"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Office-only suite"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Commercial shell; tenant not established"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"qualificationVersion":""} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CANDIDATE"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"UNKNOWN"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CONFLICT"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"REVIEW_REQUIRED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[{"sourceKey":"contact:tdlr-tenant","recordId":"TABS2027009999","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999","observedAt":"2026-12-04T08:00:00.000Z","rawHash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","permissionStatus":"PUBLIC_READ","permissionUrl":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999"}]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"CANDIDATE","independentIdentityChannels":2,"independentContactChannels":1,"score":70,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"VERIFIED_MULTI_SOURCE","independentIdentityChannels":2,"independentContactChannels":1,"score":90,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"contactValue":"https://example.com/phone"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"EMAIL","contactValue":"guessed-at-example.com"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"FACEBOOK","contactValue":"https://facebook.com/share/not-profile"} 1ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"INSTAGRAM","contactValue":"https://example.com/fictionalcafe"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027008888"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"sourceKey":"unreviewed.source"} 2ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"recordId":"another-record"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"rawHash":"bad-hash"} 0ms
+   ✓ projectDiscoveryArchive > keeps a known suppression decision on the evidenced contact 0ms
+   ✓ projectDiscoveryArchive > does not count mirrored bytes as two independent contact sources 0ms
+   ✓ projectDiscoveryArchive > accepts database UTC offsets with microseconds while keeping original provenance 0ms
+   ✓ projectDiscoveryArchive > permits an explicitly unregistered empty region without pretending it was checked 0ms
+   ✓ projectDiscoveryArchive > returns frozen detached evidence without mutating the source archive 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-03T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-06T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from null and keeps supplier selection unknown 20ms
+   ✓ projectDiscoveryArchive > does not treat an unscoped no-match claim as an up-to-date sign search 28ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 8ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (144 tests) 134ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (144 tests) 138ms
+ ❯ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (137 tests | 2 failed) 93ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original PHONE proof into Contacts without a multisource score 9ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original EMAIL proof into Contacts without a multisource score 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > keeps an original contractor contact readable when business identity is unknown 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: MERCHANT_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_PATH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_HASH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_RECORD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_FIELD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: NO_EVIDENCE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: ROLE_PROMOTION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_SCORE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: CONFLICT 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_FAMILIES 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_TIME 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION_URL 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: contact:tdlr-tenant 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-la-new-orleans-submitted-building 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-ny-nyc-dob-now-job-application-filings 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-il-chicago-issued-permits 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: WA-SEATTLE-BUILDING-PERMITS 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > retains a primary suppression and keeps unknown permission rejected 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > does not create contact rows for an anonymous public archive or a name-only original 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New residential building with a fitness room. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Repair-only work for the fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Commercial shell only; no fitness tenant established. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New office building with fitness equipment. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New warehouse building for fitness equipment storage. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building, not a fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building with no gym or fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitType":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitNumber":"2612-9998-NEWC"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"description":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"qualificationVersion":"fargo-open-commercial-storefront-v1"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-10-01"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-12-10"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-02-30"} 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"sourceKey":"unreviewed-government-source"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"recordId":"2612-9999-REN"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"rawHash":"sha256:invalid"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"url":"https://unrelated.example.com/application"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building 0ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged 20ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > retains a reviewed Overture Places source with its actual S3 record URL and official license attribution 2ms
+   ✓ projectDiscoveryArchive > keeps the exact parent renovation STORE_MATCH as opportunity evidence without treating it as personal identity 6ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_RECORD 1ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_HASH 1ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PERSONAL_IDENTITY 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PRIMARY_CONTACT 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_S3_HOST 4ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: NON_PLACES_PATH 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_ATTRIBUTION 1ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: WRONG_SOURCE_KEY 1ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: UNRELEASED_PATH 0ms
+   ✓ projectDiscoveryArchive > carries a newly registered, DB-qualified business phone through Contacts without a per-website code change 1ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MIRROR 1ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: ONE_CONTACT_GROUP 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NO_PRIMARY 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MISSING_CLAIM 1ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: UNAPPROVED_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: FOREIGN_PERMISSION_ORIGIN 3ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NOT_V2 1ms
+   ✓ projectDiscoveryArchive > retains a same-store sign-application match and lowers its priority instead of excluding it 2ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: null 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "   " 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Business not identified" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown business" 0ms
+   ✓ projectDiscoveryArchive > keeps an actual brand as the display title ahead of its planned use 0ms
+   ✓ projectDiscoveryArchive > does not label an independently verified contact's merchant as a planned use 0ms
+   ✓ projectDiscoveryArchive > keeps actual PostgreSQL offset/microsecond provenance visible through the Contacts reader 0ms
+   ✓ projectDiscoveryArchive > accepts corroborated official tenant contacts with an independent directory without inventing a merchant-published phone 1ms
+   × projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy 1ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > withholds unsafe enrichment links, incomplete coordinate pairs and unsupported opening claims 0ms
+   ✓ projectDiscoveryArchive > preserves application evidence and uncertainty without manufacturing a tenant aggregate or score 1ms
+   ✓ projectDiscoveryArchive > retains a verified tenant contact's exact original provenance and independent unknowns 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"organizationId":"8"} 2ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {} 0ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"regionKey":"US-TX-DALLAS"} 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-04 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-12-06 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-31 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-20T08:00:00Z 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date not-a-date 0ms
+   ✓ projectDiscoveryArchive > includes both nominal calendar-date bounds without inventing a timezone 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"rawHash":"sha256:short"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-12-06T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-11-31T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"javascript:alert(1)"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://user:secret@permits.example.com/application/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://127.0.0.1/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionUrl":null} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"recordId":""} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Residential interior repair"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Office-only suite"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Commercial shell; tenant not established"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"qualificationVersion":""} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CANDIDATE"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"UNKNOWN"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CONFLICT"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"REVIEW_REQUIRED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[{"sourceKey":"contact:tdlr-tenant","recordId":"TABS2027009999","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999","observedAt":"2026-12-04T08:00:00.000Z","rawHash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","permissionStatus":"PUBLIC_READ","permissionUrl":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999"}]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"CANDIDATE","independentIdentityChannels":2,"independentContactChannels":1,"score":70,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"VERIFIED_MULTI_SOURCE","independentIdentityChannels":2,"independentContactChannels":1,"score":90,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"contactValue":"https://example.com/phone"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"EMAIL","contactValue":"guessed-at-example.com"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"FACEBOOK","contactValue":"https://facebook.com/share/not-profile"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"INSTAGRAM","contactValue":"https://example.com/fictionalcafe"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027008888"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"sourceKey":"unreviewed.source"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"recordId":"another-record"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"rawHash":"bad-hash"} 0ms
+   ✓ projectDiscoveryArchive > keeps a known suppression decision on the evidenced contact 0ms
+   ✓ projectDiscoveryArchive > does not count mirrored bytes as two independent contact sources 5ms
+   ✓ projectDiscoveryArchive > accepts database UTC offsets with microseconds while keeping original provenance 0ms
+   ✓ projectDiscoveryArchive > permits an explicitly unregistered empty region without pretending it was checked 0ms
+   ✓ projectDiscoveryArchive > returns frozen detached evidence without mutating the source archive 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-03T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-06T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from null and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > does not treat an unscoped no-match claim as an up-to-date sign search 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 23ms
+ ✓ apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 23ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 29ms
+ ❯ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts (136 tests | 2 failed) 59ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original PHONE proof into Contacts without a multisource score 10ms
+   ✓ projectDiscoveryArchive > direct official application contact records > carries one exact original EMAIL proof into Contacts without a multisource score 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: MERCHANT_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: WRONG_PATH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_HASH 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_RECORD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_FIELD 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: NO_EVIDENCE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: ROLE_PROMOTION 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_SCORE 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: CONFLICT 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: FAKE_FAMILIES 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_TIME 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > rejects an invalid primary proof: PROOF_PERMISSION_URL 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: contact:tdlr-tenant 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-la-new-orleans-submitted-building 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-ny-nyc-dob-now-job-application-filings 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: us-il-chicago-issued-permits 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > accepts only the explicit original source contract: WA-SEATTLE-BUILDING-PERMITS 0ms
+   ✓ projectDiscoveryArchive > direct official application contact records > retains a primary suppression and keeps unknown permission rejected 1ms
+   ✓ projectDiscoveryArchive > direct official application contact records > does not create contact rows for an anonymous public archive or a name-only original 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too 1ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New residential building with a fitness room. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Repair-only work for the fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Commercial shell only; no fitness tenant established. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New office building with fitness equipment. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New warehouse building for fitness equipment storage. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building, not a fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building with no gym or fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitType":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitNumber":"2612-9998-NEWC"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"description":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"qualificationVersion":"fargo-open-commercial-storefront-v1"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-10-01"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-12-10"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-02-30"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"sourceKey":"unreviewed-government-source"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"recordId":"2612-9999-REN"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"rawHash":"sha256:invalid"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"url":"https://unrelated.example.com/application"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building 0ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged 9ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > retains a reviewed Overture Places source with its actual S3 record URL and official license attribution 1ms
+   ✓ projectDiscoveryArchive > keeps the exact parent renovation STORE_MATCH as opportunity evidence without treating it as personal identity 2ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_RECORD 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_HASH 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PERSONAL_IDENTITY 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PRIMARY_CONTACT 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_S3_HOST 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: NON_PLACES_PATH 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_ATTRIBUTION 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: UNRELEASED_PATH 0ms
+   ✓ projectDiscoveryArchive > carries a newly registered, DB-qualified business phone through Contacts without a per-website code change 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MIRROR 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: ONE_CONTACT_GROUP 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NO_PRIMARY 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MISSING_CLAIM 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: UNAPPROVED_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: FOREIGN_PERMISSION_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NOT_V2 0ms
+   ✓ projectDiscoveryArchive > retains a same-store sign-application match and lowers its priority instead of excluding it 1ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: null 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "   " 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Business not identified" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown business" 0ms
+   ✓ projectDiscoveryArchive > keeps an actual brand as the display title ahead of its planned use 0ms
+   ✓ projectDiscoveryArchive > does not label an independently verified contact's merchant as a planned use 0ms
+   ✓ projectDiscoveryArchive > keeps actual PostgreSQL offset/microsecond provenance visible through the Contacts reader 0ms
+   ✓ projectDiscoveryArchive > accepts corroborated official tenant contacts with an independent directory without inventing a merchant-published phone 1ms
+   × projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy 2ms
+     → expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+   ✓ projectDiscoveryArchive > withholds unsafe enrichment links, incomplete coordinate pairs and unsupported opening claims 0ms
+   ✓ projectDiscoveryArchive > preserves application evidence and uncertainty without manufacturing a tenant aggregate or score 2ms
+   ✓ projectDiscoveryArchive > retains a verified tenant contact's exact original provenance and independent unknowns 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"organizationId":"8"} 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {} 2ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"regionKey":"US-TX-DALLAS"} 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-04 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-12-06 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-31 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-20T08:00:00Z 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date not-a-date 0ms
+   ✓ projectDiscoveryArchive > includes both nominal calendar-date bounds without inventing a timezone 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"rawHash":"sha256:short"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-12-06T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-11-31T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"javascript:alert(1)"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://user:secret@permits.example.com/application/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://127.0.0.1/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionUrl":null} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"recordId":""} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Residential interior repair"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Office-only suite"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Commercial shell; tenant not established"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"qualificationVersion":""} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CANDIDATE"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"UNKNOWN"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CONFLICT"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"REVIEW_REQUIRED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[{"sourceKey":"contact:tdlr-tenant","recordId":"TABS2027009999","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999","observedAt":"2026-12-04T08:00:00.000Z","rawHash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","permissionStatus":"PUBLIC_READ","permissionUrl":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999"}]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"CANDIDATE","independentIdentityChannels":2,"independentContactChannels":1,"score":70,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"VERIFIED_MULTI_SOURCE","independentIdentityChannels":2,"independentContactChannels":1,"score":90,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"contactValue":"https://example.com/phone"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"EMAIL","contactValue":"guessed-at-example.com"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"FACEBOOK","contactValue":"https://facebook.com/share/not-profile"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"INSTAGRAM","contactValue":"https://example.com/fictionalcafe"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027008888"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"sourceKey":"unreviewed.source"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"recordId":"another-record"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"rawHash":"bad-hash"} 0ms
+   ✓ projectDiscoveryArchive > keeps a known suppression decision on the evidenced contact 0ms
+   ✓ projectDiscoveryArchive > does not count mirrored bytes as two independent contact sources 0ms
+   ✓ projectDiscoveryArchive > accepts database UTC offsets with microseconds while keeping original provenance 0ms
+   ✓ projectDiscoveryArchive > permits an explicitly unregistered empty region without pretending it was checked 0ms
+   ✓ projectDiscoveryArchive > returns frozen detached evidence without mutating the source archive 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-03T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-06T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from null and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > does not treat an unscoped no-match claim as an up-to-date sign search 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 69ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 73ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 76ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 42ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 26ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 38ms
+ ✓ apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 46ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 38ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 41ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 39ms
+ ✓ apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (33 tests) 40ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 40ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (32 tests) 32ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (32 tests) 40ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 49ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (32 tests) 30ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (32 tests) 44ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (32 tests) 50ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 81ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 59ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 59ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 57ms
+ ↓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ↓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ↓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ✓ apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 386ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 377ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 75ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 409ms
+ ✓ apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 111ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 117ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 421ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 423ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 441ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 110ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 41ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 18ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 19ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 118ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 20ms
+ ✓ apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 22ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 43ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 26ms
+ ✓ packages/opportunity-core/src/score-breakdown.test.ts (18 tests) 34ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 25ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 31ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 36ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 33ms
+ ✓ apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 61ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 44ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 47ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 52ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 110ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 51ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 9ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 21ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 62ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 13ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 7ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 19ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 15ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 10ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 25ms
+ ↓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 27ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 28ms
+ ✓ apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 33ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 41ms
+ ✓ apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests) 31ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 52ms
+ ✓ apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 88ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 99ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 26ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 26ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 29ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 25ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 57ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 57ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 70ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/contact-read-model.test.ts (106 tests) 42ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 77ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/public-opportunity-service.test.ts (22 tests) 73ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 43ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 54ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 40ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 43ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-contact-service.test.ts (12 tests) 51ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (33 tests) 32ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (33 tests) 37ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (33 tests) 40ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (33 tests) 34ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-website-evidence.test.ts (33 tests) 35ms
+ ✓ apps/web/src/lib/sources/sync-service.test.ts (8 tests) 21ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 32ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 71ms
+ ✓ apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 54ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 56ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 61ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 104ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 80ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 99ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/public-opportunity-http.test.ts (13 tests) 49ms
+ ↓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 1399ms
+   ✓ merchant runtime cache > evicts settled cache entries after 200 distinct commands  1134ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 1368ms
+   ✓ merchant runtime cache > evicts settled cache entries after 200 distinct commands  1019ms
+ ↓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 1390ms
+   ✓ merchant runtime cache > evicts settled cache entries after 200 distinct commands  999ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 1436ms
+   ✓ merchant runtime cache > runs real enrichment, coalesces identical pending commands and does not expose the tenant key  606ms
+   ✓ merchant runtime cache > evicts settled cache entries after 200 distinct commands  452ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 167ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 142ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-contact-runtime.test.ts (12 tests) 647ms
+   ✓ merchant runtime cache > evicts settled cache entries after 200 distinct commands  370ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 135ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 92ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 114ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 150ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 179ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 39ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 41ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 18ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 38ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/sync-service.test.ts (8 tests) 20ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 16ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 56ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 26ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 27ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 29ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/permit-contact-service.test.ts (18 tests) 23ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 38ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 67ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 31ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/score-breakdown.test.ts (17 tests) 50ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 31ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 41ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 37ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 44ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-site-match.test.ts (58 tests) 56ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 9ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 20ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 7ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 7ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 8ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 8ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 8ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 8ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 6ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 6ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 7ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 10ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests) 46ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests) 37ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests) 31ms
+ ✓ apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests) 37ms
+ ❯ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests | 1 failed) 75ms
+   ✓ current member discovery > does not resurrect an older pending version when a later record version is final 4ms
+   ✓ current member discovery > excludes an old event even if the opportunity and fetch timestamps are recent 0ms
+   × current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids 45ms
+     → expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+   ✓ current member discovery > rejects completed sign work and maintenance noise 1ms
+   ✓ current member discovery > never treats a recent CO as a fresh primary demand or restores rejected opportunities 1ms
+   ✓ current member discovery > fails closed for missing evidence, foreign evidence and unverified membership 2ms
+   ✓ current member discovery > does not collapse independent tenants sharing an address or overwrite durable facts 21ms
+ ❯ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests | 1 failed) 63ms
+   ✓ current member discovery > does not resurrect an older pending version when a later record version is final 4ms
+   ✓ current member discovery > excludes an old event even if the opportunity and fetch timestamps are recent 0ms
+   × current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids 37ms
+     → expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+   ✓ current member discovery > rejects completed sign work and maintenance noise 1ms
+   ✓ current member discovery > never treats a recent CO as a fresh primary demand or restores rejected opportunities 1ms
+   ✓ current member discovery > fails closed for missing evidence, foreign evidence and unverified membership 3ms
+   ✓ current member discovery > does not collapse independent tenants sharing an address or overwrite durable facts 16ms
+ ❯ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests | 1 failed) 69ms
+   ✓ current member discovery > does not resurrect an older pending version when a later record version is final 4ms
+   ✓ current member discovery > excludes an old event even if the opportunity and fetch timestamps are recent 0ms
+   × current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids 31ms
+     → expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+   ✓ current member discovery > rejects completed sign work and maintenance noise 1ms
+   ✓ current member discovery > never treats a recent CO as a fresh primary demand or restores rejected opportunities 1ms
+   ✓ current member discovery > fails closed for missing evidence, foreign evidence and unverified membership 2ms
+   ✓ current member discovery > does not collapse independent tenants sharing an address or overwrite durable facts 28ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 10ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 7ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 13ms
+ ❯ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests | 1 failed) 89ms
+   ✓ current member discovery > does not resurrect an older pending version when a later record version is final 4ms
+   ✓ current member discovery > excludes an old event even if the opportunity and fetch timestamps are recent 1ms
+   × current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids 46ms
+     → expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+   ✓ current member discovery > rejects completed sign work and maintenance noise 1ms
+   ✓ current member discovery > never treats a recent CO as a fresh primary demand or restores rejected opportunities 3ms
+   ✓ current member discovery > fails closed for missing evidence, foreign evidence and unverified membership 3ms
+   ✓ current member discovery > does not collapse independent tenants sharing an address or overwrite durable facts 29ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 8ms
+ ✓ apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 8ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 8ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 10ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 10ms
+ ✓ apps/web/src/lib/opportunities/phone-whatsapp.test.ts (8 tests) 7ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 33ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 16ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 26ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 22ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 19ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/review-command.test.ts (8 tests) 9ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/review-command.test.ts (8 tests) 11ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/review-command.test.ts (8 tests) 9ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/review-command.test.ts (8 tests) 9ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/review-command.test.ts (8 tests) 21ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/review-command.test.ts (8 tests) 19ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 19ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 24ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 21ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 20ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 32ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 76ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 123ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 166ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/http.test.ts (8 tests) 15ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 114ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 151ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/http.test.ts (8 tests) 18ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/http.test.ts (8 tests) 29ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/http.test.ts (8 tests) 38ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/http.test.ts (8 tests) 60ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 11ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 12ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 12ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 12ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 11ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 10ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 15ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 8ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 13ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 23ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 34ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 17ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 15ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 52ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 12ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 13ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 16ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 31ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 14ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 19ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 24ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 19ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 24ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 25ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 26ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 28ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 35ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 23ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 30ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 27ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 26ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 17ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 17ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 15ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 15ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 56ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 33ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 30ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 26ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 9ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 5ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 9ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 10ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 7ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 16ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 18ms
+ ✓ packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 57ms
+ ✓ packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 11ms
+ ✓ apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 14ms
+ ✓ apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 37ms
+ ✓ apps/web/src/lib/sources/sync-http.test.ts (5 tests) 20ms
+ ✓ packages/opportunity-core/src/review-command.test.ts (8 tests) 10ms
+ ✓ apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 10ms
+ ✓ apps/web/src/lib/opportunities/query-service.test.ts (7 tests) 7ms
+ ✓ apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 8ms
+ ✓ apps/web/src/lib/opportunities/read-model.test.ts (7 tests) 8ms
+ ✓ apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 33ms
+ ✓ apps/web/src/lib/opportunities/http.test.ts (8 tests) 21ms
+ ↓ apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts (1 test | 1 skipped)
+ ✓ apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 64ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 12ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 8ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 12ms
+ ✓ apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 42ms
+ ✓ apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 15ms
+ ✓ apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 27ms
+ ✓ apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 11ms
+ ✓ apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 33ms
+ ✓ apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 42ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 41ms
+ ✓ apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 9ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 45ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 67ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 70ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 43ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 33ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/signal.test.ts (8 tests) 9ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/signal.test.ts (8 tests) 7ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/signal.test.ts (8 tests) 10ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/signal.test.ts (8 tests) 7ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/signal.test.ts (8 tests) 6ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/signal.test.ts (8 tests) 6ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 5ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 6ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 7ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 7ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 8ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 7ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 6ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 8ms
+ ✓ apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 16ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 12ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 11ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 14ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 27ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 15ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 6ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ packages/opportunity-core/src/normalization-time.test.ts (2 tests) 13ms
+ ✓ packages/opportunity-core/src/signal.test.ts (8 tests) 6ms
+ ✓ apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 7ms
+ ✓ apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 10ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 12ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 5ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 6ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 6ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 5ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 6ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 4ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 8ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 4ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 4ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 4ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 4ms
+ ✓ apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 8ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 5ms
+ ✓ apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 7ms
+ ✓ packages/opportunity-core/src/state-machine.test.ts (12 tests) 5ms
+ ✓ apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 8ms
+ ↓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ↓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts (1 test | 1 skipped)
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 44ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 22ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 26ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 29ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests) 43ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/discovery-http.test.ts (10 tests) 44ms
+ ❯ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests | 4 failed) 11ms
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits' 8ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin' 0ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests | 4 failed) 16ms
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits' 12ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial' 0ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests | 4 failed) 19ms
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits' 7ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy' 6ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial' 4ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests | 4 failed) 30ms
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits' 11ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy' 7ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial' 7ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin' 3ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts (4 tests | 4 failed) 12ms
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits' 8ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+   × four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin' 1ms
+     → ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests) 76ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests) 101ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 11ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests) 110ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests) 46ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/discovery-service.test.ts (7 tests) 93ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 6ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 7ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 19ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 7ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/supabase-port.test.ts (4 tests) 8ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 7ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 7ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 9ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 9ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/discovery-query.test.ts (16 tests) 9ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/phone-whatsapp.test.ts (8 tests) 12ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/phone-whatsapp.test.ts (8 tests) 8ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/phone-whatsapp.test.ts (8 tests) 8ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/phone-whatsapp.test.ts (8 tests) 10ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/phone-whatsapp.test.ts (8 tests) 8ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 15ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 15ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 17ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 23ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/command-http.test.ts (8 tests) 25ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/review-command.test.ts (8 tests) 15ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/review-command.test.ts (8 tests) 15ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/review-command.test.ts (8 tests) 15ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/review-command.test.ts (8 tests) 12ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 35ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 20ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 21ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 19ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-site-reader.test.ts (21 tests) 42ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 90ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 47ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 45ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 145ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/http.test.ts (8 tests) 18ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/http.test.ts (8 tests) 21ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/http.test.ts (8 tests) 20ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-contact-http.test.ts (6 tests) 116ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/http.test.ts (8 tests) 16ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 9ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 9ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/http.test.ts (8 tests) 23ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 15ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 19ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/compliance-commands.test.ts (7 tests) 10ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 16ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 18ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 19ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 9ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 7ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/g1-cloud-projection.test.ts (2 tests) 8ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 13ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 7ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 7ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 9ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/supabase-source-port.test.ts (5 tests) 17ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 92ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 55ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 64ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 15ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 36ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/sync-http.test.ts (5 tests) 42ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 15ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 14ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 12ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 22ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-directory-service.test.ts (2 tests) 21ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 21ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 15ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 18ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 15ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/discovery-adoption.test.ts (4 tests) 54ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 52ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 33ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 34ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 31ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 36ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/public-archive-loader.test.ts (2 tests) 32ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 38ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 62ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 22ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 31ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/discovery-regions.test.ts (5 tests) 59ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 30ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 27ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 15ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 101ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 63ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 17ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/recent-sync-service.test.ts (4 tests) 21ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 36ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 67ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 31ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 33ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/permit-contact-http.test.ts (4 tests) 26ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 10ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 9ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 8ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 10ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 7ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/archive-project-creation.test.ts (2 tests) 11ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 12ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 7ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 8ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 12ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/supabase-command-port.test.ts (2 tests) 8ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 137ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 122ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 70ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/signal.test.ts (8 tests) 6ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/entity-candidate.test.ts (3 tests) 57ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/signal.test.ts (8 tests) 7ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/signal.test.ts (8 tests) 8ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/signal.test.ts (8 tests) 10ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 33ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 21ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 106ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 13ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 8ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/opportunity-project-confirmation.test.ts (3 tests) 101ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 10ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 13ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 56ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 29ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 16ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/merchant-directory-runtime.test.ts (2 tests) 11ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 23ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 25ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 13ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 17ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/tdlr-tabs-contact-service.test.ts (2 tests) 20ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 4ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 4ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 5ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 6ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/opportunities/opportunity-facts.test.ts (3 tests) 4ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 6ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 11ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 5ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/normalization-time.test.ts (2 tests) 6ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 8ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 4ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 7ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 13ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 7ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 6ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/public-opportunity-catalog.test.ts (1 test) 8ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 34ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 6ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/state-machine.test.ts (12 tests) 6ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 7ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/state-machine.test.ts (12 tests) 7ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 5ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/cloud-verification-auth.test.ts (1 test) 7ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/state-machine.test.ts (12 tests) 5ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/state-machine.test.ts (12 tests) 4ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/state-machine.test.ts (12 tests) 5ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/state-machine.test.ts (12 tests) 5ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/state-machine.test.ts (12 tests) 4ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/state-machine.test.ts (12 tests) 4ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/state-machine.test.ts (12 tests) 5ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/state-machine.test.ts (12 tests) 4ms
+ ✓ packages/opportunity-core/src/public-api.test.ts (1 test) 4ms
+ ✓ .scratch/discovery-task-150/merge-reviewed-20261210/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .scratch/discovery-task-150/primary-release-20261210/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .scratch/discovery-task-150/primary-release-v2-20261210/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/packages/opportunity-core/src/public-api.test.ts (1 test) 7ms
+ ✓ .scratch/discovery-task-150/repeatable-core-20261211/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/packages/opportunity-core/src/public-api.test.ts (1 test) 11ms
+ ✓ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/packages/opportunity-core/src/public-api.test.ts (1 test) 3ms
+ ✓ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/packages/opportunity-core/src/public-api.test.ts (1 test) 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-archive-model.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-archive-model.test.ts ]
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-archive-loader.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-archive-loader.test.ts ]
+Error: Cannot find package '@signflow/opportunity-core/scoring' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-archive-model.ts'
+ ❯ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-archive-model.ts:9:1
+      7| } from "./contact-read-model";
+      8| import type { OpportunityRecord } from "./read-model";
+      9| import {
+       | ^
+     10|   calculateOpportunityScore,
+     11|   phase1ScorePolicy,
+
+Caused by: Error: Failed to load url @signflow/opportunity-core/scoring (resolved id: @signflow/opportunity-core/scoring) in /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-archive-model.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/41]⎯
+
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-http.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-http.test.ts ]
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-service.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/opportunities/discovery-service.test.ts ]
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-service.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-service.test.ts ]
+Error: Cannot find package '@signflow/opportunity-core' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-service.ts'
+ ❯ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-service.ts:1:1
+      1| import {
+       | ^
+      2|   calculateOpportunityScore,
+      3|   phase1ScorePolicy,
+
+Caused by: Error: Failed to load url @signflow/opportunity-core (resolved id: @signflow/opportunity-core) in /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-service.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/41]⎯
+
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts ]
+Error: Cannot find package '@supabase/ssr' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts'
+ ❯ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/live-source-pipeline.cloud.test.ts:1:1
+      1| import { createServerClient } from "@supabase/ssr";
+       | ^
+      2| import { createClient } from "@supabase/supabase-js";
+      3| import { describe, expect, it } from "vitest";
+
+Caused by: Error: Failed to load url @supabase/ssr (resolved id: @supabase/ssr). Does the file exist?
+ ❯ loadAndTransform node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/41]⎯
+
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts ]
+Error: Cannot find package '@supabase/ssr' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts'
+ ❯ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/manual-cloud-isolation-gate.cloud.test.ts:1:1
+      1| import { createServerClient } from "@supabase/ssr";
+       | ^
+      2| import { createClient, type Session } from "@supabase/supabase-js";
+      3| import { describe, expect, it } from "vitest";
+
+Caused by: Error: Failed to load url @supabase/ssr (resolved id: @supabase/ssr). Does the file exist?
+ ❯ loadAndTransform node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/41]⎯
+
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/signage-qualification-fixture.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/signage-qualification-fixture.test.ts ]
+Error: Cannot find package '@signflow/vertical-signage' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/signage-qualification-fixture.test.ts'
+ ❯ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:4:1
+      2| 
+      3| import type { RawEvidenceRecord } from "@signflow/opportunity-core";
+      4| import { qualifySignageLead } from "@signflow/vertical-signage";
+       | ^
+      5| import { describe, expect, it } from "vitest";
+      6| 
+
+Caused by: Error: Failed to load url @signflow/vertical-signage (resolved id: @signflow/vertical-signage) in /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/public-opportunity-service.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/41]⎯
+
+ FAIL  .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/sync-service.test.ts [ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/sync-service.test.ts ]
+Error: Cannot find package '@signflow/source-connectors' imported from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/sync-service.test.ts'
+ ❯ .scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/sync-service.test.ts:3:1
+      1| import { describe, expect, it, vi } from "vitest";
+      2| 
+      3| import { createBootstrapCursor } from "@signflow/source-connectors";
+       | ^
+      4| 
+      5| import { syncEnabledSources } from "./sync-service";
+
+Caused by: Error: Failed to load url @signflow/source-connectors (resolved id: @signflow/source-connectors) in /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/repeatable-core-20261211/apps/web/src/lib/sources/sync-service.test.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/.pnpm/vite@7.3.6_@types+node@24.3.0/node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/41]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 32 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:578:42
+    576|       });
+    577|       expect(record?.signal).toBe("Tenant improvement");
+    578|       expect(record?.scorePolicyVersion).toBe("phase1-v3");
+       |                                          ^
+    579|       expect(record?.scoreBreakdown?.intent).toBe(40);
+    580|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/41]⎯
+
+ FAIL  .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:970:40
+    968|       websiteUrl: "https://fictionalcafe.example.com/",
+    969|     });
+    970|     expect(record?.scorePolicyVersion).toBe("phase1-v3");
+       |                                        ^
+    971|     expect(record?.score).toBeTypeOf("number");
+    972|     expect(record?.scoreBreakdown?.reachability).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/41]⎯
+
+ FAIL  .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts > current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids
+AssertionError: expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "id": "41",
+    "organizationId": "7",
+-   "scorePolicyVersion": "phase1-v3",
++   "scorePolicyVersion": "phase1-v4",
+    "signalDate": "2026-12-02T00:00:00.000Z",
+    "stage": "REVIEW",
+    "version": 4,
+  }
+
+ ❯ .scratch/discovery-task-150/merge-reviewed-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts:138:42
+    136|       now,
+    137|     );
+    138|     expect(r.workspace.opportunities[0]).toMatchObject({
+       |                                          ^
+    139|       id: "41",
+    140|       organizationId: "7",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/41]⎯
+
+ FAIL  .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:550:42
+    548|       });
+    549|       expect(record?.signal).toBe("Tenant improvement");
+    550|       expect(record?.scorePolicyVersion).toBe("phase1-v3");
+       |                                          ^
+    551|       expect(record?.scoreBreakdown?.intent).toBe(40);
+    552|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/41]⎯
+
+ FAIL  .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:942:40
+    940|       websiteUrl: "https://fictionalcafe.example.com/",
+    941|     });
+    942|     expect(record?.scorePolicyVersion).toBe("phase1-v3");
+       |                                        ^
+    943|     expect(record?.score).toBeTypeOf("number");
+    944|     expect(record?.scoreBreakdown?.reachability).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/41]⎯
+
+ FAIL  .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts > current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids
+AssertionError: expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "id": "41",
+    "organizationId": "7",
+-   "scorePolicyVersion": "phase1-v3",
++   "scorePolicyVersion": "phase1-v4",
+    "signalDate": "2026-12-02T00:00:00.000Z",
+    "stage": "REVIEW",
+    "version": 4,
+  }
+
+ ❯ .scratch/discovery-task-150/primary-release-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts:138:42
+    136|       now,
+    137|     );
+    138|     expect(r.workspace.opportunities[0]).toMatchObject({
+       |                                          ^
+    139|       id: "41",
+    140|       organizationId: "7",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/41]⎯
+
+ FAIL  .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:578:42
+    576|       });
+    577|       expect(record?.signal).toBe("Tenant improvement");
+    578|       expect(record?.scorePolicyVersion).toBe("phase1-v3");
+       |                                          ^
+    579|       expect(record?.scoreBreakdown?.intent).toBe(40);
+    580|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/41]⎯
+
+ FAIL  .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:970:40
+    968|       websiteUrl: "https://fictionalcafe.example.com/",
+    969|     });
+    970|     expect(record?.scorePolicyVersion).toBe("phase1-v3");
+       |                                        ^
+    971|     expect(record?.score).toBeTypeOf("number");
+    972|     expect(record?.scoreBreakdown?.reachability).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/41]⎯
+
+ FAIL  .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts > current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids
+AssertionError: expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "id": "41",
+    "organizationId": "7",
+-   "scorePolicyVersion": "phase1-v3",
++   "scorePolicyVersion": "phase1-v4",
+    "signalDate": "2026-12-02T00:00:00.000Z",
+    "stage": "REVIEW",
+    "version": 4,
+  }
+
+ ❯ .scratch/discovery-task-150/primary-release-v2-20261210/apps/web/src/lib/opportunities/discovery-service.test.ts:138:42
+    136|       now,
+    137|     );
+    138|     expect(r.workspace.opportunities[0]).toMatchObject({
+       |                                          ^
+    139|       id: "41",
+    140|       organizationId: "7",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:578:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy
+AssertionError: expected 'phase1-v4' to be 'phase1-v3' // Object.is equality
+
+Expected: "phase1-v3"
+Received: "phase1-v4"
+
+ ❯ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-archive-model.test.ts:970:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-service.test.ts > current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids
+AssertionError: expected { Object (id, organizationId, ...) } to match object { id: '41', organizationId: '7', …(4) }
+(20 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "id": "41",
+    "organizationId": "7",
+-   "scorePolicyVersion": "phase1-v3",
++   "scorePolicyVersion": "phase1-v4",
+    "signalDate": "2026-12-02T00:00:00.000Z",
+    "stage": "REVIEW",
+    "version": 4,
+  }
+
+ ❯ .pnpm-store/v11/projects/b2069f7e6db0912b8fd88563f3575c0f/apps/web/src/lib/opportunities/discovery-service.test.ts:138:42
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/fd2e3cbb9c537f0a7e1b9bc6249c0059/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/5fddceb8ba767c3fdaa739f24fd7ae14/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/8add9503a768bcddc519c74ff5d7d21a/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/aa50fabe06bdd16c63f493bb8147df00/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.sign_banner_permits'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/austin-sign-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.certificates_of_occupancy'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/austin-certificates-of-occupancy.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'austin.construction_permits.commercial'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/austin-construction-permits.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/41]⎯
+
+ FAIL  .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts > four-source frozen signage qualification contract > matches all 20 independent labels for 'texas.sales_tax_locations.austin'
+Error: ENOENT: no such file or directory, open '/Users/chenzhijiang/Documents/ChatGPT/totti/.pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/.scratch/phase-0-validation/evidence/texas-sales-tax-austin.samples.json'
+ ❯ readFixture .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:206:5
+ ❯ .pnpm-store/v11/projects/68931c7f5f5adf120914e52d366f9aee/apps/web/src/lib/sources/signage-qualification-fixture.test.ts:176:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/41]⎯
+
+
+ Test Files  22 failed | 503 passed | 20 skipped (545)
+      Tests  32 failed | 7046 passed | 20 skipped (7098)
+   Start at  15:38:17
+   Duration  49.32s (transform 22.60s, setup 0ms, collect 55.79s, tests 24.40s, environment 189ms, prepare 78.16s)
+

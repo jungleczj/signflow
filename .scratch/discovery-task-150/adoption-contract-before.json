@@ -1,0 +1,7 @@
+{
+  "exitCode": 1,
+  "expectedFailingBaseline": true,
+  "rule": "DISCOVERY_ADOPTION_ACL",
+  "cloudMigrationApplied": false,
+  "note": "Actual current deployed schema158 lacks FORCE RLS; no persistent business writes were executed."
+}

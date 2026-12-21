@@ -1,0 +1,40 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "firstApplyExit": 0,
+  "sameSqlReplayExit": 0,
+  "allReadbackFieldsExceptObservationUnchanged": true,
+  "secondRunCandidateDelta": 0,
+  "secondRunRawDelta": 0,
+  "secondRunSourceDelta": 0,
+  "secondRunEvidenceDelta": 0,
+  "primaryRows": 4,
+  "primaryProofs": 4,
+  "oldTenantIdPreserved": true,
+  "oldEvidenceRetained": true,
+  "oldOriginalUnchanged": true,
+  "source": {
+    "id": 339,
+    "noConfidenceCalculation": true,
+    "permission": "PUBLIC_READ",
+    "recipeKind": "TDLR_TABS",
+    "status": "VERIFIED",
+    "version": 2
+  },
+  "receipt": {
+    "count": 4,
+    "id": 150,
+    "notes": "PRIMARY_ARCHIVE_V1:sha256:7efb39b16a6f400907d34a864032e78fb199ac0f8764b09de1639f99bdafd423",
+    "outcome": "FOUND"
+  },
+  "archiveCounts": {
+    "candidates": 12,
+    "leads": 29,
+    "records": 111,
+    "sourceVersions": 198
+  },
+  "noConfidenceComputed": true,
+  "purchasingAuthorityReachabilityNotPromoted": true,
+  "newCandidateSuppressionRemainsUnassessed": true,
+  "memberApiBrowser": "NOT_VERIFIED",
+  "wholeCountryCoverageComplete": false
+}

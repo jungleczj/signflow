@@ -1,0 +1,694 @@
+{
+  "evidenceLabel": "OBSERVED",
+  "generatedAt": "2026-12-06T13:05:23.595167+00:00",
+  "scope": "Task150 Boston/NYC bounded anonymous read research only. No UI changes, cloud writes, source activation, tenant/Auth work, paid calls, outreach or Project creation.",
+  "sourceRegistry": ".scratch/discovery-task-150/db-source-registry.json",
+  "requestBudget": {
+    "limit": 16,
+    "attempted": 11,
+    "responsesByStatus": {
+      "200": 9,
+      "500": 1,
+      "503": 1
+    },
+    "maxRowsPerRequest": 100,
+    "retryOn401403429": false,
+    "source500503Handling": "One 100-row page failed500; shorter 50-row strategy produced503 for offset100 and200 for offset150; stopped missing-page path after two failures. No full-window-read claim.",
+    "bostonNewRequests": 0
+  },
+  "window": {
+    "startInclusive": "2026-11-07T00:00:00",
+    "endExclusive": "2026-12-07T00:00:00",
+    "days": 30,
+    "field": "filing_date",
+    "semantics": "Nominal source calendar dates through 2026-12-06; not a metadata-update window"
+  },
+  "boston": {
+    "sourceKey": "us-ma-boston-approved-building-permits",
+    "recordQueryOutcome": "NOT_RUN",
+    "reason": "Reused prior source/robots403 and error code1009; no bypass or retry. No registered machine endpoint. Registered publication stage APPROVED_OR_ISSUED_PERMIT cannot prove pending applications.",
+    "registryPermission": "REVIEW_REQUIRED",
+    "earlyRecordCount": null,
+    "pendingSignCompleteness": "UNVERIFIED"
+  },
+  "nyc": {
+    "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+    "endpoint": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json",
+    "agency": "Department of Buildings (DOB)",
+    "registryPermission": "REVIEW_REQUIRED",
+    "permissionAssessment": "Anonymous SODA API200 and existing robots permits /resource with Crawl-delay1. Dataset has no licenseId; reuse/publication license review remains unresolved. No source permission/version changed or ingestion authorized by this observation.",
+    "metadataReusedFrom": "private/discovery-contact-review-20261205/task150-source-probe/us-ny-nyc-dob-now-job-application-filings-metadata.response",
+    "allJobFilingsInWindow": 7174,
+    "allJobStageCounts": [
+      {
+        "filing_status": "Approved",
+        "records": "2676"
+      },
+      {
+        "filing_status": "Chief Plan Examiner/ Assistant Chief Plan Examiner Review",
+        "records": "170"
+      },
+      {
+        "filing_status": "Filing Withdrawn",
+        "records": "2"
+      },
+      {
+        "filing_status": "Incomplete",
+        "records": "105"
+      },
+      {
+        "filing_status": "LOC Issued",
+        "records": "27"
+      },
+      {
+        "filing_status": "Loft Board QA Failed",
+        "records": "1"
+      },
+      {
+        "filing_status": "Loft Board Review",
+        "records": "3"
+      },
+      {
+        "filing_status": "Objections",
+        "records": "436"
+      },
+      {
+        "filing_status": "OnHold-NoGoodCheck",
+        "records": "8"
+      },
+      {
+        "filing_status": "PA Certificate of Operation Issued",
+        "records": "1"
+      },
+      {
+        "filing_status": "Pending CPE/ACPE Assignment",
+        "records": "44"
+      },
+      {
+        "filing_status": "Pending Plan Examiner Assignment",
+        "records": "347"
+      },
+      {
+        "filing_status": "Pending Prof Cert QA Assignment",
+        "records": "78"
+      },
+      {
+        "filing_status": "Pending QA Assignment",
+        "records": "1"
+      },
+      {
+        "filing_status": "Pending QA Review",
+        "records": "1"
+      },
+      {
+        "filing_status": "Pending SO PE Assignment",
+        "records": "1"
+      },
+      {
+        "filing_status": "Pending Zoning Plan Examiner Assignment",
+        "records": "1"
+      },
+      {
+        "filing_status": "Permit Entire",
+        "records": "1276"
+      },
+      {
+        "filing_status": "Permit Issued",
+        "records": "5"
+      },
+      {
+        "filing_status": "Plan Examiner Review",
+        "records": "1739"
+      },
+      {
+        "filing_status": "Prof Cert QA Review",
+        "records": "125"
+      },
+      {
+        "filing_status": "QA Failed",
+        "records": "53"
+      },
+      {
+        "filing_status": "SO Plan Examiner Review",
+        "records": "5"
+      },
+      {
+        "filing_status": "TA Certificate of Operation Issued",
+        "records": "68"
+      },
+      {
+        "filing_status": "Zoning Plan Examiner Review",
+        "records": "1"
+      }
+    ],
+    "storefrontKeywordCount": 217,
+    "storefrontRecordsRead": 167,
+    "storefrontUnreadCount": 50,
+    "pages": [
+      {
+        "offset": 0,
+        "limit": 100,
+        "status": 200,
+        "rows": 100
+      },
+      {
+        "offset": 100,
+        "limit": 100,
+        "status": 500,
+        "rows": null
+      },
+      {
+        "offset": 200,
+        "limit": 100,
+        "status": 200,
+        "rows": 17
+      },
+      {
+        "offset": 100,
+        "limit": 50,
+        "status": 503,
+        "rows": null
+      },
+      {
+        "offset": 150,
+        "limit": 50,
+        "status": 200,
+        "rows": 50
+      }
+    ],
+    "keywordMatchesAreQualifiedLeads": false,
+    "conservativeReviewScopeCandidates": 24,
+    "initialGeneralConstructionCandidates": 11,
+    "candidateRuleVersion": "nyc-storefront-initial-review-20261206-v1",
+    "candidateRule": "Alteration/Alteration CO + explicit storefront use + renovation/interior or conversion phrase excluding negated no-change phrase + no residential conflict token + source review-stage allowlist + missing first_permit_date + initial -I1 + general_construction YES; deterministic research triage, not truth probability or publication gate.",
+    "signReview": {
+      "sameDatasetSignYESInWindow": 145,
+      "signYESStageCounts": [
+        {
+          "sign": "YES",
+          "filing_status": "Approved",
+          "records": "42"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Chief Plan Examiner/ Assistant Chief Plan Examiner Review",
+          "records": "4"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "LOC Issued",
+          "records": "6"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Objections",
+          "records": "1"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Pending CPE/ACPE Assignment",
+          "records": "1"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Pending Prof Cert QA Assignment",
+          "records": "1"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Permit Entire",
+          "records": "78"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Plan Examiner Review",
+          "records": "9"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "Prof Cert QA Review",
+          "records": "2"
+        },
+        {
+          "sign": "YES",
+          "filing_status": "QA Failed",
+          "records": "1"
+        }
+      ],
+      "signYESWithoutFirstPermitDate": 61,
+      "signYESNoFirstPermitStageCounts": [
+        {
+          "filing_status": "Approved",
+          "records": "42"
+        },
+        {
+          "filing_status": "Chief Plan Examiner/ Assistant Chief Plan Examiner Review",
+          "records": "4"
+        },
+        {
+          "filing_status": "Objections",
+          "records": "1"
+        },
+        {
+          "filing_status": "Pending CPE/ACPE Assignment",
+          "records": "1"
+        },
+        {
+          "filing_status": "Pending Prof Cert QA Assignment",
+          "records": "1"
+        },
+        {
+          "filing_status": "Plan Examiner Review",
+          "records": "9"
+        },
+        {
+          "filing_status": "Prof Cert QA Review",
+          "records": "2"
+        },
+        {
+          "filing_status": "QA Failed",
+          "records": "1"
+        }
+      ],
+      "allDateBuildingIdsQueried": 11,
+      "sameBuildingSignCount": 17,
+      "sameBuildingSignRowsRead": 17,
+      "buildingsWithSignMatches": 4,
+      "buildingsWithoutMatchesWithinScope": 7,
+      "pendingSignRecordsAtCandidateBuildings": 1,
+      "olderPendingExample": {
+        "recordId": "M01466018-I1",
+        "address": "1535 2 AVENUE Manhattan",
+        "filingDate": "2026-11-02T00:00:00.000",
+        "status": "Objections",
+        "firstPermitDate": null,
+        "lesson": "Sign searches must not inherit the renovation30day cutoff."
+      },
+      "wholeCityCompleteness": "UNVERIFIED",
+      "limits": [
+        "Dataset says most DOB NOW job filings and excludes certain types; complete citywide sign intake across systems is not established.",
+        "BIN matching is building scope only; exact tenant/floor/unit and current merchant identities remain unverified.",
+        "SignNO on renovation row does not mean no separate sign application.",
+        "Missing first_permit_date is only source-reported null; no supplier-selection or purchasing-authority conclusion."
+      ]
+    },
+    "candidates": [
+      {
+        "recordId": "B01493325-I1",
+        "businessName": null,
+        "address": "5801 5 AVENUE Brooklyn",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27B01493325-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-12-03T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Prof Cert QA Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["restaurant"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "3016046",
+        "floorAsReported": "Floor Number(s) 001 through 001, Roof",
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01495557-I1",
+        "businessName": null,
+        "address": "1107 1 AVENUE Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01495557-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-12-03T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Plan Examiner Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["salon"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1044209",
+        "floorAsReported": "Facade, Ground Floor, Open Space",
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01495785-I1",
+        "businessName": null,
+        "address": "110 MADISON AVENUE Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01495785-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-12-03T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Prof Cert QA Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["restaurant"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1090342",
+        "floorAsReported": "Floor Number(s) 001 through 001",
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01490117-I1",
+        "businessName": null,
+        "address": "1535 2 AVENUE Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01490117-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-12-01T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Plan Examiner Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["retail"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1048515",
+        "floorAsReported": "Cellar, Floor Number(s) 1 through 1",
+        "buildingSignQuery": {
+          "outcome": "MATCHED_SAME_BUILDING_TENANT_SCOPE_UNVERIFIED",
+          "allDateRecords": 8,
+          "pendingOrReviewRecords": 1,
+          "pendingRecordIds": ["M01466018-I1"],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01485498-I1",
+        "businessName": null,
+        "address": "718 GREENWICH STREET Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01485498-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-25T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Plan Examiner Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["restaurant"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1011747",
+        "floorAsReported": "Floor Number(s) 001 through 001",
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01462115-I1",
+        "businessName": null,
+        "address": "2193 BROADWAY Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01462115-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-24T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Plan Examiner Review",
+        "jobType": "Alteration CO",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["cafe", "retail"],
+        "observedRenovationTerms": ["interior alterations"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1030900",
+        "floorAsReported": null,
+        "buildingSignQuery": {
+          "outcome": "MATCHED_SAME_BUILDING_TENANT_SCOPE_UNVERIFIED",
+          "allDateRecords": 5,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01425847-I1",
+        "businessName": null,
+        "address": "150 EAST   42 STREET Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01425847-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-20T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Plan Examiner Review",
+        "jobType": "Alteration CO",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["cafe"],
+        "observedRenovationTerms": ["change of use"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1036153",
+        "floorAsReported": null,
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01484078-I1",
+        "businessName": null,
+        "address": "195 CHRYSTIE STREET Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01484078-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-13T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Chief Plan Examiner/ Assistant Chief Plan Examiner Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["salon"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1005719",
+        "floorAsReported": "Floor Number(s) 001 through 001",
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "B01488029-I1",
+        "businessName": null,
+        "address": "2281 CHURCH AVENUE Brooklyn",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27B01488029-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-12T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Pending Plan Examiner Assignment",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["retail", "storefront"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "3116870",
+        "floorAsReported": "Floor Number(s) 1 through 1",
+        "buildingSignQuery": {
+          "outcome": "NOT_MATCHED_WITHIN_THIS_SOURCE_BIN_SCOPE",
+          "allDateRecords": 0,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "M01482885-I1",
+        "businessName": null,
+        "address": "130 2 AVENUE Manhattan",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27M01482885-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-09T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Plan Examiner Review",
+        "jobType": "Alteration CO",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["retail"],
+        "observedRenovationTerms": ["convert"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "1006313",
+        "floorAsReported": null,
+        "buildingSignQuery": {
+          "outcome": "MATCHED_SAME_BUILDING_TENANT_SCOPE_UNVERIFIED",
+          "allDateRecords": 1,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      },
+      {
+        "recordId": "B01472271-I1",
+        "businessName": null,
+        "address": "2568 WEST    2 STREET Brooklyn",
+        "state": "NY",
+        "sourceRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "sourceRecordUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cfiling_date%2Cfirst_permit_date%2Csign%2Cjob_description&%24where=job_filing_number+%3D+%27B01472271-I1%27&%24limit=1",
+        "filingDateAsReported": "2026-11-08T00:00:00.000",
+        "dateSemantics": "Source filing_date on initial -I1 row; nominal calendar date, not metadata update or observed time",
+        "filingStatus": "Zoning Plan Examiner Review",
+        "jobType": "Alteration",
+        "generalConstruction": "YES",
+        "firstPermitDateAsReported": null,
+        "initialFilingSuffix": "-I1",
+        "observedUseTerms": ["retail"],
+        "observedRenovationTerms": ["renovation"],
+        "sameRowSignWorkFlag": "NO",
+        "buildingId": "3195689",
+        "floorAsReported": "Floor Number(s) 1 through 1",
+        "buildingSignQuery": {
+          "outcome": "MATCHED_SAME_BUILDING_TENANT_SCOPE_UNVERIFIED",
+          "allDateRecords": 3,
+          "pendingOrReviewRecords": 0,
+          "pendingRecordIds": [],
+          "tenantFloorUnitMatch": "UNVERIFIED",
+          "wholeCityAllSystemsCompleteness": "UNVERIFIED"
+        },
+        "qualification": "RESEARCH_CANDIDATE_NOT_PUBLISHED",
+        "entityIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "purchasingAuthority": "UNKNOWN",
+        "supplierSelection": "UNKNOWN"
+      }
+    ],
+    "publishedLeads": 0,
+    "publishedContacts": 0,
+    "candidateRuleEvidenceLabel": "OUR DESIGN",
+    "candidatesEvidenceLabel": "OBSERVED source fields; OUR DESIGN conservative research triage. Not independently verified current merchant identity."
+  },
+  "privateEvidence": {
+    "directory": "private/discovery-contact-review-20261205/task150-boston-nyc",
+    "manifest": "private/discovery-contact-review-20261205/task150-boston-nyc/request-manifest.json",
+    "candidateReview": "private/discovery-contact-review-20261205/task150-boston-nyc/candidate-review.private.json",
+    "rawResponseHashAlgorithm": "sha256",
+    "rawResponseFields": "Whitelisted permit/application fields, no selected applicant/owner/person/phone/email columns; unstructured job descriptions kept private.",
+    "directoryMode": "0700",
+    "fileMode": "0600"
+  },
+  "gaps": [
+    {
+      "owner": "Source integration",
+      "impact": "Boston early application/sign coverage unavailable",
+      "releaseCondition": "Accessible licensed official application endpoint; do not retry blocked origin or use issued data as pending.",
+      "nextAction": "Review a newly documented official alternative only after access/permission evidence."
+    },
+    {
+      "owner": "NYC source integration",
+      "impact": "50 of217 keyword candidate rows remain unread",
+      "releaseCondition": "A reliable bounded record query path; keep failed500/503 responses.",
+      "nextAction": "Use a narrower reviewed date/job-kind cohort in a later bounded run; no repeating failed paging unboundedly."
+    },
+    {
+      "owner": "Data/source review",
+      "impact": "No NYC candidate may be published as fully qualified or treated as no-sign/no-supplier",
+      "releaseCondition": "License/source config review, exact storefront identity/floor/unit matching, complete pending-sign scope, candidate comparison and contact provenance gates.",
+      "nextAction": "Inspect private candidate-review evidence and proposed source/field mapping; root may prepare an explicit reviewed forward archive command only after gates."
+    }
+  ]
+}

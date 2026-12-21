@@ -1,0 +1,30 @@
+{
+  "sourceId": 36,
+  "sourceVersion": 1,
+  "permissionCapture": {
+    "url": "https://css.dmgov.org/robots.txt",
+    "rawHash": "sha256:dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+    "observedAt": "2026-12-11T11:55:03.559108+00:00",
+    "httpStatus": 404
+  },
+  "requests": [
+    {
+      "url": "https://css.dmgov.org/EnerGov_Prod/selfservice/selfservice/core?v=NXtVrx5GBDZxdwxYWXaDsxhLBk1MvWcsv3Fvdddbs8A1",
+      "status": 200,
+      "outcome": null,
+      "observedAt": "2026-12-11T11:57:16.835360+00:00",
+      "contentType": "text/javascript; charset=utf-8",
+      "bytes": 66147
+    },
+    {
+      "url": null,
+      "status": null,
+      "outcome": "UNAVAILABLE",
+      "observedAt": null,
+      "contentType": null
+    }
+  ],
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "transportRequests": 2
+}

@@ -1,0 +1,3 @@
+file '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/edit/clips/06_01.mp4'
+file '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/edit/clips/06_02.mp4'
+file '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/edit/clips/06_03.mp4'

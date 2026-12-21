@@ -1,0 +1,341 @@
+{
+  "evidence_label": "OBSERVED",
+  "region_key": "US:NM:CITY:ALBUQUERQUE",
+  "research_scope": "TASK_150_READ_ONLY_SOURCE_RESEARCH_PACKAGE",
+  "direct_request_limit": 12,
+  "direct_request_count": 12,
+  "navigation_search_calls": 4,
+  "budget_interpretation": "All robots, metadata, and directory-entry attempts count toward 12; navigation searches are separately disclosed. No actual business/permit record request occurred because record-host robots checks failed.",
+  "response_counts": {
+    "HTTP_200": 7,
+    "HTTP_404": 0,
+    "NETWORK_TLS_FAILURE": 5
+  },
+  "raw_record_count": null,
+  "current_30_day_application_count": null,
+  "current_qualified_storefront_count": null,
+  "contact_candidates_found": null,
+  "zero_result_inference_prohibited": true,
+  "cloud_writes": 0,
+  "outreach": 0,
+  "paid_calls": 0,
+  "product_code_changes": 0,
+  "source_candidates": [
+    {
+      "source_key": "us-nm-albuquerque-commercial-applications-public-report",
+      "source_kind": "PUBLIC_REPORT",
+      "channel_key": null,
+      "provider_platform": "IBM_COGNOS",
+      "region_key": "US:NM:CITY:ALBUQUERQUE",
+      "source_url": "https://publicreports.cabq.gov/ibmcognos/bi/?perspective=classicviewer&pathRef=.public_folders%2FPermitting%2FBuilding%20Permits%2Fnew_Commercial_applications&id=i06C883E70BE94FE29E757F3BA2FC3CCE&objRef=i06C883E70BE94FE29E757F3BA2FC3CCE&action=run&format=HTML&cmPropStr=%7B%22id%22%3A%22i06C883E70BE94FE29E757F3BA2FC3CCE%22%2C%22type%22%3A%22report%22%2C%22defaultName%22%3A%22new_Commercial_applications%22%2C%22permissions%22%3A%5B%22execute%22%2C%22read%22%2C%22traverse%22%5D%7D",
+      "api_endpoint": null,
+      "evidence_url": "https://www.cabq.gov/planning/building-safety-division/building-safety-forms-reports-permit-searches",
+      "discovery_method": "OFFICIAL_CITY_REPORT_PAGE_LINK",
+      "independence_key": "city-of-albuquerque-planning",
+      "publication_stage": "COMMERCIAL_APPLICATION_REPORT_LINKED_RECORDS_NOT_READ",
+      "verification": "OFFICIAL_LINK_OBSERVED_RECORD_READ_UNAVAILABLE",
+      "permission": "REVIEW_REQUIRED",
+      "permission_url": "https://www.cabq.gov/abq-data/abq-data-disclaimer-1",
+      "sample_readable": false,
+      "early_lead_ready": false,
+      "status_recommendation": "CANDIDATE_UNAVAILABLE",
+      "configuration": {
+        "access_method": "OFFICIAL_LINKED_PUBLIC_HTML_REPORT",
+        "report_type": "new_Commercial_applications",
+        "current_sample_rows": null,
+        "application_date_field": null,
+        "refresh_frequency": "UNKNOWN",
+        "failure_boundary": "HOST_ROBOTS_TLS_UNEXPECTED_EOF",
+        "robots_request_sequence": 7,
+        "do_not_infer_zero_results": true,
+        "all_permit_report_url": "https://publicreports.cabq.gov/ibmcognos/bi/?perspective=classicviewer&pathRef=.public_folders%2FPermitting%2FBuilding%20Permits%2FAll%20Permit%20Data&id=i11F0219369DB4761B114A48EA201E654&objRef=i11F0219369DB4761B114A48EA201E654&action=run&format=HTML&cmPropStr=%7B%22id%22%3A%22i11F0219369DB4761B114A48EA201E654%22%2C%22type%22%3A%22report%22%2C%22defaultName%22%3A%22All%20Permit%20Data%22%2C%22permissions%22%3A%5B%22execute%22%2C%22read%22%2C%22traverse%22%5D%7D",
+        "sign_report_url": "https://publicreports.cabq.gov/ibmcognos/bi/?perspective=classicviewer&pathRef=.public_folders%2FPermitting%2FBuilding%20Permits%2Fsign_permits&id=i644ED19164A643F19900AA5DAA132FE5&objRef=i644ED19164A643F19900AA5DAA132FE5&action=run&format=HTML&cmPropStr=%7B%22id%22%3A%22i644ED19164A643F19900AA5DAA132FE5%22%2C%22type%22%3A%22report%22%2C%22defaultName%22%3A%22sign_permits%22%2C%22permissions%22%3A%5B%22execute%22%2C%22read%22%2C%22traverse%22%5D%7D",
+        "crosscheck_status": "NOT_RUN"
+      }
+    },
+    {
+      "source_key": "us-nm-albuquerque-building-permits-open-data",
+      "source_kind": "OPEN_DATA",
+      "channel_key": null,
+      "provider_platform": "CITY_OPEN_DATA_FILES",
+      "region_key": "US:NM:CITY:ALBUQUERQUE",
+      "source_url": "https://data.cabq.gov/business/buildingpermits/",
+      "api_endpoint": null,
+      "evidence_url": "https://www.cabq.gov/abq-data/abq-data",
+      "discovery_method": "OFFICIAL_CITY_OPEN_DATA_CATALOG_LINK",
+      "independence_key": "city-of-albuquerque-planning",
+      "publication_stage": "BUILDING_PERMITS_APPLICATION_SEMANTICS_NOT_SAMPLED",
+      "verification": "OFFICIAL_LINK_OBSERVED_RECORD_READ_UNAVAILABLE",
+      "permission": "REVIEW_REQUIRED_ATTRIBUTION_TERMS",
+      "permission_url": "https://www.cabq.gov/abq-data/abq-data-disclaimer-1",
+      "sample_readable": false,
+      "early_lead_ready": false,
+      "status_recommendation": "CANDIDATE_UNAVAILABLE",
+      "configuration": {
+        "access_method": "OFFICIAL_LINKED_PUBLIC_FILES",
+        "application_date_field": null,
+        "refresh_frequency": "UNKNOWN",
+        "failure_boundary": "HOST_ROBOTS_TLS_UNEXPECTED_EOF",
+        "robots_request_sequences": [
+          3,
+          4
+        ],
+        "do_not_infer_zero_results": true
+      }
+    },
+    {
+      "source_key": "us-nm-albuquerque-business-registration-open-data",
+      "source_kind": "IDENTITY_LOOKUP",
+      "channel_key": "LOCAL_BUSINESS_REGISTRATION",
+      "provider_platform": "CITY_OPEN_DATA_FILES",
+      "region_key": "US:NM:CITY:ALBUQUERQUE",
+      "source_url": "https://data.cabq.gov/business/busregistration/",
+      "api_endpoint": null,
+      "evidence_url": "https://www.cabq.gov/abq-data/abq-data",
+      "discovery_method": "OFFICIAL_CITY_OPEN_DATA_CATALOG_LINK",
+      "independence_key": "city-of-albuquerque-business-registration",
+      "publication_stage": "PUBLIC_BUSINESS_REGISTRATION_METADATA_LINKED",
+      "verification": "OFFICIAL_LINK_OBSERVED_RECORD_READ_UNAVAILABLE",
+      "permission": "REVIEW_REQUIRED_ATTRIBUTION_TERMS",
+      "permission_url": "https://www.cabq.gov/abq-data/abq-data-disclaimer-1",
+      "sample_readable": false,
+      "early_lead_ready": false,
+      "status_recommendation": "CANDIDATE_UNAVAILABLE",
+      "configuration": {
+        "access_method": "OFFICIAL_LINKED_PUBLIC_FILES",
+        "catalog_field_descriptions": [
+          "business name",
+          "address",
+          "registration type",
+          "current status"
+        ],
+        "contact_values_found": null,
+        "lead_match_status": "NOT_RUN",
+        "failure_boundary": "HOST_ROBOTS_TLS_UNEXPECTED_EOF",
+        "robots_request_sequences": [
+          3,
+          4
+        ],
+        "history_alone_not_current_tenant_evidence": true
+      }
+    },
+    {
+      "source_key": "us-nm-albuquerque-hispano-chamber-directory",
+      "source_kind": "CONTACT_LOOKUP",
+      "channel_key": "LOCAL_CHAMBER_DIRECTORY",
+      "provider_platform": "CHAMBER_ORGANIZER",
+      "region_key": "US:NM:CITY:ALBUQUERQUE",
+      "source_url": "https://www.ahcnm.org/directory",
+      "api_endpoint": null,
+      "evidence_url": "https://www.ahcnm.org/",
+      "discovery_method": "OFFICIAL_CHAMBER_HOMEPAGE_DIRECTORY_LINK",
+      "independence_key": "albuquerque-hispano-chamber-of-commerce",
+      "publication_stage": "PUBLIC_DIRECTORY_ENTRY_VERIFIED_EMBEDDED_LISTINGS_NOT_READ",
+      "verification": "PUBLIC_DIRECTORY_PAGE_READABLE_LINK_VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "permission_url": null,
+      "sample_readable": false,
+      "early_lead_ready": false,
+      "status_recommendation": "DISCOVERED",
+      "configuration": {
+        "access_method": "PUBLIC_HTML_DIRECTORY_LINK",
+        "page_readable": true,
+        "listings_readable": null,
+        "chamber_directory_link": "https://www.chamberorganizer.com/members/googlemaps/google_maps.php?mode=wide&orgcode=AHCC",
+        "directory_listing_state": "NOT_RUN_BUDGET_EXHAUSTED",
+        "official_page_request_sequences": [
+          9,
+          10,
+          11
+        ],
+        "indexed_legacy_host_robots_request_sequence": 8,
+        "legacy_host_status": "TLS_HOSTNAME_MISMATCH_NO_BYPASS",
+        "contact_search_outcome": "NOT_RUN",
+        "contact_values_found": null,
+        "published_contact_count": 0,
+        "whatsapp_status": "NOT_RUN",
+        "linkedin_status": "NOT_RUN",
+        "buyer_authority": "UNKNOWN",
+        "reachability": "UNKNOWN",
+        "permission_to_contact": "UNKNOWN",
+        "page_footer_contacts_not_business_candidates": true
+      }
+    }
+  ],
+  "direct_requests": [
+    {
+      "sequence": 1,
+      "label": "cabq-robots",
+      "kind": "ROBOTS",
+      "url": "https://www.cabq.gov/robots.txt",
+      "observed_at": "2026-12-08T12:50:33.524707+00:00",
+      "status": 200,
+      "bytes": 872,
+      "sha256": "33a648ca5da93f16039ec444871a4eabb4cef2cadb9858135894b74eb4b93a95",
+      "body_file": "01-cabq-robots.body",
+      "error_type": null
+    },
+    {
+      "sequence": 2,
+      "label": "cabq-open-data",
+      "kind": "METADATA",
+      "url": "https://www.cabq.gov/abq-data/abq-data",
+      "observed_at": "2026-12-08T12:50:47.362309+00:00",
+      "status": 200,
+      "bytes": 117201,
+      "sha256": "9bf046ab8c6246eba84efc7eb82e27e36b009620c0531a422053443efc926ef1",
+      "body_file": "02-cabq-open-data.body",
+      "error_type": null
+    },
+    {
+      "sequence": 3,
+      "label": "data-cabq-robots",
+      "kind": "ROBOTS",
+      "url": "https://data.cabq.gov/robots.txt",
+      "observed_at": "2026-12-08T12:51:07.566688+00:00",
+      "status": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_file": "03-data-cabq-robots.body",
+      "error_type": "URLError"
+    },
+    {
+      "sequence": 4,
+      "label": "data-cabq-robots-recheck",
+      "kind": "ROBOTS",
+      "url": "https://data.cabq.gov/robots.txt",
+      "observed_at": "2026-12-08T12:51:46.072804+00:00",
+      "status": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_file": "04-data-cabq-robots-recheck.body",
+      "error_type": "URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>"
+    },
+    {
+      "sequence": 5,
+      "label": "gis-robots",
+      "kind": "ROBOTS",
+      "url": "https://abqgis01.cabq.gov/robots.txt",
+      "observed_at": "2026-12-08T12:51:59.870460+00:00",
+      "status": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_file": "05-gis-robots.body",
+      "error_type": "URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>"
+    },
+    {
+      "sequence": 6,
+      "label": "building-reports-page",
+      "kind": "METADATA",
+      "url": "https://www.cabq.gov/planning/building-safety-division/building-safety-forms-reports-permit-searches",
+      "observed_at": "2026-12-08T12:52:35.046277+00:00",
+      "status": 200,
+      "bytes": 168389,
+      "sha256": "6d2a3f3eab0fbe5eb33f7d5fc6be8558dc210d2b7410a84477991af1a5c0a2be",
+      "body_file": "06-building-reports-page.body",
+      "error_type": null
+    },
+    {
+      "sequence": 7,
+      "label": "reports-robots",
+      "kind": "ROBOTS",
+      "url": "https://publicreports.cabq.gov/robots.txt",
+      "observed_at": "2026-12-08T12:52:59.454136+00:00",
+      "status": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_file": "07-reports-robots.body",
+      "error_type": "URLError:<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1082)>"
+    },
+    {
+      "sequence": 8,
+      "label": "hispano-directory-robots",
+      "kind": "ROBOTS",
+      "url": "https://ahcc.chamberofcommerce.me/robots.txt",
+      "observed_at": "2026-12-08T12:53:34.885710+00:00",
+      "status": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_file": "08-hispano-directory-robots.body",
+      "error_type": "URLError:<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'ahcc.chamberofcommerce.me'. (_ssl.c:1082)>"
+    },
+    {
+      "sequence": 9,
+      "label": "hispano-main-robots",
+      "kind": "ROBOTS",
+      "url": "https://www.ahcnm.org/robots.txt",
+      "observed_at": "2026-12-08T12:54:03.131836+00:00",
+      "status": 200,
+      "bytes": 157,
+      "sha256": "cf8e1cf7d4d1a513e9931ece7d63229a87f2c9ccd812f02cdae92fc5d205a85a",
+      "body_file": "09-hispano-main-robots.body",
+      "error_type": null
+    },
+    {
+      "sequence": 10,
+      "label": "hispano-main",
+      "kind": "CONTACT_DIRECTORY",
+      "url": "https://www.ahcnm.org/",
+      "observed_at": "2026-12-08T12:54:20.818823+00:00",
+      "status": 200,
+      "bytes": 276656,
+      "sha256": "97f1339983b22451eab8d4851e7991ff7a598d944f160bff32a892491961a4f9",
+      "body_file": "10-hispano-main.body",
+      "error_type": null
+    },
+    {
+      "sequence": 11,
+      "label": "hispano-directory",
+      "kind": "CONTACT_DIRECTORY",
+      "url": "https://www.ahcnm.org/directory",
+      "observed_at": "2026-12-08T12:54:42.408000+00:00",
+      "status": 200,
+      "bytes": 163625,
+      "sha256": "f51d89d5c01d0b89c4891227192adec627faa5217f59a3694b772357d2aada13",
+      "body_file": "11-hispano-directory.body",
+      "error_type": null
+    },
+    {
+      "sequence": 12,
+      "label": "cabq-data-disclaimer",
+      "kind": "METADATA",
+      "url": "https://www.cabq.gov/abq-data/abq-data-disclaimer-1",
+      "observed_at": "2026-12-08T12:55:07.156776+00:00",
+      "status": 200,
+      "bytes": 93040,
+      "sha256": "e314f3c34beb2c146b0127c9cd3204c3501e9378d812a91e17e7ed16163831d5",
+      "body_file": "12-cabq-data-disclaimer.body",
+      "error_type": null
+    }
+  ],
+  "source_evidence_sequences": [
+    1,
+    2,
+    6,
+    9,
+    10,
+    11,
+    12
+  ],
+  "validation": {
+    "request_budget_pass": true,
+    "raw_hash_bytes_and_0600_pass": true,
+    "private_directory_0700_and_manifest_0600_pass": true,
+    "python_ast_parse_pass": true,
+    "no_token_auth_cloud_or_dependency_calls": true
+  },
+  "gaps": [
+    {
+      "owner": "Discovery data owner",
+      "impact": "No recent applications or sign crosscheck can be evaluated",
+      "release_condition": "Readable official application record dataset under valid TLS and checked robots; actual application dates, scope, type, address/unit, pagination and permissions verified",
+      "next_validation": "Resume from the city-linked commercial application report or official open-data host when normal HTTPS is available; no TLS disable/HTTP downgrade/guessed CSS API."
+    },
+    {
+      "owner": "Discovery contact source owner",
+      "impact": "Local directory identified but no lead/contact association",
+      "release_condition": "Check chamberorganizer.com robots/terms, read actual member record and crosscheck against a future eligible permit tenant",
+      "next_validation": "Read the exact map directory URL published on the official chamber directory, without member login; retain no-result/unavailable/conflict accurately."
+    }
+  ]
+}

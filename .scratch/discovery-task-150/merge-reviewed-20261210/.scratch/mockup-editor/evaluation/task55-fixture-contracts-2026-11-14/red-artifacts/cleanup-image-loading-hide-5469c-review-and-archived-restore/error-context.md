@@ -1,0 +1,239 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - complementary "Primary navigation" [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - link "Back to SignFlow home" [ref=e6] [cursor=pointer]:
+            - /url: /
+            - generic [ref=e7] [cursor=pointer]: signflow
+          - button "System theme. Change theme" [ref=e8] [cursor=pointer]:
+            - generic [ref=e9] [cursor=pointer]: ◐
+        - button "Current workspace" [ref=e10] [cursor=pointer]:
+          - generic [ref=e11] [cursor=pointer]:
+            - strong [ref=e12] [cursor=pointer]: \
+            - generic [ref=e13] [cursor=pointer]: SignFlow
+          - img [ref=e14] [cursor=pointer]
+        - navigation [ref=e16]:
+          - link "Home" [ref=e17] [cursor=pointer]:
+            - /url: /dashboard
+            - img [ref=e18] [cursor=pointer]
+            - generic [ref=e21] [cursor=pointer]: Home
+          - generic [ref=e22]:
+            - link "Projects" [ref=e23] [cursor=pointer]:
+              - /url: /projects
+              - img [ref=e24] [cursor=pointer]
+              - generic [ref=e26] [cursor=pointer]: Projects
+            - generic [ref=e27]:
+              - link "Work Library" [ref=e28] [cursor=pointer]:
+                - /url: /artwork
+              - link "Proposal Templates" [ref=e29] [cursor=pointer]:
+                - /url: /proposal-templates
+        - region "Recent Projects" [ref=e30]:
+          - heading "Recent Projects" [level=2] [ref=e31]
+          - link "Cleanup loading fixture" [ref=e32] [cursor=pointer]:
+            - /url: /projects/42?stage=mockups
+        - generic [ref=e33]:
+          - link "Shortcuts" [ref=e34] [cursor=pointer]:
+            - /url: /settings?tab=preferences#shortcuts
+            - img [ref=e35] [cursor=pointer]
+            - generic [ref=e38] [cursor=pointer]: Shortcuts
+          - link "Tutorials" [ref=e39] [cursor=pointer]:
+            - /url: /dashboard#tutorials
+            - img [ref=e40] [cursor=pointer]
+            - generic [ref=e43] [cursor=pointer]: Tutorials
+          - link "Videos" [ref=e44] [cursor=pointer]:
+            - /url: /dashboard#videos
+            - img [ref=e45] [cursor=pointer]
+            - generic [ref=e48] [cursor=pointer]: Videos
+          - button "Sign out" [ref=e50] [cursor=pointer]:
+            - img [ref=e51] [cursor=pointer]
+            - generic [ref=e53] [cursor=pointer]: Sign out
+    - generic [ref=e54]:
+      - banner [ref=e55]:
+        - generic [ref=e56]:
+          - generic [ref=e57]: Projects
+          - generic [ref=e58]:
+            - generic [ref=e59]: /
+            - text: Cleanup loading fixture
+          - generic [ref=e60]:
+            - generic [ref=e61]: /
+            - strong [ref=e62]: New mockup
+      - main [ref=e63]:
+        - generic [ref=e64]:
+          - link "← Back to Project" [ref=e65] [cursor=pointer]:
+            - /url: /projects/42?stage=mockups
+          - generic [ref=e68]: S?
+          - heading "Illuminated storefront" [level=1] [ref=e69]
+          - generic [ref=e70]: /
+          - generic [ref=e71]: Mockup 1
+        - region "Photo for Illuminated storefront" [ref=e72]:
+          - generic:
+            - generic [ref=e75]:
+              - generic [ref=e76]:
+                - button "Cleanup" [disabled] [ref=e77]
+                - button "Cleanup options" [ref=e78] [cursor=pointer]: ⌄
+              - button "Original" [ref=e79] [cursor=pointer]
+            - generic [ref=e80]:
+              - group "Mockup preview mode" [ref=e81]:
+                - button "Day" [pressed] [ref=e82] [cursor=pointer]
+                - button "Night" [disabled] [ref=e83]
+              - button "Group" [ref=e85] [cursor=pointer]:
+                - img [ref=e86] [cursor=pointer]
+                - text: Group
+          - generic [ref=e89]:
+            - generic [ref=e91]:
+              - img "After cleanup" [ref=e92]
+              - group "2D artwork on cleaned photo":
+                - group "Move artwork 1; arrow keys move, plus and minus resize":
+                  - img "2D artwork preview"
+              - generic:
+                - img "Before cleanup"
+              - slider "Before and after comparison" [ref=e94]: "0"
+              - generic:
+                - generic: ›
+            - button "Open enlarged photo": Click to zoom
+          - generic [ref=e95]:
+            - generic [ref=e96]: VISUAL_ONLY · No scale
+            - group "Display unit" [ref=e97]:
+              - button "IN" [pressed] [ref=e98] [cursor=pointer]
+              - button "FT" [ref=e99] [cursor=pointer]
+              - button "CM" [ref=e100] [cursor=pointer]
+              - button "M" [ref=e101] [cursor=pointer]
+              - button "PX" [ref=e102] [cursor=pointer]
+          - generic: Before
+          - generic: After
+        - generic [ref=e103]:
+          - alert [ref=e105]:
+            - generic [ref=e106]: Cleanup status could not be refreshed. Refresh status to check the result.
+            - button "Refresh status" [ref=e107] [cursor=pointer]
+            - button "Dismiss Cleanup message" [ref=e108] [cursor=pointer]: Dismiss
+          - group "Project site photos" [ref=e109]:
+            - button "View Illuminated storefront, photo 1" [pressed] [ref=e110] [cursor=pointer]:
+              - generic [ref=e113] [cursor=pointer]: S?
+        - group "Mockup actions" [ref=e115]:
+          - button "Download" [ref=e116] [cursor=pointer]:
+            - img [ref=e117] [cursor=pointer]
+            - generic [ref=e120] [cursor=pointer]: Download
+          - button "Close Deal" [ref=e122] [cursor=pointer]:
+            - img [ref=e123] [cursor=pointer]
+            - generic [ref=e126] [cursor=pointer]: Close Deal
+          - button "Share" [ref=e127] [cursor=pointer]:
+            - img [ref=e128] [cursor=pointer]
+            - generic [ref=e133] [cursor=pointer]: Share
+          - button "Edit Proposal" [ref=e135] [cursor=pointer]:
+            - img [ref=e136] [cursor=pointer]
+            - generic [ref=e140] [cursor=pointer]: Edit Proposal
+          - button "Hide Editor" [ref=e141] [cursor=pointer]:
+            - img [ref=e142] [cursor=pointer]
+            - generic [ref=e144] [cursor=pointer]: Hide Editor
+          - button "Refine" [ref=e145] [cursor=pointer]:
+            - img [ref=e146] [cursor=pointer]
+            - generic [ref=e149] [cursor=pointer]: Refine
+          - button "New Mockup" [ref=e150] [cursor=pointer]:
+            - img [ref=e151] [cursor=pointer]
+            - generic [ref=e153] [cursor=pointer]: New Mockup
+          - button "Delete" [ref=e154] [cursor=pointer]:
+            - img [ref=e155] [cursor=pointer]
+            - generic [ref=e157] [cursor=pointer]: Delete
+        - generic [ref=e158]:
+          - region "Composition" [ref=e159]:
+            - generic [ref=e160]:
+              - heading "Composition" [level=2] [ref=e161]
+              - button "Collapse" [expanded] [ref=e162] [cursor=pointer]:
+                - text: Collapse
+                - generic [ref=e163] [cursor=pointer]: ⌃
+            - generic [ref=e164]:
+              - generic [ref=e165]: Artwork
+              - generic [ref=e166]:
+                - article [ref=e167]:
+                  - generic [ref=e168]:
+                    - button "Channel Letters" [ref=e172] [cursor=pointer]: Channel Letters
+                    - generic [ref=e174]:
+                      - button "Generate mockup for artwork 1" [ref=e175]: Generate Mockup
+                      - button "Crop artwork" [ref=e176] [cursor=pointer]:
+                        - img [ref=e177] [cursor=pointer]
+                      - button "Remove artwork" [ref=e180] [cursor=pointer]:
+                        - img [ref=e181] [cursor=pointer]
+                  - paragraph [ref=e183]: 200 × 80 px
+                  - generic [ref=e184]:
+                    - generic [ref=e185]: Fabrication
+                    - generic [ref=e186]:
+                      - button "Halo" [ref=e188] [cursor=pointer]: Halo
+                      - button "Flush Mount" [ref=e191] [cursor=pointer]: Flush Mount
+                      - button "Acrylic" [ref=e194] [cursor=pointer]: Acrylic
+                    - generic [ref=e196]:
+                      - generic [ref=e197]:
+                        - switch "Face fabrication" [ref=e198] [cursor=pointer]
+                        - generic [ref=e200]:
+                          - strong [ref=e201]: Face
+                          - radiogroup "Face color source" [ref=e202]:
+                            - generic [ref=e203]:
+                              - radio "From artwork" [checked] [ref=e204]
+                              - text: From artwork
+                            - generic [ref=e205]:
+                              - radio "Custom color" [ref=e206]
+                              - text: Custom color
+                        - generic [ref=e207] [cursor=pointer]:
+                          - generic [ref=e208] [cursor=pointer]: Face color
+                          - textbox "Face color" [ref=e210] [cursor=pointer]: "#f4f0e6"
+                          - generic [ref=e211] [cursor=pointer]: "#F4F0E6"
+                      - generic [ref=e212]:
+                        - switch "Return fabrication" [ref=e213] [cursor=pointer]
+                        - generic [ref=e215]:
+                          - strong [ref=e216]: Return
+                          - radiogroup "Return color source" [ref=e217]:
+                            - generic [ref=e218]:
+                              - radio "From artwork" [checked] [ref=e219]
+                              - text: From artwork
+                            - generic [ref=e220]:
+                              - radio "Custom color" [ref=e221]
+                              - text: Custom color
+                        - generic [ref=e222] [cursor=pointer]:
+                          - generic [ref=e223] [cursor=pointer]: Return color
+                          - textbox "Return color" [ref=e225] [cursor=pointer]: "#000000"
+                          - generic [ref=e226] [cursor=pointer]: "#000000"
+                      - generic [ref=e227]:
+                        - switch "LED fabrication" [checked] [ref=e228] [cursor=pointer]
+                        - generic [ref=e230]:
+                          - strong [ref=e231]: LED
+                          - radiogroup "LED color source" [ref=e232]:
+                            - generic [ref=e233]:
+                              - radio "From artwork" [checked] [ref=e234]
+                              - text: From artwork
+                            - generic [ref=e235]:
+                              - radio "Custom color" [ref=e236]
+                              - text: Custom color
+                        - generic [ref=e237] [cursor=pointer]:
+                          - generic [ref=e238] [cursor=pointer]: LED color
+                          - textbox "LED color" [ref=e240] [cursor=pointer]: "#ffffff"
+                          - generic [ref=e241] [cursor=pointer]: "#FFFFFF"
+                - generic [ref=e242]:
+                  - generic [ref=e243] [cursor=pointer]:
+                    - text: Upload Artwork
+                    - button "Upload Artwork" [ref=e244]
+                  - button "+ Add another artwork" [ref=e245]
+                  - button "Choose File" [ref=e246]
+                  - button "Import from Library" [ref=e247]
+              - region "Text Lines" [ref=e248]:
+                - generic [ref=e249]:
+                  - strong [ref=e250]: Text Lines
+                  - button "+ Add Line" [ref=e251] [cursor=pointer]
+                - status [ref=e252]
+          - region "Night View" [ref=e253]:
+            - generic [ref=e254]: ☾
+            - generic [ref=e255]:
+              - strong [ref=e256]: Night View
+              - generic [ref=e257]: Also generate an illuminated night version
+            - switch "Generate night view" [checked] [ref=e258] [cursor=pointer]
+          - generic [ref=e260]:
+            - button "Generate Mockup" [ref=e261] [cursor=pointer]
+            - button "Restore removed mockup" [active] [ref=e262] [cursor=pointer]
+            - alert [ref=e263]: This saved mockup has no linked artwork version and cannot be restored as a matched pair.
+    - button "Feedback" [ref=e264] [cursor=pointer]:
+      - generic [ref=e265] [cursor=pointer]: ✦
+      - text: Feedback
+  - alert [ref=e266]
+```

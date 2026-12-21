@@ -1,0 +1,11 @@
+
+Running 2 tests using 1 worker
+
+(node:9934) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9934) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/mockup-image-zoom-task27.spec.ts:281:5 › Task 27 enlarges the selected photo accessibly without submitting writes (8.3s)
+  ✓  2 tests/e2e/mockup-photo-card-task23.spec.ts:283:5 › Task 23 keeps the portrait photo square inside a full-width black card and reaches both comparison edges (2.3s)
+
+  2 passed (11.1s)

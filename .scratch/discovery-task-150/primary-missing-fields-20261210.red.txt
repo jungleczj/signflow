@@ -1,0 +1,227 @@
+test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands (test_primary_backfill.PrimaryBackfillTest.test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands) ... ERROR
+test_external_lookup_targets_only_the_channel_missing_from_complete_primary (test_primary_backfill.PrimaryBackfillTest.test_external_lookup_targets_only_the_channel_missing_from_complete_primary) ... 
+  test_external_lookup_targets_only_the_channel_missing_from_complete_primary (test_primary_backfill.PrimaryBackfillTest.test_external_lookup_targets_only_the_channel_missing_from_complete_primary) (missing=['phone']) ... FAIL
+test_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete) ... FAIL
+test_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked) ... FAIL
+test_original_phone_is_direct_while_only_missing_email_requires_external_lookup (test_primary_backfill.PrimaryBackfillTest.test_original_phone_is_direct_while_only_missing_email_requires_external_lookup) ... FAIL
+test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) ... ok
+test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule (test_primary_backfill.PrimaryBackfillTest.test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule) ... ok
+test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) ... 
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='DETAIL', status='NOT_RUN') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='DETAIL', status='UNAVAILABLE') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='DETAIL', status='NOT_ALLOWED') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='CONTACTS', status='NOT_RUN') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='CONTACTS', status='UNAVAILABLE') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='CONTACTS', status='NOT_ALLOWED') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='ATTACHMENTS', status='NOT_RUN') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='ATTACHMENTS', status='UNAVAILABLE') ... FAIL
+  test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='ATTACHMENTS', status='NOT_ALLOWED') ... FAIL
+test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) ... ok
+
+======================================================================
+ERROR: test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands (test_primary_backfill.PrimaryBackfillTest.test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 80, in test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands
+    self.assertEqual(repeated['surfaceStatus'],'COMPLETE_VISIBLE_SURFACES')
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'surfaceStatus'
+
+======================================================================
+FAIL: test_external_lookup_targets_only_the_channel_missing_from_complete_primary (test_primary_backfill.PrimaryBackfillTest.test_external_lookup_targets_only_the_channel_missing_from_complete_primary) (missing=['phone'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 43, in test_external_lookup_targets_only_the_channel_missing_from_complete_primary
+    self.assertEqual(r['needsExternalLookup'],bool(missing))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True
+
+======================================================================
+FAIL: test_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 101, in test_linked_unread_attachment_prevents_claiming_complete
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 93, in test_missing_original_value_enables_fallback_only_after_all_surfaces_checked
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['phone', 'email'] != []
+
+First list contains 2 additional elements.
+First extra element 0:
+'phone'
+
+- ['phone', 'email']
++ []
+
+======================================================================
+FAIL: test_original_phone_is_direct_while_only_missing_email_requires_external_lookup (test_primary_backfill.PrimaryBackfillTest.test_original_phone_is_direct_while_only_missing_email_requires_external_lookup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 29, in test_original_phone_is_direct_while_only_missing_email_requires_external_lookup
+    self.assertTrue(r['needsExternalLookup'])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='DETAIL', status='NOT_RUN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='DETAIL', status='UNAVAILABLE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='DETAIL', status='NOT_ALLOWED')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='CONTACTS', status='NOT_RUN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='CONTACTS', status='UNAVAILABLE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='CONTACTS', status='NOT_ALLOWED')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='ATTACHMENTS', status='NOT_RUN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='ATTACHMENTS', status='UNAVAILABLE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+======================================================================
+FAIL: test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) (surface='ATTACHMENTS', status='NOT_ALLOWED')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_backfill.py", line 54, in test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields
+    self.assertEqual(r['missingFields'],[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['email'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'email'
+
+- ['email']
++ []
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.012s
+
+FAILED (failures=13, errors=1)

@@ -1,0 +1,149 @@
+FFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_arcgis_candidate_carries_exact_attributes_for_database_equivalence (test_discovery_checkpoint.DiscoveryCheckpointTest.test_arcgis_candidate_carries_exact_attributes_for_database_equivalence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_baseline_point_uses_actual_data_observation_not_future_date_bound (test_discovery_checkpoint.DiscoveryCheckpointTest.test_baseline_point_uses_actual_data_observation_not_future_date_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_candidate_binding_order_is_canonical_and_no_duplicate_lead_can_claim_two_records (test_discovery_checkpoint.DiscoveryCheckpointTest.test_candidate_binding_order_is_canonical_and_no_duplicate_lead_can_claim_two_records)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_complete_empty_scan_archives_real_empty_page_and_advances_without_candidates (test_discovery_checkpoint.DiscoveryCheckpointTest.test_complete_empty_scan_archives_real_empty_page_and_advances_without_candidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_db_row_maps_to_existing_planner_without_side_effects (test_discovery_checkpoint.DiscoveryCheckpointTest.test_db_row_maps_to_existing_planner_without_side_effects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_missing_duplicate_extra_or_deferred_candidate_bindings_fail_closed (test_discovery_checkpoint.DiscoveryCheckpointTest.test_missing_duplicate_extra_or_deferred_candidate_bindings_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_packet_hash_source_permission_latest_and_region_are_pinned (test_discovery_checkpoint.DiscoveryCheckpointTest.test_packet_hash_source_permission_latest_and_region_are_pinned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_partial_scan_or_tampered_packet_never_advances (test_discovery_checkpoint.DiscoveryCheckpointTest.test_partial_scan_or_tampered_packet_never_advances)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_previous_cas_and_delta_preserve_last_full_scan (test_discovery_checkpoint.DiscoveryCheckpointTest.test_previous_cas_and_delta_preserve_last_full_scan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_regression_wrong_scope_and_delta_without_previous_are_rejected (test_discovery_checkpoint.DiscoveryCheckpointTest.test_regression_wrong_scope_and_delta_without_previous_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_same_idempotency_different_command_fails_before_rendering (test_discovery_checkpoint.DiscoveryCheckpointTest.test_same_idempotency_different_command_fails_before_rendering)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_same_idempotency_has_stable_command_when_preflight_is_refreshed (test_discovery_checkpoint.DiscoveryCheckpointTest.test_same_idempotency_has_stable_command_when_preflight_is_refreshed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_sql_only_appends_data_pages_and_updates_checkpoint_after_all_candidate_proofs (test_discovery_checkpoint.DiscoveryCheckpointTest.test_sql_only_appends_data_pages_and_updates_checkpoint_after_all_candidate_proofs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_stable_page_has_canonical_body_and_no_intent_observation_or_packet_fields (test_discovery_checkpoint.DiscoveryCheckpointTest.test_stable_page_has_canonical_body_and_no_intent_observation_or_packet_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_stable_scope_changes_on_source_version_and_packet_ceiling_is_eight_megabytes (test_discovery_checkpoint.DiscoveryCheckpointTest.test_stable_scope_changes_on_source_version_and_packet_ceiling_is_eight_megabytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+======================================================================
+FAIL: test_thirty_complete_daily_pages_are_accepted_beyond_legacy_ten_page_limit (test_discovery_checkpoint.DiscoveryCheckpointTest.test_thirty_complete_daily_pages_are_accepted_beyond_legacy_ten_page_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_checkpoint.py", line 24, in setUp
+    self.assertTrue(callable(build_checkpoint_plan),'checkpoint feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : checkpoint feature must exist
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.003s
+
+FAILED (failures=16)

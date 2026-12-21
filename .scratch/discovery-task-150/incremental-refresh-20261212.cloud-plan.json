@@ -1,0 +1,37 @@
+[
+  {
+    "sourceId": 332,
+    "regionId": 11,
+    "newCandidates": 7,
+    "dateFrom": "2026-11-19",
+    "dateThrough": "2026-12-03",
+    "actor": "system:task150-refresh-20261212",
+    "idempotency": "task150:refresh:20261212:source332",
+    "industryCounts": {
+      "Coffee shop": 2,
+      "Retail shop": 5
+    },
+    "sourcePermission": "PUBLIC_READ",
+    "contactWrites": 0,
+    "appTenantWrites": 0,
+    "sourceVersionChanges": 0,
+    "sqlHash": "sha256:fe296e53f5d64b2e6ce9c1ada0592098c70d3e2751f8863eb719988657a35734"
+  },
+  {
+    "sourceId": 345,
+    "regionId": 65,
+    "newCandidates": 1,
+    "dateFrom": "2026-12-10",
+    "dateThrough": "2026-12-10",
+    "actor": "system:task150-refresh-20261212",
+    "idempotency": "task150:refresh:20261212:source345",
+    "industryCounts": {
+      "null": 1
+    },
+    "sourcePermission": "PUBLIC_READ",
+    "contactWrites": 0,
+    "appTenantWrites": 0,
+    "sourceVersionChanges": 0,
+    "sqlHash": "sha256:ebc3e4d22e12d8c051c549f109c5bfeac99907068d7b24b2aed34287aefccde7"
+  }
+]

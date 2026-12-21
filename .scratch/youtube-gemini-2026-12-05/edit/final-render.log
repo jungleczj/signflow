@@ -1,0 +1,82 @@
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x80ec38280] Auto-inserting h264_mp4toannexb bitstream filter
+Input #0, concat, from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/edit/concat.txt':
+  Duration: N/A, start: 0.000000, bitrate: 3465 kb/s
+  Stream #0:0(und): Video: h264 (Constrained Baseline) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, 3465 kb/s, 30 fps, 30 tbr, 15360 tbn
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+[aist#1:0/pcm_s16le @ 0x80ec2c600] Guessed Channel Layout: mono
+Input #1, wav, from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/narration.wav':
+  Duration: 00:05:34.63, bitrate: 768 kb/s
+  Stream #1:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 48000 Hz, mono, s16, 768 kb/s
+Input #2, srt, from '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/subtitles.zh-CN.srt':
+  Duration: N/A, bitrate: N/A
+  Stream #2:0: Subtitle: subrip (srt)
+[Parsed_ass_1 @ 0x80f064b40] libass API version: 0x1705000
+[Parsed_ass_1 @ 0x80f064b40] libass source: tarball: 0.17.5
+[Parsed_ass_1 @ 0x80f064b40] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 14.5.1 (COMPLEX)
+[Parsed_ass_1 @ 0x80f064b40] Loading font file '/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc'
+[Parsed_ass_1 @ 0x80f064b40] Using font provider coretext
+[Parsed_ass_1 @ 0x80f064b40] Added subtitle file: '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/subtitles.zh-CN.ass' (2 styles, 57 events)
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> h264 (libx264))
+  Stream #1:0 -> #0:1 (pcm_s16le (native) -> aac (native))
+  Stream #2:0 -> #0:2 (subrip (srt) -> mov_text (native))
+Press [q] to stop, [?] for help
+[Parsed_ass_1 @ 0x80f066f40] libass API version: 0x1705000
+[Parsed_ass_1 @ 0x80f066f40] libass source: tarball: 0.17.5
+[Parsed_ass_1 @ 0x80f066f40] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 14.5.1 (COMPLEX)
+[Parsed_ass_1 @ 0x80f066f40] Loading font file '/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc'
+[Parsed_ass_1 @ 0x80f066f40] Using font provider coretext
+[Parsed_ass_1 @ 0x80f066f40] Added subtitle file: '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/subtitles.zh-CN.ass' (2 styles, 57 events)
+[libx264 @ 0x80ec41f80] using cpu capabilities: ARMv8 NEON DotProd I8MM
+[libx264 @ 0x80ec41f80] profile Constrained Baseline, level 4.0, 4:2:0, 8-bit
+[libx264 @ 0x80ec41f80] 264 - core 165 r3222 b35605a - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=0 ref=1 deblock=0:0:0 analyse=0:0 me=dia subme=0 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=0 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=3 lookahead_threads=1 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=0 keyint=250 keyint_min=25 scenecut=0 intra_refresh=0 rc=crf mbtree=0 crf=19.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=0
+Output #0, mp4, to '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/gemini-personal-agent-cn.mp4':
+  Metadata:
+    title           : Gemini 个人 AI 助理：真实操作教程
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), yuv420p(tv, progressive), 1920x1080, q=2-31, 30 fps, 15360 tbn
+    Metadata:
+      encoder         : Lavc63.1.102 libx264
+      handler_name    : VideoHandler
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+  Stream #0:1: Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 192 kb/s
+    Metadata:
+      encoder         : Lavc63.1.102 aac
+  Stream #0:2(zho): Subtitle: mov_text (tx3g / 0x67337874)
+    Metadata:
+      encoder         : Lavc63.1.102 mov_text
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x80ec38280] Auto-inserting h264_mp4toannexb bitstream filter
+[Parsed_ass_1 @ 0x80f066f40] fontselect: (PingFang SC, 400, 0) -> PingFangSC-Regular, 3, PingFangSC-Regular
+frame=  126 fps=0.0 q=9.0 size=    1024KiB time=00:00:18.96 bitrate= 442.2kbits/s speed=37.2x elapsed=0:00:00.51    frame=  293 fps=288 q=12.0 size=    2048KiB time=00:00:18.96 bitrate= 884.5kbits/s speed=18.6x elapsed=0:00:01.01    frame=  454 fps=298 q=20.0 size=    3328KiB time=00:00:18.96 bitrate=1437.3kbits/s speed=12.5x elapsed=0:00:01.52    frame=  626 fps=309 q=9.0 size=    4608KiB time=00:00:36.76 bitrate=1026.7kbits/s speed=18.1x elapsed=0:00:02.02    frame=  776 fps=306 q=9.0 size=    5376KiB time=00:00:36.76 bitrate=1197.9kbits/s speed=14.5x elapsed=0:00:02.53    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80e8c0500] Auto-inserting h264_mp4toannexb bitstream filter
+frame=  928 fps=305 q=9.0 size=    5376KiB time=00:00:36.76 bitrate=1197.9kbits/s speed=12.1x elapsed=0:00:03.04    [vf#0:0 @ 0x80f059400] Reconfiguring filter graph because video parameters changed to yuv420p(tv, bt709), 1920x1080, unspecified alpha
+[Parsed_ass_1 @ 0x811940780] libass API version: 0x1705000
+[Parsed_ass_1 @ 0x811940780] libass source: tarball: 0.17.5
+[Parsed_ass_1 @ 0x811940780] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 14.5.1 (COMPLEX)
+[Parsed_ass_1 @ 0x811940780] Loading font file '/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc'
+[Parsed_ass_1 @ 0x811940780] Using font provider coretext
+[Parsed_ass_1 @ 0x811940780] Added subtitle file: '/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/youtube-gemini-2026-12-05/deliverables/subtitles.zh-CN.ass' (2 styles, 57 events)
+[Parsed_ass_1 @ 0x811940780] fontselect: (PingFang SC, 400, 0) -> PingFangSC-Regular, 3, PingFangSC-Regular
+frame= 1060 fps=299 q=9.0 size=    5376KiB time=00:00:36.76 bitrate=1197.9kbits/s speed=10.4x elapsed=0:00:03.54    frame= 1235 fps=305 q=9.0 size=    6400KiB time=00:00:51.84 bitrate=1011.4kbits/s speed=12.8x elapsed=0:00:04.04    frame= 1412 fps=310 q=15.0 size=    6912KiB time=00:00:51.84 bitrate=1092.3kbits/s speed=11.4x elapsed=0:00:04.55    frame= 1578 fps=312 q=9.0 size=    7680KiB time=00:01:15.63 bitrate= 831.8kbits/s speed=  15x elapsed=0:00:05.05    frame= 1738 fps=313 q=9.0 size=    8192KiB time=00:01:15.63 bitrate= 887.3kbits/s speed=13.6x elapsed=0:00:05.55    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80e8c0500] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 1908 fps=315 q=13.0 size=    8960KiB time=00:01:15.63 bitrate= 970.5kbits/s speed=12.5x elapsed=0:00:06.06    frame= 2059 fps=313 q=9.0 size=    9984KiB time=00:01:15.63 bitrate=1081.4kbits/s speed=11.5x elapsed=0:00:06.57    frame= 2184 fps=309 q=9.0 size=    9984KiB time=00:01:15.63 bitrate=1081.4kbits/s speed=10.7x elapsed=0:00:07.07    frame= 2312 fps=305 q=9.0 size=   11008KiB time=00:01:35.90 bitrate= 940.3kbits/s speed=12.6x elapsed=0:00:07.58    frame= 2473 fps=306 q=9.0 size=   11520KiB time=00:01:35.90 bitrate= 984.0kbits/s speed=11.9x elapsed=0:00:08.09    frame= 2648 fps=308 q=9.0 size=   12288KiB time=00:01:35.90 bitrate=1049.6kbits/s speed=11.1x elapsed=0:00:08.60    frame= 2805 fps=308 q=9.0 size=   12544KiB time=00:01:35.90 bitrate=1071.5kbits/s speed=10.5x elapsed=0:00:09.11    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80ec3b980] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 2979 fps=310 q=10.0 size=   13568KiB time=00:01:51.36 bitrate= 998.0kbits/s speed=11.6x elapsed=0:00:09.61    frame= 3164 fps=312 q=19.0 size=   14080KiB time=00:01:51.36 bitrate=1035.7kbits/s speed=  11x elapsed=0:00:10.12    frame= 3313 fps=311 q=9.0 size=   14080KiB time=00:01:51.36 bitrate=1035.7kbits/s speed=10.5x elapsed=0:00:10.63    frame= 3458 fps=310 q=9.0 size=   15872KiB time=00:02:04.66 bitrate=1043.0kbits/s speed=11.2x elapsed=0:00:11.14    frame= 3603 fps=309 q=11.0 size=   16640KiB time=00:02:04.66 bitrate=1093.5kbits/s speed=10.7x elapsed=0:00:11.65    frame= 3753 fps=309 q=14.0 size=   17664KiB time=00:02:23.11 bitrate=1011.1kbits/s speed=11.8x elapsed=0:00:12.16    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80ec3b980] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 3930 fps=310 q=9.0 size=   19456KiB time=00:02:23.11 bitrate=1113.7kbits/s speed=11.3x elapsed=0:00:12.66    frame= 4117 fps=312 q=9.0 size=   19968KiB time=00:02:23.11 bitrate=1143.0kbits/s speed=10.9x elapsed=0:00:13.17    frame= 4291 fps=314 q=11.0 size=   19968KiB time=00:02:36.15 bitrate=1047.5kbits/s speed=11.4x elapsed=0:00:13.68    frame= 4471 fps=315 q=9.0 size=   21504KiB time=00:02:36.15 bitrate=1128.1kbits/s speed=  11x elapsed=0:00:14.19    frame= 4609 fps=314 q=9.0 size=   22016KiB time=00:02:36.15 bitrate=1155.0kbits/s speed=10.6x elapsed=0:00:14.69    frame= 4747 fps=312 q=9.0 size=   22528KiB time=00:02:52.61 bitrate=1069.1kbits/s speed=11.4x elapsed=0:00:15.19    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80ec3b980] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 4902 fps=312 q=9.0 size=   23296KiB time=00:02:52.61 bitrate=1105.6kbits/s speed=  11x elapsed=0:00:15.70    frame= 5078 fps=313 q=9.0 size=   23552KiB time=00:02:52.61 bitrate=1117.7kbits/s speed=10.7x elapsed=0:00:16.20    frame= 5256 fps=314 q=10.0 size=   24576KiB time=00:03:15.25 bitrate=1031.1kbits/s speed=11.7x elapsed=0:00:16.71    frame= 5442 fps=316 q=9.0 size=   24832KiB time=00:03:15.25 bitrate=1041.8kbits/s speed=11.3x elapsed=0:00:17.21    frame= 5612 fps=317 q=9.0 size=   25344KiB time=00:03:15.25 bitrate=1063.3kbits/s speed=  11x elapsed=0:00:17.71    frame= 5797 fps=318 q=9.0 size=   25344KiB time=00:03:15.25 bitrate=1063.3kbits/s speed=10.7x elapsed=0:00:18.22    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80ec3b980] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 5940 fps=317 q=10.0 size=   26368KiB time=00:03:39.54 bitrate= 983.9kbits/s speed=11.7x elapsed=0:00:18.73    frame= 6082 fps=316 q=13.0 size=   26880KiB time=00:03:39.54 bitrate=1003.0kbits/s speed=11.4x elapsed=0:00:19.23    frame= 6237 fps=316 q=9.0 size=   27392KiB time=00:03:39.54 bitrate=1022.1kbits/s speed=11.1x elapsed=0:00:19.74    frame= 6408 fps=316 q=9.0 size=   27648KiB time=00:03:39.54 bitrate=1031.6kbits/s speed=10.8x elapsed=0:00:20.25    frame= 6557 fps=316 q=9.0 size=   27648KiB time=00:03:39.54 bitrate=1031.6kbits/s speed=10.6x elapsed=0:00:20.75    frame= 6733 fps=317 q=9.0 size=   29184KiB time=00:03:52.25 bitrate=1029.4kbits/s speed=10.9x elapsed=0:00:21.25    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80e8c3980] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 6909 fps=318 q=11.0 size=   29696KiB time=00:03:52.25 bitrate=1047.4kbits/s speed=10.7x elapsed=0:00:21.75    frame= 7086 fps=318 q=9.0 size=   30720KiB time=00:04:09.92 bitrate=1006.9kbits/s speed=11.2x elapsed=0:00:22.26    frame= 7228 fps=317 q=9.0 size=   30976KiB time=00:04:09.92 bitrate=1015.3kbits/s speed=  11x elapsed=0:00:22.77    frame= 7368 fps=316 q=9.0 size=   31232KiB time=00:04:09.92 bitrate=1023.7kbits/s speed=10.7x elapsed=0:00:23.28    frame= 7523 fps=316 q=9.0 size=   32000KiB time=00:04:23.59 bitrate= 994.5kbits/s speed=11.1x elapsed=0:00:23.78    frame= 7704 fps=317 q=9.0 size=   32256KiB time=00:04:23.59 bitrate=1002.4kbits/s speed=10.9x elapsed=0:00:24.29    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80eb94280] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 7891 fps=318 q=9.0 size=   32768KiB time=00:04:23.59 bitrate=1018.4kbits/s speed=10.6x elapsed=0:00:24.80    frame= 8063 fps=319 q=9.0 size=   33792KiB time=00:04:42.68 bitrate= 979.3kbits/s speed=11.2x elapsed=0:00:25.31    frame= 8200 fps=317 q=9.0 size=   34048KiB time=00:04:42.68 bitrate= 986.7kbits/s speed=10.9x elapsed=0:00:25.82    frame= 8375 fps=318 q=9.0 size=   34048KiB time=00:04:42.68 bitrate= 986.7kbits/s speed=10.7x elapsed=0:00:26.33    frame= 8503 fps=317 q=13.0 size=   34560KiB time=00:05:00.31 bitrate= 942.7kbits/s speed=11.2x elapsed=0:00:26.83    frame= 8639 fps=316 q=9.0 size=   35072KiB time=00:05:00.31 bitrate= 956.7kbits/s speed=  11x elapsed=0:00:27.34    frame= 8798 fps=316 q=9.0 size=   35584KiB time=00:05:00.31 bitrate= 970.7kbits/s speed=10.8x elapsed=0:00:27.85    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80eb94280] Auto-inserting h264_mp4toannexb bitstream filter
+frame= 8973 fps=316 q=9.0 size=   35840KiB time=00:05:00.31 bitrate= 977.7kbits/s speed=10.6x elapsed=0:00:28.35    frame= 9154 fps=317 q=10.0 size=   37376KiB time=00:05:19.82 bitrate= 957.4kbits/s speed=11.1x elapsed=0:00:28.86    frame= 9333 fps=318 q=9.0 size=   38144KiB time=00:05:19.82 bitrate= 977.0kbits/s speed=10.9x elapsed=0:00:29.37    frame= 9512 fps=318 q=9.0 size=   38400KiB time=00:05:19.82 bitrate= 983.6kbits/s speed=10.7x elapsed=0:00:29.88    frame= 9678 fps=318 q=9.0 size=   38912KiB time=00:05:22.75 bitrate= 987.7kbits/s speed=10.6x elapsed=0:00:30.38    frame= 9812 fps=318 q=9.0 size=   39424KiB time=00:05:27.12 bitrate= 987.3kbits/s speed=10.6x elapsed=0:00:30.89    frame= 9949 fps=317 q=9.0 size=   39424KiB time=00:05:31.64 bitrate= 973.8kbits/s speed=10.6x elapsed=0:00:31.40    [mov,mp4,m4a,3gp,3g2,mj2 @ 0x80eb94280] Auto-inserting h264_mp4toannexb bitstream filter
+frame=10005 fps=313 q=10.0 size=   39424KiB time=00:05:33.53 bitrate= 968.3kbits/s speed=10.4x elapsed=0:00:31.92    [mp4 @ 0x80ec38f00] Starting second pass: moving the moov atom to the beginning of the file
+[out#0/mp4 @ 0x80f064300] video:33059KiB audio:7502KiB subtitle:4KiB other streams:0KiB global headers:0KiB muxing overhead: 0.703882%
+frame=10039 fps=313 q=-1.0 Lsize=   40851KiB time=00:05:34.63 bitrate=1000.1kbits/s speed=10.4x elapsed=0:00:32.09    
+[libx264 @ 0x80ec41f80] frame I:41    Avg QP: 6.76  size:227529
+[libx264 @ 0x80ec41f80] frame P:9998  Avg QP: 9.69  size:  2453
+[libx264 @ 0x80ec41f80] mb I  I16..4: 100.0%  0.0%  0.0%
+[libx264 @ 0x80ec41f80] mb P  I16..4:  0.9%  0.0%  0.0%  P16..4:  1.9%  0.0%  0.0%  0.0%  0.0%    skip:97.2%
+[libx264 @ 0x80ec41f80] coded y,uvDC,uvAC intra: 15.0% 15.2% 11.2% inter: 0.7% 0.7% 0.1%
+[libx264 @ 0x80ec41f80] i16 v,h,dc,p: 71% 25%  2%  2%
+[libx264 @ 0x80ec41f80] i8c dc,h,v,p: 72% 19%  7%  2%
+[libx264 @ 0x80ec41f80] kb/s:809.29
+[aac @ 0x80ed1d180] Qavg: 10804.313

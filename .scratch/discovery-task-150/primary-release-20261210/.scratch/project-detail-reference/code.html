@@ -1,0 +1,803 @@
+<!DOCTYPE html><html lang="en" style=""><head></head><body class="flex h-screen overflow-hidden text-slate-800 bg-[#f8fafc]"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Vuely - Project Overview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" data-snapdom="injected-import">
+
+<!-- LEFT SIDEBAR -->
+<aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between flex-shrink-0 z-30 select-none">
+<div class="flex flex-col h-full overflow-y-auto custom-scroll">
+<!-- Logo Header -->
+<div class="h-16 flex items-center justify-between px-5 border-b border-slate-100">
+<div class="flex items-center gap-2">
+<!-- Vuely geometric mark -->
+<svg class="w-6 h-6 text-slate-900" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 5L9 19L14 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M14 10L17 19L20 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+<span class="font-bold text-lg text-slate-900 tracking-tight">vuely</span>
+</div>
+<button class="p-1.5 text-slate-400 hover:text-slate-600 rounded-md transition hover:bg-slate-100" title="Toggle theme">
+<i class="fa-regular fa-sun text-sm"></i>
+</button>
+</div>
+<!-- Workspace selector -->
+<div class="px-4 py-3">
+<button class="w-full flex items-center justify-between px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 transition">
+<div class="flex items-center gap-2.5">
+<span class="font-bold text-sm tracking-tight text-slate-900">\\</span>
+<span class="">Vuely</span>
+</div>
+<i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+</button>
+</div>
+<!-- Main Navigation -->
+<nav class="px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-600 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition" href="#">
+<i class="fa-regular fa-house text-slate-400 w-4 text-center"></i>
+<span class="">Home</span>
+</a>
+<!-- Projects Active -->
+<div>
+<a class="flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-900 bg-slate-100 rounded-lg" href="#">
+<div class="flex items-center gap-3">
+<i class="fa-regular fa-folder text-slate-700 w-4 text-center"></i>
+<span class="">Projects</span>
+</div>
+</a>
+<!-- Sub-items -->
+<div class="ml-9 mt-1 space-y-1">
+<a class="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-50 transition" href="#">
+              Work Library
+            </a>
+<a class="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-50 transition" href="#">
+              Proposal Templates
+            </a>
+</div>
+</div>
+</nav>
+<!-- Recent Projects Section -->
+<div class="mt-6 px-4">
+<div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-2">
+          Recent Projects
+        </div>
+<div class="space-y-1">
+<a class="flex items-center px-3 py-2 text-xs font-medium text-slate-900 bg-slate-100 rounded-lg" href="#">
+            Home
+          </a>
+<a class="flex items-center px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition" href="#">
+            Spencer's Testings
+          </a>
+<a class="flex items-center px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition" href="#">
+            test
+          </a>
+<a class="flex items-center px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition" href="#">
+            testing panel scaling
+          </a>
+</div>
+</div>
+<!-- Bottom utilities -->
+<div class="mt-auto px-3 py-4 border-t border-slate-100 space-y-1">
+<a class="flex items-center gap-3 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-50 transition" href="#">
+<i class="fa-regular fa-keyboard text-slate-400 w-4 text-center"></i>
+<span class="">Shortcuts</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-50 transition" href="#">
+<i class="fa-solid fa-graduation-cap text-slate-400 w-4 text-center"></i>
+<span class="">Tutorials</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-50 transition" href="#">
+<i class="fa-regular fa-circle-play text-slate-400 w-4 text-center"></i>
+<span class="">Videos</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-1.5 text-xs font-medium text-rose-500 hover:text-rose-600 rounded-md hover:bg-rose-50 transition" href="#">
+<i class="fa-solid fa-arrow-right-from-bracket w-4 text-center"></i>
+<span class="">Sign out</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- MAIN AREA (SCROLLABLE CONTAINER) -->
+<div class="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto custom-scroll relative">
+<!-- TOP NAVIGATION BAR -->
+<header class="h-14 bg-white border-b border-slate-200 px-6 flex items-center justify-between flex-shrink-0 sticky top-0 z-30">
+<div class="flex items-center gap-4">
+<button class="text-slate-500 hover:text-slate-700 p-1.5 rounded hover:bg-slate-100 transition">
+<i class="fa-solid fa-bars-progress text-sm"></i>
+</button>
+<div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+<button class="hover:text-slate-700 flex items-center gap-1.5">
+<i class="fa-solid fa-arrow-left text-[10px]"></i>
+<span class="">Projects</span>
+</button>
+<span class="">›</span>
+<span class="text-slate-800 font-semibold">Home</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="relative p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100 transition">
+<i class="fa-regular fa-bell text-base"></i>
+<span class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">1</span>
+</button>
+</div>
+</header>
+<!-- CONTENT WRAPPER -->
+<main class="p-8 max-w-[1600px] w-full mx-auto space-y-8 pb-20">
+<!-- PROJECT TITLE & META HEADER -->
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-3">
+<h1 class="text-2xl font-bold tracking-tight text-slate-900">Home</h1>
+<!-- Status Badge Dropdown -->
+<div class="relative">
+<button class="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-full text-xs font-medium hover:bg-purple-100 transition" id="statusBtn">
+<span class="">In Design</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-purple-500"></i>
+</button>
+<div class="hidden absolute left-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40" id="statusMenu">
+<button class="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">Needs Survey</button>
+<button class="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">Survey in Progress</button>
+<button class="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">Survey Complete</button>
+<button class="w-full text-left px-3.5 py-1.5 text-xs font-semibold text-purple-600 bg-purple-50 flex items-center justify-between">In Design <i class="fa-solid fa-check text-[10px]"></i></button>
+<button class="w-full text-left px-3.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 flex items-center justify-between">Completed</button>
+</div>
+</div>
+<!-- Three dots Kebab menu -->
+<div class="relative">
+<button class="text-slate-400 hover:text-slate-600 p-1.5 rounded hover:bg-slate-100 transition" id="kebabBtn">
+<i class="fa-solid fa-ellipsis-vertical text-sm"></i>
+</button>
+<div class="hidden absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40" id="kebabMenu">
+<button class="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+<i class="fa-solid fa-arrow-up-right-from-square text-slate-400"></i>
+<span class="">Open Project</span>
+</button>
+<button class="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+<i class="fa-solid fa-pen text-slate-400"></i>
+<span class="">Edit Project</span>
+</button>
+<div class="border-t border-slate-100 my-1"></div>
+<button class="w-full text-left px-3.5 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2.5">
+<i class="fa-regular fa-trash-can text-red-500"></i>
+<span class="">Delete Project</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5">
+<i class="fa-solid fa-location-dot text-slate-400"></i>
+<span class="">CR3R+5M7, Puntarenas Province, Quepos, Manuel Antonio, Costa Rica</span>
+</div>
+</div>
+</div>
+<!-- WORKFLOW STEPPER BAR (Full Interactive Dropdowns) -->
+<div class="relative bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+<div class="flex items-center justify-between gap-4">
+<!-- STEP 1: Project Details (Active Checkmark) -->
+<div class="relative flex-1 group">
+<div class="cursor-pointer flex items-center gap-3" id="step1Btn">
+<div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-sm group-hover:scale-105 transition">
+<i class="fa-solid fa-check text-sm"></i>
+</div>
+<div>
+<div class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+<span class="">Project Details</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-slate-700 transition"></i>
+</div>
+<div class="text-xs text-emerald-600 font-medium">2 active locations</div>
+</div>
+</div>
+<!-- Step 1 Dropdown Menu with hover & click support -->
+<div class="hidden group-hover:block absolute left-0 top-full mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 transition duration-300" id="step1Menu">
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-solid fa-pen text-slate-400 w-3.5 text-center"></i>
+<span class="">Edit project details</span>
+</button>
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-solid fa-location-dot text-slate-400 w-3.5 text-center"></i>
+<span class="">Plan sign locations</span>
+</button>
+</div>
+</div>
+<!-- Connector 1 -->
+<div class="h-0.5 w-16 bg-emerald-300"></div>
+<!-- STEP 2: Site Survey (Active Checkmark) -->
+<div class="relative flex-1 group">
+<div class="cursor-pointer flex items-center gap-3" id="step2Btn">
+<div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-sm group-hover:scale-105 transition">
+<i class="fa-solid fa-check text-sm"></i>
+</div>
+<div>
+<div class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+<span class="">Site Survey</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-slate-700 transition"></i>
+</div>
+<div class="text-xs text-emerald-600 font-medium">Survey complete</div>
+</div>
+</div>
+<!-- Step 2 Dropdown Menu with hover & click support -->
+<div class="hidden group-hover:block absolute left-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 transition duration-300" id="step2Menu">
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-regular fa-eye text-slate-400 w-3.5 text-center"></i>
+<span class="">View Survey Results</span>
+</button>
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-regular fa-camera text-slate-400 w-3.5 text-center"></i>
+<span class="">Edit Survey</span>
+</button>
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-regular fa-clipboard-list text-slate-400 w-3.5 text-center"></i>
+<span class="">Edit Survey Checklist</span>
+</button>
+</div>
+</div>
+<!-- Connector 2 -->
+<div class="h-0.5 w-16 bg-emerald-300"></div>
+<!-- STEP 3: Sign Mockups (Active Checkmark) -->
+<div class="relative flex-1 group">
+<div class="cursor-pointer flex items-center gap-3" id="step3Btn">
+<div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-xs shadow-sm group-hover:scale-105 transition">
+<i class="fa-solid fa-check text-sm"></i>
+</div>
+<div>
+<div class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+<span class="">Sign Mockups</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-slate-700 transition"></i>
+</div>
+<div class="text-xs text-emerald-600 font-medium">2 ready</div>
+</div>
+</div>
+<!-- Step 3 Dropdown Menu with hover & click support -->
+<div class="hidden group-hover:block absolute left-0 top-full mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 transition duration-300" id="step3Menu">
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between transition">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center">S1</span>
+<span class="">New mockup</span>
+</div>
+<i class="fa-solid fa-wand-magic-sparkles text-slate-400 text-xs"></i>
+</button>
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-between transition">
+<div class="flex items-center gap-2">
+<span class="w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center">S2</span>
+<span class="">New mockup</span>
+</div>
+<i class="fa-solid fa-wand-magic-sparkles text-slate-400 text-xs"></i>
+</button>
+<div class="border-t border-slate-100 my-1"></div>
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-regular fa-eye text-slate-400 w-3.5 text-center"></i>
+<span class="">View mockups</span>
+</button>
+</div>
+</div>
+<!-- Connector 3 -->
+<div class="h-0.5 w-16 bg-slate-200"></div>
+<!-- STEP 4: Proposal (Outlined Circle 4 with interactive Dropdown) -->
+<div class="relative flex-1 group">
+<div class="cursor-pointer flex items-center gap-3" id="step4Btn">
+<div class="w-8 h-8 rounded-full border-2 border-slate-700 text-slate-800 flex items-center justify-center font-bold text-xs bg-white shadow-sm group-hover:scale-105 transition">
+4
+</div>
+<div>
+<div class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+<span class="">Proposal</span>
+<i class="fa-solid fa-chevron-down text-[10px] text-slate-400 group-hover:text-slate-700 transition"></i>
+</div>
+<div class="text-xs text-slate-500 font-normal">Ready to build</div>
+</div>
+</div>
+<!-- Step 4 Dropdown Menu appearing underneath the node -->
+<div class="hidden group-hover:block absolute left-0 top-full mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40 transition duration-300" id="step4Menu">
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition">
+<i class="fa-regular fa-file-lines text-slate-400 w-3.5 text-center"></i>
+<span class="">Open Proposal</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 1: Details & Satellite Map Split Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- LEFT COLUMN: Project Details Info Card (5 cols) -->
+<div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-2">
+<h2 class="text-base font-bold text-slate-900">Project Details</h2>
+<button class="text-slate-400 hover:text-slate-600 transition">
+<i class="fa-solid fa-pen text-xs"></i>
+</button>
+</div>
+</div>
+<p class="text-xs text-slate-500 mb-6">Plan sign locations and keep project information close at hand.</p>
+<div class="space-y-5 text-xs">
+<!-- Address -->
+<div>
+<div class="text-slate-400 font-medium mb-1">Address</div>
+<div class="flex items-start gap-2 text-slate-800">
+<i class="fa-solid fa-location-dot text-slate-400 mt-0.5 text-xs"></i>
+<span class="leading-relaxed">CR3R+5M7, Puntarenas Province, Quepos, Manuel Antonio, Costa Rica</span>
+<button class="text-slate-400 hover:text-slate-600 ml-1 transition" title="Copy address">
+<i class="fa-regular fa-copy text-xs"></i>
+</button>
+</div>
+</div>
+<!-- Contact -->
+<div>
+<div class="text-slate-400 font-medium mb-1">Contact</div>
+<div class="flex items-center gap-2 text-slate-500">
+<i class="fa-regular fa-user text-slate-400 text-xs"></i>
+<span class="">No contact information added.</span>
+</div>
+</div>
+<!-- Surveyors -->
+<div>
+<div class="text-slate-400 font-medium mb-1">Surveyors</div>
+<div class="flex items-center gap-2 text-slate-500">
+<i class="fa-solid fa-users text-slate-400 text-xs"></i>
+<span class="">No surveyors assigned.</span>
+</div>
+</div>
+<!-- Notes -->
+<div>
+<div class="text-slate-400 font-medium mb-1">Notes</div>
+<div class="flex items-center gap-2 text-slate-500">
+<i class="fa-regular fa-file text-slate-400 text-xs"></i>
+<span class="">No notes added.</span>
+</div>
+</div>
+<div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4">
+<!-- Created -->
+<div>
+<div class="text-slate-400 font-medium mb-1">Created</div>
+<div class="flex items-center gap-2 text-slate-800">
+<i class="fa-regular fa-calendar text-slate-400 text-xs"></i>
+<span class="">Jun 15, 2026</span>
+</div>
+</div>
+<!-- Last Updated -->
+<div>
+<div class="text-slate-400 font-medium mb-1">Last Updated</div>
+<div class="text-slate-800">
+<span class="">Jun 15, 2026</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Satellite Map Card with S1 / S2 pins (7 cols) -->
+<div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm relative group h-[480px]">
+<!-- Satellite Aerial Map Background SVG -->
+<div class="absolute inset-0 bg-[#24331e] overflow-hidden">
+<svg class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="30" id="jungle" patternUnits="userSpaceOnUse" width="30">
+<circle cx="8" cy="8" fill="#1b2a18" r="9"></circle>
+<circle cx="22" cy="18" fill="#132111" r="11"></circle>
+<circle cx="10" cy="24" fill="#20331c" r="8"></circle>
+</pattern>
+<linearGradient id="solarPans" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#1e293b"></stop>
+<stop offset="100%" stop-color="#0f172a"></stop>
+</linearGradient>
+</defs>
+<rect fill="#1e2d1a" height="500" width="800"></rect>
+<rect fill="url(#jungle)" height="500" width="800"></rect>
+<!-- Coastal winding road -->
+<path d="M 0 310 Q 300 290 520 420 T 800 480" fill="none" stroke="#4b4e47" stroke-linecap="round" stroke-width="46"></path>
+<path d="M 520 420 L 590 160" fill="none" stroke="#5d5a52" stroke-width="30"></path>
+<!-- Structure 1 with solar roof (S2 location) -->
+<g transform="translate(490, 100) rotate(-26)">
+<rect fill="#847c6e" height="170" rx="2" stroke="#333" stroke-width="2" width="125" x="0" y="0"></rect>
+<rect fill="url(#solarPans)" height="60" rx="1" width="100" x="12" y="15"></rect>
+<line stroke="#475569" stroke-width="1" x1="12" x2="112" y1="35" y2="35"></line>
+<line stroke="#475569" stroke-width="1" x1="12" x2="112" y1="55" y2="55"></line>
+<line stroke="#475569" stroke-width="1" x1="45" x2="45" y1="15" y2="75"></line>
+<line stroke="#475569" stroke-width="1" x1="78" x2="78" y1="15" y2="75"></line>
+<polygon fill="#a89a85" points="125,70 170,100 150,165 105,135"></polygon>
+</g>
+<!-- Structure 2 (near road / entrance) -->
+<g transform="translate(600, 240) rotate(14)">
+<rect fill="#a39683" height="110" rx="2" width="100" x="0" y="0"></rect>
+<rect fill="#4d4439" height="40" width="84" x="8" y="8"></rect>
+</g>
+<!-- Canopy Trees -->
+<circle cx="440" cy="110" fill="#172714" opacity="0.95" r="38"></circle>
+<circle cx="410" cy="160" fill="#20361c" opacity="0.92" r="42"></circle>
+<circle cx="700" cy="190" fill="#142412" opacity="0.95" r="46"></circle>
+<circle cx="340" cy="400" fill="#182c16" opacity="0.95" r="48"></circle>
+</svg>
+</div>
+<!-- TOP MAP CONTROLS -->
+<div class="absolute top-4 left-4 right-4 flex items-center justify-between z-10 pointer-events-none">
+<div class="flex items-center gap-2 pointer-events-auto">
+<button class="bg-white/95 backdrop-blur-sm text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-lg shadow border border-slate-200/80 hover:bg-white transition">
+                Satellite
+              </button>
+<button class="bg-black/85 hover:bg-black text-white text-xs font-medium px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 transition">
+<i class="fa-solid fa-plus text-[10px]"></i>
+<span class="">Add Map</span>
+</button>
+</div>
+<div class="flex items-center gap-2 pointer-events-auto">
+<button class="w-8 h-8 bg-white/95 backdrop-blur-sm hover:bg-white text-slate-700 rounded-lg shadow border border-slate-200/80 flex items-center justify-center transition" title="Fullscreen">
+<i class="fa-solid fa-expand text-xs"></i>
+</button>
+</div>
+</div>
+<!-- LEFT MAP ZOOM & LAYER TOOLBAR -->
+<div class="absolute left-4 top-20 flex flex-col gap-2 z-10">
+<!-- S1 Quick Badge -->
+<button class="w-7 h-7 bg-red-600 text-white rounded-md shadow text-xs font-bold flex items-center justify-center hover:scale-105 transition" title="Focus Sign 1">
+              S1
+            </button>
+<!-- S2 Quick Badge -->
+<button class="w-7 h-7 bg-slate-900/80 text-white rounded-md shadow text-xs font-bold flex items-center justify-center hover:scale-105 transition" title="Focus Sign 2">
+              S2
+            </button>
+<div class="bg-black/75 backdrop-blur-sm rounded-lg shadow flex flex-col text-white text-xs overflow-hidden border border-white/10 mt-1">
+<button class="w-7 h-7 flex items-center justify-center hover:bg-white/20 transition font-bold" title="Zoom in">+</button>
+<div class="h-[1px] bg-white/10"></div>
+<button class="w-7 h-7 flex items-center justify-center hover:bg-white/20 transition font-bold" title="Zoom out">−</button>
+</div>
+<button class="w-7 h-7 bg-black/75 backdrop-blur-sm text-white rounded-lg shadow flex items-center justify-center hover:bg-black transition border border-white/10" title="Recenter">
+<i class="fa-regular fa-compass text-xs"></i>
+</button>
+</div>
+<!-- PINS ON MAP (S1 & S2) -->
+<!-- Pin S1 (Driveway / South Entrance) -->
+<div class="absolute left-[56%] top-[60%] -translate-x-1/2 -translate-y-full z-10 cursor-pointer group">
+<div class="relative flex flex-col items-center">
+<div class="w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center font-bold text-xs shadow-lg border-2 border-white group-hover:scale-110 transition">
+                S1
+              </div>
+<div class="w-1.5 h-1.5 bg-red-600 rotate-45 -mt-1 border-r border-b border-white"></div>
+<div class="hidden group-hover:block absolute bottom-full mb-2 bg-slate-900 text-white text-[11px] font-medium py-1 px-2 rounded shadow whitespace-nowrap">
+                Sign 1: Main Pylon Entry
+              </div>
+</div>
+</div>
+<!-- Pin S2 (Main Building Roof / Wall) -->
+<div class="absolute left-[68%] top-[34%] -translate-x-1/2 -translate-y-full z-10 cursor-pointer group">
+<div class="relative flex flex-col items-center">
+<div class="w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center font-bold text-xs shadow-lg border-2 border-white group-hover:scale-110 transition">
+                S2
+              </div>
+<div class="w-1.5 h-1.5 bg-red-600 rotate-45 -mt-1 border-r border-b border-white"></div>
+<div class="hidden group-hover:block absolute bottom-full mb-2 bg-slate-900 text-white text-[11px] font-medium py-1 px-2 rounded shadow whitespace-nowrap">
+                Sign 2: Front Facade Fascia
+              </div>
+</div>
+</div>
+<!-- Bottom map footer branding attribution -->
+<div class="absolute bottom-2 left-4 text-[10px] text-white/70 pointer-events-none drop-shadow">
+            Google Imagery ©2026 Airbus, Maxar Technologies
+          </div>
+</div>
+</div>
+<!-- SECTION 2: Local Sign Codes (from IMAGE_4) -->
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-2 text-slate-900 font-bold text-base">
+<i class="fa-regular fa-file-lines text-slate-500 text-sm"></i>
+<h2 class="">Local Sign Codes</h2>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm">
+<i class="fa-solid fa-rotate text-xs text-slate-500"></i>
+<span class="">Refresh</span>
+</button>
+</div>
+<p class="text-xs text-slate-500 mb-4">Quick local sign code reference</p>
+<!-- Search Input Card -->
+<div class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 flex items-center text-xs text-slate-500 hover:border-slate-300 transition cursor-text">
+<span class="">Use a full project address with city and state to check local sign codes.</span>
+</div>
+</div>
+<!-- SECTION 3: Site Survey (from IMAGE_3 & IMAGE_4) -->
+<div>
+<h2 class="text-base font-bold text-slate-900 mb-3">Site Survey</h2>
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+<!-- Status Row -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-start sm:items-center gap-3">
+<!-- Circular 6/6 indicator -->
+<div class="w-10 h-10 rounded-full border-2 border-emerald-500 text-emerald-600 flex items-center justify-center font-bold text-xs flex-shrink-0 bg-emerald-50/50">
+                6/6
+              </div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-sm font-bold text-slate-900">Survey complete</span>
+<span class="text-xs text-slate-400 font-normal">Last saved Jun 15, 10:57 PM</span>
+</div>
+<p class="text-xs text-slate-500 mt-0.5">Photos, sign evidence, and PM notes are ready for downstream work.</p>
+</div>
+</div>
+<!-- Complete Pill Badge -->
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-semibold self-start sm:self-center">
+<i class="fa-solid fa-check text-[11px]"></i>
+<span class="">Complete</span>
+</div>
+</div>
+<!-- Secondary Pills -->
+<div class="flex items-center gap-2 flex-wrap text-xs">
+<span class="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-600 font-medium">PM 3/3</span>
+<span class="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-600 font-medium">Signs 2/2</span>
+<span class="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-600 font-medium">2 photos</span>
+<span class="px-2.5 py-1 bg-slate-100 rounded-lg text-slate-600 font-medium">2 mockups</span>
+</div>
+<!-- Photo Evidence Grid with Dimension Overlays -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-1">
+<!-- Photo 1: Smith's storefront -->
+<div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-[4/3] group bg-slate-100 shadow-sm">
+<img alt="Smith's Storefront Survey" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPCTzNPRcOw1HaKlelaqtUgye9Cx_xNus13wpIQ9kosHmho7p6pcWnkudaTmE1BFRrPvB7h6HgxdCOFArKXNDs3k3CDBsg0zFB2u1xoJZ11GlhnOK-yx2_lGTJXrUtSuWZJCrUE4vLfd0CF_-kCx436BInKFLk7xVAoAF_0BZPb6oprxZXn4EH2jm0dyAbDquhO3YSTd4JDTLG4u8IrusNBbtasLIKe98jf3fNzBgfhYKGWxDmAsrTyg">
+<!-- Overlay Sign Name tag -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<!-- Red measurement dimension marker overlay '2\' W' -->
+<div class="absolute top-[42%] left-1/2 -translate-x-1/2 flex items-center gap-1 bg-red-600 text-white font-bold text-[10px] px-2 py-0.5 rounded shadow">
+<i class="fa-solid fa-arrows-left-right text-[8px]"></i>
+<span class="">2' W</span>
+</div>
+<div class="absolute top-[48%] left-[25%] right-[25%] h-0.5 bg-red-500 pointer-events-none"></div>
+<!-- Top Right Photo Counter Badge -->
+<div class="absolute top-2 right-2 w-5 h-5 bg-black/80 text-white text-[10px] font-bold rounded-full flex items-center justify-center backdrop-blur-sm">
+                1
+              </div>
+<!-- Bottom Tag: Photo 2 -->
+<div class="absolute bottom-2 left-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-medium px-2 py-0.5 rounded">
+                Photo 2
+              </div>
+</div>
+<!-- Photo 2: Bank of the Sierra monument sign -->
+<div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-[4/3] group bg-slate-100 shadow-sm">
+<img alt="Monument Sign Survey" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwXzj4wPqCFkFtQJuAbZTNKrks5I-41CwAaU9GBkkX3-M_BUFtYSj75B5IkBV_Ec6_DYdV9MqbXAIg5Ac_tN7JB35WXewtqaxLpNU7SLxcKxHWp5k_7nJjT-9z7OZLhz4mm4ZZQTuGm7m4pRKDXPnfBx-LVTIcF1yEruPWTj8vxnfzLuzX1Nm9RObJ0c9KCwTi8bQeJQLe0X1bK6rshyPM8dWByURO2jPFflAPh8m1vgDt3XjkxV6ESQ">
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<!-- Red measurement dimension marker overlay '5\' W' -->
+<div class="absolute top-[48%] left-1/2 -translate-x-1/2 flex items-center gap-1 bg-red-600 text-white font-bold text-[10px] px-2 py-0.5 rounded shadow">
+<i class="fa-solid fa-arrows-left-right text-[8px]"></i>
+<span class="">5' W</span>
+</div>
+<div class="absolute top-[54%] left-[18%] right-[18%] h-0.5 bg-red-500 pointer-events-none"></div>
+<!-- Top Right Photo Counter Badge -->
+<div class="absolute top-2 right-2 w-5 h-5 bg-black/80 text-white text-[10px] font-bold rounded-full flex items-center justify-center backdrop-blur-sm">
+                1
+              </div>
+<!-- Bottom Tag: Photo 1 -->
+<div class="absolute bottom-2 left-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-medium px-2 py-0.5 rounded">
+                Photo 1
+              </div>
+</div>
+</div>
+<!-- Actions Row -->
+<div class="pt-2 flex items-center gap-3">
+<button class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-black shadow transition">
+<i class="fa-regular fa-eye text-xs"></i>
+<span class="">View Survey Results</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50 shadow-sm transition">
+<i class="fa-regular fa-camera text-xs text-slate-500"></i>
+<span class="">Edit Survey</span>
+</button>
+</div>
+</div>
+</div>
+<!-- SECTION 4: Mockups (from IMAGE_2 & IMAGE_1) -->
+<div>
+<!-- Section Header Row -->
+<div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+<h2 class="text-base font-bold text-slate-900">Mockups</h2>
+<div class="flex items-center gap-2">
+<!-- Select Mockups Button -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+<i class="fa-solid fa-check text-[11px] text-slate-500"></i>
+<span class="">Select Mockups</span>
+</button>
+<!-- New Mockup Dropdown Button -->
+<div class="relative">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-semibold hover:bg-black shadow transition" id="newMockupBtn">
+<i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+<span class="">New Mockup</span>
+<i class="fa-solid fa-chevron-down text-[10px] ml-1"></i>
+</button>
+<div class="hidden absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-40" id="newMockupMenu">
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition">
+<span class="w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center">S1</span>
+<span class="">Sign 1 Mockup</span>
+</button>
+<button class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition">
+<span class="w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center">S2</span>
+<span class="">Sign 2 Mockup</span>
+</button>
+</div>
+</div>
+<!-- Plan Signs Button -->
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+<i class="fa-solid fa-location-dot text-xs text-slate-500"></i>
+<span class="">Plan Signs</span>
+</button>
+</div>
+</div>
+<!-- Mockup List -->
+<div class="space-y-6">
+<!-- Mockup Item 1 (Sign 1) -->
+<div class="space-y-2">
+<!-- Item Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 bg-red-600 text-white rounded-full text-[11px] font-bold flex items-center justify-center">S1</span>
+<span class="text-sm font-bold text-slate-900">Sign 1</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs text-slate-400">1 mockup</span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+<i class="fa-solid fa-wand-magic-sparkles text-[10px] text-slate-500"></i>
+<span class="">Create mockup</span>
+</button>
+</div>
+</div>
+<!-- Sign 1 Photo Card (Apple Monument Sign) -->
+<div class="relative w-full max-w-xl h-64 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group shadow-sm">
+<img alt="Apple Monument Sign Mockup" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5jJUg-s6ruqkUOUI0eWleaFCNyJFxLRv6aDsh3-OwztIZe66NeKLYWkE8ImnaPgclfHtJh79oOz1GC0_MDoZylml1iLfMTue18O5xZrBrU8LFm7GWlFcYLYTlFmYjFd0eYptzoqfbbF1Vrh0lprK12oYhjd4ZyvBqgUjzK1-03qm4LNU4Wp7zj-fuzJwPj1Q4VRmRC-CtDMZS3hUOWcxDqM-3BeWZCw8eTDZ_vS6DyF4PtmpQWtj9QA">
+<!-- Subtle gradient overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+<!-- Top Right Badge: Day + Night ✓ -->
+<div class="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow">
+<span class="">Day + Night</span>
+<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>
+</div>
+<!-- Bottom Left Tag: Day + Night -->
+<div class="absolute bottom-3 left-3 text-white text-xs font-semibold tracking-wide drop-shadow">
+                Day + Night
+              </div>
+</div>
+</div>
+<!-- Mockup Item 2 (Sign 2) -->
+<div class="space-y-2">
+<!-- Item Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 bg-red-600 text-white rounded-full text-[11px] font-bold flex items-center justify-center">S2</span>
+<span class="text-sm font-bold text-slate-900">Sign 2</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs text-slate-400">1 mockup</span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+<i class="fa-solid fa-wand-magic-sparkles text-[10px] text-slate-500"></i>
+<span class="">Create mockup</span>
+</button>
+</div>
+</div>
+<!-- Sign 2 Photo Card (fuzz storefront fascia mockup) -->
+<div class="relative w-full max-w-xl h-64 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group shadow-sm">
+<img alt="Fuzz Storefront Mockup" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7UsKOf99i3ljaNd1lhLHhTyBj9Q_GPiekY7X5KYxbW2n3n_-kHFBzU1f-yfZ8gyFe-8yyqpm9GgDV_qHOEDGyU0XGpuYAyvDQNs0R3Wg6yKui2chY5Qh8mwEzSXqBcAszNvRLoQ68Ls9c7afHM21zbqLOyFHtZFn1lH0hCFTmYUwTEuAJ0qR0bpIKJ9KqYDtu7bwuuMpBk8MpEB1T-7p1R7gpF8noNVFsX5InPJuwmLl-xjKvNkVGQA">
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
+<!-- Top Right Badge: Day + Night ✓ -->
+<div class="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow">
+<span class="">Day + Night</span>
+<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>
+</div>
+<!-- Bottom Left Tag: Day + Night -->
+<div class="absolute bottom-3 left-3 text-white text-xs font-semibold tracking-wide drop-shadow">
+                Day + Night
+              </div>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 5: Proposals (from IMAGE_1) -->
+<div>
+<h2 class="text-base font-bold text-slate-900 mb-3">Proposals</h2>
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h3 class="text-sm font-bold text-slate-900">2 proposal-ready mockups</h3>
+<p class="text-xs text-slate-500 mt-1">Build a client-ready proposal from completed mockups.</p>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-black shadow transition whitespace-nowrap self-start sm:self-center">
+<i class="fa-regular fa-file-lines text-xs"></i>
+<span class="">Open Proposal</span>
+</button>
+</div>
+</div>
+</main>
+<!-- FLOATING BOTTOM RIGHT FEEDBACK BUTTON -->
+<div class="fixed bottom-6 right-6 z-40">
+<button class="bg-white/95 backdrop-blur-md hover:bg-white text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl shadow-lg border border-slate-200 flex items-center gap-2 transition hover:shadow-xl">
+<i class="fa-regular fa-comment-dots text-slate-500"></i>
+<span class="">Feedback</span>
+</button>
+</div>
+</div>
+<!-- JAVASCRIPT FOR COMPLETE INTERACTIVITY -->
+<script>
+    // Stepper Dropdowns
+    const step1Btn = document.getElementById('step1Btn');
+    const step1Menu = document.getElementById('step1Menu');
+    
+    const step2Btn = document.getElementById('step2Btn');
+    const step2Menu = document.getElementById('step2Menu');
+    
+    const step3Btn = document.getElementById('step3Btn');
+    const step3Menu = document.getElementById('step3Menu');
+
+    const step4Btn = document.getElementById('step4Btn');
+    const step4Menu = document.getElementById('step4Menu');
+
+    // Header menus
+    const statusBtn = document.getElementById('statusBtn');
+    const statusMenu = document.getElementById('statusMenu');
+
+    const kebabBtn = document.getElementById('kebabBtn');
+    const kebabMenu = document.getElementById('kebabMenu');
+
+    // Mockups dropdown
+    const newMockupBtn = document.getElementById('newMockupBtn');
+    const newMockupMenu = document.getElementById('newMockupMenu');
+
+    const allMenus = [step1Menu, step2Menu, step3Menu, step4Menu, statusMenu, kebabMenu, newMockupMenu];
+
+    function closeAllMenusExcept(menuToKeep) {
+      allMenus.forEach(m => {
+        if (m && m !== menuToKeep) {
+          m.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleMenu(menu, event) {
+      if (!menu) return;
+      if (event) event.stopPropagation();
+      const isHidden = menu.classList.contains('hidden');
+      closeAllMenusExcept(menu);
+      if (isHidden) menu.classList.remove('hidden');
+      else menu.classList.add('hidden');
+    }
+
+    // Bind event listeners
+    step1Btn?.addEventListener('click', (e) => toggleMenu(step1Menu, e));
+    step2Btn?.addEventListener('click', (e) => toggleMenu(step2Menu, e));
+    step3Btn?.addEventListener('click', (e) => toggleMenu(step3Menu, e));
+    step4Btn?.addEventListener('click', (e) => toggleMenu(step4Menu, e));
+
+    statusBtn?.addEventListener('click', (e) => toggleMenu(statusMenu, e));
+    kebabBtn?.addEventListener('click', (e) => toggleMenu(kebabMenu, e));
+    newMockupBtn?.addEventListener('click', (e) => toggleMenu(newMockupMenu, e));
+
+    // Global click listener to close open popups
+    document.addEventListener('click', () => {
+      closeAllMenusExcept(null);
+    });
+
+    // Close with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllMenusExcept(null);
+      }
+    });
+  </script>
+
+
+
+
+
+
+
+
+</body></html>

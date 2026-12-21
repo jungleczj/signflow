@@ -1,0 +1,23 @@
+{
+  "mergeCommit": "f9eb393edb7fbf747280a5f9b1c07d26f159fa2c",
+  "tree": "86696ab351a9944fb1d73bede8da1dabd0723585",
+  "targetBranch": "refs/heads/codex/discovery-reviewed-20261207",
+  "parents": [
+    "e8fed6668d0344a2599f65168b14d874c87b19f0",
+    "d74040f62ec18e49b862d9c60c90814fe0ff83ed"
+  ],
+  "newBranchesCreated": 0,
+  "protectedWorkingFiles": 90,
+  "workingFileHashesUnchanged": true,
+  "indexClean": true,
+  "pushed": false,
+  "checks": {
+    "contactsTests": 291,
+    "webReadModelTests": 243,
+    "workspace": "PASS",
+    "migrationStaticValidation": "PASS",
+    "scopedDiff": "PASS"
+  },
+  "checkRuntime": "Node 25.9.0 / Python 3; installed dependencies, no install or upgrade",
+  "firstPnpmAttempt": "failed automatic dependency check; preserved logs; direct installed tools passed"
+}

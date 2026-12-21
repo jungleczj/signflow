@@ -1,0 +1,22 @@
+[
+  {"sourceRecordId":"13730818","observed":{"permitNumber":"2026-084655 MP","issueDate":"2026-08-28","permitClass":"C-1001 Commercial Finish Out","workClass":"Remodel"}},
+  {"sourceRecordId":"13753849","observed":{"permitNumber":"2026-104582 EP","issueDate":"2026-08-28","permitClass":"C-1000 Commercial Remodel","workClass":"Remodel"}},
+  {"sourceRecordId":"13757840","observed":{"permitNumber":"2026-108035 BP","issueDate":"2026-08-28","permitClass":"C-1001 Commercial Finish Out","workClass":"Remodel"}},
+  {"sourceRecordId":"13763359","observed":{"permitNumber":"2026-112944 BP","issueDate":"2026-08-28","permitClass":"C-1001 Commercial Finish Out","workClass":"Remodel"}},
+  {"sourceRecordId":"13741333","observed":{"permitNumber":"2026-093869 EP","issueDate":"2026-08-28","permitClass":"C-1000 Commercial Remodel","workClass":"Remodel"}},
+  {"sourceRecordId":"13749324","observed":{"permitNumber":"2026-100663 EP","issueDate":"2026-08-28","permitClass":"Commercial","workClass":"Repair"}},
+  {"sourceRecordId":"13760076","observed":{"permitNumber":"2026-109941 MP","issueDate":"2026-08-28","permitClass":"Commercial","workClass":"Change Out"}},
+  {"sourceRecordId":"13614133","observed":{"permitNumber":"2025-145871 EP","issueDate":"2026-08-28","permitClass":"Commercial","workClass":"Repair"}},
+  {"sourceRecordId":"13751226","observed":{"permitNumber":"2026-102290 EP","issueDate":"2026-08-28","permitClass":"Commercial","workClass":"Upgrade"}},
+  {"sourceRecordId":"13749433","observed":{"permitNumber":"2026-100751 BP","issueDate":"2026-08-28","permitClass":"C-1000 Commercial Remodel","workClass":"Remodel"}},
+  {"sourceRecordId":"13762793","observed":{"permitNumber":"2026-112439 BP","issueDate":"2026-08-28","permitClass":"C- 329 Com Structures Other Than Bldg","workClass":"New"}},
+  {"sourceRecordId":"13751280","observed":{"permitNumber":"2026-102337 PP","issueDate":"2026-08-28","permitClass":"C-1000 Commercial Remodel","workClass":"Remodel"}},
+  {"sourceRecordId":"13761963","observed":{"permitNumber":"2026-111701 MP","issueDate":"2026-08-28","permitClass":"Commercial","workClass":"Change Out"}},
+  {"sourceRecordId":"13711250","observed":{"permitNumber":"2026-067260 DS","issueDate":"2026-08-28","permitClass":"Com. Sidewalk","workClass":"New"}},
+  {"sourceRecordId":"13752129","observed":{"permitNumber":"2026-103053 BP","issueDate":"2026-08-28","permitClass":"C-1001 Commercial Finish Out","workClass":"Remodel"}},
+  {"sourceRecordId":"13762950","observed":{"permitNumber":"2026-111521 EP","issueDate":"2026-08-28","permitClass":"Sign Permit","workClass":"Wall"}},
+  {"sourceRecordId":"13754217","observed":{"permitNumber":"2026-104870 PP","issueDate":"2026-08-28","permitClass":"C-1000 Commercial Remodel","workClass":"Remodel"}},
+  {"sourceRecordId":"13664796","observed":{"permitNumber":"2026-026518 MP","issueDate":"2026-08-28","permitClass":"C- 105 Five or More Family Bldgs","workClass":"New"}},
+  {"sourceRecordId":"13761637","observed":{"permitNumber":"2026-111396 MP","issueDate":"2026-08-28","permitClass":"Commercial","workClass":"Change Out"}},
+  {"sourceRecordId":"13727984","observed":{"permitNumber":"2026-082173 BP","issueDate":"2026-08-28","permitClass":"C-1000 Commercial Remodel","workClass":"Remodel"}}
+]

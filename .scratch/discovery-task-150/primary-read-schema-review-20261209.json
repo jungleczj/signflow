@@ -1,0 +1,10 @@
+{
+  "schemaMigrationIdentical": true,
+  "sha256": "8b351745a5d872edb26ea24e8bca91bb7e3fda8800d623e2516a4b4684e876e0",
+  "sameAuthMembershipSuppressionGates": true,
+  "externalTwoFamilyUniqueHighestPreserved": true,
+  "primaryNoScore": true,
+  "primaryNeedsExactRoleValueLeadBodySourceProof": true,
+  "scopeReview": "PASS",
+  "runtimeCompile": "NOT_YET_APPLIED"
+}

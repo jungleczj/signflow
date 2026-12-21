@@ -1,0 +1,3398 @@
+{
+  "status": "IN_REVIEW",
+  "label": "OBSERVED_SAVED_METADATA_AND_LINKS",
+  "verifiedAt": "2026-12-09T10:38:28.129816+00:00",
+  "goalContract": "Original application/Contacts/public attachment records directly archived without confidence score; no buyer/reachability claim",
+  "scope": "NYC_SEATTLE_CHICAGO_LA_PRIMARY_SOURCE_FIELDS",
+  "historicalFourCityTargetCount": 23,
+  "historicalSharedLeadCountReference": 28,
+  "historicalCountIsNotCurrentDatabaseReadback": true,
+  "metadataSourcesVerified": 7,
+  "mappedSourceFieldsVerified": 61,
+  "sources": {
+    "NYC": {
+      "key": "us-ny-nyc-dob-now-job-application-filings",
+      "datasetId": "w9ak-ipjd",
+      "fieldCount": 95,
+      "declaredLicenseId": null,
+      "fields": [
+        {
+          "field": "job_filing_number",
+          "label": "Job Filing Number",
+          "type": "text"
+        },
+        {
+          "field": "filing_status",
+          "label": "Filing Status",
+          "type": "text"
+        },
+        {
+          "field": "house_no",
+          "label": "House No",
+          "type": "text"
+        },
+        {
+          "field": "street_name",
+          "label": "Street Name",
+          "type": "text"
+        },
+        {
+          "field": "borough",
+          "label": "Borough",
+          "type": "text"
+        },
+        {
+          "field": "block",
+          "label": "Block",
+          "type": "text"
+        },
+        {
+          "field": "lot",
+          "label": "LOT",
+          "type": "text"
+        },
+        {
+          "field": "bin",
+          "label": "Bin",
+          "type": "text"
+        },
+        {
+          "field": "commmunity_board",
+          "label": "Commmunity - Board",
+          "type": "text"
+        },
+        {
+          "field": "work_on_floor",
+          "label": "Work on Floor",
+          "type": "text"
+        },
+        {
+          "field": "apt_condo_no_s",
+          "label": "Apt./Condo No(s)",
+          "type": "text"
+        },
+        {
+          "field": "applicant_professional_title",
+          "label": "Applicant Professional Title",
+          "type": "text"
+        },
+        {
+          "field": "applicant_license",
+          "label": "Applicant License #",
+          "type": "text"
+        },
+        {
+          "field": "applicant_first_name",
+          "label": "Applicant First Name",
+          "type": "text"
+        },
+        {
+          "field": "applicants_middle_initial",
+          "label": "Applicants Middle Initial",
+          "type": "text"
+        },
+        {
+          "field": "applicant_last_name",
+          "label": "Applicant Last Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_business_name",
+          "label": "Owner's Business Name",
+          "type": "text"
+        },
+        {
+          "field": "applicant_street_name",
+          "label": "Applicant Street Name",
+          "type": "text"
+        },
+        {
+          "field": "city",
+          "label": "Applicant City",
+          "type": "text"
+        },
+        {
+          "field": "state",
+          "label": "Applicant State",
+          "type": "text"
+        },
+        {
+          "field": "zip",
+          "label": "Applicant Zip",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_first_name",
+          "label": "Filing Representative First Name",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_middle_initial",
+          "label": "Filing Representative Middle Initial",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_last_name",
+          "label": "Filing Representative Last Name",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_business_name",
+          "label": "Filing Representative Business Name",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_street_name",
+          "label": "Filing Representative Street Name",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_city",
+          "label": "Filing Representative City",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_state",
+          "label": "Filing Representative State",
+          "type": "text"
+        },
+        {
+          "field": "filing_representative_zip",
+          "label": "Filing Representative Zip",
+          "type": "text"
+        },
+        {
+          "field": "sprinkler_work_type",
+          "label": "Sprinkler (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "plumbing_work_type",
+          "label": "Plumbing (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "standpipe",
+          "label": "Stand Pipe (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "antenna",
+          "label": "Antenna (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "sign",
+          "label": "Sign (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "curb_cut",
+          "label": "Curb Cut (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "fence",
+          "label": "Fence (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "scaffold",
+          "label": "Scaffold (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "shed",
+          "label": "Shed (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "initial_cost",
+          "label": "Initial Cost",
+          "type": "text"
+        },
+        {
+          "field": "total_construction_floor_area",
+          "label": "Total Construction Floor Area",
+          "type": "text"
+        },
+        {
+          "field": "review_building_code",
+          "label": "Review Building Code",
+          "type": "text"
+        },
+        {
+          "field": "little_e",
+          "label": "Little E",
+          "type": "text"
+        },
+        {
+          "field": "unmapped_cco_street",
+          "label": "Unmapped/CCO Street",
+          "type": "text"
+        },
+        {
+          "field": "request_legalization",
+          "label": "Request Legalization",
+          "type": "text"
+        },
+        {
+          "field": "includes_permanent_removal",
+          "label": "Includes Permanent Removal",
+          "type": "text"
+        },
+        {
+          "field": "in_compliance_with_nycecc",
+          "label": "In Compliance with NYCECC",
+          "type": "text"
+        },
+        {
+          "field": "exempt_from_nycecc",
+          "label": "Exempt from NYCECC",
+          "type": "text"
+        },
+        {
+          "field": "building_type",
+          "label": "Building Type",
+          "type": "text"
+        },
+        {
+          "field": "existing_stories",
+          "label": "Existing Stories",
+          "type": "text"
+        },
+        {
+          "field": "existing_height",
+          "label": "Existing Height",
+          "type": "text"
+        },
+        {
+          "field": "existing_dwelling_units",
+          "label": "Existing Dwelling Units",
+          "type": "text"
+        },
+        {
+          "field": "proposed_no_of_stories",
+          "label": "Proposed No of Stories",
+          "type": "text"
+        },
+        {
+          "field": "proposed_height",
+          "label": "Proposed Height",
+          "type": "text"
+        },
+        {
+          "field": "proposed_dwelling_units",
+          "label": "Proposed Dwelling Units",
+          "type": "text"
+        },
+        {
+          "field": "specialinspectionrequirement",
+          "label": "SpecialInspectionRequirement",
+          "type": "text"
+        },
+        {
+          "field": "special_inspection_agency_number",
+          "label": "Special Inspection Agency Number",
+          "type": "text"
+        },
+        {
+          "field": "progressinspectionrequirement",
+          "label": "ProgressInspectionRequirement",
+          "type": "text"
+        },
+        {
+          "field": "built_1_information_value",
+          "label": "Built 1 information value",
+          "type": "text"
+        },
+        {
+          "field": "built_2_information_value",
+          "label": "Built 2 information value",
+          "type": "text"
+        },
+        {
+          "field": "built_2_a_information_value",
+          "label": "Built 2 A information value",
+          "type": "text"
+        },
+        {
+          "field": "built_2_b_information_value",
+          "label": "Built 2 B information value",
+          "type": "text"
+        },
+        {
+          "field": "filing_date",
+          "label": "Filing Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "current_status_date",
+          "label": "Current Status Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "first_permit_date",
+          "label": "First Permit Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "boiler_equipment_work_type_",
+          "label": "Boiler Equipment (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "earth_work_work_type_",
+          "label": "Earth Work (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "foundation_work_type_",
+          "label": "Foundation (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "general_construction_work_type_",
+          "label": "General Construction (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "mechanical_systems_work_type_",
+          "label": "Mechanical Systems (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "place_of_assembly_work_type_",
+          "label": "Place of Assembly (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "protection_mechanical_methods_work_type_",
+          "label": "Protection Mechanical Methods (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "sidewalk_shed_work_type_",
+          "label": "Sidewalk Shed (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "structural_work_type_",
+          "label": "Structural (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "support_of_excavation_work_type_",
+          "label": "Support of Excavation (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "temporary_place_of_assembly_work_type_",
+          "label": "Temporary Place of Assembly (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "green_roof_work_type_",
+          "label": "Green Roof (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "solar_work_type_",
+          "label": "Solar (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "full_demolition_work_type_",
+          "label": "Full Demolition (Work Type) ",
+          "type": "text"
+        },
+        {
+          "field": "suspended_scaffold_work_type_",
+          "label": "Suspended Scaffold (Work Type)",
+          "type": "text"
+        },
+        {
+          "field": "job_type",
+          "label": "Job Type",
+          "type": "text"
+        },
+        {
+          "field": "latitude",
+          "label": "Latitude",
+          "type": "text"
+        },
+        {
+          "field": "longitude",
+          "label": "Longitude",
+          "type": "text"
+        },
+        {
+          "field": "postcode",
+          "label": "Postcode",
+          "type": "text"
+        },
+        {
+          "field": "council_district",
+          "label": "Council District",
+          "type": "text"
+        },
+        {
+          "field": "census_tract",
+          "label": "Census Tract",
+          "type": "text"
+        },
+        {
+          "field": "bbl",
+          "label": "BBL",
+          "type": "text"
+        },
+        {
+          "field": "nta",
+          "label": "NTA",
+          "type": "text"
+        },
+        {
+          "field": "approved_date",
+          "label": "Approved Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "signoff_date",
+          "label": "Signoff Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "applicant_business_name",
+          "label": "Applicant Business Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_first_name",
+          "label": "Owner First Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_last_name",
+          "label": "Owner Last Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_type",
+          "label": "Owner Type",
+          "type": "text"
+        },
+        {
+          "field": "job_description",
+          "label": "Job Description",
+          "type": "text"
+        },
+        {
+          "field": "filing_review_type",
+          "label": "Filing Review Type",
+          "type": "text"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.cityofnewyork.us/api/views/w9ak-ipjd.json",
+        "status": 200,
+        "observedAt": "2026-12-06T03:46:35.462270+00:00",
+        "rawHash": "sha256:1643cdb818889fafc8ccb537d19ee86c5f0e63983a238770b51a25d6a7e5cfff",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-source-probe/us-ny-nyc-dob-now-job-application-filings-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/us-ny-nyc-dob-now-job-application-filings.metadata.response",
+        "bytes": 134152
+      },
+      "endpoint": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json",
+      "recordIdField": "job_filing_number",
+      "applicationDateField": "filing_date",
+      "siteFields": [
+        "house_no",
+        "street_name",
+        "borough",
+        "bin",
+        "block",
+        "lot"
+      ],
+      "unitFields": [
+        "work_on_floor",
+        "apt_condo_no_s"
+      ],
+      "groups": [
+        {
+          "groupKey": "applicant",
+          "sourceRole": "APPLICANT",
+          "sourceRoleField": "applicant_professional_title",
+          "nameFields": [
+            "applicant_first_name",
+            "applicants_middle_initial",
+            "applicant_last_name"
+          ],
+          "organizationFields": [
+            "applicant_business_name"
+          ],
+          "licenseFields": [
+            "applicant_license"
+          ],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "filing_representative",
+          "sourceRole": "FILING_REPRESENTATIVE",
+          "sourceRoleField": null,
+          "nameFields": [
+            "filing_representative_first_name",
+            "filing_representative_middle_initial",
+            "filing_representative_last_name"
+          ],
+          "organizationFields": [
+            "filing_representative_business_name"
+          ],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "property_owner",
+          "sourceRole": "PROPERTY_OWNER",
+          "sourceRoleField": "owner_type",
+          "nameFields": [
+            "owner_first_name",
+            "owner_last_name"
+          ],
+          "organizationFields": [
+            "owner_s_business_name"
+          ],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        }
+      ],
+      "addressFieldCaution": "city/state/zip are APPLICANT contact-address fields, not project site fields; retain borough/postcode/site address separately",
+      "originalDetail": {
+        "status": "NOT_RUN",
+        "publishedEntryUrl": "http://www.nyc.gov/dobnow",
+        "entryEvidenceFile": "private/discovery-contact-review-20261205/task150-nyc-policy/dob-official-dataset-directory.response",
+        "entryEvidenceHash": "sha256:cf99ef73866ff9b5aa7b88ebb0b3c18902bc1034af0aa8fce8179950d9f67714",
+        "perRecordLinkField": null,
+        "contactsTabStatus": "NOT_RUN",
+        "attachmentsStatus": "NOT_RUN",
+        "reason": "Saved official directory supplies entry only; no exact filing detail/Contacts/attachment response established here"
+      },
+      "targetFieldReadStatus": "NOT_RUN",
+      "historicalTargetCount": 2,
+      "dedicatedPhoneFields": [],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": [
+        "applicant_business_name",
+        "applicant_first_name",
+        "applicant_last_name",
+        "applicant_license",
+        "applicant_professional_title",
+        "applicants_middle_initial",
+        "filing_representative_business_name",
+        "filing_representative_first_name",
+        "filing_representative_last_name",
+        "filing_representative_middle_initial",
+        "owner_first_name",
+        "owner_last_name",
+        "owner_s_business_name",
+        "owner_type"
+      ]
+    },
+    "SEATTLE": {
+      "key": "WA-SEATTLE-BUILDING-PERMITS",
+      "datasetId": "76t5-zqzr",
+      "fieldCount": 41,
+      "declaredLicenseId": "PUBLIC_DOMAIN",
+      "fields": [
+        {
+          "field": "permitnum",
+          "label": "PermitNum",
+          "type": "text"
+        },
+        {
+          "field": "permitclass",
+          "label": "PermitClass",
+          "type": "text"
+        },
+        {
+          "field": "permitclassmapped",
+          "label": "PermitClassMapped",
+          "type": "text"
+        },
+        {
+          "field": "permittypemapped",
+          "label": "PermitTypeMapped",
+          "type": "text"
+        },
+        {
+          "field": "permittypedesc",
+          "label": "PermitTypeDesc",
+          "type": "text"
+        },
+        {
+          "field": "description",
+          "label": "Description",
+          "type": "text"
+        },
+        {
+          "field": "housingunits",
+          "label": "HousingUnits",
+          "type": "number"
+        },
+        {
+          "field": "housingunitsremoved",
+          "label": "HousingUnitsRemoved",
+          "type": "number"
+        },
+        {
+          "field": "housingunitsadded",
+          "label": "HousingUnitsAdded",
+          "type": "number"
+        },
+        {
+          "field": "estprojectcost",
+          "label": "EstProjectCost",
+          "type": "number"
+        },
+        {
+          "field": "applieddate",
+          "label": "AppliedDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "issueddate",
+          "label": "IssuedDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "expiresdate",
+          "label": "ExpiresDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "completeddate",
+          "label": "CompletedDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "statuscurrent",
+          "label": "StatusCurrent",
+          "type": "text"
+        },
+        {
+          "field": "relatedmup",
+          "label": "RelatedMup",
+          "type": "text"
+        },
+        {
+          "field": "originaladdress1",
+          "label": "OriginalAddress1",
+          "type": "text"
+        },
+        {
+          "field": "originalcity",
+          "label": "OriginalCity",
+          "type": "text"
+        },
+        {
+          "field": "originalstate",
+          "label": "OriginalState",
+          "type": "text"
+        },
+        {
+          "field": "originalzip",
+          "label": "OriginalZip",
+          "type": "text"
+        },
+        {
+          "field": "contractorcompanyname",
+          "label": "ContractorCompanyName",
+          "type": "text"
+        },
+        {
+          "field": "link",
+          "label": "Link",
+          "type": "url"
+        },
+        {
+          "field": "latitude",
+          "label": "Latitude",
+          "type": "number"
+        },
+        {
+          "field": "longitude",
+          "label": "Longitude",
+          "type": "number"
+        },
+        {
+          "field": "location1",
+          "label": "Location1",
+          "type": "location"
+        },
+        {
+          "field": "totaldaysplanreview",
+          "label": "TotalDaysPlanReview",
+          "type": "number"
+        },
+        {
+          "field": "daysinitialplanreview",
+          "label": "DaysInitialPlanReview",
+          "type": "number"
+        },
+        {
+          "field": "daysplanreviewcity",
+          "label": "DaysPlanReviewCity",
+          "type": "number"
+        },
+        {
+          "field": "daysoutcorrections",
+          "label": "DaysOutCorrections",
+          "type": "number"
+        },
+        {
+          "field": "numberreviewcycles",
+          "label": "NumberReviewCycles",
+          "type": "number"
+        },
+        {
+          "field": "initialreviewcompletedate",
+          "label": "InitialReviewCompleteDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "planreviewcompletedate",
+          "label": "PlanReviewCompleteDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "daysissuepermitcity",
+          "label": "DaysIssuePermitCity",
+          "type": "number"
+        },
+        {
+          "field": "readytoissuedate",
+          "label": "ReadyToIssueDate",
+          "type": "calendar_date"
+        },
+        {
+          "field": "zoning",
+          "label": "Zoning",
+          "type": "text"
+        },
+        {
+          "field": "dwellingunittype",
+          "label": "DwellingUnitType",
+          "type": "text"
+        },
+        {
+          "field": "standardplan",
+          "label": "StandardPlan",
+          "type": "text"
+        },
+        {
+          "field": "dependentbuilding",
+          "label": "DependentBuilding",
+          "type": "text"
+        },
+        {
+          "field": "parentpermitnum",
+          "label": "ParentPermitNum",
+          "type": "text"
+        },
+        {
+          "field": "housingcategory",
+          "label": "HousingCategory",
+          "type": "text"
+        },
+        {
+          "field": "development_site",
+          "label": "Development Site",
+          "type": "text"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.seattle.gov/api/views/76t5-zqzr.json",
+        "status": 200,
+        "observedAt": "2026-12-06T03:46:37.137269+00:00",
+        "rawHash": "sha256:a0e13b4ad6b4533680e108d4036cfb79a5fb64bb89187467093ecf17a61f29bc",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-source-probe/WA-SEATTLE-BUILDING-PERMITS-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/WA-SEATTLE-BUILDING-PERMITS.metadata.response",
+        "bytes": 74648
+      },
+      "endpoint": "https://data.seattle.gov/resource/76t5-zqzr.json",
+      "recordIdField": "permitnum",
+      "applicationDateField": "applieddate",
+      "siteFields": [
+        "originaladdress1",
+        "originalcity",
+        "originalstate",
+        "originalzip"
+      ],
+      "unitFields": [],
+      "groups": [
+        {
+          "groupKey": "contractor_company",
+          "sourceRole": "CONTRACTOR",
+          "sourceRoleField": null,
+          "nameFields": [],
+          "organizationFields": [
+            "contractorcompanyname"
+          ],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        }
+      ],
+      "originalDetail": {
+        "status": "NOT_RUN",
+        "publishedRecordLinkField": "link.url",
+        "linkSemantics": "Metadata: full details and current status on SDCI website",
+        "observedUrlPattern": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId={permitnum}",
+        "patternProvenBySavedRows": true,
+        "contactsTabStatus": "NOT_RUN",
+        "attachmentsStatus": "NOT_RUN",
+        "followPolicy": "Use the exact original row link.url; do not construct or replay authenticated state",
+        "exactSavedRecordLinks": [
+          {
+            "recordId": "7170560-CN",
+            "url": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7170560-CN",
+            "jsonArrayIndex": 19,
+            "sourceField": "link.url",
+            "rawHash": "sha256:816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3",
+            "rawPath": "private/discovery-contact-review-20261205/task150-seattle-repeatable-db-20261207/816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3.response",
+            "detailReadStatus": "NOT_RUN",
+            "observedAt": "2026-12-07T08:07:06.217264+00:00",
+            "sourceRequestUrl": "https://data.seattle.gov/resource/76t5-zqzr.json?%24select=permitnum%2Cpermitclassmapped%2Cpermittypemapped%2Cpermittypedesc%2Cdescription%2Capplieddate%2Cissueddate%2Ccompleteddate%2Cstatuscurrent%2Coriginaladdress1%2Coriginalcity%2Coriginalstate%2Coriginalzip%2Clink%2Clatitude%2Clongitude&%24where=%28permitclassmapped+%3D+%27Non-Residential%27+AND+permittypemapped+%3D+%27Building%27+AND+permittypedesc+%3D+%27Addition%2FAlteration%27%29+AND+applieddate+%3E%3D+%272026-11-08T00%3A00%3A00.000%27+AND+applieddate+%3C+%272026-12-08T00%3A00%3A00.000%27&%24order=applieddate+asc%2Cpermitnum+asc&%24limit=100"
+          },
+          {
+            "recordId": "7167951-CN",
+            "url": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7167951-CN",
+            "jsonArrayIndex": 39,
+            "sourceField": "link.url",
+            "rawHash": "sha256:816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3",
+            "rawPath": "private/discovery-contact-review-20261205/task150-seattle-repeatable-db-20261207/816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3.response",
+            "detailReadStatus": "NOT_RUN",
+            "observedAt": "2026-12-07T08:07:06.217264+00:00",
+            "sourceRequestUrl": "https://data.seattle.gov/resource/76t5-zqzr.json?%24select=permitnum%2Cpermitclassmapped%2Cpermittypemapped%2Cpermittypedesc%2Cdescription%2Capplieddate%2Cissueddate%2Ccompleteddate%2Cstatuscurrent%2Coriginaladdress1%2Coriginalcity%2Coriginalstate%2Coriginalzip%2Clink%2Clatitude%2Clongitude&%24where=%28permitclassmapped+%3D+%27Non-Residential%27+AND+permittypemapped+%3D+%27Building%27+AND+permittypedesc+%3D+%27Addition%2FAlteration%27%29+AND+applieddate+%3E%3D+%272026-11-08T00%3A00%3A00.000%27+AND+applieddate+%3C+%272026-12-08T00%3A00%3A00.000%27&%24order=applieddate+asc%2Cpermitnum+asc&%24limit=100"
+          },
+          {
+            "recordId": "7163828-CN",
+            "url": "https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7163828-CN",
+            "jsonArrayIndex": 42,
+            "sourceField": "link.url",
+            "rawHash": "sha256:816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3",
+            "rawPath": "private/discovery-contact-review-20261205/task150-seattle-repeatable-db-20261207/816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3.response",
+            "detailReadStatus": "NOT_RUN",
+            "observedAt": "2026-12-07T08:07:06.217264+00:00",
+            "sourceRequestUrl": "https://data.seattle.gov/resource/76t5-zqzr.json?%24select=permitnum%2Cpermitclassmapped%2Cpermittypemapped%2Cpermittypedesc%2Cdescription%2Capplieddate%2Cissueddate%2Ccompleteddate%2Cstatuscurrent%2Coriginaladdress1%2Coriginalcity%2Coriginalstate%2Coriginalzip%2Clink%2Clatitude%2Clongitude&%24where=%28permitclassmapped+%3D+%27Non-Residential%27+AND+permittypemapped+%3D+%27Building%27+AND+permittypedesc+%3D+%27Addition%2FAlteration%27%29+AND+applieddate+%3E%3D+%272026-11-08T00%3A00%3A00.000%27+AND+applieddate+%3C+%272026-12-08T00%3A00%3A00.000%27&%24order=applieddate+asc%2Cpermitnum+asc&%24limit=100"
+          }
+        ]
+      },
+      "targetFieldReadStatus": "NOT_RUN",
+      "historicalTargetCount": 3,
+      "dedicatedPhoneFields": [],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [
+        "link"
+      ],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": [
+        "contractorcompanyname"
+      ]
+    },
+    "CHICAGO": {
+      "key": "us-il-chicago-issued-permits",
+      "datasetId": "ydr8-5enu",
+      "fieldCount": 117,
+      "declaredLicenseId": "SEE_TERMS_OF_USE",
+      "fields": [
+        {
+          "field": "id",
+          "label": "ID",
+          "type": "text"
+        },
+        {
+          "field": "permit_",
+          "label": "PERMIT#",
+          "type": "text"
+        },
+        {
+          "field": "permit_status",
+          "label": "PERMIT_STATUS",
+          "type": "text"
+        },
+        {
+          "field": "permit_milestone",
+          "label": "PERMIT_MILESTONE",
+          "type": "text"
+        },
+        {
+          "field": "permit_type",
+          "label": "PERMIT_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "review_type",
+          "label": "REVIEW_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "application_start_date",
+          "label": "APPLICATION_START_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "issue_date",
+          "label": "ISSUE_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "processing_time",
+          "label": "PROCESSING_TIME",
+          "type": "number"
+        },
+        {
+          "field": "street_number",
+          "label": "STREET_NUMBER",
+          "type": "number"
+        },
+        {
+          "field": "street_direction",
+          "label": "STREET_DIRECTION",
+          "type": "text"
+        },
+        {
+          "field": "street_name",
+          "label": "STREET_NAME",
+          "type": "text"
+        },
+        {
+          "field": "work_type",
+          "label": "WORK_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "work_description",
+          "label": "WORK_DESCRIPTION",
+          "type": "text"
+        },
+        {
+          "field": "permit_condition",
+          "label": "PERMIT_CONDITION",
+          "type": "text"
+        },
+        {
+          "field": "residential_unit_change",
+          "label": "RESIDENTIAL_UNIT_CHANGE",
+          "type": "number"
+        },
+        {
+          "field": "building_fee_paid",
+          "label": "BUILDING_FEE_PAID",
+          "type": "number"
+        },
+        {
+          "field": "zoning_fee_paid",
+          "label": "ZONING_FEE_PAID",
+          "type": "number"
+        },
+        {
+          "field": "other_fee_paid",
+          "label": "OTHER_FEE_PAID",
+          "type": "number"
+        },
+        {
+          "field": "subtotal_paid",
+          "label": "SUBTOTAL_PAID",
+          "type": "number"
+        },
+        {
+          "field": "building_fee_unpaid",
+          "label": "BUILDING_FEE_UNPAID",
+          "type": "number"
+        },
+        {
+          "field": "zoning_fee_unpaid",
+          "label": "ZONING_FEE_UNPAID",
+          "type": "number"
+        },
+        {
+          "field": "other_fee_unpaid",
+          "label": "OTHER_FEE_UNPAID",
+          "type": "number"
+        },
+        {
+          "field": "subtotal_unpaid",
+          "label": "SUBTOTAL_UNPAID",
+          "type": "number"
+        },
+        {
+          "field": "building_fee_waived",
+          "label": "BUILDING_FEE_WAIVED",
+          "type": "number"
+        },
+        {
+          "field": "building_fee_subtotal",
+          "label": "BUILDING_FEE_SUBTOTAL",
+          "type": "number"
+        },
+        {
+          "field": "zoning_fee_subtotal",
+          "label": "ZONING_FEE_SUBTOTAL",
+          "type": "number"
+        },
+        {
+          "field": "other_fee_subtotal",
+          "label": "OTHER_FEE_SUBTOTAL",
+          "type": "number"
+        },
+        {
+          "field": "zoning_fee_waived",
+          "label": "ZONING_FEE_WAIVED",
+          "type": "number"
+        },
+        {
+          "field": "other_fee_waived",
+          "label": "OTHER_FEE_WAIVED",
+          "type": "number"
+        },
+        {
+          "field": "subtotal_waived",
+          "label": "SUBTOTAL_WAIVED",
+          "type": "number"
+        },
+        {
+          "field": "total_fee",
+          "label": "TOTAL_FEE",
+          "type": "number"
+        },
+        {
+          "field": "contact_1_type",
+          "label": "CONTACT_1_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_1_name",
+          "label": "CONTACT_1_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_1_city",
+          "label": "CONTACT_1_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_1_state",
+          "label": "CONTACT_1_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_1_zipcode",
+          "label": "CONTACT_1_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_2_type",
+          "label": "CONTACT_2_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_2_name",
+          "label": "CONTACT_2_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_2_city",
+          "label": "CONTACT_2_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_2_state",
+          "label": "CONTACT_2_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_2_zipcode",
+          "label": "CONTACT_2_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_3_type",
+          "label": "CONTACT_3_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_3_name",
+          "label": "CONTACT_3_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_3_city",
+          "label": "CONTACT_3_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_3_state",
+          "label": "CONTACT_3_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_3_zipcode",
+          "label": "CONTACT_3_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_4_type",
+          "label": "CONTACT_4_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_4_name",
+          "label": "CONTACT_4_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_4_city",
+          "label": "CONTACT_4_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_4_state",
+          "label": "CONTACT_4_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_4_zipcode",
+          "label": "CONTACT_4_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_5_type",
+          "label": "CONTACT_5_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_5_name",
+          "label": "CONTACT_5_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_5_city",
+          "label": "CONTACT_5_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_5_state",
+          "label": "CONTACT_5_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_5_zipcode",
+          "label": "CONTACT_5_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_6_type",
+          "label": "CONTACT_6_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_6_name",
+          "label": "CONTACT_6_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_6_city",
+          "label": "CONTACT_6_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_6_state",
+          "label": "CONTACT_6_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_6_zipcode",
+          "label": "CONTACT_6_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_7_type",
+          "label": "CONTACT_7_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_7_name",
+          "label": "CONTACT_7_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_7_city",
+          "label": "CONTACT_7_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_7_state",
+          "label": "CONTACT_7_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_7_zipcode",
+          "label": "CONTACT_7_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_8_type",
+          "label": "CONTACT_8_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_8_name",
+          "label": "CONTACT_8_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_8_city",
+          "label": "CONTACT_8_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_8_state",
+          "label": "CONTACT_8_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_8_zipcode",
+          "label": "CONTACT_8_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_9_type",
+          "label": "CONTACT_9_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_9_name",
+          "label": "CONTACT_9_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_9_city",
+          "label": "CONTACT_9_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_9_state",
+          "label": "CONTACT_9_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_9_zipcode",
+          "label": "CONTACT_9_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_10_type",
+          "label": "CONTACT_10_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_10_name",
+          "label": "CONTACT_10_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_10_city",
+          "label": "CONTACT_10_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_10_state",
+          "label": "CONTACT_10_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_10_zipcode",
+          "label": "CONTACT_10_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_11_type",
+          "label": "CONTACT_11_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_11_name",
+          "label": "CONTACT_11_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_11_city",
+          "label": "CONTACT_11_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_11_state",
+          "label": "CONTACT_11_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_11_zipcode",
+          "label": "CONTACT_11_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_12_type",
+          "label": "CONTACT_12_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_12_name",
+          "label": "CONTACT_12_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_12_city",
+          "label": "CONTACT_12_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_12_state",
+          "label": "CONTACT_12_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_12_zipcode",
+          "label": "CONTACT_12_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_13_type",
+          "label": "CONTACT_13_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_13_name",
+          "label": "CONTACT_13_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_13_city",
+          "label": "CONTACT_13_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_13_state",
+          "label": "CONTACT_13_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_13_zipcode",
+          "label": "CONTACT_13_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_14_type",
+          "label": "CONTACT_14_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_14_name",
+          "label": "CONTACT_14_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_14_city",
+          "label": "CONTACT_14_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_14_state",
+          "label": "CONTACT_14_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_14_zipcode",
+          "label": "CONTACT_14_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "contact_15_type",
+          "label": "CONTACT_15_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "contact_15_name",
+          "label": "CONTACT_15_NAME",
+          "type": "text"
+        },
+        {
+          "field": "contact_15_city",
+          "label": "CONTACT_15_CITY",
+          "type": "text"
+        },
+        {
+          "field": "contact_15_state",
+          "label": "CONTACT_15_STATE",
+          "type": "text"
+        },
+        {
+          "field": "contact_15_zipcode",
+          "label": "CONTACT_15_ZIPCODE",
+          "type": "text"
+        },
+        {
+          "field": "reported_cost",
+          "label": "REPORTED_COST",
+          "type": "number"
+        },
+        {
+          "field": "pin_list",
+          "label": "PIN_LIST",
+          "type": "text"
+        },
+        {
+          "field": "community_area",
+          "label": "COMMUNITY_AREA",
+          "type": "number"
+        },
+        {
+          "field": "census_tract",
+          "label": "CENSUS_TRACT",
+          "type": "number"
+        },
+        {
+          "field": "ward",
+          "label": "WARD",
+          "type": "number"
+        },
+        {
+          "field": "xcoordinate",
+          "label": "XCOORDINATE",
+          "type": "number"
+        },
+        {
+          "field": "ycoordinate",
+          "label": "YCOORDINATE",
+          "type": "number"
+        },
+        {
+          "field": "latitude",
+          "label": "LATITUDE",
+          "type": "number"
+        },
+        {
+          "field": "longitude",
+          "label": "LONGITUDE",
+          "type": "number"
+        },
+        {
+          "field": "location",
+          "label": "LOCATION",
+          "type": "point"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.cityofchicago.org/api/views/ydr8-5enu.json",
+        "status": 200,
+        "observedAt": "2026-12-06T03:46:33.941101+00:00",
+        "rawHash": "sha256:6c7c80f89ba6172bd4228d8d29d817ca7862012055d7e49f7cb2a51bc447534f",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-source-probe/us-il-chicago-issued-permits-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/us-il-chicago-issued-permits.metadata.response",
+        "bytes": 49673
+      },
+      "endpoint": "https://data.cityofchicago.org/resource/ydr8-5enu.json",
+      "recordIdField": "permit_",
+      "applicationDateField": "application_start_date",
+      "siteFields": [
+        "street_number",
+        "street_direction",
+        "street_name",
+        "pin_list"
+      ],
+      "unitFields": [],
+      "groups": [
+        {
+          "groupKey": "contact_1",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_1_type",
+          "nameFields": [
+            "contact_1_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_2",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_2_type",
+          "nameFields": [
+            "contact_2_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_3",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_3_type",
+          "nameFields": [
+            "contact_3_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_4",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_4_type",
+          "nameFields": [
+            "contact_4_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_5",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_5_type",
+          "nameFields": [
+            "contact_5_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_6",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_6_type",
+          "nameFields": [
+            "contact_6_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_7",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_7_type",
+          "nameFields": [
+            "contact_7_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_8",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_8_type",
+          "nameFields": [
+            "contact_8_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_9",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_9_type",
+          "nameFields": [
+            "contact_9_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_10",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_10_type",
+          "nameFields": [
+            "contact_10_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_11",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_11_type",
+          "nameFields": [
+            "contact_11_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_12",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_12_type",
+          "nameFields": [
+            "contact_12_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_13",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_13_type",
+          "nameFields": [
+            "contact_13_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_14",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_14_type",
+          "nameFields": [
+            "contact_14_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "contact_15",
+          "sourceRole": "SOURCE_RECORDED_PERMIT_CONTACT",
+          "sourceRoleField": "contact_15_type",
+          "nameFields": [
+            "contact_15_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        }
+      ],
+      "rolePolicy": "Preserve exact contact_N_type with each paired contact_N_name; PROPERTY_OWNER/CONTRACTOR/APPLICANT only if explicit in that source role. Missing or unfamiliar role stays SOURCE_RECORDED_PERMIT_CONTACT; never buyer.",
+      "originalDetail": {
+        "status": "NOT_RUN",
+        "publishedEntryUrl": "http://www.chicago.gov/permit",
+        "entryEvidenceJsonPath": "$.description",
+        "perRecordLinkField": null,
+        "contactsTabStatus": "NOT_RUN",
+        "attachmentsStatus": "NOT_RUN",
+        "reason": "Official metadata links general permit entry, not an exact record or document"
+      },
+      "targetFieldReadStatus": "NOT_RUN",
+      "historicalTargetCount": 1,
+      "dedicatedPhoneFields": [],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": [
+        "contact_10_name",
+        "contact_10_type",
+        "contact_11_name",
+        "contact_11_type",
+        "contact_12_name",
+        "contact_12_type",
+        "contact_13_name",
+        "contact_13_type",
+        "contact_14_name",
+        "contact_14_type",
+        "contact_15_name",
+        "contact_15_type",
+        "contact_1_name",
+        "contact_1_type",
+        "contact_2_name",
+        "contact_2_type",
+        "contact_3_name",
+        "contact_3_type",
+        "contact_4_name",
+        "contact_4_type",
+        "contact_5_name",
+        "contact_5_type",
+        "contact_6_name",
+        "contact_6_type",
+        "contact_7_name",
+        "contact_7_type",
+        "contact_8_name",
+        "contact_8_type",
+        "contact_9_name",
+        "contact_9_type"
+      ]
+    },
+    "LA_ISSUED_SECONDARY": {
+      "key": "us-ca-los-angeles-issued-building",
+      "datasetId": "pi9x-tg5x",
+      "fieldCount": 38,
+      "declaredLicenseId": null,
+      "fields": [
+        {
+          "field": "permit_nbr",
+          "label": "PERMIT_NBR",
+          "type": "text"
+        },
+        {
+          "field": "primary_address",
+          "label": "PRIMARY_ADDRESS",
+          "type": "text"
+        },
+        {
+          "field": "zip_code",
+          "label": "ZIP_CODE",
+          "type": "text"
+        },
+        {
+          "field": "cd",
+          "label": "CD",
+          "type": "number"
+        },
+        {
+          "field": "pin_nbr",
+          "label": "PIN_NBR",
+          "type": "text"
+        },
+        {
+          "field": "apn",
+          "label": "APN",
+          "type": "text"
+        },
+        {
+          "field": "zone",
+          "label": "ZONE",
+          "type": "text"
+        },
+        {
+          "field": "apc",
+          "label": "APC",
+          "type": "text"
+        },
+        {
+          "field": "cpa",
+          "label": "CPA",
+          "type": "text"
+        },
+        {
+          "field": "cnc",
+          "label": "CNC",
+          "type": "text"
+        },
+        {
+          "field": "hl",
+          "label": "HL",
+          "type": "text"
+        },
+        {
+          "field": "ct",
+          "label": "CT",
+          "type": "text"
+        },
+        {
+          "field": "permit_group",
+          "label": "PERMIT_GROUP",
+          "type": "text"
+        },
+        {
+          "field": "permit_type",
+          "label": "PERMIT_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "permit_sub_type",
+          "label": "PERMIT_SUB_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "use_code",
+          "label": "USE_CODE",
+          "type": "text"
+        },
+        {
+          "field": "use_desc",
+          "label": "USE_DESC",
+          "type": "text"
+        },
+        {
+          "field": "submitted_date",
+          "label": "SUBMITTED_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "issue_date",
+          "label": "ISSUE_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "cofo_date",
+          "label": "COFO_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "du_changed",
+          "label": "DU_CHANGED",
+          "type": "text"
+        },
+        {
+          "field": "adu_changed",
+          "label": "ADU_CHANGED",
+          "type": "text"
+        },
+        {
+          "field": "junior_adu",
+          "label": "JUNIOR_ADU",
+          "type": "text"
+        },
+        {
+          "field": "square_footage",
+          "label": "SQUARE_FOOTAGE",
+          "type": "text"
+        },
+        {
+          "field": "status_desc",
+          "label": "STATUS_DESC",
+          "type": "text"
+        },
+        {
+          "field": "status_date",
+          "label": "STATUS_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "valuation",
+          "label": "VALUATION",
+          "type": "text"
+        },
+        {
+          "field": "construction",
+          "label": "CONSTRUCTION",
+          "type": "text"
+        },
+        {
+          "field": "height",
+          "label": "HEIGHT",
+          "type": "text"
+        },
+        {
+          "field": "type_lat_lon",
+          "label": "TYPE_LAT_LON",
+          "type": "text"
+        },
+        {
+          "field": "lat",
+          "label": "LAT",
+          "type": "number"
+        },
+        {
+          "field": "lon",
+          "label": "LON",
+          "type": "number"
+        },
+        {
+          "field": "work_desc",
+          "label": "WORK_DESC",
+          "type": "text"
+        },
+        {
+          "field": "ev",
+          "label": "EV",
+          "type": "text"
+        },
+        {
+          "field": "solar",
+          "label": "Solar",
+          "type": "text"
+        },
+        {
+          "field": "business_unit",
+          "label": "Business Unit",
+          "type": "text"
+        },
+        {
+          "field": "refresh_time",
+          "label": "REFRESH_TIME",
+          "type": "calendar_date"
+        },
+        {
+          "field": "geolocation",
+          "label": "GEOLOCATION",
+          "type": "point"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.lacity.org/api/views/pi9x-tg5x.json",
+        "status": 200,
+        "observedAt": "2026-12-06T03:46:33.446290+00:00",
+        "rawHash": "sha256:3d55ef64fc1b9b9929e2cf39962d708753d884db95f2f2d5515141d0bafbb3b7",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-source-probe/us-ca-los-angeles-issued-building-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/us-ca-los-angeles-issued-building.metadata.response",
+        "bytes": 71522
+      },
+      "groups": [],
+      "nonContactFields": [
+        "business_unit"
+      ],
+      "relationPolicy": "Issued companion also has no dedicated contact/link fields; never substitute issue day for original submitted day",
+      "targetFieldReadStatus": "SCHEMA_HAS_NO_DEDICATED_CONTACT_FIELDS",
+      "dedicatedPhoneFields": [],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": []
+    },
+    "LA": {
+      "key": "us-ca-los-angeles-submitted-building",
+      "datasetId": "gwh9-jnip",
+      "fieldCount": 37,
+      "declaredLicenseId": null,
+      "fields": [
+        {
+          "field": "permit_nbr",
+          "label": "PERMIT_NBR",
+          "type": "text"
+        },
+        {
+          "field": "primary_address",
+          "label": "PRIMARY_ADDRESS",
+          "type": "text"
+        },
+        {
+          "field": "zip_code",
+          "label": "ZIP_CODE",
+          "type": "text"
+        },
+        {
+          "field": "cd",
+          "label": "CD",
+          "type": "number"
+        },
+        {
+          "field": "pin_nbr",
+          "label": "PIN_NBR",
+          "type": "text"
+        },
+        {
+          "field": "apn",
+          "label": "APN",
+          "type": "text"
+        },
+        {
+          "field": "zone",
+          "label": "ZONE",
+          "type": "text"
+        },
+        {
+          "field": "apc",
+          "label": "APC",
+          "type": "text"
+        },
+        {
+          "field": "cpa",
+          "label": "CPA",
+          "type": "text"
+        },
+        {
+          "field": "cnc",
+          "label": "CNC",
+          "type": "text"
+        },
+        {
+          "field": "hl",
+          "label": "HL",
+          "type": "text"
+        },
+        {
+          "field": "ct",
+          "label": "CT",
+          "type": "text"
+        },
+        {
+          "field": "permit_group",
+          "label": "PERMIT_GROUP",
+          "type": "text"
+        },
+        {
+          "field": "permit_type",
+          "label": "PERMIT_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "permit_sub_type",
+          "label": "PERMIT_SUB_TYPE",
+          "type": "text"
+        },
+        {
+          "field": "use_code",
+          "label": "USE_CODE",
+          "type": "text"
+        },
+        {
+          "field": "use_desc",
+          "label": "USE_DESC",
+          "type": "text"
+        },
+        {
+          "field": "submitted_date",
+          "label": "SUBMITTED_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "issue_date",
+          "label": "ISSUE_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "cofo_date",
+          "label": "COFO_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "du_changed",
+          "label": "DU_CHANGED",
+          "type": "text"
+        },
+        {
+          "field": "adu_changed",
+          "label": "ADU_CHANGED",
+          "type": "text"
+        },
+        {
+          "field": "junior_adu",
+          "label": "JUNIOR_ADU",
+          "type": "text"
+        },
+        {
+          "field": "square_footage",
+          "label": "SQUARE_FOOTAGE",
+          "type": "number"
+        },
+        {
+          "field": "status_desc",
+          "label": "STATUS_DESC",
+          "type": "text"
+        },
+        {
+          "field": "status_date",
+          "label": "STATUS_DATE",
+          "type": "calendar_date"
+        },
+        {
+          "field": "valuation",
+          "label": "VALUATION",
+          "type": "text"
+        },
+        {
+          "field": "construction",
+          "label": "CONSTRUCTION",
+          "type": "text"
+        },
+        {
+          "field": "height",
+          "label": "HEIGHT",
+          "type": "text"
+        },
+        {
+          "field": "type_lat_lon",
+          "label": "TYPE_LAT_LON",
+          "type": "text"
+        },
+        {
+          "field": "lat",
+          "label": "LAT",
+          "type": "number"
+        },
+        {
+          "field": "lon",
+          "label": "LON",
+          "type": "number"
+        },
+        {
+          "field": "work_desc",
+          "label": "WORK_DESC",
+          "type": "text"
+        },
+        {
+          "field": "ev",
+          "label": "EV",
+          "type": "text"
+        },
+        {
+          "field": "solar",
+          "label": "Solar",
+          "type": "text"
+        },
+        {
+          "field": "business_unit",
+          "label": "Business Unit",
+          "type": "text"
+        },
+        {
+          "field": "refresh_time",
+          "label": "REFRESH_TIME",
+          "type": "calendar_date"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.lacity.org/api/views/gwh9-jnip",
+        "status": 200,
+        "observedAt": "2026-12-07T07:40:09.521021+00:00",
+        "rawHash": "sha256:9dcdc318fc04470fa9a1e470d212783e4344281581c3e7449b9e39cd7877620e",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-additional-city-review-20261207/la/source-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/us-ca-los-angeles-submitted-building.metadata.response",
+        "bytes": 62705
+      },
+      "endpoint": "https://data.lacity.org/resource/gwh9-jnip.json",
+      "recordIdField": "permit_nbr",
+      "applicationDateField": "submitted_date",
+      "siteFields": [
+        "primary_address",
+        "zip_code",
+        "pin_nbr",
+        "apn"
+      ],
+      "unitFields": [
+        "primary_address"
+      ],
+      "unitParser": "los_angeles_storefront.permit_address; preserve explicit/trailing known suffix suite",
+      "groups": [],
+      "nonContactFields": [
+        "business_unit"
+      ],
+      "originalDetail": {
+        "status": "NOT_RUN",
+        "perRecordLinkField": null,
+        "contactsTabStatus": "NOT_RUN",
+        "attachmentsStatus": "NOT_RUN",
+        "reason": "Submitted dataset has no published detail URL or Contacts/attachment fields; do not invent LADBS document paths"
+      },
+      "targetFieldReadStatus": "SCHEMA_HAS_NO_DEDICATED_CONTACT_FIELDS",
+      "historicalTargetCount": 17,
+      "noContactsConclusionAllowed": false,
+      "dedicatedPhoneFields": [],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": []
+    },
+    "NYC_SIGN_SECONDARY": {
+      "key": "nyc_sign_secondary",
+      "datasetId": "nyis-y4yr",
+      "fieldCount": 72,
+      "declaredLicenseId": null,
+      "fields": [
+        {
+          "field": "job__",
+          "label": "Job #",
+          "type": "text"
+        },
+        {
+          "field": "doc__",
+          "label": "Doc #",
+          "type": "text"
+        },
+        {
+          "field": "borough",
+          "label": "Borough",
+          "type": "text"
+        },
+        {
+          "field": "house__",
+          "label": "House #",
+          "type": "text"
+        },
+        {
+          "field": "street_name",
+          "label": "Street Name",
+          "type": "text"
+        },
+        {
+          "field": "block",
+          "label": "Block",
+          "type": "text"
+        },
+        {
+          "field": "lot",
+          "label": "Lot",
+          "type": "text"
+        },
+        {
+          "field": "bin__",
+          "label": "Bin #",
+          "type": "text"
+        },
+        {
+          "field": "job_type",
+          "label": "Job Type",
+          "type": "text"
+        },
+        {
+          "field": "job_status",
+          "label": "Job Status",
+          "type": "text"
+        },
+        {
+          "field": "job_status_descrp",
+          "label": "Job Status Descrp",
+          "type": "text"
+        },
+        {
+          "field": "latest_action_date",
+          "label": "Latest Action Date",
+          "type": "text"
+        },
+        {
+          "field": "building_type",
+          "label": "Building Type",
+          "type": "text"
+        },
+        {
+          "field": "community___board",
+          "label": "Community - Board",
+          "type": "text"
+        },
+        {
+          "field": "landmarked",
+          "label": "Landmarked",
+          "type": "text"
+        },
+        {
+          "field": "adult_estab",
+          "label": "Adult Estab",
+          "type": "text"
+        },
+        {
+          "field": "property_city_owned",
+          "label": "Property City Owned",
+          "type": "text"
+        },
+        {
+          "field": "little_e",
+          "label": "Little e",
+          "type": "text"
+        },
+        {
+          "field": "efiling_filed",
+          "label": "eFiling Filed",
+          "type": "text"
+        },
+        {
+          "field": "equipment",
+          "label": "Equipment",
+          "type": "text"
+        },
+        {
+          "field": "other",
+          "label": "Other",
+          "type": "text"
+        },
+        {
+          "field": "other_description",
+          "label": "Other Description",
+          "type": "text"
+        },
+        {
+          "field": "applicant_s_first_name",
+          "label": "Applicant's First Name",
+          "type": "text"
+        },
+        {
+          "field": "applicant_s_last_name",
+          "label": "Applicant's Last Name",
+          "type": "text"
+        },
+        {
+          "field": "applicant_professional_title",
+          "label": "Applicant Professional Title",
+          "type": "text"
+        },
+        {
+          "field": "applicant_license__",
+          "label": "Applicant License #",
+          "type": "text"
+        },
+        {
+          "field": "professional_cert",
+          "label": "Professional Cert",
+          "type": "text"
+        },
+        {
+          "field": "pre_filing_date",
+          "label": "Pre- Filing Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "paid",
+          "label": "Paid",
+          "type": "calendar_date"
+        },
+        {
+          "field": "fully_paid",
+          "label": "Fully Paid",
+          "type": "calendar_date"
+        },
+        {
+          "field": "plan_assigned_date",
+          "label": "Plan Assigned Date",
+          "type": "calendar_date"
+        },
+        {
+          "field": "approved",
+          "label": "Approved",
+          "type": "calendar_date"
+        },
+        {
+          "field": "fully_permitted",
+          "label": "Fully Permitted",
+          "type": "calendar_date"
+        },
+        {
+          "field": "initial_cost",
+          "label": "Initial Cost",
+          "type": "number"
+        },
+        {
+          "field": "total_est_fee",
+          "label": "Total Est. Fee",
+          "type": "number"
+        },
+        {
+          "field": "fee_status",
+          "label": "Fee Status",
+          "type": "text"
+        },
+        {
+          "field": "sign_illumination",
+          "label": "Sign Illumination",
+          "type": "text"
+        },
+        {
+          "field": "sign_illumination_type",
+          "label": "Sign Illumination Type",
+          "type": "text"
+        },
+        {
+          "field": "sign_type",
+          "label": "Sign Type",
+          "type": "text"
+        },
+        {
+          "field": "sign_height_roof",
+          "label": "Sign Height Roof",
+          "type": "number"
+        },
+        {
+          "field": "sign_height_curb",
+          "label": "Sign Height Curb",
+          "type": "number"
+        },
+        {
+          "field": "sign_weight",
+          "label": "Sign Weight",
+          "type": "number"
+        },
+        {
+          "field": "sign_projection",
+          "label": "Sign Projection",
+          "type": "number"
+        },
+        {
+          "field": "sign_sq_footage",
+          "label": "Sign SQ Footage",
+          "type": "number"
+        },
+        {
+          "field": "sign_const_type",
+          "label": "Sign Const Type",
+          "type": "text"
+        },
+        {
+          "field": "inside_building_line",
+          "label": "Inside Building Line",
+          "type": "text"
+        },
+        {
+          "field": "sign_non_conforming",
+          "label": "Sign Non-Conforming",
+          "type": "text"
+        },
+        {
+          "field": "sign_advertising",
+          "label": "Sign Advertising",
+          "type": "text"
+        },
+        {
+          "field": "sign_changeable_copy",
+          "label": "Sign Changeable Copy",
+          "type": "text"
+        },
+        {
+          "field": "sign_near_park",
+          "label": "Sign Near Park",
+          "type": "text"
+        },
+        {
+          "field": "sign_near_highway",
+          "label": "Sign Near Highway",
+          "type": "text"
+        },
+        {
+          "field": "sign_dist_from_highway",
+          "label": "Sign Dist from Highway",
+          "type": "number"
+        },
+        {
+          "field": "sign_dist_from_park",
+          "label": "Sign Dist from Park",
+          "type": "number"
+        },
+        {
+          "field": "sign_oac_no",
+          "label": "Sign OAC No",
+          "type": "text"
+        },
+        {
+          "field": "sign_oac_registration",
+          "label": "Sign OAC Registration",
+          "type": "text"
+        },
+        {
+          "field": "text_on_sign",
+          "label": "Text on Sign",
+          "type": "text"
+        },
+        {
+          "field": "owner_type",
+          "label": "Owner Type",
+          "type": "text"
+        },
+        {
+          "field": "non_profit",
+          "label": "Non-Profit",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_first_name",
+          "label": "Owner's First Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_last_name",
+          "label": "Owner's Last Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_s__house__",
+          "label": "Owner's  House #",
+          "type": "text"
+        },
+        {
+          "field": "owner_s__house_street",
+          "label": "Owner's  House Street",
+          "type": "text"
+        },
+        {
+          "field": "city",
+          "label": "City",
+          "type": "text"
+        },
+        {
+          "field": "state",
+          "label": "State",
+          "type": "text"
+        },
+        {
+          "field": "zip_code",
+          "label": "Zip Code",
+          "type": "text"
+        },
+        {
+          "field": "owner_s__phone__",
+          "label": "Owner's  Phone #",
+          "type": "text"
+        },
+        {
+          "field": "zoning_distr_1",
+          "label": "Zoning Distr 1",
+          "type": "text"
+        },
+        {
+          "field": "zoning_distr_2",
+          "label": "Zoning Distr 2",
+          "type": "text"
+        },
+        {
+          "field": "zoning_distr_3",
+          "label": "Zoning Distr 3",
+          "type": "text"
+        },
+        {
+          "field": "special_dist_name",
+          "label": "Special Dist Name",
+          "type": "text"
+        },
+        {
+          "field": "job_description",
+          "label": "Job Description",
+          "type": "text"
+        },
+        {
+          "field": "dobrundate",
+          "label": "DOBRunDate",
+          "type": "calendar_date"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.cityofnewyork.us/api/views/nyis-y4yr.json",
+        "status": 200,
+        "observedAt": "2026-12-06T14:25:13.957478+00:00",
+        "rawHash": "sha256:3f16b737c869ce05e3eb235e15fcecea13273a590151f39ad886e9603cd5d733",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-nyc-source-review-v2/sign-filings-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/nyc_sign_secondary.metadata.response",
+        "bytes": 26612
+      },
+      "endpoint": "https://data.cityofnewyork.us/resource/nyis-y4yr.json",
+      "recordIdField": [
+        "job__",
+        "doc__"
+      ],
+      "groups": [
+        {
+          "groupKey": "property_owner",
+          "sourceRole": "PROPERTY_OWNER",
+          "sourceRoleField": "owner_type",
+          "nameFields": [
+            "owner_s_first_name",
+            "owner_s_last_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [],
+          "phoneFields": [
+            "owner_s__phone__"
+          ],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "applicant",
+          "sourceRole": "APPLICANT",
+          "sourceRoleField": "applicant_professional_title",
+          "nameFields": [
+            "applicant_s_first_name",
+            "applicant_s_last_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [
+            "applicant_license__"
+          ],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        }
+      ],
+      "relationPolicy": "Secondary sign record only. Match its real record/address/floor/suite/permit relation before attaching to an application; BIN/building-only relation is insufficient for tenant/buyer ownership.",
+      "targetFieldReadStatus": "NOT_RUN",
+      "originalDetail": {
+        "contactsTabStatus": "NOT_RUN",
+        "attachmentsStatus": "NOT_RUN"
+      },
+      "dedicatedPhoneFields": [
+        "owner_s__phone__"
+      ],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": [
+        "applicant_license__",
+        "applicant_professional_title",
+        "applicant_s_first_name",
+        "applicant_s_last_name",
+        "owner_s__phone__",
+        "owner_s_first_name",
+        "owner_s_last_name",
+        "owner_type"
+      ]
+    },
+    "NYC_BIS_SECONDARY": {
+      "key": "nyc_bis_secondary",
+      "datasetId": "ic3t-wcy2",
+      "fieldCount": 95,
+      "declaredLicenseId": null,
+      "fields": [
+        {
+          "field": "job_s1_no",
+          "label": "JOB_S1_NO",
+          "type": "text"
+        },
+        {
+          "field": "job__",
+          "label": "Job #",
+          "type": "text"
+        },
+        {
+          "field": "doc__",
+          "label": "Doc #",
+          "type": "text"
+        },
+        {
+          "field": "borough",
+          "label": "Borough",
+          "type": "text"
+        },
+        {
+          "field": "house__",
+          "label": "House #",
+          "type": "text"
+        },
+        {
+          "field": "street_name",
+          "label": "Street Name",
+          "type": "text"
+        },
+        {
+          "field": "block",
+          "label": "Block",
+          "type": "text"
+        },
+        {
+          "field": "lot",
+          "label": "Lot",
+          "type": "text"
+        },
+        {
+          "field": "bin__",
+          "label": "Bin #",
+          "type": "text"
+        },
+        {
+          "field": "total_construction_floor_area",
+          "label": "TOTAL_CONSTRUCTION_FLOOR_AREA",
+          "type": "text"
+        },
+        {
+          "field": "job_type",
+          "label": "Job Type",
+          "type": "text"
+        },
+        {
+          "field": "job_status",
+          "label": "Job Status",
+          "type": "text"
+        },
+        {
+          "field": "job_status_descrp",
+          "label": "Job Status Descrp",
+          "type": "text"
+        },
+        {
+          "field": "latest_action_date",
+          "label": "Latest Action Date",
+          "type": "text"
+        },
+        {
+          "field": "building_type",
+          "label": "Building Type",
+          "type": "text"
+        },
+        {
+          "field": "community___board",
+          "label": "Community - Board",
+          "type": "text"
+        },
+        {
+          "field": "cluster",
+          "label": "Cluster",
+          "type": "text"
+        },
+        {
+          "field": "landmarked",
+          "label": "Landmarked",
+          "type": "text"
+        },
+        {
+          "field": "adult_estab",
+          "label": "Adult Estab",
+          "type": "text"
+        },
+        {
+          "field": "loft_board",
+          "label": "Loft Board",
+          "type": "text"
+        },
+        {
+          "field": "city_owned",
+          "label": "City Owned",
+          "type": "text"
+        },
+        {
+          "field": "little_e",
+          "label": "Little e",
+          "type": "text"
+        },
+        {
+          "field": "pc_filed",
+          "label": "PC Filed",
+          "type": "text"
+        },
+        {
+          "field": "efiling_filed",
+          "label": "eFiling Filed",
+          "type": "text"
+        },
+        {
+          "field": "plumbing",
+          "label": "Plumbing",
+          "type": "text"
+        },
+        {
+          "field": "mechanical",
+          "label": "Mechanical",
+          "type": "text"
+        },
+        {
+          "field": "boiler",
+          "label": "Boiler",
+          "type": "text"
+        },
+        {
+          "field": "fuel_burning",
+          "label": "Fuel Burning",
+          "type": "text"
+        },
+        {
+          "field": "fuel_storage",
+          "label": "Fuel Storage",
+          "type": "text"
+        },
+        {
+          "field": "standpipe",
+          "label": "Standpipe",
+          "type": "text"
+        },
+        {
+          "field": "sprinkler",
+          "label": "Sprinkler",
+          "type": "text"
+        },
+        {
+          "field": "fire_alarm",
+          "label": "Fire Alarm",
+          "type": "text"
+        },
+        {
+          "field": "equipment",
+          "label": "Equipment",
+          "type": "text"
+        },
+        {
+          "field": "fire_suppression",
+          "label": "Fire Suppression",
+          "type": "text"
+        },
+        {
+          "field": "curb_cut",
+          "label": "Curb Cut",
+          "type": "text"
+        },
+        {
+          "field": "other",
+          "label": "Other",
+          "type": "text"
+        },
+        {
+          "field": "other_description",
+          "label": "Other Description",
+          "type": "text"
+        },
+        {
+          "field": "withdrawal_flag",
+          "label": "WITHDRAWAL_FLAG",
+          "type": "text"
+        },
+        {
+          "field": "applicant_s_first_name",
+          "label": "Applicant's First Name",
+          "type": "text"
+        },
+        {
+          "field": "applicant_s_last_name",
+          "label": "Applicant's Last Name",
+          "type": "text"
+        },
+        {
+          "field": "applicant_professional_title",
+          "label": "Applicant Professional Title",
+          "type": "text"
+        },
+        {
+          "field": "applicant_license__",
+          "label": "Applicant License #",
+          "type": "text"
+        },
+        {
+          "field": "professional_cert",
+          "label": "Professional Cert",
+          "type": "text"
+        },
+        {
+          "field": "pre__filing_date",
+          "label": "Pre- Filing Date",
+          "type": "text"
+        },
+        {
+          "field": "paid",
+          "label": "Paid",
+          "type": "text"
+        },
+        {
+          "field": "fully_paid",
+          "label": "Fully Paid",
+          "type": "text"
+        },
+        {
+          "field": "assigned",
+          "label": "Assigned",
+          "type": "text"
+        },
+        {
+          "field": "approved",
+          "label": "Approved",
+          "type": "text"
+        },
+        {
+          "field": "fully_permitted",
+          "label": "Fully Permitted",
+          "type": "text"
+        },
+        {
+          "field": "signoff_date",
+          "label": "SIGNOFF_DATE",
+          "type": "text"
+        },
+        {
+          "field": "special_action_status",
+          "label": "SPECIAL_ACTION_STATUS",
+          "type": "text"
+        },
+        {
+          "field": "special_action_date",
+          "label": "SPECIAL_ACTION_DATE",
+          "type": "text"
+        },
+        {
+          "field": "initial_cost",
+          "label": "Initial Cost",
+          "type": "text"
+        },
+        {
+          "field": "total_est__fee",
+          "label": "Total Est. Fee",
+          "type": "text"
+        },
+        {
+          "field": "fee_status",
+          "label": "Fee Status",
+          "type": "text"
+        },
+        {
+          "field": "existing_zoning_sqft",
+          "label": "Existing Zoning Sqft",
+          "type": "number"
+        },
+        {
+          "field": "proposed_zoning_sqft",
+          "label": "Proposed Zoning Sqft",
+          "type": "number"
+        },
+        {
+          "field": "horizontal_enlrgmt",
+          "label": "Horizontal Enlrgmt",
+          "type": "text"
+        },
+        {
+          "field": "vertical_enlrgmt",
+          "label": "Vertical Enlrgmt",
+          "type": "text"
+        },
+        {
+          "field": "enlargement_sq_footage",
+          "label": "Enlargement SQ Footage",
+          "type": "number"
+        },
+        {
+          "field": "street_frontage",
+          "label": "Street Frontage",
+          "type": "number"
+        },
+        {
+          "field": "existingno_of_stories",
+          "label": "ExistingNo. of Stories",
+          "type": "number"
+        },
+        {
+          "field": "proposed_no_of_stories",
+          "label": "Proposed No. of Stories",
+          "type": "number"
+        },
+        {
+          "field": "existing_height",
+          "label": "Existing Height",
+          "type": "number"
+        },
+        {
+          "field": "proposed_height",
+          "label": "Proposed Height",
+          "type": "number"
+        },
+        {
+          "field": "existing_dwelling_units",
+          "label": "Existing Dwelling Units",
+          "type": "text"
+        },
+        {
+          "field": "proposed_dwelling_units",
+          "label": "Proposed Dwelling Units",
+          "type": "text"
+        },
+        {
+          "field": "existing_occupancy",
+          "label": "Existing Occupancy",
+          "type": "text"
+        },
+        {
+          "field": "proposed_occupancy",
+          "label": "Proposed Occupancy",
+          "type": "text"
+        },
+        {
+          "field": "site_fill",
+          "label": "Site Fill",
+          "type": "text"
+        },
+        {
+          "field": "zoning_dist1",
+          "label": "Zoning Dist1",
+          "type": "text"
+        },
+        {
+          "field": "zoning_dist2",
+          "label": "Zoning Dist2",
+          "type": "text"
+        },
+        {
+          "field": "zoning_dist3",
+          "label": "Zoning Dist3",
+          "type": "text"
+        },
+        {
+          "field": "special_district_1",
+          "label": "Special District 1",
+          "type": "text"
+        },
+        {
+          "field": "special_district_2",
+          "label": "Special District 2",
+          "type": "text"
+        },
+        {
+          "field": "owner_type",
+          "label": "Owner Type",
+          "type": "text"
+        },
+        {
+          "field": "non_profit",
+          "label": "Non-Profit",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_first_name",
+          "label": "Owner's First Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_last_name",
+          "label": "Owner's Last Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_business_name",
+          "label": "Owner's Business Name",
+          "type": "text"
+        },
+        {
+          "field": "owner_s_house_number",
+          "label": "Owner's House Number",
+          "type": "text"
+        },
+        {
+          "field": "owner_shouse_street_name",
+          "label": "Owner'sHouse Street Name",
+          "type": "text"
+        },
+        {
+          "field": "city_",
+          "label": "City ",
+          "type": "text"
+        },
+        {
+          "field": "state",
+          "label": "State",
+          "type": "text"
+        },
+        {
+          "field": "zip",
+          "label": "Zip",
+          "type": "text"
+        },
+        {
+          "field": "building_class",
+          "label": "BUILDING_CLASS",
+          "type": "text"
+        },
+        {
+          "field": "job_description",
+          "label": "Job Description",
+          "type": "text"
+        },
+        {
+          "field": "job_no_good_count",
+          "label": "JOB_NO_GOOD_COUNT",
+          "type": "text"
+        },
+        {
+          "field": "gis_latitude",
+          "label": "LATITUDE",
+          "type": "text"
+        },
+        {
+          "field": "gis_longitude",
+          "label": "LONGITUDE",
+          "type": "text"
+        },
+        {
+          "field": "gis_council_district",
+          "label": "COUNCIL DISTRICT",
+          "type": "text"
+        },
+        {
+          "field": "gis_census_tract",
+          "label": "CENSUS TRACT",
+          "type": "text"
+        },
+        {
+          "field": "gis_nta_name",
+          "label": "NTA",
+          "type": "text"
+        },
+        {
+          "field": "bbl",
+          "label": "BBL",
+          "type": "text"
+        },
+        {
+          "field": "dobrundate",
+          "label": "DOBRunDate",
+          "type": "calendar_date"
+        }
+      ],
+      "metadataEvidence": {
+        "url": "https://data.cityofnewyork.us/api/views/ic3t-wcy2.json",
+        "status": 200,
+        "observedAt": "2026-12-06T14:25:16.387401+00:00",
+        "rawHash": "sha256:74dee4393f0442e3f5e09ad7cc1437994967f28b74a3cd969720adea91514dfa",
+        "originalPrivateFile": "private/discovery-contact-review-20261205/task150-nyc-source-review-v2/legacy-job-filings-metadata.response",
+        "auditPrivateFile": "private/discovery-contact-review-20261205/task150-primary-source-fields-20261209/nyc_bis_secondary.metadata.response",
+        "bytes": 142028
+      },
+      "endpoint": "https://data.cityofnewyork.us/resource/ic3t-wcy2.json",
+      "recordIdField": [
+        "job__",
+        "doc__"
+      ],
+      "groups": [
+        {
+          "groupKey": "applicant",
+          "sourceRole": "APPLICANT",
+          "sourceRoleField": "applicant_professional_title",
+          "nameFields": [
+            "applicant_s_first_name",
+            "applicant_s_last_name"
+          ],
+          "organizationFields": [],
+          "licenseFields": [
+            "applicant_license__"
+          ],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        },
+        {
+          "groupKey": "property_owner",
+          "sourceRole": "PROPERTY_OWNER",
+          "sourceRoleField": "owner_type",
+          "nameFields": [
+            "owner_s_first_name",
+            "owner_s_last_name"
+          ],
+          "organizationFields": [
+            "owner_s_business_name"
+          ],
+          "licenseFields": [],
+          "phoneFields": [],
+          "emailFields": [],
+          "archivePolicy": "DIRECT_ORIGINAL_RECORD_NO_CONFIDENCE_SCORE",
+          "buyerAuthority": "UNKNOWN",
+          "reachability": "UNKNOWN",
+          "supplierSelection": "UNKNOWN",
+          "doNotInferTenantOrBuyer": true
+        }
+      ],
+      "targetFieldReadStatus": "NOT_RUN",
+      "relationPolicy": "Legacy BIS job table is not the DOB NOW application table; no name/site-only cross-system merge",
+      "originalDetail": {
+        "contactsTabStatus": "NOT_RUN",
+        "attachmentsStatus": "NOT_RUN"
+      },
+      "dedicatedPhoneFields": [],
+      "dedicatedEmailFields": [],
+      "attachmentOrContactLinkFields": [],
+      "metadataJsonPathTemplate": "$.columns[?(@.fieldName==\"{sourceField}\")]",
+      "fieldEvidencePathTemplate": "$[{exactRowIndex}].{sourceField}",
+      "ignoreMetadataCachedContents": true,
+      "sourcePermissionMustBeCheckedAtRead": true,
+      "prioritizedFields": [
+        "applicant_license__",
+        "applicant_professional_title",
+        "applicant_s_first_name",
+        "applicant_s_last_name",
+        "owner_s_business_name",
+        "owner_s_first_name",
+        "owner_s_last_name",
+        "owner_type"
+      ]
+    }
+  },
+  "priorSelectionGaps": [
+    {
+      "city": "NYC",
+      "rawPath": "private/discovery-contact-review-20261205/task150-nyc-source-review-v2/exact-B01493325-I1.response",
+      "rawHash": "sha256:c94e3272fdfa2e629fc062fd7867e9fd7557c06f5fd8677de6a50a97ca304545",
+      "rowCount": 1,
+      "contactFieldsActuallyPresent": [],
+      "metadataContactFieldsNotSelected": [
+        "applicant_business_name",
+        "applicant_first_name",
+        "applicant_last_name",
+        "applicants_middle_initial",
+        "filing_representative_business_name",
+        "filing_representative_first_name",
+        "filing_representative_last_name",
+        "filing_representative_middle_initial",
+        "owner_first_name",
+        "owner_last_name",
+        "owner_s_business_name"
+      ],
+      "absenceIsSelectionGapNotNoContactClaim": true
+    },
+    {
+      "city": "NYC",
+      "rawPath": "private/discovery-contact-review-20261205/task150-nyc-source-review-v2/initial-gc-cohort-rows.response",
+      "rawHash": "sha256:edb6c27e78258c74add7cfc0da3fe2b4fba7ecd98abe0aa531d85cd7b2d6a761",
+      "rowCount": 57,
+      "contactFieldsActuallyPresent": [],
+      "metadataContactFieldsNotSelected": [
+        "applicant_business_name",
+        "applicant_first_name",
+        "applicant_last_name",
+        "applicants_middle_initial",
+        "filing_representative_business_name",
+        "filing_representative_first_name",
+        "filing_representative_last_name",
+        "filing_representative_middle_initial",
+        "owner_first_name",
+        "owner_last_name",
+        "owner_s_business_name"
+      ],
+      "absenceIsSelectionGapNotNoContactClaim": true
+    },
+    {
+      "city": "SEATTLE",
+      "rawPath": "private/discovery-contact-review-20261205/task150-seattle-repeatable-db-20261207/816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3.response",
+      "rawHash": "sha256:816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3",
+      "rowCount": 67,
+      "contactFieldsActuallyPresent": [],
+      "metadataContactFieldsNotSelected": [
+        "contractorcompanyname"
+      ],
+      "absenceIsSelectionGapNotNoContactClaim": true
+    }
+  ],
+  "directPrimaryContactsReadOrArchived": 0,
+  "httpRequests": 0,
+  "cloudReads": 0,
+  "cloudWrites": 0,
+  "noPeopleNamesPhoneEmailValuesInPublicOutputs": true,
+  "noSchemaCodeLedgerChanges": true,
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/primary-source-fields-20261209.py",
+    "exitCode": 0,
+    "metadataHashChecks": 7,
+    "fixedMappingsAllExistInSavedMetadata": true,
+    "exactSeattleDetailLinksObserved": 3,
+    "metadataCacheContentsNotUsedAsPermitValues": true
+  },
+  "remaining": [
+    "Exact target contact field reads NOT_RUN; no successful current read claimed",
+    "Original detail Contacts/attachments NOT_RUN for these four cities; no global no-contacts conclusion",
+    "No 403/robots/tenant controls bypassed or re-probed",
+    "Preserve original role separately from buyer/current-tenant identity; external fallback runs only after actual missing-field result",
+    "Source metadata schema snapshots date from previous captures; runner must fail closed on drift"
+  ]
+}

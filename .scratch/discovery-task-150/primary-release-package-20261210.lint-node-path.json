@@ -1,0 +1,18 @@
+{
+  "label": "OBSERVED",
+  "command": [
+    "node",
+    "/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/eslint/bin/eslint.js",
+    "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+    "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+    "apps/web/src/lib/opportunities/contact-read-model.ts",
+    "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+    "--max-warnings=0"
+  ],
+  "cwd": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-20261210",
+  "environmentOverride": {
+    "NODE_PATH": "/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/node_modules"
+  },
+  "exitCode": 0,
+  "log": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-package-20261210.lint-node-path.log"
+}

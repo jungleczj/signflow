@@ -1,0 +1,60 @@
+{
+  "environment": "isolated routed fixture; no tenant writes or provider calls",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "artwork": {
+    "left": 132.609375,
+    "right": 256,
+    "width": 123.390625,
+    "height": 34,
+    "cardLeft": 27,
+    "cardRight": 363,
+    "cardWidth": 336,
+    "font": "12px / 17.16px Inter, ui-sans-serif, system-ui, sans-serif",
+    "color": "rgb(10, 10, 10)",
+    "background": "rgb(255, 255, 255)",
+    "border": "1px solid rgb(214, 211, 209)",
+    "borderRadius": "7px",
+    "padding": "7px 10px"
+  },
+  "lines": [
+    {
+      "left": 132.609375,
+      "right": 256,
+      "width": 123.390625,
+      "height": 34,
+      "cardLeft": 27,
+      "cardRight": 363,
+      "cardWidth": 336,
+      "font": "12px / 17.16px Inter, ui-sans-serif, system-ui, sans-serif",
+      "color": "rgb(10, 10, 10)",
+      "background": "rgb(255, 255, 255)",
+      "border": "1px solid rgb(214, 211, 209)",
+      "borderRadius": "7px",
+      "padding": "7px 10px"
+    },
+    {
+      "left": 132.609375,
+      "right": 256,
+      "width": 123.390625,
+      "height": 34,
+      "cardLeft": 27,
+      "cardRight": 363,
+      "cardWidth": 336,
+      "font": "12px / 17.16px Inter, ui-sans-serif, system-ui, sans-serif",
+      "color": "rgb(10, 10, 10)",
+      "background": "rgb(255, 255, 255)",
+      "border": "1px solid rgb(214, 211, 209)",
+      "borderRadius": "7px",
+      "padding": "7px 10px"
+    }
+  ],
+  "navigationDisplacement": 0,
+  "overflow": false,
+  "keyboardFocus": true,
+  "reducedMotion": true,
+  "errors": [],
+  "writes": []
+}

@@ -1,0 +1,56 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/sources/public-opportunity-http.test.ts (13 tests | 2 failed) 30ms
+   × handlePublicOpportunityList > returns a complete bounded discovery catalog once for map/list/export without page truncation 19ms
+     → expected undefined to be 'catalog' // Object.is equality
+   × handlePublicOpportunityList > rejects a catalog beyond the explicit maximum instead of silently truncating 3ms
+     → expected 200 to be 422 // Object.is equality
+   ✓ handlePublicOpportunityList > exhausts raw source cursors before paginating qualified results 1ms
+   ✓ handlePublicOpportunityList > paginates the final qualified catalog instead of each raw source batch 2ms
+   ✓ handlePublicOpportunityList > rejects invalid cursors and hides unexpected upstream details 1ms
+   ✓ handlePublicOpportunityList > filters and sorts the entire catalog before paginating matching records 0ms
+   ✓ handlePublicOpportunityList > rejects invalid discovery q before fetching sources 0ms
+   ✓ handlePublicOpportunityList > rejects invalid discovery bucket before fetching sources 0ms
+   ✓ handlePublicOpportunityList > rejects invalid discovery sort before fetching sources 0ms
+   ✓ handlePublicOpportunityList > binds result cursors to canonical discovery filters 1ms
+   ✓ handlePublicOpportunityList > keeps legacy cursors for the default query and rejects filtered legacy reuse 0ms
+   ✓ handlePublicOpportunityList > supports the production route without an injected trace generator 0ms
+   ✓ handlePublicOpportunityList > can resume a maximum-length non-ASCII query cursor 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/sources/public-opportunity-http.test.ts > handlePublicOpportunityList > returns a complete bounded discovery catalog once for map/list/export without page truncation
+AssertionError: expected undefined to be 'catalog' // Object.is equality
+
+- Expected: 
+"catalog"
+
++ Received: 
+undefined
+
+ ❯ src/lib/sources/public-opportunity-http.test.ts:59:95
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/sources/public-opportunity-http.test.ts > handlePublicOpportunityList > rejects a catalog beyond the explicit maximum instead of silently truncating
+AssertionError: expected 200 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 200
+
+ ❯ src/lib/sources/public-opportunity-http.test.ts:63:29
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  17:02:08
+   Duration  512ms (transform 51ms, setup 0ms, collect 50ms, tests 30ms, environment 0ms, prepare 69ms)
+

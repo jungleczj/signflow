@@ -1,0 +1,291 @@
+/* eslint-disable @next/next/no-img-element -- dynamic API/SVG assets are not optimizable by next/image */
+"use client";
+
+import { useState, type ReactNode } from "react";
+
+import styles from "../workspace-settings.module.css";
+import type { SettingsHook } from "../settings-panel-v2";
+
+const ROLES = ["admin", "sales", "estimator", "designer", "surveyor", "viewer"] as const;
+
+function initials(name: string | null, email: string): string {
+  const source = name || email.split("@")[0] || "?";
+  const parts = source.trim().split(/\s+/);
+  if (parts.length >= 2) return `${parts[0]![0]}${parts[1]![0]}`.toUpperCase();
+  return source.slice(0, 2).toUpperCase();
+}
+
+function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return `Joined ${date.toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric",
+  })}`;
+}
+
+export function OrganizationPanel({
+  settings,
+  member,
+  children,
+}: Readonly<{
+  settings: SettingsHook;
+  member: boolean;
+  children?: ReactNode;
+}>) {
+  const { values, members, patch, save, saveState, loading, reload } = settings;
+  const org = values.organization;
+  const [memberBusy, setMemberBusy] = useState<string | null>(null);
+  const [memberError, setMemberError] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<string>("viewer");
+
+  async function changeRole(userId: string, role: string) {
+    setMemberBusy(userId);
+    setMemberError(null);
+    try {
+      const response = await fetch("/api/workspace-members", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ targetUserId: userId, role }),
+      });
+      if (!response.ok) throw new Error("ROLE_FAILED");
+      await reload();
+    } catch {
+      setMemberError("Could not update the role.");
+    } finally {
+      setMemberBusy(null);
+    }
+  }
+
+  async function removeMember(userId: string) {
+    setMemberBusy(userId);
+    setMemberError(null);
+    try {
+      const response = await fetch("/api/workspace-members", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ targetUserId: userId }),
+      });
+      if (!response.ok) throw new Error("REMOVE_FAILED");
+      await reload();
+    } catch {
+      setMemberError("Could not remove the member.");
+    } finally {
+      setMemberBusy(null);
+    }
+  }
+
+  async function invite() {
+    setMemberBusy("invite");
+    setMemberError(null);
+    try {
+      const response = await fetch("/api/workspace-members", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: inviteEmail, role: inviteRole }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { code?: string };
+        throw new Error(body.code ?? "INVITE_FAILED");
+      }
+      setInviteOpen(false);
+      setInviteEmail("");
+      setInviteRole("viewer");
+      await reload();
+    } catch {
+      setMemberError("Could not send the invitation.");
+    } finally {
+      setMemberBusy(null);
+    }
+  }
+
+  return (
+    <>
+      <section className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2>Workspace</h2>
+          <p>Manage your organization identity and brand used across proposals.</p>
+        </div>
+        <div className={styles.fieldGrid}>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Organization</span>
+            <input className={styles.input} value={org.companyName} disabled={!member || loading}
+              onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, companyName: e.target.value } }))} />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>Your access</span>
+            <input className={styles.input} value={member ? "Admin" : "Read only"} disabled readOnly />
+          </label>
+        </div>
+      </section>
+
+      <section className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2>Organization Details</h2>
+          <p>Update the information used across your workspace.</p>
+        </div>
+        {loading ? (
+          <div className={styles.loadingNote}>Loading settings…</div>
+        ) : (
+          <>
+            <h3 className={styles.sectionTitle}>Company Information</h3>
+            <p className={styles.sectionHint}>Shown on proposals and responses.</p>
+            <div className={styles.fieldGrid}>
+              <label className={`${styles.field} ${styles.required}`}>
+                <span className={styles.fieldLabel}>Company Name</span>
+                <input className={styles.input} value={org.companyName} disabled={!member}
+                  onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, companyName: e.target.value } }))} />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Organization Email</span>
+                <input className={styles.input} type="email" value={org.email} disabled={!member}
+                  onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, email: e.target.value } }))} />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Company Phone</span>
+                <input className={styles.input} value={org.phone} disabled={!member}
+                  onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, phone: e.target.value } }))} />
+              </label>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>Company Address</span>
+                <input className={styles.input} value={org.address} disabled={!member}
+                  onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, address: e.target.value } }))} />
+              </label>
+              <label className={`${styles.field} ${styles.fieldFull}`}>
+                <span className={styles.fieldLabel}>Website</span>
+                <input className={styles.input} value={org.website} disabled={!member}
+                  onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, website: e.target.value } }))} />
+              </label>
+            </div>
+
+            <div className={styles.sectionDivider} />
+            <h3 className={styles.sectionTitle}>Branding</h3>
+            <p className={styles.sectionHint}>Logo and brand color applied to proposals and documents.</p>
+            <div className={styles.fieldGrid}>
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>Logo</span>
+                <div className={styles.logoRow}>
+                  <div className={styles.logoPreview}>
+                    {org.logoHash ? (
+                      <img src={`/api/artwork-library/asset/${org.logoHash}`} alt="Organization logo" />
+                    ) : (
+                      <span>{org.companyName || "Logo"}</span>
+                    )}
+                  </div>
+                  <label className={styles.smallButton}>
+                    Upload Logo
+                    <input type="file" accept="image/*" hidden disabled={!member}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const form = new FormData();
+                        form.set("file", file);
+                        form.set("name", `Brand logo — ${file.name}`);
+                        form.set("tags", "brand,logo");
+                        const res = await fetch("/api/artwork-library", { method: "POST", body: form });
+                        if (res.ok) {
+                          const body = (await res.json()) as { contentHash: string };
+                          patch((c) => ({ ...c, organization: { ...c.organization, logoHash: body.contentHash, logoName: file.name } }));
+                        }
+                      }} />
+                  </label>
+                  {org.logoHash ? (
+                    <button type="button" className={styles.smallButtonDanger} disabled={!member}
+                      onClick={() => patch((c) => ({ ...c, organization: { ...c.organization, logoHash: null, logoName: null } }))}>
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>Brand Color</span>
+                <div className={styles.brandRow}>
+                  <label className={styles.colorSwatch} style={{ background: org.brandColor }}>
+                    <input type="color" value={org.brandColor} disabled={!member}
+                      onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, brandColor: e.target.value } }))} />
+                  </label>
+                  <input className={styles.input} value={org.brandColor} disabled={!member}
+                    onChange={(e) => patch((c) => ({ ...c, organization: { ...c.organization, brandColor: e.target.value } }))} />
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.saveBar}>
+              {saveState === "saved" ? <span className={`${styles.saveStatus} ${styles.saveOk}`}>Saved</span> : null}
+              <button type="button" className={styles.primaryButton} disabled={!member || saveState === "saving"}
+                onClick={() => void save()}>
+                {saveState === "saving" ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2>Team Access</h2>
+          <p>View members, adjust roles, and manage invitations from inside your workspace.</p>
+        </div>
+        <h3 className={styles.sectionTitle}>Team Members</h3>
+        <p className={styles.sectionHint}>View everyone in your organization and manage access levels.</p>
+        {memberError ? <div className={styles.errorNote}>{memberError}</div> : null}
+        <div className={styles.memberList}>
+          {members.map((m) => {
+            const isOwner = m.role === "owner";
+            const isBusy = memberBusy === m.userId;
+            return (
+              <div key={m.id} className={styles.memberRow}>
+                <div className={styles.memberAvatar}>{initials(m.displayName, m.email)}</div>
+                <div className={styles.memberInfo}>
+                  <div className={styles.memberName}>{m.displayName || m.email.split("@")[0]}</div>
+                  <div className={styles.memberMeta}>{m.email} · {formatDate(m.joinedAt)}</div>
+                </div>
+                {isOwner ? (
+                  <span className={styles.roleBadge}>Owner</span>
+                ) : (
+                  <select className={styles.memberSelect} value={m.role} disabled={!member || isBusy}
+                    onChange={(e) => void changeRole(m.userId, e.target.value)}>
+                    {ROLES.map((role) => <option key={role} value={role}>{role.charAt(0).toUpperCase() + role.slice(1)}</option>)}
+                  </select>
+                )}
+                <button type="button" className={styles.smallButtonDanger}
+                  disabled={!member || isBusy || isOwner}
+                  title={isOwner ? "The owner cannot be removed" : undefined}
+                  onClick={() => void removeMember(m.userId)}>
+                  Remove
+                </button>
+              </div>
+            );
+          })}
+          {members.length === 0 ? (
+            <div className={styles.emptyNote}>No team members to display.</div>
+          ) : null}
+        </div>
+        <div className={styles.inviteRow}>
+          <div>
+            <div className={styles.sectionTitle} style={{ marginBottom: 2 }}>Invite Team Members</div>
+            <div className={styles.toggleHint}>Send email invitations and assign roles before teammates join.</div>
+          </div>
+          <button type="button" className={styles.addItemButton} disabled={!member}
+            onClick={() => setInviteOpen((v) => !v)}>Invite</button>
+        </div>
+        {inviteOpen ? (
+          <div className={styles.inviteForm}>
+            <input className={styles.input} type="email" placeholder="teammate@company.com"
+              value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} />
+            <select className={styles.select} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
+              {ROLES.map((role) => <option key={role} value={role}>{role.charAt(0).toUpperCase() + role.slice(1)}</option>)}
+            </select>
+            <button type="button" className={styles.primaryButton} disabled={!inviteEmail || memberBusy === "invite"}
+              onClick={() => void invite()}>
+              {memberBusy === "invite" ? "Sending…" : "Send invitation"}
+            </button>
+          </div>
+        ) : null}
+      </section>
+
+      {children}
+    </>
+  );
+}

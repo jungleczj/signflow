@@ -1,0 +1,39 @@
+{
+  "source": "Overture",
+  "metadata_url": "https://stac.overturemaps.org/catalog.json",
+  "bounds": [
+    -97.95,
+    30.1,
+    -97.6,
+    30.5
+  ],
+  "license": "source_specific_CDLA-Permissive-2.0_Apache-2.0_CC0",
+  "license_url": "https://docs.overturemaps.org/attribution/",
+  "query_limits": {
+    "memory_mb": 256,
+    "threads": 2,
+    "files": 12,
+    "timeout_seconds": 60
+  },
+  "request": {
+    "url": "https://stac.overturemaps.org/catalog.json",
+    "http_status": 200,
+    "bytes": 10979,
+    "sha256": "6ffc4a25985e49db010e6dd64c1d6c2017ba77968f4b9d18b3a9cd4baf26679a"
+  },
+  "release": "2026-11-18.0",
+  "system_proxy_configured": true,
+  "manifest_request": {
+    "url": "https://stac.overturemaps.org/2026-11-18.0/manifest.geojson",
+    "http_status": 200,
+    "bytes": 527108,
+    "sha256": "1030133a71c68e3674632bcc2854108ca6976f7642e4cc905ef138d8b24bc341"
+  },
+  "intersecting_place_files": 1,
+  "error_type": "InterruptException",
+  "http_status": null,
+  "availability": "query_deadline_exceeded",
+  "usable_for_sample_matching": false,
+  "elapsed_seconds": 71.31,
+  "record_payload_saved": false
+}

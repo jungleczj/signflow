@@ -1,0 +1,189 @@
+{
+  "candidateCount": 17,
+  "businessRowsRead": 200,
+  "businessReadTruncated": true,
+  "legalOrContactValuesPrinted": false,
+  "businessLicense": "CC0_10",
+  "businessUpdateCadence": "MONTHLY",
+  "businessSnapshotDay": "2026-11-16",
+  "registeredActiveDoesNotProveCurrentNewTenant": true,
+  "signHistoryScope": "ALL_PUBLISHED_2020_PLUS_AT_EXACT_SOURCE_ADDRESS",
+  "parcelSignsCountPreviouslyObserved": 435,
+  "parcelSignsNeverTreatedAsSameStore": true,
+  "sourceLatestDay": "2026-11-28",
+  "contactsCertified": 0,
+  "publishedLeads": 0,
+  "cloudWrites": 0,
+  "items": [
+    {
+      "permitNumber": "26016-10000-31514",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-31606",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-20000-31564",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-31746",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-31786",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-31841",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-20000-31031",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-31891",
+      "sameStreetBusinessCandidates": 2,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32123",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 1,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-20000-32308",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32591",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32659",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32696",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32815",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32876",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-31915",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "permitNumber": "26016-10000-32935",
+      "sameStreetBusinessCandidates": 0,
+      "permitDbaTextHintCount": 0,
+      "identityStatus": "UNKNOWN",
+      "exactAddressSignCount": 0,
+      "sameStoreSign": "UNKNOWN",
+      "sourceDelayed": true,
+      "supplierSelection": "UNKNOWN"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "publicArtifactCountChecked": 9,
+  "originalNameBusinessPhoneEmailLeaks": 0,
+  "privateDirectoryMode": "0700",
+  "privateManifestMode": "0600",
+  "originalHashesUnchanged": true,
+  "sourceHashes": {
+    "austin_primary_fields.py": "sha256:17f311e7b4b7f5c3c305e7dc58e6eed56e148b926eeeb89ba33c94f8a5c39e89",
+    "test_austin_primary_fields.py": "sha256:bec2502a4316c20745622a8ce5e1c59c16e9e5de1ea3f937fbb286e6e62dcd23",
+    "primary_source_rows.py": "sha256:03c3cfdff67d501b35fb12eb4ab6673abf2a9ef233f62a22d639b4821e09c903"
+  },
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0,
+  "productionBrowserCalls": 0
+}

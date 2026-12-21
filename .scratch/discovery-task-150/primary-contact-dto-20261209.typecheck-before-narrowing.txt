@@ -1,0 +1,6 @@
+src/lib/opportunities/contact-read-model.ts(224,16): error TS18046: 'value.verification' is of type 'unknown'.
+src/lib/opportunities/contact-read-model.ts(228,9): error TS18046: 'value.verification' is of type 'unknown'.
+src/lib/opportunities/contact-read-model.ts(233,11): error TS18046: 'value.verification' is of type 'unknown'.
+src/lib/opportunities/discovery-archive-model.test.ts(236,43): error TS2339: Property 'fieldSelector' does not exist on type '{ sourceKey: string; recordId: string; url: string; observedAt: string; rawHash: string; permissionStatus: string; permissionUrl: string; }'.
+[ELIFECYCLE] Command failed with exit code 2.
+$ tsc --noEmit

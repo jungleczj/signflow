@@ -1,0 +1,82 @@
+{
+  "evidenceLabel": "OUR DESIGN / synthetic-only checkpoint renderer; OBSERVED local tests",
+  "verifiedAt": "2026-12-11T03:39:25.189744+00:00",
+  "signature": "(packet_bytes, *, expected_packet_hash, preflight, actor_key, idempotency_key, mode='BASELINE')",
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_discovery_checkpoint.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/checkpoint-20261211.targeted.txt"
+    },
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/checkpoint-20261211.contacts.txt"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/discovery_checkpoint.py",
+      "sha256": "sha256:33d7e710398589565cab229596687a53fb9676f16d46b267a5737ea51cff4f03"
+    },
+    {
+      "path": "scripts/contacts/test_discovery_checkpoint.py",
+      "sha256": "sha256:3e25da47d58ed51f4d8503d41e8585b279551915a5267b334294d0b71a2ead98"
+    }
+  ],
+  "syntaxAndWhitespaceExitCode": 0,
+  "syntheticSample": {
+    "scopeKey": "0ee9f6c25bb43accf86f39d322a2d19e21b115e74f2c862de2ac24ce73c62a3e",
+    "dataPages": 1,
+    "candidateBindings": 1,
+    "completedThrough": "2026-12-10T01:01:00+00:00",
+    "windowThrough": "2026-12-10",
+    "lastFullScan": "2026-12-10T01:01:00+00:00",
+    "expectedRevision": 1,
+    "stablePageId": "DISCOVERY_PAGE:0ee9f6c25bb43accf86f39d322a2d19e21b115e74f2c862de2ac24ce73c62a3e:3737f86c54804273477be54496ba902ecd02ca2f8ede9b0aaee7d6da5747c450:543843c6d3e1160be84163a79547bde9db4e5dce8afda7590d730ca8fa80af41",
+    "stablePagePayloadHash": "sha256:d5ea0b828d6202d540a7f9e6b84b4ecf1d215525c51a8b55db2e327d34d111ee",
+    "commandHash": "sha256:119e24ad13c8255c584552c165bad60c4bdcdc6d2123449dc40cd5077657512f",
+    "sqlHash": "sha256:85d674d439cff5f6655ea7067e8d10d92aa8513f7ef0a284fb6819ee4de80e38",
+    "sqlBytes": 15756
+  },
+  "limits": {
+    "packetBytes": 8000000,
+    "dataPages": 60,
+    "candidates": 50
+  },
+  "safety": [
+    "Packet passes shared exact-byte/source-recipe reviewer validation.",
+    "All candidate bindings exact once; existing parent body row JSONB equivalence and lead application/qualification/planned-use checked before page insert.",
+    "Page payload is stable across observation/intent/global-window/page-index, canonical body key; occurrence page_context and receipt.pageContexts preserve each scan.",
+    "Watermark uses latest actual DATA response UTC, never tomorrow date-only window boundary.",
+    "Previous scope/revision/command hash CAS; monotonic point; immutable receipt lookup replays historical commands before current-point CAS without INSERT/UPDATE.",
+    "Only private.discovery_records DATA pages, private.discovery_scan_checkpoints and immutable private.discovery_scan_receipts may be written.",
+    "New source version has a new Scope key; old logical-source parents may be reused only when exact unchanged rows match."
+  ],
+  "knownRuntimeBoundary": "No PostgreSQL syntax/execution or actual checkpoint persistence verified by this subtask; root owns schema176 and current preflight, execution, replay and denied-binding proofs.",
+  "actualPacketsUsed": 0,
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "leadContactTenantSourceWrites": 0
+}

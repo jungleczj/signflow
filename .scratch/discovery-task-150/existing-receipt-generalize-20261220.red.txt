@@ -1,0 +1,156 @@
+..E........EEEEE.
+======================================================================
+ERROR: test_chicago_seattle_empty_mapped_fields_need_exact_empty_db_receipt (test_primary_existing_receipt.ExistingReceiptTest.test_chicago_seattle_empty_mapped_fields_need_exact_empty_db_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 134, in test_chicago_seattle_empty_mapped_fields_need_exact_empty_db_receipt
+    self.assertTrue(self.call(a)['archiveCommitted'])
+                    ~~~~~~~~~^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 101, in call
+    def call(self,a):return receipt_from_existing_original(a[0],a[1],original_body=a[2],snapshot=a[3])
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 62, in receipt_from_existing_original
+    check(isinstance(current,dict) and current.get('latest') is True
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and source.get('id')==345 and source.get('version')==4 and source.get('key')==NYC
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+     and source.get('configuration',{}).get('primaryContactRecipe')==NYC_RECIPE
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and hashed(source.get('configurationHash')),'SOURCE_CONTRACT')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 19, in check
+    if not ok:raise ValueError('PRIMARY_EXISTING_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_EXISTING_SOURCE_CONTRACT
+
+======================================================================
+ERROR: test_three_fixed_sources_reuse_exact_existing_original_and_current_runner (test_primary_existing_receipt.ExistingReceiptTest.test_three_fixed_sources_reuse_exact_existing_original_and_current_runner) (source='us-ny-nyc-dob-now-job-application-filings', missing_parent=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 106, in test_three_fixed_sources_reuse_exact_existing_original_and_current_runner
+    a=structured_fixture(key,missing_parent=missing_parent);before=deepcopy(a);receipt=self.call(a)
+                                                                                       ~~~~~~~~~^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 101, in call
+    def call(self,a):return receipt_from_existing_original(a[0],a[1],original_body=a[2],snapshot=a[3])
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 78, in receipt_from_existing_original
+    check(all(lead.get(k)==v for k,v in expected.items()) and pid(lead.get('id'))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and parent['id']==bp.get('id')==lead['parentRecordId']
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and parent.get('raw_hash')==lead['parentRecordHash']
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and parent.get('source_record_id')==lead['parentSourceRecordId']
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and parent.get('address')==lead['address'] and parent.get('unit')==lead['unit'],'PARENT_SITE')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 19, in check
+    if not ok:raise ValueError('PRIMARY_EXISTING_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_EXISTING_PARENT_SITE
+
+======================================================================
+ERROR: test_three_fixed_sources_reuse_exact_existing_original_and_current_runner (test_primary_existing_receipt.ExistingReceiptTest.test_three_fixed_sources_reuse_exact_existing_original_and_current_runner) (source='us-il-chicago-issued-permits', missing_parent=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 106, in test_three_fixed_sources_reuse_exact_existing_original_and_current_runner
+    a=structured_fixture(key,missing_parent=missing_parent);before=deepcopy(a);receipt=self.call(a)
+                                                                                       ~~~~~~~~~^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 101, in call
+    def call(self,a):return receipt_from_existing_original(a[0],a[1],original_body=a[2],snapshot=a[3])
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 62, in receipt_from_existing_original
+    check(isinstance(current,dict) and current.get('latest') is True
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and source.get('id')==345 and source.get('version')==4 and source.get('key')==NYC
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+     and source.get('configuration',{}).get('primaryContactRecipe')==NYC_RECIPE
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and hashed(source.get('configurationHash')),'SOURCE_CONTRACT')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 19, in check
+    if not ok:raise ValueError('PRIMARY_EXISTING_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_EXISTING_SOURCE_CONTRACT
+
+======================================================================
+ERROR: test_three_fixed_sources_reuse_exact_existing_original_and_current_runner (test_primary_existing_receipt.ExistingReceiptTest.test_three_fixed_sources_reuse_exact_existing_original_and_current_runner) (source='us-il-chicago-issued-permits', missing_parent=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 106, in test_three_fixed_sources_reuse_exact_existing_original_and_current_runner
+    a=structured_fixture(key,missing_parent=missing_parent);before=deepcopy(a);receipt=self.call(a)
+                                                                                       ~~~~~~~~~^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 101, in call
+    def call(self,a):return receipt_from_existing_original(a[0],a[1],original_body=a[2],snapshot=a[3])
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 62, in receipt_from_existing_original
+    check(isinstance(current,dict) and current.get('latest') is True
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and source.get('id')==345 and source.get('version')==4 and source.get('key')==NYC
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+     and source.get('configuration',{}).get('primaryContactRecipe')==NYC_RECIPE
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and hashed(source.get('configurationHash')),'SOURCE_CONTRACT')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 19, in check
+    if not ok:raise ValueError('PRIMARY_EXISTING_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_EXISTING_SOURCE_CONTRACT
+
+======================================================================
+ERROR: test_three_fixed_sources_reuse_exact_existing_original_and_current_runner (test_primary_existing_receipt.ExistingReceiptTest.test_three_fixed_sources_reuse_exact_existing_original_and_current_runner) (source='WA-SEATTLE-BUILDING-PERMITS', missing_parent=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 106, in test_three_fixed_sources_reuse_exact_existing_original_and_current_runner
+    a=structured_fixture(key,missing_parent=missing_parent);before=deepcopy(a);receipt=self.call(a)
+                                                                                       ~~~~~~~~~^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 101, in call
+    def call(self,a):return receipt_from_existing_original(a[0],a[1],original_body=a[2],snapshot=a[3])
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 62, in receipt_from_existing_original
+    check(isinstance(current,dict) and current.get('latest') is True
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and source.get('id')==345 and source.get('version')==4 and source.get('key')==NYC
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+     and source.get('configuration',{}).get('primaryContactRecipe')==NYC_RECIPE
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and hashed(source.get('configurationHash')),'SOURCE_CONTRACT')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 19, in check
+    if not ok:raise ValueError('PRIMARY_EXISTING_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_EXISTING_SOURCE_CONTRACT
+
+======================================================================
+ERROR: test_three_fixed_sources_reuse_exact_existing_original_and_current_runner (test_primary_existing_receipt.ExistingReceiptTest.test_three_fixed_sources_reuse_exact_existing_original_and_current_runner) (source='WA-SEATTLE-BUILDING-PERMITS', missing_parent=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 106, in test_three_fixed_sources_reuse_exact_existing_original_and_current_runner
+    a=structured_fixture(key,missing_parent=missing_parent);before=deepcopy(a);receipt=self.call(a)
+                                                                                       ~~~~~~~~~^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_existing_receipt.py", line 101, in call
+    def call(self,a):return receipt_from_existing_original(a[0],a[1],original_body=a[2],snapshot=a[3])
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 62, in receipt_from_existing_original
+    check(isinstance(current,dict) and current.get('latest') is True
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and source.get('id')==345 and source.get('version')==4 and source.get('key')==NYC
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+     and source.get('configuration',{}).get('primaryContactRecipe')==NYC_RECIPE
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     and hashed(source.get('configurationHash')),'SOURCE_CONTRACT')
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_existing_receipt.py", line 19, in check
+    if not ok:raise ValueError('PRIMARY_EXISTING_'+rule)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_EXISTING_SOURCE_CONTRACT
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.094s
+
+FAILED (errors=6)

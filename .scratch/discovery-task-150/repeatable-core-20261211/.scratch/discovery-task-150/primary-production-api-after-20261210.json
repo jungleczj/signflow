@@ -1,0 +1,20 @@
+{
+  "canonicalOrigin": "https://signflow-gilt.vercel.app",
+  "readMethod": "GET API only; no JS/browser",
+  "checks": [
+    {
+      "region": "US",
+      "http": 200,
+      "total": 24,
+      "hasNewRecord": true,
+      "anonymousContacts": 0
+    },
+    {
+      "region": "US:ND:CITY:FARGO",
+      "http": 200,
+      "total": 1,
+      "hasNewRecord": true,
+      "anonymousContacts": 0
+    }
+  ]
+}

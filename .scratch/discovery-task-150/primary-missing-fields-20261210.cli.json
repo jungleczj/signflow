@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "kind": "CONTROLLED_LOCAL_CLI_FIXTURES_NOT_LIVE_ARCHIVE",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/primary-missing-fields-20261210.cli.py",
+  "exitCode": 0,
+  "summary": {
+    "jobs": 6,
+    "directContactRows": 6,
+    "externalLookupRequired": 3,
+    "unchangedCommitted": 1,
+    "cloudWrites": 0
+  },
+  "outputMode": "0600",
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "syntheticReceiptUsedForControl": true,
+  "results": [
+    {
+      "leadId": 1,
+      "outcome": "READY_TO_ARCHIVE",
+      "surfaceStatus": "COMPLETE_VISIBLE_SURFACES",
+      "missingFields": [
+        "email"
+      ],
+      "needsExternalLookup": true
+    },
+    {
+      "leadId": 2,
+      "outcome": "READY_TO_ARCHIVE",
+      "surfaceStatus": "COMPLETE_VISIBLE_SURFACES",
+      "missingFields": [
+        "phone"
+      ],
+      "needsExternalLookup": true
+    },
+    {
+      "leadId": 3,
+      "outcome": "READY_TO_ARCHIVE",
+      "surfaceStatus": "COMPLETE_VISIBLE_SURFACES",
+      "missingFields": [],
+      "needsExternalLookup": false
+    },
+    {
+      "leadId": 4,
+      "outcome": "READY_TO_ARCHIVE",
+      "surfaceStatus": "INCOMPLETE",
+      "missingFields": [],
+      "needsExternalLookup": false
+    },
+    {
+      "leadId": 5,
+      "outcome": "READY_TO_ARCHIVE",
+      "surfaceStatus": "INCOMPLETE",
+      "missingFields": [],
+      "needsExternalLookup": false
+    },
+    {
+      "leadId": 6,
+      "outcome": "UNCHANGED_ARCHIVED",
+      "surfaceStatus": "COMPLETE_VISIBLE_SURFACES",
+      "missingFields": [
+        "email"
+      ],
+      "needsExternalLookup": true
+    }
+  ]
+}

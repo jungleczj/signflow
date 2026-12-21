@@ -1,0 +1,113 @@
+FFFFFFFFFFFF
+======================================================================
+FAIL: test_arcgis_packet_uses_utc_application_day_and_integer_cursor (test_discovery_archive_packet.ArchivePacketTest.test_arcgis_packet_uses_utc_application_day_and_integer_cursor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_candidate_facts_tampering_missing_rows_extra_rows_and_duplicates_are_rejected (test_discovery_archive_packet.ArchivePacketTest.test_candidate_facts_tampering_missing_rows_extra_rows_and_duplicates_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_incomplete_page_budget_preserves_pending_rows_without_checkpoint_or_absence_claim (test_discovery_archive_packet.ArchivePacketTest.test_incomplete_page_budget_preserves_pending_rows_without_checkpoint_or_absence_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_invalid_or_unauthorized_robots_and_http_denial_fail_closed (test_discovery_archive_packet.ArchivePacketTest.test_invalid_or_unauthorized_robots_and_http_denial_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_manifest_scope_origin_time_window_and_source_version_mismatches_are_rejected (test_discovery_archive_packet.ArchivePacketTest.test_manifest_scope_origin_time_window_and_source_version_mismatches_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_missing_date_semantics_mismatch_and_conflicting_mappings_fail_closed (test_discovery_archive_packet.ArchivePacketTest.test_missing_date_semantics_mismatch_and_conflicting_mappings_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_path_escape_duplicate_json_keys_and_nonfinite_payload_are_rejected (test_discovery_archive_packet.ArchivePacketTest.test_path_escape_duplicate_json_keys_and_nonfinite_payload_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_private_writer_refuses_overwrite_and_safe_summary_contains_no_payload (test_discovery_archive_packet.ArchivePacketTest.test_private_writer_refuses_overwrite_and_safe_summary_contains_no_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_raw_response_tampering_and_manifest_digest_mismatch_are_rejected (test_discovery_archive_packet.ArchivePacketTest.test_raw_response_tampering_and_manifest_digest_mismatch_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_record_duplicate_and_old_application_cannot_be_relabelled_recent (test_discovery_archive_packet.ArchivePacketTest.test_record_duplicate_and_old_application_cannot_be_relabelled_recent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_registry_latest_route_status_permission_and_exact_id_are_enforced (test_discovery_archive_packet.ArchivePacketTest.test_registry_latest_route_status_permission_and_exact_id_are_enforced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+======================================================================
+FAIL: test_socrata_packet_preserves_raw_and_nominal_day_without_publication (test_discovery_archive_packet.ArchivePacketTest.test_socrata_packet_preserves_raw_and_nominal_day_without_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 63, in setUp
+    self.assertTrue(callable(build_packet), 'build_packet feature must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build_packet feature must exist
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.002s
+
+FAILED (failures=12)

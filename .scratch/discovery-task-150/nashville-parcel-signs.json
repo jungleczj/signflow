@@ -1,0 +1,79 @@
+{
+  "observedAt": "2026-12-06T07:52:38.875740+00:00",
+  "scope": "All dates published by pending applications plus issued service, exact parcel set; source completeness and suite/tenant linkage not presumed. A sign on another tenancy is not a matching project.",
+  "items": [
+    {
+      "recordId": "T2026100317",
+      "parcelSignCount": 0,
+      "exactAddressSignCount": 0,
+      "signCheck": "NO_MATCH_IN_PUBLISHED_PARCEL_SCOPE",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026100432",
+      "parcelSignCount": 0,
+      "exactAddressSignCount": 0,
+      "signCheck": "NO_MATCH_IN_PUBLISHED_PARCEL_SCOPE",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026100113",
+      "parcelSignCount": 3,
+      "exactAddressSignCount": 0,
+      "signCheck": "BUILDING_MATCH_NEEDS_UNIT_TENANT_REVIEW",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026098209",
+      "parcelSignCount": 2,
+      "exactAddressSignCount": 0,
+      "signCheck": "BUILDING_MATCH_NEEDS_UNIT_TENANT_REVIEW",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026098509",
+      "parcelSignCount": 0,
+      "exactAddressSignCount": 0,
+      "signCheck": "NO_MATCH_IN_PUBLISHED_PARCEL_SCOPE",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026096850",
+      "parcelSignCount": 0,
+      "exactAddressSignCount": 0,
+      "signCheck": "NO_MATCH_IN_PUBLISHED_PARCEL_SCOPE",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026096983",
+      "parcelSignCount": 1,
+      "exactAddressSignCount": 0,
+      "signCheck": "BUILDING_MATCH_NEEDS_UNIT_TENANT_REVIEW",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026097164",
+      "parcelSignCount": 0,
+      "exactAddressSignCount": 0,
+      "signCheck": "NO_MATCH_IN_PUBLISHED_PARCEL_SCOPE",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    },
+    {
+      "recordId": "T2026095263",
+      "parcelSignCount": 4,
+      "exactAddressSignCount": 0,
+      "signCheck": "BUILDING_MATCH_NEEDS_UNIT_TENANT_REVIEW",
+      "buyerAuthority": "UNKNOWN",
+      "supplierSelection": "UNKNOWN"
+    }
+  ],
+  "manifest": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-nashville-parcels/manifest.local.json"
+}

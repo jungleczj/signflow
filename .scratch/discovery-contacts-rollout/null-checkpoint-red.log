@@ -1,0 +1,31 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/ingest-worker
+
+ ❯ src/database-port.test.ts (3 tests | 1 failed) 8ms
+   × database ingestion port > sends an explicit null checkpoint when a recent scan preserves an empty historic cursor 4ms
+     → expected undefined to be null
+   ✓ database ingestion port > calls the single transactional function with command identity and serialized records 2ms
+   ✓ database ingestion port > rejects a malformed database response 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/database-port.test.ts > database ingestion port > sends an explicit null checkpoint when a recent scan preserves an empty historic cursor
+AssertionError: expected undefined to be null
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ src/database-port.test.ts:11:37
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  17:03:23
+   Duration  398ms (transform 39ms, setup 0ms, collect 34ms, tests 8ms, environment 0ms, prepare 80ms)
+

@@ -1,0 +1,260 @@
+FFFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction (test_primary_source_rows.StructuredPrimarySourceContract.test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction) (source='us-ny-nyc-dob-now-job-application-filings')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 121, in test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction
+    parse_source_row(source, row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction (test_primary_source_rows.StructuredPrimarySourceContract.test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction) (source='unsupported-source')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 121, in test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction
+    parse_source_row(source, row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction (test_primary_source_rows.StructuredPrimarySourceContract.test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction) (source='us-ny-nyc-dob-now-job-application-filings')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 121, in test_bad_input_unknown_source_or_missing_record_identity_fail_before_extraction
+    parse_source_row(source, row)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value='  ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value='N/A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value='NOT APPLICABLE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value=123)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_blank_placeholder_or_nonstring_names_are_not_people (test_primary_source_rows.StructuredPrimarySourceContract.test_blank_placeholder_or_nonstring_names_are_not_people) (value={'text': 'Fixture'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 107, in test_blank_placeholder_or_nonstring_names_are_not_people
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN', 'contractorcompanyname': value})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_chicago_missing_type_does_not_borrow_adjacent_slot_role (test_primary_source_rows.StructuredPrimarySourceContract.test_chicago_missing_type_does_not_borrow_adjacent_slot_role)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 67, in test_chicago_missing_type_does_not_borrow_adjacent_slot_role
+    result = parse_source_row(CHI, {'permit_': 'SYNTHETIC-1',
+        'contact_1_type': 'OWNER', 'contact_2_name': 'Fixture Unknown'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_chicago_pairs_same_index_role_and_name_through_slot_15 (test_primary_source_rows.StructuredPrimarySourceContract.test_chicago_pairs_same_index_role_and_name_through_slot_15)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 54, in test_chicago_pairs_same_index_role_and_name_through_slot_15
+    result = parse_source_row(CHI, {'permit_': 'SYNTHETIC-1',
+        'contact_1_type': 'OWNER', 'contact_1_name': 'Fixture Property LLC',
+        'contact_2_type': 'GENERAL CONTRACTOR', 'contact_2_name': 'Fixture Builder LLC',
+        'contact_3_type': 'TENANT', 'contact_3_name': 'Fixture Operator LLC',
+        'contact_15_type': 'Unfamiliar role', 'contact_15_name': 'Fixture Other'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_exact_original_name_spelling_and_role_are_preserved_without_recency_filter (test_primary_source_rows.StructuredPrimarySourceContract.test_exact_original_name_spelling_and_role_are_preserved_without_recency_filter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 111, in test_exact_original_name_spelling_and_role_are_preserved_without_recency_filter
+    result = parse_source_row(NYC, {'job_filing_number': 'B00000001-I1', 'filing_date': '1953-01-01',
+                                    'applicant_first_name': '  ALEX  ', 'applicant_last_name': 'O\'Fixture'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_generic_footer_help_and_source_header_data_are_not_original_contacts (test_primary_source_rows.StructuredPrimarySourceContract.test_generic_footer_help_and_source_header_data_are_not_original_contacts) (source='us-ny-nyc-dob-now-job-application-filings')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 92, in test_generic_footer_help_and_source_header_data_are_not_original_contacts
+    result = parse_source_row(source, {**row, 'phone': '+1 212 555 0102',
+        'email': 'support@fixture.example', 'body': 'Contact City Support',
+        'header': {'agency': 'Fixture City', 'contact': 'City staff'}})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_generic_footer_help_and_source_header_data_are_not_original_contacts (test_primary_source_rows.StructuredPrimarySourceContract.test_generic_footer_help_and_source_header_data_are_not_original_contacts) (source='WA-SEATTLE-BUILDING-PERMITS')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 92, in test_generic_footer_help_and_source_header_data_are_not_original_contacts
+    result = parse_source_row(source, {**row, 'phone': '+1 212 555 0102',
+        'email': 'support@fixture.example', 'body': 'Contact City Support',
+        'header': {'agency': 'Fixture City', 'contact': 'City staff'}})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_generic_footer_help_and_source_header_data_are_not_original_contacts (test_primary_source_rows.StructuredPrimarySourceContract.test_generic_footer_help_and_source_header_data_are_not_original_contacts) (source='us-il-chicago-issued-permits')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 92, in test_generic_footer_help_and_source_header_data_are_not_original_contacts
+    result = parse_source_row(source, {**row, 'phone': '+1 212 555 0102',
+        'email': 'support@fixture.example', 'body': 'Contact City Support',
+        'header': {'agency': 'Fixture City', 'contact': 'City staff'}})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_generic_footer_help_and_source_header_data_are_not_original_contacts (test_primary_source_rows.StructuredPrimarySourceContract.test_generic_footer_help_and_source_header_data_are_not_original_contacts) (source='us-ca-los-angeles-submitted-building')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 92, in test_generic_footer_help_and_source_header_data_are_not_original_contacts
+    result = parse_source_row(source, {**row, 'phone': '+1 212 555 0102',
+        'email': 'support@fixture.example', 'body': 'Contact City Support',
+        'header': {'agency': 'Fixture City', 'contact': 'City staff'}})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_la_business_unit_is_not_a_contact_or_business_name (test_primary_source_rows.StructuredPrimarySourceContract.test_la_business_unit_is_not_a_contact_or_business_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 99, in test_la_business_unit_is_not_a_contact_or_business_name
+    result = parse_source_row(LA, {'permit_nbr': '26016-10000-99999', 'business_unit': 'METRO'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_nyc_combines_only_original_name_parts_and_keeps_three_distinct_roles (test_primary_source_rows.StructuredPrimarySourceContract.test_nyc_combines_only_original_name_parts_and_keeps_three_distinct_roles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 20, in test_nyc_combines_only_original_name_parts_and_keeps_three_distinct_roles
+    result = parse_source_row(NYC, {'job_filing_number': 'B00000001-I1',
+        'applicant_first_name': 'Alex', 'applicants_middle_initial': 'J', 'applicant_last_name': 'Fixture',
+    ...<2 lines>...
+        'owner_first_name': 'Jordan', 'owner_last_name': 'Synthetic', 'owner_s_business_name': 'Fixture Property LLC',
+        'owner_type': 'Corporation'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_nyc_org_only_owner_is_retained_without_inventing_a_person (test_primary_source_rows.StructuredPrimarySourceContract.test_nyc_org_only_owner_is_retained_without_inventing_a_person)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 44, in test_nyc_org_only_owner_is_retained_without_inventing_a_person
+    result = parse_source_row(NYC, {'job_filing_number': 'B00000001-I1',
+                                    'owner_s_business_name': 'Fixture Property LLC'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+======================================================================
+FAIL: test_seattle_contractor_company_is_business_only_without_person_or_phone_guess (test_primary_source_rows.StructuredPrimarySourceContract.test_seattle_contractor_company_is_business_only_without_person_or_phone_guess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 74, in test_seattle_contractor_company_is_business_only_without_person_or_phone_guess
+    result = parse_source_row(SEA, {'permitnum': 'SYNTHETIC-CN',
+        'contractorcompanyname': 'Fixture Construction LLC', 'contact_phone': '+1 212 555 0101',
+        'email': 'support@fixture.example', 'description': 'Questions: help@fixture.example'})
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_source_rows.py", line 9, in parse_source_row
+    assert isinstance(result, dict), 'parser must return a structured original-source result'
+           ~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: parser must return a structured original-source result
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+FAILED (failures=21)

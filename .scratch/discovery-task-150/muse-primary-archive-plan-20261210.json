@@ -1,0 +1,33 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:muse-primary:20261210",
+  "idempotencyKey": "task150:muse:primary-v1:20261210",
+  "leadId": 2,
+  "leadKey": "US:TX:AUSTIN:PR:13803182",
+  "sourceIdBefore": 120,
+  "sourceVersionBefore": 1,
+  "sourceVersionAfter": 2,
+  "sourceMode": "APPEND_REVIEWED_VERSION",
+  "counts": {
+    "sourceVersionsInsert": 1,
+    "regionRoutesInsert": 1,
+    "rawRecordsInsert": 3,
+    "contactCandidatesInsert": 3,
+    "contactCandidatesExactUpgrade": 1,
+    "contactEvidenceInsert": 12,
+    "contactSearchesInsert": 1
+  },
+  "subjects": 5,
+  "phoneOriginalFacts": 4,
+  "emailFacts": 0,
+  "legacyTenantIdPreserved": 1,
+  "suppressionClearWrites": 0,
+  "confidenceComputed": false,
+  "tenantAuthProjectWrites": 0,
+  "rawSnapshotsUpdates": 0,
+  "sourceVersionsUpdates": 0,
+  "sqlSha256": "74f33374fabeffca4384bdd396c933cfad8133da1b2e1926902d0614f3f9ac4b",
+  "sqlBytes": 231626,
+  "cloudWrites": 0
+}

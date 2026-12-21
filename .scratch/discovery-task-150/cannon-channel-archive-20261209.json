@@ -1,0 +1,124 @@
+{
+  "artifactKind": "TASK150_CANNON_CHANNEL_ARCHIVE_REVIEW_NOT_LEDGER",
+  "status": "IN_REVIEW",
+  "actor": "system:task150:cannon-channels:20261209",
+  "idempotencyKey": "task150:cannon-channels-v1:20261209",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "stageA": {
+    "sqlFile": "A-records-v2.local.sql",
+    "sqlSha256": "sha256:ef893c590152d3878ffe95cad4f90da248ca80fde396da28dc07b11d77689501",
+    "rootReportedApplied": true,
+    "realPostAProofsBound": 14,
+    "recordCountInPostASnapshot": 106,
+    "sourceReviewRequired": true,
+    "permissionBasis": "Public observed response only, including access-denial responses; robots is access-policy only, not a data license; source review required; no publishing or outreach grant.",
+    "oldReviewedAUnchanged": true
+  },
+  "stageB": {
+    "stage": "B_PREPARED_NOT_APPLIED",
+    "actor": "system:task150:cannon-channels:20261209",
+    "idempotencyKey": "task150:cannon-channels-v1:20261209",
+    "writes": {
+      "source_catalog": 2,
+      "region_source_routes": 2,
+      "contact_searches": 8,
+      "records": 0
+    },
+    "sourceStates": [
+      {
+        "key": "contact:alcohol-license",
+        "version": 2,
+        "expectedVersion": 1,
+        "status": "DISCOVERED",
+        "permission": "REVIEW_REQUIRED"
+      },
+      {
+        "key": "contact:travis-dba",
+        "version": 3,
+        "expectedVersion": 2,
+        "status": "PAUSED",
+        "permission": "REVIEW_REQUIRED"
+      }
+    ],
+    "allProofRecordIdsRealFromFreshDbSnapshot": true,
+    "sourceContract": "dynamic-contact-registry-v1",
+    "sqlSha256": "sha256:ef69a85443bd566f35f58327b3b8737891412d7e8ccb8e490a78f193008776de",
+    "sqlBytes": 23407,
+    "networkRequestsThisPackage": 0,
+    "cloudWritesThisPackage": 0,
+    "searchOutcomes": [
+      {
+        "kind": "current-pr",
+        "outcome": "NOT_FOUND",
+        "resultCount": 0,
+        "checkedAt": "2026-12-08T13:14:36.840746+00:00"
+      },
+      {
+        "kind": "same-address-construction",
+        "outcome": "NOT_FOUND",
+        "resultCount": 0,
+        "checkedAt": "2026-12-08T13:14:37.991341+00:00"
+      },
+      {
+        "kind": "sales-tax-exact-address",
+        "outcome": "AMBIGUOUS",
+        "resultCount": 4,
+        "checkedAt": "2026-12-08T13:14:31.985926+00:00"
+      },
+      {
+        "kind": "tabc-exact-address",
+        "outcome": "NOT_FOUND",
+        "resultCount": 0,
+        "checkedAt": "2026-12-08T13:15:50.676549+00:00"
+      },
+      {
+        "kind": "tdlr-exact-address",
+        "outcome": "NOT_FOUND",
+        "resultCount": 0,
+        "checkedAt": "2026-12-08T13:17:09.064648+00:00"
+      },
+      {
+        "kind": "tdlr-house-number-city",
+        "outcome": "AMBIGUOUS",
+        "resultCount": 1,
+        "checkedAt": "2026-12-08T13:18:05.835446+00:00"
+      },
+      {
+        "kind": "county-dba-index-entry",
+        "outcome": "UNAVAILABLE",
+        "resultCount": null,
+        "checkedAt": "2026-12-08T13:14:45.985863+00:00"
+      },
+      {
+        "kind": "county-dba-business-query",
+        "outcome": "NOT_RUN",
+        "resultCount": null,
+        "checkedAt": null
+      }
+    ]
+  },
+  "verification": {
+    "dynamicRegistryTests": 29,
+    "contactsFullSuiteTests": 202,
+    "currentFullSuiteExitStatus": 0,
+    "workspaceVerifierExitStatus": 0,
+    "prior12ResponseHashesUnchanged": true,
+    "noPublicPrivateNamesOrContactLeak": true,
+    "earlierParallelLaRedLogsRetained": true,
+    "newNetworkRequestsByThisPackage": 0,
+    "cloudWritesByThisPackage": 0
+  },
+  "ownership": {
+    "sharedFilesHandedBackToRoot": [
+      "scripts/contacts/dynamic_source_registry.py",
+      "scripts/contacts/test_dynamic_source_registry.py"
+    ],
+    "ownedEvidenceFiles": [
+      ".scratch/discovery-task-150/cannon-channel-archive-20261209.py",
+      ".scratch/discovery-task-150/cannon-channel-archive-20261209.json",
+      ".scratch/discovery-task-150/cannon-channel-archive-20261209.md"
+    ],
+    "rootOnly": ["cloud preflight/apply/readback", "ledger", "staging/commit"]
+  },
+  "remaining": "Root review/apply/readback of B; this package does not execute SQL or claim B persisted."
+}

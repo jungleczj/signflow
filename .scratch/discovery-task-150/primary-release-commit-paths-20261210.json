@@ -1,0 +1,17 @@
+[
+  "AGENTS.md",
+  "docs/technical/discovery-source-contact-archive.md",
+  ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+  "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+  "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+  "apps/web/src/lib/opportunities/contact-read-model.ts",
+  "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+  "supabase/schemas/162_discovery_primary_application_contacts.sql",
+  "supabase/migrations/20261209105432_discovery_primary_application_contacts.sql",
+  ".scratch/discovery-task-150/frontend-data-release-20261210.json",
+  ".scratch/discovery-task-150/primary-production-api-after-20261210.json",
+  ".scratch/discovery-task-150/primary-independent-review-20261210.md",
+  ".scratch/discovery-task-150/primary-independent-review-20261210.json",
+  ".scratch/discovery-task-150/primary-release-upload-review-20261210.json",
+  ".scratch/discovery-task-150/check-frontend-data-20261210.mjs"
+]

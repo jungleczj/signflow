@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-04T01:47:02.839Z",
+  "status": "OBSERVED",
+  "calls": 11,
+  "completed": 10,
+  "processed": 91,
+  "states": {
+    "NO_PUBLIC_MATCH": 55,
+    "IDENTITY_UNKNOWN": 6,
+    "BUSINESS_CHANNEL": 1,
+    "SOURCE_UNAVAILABLE": 29
+  },
+  "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "realBusinessChannelFound": true,
+  "realBuyerMatchVerified": false,
+  "phoneCount": 1,
+  "emailCount": 0,
+  "personCount": 0,
+  "firstPartyPhoneCount": 0,
+  "realMatchedContactVisible": true,
+  "selectedExportRows": 1,
+  "visibleStateCounts": {
+    "NO_PUBLIC_MATCH": 8,
+    "IDENTITY_UNKNOWN": 1,
+    "BUSINESS_CHANNEL": 1,
+    "SOURCE_UNAVAILABLE": 10
+  },
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false
+    }
+  ],
+  "errors": 0,
+  "consoleErrors": 0,
+  "otherPosts": 0,
+  "rawResponsesSaved": false,
+  "personalContactFieldsPrinted": false,
+  "screenshotsSaved": false,
+  "cloudWrites": 0
+}

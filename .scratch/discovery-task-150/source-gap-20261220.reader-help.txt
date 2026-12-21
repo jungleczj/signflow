@@ -1,0 +1,10 @@
+usage: source-gap-20261220.read.py [-h] --registry REGISTRY
+                                   --directory DIRECTORY [--review]
+
+Huntington registered public entry review, private captures, no DB writes.
+
+options:
+  -h, --help            show this help message and exit
+  --registry REGISTRY
+  --directory DIRECTORY
+  --review

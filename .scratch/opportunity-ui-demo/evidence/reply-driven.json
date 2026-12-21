@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-02T10:28:06.574Z",
+  "baseUrl": "http://127.0.0.1:3107/",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Viewing or selecting contacts does not enroll them; schedule navigation has no write behavior",
+      "status": "PASS"
+    },
+    {
+      "name": "Conversation replaces fixed steps; first contact is explicitly reviewed",
+      "status": "PASS"
+    },
+    {
+      "name": "Silence interval creates one check-in; replies continue beyond three messages",
+      "status": "PASS"
+    },
+    {
+      "name": "New reply supersedes an edited draft and respects a customer-requested date",
+      "status": "PASS"
+    },
+    {
+      "name": "Review mode and pause retain the pending action",
+      "status": "PASS"
+    },
+    {
+      "name": "Commitments hand off; opt-out closes rather than every reply stopping",
+      "status": "PASS"
+    },
+    {
+      "name": "Configurable inactivity closes silent conversations without a total-message cap",
+      "status": "PASS"
+    },
+    {
+      "name": "Email events populate the fixed-state queue and calendar automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "Market state is isolated and retained on return",
+      "status": "PASS"
+    },
+    {
+      "name": "Opportunity CSV follows the current filtered list",
+      "status": "PASS"
+    },
+    {
+      "name": "Contact CSV exports selected contacts including those hidden by a filter",
+      "status": "PASS"
+    },
+    {
+      "name": "Five responsive sizes, keyboard boundaries, mailbox guide and reduced motion",
+      "status": "PASS"
+    },
+    {
+      "name": "Reload restores fixtures; no actual AI, mailbox or write requests",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "unexpected": []
+}

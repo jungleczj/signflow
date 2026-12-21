@@ -1,0 +1,12 @@
+apps/web/app/opportunities/opportunity-workspace.tsx 139ms
+apps/web/app/opportunities/opportunity-data.ts 3ms
+apps/web/app/opportunities/opportunity-export.ts 6ms
+apps/web/app/opportunities/opportunity-export.test.ts 5ms
+apps/web/app/opportunities/opportunity-model.test.ts 4ms (unchanged)
+apps/web/app/opportunities/url-state.ts 4ms
+apps/web/app/opportunities/url-state.test.ts 2ms
+apps/web/src/lib/opportunities/read-model.ts 14ms
+apps/web/app/opportunities/discovery-workspace.module.css 21ms
+docs/exec-plans/active/2026-12-03-discovery-contacts-rollout.md 46ms
+docs/adr/0008-opportunity-map-visible-raster-tiles.md 4ms (unchanged)
+docs/superpowers/plans/2026-12-02-opportunity-outreach-phased-plan.md 40ms

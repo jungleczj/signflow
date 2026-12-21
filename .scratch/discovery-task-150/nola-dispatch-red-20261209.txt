@@ -1,0 +1,21 @@
+test_every_registered_state_city_county_is_kept_even_without_a_ready_source (test_source_dispatch.SourceDispatchContract.test_every_registered_state_city_county_is_kept_even_without_a_ready_source) ... ok
+test_issued_source_is_never_renamed_to_application_source (test_source_dispatch.SourceDispatchContract.test_issued_source_is_never_renamed_to_application_source) ... ok
+test_latest_unrouted_or_paused_version_prevents_old_source_fallback (test_source_dispatch.SourceDispatchContract.test_latest_unrouted_or_paused_version_prevents_old_source_fallback) ... ok
+test_missing_recipe_permission_and_qualification_are_distinct_from_zero_records (test_source_dispatch.SourceDispatchContract.test_missing_recipe_permission_and_qualification_are_distinct_from_zero_records) ... ok
+test_nola_review_rule_dispatches_without_claiming_other_regions_ready (test_source_dispatch.SourceDispatchContract.test_nola_review_rule_dispatches_without_claiming_other_regions_ready) ... FAIL
+test_runtime_does_not_activate_verified_research (test_source_dispatch.SourceDispatchContract.test_runtime_does_not_activate_verified_research) ... ok
+test_state_search_expands_registered_children_only_and_city_is_exact (test_source_dispatch.SourceDispatchContract.test_state_search_expands_registered_children_only_and_city_is_exact) ... ok
+
+======================================================================
+FAIL: test_nola_review_rule_dispatches_without_claiming_other_regions_ready (test_source_dispatch.SourceDispatchContract.test_nola_review_rule_dispatches_without_claiming_other_regions_ready)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_source_dispatch.py", line 19, in test_nola_review_rule_dispatches_without_claiming_other_regions_ready
+    self.assertEqual(p['readyTargets'],1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+FAILED (failures=1)

@@ -1,0 +1,551 @@
+diff --git a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
+index 4c400b6..91f455a 100644
+--- a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
+@@ -1926,20 +1926,24 @@ export function MockupEditor({
+   signId,
+   access,
+   accountIdentity,
++  initialWorkspace = null,
+ }: Readonly<{
+   projectId: string;
+   signId: string;
+   access: WorkspaceAccess;
+   accountIdentity: AccountIdentity | null;
++  initialWorkspace?: MockupWorkspace | null;
+ }>) {
+   const canRead = access === "MEMBER" || access === "SESSION_PENDING";
+-  const [workspace, setWorkspace] = useState<MockupWorkspace | null>(null);
++  const [workspace, setWorkspace] = useState<MockupWorkspace | null>(
++    canRead ? initialWorkspace : null,
++  );
+   const [projectName, setProjectName] = useState<string | null>(null);
+   const [signAppearances, setSignAppearances] = useState<
+     Record<string, SignAppearance>
+   >({});
+   const [status, setStatus] = useState<EditorStatus>(
+-    canRead ? "LOADING" : "READY",
++    canRead && !initialWorkspace ? "LOADING" : "READY",
+   );
+   const [error, setError] = useState<string | null>(null);
+   const [artworkUploadBusy, setArtworkUploadBusy] = useState(false);
+@@ -1953,16 +1957,24 @@ export function MockupEditor({
+   const artworkPreviewObjectUrls = useRef(new Map<string, string>());
+   const [derivedTextArtworkIds, setDerivedTextArtworkIds] = useState<
+     readonly string[]
+-  >(() => {
++  >([]);
++  const [
++    loadedDerivedTextArtworkProjectId,
++    setLoadedDerivedTextArtworkProjectId,
++  ] = useState<string | null>(null);
++  useEffect(() => {
+     const saved = storedJson(`signflow:mockup-text-artifacts:${projectId}`);
+-    return Array.isArray(saved)
+-      ? saved.filter(
+-          (id): id is string =>
+-            typeof id === "string" && /^[1-9]\d{0,18}$/.test(id),
+-        )
+-      : [];
+-  });
++    if (Array.isArray(saved)) {
++      const ids = saved.filter(
++        (id): id is string =>
++          typeof id === "string" && /^[1-9]\d{0,18}$/.test(id),
++      );
++      setDerivedTextArtworkIds((current) => [...new Set([...current, ...ids])]);
++    }
++    setLoadedDerivedTextArtworkProjectId(projectId);
++  }, [projectId]);
+   useEffect(() => {
++    if (loadedDerivedTextArtworkProjectId !== projectId) return;
+     try {
+       window.localStorage.setItem(
+         `signflow:mockup-text-artifacts:${projectId}`,
+@@ -1971,7 +1983,7 @@ export function MockupEditor({
+     } catch {
+       // Only a display hint; server source authorization never relies on it.
+     }
+-  }, [derivedTextArtworkIds, projectId]);
++  }, [derivedTextArtworkIds, loadedDerivedTextArtworkProjectId, projectId]);
+   const [textAnchors, setTextAnchors] = useState<
+     Readonly<Record<string, string>>
+   >({});
+@@ -2258,6 +2270,7 @@ export function MockupEditor({
+   );
+   const nightViewByPhoto = useRef(new Map<string, boolean>());
+   const [retry, setRetry] = useState(0);
++  const preload = useRef({ workspace: initialWorkspace, retry });
+   const [routeSelection, setRouteSelection] =
+     useState<MockupEditorRouteSelection>(() => ({
+       routeSignId: signId,
+@@ -2320,6 +2333,10 @@ export function MockupEditor({
+   const photoZoomCloseButton = useRef<HTMLButtonElement>(null);
+   const photoZoomDialog = useRef<HTMLDialogElement>(null);
+   const stageCardRef = useRef<HTMLElement>(null);
++  const setStageCard = useCallback((node: HTMLElement | null) => {
++    stageCardRef.current = node;
++    setComparisonLabelsTarget(node);
++  }, []);
+   const cardHeaderRef = useRef<HTMLDivElement>(null);
+   const cardFooterRef = useRef<HTMLDivElement>(null);
+   const dimensionCollisionHeaderOffsetRef = useRef(0);
+@@ -2331,24 +2348,34 @@ export function MockupEditor({
+     if (!canRead) return;
+     let active = true;
+     const controller = new AbortController();
+-    void loadMockupWorkspace(projectId, {
+-      signal: controller.signal,
+-      selectedDisplay: workspaceDisplaySelection.current,
+-    })
+-      .then((next) => {
+-        if (!active) return;
+-        setWorkspace(next);
+-        revokeArtworkPreviewsIncludedIn(next);
+-        setStatus("READY");
+-        setError(null);
++    if (preload.current.workspace !== initialWorkspace) {
++      preload.current = { workspace: initialWorkspace, retry };
++    }
++    function showWorkspace(next: MockupWorkspace) {
++      if (!active) return;
++      setWorkspace(next);
++      revokeArtworkPreviewsIncludedIn(next);
++      setStatus("READY");
++      setError(null);
++    }
++    if (initialWorkspace && preload.current.retry === retry) {
++      showWorkspace(initialWorkspace);
++    } else {
++      void loadMockupWorkspace(projectId, {
++        signal: controller.signal,
++        selectedDisplay: workspaceDisplaySelection.current,
+       })
+-      .catch((reason: unknown) => {
+-        if (!active) return;
+-        setStatus("ERROR");
+-        setError(
+-          reason instanceof Error ? reason.message : "MOCKUP_WORKSPACE_FAILED",
+-        );
+-      });
++        .then(showWorkspace)
++        .catch((reason: unknown) => {
++          if (!active) return;
++          setStatus("ERROR");
++          setError(
++            reason instanceof Error
++              ? reason.message
++              : "MOCKUP_WORKSPACE_FAILED",
++          );
++        });
++    }
+     void fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
+       cache: "no-store",
+       credentials: "same-origin",
+@@ -2371,7 +2398,7 @@ export function MockupEditor({
+       active = false;
+       controller.abort();
+     };
+-  }, [canRead, projectId, retry, signId]);
++  }, [canRead, initialWorkspace, projectId, retry, signId]);
+ 
+   useEffect(
+     () => () => {
+@@ -4484,10 +4511,7 @@ export function MockupEditor({
+ 
+         {status === "READY" && selectedSign && selectedPhoto ? (
+           <section
+-            ref={(node) => {
+-              stageCardRef.current = node;
+-              setComparisonLabelsTarget(node);
+-            }}
++            ref={setStageCard}
+             data-dimension-collision={
+               dimensionCollisionHeaderOffset > 0 ? "relocated" : undefined
+             }
+diff --git a/apps/web/app/projects/[projectId]/mockups/new/page.tsx b/apps/web/app/projects/[projectId]/mockups/new/page.tsx
+index 89278fa..25739ba 100644
+--- a/apps/web/app/projects/[projectId]/mockups/new/page.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/page.tsx
+@@ -1,4 +1,6 @@
+-import { readServerWorkspaceSession } from "../../../../../src/lib/auth/server-workspace-access";
++import { readServerWorkspaceSessionContext } from "../../../../../src/lib/auth/server-workspace-access";
++import { preloadMockupWorkspace } from "../../../../../src/lib/projects/mockup-http";
++import { createMockupServerDependencies } from "../../../../../src/lib/projects/server-project-dependencies";
+ import { MockupEditor } from "./mockup-editor";
+ 
+ export default async function NewMockupPage({
+@@ -8,18 +10,31 @@ export default async function NewMockupPage({
+   params: Promise<{ projectId: string }>;
+   searchParams: Promise<{ signId?: string }>;
+ }>) {
+-  const [{ projectId }, { signId }, session] = await Promise.all([
+-    params,
+-    searchParams,
+-    readServerWorkspaceSession(),
+-  ]);
++  const [{ projectId }, { signId = "" }, { session, identity }] =
++    await Promise.all([
++      params,
++      searchParams,
++      readServerWorkspaceSessionContext(),
++    ]);
++  const initialWorkspace = identity
++    ? await createMockupServerDependencies(identity.supabase)
++        .then((dependencies) =>
++          preloadMockupWorkspace(projectId, signId, {
++            ...dependencies,
++            verifiedActorUserId: async () => identity.actorUserId,
++          }),
++        )
++        .catch(() => null)
++    : null;
+ 
+   return (
+     <MockupEditor
++      key={projectId}
+       projectId={projectId}
+-      signId={signId ?? ""}
++      signId={signId}
+       access={session.access}
+       accountIdentity={session.account}
++      initialWorkspace={initialWorkspace}
+     />
+   );
+ }
+diff --git a/apps/web/src/lib/auth/server-workspace-access.ts b/apps/web/src/lib/auth/server-workspace-access.ts
+index dea2cd0..1a0089e 100644
+--- a/apps/web/src/lib/auth/server-workspace-access.ts
++++ b/apps/web/src/lib/auth/server-workspace-access.ts
+@@ -15,32 +15,54 @@ export type ServerWorkspaceSession = Readonly<{
+   account: AccountIdentity | null;
+ }>;
+ 
+-export async function readServerWorkspaceSession(): Promise<ServerWorkspaceSession> {
++type ServerWorkspaceSessionContext = Readonly<{
++  session: ServerWorkspaceSession;
++  identity: Readonly<{
++    supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>;
++    actorUserId: string;
++  }> | null;
++}>;
++
++export async function readServerWorkspaceSessionContext(): Promise<ServerWorkspaceSessionContext> {
+   const cookieStore = await cookies();
+   const access = await resolveWorkspaceAccess({
+     async hasSessionCredential() {
+-      return cookieStore.getAll().some(({ name, value }) =>
+-        /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/i.test(name) && value.length > 0
+-      );
++      return cookieStore
++        .getAll()
++        .some(
++          ({ name, value }) =>
++            /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/i.test(name) &&
++            value.length > 0,
++        );
+     },
+   });
+-  if (access === "PUBLIC") return { access, account: null };
++  const fallback = { session: { access, account: null }, identity: null };
++  if (access === "PUBLIC") return fallback;
+ 
+   try {
+     const supabase = await createServerSupabaseClient();
+     const { data, error } = await supabase.auth.getClaims();
+-    if (error) return { access, account: null };
++    if (error) return fallback;
++    const actorUserId = data?.claims?.sub;
+     return {
+-      access,
+-      account: accountIdentityFromClaims(
+-        data?.claims as Readonly<Record<string, unknown>> | undefined,
+-      ),
++      session: {
++        access,
++        account: accountIdentityFromClaims(
++          data?.claims as Readonly<Record<string, unknown>> | undefined,
++        ),
++      },
++      identity:
++        typeof actorUserId === "string" ? { supabase, actorUserId } : null,
+     };
+   } catch {
+-    return { access, account: null };
++    return fallback;
+   }
+ }
+ 
++export async function readServerWorkspaceSession(): Promise<ServerWorkspaceSession> {
++  return (await readServerWorkspaceSessionContext()).session;
++}
++
+ export async function readServerWorkspaceAccess(): Promise<WorkspaceAccess> {
+   return (await readServerWorkspaceSession()).access;
+ }
+diff --git a/apps/web/src/lib/projects/mockup-http.ts b/apps/web/src/lib/projects/mockup-http.ts
+index e28041b..1f15dcd 100644
+--- a/apps/web/src/lib/projects/mockup-http.ts
++++ b/apps/web/src/lib/projects/mockup-http.ts
+@@ -4,7 +4,10 @@ import type {
+   MockupProjectionPort,
+ } from "./supabase-mockup-port";
+ import { MockupDatabaseError } from "./supabase-mockup-port";
+-import { mockupWorkspaceFromApi } from "./mockup-read-model";
++import {
++  mockupWorkspaceFromApi,
++  type MockupWorkspace,
++} from "./mockup-read-model";
+ import {
+   PROJECT_ASSET_DISPLAY_TRANSFORM,
+   PROJECT_ASSET_THUMBNAIL_TRANSFORM,
+@@ -121,49 +124,24 @@ export async function handleMockupWorkspace(
+   const traceId = dependencies.traceId?.() ?? crypto.randomUUID();
+   const headers = responseHeaders(traceId);
+   try {
+-    const identityMembershipStartedAt = performance.now();
+-    const context = await authenticatedContext(dependencies, traceId, headers);
+-    const identityMembershipDuration = elapsedMilliseconds(
+-      identityMembershipStartedAt,
+-    );
+-    if (context instanceof Response) return context;
+-    if (!positiveId(projectId)) {
+-      return json("MOCKUP_PROJECT_INVALID", 400, traceId, headers);
+-    }
+-    const workspaceReadStartedAt = performance.now();
+-    const workspace = await dependencies.port.loadWorkspace(
+-      context.actorUserId,
+-      projectId,
+-    );
+-    const workspaceReadDuration = elapsedMilliseconds(workspaceReadStartedAt);
+-    const displayUrlSigningStartedAt = performance.now();
+-    const displayResult = await workspaceWithDisplayUrls(
+-      workspace,
++    const result = await readAuthorizedMockupWorkspace(
+       projectId,
+-      context.organizationId,
+-      dependencies.createDisplayAssetUrl,
++      dependencies,
+       request.headers.get("x-mockup-display-scope") === "selected"
+         ? {
+             signId: request.headers.get("x-mockup-sign-id"),
+             photoId: request.headers.get("x-mockup-photo-id"),
+           }
+         : undefined,
++      traceId,
++      headers,
+     );
+-    const displayUrlSigningDuration = elapsedMilliseconds(
+-      displayUrlSigningStartedAt,
+-    );
+-    headers["server-timing"] = [
+-      `identity_membership;dur=${identityMembershipDuration}`,
+-      `workspace_read;dur=${workspaceReadDuration}`,
+-      `display_url_signing;dur=${displayUrlSigningDuration}`,
+-      `signed_asset_count;desc="${displayResult.signedAssetCount}"`,
+-    ].join(", ");
++    if (result instanceof Response) return result;
++    headers["server-timing"] = result.serverTiming;
+     return Response.json(
+       {
+-        workspace: displayResult.workspace,
+-        capabilities: {
+-          imageCleanup: dependencies.imageCleanupCapability?.() ?? null,
+-        },
++        workspace: result.workspace,
++        capabilities: result.capabilities,
+         traceId,
+       },
+       { status: 200, headers },
+@@ -186,12 +164,93 @@ export async function handleMockupWorkspace(
+   }
+ }
+ 
++type MockupDisplaySelection = Readonly<{
++  signId: string | null;
++  photoId: string | null;
++}>;
++
++export async function preloadMockupWorkspace(
++  projectId: string,
++  signId: string,
++  dependencies: MockupHttpDependencies,
++): Promise<MockupWorkspace | null> {
++  const traceId = dependencies.traceId?.() ?? crypto.randomUUID();
++  try {
++    const result = await readAuthorizedMockupWorkspace(
++      projectId,
++      dependencies,
++      { signId, photoId: null },
++      traceId,
++      responseHeaders(traceId),
++    );
++    if (result instanceof Response) return null;
++    const workspace = mockupWorkspaceFromApi(result.workspace);
++    if (
++      workspace.projectId !== projectId ||
++      workspace.organizationId !== result.organizationId
++    )
++      return null;
++    return { ...workspace, imageCleanup: result.capabilities.imageCleanup };
++  } catch {
++    // The editor's normal client read remains available after a failed preload.
++    return null;
++  }
++}
++
++async function readAuthorizedMockupWorkspace(
++  projectId: string,
++  dependencies: MockupHttpDependencies,
++  selected: MockupDisplaySelection | undefined,
++  traceId: string,
++  headers: HeadersInit,
++) {
++  const identityMembershipStartedAt = performance.now();
++  const context = await authenticatedContext(dependencies, traceId, headers);
++  const identityMembershipDuration = elapsedMilliseconds(
++    identityMembershipStartedAt,
++  );
++  if (context instanceof Response) return context;
++  if (!positiveId(projectId)) {
++    return json("MOCKUP_PROJECT_INVALID", 400, traceId, headers);
++  }
++  const workspaceReadStartedAt = performance.now();
++  const workspace = await dependencies.port.loadWorkspace(
++    context.actorUserId,
++    projectId,
++  );
++  const workspaceReadDuration = elapsedMilliseconds(workspaceReadStartedAt);
++  const displayUrlSigningStartedAt = performance.now();
++  const result = await workspaceWithDisplayUrls(
++    workspace,
++    projectId,
++    context.organizationId,
++    dependencies.createDisplayAssetUrl,
++    selected,
++  );
++  const displayUrlSigningDuration = elapsedMilliseconds(
++    displayUrlSigningStartedAt,
++  );
++  return {
++    workspace: result.workspace,
++    organizationId: context.organizationId,
++    capabilities: {
++      imageCleanup: dependencies.imageCleanupCapability?.() ?? null,
++    },
++    serverTiming: [
++      `identity_membership;dur=${identityMembershipDuration}`,
++      `workspace_read;dur=${workspaceReadDuration}`,
++      `display_url_signing;dur=${displayUrlSigningDuration}`,
++      `signed_asset_count;desc="${result.signedAssetCount}"`,
++    ].join(", "),
++  };
++}
++
+ async function workspaceWithDisplayUrls(
+   value: unknown,
+   projectId: string,
+   organizationId: string,
+   signAsset: MockupHttpDependencies["createDisplayAssetUrl"],
+-  selected?: Readonly<{ signId: string | null; photoId: string | null }>,
++  selected?: MockupDisplaySelection,
+ ): Promise<{ workspace: unknown; signedAssetCount: number }> {
+   const workspaceRecord = record(value);
+   if (!workspaceRecord) return { workspace: value, signedAssetCount: 0 };
+@@ -217,17 +276,23 @@ async function workspaceWithDisplayUrls(
+   const thumbnailHashes = new Set<string>();
+   // Selection is a display hint only; every hash still comes from the
+   // project-authorized workspace. Unknown hints follow the editor's default.
+-  const selectedSign = workspace.signs.find((sign) => sign.id === selected?.signId)
+-    ?? workspace.signs[0];
+-  const selectedPhoto = selectedSign?.photos.find((photo) => photo.id === selected?.photoId)
+-    ?? selectedSign?.photos[0];
++  const selectedSign =
++    workspace.signs.find((sign) => sign.id === selected?.signId) ??
++    workspace.signs[0];
++  const selectedPhoto =
++    selectedSign?.photos.find((photo) => photo.id === selected?.photoId) ??
++    selectedSign?.photos[0];
+   for (const sign of workspace.signs) {
+     const cleanupsById = new Map(
+       sign.cleanups.map((cleanup) => [cleanup.id, cleanup]),
+     );
+     for (const photo of sign.photos) {
+       thumbnailHashes.add(photo.hash);
+-      if (selected && (sign.id !== selectedSign?.id || photo.id !== selectedPhoto?.id)) continue;
++      if (
++        selected &&
++        (sign.id !== selectedSign?.id || photo.id !== selectedPhoto?.id)
++      )
++        continue;
+       assetHashes.add(photo.hash);
+       const generation = sign.generatedMockups?.find(
+         (entry) =>
+@@ -252,21 +317,24 @@ async function workspaceWithDisplayUrls(
+   const signEntries = (
+     hashes: Set<string>,
+     transform: ProjectAssetImageTransform,
+-  ) => Promise.all(Array.from(hashes, async (assetHash) => {
+-    try {
+-      const signedUrl = await signAsset({
+-        organizationId,
+-        assetHash,
+-        expiresIn: MOCKUP_DISPLAY_URL_TTL_SECONDS,
+-        transform,
+-      });
+-      return isPrivateSignedDisplayUrl(signedUrl)
+-        ? ([assetHash, signedUrl] as const)
+-        : null;
+-    } catch {
+-      return null;
+-    }
+-  }));
++  ) =>
++    Promise.all(
++      Array.from(hashes, async (assetHash) => {
++        try {
++          const signedUrl = await signAsset({
++            organizationId,
++            assetHash,
++            expiresIn: MOCKUP_DISPLAY_URL_TTL_SECONDS,
++            transform,
++          });
++          return isPrivateSignedDisplayUrl(signedUrl)
++            ? ([assetHash, signedUrl] as const)
++            : null;
++        } catch {
++          return null;
++        }
++      }),
++    );
+   // Both renditions share the existing authorization; thumbnails must not
+   // repeat identity, membership and project reads one image at a time.
+   const [displayEntries, thumbnailEntries] = await Promise.all([
+@@ -284,7 +352,9 @@ async function workspaceWithDisplayUrls(
+     workspace: {
+       ...persistedWorkspace,
+       ...(signedAssetCount > 0 ? { assetDisplayUrls } : {}),
+-      ...(Object.keys(assetThumbnailUrls).length > 0 ? { assetThumbnailUrls } : {}),
++      ...(Object.keys(assetThumbnailUrls).length > 0
++        ? { assetThumbnailUrls }
++        : {}),
+     },
+     signedAssetCount,
+   };
+diff --git a/apps/web/src/lib/projects/server-project-dependencies.ts b/apps/web/src/lib/projects/server-project-dependencies.ts
+index 814a461..91bfb47 100644
+--- a/apps/web/src/lib/projects/server-project-dependencies.ts
++++ b/apps/web/src/lib/projects/server-project-dependencies.ts
+@@ -200,8 +200,10 @@ export async function createProjectAssetServerDependencies(): Promise<ProjectAss
+   };
+ }
+ 
+-export async function createMockupServerDependencies(): Promise<MockupHttpDependencies> {
+-  const supabase = await createServerSupabaseClient();
++export async function createMockupServerDependencies(
++  requestClient?: Awaited<ReturnType<typeof createServerSupabaseClient>>,
++): Promise<MockupHttpDependencies> {
++  const supabase = requestClient ?? (await createServerSupabaseClient());
+   return {
+     ...createIdentityDependencies(supabase),
+     imageCleanupCapability: () => cleanupSessionCapability(process.env),

@@ -1,0 +1,18 @@
+...F..............
+======================================================================
+FAIL: test_future_capture_observation_cannot_become_original_evidence (test_discovery_archive_packet.ArchivePacketTest.test_future_capture_observation_cannot_become_original_evidence)
+----------------------------------------------------------------------
+fixed_source_scan.ScanError: PACKET_OBSERVED_UTC_REQUIRED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_packet.py", line 122, in test_future_capture_observation_cannot_become_original_evidence
+    with self.assertRaisesRegex(ScanError,'PACKET_OBSERVED_TIME_IN_FUTURE'):self.build()
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "PACKET_OBSERVED_TIME_IN_FUTURE" does not match "PACKET_OBSERVED_UTC_REQUIRED"
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.098s
+
+FAILED (failures=1)

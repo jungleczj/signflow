@@ -1,0 +1,9 @@
+{
+  "remote": "https://github.com/jungleczj/signflow.git",
+  "branch": "codex/discovery-reviewed-20261207",
+  "verifiedRemoteCommit": "e8fed6668d0344a2599f65168b14d874c87b19f0",
+  "includesReviewedCustomerPrefixFix": true,
+  "includesReviewedRegressionTests": true,
+  "coordination": "During push preflight another session committed and pushed the reviewed patch with its own billing changes. No duplicate commit or overwrite was made.",
+  "productionRecovery": "Not verified; Git push is not deployment or webhook replay."
+}

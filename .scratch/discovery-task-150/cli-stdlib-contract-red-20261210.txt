@@ -1,0 +1,31 @@
+FF
+======================================================================
+FAIL: test_discovery_cli_starts_without_undeclared_site_packages (test_run_discovery.StandardLibraryStartupTest.test_discovery_cli_starts_without_undeclared_site_packages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 113, in test_discovery_cli_starts_without_undeclared_site_packages
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/run_discovery.py", line 22, in <module>
+    import certifi
+ModuleNotFoundError: No module named 'certifi'
+
+
+======================================================================
+FAIL: test_primary_cli_starts_without_undeclared_site_packages (test_run_primary_contacts.StandardLibraryStartupTest.test_primary_cli_starts_without_undeclared_site_packages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_primary_contacts.py", line 141, in test_primary_cli_starts_without_undeclared_site_packages
+    self.assertEqual(result.returncode, 0, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/run_primary_contacts.py", line 21, in <module>
+    import certifi
+ModuleNotFoundError: No module named 'certifi'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.201s
+
+FAILED (failures=2)

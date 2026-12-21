@@ -1,0 +1,26 @@
+{
+  "outcome": "PRIMARY_REVIEW_PENDING",
+  "surfaces": {
+    "ATTACHMENTS": "NOT_RUN",
+    "CONTACTS": "NOT_RUN",
+    "DETAIL": "NOT_RUN"
+  },
+  "surfaceStatus": "INCOMPLETE",
+  "requests": 1,
+  "transportRequests": 2,
+  "originalContactCount": 0,
+  "capturedBytes": 16899,
+  "missingFields": [],
+  "needsExternalLookup": false,
+  "archiveCommitted": false,
+  "attempts": [
+    {
+      "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003554",
+      "status": 200,
+      "reason": "PRIMARY_RECORD_ADDRESS_UNIT_BINDING_MISMATCH",
+      "outcome": "NOT_RUN",
+      "contentType": "text/html; charset=utf-8",
+      "rawHash": "sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02"
+    }
+  ]
+}

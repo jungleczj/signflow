@@ -65,7 +65,7 @@ export function calculateOpportunityScore(
   );
 
   const intent = Math.min(
-    40,
+    policy.intentMaximum,
     signals.reduce(
       (maximum, signal) =>
         Math.max(maximum, policy.intent[signal.signalType] ?? 0),

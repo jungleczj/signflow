@@ -1,0 +1,42 @@
+{
+  "outcome": "PASS",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cards": 1,
+      "horizontalOverflow": false
+    }
+  ],
+  "errors": [],
+  "writes": [],
+  "keyboardFocus": true,
+  "reducedMotion": true,
+  "authenticatedContactView": "NOT_VERIFIED",
+  "apiBusinessDataMocked": false,
+  "personalContactValuesCaptured": false
+}

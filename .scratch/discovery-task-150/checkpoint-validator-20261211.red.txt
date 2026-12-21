@@ -1,0 +1,14 @@
+E..................
+======================================================================
+ERROR: test_checkpoint_validator_can_review_a_complete_empty_page_without_allowing_empty_archive (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_checkpoint_validator_can_review_a_complete_empty_page_without_allowing_empty_archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 31, in test_checkpoint_validator_can_review_a_complete_empty_page_without_allowing_empty_archive
+    self.assertEqual(_validate_packet(packet,allow_empty_candidates=True,max_pages=60),{})
+                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _validate_packet() got an unexpected keyword argument 'allow_empty_candidates'
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.136s
+
+FAILED (errors=1)

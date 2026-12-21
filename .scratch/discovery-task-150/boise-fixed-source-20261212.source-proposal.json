@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "label": "OUR DESIGN / navigation evidence only, not an executable source proposal",
+  "existingSourceId": 29,
+  "existingSourceVersion": 1,
+  "sourceKey": "us-id-boise-building-search",
+  "sourceKindPreserved": "APPLICATION",
+  "sourcePermissionPreserved": "REVIEW_REQUIRED",
+  "proposedSourceVersion": null,
+  "canonicalNavigationObserved": "https://permits.cityofboise.org/citizenaccess/Default.aspx",
+  "existingBuildingSearchUrlPreserved": "https://permits.cityofboise.org/CitizenAccess/Cap/CapHome.aspx?TabName=Home&module=Building",
+  "scanRecipe": null,
+  "accelaPublicSearchRecipe": null,
+  "primaryContactRecipe": null,
+  "fieldMappings": [],
+  "rawProofReady": false,
+  "executionAllowed": false,
+  "activationAllowed": false,
+  "dbMutationPerformed": false,
+  "reason": "Normal canonicalentry200 explicitly permits limited anonymous information, but robots policy/Terms, actual date/search semantics, record scope and contact/attachment visibility remain unproven.",
+  "evidence": ".scratch/discovery-task-150/boise-fixed-source-20261212.json"
+}

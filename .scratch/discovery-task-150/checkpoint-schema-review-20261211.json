@@ -1,0 +1,88 @@
+{
+  "evidenceLabel": "OBSERVED local source/tests; INFERRED SQL behavior, no DB execution",
+  "reviewedAt": "2026-12-11T03:31:18.109419+00:00",
+  "sourceHashes": {
+    "supabase/schemas/176_discovery_scan_checkpoints.sql": "sha256:3f77f54bdde543d5fc61b60d7e187aa3d3ed3f532f111e01faa139732eb9d725",
+    "scripts/db/discovery-scan-checkpoints-contract.test.mjs": "sha256:b0be837941cc36ec1e818062a48cb013252feb78d60f68dd8f5db6fdfc21278f",
+    "scripts/contacts/incremental_search.py": "sha256:164e786667631ec6e7446e5d032fe98cd9aba229470cf8b4efe7e3f2051d9159",
+    "supabase/schemas/149_discovery_source_contacts.sql": "sha256:441ffadd4a0b434191216b8767e056c8e6f9809fd51b91e3077347a898efbf54"
+  },
+  "snapshotStableDuringEvidenceRun": true,
+  "structuralContractTest": {
+    "command": [
+      "node",
+      "--test",
+      "scripts/db/discovery-scan-checkpoints-contract.test.mjs"
+    ],
+    "exitCode": 0,
+    "tests": 1,
+    "log": ".scratch/discovery-task-150/checkpoint-schema-review-20261211.tests.txt"
+  },
+  "scopeCanonicalFixtures": [
+    {
+      "sourceKey": "fixture-source",
+      "regionKey": "US:XX:CITY:FIXTURE",
+      "pythonScopeKey": "0ee9f6c25bb43accf86f39d322a2d19e21b115e74f2c862de2ac24ce73c62a3e",
+      "modeledSqlFormatHash": "0ee9f6c25bb43accf86f39d322a2d19e21b115e74f2c862de2ac24ce73c62a3e",
+      "sameCanonicalBytes": true
+    },
+    {
+      "sourceKey": "fixture-quote\"slash\\",
+      "regionKey": "US:XX:CITY:FIXTURE",
+      "pythonScopeKey": "f0ac6dd8e43167a023acafe25326414aee245d49f9793858688526af40d4475e",
+      "modeledSqlFormatHash": "f0ac6dd8e43167a023acafe25326414aee245d49f9793858688526af40d4475e",
+      "sameCanonicalBytes": true
+    },
+    {
+      "sourceKey": "fixture-café",
+      "regionKey": "US:XX:CITY:FIXTURE",
+      "pythonScopeKey": "3306ea08c32f93b445c252a75ec793adc6ca243f604af65720e0d80c1fd6e3e2",
+      "modeledSqlFormatHash": "34bdc3b87801b52b2db14bdaf6be7b7050ebd652073e1cef8994f70ae337cf6d",
+      "sameCanonicalBytes": false
+    }
+  ],
+  "postgresSqlActuallyExecuted": false,
+  "currentStaticFacts": {
+    "explicitNullEndpointRejectionPresent": true,
+    "invokerFunction": true,
+    "sourceShareLockLines": [
+      64
+    ],
+    "rawRecordShareLockLines": [
+      91
+    ],
+    "candidateParentShareLockLines": [
+      116
+    ],
+    "candidateFamilyOnlyPredicateLines": [
+      115
+    ],
+    "pageLoopLines": [
+      90
+    ],
+    "deleteGuardLines": [
+      43
+    ],
+    "candidateArrayBoundLines": [
+      26
+    ],
+    "forceRls": true,
+    "noPublicApiFunction": true
+  },
+  "reviewInferences": {
+    "noP0PublicExposureFound": true,
+    "immutableTableRowLocksRequireUpdateAclForServiceRole": true,
+    "sourceAndRawUpdateAclGrantedInSchema149": false,
+    "emptyCandidateArrayIsLegal": true,
+    "emptyPageReferenceArrayIsRejected": true,
+    "fullPageSetAndExactCandidateEquivalenceRequireReviewedWriterProof": true,
+    "sameIdempotencyDifferentCommandNotRejectedByCurrentTrigger": true,
+    "unicodeScopeEncodingDiffersFromPythonDefaultEnsureAscii": true,
+    "candidate51RejectedByCurrentDeclaredBound": true
+  },
+  "databaseCalls": 0,
+  "networkCalls": 0,
+  "gitCalls": 0,
+  "sharedFilesEdited": 0,
+  "cloudMigrationReviewedOrExecuted": false
+}

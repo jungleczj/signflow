@@ -1,0 +1,34 @@
+{
+  "status": "REVIEWED",
+  "observedAt": "2026-12-09T10:46:37.690937+00:00",
+  "files": [
+    {
+      "path": "scripts/contacts/primary_source_rows.py",
+      "sha256": "03c3cfdff67d501b35fb12eb4ab6673abf2a9ef233f62a22d639b4821e09c903",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    },
+    {
+      "path": "scripts/contacts/test_primary_source_rows.py",
+      "sha256": "bdd0812c3f5f0376f9ec94f846c4489a2db690c9d82bc2a8c7f614f41544a2a4",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    }
+  ],
+  "findings": [],
+  "roleBoundaries": [
+    "Original APPLICANT/FILING_REPRESENTATIVE/PROPERTY_OWNER remain distinct",
+    "Chicago contact_N_name pairs only with contact_N_type",
+    "Seattle contractor company retained in businessName without person inference"
+  ],
+  "channelBoundaries": [
+    "No dedicated phone/email mappings in four audited main schemas",
+    "Name-only subjects retained independently of contactState",
+    "No footer/body/support/unknown-field scraping"
+  ],
+  "noConfidenceScore": true,
+  "noRecencyFilter": true,
+  "unknownBuyerAndReachability": true,
+  "httpRequests": 0,
+  "cloudWrites": 0
+}

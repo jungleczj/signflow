@@ -1,0 +1,79 @@
+{
+  "status": "IN_REVIEW",
+  "completedAt": "2026-12-09T07:34:45.062223+00:00",
+  "scope": "FARGO_NEW_CUSTOMER_FACING_BUILDING_PROJECTION_ONLY",
+  "sourceOwnershipReturned": true,
+  "sourceFiles": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "sha256": "1f2fec0a147c31b85c770c7d58d76f80cb59f08db2c1440b9c4fab6abb1cabce"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "sha256": "7da7dc282710301e713b768b4d3b43d5782ba8a403cfcbb30fa7598cb1155465"
+    }
+  ],
+  "red": {
+    "command": "pnpm --dir apps/web exec vitest run src/lib/opportunities/discovery-archive-model.test.ts",
+    "exitCode": 1,
+    "failedTests": 4,
+    "totalTests": 113
+  },
+  "green": {
+    "command": "pnpm --dir apps/web exec vitest run src/lib/opportunities/discovery-archive-model.test.ts",
+    "exitCode": 0,
+    "passedTests": 113
+  },
+  "webRegression": {
+    "command": "pnpm --dir apps/web test",
+    "exitCode": 0,
+    "passedTests": 2694,
+    "skippedTests": 4,
+    "passedFiles": 282,
+    "skippedFiles": 4
+  },
+  "typecheck": {
+    "command": "pnpm --dir apps/web typecheck",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "pnpm --dir apps/web exec eslint src/lib/opportunities/discovery-archive-model.ts src/lib/opportunities/discovery-archive-model.test.ts --max-warnings=0",
+    "exitCode": 0
+  },
+  "format": {
+    "command": "pnpm exec prettier --check apps/web/src/lib/opportunities/discovery-archive-model.ts apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+    "exitCode": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check -- apps/web/src/lib/opportunities/discovery-archive-model.ts apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+    "exitCode": 0
+  },
+  "sourceReplay": {
+    "mode": "OFFLINE_CAPTURED_SOURCE_REPLAY_ONLY",
+    "projectedRows": 1,
+    "sourceRecordId": "2612-0165-NEWC",
+    "signal": "New building",
+    "score": null,
+    "bucket": "UNSCORED",
+    "contacts": 0,
+    "rawHash": "sha256:e2a5069584fc2d49652e1a9e51c25289ef27936609871c4af085a04533c45c38",
+    "rawSourceHashVerified": true,
+    "httpRequests": 0,
+    "cloudWrites": 0,
+    "notAuthenticatedApiOrDbReadback": true
+  },
+  "limits": [
+    "Browser/five-viewport acceptance not run; no layout or UI component changes",
+    "No current source HTTP request, DB insertion/readback or authenticated UI/tenant adoption",
+    "Only reviewed Fargo v2 NEWC contract covered; other construction types unchanged"
+  ],
+  "httpRequests": 0,
+  "cloudWrites": 0,
+  "sqlChanges": 0,
+  "authChanges": 0,
+  "ledgerChanges": 0,
+  "stagingChanges": 0,
+  "commits": 0,
+  "report": ".scratch/discovery-task-150/fargo-newc-projection-20261209.md",
+  "diff": ".scratch/discovery-task-150/fargo-newc-projection-20261209.diff.patch"
+}

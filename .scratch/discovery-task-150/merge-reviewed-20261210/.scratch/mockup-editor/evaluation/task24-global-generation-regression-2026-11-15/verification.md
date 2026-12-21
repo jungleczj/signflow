@@ -1,0 +1,7 @@
+# Existing global generation journey after per-card controls
+
+OBSERVED: the old test stopped at an ambiguous Generate Mockup selector after individual card controls were added. Once the actual global button was selected exactly, Face color also needed its exact existing input label. The original contract journey then exposed two obsolete expectations: Task31 Done already submits changed geometry once (no second Update click), and per-photo Artwork may not be reused from another Sign's photo. The updated final action clicks Generate on the empty other photo and checks the existing actionable error with zero new requests instead of expecting an invalid cross-photo upload. No visible UI or runtime changes were made.
+
+The full journey still checks the saved Cleanup identity, one initial generation command, pending mask/layer order and saved preview, original Before source, material and CUSTOM face input, edited geometry, a changed idempotency key for the next job, DAY/NIGHT switching, A→B→A/reload and restored placement. Exact scope changes also applied to the identical primary test segment after inspection; other primary WIP is untouched.
+
+`E2E_BASE_URL=http://127.0.0.1:3020 ./node_modules/.bin/playwright test tests/e2e/cleanup-image-loading.spec.ts --workers=1 --grep 'generates on the saved clean'` → exit0, 1 passed in3.0s. Scoped ESLint/Prettier/diff exit0. Isolated fixture APIs and images only; no cloud, Gemini or real sign acceptance. Actual image quality and cloud rollout remain open under Task24/31 gates.

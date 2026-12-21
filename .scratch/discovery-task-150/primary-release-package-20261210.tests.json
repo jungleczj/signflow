@@ -1,0 +1,18 @@
+{
+  "label": "OBSERVED",
+  "command": [
+    "node",
+    "/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/vitest/vitest.mjs",
+    "run",
+    "src/lib/opportunities/discovery-archive-model.test.ts",
+    "src/lib/opportunities/contact-read-model.test.ts",
+    "--config",
+    "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-package-20261210.vitest.config.mjs",
+    "--configLoader",
+    "runner"
+  ],
+  "cwd": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-20261210/apps/web",
+  "startedAt": "2026-12-10T00:49:41.014703+00:00",
+  "exitCode": 0,
+  "log": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-package-20261210.tests.log"
+}

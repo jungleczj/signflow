@@ -1,0 +1,101 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceKey": "us-pa-philadelphia-issued-permits-carto",
+  "sourceVersion": 1,
+  "sourceKind": "ISSUED_PERMIT",
+  "regionId": 77,
+  "regionKey": "US:PA:CITY:PHILADELPHIA",
+  "routePurpose": "CONTACT",
+  "registryCapturedAt": "2026-12-10T08:29:03.647858+00:00",
+  "actor": "system:task150:philadelphia-catalog:20261211",
+  "idempotencyKey": "task150:philadelphia-issued-permits-carto:20261211:v1",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 15,
+    "records": 4
+  },
+  "dedup": {
+    "snapshotMatches": 0,
+    "snapshotCheckedSources": 199,
+    "currentCloudState": "NOT_QUERIED_ROOT_PRECHECK_REQUIRED",
+    "samePublisherMirrorsNotIndependent": true
+  },
+  "existingEclipse": {
+    "currentId": 286,
+    "currentVersion": 2,
+    "writes": 0
+  },
+  "sourceLifecycle": "DISCOVERED",
+  "sourcePermission": "REVIEW_REQUIRED",
+  "earlyLeadReady": false,
+  "autoRefresh": false,
+  "applicationDateField": null,
+  "publicationDateField": "permitissuedate",
+  "fullLicenseTermsArticle": "NOT_READ_REVIEW_REQUIRED",
+  "rawPermissionScope": "Public research capture of Carto robots, official catalog/inline terms, zero-row complete schema and aggregate only. No personal sample archived here; no dataset reuse, source activation, contact publication or outreach authorization.",
+  "rawPermission": "PUBLIC_READ",
+  "rawCaptureOnly": true,
+  "sourcePermissionReviewRequired": true,
+  "datasetReuseOutreachPermissionGranted": false,
+  "mappingFields": [
+    "permitnumber",
+    "cartodb_id",
+    "permitissuedate",
+    "status",
+    "permittype",
+    "commercialorresidential",
+    "typeofwork",
+    "approvedscopeofwork",
+    "address",
+    "unit_type",
+    "unit_num",
+    "applicanttype",
+    "contractorname",
+    "opa_owner",
+    "posse_jobid"
+  ],
+  "rawRecords": [
+    {
+      "source_record_id": "CATALOG:ROBOTS:phl-permits:20261211",
+      "source_url": "https://phl.carto.com/robots.txt",
+      "observed_at": "2026-12-11T01:48:13.583156+00:00",
+      "raw_hash": "sha256:43b6c0cda4af27eb1fce8834acee6b32977d4cd5738e518e7787b2b039cb150a"
+    },
+    {
+      "source_record_id": "CATALOG:CATALOG:phl-permits:20261211",
+      "source_url": "https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/",
+      "observed_at": "2026-12-11T01:47:49.304256+00:00",
+      "raw_hash": "sha256:1e5268a2ff129cb3e936435aea4ca2bb1610353b1ee07af2176f08a909723c68"
+    },
+    {
+      "source_record_id": "CATALOG:METADATA:phl-permits:20261211",
+      "source_url": "https://phl.carto.com/api/v2/sql?q=SELECT+%2A+FROM+permits+LIMIT+0",
+      "observed_at": "2026-12-11T01:48:44.367065+00:00",
+      "raw_hash": "sha256:efc4436484e1e478429609c2f2ff7dee7ee60e2cfffd6ad5880d0ed4e39c96af"
+    },
+    {
+      "source_record_id": "CATALOG:AGGREGATE:phl-permits:20261211",
+      "source_url": "https://phl.carto.com/api/v2/sql?q=SELECT+count%28%2A%29+AS+records%2Cmin%28permitissuedate%29+AS+first_issue_date%2Cmax%28permitissuedate%29+AS+latest_issue_date%2Csum%28CASE+WHEN+contractorname+IS+NOT+NULL+AND+trim%28contractorname%29%3C%3E%27%27+THEN+1+ELSE+0+END%29+AS+contractor_rows%2Csum%28CASE+WHEN+opa_owner+IS+NOT+NULL+AND+trim%28opa_owner%29%3C%3E%27%27+THEN+1+ELSE+0+END%29+AS+property_owner_rows+FROM+permits+WHERE+commercialorresidential%3D%27Commercial%27+AND+permitissuedate%3E%3D%272026-11-11%27+AND+permitissuedate%3C%272026-12-11%27",
+      "observed_at": "2026-12-11T01:50:00.839706+00:00",
+      "raw_hash": "sha256:948f8995559eaaf8c73106e7b1e66ab1e635bdd530409e33a543e9b7fa948125"
+    }
+  ],
+  "excludedPersonalSample": "carto-sample raw response and derived source-role observations are not present in SQL or raw archive proposal",
+  "sqlPath": "private/discovery-contact-review-20261205/task150-philadelphia-20261210/catalog-reviewed-import.local.sql",
+  "sqlSha256": "sha256:d33addd26c09338c8bc5e02d7fc99bca48d2ba99d2df198bad225649ff7e8e15",
+  "sqlBytes": 157491,
+  "preflightPath": "private/discovery-contact-review-20261205/task150-philadelphia-20261210/catalog-preflight.readonly.sql",
+  "readbackPath": "private/discovery-contact-review-20261205/task150-philadelphia-20261210/catalog-readback.readonly.sql",
+  "snapshotHash": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+  "validation": "OFFLINE_ONLY_NO_SQL_SERVER_PARSE_OR_EXECUTION",
+  "networkRequests": 0,
+  "cloudReads": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0,
+  "leadContactTenantAuthProjectWrites": 0,
+  "sourceActivations": 0,
+  "schemaPhysicalColumnChanges": 0
+}

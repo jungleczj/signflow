@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-v2-20261210/apps/web
+
+ ✓ src/lib/opportunities/contact-read-model.test.ts (106 tests) 35ms
+ ✓ src/lib/opportunities/discovery-archive-model.test.ts (137 tests) 63ms
+
+ Test Files  2 passed (2)
+      Tests  243 passed (243)
+   Start at  08:56:37
+   Duration  1.56s (transform 351ms, setup 0ms, collect 549ms, tests 98ms, environment 0ms, prepare 435ms)
+

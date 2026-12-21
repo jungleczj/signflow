@@ -1,0 +1,14 @@
+.....F..................
+======================================================================
+FAIL: test_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings (test_primary_archive_sql.PrimaryArchiveSQLTest.test_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 114, in test_nyc_new_version_preserves_pinned_discovery_route_and_field_mappings
+    self.assertTrue(fact in sql,fact+' must preserve current NYC scanner readiness')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : purpose='DISCOVER' must preserve current NYC scanner readiness
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.013s
+
+FAILED (failures=1)

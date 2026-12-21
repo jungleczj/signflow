@@ -1,0 +1,75 @@
+{
+  "exported_at": "2026-12-05T07:27:01.433386+00:00",
+  "checked_at": "2026-12-05T07:24:12.255096+00:00",
+  "window": {
+    "since": "2026-11-05T00:00:00",
+    "until": "2026-12-05T23:59:59"
+  },
+  "raw_pr_rows": 201,
+  "reviewed_store_uses": 15,
+  "machine_negative_candidates": 3,
+  "manual_address_holds": {
+    "2026-153271 PR": {
+      "reason": "NEARBY_FRACTIONAL_ADDRESS_UNRESOLVED",
+      "nearby_sign_permit": "2026-130556 SB",
+      "nearby_sign_record_id": "13783581",
+      "source_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13783581&%24select=permit_id,permit_number,permit_location_name,permit_in_date,permit_status",
+      "explanation": "A recent sign at 78-1/2 Rainey must be checked against the PR property's building identity; do not equate a different normalized address with a confirmed separate store."
+    }
+  },
+  "candidates": [
+    {
+      "permit_number": "2026-156125 PR",
+      "project_id": "13812621",
+      "address": "4410 E WILLIAM CANNON DR",
+      "applied_date": "2026-12-02T00:00:00.000",
+      "status": "In Review",
+      "issued_date": null,
+      "scope": "remodel and change of use of existing 1,152 sq ft office building into restaurant including demolition, enclosure of the existing 313 sq ft front porch, two new restrooms, and a grease interceptor. CO",
+      "store_use_review": "Office converted to restaurant",
+      "business_name": null,
+      "source_hash": "sha256:66cd1fa8ddef79ac369ec177ad5ced87c395f69f41f2173c04d61567a9da24cd",
+      "source_url": "https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=13812621&%24select=permit_number%2Cfolderrsn%2Cproject_name%2Cfolder_description%2Capplied_date%2Cissued_date%2Cstatus_current",
+      "official_portal_url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812621",
+      "sign_check": {
+        "project_id": "13812621",
+        "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+        "sb_rows": 5,
+        "sign_construction_rows": 32,
+        "prior_records": 37,
+        "same_unit_records": [],
+        "uncertain_unit_records": [],
+        "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%254410%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+        "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%254410%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+      }
+    },
+    {
+      "permit_number": "2026-147857 PR",
+      "project_id": "13803182",
+      "address": "1212 E 7TH ST UNIT 101",
+      "applied_date": "2026-11-10T00:00:00.000",
+      "status": "Prerequisite Review Approved",
+      "issued_date": null,
+      "scope": "SINGLE STORY COMMERCIAL FINISH OUT IN AN EXISTING I-A SHELL SPACE, ROUGHLY 1,300+/- GROSS SQFT. THIS WAS ORIGINALLY PROPOSED FOR ADMIN. OFFICE & IS NOW PROPOSED FOR A COFFEE SHOP. THE EXISTING HOTEL A",
+      "store_use_review": "Former planned office space converted to coffee shop",
+      "business_name": null,
+      "source_hash": "sha256:7cd25950f12405df7f8f39755db070ccc920264ce4cc8d736e2b5a9801059862",
+      "source_url": "https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=13803182&%24select=permit_number%2Cfolderrsn%2Cproject_name%2Cfolder_description%2Capplied_date%2Cissued_date%2Cstatus_current",
+      "official_portal_url": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13803182",
+      "sign_check": {
+        "project_id": "13803182",
+        "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+        "sb_rows": 23,
+        "sign_construction_rows": 63,
+        "prior_records": 86,
+        "same_unit_records": [],
+        "uncertain_unit_records": [],
+        "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%251212%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+        "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%251212%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+      }
+    }
+  ],
+  "scope": "First bounded verified cohort; not all store-use PR applications in the city",
+  "supplier_selection": "UNCONFIRMED",
+  "claim": "No matching sign record in the queried public datasets, subject to publication lag and missing addresses; not confirmed absence of application."
+}

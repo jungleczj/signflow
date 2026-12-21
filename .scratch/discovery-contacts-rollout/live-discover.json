@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-03T09:38:30.883Z",
+  "status": "PASS",
+  "sourceApiStatus": 200,
+  "totalCount": 195,
+  "snapshotAt": "2026-12-03T09:38:22.550Z",
+  "oldestSignal": "2026-11-03T12:55:35.000Z",
+  "newestSignal": "2026-12-02T10:32:27.000Z",
+  "days7Count": 24,
+  "filteredExportRows": 24,
+  "sourceRequests": 1,
+  "unauthorizedMemberRead": 401,
+  "unauthorizedRefresh": 401,
+  "errors": [],
+  "scope": "Actual public catalog, real client filtering/export/details and denied unauthenticated member endpoints. Tiles intercepted. No tenant mutation or real member refresh performed."
+}

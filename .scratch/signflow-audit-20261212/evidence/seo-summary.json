@@ -1,0 +1,125 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "bytes": 130634,
+    "location": null,
+    "cache": "no-store",
+    "robots": "index, follow, max-snippet:-1, max-image-preview:large",
+    "canonical": "https://signflow.cn/",
+    "title": "SignFlow — Find and win more signage deals.",
+    "og": "https://signflow.cn/",
+    "h1": "Find and win more signage deals.",
+    "ld": 1,
+    "linkOpp": false,
+    "guidePlaceholders": 3,
+    "checkoutButtons": 3,
+    "images": [
+      "/landing/assets/signflow-mark.svg",
+      "/landing/assets/storefront-before.png",
+      "/landing/assets/site-survey-phone-capture.png",
+      "/landing/assets/storefront-before.png",
+      "/landing/assets/storefront-after.png",
+      "/landing/assets/storefront-after.png",
+      "/landing/assets/proposal-template-page.png",
+      "/landing/assets/proposal-template-page.png",
+      "/landing/assets/site-survey-phone-capture.png",
+      "/landing/assets/storefront-before.png",
+      "/landing/assets/storefront-after.png",
+      "/landing/assets/proposal-template-page.png",
+      "/landing/assets/signflow-mark.svg"
+    ],
+    "prices": [
+      [
+        "$249",
+        "$224"
+      ],
+      [
+        "$649",
+        "$584"
+      ],
+      [
+        "$1,499",
+        "$1,349"
+      ]
+    ]
+  },
+  {
+    "path": "/opportunities",
+    "status": 200,
+    "bytes": 28272,
+    "location": null,
+    "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+    "robots": "noindex, nofollow",
+    "title": "SignFlow — Lead-to-install workflow for sign companies",
+    "og": "https://signflow.cn",
+    "h1": "Opportunities",
+    "ld": 0
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "bytes": 413,
+    "location": null,
+    "cache": "public, max-age=0, must-revalidate",
+    "ld": 0,
+    "text": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url>\n<loc>https://signflow.cn</loc>\n<lastmod>2026-12-12T03:40:08.554Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>1</priority>\n</url>\n<url>\n<loc>https://signflow.cn/opportunities</loc>\n<lastmod>2026-12-12T03:40:08.555Z</lastmod>\n<changefreq>monthly</changefreq>\n<priority>0.8</priority>\n</url>\n</urlset>\n"
+  },
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "bytes": 405,
+    "location": null,
+    "cache": "public, max-age=0, must-revalidate",
+    "ld": 0,
+    "text": "User-Agent: *\nAllow: /\nAllow: /opportunities\nAllow: /landing/assets/\nAllow: /brand/\nAllow: /favicon.ico\nDisallow: /api/\nDisallow: /dashboard\nDisallow: /projects\nDisallow: /artwork\nDisallow: /settings\nDisallow: /billing\nDisallow: /onboarding\nDisallow: /sign\nDisallow: /proposal-templates\nDisallow: /feedback\nDisallow: /free-trial\nDisallow: /login\nDisallow: /auth/\n\nSitemap: https://signflow.cn/sitemap.xml\n"
+  },
+  {
+    "path": "/landing",
+    "status": 307,
+    "bytes": 1,
+    "location": "/",
+    "cache": null,
+    "ld": 0
+  },
+  {
+    "path": "/landing/index.html",
+    "status": 307,
+    "bytes": 1,
+    "location": "/",
+    "cache": null,
+    "ld": 0
+  },
+  {
+    "path": "/free-trial",
+    "status": 307,
+    "bytes": 0,
+    "location": "http://localhost:43917/login?next=%2Fdashboard",
+    "cache": null,
+    "ld": 0
+  },
+  {
+    "path": "/login",
+    "status": 200,
+    "bytes": 13520,
+    "location": null,
+    "cache": "s-maxage=31536000",
+    "robots": "noindex, nofollow",
+    "title": "SignFlow — Lead-to-install workflow for sign companies",
+    "og": "https://signflow.cn",
+    "h1": "Sign in to SignFlow",
+    "ld": 0
+  },
+  {
+    "path": "/projects",
+    "status": 200,
+    "bytes": 21063,
+    "location": null,
+    "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+    "robots": "noindex, nofollow",
+    "title": "SignFlow — Lead-to-install workflow for sign companies",
+    "og": "https://signflow.cn",
+    "h1": "Projects",
+    "ld": 0
+  }
+]

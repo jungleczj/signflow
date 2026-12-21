@@ -1,0 +1,26 @@
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_842v7emnWtm6RdiDGeVNoy7dWSka",
+    "url": "https://signflow-jdumv13e9-signflow2.vercel.app",
+    "inspectorUrl": "https://vercel.com/signflow2/signflow/842v7emnWtm6RdiDGeVNoy7dWSka",
+    "readyState": "INITIALIZING",
+    "target": null,
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_842v7emnWtm6RdiDGeVNoy7dWSka"
+  },
+  "message": "Deployment signflow-jdumv13e9-signflow2.vercel.app ready.",
+  "next": [
+    {
+      "command": "vercel curl https://signflow-jdumv13e9-signflow2.vercel.app",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect signflow-jdumv13e9-signflow2.vercel.app --cwd /var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/signflow-vercel-preview-b3c60b1-f4w4xx97 --scope signflow2 --non-interactive",
+      "when": "Inspect deployment"
+    },
+    {
+      "command": "vercel deploy --prod --cwd /var/folders/l5/164spx8n27nbbtz29bp4kf1m0000gn/T/signflow-vercel-preview-b3c60b1-f4w4xx97 --scope signflow2 --non-interactive",
+      "when": "Promote to production"
+    }
+  ]
+}

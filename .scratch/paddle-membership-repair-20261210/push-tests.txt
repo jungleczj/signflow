@@ -1,0 +1,17 @@
+
+ RUN  v3.2.4 /private/tmp/signflow-paddle-push-lhm7l4u5/apps/web
+
+ ✓ src/lib/billing/entitlement-display.test.ts (6 tests) 9ms
+ ✓ src/lib/billing/plan-entitlements.test.ts (7 tests) 9ms
+ ✓ src/lib/billing/quota-gate.test.ts (10 tests) 6ms
+ ✓ src/lib/billing/usage-ledger.test.ts (8 tests) 10ms
+ ✓ src/lib/billing/paddle-projection.test.ts (20 tests) 11ms
+ ✓ src/lib/billing/access-control.test.ts (7 tests) 11ms
+ ✓ src/lib/billing/checkout-organization.test.ts (4 tests) 11ms
+ ✓ src/lib/billing/paddle-signature.test.ts (17 tests) 32ms
+
+ Test Files  8 passed (8)
+      Tests  79 passed (79)
+   Start at  17:06:58
+   Duration  1.65s (transform 868ms, setup 0ms, collect 1.38s, tests 99ms, environment 2ms, prepare 2.52s)
+

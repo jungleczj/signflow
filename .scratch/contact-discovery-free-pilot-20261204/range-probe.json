@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-12-04T08:07:46.194121+00:00",
+  "release": "2026-11-18.0",
+  "files": 1,
+  "requests": [
+    {
+      "status": 206,
+      "content_length": "16",
+      "content_range": "bytes 0-15/823024945",
+      "bytes_read": 16,
+      "parquet_magic": true
+    }
+  ]
+}

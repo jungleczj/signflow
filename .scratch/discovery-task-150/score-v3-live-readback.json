@@ -1,0 +1,76 @@
+{
+  "status": 200,
+  "count": 5,
+  "items": [
+    {
+      "id": "discovery:1",
+      "date": "2026-12-02",
+      "score": 63,
+      "version": "phase1-v3",
+      "breakdown": {
+        "intent": 40,
+        "timing": 26,
+        "fit": 10,
+        "reachability": 0,
+        "corroboration": 2,
+        "penalty": 15
+      }
+    },
+    {
+      "id": "discovery:5",
+      "date": "2026-12-02",
+      "score": 63,
+      "version": "phase1-v3",
+      "breakdown": {
+        "intent": 40,
+        "timing": 26,
+        "fit": 10,
+        "reachability": 0,
+        "corroboration": 2,
+        "penalty": 15
+      }
+    },
+    {
+      "id": "discovery:6",
+      "date": "2026-11-23",
+      "score": 54,
+      "version": "phase1-v3",
+      "breakdown": {
+        "intent": 40,
+        "timing": 17,
+        "fit": 10,
+        "reachability": 0,
+        "corroboration": 2,
+        "penalty": 15
+      }
+    },
+    {
+      "id": "discovery:7",
+      "date": "2026-11-18",
+      "score": 49,
+      "version": "phase1-v3",
+      "breakdown": {
+        "intent": 40,
+        "timing": 12,
+        "fit": 10,
+        "reachability": 0,
+        "corroboration": 2,
+        "penalty": 15
+      }
+    },
+    {
+      "id": "discovery:2",
+      "date": "2026-11-10",
+      "score": 41,
+      "version": "phase1-v3",
+      "breakdown": {
+        "intent": 40,
+        "timing": 4,
+        "fit": 10,
+        "reachability": 0,
+        "corroboration": 2,
+        "penalty": 15
+      }
+    }
+  ]
+}

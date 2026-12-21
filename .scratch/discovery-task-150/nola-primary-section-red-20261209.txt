@@ -1,0 +1,28 @@
+test_duplicate_conflicting_fields_refuse_instead_of_taking_first (test_primary_application_fields.PrimaryFieldsTest.test_duplicate_conflicting_fields_refuse_instead_of_taking_first) ... ok
+test_fargo_contact_type_gc_not_buyer (test_primary_application_fields.PrimaryFieldsTest.test_fargo_contact_type_gc_not_buyer) ... ok
+test_missing_and_government_footer_are_not_business_contacts (test_primary_application_fields.PrimaryFieldsTest.test_missing_and_government_footer_are_not_business_contacts) ... ok
+test_nola_description_section_and_license_keep_role_entity_not_footer (test_primary_application_fields.PrimaryFieldsTest.test_nola_description_section_and_license_keep_role_entity_not_footer) ... FAIL
+test_public_attachment_links_are_actual_visible_and_not_writes (test_primary_application_fields.PrimaryFieldsTest.test_public_attachment_links_are_actual_visible_and_not_writes) ... ok
+test_source_origin_and_invalid_html_guard (test_primary_application_fields.PrimaryFieldsTest.test_source_origin_and_invalid_html_guard) ... ok
+test_tdlr_roles_fields_and_contact_without_confidence (test_primary_application_fields.PrimaryFieldsTest.test_tdlr_roles_fields_and_contact_without_confidence) ... ok
+
+======================================================================
+FAIL: test_nola_description_section_and_license_keep_role_entity_not_footer (test_primary_application_fields.PrimaryFieldsTest.test_nola_description_section_and_license_keep_role_entity_not_footer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_application_fields.py", line 47, in test_nola_description_section_and_license_keep_role_entity_not_footer
+    self.assertEqual([(s['role'],s['name']) for s in r['subjects']],[('TENANT','Fixture Shop LLC'),('PROPERTY_OWNER','Fixture Owner LLC')])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('TENANT', 'Fixture Shop LLC'), ('PROPERTY_OWNER', 'Fixture Owner LLC')]
+
+Second list contains 2 additional elements.
+First extra element 0:
+('TENANT', 'Fixture Shop LLC')
+
+- []
++ [('TENANT', 'Fixture Shop LLC'), ('PROPERTY_OWNER', 'Fixture Owner LLC')]
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+FAILED (failures=1)

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SignFlow · Opportunity design preview</title>
+  <link rel="icon" href="./assets/signflow-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Application navigation">
+      <a class="brand" href="./" aria-label="SignFlow prototype home"><img src="./assets/signflow-mark.svg" alt="" width="28" height="28"><span class="brand-wordmark">signflow</span></a>
+      <div class="workspace-switch"><span class="avatar">N</span><span><strong>Northline Signs</strong><small>Demo workspace</small></span><span aria-hidden="true">⌄</span></div>
+      <nav>
+        <button class="nav-item" data-nav="Home"><span data-icon="home"></span>Home</button>
+        <button class="nav-item active" data-nav="Opportunities" aria-current="page"><span data-icon="signal"></span>Opportunities<span class="nav-count" id="navCount"></span></button>
+        <button class="nav-item" data-nav="Projects"><span data-icon="folder"></span>Projects</button>
+        <button class="nav-item" data-nav="Artwork"><span data-icon="image"></span>Artwork</button>
+        <button class="nav-item" data-nav="Templates"><span data-icon="layout"></span>Templates</button>
+      </nav>
+      <div class="sidebar-bottom"><button class="nav-item" data-nav="Settings"><span data-icon="settings"></span>Settings</button><button class="nav-item" data-nav="Help & support"><span data-icon="help"></span>Help & support</button><div class="user-row"><span class="avatar dark">AV</span><span><strong>Avery</strong><small>Demo account</small></span></div></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumbs"><span data-icon="panel"></span><span>Workspace</span><span class="muted">/</span><strong>Opportunities</strong></div><div class="topbar-actions"><span class="badge">Design preview</span><button class="icon-button" id="resetDemo" aria-label="Reset the demo"><span data-icon="reset"></span></button></div></header>
+      <div class="prototype-note"><span class="demo-dot"></span><span><strong>Design preview</strong> · Fictional data. No real emails sent.</span></div>
+      <main class="workspace-main">
+        <div class="page-heading"><div><h1>Opportunities</h1><p>Find the right storefront. Reach the right person.</p></div><div class="heading-actions"><button class="button primary" id="aiAssistantButton"><span data-icon="sparkles"></span>Start outreach</button><button class="button secondary" id="exportList">Export opportunities CSV</button><button class="button secondary" id="savedSearch"><span data-icon="bookmark"></span>Save this search</button></div></div>
+        <section class="market-bar" aria-label="Market and data coverage">
+          <div class="market-select-wrap"><button class="market-button" id="marketButton" aria-expanded="false" aria-controls="marketMenu"><span data-icon="pin"></span><strong id="marketName">Austin, TX</strong><span data-icon="chevron"></span></button><div class="market-menu" id="marketMenu" hidden></div></div>
+          <span class="coverage-pill covered" id="coveragePill">Covered</span><span class="coverage-copy" id="coverageCopy"></span><button class="coverage-link" id="showCoverage">View coverage<span data-icon="arrow"></span></button>
+        </section>
+        <div class="coverage-alert" id="coverageAlert" hidden></div>
+        <div class="view-tabs" role="tablist" aria-label="Opportunity workspace"><button class="active" id="opportunitiesTab" role="tab" aria-selected="true" aria-controls="workspaceContent"><span data-icon="signal"></span>Discover</button><button id="contactsTab" role="tab" aria-selected="false" aria-controls="workspaceContent"><span data-icon="users"></span>Contacts<span class="badge" id="draftCount"></span></button><button id="scheduleTab" role="tab" aria-selected="false" aria-controls="workspaceContent"><span data-icon="calendar"></span>Follow-ups</button></div>
+        <form class="filter-bar" id="filterForm" aria-label="Filter opportunities">
+          <label class="filter-search"><span class="sr-only">Search opportunities or contacts</span><span data-icon="search"></span><input id="searchInput" type="search" placeholder="Search business, address or contact…" autocomplete="off"></label>
+          <label><span class="sr-only">Industry</span><select id="industryFilter"><option value="all">All industries</option></select></label>
+          <label><span class="sr-only">Opportunity type</span><select id="typeFilter"><option value="all">All opportunity types</option></select></label>
+          <label><span class="sr-only">Procurement window</span><select id="windowFilter"><option value="all">Any opening date</option><option value="45-120">Opening in 45–120 days</option><option value="0-44">Opening within 45 days</option><option value="121-180">Opening in 121–180 days</option></select></label>
+          <button class="icon-button" id="clearFilters" type="button" aria-label="Clear all filters"><span data-icon="filter-x"></span></button>
+        </form>
+        <div class="active-filters" id="activeFilters"></div>
+        <div class="results-toolbar"><div class="quick-filters" role="group" aria-label="Opportunity selection"><button class="small-button active" data-quick="priority">Priority</button><button class="small-button" data-quick="all">All opportunities</button><button class="small-button" data-quick="saved"><span data-icon="bookmark"></span>Saved <span id="savedCount">0</span></button><label class="contact-filter"><input type="checkbox" id="emailFilter"> Verified email</label></div><div class="result-actions"><span id="resultCount" aria-live="polite"></span><label><span class="sr-only">Sort results</span><select id="sortFilter"><option value="quality">Highest priority</option><option value="newest">Newest signal</option></select></label><div class="display-switch" role="group" aria-label="Display mode"><button class="icon-button active" id="mapView" aria-label="Map and list view" aria-pressed="true"><span data-icon="map"></span></button><button class="icon-button" id="listView" aria-label="List view" aria-pressed="false"><span data-icon="list"></span></button></div></div></div>
+        <div class="mobile-view-switch" role="group" aria-label="Mobile display mode"><button class="active" data-mobile-view="list"><span data-icon="list"></span>List</button><button data-mobile-view="map"><span data-icon="map"></span>Map</button></div>
+        <section id="workspaceContent" class="workspace-content" role="tabpanel" aria-labelledby="opportunitiesTab" data-mobile-view="list"></section>
+        <p class="demo-footnote">Demo scenarios only · Coverage labels are illustrative and do not announce actual product availability.</p>
+      </main>
+    </div>
+  </div>
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation"><button data-nav="Home"><span data-icon="home"></span>Home</button><button class="active" data-nav="Opportunities"><span data-icon="signal"></span>Opportunities</button><button data-nav="Projects"><span data-icon="folder"></span>Projects</button><button data-nav="More"><span data-icon="settings"></span>More</button></nav>
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="detail-drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-label="Opportunity details" hidden></aside>
+  <dialog id="coverageDialog" class="coverage-modal" aria-labelledby="coverageTitle"><div class="dialog-header"><div><span class="section-label">Demo coverage scenarios</span><h2 id="coverageTitle">Know where you're looking</h2></div><button class="icon-button" id="closeCoverage" aria-label="Close coverage"><span data-icon="close"></span></button></div><p class="muted">Choose a market to try the different coverage states. These are prototype examples, not actual availability.</p><div class="coverage-grid" id="coverageGrid"></div><p class="coverage-dialog-note">A state marked “Partial” includes specific cities or neighborhoods only. An uncovered area is never reported as zero opportunities.</p></dialog>
+  <dialog id="aiAssistantDialog" class="assistant-modal" aria-labelledby="assistantTitle"></dialog>
+  <dialog id="mailboxDialog" class="mailbox-modal" aria-labelledby="mailboxTitle"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="./demo.bundle.js" defer></script>
+</body>
+</html>

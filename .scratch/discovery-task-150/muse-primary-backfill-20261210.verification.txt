@@ -1,0 +1,75 @@
+{
+  "label": "OBSERVED_OFFLINE_SAVED_ORIGINAL_PLAN_ONLY",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/muse-primary-backfill-20261210.prepare.py",
+  "rawHash": "sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02",
+  "observedAt": "2026-12-05T08:26:06.006315+00:00",
+  "originalUrl": "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003554",
+  "subjectCount": 5,
+  "phoneCount": 4,
+  "emailCount": 0,
+  "roles": [
+    "TENANT",
+    "PROPERTY_OWNER",
+    "APPLICANT",
+    "RAS",
+    "DESIGNER"
+  ],
+  "attachmentLinks": 0,
+  "identityBindings": {
+    "projectNumberMatches": true,
+    "streetMatches": true,
+    "unit101Matches": true
+  },
+  "legacyTenantInputExactNameAndPhoneMatch": true,
+  "databaseCandidateIdsKnown": false,
+  "liveDatabaseReadPerformed": false,
+  "savedSourceSnapshot": {
+    "path": "private/discovery-contact-review-20261205/task150-runtime-registry-194-20261209.json",
+    "id": 120,
+    "version": 1,
+    "status": "VERIFIED",
+    "permission": "REVIEW_REQUIRED",
+    "permissionUrl": null,
+    "primaryContactRecipe": null
+  },
+  "originalEnvelope": {
+    "format": "http-response-bytes-base64-v1",
+    "hasHttpStatus": false
+  },
+  "readiness": "PENDING_ROOT_READ_ONLY_PREFLIGHT_AND_REAL_HTTP_STATUS_PERMISSION_EVIDENCE",
+  "writes": {
+    "source": {
+      "maxInsert": 1,
+      "maxUpdate": 0
+    },
+    "records": {
+      "maxInsert": 1,
+      "maxUpdate": 0
+    },
+    "contactCandidates": {
+      "totalOriginalPhoneTuples": 4,
+      "existingExactMatches": "reuse/update after preflight",
+      "newRows": "only zero-match tuples; never duplicate legacy TENANT"
+    },
+    "contactEvidence": {
+      "maxInsert": 12,
+      "maxDelete": 0
+    },
+    "contactSearches": {
+      "maxInsert": 1
+    },
+    "regionRoutes": {
+      "maxInsert": 1,
+      "purpose": "CONTACT",
+      "region": "US:TX:CITY:AUSTIN"
+    },
+    "tenantAuthProject": 0
+  },
+  "privatePlanPath": "private/discovery-contact-review-20261205/task150-muse-primary-backfill-20261210/primary-extraction-plan.private.json",
+  "originalFileChanged": false,
+  "confidenceComputed": false,
+  "suppressionClearWrites": 0,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

@@ -1,0 +1,618 @@
+{
+  "states": [
+    {
+      "state": "AK",
+      "official_url": "https://alaska.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Municipality of Anchorage"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "AL",
+      "official_url": "https://www.alabama.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Birmingham"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "AR",
+      "official_url": "https://portal.arkansas.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Little Rock"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "AZ",
+      "official_url": "https://az.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Phoenix"
+      ],
+      "content_verified_sources": 3,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "CA",
+      "official_url": "https://www.ca.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Los Angeles"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "CO",
+      "official_url": "https://www.colorado.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Denver"
+      ],
+      "content_verified_sources": 3,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "CT",
+      "official_url": "https://portal.ct.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Bridgeport"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "DC",
+      "official_url": "https://dc.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "DE",
+      "official_url": "https://delaware.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Wilmington"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "FL",
+      "official_url": "https://www.myflorida.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Jacksonville / Duval County"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "GA",
+      "official_url": "https://georgia.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Atlanta"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "HI",
+      "official_url": "https://portal.ehawaii.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "City and County of Honolulu"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "IA",
+      "official_url": "https://www.iowa.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Des Moines"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "ID",
+      "official_url": "https://idaho.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Boise"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "IL",
+      "official_url": "https://www.illinois.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Chicago"
+      ],
+      "content_verified_sources": 3,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "IN",
+      "official_url": "https://www.in.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Indianapolis / Marion County"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "KS",
+      "official_url": "https://www.kansas.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Wichita / Sedgwick County MABCD"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "KY",
+      "official_url": "https://www.kentucky.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Louisville Metro / Jefferson County"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 1,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "LA",
+      "official_url": "https://www.louisiana.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "New Orleans"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MA",
+      "official_url": "https://www.mass.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Boston"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MD",
+      "official_url": "https://www.maryland.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Baltimore"
+      ],
+      "content_verified_sources": 3,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "ME",
+      "official_url": "https://www.maine.gov/portal/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Portland"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MI",
+      "official_url": "https://www.michigan.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Detroit"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MN",
+      "official_url": "https://mn.gov/portal/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Minneapolis"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MO",
+      "official_url": "https://www.mo.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Kansas City"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MS",
+      "official_url": "https://www.ms.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Jackson"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "MT",
+      "official_url": "https://mt.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Missoula"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NC",
+      "official_url": "https://www.nc.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Raleigh"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "ND",
+      "official_url": "https://www.nd.gov/",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Fargo"
+      ],
+      "content_verified_sources": 3,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NE",
+      "official_url": "https://www.nebraska.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Omaha"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NH",
+      "official_url": "https://www.nh.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Concord"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NJ",
+      "official_url": "https://www.nj.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Jersey City"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NM",
+      "official_url": "https://www.nm.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Albuquerque"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NV",
+      "official_url": "https://www.nv.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Las Vegas"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "NY",
+      "official_url": "https://www.ny.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "New York City"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "OH",
+      "official_url": "https://ohio.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Columbus"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "OK",
+      "official_url": "https://oklahoma.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Oklahoma City"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "OR",
+      "official_url": "https://www.oregon.gov/Pages/index.aspx",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Portland"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "PA",
+      "official_url": "https://www.pa.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Philadelphia"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "RI",
+      "official_url": "https://www.ri.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Providence"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "SC",
+      "official_url": "https://sc.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Charleston"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "SD",
+      "official_url": "https://www.sd.gov/cs",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Sioux Falls"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "TN",
+      "official_url": "https://www.tn.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Nashville and Davidson County"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "TX",
+      "official_url": "https://www.texas.gov/",
+      "source_count": 4,
+      "representative_jurisdictions": [
+        "Austin"
+      ],
+      "content_verified_sources": 4,
+      "url_only_sources": 0,
+      "sample_readable_sources": 3,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "UT",
+      "official_url": "https://www.utah.gov/index.html",
+      "source_count": 3,
+      "representative_jurisdictions": [
+        "Salt Lake City"
+      ],
+      "content_verified_sources": 3,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "VA",
+      "official_url": "https://www.virginia.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Richmond"
+      ],
+      "content_verified_sources": 0,
+      "url_only_sources": 2,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "VT",
+      "official_url": "https://www.vermont.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Burlington"
+      ],
+      "content_verified_sources": 0,
+      "url_only_sources": 2,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "WA",
+      "official_url": "https://wa.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Seattle"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 1,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "WI",
+      "official_url": "https://www.wisconsin.gov/Pages/Home.aspx",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Milwaukee"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "WV",
+      "official_url": "https://www.wv.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Huntington"
+      ],
+      "content_verified_sources": 2,
+      "url_only_sources": 0,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    },
+    {
+      "state": "WY",
+      "official_url": "https://www.wyo.gov/",
+      "source_count": 2,
+      "representative_jurisdictions": [
+        "Cheyenne"
+      ],
+      "content_verified_sources": 1,
+      "url_only_sources": 1,
+      "sample_readable_sources": 0,
+      "scope": "REPRESENTATIVE_SAMPLE_NOT_ALL_CITIES"
+    }
+  ],
+  "total_state_jurisdictions": 51,
+  "permit_sources": 115,
+  "all_state_entries_have_representative_jurisdiction": false,
+  "fully_connected_nationwide": false
+}

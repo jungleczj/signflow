@@ -1,0 +1,22 @@
+{
+  "evidence": "OBSERVED",
+  "queueRows": 75,
+  "uniqueIntakeIds": 75,
+  "rowsWithinCurrent30Days": 74,
+  "reportAsOfLocal": "2026-12-04 06:45 AM",
+  "scope": "Current intake queue only, not all30-day submissions",
+  "sourceDate": "Submittal Date, retain nominal calendar day; inconsistent24h plus AM/PM not parsed into UTC",
+  "missing": [
+    "commercial_or_residential",
+    "work_description",
+    "proposed_use",
+    "business_identity",
+    "same_store_sign_application"
+  ],
+  "qualifiedNewStorefronts": 0,
+  "qualificationReason": "Unknown use and scope; address alone is insufficient",
+  "municipalPreissuanceStaffAreNeverStoreBuyers": true,
+  "additionalCloudWrites": false,
+  "rawHash": "sha256:3cff2dec3e7ee8df1cb078763591c00785cd1e1f0d0f856f8fd2cc7490e04de3",
+  "officialUrl": "https://www.portland.gov/ppd/documents/daily-permit-request-list/download"
+}

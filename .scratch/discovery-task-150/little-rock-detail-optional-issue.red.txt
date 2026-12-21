@@ -1,0 +1,19 @@
+..E......
+======================================================================
+ERROR: test_little_rock_detail_profile_allows_unpublished_name_and_issue_date (test_dynamicportal_lookup.DynamicPortalLookup.test_little_rock_detail_profile_allows_unpublished_name_and_issue_date)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_dynamicportal_lookup.py", line 72, in test_little_rock_detail_profile_allows_unpublished_name_and_issue_date
+    r=parse_application_detail(raw,url,'999999999',profile='LITTLE_ROCK')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/dynamicportal_lookup.py", line 97, in parse_application_detail
+    check(len(nodes)==1 or optional_name and not nodes,'DETAIL_FIELD_SHAPE')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/dynamicportal_lookup.py", line 21, in check
+    if not ok:raise ValueError('DYNAMICPORTAL_'+code)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: DYNAMICPORTAL_DETAIL_FIELD_SHAPE
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.007s
+
+FAILED (errors=1)

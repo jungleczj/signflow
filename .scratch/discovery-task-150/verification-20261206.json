@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-06T07:56:01.669360+00:00",
+  "webTests": {
+    "command": "cd apps/web && ../../node_modules/.bin/vitest run",
+    "exitCode": 0,
+    "passed": 2599,
+    "skippedExistingExplicitCloudGates": 4,
+    "log": "/private/tmp/discovery-conversion-web-tests-final.log"
+  },
+  "typecheck": {
+    "command": "cd apps/web && ../../node_modules/.bin/tsc --noEmit --incremental false",
+    "exitCode": 0
+  },
+  "scopedEslint": {
+    "exitCode": 0
+  },
+  "databaseMigrationStaticValidator": {
+    "exitCode": 0
+  },
+  "browser": {
+    "command": "node .scratch/discovery-task-150/check-archive-project-ui.mjs",
+    "exitCode": 0,
+    "artifact": ".scratch/discovery-task-150/archive-project-ui.json"
+  },
+  "cloudRepair": {
+    "status": "AWAITING_OWNER_HISTORY_EXCEPTION",
+    "migrationApplied": false,
+    "authenticatedBrowserWrite": "UNVERIFIED"
+  },
+  "task150": {
+    "status": "IN_PROGRESS",
+    "permitEntryRoutes": 115,
+    "regions": 101,
+    "newQualifiedCloudLeads": 0,
+    "newContactWinners": 0
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "label": "OBSERVED",
+  "task": 150,
+  "status": "IN_PROGRESS",
+  "reviewedAt": "2026-12-07",
+  "goalUnchanged": "Two Austin leads plus51state/DC and50registered city/county sources",
+  "database": {
+    "allRawHashesValid": true,
+    "autoActivatedSources": 0,
+    "buyerAndReachabilityStillUnknown": true,
+    "candidates": 7,
+    "claimMetrics": [
+      {
+        "channel": "PHONE",
+        "contactFamilies": 2,
+        "evidenceEligible": true,
+        "identityFamilies": 2,
+        "kind": "PERSON",
+        "roleFamilies": 1,
+        "score": 100
+      },
+      {
+        "channel": "PHONE",
+        "contactFamilies": 2,
+        "evidenceEligible": true,
+        "identityFamilies": 2,
+        "kind": "BUSINESS_CHANNEL",
+        "roleFamilies": 0,
+        "score": 90
+      },
+      {
+        "channel": "FACEBOOK",
+        "contactFamilies": 1,
+        "evidenceEligible": false,
+        "identityFamilies": 2,
+        "kind": "BUSINESS_CHANNEL",
+        "roleFamilies": 0,
+        "score": 70
+      }
+    ],
+    "highestEligibleCount": 1,
+    "leads": 11,
+    "newEvidence": 14,
+    "newSearches": 3,
+    "newSnapshots": 5,
+    "newSources": 3,
+    "organizationSuppressionAndMemberJourney": "UNVERIFIED: no tenant/Auth access",
+    "publicContactCount": 0,
+    "publicSeattle": 3,
+    "records": 70,
+    "selectedDirectorySnapshots": 2,
+    "sourceVersions": 183,
+    "websiteWithEvidence": 1
+  },
+  "evidenceReplay": {
+    "status": "PASS",
+    "kind": "LOCAL_SAVED_EVIDENCE_REPLAY",
+    "organizationAuthorization": "UNVERIFIED_NOT_SIMULATED",
+    "databaseCalls": 0,
+    "networkCalls": 0,
+    "piiLoggedOrPersisted": false,
+    "projectedContactCount": 1,
+    "founderAndBusinessPhonePreserved": true,
+    "sourceTimestampFormatsAccepted": true,
+    "contactSourceClaims": 5,
+    "parentRenovationEvidenceRetained": true,
+    "confirmedBuyer": false,
+    "contactsPanelRendered": true,
+    "csvRows": 1,
+    "csvPhoneFormulaEscaped": true,
+    "unknownBuyerExplicit": true,
+    "projectDraftPrefillPreservesClientAddressAndContact": true,
+    "projectActuallyCreated": false
+  },
+  "browser": {
+    "status": "PASS",
+    "observedAt": "2026-12-07T03:03:48.698Z",
+    "businessApisMocked": false,
+    "tilesIntercepted": true,
+    "piiOrCsvBodiesRetained": false,
+    "memberAuthorization": "UNVERIFIED_NOT_SIMULATED",
+    "writes": 0,
+    "defaultCountryCount": 11,
+    "seattleAndWashingtonCount": 3,
+    "otherRegionsUnchanged": true,
+    "anonymousContacts": 0,
+    "verifiedMerchantAndWebsiteWithOriginalFutureSite": true,
+    "signMatchesAmbiguousRetained": true,
+    "supplierUnknown": true,
+    "csvRows": 3,
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 900,
+        "overflow": false,
+        "keyboardFocusRestored": true,
+        "fixedNavigation": true
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "overflow": false,
+        "keyboardFocusRestored": true,
+        "fixedNavigation": true
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "overflow": false,
+        "keyboardFocusRestored": true,
+        "fixedNavigation": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "keyboardFocusRestored": true,
+        "fixedNavigation": true
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "overflow": false,
+        "keyboardFocusRestored": true,
+        "fixedNavigation": true
+      }
+    ],
+    "reducedMotion": true,
+    "consoleErrors": 0
+  },
+  "tests": {
+    "web": {
+      "passed": 2646,
+      "existingExplicitSkips": 4,
+      "log": "/private/tmp/task150-dahlia-final-web.log",
+      "exitCode": 0
+    },
+    "python": {
+      "passed": 86,
+      "exitCode": 0,
+      "log": "/private/tmp/task150-incremental-full-python.log"
+    },
+    "tsc": {
+      "log": "/private/tmp/task150-dahlia-final-tsc.log",
+      "exitCode": 0
+    },
+    "scopedESLint": {
+      "log": "/private/tmp/task150-dahlia-final-eslint.log",
+      "exitCode": 0
+    }
+  },
+  "gates": {
+    "memberAuthorization": "UNVERIFIED_NO_SIMULATED_JWT",
+    "finalDiffBrowser": "PASS_READ_ONLY_PUBLIC_SOURCE",
+    "sourceAutoactivation": false,
+    "outreach": false,
+    "task150Completed": false,
+    "migration160": "NOT_APPLIED"
+  },
+  "artifacts": [
+    {
+      "path": "private/discovery-contact-review-20261205/task150-dahlia-contact/reviewed-contact-import.local.sql",
+      "sha256": "804e3dabd4e07823943acf2344cf75ce344e68882816a5dd90e1d97b52462f6e"
+    },
+    {
+      "path": ".scratch/discovery-task-150/dahlia-contact-safe-readback.json",
+      "sha256": "a20ecc1b8222253da44e87079404d0a5fe3a83c7ebd2d63721e64cc7f413700e"
+    },
+    {
+      "path": ".scratch/discovery-task-150/dahlia-evidence-replay-result.json",
+      "sha256": "f2e56e02d681c2238ed70b8f612eca5584b6109a25ee4fc2eef95b9a11a39dbc"
+    },
+    {
+      "path": ".scratch/discovery-task-150/seattle-entry-ui-result.json",
+      "sha256": "6c9692ab0c049f9a1fd3b6662194adafc229874d1506aeeec0de4b601d78789f"
+    }
+  ],
+  "currentLocalReplayAt": "2026-12-07T02:55:10.263082+00:00",
+  "gitPush": {
+    "authorizedByOwner": true,
+    "remoteConfigured": true,
+    "remote": "https://github.com/jungleczj/signflow.git",
+    "remoteQuestionPending": false,
+    "pushed": false,
+    "targetBranch": "codex/discovery-reviewed-20261207",
+    "databaseDeploymentTriggered": false
+  },
+  "releaseValidation": {
+    "snapshotTests": 2645,
+    "existingExplicitSkips": 4,
+    "packageTests": 429,
+    "pythonTests": 86,
+    "dbStaticContractTests": 4,
+    "productionBuildExitCode": 0,
+    "coreTypeCheckExitCode": 0,
+    "unrelatedDirtySourceCopied": false,
+    "memberAuthorization": "UNVERIFIED"
+  }
+}

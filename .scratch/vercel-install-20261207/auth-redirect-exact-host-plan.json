@@ -1,0 +1,19 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:vercel-auth-redirect:20261207",
+  "idempotencyKey": "auth-redirect-exact:52bdc565fb530f7e0d04e715e60733d0665f1d5146ab5caaf24cd9bfc2c73bae",
+  "expectedBeforeHash": "3d99294d1bd425a3b23eaeb5e6c8dc8d4fb1b8a7983d2435683e4505a2e1776c",
+  "patch": {
+    "site_url": "https://signflow.cn",
+    "uri_allow_list": "https://signflow.cn/**,https://www.signflow.cn/**,https://signflow-signflow2.vercel.app/**,https://signflow-oqktdq5ir-signflow2.vercel.app/**,http://localhost:3000/**"
+  },
+  "onlyFields": [
+    "site_url",
+    "uri_allow_list"
+  ],
+  "hostnameWildcards": false,
+  "pathWildcardPurpose": "Preserve auth/callback?next and email confirmation paths on these exact hosts",
+  "approval": "PENDING_USER_EXACT_HOST_LIST",
+  "executed": false,
+  "originalDeniedPlanExecuted": false
+}

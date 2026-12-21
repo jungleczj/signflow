@@ -1,0 +1,131 @@
+FFFFFFFFFFFFFF
+======================================================================
+FAIL: test_cli_starts_with_standard_library_only (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_cli_starts_with_standard_library_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_complete_zero_candidate_scan_keeps_real_empty_facts_and_body_proof (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_complete_zero_candidate_scan_keeps_real_empty_facts_and_body_proof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_default_active_mode_does_not_implicitly_enable_verified_sources (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_default_active_mode_does_not_implicitly_enable_verified_sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_denial_or_partial_budget_never_claims_archive_or_watermark_commit (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_denial_or_partial_budget_never_claims_archive_or_watermark_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_duplicate_checkpoint_or_config_hash_conflict_is_not_silently_ignored (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_duplicate_checkpoint_or_config_hash_conflict_is_not_silently_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_durable_recent_checkpoint_produces_seven_day_delta_in_real_request_url (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_durable_recent_checkpoint_produces_seven_day_delta_in_real_request_url)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_first_run_has_registered_application_thirty_day_baseline (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_first_run_has_registered_application_thirty_day_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_full_db_export_wrapper_and_input_immutability (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_full_db_export_wrapper_and_input_immutability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_new_source_version_does_not_consume_an_older_scope_checkpoint (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_new_source_version_does_not_consume_an_older_scope_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_nondurable_or_malformed_checkpoint_never_causes_http (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_nondurable_or_malformed_checkpoint_never_causes_http)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_only_requested_source_is_read_even_with_other_same_origin_routes (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_only_requested_source_is_read_even_with_other_same_origin_routes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_source_permission_status_route_and_rule_gate_precede_network (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_source_permission_status_route_and_rule_gate_precede_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_weekly_reconciliation_uses_thirty_actual_application_days (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_weekly_reconciliation_uses_thirty_actual_application_days)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+======================================================================
+FAIL: test_wrong_project_and_future_times_are_rejected_before_requests (test_run_incremental_discovery.IncrementalDiscoveryRuntimeTest.test_wrong_project_and_future_times_are_rejected_before_requests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_incremental_discovery.py", line 26, in setUp
+    self.assertTrue(callable(run_incremental_discovery),'incremental runtime must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : incremental runtime must exist
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.002s
+
+FAILED (failures=14)

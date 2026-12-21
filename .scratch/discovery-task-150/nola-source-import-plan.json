@@ -1,0 +1,17 @@
+{
+  "sourceKey": "us-la-new-orleans-permits",
+  "sourceVersion": 2,
+  "scope": "one source version, one DIRECTORY route, four field mappings, two immutable aggregate response records",
+  "actor": "system:task150:nola-reviewed:20261206",
+  "idempotencyKey": "task150:nola-source-review:20261206",
+  "organization": null,
+  "sharedPublicResearchArchive": true,
+  "maxNewLeads": 0,
+  "maxNewContacts": 0,
+  "maxNewProjects": 0,
+  "sourceAutoactivated": false,
+  "sqlSha256": "36289fe46b13fa536de1755ea68a0d078483719851c99b401ad3a7055d664b75",
+  "sqlBytes": 7508,
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "schemaChanged": false
+}

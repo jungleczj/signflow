@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "diagnosticMode": "EXACT_DOMAIN_CONNECT_TO_VERIFIED_CLOUDFLARE_IP_THROUGH_EXISTING_PROXY",
+  "systemSettingsChanged": false,
+  "proxySecretRead": false,
+  "certificateValidation": true,
+  "homeStatus": 200,
+  "opportunitiesStatus": 200,
+  "visibleCards": 20
+}

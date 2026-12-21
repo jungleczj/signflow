@@ -1,0 +1,2 @@
+$ node scripts/db/validate-migrations.mjs
+Database migration validation passed.

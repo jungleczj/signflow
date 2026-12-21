@@ -1,0 +1,79 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceKey": "us-mo-kansas-city-open-data-cpd",
+  "sourceVersion": 1,
+  "regionId": 51,
+  "regionKey": "US:MO:CITY:KANSAS_CITY",
+  "registryCapturedAt": "2026-12-10T07:49:33.32858+00:00",
+  "actor": "system:reviewed-public-discovery:20261210:kansas-catalog",
+  "idempotencyKey": "task150:kansas-datakc-catalog:20261210:v1",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 14,
+    "records": 4
+  },
+  "leadContactTenantAuthWrites": 0,
+  "existingCompassWrites": 0,
+  "sourcesActivated": 0,
+  "latestAppliedDate": "2025-05-09",
+  "historicalAggregateRecordCount": 681036,
+  "sourceLifecycle": "DISCOVERED",
+  "sourcePermission": "REVIEW_REQUIRED",
+  "autoRefresh": false,
+  "earlyLeadReady": false,
+  "rawPermissionScope": "Public research capture of robots, terms, metadata and aggregate only; not dataset activation, broad reuse, contact publication or outreach authorization.",
+  "rawPermission": "PUBLIC_READ",
+  "rawRecords": [
+    {
+      "source_record_id": "CATALOG:ROBOTS:ntw8-aacc:20261210",
+      "source_url": "https://data.kcmo.org/robots.txt",
+      "observed_at": "2026-12-10T01:19:04.177948+00:00",
+      "raw_hash": "sha256:e23bb9bb0515f3d4bd8101049e6bc11061c98a64ab82cec5ae3c4b9aade47993"
+    },
+    {
+      "source_record_id": "CATALOG:TERMS:ntw8-aacc:20261210",
+      "source_url": "https://data.kcmo.org/terms",
+      "observed_at": "2026-12-10T01:19:46.796971+00:00",
+      "raw_hash": "sha256:37f891da45ed1bbf4ae3ac0172866d98f7734d2d992b23672cdfa0d078b5e4eb"
+    },
+    {
+      "source_record_id": "CATALOG:METADATA:ntw8-aacc:20261210",
+      "source_url": "https://data.kcmo.org/api/views/ntw8-aacc.json",
+      "observed_at": "2026-12-10T01:20:10.510375+00:00",
+      "raw_hash": "sha256:6cbd067021734961cd7122c3681a5364c78f84c3fdc0c9e228cfc762f69d5624"
+    },
+    {
+      "source_record_id": "CATALOG:RECORDS:ntw8-aacc:20261210",
+      "source_url": "https://data.kcmo.org/resource/ntw8-aacc.json?%24select=max(applieddate)%20as%20latest_application%2Ccount(*)%20as%20total_records&%24limit=1",
+      "observed_at": "2026-12-10T01:21:26.557439+00:00",
+      "raw_hash": "sha256:622aaa1ac672773516741199d25e8b6fadc060d78cf108b1bf79c59bf0f94635"
+    }
+  ],
+  "mappingFields": [
+    "permitnum",
+    "applieddate",
+    "description",
+    "originaladdress1",
+    "originaladdress2",
+    "originalcity",
+    "originalstate",
+    "originalzip",
+    "link",
+    "contractorcompanyname",
+    "contractorlicnum",
+    "contractorstatelic",
+    "contractortrade",
+    "businesslicensecontractor"
+  ],
+  "sqlPath": "private/discovery-contact-review-20261205/task150-kansas-source-catalog-20261210/reviewed-import.local.sql",
+  "sqlSha256": "sha256:a59efd0c4ff26bb812ba258500a88d40b6ac32eb9d8c95b782da2d2d44103d29",
+  "sqlBytes": 926972,
+  "readbackPath": "private/discovery-contact-review-20261205/task150-kansas-source-catalog-20261210/readback.sql",
+  "validation": "OFFLINE_HASH_METADATA_SCHEMA_STATIC_REVIEW_ONLY_NO_SQL_SERVER_EXECUTION",
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

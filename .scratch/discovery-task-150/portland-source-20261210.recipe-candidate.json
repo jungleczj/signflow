@@ -1,0 +1,44 @@
+{
+  "evidenceLabel": "OUR DESIGN; INCOMPLETE NONEXECUTABLE CONTRACT CANDIDATE",
+  "sourceId": 84,
+  "sourceVersion": 1,
+  "sourceKey": "OR-PORTLAND-PERMIT-REPORTS",
+  "origin": "https://www.portlandmaps.com",
+  "entryUrl": "https://www.portlandmaps.com/reports/",
+  "executionAllowed": false,
+  "activationAllowed": false,
+  "reviewRequired": true,
+  "scanRecipe": null,
+  "primaryContactRecipe": null,
+  "officialGuide": {
+    "url": "https://www.portland.gov/ppd/public-records/research-recent-permit-applications-and-land-use-intakes",
+    "evidenceBasis": "Parent supplied official-guide web verification; not a new GET or record-schema observation by this package.",
+    "reportedCapabilities": [
+      "Filter reports",
+      "Export",
+      "Case number",
+      "Contractor",
+      "Date received",
+      "Status"
+    ]
+  },
+  "requiredObservedContract": [
+    "A readable current robots policy or genuine404 at the registered origin; visible terms must then be checked.",
+    "A commercial received/intake report href actually published in the reports menu, separate from issued permits.",
+    "Exact published export control/URL and actual column names; no invented API route or identifier.",
+    "Date received meaning and source-local nominal dates; never refresh application age from issued/updated/scraped time.",
+    "Stable case number, address/building/unit and explicit business renovation/new-tenant work scope.",
+    "Observed pagination/complete export bounds; partial or failure is not zero records.",
+    "Actually published exact-record detail link; explicit OWNER/APPLICANT/CONTRACTOR fields kept as separate source roles.",
+    "Original phone/email columns, Contacts and visible public attachments checked per exact case/site/unit with UTC and original-byte hash."
+  ],
+  "canonicalDateField": null,
+  "canonicalIdField": null,
+  "commercialReportUrl": null,
+  "exportUrl": null,
+  "detailUrlPattern": null,
+  "roleFieldMappings": null,
+  "contactConfidenceCalculated": false,
+  "outreachAllowed": false,
+  "stopEvidence": ".scratch/discovery-task-150/portland-source-20261210.json"
+}

@@ -1,0 +1,124 @@
+{
+  "observed_at_utc": "2026-12-04T07:06:27.469085+00:00",
+  "scope": "free_readonly_source_feasibility_not_opportunity_contact_hit_rate",
+  "sources": [
+    {
+      "source": "AllThePlaces",
+      "license": "CC0-1.0",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license_url": "https://www.alltheplaces.xyz/",
+      "requests": [
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/latest.json",
+          "http_status": 200,
+          "bytes": 665,
+          "sha256": "747bc0249bbcf177488ee08cd3c438689d1b8ae7eeca71319a6942140d279e3a"
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/tacodeli_us.geojson",
+          "http_status": 200,
+          "bytes": 13370,
+          "sha256": "72ea7bd6db0db304cf666ab4ce8100540b391bf637515e0013b977c7f446db76",
+          "spider": "tacodeli_us",
+          "downloaded_records": 17,
+          "bounds_summary": {
+            "records": 10,
+            "field_present_counts": {
+              "name_or_brand": 10,
+              "website": 10,
+              "phone": 9,
+              "email": 0,
+              "social": 0,
+              "address": 10,
+              "source_uri": 10
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/torchys_tacos_us.geojson",
+          "http_status": 200,
+          "bytes": 91549,
+          "sha256": "57d18ffde030391cd02cbad5463973dd0504d25ea0a6742bbcea0f0b901c5bed",
+          "spider": "torchys_tacos_us",
+          "downloaded_records": 120,
+          "bounds_summary": {
+            "records": 10,
+            "field_present_counts": {
+              "name_or_brand": 10,
+              "website": 10,
+              "phone": 10,
+              "email": 0,
+              "social": 0,
+              "address": 10,
+              "source_uri": 10
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        }
+      ],
+      "source_role": "first_party_store_locator_aggregate_not_person_database",
+      "release": "2026-11-28-13-32-35",
+      "summary": {
+        "records": 20,
+        "field_present_counts": {
+          "name_or_brand": 20,
+          "website": 20,
+          "phone": 19,
+          "email": 0,
+          "social": 0,
+          "address": 20,
+          "source_uri": 20
+        },
+        "person_or_purchasing_authority_verified": 0
+      },
+      "availability": "records_read",
+      "usable_for_sample_matching": true,
+      "limitations": [
+        "selected_brand_only_not_citywide_coverage",
+        "phone_can_be_store_routing_not_named_decision_maker",
+        "no_opportunity_match_or_current_tenant_verified_here"
+      ]
+    },
+    {
+      "source": "Overture",
+      "metadata_url": "https://stac.overturemaps.org/catalog.json",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license": "source_specific_CDLA-Permissive-2.0_Apache-2.0_CC0",
+      "license_url": "https://docs.overturemaps.org/attribution/",
+      "request": {
+        "url": "https://stac.overturemaps.org/catalog.json",
+        "http_status": 200,
+        "bytes": 10979,
+        "sha256": "6ffc4a25985e49db010e6dd64c1d6c2017ba77968f4b9d18b3a9cd4baf26679a"
+      },
+      "release": "2026-11-18.0",
+      "availability": "blocked_missing_approved_parquet_query_engine",
+      "usable_for_sample_matching": false
+    }
+  ],
+  "earlier_path_failures": [
+    {
+      "host": "data.alltheplaces.xyz",
+      "http_status": 403,
+      "paths": [
+        "runs/latest/info.json",
+        "runs/latest/info_embed.html",
+        "runs/latest.json",
+        "runs/history.json"
+      ],
+      "resolution": "official_legacy_public_host_accessible"
+    }
+  ],
+  "overture_runtime_note": "Optional existing duckdb/httpfs only; extension install auto-review rejected; root owns unified bounded query."
+}

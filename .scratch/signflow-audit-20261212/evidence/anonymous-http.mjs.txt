@@ -1,0 +1,13 @@
+import {writeFile} from 'node:fs/promises'
+const roots=['/','/opportunities','/sitemap.xml','/robots.txt','/landing','/landing/index.html','/free-trial','/login','/projects']
+let report = []
+for (let path of roots){
+const r=await fetch('http://127.0.0.1:43917'+path,{redirect:'manual'})
+const html=await r.text()
+const find=t=>html.match(t)?.[1]
+const data={path,status:r.status,bytes:Buffer.byteLength(html),location:r.headers.get('location'),cache:r.headers.get('cache-control'),robots:find(/<meta name="robots" content="([^"]+)/),canonical:find(/<link rel="canonical" href="([^"]+)/),title:find(/<title>(.*?)<\/title>/),og:find(/<meta property="og:url" content="([^"]+)/),h1:find(/<h1[^>]*>(.*?)<\/h1>/),ld:(html.match(/<script type="application\/ld\+json"/g)||[]).length}
+if(path==='/'){data.linkOpp=html.includes('href="/opportunities"');data.guidePlaceholders=(html.match(/class="resource-card" href="#"/g)||[]).length;data.checkoutButtons=(html.match(/<button [^>]*data-checkout-plan=/g)||[]).length;data.images=Array.from(html.matchAll(/<img[^>]*src="([^"]*)"[^>]*>/g),m=>m[1].split('?')[0].slice(0,70));data.prices=Array.from(html.matchAll(/data-monthly="(.*?)"\s*data-annual="(.*?)"/g),m=>m.slice(1))}
+if(path.endsWith('.txt')||path.endsWith('.xml')) data.text=html
+console.log(JSON.stringify(data));report.push(data)
+}
+await writeFile('seo-summary.json',JSON.stringify(report,null,2))

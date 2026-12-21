@@ -1,0 +1,49 @@
+{
+  "label": "OBSERVED / external access evidence only, immutable DB snapshot unmodified",
+  "sources": [
+    {
+      "sourceId": 50,
+      "sourceKey": "us-ma-boston-approved-building-permits",
+      "sourceVersion": 1,
+      "status": 403,
+      "evidence": ".scratch/discovery-task-150/boston-nyc-summary.json",
+      "scope": "existing observed access failure; not a DB configuration update"
+    },
+    {
+      "sourceId": 58,
+      "sourceKey": "us-mo-kansas-city-compasskc",
+      "sourceVersion": 1,
+      "status": 403,
+      "evidence": ".scratch/discovery-task-150/source-matrix.json",
+      "scope": "existing observed access failure; not a DB configuration update"
+    },
+    {
+      "sourceId": 331,
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "sourceVersion": 3,
+      "status": 503,
+      "evidence": ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json",
+      "scope": "existing observed access failure; not a DB configuration update"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://services1.arcgis.com",
+      "status": 403,
+      "observedAt": "2026-12-10T01:21:52.688003+00:00",
+      "url": "https://services1.arcgis.com/robots.txt",
+      "rawHash": "sha256:82e45382e7d625da9fd553fe7ffad1cc3723573f619e00b822f856bfa7919749",
+      "evidence": ".scratch/discovery-task-150/next-city-fixed-20261210.json"
+    }
+  ],
+  "catalogCandidates": [
+    {
+      "sourceKey": "us-mo-kansas-city-open-data-cpd",
+      "sourceId": null,
+      "lifecycle": "DISCOVERED_NOT_REGISTERED",
+      "activationAllowed": false,
+      "latestApplicationDate": "2025-05-09",
+      "evidence": ".scratch/discovery-task-150/next-city-fixed-20261210.source-proposal.json"
+    }
+  ]
+}

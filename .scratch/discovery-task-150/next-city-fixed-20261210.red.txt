@@ -1,0 +1,41 @@
+.FFFF
+======================================================================
+FAIL: test_original_contractor_name_has_no_confidence_or_buyer_promotion (__main__.DenverAuditTest.test_original_contractor_name_has_no_confidence_or_buyer_promotion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/next-city-fixed-20261210.test.py", line 18, in test_original_contractor_name_has_no_confidence_or_buyer_promotion
+    rows=self.run_audit(row())['records'];self.assertEqual(len(rows),1);f=rows[0]['originalContractorFact'];self.assertEqual(f['fieldSelector'],'CONTRACTOR_NAME');self.assertEqual(f['sourceRole'],'CONTRACTOR_COMPANY');self.assertIsNone(f['confidenceScore']);self.assertEqual(f['purchasingAuthority'],'UNKNOWN');self.assertEqual(f['contactChannelStatus'],'NO_PHONE_OR_EMAIL_FIELD_IN_THIS_EXPORT')
+                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_recent_issue_does_not_refresh_old_application (__main__.DenverAuditTest.test_recent_issue_does_not_refresh_old_application)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/next-city-fixed-20261210.test.py", line 14, in test_recent_issue_does_not_refresh_old_application
+    r=self.run_audit(row(received='2026-10-01'),row());self.assertEqual(len(r['records']),1);self.assertEqual(r['records'][0]['receivedOn'],'2026-11-20')
+                                                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_tenant_finish_is_not_an_established_storefront (__main__.DenverAuditTest.test_tenant_finish_is_not_an_established_storefront)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/next-city-fixed-20261210.test.py", line 16, in test_tenant_finish_is_not_an_established_storefront
+    rows=self.run_audit(row())['records'];self.assertEqual(len(rows),1);r=rows[0];self.assertEqual(r['qualification'],'STOREFRONT_UNCONFIRMED');self.assertIsNone(r['plannedUse']);self.assertEqual(r['sourceStage'],'ISSUED_ONLY')
+                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_truncation_prevents_a_citywide_denominator_claim (__main__.DenverAuditTest.test_truncation_prevents_a_citywide_denominator_claim)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/next-city-fixed-20261210.test.py", line 20, in test_truncation_prevents_a_citywide_denominator_claim
+    def test_truncation_prevents_a_citywide_denominator_claim(self):self.assertTrue(self.run_audit(row(),limited=True)['limitedSnapshot'])
+                                                                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+FAILED (failures=4)

@@ -1,0 +1,15 @@
+{
+  "note": "Task32 exact delta on prior dirty integration. Already applied, matching before hashes only.",
+  "files": [
+    {
+      "path": "apps/web/src/lib/projects/mockup-client.ts",
+      "beforeSha256": "ee26cfbe7b0b0c5b5aa1d64c31a5fc31bc18ae4bc7f8f6232240971cc66c9104",
+      "afterSha256": "5983db7845c9ce6ef15f6c12c527a07c330af15ffd64f88f87b00fec7360e965"
+    },
+    {
+      "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+      "beforeSha256": "c81de0a40be3fd8f67be0f7f7825721d0e81699c1ad07c446e7c3e7b49d1a999",
+      "afterSha256": "845008184023bd77830abc1f1d9aa16eda1761146152addd21ccc257b022a48d"
+    }
+  ]
+}

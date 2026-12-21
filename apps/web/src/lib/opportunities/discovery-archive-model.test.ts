@@ -578,8 +578,8 @@ describe("projectDiscoveryArchive", () => {
         },
       });
       expect(record?.signal).toBe("Tenant improvement");
-      expect(record?.scorePolicyVersion).toBe("phase1-v3");
-      expect(record?.scoreBreakdown?.intent).toBe(40);
+      expect(record?.scorePolicyVersion).toBe("phase1-v4");
+      expect(record?.scoreBreakdown?.intent).toBe(48);
     });
   });
 
@@ -812,6 +812,26 @@ describe("projectDiscoveryArchive", () => {
     expect(matched[0]!.discovery.supplierSelection).toBe("UNKNOWN");
   });
 
+  it("keeps the filing penalty when an earlier matching sign check becomes stale", () => {
+    const facts = {
+      permitNumber: "QA-REVIEW",
+      description: "Restaurant tenant interior renovation",
+      industryLabel: "Restaurant",
+    };
+    const [record] = projectDiscoveryArchive(
+      envelope([
+        item({
+          facts,
+          signCheckStatus: "MATCH_FOUND",
+          signCheckedAt: "2026-12-03T08:00:00.000Z",
+        }),
+      ]),
+      scope,
+    );
+    expect(record?.discovery.signCheck.status).toBe("STALE");
+    expect(record?.scoreBreakdown?.penalty).toBe(31);
+  });
+
   it.each([
     null,
     "",
@@ -970,7 +990,7 @@ describe("projectDiscoveryArchive", () => {
       permitNumber: "2026-FIXTURE PR",
       websiteUrl: "https://fictionalcafe.example.com/",
     });
-    expect(record?.scorePolicyVersion).toBe("phase1-v3");
+    expect(record?.scorePolicyVersion).toBe("phase1-v4");
     expect(record?.score).toBeTypeOf("number");
     expect(record?.scoreBreakdown?.reachability).toBe(0);
     expect(record?.evidence[0]?.source).toBe("City of Austin");
@@ -1346,10 +1366,7 @@ describe("readDiscoveryArchiveBatch", () => {
       { regionKey: keys[0], archive: {} },
       { regionKey: keys[0], archive: {} },
     ],
-    [
-      { regionKey: keys[0] },
-      { regionKey: keys[1], archive: {} },
-    ],
+    [{ regionKey: keys[0] }, { regionKey: keys[1], archive: {} }],
   ])("fails closed for a malformed, reordered or duplicated batch", (input) => {
     expect(() => readDiscoveryArchiveBatch(input, keys)).toThrow();
   });

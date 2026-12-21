@@ -1,0 +1,18 @@
+{
+  "label": "OBSERVED",
+  "command": [
+    "node",
+    "/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/prettier/bin/prettier.cjs",
+    "--check",
+    "src/lib/opportunities/discovery-archive-model.ts",
+    "src/lib/opportunities/discovery-archive-model.test.ts",
+    "src/lib/opportunities/contact-read-model.ts",
+    "src/lib/opportunities/contact-read-model.test.ts"
+  ],
+  "cwd": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-v2-20261210/apps/web",
+  "startedAt": "2026-12-10T00:56:36.717850+00:00",
+  "endedAt": "2026-12-10T00:56:37.776732+00:00",
+  "explicitRealRunFlagsDisabled": true,
+  "exitCode": 0,
+  "log": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-package-v2-20261210.format.log"
+}

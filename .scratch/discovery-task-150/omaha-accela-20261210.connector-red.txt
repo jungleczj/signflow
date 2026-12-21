@@ -1,0 +1,92 @@
+FFFFEFFE
+======================================================================
+ERROR: test_opaque_state_is_carried_in_memory_but_only_redacted_capture_is_persisted (test_accela_public_search.AccelaPublicSearchTests.test_opaque_state_is_carried_in_memory_but_only_redacted_capture_is_persisted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 33, in test_opaque_state_is_carried_in_memory_but_only_redacted_capture_is_persisted
+    r,calls,captures=self.run_read();post=next(x for x in calls if x['method']=='POST')
+                                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_unobserved_recipe_url_is_not_fetched_or_guessed (test_accela_public_search.AccelaPublicSearchTests.test_unobserved_recipe_url_is_not_fetched_or_guessed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 48, in test_unobserved_recipe_url_is_not_fetched_or_guessed
+    r,calls,_=self.run_read(s);self.assertEqual(r['reason'],'RECIPE_SEARCH_URL_NOT_OBSERVED');self.assertEqual(len(calls),2)
+                                                ~^^^^^^^^^^
+KeyError: 'reason'
+
+======================================================================
+FAIL: test_captcha_form_stops_before_post (test_accela_public_search.AccelaPublicSearchTests.test_captcha_form_stops_before_post)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 45, in test_captcha_form_stops_before_post
+    r,calls,_=self.run_read(answers=answers);self.assertEqual(r['outcome'],'STOPPED');self.assertFalse(any(x['method']=='POST'for x in calls))
+                                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'STOPPED'
+- UNIMPLEMENTED
++ STOPPED
+
+
+======================================================================
+FAIL: test_capture_receipt_must_match_stored_redacted_bytes (test_accela_public_search.AccelaPublicSearchTests.test_capture_receipt_must_match_stored_redacted_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 58, in test_capture_receipt_must_match_stored_redacted_bytes
+    with self.assertRaisesRegex(ValueError,'REDACTED_CAPTURE_UNCONFIRMED'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_exact_observed_search_runs_once_and_keeps_pagination_partial (test_accela_public_search.AccelaPublicSearchTests.test_exact_observed_search_runs_once_and_keeps_pagination_partial)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 28, in test_exact_observed_search_runs_once_and_keeps_pagination_partial
+    r,calls,_=self.run_read();self.assertEqual(r['outcome'],'PARTIAL_RESULTS');self.assertEqual(r['totalMatches'],45);self.assertEqual(r['recordsRead'],1)
+                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'PARTIAL_RESULTS'
+- UNIMPLEMENTED
++ PARTIAL_RESULTS
+
+
+======================================================================
+FAIL: test_no_authorized_search_post_means_no_network (test_accela_public_search.AccelaPublicSearchTests.test_no_authorized_search_post_means_no_network)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 55, in test_no_authorized_search_post_means_no_network
+    self.assertEqual(r['outcome'],'NOT_RUN');self.assertEqual(calls,[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'NOT_RUN'
+- UNIMPLEMENTED
++ NOT_RUN
+
+
+======================================================================
+FAIL: test_previous_origin_denial_prevents_any_new_request (test_accela_public_search.AccelaPublicSearchTests.test_previous_origin_denial_prevents_any_new_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 51, in test_previous_origin_denial_prevents_any_new_request
+    self.assertEqual(r['outcome'],'NOT_RUN');self.assertEqual(calls,[])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'NOT_RUN'
+- UNIMPLEMENTED
++ NOT_RUN
+
+
+======================================================================
+FAIL: test_real_detail_403_stops_without_contacts_or_other_method_attempts (test_accela_public_search.AccelaPublicSearchTests.test_real_detail_403_stops_without_contacts_or_other_method_attempts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_accela_public_search.py", line 41, in test_real_detail_403_stops_without_contacts_or_other_method_attempts
+    self.assertEqual(r['outcome'],'STOPPED');self.assertEqual(r['reason'],'HTTP_403');self.assertEqual(len(calls),5)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'UNIMPLEMENTED' != 'STOPPED'
+- UNIMPLEMENTED
++ STOPPED
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+FAILED (failures=6, errors=2)

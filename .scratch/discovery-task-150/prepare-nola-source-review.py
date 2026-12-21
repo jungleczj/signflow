@@ -1,0 +1,31 @@
+"""Prepare a source-only reviewed archive; no leads, contacts or activation."""
+from pathlib import Path
+import sys,json,hashlib,base64
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'scripts/contacts'))
+from dynamic_source_registry import write_private
+BASE=ROOT/'private/discovery-contact-review-20261205/task150-new-orleans'
+KEY='us-la-new-orleans-permits';REGION='US:LA:CITY:NEW_ORLEANS';ACTOR='system:task150:nola-reviewed:20261206';INTENT='task150:nola-source-review:20261206'
+entries=json.loads((BASE/'requests.json').read_text()); by={x['name']:x for x in entries}
+meta=(ROOT/'private/discovery-contact-review-20261205/task150-source-probe/us-la-new-orleans-permits-metadata.response').read_bytes();assert json.loads(meta)['licenseId']=='CC0_10'
+robots=(ROOT/'private/discovery-contact-review-20261205/task150-source-probe/robots-data.nola.gov.response').read_bytes();assert b'Disallow: /resource' not in robots
+assert json.loads((BASE/'nola-all-unissued-count.response').read_text())==[{'records':'0'}]
+def q(v):return "'"+str(v).replace("'","''")+"'"
+def j(v):return q(json.dumps(v,sort_keys=True))+'::jsonb'
+sid="(select id from private.discovery_source_catalog where source_key="+q(KEY)+" and source_version=2)"
+config={'reviewIntent':INTENT,'sourceStage':'ISSUED_PERMIT_FEED_OBSERVED','sampleWindow':{'from':'2026-11-07','throughExclusive':'2026-12-07','dateField':'filingdate'},'allPublishedUnissuedRowsObserved':0,'metadataLicense':'CC0_10','metadataHash':'sha256:'+hashlib.sha256(meta).hexdigest(),'robotsHash':'sha256:'+hashlib.sha256(robots).hexdigest(),'earlyCandidateSource':False,'autoRefresh':False,'newLeadCount':0,'newContactCount':0,'outreachAuthorized':False}
+sql=['begin;',"set local lock_timeout='5s';","set local statement_timeout='25s';","select pg_advisory_xact_lock(hashtextextended('task150:nola-source-review:20261206',0));"]
+sql.append("do $$ begin if not exists(select 1 from private.discovery_source_catalog where source_key="+q(KEY)+" and source_version=2 and configuration->>'reviewIntent'="+q(INTENT)+") and (select max(source_version) from private.discovery_source_catalog where source_key="+q(KEY)+")<>1 then raise exception 'NOLA_REVIEW_VERSION_CHANGED'; end if; if not exists(select 1 from private.discovery_regions where region_key="+q(REGION)+") then raise exception 'NOLA_REGION_MISSING'; end if; end; $$;")
+sql.append("insert into private.discovery_source_catalog (source_key,source_version,source_kind,channel_key,provider_platform,name,source_url,api_endpoint,access_method,publication_stage,update_frequency,verification,status,permission_status,permission_url,sample_readable,early_lead_ready,limitations,configuration,checked_at,actor_key) select source_key,2,source_kind,channel_key,provider_platform,name,source_url,api_endpoint,'Reviewed anonymous CC0 SODA queries; saved bytes, no source activation','ISSUED_PERMITS_NO_UNISSUED_ROWS_OBSERVED',update_frequency,'SAMPLE_READ','VERIFIED','PUBLIC_READ','https://data.nola.gov/api/views/rcm3-fn58.json',true,false,coalesce(limitations,'')||' Captured public dataset has zero unissued records across its published scope; recent675 rows all have issuedate. Not an early pending-application source. No citywide absence claim.',configuration||"+j(config)+","+q(by['nola-all-unissued-count']['observed_at'])+","+q(ACTOR)+" from private.discovery_source_catalog where source_key="+q(KEY)+" and source_version=1 on conflict(source_key,source_version) do nothing;")
+sql.append("insert into private.discovery_region_source_routes(region_id,source_id,purpose,priority,coverage_scope,actor_key) select r.id,"+sid+",'DIRECTORY',20,'Published New Orleans permit feed only; pending applications not present in captured dataset',"+q(ACTOR)+" from private.discovery_regions r where region_key="+q(REGION)+" on conflict(region_id,source_id,purpose) do nothing;")
+for field,canonical,semantics in [('filingdate','applied_on','Source filing date; this published feed currently contains only rows with issuedate'),('issuedate','issued_on','Issuance date, never substitute as initial application date'),('currentstatus','source_status','Published status, not procurement stage'),('numstring','source_record_id','Published permit number')]:
+ sql.append('insert into private.discovery_field_mappings(source_id,source_field,canonical_field,data_type,semantics,actor_key) values ('+sid+','+','.join(q(v) for v in [field,canonical,'text',semantics,ACTOR])+') on conflict(source_id,source_field) do nothing;')
+for name in ['nola-window-status','nola-all-unissued-count']:
+ e=by[name];raw=Path(e['response_file']).read_bytes();assert e['http_status']==200 and hashlib.sha256(raw).hexdigest()==e['raw_hash']
+ payload={'format':'http-response-bytes-base64-v1','body':base64.b64encode(raw).decode(),'byte_count':len(raw)}
+ sql.append('insert into private.discovery_records(source_id,source_record_id,source_url,observed_at,raw_hash,permission_status,permission_url,raw_payload,actor_key) values ('+sid+','+','.join([q('TASK150:'+name.upper()+':20261206'),q(e['url']),q(e['observed_at']),q('sha256:'+e['raw_hash']),q('PUBLIC_READ'),q('https://data.nola.gov/api/views/rcm3-fn58.json'),j(payload),q(ACTOR)])+') on conflict(source_id,source_record_id,raw_hash) do nothing;')
+sql.append("do $$ begin if (select count(*) from private.discovery_records where source_id="+sid+" and actor_key="+q(ACTOR)+")<>2 then raise exception 'NOLA_SOURCE_ARCHIVE_COUNT'; end if; end; $$;")
+sql.append('commit;');out=BASE/'reviewed-source-only-import.local.sql';content='\n'.join(sql)+'\n'
+if out.exists():assert out.read_text()==content
+else:write_private(out,content)
+summary={'sourceKey':KEY,'sourceVersion':2,'scope':'one source version, one DIRECTORY route, four field mappings, two immutable aggregate response records','actor':ACTOR,'idempotencyKey':INTENT,'organization':None,'sharedPublicResearchArchive':True,'maxNewLeads':0,'maxNewContacts':0,'maxNewProjects':0,'sourceAutoactivated':False,'sqlSha256':hashlib.sha256(out.read_bytes()).hexdigest(),'sqlBytes':out.stat().st_size,'cloudTarget':'cqgahycxekkmjgowwldo','schemaChanged':False}
+(ROOT/'.scratch/discovery-task-150/nola-source-import-plan.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary))

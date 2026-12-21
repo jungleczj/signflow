@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "validation": "OFFLINE_GENERATED_VALUES_AND_RAW_HASH_ONLY_NO_SERVER_PARSE_OR_EXECUTION",
+  "insertCounts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 15,
+    "records": 4
+  },
+  "allFourBodiesMatchOriginals": true,
+  "personalSampleExcluded": true,
+  "sourceReviewRequiredAndRawCaptureOnlySeparated": true,
+  "currentCloudPrecheckStillRequired": true,
+  "privateDirectoryMode": "0700",
+  "privateSqlMode": "0600",
+  "sqlSha256": "sha256:d33addd26c09338c8bc5e02d7fc99bca48d2ba99d2df198bad225649ff7e8e15",
+  "sqlBytes": 157491,
+  "networkRequests": 0,
+  "cloudReads": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

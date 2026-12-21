@@ -1,0 +1,17 @@
+{
+  "method": "OFFICIAL_PUBLIC_EXPLORER_DOWNLOAD_UI",
+  "outcome": "STOPPED",
+  "cloudWrites": 0,
+  "qualifiedContacts": 0,
+  "sourceFamily": "OVERTURE",
+  "robotsStatus": 404,
+  "pageStatus": 200,
+  "reason": "UNEXPECTED_DOWNLOAD_LAYERS\n+ actual - expected\n\n  [\n+   'Place'\n-   'Places'\n  ]\n",
+  "pageRequests": 55,
+  "preventedRequests": 0,
+  "dialogs": [],
+  "pageErrorTypes": [],
+  "contactValidation": "NOT_RUN",
+  "buyerAuthority": "UNKNOWN",
+  "writes": 0
+}

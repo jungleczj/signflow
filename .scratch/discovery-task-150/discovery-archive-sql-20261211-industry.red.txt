@@ -1,0 +1,32 @@
+....E...E...E.....
+======================================================================
+ERROR: test_fixed_reviewer_industry_is_inserted_compared_and_returned (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_fixed_reviewer_industry_is_inserted_compared_and_returned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 223, in test_fixed_reviewer_industry_is_inserted_compared_and_returned
+    self.assertEqual(self.plan()['items'][0]['industryLabel'],'Coffee shop')
+                     ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'industryLabel'
+
+======================================================================
+ERROR: test_missing_industry_stays_null_and_never_comes_from_business_name_or_description (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_missing_industry_stays_null_and_never_comes_from_business_name_or_description)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 236, in test_missing_industry_stays_null_and_never_comes_from_business_name_or_description
+    self.assertIsNone(self.plan()['items'][0]['industryLabel'])
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'industryLabel'
+
+======================================================================
+ERROR: test_reviewed_industry_allowlist_rejects_free_text_projection (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_reviewed_industry_allowlist_rejects_free_text_projection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 249, in test_reviewed_industry_allowlist_rejects_free_text_projection
+    self.assertIsNone(self.plan()['items'][0]['industryLabel'])
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'industryLabel'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.116s
+
+FAILED (errors=3)

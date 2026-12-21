@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_scan_saves_private_derived_facts_consumable_by_default_archive_builder (test_city_readiness_runtime.CityReadinessRuntimeTest.test_scan_saves_private_derived_facts_consumable_by_default_archive_builder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness_runtime.py", line 41, in test_scan_saves_private_derived_facts_consumable_by_default_archive_builder
+    self.assertEqual(len(facts),1,'every completed scan must preserve its private derived facts')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : every completed scan must preserve its private derived facts
+
+----------------------------------------------------------------------
+Ran 1 test in 0.022s
+
+FAILED (failures=1)

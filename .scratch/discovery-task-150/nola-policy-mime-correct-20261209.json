@@ -1,0 +1,16 @@
+{
+  "requestCount": 1,
+  "priorPackageRequestCount": 11,
+  "packageBudget": 14,
+  "requestAdjustment": "Correct Accept MIME only after actual406 explicitly states MIME not accepted; same URL/UA/origin, no access denial",
+  "observedAt": "2026-12-09T07:14:14.884337+00:00",
+  "url": "https://nola.gov/nola/media/CAO/Policy/No-AA135-Data-Policy.pdf",
+  "cloudWrites": 0,
+  "status": 200,
+  "bytes": 161290,
+  "rawHash": "sha256:20710e6564092636ac42c6979a2a63cbe6cc399ec684b3f608cbc74766b6beb1",
+  "pdf": true,
+  "openLicenseBasis": true,
+  "commercialUse": true,
+  "bulkOrApi": true
+}

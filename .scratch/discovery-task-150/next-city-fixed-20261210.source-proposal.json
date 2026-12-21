@@ -1,0 +1,108 @@
+{
+  "evidenceLabel": "OBSERVED / proposed discovered catalog record only",
+  "sourceKey": "us-mo-kansas-city-open-data-cpd",
+  "regionKey": "US:MO:CITY:KANSAS_CITY",
+  "platform": "SOCRATA",
+  "sourceUrl": "https://data.kcmo.org/Development/Permits-CPD-Dataset/ntw8-aacc",
+  "apiEndpoint": "https://data.kcmo.org/resource/ntw8-aacc.json",
+  "accessMethod": "ANONYMOUS_HTTPS_GET",
+  "sourcePublisher": "Department of City Planning - City of Kansas City, Missouri",
+  "permissionEvidence": {
+    "robotsRequest": {
+      "sequence": 3,
+      "label": "kc-robots-authorized-network",
+      "kind": "ROBOTS",
+      "url": "https://data.kcmo.org/robots.txt",
+      "origin": "https://data.kcmo.org",
+      "observedAt": "2026-12-10T01:19:04.177948+00:00",
+      "status": 200,
+      "bytes": 1744,
+      "rawHash": "sha256:e23bb9bb0515f3d4bd8101049e6bc11061c98a64ab82cec5ae3c4b9aade47993",
+      "truncated": false,
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "ETag": "W/\"e23bb9bb0515f3d4bd8101049e6bc110\""
+      },
+      "errorType": null,
+      "bodyFile": "03-kc-robots-authorized-network.body"
+    },
+    "termsRequest": {
+      "sequence": 4,
+      "label": "kc-terms",
+      "kind": "TERMS",
+      "url": "https://data.kcmo.org/terms",
+      "origin": "https://data.kcmo.org",
+      "observedAt": "2026-12-10T01:19:46.796971+00:00",
+      "status": 200,
+      "bytes": 600101,
+      "rawHash": "sha256:37f891da45ed1bbf4ae3ac0172866d98f7734d2d992b23672cdfa0d078b5e4eb",
+      "truncated": false,
+      "headers": {
+        "Content-Type": "text/html; charset=utf-8",
+        "ETag": "W/\"37f891da45ed1bbf4ae3ac0172866d98\""
+      },
+      "errorType": null,
+      "bodyFile": "04-kc-terms.body"
+    },
+    "conditions": "Use requires City disclaimer and any additional agency conditions; no accuracy/timeliness warranty."
+  },
+  "metadataEvidence": {
+    "sequence": 5,
+    "label": "kc-permits-metadata",
+    "kind": "METADATA",
+    "url": "https://data.kcmo.org/api/views/ntw8-aacc.json",
+    "origin": "https://data.kcmo.org",
+    "observedAt": "2026-12-10T01:20:10.510375+00:00",
+    "status": 200,
+    "bytes": 64028,
+    "rawHash": "sha256:6cbd067021734961cd7122c3681a5364c78f84c3fdc0c9e228cfc762f69d5624",
+    "truncated": false,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "errorType": null,
+    "bodyFile": "05-kc-permits-metadata.body"
+  },
+  "freshnessEvidence": {
+    "sequence": 6,
+    "label": "kc-application-freshness",
+    "kind": "RECORDS",
+    "url": "https://data.kcmo.org/resource/ntw8-aacc.json?%24select=max(applieddate)%20as%20latest_application%2Ccount(*)%20as%20total_records&%24limit=1",
+    "origin": "https://data.kcmo.org",
+    "observedAt": "2026-12-10T01:21:26.557439+00:00",
+    "status": 200,
+    "bytes": 76,
+    "rawHash": "sha256:622aaa1ac672773516741199d25e8b6fadc060d78cf108b1bf79c59bf0f94635",
+    "truncated": false,
+    "headers": {
+      "Content-Type": "application/json;charset=utf-8",
+      "ETag": "W/\"anVsaWV0dC4xNTU4MV81XzI5NHZyZkwwWG1KXy1qdkdTQWM1ZHotSlplU1h5dw-IrUoxBwPIMmPxV5twEJWN5-AZQk--gzip--gzip\"",
+      "Last-Modified": "Fri, 09 May 2025 20:22:20 GMT"
+    },
+    "errorType": null,
+    "bodyFile": "06-kc-application-freshness.body"
+  },
+  "proposedLifecycle": "DISCOVERED",
+  "activationRecommended": false,
+  "reason": "Actual max AppliedDate 2025-05-09 despite daily/nightly metadata; never count as recent coverage.",
+  "dateField": "applieddate",
+  "dateSemantics": "source AppliedDate floating calendar timestamp, no substitution by issueddate/statusdate",
+  "recordId": "permitnum",
+  "detailField": "link",
+  "originalRoleFields": [
+    "contractorcompanyname",
+    "contractorlicnum",
+    "contractorstatelic",
+    "contractortrade",
+    "businesslicensecontractor"
+  ],
+  "researchOnlyRecipe": {
+    "whereTemplate": "applieddate >= '{since}T00:00:00' AND applieddate < '{throughExclusive}T00:00:00'",
+    "order": "applieddate DESC,permitnum ASC",
+    "limit": 200,
+    "freshnessBeforeRead": true,
+    "rejectTruncatedCatalog": true
+  },
+  "dbMutationPerformed": false,
+  "readyForLeadPublication": false
+}

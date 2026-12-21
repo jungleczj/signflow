@@ -1,0 +1,30 @@
+Running 1 test using 1 worker
+
+(node:23540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/mockup-photo-loading-task55.spec.ts:511:5 › a signed image that fails before details never replaces its working fallback after details arrive (1.1s)
+
+
+  1) tests/e2e/mockup-photo-loading-task55.spec.ts:511:5 › a signed image that fails before details never replaces its working fallback after details arrive
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 3
+    Received array:  ["https://storage.example/storage/v1/render/image/sign/project-assets/7/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd?width=1600", "https://storage.example/storage/v1/render/image/sign/project-assets/7/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd?width=1600", "https://storage.example/storage/v1/render/image/sign/project-assets/7/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd?width=1600"]
+
+      548 |     expect(
+      549 |       fixture.requests.filter((url) => url === imageUrl(dayHash, 1600)),
+    > 550 |     ).toHaveLength(failedRequestsBeforeDetails);
+          |       ^
+      551 |   } finally {
+      552 |     release();
+      553 |   }
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:550:7
+
+    Error Context: test-results/mockup-photo-loading-task5-6b32a-llback-after-details-arrive/error-context.md
+
+  1 failed
+    tests/e2e/mockup-photo-loading-task55.spec.ts:511:5 › a signed image that fails before details never replaces its working fallback after details arrive

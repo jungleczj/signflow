@@ -1,0 +1,154 @@
+{
+  "evidenceLabel": "OBSERVED / real anonymous search, terminal detail403; task150 IN_REVIEW",
+  "sourceId": 62,
+  "sourceKey": "us-ne-omaha-accela",
+  "sourceVersion": 1,
+  "sourcePermissionUnchanged": "REVIEW_REQUIRED",
+  "requestBudget": {
+    "cap": 8,
+    "used": 6,
+    "getCount": 5,
+    "postCount": 1,
+    "postPurpose": "EXACT_AUTHORIZED_READ_ONLY_PUBLIC_SEARCH"
+  },
+  "entryGate": {
+    "welcomeHttp": 200,
+    "searchFormHttp": 200,
+    "visibleChallengeObserved": false,
+    "genericLoginDoesNotProveRequired": true,
+    "oldTokenHeuristicCorrectedByActualPageOnly": true,
+    "oldHash55b965EntryBodyWasNeverSaved": true
+  },
+  "search": {
+    "typeLabel": "Remodel of Existing Spaces",
+    "windowStart": "2026-11-11",
+    "windowEndInclusive": "2026-12-10",
+    "totalMatches": 45,
+    "recordsActuallyRead": 10,
+    "allPagesComplete": false,
+    "sourceDateColumn": "Date",
+    "applicationDateSemantics": "UNCONFIRMED",
+    "publicRetailDescriptionCandidates": 1,
+    "qualifiedStorefrontLeads": 0
+  },
+  "selectedCandidate": {
+    "recordId": "BLD-26-13520",
+    "sourceStatus": "Pending",
+    "detailUrl": "https://aca-prod.accela.com/OMAHA/Cap/CapDetail.aspx?Module=Permits&TabName=Permits&capID1=26BLD&capID2=00000&capID3=13459&agencyCode=OMAHA&IsToShowInspection=",
+    "applicationDate": null,
+    "contacts": "NOT_RUN_DETAIL_HTTP_403",
+    "attachments": "NOT_RUN_DETAIL_HTTP_403",
+    "reachability": "UNKNOWN",
+    "purchasingAuthority": "UNKNOWN",
+    "supplierSelection": "UNKNOWN",
+    "originalContactConfidenceScore": null
+  },
+  "terminalAccess": {
+    "status": 403,
+    "scope": "exact observed detail URL; origin stopped after denial",
+    "retryPerformed": false,
+    "remainingBudgetNotUsed": 2
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "label": "omaha-robots",
+      "kind": "ROBOTS",
+      "method": "GET",
+      "url": "https://aca-prod.accela.com/robots.txt",
+      "observedAt": "2026-12-10T08:07:20.866393+00:00",
+      "status": 404,
+      "bytes": 1245,
+      "errorType": null,
+      "originalResponseHash": "sha256:dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "redactedHash": null,
+      "persistentCaptureIsOriginalByteProof": false
+    },
+    {
+      "sequence": 2,
+      "label": "omaha-welcome",
+      "kind": "ENTRY",
+      "method": "GET",
+      "url": "https://aca-prod.accela.com/OMAHA/Welcome.aspx",
+      "observedAt": "2026-12-10T08:07:35.843456+00:00",
+      "status": 200,
+      "bytes": 98303,
+      "errorType": null,
+      "originalResponseHash": "sha256:203daa292d12fa8c7c44255fa88cbb1a3f0d5ed774637facaca0fd47ce2ab55d",
+      "redactedHash": null,
+      "persistentCaptureIsOriginalByteProof": false
+    },
+    {
+      "sequence": 3,
+      "label": "omaha-public-permit-search",
+      "kind": "PUBLIC_LINK",
+      "method": "GET",
+      "url": "https://aca-prod.accela.com/OMAHA/Cap/CapHome.aspx?module=Permits&TabName=Permits",
+      "observedAt": "2026-12-10T08:08:42.137277+00:00",
+      "status": 200,
+      "bytes": 269168,
+      "errorType": null,
+      "originalResponseHash": "sha256:bacdac38fc6e6755771ac1c923a1b1e2af4d6393f27416ace4c4415e01689c9b",
+      "redactedHash": null,
+      "persistentCaptureIsOriginalByteProof": false
+    },
+    {
+      "sequence": 4,
+      "label": "omaha-live-form",
+      "kind": "LIVE_FORM",
+      "method": "GET",
+      "url": "https://aca-prod.accela.com/OMAHA/Cap/CapHome.aspx?module=Permits&TabName=Permits",
+      "observedAt": "2026-12-10T08:13:03.488593+00:00",
+      "status": 200,
+      "bytes": 269168,
+      "errorType": null,
+      "originalResponseHash": "sha256:a09acb867a1e1ab63b0dd034bf4c5109e51f1505bfb8dc16329d5f6c96b0ded9",
+      "redactedHash": null,
+      "persistentCaptureIsOriginalByteProof": false
+    },
+    {
+      "sequence": 5,
+      "label": "omaha-authorized-readonly-search",
+      "kind": "PUBLIC_SEARCH",
+      "method": "POST",
+      "url": "https://aca-prod.accela.com/OMAHA/Cap/CapHome.aspx?module=Permits&TabName=Permits",
+      "observedAt": "2026-12-10T08:13:05.334433+00:00",
+      "status": 200,
+      "bytes": 467498,
+      "errorType": null,
+      "originalResponseHash": "sha256:f719bb25c73e26fe4bed767fd13f3aa08bf22afb88f0cd5355843a98417b1bdc",
+      "redactedHash": "sha256:0a74ceb1600a0b5af8dc2bff4a5a22ccc3e5ad0fbb4a3ece24cc34824152b512",
+      "persistentCaptureIsOriginalByteProof": false
+    },
+    {
+      "sequence": 6,
+      "label": "omaha-retail-detail",
+      "kind": "DETAIL",
+      "method": "GET",
+      "url": "https://aca-prod.accela.com/OMAHA/Cap/CapDetail.aspx?Module=Permits&TabName=Permits&capID1=26BLD&capID2=00000&capID3=13459&agencyCode=OMAHA&IsToShowInspection=",
+      "observedAt": "2026-12-10T08:15:13.038176+00:00",
+      "status": 403,
+      "bytes": 6052,
+      "errorType": null,
+      "originalResponseHash": "sha256:26701acafa1acf2f3bf5c2e2e327aa49efc7dad7ba9c647707d98f23cabf3483",
+      "redactedHash": "sha256:26701acafa1acf2f3bf5c2e2e327aa49efc7dad7ba9c647707d98f23cabf3483",
+      "persistentCaptureIsOriginalByteProof": false
+    }
+  ],
+  "sharedConnector": {
+    "module": "scripts/contacts/accela_public_search.py",
+    "fieldsParser": "scripts/contacts/accela_public_fields.py",
+    "liveUse": "Fields parser used by authorized real search; shared transport-injected connector verified with synthetic tests, not live-rerun after403",
+    "cookieViewstatePolicy": "IN_MEMORY_ONLY_FOR_AUTHORIZED_LIVE_FORM_POST",
+    "captureContract": "redactedHash identifies stored bytes; originalResponseHash is fingerprint only; rawProofReady=false"
+  },
+  "tests": {
+    "dedicated": 16,
+    "dedicatedExitCode": 0,
+    "allContacts": 312,
+    "allContactsExitCode": 0
+  },
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "sourceActivation": 0
+}

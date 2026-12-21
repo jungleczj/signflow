@@ -1,0 +1,108 @@
+import "server-only";
+
+import { createAppAdminSupabaseClient } from "../supabase/app-admin";
+
+/**
+ * Server-side SaaS plan catalog (ADR-0003). Display prices and the Paddle
+ * price ID used for checkout are read from `app.billing_plans`, never from the
+ * browser. A client sends only a plan key from the fixed allow-list; any price
+ * it renders or posts is ignored. The webhook further binds the intent's price
+ * ID to the provider-billed item, so tampering cannot grant entitlements.
+ */
+export const PLAN_KEYS = ["starter", "growth", "scale"] as const;
+export type PlanKey = (typeof PLAN_KEYS)[number];
+
+export type PlanPrice = Readonly<{
+  planKey: PlanKey;
+  displayMonthlyCents: number;
+  displayAnnualCents: number;
+  // null when this plan has no active catalog row; callers then fall back.
+  priceId: string | null;
+}>;
+
+/**
+ * Display-price fallback mirrors the frozen landing artifact byte-for-byte.
+ * It is used only when the catalog is unavailable (so the public page still
+ * renders the accepted composition). It never affects checkout: an absent
+ * catalog price ID makes checkout fail closed with 503.
+ */
+const DISPLAY_FALLBACK: Readonly<
+  Record<PlanKey, Readonly<{ monthly: number; annual: number }>>
+> = {
+  starter: { monthly: 24900, annual: 22400 },
+  growth: { monthly: 64900, annual: 58400 },
+  scale: { monthly: 149900, annual: 134900 },
+};
+
+function isPlanKey(value: string): value is PlanKey {
+  return (PLAN_KEYS as readonly string[]).includes(value);
+}
+
+type CatalogRow = Readonly<{
+  plan_key: string;
+  display_monthly_cents: number;
+  display_annual_cents: number;
+  paddle_price_id: string;
+}>;
+
+async function loadActiveRows(): Promise<CatalogRow[] | null> {
+  try {
+    const admin = createAppAdminSupabaseClient();
+    const { data, error } = await admin
+      .from("billing_plans")
+      .select(
+        "plan_key, display_monthly_cents, display_annual_cents, paddle_price_id",
+      )
+      .eq("environment", "sandbox")
+      .eq("active", true);
+    if (error || !Array.isArray(data)) return null;
+    return data as CatalogRow[];
+  } catch {
+    return null;
+  }
+}
+
+/** Load all three plans for display. Values are server-owned. */
+export async function loadPlanPrices(): Promise<
+  Readonly<Record<PlanKey, PlanPrice>>
+> {
+  const rows = await loadActiveRows();
+  const byKey = new Map<string, CatalogRow>();
+  for (const row of rows ?? []) if (isPlanKey(row.plan_key)) byKey.set(row.plan_key, row);
+
+  const result = {} as Record<PlanKey, PlanPrice>;
+  for (const planKey of PLAN_KEYS) {
+    const row = byKey.get(planKey);
+    result[planKey] = {
+      planKey,
+      displayMonthlyCents:
+        row && Number.isInteger(row.display_monthly_cents)
+          ? row.display_monthly_cents
+          : DISPLAY_FALLBACK[planKey].monthly,
+      displayAnnualCents:
+        row && Number.isInteger(row.display_annual_cents)
+          ? row.display_annual_cents
+          : DISPLAY_FALLBACK[planKey].annual,
+      priceId: row?.paddle_price_id?.startsWith("pri_")
+        ? row.paddle_price_id
+        : null,
+    };
+  }
+  return result;
+}
+
+/**
+ * Resolve the server price ID for one plan. Returns null when the catalog has
+ * no active row for it, so checkout fails closed instead of trusting a client
+ * value or silently charging the wrong (shared) price.
+ */
+export async function resolvePlanPriceId(planKey: PlanKey): Promise<string | null> {
+  const rows = await loadActiveRows();
+  const row = rows?.find((candidate) => candidate.plan_key === planKey);
+  return row?.paddle_price_id?.startsWith("pri_") ? row.paddle_price_id : null;
+}
+
+/** Format integer cents as the frozen artifact does: "$249", "$1,499". */
+export function formatDisplayPrice(cents: number): string {
+  return `$${(cents / 100).toLocaleString("en-US")}`;
+}

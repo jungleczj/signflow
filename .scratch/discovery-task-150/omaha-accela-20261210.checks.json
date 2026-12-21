@@ -1,0 +1,44 @@
+{
+  "label": "OBSERVED",
+  "verifiedAt": "2026-12-10T08:21:03.584525+00:00",
+  "sourceFiles": [
+    {
+      "path": "scripts/contacts/accela_public_fields.py",
+      "sha256": "df93291d8e4fa5cf97cb83aede09b0c93e659eb870e056916ac3e74cfa767dc2",
+      "syntaxExitCode": 0,
+      "whitespaceExitCode": 0
+    },
+    {
+      "path": "scripts/contacts/test_accela_public_fields.py",
+      "sha256": "724e0c296a2d247af71103a4e3e7c0d15b1ba2dd6250d584a10693b5a3a910eb",
+      "syntaxExitCode": 0,
+      "whitespaceExitCode": 0
+    },
+    {
+      "path": "scripts/contacts/accela_public_search.py",
+      "sha256": "2246e08cc45b78dbd5fb96b5e712458641cecd4a8f8504f5e61b423ee8e52afe",
+      "syntaxExitCode": 0,
+      "whitespaceExitCode": 0
+    },
+    {
+      "path": "scripts/contacts/test_accela_public_search.py",
+      "sha256": "4fdc6b30967b3f7ab5f5db7e66bde8315eed0defce4efb00d447451040449043",
+      "syntaxExitCode": 0,
+      "whitespaceExitCode": 0
+    }
+  ],
+  "requestBudgetAssertionsExitCode": 0,
+  "proofHashSeparationAssertionsExitCode": 0,
+  "dedicatedTests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/contacts -p 'test_accela_public*.py'",
+    "passed": 16,
+    "exitCode": 0,
+    "log": ".scratch/discovery-task-150/omaha-accela-20261210.all-accela-green.txt"
+  },
+  "allContactsTests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+    "passed": 312,
+    "exitCode": 0,
+    "log": ".scratch/discovery-task-150/omaha-accela-20261210.full-green.txt"
+  }
+}

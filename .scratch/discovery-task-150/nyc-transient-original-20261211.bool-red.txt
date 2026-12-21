@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_transient_capture_requires_same_parent_and_actual_receipt_hash (test_primary_row_dispatch.PrimaryRowDispatchTest.test_transient_capture_requires_same_parent_and_actual_receipt_hash) (mutation=<function PrimaryRowDispatchTest.test_transient_capture_requires_same_parent_and_actual_receipt_hash.<locals>.<lambda> at 0x10647b110>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_row_dispatch.py", line 131, in test_transient_capture_requires_same_parent_and_actual_receipt_hash
+    with self.subTest(mutation=mutate),self.assertRaises(ValueError):
+                                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

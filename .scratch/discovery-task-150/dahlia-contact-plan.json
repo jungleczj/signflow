@@ -1,0 +1,35 @@
+{
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:dahlia-contact:20261207",
+  "idempotencyKey": "task150:dahlia-multisource-v1:20261207",
+  "organization": null,
+  "sharedPublicResearchArchive": true,
+  "insertCounts": {
+    "source_catalog": 3,
+    "region_source_routes": 3,
+    "field_mappings": 8,
+    "records": 5,
+    "contact_candidates": 3,
+    "contact_evidence": 14,
+    "contact_searches": 3
+  },
+  "maxLeadUpdates": 1,
+  "leadKey": "US:WA:SEATTLE:BUILDING:7170560-CN",
+  "sqlSha256": "804e3dabd4e07823943acf2344cf75ce344e68882816a5dd90e1d97b52462f6e",
+  "sqlBytes": 1212786,
+  "expectedPhoneScores": {
+    "PERSON": 100,
+    "BUSINESS_CHANNEL": 90
+  },
+  "officialSocialCandidates": 1,
+  "socialAccountsIndependentlyVerified": false,
+  "phoneIsBusinessLine": true,
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "newSourcesAutoActivated": 0,
+  "schemaAuthTenantProjectOrOutreachChanged": false,
+  "crossSourceFounderAndPhoneMatch": true,
+  "directorySnapshotFormat": "selected-overture-features-v1",
+  "forbiddenDirectoryDataIncluded": false
+}

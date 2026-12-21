@@ -1,0 +1,50 @@
+{
+  "items": [
+    {
+      "kind": "GOVERNMENT_TENANT",
+      "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003554",
+      "independenceKey": "TDLR:TABS2027003554",
+      "observedAt": "2026-12-06T01:24:57.840603+00:00",
+      "state": "READ",
+      "rawHash": "sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02",
+      "namedPersonMatches": true,
+      "telephoneMatches": true,
+      "publishedBrandEmailMatches": false,
+      "targetStreetMatches": true,
+      "targetUnitMatches": true
+    },
+    {
+      "kind": "FIRST_PARTY_BUSINESS",
+      "url": "https://www.brewedatmuse.com/community-resources",
+      "independenceKey": "MUSE:WEBSITE",
+      "observedAt": "2026-12-06T01:24:59.188897+00:00",
+      "state": "READ",
+      "rawHash": "sha256:b3ef810b58ea95a873c7917edccc1bbd0c4ff02cee9e068460ba39dceabd0e30",
+      "namedPersonMatches": false,
+      "telephoneMatches": false,
+      "publishedBrandEmailMatches": true,
+      "targetStreetMatches": true,
+      "targetUnitMatches": true
+    },
+    {
+      "kind": "SYNDICATED_OWNER_INTERVIEW",
+      "url": "https://www.whatsopening.com/opening/muse-coffee-austin-tx",
+      "independenceKey": "WHATNOW:ORIGINAL-INTERVIEW",
+      "observedAt": "2026-12-06T01:25:00.845694+00:00",
+      "state": "READ",
+      "rawHash": "sha256:8e56c9a4e7148493dbdac51df40413783c1702fad4157405c4d6825c4cd04681",
+      "namedPersonMatches": true,
+      "telephoneMatches": false,
+      "publishedBrandEmailMatches": false,
+      "targetStreetMatches": true,
+      "targetUnitMatches": true
+    }
+  ],
+  "phoneReachability": "UNKNOWN",
+  "buyerAuthority": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "independentPhoneSourcesMatched": 1,
+  "independentBrandEmailSourcesMatched": 1,
+  "instagramAndLinktree": "PREVIOUS_NOT_ALLOWED_NOT_BYPASSED",
+  "outreach": false
+}

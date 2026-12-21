@@ -1,0 +1,5 @@
+{
+  "state": "PROCESS_WALL_TIMEOUT",
+  "timeout_seconds": 50,
+  "elapsed_seconds": 50.01
+}

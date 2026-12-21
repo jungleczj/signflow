@@ -1,0 +1,32 @@
+{
+  "observedAt": "2026-09-20T11:50:08.545Z",
+  "baseUrl": "http://127.0.0.1:3019",
+  "dataMode": "live public sources; read only",
+  "rawRecordsEvaluated": 2106,
+  "qualifiedEvidenceRecords": 107,
+  "filteredRecords": 1999,
+  "deduplicatedFinalOpportunities": 96,
+  "finalPageSize": 20,
+  "finalPageCounts": [20, 20, 20, 20, 16],
+  "stableTotalCount": true,
+  "finalCatalogExhausted": true,
+  "coOnlyOpportunities": 0,
+  "degradedSources": [],
+  "pageLevelSourceCountVisible": false,
+  "individualEvidencePreserved": true,
+  "detailFieldsVisible": [
+    "publishedOrEffective",
+    "applicationDecision",
+    "sourceRecordStatus",
+    "opportunityWorkflow",
+    "permitOrApplicationNumber",
+    "sourceAgency",
+    "lastObserved",
+    "originalSourceLink"
+  ],
+  "publicCreateProjectDisabled": true,
+  "sampleFallbackObserved": false,
+  "runtimeErrorsObserved": 0,
+  "verification": "RUN_G1_PUBLIC_LIVE=1 E2E_BASE_URL=http://127.0.0.1:3019 npx playwright test tests/e2e/public-opportunity-live.spec.ts --workers=1",
+  "verificationResult": "1/1 passed"
+}

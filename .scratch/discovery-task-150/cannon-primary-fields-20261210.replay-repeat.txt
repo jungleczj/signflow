@@ -1,0 +1,84 @@
+{
+  "label": "OBSERVED_OFFLINE_SAVED_ORIGINALS",
+  "ruleVersion": "austin-pr-primary-fields-v1",
+  "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+  "recordId": "13812621",
+  "snapshots": [
+    {
+      "rawHash": "sha256:55ac7ef7709c32660eb6af35653b76e86b5cdc951b6ec19e77fb76604e66bf97",
+      "observedAt": "2026-12-05T08:32:15.976113+00:00",
+      "status": null,
+      "recordBinding": true,
+      "streetBinding": true,
+      "subjectCount": 2,
+      "roles": [
+        "PROPERTY_OWNER",
+        "PERMIT_CONTACT"
+      ],
+      "sourceRoleGroups": [
+        "owner",
+        "other"
+      ],
+      "nameCount": 2,
+      "businessNameCount": 2,
+      "phoneEmailFieldCount": 0,
+      "phoneCount": 0,
+      "emailCount": 0,
+      "publishedDetailLinkCount": 1,
+      "ownerOtherSameName": true,
+      "ownerOtherSameOrganization": true,
+      "detailsStatus": "NOT_RUN",
+      "contactsStatus": "NOT_RUN",
+      "attachmentsStatus": "NOT_RUN"
+    },
+    {
+      "rawHash": "sha256:04a6f6604b0927293d35ea8aad681dfe531ad2761b88a2373b2ad679276e9be0",
+      "observedAt": "2026-12-08T13:14:36.840746+00:00",
+      "status": 200,
+      "recordBinding": true,
+      "streetBinding": true,
+      "subjectCount": 2,
+      "roles": [
+        "PROPERTY_OWNER",
+        "PERMIT_CONTACT"
+      ],
+      "sourceRoleGroups": [
+        "owner",
+        "other"
+      ],
+      "nameCount": 2,
+      "businessNameCount": 2,
+      "phoneEmailFieldCount": 0,
+      "phoneCount": 0,
+      "emailCount": 0,
+      "publishedDetailLinkCount": 1,
+      "ownerOtherSameName": true,
+      "ownerOtherSameOrganization": true,
+      "detailsStatus": "NOT_RUN",
+      "contactsStatus": "NOT_RUN",
+      "attachmentsStatus": "NOT_RUN"
+    }
+  ],
+  "sameOriginalRoleValuesAcrossSnapshots": true,
+  "distinctRoleSubjectCount": 2,
+  "phoneCount": 0,
+  "emailCount": 0,
+  "fieldAbsenceScope": "NO_DEDICATED_PHONE_EMAIL_FIELDS_IN_CAPTURED_API_ROW",
+  "primaryContactAbsenceConclusion": "NOT_ESTABLISHED_DETAILS_CONTACTS_ATTACHMENTS_NOT_RUN",
+  "publishedDetailUrl": "https://abc.austintexas.gov/web/permit/public-search-other?t_detail=1&t_selected_folderrsn=13812621",
+  "detailAccessStatus": "NOT_RUN_IN_REVIEWED_MANIFESTS",
+  "otherSourceRestriction": {
+    "source": "TRAVIS_DBA_INDEX",
+    "observedStatus": 403,
+    "isAustinPermitDetailRestriction": false
+  },
+  "missingFields": [],
+  "needsExternalLookup": false,
+  "aiFallbackAllowed": false,
+  "privateArchiveManifest": "private/discovery-contact-review-20261205/task150-cannon-primary-fields-20261210/primary-subjects-archive-manifest.private.json",
+  "sourceVersionAndRecordReadbackPending": true,
+  "confidenceCalculated": false,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

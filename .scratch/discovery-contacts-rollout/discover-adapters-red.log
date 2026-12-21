@@ -1,0 +1,105 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/supabase-port.test.ts (4 tests | 1 failed) 21ms
+   × createSupabaseOpportunityQueryPort > hydrates discovery facts only through the tenant-scoped evidence view 12ms
+     → expected undefined to be 'opportunity_evidence' // Object.is equality
+   ✓ createSupabaseOpportunityQueryPort > queries only approved Data API views with tenant predicates 4ms
+   ✓ createSupabaseOpportunityQueryPort > keeps cursor pages in separate cache entries 2ms
+   ✓ createSupabaseOpportunityQueryPort > surfaces a query error instead of returning a fake empty state 1ms
+ ❯ src/lib/sources/sync-http.test.ts (5 tests | 1 failed) 30ms
+   × handleSourceSync > routes explicit recent mode once with authenticated context and bounded latest-first budget 18ms
+     → expected "spy" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st spy call:
+
+    Array [
+      Object {
+        "actorUserId": "actor",
+        "limit": 100,
+        "maxPagesPerSource": 1,
+        "organizationId": "7",
+        "signal": AbortSignal {
+          Symbol(kEvents): Map {},
+          Symbol(events.maxEventTargetListeners): 0,
+          Symbol(events.maxEventTargetListenersWarned): false,
+          Symbol(kHandlers): Map {},
+          Symbol(kAborted): false,
+          Symbol(kReason): undefined,
+          Symbol(kComposite): false,
+        },
+        "traceId": "recent",
+      },
+    ]
+
+
+Number of calls: 1
+
+   ✓ handleSourceSync > returns 401 without a verified actor 3ms
+   ✓ handleSourceSync > returns 403 when the actor has no active organization 3ms
+   ✓ handleSourceSync > runs bounded real source synchronization for the authenticated organization 2ms
+   ✓ handleSourceSync > returns an actionable trace without exposing upstream details 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/supabase-port.test.ts > createSupabaseOpportunityQueryPort > hydrates discovery facts only through the tenant-scoped evidence view
+AssertionError: expected undefined to be 'opportunity_evidence' // Object.is equality
+
+- Expected: 
+"opportunity_evidence"
+
++ Received: 
+undefined
+
+ ❯ src/lib/opportunities/supabase-port.test.ts:64:31
+     62|     const port=createSupabaseOpportunityQueryPort({from(table){const q…
+     63|     await port.loadDiscoveryEvidence?.("7",["41"]);
+     64|     expect(queries[0]?.table).toBe("opportunity_evidence");
+       |                               ^
+     65|     expect(queries[0]?.operations).toContain("eq:organization_id:7");
+     66|     expect(queries[0]?.operations).toContain("in:opportunity_id:41");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/sources/sync-http.test.ts > handleSourceSync > routes explicit recent mode once with authenticated context and bounded latest-first budget
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st spy call:
+
+    Array [
+      Object {
+        "actorUserId": "actor",
+        "limit": 100,
+        "maxPagesPerSource": 1,
+        "organizationId": "7",
+        "signal": AbortSignal {
+          Symbol(kEvents): Map {},
+          Symbol(events.maxEventTargetListeners): 0,
+          Symbol(events.maxEventTargetListenersWarned): false,
+          Symbol(kHandlers): Map {},
+          Symbol(kAborted): false,
+          Symbol(kReason): undefined,
+          Symbol(kComposite): false,
+        },
+        "traceId": "recent",
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/lib/sources/sync-http.test.ts:13:22
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 7 passed (9)
+   Start at  17:00:35
+   Duration  1.94s (transform 204ms, setup 0ms, collect 263ms, tests 51ms, environment 1ms, prepare 265ms)
+

@@ -1,0 +1,11 @@
+{
+  "user_approved": true,
+  "duckdb_version": "1.4.3",
+  "extension": "httpfs",
+  "installed": true,
+  "loaded": true,
+  "install_mode": "REPOSITORY",
+  "installed_from": "core",
+  "extension_directory": "/private/tmp/signflow-contact-evaluation-20261204/extensions",
+  "application_dependencies_changed": false
+}

@@ -1,0 +1,542 @@
+import {
+  formatProposalDimension,
+  validProposalDimension,
+} from "./proposal-details-model";
+import type { ProposalDetailsProps } from "./proposal-details";
+
+type Rect = Readonly<{ x: number; y: number; width: number; height: number }>;
+type FrontRect = Rect & Readonly<{ text: string }>;
+type ArtworkSegment = Readonly<{
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}>;
+
+const cleanText = (value: string | null | undefined): string =>
+  String(value ?? "")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+
+const pair = (code: number, value: string | number): string =>
+  `${code}\n${value}\n`;
+
+function line(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  layer: string,
+): string {
+  return (
+    pair(0, "LINE") +
+    pair(8, layer) +
+    pair(10, x1.toFixed(4)) +
+    pair(20, y1.toFixed(4)) +
+    pair(30, 0) +
+    pair(11, x2.toFixed(4)) +
+    pair(21, y2.toFixed(4)) +
+    pair(31, 0)
+  );
+}
+
+function text(x: number, y: number, value: string, layer = "NOTES"): string {
+  return (
+    pair(0, "TEXT") +
+    pair(8, layer) +
+    pair(10, x.toFixed(4)) +
+    pair(20, y.toFixed(4)) +
+    pair(30, 0) +
+    pair(40, 2.5) +
+    pair(1, cleanText(value))
+  );
+}
+
+/** R12 TEXT with group codes 72/73 so the value is centred on its point. */
+function centeredText(
+  x: number,
+  y: number,
+  value: string,
+  height: number,
+  layer: string,
+): string {
+  const px = x.toFixed(4);
+  const py = y.toFixed(4);
+  return (
+    pair(0, "TEXT") +
+    pair(8, layer) +
+    pair(10, px) +
+    pair(20, py) +
+    pair(30, 0) +
+    pair(40, height.toFixed(4)) +
+    pair(1, cleanText(value)) +
+    pair(72, 1) +
+    pair(73, 2) +
+    pair(11, px) +
+    pair(21, py) +
+    pair(31, 0)
+  );
+}
+
+/** Rotated dimension text for the vertical size line. */
+function rotatedText(
+  x: number,
+  y: number,
+  value: string,
+  layer = "DIMS",
+): string {
+  return (
+    pair(0, "TEXT") +
+    pair(8, layer) +
+    pair(10, x.toFixed(4)) +
+    pair(20, y.toFixed(4)) +
+    pair(30, 0) +
+    pair(40, 2) +
+    pair(1, cleanText(value)) +
+    pair(50, 90)
+  );
+}
+
+function rectLines(rect: Rect, layer: string): string {
+  const { x, y, width, height } = rect;
+  return (
+    line(x, y, x + width, y, layer) +
+    line(x + width, y, x + width, y + height, layer) +
+    line(x + width, y + height, x, y + height, layer) +
+    line(x, y + height, x, y, layer)
+  );
+}
+
+/** Horizontal dimension line below a rect, with extension lines and arrows. */
+function horizontalDimension(rect: Rect): string {
+  const y = rect.y - 8;
+  const tick = Math.max(0.6, Math.min(2, rect.width * 0.05));
+  return (
+    line(rect.x, rect.y - 1, rect.x, y - tick, "DIMS") +
+    line(
+      rect.x + rect.width,
+      rect.y - 1,
+      rect.x + rect.width,
+      y - tick,
+      "DIMS",
+    ) +
+    line(rect.x, y, rect.x + rect.width, y, "DIMS") +
+    line(rect.x, y, rect.x + tick, y + tick * 0.35, "DIMS") +
+    line(rect.x, y, rect.x + tick, y - tick * 0.35, "DIMS") +
+    line(
+      rect.x + rect.width,
+      y,
+      rect.x + rect.width - tick,
+      y + tick * 0.35,
+      "DIMS",
+    ) +
+    line(
+      rect.x + rect.width,
+      y,
+      rect.x + rect.width - tick,
+      y - tick * 0.35,
+      "DIMS",
+    ) +
+    centeredText(
+      rect.x + rect.width / 2,
+      y - 3,
+      formatProposalDimension(rect.width),
+      2,
+      "DIMS",
+    )
+  );
+}
+
+/** Vertical dimension line to the right of a rect. */
+function verticalDimension(rect: Rect): string {
+  const x = rect.x + rect.width + 8;
+  const tick = Math.max(0.6, Math.min(2, rect.height * 0.05));
+  return (
+    line(rect.x + rect.width + 1, rect.y, x + tick, rect.y, "DIMS") +
+    line(
+      rect.x + rect.width + 1,
+      rect.y + rect.height,
+      x + tick,
+      rect.y + rect.height,
+      "DIMS",
+    ) +
+    line(x, rect.y, x, rect.y + rect.height, "DIMS") +
+    line(x, rect.y, x + tick * 0.35, rect.y + tick, "DIMS") +
+    line(x, rect.y, x - tick * 0.35, rect.y + tick, "DIMS") +
+    line(
+      x,
+      rect.y + rect.height,
+      x + tick * 0.35,
+      rect.y + rect.height - tick,
+      "DIMS",
+    ) +
+    line(
+      x,
+      rect.y + rect.height,
+      x - tick * 0.35,
+      rect.y + rect.height - tick,
+      "DIMS",
+    ) +
+    rotatedText(
+      x + 3,
+      rect.y + rect.height / 2,
+      formatProposalDimension(rect.height),
+    )
+  );
+}
+
+function layer(name: string, color: number): string {
+  return (
+    pair(0, "LAYER") +
+    pair(2, name) +
+    pair(70, 0) +
+    pair(62, color) +
+    pair(6, "CONTINUOUS")
+  );
+}
+
+type ProposalElement = NonNullable<ProposalDetailsProps["elements"]>[number];
+
+/** The actual lettering saved on the mockup, not a generic element label. */
+function elementDisplayText(element: ProposalElement): string {
+  if (element.textLabel) return cleanText(element.textLabel);
+  const match = element.label?.match(/^Line\s+\d+:\s*(.*)$/);
+  return match?.[1] ? cleanText(match[1]) : "";
+}
+
+function frontRects(props: ProposalDetailsProps): readonly FrontRect[] {
+  const elements = props.elements ?? [];
+  const overallText = cleanText(props.textLabel);
+  if (elements.length > 1) {
+    let cursor = 0;
+    const rects: FrontRect[] = [];
+    for (const element of elements) {
+      if (
+        !validProposalDimension(element.widthInches) ||
+        !validProposalDimension(element.heightInches)
+      )
+        continue;
+      rects.push({
+        x: cursor,
+        y: 0,
+        width: element.widthInches!,
+        height: element.heightInches!,
+        text: elementDisplayText(element),
+      });
+      cursor += element.widthInches! + 12;
+    }
+    return rects;
+  }
+  if (
+    validProposalDimension(props.widthInches) &&
+    validProposalDimension(props.heightInches)
+  ) {
+    return [
+      {
+        x: 0,
+        y: 0,
+        width: props.widthInches!,
+        height: props.heightInches!,
+        text:
+          overallText || (elements[0] ? elementDisplayText(elements[0]) : ""),
+      },
+    ];
+  }
+  return [];
+}
+
+function noteLines(props: ProposalDetailsProps): string[] {
+  const notes: string[] = [];
+  const materials = [
+    props.faceMaterial && `FACE ${props.faceMaterial}`,
+    props.returnMaterial && `RETURN ${props.returnMaterial}`,
+    props.backingMaterial && `BACKER ${props.backingMaterial}`,
+    props.frameMaterial && `FRAME ${props.frameMaterial}`,
+  ].filter((value): value is string => Boolean(value));
+  if (materials.length) notes.push(materials.join(" | "));
+  const colors = [
+    props.colors?.face && `FACE ${props.colors.face.toUpperCase()}`,
+    props.colors?.return && `RETURN ${props.colors.return.toUpperCase()}`,
+    props.colors?.led && `LED ${props.colors.led.toUpperCase()}`,
+  ].filter((value): value is string => Boolean(value));
+  if (colors.length) notes.push(colors.join(" | "));
+  if (props.illumination) notes.push(`ILLUMINATION ${props.illumination}`);
+  if (props.mounting) notes.push(`MOUNTING ${props.mounting}`);
+  return notes;
+}
+
+/**
+ * Vectorise the saved artwork's opaque pixels into horizontal scan-line
+ * segments. DXF cannot embed a raster image, so tracing the alpha mask is the
+ * only way to make the actual sign artwork visible inside a CAD viewer.
+ */
+export async function readArtworkSegments(
+  props: ProposalDetailsProps,
+  rect: Rect,
+  signal?: AbortSignal,
+): Promise<readonly ArtworkSegment[]> {
+  if (typeof window === "undefined" || typeof document === "undefined")
+    return [];
+  const sources = [props.artworkUrl, props.artworkFallbackUrl].filter(
+    (url): url is string => Boolean(url),
+  );
+  for (const source of new Set(sources)) {
+    let objectUrl: string | null = null;
+    try {
+      const parsed = new URL(source, window.location.origin);
+      if (!["http:", "https:", "blob:"].includes(parsed.protocol)) continue;
+      // A stalled asset request must not leave the Export CAD button hanging.
+      // Bound each source fetch and fall through to the next saved asset.
+      const timeout = new AbortController();
+      const timer = window.setTimeout(() => timeout.abort(), 4_000);
+      const combinedSignal = signal
+        ? AbortSignal.any([signal, timeout.signal])
+        : timeout.signal;
+      let response: Response;
+      try {
+        response = await fetch(source, {
+          credentials: "same-origin",
+          signal: combinedSignal,
+        });
+      } finally {
+        window.clearTimeout(timer);
+      }
+      if (!response.ok || response.type === "opaque") continue;
+      const blob = await response.blob();
+      objectUrl = URL.createObjectURL(blob);
+      const image = new window.Image();
+      image.src = objectUrl;
+      await image.decode();
+      if (signal?.aborted) return [];
+      if (!image.naturalWidth || !image.naturalHeight) continue;
+
+      const maxSide = 180;
+      const scale = Math.min(
+        1,
+        maxSide / Math.max(image.naturalWidth, image.naturalHeight),
+      );
+      const width = Math.max(1, Math.round(image.naturalWidth * scale));
+      const height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) continue;
+      context.drawImage(image, 0, 0, width, height);
+      const pixels = context.getImageData(0, 0, width, height).data;
+
+      let minX = width;
+      let minY = height;
+      let maxX = -1;
+      let maxY = -1;
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          if (pixels[(y * width + x) * 4 + 3]! <= 24) continue;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+      if (maxX < minX || maxY < minY) continue;
+
+      const inkWidth = maxX - minX + 1;
+      const inkHeight = maxY - minY + 1;
+      const targetRatio = rect.width / rect.height;
+      const inkRatio = inkWidth / inkHeight;
+      const drawWidth =
+        inkRatio > targetRatio
+          ? rect.width * 0.94
+          : rect.height * 0.94 * inkRatio;
+      const drawHeight = drawWidth / inkRatio;
+      const originX = rect.x + (rect.width - drawWidth) / 2;
+      const originY = rect.y + (rect.height - drawHeight) / 2;
+      const stepX = drawWidth / inkWidth;
+      const stepY = drawHeight / inkHeight;
+
+      const segments: ArtworkSegment[] = [];
+      for (let y = minY; y <= maxY; y += 1) {
+        let runStart: number | null = null;
+        for (let x = minX; x <= maxX + 1; x += 1) {
+          const opaque = x <= maxX && pixels[(y * width + x) * 4 + 3]! > 96;
+          if (opaque && runStart === null) runStart = x;
+          if (!opaque && runStart !== null) {
+            const cadY = originY + (maxY - y) * stepY;
+            segments.push({
+              x1: originX + (runStart - minX) * stepX,
+              y1: cadY,
+              x2: originX + (x - minX) * stepX,
+              y2: cadY,
+            });
+            runStart = null;
+          }
+        }
+      }
+      if (segments.length) return segments;
+    } catch {
+      // Try the next saved asset when one source is unreadable.
+    } finally {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (signal?.aborted) return [];
+    }
+  }
+  return [];
+}
+
+export function canExportProposalDxf(props: ProposalDetailsProps): boolean {
+  return frontRects(props).length > 0;
+}
+
+export function proposalDxfFilename(props: ProposalDetailsProps): string {
+  const slug = cleanText(props.signName || "sign")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${slug || "sign"}-specification.dxf`;
+}
+
+/** ASCII DXF R12: front outlines with lettering, dimension lines, section outline and notes. */
+export function buildProposalDxf(
+  props: ProposalDetailsProps,
+  artworkSegments: readonly ArtworkSegment[] = [],
+): string {
+  const fronts = frontRects(props);
+  const maxHeight = Math.max(0, ...fronts.map((rect) => rect.height));
+  const maxX = Math.max(0, ...fronts.map((rect) => rect.x + rect.width));
+  const sectionX = maxX + 24;
+  const sectionY = -maxHeight - 30;
+  const depthValue = props.depthInches ?? null;
+  const depth = validProposalDimension(depthValue) ? depthValue : null;
+
+  let entities = "";
+  for (const rect of fronts) {
+    entities += rectLines(rect, "FRONT");
+    for (const segment of artworkSegments) {
+      entities += line(
+        segment.x1,
+        segment.y1,
+        segment.x2,
+        segment.y2,
+        "ARTWORK",
+      );
+    }
+    entities += horizontalDimension(rect);
+    entities += verticalDimension(rect);
+    if (rect.text) {
+      const textHeight = Math.max(
+        0.6,
+        Math.min(
+          rect.height * 0.6,
+          (rect.width * 0.9) / Math.max(1, rect.text.length * 0.62),
+        ),
+      );
+      entities += centeredText(
+        rect.x + rect.width / 2,
+        rect.y + rect.height / 2,
+        rect.text,
+        textHeight,
+        "LETTERS",
+      );
+    }
+  }
+  if (depth !== null && maxHeight > 0) {
+    entities += rectLines(
+      { x: sectionX, y: sectionY, width: depth, height: maxHeight },
+      "SECTION",
+    );
+    entities += line(
+      sectionX - 3,
+      sectionY,
+      sectionX - 3,
+      sectionY + maxHeight,
+      "SECTION",
+    );
+  }
+
+  entities += text(
+    0,
+    maxHeight + 8,
+    `${props.signName || "Sign"} | ${props.signType || "Sign type not specified"}`,
+  );
+  if (fronts.length) {
+    const width = fronts.reduce((sum, rect) => sum + rect.width, 0);
+    const widthLabel =
+      fronts.length === 1
+        ? fronts[0]!.width
+        : fronts.reduce((max, rect) => Math.max(max, rect.width), 0);
+    entities += text(
+      0,
+      maxHeight + 4,
+      `SIZE ${formatProposalDimension(widthLabel)} W x ${formatProposalDimension(maxHeight)} H${fronts.length > 1 ? ` | ${fronts.length} ELEMENTS` : ""}${fronts.length > 1 ? ` | TOTAL W ${formatProposalDimension(width)}` : ""}`,
+    );
+  }
+  if (depth !== null) {
+    entities += text(
+      sectionX,
+      sectionY - 6,
+      `DEPTH ${formatProposalDimension(depth)}`,
+    );
+  }
+  noteLines(props).forEach((note, index) => {
+    entities += text(0, sectionY - 10 - index * 4, note);
+  });
+  entities += text(
+    0,
+    sectionY - 14 - noteLines(props).length * 4,
+    `ACCURACY ${props.accuracy || "VISUAL_ONLY"} | UNITS INCHES | NOT FOR FABRICATION`,
+  );
+
+  const layerTable =
+    pair(0, "TABLE") +
+    pair(2, "LAYER") +
+    pair(70, 7) +
+    layer("FRONT", 7) +
+    layer("ARTWORK", 2) +
+    layer("SECTION", 1) +
+    layer("LETTERS", 3) +
+    layer("DIMS", 4) +
+    layer("NOTES", 8) +
+    pair(0, "ENDTAB");
+
+  return (
+    pair(0, "SECTION") +
+    pair(2, "HEADER") +
+    pair(9, "$ACADVER") +
+    pair(1, "AC1009") +
+    pair(9, "$MEASUREMENT") +
+    pair(70, 1) +
+    pair(0, "ENDSEC") +
+    pair(0, "SECTION") +
+    pair(2, "TABLES") +
+    layerTable +
+    pair(0, "ENDSEC") +
+    pair(0, "SECTION") +
+    pair(2, "ENTITIES") +
+    entities +
+    pair(0, "ENDSEC") +
+    pair(0, "EOF")
+  );
+}
+
+export async function downloadProposalDxf(
+  props: ProposalDetailsProps,
+): Promise<void> {
+  if (!canExportProposalDxf(props)) return;
+  const fronts = frontRects(props);
+  const artworkSegments = fronts.length
+    ? await readArtworkSegments(props, fronts[0]!)
+    : [];
+  const blob = new Blob([buildProposalDxf(props, artworkSegments)], {
+    type: "application/dxf;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = proposalDxfFilename(props);
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}

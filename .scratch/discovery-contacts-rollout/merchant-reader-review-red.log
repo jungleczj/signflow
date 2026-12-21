@@ -1,0 +1,54 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts (21 tests | 1 failed) 15ms
+   ✓ merchant website network boundary > rejects nonpublic target 127.0.0.1 1ms
+   ✓ merchant website network boundary > rejects nonpublic target 10.0.0.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 172.16.5.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 192.168.1.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 169.254.169.254 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 0.0.0.0 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 100.64.1.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 198.18.0.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 192.0.2.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 224.0.0.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 255.255.255.255 0ms
+   ✓ merchant website network boundary > rejects nonpublic target ::1 3ms
+   ✓ merchant website network boundary > rejects nonpublic target fc00::1 2ms
+   ✓ merchant website network boundary > rejects nonpublic target fe80::1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target ::ffff:127.0.0.1 0ms
+   ✓ merchant website network boundary > rejects nonpublic target 2001:db8::1 0ms
+   ✓ merchant website network boundary > pins the validated public address and reads robots before the merchant page 2ms
+   ✓ merchant website network boundary > does not request forbidden targets, mixed public/private DNS or a robots deny 1ms
+   ✓ merchant website network boundary > fails closed on robots server errors and refuses redirects to another origin 0ms
+   × robots selection > normalizes encoded unreserved paths and IPv6 reserved blocks 5ms
+     → expected true to be false // Object.is equality
+   ✓ robots selection > uses crawler-specific groups, merges duplicates and chooses the longest path 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/merchant-site-reader.test.ts > robots selection > normalizes encoded unreserved paths and IPv6 reserved blocks
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/opportunities/merchant-site-reader.test.ts:45:77
+     43| describe("robots selection", () => {
+     44|   it("normalizes encoded unreserved paths and IPv6 reserved blocks", (…
+     45|     expect(robotsAllows("User-agent: *\nDisallow: /contact", "/%63onta…
+       |                                                                             ^
+     46|     expect(robotsAllows("User-agent: *\nDisallow: /%63ontact", "/conta…
+     47|     expect(isPublicMerchantIp("2001:0db8::1")).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  20:32:41
+   Duration  647ms (transform 84ms, setup 0ms, collect 80ms, tests 15ms, environment 0ms, prepare 87ms)
+

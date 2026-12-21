@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-28",
+  "source": "Authenticated Playwright GET of current Sign 5 / Photo 20 active Cleanup version 14 (job 74 REFINE); no Cleanup POST",
+  "images": {
+    "width": 447,
+    "height": 447,
+    "colorSpace": "sRGB",
+    "beforeFormat": "JPEG",
+    "afterFormat": "PNG"
+  },
+  "observations": {
+    "wholeImageMeanLuminanceAfterMinusBefore": -9.54,
+    "top12PercentMeanLuminanceAfterMinusBefore": -1.93,
+    "bottom12PercentMeanLuminanceAfterMinusBefore": -8.57,
+    "corners10PercentMeanLuminanceAfterMinusBefore": {
+      "topLeft": -1.97,
+      "topRight": -2.96,
+      "bottomLeft": -13.34,
+      "bottomRight": -8.3
+    },
+    "topWallBandMeanLuminance": {
+      "before": 171.05,
+      "after": 165.86,
+      "delta": -5.19
+    },
+    "lowerWallBandMeanLuminance": {
+      "before": 175.24,
+      "after": 167.73,
+      "delta": -7.52
+    },
+    "afterLowerMinusTopWallBandLuminance": 1.87,
+    "bottom12PercentPixelsWithRgbDelta4To12": 83.3
+  },
+  "quality": {
+    "accepted": true,
+    "seamJump": 0.56,
+    "toneStep": 0.24,
+    "outsideChangedPixelRatio": 5.8e-5,
+    "textureEnergyRatio": null,
+    "textureAssessment": "INCONCLUSIVE",
+    "textureAssessmentReason": "REFERENCE_ENERGY_BELOW_FLOOR"
+  },
+  "implementationEvidence": {
+    "observation": "The current direct Cleanup worker calls the image provider with the full source photo and no mask. The model is instructed to remove the sign and its lighting effects, but it does not return a separately inspectable sign/shadow detection boundary.",
+    "inference": "A weak, low-contrast shadow may be overlooked by the full-frame image edit; the saved image alone cannot distinguish a missed shadow from a newly generated tone shift.",
+    "currentMaskVisibility": "No detection mask is part of this direct-model path. The quality code infers an edit region after generation from changed pixels; that inferred region is not evidence of what the model detected."
+  },
+  "interpretation": {
+    "observed": "The saved result has no clearly visible sign-shaped shadow silhouette. Its lower wall band is not darker than the chosen upper wall comparison band; it is 1.87 luminance levels brighter.",
+    "notEstablished": "Whether any low-contrast cast shadow remains, or whether the lower-area change is the expected removal of the original sign illumination plus a model-generated tone shift.",
+    "limits": [
+      "The original sign and its halo substantially affect whole-image and lower-area before/after averages.",
+      "A single before/after pair has no ground-truth unlit wall or annotated shadow mask.",
+      "The texture assessment is inconclusive; accepted=true is not proof that the shadow or wall texture is correct."
+    ]
+  }
+}

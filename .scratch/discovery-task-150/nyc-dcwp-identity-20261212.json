@@ -1,0 +1,321 @@
+{
+  "evidenceLabel": "OBSERVED / current official catalog and exact-source address queries; candidates unpublished",
+  "verifiedAt": "2026-12-12T01:01:40.637453+00:00",
+  "datasetId": "w7w3-xahh",
+  "currentDatasetName": "Issued Licenses",
+  "historicalTitleNotAssumed": "Legally Operating Businesses",
+  "agency": "Department of Consumer and Worker Protection (DCWP)",
+  "datasetUrl": "https://data.cityofnewyork.us/d/w7w3-xahh",
+  "endpoint": "https://data.cityofnewyork.us/resource/w7w3-xahh.json",
+  "officialCatalog": {
+    "url": "https://data.cityofnewyork.us/api/catalog/v1?search_context=data.cityofnewyork.us&q=Legally%20Operating%20Businesses&limit=10",
+    "status": 200,
+    "observedAt": "2026-12-12T00:55:12.489053+00:00",
+    "rawHash": "sha256:9dca33244ce03baad22c75283e591e81fb07a1a43a37fd6fa7eb4cc9fc4ed900"
+  },
+  "catalogReturned": 10,
+  "catalogTotalMatches": 15,
+  "metadata": {
+    "url": "https://data.cityofnewyork.us/api/views/w7w3-xahh.json",
+    "status": 200,
+    "observedAt": "2026-12-12T00:55:38.151510+00:00",
+    "rawHash": "sha256:31b719cb237d705cef4802a4d0d14d6f891b059e1965cb63c0e6a6203332a382"
+  },
+  "fieldCount": 31,
+  "fields": [
+    {
+      "sourceField": "license_nbr",
+      "displayName": "License Number",
+      "dataType": "text",
+      "description": "An identification number issued to a business or individual when their license application is approved by DCWP."
+    },
+    {
+      "sourceField": "business_name",
+      "displayName": "Business Name",
+      "dataType": "text",
+      "description": "The legal business name as filed with the New York State Secretary of State or County Clerk or, if an individual, the person\u2019s first name and last name."
+    },
+    {
+      "sourceField": "dba_trade_name",
+      "displayName": "DBA/Trade Name",
+      "dataType": "text",
+      "description": "The \"Doing Business As\" or \"Trade Name\" registered with the NYS Department of State."
+    },
+    {
+      "sourceField": "business_unique_id",
+      "displayName": "Business Unique ID",
+      "dataType": "text",
+      "description": "An identification number assigned by DCWP to track unique businesses across its systems."
+    },
+    {
+      "sourceField": "business_category",
+      "displayName": "Business Category",
+      "dataType": "text",
+      "description": "The business activity or business category requiring a DCWP-issued license in order to operate legally within NYC."
+    },
+    {
+      "sourceField": "license_type",
+      "displayName": "License Type",
+      "dataType": "text",
+      "description": "Indicates whether the license is issued to an individual or an organization."
+    },
+    {
+      "sourceField": "license_status",
+      "displayName": "License Status",
+      "dataType": "text",
+      "description": "Indicates the current status of the license."
+    },
+    {
+      "sourceField": "license_creation_date",
+      "displayName": "Initial Issuance Date",
+      "dataType": "calendar_date",
+      "description": "The date the license was originally issued."
+    },
+    {
+      "sourceField": "lic_expir_dd",
+      "displayName": "Expiration Date",
+      "dataType": "calendar_date",
+      "description": "The date the license term expired or will expire."
+    },
+    {
+      "sourceField": "detail",
+      "displayName": "Details",
+      "dataType": "text",
+      "description": "Additional information about the license for certain business categories."
+    },
+    {
+      "sourceField": "contact_phone",
+      "displayName": "Contact Phone",
+      "dataType": "text",
+      "description": "The phone number of the business contact. "
+    },
+    {
+      "sourceField": "address_type",
+      "displayName": "Address Type",
+      "dataType": "text",
+      "description": "The type of address where the business is located."
+    },
+    {
+      "sourceField": "address_building",
+      "displayName": "Building Number",
+      "dataType": "text",
+      "description": "The building number where the business is located."
+    },
+    {
+      "sourceField": "address_street_name",
+      "displayName": "Street1",
+      "dataType": "text",
+      "description": "The name of the street where the business is located."
+    },
+    {
+      "sourceField": "address_street_name_2",
+      "displayName": "Street2",
+      "dataType": "text",
+      "description": "The name of the cross street where the business is located."
+    },
+    {
+      "sourceField": "street3",
+      "displayName": "Street3",
+      "dataType": "text",
+      "description": "The name of the street where the business is located."
+    },
+    {
+      "sourceField": "unit_type",
+      "displayName": "Unit Type",
+      "dataType": "text",
+      "description": "The type of unit of the business' address."
+    },
+    {
+      "sourceField": "apt_suite",
+      "displayName": "Apt/Suite",
+      "dataType": "text",
+      "description": "The unit number of the business' address."
+    },
+    {
+      "sourceField": "address_city",
+      "displayName": "City",
+      "dataType": "text",
+      "description": "The city where the business is located."
+    },
+    {
+      "sourceField": "address_state",
+      "displayName": "State",
+      "dataType": "text",
+      "description": "The state where the business is located."
+    },
+    {
+      "sourceField": "address_zip",
+      "displayName": "ZIP Code",
+      "dataType": "text",
+      "description": "The ZIP Code where the business is located."
+    },
+    {
+      "sourceField": "address_borough",
+      "displayName": "Borough",
+      "dataType": "text",
+      "description": "The NYC Borough where the business is located."
+    },
+    {
+      "sourceField": "community_board",
+      "displayName": "Community Board",
+      "dataType": "text",
+      "description": "The NYC Community District where the business is located."
+    },
+    {
+      "sourceField": "council_district",
+      "displayName": "Council District",
+      "dataType": "text",
+      "description": "The NYC City Council District where the business is located."
+    },
+    {
+      "sourceField": "bin",
+      "displayName": "BIN",
+      "dataType": "text",
+      "description": "The Building Identification Number where the business is located."
+    },
+    {
+      "sourceField": "bbl",
+      "displayName": "BBL",
+      "dataType": "text",
+      "description": "The Borough-Block-Lot number where the business is located."
+    },
+    {
+      "sourceField": "nta",
+      "displayName": "NTA",
+      "dataType": "text",
+      "description": "The Neighborhood Tabulation Area where the business is located."
+    },
+    {
+      "sourceField": "census_block_2010_",
+      "displayName": "Census Block (2010)",
+      "dataType": "text",
+      "description": "The 2010 Census Block where the business is located."
+    },
+    {
+      "sourceField": "census_tract",
+      "displayName": "Census Tract (2010)",
+      "dataType": "text",
+      "description": "The 2010 Census Tract where the business is located."
+    },
+    {
+      "sourceField": "latitude",
+      "displayName": "Latitude",
+      "dataType": "number",
+      "description": "The latitudinal coordinate where the business is located."
+    },
+    {
+      "sourceField": "longitude",
+      "displayName": "Longitude",
+      "dataType": "number",
+      "description": "The longitudinal coordinate where the business is located."
+    }
+  ],
+  "licenseId": null,
+  "phoneField": "contact_phone",
+  "legacyPhoneFieldPresent": false,
+  "licenseDateFields": {
+    "license_creation_date": "INITIAL_LICENSE_ISSUANCE_NOT_RENOVATION_OR_OPENING",
+    "lic_expir_dd": "LICENSE_EXPIRY_NOT_RENOVATION_OR_OPENING"
+  },
+  "requestBudget": 8,
+  "networkRequests": 6,
+  "robotsDeniedBrowseQuery": {
+    "requested": false,
+    "outcome": "NOT_ALLOWED_BEFORE_HTTP",
+    "url": "https://data.cityofnewyork.us/browse?q=Legally%20Operating%20Businesses&sortBy=relevance"
+  },
+  "catalogApiAllowedByRobots": true,
+  "policyCapture": {
+    "url": "https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje",
+    "status": 200,
+    "observedAt": "2026-12-12T00:56:25.802533+00:00",
+    "rawHash": "sha256:eede4ef4bf8346bd89aa83d985092a9e003f6eb8ce8f098e4e704f41d9e5d5ee",
+    "storedHash": "sha256:2323240bbee816459e6faa3c305f870d2b0d512505f1d3d32f558c32ca9a81a5",
+    "redacted": true,
+    "rawProofReady": false
+  },
+  "queryResults": [
+    {
+      "leadId": 40,
+      "parentRecordId": 141,
+      "queryHash": "sha256:049a2ccde30387b72c93c6a64b79e2c444eefd5b083f6519a6286863c30f853f",
+      "observedAt": "2026-12-12T00:57:02.869875+00:00",
+      "rawHash": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "status": 200,
+      "rows": 0,
+      "pageLimit": 100,
+      "outcome": "NOT_FOUND_IN_EXACT_ADDRESS_SCOPE",
+      "allPagesComplete": true,
+      "contacts": 0,
+      "siteScope": "EXACT_ORIGINAL_BUILDING_STREET_BOROUGH_AND_NY_STATE",
+      "dateFilter": null,
+      "currentRenovationTenant": "UNKNOWN",
+      "merchantAbsenceClaimed": false
+    },
+    {
+      "leadId": 39,
+      "parentRecordId": 140,
+      "queryHash": "sha256:0ca3fe2997ff315b6082c0b5d09c51c3fec18fe1cb405f5d98389a8f053d0a0e",
+      "observedAt": "2026-12-12T00:57:20.412769+00:00",
+      "rawHash": "sha256:37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "status": 200,
+      "rows": 0,
+      "pageLimit": 100,
+      "outcome": "NOT_FOUND_IN_EXACT_ADDRESS_SCOPE",
+      "allPagesComplete": true,
+      "contacts": 0,
+      "siteScope": "EXACT_ORIGINAL_BUILDING_STREET_BOROUGH_AND_NY_STATE",
+      "dateFilter": null,
+      "currentRenovationTenant": "UNKNOWN",
+      "merchantAbsenceClaimed": false
+    }
+  ],
+  "parser": {
+    "rule": "nyc-dcwp-issued-license-fields-v1",
+    "testCommand": "python3 -m unittest discover -s scripts/contacts -p test_nyc_dcwp_license_fields.py",
+    "testExitCode": 0,
+    "tests": 9,
+    "verificationMethod": "EXTERNAL_MULTISOURCE",
+    "candidateStatus": "CANDIDATE_NOT_VERIFIED"
+  },
+  "sourceRegistrationPerformed": false,
+  "privateSourceCandidate": "private/discovery-contact-review-20261205/nyc-dcwp-identity-20261212/source-candidate.private.json",
+  "newBusinessCandidates": 0,
+  "newPhoneCandidates": 0,
+  "contactsPublished": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "outreachWrites": 0,
+  "currentRenovationTenant": "UNKNOWN",
+  "buyerAuthority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "supplierSelection": "UNKNOWN",
+  "originalSurfaces": {
+    "DETAIL": "NOT_RUN",
+    "CONTACTS": "NOT_RUN",
+    "ATTACHMENTS": "NOT_RUN"
+  },
+  "dobDeniedOriginVisited": false,
+  "verificationCommand": "python3 .scratch/discovery-task-150/nyc-dcwp-identity-20261212.verify.py",
+  "verificationExitCode": 0,
+  "fullRegression": {
+    "command": "python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+    "exitCode": 0,
+    "tests": 524
+  },
+  "parserArtifacts": {
+    "scripts/contacts/nyc_dcwp_license_fields.py": "sha256:78a0c81a2aa6528d9360cc39c0288279c187d36fd6b8b485398226020bf27b48",
+    "scripts/contacts/test_nyc_dcwp_license_fields.py": "sha256:55a332be1b474f23dbca609291b54de7fdfc587afe4caef7ee81ce35e99e8f53"
+  },
+  "limitations": [
+    "DCWP issued licenses cover required license categories only, not all NYC retail.",
+    "Two exact source address scopes returned no rows; no claim of no merchant or no phone.",
+    "No fuzzy/alternate spelling or other building/suite identity was used.",
+    "Current terms HTML hidden state was redacted; storedHash differs from rawHash and rawProofReady=false. Do not archive it as unredacted original bytes.",
+    "An API contact field proves only what DCWP records, not owner identity, current tenant, reachability or buyer authority."
+  ],
+  "nextAction": {
+    "owner": "root",
+    "action": "Deduplicate by official dataset endpoint/publisher, then review and version the source candidate and field mappings. Keep source candidate until permission/accuracy gates and real applicable identity evidence pass; no publication."
+  }
+}

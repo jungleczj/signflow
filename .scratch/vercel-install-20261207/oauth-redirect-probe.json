@@ -1,0 +1,20 @@
+[
+  {
+    "requestedOrigin": "https://signflow.cn",
+    "status": 302,
+    "providerOrigin": "https://accounts.google.com",
+    "stateClaimsInspectable": false
+  },
+  {
+    "requestedOrigin": "https://signflow-signflow2.vercel.app",
+    "status": 302,
+    "providerOrigin": "https://accounts.google.com",
+    "stateClaimsInspectable": false
+  },
+  {
+    "requestedOrigin": "https://signflow-oqktdq5ir-signflow2.vercel.app",
+    "status": 302,
+    "providerOrigin": "https://accounts.google.com",
+    "stateClaimsInspectable": false
+  }
+]

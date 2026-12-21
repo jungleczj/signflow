@@ -308,6 +308,23 @@ export type ProposalPublishAction =
  * `proposal_published` and gets a 409. An unknown or already-complete stage
  * has no legal transition and must not trigger a save.
  */
+/**
+ * A proposal must be published before it can be signed. The signature
+ * ceremony only advances the project to `agreement_executed` when the current
+ * milestone is `proposal_published` or `pricing_frozen`; signing from an
+ * earlier stage leaves a completed ceremony with a stale project status.
+ * Treat every published-or-later milestone as save-complete so a re-sign on
+ * an already-executed agreement is not blocked.
+ */
+export function isProposalSaved(milestone: string): boolean {
+  return (
+    milestone === "proposal_published" ||
+    milestone === "pricing_frozen" ||
+    milestone === "agreement_executed" ||
+    milestone === "handoff_released"
+  );
+}
+
 export function proposalPublishActions(
   milestone: string,
 ): readonly ProposalPublishAction[] {

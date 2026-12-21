@@ -1,0 +1,28 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/opportunity-export.test.ts (3 tests | 1 failed) 7ms
+   ✓ Opportunity CSV export > exports the current result with escaped text and provenance URLs 1ms
+   ✓ neutralizes formulas from real public fields and preserves missing values 0ms
+   × exports source contact rows with missing fields and provenance while excluding suppression 5ms
+     → expected 'undefined' to be 'function' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/opportunity-export.test.ts > exports source contact rows with missing fields and provenance while excluding suppression
+AssertionError: expected 'undefined' to be 'function' // Object.is equality
+
+Expected: "function"
+Received: "undefined"
+
+ ❯ app/opportunities/opportunity-export.test.ts:59:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  15:22:11
+   Duration  644ms (transform 71ms, setup 0ms, collect 65ms, tests 7ms, environment 0ms, prepare 91ms)
+

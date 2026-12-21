@@ -1,0 +1,11 @@
+test_business_application_and_safe_cursor_required (test_new_orleans_storefront.NewOrleansStorefrontTest.test_business_application_and_safe_cursor_required) ... ok
+test_closed_deleted_and_withdrawn_not_qualified (test_new_orleans_storefront.NewOrleansStorefrontTest.test_closed_deleted_and_withdrawn_not_qualified) ... ok
+test_existing_shop_maintenance_and_unidentified_shell_not_new_shop (test_new_orleans_storefront.NewOrleansStorefrontTest.test_existing_shop_maintenance_and_unidentified_shell_not_new_shop) ... ok
+test_explicit_new_use_and_source_application_day (test_new_orleans_storefront.NewOrleansStorefrontTest.test_explicit_new_use_and_source_application_day) ... ok
+test_issue_and_refresh_cannot_refresh_old_or_missing_application (test_new_orleans_storefront.NewOrleansStorefrontTest.test_issue_and_refresh_cannot_refresh_old_or_missing_application) ... ok
+test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

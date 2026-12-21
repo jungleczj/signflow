@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "evidenceLabel": "OBSERVED current raw HTTP and schema; OUR DESIGN source candidate",
+  "scope": "Task150 Philadelphia independent public distribution audit; not a second ledger or complete city integration",
+  "registeredRegion": {
+    "id": 77,
+    "key": "US:PA:CITY:PHILADELPHIA"
+  },
+  "existingSourceVersions": [
+    {
+      "id": 86,
+      "version": 1,
+      "key": "PA-PHILADELPHIA-ECLIPSE",
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED"
+    },
+    {
+      "id": 286,
+      "version": 2,
+      "key": "PA-PHILADELPHIA-ECLIPSE",
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED"
+    }
+  ],
+  "currentLatestSourceId": 286,
+  "currentLatestSourceVersion": 2,
+  "newDistribution": {
+    "keyProposal": "us-pa-philadelphia-issued-permits-carto",
+    "publisher": "City of Philadelphia, Department of Licenses and Inspections",
+    "catalogUrl": "https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/",
+    "catalogRawHash": "sha256:1e5268a2ff129cb3e936435aea4ca2bb1610353b1ee07af2176f08a909723c68",
+    "publishedExport": {
+      "label": "L&I Building & Zoning Permits - 2025 to 2027 (CSV)",
+      "url": "https://phl.carto.com/api/v2/sql?&filename=permits&format=csv&skipfields=cartodb_id&q=SELECT+*,+ST_Y(the_geom)+AS+lat,+ST_X(the_geom)+AS+lng+FROM+permits+WHERE+permitissuedate >= '2025-01-01' AND permitissuedate < '2028-01-01'"
+    },
+    "publishedSql": "SELECT *, ST_Y(the_geom) AS lat, ST_X(the_geom) AS lng FROM permits WHERE permitissuedate >= '2025-01-01' AND permitissuedate < '2028-01-01'",
+    "endpoint": "https://phl.carto.com/api/v2/sql",
+    "table": "permits",
+    "retrieval": "Official raw catalog href -> same published Carto SQL endpoint/table -> bounded SELECT GET",
+    "independentOriginFromEclipse": true,
+    "mirrorCountsAsIndependentCorroboration": false
+  },
+  "decision": {
+    "outcome": "ROLE_SUPPLEMENT_CANDIDATE_NOT_EARLY_APPLICATION_SOURCE",
+    "earlyApplicationDiscoveryEligible": false,
+    "reason": "The complete current 48-field table schema has no application/received/submission date. permitissuedate is the observed date used by the official export; it cannot establish application recency. Denial/completion dates do not solve that gap.",
+    "candidateStatus": "DISCOVERED",
+    "permissionForProduction": "REVIEW_REQUIRED",
+    "activationAllowed": false,
+    "reusableForExactRecordRoleResearch": true,
+    "doesNotProvePendingApplicationCoverage": true,
+    "sourceSourceRolesNotBuyers": true
+  },
+  "schema": {
+    "fieldCount": 48,
+    "fields": {
+      "cartodb_id": {
+        "type": "number",
+        "pgtype": "int8"
+      },
+      "the_geom": {
+        "type": "geometry",
+        "wkbtype": "Unknown",
+        "dims": 2,
+        "srid": 4326
+      },
+      "the_geom_webmercator": {
+        "type": "geometry",
+        "wkbtype": "Unknown",
+        "dims": 2,
+        "srid": 3857
+      },
+      "permitnumber": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "addressobjectid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "parcel_id_num": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permittype": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permitdescription": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "commercialorresidential": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "typeofwork": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "approvedscopeofwork": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permitissuedate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "status": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "applicanttype": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorname": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractoraddress1": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractoraddress2": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorcity": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorstate": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorzip": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "mostrecentinsp": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "opa_account_num": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "address": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "unit_type": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "unit_num": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "zip": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "censustract": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "council_district": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "opa_owner": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "systemofrecord": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "geocode_x": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "geocode_y": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "posse_jobid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "gdb_geomattr_data": {
+        "type": "bytea",
+        "pgtype": "bytea"
+      },
+      "objectid": {
+        "type": "number",
+        "pgtype": "int4"
+      },
+      "usecategories": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "occupancytype": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permitcompleteddate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "numberofunits": {
+        "type": "number",
+        "pgtype": "int4"
+      },
+      "certificateofoccupancydate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "certificateofoccupancyrequired": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "parentjobid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "certificateofoccupancylink": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "zoningpermitjobid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "numberofstories": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "denialdocumentlink": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "areaofdisturbance": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "denialdate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      }
+    },
+    "applicationDateFields": [],
+    "dateFields": [
+      "permitissuedate",
+      "mostrecentinsp",
+      "permitcompleteddate",
+      "certificateofoccupancydate",
+      "denialdate"
+    ],
+    "applicant": {
+      "typeField": "applicanttype",
+      "nameField": null,
+      "phoneField": null,
+      "emailField": null
+    },
+    "contractor": {
+      "nameField": "contractorname",
+      "addressFields": [
+        "contractoraddress1",
+        "contractoraddress2",
+        "contractorcity",
+        "contractorstate",
+        "contractorzip"
+      ],
+      "phoneField": null,
+      "emailField": null
+    },
+    "owner": {
+      "nameField": "opa_owner",
+      "role": "OPA_PROPERTY_OWNER",
+      "phoneField": null,
+      "emailField": null,
+      "limit": "OPA-labelled property-owner context; not automatically the original applicant/current tenant."
+    }
+  },
+  "frozenIssueDateWindow": {
+    "sinceInclusive": "2026-11-11",
+    "throughExclusive": "2026-12-11",
+    "dateField": "permitissuedate",
+    "dateType": {
+      "type": "date",
+      "pgtype": "timestamptz"
+    },
+    "applicationDateSemantics": "NOT_AVAILABLE",
+    "timeInterpretation": "Raw UTC timestamps preserved; no claim that UTC calendar date equals the source local application day."
+  },
+  "sample": {
+    "recordCount": 3,
+    "rowLimit": 3,
+    "statuses": {
+      "Issued": 3
+    },
+    "recordsWithContractorName": 2,
+    "recordsWithOpaOwner": 3,
+    "recordsWithApplicantType": 3,
+    "nameOnlyRoleObservations": 5,
+    "phoneEmailChannelObservations": 0,
+    "allPagesComplete": false,
+    "samplingIsWholeCityCoverage": false,
+    "privateRoleObservations": "private/discovery-contact-review-20261205/task150-philadelphia-20261210/source-role-observations.private.json"
+  },
+  "aggregate": {
+    "records": 1040,
+    "first_issue_date": "2026-11-11T05:00:00Z",
+    "latest_issue_date": "2026-12-10T00:40:03Z",
+    "contractor_rows": 904,
+    "property_owner_rows": 958
+  },
+  "primarySurfaces": {
+    "EXPORTED_RECORD": "READ",
+    "FULL_APPLICATION_DETAIL": "NOT_RUN",
+    "CONTACTS": "NOT_RUN",
+    "PUBLIC_ATTACHMENTS": "NOT_RUN",
+    "channelAbsenceScope": "No dedicated phone/email columns in this export, not proof that original detail/attachments contain no contacts."
+  },
+  "permission": {
+    "robots": "Observed current policies allow the declared SignFlow UA for catalog/Carto API. Carto API disallows listed crawler UAs; no UA rotation occurred.",
+    "catalogTermsObservedInRaw": true,
+    "declaredLicenseLabel": "City of Philadelphia License",
+    "basis": "Official catalog explicitly publishes SQL API and download links, states retained City rights, as-is/no-warranty terms and user responsibility. No CC0/public-domain or outreach-consent claim.",
+    "fullDynamicLicenseArticle": "NOT_READ_DYNAMIC_CATALOG_SHELL_ONLY",
+    "productionPermissionReviewRequired": true
+  },
+  "otherOriginResults": {
+    "metadata.phila.gov": {
+      "robots": 404,
+      "landing": 200,
+      "completeNarrativeMetadata": "NOT_READ_DYNAMIC_KNACK_APP"
+    },
+    "data.phila.gov": {
+      "robots": 403,
+      "originStopped": true,
+      "visualization": "NOT_RUN",
+      "preventedPostStopRead": "Reader terminal guard raised ORIGIN_STOPPED_NO_RETRY before making any request."
+    },
+    "services.arcgis.com": {
+      "newRequests": 0,
+      "reason": "Prior Raleigh robots403 preserved; permit-contractor API not read."
+    },
+    "eclipse.phila.gov": {
+      "newRequests": 0,
+      "reason": "Existing ambiguous robots/JS shell not retried."
+    }
+  },
+  "budget": {
+    "maximumNetworkOperations": 12,
+    "ordinaryGetAttempts": 9,
+    "httpResponses": 9,
+    "priorWebDocumentationToolCalls": 2,
+    "conservativeCombinedOperations": 11,
+    "unused": 1,
+    "retries": 0,
+    "preventedBeforeNetwork": 1,
+    "priorAutomaticApprovalReviewFailure": "2026-12-10 usage-limit review could not complete; no process/network request was executed. Resumed only after parent instructed recovery."
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "kind": "ROBOTS",
+      "url": "https://opendataphilly.org/robots.txt",
+      "observedAt": "2026-12-11T01:47:27.144128+00:00",
+      "status": 200,
+      "bytes": 24,
+      "rawHash": "sha256:e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 2,
+      "kind": "CATALOG",
+      "url": "https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/",
+      "observedAt": "2026-12-11T01:47:49.304256+00:00",
+      "status": 200,
+      "bytes": 36695,
+      "rawHash": "sha256:1e5268a2ff129cb3e936435aea4ca2bb1610353b1ee07af2176f08a909723c68",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 3,
+      "kind": "ROBOTS",
+      "url": "https://phl.carto.com/robots.txt",
+      "observedAt": "2026-12-11T01:48:13.583156+00:00",
+      "status": 200,
+      "bytes": 279,
+      "rawHash": "sha256:43b6c0cda4af27eb1fce8834acee6b32977d4cd5738e518e7787b2b039cb150a",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 4,
+      "kind": "METADATA",
+      "url": "https://phl.carto.com/api/v2/sql?q=SELECT+%2A+FROM+permits+LIMIT+0",
+      "observedAt": "2026-12-11T01:48:44.367065+00:00",
+      "status": 200,
+      "bytes": 2687,
+      "rawHash": "sha256:efc4436484e1e478429609c2f2ff7dee7ee60e2cfffd6ad5880d0ed4e39c96af",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 5,
+      "kind": "SAMPLE",
+      "url": "https://phl.carto.com/api/v2/sql?q=SELECT+cartodb_id%2Cpermitnumber%2Cpermittype%2Cpermitdescription%2Ccommercialorresidential%2Ctypeofwork%2Capprovedscopeofwork%2Cpermitissuedate%2Cstatus%2Capplicanttype%2Ccontractorname%2Copa_owner%2Caddress%2Cunit_type%2Cunit_num%2Cposse_jobid%2Cparentjobid%2Czoningpermitjobid%2Csystemofrecord+FROM+permits+WHERE+commercialorresidential%3D%27Commercial%27+AND+permitissuedate%3E%3D%272026-11-11%27+AND+permitissuedate%3C%272026-12-11%27+ORDER+BY+permitissuedate+DESC%2Ccartodb_id+DESC+LIMIT+3",
+      "observedAt": "2026-12-11T01:49:34.216171+00:00",
+      "status": 200,
+      "bytes": 2987,
+      "rawHash": "sha256:2e319741fc94322dcd4709b4d44f13c4cef2fc2f6fc365e5e34b3555a8e9039c",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 6,
+      "kind": "AGGREGATE",
+      "url": "https://phl.carto.com/api/v2/sql?q=SELECT+count%28%2A%29+AS+records%2Cmin%28permitissuedate%29+AS+first_issue_date%2Cmax%28permitissuedate%29+AS+latest_issue_date%2Csum%28CASE+WHEN+contractorname+IS+NOT+NULL+AND+trim%28contractorname%29%3C%3E%27%27+THEN+1+ELSE+0+END%29+AS+contractor_rows%2Csum%28CASE+WHEN+opa_owner+IS+NOT+NULL+AND+trim%28opa_owner%29%3C%3E%27%27+THEN+1+ELSE+0+END%29+AS+property_owner_rows+FROM+permits+WHERE+commercialorresidential%3D%27Commercial%27+AND+permitissuedate%3E%3D%272026-11-11%27+AND+permitissuedate%3C%272026-12-11%27",
+      "observedAt": "2026-12-11T01:50:00.839706+00:00",
+      "status": 200,
+      "bytes": 468,
+      "rawHash": "sha256:948f8995559eaaf8c73106e7b1e66ab1e635bdd530409e33a543e9b7fa948125",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 7,
+      "kind": "ROBOTS",
+      "url": "https://metadata.phila.gov/robots.txt",
+      "observedAt": "2026-12-11T01:50:11.367634+00:00",
+      "status": 404,
+      "bytes": 9379,
+      "rawHash": "sha256:b620507312c5e97566a3c6cfaf99144fefc18a0da7d941401dfa0f5f58fb0368",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 8,
+      "kind": "METADATA_DOCUMENT",
+      "url": "https://metadata.phila.gov/",
+      "observedAt": "2026-12-11T01:50:40.987609+00:00",
+      "status": 200,
+      "bytes": 8345,
+      "rawHash": "sha256:6075544af6c6a42246a98306eaeae2d087fe1af5d10c670f0753336a1e3b88d6",
+      "outcome": "READ",
+      "terminal": false
+    },
+    {
+      "sequence": 9,
+      "kind": "ROBOTS",
+      "url": "https://data.phila.gov/robots.txt",
+      "observedAt": "2026-12-11T01:51:25.853862+00:00",
+      "status": 403,
+      "bytes": 919,
+      "rawHash": "sha256:349db6b175351e0917aed0717a3e748c6999b02a60a1a8e9e61c028cedf242fd",
+      "outcome": "NOT_ALLOWED",
+      "terminal": true
+    }
+  ],
+  "rawFieldQueryProofs": [
+    {
+      "purpose": "carto-schema",
+      "url": "https://phl.carto.com/api/v2/sql?q=SELECT+%2A+FROM+permits+LIMIT+0",
+      "rawHash": "sha256:efc4436484e1e478429609c2f2ff7dee7ee60e2cfffd6ad5880d0ed4e39c96af"
+    },
+    {
+      "purpose": "carto-sample",
+      "url": "https://phl.carto.com/api/v2/sql?q=SELECT+cartodb_id%2Cpermitnumber%2Cpermittype%2Cpermitdescription%2Ccommercialorresidential%2Ctypeofwork%2Capprovedscopeofwork%2Cpermitissuedate%2Cstatus%2Capplicanttype%2Ccontractorname%2Copa_owner%2Caddress%2Cunit_type%2Cunit_num%2Cposse_jobid%2Cparentjobid%2Czoningpermitjobid%2Csystemofrecord+FROM+permits+WHERE+commercialorresidential%3D%27Commercial%27+AND+permitissuedate%3E%3D%272026-11-11%27+AND+permitissuedate%3C%272026-12-11%27+ORDER+BY+permitissuedate+DESC%2Ccartodb_id+DESC+LIMIT+3",
+      "rawHash": "sha256:2e319741fc94322dcd4709b4d44f13c4cef2fc2f6fc365e5e34b3555a8e9039c"
+    },
+    {
+      "purpose": "carto-aggregate",
+      "url": "https://phl.carto.com/api/v2/sql?q=SELECT+count%28%2A%29+AS+records%2Cmin%28permitissuedate%29+AS+first_issue_date%2Cmax%28permitissuedate%29+AS+latest_issue_date%2Csum%28CASE+WHEN+contractorname+IS+NOT+NULL+AND+trim%28contractorname%29%3C%3E%27%27+THEN+1+ELSE+0+END%29+AS+contractor_rows%2Csum%28CASE+WHEN+opa_owner+IS+NOT+NULL+AND+trim%28opa_owner%29%3C%3E%27%27+THEN+1+ELSE+0+END%29+AS+property_owner_rows+FROM+permits+WHERE+commercialorresidential%3D%27Commercial%27+AND+permitissuedate%3E%3D%272026-11-11%27+AND+permitissuedate%3C%272026-12-11%27",
+      "rawHash": "sha256:948f8995559eaaf8c73106e7b1e66ab1e635bdd530409e33a543e9b7fa948125"
+    }
+  ],
+  "nextOwner": "parent Discovery source/catalog owner",
+  "nextGate": "Review candidate/source permission and exact-record role enrichment contract. Seek a separately allowed actual application stream if early discovery is required; never substitute issue date. Do not retry restricted visualization/ArcGIS/eCLIPSE paths. Original detail, Contacts and attachments remain separate work.",
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/philadelphia-source-20261210.verify.py",
+    "exitCode": 0,
+    "rawHashesVerified": 9,
+    "metadataFieldsVerified": 48,
+    "privateModeChecks": "0700/0600",
+    "assertions": [
+      "Official catalog href binds exact API/table",
+      "Full schema and selected fields",
+      "Three-row private sample",
+      "Aggregate count/date scope",
+      "No role promotion/confidence",
+      "403 terminal stop and no follow-up HTTP",
+      "Current286/v2 distinct from86/v1"
+    ]
+  },
+  "inputHashes": {
+    "snapshot": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+    "privateManifest": "sha256:61ef328bac33a92a258326717bf45da5a7e47096a02fb0162b7f64f128c09226",
+    "reader": "sha256:70eb02b7eccafc9a630175a425c0c4c75823d672f3d9ed8dc3031911fa142f31"
+  },
+  "databaseReads": 0,
+  "databaseWrites": 0,
+  "gitOperations": 0,
+  "branchCreates": 0,
+  "sharedSourceEdits": 0,
+  "ledgerEdits": 0,
+  "sourcesActivated": 0,
+  "contactsPublished": 0,
+  "outreach": 0
+}

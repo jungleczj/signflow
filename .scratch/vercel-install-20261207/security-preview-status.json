@@ -1,0 +1,14 @@
+{
+  "project": "signflow2/signflow",
+  "projectId": "prj_0oc4QarfoABD7I9OS5XbBjtl0GtG",
+  "commit": "c4cb4691e5b0ab7d3a598086723d9af0430641fb",
+  "remotePush": "SUCCESS",
+  "previewId": "dpl_4DTJGjQYu9Fsc2cVfCTaVMfny59c",
+  "previewUrl": "https://signflow-oqktdq5ir-signflow2.vercel.app",
+  "lastObservedState": "READY",
+  "runtime": "UNVERIFIED_PROTECTED_302",
+  "productionCron": "UNCHANGED_OWNER_CHOICE_PENDING",
+  "cloudDatabaseWrites": 0,
+  "readyObservedAt": "2026-12-07T06:34:02.043535+00:00",
+  "verifiedInstallAndBuild": true
+}

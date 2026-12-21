@@ -1,0 +1,96 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   "Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n" +
++     '\n' +
++     "- A server/client branch `if (typeof window !== 'undefined')`.\n" +
++     "- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" +
++     "- Date formatting in a user's locale which doesn't match the server.\n" +
++     '- External changing data without sending a snapshot of it along with the HTML.\n' +
++     '- Invalid HTML tag nesting.\n' +
++     '\n' +
++     'It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n' +
++     '\n' +
++     'https://react.dev/link/hydration-mismatch\n' +
++     '\n' +
++     '  ...\n' +
++     '    <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n' +
++     '      <RedirectBoundary>\n' +
++     '        <RedirectErrorBoundary router={{...}}>\n' +
++     '          <InnerLayoutRouter url="/opportuni..." tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n' +
++     '            <SegmentViewNode type="page" pagePath="opportunit...">\n' +
++     '              <SegmentTrieNode>\n' +
++     '              <OpportunitiesPage>\n' +
++     '                <Suspense fallback={<main>}>\n' +
++     '                  <OpportunityWorkspace access="SESSION_PE..." accountIdentity={null}>\n' +
++     '                    <ApplicationShell active="opportunities" organizationName="SignFlow" organizationRole="member" ...>\n' +
++     '                      <div className="app-shell">\n' +
++     '                        <aside className="sidebar" aria-label="Primary na...">\n' +
++     '                          <LinkComponent>\n' +
++     '                          <div className="org-switcher" aria-label="Current wo...">\n' +
++     '                            <span>\n' +
++     '                            <span>\n' +
++     '                              <strong>\n' +
++     '                              <small>\n' +
++     '+                               Checking workspace\n' +
++     '-                               Public workspace\n' +
++     '                          ...\n' +
++     '                        ...\n' +
++     '            ...\n' +
++     '          ...\n'
++ ]
+- []
+
+    at file:///Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-contacts-rollout/check-empty-member-list.mjs:94:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    "Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n" +
+      '\n' +
+      "- A server/client branch `if (typeof window !== 'undefined')`.\n" +
+      "- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" +
+      "- Date formatting in a user's locale which doesn't match the server.\n" +
+      '- External changing data without sending a snapshot of it along with the HTML.\n' +
+      '- Invalid HTML tag nesting.\n' +
+      '\n' +
+      'It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n' +
+      '\n' +
+      'https://react.dev/link/hydration-mismatch\n' +
+      '\n' +
+      '  ...\n' +
+      '    <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n' +
+      '      <RedirectBoundary>\n' +
+      '        <RedirectErrorBoundary router={{...}}>\n' +
+      '          <InnerLayoutRouter url="/opportuni..." tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n' +
+      '            <SegmentViewNode type="page" pagePath="opportunit...">\n' +
+      '              <SegmentTrieNode>\n' +
+      '              <OpportunitiesPage>\n' +
+      '                <Suspense fallback={<main>}>\n' +
+      '                  <OpportunityWorkspace access="SESSION_PE..." accountIdentity={null}>\n' +
+      '                    <ApplicationShell active="opportunities" organizationName="SignFlow" organizationRole="member" ...>\n' +
+      '                      <div className="app-shell">\n' +
+      '                        <aside className="sidebar" aria-label="Primary na...">\n' +
+      '                          <LinkComponent>\n' +
+      '                          <div className="org-switcher" aria-label="Current wo...">\n' +
+      '                            <span>\n' +
+      '                            <span>\n' +
+      '                              <strong>\n' +
+      '                              <small>\n' +
+      '+                               Checking workspace\n' +
+      '-                               Public workspace\n' +
+      '                          ...\n' +
+      '                        ...\n' +
+      '            ...\n' +
+      '          ...\n'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v25.9.0

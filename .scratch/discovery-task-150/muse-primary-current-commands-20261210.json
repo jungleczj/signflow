@@ -1,0 +1,46 @@
+{
+  "leadId": 2,
+  "sourceId": 120,
+  "oldVersion": 1,
+  "newVersion": 2,
+  "primaryRecordId": "TABS2027003554",
+  "httpStatus": 200,
+  "observedAt": "2026-12-10T01:21:50.772503+00:00",
+  "rawHash": "sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02",
+  "subjects": 5,
+  "contactRows": 4,
+  "rolePhones": [
+    {
+      "role": "TENANT",
+      "phoneDisplayFormatAccepted": true
+    },
+    {
+      "role": "PROPERTY_OWNER",
+      "phoneDisplayFormatAccepted": true
+    },
+    {
+      "role": "RAS",
+      "phoneDisplayFormatAccepted": true
+    },
+    {
+      "role": "DESIGNER",
+      "phoneDisplayFormatAccepted": true
+    }
+  ],
+  "fingerprint": "sha256:1b64b5a8a9213e63dffd2a73e5816e06d4db0823c448f5e7765505d55fa23a7c",
+  "missingFields": [
+    "email"
+  ],
+  "duplicateExistingTenant": false,
+  "confidenceCalculated": false,
+  "surfaceStatus": "COMPLETE_VISIBLE_SURFACES",
+  "surfaces": {
+    "DETAIL": "READ",
+    "CONTACTS": "READ",
+    "ATTACHMENTS": "NO_VISIBLE_LINKS"
+  },
+  "expectedExistingUpgrades": 1,
+  "expectedNewCandidates": 3,
+  "suppressionChanges": 0,
+  "cloudWrites": 0
+}

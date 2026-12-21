@@ -1,0 +1,50 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/discovery-query.test.ts (15 tests | 1 failed) 9ms
+   × readDiscoveryQuery > applies identical trimming to raw workspace and parsed HTTP queries 6ms
+     → expected [] to deeply equal [ 'trim' ]
+   ✓ readDiscoveryQuery > supplies defaults and trims the shared query 0ms
+   ✓ readDiscoveryQuery > accepts 200 trimmed characters and rejects a longer query 1ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "ARCHIVE" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "hot" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "HOT,REVIEW" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported sort "priority" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported sort "" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported sort "score-desc,newest" 0ms
+   ✓ filterDiscoveryOpportunities > searches business, address and signal without case sensitivity 0ms
+   ✓ filterDiscoveryOpportunities > combines the query with a bucket filter 0ms
+   ✓ filterDiscoveryOpportunities > sorts scores with newest secondary, missing scores last, then stable ID 0ms
+   ✓ filterDiscoveryOpportunities > sorts newest by actual time with unavailable dates last and ID ties 0ms
+   ✓ filterDiscoveryOpportunities > sorts distance ascending, preserves zero, puts null last and breaks ID ties 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/discovery-query.test.ts > readDiscoveryQuery > applies identical trimming to raw workspace and parsed HTTP queries
+AssertionError: expected [] to deeply equal [ 'trim' ]
+
+- Expected
++ Received
+
+- [
+-   "trim",
+- ]
++ []
+
+ ❯ src/lib/opportunities/discovery-query.test.ts:42:83
+     40|     const input = { query: "  coffee  ", bucket: "ALL" as const, sort:…
+     41|     const records = [opportunity("trim", { businessName: "Coffee fixtu…
+     42|     expect(filterDiscoveryOpportunities(records, input).map(record => …
+       |                                                                                   ^
+     43|     expect(filterDiscoveryOpportunities(records, { ...input, query: " …
+     44|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  16:22:27
+   Duration  467ms (transform 71ms, setup 0ms, collect 67ms, tests 9ms, environment 0ms, prepare 58ms)
+

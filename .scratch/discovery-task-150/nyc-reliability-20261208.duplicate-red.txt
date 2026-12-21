@@ -1,0 +1,44 @@
+...FF...........F....F........
+======================================================================
+FAIL: test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window (test_fixed_source_scan.FixedSourceScanContract.test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window) (platform='SOCRATA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 226, in test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window
+    with self.subTest(platform=platform), self.assertRaisesRegex(ScanError, 'SOURCE_DUPLICATE_RECORD_ID'):
+                                          ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window (test_fixed_source_scan.FixedSourceScanContract.test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window) (platform='ARCGIS')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 226, in test_changed_date_does_not_allow_duplicate_ids_in_an_unsliced_window
+    with self.subTest(platform=platform), self.assertRaisesRegex(ScanError, 'SOURCE_DUPLICATE_RECORD_ID'):
+                                          ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_same_source_id_after_daily_date_correction_is_captured_then_rejected (test_fixed_source_scan.FixedSourceScanContract.test_same_source_id_after_daily_date_correction_is_captured_then_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fixed_source_scan.py", line 216, in test_same_source_id_after_daily_date_correction_is_captured_then_rejected
+    with self.assertRaisesRegex(ScanError, 'SOURCE_DUPLICATE_RECORD_ID'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ScanError not raised
+
+======================================================================
+FAIL: test_date_corrected_duplicate_stops_runtime_without_publishing_counts_or_advancing_checkpoint (test_run_discovery.DiscoveryRunContract.test_date_corrected_duplicate_stops_runtime_without_publishing_counts_or_advancing_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_run_discovery.py", line 62, in test_date_corrected_duplicate_stops_runtime_without_publishing_counts_or_advancing_checkpoint
+    self.assertEqual(row['outcome'], 'STOPPED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'COMPLETE' != 'STOPPED'
+- COMPLETE
++ STOPPED
+
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.082s
+
+FAILED (failures=4)

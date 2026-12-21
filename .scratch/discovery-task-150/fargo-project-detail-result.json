@@ -1,0 +1,25 @@
+{
+  "sourceRecordId": "2612-0165-NEWC",
+  "priorFargoRequestCount": 50,
+  "cloudWrites": 0,
+  "outcome": "PUBLIC_DETAIL_READ",
+  "status": 200,
+  "bytes": 48811,
+  "hasKnownProjectId": false,
+  "possibleRelatedRecords": true,
+  "contactLabels": [
+    "Contractor",
+    "Contact"
+  ],
+  "sourceScriptUrls": [
+    "/bundles/MsAjaxJs?v=joJlHviwIanWI4aXHbUmoV5K0nk6gqQvSLFkbPMdLCI1",
+    "/bundles/WebFormsJs?v=N8tymL9KraMLGAMFuPycfH3pXe6uUlRXdhtYv8A_jUU1",
+    "/bundles/jquery?v=nwRcbYmjKLA6znn99bSg8MazZvV-hI5OuEqC8GWNCyY1",
+    "/bundles/popper?v=dyZ8fLTJA5wSCOE7E8ITQI1tSnlLgPp9PlBaa82qreo1",
+    "/bundles/bootstrap?v=Rc0g6GDBha0U2Ue5txisObdTUK1i4R1sOhOsbTe7GyM1",
+    "/bundles/typeahead?v=R5rlLaHOvhg2fKDJ2Yhz4bsEBsGqXgk3BS_ZAX1SQrk1",
+    "/bundles/onestop?v=tw-yqCaQHPN--vvjziBVT5ulIrlZXJ1SFaFkkmAXRlg1"
+  ],
+  "requests": 2,
+  "cumulativeFargoRequests": 52
+}

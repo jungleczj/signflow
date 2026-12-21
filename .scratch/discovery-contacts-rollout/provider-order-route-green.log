@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/opportunities/contact-discovery-service.test.ts (8 tests) 18ms
+ ✓ src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 200ms
+ ✓ app/opportunities/public-contact-lookup.test.ts (2 tests) 21ms
+
+ Test Files  3 passed (3)
+      Tests  39 passed (39)
+   Start at  16:13:35
+   Duration  2.22s (transform 697ms, setup 0ms, collect 805ms, tests 239ms, environment 1ms, prepare 617ms)
+

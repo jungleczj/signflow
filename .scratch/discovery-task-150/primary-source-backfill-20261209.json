@@ -1,0 +1,109 @@
+{
+  "status": "IN_REVIEW",
+  "queryPurpose": "EXACT_ARCHIVED_RECORD_PRIMARY_FIELDS",
+  "observedAt": "2026-12-09T10:47:02.789053+00:00",
+  "targetCount": 6,
+  "requests": 5,
+  "requestBudget": 6,
+  "retries": 0,
+  "dateFilter": null,
+  "rawValuesPrivateOnly": true,
+  "cloudWrites": 0,
+  "subjectsExtracted": 5,
+  "subjectsWithName": 5,
+  "subjectsWithBusinessName": 5,
+  "subjectsWithPhone": 0,
+  "subjectsWithEmail": 0,
+  "sourceRoleCounts": {
+    "APPLICANT": 2,
+    "PROPERTY_OWNER": 2,
+    "FILING_REPRESENTATIVE": 1
+  },
+  "sourceSummaries": [
+    {
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "targets": 2,
+      "outcome": "READ_COMPLETE",
+      "reason": null,
+      "httpStatus": 200,
+      "requests": 2,
+      "subjectsExtracted": 5,
+      "targetOutcomes": {
+        "PRIMARY_FIELDS_READ": 2
+      },
+      "manifest": "private/discovery-contact-review-20261205/task150-primary-source-backfill-20261209/nyc/manifest.json",
+      "manifestAvailable": true
+    },
+    {
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "targets": 3,
+      "outcome": "READ_COMPLETE",
+      "reason": null,
+      "httpStatus": 200,
+      "requests": 2,
+      "subjectsExtracted": 0,
+      "targetOutcomes": {
+        "PRIMARY_FIELDS_READ": 3
+      },
+      "manifest": "private/discovery-contact-review-20261205/task150-primary-source-backfill-20261209/seattle/manifest.json",
+      "manifestAvailable": true
+    },
+    {
+      "sourceKey": "us-il-chicago-issued-permits",
+      "targets": 1,
+      "outcome": "STOPPED",
+      "reason": "URLError",
+      "httpStatus": null,
+      "requests": 1,
+      "subjectsExtracted": 0,
+      "targetOutcomes": {
+        "UNAVAILABLE": 1
+      },
+      "manifest": "private/discovery-contact-review-20261205/task150-primary-source-backfill-20261209/chicago/manifest.json",
+      "manifestAvailable": false,
+      "failedPhase": "ROBOTS",
+      "httpResponseReceived": false,
+      "sourceRecordQueryExecuted": false
+    }
+  ],
+  "archiveWritten": false,
+  "confidenceCalculated": false,
+  "detailsStatus": "NOT_RUN",
+  "attachmentsStatus": "NOT_RUN",
+  "privateResult": "private/discovery-contact-review-20261205/task150-primary-source-backfill-20261209/all-sources-primary-fields.private.json",
+  "httpResponsesReceived": 4,
+  "verification": {
+    "command": "HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 ALL_PROXY=http://127.0.0.1:7897 PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/primary-source-backfill-20261209.read.py",
+    "exitCode": 0,
+    "note": "Process completion records source-specific results; Chicago STOPPED is not success",
+    "confidenceCalculated": false
+  },
+  "sourceOwnershipReturned": true,
+  "sourceFiles": [
+    {
+      "path": "scripts/contacts/primary_source_rows.py",
+      "sha256": "03c3cfdff67d501b35fb12eb4ab6673abf2a9ef233f62a22d639b4821e09c903",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    },
+    {
+      "path": "scripts/contacts/test_primary_source_rows.py",
+      "sha256": "bdd0812c3f5f0376f9ec94f846c4489a2db690c9d82bc2a8c7f614f41544a2a4",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    }
+  ],
+  "targetedTdd": {
+    "redExit": 1,
+    "redTests": 10,
+    "redFailures": 21,
+    "greenExit": 0,
+    "greenPassed": 10
+  },
+  "contactsRegression": {
+    "exitCode": 0,
+    "passedTests": 226
+  },
+  "sourceReview": ".scratch/discovery-task-150/primary-source-backfill-20261209.source-review.json",
+  "report": ".scratch/discovery-task-150/primary-source-backfill-20261209.md"
+}

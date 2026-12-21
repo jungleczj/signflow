@@ -1,0 +1,84 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/url-state.test.ts (4 tests | 1 failed) 11ms
+   × Opportunity URL state > restores real signal type and freshness filters from a shareable URL 9ms
+     → expected { tab: 'discover', …(7) } to match object { …(2) }
+(8 matching properties omitted from actual)
+   ✓ Opportunity URL state > keeps the current result page shareable 1ms
+   ✓ Opportunity URL state > normalizes invalid pages to the first page 0ms
+   ✓ restores the Contacts tab and only requests the selected actual market 0ms
+ ❯ src/lib/opportunities/discovery-query.test.ts (16 tests | 1 failed) 11ms
+   ✓ readDiscoveryQuery > applies identical trimming to raw workspace and parsed HTTP queries 2ms
+   ✓ readDiscoveryQuery > supplies defaults and trims the shared query 0ms
+   ✓ readDiscoveryQuery > accepts 200 trimmed characters and rejects a longer query 1ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "ARCHIVE" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "hot" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported bucket "HOT,REVIEW" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported sort "priority" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported sort "" 0ms
+   ✓ readDiscoveryQuery > rejects unsupported sort "score-desc,newest" 0ms
+   × filterDiscoveryOpportunities > filters actual signal type and event age against the same observed catalog time 5ms
+     → expected [ 'recent', 'sign', 'old' ] to deeply equal [ 'recent' ]
+   ✓ filterDiscoveryOpportunities > searches business, address and signal without case sensitivity 0ms
+   ✓ filterDiscoveryOpportunities > combines the query with a bucket filter 0ms
+   ✓ filterDiscoveryOpportunities > sorts scores with newest secondary, missing scores last, then stable ID 0ms
+   ✓ filterDiscoveryOpportunities > sorts newest by actual time with unavailable dates last and ID ties 0ms
+   ✓ filterDiscoveryOpportunities > sorts distance ascending, preserves zero, puts null last and breaks ID ties 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/url-state.test.ts > Opportunity URL state > restores real signal type and freshness filters from a shareable URL
+AssertionError: expected { tab: 'discover', …(7) } to match object { …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "days": 7,
+-   "signalType": "TENANT_IMPROVEMENT",
++   "bucket": "ALL",
++   "market": "austin",
++   "page": 1,
++   "query": "",
++   "selected": undefined,
++   "sort": "score-desc",
++   "tab": "discover",
++   "view": "map",
+  }
+
+ ❯ app/opportunities/url-state.test.ts:8:19
+      6|   it("restores real signal type and freshness filters from a shareable…
+      7|     const state=readOpportunityUrlState(new URLSearchParams("signalTyp…
+      8|     expect(state).toMatchObject({signalType:"TENANT_IMPROVEMENT",days:…
+       |                   ^
+      9|     expect(opportunityUrl(state)).toContain("signalType=TENANT_IMPROVE…
+     10|     expect(opportunityUrl(state)).toContain("days=7");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/opportunities/discovery-query.test.ts > filterDiscoveryOpportunities > filters actual signal type and event age against the same observed catalog time
+AssertionError: expected [ 'recent', 'sign', 'old' ] to deeply equal [ 'recent' ]
+
+- Expected
++ Received
+
+  [
+    "recent",
++   "sign",
++   "old",
+  ]
+
+ ❯ src/lib/opportunities/discovery-query.test.ts:109:173
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 18 passed (20)
+   Start at  17:07:51
+   Duration  717ms (transform 141ms, setup 0ms, collect 146ms, tests 21ms, environment 0ms, prepare 160ms)
+

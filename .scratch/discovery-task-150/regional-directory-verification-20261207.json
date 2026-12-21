@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-07",
+  "boundary": "TASK150_PROGRESS_NOT_COMPLETION",
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+      "exit": 0,
+      "passed": 145,
+      "log": "/private/tmp/task150-regional-current-python.log"
+    },
+    {
+      "check": "permanently closed source candidate rejected; missing operating status remains unknown",
+      "red": {
+        "failures": 1,
+        "errors": 1,
+        "passed": 9
+      },
+      "green": {
+        "passed": 11,
+        "exit": 0
+      }
+    }
+  ],
+  "sourceOutcomes": {
+    "nyc": "STOPPED_SOURCE_CONTROL_HTTP_503",
+    "raleigh": "STOPPED_ROBOTS_HTTP_403",
+    "nativeOverture": "SIGNED_EXTENSION_HTTP_403_STOPPED",
+    "officialExplorer": {
+      "page": "200",
+      "robots": "404",
+      "firstUiCheck": "PLACE_LABEL_ASSERTION_STOPPED_BEFORE_DOWNLOAD",
+      "secondAttempt": "HARNESS_FAILED_WITH_UNHANDLED_PENDING_DOWNLOAD; CONTENT_AND_NETWORK_OUTCOME_UNVERIFIED",
+      "thirdAttempt": "NOT_RUN",
+      "qualifiedContacts": 0
+    }
+  },
+  "cloudWrites": 0,
+  "sourceActivations": 0,
+  "checkpointsAdvanced": 0,
+  "cityCompletionClaim": false,
+  "remaining": [
+    "Cannon current operator and contact unknown",
+    "Archive contact source still needs independent value corroboration",
+    "All registered representative cities need fixed full chain and repeat evidence"
+  ],
+  "fileHashes": {
+    "scripts/contacts/directory_worker.py": "5881dbb50192a33eb776ce9b61097d7b64f996a65bb0f9751f92ac497a5b1707",
+    "scripts/contacts/directory_review.py": "6dcc5f565e2ffbb76f0efa3db9149d6d8f376edf0c92185a62e73a915fd3d7c0",
+    "scripts/contacts/test_directory_review.py": "a982a85ef32c7da009c0968a2e6ffac7783c5b7c55c90fb3f72fdaf852e67df1",
+    "scripts/contacts/test_directory_regions.py": "b577286a2c7803977bc3a92ac4f0fc69218ee1253b6372aca679552caa3e311e"
+  }
+}

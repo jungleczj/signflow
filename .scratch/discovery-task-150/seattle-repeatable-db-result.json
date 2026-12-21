@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+  "sourceVersion": 3,
+  "recipeInDatabase": true,
+  "sourceActivated": false,
+  "cloudWrites": 0,
+  "since": "2026-11-08",
+  "throughExclusive": "2026-12-08",
+  "runs": [
+    {
+      "run": 1,
+      "outcome": "COMPLETE",
+      "pages": 1,
+      "recordCount": 67,
+      "candidateCount": 3,
+      "rowSetHash": "72f83e15a9ff0b36b5b4e5484daddf8ced7dd4ff103f266c90658f708746d18d",
+      "allPagesComplete": true,
+      "archiveCommitted": false
+    },
+    {
+      "run": 2,
+      "outcome": "COMPLETE",
+      "pages": 1,
+      "recordCount": 67,
+      "candidateCount": 3,
+      "rowSetHash": "72f83e15a9ff0b36b5b4e5484daddf8ced7dd4ff103f266c90658f708746d18d",
+      "allPagesComplete": true,
+      "archiveCommitted": false
+    }
+  ],
+  "identicalSourceRows": true,
+  "requests": 3
+}

@@ -1,0 +1,281 @@
+FFFFFFFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_both_missing_units_are_exact_at_building_scope_only (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_both_missing_units_are_exact_at_building_scope_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 69, in test_both_missing_units_are_exact_at_building_scope_only
+    result = self.review(target(address='100 W TEST BLVD', unit=None),
+                         [row(street_address='100 WEST TEST BOULEVARD')])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_exact_source_location_is_a_candidate_without_current_tenant_or_contacts (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_exact_source_location_is_a_candidate_without_current_tenant_or_contacts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 32, in test_exact_source_location_is_a_candidate_without_current_tenant_or_contacts
+    result = self.review()
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_identical_mirrors_deduplicate_account_but_conflicting_rows_fail_closed (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_identical_mirrors_deduplicate_account_but_conflicting_rows_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 106, in test_identical_mirrors_deduplicate_account_but_conflicting_rows_fail_closed
+    self.assertEqual(self.review(rows=[row(), dict(reversed(list(row().items())))])['candidateCount'], 1)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_invalid_inputs_fail_and_no_match_only_describes_provided_rows (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_invalid_inputs_fail_and_no_match_only_describes_provided_rows) (asOf='2026-12-09')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 126, in test_invalid_inputs_fail_and_no_match_only_describes_provided_rows
+    with self.subTest(asOf=str(as_of)), self.assertRaises(ValueError):
+                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_inputs_fail_and_no_match_only_describes_provided_rows (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_invalid_inputs_fail_and_no_match_only_describes_provided_rows) (asOf='2026-12-09')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 126, in test_invalid_inputs_fail_and_no_match_only_describes_provided_rows
+    with self.subTest(asOf=str(as_of)), self.assertRaises(ValueError):
+                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_inputs_fail_and_no_match_only_describes_provided_rows (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_invalid_inputs_fail_and_no_match_only_describes_provided_rows) (asOf='not-a-date')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 126, in test_invalid_inputs_fail_and_no_match_only_describes_provided_rows
+    with self.subTest(asOf=str(as_of)), self.assertRaises(ValueError):
+                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_inputs_fail_and_no_match_only_describes_provided_rows (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_invalid_inputs_fail_and_no_match_only_describes_provided_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 128, in test_invalid_inputs_fail_and_no_match_only_describes_provided_rows
+    result = self.review(rows=[])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_known_different_house_street_zip_city_or_unit_never_match (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_known_different_house_street_zip_city_or_unit_never_match) (patch={'street_address': '101 W TEST BLVD A-39'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 54, in test_known_different_house_street_zip_city_or_unit_never_match
+    result = self.review(rows=[row(**patch)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_known_different_house_street_zip_city_or_unit_never_match (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_known_different_house_street_zip_city_or_unit_never_match) (patch={'street_address': '100 E TEST BLVD A-39'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 54, in test_known_different_house_street_zip_city_or_unit_never_match
+    result = self.review(rows=[row(**patch)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_known_different_house_street_zip_city_or_unit_never_match (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_known_different_house_street_zip_city_or_unit_never_match) (patch={'zip_code': '90013'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 54, in test_known_different_house_street_zip_city_or_unit_never_match
+    result = self.review(rows=[row(**patch)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_known_different_house_street_zip_city_or_unit_never_match (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_known_different_house_street_zip_city_or_unit_never_match) (patch={'city': 'NEW YORK'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 54, in test_known_different_house_street_zip_city_or_unit_never_match
+    result = self.review(rows=[row(**patch)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_known_different_house_street_zip_city_or_unit_never_match (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_known_different_house_street_zip_city_or_unit_never_match) (patch={'street_address': '100 W TEST BLVD A-40'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 54, in test_known_different_house_street_zip_city_or_unit_never_match
+    result = self.review(rows=[row(**patch)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_missing_source_account_and_conflicting_target_units_are_not_silently_repaired (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_missing_source_account_and_conflicting_target_units_are_not_silently_repaired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 118, in test_missing_source_account_and_conflicting_target_units_are_not_silently_repaired
+    self.review(rows=[row(location_account='')])
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_missing_unit_on_either_side_remains_ambiguous (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_missing_unit_on_either_side_remains_ambiguous) (targetUnit='A-39')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 62, in test_missing_unit_on_either_side_remains_ambiguous
+    result = self.review(t, [r])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_missing_unit_on_either_side_remains_ambiguous (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_missing_unit_on_either_side_remains_ambiguous) (targetUnit=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 62, in test_missing_unit_on_either_side_remains_ambiguous
+    result = self.review(t, [r])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_multiple_accounts_same_unit_remain_candidates_without_selecting_a_business (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_multiple_accounts_same_unit_remain_candidates_without_selecting_a_business)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 111, in test_multiple_accounts_same_unit_remain_candidates_without_selecting_a_business
+    result = self.review(rows=[row(), row(location_account='SYNTHETIC-ACCOUNT-2')])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_real_naics_field_controls_support_and_conflict_not_the_description (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_real_naics_field_controls_support_and_conflict_not_the_description)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 97, in test_real_naics_field_controls_support_and_conflict_not_the_description
+    result = self.review(rows=[row(naics='812111', primary_naics='722511')])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not) (end='12/08/2026')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 85, in test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not
+    result = self.review(rows=[row(location_end_date=end)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not) (end='2026-12-08')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 85, in test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not
+    result = self.review(rows=[row(location_end_date=end)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not) (end='2026-12-08T00:00:00.000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 85, in test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not
+    result = self.review(rows=[row(location_end_date=end)])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 88, in test_source_end_date_before_as_of_is_rejected_but_old_start_date_is_not
+    self.assertEqual(self.review()['candidateCount'], 1)
+                     ~~~~~~~~~~~^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact) (targetState='CA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 80, in test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact
+    self.assertEqual(self.review(t, [r])['outcome'], 'AMBIGUOUS')
+                     ~~~~~~~~~~~^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact) (targetState='CA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 80, in test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact
+    self.assertEqual(self.review(t, [r])['outcome'], 'AMBIGUOUS')
+                     ~~~~~~~~~~~^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact) (targetState='NY')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 80, in test_unknown_zip_city_or_target_state_cannot_be_treated_as_exact
+    self.assertEqual(self.review(t, [r])['outcome'], 'AMBIGUOUS')
+                     ~~~~~~~~~~~^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+======================================================================
+FAIL: test_unparseable_nonempty_end_date_is_ambiguous_without_claiming_active (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_unparseable_nonempty_end_date_is_ambiguous_without_claiming_active)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 92, in test_unparseable_nonempty_end_date_is_ambiguous_without_claiming_active
+    result = self.review(rows=[row(location_end_date='unknown date')])
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 28, in review
+    self.assertIsInstance(result, dict)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: None is not an instance of <class 'dict'>
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.004s
+
+FAILED (failures=25)

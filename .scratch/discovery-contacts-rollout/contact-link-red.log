@@ -1,0 +1,54 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/nppes-contact-service.test.ts (28 tests | 1 failed) 103ms
+   ✓ lookupNppesOrganizationContacts > queries only the fixed organization API and returns unverified public office provenance 20ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"enumeration_type":"NPI-1"} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"basic":{"organization_name":"Other Clinic","status":"A"}} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"basic":{"organization_name":"Example Clinic","status":"D"}} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"MAILING","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":""}]} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 3","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"200 Example ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"Dallas","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 2ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"CA","postal_code":"787010000","telephone_number":"512-555-0100"}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"78702","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"CA","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > accepts an exact alternate organization name and never fills a missing unit 1ms
+   ✓ lookupNppesOrganizationContacts > hashes only the selected public organization subset 1ms
+   ✓ lookupNppesOrganizationContacts > normalizes address casing without weakening exact unit matching 1ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 3ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 1ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 1ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > reports upstream errors rather than pretending NO_MATCH 1ms
+   ✓ lookupNppesOrganizationContacts > aborts a slow upstream after eight seconds without retrying 8ms
+   ✓ public-business-contacts POST > allows only same-origin bounded JSON and does not fetch for rejected requests 39ms
+   ✓ public-business-contacts POST > returns public contacts with a trace and hides failed upstream details 2ms
+   ✓ public-business-contacts POST > caps each request source at twenty lookups per minute 11ms
+   × keeps the same public office separate when linked to different opportunities 3ms
+     → expected 'nppes:1234567890:2068cffbb2fd' not to be 'nppes:1234567890:2068cffbb2fd' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/nppes-contact-service.test.ts > keeps the same public office separate when linked to different opportunities
+AssertionError: expected 'nppes:1234567890:2068cffbb2fd' not to be 'nppes:1234567890:2068cffbb2fd' // Object.is equality
+ ❯ src/lib/opportunities/nppes-contact-service.test.ts:345:33
+    343|   const a=await lookupNppesOrganizationContacts(input,{fetch,now:at});
+    344|   const b=await lookupNppesOrganizationContacts({...input,opportunityI…
+    345|   expect(a.contacts[0]?.id).not.toBe(b.contacts[0]?.id);
+       |                                 ^
+    346| });
+    347| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 passed (28)
+   Start at  15:42:39
+   Duration  2.02s (transform 229ms, setup 0ms, collect 221ms, tests 103ms, environment 0ms, prepare 145ms)
+

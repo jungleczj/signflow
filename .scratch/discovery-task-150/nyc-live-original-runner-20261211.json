@@ -1,0 +1,44 @@
+{
+  "evidenceLabel": "OBSERVED / local structured runner synthetic checks only",
+  "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+  "supportedRecipeKind": "NYC_DOB_NOW",
+  "queryFields": 23,
+  "queryRecordCount": 1,
+  "queryLimit": 2,
+  "dateCutoff": null,
+  "newOriginalDbId": null,
+  "allSurfaces": "NOT_RUN",
+  "needsExternalLookup": false,
+  "aiFallbackAllowed": false,
+  "confidenceCalculated": false,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "targetedCheck": {
+    "command": "python3 -m unittest discover -s scripts/contacts -p test_primary_structured_runner.py",
+    "exitCode": 0,
+    "tests": 16
+  },
+  "fullCheck": {
+    "command": "python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+    "exitCode": 1,
+    "tests": 478,
+    "failures": 1,
+    "errors": 1,
+    "owner": "root",
+    "locations": [
+      "test_run_primary_contacts.test_cli_failed_read_has_nonzero_exit_and_keeps_private_failure_report",
+      "test_run_primary_contacts.test_registry_identity_current_version_scope_and_recipe_are_required_before_http"
+    ]
+  },
+  "diffCheck": {
+    "command": "git diff --check -- scripts/contacts/primary_structured_runner.py scripts/contacts/test_primary_structured_runner.py",
+    "exitCode": 0
+  },
+  "artifacts": {
+    "scripts/contacts/primary_structured_runner.py": "sha256:65a5623a2034719d5ec2fb5face2e2f5e3cfcbdc3f1e9dd40a9b933e99603df9",
+    "scripts/contacts/test_primary_structured_runner.py": "sha256:79ebb61b397e95129fcbdbf05d4b5f17fa872603559c38a525f02428414c7009"
+  },
+  "realHttpVerified": false,
+  "realCloudVerified": false
+}

@@ -55,6 +55,7 @@ import {
   conceptConfigFor,
   DEFAULT_PROPOSAL_EDITOR_DRAFT,
   patchConceptConfig,
+  isProposalSaved,
   proposalConceptsFromWorkspace,
   proposalPublishActions,
   projectField,
@@ -72,6 +73,7 @@ import {
 } from "../../project-map-model";
 import { proposalMapPinsForSigns } from "./proposal-map-pins-model";
 import { subscribeSignatureDocumentUpdate } from "../../../../src/lib/signatures/signature-document-events";
+import { signatureMessage } from "../../../../src/lib/signatures/signature-model";
 import { useFaceColoredLogo } from "./use-transparent-logo";
 import styles from "./proposal-editor-screen.module.css";
 
@@ -181,6 +183,7 @@ export function ProposalEditorScreen({
   >("SAVED");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [signatureDialogOpen, setSignatureDialogOpen] = useState(false);
+  const [signatureSaveNotice, setSignatureSaveNotice] = useState(false);
   const [signatureBusy, setSignatureBusy] = useState(false);
   const [signatureError, setSignatureError] = useState<string | null>(null);
   const [syncingPdf, setSyncingPdf] = useState(false);
@@ -526,6 +529,7 @@ export function ProposalEditorScreen({
   );
 
   const statusInput = projectStatusInputFromRow(project ?? {});
+  const proposalSaved = isProposalSaved(statusInput.currentMilestone);
   const statusLabel = projectStatusPresentation(
     statusInput.currentMilestone,
     statusInput.dealOutcome,
@@ -988,6 +992,14 @@ export function ProposalEditorScreen({
         setSignatureError("PROPOSAL_SPECIFICATIONS_LOADING");
         return;
       }
+      // Signing before the proposal is published creates a COMPLETED ceremony
+      // that cannot advance the project: the sync gate only accepts
+      // proposal_published / pricing_frozen. Block it at the source with an
+      // actionable message instead of leaving a completed-but-stale signature.
+      if (!proposalSaved) {
+        setSignatureError("PROPOSAL_SAVE_REQUIRED");
+        return;
+      }
       if (
         draft.pricing.include &&
         (!savedEstimate || signatureSnapshot.priceCents <= 0)
@@ -1083,6 +1095,7 @@ export function ProposalEditorScreen({
       captureCurrentProposalPdf,
       projectId,
       projectVersion,
+      proposalSaved,
       sellerSignature,
       loadingDetails,
       draft.pricing.include,
@@ -1305,7 +1318,15 @@ export function ProposalEditorScreen({
           <button
             className={styles.signatureButton}
             type="button"
-            onClick={() => setSignatureDialogOpen(true)}
+            aria-describedby={!proposalSaved ? "signature-save-notice" : undefined}
+            onClick={() => {
+              if (!proposalSaved) {
+                setSignatureSaveNotice(true);
+                return;
+              }
+              setSignatureSaveNotice(false);
+              setSignatureDialogOpen(true);
+            }}
           >
             Signature{signatureStatus === "COMPLETED" ? " ✓" : ""}
           </button>
@@ -1353,6 +1374,15 @@ export function ProposalEditorScreen({
             </div>
           ) : null}
         </div>
+        {!proposalSaved ? (
+          <span
+            id="signature-save-notice"
+            className={styles.signatureSaveNotice}
+            role={signatureSaveNotice ? "alert" : "status"}
+          >
+            {signatureMessage("PROPOSAL_SAVE_REQUIRED")}
+          </span>
+        ) : null}
       </div>
     </>
   );

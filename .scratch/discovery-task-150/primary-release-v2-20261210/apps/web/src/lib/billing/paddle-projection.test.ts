@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  decideProjection,
+  PLAN_QUOTAS,
+  type PurchaseIntent,
+  type WebhookEvent,
+} from "./paddle-projection";
+
+const PRICE = "pri_starter";
+const REF = "pci_" + "a".repeat(32);
+const intent: PurchaseIntent = {
+  checkoutRef: REF,
+  organizationId: "24",
+  priceId: PRICE,
+  planKey: "starter",
+  status: "PENDING",
+  providerTransactionId: null,
+};
+
+function event(patch: Partial<WebhookEvent> = {}): WebhookEvent {
+  return {
+    eventId: "evt_1",
+    eventType: "transaction.completed",
+    occurredAt: "2026-12-05T12:00:00Z",
+    data: {
+      id: "txn_1",
+      customData: { checkoutRef: REF },
+      items: [{ priceId: PRICE, quantity: 1 }],
+    },
+    ...patch,
+  };
+}
+
+function deps(
+  overrides: {
+    intent?: PurchaseIntent | null;
+    committed?: boolean;
+  } = {},
+) {
+  return {
+    resolveIntent: async () =>
+      "intent" in overrides ? overrides.intent! : intent,
+    alreadyCommitted: async () => overrides.committed ?? false,
+  };
+}
+
+describe("decideProjection", () => {
+  it("completes a paid transaction with server-owned quotas", async () => {
+    const action = await decideProjection(event(), deps());
+    expect(action.kind).toBe("COMPLETE_TRANSACTION");
+    if (action.kind !== "COMPLETE_TRANSACTION") return;
+    expect(action.organizationId).toBe("24");
+    expect(action.providerTransactionId).toBe("txn_1");
+    expect(action.quotaByMetric).toEqual(PLAN_QUOTAS.starter);
+  });
+
+  it("ignores a replayed event idempotently", async () => {
+    const action = await decideProjection(event(), deps({ committed: true }));
+    expect(action).toMatchObject({
+      kind: "IGNORE",
+      reason: "EVENT_ALREADY_COMMITTED",
+    });
+  });
+
+  it("ignores an already completed intent", async () => {
+    const action = await decideProjection(
+      event(),
+      deps({ intent: { ...intent, status: "COMPLETED" } }),
+    );
+    expect(action).toMatchObject({
+      kind: "IGNORE",
+      reason: "INTENT_ALREADY_COMPLETED",
+    });
+  });
+
+  it("rejects a forged organization id in client custom_data", async () => {
+    // Even if the client injects organizationId, it is never read. The org
+    // comes only from the server-created intent.
+    const e = event({
+      data: {
+        ...event().data,
+        customData: { checkoutRef: REF, organizationId: "999" },
+      },
+    });
+    const action = await decideProjection(e, deps());
+    if (action.kind !== "COMPLETE_TRANSACTION") throw new Error("wrong kind");
+    expect(action.organizationId).toBe("24");
+  });
+
+  it("ignores event with no checkout reference", async () => {
+    const e = event({ data: { ...event().data, customData: {} } });
+    const action = await decideProjection(e, deps());
+    expect(action).toMatchObject({
+      kind: "IGNORE",
+      reason: "NO_CHECKOUT_REFERENCE",
+    });
+  });
+
+  it("ignores unknown checkout reference", async () => {
+    const action = await decideProjection(event(), deps({ intent: null }));
+    expect(action).toMatchObject({
+      kind: "IGNORE",
+      reason: "UNKNOWN_CHECKOUT_REFERENCE",
+    });
+  });
+
+  it("rejects a price that does not match the intent", async () => {
+    const e = event({
+      data: { ...event().data, items: [{ priceId: "pri_other", quantity: 1 }] },
+    });
+    await expect(decideProjection(e, deps())).rejects.toThrowError(
+      expect.objectContaining({
+        code: "PADDLE_PRICE_MISMATCH",
+      }),
+    );
+  });
+
+  it("rejects billed quantity that is not exactly one plan unit", async () => {
+    const e = event({
+      data: { ...event().data, items: [{ priceId: PRICE, quantity: 500 }] },
+    });
+    await expect(decideProjection(e, deps())).rejects.toThrowError(
+      expect.objectContaining({ code: "PADDLE_BILLED_QUANTITY_INVALID" }),
+    );
+  });
+
+  it("derives entitlement from billed items not custom_data seats", async () => {
+    const e = event({
+      data: {
+        ...event().data,
+        customData: { checkoutRef: REF, seats: 500 },
+        items: [{ priceId: PRICE, quantity: 1 }],
+      },
+    });
+    const action = await decideProjection(e, deps());
+    if (action.kind !== "COMPLETE_TRANSACTION") throw new Error("wrong kind");
+    expect(action.quotaByMetric.seats).toBe(3);
+  });
+
+  it("syncs a subscription with provider ids", async () => {
+    const e = event({
+      eventType: "subscription.created",
+      data: {
+        id: "sub_1",
+        customerId: "ct_1",
+        status: "active",
+        customData: { checkoutRef: REF },
+        items: [{ priceId: PRICE, quantity: 1 }],
+      },
+    });
+    const action = await decideProjection(e, deps());
+    expect(action).toMatchObject({
+      kind: "SYNC_SUBSCRIPTION",
+      providerSubscriptionId: "sub_1",
+      providerCustomerId: "ct_1",
+      status: "active",
+    });
+  });
+
+  it("rejects invalid event id", async () => {
+    const e = event({ eventId: "bad" });
+    await expect(decideProjection(e, deps())).rejects.toThrowError(
+      expect.objectContaining({ code: "PADDLE_EVENT_ID_INVALID" }),
+    );
+  });
+
+  it("ignores unhandled event types", async () => {
+    const e = event({ eventType: "transaction.paid" });
+    const action = await decideProjection(e, deps());
+    expect(action).toMatchObject({
+      kind: "IGNORE",
+      reason: "UNHANDLED_EVENT_TYPE",
+    });
+  });
+});

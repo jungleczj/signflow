@@ -1,0 +1,30 @@
+{
+  "status": "REVIEWED",
+  "reviewedAt": "2026-12-09T07:33:37.860182+00:00",
+  "files": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "sha256": "1f2fec0a147c31b85c770c7d58d76f80cb59f08db2c1440b9c4fab6abb1cabce"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "sha256": "7da7dc282710301e713b768b4d3b43d5782ba8a403cfcbb30fa7598cb1155465"
+    }
+  ],
+  "findings": [],
+  "verifiedInvariants": [
+    "Canonical source qualification and NEWC record/permit class agreement",
+    "New Building facts and raw provenance retained",
+    "No keyword-append fallback for Fargo NEWC",
+    "New building signal with UNSCORED/null score",
+    "Existing TI calculation unchanged",
+    "Contact permission/cross-check/suppression code untouched",
+    "No scope, auth, anonymous-contact or DB changes"
+  ],
+  "remaining": [
+    "Browser/five-viewport acceptance not run; no layout or UI component changes",
+    "No current source HTTP request, DB insertion/readback or authenticated UI/tenant adoption",
+    "Only reviewed Fargo v2 NEWC contract covered; other construction types unchanged"
+  ],
+  "diffArtifact": ".scratch/discovery-task-150/fargo-newc-projection-20261209.diff.patch"
+}

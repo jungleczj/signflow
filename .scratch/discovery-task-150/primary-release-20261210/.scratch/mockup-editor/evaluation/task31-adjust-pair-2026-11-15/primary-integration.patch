@@ -1,0 +1,28 @@
+--- a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
+@@ -3290,6 +3290,7 @@
+ 
+   async function generateMockup(
+     target?: Readonly<{ kind: "artwork" | "text"; id: string }>,
++    intent: "GENERATE" | "ADJUST" = "GENERATE",
+   ): Promise<void> {
+     if (generationStartRef.current || currentGeneration?.pendingJobId) return;
+     if (!selectedSign || !selectedPhoto || !generationPhotoKey) return;
+@@ -3496,6 +3497,8 @@
+         spec,
+         placement,
+         nightView:
++          (intent === "ADJUST" &&
++            Boolean(currentGeneration?.saved?.nightUrl)) ||
+           generationNightViewForPhoto(
+             savedPreferences,
+             currentGeneration?.saved?.nightUrl,
+@@ -4521,7 +4524,7 @@
+                             latestPlacement,
+                           )
+                         ) {
+-                          void generateMockup();
++                          void generateMockup(undefined, "ADJUST");
+                         }
+                       } catch {
+                         // The regular Generate/Update action reports invalid drafts.

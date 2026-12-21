@@ -1,0 +1,22 @@
+
+Running 13 tests using 1 worker
+
+(node:29722) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29722) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1440 (1.1s)
+  ✓   2 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 1280 (699ms)
+  ✓   3 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 768 (679ms)
+  ✓   4 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 390 (1.2s)
+  ✓   5 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:302:7 › loads all thumbnails and the selected saved 3D while parameters are pending at 360 (677ms)
+  ✓   6 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:433:5 › does not preview a saved 3D from a different Cleanup version (737ms)
+  ✓   7 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:444:5 › retries an expired thumbnail once using the thumbnail proxy (667ms)
+  ✓   8 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:476:5 › keeps the authorized saved 3D when its Composition details temporarily fail (789ms)
+  ✓   9 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:491:5 › refreshes an expired saved 3D URL without clearing the saved job (837ms)
+  ✓  10 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:524:5 › workspace refresh after a delayed artwork upload signs the currently selected photo (768ms)
+  ✓  11 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:571:5 › a signed image that fails before details never replaces its working fallback after details arrive (730ms)
+  ✓  12 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:618:5 › a local rerender keeps the current Cleanup read and its unchanged saved version does not reload the workspace (782ms)
+  ✓  13 ../signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:672:5 › a genuinely newer saved Cleanup version still refreshes the workspace once (677ms)
+
+  13 passed (10.8s)

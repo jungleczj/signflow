@@ -1,0 +1,81 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/billing/paddle-projection.test.ts (20 tests | 4 failed) 13ms
+   ✓ decideProjection > completes a paid transaction with server-owned quotas 1ms
+   ✓ decideProjection > ignores a replayed event idempotently 0ms
+   ✓ decideProjection > ignores an already completed intent 0ms
+   ✓ decideProjection > rejects a forged organization id in client custom_data 0ms
+   ✓ decideProjection > ignores event with no checkout reference 0ms
+   ✓ decideProjection > ignores unknown checkout reference 0ms
+   ✓ decideProjection > rejects a price that does not match the intent 1ms
+   ✓ decideProjection > rejects billed quantity that is not exactly one plan unit 0ms
+   ✓ decideProjection > derives entitlement from billed items not custom_data seats 0ms
+   × decideProjection > syncs subscription.created with a Paddle ctm_ customer id 3ms
+     → PADDLE_CUSTOMER_ID_INVALID
+   × decideProjection > syncs subscription.updated with a Paddle ctm_ customer id 0ms
+     → PADDLE_CUSTOMER_ID_INVALID
+   × decideProjection > syncs subscription.canceled with a Paddle ctm_ customer id 0ms
+     → PADDLE_CUSTOMER_ID_INVALID
+   × decideProjection > rejects invalid subscription customer id ct_1 4ms
+     → promise resolved "{ kind: 'SYNC_SUBSCRIPTION', …(7) }" instead of rejecting
+   ✓ decideProjection > rejects invalid subscription customer id txn_1 0ms
+   ✓ decideProjection > rejects invalid subscription customer id  0ms
+   ✓ decideProjection > rejects invalid subscription customer id undefined 0ms
+   ✓ decideProjection > syncs a subscription via transaction_id when custom_data is absent 0ms
+   ✓ decideProjection > ignores a subscription with no checkout reference and no known transaction 0ms
+   ✓ decideProjection > rejects invalid event id 0ms
+   ✓ decideProjection > ignores unhandled event types 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/billing/paddle-projection.test.ts > decideProjection > syncs subscription.created with a Paddle ctm_ customer id
+ FAIL  src/lib/billing/paddle-projection.test.ts > decideProjection > syncs subscription.updated with a Paddle ctm_ customer id
+ FAIL  src/lib/billing/paddle-projection.test.ts > decideProjection > syncs subscription.canceled with a Paddle ctm_ customer id
+ProjectionError: PADDLE_CUSTOMER_ID_INVALID
+ ❯ src/lib/billing/paddle-projection.ts:207:15
+    205|       const providerCustomerId = event.data.customerId;
+    206|       if (!providerCustomerId || !/^ct_/.test(providerCustomerId))
+    207|         throw new ProjectionError("PADDLE_CUSTOMER_ID_INVALID");
+       |               ^
+    208|       return {
+    209|         kind: "SYNC_SUBSCRIPTION",
+ ❯ src/lib/billing/paddle-projection.test.ts:162:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/billing/paddle-projection.test.ts > decideProjection > rejects invalid subscription customer id ct_1
+AssertionError: promise resolved "{ kind: 'SYNC_SUBSCRIPTION', …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "currentPeriodEnd": null,
++   "kind": "SYNC_SUBSCRIPTION",
++   "organizationId": "24",
++   "priceId": "pri_starter",
++   "providerCustomerId": "ct_1",
++   "providerEventId": "evt_1",
++   "providerSubscriptionId": "sub_1",
++   "status": "active",
+  }
+
+ ❯ src/lib/billing/paddle-projection.test.ts:192:7
+    190|           deps(),
+    191|         ),
+    192|       ).rejects.toThrowError(
+       |       ^
+    193|         expect.objectContaining({ code: "PADDLE_CUSTOMER_ID_INVALID" }…
+    194|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 16 passed (20)
+   Start at  16:55:05
+   Duration  819ms (transform 90ms, setup 0ms, collect 85ms, tests 13ms, environment 0ms, prepare 91ms)
+

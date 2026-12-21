@@ -1,0 +1,38 @@
+2026-12-06 Asia/Shanghai | B-roll 视觉验收
+
+范围：本目录5段原创概念动效；不涉及SignFlow应用UI。
+OUR DESIGN/我们的设计：抽象图形、普通文字、配色、版式、图标与动效。
+OBSERVED/已观察：以下为本次实际输出的媒体验证与抽帧观察。
+
+执行：
+/Users/chenzhijiang/.local/share/uv/tools/kimi-cli/bin/python .scratch/youtube-gemini-2026-12-05/broll/render_broll.py --preview-only
+退出状态：0；5张design PNG已逐张通过view_image查看。
+
+/Users/chenzhijiang/.local/share/uv/tools/kimi-cli/bin/python .scratch/youtube-gemini-2026-12-05/broll/render_broll.py
+退出状态：0；5段已编码，实际规格与SHA-256见verification.json。
+每段ffprobe退出0；每段完整MP4解码退出0；每段210帧/7.000秒。
+
+实际查看：
+- previews/01_open_middle.png、02_workflow_middle.png、03_schedule_middle.png、04_conclusion_middle.png、05_microphone_concept_middle.png，均为实际MP4抽帧，分别以view_image在1920×1080查看。
+- previews/contact_sheet.png，通过view_image查看15帧：每段0秒、3.5秒、6.8秒。
+
+观察：
+- 五段均为1920×1080横屏、30fps、H264、yuv420p、无音轨；完整解码未报告错误。
+- 中文字符完整，无缺字方框、无明显裁切与文字重叠。正文字号48px起、主标题100px起；右上概念标签48px。
+- 所有抽帧右上角均可见“概念示意”；源代码scene_base在每帧固定渲染此标签。
+- 03_schedule首中尾均明确保留“排程草稿 · 未启用”；不出现已启动或已完成状态。
+- 第一帧的主标题在淡入前不可见是有意入场；固定章节名/概念标签仍可见，非丢帧或错误。
+- 首中尾可见轨道点、轻浮动、钟针、音波或强调卡片位置变化；不是静态截图拼接。
+- 无浏览器/软件仿制界面，无品牌Logo，无外部图片或参考视频画面，无产品实拍或产品参数。
+- 麦克风段明确为抽象轮廓，无品牌型号；不能作为三款真实产品外观证据。
+- 未添加音乐、人声或任何音轨，便于主剪辑自行放置旁白。
+
+源文件审查：render_broll.py只写ROOT/broll及其子目录；使用本地已有Pillow和ffmpeg；没有网络请求、账号操作或安装命令。渲染、探针和解码完整退出状态0，文件改动只在授权broll目录。没有Git提交或推送。
+
+限制：抽帧与整段解码可确认格式、可解码性与抽查画面；最终成片中的字幕叠加位置、旁白节奏及实录衔接仍由主剪辑验收。
+
+2026-12-06 | YouTube封面追加验收
+新增thumbnail.png与render_thumbnail.py，仅写本目录。
+命令：/Users/chenzhijiang/.local/share/uv/tools/kimi-cli/bin/python .scratch/youtube-gemini-2026-12-05/broll/render_thumbnail.py
+退出0；Pillow回读为1280×720、RGB、PNG，Image.verify()退出0。
+实际通过view_image查看thumbnail.png，观察到“Gemini 真能干活？”大标题、副标题“任务模式 · 实操全流程”、三个标签“查资料 / 做表格 / 排程草稿”，文字无裁切/重叠，右上保留概念示意，无真人与品牌Logo，所有背景和图形沿用本目录原创视觉。没有夸大免费地区或已成功执行所有能力。

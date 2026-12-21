@@ -1,0 +1,10 @@
+{
+  "scope": "ONE_EXACT_CANDIDATE_AND_TWO_EXACT_LEAD_KEYS",
+  "newIndependentContactFamilies": 1,
+  "firstPartyClaim": false,
+  "governmentPhoneMatchedBeforePromotion": true,
+  "outreachOrTenantWrites": 0,
+  "observedAt": "2026-12-06T02:04:26.310285+00:00",
+  "rawHash": "sha256:b5b165d09f745068ef6da6df092842ed39d8a2043c6dbf55768e712aae8bfe5d",
+  "sql_sha256": "ebf77d5a846cb9901d1063f0ff32b26ce45d5575d20366ba0972ccf39437ccee"
+}

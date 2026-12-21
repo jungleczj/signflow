@@ -1,0 +1,79 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/ingest-worker
+
+ ❯ src/run-source.test.ts (6 tests | 1 failed) 19ms
+   × source run orchestration > passes a recent descending window but preserves the historic write checkpoint 12ms
+     → expected "spy" to be called with arguments: [ ObjectContaining{…} ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   ObjectContaining {
+-     "direction": "desc",
+-     "since": "2026-11-03T00:00:00Z",
++   {
++     "limit": 100,
++     "signal": AbortSignal {
++       Symbol(kEvents): Map {},
++       Symbol(events.maxEventTargetListeners): 0,
++       Symbol(events.maxEventTargetListenersWarned): false,
++       Symbol(kHandlers): Map {},
++       Symbol(kAborted): false,
++       Symbol(kReason): undefined,
++       Symbol(kComposite): false,
++     },
+    },
+  ]
+
+
+Number of calls: 1
+
+   ✓ source run orchestration > commits valid and connector-quarantined evidence in one bounded page 3ms
+   ✓ source run orchestration > rejects a mismatched connector before any network request 1ms
+   ✓ source run orchestration > keeps the requested cursor when a real source page is empty 0ms
+   ✓ source run orchestration > rejects a repeated or earlier cursor before committing the fetched page 0ms
+   ✓ source run orchestration > does not commit when the request is aborted after fetching a page 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/run-source.test.ts > source run orchestration > passes a recent descending window but preserves the historic write checkpoint
+AssertionError: expected "spy" to be called with arguments: [ ObjectContaining{…} ]
+
+Received: 
+
+  1st spy call:
+
+  [
+-   ObjectContaining {
+-     "direction": "desc",
+-     "since": "2026-11-03T00:00:00Z",
++   {
++     "limit": 100,
++     "signal": AbortSignal {
++       Symbol(kEvents): Map {},
++       Symbol(events.maxEventTargetListeners): 0,
++       Symbol(events.maxEventTargetListenersWarned): false,
++       Symbol(kHandlers): Map {},
++       Symbol(kAborted): false,
++       Symbol(kReason): undefined,
++       Symbol(kComposite): false,
++     },
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/run-source.test.ts:14:23
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  16:58:45
+   Duration  971ms (transform 141ms, setup 0ms, collect 185ms, tests 19ms, environment 0ms, prepare 110ms)
+

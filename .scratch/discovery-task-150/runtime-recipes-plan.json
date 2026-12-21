@@ -1,0 +1,50 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:fixed-runtime-recipes:20261207",
+  "idempotencyKey": "task150:fixed-runtime-recipes-v1:20261207",
+  "profiles": [
+    {
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "baseSourceId": 96,
+      "oldVersion": 1,
+      "newVersion": 2,
+      "candidateRule": "austin-pr-new-storefront-v1",
+      "mappingCount": 11,
+      "routeCount": 1,
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED"
+    },
+    {
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "baseSourceId": 308,
+      "oldVersion": 2,
+      "newVersion": 3,
+      "candidateRule": "nyc-initial-storefront-v2",
+      "mappingCount": 6,
+      "routeCount": 1,
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED"
+    },
+    {
+      "sourceKey": "us-ca-los-angeles-submitted-building",
+      "baseSourceId": 326,
+      "oldVersion": 1,
+      "newVersion": 2,
+      "candidateRule": "la-submitted-new-storefront-v1",
+      "mappingCount": 6,
+      "routeCount": 1,
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED"
+    }
+  ],
+  "insertCounts": {
+    "source_catalog": 3,
+    "region_source_routes": 3,
+    "field_mappings": 23
+  },
+  "sourceActivation": 0,
+  "authTenantLeadContactProjectSchemaWrites": 0,
+  "sqlSha256": "e6d9735189ed1b980a8ee800aaf19e6ffdaaac54a9440f8b9bf96bf9fb16a2e6",
+  "sqlBytes": 17882
+}

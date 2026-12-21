@@ -1,0 +1,131 @@
+{
+  "evidenceLabel": "OBSERVED; qualification rules OUR DESIGN",
+  "checkedAt": "2026-12-06T15:11:24.370584+00:00",
+  "cloudTarget": "cqgahycxekkmjgowwldo",
+  "sourceDateWindow": {
+    "fromInclusive": "2026-11-07",
+    "throughExclusive": "2026-12-07",
+    "semantics": "Initial source filing day, not capture/update/issue date"
+  },
+  "nyc": {
+    "narrowInitialGcRowsReturned": 57,
+    "rowLimit": 100,
+    "countQueryStatus": 500,
+    "previousBroad217ScopeStillIncomplete": true,
+    "archivedStorefrontCandidates": 2,
+    "sameStoreSupplierSelectionConfirmed": false,
+    "items": [
+      {
+        "permit": "B01493325-I1",
+        "address": "5801 5 AVENUE, Brooklyn",
+        "work": "New restaurant tenant interior renovation",
+        "filingDay": "2026-12-03",
+        "sourceStatus": "Prof Cert QA Review",
+        "signCheck": "NO_MATCH_IN_SCOPE",
+        "signScope": "Three actual all-published-date building queries, not a universal absence proof",
+        "businessIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "officialIdentityResult": "NOT_FOUND_IN_THIS_EXACT_RESTAURANT_DIRECTORY_SCOPE",
+        "actualRenovationUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cwork_on_floor%2Capt_condo_no_s%2Cfiling_date%2Cfirst_permit_date%2Capproved_date%2Csignoff_date%2Csign%2Cjob_type%2Cjob_description%2Cgeneral_construction_work_type_%2Clatitude%2Clongitude%2Cpostcode%2Cbin%2Cblock%2Clot&%24where=job_filing_number%3D%27B01493325-I1%27&%24limit=1"
+      },
+      {
+        "permit": "M01454872-I1",
+        "address": "200 VESEY STREET, Manhattan",
+        "work": "Retail storefront replacement",
+        "filingDay": "2026-11-10",
+        "sourceStatus": "Approved",
+        "signCheck": "AMBIGUOUS",
+        "sameBuildingQueryRows": 32,
+        "sameStoreMatchConfirmed": false,
+        "businessIdentity": "UNKNOWN",
+        "buyerContact": "UNKNOWN",
+        "officialIdentityResult": "FIVE_EXISTING_BUSINESS_PHONE_ROWS_NOT_LINKED_TO_NEW_TENANT",
+        "actualRenovationUrl": "https://data.cityofnewyork.us/resource/w9ak-ipjd.json?%24select=job_filing_number%2Cfiling_status%2Chouse_no%2Cstreet_name%2Cborough%2Cwork_on_floor%2Capt_condo_no_s%2Cfiling_date%2Cfirst_permit_date%2Capproved_date%2Csignoff_date%2Csign%2Cjob_type%2Cjob_description%2Cgeneral_construction_work_type_%2Clatitude%2Clongitude%2Cpostcode%2Cbin%2Cblock%2Clot&%24where=filing_date+%3E%3D+%272026-11-07T00%3A00%3A00%27+AND+filing_date+%3C+%272026-12-07T00%3A00%3A00%27+AND+%28upper%28job_description%29+like+%27%25RESTAURANT%25%27+OR+upper%28job_description%29+like+%27%25RETAIL%25%27+OR+upper%28job_description%29+like+%27%25STOREFRONT%25%27+OR+upper%28job_description%29+like+%27%25COFFEE%25%27+OR+upper%28job_description%29+like+%27%25CAFE%25%27+OR+upper%28job_description%29+like+%27%25BAKERY%25%27+OR+upper%28job_description%29+like+%27%25SALON%25%27+OR+upper%28job_description%29+like+%27%25DELI%25%27%29+AND+general_construction_work_type_+%3D+%27YES%27+AND+job_filing_number+like+%27%25-I1%27+AND+job_type+in+%28%27Alteration%27%2C%27Alteration+CO%27%29+AND+first_permit_date+IS+NULL&%24order=filing_date+DESC%2Cjob_filing_number&%24limit=100",
+        "captureNote": "Successful57row response with immutable explicit array selection; exact request503 preserved"
+      }
+    ]
+  },
+  "otherCities": {
+    "LosAngeles": {
+      "windowShopKeywordRowsRead": 3,
+      "newQualifiedLeads": 0,
+      "notes": "Nonbuilding/grading rows do not qualify; one restaurant use change has evidence of earlier operation, future sign need/current tenant not established"
+    },
+    "Chicago": {
+      "windowShopKeywordRowsRead": 11,
+      "newQualifiedLeads": 0,
+      "notes": "Express electrical and new construction separated; potential restaurant renovations require exact operator/unit and sign checks"
+    },
+    "Phoenix": {
+      "newCommercialPortalEffective": "2026-04-27",
+      "evidenceUrl": "https://www.phoenix.gov/administration/departments/pdd/commercial-multifamily-building.html",
+      "recordQueriesThisTurn": 0,
+      "notes": "Official guide states new commercial work in SHAPE PHX; old PDD cannot be assumed complete"
+    },
+    "Philadelphia": {
+      "metadataEvidenceUrl": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/ArcGIS/rest/services/PERMITS/FeatureServer/0?f=pjson",
+      "recordQueriesThisTurn": 0,
+      "notes": "Metadata only; issued/denied/refused publication and actual application-date fields still require contract review"
+    }
+  },
+  "archive": {
+    "allContactCandidates": 3,
+    "allLeads": 7,
+    "allRawHashesValid": true,
+    "allRawRecords": 46,
+    "allSupplierSelectionUnknown": true,
+    "autoActiveSources": 0,
+    "newContactCandidates": 0,
+    "newLeadFacts": [
+      {
+        "actualCaptureSelection": false,
+        "identity": "UNKNOWN",
+        "originalStatus": "Prof Cert QA Review",
+        "permitNumber": "B01493325-I1",
+        "signCheck": "NO_MATCH_IN_SCOPE",
+        "sourceAgency": "NYC Department of Buildings - DOB NOW applications"
+      },
+      {
+        "actualCaptureSelection": true,
+        "identity": "UNKNOWN",
+        "originalStatus": "Approved",
+        "permitNumber": "M01454872-I1",
+        "signCheck": "AMBIGUOUS",
+        "sourceAgency": "NYC Department of Buildings - DOB NOW applications"
+      }
+    ],
+    "newLeads": 2,
+    "newRecords": 9,
+    "newSearches": {
+      "AMBIGUOUS": 1,
+      "NOT_FOUND": 1
+    },
+    "newSources": 4,
+    "publicNycContacts": 0,
+    "publicNycCount": 2
+  },
+  "readPathFix": {
+    "rootCause": "archivedLeadCount0 snapshot incorrectly prevented new city reads from US/state",
+    "currentRule": "All registered descendants; counts are not eligibility",
+    "rpcConcurrencyLimit": 8,
+    "newDirectoriesOrSnapshotCountRefreshRequired": false
+  },
+  "verification": {
+    "webPassed": 2632,
+    "preexistingExplicitCloudGatesSkipped": 4,
+    "webLog": "/private/tmp/task150-nyc-region-verified-web-suite.log",
+    "typecheckExitCode": 0,
+    "scopedEslintExitCode": 0,
+    "prettierExitCode": 0,
+    "browserEvidence": "nyc-entry-ui-result.json",
+    "initialBrowserFailureEvidence": "nyc-entry-ui-first-failure.json",
+    "actualMemberProjectionEvidence": "nyc-member-projection-live.json",
+    "actualAuthenticatedBrowserSubmission": "UNVERIFIED",
+    "projectWrites": 0,
+    "schemaChanges": 0,
+    "outreach": 0
+  },
+  "task150": "IN_PROGRESS",
+  "task151": "DEFERRED",
+  "fullNationwideRecordCoverage": "NOT_COMPLETE"
+}

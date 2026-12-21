@@ -1,0 +1,10 @@
+{
+  "mode": "real",
+  "checkedAt": "2026-12-04T09:28:56.071Z",
+  "consoleErrors": 0,
+  "pageErrors": 0,
+  "realContactContentSaved": false,
+  "viewports": [],
+  "status": "FAIL",
+  "failure": "TimeoutError"
+}

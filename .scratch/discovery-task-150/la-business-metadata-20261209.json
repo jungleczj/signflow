@@ -1,0 +1,7 @@
+{
+  "source": "LA_OFFICIAL_BUSINESS_REGISTRY",
+  "cloudWrites": 0,
+  "outcome": "STOPPED",
+  "reason": "AssertionError",
+  "requests": 2
+}

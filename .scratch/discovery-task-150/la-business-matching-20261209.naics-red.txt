@@ -1,0 +1,17 @@
+F
+======================================================================
+FAIL: test_source_text_whitespace_does_not_turn_a_compatible_naics_into_a_conflict (test_los_angeles_business_registry.LosAngelesBusinessRegistryContract.test_source_text_whitespace_does_not_turn_a_compatible_naics_into_a_conflict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_los_angeles_business_registry.py", line 107, in test_source_text_whitespace_does_not_turn_a_compatible_naics_into_a_conflict
+    self.assertEqual(result['outcome'], 'FOUND')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'AMBIGUOUS' != 'FOUND'
+- AMBIGUOUS
++ FOUND
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

@@ -1,0 +1,48 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/merchant-contact-request.test.ts (6 tests | 1 failed) 11ms
+   × automatic catalog contact matching > researches linked occupancy and sales-tax merchant records as well as permits 7ms
+     → expected [] to deeply equal [ { …(2) }, { …(2) } ]
+   ✓ automatic catalog contact matching > stops after two unavailable batches and leaves remaining opportunities unprocessed 1ms
+   ✓ automatic catalog contact matching > also stops unavailable source queries when other entries lack a merchant identity 0ms
+   ✓ automatic catalog contact matching > processes every opportunity in bounded batches without per-row actions 0ms
+   ✓ automatic catalog contact matching > keeps earlier results, records a failed batch honestly and does not retry in a loop 0ms
+   ✓ automatic catalog contact matching > cancels before another batch and ignores foreign or duplicate result IDs 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/merchant-contact-request.test.ts > automatic catalog contact matching > researches linked occupancy and sales-tax merchant records as well as permits
+AssertionError: expected [] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "recordId": "123",
+-     "sourceKey": "austin.certificates_of_occupancy",
+-   },
+-   {
+-     "recordId": "12345678901:00001",
+-     "sourceKey": "texas.sales_tax_locations.austin",
+-   },
+- ]
++ []
+
+ ❯ app/opportunities/merchant-contact-request.test.ts:16:24
+     14|     let references:unknown=[];
+     15|     await researchMerchantContacts([record],{signal:new AbortControlle…
+     16|     expect(references).toEqual([{sourceKey:'austin.certificates_of_occ…
+       |                        ^
+     17|   });
+     18|   it("stops after two unavailable batches and leaves remaining opportu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  20:51:09
+   Duration  673ms (transform 95ms, setup 0ms, collect 91ms, tests 11ms, environment 0ms, prepare 74ms)
+

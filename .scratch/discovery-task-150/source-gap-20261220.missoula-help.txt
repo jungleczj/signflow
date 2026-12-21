@@ -1,0 +1,10 @@
+usage: source-gap-20261220.missoula.py [-h] --registry REGISTRY
+                                       --directory DIRECTORY [--review]
+
+Read the registered Missoula guide after fresh robots; no permit queries.
+
+options:
+  -h, --help            show this help message and exit
+  --registry REGISTRY
+  --directory DIRECTORY
+  --review

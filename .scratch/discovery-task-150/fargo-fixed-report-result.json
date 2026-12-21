@@ -1,0 +1,14 @@
+{
+  "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+  "cloudWrites": 0,
+  "priorDashboardAttempts": 2,
+  "outcome": "PUBLIC_DASHBOARD_READ",
+  "controls": [
+    "<input type=\"submit\" name=\"ctl00$loadingBtn\" value=\"Button\" id=\"loadingBtn\" />",
+    "<input type=\"submit\" name=\"ctl00$MainContent$reportRptr$ctl00$viewReportBtn\" value=\"View\" id=\"MainContent_reportRptr_viewReportBtn_0\" class=\"btn btn-link\" />",
+    "<input type=\"submit\" name=\"ctl00$MainContent$reportRptr$ctl00$exportBtn\" value=\"Download\" id=\"MainContent_reportRptr_exportBtn_0\" class=\"btn btn-link\" data-hideloading=\"true\" />",
+    "<input type=\"submit\" name=\"ctl00$MainContent$reportRptr$ctl01$viewReportBtn\" value=\"View\" id=\"MainContent_reportRptr_viewReportBtn_1\" class=\"btn btn-link\" />",
+    "<input type=\"submit\" name=\"ctl00$MainContent$reportRptr$ctl01$exportBtn\" value=\"Download\" id=\"MainContent_reportRptr_exportBtn_1\" class=\"btn btn-link\" data-hideloading=\"true\" />"
+  ],
+  "requests": 2
+}

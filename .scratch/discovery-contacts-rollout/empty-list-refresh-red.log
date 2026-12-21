@@ -1,0 +1,187 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/load-member-discovery.test.ts (6 tests | 4 failed) 17ms
+   × member Discover loading > refreshes an empty authorized window once and displays only the persisted readback 9ms
+     → expected [] to deeply equal [ { id: 'tenant-41', …(19) } ]
+   ✓ member Discover loading > does not start a source write for an existing list or disabled sources 1ms
+   ✓ member Discover loading > does not refresh or return public data after a denied or failed member read 1ms
+   × member Discover loading > does not loop when a successful source check still finds no qualified opportunities 0ms
+     → expected "spy" to be called 3 times, but got 1 times
+   × member Discover loading > keeps partial and failed refreshes honest without clearing persisted evidence 1ms
+     → expected [] to deeply equal [ { id: 'tenant-41', …(19) } ]
+   × member Discover loading > does not consume the one-time refresh allowance for an aborted initial read 4ms
+     → promise resolved "{ …(3) }" instead of rejecting
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/load-member-discovery.test.ts > member Discover loading > refreshes an empty authorized window once and displays only the persisted readback
+AssertionError: expected [] to deeply equal [ { id: 'tenant-41', …(19) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "address": "100 Test St, Austin, TX 78701",
+-     "assigneeUserId": null,
+-     "bucket": "NURTURE",
+-     "businessName": "Test business tenant-41",
+-     "distance": null,
+-     "evidence": [
+-       {
+-         "license": "APPROVED",
+-         "licenseUrl": null,
+-         "observedAt": "2026-09-01T01:00:00.000Z",
+-         "rawHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+-         "recordId": "tenant-41-record",
+-         "signalId": "tenant-41-signal",
+-         "source": "Test source",
+-         "sourceKey": "test.source",
+-         "url": "https://example.test/source",
+-       },
+-     ],
+-     "id": "tenant-41",
+-     "latitude": 30.27,
+-     "longitude": -97.74,
+-     "nextAction": null,
+-     "nextActionDueAt": null,
+-     "organizationId": "test-organization",
+-     "score": 48,
+-     "scoreBreakdown": {
+-       "corroboration": 0,
+-       "fit": 0,
+-       "intent": 40,
+-       "penalty": 0,
+-       "reachability": 0,
+-       "timing": 8,
+-     },
+-     "scorePolicyVersion": "test-policy",
+-     "signal": "Sign permit",
+-     "signalDate": "2026-09-01T00:00:00.000Z",
+-     "sourceCount": 1,
+-     "stage": "NEW",
+-     "version": 1,
+-   },
+- ]
++ []
+
+ ❯ app/opportunities/load-member-discovery.test.ts:32:31
+     30|     };
+     31|     const result = await loadMemberDiscovery(request, signal());
+     32|     expect(result.body.items).toEqual(fresh.items);
+       |                               ^
+     33|     expect(requests).toEqual([
+     34|       { url: "/api/opportunities/discover", method: "GET" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  app/opportunities/load-member-discovery.test.ts > member Discover loading > does not loop when a successful source check still finds no qualified opportunities
+AssertionError: expected "spy" to be called 3 times, but got 1 times
+ ❯ app/opportunities/load-member-discovery.test.ts:64:21
+     62|     const result = await loadMemberDiscovery(request, signal());
+     63|     expect(result.body.items).toEqual([]);
+     64|     expect(request).toHaveBeenCalledTimes(3);
+       |                     ^
+     65|   });
+     66| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  app/opportunities/load-member-discovery.test.ts > member Discover loading > keeps partial and failed refreshes honest without clearing persisted evidence
+AssertionError: expected [] to deeply equal [ { id: 'tenant-41', …(19) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "address": "100 Test St, Austin, TX 78701",
+-     "assigneeUserId": null,
+-     "bucket": "NURTURE",
+-     "businessName": "Test business tenant-41",
+-     "distance": null,
+-     "evidence": [
+-       {
+-         "license": "APPROVED",
+-         "licenseUrl": null,
+-         "observedAt": "2026-09-01T01:00:00.000Z",
+-         "rawHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+-         "recordId": "tenant-41-record",
+-         "signalId": "tenant-41-signal",
+-         "source": "Test source",
+-         "sourceKey": "test.source",
+-         "url": "https://example.test/source",
+-       },
+-     ],
+-     "id": "tenant-41",
+-     "latitude": 30.27,
+-     "longitude": -97.74,
+-     "nextAction": null,
+-     "nextActionDueAt": null,
+-     "organizationId": "test-organization",
+-     "score": 48,
+-     "scoreBreakdown": {
+-       "corroboration": 0,
+-       "fit": 0,
+-       "intent": 40,
+-       "penalty": 0,
+-       "reachability": 0,
+-       "timing": 8,
+-     },
+-     "scorePolicyVersion": "test-policy",
+-     "signal": "Sign permit",
+-     "signalDate": "2026-09-01T00:00:00.000Z",
+-     "sourceCount": 1,
+-     "stage": "NEW",
+-     "version": 1,
+-   },
+- ]
++ []
+
+ ❯ app/opportunities/load-member-discovery.test.ts:74:31
+     72|       .mockResolvedValueOnce(response(fresh));
+     73|     const result = await loadMemberDiscovery(partial, signal());
+     74|     expect(result.body.items).toEqual(fresh.items);
+       |                               ^
+     75|     expect(result.refreshNotice).toContain("incomplete");
+     76|     const failed = vi
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  app/opportunities/load-member-discovery.test.ts > member Discover loading > does not consume the one-time refresh allowance for an aborted initial read
+AssertionError: promise resolved "{ …(3) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "body": {
++     "items": [],
++     "scope": "discovery",
++     "snapshotAt": "2026-12-03T12:00:00.000Z",
++     "sourceHealth": [],
++     "state": "SOURCE_DEGRADED",
++   },
++   "refreshNotice": null,
++   "response": Response {},
+  }
+
+ ❯ app/opportunities/load-member-discovery.test.ts:95:5
+     93|     await expect(
+     94|       loadMemberDiscovery(request, controller.signal, { allowRefresh }…
+     95|     ).rejects.toThrow();
+       |     ^
+     96|     expect(allowRefresh).not.toHaveBeenCalled();
+     97|     expect(request).toHaveBeenCalledTimes(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  17:44:52
+   Duration  655ms (transform 77ms, setup 0ms, collect 71ms, tests 17ms, environment 0ms, prepare 77ms)
+

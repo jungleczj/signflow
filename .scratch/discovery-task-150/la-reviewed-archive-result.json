@@ -1,0 +1,26 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:la-submitted-reviewed:20261207",
+  "idempotencyKey": "task150:la-submitted-reviewed-v1:20261207",
+  "sqlSha256": "9f469bcdae944dbf1aa39c7e79df278b933aff54e540e426e3c7e265c917433d",
+  "exitCode": 0,
+  "execution": "APPLIED_READBACK_VERIFIED",
+  "actual": {
+    "sourceVersions": 188,
+    "rawRecords": 89,
+    "leads": 28,
+    "laLeads": 17,
+    "contacts": 7,
+    "laAllUnknownIdentityAndSupplier": 17,
+    "laMissingReference": 0,
+    "laRawHashFailures": 0,
+    "scanRecipes": 2
+  },
+  "publicApi": {
+    "totalCount": 28,
+    "laRows": 17,
+    "sourceAgencyCorrect": true,
+    "laExplicitDelayRows": 17,
+    "anonymousContacts": 0
+  }
+}

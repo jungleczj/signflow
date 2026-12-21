@@ -1,0 +1,17 @@
+..........F
+======================================================================
+FAIL: test_source_503_is_waiting_for_recovery_not_an_empty_success (test_city_readiness.CityReadinessTests.test_source_503_is_waiting_for_recovery_not_an_empty_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 86, in test_source_503_is_waiting_for_recovery_not_an_empty_success
+    self.assertEqual(job["action"],"WAIT_SOURCE_RECOVERY");self.assertFalse(job["executable"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'SCAN_APPLICATIONS' != 'WAIT_SOURCE_RECOVERY'
+- SCAN_APPLICATIONS
++ WAIT_SOURCE_RECOVERY
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.003s
+
+FAILED (failures=1)

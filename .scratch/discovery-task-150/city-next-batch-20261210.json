@@ -1,0 +1,726 @@
+{
+  "schemaVersion": 1,
+  "evidenceLabel": "OBSERVED existing evidence; OUR DESIGN proposed actions",
+  "scope": "Task150 local next-batch audit, evidence only; not a task ledger or coverage completion claim",
+  "authorization": "LOCAL_ONLY_NO_NETWORK_DB_OR_GIT",
+  "preflight": {
+    "ownedFiles": ".scratch/discovery-task-150/city-next-batch-20261210.*",
+    "corePath": "source-specific dates/recipes -> original surfaces -> role-preserving extraction -> reviewed archive boundary",
+    "sharedFiles": "READ_ONLY; parent owns shared parsers, source config, SQL, ledger and Git",
+    "parallelism": "Existing parent packages own independent implementation; this package audits only and creates no new agents",
+    "mergeGate": "Parent integrates source versions, pure replay checks and archive binding before live execution"
+  },
+  "snapshot": {
+    "capturedAt": "2026-12-10T08:29:03.647858+00:00",
+    "projectRef": "cqgahycxekkmjgowwldo",
+    "sourceVersions": 199,
+    "routes": 194,
+    "fieldMappings": 184,
+    "regionTypeCounts": {
+      "STATE": 51,
+      "CITY": 49,
+      "COUNTY": 1
+    },
+    "jobs": 170,
+    "actionCounts": {
+      "SCAN_APPLICATIONS": 5,
+      "FIND_APPLICATION_SOURCE": 98,
+      "FIND_CURRENT_APPLICATION_SOURCE": 1,
+      "REVIEW_NEW_SOURCE_VERSION": 9,
+      "VERIFY_PARENT_COVERAGE": 52,
+      "WAIT_ACCESS_CLEARANCE": 4,
+      "WAIT_SOURCE_RECOVERY": 1
+    },
+    "executableApplicationJobs": 5,
+    "dispatchReadyTargets": 6,
+    "window": {
+      "since": "2026-11-11",
+      "throughExclusive": "2026-12-11"
+    },
+    "registryHash": "sha256:ce4429cce63eae30f1119de0856c20c3a8e9aeaa70fee8776419dad210174afa",
+    "queueExactlyReproduced": true,
+    "allRegionsRunnable": false
+  },
+  "scanJobs": [
+    {
+      "evidenceLabel": "OBSERVED",
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "sourceId": 332,
+      "sourceKey": "us-ca-los-angeles-submitted-building",
+      "sourceVersion": 2,
+      "jobKey": "sha256:97a825f383cff91e4a96f07e806d5ef06633240c19e72518aaf9a9deaa4b7e86",
+      "endpoint": "https://data.lacity.org/resource/gwh9-jnip.json",
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED",
+      "mode": "REVIEW",
+      "sourceDateSemantics": "SOURCE_SUBMITTED_APPLICATION_DAY",
+      "publicationStage": "SUBMITTED_APPLICATIONS_MIXED_LIFECYCLE",
+      "scanRecipe": {
+        "baseWhere": "permit_type = 'Bldg-Alter/Repair' AND permit_sub_type = 'Commercial'",
+        "dateField": "submitted_date",
+        "dateMode": "NOMINAL_ISO",
+        "idField": "permit_nbr",
+        "idMode": "TEXT",
+        "platform": "SOCRATA",
+        "select": [
+          "permit_nbr",
+          "primary_address",
+          "zip_code",
+          "pin_nbr",
+          "apn",
+          "permit_type",
+          "permit_sub_type",
+          "use_desc",
+          "submitted_date",
+          "issue_date",
+          "cofo_date",
+          "status_desc",
+          "lat",
+          "lon",
+          "work_desc",
+          "refresh_time"
+        ],
+        "stream": "APPLICATIONS",
+        "version": 1
+      },
+      "candidateRule": "la-submitted-new-storefront-v1",
+      "primaryContactRecipe": null,
+      "sourceUpdatedThrough": "2026-11-28",
+      "knownLiveEvidence": [
+        {
+          "evidence": ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json",
+          "sourceVersionAtRead": 2,
+          "window": {
+            "since": "2026-11-08",
+            "throughExclusive": "2026-12-08"
+          },
+          "outcome": "COMPLETE",
+          "recordCount": 260,
+          "candidateCount": 17,
+          "allPagesComplete": true,
+          "requests": 4,
+          "provesCurrentWindowRead": false
+        }
+      ],
+      "primaryContactGap": "No person/company/channel/detail-link fields in reviewed submitted-feed schema. primary_source_rows and primary_row_dispatch have an LA adapter but source332/v2 has no primaryContactRecipe. Original detail/Contacts/attachments remain NOT_RUN; a business registry is not a substitute for those originals.",
+      "signGap": "Separate submitted-sign source327/v1 exists. Match exact site/building/unit/entity, include pending records and expose delay/scope; no-match never means no application or no supplier.",
+      "nextAction": "Local source-specific contract/discovery work for an actually published original-detail path; do not invent LADBS URLs. Keep sourceUpdatedThrough=2026-11-28 visible and do not refresh recency from refresh_time.",
+      "evidence": [
+        ".scratch/discovery-task-150/primary-source-fields-20261209.md",
+        ".scratch/discovery-task-150/la-business-matching-20261209.md",
+        ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json"
+      ]
+    },
+    {
+      "evidenceLabel": "OBSERVED",
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "sourceId": 335,
+      "sourceKey": "us-la-new-orleans-submitted-building",
+      "sourceVersion": 1,
+      "jobKey": "sha256:9ff4943e48115787740eb7dd6a6c25937c69d80418415a713c8902e006215129",
+      "endpoint": "https://data.nola.gov/resource/aib5-en5t.json",
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED",
+      "mode": "REVIEW",
+      "sourceDateSemantics": "SOURCE_APPLICATION_SUBMITTED_DAY",
+      "publicationStage": "APPLICATION_SUBMITTED_WITH_MIXED_LIFECYCLE",
+      "scanRecipe": {
+        "baseWhere": "class = 'Building' AND landuse = 'Business Use' AND starts_with(type,'Renovation')",
+        "dateField": "application_submitted",
+        "dateMode": "NOMINAL_ISO",
+        "idField": "prmtid",
+        "idMode": "TEXT",
+        "maxPages": 3,
+        "platform": "SOCRATA",
+        "requestLimit": 4,
+        "select": [
+          "prmtid",
+          "permitnumber",
+          "address",
+          "currentstatus",
+          "landuse",
+          "status",
+          "descr",
+          "isclosed",
+          "isdeleted",
+          "class",
+          "type",
+          "use",
+          "application_submitted",
+          "issue_date",
+          "d_create",
+          "longitude",
+          "latitude"
+        ],
+        "stream": "APPLICATIONS",
+        "version": 1
+      },
+      "candidateRule": "nola-submitted-storefront-v1",
+      "primaryContactRecipe": null,
+      "sourceUpdatedThrough": null,
+      "knownLiveEvidence": [
+        {
+          "evidence": ".scratch/discovery-task-150/city-readiness-20261210.nola-result.json",
+          "sourceVersionAtRead": 1,
+          "window": {
+            "since": "2026-11-11",
+            "throughExclusive": "2026-12-11"
+          },
+          "provesCurrentWindowRead": true,
+          "outcome": "COMPLETE",
+          "recordCount": 56,
+          "candidateCount": 3,
+          "allPagesComplete": true,
+          "requests": 2
+        }
+      ],
+      "primaryContactGap": "Source335/v1 has no primaryContactRecipe. Two previously captured official OneStop pages for one historical target contain explicit applicant/tenant, property-owner, legal-entity and trade-name facts; business phone/email absent on those exact visible pages. Pure NOLA_PERMIT/NOLA_LICENSE parsers exist. Current DB-owned generic runner does not implement the observed ASP.NET search/Redirect/Location chain; its transport stops redirects.",
+      "signGap": "aib5-en5t does not establish Sign coverage. Existing independent issued-feed exact-address no-match is scope-limited; pending-sign coverage is NOT_RUN. AdvancedSearch redirects to login and remains stopped.",
+      "nextAction": "First local-only primary contract: replay the two byte-bound saved public pages; retain separate roles and exact application/site/unit binding. Prepare a reviewed source-version proposal for normal public search and published redirects. Reassess the furniture-only office-to-retail historical target separately: entity/use change does not establish construction or signage need. Do not re-fetch the already complete current scan just to rebuild counts.",
+      "evidence": [
+        ".scratch/discovery-task-150/city-readiness-20261210.nola-result.json",
+        ".scratch/discovery-task-150/nola-detail-chain-20261209.md",
+        ".scratch/discovery-task-150/nola-identity-sign-20261209.md"
+      ]
+    },
+    {
+      "evidenceLabel": "OBSERVED",
+      "regionKey": "US:ND:CITY:FARGO",
+      "sourceId": 338,
+      "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+      "sourceVersion": 4,
+      "jobKey": "sha256:b840baf9be32ffc753a50975eb24b54fb70041aad04c1e457831c3d6654d7267",
+      "endpoint": "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED",
+      "mode": "REVIEW",
+      "sourceDateSemantics": "SOURCE_FILED_NOMINAL_DAY",
+      "publicationStage": "CURRENT_OPEN_COMMERCIAL_PLAN_REVIEWS",
+      "scanRecipe": {
+        "dateField": "Filed",
+        "dateMode": "US_DATE_ONLY",
+        "idField": "Project",
+        "idMode": "TEXT",
+        "platform": "HTML_TABLE",
+        "reportScope": "CURRENT_OPEN_APPLICATIONS",
+        "select": [
+          "Project",
+          "Address",
+          "Filed",
+          "Type",
+          "Description",
+          "Inspections",
+          "Planning",
+          "Engineering",
+          "Health",
+          "Fire"
+        ],
+        "stream": "APPLICATIONS",
+        "tableIndex": 0,
+        "version": 1
+      },
+      "candidateRule": "fargo-open-commercial-storefront-v2",
+      "primaryContactRecipe": {
+        "attachments": "VISIBLE_PUBLISHED_LINKS_ONLY",
+        "contacts": "EXPLICIT_MAIN_TABLE_FIELDS",
+        "detailLink": "EXACT_REPORT_PROJECT_ANCHOR",
+        "externalFallback": "MISSING_FIELDS_AFTER_PRIMARY_SURFACES",
+        "kind": "FARGO_PERMIT",
+        "noConfidenceCalculation": true,
+        "ruleVersion": "primary-application-fields-v1",
+        "version": 1
+      },
+      "sourceUpdatedThrough": null,
+      "knownLiveEvidence": [
+        {
+          "evidence": ".scratch/discovery-task-150/fargo-v3-repeat-20261208.json",
+          "sourceVersionAtRead": 3,
+          "window": {
+            "since": "2026-11-09",
+            "throughExclusive": "2026-12-09"
+          },
+          "outcome": "COMPLETE",
+          "recordCount": 12,
+          "candidateCount": 1,
+          "allPagesComplete": true,
+          "requests": 2,
+          "provesCurrentWindowRead": false
+        }
+      ],
+      "primaryContactGap": "Current source338/v4 has FARGO_PERMIT primaryContactRecipe and exact-report-project-anchor contract. Existing public detail extraction and archive readback prove 2 direct contact channel rows with original role and exact primary proofs; neither channel is automatically a buyer. This is one target, not the report population.",
+      "signGap": "No configured comprehensive sign scope. Existing address-sign attempt stopped at its budget; signStatus remains NOT_CHECKED and no new request is justified by an empty result.",
+      "nextAction": "Shortest existing end-to-end original path after Austin: replay exact saved report/detail with its captured source version and receipt, then prepare bounded local manifest for current338/v4. v3 scan evidence must not be presented as a v4 live read.",
+      "evidence": [
+        ".scratch/discovery-task-150/fargo-v3-repeat-20261208.json",
+        ".scratch/discovery-task-150/fargo-primary-readback-20261209.json",
+        ".scratch/discovery-task-150/fargo-sign-scope-budget-review-20261209.json"
+      ]
+    },
+    {
+      "evidenceLabel": "OBSERVED",
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "sourceId": 330,
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "sourceVersion": 2,
+      "jobKey": "sha256:28fd7ed8f981d8d6e4fafb45d79e3b7aa31ab537fe99c3d47a026a337d5222ab",
+      "endpoint": "https://data.austintexas.gov/resource/n8ck-xkda.json",
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED",
+      "mode": "REVIEW",
+      "sourceDateSemantics": "SOURCE_PR_APPLICATION_DAY",
+      "publicationStage": "PLAN_REVIEW_APPLICATIONS_INCLUDING_IN_REVIEW",
+      "scanRecipe": {
+        "baseWhere": "starts_with(sub_type,'C-') AND work_class in('Remodel','Addition and Remodel')",
+        "dateField": "applied_date",
+        "dateMode": "NOMINAL_ISO",
+        "idField": "folderrsn",
+        "idMode": "INTEGER",
+        "platform": "SOCRATA",
+        "select": [
+          "folderrsn",
+          "permit_number",
+          "project_name",
+          "folder_description",
+          "sub_type",
+          "work_class",
+          "status_current",
+          "applied_date",
+          "issued_date",
+          "propertyrsn",
+          "web_link"
+        ],
+        "stream": "APPLICATIONS",
+        "version": 1
+      },
+      "candidateRule": "austin-pr-new-storefront-v1",
+      "primaryContactRecipe": null,
+      "sourceUpdatedThrough": null,
+      "knownLiveEvidence": [
+        {
+          "evidence": ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json",
+          "sourceVersionAtRead": 2,
+          "window": {
+            "since": "2026-11-08",
+            "throughExclusive": "2026-12-08"
+          },
+          "outcome": "COMPLETE",
+          "recordCount": 190,
+          "candidateCount": 9,
+          "allPagesComplete": true,
+          "requests": 3,
+          "provesCurrentWindowRead": false
+        }
+      ],
+      "primaryContactGap": "Application330/v2 has no primaryContactRecipe. Separate CONTACT339/v2 TDLR_TABS has a real exact-binding CLI/archive receipt proof (4 original contact rows); this proves one target, not all Austin candidates. Austin row parser exists; current scan select omits its contact fields and must not establish absence.",
+      "signGap": "Separate SIGN_EXCLUSION97/v1 is REVIEW_REQUIRED. Preserve prior exact-site evidence; pending/issued, building/unit and tenant scope remain a distinct per-record job.",
+      "nextAction": "Reuse exact archived/captured original bindings and CONTACT339/v2 receipts locally; prepare feed primary-field recipe/select/binding contract without relabeling old captures. Re-scan only for an explicitly allocated fresh window.",
+      "evidence": [
+        ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json",
+        ".scratch/discovery-task-150/primary-repeatable-delivery-20261210.json"
+      ]
+    },
+    {
+      "evidenceLabel": "OBSERVED",
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "sourceId": 325,
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "sourceVersion": 3,
+      "jobKey": "sha256:2e33cfeda84139ef6dd648e8d95d771d48d7ae2b0da8afb1136ea4642caf0233",
+      "endpoint": "https://data.seattle.gov/resource/76t5-zqzr.json",
+      "permission": "PUBLIC_READ",
+      "status": "VERIFIED",
+      "mode": "REVIEW",
+      "sourceDateSemantics": "SOURCE_ACCEPTED_COMPLETE_APPLICATION_DAY",
+      "publicationStage": "ACCEPTED_COMPLETE_APPLICATIONS_MIXED_LIFECYCLE",
+      "scanRecipe": {
+        "baseWhere": "permitclassmapped = 'Non-Residential' AND permittypemapped = 'Building' AND permittypedesc = 'Addition/Alteration'",
+        "dateField": "applieddate",
+        "dateMode": "NOMINAL_ISO",
+        "idField": "permitnum",
+        "idMode": "TEXT",
+        "platform": "SOCRATA",
+        "select": [
+          "permitnum",
+          "permitclassmapped",
+          "permittypemapped",
+          "permittypedesc",
+          "description",
+          "applieddate",
+          "issueddate",
+          "completeddate",
+          "statuscurrent",
+          "originaladdress1",
+          "originalcity",
+          "originalstate",
+          "originalzip",
+          "link",
+          "latitude",
+          "longitude"
+        ],
+        "stream": "APPLICATIONS",
+        "version": 1
+      },
+      "candidateRule": "seattle-complete-submittal-storefront-v1",
+      "primaryContactRecipe": null,
+      "sourceUpdatedThrough": null,
+      "knownLiveEvidence": [
+        {
+          "evidence": ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json",
+          "sourceVersionAtRead": 3,
+          "window": {
+            "since": "2026-11-08",
+            "throughExclusive": "2026-12-08"
+          },
+          "outcome": "COMPLETE",
+          "recordCount": 67,
+          "candidateCount": 3,
+          "allPagesComplete": true,
+          "requests": 2,
+          "provesCurrentWindowRead": false
+        }
+      ],
+      "primaryContactGap": "Exact 3-target API backfill read contractorcompanyname empty and preserved published link.url; it did not read full originals. services.seattle.gov robots302 to /Portal on 2026-12-10 supplies no usable robots policy, so all 3 detail/Contacts/attachment paths are NOT_RUN. Not a robots prohibition, a CAPTCHA observation or evidence of no contacts. Source325/v3 has no primaryContactRecipe.",
+      "signGap": "Separate trade/sign source320/v1 exists; same-city presence is not full site/unit/entity coverage. Source acceptance day is not initial submission day.",
+      "nextAction": "Local API-row/queue integration may proceed; stop original-portal automated reads until an independently allowed access-policy observation exists. Do not unlock external fallback or guess Accela detail IDs from empty feed fields.",
+      "evidence": [
+        ".scratch/discovery-task-150/primary-source-backfill-20261209.md",
+        ".scratch/discovery-task-150/seattle-primary-detail-20261210.md",
+        ".scratch/discovery-task-150/unified-runtime-repeat-20261207.json"
+      ]
+    }
+  ],
+  "reviewGaps": [
+    {
+      "regionKey": "US:AZ:CITY:PHOENIX",
+      "sourceId": 6,
+      "sourceKey": "us-az-phoenix-plan-review-search",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": false,
+      "platform": "PDD Online / SHAPE PHX",
+      "classification": "SOURCE_CONTRACT_AND_PERMISSION_RESEARCH_REQUIRED",
+      "nextAction": "No reviewed runnable recipe. Establish actual allowed record path, original date meaning, current cohort, storefront classifier and primary surfaces; missing recipe alone does not prove an access barrier or mean only configuration work remains."
+    },
+    {
+      "regionKey": "US:CO:CITY:DENVER",
+      "sourceId": 14,
+      "sourceKey": "us-co-denver-application-search",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": false,
+      "platform": "Accela Citizen Access",
+      "classification": "REUSABLE_ACCELA_ADAPTER_WITH_UNVERIFIED_SOURCE_CONTRACT",
+      "nextAction": "Reuse accela_public_fields/search logic only after observing this source ordinary public form, exact type/date labels, permissions and pagination. Omaha recipe does not establish this source contract; do not copy its options or assume source-wide denial from a generic login nav."
+    },
+    {
+      "regionKey": "US:DE",
+      "sourceId": 18,
+      "sourceKey": "us-de-state-approved-development",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "DISCOVERED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": true,
+      "platform": "Delaware FirstMap ArcGIS",
+      "classification": "SOURCE_CONTRACT_AND_PERMISSION_RESEARCH_REQUIRED",
+      "nextAction": "No reviewed runnable recipe. Establish actual allowed record path, original date meaning, current cohort, storefront classifier and primary surfaces; missing recipe alone does not prove an access barrier or mean only configuration work remains."
+    },
+    {
+      "regionKey": "US:ID:CITY:BOISE",
+      "sourceId": 29,
+      "sourceKey": "us-id-boise-building-search",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": false,
+      "platform": "Accela Citizen Access",
+      "classification": "REUSABLE_ACCELA_ADAPTER_WITH_UNVERIFIED_SOURCE_CONTRACT",
+      "nextAction": "Reuse accela_public_fields/search logic only after observing this source ordinary public form, exact type/date labels, permissions and pagination. Omaha recipe does not establish this source contract; do not copy its options or assume source-wide denial from a generic login nav."
+    },
+    {
+      "regionKey": "US:IL:CITY:CHICAGO",
+      "sourceId": 32,
+      "sourceKey": "us-il-chicago-application-status",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": false,
+      "platform": "City Building Permit Application Status / ProjectDox",
+      "classification": "SOURCE_CONTRACT_AND_PERMISSION_RESEARCH_REQUIRED",
+      "nextAction": "No reviewed runnable recipe. Establish actual allowed record path, original date meaning, current cohort, storefront classifier and primary surfaces; missing recipe alone does not prove an access barrier or mean only configuration work remains."
+    },
+    {
+      "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "sourceId": 41,
+      "sourceKey": "us-ky-louisville-application-search",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": false,
+      "platform": "Accela Citizen Access",
+      "classification": "REUSABLE_ACCELA_ADAPTER_WITH_UNVERIFIED_SOURCE_CONTRACT",
+      "nextAction": "Reuse accela_public_fields/search logic only after observing this source ordinary public form, exact type/date labels, permissions and pagination. Omaha recipe does not establish this source contract; do not copy its options or assume source-wide denial from a generic login nav."
+    },
+    {
+      "regionKey": "US:OR:CITY:PORTLAND",
+      "sourceId": 84,
+      "sourceKey": "OR-PORTLAND-PERMIT-REPORTS",
+      "sourceVersion": 1,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "VERIFIED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": false,
+      "platform": "PortlandMaps Reports",
+      "classification": "SOURCE_CONTRACT_AND_PERMISSION_RESEARCH_REQUIRED",
+      "nextAction": "No reviewed runnable recipe. Establish actual allowed record path, original date meaning, current cohort, storefront classifier and primary surfaces; missing recipe alone does not prove an access barrier or mean only configuration work remains."
+    },
+    {
+      "regionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+      "sourceId": 299,
+      "sourceKey": "TN-NASHVILLE-APPLICATIONS",
+      "sourceVersion": 2,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "PAUSED",
+      "permission": "PUBLIC_READ",
+      "endpointPresent": true,
+      "platform": "ArcGIS FeatureServer",
+      "classification": "COMMON_CONNECTOR_ADAPTATION_PLUS_ACCESS_GATE",
+      "nextAction": "FeatureServer scanner already exists; add reviewed Date_Entered/Permit__ cursor mappings and connect existing Nashville classifier to RULES/REVIEWERS in a future version. First resolve PAUSED and the saved services2 robots403; do not execute current299/v2.",
+      "dateSemantics": "SOURCE_ENTRY_DAY_NOT_INVENTED_SUBMISSION_DAY"
+    },
+    {
+      "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "sourceId": 321,
+      "sourceKey": "UT-SLC-ACTIVE-BUILDING-LAYER",
+      "sourceVersion": 2,
+      "reasons": ["SCAN_RECIPE_REQUIRED"],
+      "status": "PAUSED",
+      "permission": "REVIEW_REQUIRED",
+      "endpointPresent": true,
+      "platform": "ArcGIS MapServer",
+      "classification": "CONNECTOR_ADAPTATION_PLUS_PERMISSION_AND_TRANSPORT_GATES",
+      "nextAction": "AppliedDate schema alone is insufficient. Source is PAUSED/REVIEW_REQUIRED; saved robots TLS failure has no HTTP response. Generic ARCGIS recipe currently only accepts FeatureServer query paths, not MapServer. Establish allowed readable source, semantics and bounded current records before enabling a reviewed MapServer adapter."
+    }
+  ],
+  "queueRecordedStops": [
+    {
+      "regionKey": "US:MO:CITY:KANSAS_CITY",
+      "sourceId": 340,
+      "sourceKey": "us-mo-kansas-city-open-data-cpd",
+      "sourceVersion": 1,
+      "action": "FIND_CURRENT_APPLICATION_SOURCE",
+      "reasons": ["STALE_APPLICATION_SOURCE", "SCAN_RECIPE_REQUIRED"]
+    },
+    {
+      "regionKey": "US:CO:CITY:DENVER",
+      "sourceId": 13,
+      "sourceKey": "us-co-denver-commercial-issued",
+      "sourceVersion": 1,
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "reasons": [
+        "ORIGIN_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ]
+    },
+    {
+      "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "sourceId": 40,
+      "sourceKey": "us-ky-louisville-active-construction",
+      "sourceVersion": 1,
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "reasons": [
+        "ORIGIN_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ]
+    },
+    {
+      "regionKey": "US:MA:CITY:BOSTON",
+      "sourceId": 50,
+      "sourceKey": "us-ma-boston-approved-building-permits",
+      "sourceVersion": 1,
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "reasons": [
+        "SOURCE_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ]
+    },
+    {
+      "regionKey": "US:MO:CITY:KANSAS_CITY",
+      "sourceId": 58,
+      "sourceKey": "us-mo-kansas-city-compasskc",
+      "sourceVersion": 1,
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "reasons": [
+        "SOURCE_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ]
+    },
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "sourceId": 331,
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "sourceVersion": 3,
+      "action": "WAIT_SOURCE_RECOVERY",
+      "reasons": ["SOURCE_READ_UNAVAILABLE"]
+    }
+  ],
+  "supplementalStopsMissingFromFinalQueueSidecar": [
+    {
+      "sourceId": 299,
+      "sourceVersion": 2,
+      "origin": "https://services2.arcgis.com",
+      "scope": "ROBOTS",
+      "status": 403,
+      "observedAt": "2026-12-06T03:46:22.552911+00:00",
+      "rawHash": "sha256:82e45382e7d625da9fd553fe7ffad1cc3723573f619e00b822f856bfa7919749",
+      "evidence": "private/discovery-contact-review-20261205/task150-source-probe/robots-manifest.json#$[79]",
+      "rawHashVerified": true,
+      "interpretation": "Access rules unavailable, not a parsed Disallow. Later metadata/record200 does not establish permitted automation. Source remains PAUSED."
+    },
+    {
+      "sourceId": 62,
+      "sourceVersion": 1,
+      "scope": "OMAHA_EXACT_RETURNED_DETAIL",
+      "status": 403,
+      "evidence": ".scratch/discovery-task-150/omaha-accela-20261210.result.json",
+      "interpretation": "Anonymous ordinary search is readable; detail403 terminates this path. 10/45 partial rows, generic Date unconfirmed, redacted snapshots not original-byte proof. No replay or endpoint/cookie workaround."
+    },
+    {
+      "sourceId": 325,
+      "sourceVersion": 3,
+      "origin": "https://services.seattle.gov",
+      "scope": "ORIGINAL_PORTAL_ROBOTS",
+      "status": 302,
+      "evidence": ".scratch/discovery-task-150/seattle-primary-detail-20261210.verification.json",
+      "interpretation": "Application API remains runnable. Portal robots redirects to HTML /Portal; permission policy UNAVAILABLE, descendants NOT_RUN. Do not equate with source403, denial, CAPTCHA or absent contacts."
+    }
+  ],
+  "selectedNextLocalBatch": [
+    {
+      "priority": 1,
+      "owner": "parent primary integration",
+      "source": {
+        "id": 335,
+        "version": 1
+      },
+      "action": "Replay saved two-page NOLA original chain with current pure NOLA_PERMIT/NOLA_LICENSE parsers, preserving original subject roles and raw/site/record binding; prepare versioned primary recipe proposal only.",
+      "acceptance": "No synthetic current source or live claim; zero phone/email invented, unrun targets remain NOT_RUN, furniture-only qualification issue retained. No DB write.",
+      "evidence": ".scratch/discovery-task-150/nola-detail-chain-20261209.md"
+    },
+    {
+      "priority": 2,
+      "owner": "parent primary integration",
+      "source": {
+        "id": 338,
+        "version": 4
+      },
+      "action": "Assemble bounded Fargo manifest/replay from actual published project anchors and real receipt with capture version preserved. Reuse existing parser/runner, do not add another HTML framework.",
+      "acceptance": "Exact application/address/unit, surfaces and receipt fingerprint; partial/NOT_RUN retained. Historical v3 report is never described as a v4 live scan; no contact-to-buyer promotion."
+    },
+    {
+      "priority": 3,
+      "owner": "parent source contract",
+      "source": {
+        "id": 299,
+        "version": 2
+      },
+      "action": "Prepare offline Nashville Date_Entered/Permit__ ArcGIS recipe + existing-classifier dispatch contract; retain PAUSED/robots403 in the plan.",
+      "acceptance": "No runtime selection until allowed-access evidence and reviewed new source version/mappings exist. SOURCE_ENTRY_DAY stays distinct from submitted date."
+    }
+  ],
+  "futureFreshScanBatch": {
+    "evidenceLabel": "OUR DESIGN; NOT_EXECUTED; outside current local-only authorization",
+    "selectedSourceIdsInOrder": [330, 338],
+    "maximumTotalRequests": 8,
+    "mode": "REVIEW",
+    "reason": "Existing independent-origin Socrata and HTML contracts; shorter than researching another portal. Historical reads fit 3+2 requests but current volume can exhaust budget and must remain PARTIAL_BUDGET.",
+    "remainingEligibleSourceIds": [332, 325, 335],
+    "skipRedundantRead": "NOLA335/v1 already has current-window 56/3 complete result; preserve it before any fresh read.",
+    "queueRuntimeLimit": "city_readiness.py serializes aggregate counts and raw captures, not candidate facts. run_discovery.py saves candidate-facts privately. Neither CLI persists a durable incremental checkpoint or writes the archive.",
+    "executionTemplate": [
+      "python3",
+      "scripts/contacts/city_readiness.py",
+      "--registry",
+      ".scratch/discovery-task-150/source-config-final-20261210.json",
+      "--observations",
+      ".scratch/discovery-task-150/city-readiness-20261210.access-evidence.json",
+      "--queue",
+      ".scratch/discovery-task-150/city-readiness-final-20261210.queue.json",
+      "--since",
+      "2026-11-11",
+      "--through",
+      "2026-12-11",
+      "--mode",
+      "REVIEW",
+      "--execute",
+      "--max-sources",
+      "1",
+      "--max-requests",
+      "8",
+      "--only-job",
+      "<exact scanJobs[].jobKey>",
+      "--raw-directory",
+      "<new private mode0700 directory>",
+      "--report",
+      "<new safe aggregate report>"
+    ]
+  },
+  "invariants": [
+    "Original subjects have no confidence score; reachability/buyer/supplier remain UNKNOWN.",
+    "No phone/email absence conclusion from missing feed columns or NOT_RUN surfaces.",
+    "No AI fallback while allowed fixed primary paths remain NOT_RUN; no AI bypass of terminal restrictions.",
+    "Original contact backfill has no renovation 30-day cutoff; application recency uses only the versioned source date.",
+    "101 regions are 51 states/DC + 49 cities + 1 county, not all US municipalities.",
+    "No durable checkpoint, source activation, contact publication, automatic Project or outreach is claimed."
+  ],
+  "inputHashes": {
+    ".scratch/discovery-task-150/source-config-final-20261210.json": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+    ".scratch/discovery-task-150/city-readiness-final-20261210.queue.json": "sha256:a79214307f48d7fc615b3a5e4fdcc7363b3235b0bde05995c64c41dc3fdb24cc",
+    ".scratch/discovery-task-150/city-readiness-20261210.access-evidence.json": "sha256:7f10e40b3ddcd60e5ba07114df85e04412f157c26bdb8e3da1158d7970e99825",
+    ".scratch/discovery-task-150/city-readiness-20261210.nola-result.json": "sha256:9a40ad6ed23c70c6fd488c2d252b57047cd89054c3a7ac29eaed08511a4890ac",
+    ".scratch/discovery-task-150/seattle-primary-detail-20261210.verification.json": "sha256:470580c575b9846aa699bd2ec32d28ae2a3b3404dc486fc4c27028ccf46a1456",
+    ".scratch/discovery-task-150/omaha-accela-20261210.result.json": "sha256:5e32606f41748e3fdeab5970142d8d7b4c1c9a5334ca371d6cd1a5661cff8e5a",
+    "scripts/contacts/city_readiness.py": "sha256:df3e4e4f477548859aecb06cfd060a64cfdfc3811a74f0ba6ddb05828c716e38",
+    "scripts/contacts/source_dispatch.py": "sha256:54e5ebfc9985551960b66af7c216368e32d2b78c04e7703aa8535784e5c4bd4b",
+    "scripts/contacts/fixed_source_scan.py": "sha256:bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb",
+    "scripts/contacts/run_discovery.py": "sha256:fe57015d77260b387cc76393f457f286f5db9614c351e5718870eb37adfb76e0",
+    "scripts/contacts/primary_document_runner.py": "sha256:ceaed04433fe922ed1cb2d6fab360ca072d9e7032c7231e2a9a02afc54b54c08",
+    "scripts/contacts/primary_row_dispatch.py": "sha256:74e055e93c3de41f1a7dc9d7db41bb6ede4d53b2c389ce3193f3c74858c87a22",
+    "scripts/contacts/primary_application_fields.py": "sha256:f3ab0f140a7169cc4f648e72bd240b21a966fce2f4d029f8fbaf9527d1acb092",
+    "scripts/contacts/nashville_storefront.py": "sha256:9b5ca350904b5521ce738e7baebd0c90f495be656af1eec4afc3385ffe4e14cc",
+    "private/discovery-contact-review-20261205/task150-source-probe/robots-manifest.json": "sha256:b6b78887323c58fd56fbabadd899af3b520de426dbaef01a5b61acb0c04ec080"
+  },
+  "validation": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/city-next-batch-20261210.audit.py",
+    "exitCode": 0,
+    "checks": [
+      "Final queue reproduced exactly",
+      "Five exact source IDs/versions and current REVIEW recipes checked",
+      "Nashville omitted robots403 raw bytes verified",
+      "Only metadata/counts/configuration emitted",
+      "Report serialized deterministically"
+    ]
+  },
+  "performedSideEffects": {
+    "networkRequests": 0,
+    "databaseReads": 0,
+    "databaseWrites": 0,
+    "gitOperations": 0,
+    "sharedSourceEdits": 0,
+    "ledgerEdits": 0,
+    "sourcesActivated": 0,
+    "contactsPublished": 0,
+    "checkpointsAdvanced": 0
+  }
+}

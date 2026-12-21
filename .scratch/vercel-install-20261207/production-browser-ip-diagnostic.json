@@ -1,0 +1,8 @@
+{
+  "status": "FAIL",
+  "origin": "https://signflow.cn",
+  "connection": "DOMAIN_MAPPED_TO_VERIFIED_A_DIAGNOSTIC",
+  "certificateValidation": true,
+  "failure": "page.goto: net::ERR_CONNECTION_CLOSED at https://signflow.cn/\nCall log:\n\u001b[2m  - navigating to \"https://signflow.cn/\", waiting until \"domcontentloaded\"\u001b[22m\n",
+  "errors": []
+}

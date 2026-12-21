@@ -1,0 +1,15 @@
+feat(discovery): deliver reviewed archive leads and contact views
+
+Read database-backed storefront opportunities across registered regions with
+search, linked map/list detail, deterministic priority and CSV export. Preserve
+source evidence, multi-source contact gates, tenant suppression and unknown
+procurement authority. Include the reviewed source/data contracts and bounded
+research tooling; no real outreach or database deployment is triggered.
+
+Validated an isolated HEAD-plus-owned-files export: production build, 2645 Web
+tests (4 pre-existing explicit cloud gates skipped), 429 package tests, 86 Python
+tests and 4 static database contract tests. Real read-only API/five-viewport/CSV
+checks pass. Saved public evidence replays through Contacts and Project drafts.
+
+Task 150 remains IN_PROGRESS. Actual member OAuth and Project submission remain
+unverified; pending 159/160 migrations are not deployed by this source push.

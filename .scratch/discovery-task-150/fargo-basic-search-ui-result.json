@@ -1,0 +1,16 @@
+{
+  "priorPortalRequests": 53,
+  "cloudWrites": 0,
+  "outcome": "PUBLIC_BASIC_SEARCH_READ",
+  "fields": [
+    {
+      "name": "ctl00$tbSearch",
+      "type": "search"
+    }
+  ],
+  "publicSearchCalls": [
+    "                                    <button onclick=\"__doPostBack('ctl00$btnSearch','')\" id=\"btnSearch\" class=\"btn btn-success\" type=\"button\">Search</button>\r"
+  ],
+  "requests": 2,
+  "cumulativeRequests": 55
+}

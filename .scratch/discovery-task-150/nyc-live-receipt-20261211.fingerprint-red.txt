@@ -1,0 +1,13 @@
+E
+======================================================================
+ERROR: test_committed_receipt_requires_exact_actual_archive_readback (test_structured_primary_archive.StructuredPrimaryArchiveTest.test_committed_receipt_requires_exact_actual_archive_readback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_structured_primary_archive.py", line 97, in test_committed_receipt_requires_exact_actual_archive_readback
+    receipt=archive.receipt_from_readback(item,result,proof,run_manifest=inputs()[0])
+TypeError: receipt_from_readback() got an unexpected keyword argument 'run_manifest'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (errors=1)

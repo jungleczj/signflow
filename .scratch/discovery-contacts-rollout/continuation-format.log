@@ -1,0 +1,5 @@
+Checking formatting...
+[warn] apps/web/src/lib/opportunities/read-model.test.ts
+[warn] apps/web/src/lib/sources/public-opportunity-service.test.ts
+[warn] apps/web/src/lib/sources/sync-http.test.ts
+[warn] Code style issues found in 3 files. Run Prettier with --write to fix.

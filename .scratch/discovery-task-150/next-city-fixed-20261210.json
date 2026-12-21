@@ -1,0 +1,702 @@
+{
+  "evidenceLabel": "OBSERVED / bounded public-source evidence; no new city qualified or activated",
+  "generatedAt": "2026-12-10T01:25:51.913760+00:00",
+  "window": {
+    "since": "2026-11-11",
+    "throughExclusive": "2026-12-11",
+    "semantics": "30 inclusive calendar dates ending 2026-12-10, source dates UTC where epoch-based"
+  },
+  "networkBudget": {
+    "ordinaryGetCap": 8,
+    "ordinaryGetsUsed": 7,
+    "searchToolCalls": 1,
+    "success200": 4,
+    "requests": [
+      {
+        "sequence": 1,
+        "label": "kc-robots",
+        "url": "https://data.kcmo.org/robots.txt",
+        "kind": "ROBOTS",
+        "observedAt": "2026-12-10T01:17:30.396193+00:00",
+        "status": null,
+        "bytes": 0,
+        "rawHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errorType": "URLError"
+      },
+      {
+        "sequence": 2,
+        "label": "kc-robots-via-existing-proxy",
+        "url": "https://data.kcmo.org/robots.txt",
+        "kind": "ROBOTS",
+        "observedAt": "2026-12-10T01:18:00.556454+00:00",
+        "status": null,
+        "bytes": 0,
+        "rawHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "errorType": "URLError"
+      },
+      {
+        "sequence": 3,
+        "label": "kc-robots-authorized-network",
+        "url": "https://data.kcmo.org/robots.txt",
+        "kind": "ROBOTS",
+        "observedAt": "2026-12-10T01:19:04.177948+00:00",
+        "status": 200,
+        "bytes": 1744,
+        "rawHash": "sha256:e23bb9bb0515f3d4bd8101049e6bc11061c98a64ab82cec5ae3c4b9aade47993",
+        "errorType": null
+      },
+      {
+        "sequence": 4,
+        "label": "kc-terms",
+        "url": "https://data.kcmo.org/terms",
+        "kind": "TERMS",
+        "observedAt": "2026-12-10T01:19:46.796971+00:00",
+        "status": 200,
+        "bytes": 600101,
+        "rawHash": "sha256:37f891da45ed1bbf4ae3ac0172866d98f7734d2d992b23672cdfa0d078b5e4eb",
+        "errorType": null
+      },
+      {
+        "sequence": 5,
+        "label": "kc-permits-metadata",
+        "url": "https://data.kcmo.org/api/views/ntw8-aacc.json",
+        "kind": "METADATA",
+        "observedAt": "2026-12-10T01:20:10.510375+00:00",
+        "status": 200,
+        "bytes": 64028,
+        "rawHash": "sha256:6cbd067021734961cd7122c3681a5364c78f84c3fdc0c9e228cfc762f69d5624",
+        "errorType": null
+      },
+      {
+        "sequence": 6,
+        "label": "kc-application-freshness",
+        "url": "https://data.kcmo.org/resource/ntw8-aacc.json?%24select=max(applieddate)%20as%20latest_application%2Ccount(*)%20as%20total_records&%24limit=1",
+        "kind": "RECORDS",
+        "observedAt": "2026-12-10T01:21:26.557439+00:00",
+        "status": 200,
+        "bytes": 76,
+        "rawHash": "sha256:622aaa1ac672773516741199d25e8b6fadc060d78cf108b1bf79c59bf0f94635",
+        "errorType": null
+      },
+      {
+        "sequence": 7,
+        "label": "denver-arcgis-robots",
+        "url": "https://services1.arcgis.com/robots.txt",
+        "kind": "ROBOTS",
+        "observedAt": "2026-12-10T01:21:52.688003+00:00",
+        "status": 403,
+        "bytes": 11,
+        "rawHash": "sha256:82e45382e7d625da9fd553fe7ffad1cc3723573f619e00b822f856bfa7919749",
+        "errorType": null
+      }
+    ]
+  },
+  "kansasCity": {
+    "channel": "Independent official Open Data KC Socrata publication, not Compass portal bypass",
+    "dataset": "ntw8-aacc",
+    "datasetUrl": "https://data.kcmo.org/Development/Permits-CPD-Dataset/ntw8-aacc",
+    "termsUrl": "https://data.kcmo.org/terms",
+    "robotsAllowedApi": true,
+    "originalPublisher": "Department of City Planning - City of Kansas City, Missouri",
+    "maxAppliedDate": "2025-05-09T00:00:00.000",
+    "totalHistoricalRecords": 681036,
+    "freshnessOutcome": "STALE_SOURCE_NO_CURRENT_WINDOW_RECORDS",
+    "originalFields": [
+      "contractorcompanyname",
+      "contractorlicnum",
+      "contractorstatelic",
+      "contractortrade",
+      "businesslicensecontractor"
+    ],
+    "phoneEmailColumns": 0,
+    "originalDetails": "NOT_RUN_FRESHNESS_GATE_FAILED",
+    "publicAttachments": "NOT_RUN_FRESHNESS_GATE_FAILED",
+    "sourceActivation": false
+  },
+  "denver": {
+    "newQueryOutcome": "NOT_RUN_ROBOTS_403_STOP",
+    "existingSavedSnapshotHash": "sha256:1483908087931eab663fb906f650912eed130da0dd6e95d0926460f0889d697c",
+    "existingSnapshotRows": 1000,
+    "limitedSnapshot": true,
+    "receivedInWindow": 31,
+    "recentClassCounts": {
+      "Alteration/Tenant Finish": 25,
+      "Special Event": 4,
+      "Foundation Only/Excavation": 1,
+      "Change of Contractor": 1
+    },
+    "originalContractorCompanyFacts": 31,
+    "phoneEmailColumns": 0,
+    "qualifiedStorefrontLeads": 0,
+    "whyNotQualified": [
+      "ISSUED_ONLY_EXPORT",
+      "DATE_RECEIVED_COMPLETE_APPLICATION_SEMANTICS_UNCONFIRMED",
+      "NO_STOREFRONT_SCOPE_DESCRIPTION",
+      "TRUNCATED_ISSUED_DATE_ORDERED_SAMPLE",
+      "ORIGINAL_DETAILS_ATTACHMENTS_NOT_RUN",
+      "SIGN_SAME_SITE_UNIT_SCOPE_NOT_CHECKED"
+    ],
+    "privateAudit": "private/discovery-contact-review-20261205/task150-next-city-fixed-20261210/denver-existing-snapshot-audit.json"
+  },
+  "registeredCitySnapshotAudit": {
+    "count": 50,
+    "registryEvidence": "db-source-registry.json",
+    "matrixEvidence": "source-matrix.json",
+    "currentCloudStateNotQueried": true,
+    "warning": "Saved Dec6 snapshot only; subsequent task150 per-city changes are not overwritten or claimed absent from current DB. This is source-evidence indexing, not a second task ledger.",
+    "cities": [
+      {
+        "regionKey": "US:AL:CITY:BIRMINGHAM",
+        "name": "Birmingham",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:AK:CITY:MUNICIPALITY_OF_ANCHORAGE",
+        "name": "Municipality of Anchorage",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:AZ:CITY:PHOENIX",
+        "name": "Phoenix",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-az-phoenix-plan-review-search",
+            "kind": "APPLICATION",
+            "stage": "PLAN_REVIEW_APPLICATION",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:AR:CITY:LITTLE_ROCK",
+        "name": "Little Rock",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:CA:CITY:LOS_ANGELES",
+        "name": "Los Angeles",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:CO:CITY:DENVER",
+        "name": "Denver",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-co-denver-application-search",
+            "kind": "APPLICATION",
+            "stage": "LOG_PLAN_REVIEW_AND_ISSUED_PERMIT_SEARCH",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:CT:CITY:BRIDGEPORT",
+        "name": "Bridgeport",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:DE:CITY:WILMINGTON",
+        "name": "Wilmington",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:FL:CITY:JACKSONVILLE_DUVAL_COUNTY",
+        "name": "Jacksonville / Duval County",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:ME:CITY:PORTLAND",
+        "name": "Portland",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:GA:CITY:ATLANTA",
+        "name": "Atlanta",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+        "name": "City and County of Honolulu",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:ID:CITY:BOISE",
+        "name": "Boise",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-id-boise-building-search",
+            "kind": "APPLICATION",
+            "stage": "RECEIVED_IN_REVIEW_ISSUED_AND_FINAL_SEARCH",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:IL:CITY:CHICAGO",
+        "name": "Chicago",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-il-chicago-application-status",
+            "kind": "APPLICATION",
+            "stage": "PENDING_AND_RECENTLY_ISSUED_LAST_36_MONTHS",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:IN:CITY:INDIANAPOLIS_MARION_COUNTY",
+        "name": "Indianapolis / Marion County",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:IA:CITY:DES_MOINES",
+        "name": "Des Moines",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:KS:COUNTY:WICHITA_SEDGWICK_COUNTY_MABCD",
+        "name": "Wichita / Sedgwick County MABCD",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+        "name": "Louisville Metro / Jefferson County",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-ky-louisville-application-search",
+            "kind": "APPLICATION",
+            "stage": "PENDING_APPLICATION_AND_ISSUED_PERMIT_LOOKUP",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:LA:CITY:NEW_ORLEANS",
+        "name": "New Orleans",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MD:CITY:BALTIMORE",
+        "name": "Baltimore",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MA:CITY:BOSTON",
+        "name": "Boston",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MI:CITY:DETROIT",
+        "name": "Detroit",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MN:CITY:MINNEAPOLIS",
+        "name": "Minneapolis",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MS:CITY:JACKSON",
+        "name": "Jackson",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MO:CITY:KANSAS_CITY",
+        "name": "Kansas City",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:MT:CITY:MISSOULA",
+        "name": "Missoula",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:NE:CITY:OMAHA",
+        "name": "Omaha",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:NV:CITY:LAS_VEGAS",
+        "name": "Las Vegas",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:NH:CITY:CONCORD",
+        "name": "Concord",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:NJ:CITY:JERSEY_CITY",
+        "name": "Jersey City",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:NM:CITY:ALBUQUERQUE",
+        "name": "Albuquerque",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "name": "New York City",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+            "kind": "APPLICATION",
+            "stage": "JOB_APPLICATION_FILINGS_MIXED_LIFECYCLE",
+            "endpointRegistered": true,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": "METADATA_READABLE",
+            "priorRecordRead": "HTTPError",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:NC:CITY:RALEIGH",
+        "name": "Raleigh",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:ND:CITY:FARGO",
+        "name": "Fargo",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+            "kind": "APPLICATION",
+            "stage": "OPEN_COMMERCIAL_BUILDING_PLAN_REVIEWS",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:OH:CITY:COLUMBUS",
+        "name": "Columbus",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:OK:CITY:OKLAHOMA_CITY",
+        "name": "Oklahoma City",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:OR:CITY:PORTLAND",
+        "name": "Portland",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "OR-PORTLAND-PERMIT-REPORTS",
+            "kind": "APPLICATION",
+            "stage": "APPLICATIONS_RECEIVED_AND_ISSUED_SEPARATE_REPORTS",
+            "endpointRegistered": false,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": null,
+            "priorRecordRead": "NOT_RUN",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "NO_MACHINE_ENDPOINT",
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:PA:CITY:PHILADELPHIA",
+        "name": "Philadelphia",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:RI:CITY:PROVIDENCE",
+        "name": "Providence",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:SC:CITY:CHARLESTON",
+        "name": "Charleston",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:SD:CITY:SIOUX_FALLS",
+        "name": "Sioux Falls",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+        "name": "Nashville and Davidson County",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "TN-NASHVILLE-APPLICATIONS",
+            "kind": "APPLICATION",
+            "stage": "ACTIVE_APPLICATIONS_NOT_YET_ISSUED",
+            "endpointRegistered": true,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": "METADATA_READABLE",
+            "priorRecordRead": "READABLE",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:TX:CITY:AUSTIN",
+        "name": "Austin",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+            "kind": "APPLICATION",
+            "stage": "PLAN_REVIEW_APPLICATIONS_INCLUDING_IN_REVIEW",
+            "endpointRegistered": true,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": "METADATA_READABLE",
+            "priorRecordRead": "HTTPError",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+        "name": "Salt Lake City",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "UT-SLC-ACTIVE-BUILDING-LAYER",
+            "kind": "APPLICATION",
+            "stage": "ACTIVE_BUILDING_PERMITS_APPLICATION_STATUS",
+            "endpointRegistered": true,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": "UNAVAILABLE",
+            "priorRecordRead": "URLError",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:VT:CITY:BURLINGTON",
+        "name": "Burlington",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:VA:CITY:RICHMOND",
+        "name": "Richmond",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:WA:CITY:SEATTLE",
+        "name": "Seattle",
+        "sourceSnapshotOnly": true,
+        "routes": [
+          {
+            "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+            "kind": "APPLICATION",
+            "stage": "ISSUED_AND_IN_PROGRESS_APPLICATIONS",
+            "endpointRegistered": true,
+            "permission": "REVIEW_REQUIRED",
+            "metadataOutcome": "METADATA_READABLE",
+            "priorRecordRead": "HTTPError",
+            "missingReusableRecipeInSavedSnapshot": true,
+            "evidenceGaps": [
+              "PERMISSION_REVIEW_PENDING",
+              "APPLICATION_DATE_NEEDS_EXPLICIT_SOURCE_CONTRACT",
+              "STOREFRONT_RULE_AND_ORIGINAL_DETAILS_NOT_COMPLETED"
+            ]
+          }
+        ],
+        "noDiscoveryRouteInSavedSnapshot": false
+      },
+      {
+        "regionKey": "US:WV:CITY:HUNTINGTON",
+        "name": "Huntington",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:WI:CITY:MILWAUKEE",
+        "name": "Milwaukee",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      },
+      {
+        "regionKey": "US:WY:CITY:CHEYENNE",
+        "name": "Cheyenne",
+        "sourceSnapshotOnly": true,
+        "routes": [],
+        "noDiscoveryRouteInSavedSnapshot": true
+      }
+    ]
+  },
+  "cloudWrites": 0,
+  "authTenantReads": 0,
+  "automaticOutreach": 0
+}

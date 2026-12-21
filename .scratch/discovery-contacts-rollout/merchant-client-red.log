@@ -1,0 +1,49 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/merchant-contact-request.test.ts (3 tests | 3 failed) 8ms
+   × automatic catalog contact matching > processes every opportunity in bounded batches without per-row actions 4ms
+     → NOT_IMPLEMENTED
+   × automatic catalog contact matching > keeps earlier results, records a failed batch honestly and does not retry in a loop 0ms
+     → NOT_IMPLEMENTED
+   × automatic catalog contact matching > cancels before another batch and ignores foreign or duplicate result IDs 3ms
+     → expected +0 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/merchant-contact-request.test.ts > automatic catalog contact matching > processes every opportunity in bounded batches without per-row actions
+Error: NOT_IMPLEMENTED
+ ❯ researchMerchantContacts app/opportunities/merchant-contact-request.ts:3:331
+
+ ❯ app/opportunities/merchant-contact-request.test.ts:9:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  app/opportunities/merchant-contact-request.test.ts > automatic catalog contact matching > keeps earlier results, records a failed batch honestly and does not retry in a loop
+Error: NOT_IMPLEMENTED
+ ❯ researchMerchantContacts app/opportunities/merchant-contact-request.ts:3:331
+
+ ❯ app/opportunities/merchant-contact-request.test.ts:14:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  app/opportunities/merchant-contact-request.test.ts > automatic catalog contact matching > cancels before another batch and ignores foreign or duplicate result IDs
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ app/opportunities/merchant-contact-request.test.ts:20:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  20:37:15
+   Duration  615ms (transform 76ms, setup 0ms, collect 71ms, tests 8ms, environment 0ms, prepare 64ms)
+

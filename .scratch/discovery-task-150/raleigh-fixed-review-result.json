@@ -1,0 +1,15 @@
+{
+  "sourceKey": "us-nc-raleigh-building-applications",
+  "boundary": "LOCAL_REVIEW_PROPOSAL_NOT_DB_CONFIG",
+  "runs": [
+    {
+      "outcome": "STOPPED",
+      "reason": "ROBOTS_UNAVAILABLE",
+      "requests": 1
+    }
+  ],
+  "cloudWrites": 0,
+  "sourceActivations": 0,
+  "checkpointsAdvanced": 0,
+  "sameRows": false
+}

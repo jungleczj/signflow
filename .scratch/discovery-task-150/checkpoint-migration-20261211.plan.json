@@ -1,0 +1,9 @@
+{
+  "schema": "supabase/schemas/176_discovery_scan_checkpoints.sql",
+  "migration": "supabase/migrations/20261211032459_discovery_scan_checkpoints.sql",
+  "mechanicalCopy": true,
+  "sha256": "3f77f54bdde543d5fc61b60d7e187aa3d3ed3f532f111e01faa139732eb9d725",
+  "remotePendingReviewOnly": true,
+  "schemaWritesByGeneration": 0,
+  "productionProjectRef": "cqgahycxekkmjgowwldo"
+}

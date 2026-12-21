@@ -1,0 +1,17 @@
+
+Oops! Something went wrong! :(
+
+ESLint: 9.33.0
+
+ESLint couldn't find the plugin "@next/eslint-plugin-next".
+
+(The package "@next/eslint-plugin-next" was not found when loaded as a Node module from the directory "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-20261210".)
+
+It's likely that the plugin isn't installed correctly. Try reinstalling by running the following:
+
+    npm install @next/eslint-plugin-next@latest --save-dev
+
+The plugin "@next/eslint-plugin-next" was referenced from the config file in " » eslint-config-next/core-web-vitals » /Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/.pnpm/eslint-config-next@15.5.29_eslint@9.33.0_supports-color@7.2.0__supports-color@7.2.0_typescript@5.9.2/node_modules/eslint-config-next/index.js".
+
+If you still can't figure out the problem, please see https://eslint.org/docs/latest/use/troubleshooting.
+

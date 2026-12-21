@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-15",
+  "source": "native CUA Chrome Network and Timing, real authenticated GETs",
+  "route": "/projects/11/mockups/new?signId=31",
+  "environment": "Next development server localhost:3000, hard reload, no throttling, Disable cache unchecked; other local verification/build work may affect timings; not production-build or full-decode acceptance",
+  "samples": [
+    {
+      "workspaceGets": 1,
+      "cleanupGets": 2,
+      "cleanupCanceled": 1,
+      "generationGets": 1,
+      "queuedAtMs": 935.93,
+      "startedAtMs": 943.93,
+      "totalMs": 3220,
+      "waitingMs": 3200,
+      "identityMembershipMs": 1010,
+      "workspaceReadMs": 375.9,
+      "displaySigningMs": 1700,
+      "signedDisplayAssets": 2
+    },
+    {
+      "workspaceGets": 1,
+      "cleanupGets": 2,
+      "cleanupCanceled": 1,
+      "generationGets": 1,
+      "queuedAtMs": 1010,
+      "startedAtMs": 1010,
+      "totalMs": 2750,
+      "waitingMs": 2740,
+      "identityMembershipMs": 1180,
+      "workspaceReadMs": 386.6,
+      "displaySigningMs": 1100,
+      "signedDisplayAssets": 2
+    },
+    {
+      "workspaceGets": 1,
+      "cleanupGets": 2,
+      "cleanupCanceled": 1,
+      "generationGets": 1,
+      "queuedAtMs": 808.27,
+      "startedAtMs": 836.58,
+      "totalMs": 4420,
+      "waitingMs": 4390,
+      "identityMembershipMs": 1060,
+      "workspaceReadMs": 877.6,
+      "displaySigningMs": 2370,
+      "signedDisplayAssets": 2
+    }
+  ],
+  "conclusion": "The repeated workspace publication and Cleanup read restarts are absent in these three samples; one initial development mount cancellation remains. Absolute <=1s latency is still not achieved. Do not infer a latency improvement from this variable network sample.",
+  "safety": "No model requests, uploads, Cleanup or Restore commands. No raw screenshots, HAR, cookies or signed URLs were archived."
+}

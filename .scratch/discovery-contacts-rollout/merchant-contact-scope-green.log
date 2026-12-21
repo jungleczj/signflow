@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/merchant-contact-request.test.ts (6 tests) 6ms
+ ✓ app/opportunities/discovery-contact-scope.test.ts (2 tests) 4ms
+ ✓ src/lib/opportunities/contact-read-model.test.ts (101 tests) 12ms
+ ✓ app/opportunities/contacts-panel.test.ts (12 tests) 84ms
+
+ Test Files  4 passed (4)
+      Tests  121 passed (121)
+   Start at  09:43:54
+   Duration  833ms (transform 413ms, setup 0ms, collect 511ms, tests 105ms, environment 1ms, prepare 366ms)
+

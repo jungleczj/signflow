@@ -1,0 +1,123 @@
+{
+  "01": {
+    "notes": "OBSERVED: presenter and recorder controls move between sidebar/lower-left and center positions; conservative masks cover both trajectories.",
+    "regions": [
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0.15, "y": 0.60, "width": 0.06, "height": 0.21 },
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0.29, "y": 0.63, "width": 0.18, "height": 0.33 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+      { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+    ]
+  },
+  "02": {
+    "notes": "OBSERVED: mobile browser and operating-system chrome only; no presenter bubble or desktop recorder bar.",
+    "regions": [
+      { "label": "os-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0, "width": 1, "height": 0.045 },
+      { "label": "browser-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.90, "width": 1, "height": 0.10 }
+    ]
+  },
+  "03": {
+    "notes": "OBSERVED: presenter and recorder controls occupy the lower-left/sidebar region.",
+    "regions": [
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+      { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+    ]
+  },
+  "04": {
+    "notes": "OBSERVED: desktop browser top strip plus lower-left recorder and presenter overlays.",
+    "regions": [
+      { "label": "browser-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0, "width": 1, "height": 0.055 },
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.07, "height": 0.57 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 }
+    ]
+  },
+  "05": {
+    "notes": "OBSERVED: OS/browser chrome, Loom sharing bar, recorder controls, and presenter bubble are not application UI.",
+    "regions": [
+      { "label": "os-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0, "width": 1, "height": 0.035 },
+      { "label": "browser-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.035, "width": 1, "height": 0.055 },
+      { "label": "loom-player", "startSeconds": 0, "endSeconds": 9999, "x": 0.28, "y": 0.94, "width": 0.40, "height": 0.06 },
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.07, "height": 0.57 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 }
+    ]
+  },
+  "06": {
+    "notes": "OBSERVED: same desktop recording stack as video 05.",
+    "regions": [
+      { "label": "os-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0, "width": 1, "height": 0.035 },
+      { "label": "browser-chrome", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.035, "width": 1, "height": 0.055 },
+      { "label": "loom-player", "startSeconds": 0, "endSeconds": 9999, "x": 0.28, "y": 0.94, "width": 0.40, "height": 0.06 },
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.07, "height": 0.57 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 }
+    ]
+  },
+  "07": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "08": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "09": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "10": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "11": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "12": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "13": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "14": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "15": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "16": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "17": {
+    "notes": "OBSERVED: presenter remains in the upper-left content/sidebar area while pricing and result states change beneath it.",
+    "regions": [
+      { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+      { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0.045, "y": 0.19, "width": 0.18, "height": 0.34 },
+      { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+    ]
+  },
+  "18": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] },
+  "19": { "notes": "OBSERVED: lower-left presenter/recorder and right-edge cursor marker.", "regions": [
+    { "label": "recorder-controls", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.18, "width": 0.065, "height": 0.57 },
+    { "label": "presenter-webcam", "startSeconds": 0, "endSeconds": 9999, "x": 0, "y": 0.60, "width": 0.22, "height": 0.40 },
+    { "label": "cursor-emphasis", "startSeconds": 0, "endSeconds": 9999, "x": 0.965, "y": 0.46, "width": 0.035, "height": 0.12 }
+  ] }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "origin": "http://localhost:3000",
+    "region": "US",
+    "errorType": "URLError",
+    "message": "<urlopen error [Errno 1] Operation not permitted>"
+  },
+  {
+    "origin": "http://localhost:3000",
+    "region": "US:ND:CITY:FARGO",
+    "errorType": "URLError",
+    "message": "<urlopen error [Errno 1] Operation not permitted>"
+  },
+  {
+    "origin": "http://localhost:3000",
+    "region": "US:TX:CITY:AUSTIN",
+    "errorType": "URLError",
+    "message": "<urlopen error [Errno 1] Operation not permitted>"
+  },
+  {
+    "origin": "https://signflow.cn",
+    "region": "US",
+    "errorType": "URLError",
+    "message": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "origin": "https://signflow.cn",
+    "region": "US:ND:CITY:FARGO",
+    "errorType": "URLError",
+    "message": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  },
+  {
+    "origin": "https://signflow.cn",
+    "region": "US:TX:CITY:AUSTIN",
+    "errorType": "URLError",
+    "message": "<urlopen error [Errno 8] nodename nor servname provided, or not known>"
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "mode": "OFFLINE_CAPTURED_SOURCE_REPLAY_ONLY",
+  "scope": {
+    "organizationId": "offline-contract-only",
+    "regionKey": "US:ND:CITY:FARGO",
+    "asOf": "2026-12-09T07:32:54.013Z"
+  },
+  "archive": {
+    "regionKey": "US:ND:CITY:FARGO",
+    "coverageStatus": "PARTIAL",
+    "checkedAt": "2026-12-09T07:32:54.013Z",
+    "sourceStatus": [],
+    "items": [
+      {
+        "id": "offline-captured-source",
+        "leadKey": "offline-fargo-source-replay",
+        "organizationId": "offline-contract-only",
+        "regionKey": "US:ND:CITY:FARGO",
+        "asOf": "2026-12-09T07:32:54.013Z",
+        "businessName": null,
+        "address": "5600 14 Ave N",
+        "unit": null,
+        "plannedUse": "New fitness venue building",
+        "appliedOn": "2026-12-07",
+        "qualificationVersion": "fargo-open-commercial-storefront-v2",
+        "signCheckStatus": "NOT_CHECKED",
+        "signCheckedAt": null,
+        "signCheckEvidence": {},
+        "supplierSelection": "UNKNOWN",
+        "identityStatus": "UNKNOWN",
+        "contacts": [],
+        "renovationEvidence": {
+          "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+          "recordId": "2612-0165-NEWC",
+          "url": "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
+          "observedAt": "2026-12-08T12:45:48.975604+00:00",
+          "rawHash": "sha256:e2a5069584fc2d49652e1a9e51c25289ef27936609871c4af085a04533c45c38",
+          "permissionStatus": "PUBLIC_READ",
+          "permissionUrl": "https://www.fargond.gov/terms-of-use"
+        },
+        "facts": {
+          "permitNumber": "2612-0165-NEWC",
+          "permitType": "New Building",
+          "workClass": "New Building",
+          "description": "New building for a customer-facing fitness venue; signage scope requires verification.",
+          "industryLabel": "Fitness venue",
+          "city": "Fargo",
+          "stateCode": "ND",
+          "sourceAgency": "City of Fargo"
+        }
+      }
+    ]
+  },
+  "rawSourceHashVerified": true,
+  "configurationWrites": 0,
+  "httpRequests": 0,
+  "cloudWrites": 0,
+  "notAuthenticatedApiOrDbReadback": true
+}

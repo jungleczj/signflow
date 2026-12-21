@@ -1,0 +1,6 @@
+{
+  "command": "vercel project inspect signflow --scope signflow2 --non-interactive",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "Vercel CLI 59.5.0 (Node.js 25.9.0)\n> Found Project signflow2/signflow [807ms]\n\n  General\n\n    ID\t\t\t\tprj_0oc4QarfoABD7I9OS5XbBjtl0GtG\n    Name\t\t\tsignflow\n    Owner\t\t\tsignflow\n    Created At\t\t\t31 August 2026 20:19:12 [101d ago]\n    Root Directory\t\tapps/web\n    Node.js Version\t\t24.x\n\n  Framework Settings\n\n    Framework Preset\t\tNext.js\n    Build Command\t\tpnpm --filter @signflow/web build\n    Output Directory\t\tNext.js default\n    Install Command\t\tpnpm install --frozen-lockfile\n\n  Sandbox\n\n    Region\t\t\tiad1\n    Failover Regions\t\tNone\n\n"
+}

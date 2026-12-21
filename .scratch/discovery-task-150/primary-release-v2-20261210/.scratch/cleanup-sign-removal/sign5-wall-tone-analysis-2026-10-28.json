@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-28",
+  "source": "Authenticated Playwright GET of saved Sign 5 original and Cleanup version 12; no Cleanup POST",
+  "images": {
+    "width": 447,
+    "height": 447,
+    "colorSpace": "sRGB",
+    "iccProfile": false,
+    "beforeFormat": "JPEG",
+    "afterFormat": "PNG"
+  },
+  "observations": {
+    "wholeImageMeanLuminanceAfterMinusBefore": -7.66,
+    "top12PercentMeanLuminanceAfterMinusBefore": -0.32,
+    "bottom12PercentMeanLuminanceAfterMinusBefore": -7.1,
+    "corners10PercentMeanLuminanceAfterMinusBefore": {
+      "topLeft": -0.08,
+      "topRight": -1.87,
+      "bottomLeft": -11.47,
+      "bottomRight": -7.13
+    },
+    "bottom12PercentPixelsWithRgbDelta4To12Percent": 92.4,
+    "top12PercentPixelsWithRgbDeltaBelow4Percent": 95.5
+  },
+  "qa": {
+    "accepted": true,
+    "outsideChangedPixelRatio": 0.000048,
+    "pixelChangeThreshold": 27,
+    "textureAssessment": "INCONCLUSIVE",
+    "innerTextureEnergy": 0.38,
+    "outerTextureEnergy": 0.4
+  },
+  "interpretation": {
+    "observed": "Broad low-contrast darkening in the lower wall; no clearly recognizable sign-shaped shadow silhouette in the saved result.",
+    "notEstablished": "Whether that low-frequency darkening is residual original shadow/illumination or a new model-generated wall gradient.",
+    "likelyGap": "Current outside-change check ignores changes below the per-pixel RGB threshold and therefore can accept broad 4–12 level tone shifts."
+  },
+  "limits": [
+    "The whole-image average is confounded by removing the bright sign and halo.",
+    "A single before/after pair has no ground-truth unlit wall or shadow mask.",
+    "Texture score is inconclusive and cannot prove that texture was preserved or smoothed."
+  ],
+  "visualArtifact": ".scratch/cleanup-sign-removal/sign5-wall-tone-comparison-2026-10-28.png"
+}

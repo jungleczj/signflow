@@ -1,0 +1,62 @@
+FFFFF...........
+======================================================================
+FAIL: test_restricted_or_unavailable_sources_do_not_authorize_ai_search (test_incremental_search.FixedSourceExhaustionTest.test_restricted_or_unavailable_sources_do_not_authorize_ai_search) (outcomes=['NOT_ALLOWED'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_incremental_search.py", line 74, in test_restricted_or_unavailable_sources_do_not_authorize_ai_search
+    self.assertEqual(contact_research_action(applicable_outcomes=outcomes,**base),action)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'AI_SEARCH_FALLBACK' != 'NEEDS_ACCESS_REVIEW'
+- AI_SEARCH_FALLBACK
++ NEEDS_ACCESS_REVIEW
+
+
+======================================================================
+FAIL: test_restricted_or_unavailable_sources_do_not_authorize_ai_search (test_incremental_search.FixedSourceExhaustionTest.test_restricted_or_unavailable_sources_do_not_authorize_ai_search) (outcomes=['NOT_FOUND', 'NOT_ALLOWED'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_incremental_search.py", line 74, in test_restricted_or_unavailable_sources_do_not_authorize_ai_search
+    self.assertEqual(contact_research_action(applicable_outcomes=outcomes,**base),action)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'AI_SEARCH_FALLBACK' != 'NEEDS_ACCESS_REVIEW'
+- AI_SEARCH_FALLBACK
++ NEEDS_ACCESS_REVIEW
+
+
+======================================================================
+FAIL: test_restricted_or_unavailable_sources_do_not_authorize_ai_search (test_incremental_search.FixedSourceExhaustionTest.test_restricted_or_unavailable_sources_do_not_authorize_ai_search) (outcomes=['UNAVAILABLE'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_incremental_search.py", line 74, in test_restricted_or_unavailable_sources_do_not_authorize_ai_search
+    self.assertEqual(contact_research_action(applicable_outcomes=outcomes,**base),action)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'AI_SEARCH_FALLBACK' != 'WAIT_SOURCE_RECOVERY'
+- AI_SEARCH_FALLBACK
++ WAIT_SOURCE_RECOVERY
+
+
+======================================================================
+FAIL: test_restricted_or_unavailable_sources_do_not_authorize_ai_search (test_incremental_search.FixedSourceExhaustionTest.test_restricted_or_unavailable_sources_do_not_authorize_ai_search) (outcomes=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_incremental_search.py", line 74, in test_restricted_or_unavailable_sources_do_not_authorize_ai_search
+    self.assertEqual(contact_research_action(applicable_outcomes=outcomes,**base),action)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'AI_SEARCH_FALLBACK' != 'NEEDS_RESEARCH_CONFIGURATION'
+- AI_SEARCH_FALLBACK
++ NEEDS_RESEARCH_CONFIGURATION
+
+
+======================================================================
+FAIL: test_unrecognized_status_is_not_mistaken_for_exhausted_research (test_incremental_search.FixedSourceExhaustionTest.test_unrecognized_status_is_not_mistaken_for_exhausted_research)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_incremental_search.py", line 77, in test_unrecognized_status_is_not_mistaken_for_exhausted_research
+    with self.assertRaisesRegex(ValueError,'RESEARCH_OUTCOME_INVALID'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.002s
+
+FAILED (failures=5)

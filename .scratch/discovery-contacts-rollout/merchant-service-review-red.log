@@ -1,0 +1,53 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts (6 tests | 2 failed) 18ms
+   × automatic merchant contact discovery > does not label a directory mainline repeated on a person as a direct buyer phone 12ms
+     → expected 'RELEVANT_PERSON' to be 'BUSINESS_CHANNEL' // Object.is equality
+   × automatic merchant contact discovery > does not treat malformed directory elements as a genuine empty search 1ms
+     → expected 'NO_PUBLIC_MATCH' to be 'SOURCE_UNAVAILABLE' // Object.is equality
+   ✓ automatic merchant contact discovery > rereads real physical address instead of treating project name as an address, then verifies website contacts 2ms
+   ✓ automatic merchant contact discovery > does not call a former tenant or a same-address unmatched company a buyer 0ms
+   ✓ automatic merchant contact discovery > keeps directory business phone as a routing contact and distinguishes website failures 1ms
+   ✓ automatic merchant contact discovery > does not turn source or OSM failure into a no-match and rejects unsafe input before requests 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > does not label a directory mainline repeated on a person as a direct buyer phone
+AssertionError: expected 'RELEVANT_PERSON' to be 'BUSINESS_CHANNEL' // Object.is equality
+
+Expected: "BUSINESS_CHANNEL"
+Received: "RELEVANT_PERSON"
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:18:38
+     16|       readWebsite: async url => ({ state: "READY", html: personHtml, u…
+     17|     });
+     18|     expect(result.results[0]!.state).toBe("BUSINESS_CHANNEL");
+       |                                      ^
+     19|     expect(result.results[0]!.contacts.find(contact=>contact.contactKi…
+     20|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/opportunities/merchant-contact-service.test.ts > automatic merchant contact discovery > does not treat malformed directory elements as a genuine empty search
+AssertionError: expected 'NO_PUBLIC_MATCH' to be 'SOURCE_UNAVAILABLE' // Object.is equality
+
+Expected: "SOURCE_UNAVAILABLE"
+Received: "NO_PUBLIC_MATCH"
+
+ ❯ src/lib/opportunities/merchant-contact-service.test.ts:26:38
+     24|       readWebsite: async url => ({ state: "UNAVAILABLE", html: "", url…
+     25|     });
+     26|     expect(result.results[0]!.state).toBe("SOURCE_UNAVAILABLE");
+       |                                      ^
+     27|   });
+     28|   it("rereads real physical address instead of treating project name a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  20:33:39
+   Duration  687ms (transform 122ms, setup 0ms, collect 121ms, tests 18ms, environment 0ms, prepare 81ms)
+

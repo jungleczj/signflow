@@ -1,0 +1,36 @@
+# Per-card cumulative mockup generation — local verification
+
+2026-11-15. Owner: Codex. Acceptance: Product Owner. Local implementation is IN_REVIEW. This packet does not establish production deployment, actual Sign3 success, paid-model output quality, or completion of the entire Mockup task list.
+
+## Contract and comparison
+
+- **OBSERVED — owner request:** clicking one card must add/update that card on the photo's existing saved 3D result, retaining other signs. Keep DAY and NIGHT separately. Save a local pre-change version first.
+- **OBSERVED — existing evidence:** `docs/ui-evidence/mockup-text-lines-2026-11-12.md` and the referenced Vuely text/artwork evidence establish the existing card/editor language. This task changes generation and saved readback; it adds no layout or style changes. Existing fixture checks cover five viewport sizes and keyboard/Reduced Motion behavior.
+- **OBSERVED — pre-change checkpoint:** `c8b751a` on `codex/mockup-generation-baseline-2026-11-14`, independently built and checked as recorded in `../generation-baseline-2026-11-15/verification.md`. Actual source is committed, not only a runtime patch. The new work is on `codex/mockup-card-accumulation`.
+- **OUR DESIGN:** a card command names its stable text/artwork ID and exact expected current job. A dedicated service-role RPC locks and rechecks current photo/source/mode at start, claim, completion and review promotion. The worker loads content-addressed server-selected prior images, verifies bytes/dimensions, restores a selected card's saved underlay, renders that card in the matching mode, and persists cumulative layer metadata and new underlays. Outside the edited pixels, the saved RGB values remain unchanged. Failed/stale jobs do not move the current pointer.
+- **OUR DESIGN:** append Artwork and text SVG without archiving the current image; replacement/Crop retains its existing confirmation behavior. Authorized readback projects cumulative text fields and derived text asset IDs, restores text placement and avoids duplicate 2D overlays. Restoring a saved cumulative version reactivates its entire validated artwork ID set.
+
+## Current-diff checks
+
+Saved logs normalize ANSI color codes and trailing whitespace only. All commands below ran in `/private/tmp/signflow-mockup-generation-baseline`; Web commands ran from `apps/web`.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Web unit/worker | `../../node_modules/.bin/vitest run mockup-card-composite mockup-generation-worker mockup-generation-http mockup-generation-server mockup-generation-client mockup-generation-input mockup-editor.test mockup-text-lines-model project-assets.test --silent` | Exit 0; 9 files, 223 tests. See `unit.log`. |
+| Browser | `E2E_BASE_URL=http://127.0.0.1:3020 ./node_modules/.bin/playwright test tests/e2e/mockup-text-generation.spec.ts tests/e2e/task46-no-cleanup-night-reload.spec.ts tests/e2e/mockup-text-draft-overlay.spec.ts --workers=1` | Exit 0; 37 tests, 57.3s. See `browser.log`. |
+| Optimized build | `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=fixture-only NEXT_DIST_DIR=.next-card-build ./node_modules/.bin/next build` | Exit 0. See `build.log`. Generated next-env/tsconfig changes excluded from this task. |
+| Types | `../../node_modules/.bin/tsc --noEmit` | Exit 0. See `types.log`. |
+| Scoped lint/format | ESLint and Prettier `--check` on the 18 changed TS/TSX/MJS files, excluding generated next-env | Exit 0; existing Next pages-directory warning retained. See `lint.log`, `format.log`. |
+| SQL contracts | `node --test scripts/db/mockup-card-generation-contract.test.mjs scripts/db/mockup-keep-current-artwork-append-contract.test.mjs scripts/db/mockup-artwork-replacement-contract.test.mjs scripts/db/mockup-generation-active-artwork-guard-contract.test.mjs scripts/db/mockup-generation-lifecycle-contract.test.mjs scripts/db/mockup-generation-composition-readback-contract.test.mjs` | Exit 0; 27 source contracts. See `database-contracts.log`. These are static contracts, not PostgreSQL integration tests. |
+| Migration shape | `node scripts/db/validate-migrations.mjs` | Exit 0. New migration is an exact mechanically generated copy of schema 106. See `database-validation.log`. |
+
+**OBSERVED — reproduction:** fresh local storage after Artwork → text → Artwork retained text content but omitted its saved placement. Added the placement assertion; `placement-red.log` records undefined instead of the expected coordinates. After restoring authorized cumulative text placements, the three targeted journeys passed (`placement-green.log`), then the complete 37-browser suite passed. The first sandboxed browser run failed at Chromium's macOS Mach port registration before page launch; the same isolated suite passed after authorized execution outside the sandbox.
+
+**OBSERVED — pixel evidence:** the worker sequence executes Artwork A → prepared text B → move/update A in both DAY and NIGHT. It compares every RGB pixel outside the edited support to its saved parent, verifies the old A area is restored and B's metadata persists, and requires exactly six bounded render calls. It uses fixture provider replies and an explicit one-call color-QA stub for miniature text. Existing color QA tests remain intact; this is evidence for compositing and persistence, not real 3D/model fidelity. Negative cases cover stale parent IDs, image/underlay hashes, duplicate layers and protected-region overlap before paid rendering.
+
+## Unclosed acceptance and next action
+
+- **OBSERVED — cloud gate (owner: repository/database maintainer):** the last authorized linked dry-run matched project ref but listed 71 migrations including old history. No push or history repair was performed. Impact: migrations 105/106 and the new card RPC are not established as deployed. Next: reconcile the real catalog/history with reviewed artifacts through the permitted forward-migration workflow, then perform an exact-list dry-run and authorized push. Never replay the old migration list or forge history.
+- **NOT VERIFIED — production (owner: Codex + Product Owner):** authenticated Sign3, real private Storage/RPC/queue persistence, conflict/tenant rejection in PostgreSQL, cumulative restore and a bounded paid output must be verified after that gate. The fixture browser endpoints and worker provider fixtures do not satisfy these checks. Keep the current primary workspace runtime unchanged until rollout is safe.
+- **OUR DESIGN — conservative limits (owner: Codex):** overlapping protected regions currently reject without changing the saved image. Legacy saved jobs without layer underlays cannot update their old card in place; adding a separate card depends on a provably separate region. A broad legacy NIGHT difference can prevent that inference. Crop creates a new artwork version through the existing replacement path. These limitations remain explicit acceptance gaps; this packet does not claim arbitrary overlap or legacy editing is complete.
+- **OBSERVED — parallel resources:** the existing independent API and SQL audit agents ended on usage limits. Their owned changes were inspected by the main agent; the main agent completed integration and current-diff checks. Independent tool checks ran concurrently; no parallel cloud writes or model calls occurred.

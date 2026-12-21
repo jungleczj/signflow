@@ -1,0 +1,1 @@
+{"status": "STOPPED", "reason": "HTTP_STOP", "requests": 2, "received": [{"kind": "ROBOTS", "status": 200, "bytes": 2141}, {"kind": "OFFICIAL_GUIDE", "status": 403, "bytes": 5374}]}

@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-15",
+  "source": "Observed through native Chrome DevTools Network/Timing using CUA, not fixture endpoints",
+  "route": "/projects/11/mockups/new?signId=31",
+  "environment": "localhost:3000 Next development server; existing authenticated browser; Cmd+Shift+R; no throttling; Disable cache unchecked; warm server/Storage possible",
+  "samples": [
+    {
+      "requestStartSeconds": 1.07,
+      "requestDurationSeconds": 4.0,
+      "waitingForServerSeconds": 4.0,
+      "identityMembershipMs": 1190,
+      "workspaceReadMs": 476.2,
+      "displaySigningMs": 1060,
+      "signedDisplayAssetCount": 2
+    },
+    {
+      "requestStartSeconds": 1.11,
+      "requestDurationSeconds": 3.32,
+      "waitingForServerSeconds": 3.28,
+      "identityMembershipMs": 1190,
+      "workspaceReadMs": 905.1,
+      "displaySigningMs": 1070,
+      "signedDisplayAssetCount": 2
+    },
+    {
+      "requestStartSeconds": 1.22,
+      "requestDurationSeconds": 2.33,
+      "waitingForServerSeconds": 2.32,
+      "identityMembershipMs": 798.7,
+      "workspaceReadMs": 424.7,
+      "displaySigningMs": 1030,
+      "signedDisplayAssetCount": 2
+    }
+  ],
+  "conclusion": "The required authorized workspace arrives after 1s in all samples; <=1s all-thumbnail/current-image acceptance is not achieved. These are request-level readings, not full image decode timings or an optimized production build comparison.",
+  "additionalObservation": "Each reload showed two completed workspace GETs plus numerous canceled Cleanup GETs. No Generate/Upload/Cleanup/Restore was clicked. No cookie/header dump, HAR or raw tenant screenshot was saved."
+}

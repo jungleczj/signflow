@@ -1,0 +1,33 @@
+{
+  "evidence": "OBSERVED",
+  "rule": "minneapolis-registered-metadata-semantics-v1",
+  "sourceId": 381,
+  "sourceVersion": 1,
+  "regionId": 47,
+  "registryHash": "sha256:d7b93950f82dd04f18205aa817c45d73474234551693a2e5586e9e363418ae67",
+  "feedManifestHash": "sha256:ef79b7f538cccade1b4b0170081b71b0626495858fc0449f5901ae2846fc46db",
+  "currentGuideManifestHash": "sha256:74af2277f978403323001c73afe18fffb2e93a660787eef227200168b35de6cb",
+  "reusedDatasetMetadata": 284,
+  "newHTTPRequests": 3,
+  "previousFeedRequestsRepeated": 0,
+  "currentRobotsHTTP": 404,
+  "robotsErrorBodyCapturedBytes": 100001,
+  "robotsErrorBodyComplete": false,
+  "currentGuidesObservedAt": "2026-12-14T01:33:58.472839+00:00",
+  "actualApplicationCount": null,
+  "cityOpportunityCount": null,
+  "originalContactCount": null,
+  "state": "BLOCKED_FOR_CURRENT_APPLICATION_SCANNING",
+  "reasons": [
+    "APPLICATION_DATE_UNVERIFIED",
+    "DATA_ORIGIN_PRIOR_ROBOTS403",
+    "ORIGINAL_RECORDS_NOT_READ"
+  ],
+  "sourceActivated": false,
+  "cloudWrites": 0,
+  "contactWrites": 0,
+  "confidenceCalculated": false,
+  "projectDoxEntry": "INVITE_LINK_AFTER_EMAILED_SUBMISSION_AS_DESCRIBED",
+  "anonymousProjectDoxSearchObserved": false,
+  "commentsAreStorefrontEvidenceOnlyAfterRecordRead": true
+}

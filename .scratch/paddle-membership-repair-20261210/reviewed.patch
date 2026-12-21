@@ -1,0 +1,132 @@
+diff --git a/apps/web/src/lib/billing/paddle-projection.test.ts b/apps/web/src/lib/billing/paddle-projection.test.ts
+index 2d1d3e5..99b34b5 100644
+--- a/apps/web/src/lib/billing/paddle-projection.test.ts
++++ b/apps/web/src/lib/billing/paddle-projection.test.ts
+@@ -144,32 +144,66 @@ describe("decideProjection", () => {
+     expect(action.quotaByMetric.seats).toBe(3);
+   });
+ 
+-  it("syncs a subscription with provider ids", async () => {
+-    const e = event({
+-      eventType: "subscription.created",
+-      data: {
+-        id: "sub_1",
+-        customerId: "ct_1",
+-        status: "active",
+-        customData: { checkoutRef: REF },
+-        items: [{ priceId: PRICE, quantity: 1 }],
+-      },
+-    });
+-    const action = await decideProjection(e, deps());
+-    expect(action).toMatchObject({
+-      kind: "SYNC_SUBSCRIPTION",
+-      providerSubscriptionId: "sub_1",
+-      providerCustomerId: "ct_1",
+-      status: "active",
+-    });
+-  });
++  it.each([
++    ["subscription.created", "active", "PENDING"],
++    ["subscription.updated", "active", "COMPLETED"],
++    ["subscription.canceled", "canceled", "COMPLETED"],
++  ] as const)(
++    "syncs %s with a Paddle ctm_ customer id",
++    async (eventType, status, intentStatus) => {
++      const e = event({
++        eventType,
++        data: {
++          id: "sub_1",
++          customerId: "ctm_" + "a".repeat(26),
++          status,
++          customData: { checkoutRef: REF },
++          items: [{ priceId: PRICE, quantity: 1 }],
++        },
++      });
++      const action = await decideProjection(
++        e,
++        deps({ intent: { ...intent, status: intentStatus } }),
++      );
++      expect(action).toMatchObject({
++        kind: "SYNC_SUBSCRIPTION",
++        providerSubscriptionId: "sub_1",
++        providerCustomerId: "ctm_" + "a".repeat(26),
++        organizationId: "24",
++        status,
++      });
++    },
++  );
++
++  it.each(["ct_1", "txn_1", "", undefined])(
++    "rejects invalid subscription customer id %s",
++    async (customerId) => {
++      await expect(
++        decideProjection(
++          event({
++            eventType: "subscription.created",
++            data: {
++              id: "sub_1",
++              customerId,
++              status: "active",
++              customData: { checkoutRef: REF },
++              items: [{ priceId: PRICE, quantity: 1 }],
++            },
++          }),
++          deps(),
++        ),
++      ).rejects.toThrowError(
++        expect.objectContaining({ code: "PADDLE_CUSTOMER_ID_INVALID" }),
++      );
++    },
++  );
+ 
+   it("syncs a subscription via transaction_id when custom_data is absent", async () => {
+     const e = event({
+       eventType: "subscription.created",
+       data: {
+         id: "sub_2",
+-        customerId: "ct_2",
++        customerId: "ctm_" + "b".repeat(26),
+         status: "active",
+         transactionId: "txn_1",
+         currentPeriodEnd: "2027-01-10T08:00:00Z",
+@@ -179,7 +213,7 @@ describe("decideProjection", () => {
+     expect(action).toMatchObject({
+       kind: "SYNC_SUBSCRIPTION",
+       providerSubscriptionId: "sub_2",
+-      providerCustomerId: "ct_2",
++      providerCustomerId: "ctm_" + "b".repeat(26),
+       status: "active",
+       currentPeriodEnd: "2027-01-10T08:00:00Z",
+     });
+@@ -190,7 +224,7 @@ describe("decideProjection", () => {
+       eventType: "subscription.updated",
+       data: {
+         id: "sub_3",
+-        customerId: "ct_3",
++        customerId: "ctm_" + "c".repeat(26),
+         status: "active",
+         transactionId: "txn_unknown",
+       },
+diff --git a/apps/web/src/lib/billing/paddle-projection.ts b/apps/web/src/lib/billing/paddle-projection.ts
+index e0c31a6..a0462c3 100644
+--- a/apps/web/src/lib/billing/paddle-projection.ts
++++ b/apps/web/src/lib/billing/paddle-projection.ts
+@@ -160,7 +160,8 @@ export function decideProjection(
+     }
+     if (!ref && !intent)
+       return { kind: "IGNORE", reason: "NO_CHECKOUT_REFERENCE" };
+-    if (!intent) return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
++    if (!intent)
++      return { kind: "IGNORE", reason: "UNKNOWN_CHECKOUT_REFERENCE" };
+     if (intent.status === "EXPIRED")
+       return { kind: "IGNORE", reason: "INTENT_EXPIRED" };
+     // Subscription entities don't always echo the billed items. Only enforce
+@@ -203,7 +204,7 @@ export function decideProjection(
+       if (!providerSubscriptionId || !/^sub_/.test(providerSubscriptionId))
+         throw new ProjectionError("PADDLE_SUBSCRIPTION_ID_INVALID");
+       const providerCustomerId = event.data.customerId;
+-      if (!providerCustomerId || !/^ct_/.test(providerCustomerId))
++      if (!providerCustomerId || !/^ctm_/.test(providerCustomerId))
+         throw new ProjectionError("PADDLE_CUSTOMER_ID_INVALID");
+       return {
+         kind: "SYNC_SUBSCRIPTION",

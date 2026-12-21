@@ -1,0 +1,13 @@
+{
+  "scope": "contact:facebook v2 + one Nashville CONTACT route",
+  "newVersionLimit": 1,
+  "newRouteLimit": 1,
+  "newContactCount": 0,
+  "status": "DISCOVERED",
+  "permission": "REVIEW_REQUIRED",
+  "rawEvidenceBound": true,
+  "immutableHistory": true,
+  "sqlSha256": "a7aad43e4bc5a5205c29c9f894a56e3465a517f31937cdc074a3d86eeaa35d62",
+  "sourceAccessAttempted": false,
+  "cloudTarget": "cqgahycxekkmjgowwldo"
+}

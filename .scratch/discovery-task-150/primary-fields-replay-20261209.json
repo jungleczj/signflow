@@ -1,0 +1,60 @@
+{
+  "label": "OFFLINE_REAL_SAVED_BYTES",
+  "cloudWrites": 0,
+  "readResults": [
+    {
+      "kind": "FARGO_PERMIT",
+      "rawHash": "sha256:ead17e70e4a0ad2e4f8b9be546a99b8e6fc91e0942e1e8cca6780ddb41424482",
+      "roles": [
+        "CONTRACTOR"
+      ],
+      "subjectCount": 1,
+      "phoneCount": 1,
+      "emailCount": 1,
+      "contactState": "FOUND",
+      "attachmentState": "NO_VISIBLE_LINKS",
+      "attachmentLinks": 0
+    },
+    {
+      "kind": "NOLA_PERMIT",
+      "rawHash": "sha256:889d7f687d6b843d5ad918f5a027f2bbe5262031c4b07513352f89e57b485bf2",
+      "roles": [],
+      "subjectCount": 0,
+      "phoneCount": 0,
+      "emailCount": 0,
+      "contactState": "NO_CONTACT_FIELDS",
+      "attachmentState": "NO_VISIBLE_LINKS",
+      "attachmentLinks": 0
+    },
+    {
+      "kind": "NOLA_LICENSE",
+      "rawHash": "sha256:ebab8608c4b03086639233bc2074a417a95753e4a1e198504ddc52f73c498424",
+      "roles": [
+        "BUSINESS_SUBJECT"
+      ],
+      "subjectCount": 1,
+      "phoneCount": 0,
+      "emailCount": 0,
+      "contactState": "NO_CONTACT_FIELDS",
+      "attachmentState": "NO_VISIBLE_LINKS",
+      "attachmentLinks": 0
+    },
+    {
+      "kind": "TDLR_TABS",
+      "rawHash": "sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02",
+      "roles": [
+        "TENANT",
+        "PROPERTY_OWNER",
+        "APPLICANT",
+        "RAS",
+        "DESIGNER"
+      ],
+      "subjectCount": 5,
+      "phoneCount": 4,
+      "emailCount": 0,
+      "contactState": "FOUND",
+      "attachmentState": "NO_VISIBLE_LINKS",
+      "attachmentLinks": 0
+    }
+  ]
+}

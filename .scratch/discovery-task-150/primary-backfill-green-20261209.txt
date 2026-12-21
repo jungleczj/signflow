@@ -1,0 +1,11 @@
+test_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete) ... ok
+test_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked) ... ok
+test_original_contact_is_direct_without_confidence_or_external_search (test_primary_backfill.PrimaryBackfillTest.test_original_contact_is_direct_without_confidence_or_external_search) ... ok
+test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) ... ok
+test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule (test_primary_backfill.PrimaryBackfillTest.test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule) ... ok
+test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+OK

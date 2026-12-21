@@ -1,0 +1,14 @@
+{
+  "project_ref": "cqgahycxekkmjgowwldo",
+  "remote_applied": 112,
+  "remote_only": [],
+  "excluded_unrelated_pending": [
+    "20261202050000",
+    "20261202060000",
+    "20261202070000",
+    "20261202080000",
+    "20261202090000"
+  ],
+  "included_new": "20261205090000",
+  "method": "Exact copies of already applied repository migrations plus the single reviewed additive migration; no history changes."
+}

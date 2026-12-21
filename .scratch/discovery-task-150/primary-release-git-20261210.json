@@ -1,0 +1,28 @@
+{
+  "branch": "codex/discovery-primary-read-20261210",
+  "commit": "95cc5fcc8c199d2e6d38566386a17cfed56432ad",
+  "parent": "f0d6353a230b0706f7e287bef0e2ee8a1fa3ee26",
+  "tree": "919186285140678c602ba84a1cc629cdf0f97cc7",
+  "files": [
+    ".scratch/discovery-task-150/check-frontend-data-20261210.mjs",
+    ".scratch/discovery-task-150/frontend-data-release-20261210.json",
+    ".scratch/discovery-task-150/primary-independent-review-20261210.json",
+    ".scratch/discovery-task-150/primary-independent-review-20261210.md",
+    ".scratch/discovery-task-150/primary-production-api-after-20261210.json",
+    ".scratch/discovery-task-150/primary-release-upload-review-20261210.json",
+    ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+    "AGENTS.md",
+    "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+    "apps/web/src/lib/opportunities/contact-read-model.ts",
+    "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+    "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+    "docs/technical/discovery-source-contact-archive.md",
+    "supabase/migrations/20261209105432_discovery_primary_application_contacts.sql",
+    "supabase/schemas/162_discovery_primary_application_contacts.sql"
+  ],
+  "mainHead": "668adaf79c4af4b4d11fa660f9ebe5b08ab2e48b",
+  "mainIndexUntouched": true,
+  "push": "VERIFIED",
+  "remoteCommit": "95cc5fcc8c199d2e6d38566386a17cfed56432ad",
+  "remote": "https://github.com/jungleczj/signflow.git"
+}

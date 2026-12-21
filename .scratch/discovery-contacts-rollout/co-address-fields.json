@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-03T12:54:06.102Z",
+  "dataset": "f9mz-m6dy",
+  "status": 200,
+  "fields": {
+    "project_id": true,
+    "permit_location": true,
+    "description": true,
+    "original_address1": true,
+    "original_city": true,
+    "original_state": true,
+    "original_zip": true,
+    "latitude": true,
+    "longitude": true,
+    "permit_class_mapped": true
+  },
+  "rawSaved": false,
+  "personalFieldsPrinted": false
+}

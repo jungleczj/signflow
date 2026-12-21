@@ -1,0 +1,56 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/discovery-details.test.ts (3 tests | 3 failed) 10ms
+   × prototype discovery details > uses original Overview, Contact & email and Evidence structure with real missing facts 7ms
+     → expected '' to contain 'Overview'
+   × prototype discovery details > separates sign demand from an open buying decision 2ms
+     → expected 'Unconfirmed' to be 'Supplier may be involved' // Object.is equality
+   × prototype discovery details > does not make names, opening dates or verified contacts out of permit evidence 0ms
+     → expected '' to contain 'Contact not yet found'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/discovery-details.test.ts > prototype discovery details > uses original Overview, Contact & email and Evidence structure with real missing facts
+AssertionError: expected '' to contain 'Overview'
+
+- Expected
++ Received
+
+- Overview
+
+ ❯ app/opportunities/discovery-details.test.ts:7:444
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  app/opportunities/discovery-details.test.ts > prototype discovery details > separates sign demand from an open buying decision
+AssertionError: expected 'Unconfirmed' to be 'Supplier may be involved' // Object.is equality
+
+Expected: "Supplier may be involved"
+Received: "Unconfirmed"
+
+ ❯ app/opportunities/discovery-details.test.ts:8:148
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  app/opportunities/discovery-details.test.ts > prototype discovery details > does not make names, opening dates or verified contacts out of permit evidence
+AssertionError: expected '' to contain 'Contact not yet found'
+
+- Expected
++ Received
+
+- Contact not yet found
+
+ ❯ app/opportunities/discovery-details.test.ts:9:288
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  17:04:21
+   Duration  630ms (transform 79ms, setup 0ms, collect 88ms, tests 10ms, environment 0ms, prepare 72ms)
+

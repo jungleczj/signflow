@@ -1,0 +1,27 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:fargo-primary:20261209",
+  "idempotencyKey": "task150:fargo-primary-v1:20261209",
+  "counts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 10,
+    "records": 2,
+    "leads": 1,
+    "contact_candidates": 2,
+    "contact_evidence": 6,
+    "contact_searches": 1
+  },
+  "subjectCount": 1,
+  "directContactRows": 2,
+  "originalRole": "GC / CONTRACTOR",
+  "confidenceComputed": false,
+  "legacyConfidenceField": "CANDIDATE default storage compatibility only; not computed; verification_method distinguishes primary",
+  "sourceVersion": 4,
+  "requiresMigration": "20261209105432",
+  "autoRefresh": false,
+  "tenantAuthProjectWrites": 0,
+  "sqlSha256": "55c7b22473f1d46dc3472d7fd1fc2afbddeb6048e9e49276bc75c10e0818af3d",
+  "sqlBytes": 707980
+}

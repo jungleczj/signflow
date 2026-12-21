@@ -1,0 +1,93 @@
+{
+  "evidenceLabel": "OBSERVED / local deterministic replay and tests; OUR DESIGN packet contract",
+  "verifiedAt": "2026-12-10T09:20:46.188349+00:00",
+  "signature": "(registry, *, capture_directory, region_key, source_key, source_id, source_version, manifest_hash, since, through, mode='ACTIVE')",
+  "snapshot": ".scratch/discovery-task-150/source-config-final-20261210.json",
+  "snapshotHash": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_discovery_archive_packet.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/discovery-archive-packet-20261210.targeted.txt"
+    },
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/discovery-archive-packet-20261210.contacts.txt"
+    }
+  ],
+  "syntaxAndWhitespaceExitCode": 0,
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/discovery_archive_packet.py",
+      "sha256": "2537b6320957831cfa5c41799e702f62618b72c5cdcbbf9e4b94356104726e89"
+    },
+    {
+      "path": "scripts/contacts/test_discovery_archive_packet.py",
+      "sha256": "6071bd776388ee5f2939306694752bc689191d9febbcdac226eb01ca443abc12"
+    }
+  ],
+  "realCaptureReplays": [
+    {
+      "input": "task150-nola-db-repeat-20261209",
+      "manifestHash": "sha256:55cd3b486fe97ef48e13fce7c0dc6a45ed28a5fe50b2951e6ee53cbed785fedb",
+      "sourceId": 335,
+      "sourceVersion": 1,
+      "since": "2026-11-10",
+      "throughExclusive": "2026-12-10",
+      "candidateFactsPresent": true,
+      "packetWritten": false,
+      "outcome": "VALIDATED_PRIVATE_PACKET",
+      "status": "PENDING_ARCHIVE_REVIEW",
+      "records": 56,
+      "candidates": 4,
+      "allPagesComplete": true,
+      "packetCanonicalHash": "sha256:21c000fabaa18ae9cdb74554867973cac2946b0642f4467f3f6792c7fbf39abf"
+    },
+    {
+      "input": "task150-city-readiness-20261210",
+      "manifestHash": "sha256:1520aad935f83f0ca5558d5dc2de7ddb4366973dddab508a343a3706a6b78433",
+      "sourceId": 335,
+      "sourceVersion": 1,
+      "since": "2026-11-11",
+      "throughExclusive": "2026-12-11",
+      "candidateFactsPresent": false,
+      "packetWritten": false,
+      "outcome": "REJECTED",
+      "reason": "PACKET_CAPTURE_FILE_REQUIRED"
+    }
+  ],
+  "limitations": [
+    "No SQL/archive execution, source activation, checkpoint or publication.",
+    "Caller-pinned reviewed manifest digest authenticates the local observation metadata; capture files are not source-signed.",
+    "HTML_TABLE rejected because original HTML-to-row extraction is not proven by this packet contract.",
+    "Austin project labels are preserved, site address remains null/SITE_NOT_PROVEN.",
+    "New NOLA3 readiness capture has no original candidate-facts.json and is rejected."
+  ],
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "contactOrRecordValuesInPublicOutput": false
+}

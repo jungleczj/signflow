@@ -1,0 +1,2 @@
+{"name": "milwaukee-public-catalog", "status": "STOPPED", "reason": "POLICY_RATE_REVIEW", "requests": 1, "http": [{"status": 200, "bytes": 3073}], "cityOpportunityCount": null, "cloudWrites": 0}
+{"name": "vegas-public-development-directory", "status": "PUBLIC_METADATA_READ", "requests": 2, "rawHash": "sha256:1081765c46e31dbe074e1b33b1d69bcc18665c7cde5b0808d7550485564b3575", "services": [{"name": "Private_Development/OpportunityZones", "type": "MapServer"}], "folders": [], "businessRecordsRead": false, "contactsRead": false, "cloudWrites": 0}

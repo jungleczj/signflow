@@ -1,0 +1,22 @@
+[
+  { "sourceRecordId": "13730818", "projectId": "13730818", "masterPermitNumber": "13730812", "permitTypeCode": "MP", "permitTypeDescription": "Mechanical Permit" },
+  { "sourceRecordId": "13753849", "projectId": "13753849", "masterPermitNumber": "13753847", "permitTypeCode": "EP", "permitTypeDescription": "Electrical Permit" },
+  { "sourceRecordId": "13757840", "projectId": "13757840", "masterPermitNumber": "13706310", "permitTypeCode": "BP", "permitTypeDescription": "Building Permit" },
+  { "sourceRecordId": "13763359", "projectId": "13763359", "masterPermitNumber": "13740460", "permitTypeCode": "BP", "permitTypeDescription": "Building Permit" },
+  { "sourceRecordId": "13741333", "projectId": "13741333", "masterPermitNumber": "13741326", "permitTypeCode": "EP", "permitTypeDescription": "Electrical Permit" },
+  { "sourceRecordId": "13749324", "projectId": "13749324", "permitTypeCode": "EP", "permitTypeDescription": "Electrical Permit" },
+  { "sourceRecordId": "13760076", "projectId": "13760076", "permitTypeCode": "MP", "permitTypeDescription": "Mechanical Permit" },
+  { "sourceRecordId": "13614133", "projectId": "13614133", "permitTypeCode": "EP", "permitTypeDescription": "Electrical Permit" },
+  { "sourceRecordId": "13751226", "projectId": "13751226", "permitTypeCode": "EP", "permitTypeDescription": "Electrical Permit" },
+  { "sourceRecordId": "13749433", "projectId": "13749433", "masterPermitNumber": "13736908", "permitTypeCode": "BP", "permitTypeDescription": "Building Permit" },
+  { "sourceRecordId": "13762793", "projectId": "13762793", "masterPermitNumber": "13756688", "permitTypeCode": "BP", "permitTypeDescription": "Building Permit" },
+  { "sourceRecordId": "13751280", "projectId": "13751280", "masterPermitNumber": "13751276", "permitTypeCode": "PP", "permitTypeDescription": "Plumbing Permit" },
+  { "sourceRecordId": "13761963", "projectId": "13761963", "permitTypeCode": "MP", "permitTypeDescription": "Mechanical Permit" },
+  { "sourceRecordId": "13711250", "projectId": "13711250", "masterPermitNumber": "13728743", "permitTypeCode": "DS", "permitTypeDescription": "Driveway / Sidewalks" },
+  { "sourceRecordId": "13752129", "projectId": "13752129", "masterPermitNumber": "13743459", "permitTypeCode": "BP", "permitTypeDescription": "Building Permit" },
+  { "sourceRecordId": "13762950", "projectId": "13762950", "masterPermitNumber": "13761776", "permitTypeCode": "EP", "permitTypeDescription": "Electrical Permit" },
+  { "sourceRecordId": "13754217", "projectId": "13754217", "masterPermitNumber": "13754210", "permitTypeCode": "PP", "permitTypeDescription": "Plumbing Permit" },
+  { "sourceRecordId": "13664796", "projectId": "13664796", "masterPermitNumber": "13664787", "permitTypeCode": "MP", "permitTypeDescription": "Mechanical Permit" },
+  { "sourceRecordId": "13761637", "projectId": "13761637", "permitTypeCode": "MP", "permitTypeDescription": "Mechanical Permit" },
+  { "sourceRecordId": "13727984", "projectId": "13727984", "masterPermitNumber": "13704131", "permitTypeCode": "BP", "permitTypeDescription": "Building Permit" }
+]

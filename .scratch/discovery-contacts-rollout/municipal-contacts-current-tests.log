@@ -1,0 +1,13 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ app/opportunities/permit-contact-request.test.ts (2 tests) 7ms
+ ✓ src/lib/opportunities/permit-contact-service.test.ts (18 tests) 35ms
+ ✓ src/lib/opportunities/permit-contact-http.test.ts (4 tests) 47ms
+ ✓ src/lib/opportunities/contact-read-model.test.ts (40 tests) 25ms
+
+ Test Files  4 passed (4)
+      Tests  64 passed (64)
+   Start at  19:30:32
+   Duration  5.56s (transform 1.10s, setup 0ms, collect 1.27s, tests 114ms, environment 2ms, prepare 1.83s)
+

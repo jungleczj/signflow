@@ -1,0 +1,360 @@
+{
+  "updatedAt": "2026-12-10T08:40:54.733516+00:00",
+  "phase": "IN_REVIEW",
+  "task150": "IN_PROGRESS",
+  "scope": "All registered state/DC and representative city/county discovery plus original-first contacts, not achieved yet",
+  "programs": [
+    {
+      "path": "scripts/contacts/primary_application_fields.py",
+      "sha256": "f3ab0f140a7169cc4f648e72bd240b21a966fce2f4d029f8fbaf9527d1acb092"
+    },
+    {
+      "path": "scripts/contacts/test_primary_application_fields.py",
+      "sha256": "da44977bd06eb5de8a1cc3afce57627746c05af9b2d83b7492ebf973887bb497"
+    },
+    {
+      "path": "scripts/contacts/primary_backfill.py",
+      "sha256": "23c36cb0a5a8c51404b62fe7a121cf96dbea0cdc967e08c4bc480b10a53facda"
+    },
+    {
+      "path": "scripts/contacts/test_primary_backfill.py",
+      "sha256": "b0dfcd228c66fd3767c3faa8f09c689180d0c9078a13d820d635f8ac82054305"
+    },
+    {
+      "path": "scripts/contacts/primary_source_rows.py",
+      "sha256": "03c3cfdff67d501b35fb12eb4ab6673abf2a9ef233f62a22d639b4821e09c903"
+    },
+    {
+      "path": "scripts/contacts/test_primary_source_rows.py",
+      "sha256": "bdd0812c3f5f0376f9ec94f846c4489a2db690c9d82bc2a8c7f614f41544a2a4"
+    },
+    {
+      "path": "scripts/contacts/primary_document_runner.py",
+      "sha256": "ceaed04433fe922ed1cb2d6fab360ca072d9e7032c7231e2a9a02afc54b54c08"
+    },
+    {
+      "path": "scripts/contacts/test_primary_document_runner.py",
+      "sha256": "1f5dbcc9eeb4d0c6e282ef6b8f4dcc848b7f8a8877cb238c566c56c167a4a4e7"
+    },
+    {
+      "path": "scripts/contacts/primary_row_dispatch.py",
+      "sha256": "a04cc35f91733a8b540b2c0c5e3fcffdf37a8acb234810054a975ef691a78f47"
+    },
+    {
+      "path": "scripts/contacts/test_primary_row_dispatch.py",
+      "sha256": "b2f63ec6e9eee355e4f8624d9321824e318496f79829957eaa0dcb666ab6d7fc"
+    },
+    {
+      "path": "scripts/contacts/primary_archive_sql.py",
+      "sha256": "e1f8dc4ead924888a2ca08bf5ae3b096ab571c81f4fa1c6cbc96d02f387fc1e3"
+    },
+    {
+      "path": "scripts/contacts/test_primary_archive_sql.py",
+      "sha256": "25606c6b2d910a09e31ecf3b506f3978440bdc5b3d34950dde436e5c708df1e4"
+    },
+    {
+      "path": "scripts/contacts/run_primary_contacts.py",
+      "sha256": "245f8f9c9bfc329166f8699071f795536df5072a72163f9fa471b58f9c37e1ab"
+    },
+    {
+      "path": "scripts/contacts/test_run_primary_contacts.py",
+      "sha256": "8b5d9e736fe99414d375a24e4a130aad8eb746eadfdd492f4e3dd3cb3b3eaa2a"
+    },
+    {
+      "path": "scripts/contacts/austin_primary_fields.py",
+      "sha256": "17f311e7b4b7f5c3c305e7dc58e6eed56e148b926eeeb89ba33c94f8a5c39e89"
+    },
+    {
+      "path": "scripts/contacts/test_austin_primary_fields.py",
+      "sha256": "5474916b5040317c9bd240417fb13bb85b749c16c43f644d81f4cbae406aa056"
+    },
+    {
+      "path": "scripts/contacts/city_readiness.py",
+      "sha256": "df3e4e4f477548859aecb06cfd060a64cfdfc3811a74f0ba6ddb05828c716e38"
+    },
+    {
+      "path": "scripts/contacts/test_city_readiness.py",
+      "sha256": "939cfa78ad9628906853c370c3c3f5d3fa584378ec0209e831856e4c1db03b5f"
+    },
+    {
+      "path": "scripts/contacts/fixed_source_scan.py",
+      "sha256": "bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb"
+    },
+    {
+      "path": "scripts/contacts/test_fixed_source_scan.py",
+      "sha256": "f06728f79ee83ddf0296db1c2e299480c46ca5e2ee31620129f172f9bc43d069"
+    },
+    {
+      "path": "scripts/contacts/html_report_scan.py",
+      "sha256": "a8bc648be7710bd560756fb362a335a2eb2f4df0723f0e8326003b924d350d57"
+    },
+    {
+      "path": "scripts/contacts/test_html_report_scan.py",
+      "sha256": "2766a5d745f9c9cefa0e836f69e3099d23644d38f44c69c836dae86b48efa646"
+    },
+    {
+      "path": "scripts/contacts/source_dispatch.py",
+      "sha256": "54e5ebfc9985551960b66af7c216368e32d2b78c04e7703aa8535784e5c4bd4b"
+    },
+    {
+      "path": "scripts/contacts/test_source_dispatch.py",
+      "sha256": "c0b4f3d4e3cf9839628c6be2628ca706a21f6e58a4838fc1fcec62897174c4de"
+    },
+    {
+      "path": "scripts/contacts/run_discovery.py",
+      "sha256": "fe57015d77260b387cc76393f457f286f5db9614c351e5718870eb37adfb76e0"
+    },
+    {
+      "path": "scripts/contacts/test_run_discovery.py",
+      "sha256": "3bacc639b2d8121b2188348ba7d16e8b3cfafbd9f2a441befdaa89835c8fe004"
+    },
+    {
+      "path": "scripts/contacts/austin_storefront.py",
+      "sha256": "8c27ce116a481c53ebefa6554ed130c181dec97e4b991fe5641e9c3493cacd5d"
+    },
+    {
+      "path": "scripts/contacts/test_austin_storefront.py",
+      "sha256": "e0e47d21336e983c6a1122f12a2c344f3b6954ebe5c3061c0db51b74a92e1878"
+    },
+    {
+      "path": "scripts/contacts/los_angeles_storefront.py",
+      "sha256": "cf7b869810b0f741abc1acba3b0462cb2e034cdba20db331c299648d30568411"
+    },
+    {
+      "path": "scripts/contacts/test_los_angeles_storefront.py",
+      "sha256": "25a7cbde5e9e4f2b81150e151113a11b271d9fa14d8241201726e82ff7001db5"
+    },
+    {
+      "path": "scripts/contacts/raleigh_storefront.py",
+      "sha256": "cb766c66b0fb04ffbcd315e02d3ba58ee62c21b44c04d13aca3499052de73f50"
+    },
+    {
+      "path": "scripts/contacts/test_raleigh_storefront.py",
+      "sha256": "857ec18d609697aaa9d46df3df620f8e1182894ccafed8f4ee41d051b5a3a33c"
+    },
+    {
+      "path": "scripts/contacts/fargo_storefront.py",
+      "sha256": "760e2c811d086a266af5616fc11db27cfe373b4e5f033b9756ad15ade40868d0"
+    },
+    {
+      "path": "scripts/contacts/test_fargo_storefront.py",
+      "sha256": "7011b11393f29139db75d7b1c06ddb065ec340c93cb45737f2df03f8998bf3c3"
+    },
+    {
+      "path": "scripts/contacts/new_orleans_storefront.py",
+      "sha256": "0b8ebfc0fd1b89ec87e215391a963fa693a2fce92147873404900351e02641a0"
+    },
+    {
+      "path": "scripts/contacts/test_new_orleans_storefront.py",
+      "sha256": "f6db48408a052dbb85df222f7fabba0cdb16b2ce8e1f2db00347a3343a22d200"
+    },
+    {
+      "path": "scripts/contacts/accela_public_fields.py",
+      "sha256": "df93291d8e4fa5cf97cb83aede09b0c93e659eb870e056916ac3e74cfa767dc2"
+    },
+    {
+      "path": "scripts/contacts/test_accela_public_fields.py",
+      "sha256": "724e0c296a2d247af71103a4e3e7c0d15b1ba2dd6250d584a10693b5a3a910eb"
+    },
+    {
+      "path": "scripts/contacts/accela_public_search.py",
+      "sha256": "2246e08cc45b78dbd5fb96b5e712458641cecd4a8f8504f5e61b423ee8e52afe"
+    },
+    {
+      "path": "scripts/contacts/test_accela_public_search.py",
+      "sha256": "4fdc6b30967b3f7ab5f5db7e66bde8315eed0defce4efb00d447451040449043"
+    },
+    {
+      "path": "scripts/contacts/dynamic_source_registry.py",
+      "sha256": "486baa167ef3eff3b0e662d4a812797b0743cb40275c7b8de864b5cb19993803"
+    },
+    {
+      "path": "scripts/contacts/test_dynamic_source_registry.py",
+      "sha256": "cbf08b559c78f7eb02e941c262de58dea107305354fdca0cc2832e739bcb4827"
+    },
+    {
+      "path": "scripts/contacts/incremental_search.py",
+      "sha256": "164e786667631ec6e7446e5d032fe98cd9aba229470cf8b4efe7e3f2051d9159"
+    },
+    {
+      "path": "scripts/contacts/test_incremental_search.py",
+      "sha256": "d521867c9d2c48ff5de6f2ac69541711725991a7094e6fff0fd9510061158519"
+    }
+  ],
+  "coreProofs": {
+    "musePrimaryArchive": {
+      "projectRef": "cqgahycxekkmjgowwldo",
+      "firstApplyExit": 0,
+      "sameSqlReplayExit": 0,
+      "allReadbackFieldsExceptObservationUnchanged": true,
+      "secondRunCandidateDelta": 0,
+      "secondRunRawDelta": 0,
+      "secondRunSourceDelta": 0,
+      "secondRunEvidenceDelta": 0,
+      "primaryRows": 4,
+      "primaryProofs": 4,
+      "oldTenantIdPreserved": true,
+      "oldEvidenceRetained": true,
+      "oldOriginalUnchanged": true,
+      "source": {
+        "id": 339,
+        "noConfidenceCalculation": true,
+        "permission": "PUBLIC_READ",
+        "recipeKind": "TDLR_TABS",
+        "status": "VERIFIED",
+        "version": 2
+      },
+      "receipt": {
+        "count": 4,
+        "id": 150,
+        "notes": "PRIMARY_ARCHIVE_V1:sha256:7efb39b16a6f400907d34a864032e78fb199ac0f8764b09de1639f99bdafd423",
+        "outcome": "FOUND"
+      },
+      "archiveCounts": {
+        "candidates": 12,
+        "leads": 29,
+        "records": 111,
+        "sourceVersions": 198
+      },
+      "noConfidenceComputed": true,
+      "purchasingAuthorityReachabilityNotPromoted": true,
+      "newCandidateSuppressionRemainsUnassessed": true,
+      "memberApiBrowser": "NOT_VERIFIED",
+      "wholeCountryCoverageComplete": false
+    },
+    "museLiveCli": {
+      "sourceId": 339,
+      "sourceVersion": 2,
+      "leadId": 2,
+      "parentRecordId": 28,
+      "firstRealRead": {
+        "outcome": "READY_TO_ARCHIVE",
+        "requests": 2,
+        "archiveCommands": 1,
+        "originalContacts": 4
+      },
+      "afterRealArchiveReceipt": {
+        "outcome": "UNCHANGED_ARCHIVED",
+        "requests": 2,
+        "archiveCommands": 0,
+        "archiveCommitted": true,
+        "originalContacts": 4
+      },
+      "fingerprintUnchanged": true,
+      "exactArchiveReceiptId": 150,
+      "exactArchiveProof": ".scratch/discovery-task-150/muse-primary-cli-archive-proof-20261210.json",
+      "surfaces": {
+        "ATTACHMENTS": "NO_VISIBLE_LINKS",
+        "CONTACTS": "READ",
+        "DETAIL": "READ"
+      },
+      "missingFields": [
+        "email"
+      ],
+      "cloudWrites": 0,
+      "scope": "One actual DB-recipe original; not all-city or member UI acceptance"
+    },
+    "standardLibraryOnlyLiveCli": {
+      "outcome": "UNCHANGED_ARCHIVED",
+      "requests": 2,
+      "archiveCommandCount": 0,
+      "originalContactCount": 4,
+      "archiveCommitted": true,
+      "cloudWrites": 0
+    },
+    "kansasPersistedCandidate": {
+      "mappingCount": 14,
+      "rawRecords": [
+        {
+          "captureOnly": true,
+          "capturePermission": "PUBLIC_READ",
+          "hash": "sha256:6cbd067021734961cd7122c3681a5364c78f84c3fdc0c9e228cfc762f69d5624",
+          "hashValid": true,
+          "httpStatus": "200",
+          "key": "CATALOG:METADATA:ntw8-aacc:20261210",
+          "observedAt": "2026-12-10T01:20:10.510375+00:00",
+          "sourcePermissionReviewRequired": true
+        },
+        {
+          "captureOnly": true,
+          "capturePermission": "PUBLIC_READ",
+          "hash": "sha256:622aaa1ac672773516741199d25e8b6fadc060d78cf108b1bf79c59bf0f94635",
+          "hashValid": true,
+          "httpStatus": "200",
+          "key": "CATALOG:RECORDS:ntw8-aacc:20261210",
+          "observedAt": "2026-12-10T01:21:26.557439+00:00",
+          "sourcePermissionReviewRequired": true
+        },
+        {
+          "captureOnly": true,
+          "capturePermission": "PUBLIC_READ",
+          "hash": "sha256:e23bb9bb0515f3d4bd8101049e6bc11061c98a64ab82cec5ae3c4b9aade47993",
+          "hashValid": true,
+          "httpStatus": "200",
+          "key": "CATALOG:ROBOTS:ntw8-aacc:20261210",
+          "observedAt": "2026-12-10T01:19:04.177948+00:00",
+          "sourcePermissionReviewRequired": true
+        },
+        {
+          "captureOnly": true,
+          "capturePermission": "PUBLIC_READ",
+          "hash": "sha256:37f891da45ed1bbf4ae3ac0172866d98f7734d2d992b23672cdfa0d078b5e4eb",
+          "hashValid": true,
+          "httpStatus": "200",
+          "key": "CATALOG:TERMS:ntw8-aacc:20261210",
+          "observedAt": "2026-12-10T01:19:46.796971+00:00",
+          "sourcePermissionReviewRequired": true
+        }
+      ],
+      "routeCount": 1,
+      "source": {
+        "autoRefresh": false,
+        "disclaimerRequired": true,
+        "earlyLeadReady": false,
+        "key": "us-mo-kansas-city-open-data-cpd",
+        "latestAppliedDate": "2025-05-09",
+        "permission": "REVIEW_REQUIRED",
+        "permissionReviewPending": true,
+        "reviewIntent": "task150:kansas-datakc-catalog:20261210:v1",
+        "status": "DISCOVERED",
+        "version": 1
+      }
+    }
+  },
+  "queue": {
+    "registeredRegions": 101,
+    "jobs": 170,
+    "sourceApplicationJobsExecutable": 5,
+    "actionCounts": {
+      "SCAN_APPLICATIONS": 5,
+      "FIND_APPLICATION_SOURCE": 98,
+      "FIND_CURRENT_APPLICATION_SOURCE": 1,
+      "REVIEW_NEW_SOURCE_VERSION": 9,
+      "VERIFY_PARENT_COVERAGE": 52,
+      "WAIT_ACCESS_CLEARANCE": 4,
+      "WAIT_SOURCE_RECOVERY": 1
+    },
+    "allRegionsRunnable": false,
+    "registryCapturedAt": "2026-12-10T08:29:03.647858+00:00"
+  },
+  "tests": {
+    "currentWorkspacePassed": 321,
+    "isolatedPassed": 291,
+    "networkMockedInUnitTests": true,
+    "actualSourceReadsAndArchiveSeparate": true,
+    "workspaceCheckExit": 0,
+    "dbValidateExit": 0
+  },
+  "limits": [
+    "Only 5 source-application jobs currently executable; full 51+50 coverage and contact chains not complete.",
+    "Omaha anonymous search read, exact detail403; partial pages/generic Date not qualified.",
+    "Name-only original archive and robots404 have unit coverage; no new name-only live DB fixture created. Current renderer replay verified on actual existing Muse receipt.",
+    "Member API/browser contacts not re-tested; primary new candidate suppression remains UNASSESSED, authority/reachability UNKNOWN.",
+    "No scheduled worker, AI provider, outbound email, paid source or automatic Project action enabled.",
+    "Archive UPGRADE currently handles conversion from EXTERNAL_MULTISOURCE; automatic revisions of an already primary candidate after changed contact content require an explicit refresh contract.",
+    "Discovery source cursor utilities exist, but the current whole-city CLI does not yet persist/advance a durable incremental worker checkpoint."
+  ],
+  "integrationNotes": [
+    "Scoped Git diff check caught three new test-file blank EOFs; removed only trailing blank lines before retry. Main index/HEAD untouched."
+  ]
+}

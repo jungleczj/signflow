@@ -1,0 +1,12 @@
+{
+  "evidenceLabel": "OBSERVED",
+  "sourceId": 9,
+  "outcome": "STOPPED_BEFORE_SOURCE_RECORDS",
+  "normalCurlRobotsExit": 28,
+  "httpStatus": null,
+  "recordsRead": 0,
+  "sourceActivated": false,
+  "metadataRead": false,
+  "newHttpRequests": 0,
+  "serializationRepairedPreservingFirstArtifact": false
+}

@@ -1,0 +1,6 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+const out=new URL('.',import.meta.url).pathname,browser=await chromium.launch({headless:true}),page=await browser.newPage();
+await page.route('**/api/public-opportunities?**',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({items:[],totalCount:0,nextCursor:null,degradedSources:[],traceId:'history-ui-fixture'})}));
+try{await page.goto('http://localhost:3000/opportunities',{waitUntil:'networkidle'});await page.getByRole('tab',{name:'Contacts',exact:true}).click();await page.waitForURL(/tab=contacts/);await page.goBack();await page.waitForURL(u=>u.pathname==='/opportunities'&&!u.searchParams.has('tab'),{timeout:5000});assert.equal(await page.getByRole('tab',{name:'Discover',exact:true}).getAttribute('aria-selected'),'true');await page.goForward();await page.waitForURL(/tab=contacts/);assert.equal(await page.getByRole('tab',{name:'Contacts',exact:true}).getAttribute('aria-selected'),'true');await writeFile(out+'tab-history.json',JSON.stringify({status:'PASS',back:'Discover',forward:'Contacts'}));console.log('PASS tab history');}finally{await browser.close();}

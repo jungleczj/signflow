@@ -1,0 +1,94 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "scope": "MUSE_MINIMAL_REDACTED_ORIGINAL_MATCH",
+  "checkedAt": "2026-12-10T01:18:48.787742+00:00",
+  "leadCount": 1,
+  "lead": {
+    "addressNeedleMatches": true,
+    "id": 2,
+    "key": "US:TX:AUSTIN:PR:13803182",
+    "parentRawHash": "sha256:f4274b4c63e40289cb969a894e12b664166a1cea88dbb70065483287e47e5350",
+    "parentRecordId": "13803182",
+    "regionId": 87,
+    "unit": "101"
+  },
+  "sources": [
+    {
+      "id": 120,
+      "permission": "REVIEW_REQUIRED",
+      "permissionUrl": null,
+      "primaryContactRecipe": null,
+      "sourceKind": "IDENTITY",
+      "status": "VERIFIED",
+      "verification": "SAMPLE_READ",
+      "version": 1
+    }
+  ],
+  "routes": [
+    {
+      "priority": 10,
+      "purpose": "IDENTITY",
+      "regionId": 86,
+      "sourceId": 120
+    }
+  ],
+  "originalRecords": [
+    {
+      "format": "http-response-bytes-base64-v1",
+      "hasHttpStatus": false,
+      "httpStatus": null,
+      "id": 3,
+      "observedAt": "2026-12-05T08:26:06.006315+00:00",
+      "permission": "PUBLIC_READ",
+      "permissionUrl": "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003554",
+      "rawHash": "sha256:5bd0a46645377a138e529502672dcca84f2228ac33173d4fef2206caf81ecf02",
+      "rawHashValid": true,
+      "recordId": "TABS2027003554",
+      "sourceId": 120,
+      "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2027003554"
+    }
+  ],
+  "matchCounts": [
+    {
+      "exactMatches": 1,
+      "partialMatches": 0,
+      "role": "TENANT"
+    },
+    {
+      "exactMatches": 0,
+      "partialMatches": 0,
+      "role": "PROPERTY_OWNER"
+    },
+    {
+      "exactMatches": 0,
+      "partialMatches": 0,
+      "role": "RAS"
+    },
+    {
+      "exactMatches": 0,
+      "partialMatches": 0,
+      "role": "DESIGNER"
+    }
+  ],
+  "matches": [
+    {
+      "id": 1,
+      "expected_role": "TENANT",
+      "channel": "PHONE",
+      "verification_method": "EXTERNAL_MULTISOURCE",
+      "candidate_kind": "PERSON",
+      "identity_status": "VERIFIED",
+      "identity_record_id": 3,
+      "suppression_status": "CLEAR",
+      "permission_status": "PUBLIC_BUSINESS",
+      "buyer_authority": "UNKNOWN",
+      "reachability": "UNKNOWN",
+      "exact_name": true,
+      "exact_value": true,
+      "exact_original_role": true,
+      "has_primary_proof": false
+    }
+  ],
+  "oldEvidenceCount": 7,
+  "blockedWholeRowExportExecuted": false
+}

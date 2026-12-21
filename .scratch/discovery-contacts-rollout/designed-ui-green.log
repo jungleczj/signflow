@@ -1,0 +1,15 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/opportunities/contact-read-model.test.ts (38 tests) 44ms
+ ✓ src/lib/opportunities/nppes-contact-service.test.ts (29 tests) 286ms
+ ✓ app/opportunities/opportunity-inspector.test.ts (3 tests) 247ms
+ ✓ app/opportunities/opportunity-cards.test.ts (2 tests) 79ms
+ ✓ app/opportunities/discovery-map-model.test.ts (12 tests) 52ms
+ ✓ app/opportunities/contacts-panel.test.ts (9 tests) 124ms
+
+ Test Files  6 passed (6)
+      Tests  93 passed (93)
+   Start at  15:58:59
+   Duration  2.62s (transform 2.15s, setup 0ms, collect 3.19s, tests 832ms, environment 2ms, prepare 1.52s)
+

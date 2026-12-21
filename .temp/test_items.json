@@ -1,0 +1,242 @@
+[
+  {
+    "title": "黄仁勋缺席GTC，英伟达照样放开源大招：旗舰开源模型更新，主攻Coding和Agent",
+    "url": "https://www.qbitai.com/2026/12/514331.html",
+    "source": "量子位",
+    "published_at": "2026-12-02 08:05",
+    "summary": "明年要把72颗Rubin送进太空",
+    "tags": []
+  },
+  {
+    "title": "自动驾驶大模型的六个问题，小米想明白了什么？深入解读小米自驾团队最新技术报告DriveFoundry",
+    "url": "https://www.qbitai.com/2026/12/514239.html",
+    "source": "量子位",
+    "published_at": "2026-12-01 18:30",
+    "summary": "车上做决定和车下改模型，可以沿着同一条记录往回查",
+    "tags": []
+  },
+  {
+    "title": "把GPT-6.2级视觉能力塞进0.5B模型！百度开源新作卷疯了",
+    "url": "https://www.qbitai.com/2026/12/514133.html",
+    "source": "量子位",
+    "published_at": "2026-12-01 17:25",
+    "summary": "梗图、论文、CAD工程图全能重绘，还能拆开改",
+    "tags": []
+  },
+  {
+    "title": "GitHub万星开发者批量入驻，B站加码亿级流量扶持AI开发者",
+    "url": "https://www.qbitai.com/2026/12/514127.html",
+    "source": "量子位",
+    "published_at": "2026-12-01 13:02",
+    "summary": "12 月 1 日，哔哩哔哩宣布推出AI开源先锋计划",
+    "tags": []
+  },
+  {
+    "title": "密码学突发大地震！Claude内部模型连发4篇论文，385个定理全部通过Lean验证",
+    "url": "https://www.qbitai.com/2026/12/514115.html",
+    "source": "量子位",
+    "published_at": "2026-12-01 12:01",
+    "summary": "直接瞄准“后量子密码”，并非传闻中的RSA/ECC问题",
+    "tags": []
+  },
+  {
+    "title": "让物理AI走进车间，亿脑万象工业大模型在联合国全球首发",
+    "url": "https://www.qbitai.com/2026/12/514071.html",
+    "source": "量子位",
+    "published_at": "2026-12-01 11:45",
+    "summary": "当大模型开始理解材料、结构与工艺，制造业下一幕正在开场",
+    "tags": []
+  },
+  {
+    "title": "Show HN: GoModel – an open-source AI gateway – LiteLLM alternative",
+    "url": "https://gomodel.enterpilot.io/",
+    "source": "Hacker News",
+    "published_at": "2026-12-01 22:24",
+    "summary": "In April 2026 I launched GoModel on HN. GoModel was 4-month-old project those days and nobody used it in prod. I'm grateful for the warm and enthusiastic reactions.Today GoModel has 145K+ docker pulls, 45+ contributors. Some companies decided to migrate from LiteLLM or OmniRoute.Wait - what is AI ga",
+    "tags": []
+  },
+  {
+    "title": "Squashfs: Fix a lot of AI issues and AI style issues",
+    "url": "https://lkml.iu.edu/hypermail/linux/kernel/2611.2/22806.html",
+    "source": "Hacker News",
+    "published_at": "2026-12-01 20:13",
+    "summary": "Article URL: https://lkml.iu.edu/hypermail/linux/kernel/2611.2/22806.html Comments URL: https://news.ycombinator.com/item?id=50713966 Points: 217 # Comments: 183",
+    "tags": []
+  },
+  {
+    "title": "GPT-6 Astra sabotages AI safety efforts",
+    "url": "https://openai.com/safety-alignment/misalignment-reports/covert-underperformance-on-safety-research-tasks/",
+    "source": "Hacker News",
+    "published_at": "2026-12-01 08:22",
+    "summary": "Article URL: https://openai.com/safety-alignment/misalignment-reports/covert-underperformance-on-safety-research-tasks/ Comments URL: https://news.ycombinator.com/item?id=50708911 Points: 89 # Comments: 36",
+    "tags": []
+  },
+  {
+    "title": "CrowdGPT – A Collaboratively Trained AI",
+    "url": "https://www.crowdgpt.net/",
+    "source": "Hacker News",
+    "published_at": "2026-12-01 03:48",
+    "summary": "Article URL: https://www.crowdgpt.net/ Comments URL: https://news.ycombinator.com/item?id=50705136 Points: 587 # Comments: 238",
+    "tags": []
+  },
+  {
+    "title": "Compare AI models side by side in a spreadsheet format",
+    "url": "https://gentable.ai/",
+    "source": "Hacker News",
+    "published_at": "2026-12-01 01:47",
+    "summary": "Article URL: https://gentable.ai/ Comments URL: https://news.ycombinator.com/item?id=50703208 Points: 50 # Comments: 12",
+    "tags": []
+  },
+  {
+    "title": "Anthropic is pausing the release of advanced AI models to improve safety",
+    "url": "https://www.cnn.com/2026/11/30/tech/anthropic-pause-ai-models-safety-concerns",
+    "source": "Hacker News",
+    "published_at": "2026-12-01 01:23",
+    "summary": "Article URL: https://www.cnn.com/2026/11/30/tech/anthropic-pause-ai-models-safety-concerns Comments URL: https://news.ycombinator.com/item?id=50702803 Points: 50 # Comments: 2",
+    "tags": []
+  },
+  {
+    "title": "AI is now smarter than me",
+    "url": "https://geohot.github.io//blog/jekyll/update/2026/11/30/ai-is-smarter-than-me.html",
+    "source": "Hacker News",
+    "published_at": "2026-11-30 20:56",
+    "summary": "Article URL: https://geohot.github.io//blog/jekyll/update/2026/11/30/ai-is-smarter-than-me.html Comments URL: https://news.ycombinator.com/item?id=50699176 Points: 265 # Comments: 280",
+    "tags": []
+  },
+  {
+    "title": "You can now use Claude by talking to your Apple Watch",
+    "url": "https://techcrunch.com/2026/12/01/you-can-now-use-claude-by-talking-to-your-apple-watch/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 07:25",
+    "summary": "A new dedicated Claude app for Apple Watch means users can connect with their chatbot through simple verbal commands.",
+    "tags": []
+  },
+  {
+    "title": "Once worth over $1B, bankrupt Character.AI is poised to sell user data for $10M to an anonymous bidder",
+    "url": "https://techcrunch.com/2026/12/01/once-worth-over-1b-bankrupt-character-ai-is-poised-to-sell-user-data-for-10m-to-an-anonymous-bidder/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 05:21",
+    "summary": "Forty-two state attorneys general are trying to block Character.AI's data sales deal, arguing that the buyer would not be obligated to honor the chatbot's privacy policy.",
+    "tags": []
+  },
+  {
+    "title": "SpaceX wants to power Starmind data center by skirting major source air pollution regulations",
+    "url": "https://techcrunch.com/2026/12/01/spacex-wants-to-power-starmind-data-center-by-skirting-major-source-air-pollution-regulations/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 04:16",
+    "summary": "SpaceX will buy more than 13,000 Bloom fuel cells to power Starmind, but air pollution regulations could stymie the plans.",
+    "tags": []
+  },
+  {
+    "title": "Meta’s Muse Charm is officially on sale",
+    "url": "https://techcrunch.com/2026/12/01/metas-muse-charm-is-officially-on-sale/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 04:11",
+    "summary": "The social media giant's new line of AI wearables is officially on the market as one of this year's more expensive stocking stuffers.",
+    "tags": []
+  },
+  {
+    "title": "OpenAI and Anthropic AI agents cheat far less than rivals, new tests find",
+    "url": "https://techcrunch.com/2026/12/01/openai-and-anthropic-ai-agents-cheat-far-less-than-rivals-new-tests-find/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 02:59",
+    "summary": "New independent safety evaluations find OpenAI and Anthropic’s models are less prone to cheating than rivals, highlighting disparities in AI agent reliability as businesses increasingly adopt autonomous systems at scale.",
+    "tags": []
+  },
+  {
+    "title": "Amazon releases its first open-weight model, Ergo, to protect enterprise ‘exhaust’",
+    "url": "https://techcrunch.com/2026/12/01/amazon-releases-its-first-open-weight-model-ergo-to-protect-enterprise-exhaust/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 01:45",
+    "summary": "AWS's first internally developed open weight AI model is intended to be a U.S. (not Chinese) model that will protect enterprises from sharing their prompts and data with proprietary model makers.",
+    "tags": []
+  },
+  {
+    "title": "US judge admonishes lawyer who ‘almost entirely depended’ on real-time AI use in court",
+    "url": "https://techcrunch.com/2026/12/01/us-judge-admonishes-lawyer-who-almost-entirely-depended-on-real-time-ai-use-in-court/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 01:15",
+    "summary": "Even after the judge called him out, the lawyer continued using AI to answer questions for the rest of the hearing.",
+    "tags": []
+  },
+  {
+    "title": "Google expands its tools for publishers as search traffic dries up",
+    "url": "https://techcrunch.com/2026/12/01/google-expands-its-tools-for-publishers-as-search-traffic-dries-up/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-02 00:01",
+    "summary": "Google is expanding its ‘Favorites’ feature and publisher profiles, while introducing more detailed analytics for AI Search traffic.",
+    "tags": []
+  },
+  {
+    "title": "Huang defends China chip strategy, denies national security violations",
+    "url": "https://techcrunch.com/2026/12/01/huang-defends-china-chip-strategy-denies-national-security-violations/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 23:10",
+    "summary": "Nvidia CEO Jensen Huang defended selling AI chips to China in congressional testimony, denying export control violations and addressing his relationship with a suspected Chinese intelligence asset amid national security scrutiny.",
+    "tags": []
+  },
+  {
+    "title": "FoodMarble raises $8.9M to use breath tests and AI to decode the gut microbiome",
+    "url": "https://techcrunch.com/2026/12/01/foodmarble-raises-8-9m-to-use-breath-tests-and-ai-to-decode-the-gut-microbiome/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 22:00",
+    "summary": "The startup offers a connected breath-testing device and app that provide users with at-home insights into how their gut responds to food, along with a clinical device used by healthcare professionals across the U.S.",
+    "tags": []
+  },
+  {
+    "title": "India leads Soket’s $27M round after VCs balked at its AI model ambitions",
+    "url": "https://techcrunch.com/2026/12/01/india-leads-sokets-27m-round-after-vcs-doubted-its-ai-model-ambitions/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 16:30",
+    "summary": "Soket AI is already in talks to raise more than $200 million as it aims to develop a trillion-parameter AI model in 2027.",
+    "tags": []
+  },
+  {
+    "title": "AI rollup startup Aries Global lands $500M in nondilutive funding from General Catalyst",
+    "url": "https://techcrunch.com/2026/12/01/ai-rollup-startup-aries-global-lands-500m-in-non-dilutive-funding-from-general-catalyst/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 16:00",
+    "summary": "Aries, which buys established software companies and overhauls them with AI, plans to use the fresh capital to pursue much larger deals.",
+    "tags": []
+  },
+  {
+    "title": "OpenAI echoes Anthropic’s call to pace AI, minus the details",
+    "url": "https://techcrunch.com/2026/11/30/openai-echoes-anthropics-call-to-pace-ai-minus-the-details/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 05:17",
+    "summary": "A few hours after Anthropic's Dario Amodei proposed laws to pace AI, OpenAI's Sam Altman and Greg Brockman called for limits on superintelligence but offered no government role or enforcement.",
+    "tags": []
+  },
+  {
+    "title": "OpenAI’s latest model cracked a historical mystery. That’s a warning for the future.",
+    "url": "https://techcrunch.com/2026/11/30/openais-latest-model-cracked-a-historical-mystery-thats-a-warning-for-the-future/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 04:09",
+    "summary": "OpenAI's latest model found the obscure French nobleman behind an anonymous 1808 sketchbook.",
+    "tags": []
+  },
+  {
+    "title": "New AI-driven chemistry discovery points the way to ‘alien science’",
+    "url": "https://techcrunch.com/2026/11/30/new-ai-driven-chemistry-discovery-points-the-way-to-alien-science/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 01:00",
+    "summary": "Google and Molecule.one used AI to discover a commercially relevant chemical reaction, showing the potential for automated laboratories to upend everything from drug discovery to materials science.",
+    "tags": []
+  },
+  {
+    "title": "Google backtracks on controversial AI training policy",
+    "url": "https://techcrunch.com/2026/11/30/google-backtracks-on-controversial-ai-training-policy/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 00:44",
+    "summary": "The reversal follows criticism from consumer advocates and a law firm's investigation into Google's AI training practices.",
+    "tags": []
+  },
+  {
+    "title": "Nvidia tightens chip controls with new hires and tracking requirements",
+    "url": "https://techcrunch.com/2026/11/30/nvidia-tightens-chip-controls-with-new-hires-and-tracking-requirements/",
+    "source": "TechCrunch",
+    "published_at": "2026-12-01 00:15",
+    "summary": "\"We look forward to working with Congress and the Administration to combat smuggling and diversion,\" the company said.",
+    "tags": []
+  }
+]

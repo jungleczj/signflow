@@ -1,0 +1,15 @@
+{
+  "boundary": "NORMAL_ANONYMOUS_BROWSER_PUBLIC_DOMAIN_NO_CHALLENGE_OR_PROTECTION_BYPASS",
+  "rows": [
+    {
+      "path": "/",
+      "status": 200,
+      "form": 0
+    },
+    {
+      "path": "/onboarding",
+      "status": 200,
+      "form": 0
+    }
+  ]
+}

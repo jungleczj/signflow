@@ -1,0 +1,48 @@
+{
+  "evidence": "OBSERVED_OFFLINE",
+  "scope": "EXISTING_ORIGINAL_SURFACES_NOT_NEW_CONTACT_DISCOVERY",
+  "registrySnapshotHash": "sha256:addff695df85024913558afe98f8335edb9faf9683f9d1886802fbf1359bc12e",
+  "fargo": {
+    "sourceId": 338,
+    "sourceVersion": 4,
+    "savedReportObservedAt": "2026-12-08T12:45:25.370177+00:00",
+    "exactPublishedDetailLinked": true,
+    "exactOriginalAddressBound": true,
+    "visibleProjectNumberFound": false,
+    "currentGenericVisibleNeedleGate": "REJECTS_REAL_ORIGINAL",
+    "originalRole": "CONTRACTOR",
+    "originalSubjectCount": 1,
+    "existingPhoneFields": 1,
+    "existingEmailFields": 1,
+    "visibleAttachmentLinks": 0,
+    "visibleDocumentControls": 0,
+    "printControl": "CLONES_EXISTING_DOM",
+    "nonemptyOpaqueStateFieldCount": 3,
+    "opaqueValuesPrinted": false,
+    "rawHash": "sha256:ead17e70e4a0ad2e4f8b9be546a99b8e6fc91e0942e1e8cca6780ddb41424482",
+    "newContacts": 0
+  },
+  "nyc": {
+    "savedMetadataFields": 95,
+    "publishedExactDetailOrAttachmentLinkFields": 0,
+    "detail": "NOT_RUN",
+    "contacts": "NOT_RUN",
+    "attachments": "NOT_RUN"
+  },
+  "sourceParentProof": {
+    "databaseSnapshotHash": "sha256:db18d03534bbaaac991f0fecc1d50482a2eabd6a40521a7d2306deb7985533cb",
+    "parentRecordId": 117,
+    "databaseStoredBytesVerified": true,
+    "structuralProofAccepted": true,
+    "proofFingerprint": "sha256:bf4af3676f534ccf4e1e74327f6708eac517eb6c56787ab787325cee9b426a49",
+    "databaseWrites": 0,
+    "runnerIntegration": "ROOT_OWNED_NOT_VERIFIED_HERE"
+  },
+  "nextAction": "INTEGRATE_FARGO_ONLY_REPORT_ANCHOR_PROOF_IN_DOCUMENT_RUNNER_AND_BACKFILL",
+  "transportRequests": 0,
+  "cloudWrites": 0,
+  "newLeadCount": 0,
+  "newContactCount": 0,
+  "tests": 36,
+  "newBindingTests": 9
+}

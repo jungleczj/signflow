@@ -1,0 +1,597 @@
+import { mkdir } from "node:fs/promises";
+import { expect, test, type Page } from "playwright/test";
+
+import { addCookieHeader, baseUrl } from "./helpers";
+import { resolveLocalSignCodes } from "../../apps/web/src/lib/sign-codes";
+import { PRICING_DEFAULT_VALUES } from "../../apps/web/app/settings/pricing-settings";
+
+const projectId = "42";
+const timestamp = "2026-11-22T01:00:00Z";
+const inputs = [
+  {
+    signId: "8",
+    signName: "Main storefront",
+    photoId: "72",
+    artworkId: "13",
+    jobId: "88",
+    photoHash: "a".repeat(64),
+    artworkHash: "d".repeat(64),
+    dayHash: "1".repeat(64),
+    width: 1200,
+    height: 800,
+    ppi: 10,
+    widthRatio: 0.5,
+    heightRatio: 0.25,
+    material: "Acrylic",
+    mounting: "Raceway Mount",
+    lighting: "Halo",
+  },
+  {
+    signId: "8",
+    signName: "Main storefront",
+    photoId: "73",
+    artworkId: "14",
+    jobId: "89",
+    photoHash: "b".repeat(64),
+    artworkHash: "e".repeat(64),
+    dayHash: "2".repeat(64),
+    width: 1000,
+    height: 600,
+    ppi: 20,
+    widthRatio: 0.4,
+    heightRatio: 0.5,
+    material: "Aluminum",
+    mounting: "Flush Mount",
+    lighting: "Non-illuminated",
+  },
+  {
+    signId: "9",
+    signName: "Side entrance",
+    photoId: "74",
+    artworkId: "15",
+    jobId: "90",
+    photoHash: "c".repeat(64),
+    artworkHash: "f".repeat(64),
+    dayHash: "3".repeat(64),
+    width: 1600,
+    height: 900,
+    ppi: 20,
+    widthRatio: 0.25,
+    heightRatio: 0.2,
+    material: "Polycarbonate",
+    mounting: "Backer Mount",
+    lighting: "Front-lit",
+  },
+] as const;
+
+function image(width: number, height: number, fill: string, padded = false) {
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect x="${padded ? 40 : 0}" y="${padded ? 20 : 0}" width="${padded ? width - 80 : width}" height="${padded ? height - 40 : height}" fill="${fill}"/></svg>`,
+  );
+}
+
+async function installFixture(
+  page: Page,
+  published = false,
+  multiple = false,
+  pricingTextOnly = false,
+) {
+  await addCookieHeader(
+    page.context(),
+    "sb-cqgahycxekkmjgowwldo-auth-token.0=proposal-ui-local-fixture",
+  );
+  const state = {
+    region: "TX",
+    city: "Austin",
+    status: 200,
+    published,
+    reads: 0,
+    onlineRefreshes: 0,
+  };
+  const writes: string[] = [];
+  const unexpected: string[] = [];
+  const artworkReads: string[] = [];
+  await page.route("**/api/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() !== "GET") {
+      writes.push(`${request.method()} ${url.pathname}`);
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ code: "PROPOSAL_FIXTURE_BLOCKED_WRITE" }),
+      });
+      return;
+    }
+    const fulfill = (body: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+    if (url.pathname === `/api/projects/${projectId}/local-sign-codes`) {
+      if (url.searchParams.get("refresh") === "1")
+        state.onlineRefreshes += 1;
+      if (state.status !== 200) {
+        await fulfill({ code: "SIGN_CODES_ARCHIVE_UNAVAILABLE" }, 503);
+        return;
+      }
+      if (!state.region) {
+        await fulfill({ codes: null, availability: "SIGN_LOCATION_REQUIRED" });
+        return;
+      }
+      await fulfill({
+        codes: resolveLocalSignCodes({
+          state: state.region,
+          city: state.city,
+          country: "US",
+          signType: url.searchParams.get("signType"),
+        }),
+        availability: "PUBLISHED",
+      });
+      return;
+    }
+    if (url.pathname === "/api/pricing-settings") {
+      await fulfill({ values: PRICING_DEFAULT_VALUES, version: 2 });
+      return;
+    }
+    if (url.pathname === `/api/projects/${projectId}`) {
+      state.reads += 1;
+      if (state.status !== 200) {
+        await fulfill({ code: "PROJECT_LOCATION_UNAVAILABLE" }, state.status);
+        return;
+      }
+      await fulfill({
+        workspace: {
+          project: {
+            id: projectId,
+            organization_id: "7",
+            client_name: "Proposal integration fixture",
+            name: "Two Sign project",
+            notes: "",
+            origin: "MANUAL",
+            current_milestone: state.published
+              ? "proposal_published"
+              : "concept_selected",
+            version: 3,
+          },
+          sites: [
+            {
+              id: "5",
+              organization_id: "7",
+              address_line_1: "100 Main Street",
+              city: state.city,
+              region: state.region,
+              postal_code: "78701",
+              country_code: "US",
+            },
+          ],
+          signs: [inputs[0], inputs[2]].map((input) => ({
+            id: input.signId,
+            name: input.signName,
+            color: "#123456",
+            pin_shape: "WALL",
+            pin_label: `S${input.signId}`,
+            border: true,
+          })),
+          contacts: [],
+          surveyors: [],
+          maps: [],
+          opportunityLinks: [],
+          stageEvents: state.published
+            ? [
+                {
+                  milestone: "proposal_published",
+                  metadata: { priceCents: 250000, published: true },
+                },
+              ]
+            : [],
+        },
+      });
+      return;
+    }
+    if (url.pathname === `/api/projects/${projectId}/mockup`) {
+      await fulfill({
+        workspace: {
+          projectId,
+          organizationId: "7",
+          surveyPhotoCounts: {
+            activePhotos: 3,
+            measuredPhotos: 3,
+            coreMeasuredPhotos: 3,
+          },
+          signs: ["8", "9"].map((signId) => {
+            const photos = inputs.filter((input) => input.signId === signId);
+            return {
+              id: signId,
+              name: photos[0]!.signName,
+              photos: photos.map((input) => ({
+                id: input.photoId,
+                cleanupSessionId: null,
+                activeCleanupVersionId: null,
+                content_hash: input.photoHash,
+                mime_type: "image/svg+xml",
+                width_pixels: input.width,
+                height_pixels: input.height,
+                created_at: timestamp,
+              })),
+              measurements: photos.map((input, index) => ({
+                id: String(Number(input.photoId) + 100),
+                photo_version_id: input.photoId,
+                accuracy: "FIELD_CALIBRATED",
+                pixels_per_inch: input.ppi,
+                real_length_inches: input.width / input.ppi,
+                verification_error_percent: 0,
+                dimensionKind: index ? "HEIGHT" : "WIDTH",
+                coreMeasurement: true,
+                created_at: timestamp,
+              })),
+              artworks: photos.map((input) => ({
+                id: input.artworkId,
+                photo_version_id: input.photoId,
+                content_hash: input.artworkHash,
+                mime_type: "image/svg+xml",
+                width_pixels: 400,
+                height_pixels: 100,
+                created_at: timestamp,
+              })),
+              cleanups: [],
+              concepts: [],
+              generatedMockups: photos.map((input) => ({
+                photoVersionId: input.photoId,
+                activeCleanupVersionId: null,
+                latestJobId: input.jobId,
+                latestStatus: "SUCCEEDED",
+                latestCreatedAt: timestamp,
+                currentJobId: input.jobId,
+                currentCleanupVersionId: null,
+                currentAt: timestamp,
+                dayAsset: {
+                  contentHash: input.dayHash,
+                  mimeType: "image/svg+xml",
+                  widthPixels: 120,
+                  heightPixels: 80,
+                  createdAt: timestamp,
+                },
+                nightAsset: null,
+              })),
+            };
+          }),
+        },
+        capabilities: { imageCleanup: { available: true, code: "AVAILABLE" } },
+      });
+      return;
+    }
+    if (url.pathname.endsWith("/mockup/cleanup-session")) {
+      const input =
+        inputs.find(
+          (input) => input.photoId === url.searchParams.get("photoVersionId"),
+        ) ?? inputs[0];
+      await fulfill({
+        workspace: {
+          projectId,
+          organizationId: "7",
+          signId: input.signId,
+          photoVersionId: input.photoId,
+          sourceCurrent: true,
+          session: null,
+          jobs: [],
+          candidates: [],
+          versions: [],
+          capability: { available: true, code: "AVAILABLE" },
+          operationCapabilities: {
+            detect: { available: true, code: "AVAILABLE" },
+            refine: { available: true, code: "AVAILABLE" },
+          },
+          writesApproved: false,
+        },
+      });
+      return;
+    }
+    if (url.pathname.endsWith("/mockup/generation")) {
+      const input =
+        inputs.find(
+          (input) =>
+            input.jobId === url.searchParams.get("jobId") ||
+            input.photoId === url.searchParams.get("photoVersionId"),
+        ) ?? inputs[0];
+      await fulfill({
+        job: {
+          id: input.jobId,
+          status: "SUCCEEDED",
+          cleanupVersionId: null,
+          dayUrl: `/api/projects/${projectId}/assets/${input.dayHash}`,
+          nightUrl: null,
+          nightView: false,
+          artworkVersionId: input.artworkId,
+          placement: {
+            centerX: 0.5,
+            centerY: 0.5,
+            widthRatio: input.widthRatio,
+            heightRatio: input.heightRatio,
+            rotationDegrees: 0,
+          },
+          spec: {
+            ...(multiple && input.photoId === "72"
+              ? {
+                  composition: {
+                    version: 1,
+                    artworkHash: input.artworkHash,
+                    widthPixels: 400,
+                    heightPixels: 200,
+                    textLines: [
+                      {
+                        id: "separate-text",
+                        text: "test",
+                        signType: pricingTextOnly
+                          ? "Channel Letters"
+                          : "Channel Shape (Beta)",
+                        fontFamily: "Inter",
+                        fontWeight: 600,
+                        outline: 0,
+                        spacing: 0,
+                        lighting: "Halo",
+                        mount: "Flush Mount",
+                        material: "Acrylic",
+                        faceColor: "#123456",
+                        returnColor: "#000000",
+                        ledColor: "#FFFFFF",
+                        fontHash: "7".repeat(64),
+                        pathHash: "8".repeat(64),
+                        placement: {
+                          centerX: 0.5,
+                          centerY: 0.8,
+                          widthRatio: 0.3,
+                          rotationDegrees: 0,
+                        },
+                        bounds: { x: 0.25, y: 0.75, width: 0.5, height: 0.15 },
+                      },
+                    ],
+                    artworkElements: pricingTextOnly ? [] : [
+                      {
+                        artworkVersionId: input.artworkId,
+                        sourceHash: input.artworkHash,
+                        placement: {
+                          centerX: 0.5,
+                          centerY: 0.2,
+                          widthRatio: 0.5,
+                          rotationDegrees: 0,
+                        },
+                        bounds: { x: 0.025, y: 0.05, width: 0.75, height: 0.2 },
+                        spec: {
+                          signType: "Channel Letters",
+                          fabrication: "Fabricate selected artwork",
+                          material: "Acrylic",
+                          mounting: "Raceway Mount",
+                          lighting: "Halo",
+                          face: { enabled: true, color: { source: "ARTWORK" } },
+                          return: {
+                            enabled: true,
+                            color: { source: "ARTWORK" },
+                          },
+                          led: { enabled: true, color: { source: "ARTWORK" } },
+                          backer: { enabled: false },
+                        },
+                      },
+                    ],
+                  },
+                }
+              : {}),
+            signType:
+              input.photoId === "73"
+                ? "Dimensional Letters"
+                : "Channel Letters",
+            fabrication: "Fabricate the selected construction",
+            material: input.material,
+            mounting: input.mounting,
+            lighting: input.lighting,
+            face: {
+              enabled: true,
+              color: { source: "CUSTOM", srgb: "#123456" },
+            },
+            return: {
+              enabled: true,
+              color: { source: "CUSTOM", srgb: "#654321" },
+            },
+            led: {
+              enabled: input.lighting !== "Non-illuminated",
+              color: { source: "CUSTOM", srgb: "#FFF1D8" },
+            },
+            backer: { enabled: false },
+          },
+          errorCode: null,
+        },
+        traceId: "proposal-integration-fixture",
+      });
+      return;
+    }
+    const hash = url.pathname.split("/").at(-1);
+    for (const input of inputs) {
+      if (
+        hash === input.photoHash ||
+        hash === input.dayHash ||
+        hash === input.artworkHash
+      ) {
+        if (hash === input.artworkHash) artworkReads.push(url.search);
+        await route.fulfill({
+          status: 200,
+          contentType: "image/svg+xml",
+          body:
+            hash === input.artworkHash
+              ? multiple && input.photoId === "72"
+                ? Buffer.from(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect x="10" y="10" width="300" height="40" fill="#123456"/><rect x="100" y="150" width="200" height="30" fill="#654321"/></svg>',
+                  )
+                : image(400, 100, "#123456", true)
+              : image(
+                  input.width,
+                  input.height,
+                  hash === input.photoHash ? "#d7d2c7" : "#c8d2c5",
+                ),
+        });
+        return;
+      }
+    }
+    unexpected.push(url.pathname);
+    await fulfill({ code: "PROPOSAL_FIXTURE_UNKNOWN_ROUTE" }, 404);
+  });
+  return { state, writes, unexpected, artworkReads };
+}
+
+async function openProposal(page: Page, label = "Build Proposal") {
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  const trigger = page.getByRole("button", { name: label, exact: true });
+  await expect(trigger).toBeVisible();
+  await expect(page.locator("[data-proposal-details]")).toHaveCount(0);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(
+    new RegExp(`/projects/${projectId}/proposal\\?signId=8&photoId=72$`),
+  );
+  await expect(
+    page.getByRole("heading", { name: "Proposal Editor" }),
+  ).toBeVisible();
+}
+
+test("Build Proposal opens the editor where pricing overrides update the total", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page);
+  await openProposal(page);
+  await expect(page.getByText("Total: $0.00", { exact: true })).toBeVisible();
+  await page.getByLabel("Materials", { exact: true }).fill("1200.50");
+  await expect(
+    page.getByText("Total: $1200.50", { exact: true }),
+  ).toBeVisible();
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("the editor builds concepts from generated mockups without business writes", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page);
+  await openProposal(page);
+  await expect(page.getByText(/3 selected mockups/)).toBeVisible();
+  await expect(
+    page.getByText("Concept A", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Main storefront", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.locator('img[alt="Day mockup"]')).toHaveAttribute(
+    "src",
+    new RegExp(`/api/projects/${projectId}/assets/`),
+  );
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("Build Proposal preserves the selected sign and photo", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page);
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=8&photoId=73`,
+  );
+  await page
+    .getByRole("button", { name: "Build Proposal", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`/projects/${projectId}/proposal\\?signId=8&photoId=73$`),
+  );
+  await expect(
+    page.getByRole("heading", { name: "Proposal Editor" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Concept B", { exact: true }).first(),
+  ).toBeVisible();
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("only an existing persisted proposal shows Edit Proposal", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page, true);
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=8`);
+  await expect(
+    page.getByRole("button", { name: "Edit Proposal", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Build Proposal", exact: true }),
+  ).toHaveCount(0);
+  await openProposal(page, "Edit Proposal");
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+test("the editor renders concept specs and honors specification toggles", async ({
+  page,
+}) => {
+  const fixture = await installFixture(page, false, true);
+  await openProposal(page);
+  await expect(
+    page.getByText("Concept A", { exact: true }).first(),
+  ).toBeVisible();
+  const options = page.getByRole("switch", { name: "Options", exact: true });
+  await expect(options).toHaveAttribute("aria-checked", "false");
+  await options.click();
+  await expect(options).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Flush", { exact: true })).toBeVisible();
+  const notes = page.getByRole("textbox", { name: "Notes / terms" });
+  await notes.fill("Net 30");
+  await expect(notes).toHaveValue("Net 30");
+  expect(fixture.writes).toEqual([]);
+  expect(fixture.unexpected).toEqual([]);
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+  [768, 1024],
+  [390, 844],
+  [360, 800],
+] as const) {
+  test(`proposal editor stays usable at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    const fixture = await installFixture(page, false, true);
+    await openProposal(page);
+    await expect(
+      page.getByRole("heading", { name: "Proposal Editor" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("complementary", { name: "Proposal Controls" }),
+    ).toBeVisible();
+    await expect(page.locator('img[alt="Day mockup"]')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() =>
+        Math.max(0, document.documentElement.scrollWidth - innerWidth),
+      ),
+    ).toBe(0);
+    await mkdir(".scratch/proposal-builder-preview/implementation", {
+      recursive: true,
+    });
+    await page.screenshot({
+      path: `.scratch/proposal-builder-preview/implementation/proposal-${width}x${height}.png`,
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(
+        () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+      ),
+    ).toBe(true);
+    expect(fixture.writes).toEqual([]);
+    expect(fixture.unexpected).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}

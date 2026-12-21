@@ -1,0 +1,16 @@
+{
+  "project_ref": "cqgahycxekkmjgowwldo",
+  "applied_history": 120,
+  "remote_only": [],
+  "included_new": [
+    "20261206030000"
+  ],
+  "excluded_unrelated_local": [
+    "20261202050000",
+    "20261202060000",
+    "20261202070000",
+    "20261202080000",
+    "20261202090000"
+  ],
+  "new_sql_sha256": "2ff4768505781d0942351cc1f7a3cc85694c435fbe1ce5410087820ad5f9dbea"
+}

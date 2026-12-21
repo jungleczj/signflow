@@ -1,0 +1,20 @@
+{
+  "note": "Task-only delta on existing integration, apply to matching before hashes only.",
+  "files": [
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-server.ts",
+      "beforeSha256": "859f92793996177ba612327de6ca2be03cf63ecbf4c19ef8226cea894982ba18",
+      "afterSha256": "0aceca588ee0f3a39983e11a480a63afa43b89ae92282962a1dba20a304ddabb"
+    },
+    {
+      "path": "apps/web/src/lib/projects/mockup-generation-server.test.ts",
+      "beforeSha256": "f03890e14ed93c2292f35d2f8805d6eda7eeafd3811c708f5dbd1577ef96e334",
+      "afterSha256": "9af99bb3b6f41b55b96404b97aabd36dd4152c2ddb19e839771e5fda791907ae"
+    },
+    {
+      "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+      "beforeSha256": "620757bfe718a19ee5aaab4ac8a8c901dff5b1ad945cf489e8d67d178d012c82",
+      "afterSha256": "5ae399cd77a4a6d5ae8327f7e1451b95684d1d7fecc9b1a2c9f8a20bce34cf36"
+    }
+  ]
+}

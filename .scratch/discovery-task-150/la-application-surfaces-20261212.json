@@ -1,0 +1,48 @@
+{
+  "scope": "LA_PUBLIC_CATALOG_AND_AGGREGATES",
+  "catalogQueries": {
+    "building permits": 25,
+    "LADBS": 8,
+    "building safety contractor": 1
+  },
+  "datasets": 30,
+  "datasetId": "3f9m-afei",
+  "columns": 66,
+  "metadataDataUpdatedAt": "2026-12-07T14:11:19.000Z",
+  "matchingPermitFormatCountSep12Dec13Exclusive": 2262,
+  "targets": 17,
+  "matchingCertificateRowsAllDates": 0,
+  "contactDetailRowsRequested": 0,
+  "surfaceStatus": "DETAIL_CONTACTS_ATTACHMENTS_NOT_RUN",
+  "status": "CANDIDATE_ONLY",
+  "priorPortalRobots403Retried": false,
+  "sourceReceipts": [
+    {
+      "utc": "2026-12-13T00:58:26.879670+00:00",
+      "hash": "sha256:847eef0f57c9f9833bd8589eda8fea42d28e9f96a2f5284950744f0558d2e877",
+      "http": 200
+    },
+    {
+      "utc": "2026-12-13T00:58:29.144797+00:00",
+      "hash": "sha256:386ace3645bf797a8c80933aea0b803278f17aed7be4fe43d20298fe25905bd5",
+      "http": 200
+    },
+    {
+      "utc": "2026-12-13T00:58:31.191594+00:00",
+      "hash": "sha256:fc9745f5b28fb73233f833e44741b19c6f2801c2b2999b56d654a2dfc5eddc46",
+      "http": 200
+    },
+    {
+      "utc": "2026-12-13T01:06:15.302865+00:00",
+      "hash": "sha256:bcebec0702e71aeaafc09aeb14db1a8c46fe5f91d1cc944ca2129ea08659ec1a",
+      "http": 200
+    },
+    {
+      "utc": "2026-12-13T01:06:19.512626+00:00",
+      "hash": "sha256:23329ff2618f0d1a6df5fa9d87f7679740473ba95d50988162b73706531919cd",
+      "http": 200
+    }
+  ],
+  "replayRequests": 0,
+  "databaseWrites": 0
+}

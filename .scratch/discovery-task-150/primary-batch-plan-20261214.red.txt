@@ -1,0 +1,17 @@
+E
+======================================================================
+ERROR: test_primary_batch_plan (unittest.loader._FailedTest.test_primary_batch_plan)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_primary_batch_plan
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_batch_plan.py", line 5, in <module>
+    from primary_batch_plan import plan_primary_batch,write_private_plan,main
+ModuleNotFoundError: No module named 'primary_batch_plan'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

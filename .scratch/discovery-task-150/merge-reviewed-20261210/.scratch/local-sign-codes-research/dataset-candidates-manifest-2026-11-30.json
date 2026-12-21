@@ -1,0 +1,1605 @@
+{
+  "scanned": 137,
+  "rows": [
+    {
+      "jurisdictionKey": "US:CA:CITY:CLOVIS:GENERAL",
+      "gnis": "2409488",
+      "city": "Clovis",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/CL4388"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 9.34.160: Residential subdivision signs: Temporary.",
+            "url": "https://ecode360.com/CL4388"
+          }
+        ],
+        "maxArea": "136 sq ft \u2014 This sign area may be combined with the main dealership sign (maximum 136 square feet).",
+        "height": "6 ft \u2014 \u2022 The sign height of the monument sign(s) shall not exceed 6 feet (with a 2-foot base).",
+        "permit": "Permit required \u2014 The consent shall be filed with the Director before issuance of a sign permit.",
+        "summary": {
+          "applicability": "Clovis, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "136 sq ft",
+            "condition": "This sign area may be combined with the main dealership sign (maximum 136 square feet)."
+          },
+          "height": {
+            "value": "6 ft",
+            "condition": "\u2022 The sign height of the monument sign(s) shall not exceed 6 feet (with a 2-foot base)."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "The consent shall be filed with the Director before issuance of a sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Clovis, CA"
+      },
+      "payloadSha256": "0408f06d12478a07228745c3843810dbf091a1509fb83474dfbf288f32594b45",
+      "sourceSha256": "ecf8af3a6f244a07b17a9b91ac259a52ad79f2dc0f4398f89818da0d69eff862",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:CALIMESA:GENERAL",
+      "gnis": "2409961",
+      "city": "Calimesa",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/CA4374"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.50.050: Sign regulations.",
+            "url": "https://ecode360.com/CA4374"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 Off-site directional signs shall not exceed 32 square feet in surface area per side.",
+        "height": "10 ft \u2014 Off-site directional signs shall not exceed an overall height of 10 feet.",
+        "permit": "Permit required \u2014 No sign permit shall be issued under this section unless a sign proposal complies with all other applicable laws and ordinan",
+        "summary": {
+          "applicability": "Calimesa, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "Off-site directional signs shall not exceed 32 square feet in surface area per side."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "Off-site directional signs shall not exceed an overall height of 10 feet."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "No sign permit shall be issued under this section unless a sign proposal complies with all other applicable laws and ordinan"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Calimesa, CA"
+      },
+      "payloadSha256": "6323172c2e752152bd32ee3d86d8219c6bdd0523772c2b48cdf6c464e1994c01",
+      "sourceSha256": "8a01246cda1bc118023b3ee3c19770bbd400310045c4e736d99a72e601736969",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:ESCALON:GENERAL",
+      "gnis": "2410453",
+      "city": "Escalon",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/ES4431"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.42.060: Administration.",
+            "url": "https://ecode360.com/ES4431"
+          }
+        ],
+        "maxArea": "40 sq ft \u2014 Increase in ground sign area up to a maximum of 40 square feet per face and 80 square feet total for centers larger than three acres, with more than one 1,100 f",
+        "height": "100 ft \u2014 Increase in ground sign area up to a maximum of 40 square feet per face and 80 square feet total for centers larger than three acres, with more than one 1,100 f",
+        "permit": "Permit required \u2014 The purpose of a sign permit is to help ensure compliance with the provisions of this title and chapter, in particular, the provisions reg",
+        "summary": {
+          "applicability": "Escalon, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "40 sq ft",
+            "condition": "Increase in ground sign area up to a maximum of 40 square feet per face and 80 square feet total for centers larger than three acres, with more than one 1,100 feet of stree"
+          },
+          "height": {
+            "value": "100 ft",
+            "condition": "Increase in ground sign area up to a maximum of 40 square feet per face and 80 square feet total for centers larger than three acres, with more than one 1,100 feet of street frontage."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "The purpose of a sign permit is to help ensure compliance with the provisions of this title and chapter, in particular, the provisions reg"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Escalon, CA"
+      },
+      "payloadSha256": "d67a32ceeb248b1c59e7d06f5306847353400481fb3636ec11ce75104a877434",
+      "sourceSha256": "b8a356f0458f0cfff78f3b9ac3e18e92784b83a39fc163c20c369d209b711833",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:ETNA:GENERAL",
+      "gnis": "2410458",
+      "city": "Etna",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/ET4432"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.64.080: Special signs.",
+            "url": "https://ecode360.com/ET4432"
+          }
+        ],
+        "maxArea": "24 sq ft \u2014 64.030J (Exempt signs), one unilluminated, temporary sign is permitted per 300 feet of lot frontage that does not exceed four feet by six feet in dimension and ",
+        "height": "20 ft \u2014 One sign per building and no more than two signs per site to be located above 20 feet in height.",
+        "permit": "Permit required \u2014 eed four feet by six feet in dimension and 24 square feet of display area is allowed if it is authorized by a sign permit issued under Section 17.64.050 (Sign p",
+        "summary": {
+          "applicability": "Etna, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "24 sq ft",
+            "condition": "64.030J (Exempt signs), one unilluminated, temporary sign is permitted per 300 feet of lot frontage that does not exceed four feet by six feet in dimension and 24 square feet of display area is allowed if it is authorized by a sign permit i"
+          },
+          "height": {
+            "value": "20 ft",
+            "condition": "One sign per building and no more than two signs per site to be located above 20 feet in height."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "eed four feet by six feet in dimension and 24 square feet of display area is allowed if it is authorized by a sign permit issued under Section 17.64.050 (Sign permits)."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Etna, CA"
+      },
+      "payloadSha256": "272598d166eda1a1d8284bc7383fc78c242f97748468f27d5b22895c230a5ee5",
+      "sourceSha256": "2b3fb196a6169f10f208fdb0a4c56a0e4582c961f2b019115414bd79a70160e5",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:FORTUNA:GENERAL",
+      "gnis": "2410532",
+      "city": "Fortuna",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/FO4448"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.05.180: Signs.",
+            "url": "https://ecode360.com/FO4448"
+          }
+        ],
+        "maxArea": "16 sq ft \u2014 Signs in any commercial or industrial zoned parcels shall be limited to 16 square feet.",
+        "height": "30 ft \u2014 Freestanding signs from ground level to eight feet in height shall be prohibited within 30 feet of the corner of two intersecting streets.",
+        "permit": "Permit required \u2014 Except as provided in this section, no sign shall be painted or erected in the city, nor shall a sign be modified in structure unless a sign permit has been iss",
+        "summary": {
+          "applicability": "Fortuna, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "16 sq ft",
+            "condition": "Signs in any commercial or industrial zoned parcels shall be limited to 16 square feet."
+          },
+          "height": {
+            "value": "30 ft",
+            "condition": "Freestanding signs from ground level to eight feet in height shall be prohibited within 30 feet of the corner of two intersecting streets."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Except as provided in this section, no sign shall be painted or erected in the city, nor shall a sign be modified in structure unless a sign permit has been issued by the city."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Fortuna, CA"
+      },
+      "payloadSha256": "ff76e09338a4985a770537b7f4654a112ef48ad2b853cfb29ef72c2712029f4e",
+      "sourceSha256": "93cae8c91a3bf8bb5823c01d8d16fdd01b75b52c281dd71f7a04d80f2f6cd3ec",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:GARDENA:GENERAL",
+      "gnis": "2410570",
+      "city": "Gardena",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/GA4453"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.58.040: Signs allowed with permits.",
+            "url": "https://ecode360.com/GA4453"
+          }
+        ],
+        "maxArea": "25 sq ft \u2014 Maximum area: based on linear feet of qualifying street frontage as follows, provided a freestanding sign shall have a sign area of at least 25 square feet: i.",
+        "height": "8 ft \u2014 ustomers are in their motor vehicles may, in addition to the signage otherwise allowed, display an additional sign located near the customer driveway, which sha",
+        "permit": "Permit required \u2014 ithin the City, subject to the limitations set forth in this section, only upon the prior issuance of a valid sign permit.",
+        "summary": {
+          "applicability": "Gardena, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "25 sq ft",
+            "condition": "Maximum area: based on linear feet of qualifying street frontage as follows, provided a freestanding sign shall have a sign area of at least 25 square feet: i."
+          },
+          "height": {
+            "value": "8 ft",
+            "condition": "ustomers are in their motor vehicles may, in addition to the signage otherwise allowed, display an additional sign located near the customer driveway, which shall not exceed 32 square feet in 8 feet in height."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "ithin the City, subject to the limitations set forth in this section, only upon the prior issuance of a valid sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Gardena, CA"
+      },
+      "payloadSha256": "a017712a9daaed322d1a0d13ab26372e6e099005bf7cd1fea493cac3f70964d6",
+      "sourceSha256": "dae0bca426ace27030fdf652c8e469b7e7b76e06f63a0b816831139bc9922c5a",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:HIGHLAND:GENERAL",
+      "gnis": "2410759",
+      "city": "Highland",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/HI4479"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 16.56.070: Building-mounted business identification signs.",
+            "url": "https://ecode360.com/HI4479"
+          }
+        ],
+        "maxArea": "100% of facade \u2014 of wall sign(s), including the area of awning signs or similar signs affixed to the building elevation, shall not exceed 10% of the storefront to which such sig",
+        "height": "8 ft \u2014 Minimum height for placement of sign shall be 8 feet above a walkway.",
+        "permit": "Permit required \u2014 ctor shall review and may approve under-canopy or other pedestrian-oriented signs for each business without a sign permit as set forth in Table 16.56.070.B.",
+        "summary": {
+          "applicability": "Highland, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "100% of facade",
+            "condition": "of wall sign(s), including the area of awning signs or similar signs affixed to the building elevation, shall not exceed 10% of the storefront to which such sign(s) is attached, or 100 square feet, whichever is less."
+          },
+          "height": {
+            "value": "8 ft",
+            "condition": "Minimum height for placement of sign shall be 8 feet above a walkway."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "ctor shall review and may approve under-canopy or other pedestrian-oriented signs for each business without a sign permit as set forth in Table 16.56.070.B."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Highland, CA"
+      },
+      "payloadSha256": "9db050b7ec5b4e4288938c6050e2b4fb8128cb3d0eb6331cf61020d25b3feceb",
+      "sourceSha256": "a4e575cad2373f73cbb4c57f6e76fc496ff0d53893c1fc9be7e4402695cfcc70",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:HUGHSON:GENERAL",
+      "gnis": "2410804",
+      "city": "Hughson",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/HU4486"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.03.080: Signs.",
+            "url": "https://ecode360.com/HU4486"
+          }
+        ],
+        "maxArea": "100 sq ft \u2014 ntage, and one-half square foot of sign area per lineal foot of secondary street frontage; provided, that the maximum area per sign does not exceed 100 square f",
+        "height": "10 ft \u2014 r building which is currently for sale, lease or rent, or offering to build to suit on the premises where the sign is located, provided the sign does not exceed",
+        "permit": "Permit required \u2014 No sign shall be erected prior to the issuance of a building permit, and must be removed upon expiration of a building permit or occupancy of the completed stru",
+        "summary": {
+          "applicability": "Hughson, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "100 sq ft",
+            "condition": "ntage, and one-half square foot of sign area per lineal foot of secondary street frontage; provided, that the maximum area per sign does not exceed 100 square feet."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "r building which is currently for sale, lease or rent, or offering to build to suit on the premises where the sign is located, provided the sign does not exceed 24 square feet in area and 10 feet in height if the sign is in a commercial or "
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "No sign shall be erected prior to the issuance of a building permit, and must be removed upon expiration of a building permit or occupancy of the completed structure."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Hughson, CA"
+      },
+      "payloadSha256": "b663bbc642b5afbcb68d7a907d8f84a10d44534e190b35dcac86dc787c16b0c0",
+      "sourceSha256": "2614389135653239170e4c40a6f45b3685717b5655ac2cc042f0e4e8795f63fb",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:RIODELL:GENERAL",
+      "gnis": "2410951",
+      "city": "Rio Dell",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/RI4611"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.30.320: Signs and nameplates.",
+            "url": "https://ecode360.com/RI4611"
+          }
+        ],
+        "maxArea": "40 sq ft \u2014 nu/order board signs shall be permitted for each drive-in or drive-through business; provided, that each sign not exceed a maximum of 40 square feet in sign are",
+        "height": "15 ft \u2014 The banner and/or feather sign shall not exceed 16 square feet in area and 15 feet in height.",
+        "permit": "Permit required \u2014 The following signs are exempt from a sign permit and City review: (i) Signs within Buildings.",
+        "summary": {
+          "applicability": "Rio Dell, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "40 sq ft",
+            "condition": "nu/order board signs shall be permitted for each drive-in or drive-through business; provided, that each sign not exceed a maximum of 40 square feet in sign area and that each sign be limited in height to eight feet."
+          },
+          "height": {
+            "value": "15 ft",
+            "condition": "The banner and/or feather sign shall not exceed 16 square feet in area and 15 feet in height."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "The following signs are exempt from a sign permit and City review: (i) Signs within Buildings."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Rio Dell, CA"
+      },
+      "payloadSha256": "aeade5288f1757abce7c18faa9556181e5cbc43b0b74057dde99250276cd93aa",
+      "sourceSha256": "3fd605f16d9863ebaaf8ddca1caa2e1f5b2daa0db8181d5a8242dbf902b7c7f0",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:NORCO:GENERAL",
+      "gnis": "2411265",
+      "city": "Norco",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/NO4562"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.37.12: Sign Regulations for Permanent Signs.",
+            "url": "https://ecode360.com/NO4562"
+          }
+        ],
+        "maxArea": "80 sq ft \u2014 If site is 20 acres or more, sign may be increased one square foot for each additional acre to a maximum of 80 square feet.",
+        "height": "25 ft \u2014 The pole sign shall be allowed a maximum sign area of 150 square feet and a maximum height of 25 feet from street or natural grade of the property.",
+        "permit": "Permit required \u2014 ger and/or electronic readerboards may be permitted by the Planning Commission with the approval of a special sign permit.",
+        "summary": {
+          "applicability": "Norco, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "80 sq ft",
+            "condition": "If site is 20 acres or more, sign may be increased one square foot for each additional acre to a maximum of 80 square feet."
+          },
+          "height": {
+            "value": "25 ft",
+            "condition": "The pole sign shall be allowed a maximum sign area of 150 square feet and a maximum height of 25 feet from street or natural grade of the property."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "ger and/or electronic readerboards may be permitted by the Planning Commission with the approval of a special sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Norco, CA"
+      },
+      "payloadSha256": "ea75ca62ca00b9bb9ff4c0cbddad715c592740555ce55c87a92363b8720458b6",
+      "sourceSha256": "5ee74f079034585cea12499d8748542c61a40522e317ab6cc8f302cef2c1089c",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:OAKLEY:GENERAL",
+      "gnis": "2411294",
+      "city": "Oakley",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/OA4568"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 9.5.122: Administrative Sign Permits.",
+            "url": "https://ecode360.com/OA4568"
+          }
+        ],
+        "maxArea": "24 sq ft \u2014 n per street frontage of the center not to exceed 2 per center 20 feet 84 square feet (may be double-faced) A maximum of 1 per single tenant occupying the entir",
+        "height": "6 ft \u2014 Community Development Director only when it is in compliance with the following number, placement, area, and height regulations: Multi-Family Residential Distri",
+        "permit": "Permit required \u2014 The following sign permit applications and entitlements shall be submitted to the Community Development Director for review and approva",
+        "summary": {
+          "applicability": "Oakley, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "24 sq ft",
+            "condition": "n per street frontage of the center not to exceed 2 per center 20 feet 84 square feet (may be double-faced) A maximum of 1 per single tenant occupying the entire building located on a separate pad within the center 6 feet 24 square feet (ma"
+          },
+          "height": {
+            "value": "6 ft",
+            "condition": "Community Development Director only when it is in compliance with the following number, placement, area, and height regulations: Multi-Family Residential Districts Number and Placement Height Area A maximum of 1 primary sign placed at a dri"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "The following sign permit applications and entitlements shall be submitted to the Community Development Director for review and approva"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Oakley, CA"
+      },
+      "payloadSha256": "c8c007304f2b08eea719c3cb58618296328fa5a51bfd1331671df644dbb55090",
+      "sourceSha256": "58fa49f7fbd34fb8f7a864cb2824f3b7da7c660e97064943c165691ebec17ff0",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:PACIFICGROVE:GENERAL",
+      "gnis": "2411350",
+      "city": "Pacific Grove",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/PA4577"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 20.05.050: Sign standards and guidelines.",
+            "url": "https://ecode360.com/PA4577"
+          }
+        ],
+        "maxArea": "20 sq ft \u2014 The sign area of a freestanding monument sign shall not exceed 20 square feet (per side).",
+        "height": "10 ft \u2014 No sign over three and one-half feet in height is permitted within 10 feet of driveway entrances.",
+        "permit": "Permit required \u2014 (ii) Marquee signs require architectural review board approval of a sign permit, pursuant to the procedures of PGMC \u00a7 23.70.060 .",
+        "summary": {
+          "applicability": "Pacific Grove, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "20 sq ft",
+            "condition": "The sign area of a freestanding monument sign shall not exceed 20 square feet (per side)."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "No sign over three and one-half feet in height is permitted within 10 feet of driveway entrances."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "(ii) Marquee signs require architectural review board approval of a sign permit, pursuant to the procedures of PGMC \u00a7 23.70.060 ."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Pacific Grove, CA"
+      },
+      "payloadSha256": "6565c30100758da43c5db2eaceb5f943feee18b8ba1a810e5cd5fa1de8b8f45c",
+      "sourceSha256": "13f10bcec858c93c07207e1f0e455fe7662ecc49037eddf7cbd6cd05ad282594",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:PALMDALE:GENERAL",
+      "gnis": "2411359",
+      "city": "Palmdale",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/PA4578"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.88.130: Government signs.",
+            "url": "https://ecode360.com/PA4578"
+          }
+        ],
+        "maxArea": "675 sq ft \u2014 The maximum sign area of a single-face DAD is 675 square feet and 1,350 square feet for a double-face DAD.",
+        "height": "40 ft \u2014 The maximum sign height is 40 feet;",
+        "permit": "Permit required \u2014 Signs constructed as a part of this Section shall be allowed without the requirement of a sign permit in all zones, except that electronic reader boards and dig",
+        "summary": {
+          "applicability": "Palmdale, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "675 sq ft",
+            "condition": "The maximum sign area of a single-face DAD is 675 square feet and 1,350 square feet for a double-face DAD."
+          },
+          "height": {
+            "value": "40 ft",
+            "condition": "The maximum sign height is 40 feet;"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Signs constructed as a part of this Section shall be allowed without the requirement of a sign permit in all zones, except that electronic reader boards and digital advertising displays are not allowed in reside"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Palmdale, CA"
+      },
+      "payloadSha256": "ced9f3cdec8ab5c952fdfce9e82fb9bf8205401e8c4a88cb43771e6ebc8b2808",
+      "sourceSha256": "eb9a6b482d10adc88d900b32f81a597c20547b28c4ad2c0d56a8d751f9690abb",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:PLEASANTHILL:GENERAL",
+      "gnis": "2411439",
+      "city": "Pleasant Hill",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/PL4591"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.95.090: Temporary Sign Standards.",
+            "url": "https://ecode360.com/PL4591"
+          }
+        ],
+        "maxArea": "64 sq ft \u2014 et frontage 3 Maximum Area per Sign Face (single or double-sided) 16 square feet 6 square feet 25 square feet Maximum Aggregate Area for All Signs 64 square fee",
+        "height": "8 ft \u2014 Maximum Height 8 feet 6 feet 6 feet Sign Display Duration 4 Up to 65 days, two times per year, or up to 30 days, six times per year",
+        "permit": "Permit required \u2014 The Zoning Administrator may issue a Temporary Sign Permit for a temporary commercial freestanding or a portable sign subject to the requirements of Section 18.",
+        "summary": {
+          "applicability": "Pleasant Hill, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "64 sq ft",
+            "condition": "et frontage 3 Maximum Area per Sign Face (single or double-sided) 16 square feet 6 square feet 25 square feet Maximum Aggregate Area for All Signs 64 square feet 1 25 square feet 25 square feet Maximum Individual Letter Height Not to exceed"
+          },
+          "height": {
+            "value": "8 ft",
+            "condition": "Maximum Height 8 feet 6 feet 6 feet Sign Display Duration 4 Up to 65 days, two times per year, or up to 30 days, six times per year"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "The Zoning Administrator may issue a Temporary Sign Permit for a temporary commercial freestanding or a portable sign subject to the requirements of Section 18.95.100 ("
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Pleasant Hill, CA"
+      },
+      "payloadSha256": "e037b02b4e33e831a01bef52ff0f21fa65e7fd050a138bbbcd003c5befd4528a",
+      "sourceSha256": "36d110198ef2529232cdee370f3354a216bdc10afd024c9f0eb51c7448d22f9c",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:POWAY:GENERAL",
+      "gnis": "2411480",
+      "city": "Poway",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/PO4597"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.40.090: Exempt signs.",
+            "url": "https://ecode360.com/PO4597"
+          }
+        ],
+        "maxArea": "12 sq ft \u2014 e material affixed on the window, wall or building surface; provided, that the total area of such signs shall not exceed 25 percent of the window area; however,",
+        "height": "15 ft \u2014 One freestanding time and temperature sign that conveys time and temperature only and not exceeding 12 square feet in area nor 15 feet in height, or not higher ",
+        "permit": "Permit required \u2014 A change of sign face which conforms to an approved sign permit.",
+        "summary": {
+          "applicability": "Poway, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "12 sq ft",
+            "condition": "e material affixed on the window, wall or building surface; provided, that the total area of such signs shall not exceed 25 percent of the window area; however, in all cases a minimum of 12 square feet per business frontage is permitted; C."
+          },
+          "height": {
+            "value": "15 ft",
+            "condition": "One freestanding time and temperature sign that conveys time and temperature only and not exceeding 12 square feet in area nor 15 feet in height, or not higher than the roofline, whichever is less, when combined with business identification"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "A change of sign face which conforms to an approved sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Poway, CA"
+      },
+      "payloadSha256": "aadd64742fcbcbb869c0a86578d34f78b466fa74077dda73eadf0c6fcc42019b",
+      "sourceSha256": "20f228c87574b08337a87c89eb7907107713c8093d2cb125a06dd7c439fb5588",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:SAUSALITO:GENERAL",
+      "gnis": "2411834",
+      "city": "Sausalito",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/SA4880"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 10.42.060: Sign and awning standards.",
+            "url": "https://ecode360.com/SA4880"
+          }
+        ],
+        "maxArea": "24 sq ft \u2014 uch as schools, religious institutions, community centers or other public and quasi-public uses are allowed a maximum of two signs not more than 24 square feet ",
+        "height": "10 ft \u2014 ment, signs may be permitted; provided, that such signs are limited to one per building and are not more than 10 feet in height measured from the ground at the ",
+        "permit": "Permit required \u2014 cated be changed or replaced if any such design element was a basis for the approval of a sign, without a new sign permit first being obtained.",
+        "summary": {
+          "applicability": "Sausalito, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "24 sq ft",
+            "condition": "uch as schools, religious institutions, community centers or other public and quasi-public uses are allowed a maximum of two signs not more than 24 square feet in aggregate area."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "ment, signs may be permitted; provided, that such signs are limited to one per building and are not more than 10 feet in height measured from the ground at the base of the sign."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "cated be changed or replaced if any such design element was a basis for the approval of a sign, without a new sign permit first being obtained."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Sausalito, CA"
+      },
+      "payloadSha256": "de2b3aad9593be50a2fdb4adacd083ecf9da7e324a7d1b6bb67865d0e7ed1c5a",
+      "sourceSha256": "ad67381f6898568d16d429c6f5088a892b36bdb8ce94e2d911fedf43be9bcdbd",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:SEASIDE:GENERAL",
+      "gnis": "2411853",
+      "city": "Seaside",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/SE4632"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.40.080: Standards for Specific Sign Types.",
+            "url": "https://ecode360.com/SE4632"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 Signs advertising land subdivisions in any zone shall be limited to one two-sided sign of 32 square feet in area placed at a right angle to the street, or two o",
+        "height": "14 ft \u2014 The top of a projecting sign shall not exceed the lesser of 14 feet, eave height, parapet height, or sill height of a second-floor window.",
+        "permit": "Permit required \u2014 A temporary sign permit may be issued for not less than two consecutive days, up to 30 days.",
+        "summary": {
+          "applicability": "Seaside, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "Signs advertising land subdivisions in any zone shall be limited to one two-sided sign of 32 square feet in area placed at a right angle to the street, or two one-sided signs of 32 square feet in area each facing t"
+          },
+          "height": {
+            "value": "14 ft",
+            "condition": "The top of a projecting sign shall not exceed the lesser of 14 feet, eave height, parapet height, or sill height of a second-floor window."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "A temporary sign permit may be issued for not less than two consecutive days, up to 30 days."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Seaside, CA"
+      },
+      "payloadSha256": "12b5c0b25dacc4c0ea68667b471b5ce1ab1cd9e73a9dee5d422e8c2881e0e084",
+      "sourceSha256": "29442b5f5930e760403ea879b69a6f5aa2185716f03568fb0ddc1452418c81e0",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:MN:CITY:AURORA:GENERAL",
+      "gnis": "2394032",
+      "city": "Aurora",
+      "state": "MN",
+      "sourceUrls": [
+        "https://codelibrary.amlegal.com/codes/Aurora/latest/overview"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 150.36 ADMINISTRATION AND ENFORCEMENT.",
+            "url": "https://codelibrary.amlegal.com/codes/Aurora/latest/overview"
+          }
+        ],
+        "maxArea": "32% of facade \u2014 Such signs shall not exceed 50% of the window area or 32 square feet, whichever is more restrictive.",
+        "height": "15 ft \u2014 Uses in a business district allow for a monument sign that shall not exceed 64 square feet per surface area, and 15 feet in height, and is setback as prescribed",
+        "permit": "Permit required \u2014 No sign shall be erected, altered, reconstructed, maintained or moved in the city without first securing a permit from the city.",
+        "summary": {
+          "applicability": "Aurora, MN official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32% of facade",
+            "condition": "Such signs shall not exceed 50% of the window area or 32 square feet, whichever is more restrictive."
+          },
+          "height": {
+            "value": "15 ft",
+            "condition": "Uses in a business district allow for a monument sign that shall not exceed 64 square feet per surface area, and 15 feet in height, and is setback as prescribed in division (K) of this section and shall not be placed in the sight"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "No sign shall be erected, altered, reconstructed, maintained or moved in the city without first securing a permit from the city."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Aurora, MN"
+      },
+      "payloadSha256": "084a0a61946a8c8f5b2b8a6cad9d3a95a8595a9ce21a4f9401668f732b3334c4",
+      "sourceSha256": "64044668b86e50eba3515bf4abac11499916650f9c255d6e7ba8963c53b8ae8b",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:IL:CITY:SUMMIT:GENERAL",
+      "gnis": "2399930",
+      "city": "Summit",
+      "state": "IL",
+      "sourceUrls": [
+        "https://summit.municipalcodeonline.com/book?type=ordinances"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "11-13-6: Signs In Mixed-Use, Commercial And Industrial Zoning Districts",
+            "url": "https://summit.municipalcodeonline.com/book?type=ordinances"
+          }
+        ],
+        "maxArea": "120 sq ft \u2014 In addition to the maximum aggregate sign area limits, individual wall, projecting and freestanding signs may not exceed 120 square feet in area.",
+        "height": "2 ft \u2014 Maximum Sign Height: Freestanding Signs: Freestanding signs may not exceed 12 2 feet in height.",
+        "permit": "Permit required \u2014 Landscaping plans for sign bases, indicating plant materials and location, must be submitted with the sign permit application.",
+        "summary": {
+          "applicability": "Summit, IL official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "120 sq ft",
+            "condition": "In addition to the maximum aggregate sign area limits, individual wall, projecting and freestanding signs may not exceed 120 square feet in area."
+          },
+          "height": {
+            "value": "2 ft",
+            "condition": "Maximum Sign Height: Freestanding Signs: Freestanding signs may not exceed 12 2 feet in height."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Landscaping plans for sign bases, indicating plant materials and location, must be submitted with the sign permit application."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Summit, IL"
+      },
+      "payloadSha256": "8d7f914d8b9979f659da4d7f6ddb42e7dfad8a2dd7c8888e03740d5aca751f58",
+      "sourceSha256": "c257148af51f918bbed6c558d98b9e9291435dfadf1072acb33122b3a1a82f4d",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:IN:CITY:LOGANSPORT:GENERAL",
+      "gnis": "2395746",
+      "city": "Logansport",
+      "state": "IN",
+      "sourceUrls": [
+        "https://www.in.gov/cities/logansport/files/Logansport-Zoning-Ordinance-2018-03-2024.pdf"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "ZO \u00a7 3.S: Sign Standards",
+            "url": "https://www.in.gov/cities/logansport/files/Logansport-Zoning-Ordinance-2018-03-2024.pdf"
+          }
+        ],
+        "maxArea": "30 sq ft \u2014 ging Wall Sign Sign Panels \u2022 Single-tenant \u2022 Total 6 signs structure: 2 \u2022 Max 3 per No requirement signs side Maximum but may not 1 sign 1 sign \u2022 Multi-tenant Q",
+        "height": "6 ft \u2014 and Prerequisites institutional uses only institutional uses only institutional uses only Maximum Quantity 1 sign 1 sign 1 sign \u2022 30 sqft \u2022 50 sqft \u2022 No more th",
+        "permit": "Permit required \u2014 No sign, except as specified herein, shall hereafter be erected unless a sign permit has been issued by the Administrator.",
+        "summary": {
+          "applicability": "Logansport, IN official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "30 sq ft",
+            "condition": "ging Wall Sign Sign Panels \u2022 Single-tenant \u2022 Total 6 signs structure: 2 \u2022 Max 3 per No requirement signs side Maximum but may not 1 sign 1 sign \u2022 Multi-tenant Quantity exceed total sqft structure: 1 allowed sign per tenant \u2022 30 sqft 10 sqft"
+          },
+          "height": {
+            "value": "6 ft",
+            "condition": "and Prerequisites institutional uses only institutional uses only institutional uses only Maximum Quantity 1 sign 1 sign 1 sign \u2022 30 sqft \u2022 50 sqft \u2022 No more than 50% of the 25 sqft \u2022 No more than 50% of the Maximum Area sign may be changea"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "No sign, except as specified herein, shall hereafter be erected unless a sign permit has been issued by the Administrator."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Logansport, IN"
+      },
+      "payloadSha256": "af9d966c5f4e51a6f9387144827164d1381b4deddd7a64c2c6932736b0a30b9e",
+      "sourceSha256": "a6fe50bd53a0ad8e0fd004dfb25c0d4cccf7ac10aabfe3983df6deb43d8cd2cf",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:VACAVILLE:GENERAL",
+      "gnis": "2412139",
+      "city": "Vacaville",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/VA4679"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 14.09.260.080: Permanent Signs.",
+            "url": "https://ecode360.com/VA4679"
+          }
+        ],
+        "maxArea": "300 sq ft \u2014 The total sign area shall be one square foot of sign area per lineal foot of building frontage, up to a maximum of 300 square feet for all signs.",
+        "height": "10 ft \u2014 The maximum sign height shall be 10 feet.",
+        "permit": "Permit required \u2014 The following signs require a sign permit: A.",
+        "summary": {
+          "applicability": "Vacaville, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "300 sq ft",
+            "condition": "The total sign area shall be one square foot of sign area per lineal foot of building frontage, up to a maximum of 300 square feet for all signs."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "The maximum sign height shall be 10 feet."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "The following signs require a sign permit: A."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Vacaville, CA"
+      },
+      "payloadSha256": "41ad835d68a8e003e8b1123b82342a1b486da817b795f7c90a3127d4874d185c",
+      "sourceSha256": "06fd322b0d14ebab8d689e146508feca9403475444228b354983e851b9f303e1",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:CA:CITY:WALNUTCREEK:GENERAL",
+      "gnis": "2412174",
+      "city": "Walnut Creek",
+      "state": "CA",
+      "sourceUrls": [
+        "https://ecode360.com/WA4684"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 10-8.105: Special Provisions.",
+            "url": "https://ecode360.com/WA4684"
+          }
+        ],
+        "maxArea": "25 sq ft \u2014 Any parcel of land may be allowed one (1) freestanding sign per street frontage, a maximum of 25 square feet in size, and limited to a maximum of 20 feet in hei",
+        "height": "20 ft \u2014 Any parcel of land may be allowed one (1) freestanding sign per street frontage, a maximum of 25 square feet in size, and limited to a maximum of 20 feet in hei",
+        "permit": "Permit required \u2014 Prior to the placement of a shingle sign or fabric shingle banner, a Sign Permit shall be issued by the Community Development Department.",
+        "summary": {
+          "applicability": "Walnut Creek, CA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "25 sq ft",
+            "condition": "Any parcel of land may be allowed one (1) freestanding sign per street frontage, a maximum of 25 square feet in size, and limited to a maximum of 20 feet in height, subject to review and approval by the Design Review Commission."
+          },
+          "height": {
+            "value": "20 ft",
+            "condition": "Any parcel of land may be allowed one (1) freestanding sign per street frontage, a maximum of 25 square feet in size, and limited to a maximum of 20 feet in height, subject to review and approval by the Design Review Commission."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "Prior to the placement of a shingle sign or fabric shingle banner, a Sign Permit shall be issued by the Community Development Department."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Walnut Creek, CA"
+      },
+      "payloadSha256": "7e09e318b09a5202421213fc4374e615be32f9e8db8fce8b687de4385cfeb623",
+      "sourceSha256": "58d053ca5a16329a83528ef912453eb283dcd2de104d12f68ebadeae2734a190",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:KS:CITY:TONGANOXIE:GENERAL",
+      "gnis": "2397035",
+      "city": "Tonganoxie",
+      "state": "KS",
+      "sourceUrls": [
+        "https://ecode360.com/TO4668"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "25-017: SIGNS PERMITTED IN COMMERCIAL DISTRICTS \u2013 SINGLE TENANT",
+            "url": "https://ecode360.com/TO4668"
+          }
+        ],
+        "maxArea": "20 sq ft \u2014 The maximum sign area of a projecting bracket sign shall be 20 square feet per sign face, with two sign faces permitted.",
+        "height": "21 ft \u2014 face area of 95 square feet; on a site more than 20 acres, both of the two monument signs may be increased in height to 21 feet and a maximum face area of 95 sq",
+        "permit": "Permit required \u2014 d approved by the City Planner and Building Official to determine compliance with these requirements before a sign permit is approved and issued.",
+        "summary": {
+          "applicability": "Tonganoxie, KS official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "20 sq ft",
+            "condition": "The maximum sign area of a projecting bracket sign shall be 20 square feet per sign face, with two sign faces permitted."
+          },
+          "height": {
+            "value": "21 ft",
+            "condition": "face area of 95 square feet; on a site more than 20 acres, both of the two monument signs may be increased in height to 21 feet and a maximum face area of 95 square feet."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "d approved by the City Planner and Building Official to determine compliance with these requirements before a sign permit is approved and issued."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Tonganoxie, KS"
+      },
+      "payloadSha256": "2c18695f37ee47f24aa56ca8b9e535de44cce6f0f11249a330439276cbb69a8b",
+      "sourceSha256": "8a8e76e7f956b8d470252929d42eaaa871f1f11ec20aa6fff4fc2cc4b995fca4",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:NM:CITY:RIORANCHO:GENERAL",
+      "gnis": "2410954",
+      "city": "Rio Rancho",
+      "state": "NM",
+      "sourceUrls": [
+        "https://ecode360.com/RI2091"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 156.08: SIGN PERMIT REQUIRED.",
+            "url": "https://ecode360.com/RI2091"
+          }
+        ],
+        "maxArea": "50 sq ft \u2014 (b) Single-tenant structures are permitted a maximum building-mounted sign area of two square feet per one linear foot of building length or 50 square feet, whi",
+        "height": "16 ft \u2014 (d) Multi-tenant commercial center signs are limited to 100 square feet in area and 16 feet in height.",
+        "permit": "Permit required \u2014 \u00a7 156.08: SIGN PERMIT REQUIRED..",
+        "summary": {
+          "applicability": "Rio Rancho, NM official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "50 sq ft",
+            "condition": "(b) Single-tenant structures are permitted a maximum building-mounted sign area of two square feet per one linear foot of building length or 50 square feet, whichever is greater."
+          },
+          "height": {
+            "value": "16 ft",
+            "condition": "(d) Multi-tenant commercial center signs are limited to 100 square feet in area and 16 feet in height."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "\u00a7 156.08: SIGN PERMIT REQUIRED.."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Rio Rancho, NM"
+      },
+      "payloadSha256": "e2c1db13639a34e571130952d9fb5a77efe7e26a31c09bcb80ce8eaa1ac5529f",
+      "sourceSha256": "91d56cd2d1348cf4117ff409d3346ad213a46c1140dd2e36d8a9bd6c94fd5a38",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:OR:CITY:MONMOUTH:GENERAL",
+      "gnis": "2411134",
+      "city": "Monmouth",
+      "state": "OR",
+      "sourceUrls": [
+        "https://ecode360.com/MO4542"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 15.10.090: Signs in commercial, industrial and Main Street district zones.",
+            "url": "https://ecode360.com/MO4542"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 (iv) The maximum sign area for a banner shall be 32 square feet, except banners spanning City streets.",
+        "height": "25 ft \u2014 A roof sign must not exceed 25 feet above grade, nor more than three feet above the parapet wall, or the roof line at the wall, whichever is lowe",
+        "permit": "Permit required \u2014 (ii) Each banner sign requires an approved sign permit.",
+        "summary": {
+          "applicability": "Monmouth, OR official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "(iv) The maximum sign area for a banner shall be 32 square feet, except banners spanning City streets."
+          },
+          "height": {
+            "value": "25 ft",
+            "condition": "A roof sign must not exceed 25 feet above grade, nor more than three feet above the parapet wall, or the roof line at the wall, whichever is lowe"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "(ii) Each banner sign requires an approved sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Monmouth, OR"
+      },
+      "payloadSha256": "aaea52914435a2fcb068647aee6e2850fab77001d7d1dee8627d7eaa6998885b",
+      "sourceSha256": "8c8f88b856723ef0499a5b88ffb77bc3d494de651d5d85d873b91dbbb4dcece6",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:OR:CITY:PHILOMATH:GENERAL",
+      "gnis": "2411413",
+      "city": "Philomath",
+      "state": "OR",
+      "sourceUrls": [
+        "https://ecode360.com/PH4586"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.95.030: Requirements, fees, and enforcement.",
+            "url": "https://ecode360.com/PH4586"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 Seasonal signs for temporary businesses provided such signs do not exceed 32 square feet in area and are limited to only one sign per street frontage.",
+        "height": "14 ft \u2014 In addition, no sign or sign structure shall project into any public alley below a height of 14 feet above grade, nor project more than 12 inches where the sign",
+        "permit": "Permit required \u2014 the provisions of this chapter shall be erected, structurally altered, or relocated without first receiving a sign permit from the city of Philomath.",
+        "summary": {
+          "applicability": "Philomath, OR official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "Seasonal signs for temporary businesses provided such signs do not exceed 32 square feet in area and are limited to only one sign per street frontage."
+          },
+          "height": {
+            "value": "14 ft",
+            "condition": "In addition, no sign or sign structure shall project into any public alley below a height of 14 feet above grade, nor project more than 12 inches where the sign structure is located 14 feet to 16 feet above gra"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "the provisions of this chapter shall be erected, structurally altered, or relocated without first receiving a sign permit from the city of Philomath."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Philomath, OR"
+      },
+      "payloadSha256": "6f9ece3b0fd0b28520dbe3902921838777723553f071d767199e1bc6ebb030aa",
+      "sourceSha256": "a269c7107838fee9db53f6357a8e130991446ad4791308a8aa51b1abf5a3d9a6",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:OR:CITY:SILVERTON:GENERAL",
+      "gnis": "2411902",
+      "city": "Silverton",
+      "state": "OR",
+      "sourceUrls": [
+        "https://ecode360.com/SI4642"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 15.16.220: Integrated business signs.",
+            "url": "https://ecode360.com/SI4642"
+          }
+        ],
+        "maxArea": "100 sq ft \u2014 The maximum area is 100 square feet for a single-faced sign and 200 square feet for a double-faced sign.",
+        "height": "20 ft \u2014 The maximum height of such sign shall be 20 feet.",
+        "permit": "Permit required \u2014 All of the information required for a sign permit as identified in SMC \u00a7 15.16.030 ; 2.",
+        "summary": {
+          "applicability": "Silverton, OR official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "100 sq ft",
+            "condition": "The maximum area is 100 square feet for a single-faced sign and 200 square feet for a double-faced sign."
+          },
+          "height": {
+            "value": "20 ft",
+            "condition": "The maximum height of such sign shall be 20 feet."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "All of the information required for a sign permit as identified in SMC \u00a7 15.16.030 ; 2."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Silverton, OR"
+      },
+      "payloadSha256": "b17ac55d813ac7ccbbb1ae5b222e427b1d2673a439a270ac1e99e8b0b6047b4e",
+      "sourceSha256": "a245b313d0f4bc59d10e0ee0cabd1525d1e027c1287d0db22e910b8fd2db2c48",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:UT:CITY:HELPER:GENERAL",
+      "gnis": "2410737",
+      "city": "Helper",
+      "state": "UT",
+      "sourceUrls": [
+        "https://ecode360.com/HE4725"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.95.060: Specific sign requirements.",
+            "url": "https://ecode360.com/HE4725"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 Real estate signs advertising the sale of lots located within a subdivision shall be limited to one sign per entrance to the subdivision, and each sign shall be",
+        "height": "10 ft \u2014 al estate signs advertising the sale or lease of vacant commercial or industrial land shall be limited to one sign per street front, and each sign shall be no g",
+        "permit": "Permit required \u2014 No portable sign shall be displayed prior to obtaining a sign permit.",
+        "summary": {
+          "applicability": "Helper, UT official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "Real estate signs advertising the sale of lots located within a subdivision shall be limited to one sign per entrance to the subdivision, and each sign shall be no greater than 32 square feet in area nor six feet in height."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "al estate signs advertising the sale or lease of vacant commercial or industrial land shall be limited to one sign per street front, and each sign shall be no greater than 10 feet in height, and 32 square feet in area for property of 10 acr"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "No portable sign shall be displayed prior to obtaining a sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Helper, UT"
+      },
+      "payloadSha256": "ce93cc635f039c68f2e3768e4e435d3dfe6c84e427efa9611a92a9947b2355ee",
+      "sourceSha256": "04153604a625b49f1c746d51cdf32c3e283b91d6fe9d5aaea8ef4808c4358521",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:UT:CITY:HUNTINGTON:GENERAL",
+      "gnis": "2410810",
+      "city": "Huntington",
+      "state": "UT",
+      "sourceUrls": [
+        "https://ecode360.com/HU4729"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 9-9-6: SPECIFIC SIGN REQUIREMENTS:",
+            "url": "https://ecode360.com/HU4729"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 Real estate signs advertising the sale of lots located within a subdivision shall be limited to one sign per entrance to the subdivision, and each sign shall be",
+        "height": "10 ft \u2014 al estate signs advertising the sale or lease of vacant commercial or industrial land shall be limited to one sign per street front, and each sign shall be no g",
+        "permit": "Permit required \u2014 No portable sign shall be displayed prior to obtaining a sign permit.",
+        "summary": {
+          "applicability": "Huntington, UT official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "Real estate signs advertising the sale of lots located within a subdivision shall be limited to one sign per entrance to the subdivision, and each sign shall be no greater than 32 square feet in area nor six feet in height."
+          },
+          "height": {
+            "value": "10 ft",
+            "condition": "al estate signs advertising the sale or lease of vacant commercial or industrial land shall be limited to one sign per street front, and each sign shall be no greater than 10 feet in height, and 32 square feet in area for property of 10 acr"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "No portable sign shall be displayed prior to obtaining a sign permit."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Huntington, UT"
+      },
+      "payloadSha256": "11b50a5a43723083a9f5fd36d9d750f8f55dc521cc6e65b876858fb4dbd0f7ff",
+      "sourceSha256": "04153604a625b49f1c746d51cdf32c3e283b91d6fe9d5aaea8ef4808c4358521",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:UT:CITY:RIVERTON:GENERAL",
+      "gnis": "2410967",
+      "city": "Riverton",
+      "state": "UT",
+      "sourceUrls": [
+        "https://ecode360.com/RI4763"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.150.090: Exempt signs for which no sign permit is required.",
+            "url": "https://ecode360.com/RI4763"
+          }
+        ],
+        "maxArea": "50 sq ft \u2014 Freestanding holiday signs shall not be larger than 50 square feet in size.",
+        "height": "100 ft \u2014 Two on-premises development or construction signs per street frontage of at least 100 feet, each no larger than 64 square feet in area and not exceeding 10 feet",
+        "permit": "Permit required \u2014 \u00a7 18.150.090: Exempt signs for which no sign permit is required..",
+        "summary": {
+          "applicability": "Riverton, UT official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "50 sq ft",
+            "condition": "Freestanding holiday signs shall not be larger than 50 square feet in size."
+          },
+          "height": {
+            "value": "100 ft",
+            "condition": "Two on-premises development or construction signs per street frontage of at least 100 feet, each no larger than 64 square feet in area and not exceeding 10 feet in height and which comply with the same size, location, spacing and display pe"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "\u00a7 18.150.090: Exempt signs for which no sign permit is required.."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Riverton, UT"
+      },
+      "payloadSha256": "bf36f75aa56d570392e144c0ff808be547bbf149af6d1ff28ef717ae41a178c7",
+      "sourceSha256": "7f680f3c16c47203f3f4a2fa2568a45c546dc7968c2acfade09494d783fcfbb4",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:VA:CITY:STAUNTON:GENERAL",
+      "gnis": "1789075",
+      "city": "Staunton",
+      "state": "VA",
+      "sourceUrls": [
+        "https://ecode360.com/ST4660"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 18.140.040: Business district regulations.",
+            "url": "https://ecode360.com/ST4660"
+          }
+        ],
+        "maxArea": "32 sq ft \u2014 The maximum area of such signs shall be 32 square feet, and no more than one sign shall be permitted for each street frontage.",
+        "height": "12 ft \u2014 (2) Sign height shall not exceed 12 feet, except for decorative bar-iron cresting above the sign which may extend above the 12-foot height;",
+        "permit": "Permit required \u2014 A sandwich board sign shall be considered to be a type of temporary sign and no sign permit is required.",
+        "summary": {
+          "applicability": "Staunton, VA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "32 sq ft",
+            "condition": "The maximum area of such signs shall be 32 square feet, and no more than one sign shall be permitted for each street frontage."
+          },
+          "height": {
+            "value": "12 ft",
+            "condition": "(2) Sign height shall not exceed 12 feet, except for decorative bar-iron cresting above the sign which may extend above the 12-foot height;"
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "A sandwich board sign shall be considered to be a type of temporary sign and no sign permit is required."
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Staunton, VA"
+      },
+      "payloadSha256": "2f9faf1413f4b84ac26396a47737c6c4745829f373e237ef13db1b52b8af32c7",
+      "sourceSha256": "3df0e53c3e8a0199be034448fe7f2d70d732c3ef67ba569eb6b1c031d1b66825",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    },
+    {
+      "jurisdictionKey": "US:WA:CITY:BATTLEGROUND:GENERAL",
+      "gnis": "2409796",
+      "city": "Battle Ground",
+      "state": "WA",
+      "sourceUrls": [
+        "https://ecode360.com/BA4347"
+      ],
+      "payload": {
+        "status": "MUNICIPAL_REFERENCE",
+        "scope": "MUNICIPAL_CONDITIONAL",
+        "reviewedAt": "2026-11-30",
+        "sources": [
+          {
+            "title": "\u00a7 17.139.110: Sign dimensional standards and regulations.",
+            "url": "https://ecode360.com/BA4347"
+          }
+        ],
+        "maxArea": "200 sq ft \u2014 Maximum of 200 square feet of sign face area per street frontage.",
+        "height": "6 ft \u2014 Table 17.139-2 Type of Sign Per Vertical Building Elevation Dimensional Requirements and Number per Frontage Directional As needed; maximum of 6 square feet in ",
+        "permit": "Permit required \u2014 An applicant for a sign permit may determine the location of wall-mounted signs on a single vertical building elevation or multiple building",
+        "summary": {
+          "applicability": "Battle Ground, WA official sign rules \u00b7 Confirm zone & classification",
+          "maxArea": {
+            "value": "200 sq ft",
+            "condition": "Maximum of 200 square feet of sign face area per street frontage."
+          },
+          "height": {
+            "value": "6 ft",
+            "condition": "Table 17.139-2 Type of Sign Per Vertical Building Elevation Dimensional Requirements and Number per Frontage Directional As needed; maximum of 6 square feet in total sign face area and maximum height of 6 feet."
+          },
+          "permit": {
+            "value": "Permit required",
+            "condition": "An applicant for a sign permit may determine the location of wall-mounted signs on a single vertical building elevation or multiple building"
+          }
+        },
+        "guidance": [
+          "Values were extracted from official municipal-sign text discovered in a public corpus.",
+          "Confirm the current adopted code, zoning district, sign classification and exceptions before use."
+        ],
+        "limitations": [
+          "Conditional candidate: corpus retrieval is not a permit approval and may lag the adopted code."
+        ],
+        "jurisdictionText": "Battle Ground, WA"
+      },
+      "payloadSha256": "a9a2623efba6cc5bf38e52d2f7bfd87aba6a1916c330d749017ecb962585ef79",
+      "sourceSha256": "eb247f4a401008bdb4e4d75272ceff269406b28984c21c773d6938fa6c60ee38",
+      "reviewedAt": "2026-11-30",
+      "extractionNote": "Official-source corpus candidate; verify current municipal code before publication."
+    }
+  ]
+}

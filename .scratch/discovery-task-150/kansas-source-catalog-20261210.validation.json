@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "validation": "OFFLINE_GENERATED_SQL_VALUE_HASH_AND_SCOPE_CHECK_NO_SERVER_EXECUTION",
+  "insertCounts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 14,
+    "records": 4
+  },
+  "allFourOriginalBodiesHashValid": true,
+  "captureOnlySeparatedFromSourcePermission": true,
+  "noMutationOrActivationStatements": true,
+  "privateDirectoryMode": "0700",
+  "privateSqlMode": "0600",
+  "sqlSha256": "sha256:a833d13681beacf26e912fa964be6924081ceb4fcf6378458afd00f45d5a327c",
+  "sqlBytes": 927898,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

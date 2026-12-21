@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "evidenceLabel": "OBSERVED gaps; no qualifying application source or executable recipe",
+  "regionKey": "US:OK:CITY:OKLAHOMA_CITY",
+  "existingSourceId": 81,
+  "existingSourceVersion": 1,
+  "proposedSource": null,
+  "scanRecipe": null,
+  "primaryContactRecipe": null,
+  "fieldMappings": [],
+  "activationAllowed": false,
+  "executionAllowed": false,
+  "earlyLeadReady": false,
+  "dbMutationPerformed": false,
+  "readyForCatalogArchive": false,
+  "reason": "Actual construction application dataset and policy/date/record scope not identified within bounded public catalog run; avoid archiving another directory as a new application capability.",
+  "nextFixedNavigation": {
+    "canonicalPortal": "https://okc.maps.arcgis.com",
+    "orgId": "2mOVdIcRtNH2JsSF",
+    "publicGroup": "faa956a16d65492eb9fa86009ac8123d",
+    "nextQuery": "orgid:2mOVdIcRtNH2JsSF building",
+    "queryStatus": "NOT_RUN_WALL_BUDGET_EXPIRED",
+    "policyUrl": "https://data.okc.gov/pages/okc-disclaimer/",
+    "policyStatus": "NOT_RUN",
+    "noDatasetEndpointGuessed": true
+  },
+  "existingSLC": {
+    "sourceId": 321,
+    "sourceVersion": 2,
+    "statusPreserved": "PAUSED",
+    "permissionPreserved": "REVIEW_REQUIRED",
+    "currentRobotsOutcome": "URLError/SSLEOFError/TLS_EOF",
+    "noNewVersionProposed": true
+  },
+  "evidence": ".scratch/discovery-task-150/next-city-application-20261211c.json",
+  "owner": "root / Discovery data owner"
+}

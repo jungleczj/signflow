@@ -1,0 +1,24 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+  "oldVersion": 2,
+  "newVersion": 3,
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE",
+  "actor": "system:task150:seattle-fixed-recipe:20261207",
+  "idempotencyKey": "task150:seattle-fixed-recipe-v3:20261207",
+  "exactInsertCounts": {
+    "source_catalog": 1,
+    "region_source_routes": 1,
+    "field_mappings": 6,
+    "records": 1
+  },
+  "newLeads": 0,
+  "newContacts": 0,
+  "sourcesActivated": 0,
+  "autoRefresh": false,
+  "authTenantSchemaOrOutreachWrites": false,
+  "rawResponseRows": 67,
+  "rawHash": "sha256:816271f3c166748f66a015ad93fb6cbbef96b39183b586073115bba581a986d3",
+  "sqlSha256": "163ebf2fdd2772db59784850b638f1e7281f816ef6c16739dc3fe8c7dd487621",
+  "sqlBytes": 62002
+}

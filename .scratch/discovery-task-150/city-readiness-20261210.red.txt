@@ -1,0 +1,82 @@
+FFEEEE.FEE
+======================================================================
+ERROR: test_issued_directory_source_is_not_silently_dropped_or_read_as_application (test_city_readiness.CityReadinessTests.test_issued_directory_source_is_not_silently_dropped_or_read_as_application)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 35, in test_issued_directory_source_is_not_silently_dropped_or_read_as_application
+    job=next(j for j in queue(r)["jobs"] if j.get("sourceId")==7)
+StopIteration
+
+======================================================================
+ERROR: test_latest_explicit_source_observation_stale_or_403_never_becomes_zero (test_city_readiness.CityReadinessTests.test_latest_explicit_source_observation_stale_or_403_never_becomes_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 55, in test_latest_explicit_source_observation_stale_or_403_never_becomes_zero
+    job=next(j for j in queue(obs=obs)["jobs"] if j.get("sourceId")==7)
+StopIteration
+
+======================================================================
+ERROR: test_missing_cursor_mapping_returns_fix_action (test_city_readiness.CityReadinessTests.test_missing_cursor_mapping_returns_fix_action)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 64, in test_missing_cursor_mapping_returns_fix_action
+    r=registry();r["fieldMappings"].pop();job=next(j for j in queue(r)["jobs"] if j.get("sourceId")==7)
+                                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+======================================================================
+ERROR: test_new_unrouted_source_version_blocks_old_recipe_fallback (test_city_readiness.CityReadinessTests.test_new_unrouted_source_version_blocks_old_recipe_fallback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 40, in test_new_unrouted_source_version_blocks_old_recipe_fallback
+    job=next(j for j in queue(r)["jobs"] if j.get("sourceId")==8)
+StopIteration
+
+======================================================================
+ERROR: test_queue_is_deterministic_and_carries_snapshot_scope_without_contact_values (test_city_readiness.CityReadinessTests.test_queue_is_deterministic_and_carries_snapshot_scope_without_contact_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 79, in test_queue_is_deterministic_and_carries_snapshot_scope_without_contact_values
+    self.assertEqual(q["window"],{"since":"2026-11-11","throughExclusive":"2026-12-11"})
+                     ~^^^^^^^^^^
+KeyError: 'window'
+
+======================================================================
+ERROR: test_review_ready_is_never_claimed_automatic_active (test_city_readiness.CityReadinessTests.test_review_ready_is_never_claimed_automatic_active)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 85, in test_review_ready_is_never_claimed_automatic_active
+    job=next(j for j in q["jobs"] if j.get("sourceId")==7)
+StopIteration
+
+======================================================================
+FAIL: test_all_registered_states_and_cities_have_a_real_next_action (test_city_readiness.CityReadinessTests.test_all_registered_states_and_cities_have_a_real_next_action)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 28, in test_all_registered_states_and_cities_have_a_real_next_action
+    q=queue();self.assertEqual(len(q["regions"]),2)
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_executor_uses_exact_route_source_version_and_rejects_mutated_snapshot (test_city_readiness.CityReadinessTests.test_executor_uses_exact_route_source_version_and_rejects_mutated_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 71, in test_executor_uses_exact_route_source_version_and_rejects_mutated_snapshot
+    self.assertEqual(len(calls),1);self.assertEqual(calls[0]["source"]["id"],7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_parent_state_route_requires_explicit_same_city_coverage (test_city_readiness.CityReadinessTests.test_parent_state_route_requires_explicit_same_city_coverage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_city_readiness.py", line 47, in test_parent_state_route_requires_explicit_same_city_coverage
+    self.assertEqual(len(jobs),1);self.assertIn("PARENT_COVERAGE_UNVERIFIED",jobs[0]["reasons"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+FAILED (failures=3, errors=6)

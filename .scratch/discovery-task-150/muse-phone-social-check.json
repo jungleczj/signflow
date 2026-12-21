@@ -1,0 +1,16 @@
+{
+  "label": "OBSERVED",
+  "checkedAt": "2026-12-06T08:27:19.962Z",
+  "sourceUrl": "https://www.brewedatmuse.com/",
+  "rawHash": "sha256:b3ef810b58ea95a873c7917edccc1bbd0c4ff02cee9e068460ba39dceabd0e30",
+  "sourceIdentityMatched": false,
+  "publishedChannelCounts": {},
+  "whatsapp": "SOURCE_IDENTITY_NEEDS_REVIEW",
+  "linkedin": "NOT_ASSESSED",
+  "personalLinkedinCandidates": 0,
+  "phoneAccountExistence": "NOT_PROBED",
+  "accountReachability": "UNKNOWN",
+  "buyerAuthority": "UNKNOWN",
+  "contactsPublishedByThisCheck": 0,
+  "scope": "Current saved first-party homepage only; absence is not proof the platform account does not exist."
+}

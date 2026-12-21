@@ -1,0 +1,23 @@
+{
+  "evidenceLabel": "OBSERVED",
+  "permitCoordinates": {
+    "x": -87.63658023772034,
+    "y": 41.88033409920658
+  },
+  "southCensusCoordinates": {
+    "x": -87.636652255805,
+    "y": 41.880450683571
+  },
+  "westCensusCoordinates": {
+    "x": -87.631214920815,
+    "y": 41.886819998657
+  },
+  "southAddress": "111 S WACKER DR, CHICAGO, IL, 60606",
+  "westAddress": "111 W WACKER DR, CHICAGO, IL, 60601",
+  "betweenLiteralAddressesMetres": 839,
+  "permitToSouthGeocodeMetres": 14,
+  "coordinateSemantics": "Census points are interpolated along street address ranges, not measured storefront centroids. Permit coordinates remain unchanged.",
+  "brandPageTargetCoordinates": null,
+  "geographicConclusion": "Two distinct real addresses; not interchangeable direction abbreviations",
+  "entityConclusion": "Recruiting preview is consistent with South. Merchant page says West; exact store/person association unresolved."
+}

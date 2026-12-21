@@ -1,0 +1,112 @@
+import { it, expect, vi } from 'vitest'
+import { PDFDocument } from 'pdf-lib'
+vi.mock('server-only',()=>({}))
+import {handleSignatureDocument,handleRefreshSignatureDocument} from './src/lib/signatures/signature-http'
+import {checkAccess,recordActionUsage} from './src/lib/billing/access-control'
+import {deriveBalance} from './src/lib/billing/usage-ledger'
+const deps = (record:string[])=>({
+  verifiedActor: async()=>({organizationId:'org',userId:'u'}),
+  traceId: ()=>'local-test',
+  readPrivateCeremony:async()=>({projectId:1,organizationId:'org',ceremonyId:'fixture',status:'COMPLETED',snapshot:{proposalVersion:1,projectName:'Example'},parties:[{role:'SELLER',objectPath:'a'},{role:'CLIENT',objectPath:'b'}]}),
+  executeCeremony: async()=>({version:2}),
+  uploadDocument:async(p:string)=>{record.push('put '+p.split('/').pop())},
+  deleteDocument:async(p:string)=>{record.push('remove '+p.split('/').pop())},
+  broadcastDocumentUpdate:async()=>{},
+  storeDocument:async()=>{throw Error('SIGNATURE_DOCUMENT_CONFLICT')},
+})
+it('frozen document must stay intact after both signatures',async()=>{
+  const ops:string[]=[]
+  const form=new FormData()
+  form.set('projectId','1')
+  form.set('token','fixture')
+  const pdf=await PDFDocument.create();pdf.addPage().drawText('Proposal version B');pdf.addPage()
+  form.set('proposalPdf',new File([await pdf.save({useObjectStreams:false})],'x.pdf',{type:'application/pdf'}))
+  const res=await handleRefreshSignatureDocument(new Request('https://example.invalid/',{method:'POST',body:form}),deps(ops) as never)
+  console.log('document refresh',res.status,ops)
+  expect(ops).toEqual([])
+  expect(res.ok).toBe(false)
+})
+it('unavailable signature image cannot yield archived signed PDF',async()=>{
+  const ops:string[]=[]
+  const pdf=await PDFDocument.create();pdf.addPage();const original=await pdf.save()
+  const res=await handleSignatureDocument(new Request('https://example.invalid/'),'fixture',{
+    ...deps(ops),readSignatureImage:async()=>null,readDocument:async(p:string)=>p.endsWith('ORIGINAL.pdf')?{bytes:original}:null,
+  } as never)
+  console.log('signature unavailable',res.status,ops,'original returned',Buffer.from(await res.arrayBuffer()).equals(Buffer.from(original)))
+  expect(res.status).toBe(503)
+  expect(ops).toEqual([])
+})
+it('settlement must recover on retry when reservation already succeeded',async()=>{
+  let fail=true
+  const events:any[]=[]
+  const deps={ledger:{appendEvent:async(e:any)=>{
+    if(events.find(x=>x.idempotencyKey===e.idempotencyKey))return false
+    if(e.kind==='SETTLE'&&fail){fail=false;throw Error('transient')}
+    events.push(e);return true
+  }}}
+  const go=()=>recordActionUsage(deps as never,{organizationId:1},{metric:'ai_image_credits_per_month',quantity:1,idempotencyKey:'fixture-key'})
+  await expect(go()).rejects.toThrow('transient')
+  await go()
+  console.log('retry',deriveBalance(events))
+  expect(deriveBalance(events)).toEqual({reserved:0,used:1})
+})
+it('characterize default quota after cancellation',async()=>{
+  const action=await checkAccess({mode:'enforce_subscribers',entitlement:{readCompletedPlan:async()=>'starter',readSubscriptionStatus:async()=>'canceled'},ledger:{readEvents:async()=>[]}} as never,{organizationId:1},{metric:'ai_image_credits_per_month',requested:1})
+  console.log('cancel default mode',action.allowed,action.reason)
+  expect(action.allowed).toBe(true)
+})
+
+import {decideProjection} from './src/lib/billing/paddle-projection'
+import {loadPublicArchiveBatch, PUBLIC_DISCOVERY_ANONYMOUS_ORGANIZATION, PUBLIC_DISCOVERY_REGION_KEY} from './src/lib/sources/public-archive-loader'
+import {proposalConceptsFromWorkspace} from './app/projects/[projectId]/proposal/proposal-editor-model'
+it('payment retry cannot be acknowledged if projection never finished',async()=>{
+ const result=await decideProjection({eventId:'evt_local',eventType:'transaction.completed',occurredAt:'2026-12-01T00:00:00Z',data:{id:'txn_local',customData:{checkoutRef:'pci_'+'a'.repeat(32)},items:[{priceId:'price_local',quantity:1}]}},{alreadyCommitted:async()=>false,resolveIntent:async ref=>({checkoutRef:ref,status:'COMPLETED',planKey:'starter',organizationId:'1',providerTransactionId:'txn_local',priceId:'price_local'})})
+ console.log('completed intent / event missing', result.kind, result.reason)
+ expect(result.kind).not.toEqual('IGNORE')
+})
+function archiveItem(
+  id: number,
+  businessName: string | null,
+  appliedOn: string,
+) {
+  return {
+    id: String(id),
+    leadKey: `US:TX:AUSTIN:PR:${id}`,
+    organizationId: PUBLIC_DISCOVERY_ANONYMOUS_ORGANIZATION,
+    regionKey: PUBLIC_DISCOVERY_REGION_KEY,
+    businessName,
+    address: `${id} E TEST ST`,
+    unit: null,
+    plannedUse: "Office converted to restaurant",
+    appliedOn,
+    signCheckStatus: "NO_MATCH_IN_SCOPE",
+    signCheckedAt: "2026-12-05T07:00:00.000Z",
+    signCheckEvidence: { status: "NO_MATCH_IN_SCOPE" },
+    supplierSelection: "UNKNOWN",
+    identityStatus: "UNKNOWN",
+    qualificationVersion: "phase1-v2",
+    renovationEvidence: {
+      sourceKey: "TX-AUSTIN-PLAN-REVIEW",
+      recordId: String(id),
+      url: `https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=${id}`,
+      observedAt: "2026-12-05T07:00:00.000Z",
+      rawHash: `sha256:${"a".repeat(64)}`,
+      permissionStatus: "PUBLIC_READ",
+      permissionUrl: `https://data.austintexas.gov/resource/n8ck-xkda.json?folderrsn=${id}`,
+    },
+    contacts: [],
+  };
+}
+
+it('a truncated catalog should not look complete',async()=>{
+ const archive={regionKey:PUBLIC_DISCOVERY_REGION_KEY,coverageStatus:'PARTIAL',checkedAt:'2026-12-05T07:00:00.000Z',matchingLeadCount:201,itemsTruncated:true,items:Array.from({length:200},(_,i)=>archiveItem(i+1,null,"2026-12-02")),sourceStatus:[{readStatus:'PUBLIC_RESEARCH_SNAPSHOT'}]}
+ const batch=await loadPublicArchiveBatch({traceId:'local'},{now:()=>new Date('2026-12-05T12:00:00Z'),rpc:async()=>({data:archive,error:null})})
+ console.log('truncated catalog',batch.items.length,batch.completedSources,batch.degradedSources.length,batch.nextCursor)
+ expect(Boolean(batch.nextCursor)||batch.degradedSources.length>0||batch.completedSources<batch.sourceCount).toBe(true)
+})
+it('concept pending calibration review cannot become field calibrated',()=>{
+ const result=proposalConceptsFromWorkspace({signs:[{id:'1',name:'example',photos:[],measurements:[],artworks:[],concepts:[{photoVersionId:'1',accuracy:'CALIBRATION_REVIEW_REQUIRED',spec:{},placement:{}}],generatedMockups:[{photoVersionId:'1',dayAsset:{assetUrl:'./example.png'}}]}]} as never)
+ console.log('calibration review projected as',result[0].accuracy)
+ expect(result[0].accuracy).not.toEqual('FIELD_CALIBRATED')
+})
+

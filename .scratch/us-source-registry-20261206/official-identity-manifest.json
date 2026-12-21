@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "sourceKey": "contact:austin-food-inspections",
+      "outcome": "NOT_FOUND",
+      "resultCount": 0,
+      "candidatePromotion": false
+    },
+    {
+      "sourceKey": "contact:austin-water-permittees",
+      "outcome": "NOT_FOUND",
+      "resultCount": 0,
+      "candidatePromotion": false
+    },
+    {
+      "sourceKey": "contact:austin-food-organics",
+      "outcome": "AMBIGUOUS",
+      "resultCount": 1,
+      "candidatePromotion": false
+    }
+  ],
+  "pausedAccessControlledPaths": 1,
+  "contactCandidateUpdates": 0,
+  "scopedLeadKeys": 2,
+  "sql_sha256": "f398fc0128d74dbeca055b018f7a52ac83e9efcb336939f165ec1a6b1a3a3eb4"
+}

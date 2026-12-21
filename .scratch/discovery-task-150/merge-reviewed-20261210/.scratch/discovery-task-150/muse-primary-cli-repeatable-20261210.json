@@ -1,0 +1,32 @@
+{
+  "sourceId": 339,
+  "sourceVersion": 2,
+  "leadId": 2,
+  "parentRecordId": 28,
+  "firstRealRead": {
+    "outcome": "READY_TO_ARCHIVE",
+    "requests": 2,
+    "archiveCommands": 1,
+    "originalContacts": 4
+  },
+  "afterRealArchiveReceipt": {
+    "outcome": "UNCHANGED_ARCHIVED",
+    "requests": 2,
+    "archiveCommands": 0,
+    "archiveCommitted": true,
+    "originalContacts": 4
+  },
+  "fingerprintUnchanged": true,
+  "exactArchiveReceiptId": 150,
+  "exactArchiveProof": ".scratch/discovery-task-150/muse-primary-cli-archive-proof-20261210.json",
+  "surfaces": {
+    "ATTACHMENTS": "NO_VISIBLE_LINKS",
+    "CONTACTS": "READ",
+    "DETAIL": "READ"
+  },
+  "missingFields": [
+    "email"
+  ],
+  "cloudWrites": 0,
+  "scope": "One actual DB-recipe original; not all-city or member UI acceptance"
+}

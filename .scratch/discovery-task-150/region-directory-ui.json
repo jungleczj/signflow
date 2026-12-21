@@ -1,0 +1,77 @@
+{
+  "state": "PASS",
+  "checkedAt": "2026-12-06T09:15:21.119Z",
+  "businessApisMocked": false,
+  "tilesIntercepted": true,
+  "personalContactScreenshots": false,
+  "regions": 102,
+  "statesAndDC": 51,
+  "cities": 49,
+  "counties": 1,
+  "catalogMode": "SNAPSHOT",
+  "directoryCapturedAt": "2026-12-06T08:52:35.036464+00:00",
+  "source": "actual_database_reference_directory",
+  "allOptions": true,
+  "stateCityAbbreviationCountySearch": true,
+  "clearAndNoMatch": true,
+  "focusedInputReopens": true,
+  "toggleCloses": true,
+  "keyboardFocus": true,
+  "stateIncludesRegisteredCities": true,
+  "unconnectedCityDoesNotShowAustin": true,
+  "backAndForwardRestored": true,
+  "nashville": {
+    "city": 3,
+    "state": 3,
+    "mapPlaces": 3,
+    "csvRows": 3,
+    "anonymousContacts": 0
+  },
+  "texas": 2,
+  "country": 5,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "overflow": false,
+      "keyboardFocus": true,
+      "fixedNavigation": true
+    }
+  ],
+  "reducedMotion": true,
+  "apiReads": [
+    "/api/opportunities/regions",
+    "/api/public-opportunities"
+  ],
+  "consoleAndPageErrors": 0,
+  "failedResponses": [],
+  "writes": 0
+}

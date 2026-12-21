@@ -1,0 +1,48 @@
+{
+  "candidate": {
+    "authorityStatus": "UNKNOWN",
+    "buyerAuthority": "UNKNOWN",
+    "candidateId": 1,
+    "candidateKey": "US:TX:AUSTIN:13803182:TABS:TENANT:PHONE",
+    "confidenceLevel": "VERIFIED_IDENTITY_CHANNEL",
+    "evidenceIds": [
+      1,
+      2,
+      3,
+      4,
+      12,
+      13,
+      14
+    ],
+    "identityRecordId": 3,
+    "kind": "PERSON",
+    "permissionStatus": "PUBLIC_BUSINESS",
+    "reachability": "UNKNOWN",
+    "role": "TDLR TENANT; sign purchasing authority unconfirmed",
+    "suppressionStatus": "CLEAR",
+    "verificationMethod": "EXTERNAL_MULTISOURCE"
+  },
+  "checkedAt": "2026-12-10T07:47:23.289381+00:00",
+  "hasPrimaryMigration": true,
+  "lead": {
+    "address": "1212 E 7TH ST UNIT 101",
+    "id": 2,
+    "key": "US:TX:AUSTIN:PR:13803182",
+    "parentRecordHash": "sha256:f4274b4c63e40289cb969a894e12b664166a1cea88dbb70065483287e47e5350",
+    "parentRecordId": 28,
+    "parentSourceRecordId": "13803182",
+    "regionId": 87,
+    "unit": "101"
+  },
+  "newVersionAlreadyExists": false,
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "source": {
+    "configurationHash": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "id": 120,
+    "key": "contact:tdlr-tenant",
+    "permissionStatus": "REVIEW_REQUIRED",
+    "permissionUrl": null,
+    "status": "VERIFIED",
+    "version": 1
+  }
+}

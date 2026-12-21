@@ -1,0 +1,7 @@
+{
+  "apps/web/src/lib/projects/photo-scene-classification.ts": "0590e075fefd3262e0039760af58834b4725d51b47868b816a87bec0ededb594",
+  "apps/web/src/lib/projects/project-assets.ts": "da9de5a656633dec245c2de3aeac2c60ace00d2a6cde2a3946cd8401d6c42079",
+  "apps/web/src/lib/projects/mockup-generation-worker.ts": "680cdc85f062c2553e50c8a380659ebc61afe5d37e330b495b6bffd78d4dc7bf",
+  "apps/web/src/lib/projects/cleanup-session-http.ts": "f2c3c275e651f81af8ca91a2fdb3691562505b66445226ef9c58bb2dfd934453",
+  "supabase/schemas/102_photo_scene_classification.sql": "fb33d88326eeac746b970c71fc75d80369a595264c6431a00fce6e32320d9e3f"
+}

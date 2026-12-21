@@ -1,0 +1,11 @@
+{
+  "origin": "https://www.portlandmaps.com",
+  "priorRequestAttempts": 1,
+  "cloudWrites": 0,
+  "sourceActivations": 0,
+  "contactsPublished": 0,
+  "outcome": "STOPPED",
+  "reason": "URLError",
+  "requests": 1,
+  "cumulativeRequestAttempts": 2
+}

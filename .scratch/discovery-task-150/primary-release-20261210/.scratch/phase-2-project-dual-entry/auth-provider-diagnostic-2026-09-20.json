@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-09-20",
+  "baseUrl": "http://127.0.0.1:3019",
+  "provider": "google",
+  "supabaseProjectRef": "cqgahycxekkmjgowwldo",
+  "authorizeStatus": 400,
+  "errorCode": "validation_failed",
+  "message": "Unsupported provider: provider is not enabled",
+  "containsSecrets": false,
+  "acceptance": "UNVERIFIED",
+  "owner": "Product Owner",
+  "unblockCondition": "Enable the hosted Supabase Google provider with a Google OAuth Web client, allow the local callback URL, then complete provider authorization, callback exchange, session establishment, requested-route return and an authorized Project write."
+}

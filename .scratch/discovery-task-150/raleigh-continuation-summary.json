@@ -1,0 +1,602 @@
+{
+  "evidence": "OBSERVED evidence; candidate classifications INFERRED/OUR DESIGN",
+  "generated_at": "2026-12-06T13:03:41.128798+00:00",
+  "owner": "task150_more_regions",
+  "read_only": true,
+  "region_key": "US:NC:CITY:RALEIGH",
+  "no_cloud_write": true,
+  "no_source_autoactivation": true,
+  "no_outreach": true,
+  "budget": {
+    "max_direct_http": 20,
+    "direct_http_attempts": 10,
+    "direct_http_responses": 10,
+    "web_search_tool_calls": 8,
+    "preserved_web_search_outputs": 7,
+    "initial_web_search_output_not_saved": 1,
+    "conservative_count_http_attempts_plus_search_calls": 18,
+    "catalog_row_bound": 100,
+    "new_permit_record_reads": 0,
+    "request_redirects_followed": 0
+  },
+  "requests": [
+    {
+      "name": "cityblob-robots",
+      "url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/robots.txt",
+      "observed_at": "2026-12-06T12:57:38.814424+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 400,
+      "byte_count": 226,
+      "content_type": "application/xml",
+      "raw_hash": "c9daa7b915cd4f9359b2ea37b8042835e73629d2fae294aad92e0e91d073f682",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/cityblob-robots.response"
+    },
+    {
+      "name": "official-open-raleigh-policy",
+      "url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR21/Open%20Raleigh%20Data%20Policy.pdf",
+      "observed_at": "2026-12-06T12:58:38.723613+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 34088,
+      "content_type": "application/pdf",
+      "raw_hash": "4564042970292921b335063d92918774488bbf0241fa845061eb39c76a6ea46b",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/official-open-raleigh-policy.response"
+    },
+    {
+      "name": "arcgis-raleigh-sign-catalogue",
+      "url": "https://www.arcgis.com/sharing/rest/search?f=json&q=orgid%3Av400IkDOw1ad7Yad%20sign&num=100",
+      "observed_at": "2026-12-06T12:58:43.917471+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 170251,
+      "content_type": "application/json;charset=utf-8",
+      "raw_hash": "0a88b779ea6a725f6fc121c98dee2d66cdb9f33be7e715f6dcc2339018d5e3c7",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/arcgis-raleigh-sign-catalogue.response"
+    },
+    {
+      "name": "ups-robots",
+      "url": "https://locations.theupsstore.com/robots.txt",
+      "observed_at": "2026-12-06T12:59:28.438920+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 375,
+      "content_type": "text/plain; charset=utf-8",
+      "raw_hash": "12a87dc64ec17826903e42126f597a19fa317c9309defc94af896cc6720b4810",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/ups-robots.response"
+    },
+    {
+      "name": "raleigh-other-permits-catalogue",
+      "url": "https://www.arcgis.com/sharing/rest/search?f=json&q=orgid%3Av400IkDOw1ad7Yad%20title%3A%22Permits%20Other%20Than%20Buildings%22&num=100",
+      "observed_at": "2026-12-06T12:59:33.450803+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 4375,
+      "content_type": "application/json;charset=utf-8",
+      "raw_hash": "a6ccb4cda34bd8db97bac229b754d019413f6ffb8c6816904058d592b01b73e3",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/raleigh-other-permits-catalogue.response"
+    },
+    {
+      "name": "raleigh-privacy-legal",
+      "url": "https://raleighnc.gov/government/services/privacy-and-legal-notices",
+      "observed_at": "2026-12-06T12:59:54.574898+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 403,
+      "byte_count": 5425,
+      "content_type": "text/html; charset=UTF-8",
+      "raw_hash": "a9c1f88b7eebb8b8a100997acc6a0195afd1efa2cf09f994cb678a42c1844b2d",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/raleigh-privacy-legal.response"
+    },
+    {
+      "name": "ups-location",
+      "url": "https://locations.theupsstore.com/nc/raleigh/6588-glenwood-ave",
+      "observed_at": "2026-12-06T12:59:58.632529+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 438942,
+      "content_type": "text/html; charset=utf-8",
+      "raw_hash": "3917d9675e31da37d70380d8060520588ef24f59d6c0d5309434ae50ecd286a5",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/ups-location.response"
+    },
+    {
+      "name": "arcgis-raleigh-policy-catalogue",
+      "url": "https://www.arcgis.com/sharing/rest/search?f=json&q=orgid%3Av400IkDOw1ad7Yad%20%22Open%20Data%22%20%22Privacy%22&num=100",
+      "observed_at": "2026-12-06T13:01:05.659612+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 59,
+      "content_type": "application/json;charset=utf-8",
+      "raw_hash": "3c184fc00570de7e47ad41a95a13f74e042b3c9991168d4bc76770988b155f67",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/arcgis-raleigh-policy-catalogue.response"
+    },
+    {
+      "name": "facebook-robots",
+      "url": "https://www.facebook.com/robots.txt",
+      "observed_at": "2026-12-06T13:01:29.091692+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 61677,
+      "content_type": "text/plain; charset=utf-8",
+      "raw_hash": "077f48005abaa8752ba8b70cd4053df4eadab4e23d5f3489c75ba7e70ad615d7",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/facebook-robots.response"
+    },
+    {
+      "name": "arcgis-raleigh-permit-catalogue",
+      "url": "https://www.arcgis.com/sharing/rest/search?f=json&q=orgid%3Av400IkDOw1ad7Yad%20permit&num=100",
+      "observed_at": "2026-12-06T13:02:08.657634+00:00",
+      "permission": "REVIEW_REQUIRED",
+      "method": "GET",
+      "redirects": [],
+      "http_status": 200,
+      "byte_count": 169806,
+      "content_type": "application/json;charset=utf-8",
+      "raw_hash": "984fc94d6918d7a54cc2c9a5aa6dadb583d9dfea46bef21b4458531125880113",
+      "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-raleigh-continuation/arcgis-raleigh-permit-catalogue.response"
+    }
+  ],
+  "search_artifacts": [
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/strong-brand-search.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "42b157bd23510e25c02b0b26853558b2b84b8b3bc7dbf4ce3b5bb6a034b36378",
+      "byte_count": 32192,
+      "observed_at": "2026-12-06T12:59:01.870036+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    },
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/policy-sign-search.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "ad240be959e1ed8fdde499ca1c5e3062f3516ddbf2378053e180a80cb767a62d",
+      "byte_count": 35470,
+      "observed_at": "2026-12-06T12:58:12.911248+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    },
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/identity-social-final.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "f0d8ff76a41fd4d09f59c7067bc1169ec925dcdb4533979506bd4c27bc2fd28e",
+      "byte_count": 30401,
+      "observed_at": "2026-12-06T13:01:08.289649+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    },
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/vinnie-and-specialized.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "6a3b475dbdbbcce31beb37b06710ed38cb5c8f484d3755442586d0d780bb7497",
+      "byte_count": 32711,
+      "observed_at": "2026-12-06T12:59:24.327156+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    },
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/final-brand-and-policy.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "164ac84e362b3add5091296925cca161b7bcc426b618f94b913de601909a3ee1",
+      "byte_count": 31453,
+      "observed_at": "2026-12-06T13:00:39.387134+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    },
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/policy-address-search.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "89bbf1ee336378f9cd102d66e2d5c039474f3d5614757cf87c56236dd85a9e08",
+      "byte_count": 13099,
+      "observed_at": "2026-12-06T12:57:07.503933+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    },
+    {
+      "response_file": "private/discovery-contact-review-20261205/task150-raleigh-continuation/addresses2.web.json",
+      "format": "web-tool-search-output-json-v1",
+      "raw_hash": "a63c00e451ca5454c138ea14381b59449ed35fe51769b2835de444cabb498bdc",
+      "byte_count": 27169,
+      "observed_at": "2026-12-06T12:57:32.647135+00:00",
+      "scope": "Search results only; not original webpage bytes. Queries used business names/addresses, not personal names/phones."
+    }
+  ],
+  "inherited_record_scope": {
+    "observation": "Source snapshot from prior read, not refetched this round",
+    "rows": 111,
+    "commercial_filter_complete_only_as_of_original_observation": true,
+    "keyword_candidates": 10,
+    "page1_rows": 100,
+    "page2_rows": 11,
+    "source_window": [
+      "2026-11-07",
+      "2026-12-07"
+    ],
+    "snapshots": [
+      {
+        "name": "raleigh-30day-commercial-building",
+        "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/ArcGIS/rest/services/Building_Permits/FeatureServer/0/query?f=json&where=applieddate+%3E%3D+DATE+%272026-11-07%27+AND+applieddate+%3C+DATE+%272026-12-07%27+AND+permitclassmapped+%3D+%27Non-Residential%27+AND+permittypemapped+%3D+%27Building%27&outFields=OBJECTID%2Cpermitnum%2Cpermittypemapped%2Cpermitclassmapped%2Cpermitclass%2Cworkclass%2Cworkclassmapped%2Cproposedworkdescription%2Cdescription%2Cprojectname%2Cproposeduse%2Capplieddate%2Cissueddate%2Cstatuscurrent%2Coriginaladdress1%2Coriginaladdress2%2Coriginalcity%2Coriginalstate%2Coriginalzip%2Cpin%2Ccorlotid%2Clongitude_perm%2Clatitude_perm&returnGeometry=false&resultRecordCount=100&orderByFields=applieddate+DESC%2COBJECTID+DESC",
+        "observed_at": "2026-12-06T09:08:45.062688+00:00",
+        "permission": "REVIEW_REQUIRED",
+        "method": "GET",
+        "redirects": [],
+        "http_status": 200,
+        "byte_count": 85046,
+        "content_type": "application/json; charset=utf-8",
+        "raw_hash": "1dd87a7c8abc171fb7e1f69f607471791be9dc5532d142af90e5a955f292374d",
+        "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-next-regions/raleigh-30day-commercial-building.response"
+      },
+      {
+        "name": "raleigh-30day-commercial-building-page2",
+        "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/ArcGIS/rest/services/Building_Permits/FeatureServer/0/query?f=json&where=applieddate+%3E%3D+DATE+%272026-11-07%27+AND+applieddate+%3C+DATE+%272026-12-07%27+AND+permitclassmapped+%3D+%27Non-Residential%27+AND+permittypemapped+%3D+%27Building%27&outFields=OBJECTID%2Cpermitnum%2Cpermittypemapped%2Cpermitclassmapped%2Cpermitclass%2Cworkclass%2Cworkclassmapped%2Cproposedworkdescription%2Cdescription%2Cprojectname%2Cproposeduse%2Capplieddate%2Cissueddate%2Cstatuscurrent%2Coriginaladdress1%2Coriginaladdress2%2Coriginalcity%2Coriginalstate%2Coriginalzip%2Cpin%2Ccorlotid%2Clongitude_perm%2Clatitude_perm&returnGeometry=false&resultRecordCount=100&resultOffset=100&orderByFields=applieddate+DESC%2COBJECTID+DESC",
+        "observed_at": "2026-12-06T09:10:02.862813+00:00",
+        "permission": "REVIEW_REQUIRED",
+        "method": "GET",
+        "redirects": [],
+        "http_status": 200,
+        "byte_count": 12759,
+        "content_type": "application/json; charset=utf-8",
+        "raw_hash": "92583fd8a8b74cb82e2648b3f01c3a7de550af8af400e109d05cba0c8f2390e9",
+        "response_file": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-next-regions/raleigh-30day-commercial-building-page2.response"
+      }
+    ]
+  },
+  "permission": {
+    "official_policy_pdf": {
+      "url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR21/Open%20Raleigh%20Data%20Policy.pdf",
+      "http_status": 200,
+      "raw_hash": "4564042970292921b335063d92918774488bbf0241fa845061eb39c76a6ea46b",
+      "observation": "Official Open Raleigh Data Policy read from PDF; refers to separate City of Raleigh Open Data Privacy Policy and disclaims completeness/accuracy/timeliness; city may discontinue or terminate use."
+    },
+    "privacy_policy": {
+      "url": "https://raleighnc.gov/government/services/privacy-and-legal-notices",
+      "outcome": "UNAVAILABLE_HTTP403",
+      "no_retry_after_403": true,
+      "exact_referenced_open_data_privacy_document_resolved": false,
+      "official_arcgis_privacy_catalog_query_total": 0,
+      "general_current_city_policy_index_result_seen_before_direct403": true,
+      "policy_scope_not_assumed_equivalent": true
+    },
+    "services_arcgis_origin_robots": "PriorHTTP403; UNKNOWN retained, path not retried this round, no further service-record reads",
+    "city_blob_origin_robots": "HTTP400; UNKNOWN retained, not a Disallow",
+    "city_main_robots": "Reused saved200; current policy URL not disallowed; direct403 honored",
+    "source_permission_status": "REVIEW_REQUIRED",
+    "blocked_import_reason": "Referenced exact privacy policy and current automatic-access permission not fully resolved; dedicated pending sign completeness also unresolved"
+  },
+  "candidate_review": {
+    "keyword_count": 10,
+    "strong_actual_fitout_candidates": 2,
+    "other_candidates_need_tenant_scope": 3,
+    "excluded_from_new_tenant_or_meaningful_fitout_cohort": 5,
+    "counts_are_research_classification_not_published_leads": true,
+    "items": [
+      {
+        "record_id": "BLDNR-057903-2026",
+        "address": "3501 Capital Blvd STE 132",
+        "applied_on": "2026-12-03",
+        "source_status": "Submitted",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "EXCLUDED_FROM_NEW_TENANT_COHORT",
+        "brand_as_stated_in_source": null,
+        "review_reason": "Existing restaurant expanding into mercantile space for assembly/pool-hall use; not evidence of a newly entering restaurant tenant.",
+        "source_description_max_length": 100,
+        "source_description_length": 90,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "UNKNOWN",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-056560-2026",
+        "address": "1200 E Millbrook Rd STE 100",
+        "applied_on": "2026-11-24",
+        "source_status": "Submitted",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "STRONG_RENOVATION_CANDIDATE_IDENTITY_UNRESOLVED",
+        "brand_as_stated_in_source": "Vinnie's Restaurant",
+        "review_reason": "Source explicitly describes interior completion of an existing vacant-shell tenant space; 100-character source description truncates. Same-name steakhouse is published at another address; no link to this project verified.",
+        "source_description_max_length": 100,
+        "source_description_length": 100,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "CANDIDATE",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-056540-2026",
+        "address": "6600 Glenwood Ave",
+        "applied_on": "2026-11-23",
+        "source_status": "Submitted - Online",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "EXCLUDED_FROM_NEW_TENANT_COHORT",
+        "brand_as_stated_in_source": "Walmart",
+        "review_reason": "Existing store remodel; no new tenant/entry claim in scope. Contact-like source tokens remain private.",
+        "source_description_max_length": 100,
+        "source_description_length": 60,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "CANDIDATE",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-056537-2026",
+        "address": "8320 Litchford Rd 104",
+        "applied_on": "2026-11-23",
+        "source_status": "In Review",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "CANDIDATE_NEW_TENANT_NOT_PROVEN",
+        "brand_as_stated_in_source": "L&L Hawaiian BBQ",
+        "review_reason": "Interior kitchen/dining alteration to brand standards; could be rebranding/tenant transition but source does not prove a new tenant. Old same-suite Subway listing not adopted as this project operator.",
+        "source_description_max_length": 100,
+        "source_description_length": 100,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "CANDIDATE",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-055861-2026",
+        "address": "6588 Glenwood Ave",
+        "applied_on": "2026-11-18",
+        "source_status": "In Review",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "STRONG_RENOVATION_CANDIDATE_SIGN_AND_TIMING_UNRESOLVED",
+        "brand_as_stated_in_source": "The UPS Store",
+        "review_reason": "Source explicitly describes a new UPS store moving into existing space. First-party exact-address store page confirms brand but does not establish whether this is current relocation, already-open store remodel, or feed lag.",
+        "source_description_max_length": 100,
+        "source_description_length": 69,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "CANDIDATE",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-055533-2026",
+        "address": "6548 Glenwood Ave",
+        "applied_on": "2026-11-17",
+        "source_status": "Submitted - Online",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "EXCLUDED_FROM_NEW_TENANT_COHORT",
+        "brand_as_stated_in_source": null,
+        "review_reason": "Existing restaurant taking adjacent space. Prior Little Doodles directory result is not proof of this project tenant.",
+        "source_description_max_length": 100,
+        "source_description_length": 100,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "UNKNOWN",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-054992-2026",
+        "address": "4325 Glenwood Ave STE 2085",
+        "applied_on": "2026-11-12",
+        "source_status": "In Review",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "CANDIDATE_IDENTITY_UNRESOLVED",
+        "brand_as_stated_in_source": null,
+        "review_reason": "Beauty salon interior upfit; current/new tenant not established. Same-suite Ximi listing is a possible former tenant, not adopted as the salon buyer.",
+        "source_description_max_length": 100,
+        "source_description_length": 31,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "UNKNOWN",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-054895-2026",
+        "address": "2000 Cameron St",
+        "applied_on": "2026-11-12",
+        "source_status": "In Review",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "EXCLUDED_PERIPHERAL_WORK_ONLY",
+        "brand_as_stated_in_source": null,
+        "review_reason": "Two utility closets in an existing dining room/bathroom; no evidence of a new storefront or tenant fitout.",
+        "source_description_max_length": 100,
+        "source_description_length": 100,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "UNKNOWN",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-054692-2026",
+        "address": "2315 Lynn Rd 102",
+        "applied_on": "2026-11-11",
+        "source_status": "In Review",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "CANDIDATE_NEW_TENANT_NOT_PROVEN",
+        "brand_as_stated_in_source": "The Collective Hair Salon",
+        "review_reason": "Commercial renovation title in captured scope; source field truncates at100characters and no exact-address first-party identity result verified.",
+        "source_description_max_length": 100,
+        "source_description_length": 100,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "CANDIDATE",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      },
+      {
+        "record_id": "BLDNR-054365-2026",
+        "address": "1101 E Whitaker Mill Rd STE 118",
+        "applied_on": "2026-11-09",
+        "source_status": "In Review",
+        "issued_on": null,
+        "scope_review_label": "INFERRED_FROM_OBSERVED_SOURCE_TEXT",
+        "review_status": "EXCLUDED_FROM_NEW_TENANT_COHORT",
+        "brand_as_stated_in_source": "Saint Pierre",
+        "review_reason": "Scope calls it an existing wine shop/tasting bar and a change filing; full proposed-work scope unavailable. No new tenant assumed.",
+        "source_description_max_length": 100,
+        "source_description_length": 100,
+        "raw_snapshot_reference": "private/discovery-contact-review-20261205/task150-next-regions/raleigh-private-candidates.json",
+        "identity_status": "CANDIDATE",
+        "supplier_selection": "UNKNOWN",
+        "buyer_authority": "UNKNOWN",
+        "same_unit_sign_status": "UNKNOWN",
+        "lead_import_authorized_by_this_summary": false
+      }
+    ]
+  },
+  "dedicated_sign_source_review": {
+    "org_sign_catalog": {
+      "total": 80,
+      "returned": 80,
+      "nextStart": -1,
+      "title_sign_permit_matches": 0,
+      "scope": "Exact official orgid plus sign query; catalogue result coverage not global permit-record completeness"
+    },
+    "org_permit_catalog": {
+      "total": 70,
+      "returned": 70,
+      "nextStart": -1,
+      "scope": "Exact official orgid plus permit query"
+    },
+    "new_issued_source_candidate": {
+      "id": "2fd2dee085ee466489ee4b63382b86b4",
+      "title": "Permits Other Than Buildings",
+      "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Permits_Other_Than_Buildings/FeatureServer",
+      "official_catalog_url": "https://www.arcgis.com/sharing/rest/search?f=json&q=orgid%3Av400IkDOw1ad7Yad%20title%3A%22Permits%20Other%20Than%20Buildings%22&num=100",
+      "official_catalog_raw_hash": "a6ccb4cda34bd8db97bac229b754d019413f6ffb8c6816904058d592b01b73e3",
+      "publication_stage": "ISSUED_NON_BUILDING_PERMITS_ONLY",
+      "contains_signage_per_publisher": true,
+      "contains_pending_sign_applications_verified": false,
+      "record_outcome": "NOT_RUN",
+      "permission": "REVIEW_REQUIRED",
+      "autoactivate": false
+    },
+    "building_pending_dataset": {
+      "id": "4d0ae44a192b4d58a971c451068ba1b4",
+      "title": "Building Permits Under Review",
+      "url": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Building_Permits_Pending/FeatureServer",
+      "description_mentions_building": true,
+      "dedicated_all_sign_pending_coverage_verified": false
+    },
+    "pending_sign_outcome": "NOT_FOUND_IN_BOUNDED_CATALOG_SEARCH; no claim dedicated source does not exist",
+    "same_unit_sign_conclusion": "UNKNOWN",
+    "no_sign_application_claim_allowed": false,
+    "vendor_open_claim_allowed": false,
+    "next_action": "Use supported official Permit and Development Portal anonymous dedicated Sign case-type/address query only after permission and bounded/pagination contract is verified; do not substitute building text or issued-only feed."
+  },
+  "strongest_first_party_identity_path": {
+    "permit_record_id": "BLDNR-055861-2026",
+    "brand": "The UPS Store",
+    "address": "6588 Glenwood Ave, Raleigh NC27612",
+    "official_url": "https://locations.theupsstore.com/nc/raleigh/6588-glenwood-ave",
+    "http_status": 200,
+    "raw_hash": "3917d9675e31da37d70380d8060520588ef24f59d6c0d5309434ae50ecd286a5",
+    "observed_at": "2026-12-06T12:59:58.632529+00:00",
+    "source_record_brand_and_exact_address_match": true,
+    "existing_store_timing_conflict": true,
+    "store_number_from_first_party": "5879",
+    "first_party_contact_details_present_but_not_published_here": true,
+    "contact_candidate_created": false,
+    "reachability": "UNKNOWN",
+    "buyer_authority": "UNKNOWN",
+    "supplier_selection": "UNKNOWN",
+    "social": {
+      "facebook": {
+        "published_url": "https://www.facebook.com/377578229042845",
+        "url_source": "URL-encoded first-party store location data; publisher FACEBOOOK listing, decoded locally",
+        "destination_outcome": "NOT_ALLOWED_ROBOTS_DISALLOW",
+        "robots_hash": "077f48005abaa8752ba8b70cd4053df4eadab4e23d5f3489c75ba7e70ad615d7",
+        "can_fetch_generic_agent": false,
+        "destination_request_sent": false
+      },
+      "linkedin": {
+        "outcome": "NOT_FOUND_FOR_EXACT_STORE_IN_BOUNDED_SEARCH",
+        "other_store_8013_result_rejected": true,
+        "destination_request_sent": false
+      },
+      "whatsapp": {
+        "outcome": "NOT_FOUND_IN_SAVED_FIRST_PARTY_PAGE",
+        "published_link_or_account_verified": false,
+        "phone_to_wa_me_constructed": false
+      },
+      "instagram": {
+        "outcome": "NOT_FOUND_IN_SAVED_FIRST_PARTY_PAGE",
+        "destination_request_sent": false
+      }
+    },
+    "channel_registration_candidate": {
+      "source_kind": "IDENTITY",
+      "channel_key": "brand-store-locator",
+      "source_url": "https://locations.theupsstore.com/nc/raleigh/6588-glenwood-ave",
+      "discovered_region": "US:NC:CITY:RALEIGH",
+      "discovered_record_id": "BLDNR-055861-2026",
+      "access_method": "ANONYMOUS_PUBLIC_GET",
+      "discovery_method": "Existing contact:brand-store-locator directory then exact permit brand/address websearch; firstparty200",
+      "permission": "REVIEW_REQUIRED",
+      "origin_robots_path_allowed": true,
+      "origin_robots_hash": "12a87dc64ec17826903e42126f597a19fa317c9309defc94af896cc6720b4810",
+      "independence_key": "theupsstore:firstparty:5879",
+      "status_proposed": "DISCOVERED",
+      "no_autoactivation": true
+    }
+  },
+  "vinnie_identity_limit": {
+    "permit_record_id": "BLDNR-056560-2026",
+    "source_brand": "Vinnie's Restaurant",
+    "first_party_brand_website_discovered": "https://vinniessteakhouse.com/",
+    "known_existing_different_location": "7440 Six Forks Rd Raleigh",
+    "exact_project_link_verified": false,
+    "scope": "Brand name resemblance does not establish new1200Millbrook tenant; no contact candidate bound"
+  },
+  "next_import_scope": {
+    "qualified_leads": 0,
+    "new_contact_candidates": 0,
+    "allowed_review_material": "Saved111source rows, ten privacy-safe review classifications, official policy PDF, issued-sign source metadata candidate, exact UPS first-party identity URL and published Facebook pointer",
+    "blocking_owners": [
+      {
+        "owner": "root",
+        "impact": "No automatic Raleigh lead adoption/source activation",
+        "release_condition": "Exact Open Data Privacy Policy and access review; dedicated pending+issued sign query contract; brand/project timing review",
+        "next_action": "Keep REVIEW_REQUIRED and UNKNOWN; do not force import."
+      }
+    ],
+    "preserve_unknowns": [
+      "same_suite_sign",
+      "supplier_selection",
+      "buyer_authority",
+      "contact_reachability",
+      "Vinnie_project_identity",
+      "UPS_project_timing"
+    ]
+  },
+  "verification": {
+    "command": "python3 private/discovery-contact-review-20261205/task150-raleigh-continuation/verify.py",
+    "artifact": "private/discovery-contact-review-20261205/task150-raleigh-continuation/verification.json"
+  }
+}

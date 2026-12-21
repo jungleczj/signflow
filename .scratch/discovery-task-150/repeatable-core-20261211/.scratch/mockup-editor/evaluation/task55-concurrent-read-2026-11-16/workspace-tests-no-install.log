@@ -1,0 +1,366 @@
+[WARN] Your node_modules are out of sync with your lockfile. The workspace structure has changed since last install
+$ node --test scripts/db/*.test.mjs scripts/g1/*.test.mjs scripts/verify-workspace.test.mjs prototypes/signflow-landing-page/landing-app-integration.test.mjs .scratch/phase-1-opportunity-discovery/g1-readiness.test.cjs && node scripts/verify-workspace.mjs && turbo run test --filter='./apps/*' --filter='./packages/*'
+✔ the Product Owner-approved landing artifact is byte-frozen (3.608041ms)
+✔ the landing page, authentication surface, application shell, and app icon share the exact compact transparent A-06 SignFlow mark (2.666292ms)
+✔ the accepted landing keeps the approved opportunity CTA and login gate (0.752416ms)
+✔ the accepted landing is served unchanged in appearance by the first-party Next root route (1.320916ms)
+✔ development and production Next servers never share build output (1.220416ms)
+✔ the server mirror remains byte-identical to the accepted landing source (1.500667ms)
+✔ authentication is presented only as a landing-page dialog (2.22575ms)
+✔ the workspace logo returns to the existing public landing page (0.653417ms)
+✔ accepts only the fixed SignFlow production project ref (1.425583ms)
+✔ successful cleanup saves and activates the version in one completion transaction (3.65075ms)
+✔ auto-apply migration is generated from the schema source (1.585709ms)
+✔ cutover is an append-only mechanically generated migration (5.4815ms)
+✔ eligibility excludes prior authorization attempts and keeps the same $5 cap (1.209625ms)
+✔ budget evaluation parser repair is a new append-only migration composed from schema 66 (3.516875ms)
+✔ the failed migration remains an unchanged historical artifact, not executable validation (1.413292ms)
+✔ IF comparison CASE expressions keep WHEN THEN inside parentheses (0.202541ms)
+✔ unbounded time is accepted only with explicit budget mode, JSON null and reviewed rates (0.066792ms)
+✔ legacy 24-hour scopes retain their existing expiry and recovery rules (0.051583ms)
+✔ budget evaluation retains exact actor, tenant, start, membership and spent request counting (0.072625ms)
+✔ owner conversion rejects missing, mixed, changed-price or approved profiles (0.082667ms)
+✔ conversion preserves the original start and quota and only changes evaluation time mode (0.250458ms)
+✔ existing claim serializes per-route quota and recovery never reaches a paid lease (1.658208ms)
+✔ Cleanup conversation migration is mechanically generated from its schema (5.120708ms)
+✔ normal model execution migration is mechanically generated from its schema (1.611625ms)
+✔ correction text is read only from the command matching the live job lease (0.685ms)
+✔ normal Cleanup routes allow pending models after a user command, without evaluation or spend gates (0.782ms)
+✔ detect timeout change has one generated forward migration (4.392292ms)
+✔ only the pending owner-scoped detect route moves from 60 to 180 seconds (0.997292ms)
+✔ the detection model correction is a new forward composition, not an edit of deployed schema 62 (6.33775ms)
+✔ only the incompatible pending detection profile changes; no model is approved or evaluated by the migration (1.087917ms)
+✔ Cleanup sends the current image directly to the image model and persists the result (6.403459ms)
+✔ direct image-model migration is generated from schema 79 (1.743625ms)
+✔ scoped pending evaluation is a separate forward migration composed from schema 64 (8.643084ms)
+✔ expired scoped leases can be recovered after quota exhaustion without a new paid claim (1.884792ms)
+✔ HTTP 400 no-charge rule is a new generated, append-only migration (6.407167ms)
+✔ only completed failed DETECT jobs with exact provider HTTP 400 codes release reservation (3.834125ms)
+✔ Gemini generation and refinement use a conservative US$0.50 route ceiling (1.034667ms)
+✔ tenant, actor, period, profile, membership, lock and six-dollar cap remain intact (2.501667ms)
+✔ forward migration switches only existing pending generation profiles and is idempotent (1.323541ms)
+✔ Cleanup removes the complete light field caused by an illuminated sign (7.788708ms)
+✔ illuminated-sign prompt migration is generated from schema 80 (2.16775ms)
+✔ new Interactions route keeps the exact six-dollar budget and owner guards (6.895333ms)
+✔ Interactions route has exactly one mechanically generated forward migration (2.092583ms)
+✔ the Nano Banana route correction has one generated forward migration (6.223083ms)
+✔ the eligibility gate changes only the fill URL, not the six-dollar safety rules (1.181625ms)
+✔ only both pending Google fill profiles receive the supported URL (1.828834ms)
+✔ cleanup forward migration mechanically equals schema 62 (5.446416ms)
+✔ cleanup sessions freeze tenant/sign/current-photo baseline and reuse immutable output versions (1.044792ms)
+✔ guarded commands lock, check exact scope/revision and audit idempotent result (0.714084ms)
+✔ worker claims once and ambiguous expired lease goes to manual review (0.826667ms)
+✔ public bridges are invoker and expose no privileged table writes (0.664334ms)
+✔ new concepts honor Apply/Original and Refine carries cumulative masks (1.538292ms)
+✔ read returns separate jobs, candidates and versions and registry stays pending (0.452959ms)
+✔ seven-dollar cap retains the existing cost ledger and Interactions route (4.506542ms)
+✔ seven-dollar cap has exactly one mechanically generated forward migration (1.684083ms)
+✔ concurrent routes acquire the same Registry locks before the paid budget recheck (0.862209ms)
+✔ US$6 budget has one append-only schema and a matching generated forward migration (5.949583ms)
+✔ eligibility preserves scope and route guards while enforcing the shared US$6 cap (1.933167ms)
+✔ forward update accepts only the existing three-route US$5 scope or identical US$6 rerun (1.370084ms)
+✔ claim lock remains the same shared pre-spend anchor from schema 67 (0.952ms)
+✔ spend-cap migration is exactly generated from a new append-only schema (7.147583ms)
+✔ paid eligibility is scoped to the existing tenant, actor, membership, and model profile (1.184916ms)
+✔ budget, not a request count or calendar expiry, gates every new paid call (0.885375ms)
+✔ all started routes count; only validated success cost discounts the failure reservation (0.849292ms)
+✔ claim serializes the shared spend check before a new provider lease (0.852125ms)
+✔ Cleanup Registry prompts reconstruct any sign environment with invisible seams (5.591041ms)
+✔ the forward migration is mechanically identical to schema 78 (0.825375ms)
+✔ runs only approved SQL contracts against the fixed production project (2.565291ms)
+✔ rejects a mismatched project before executing SQL (0.261083ms)
+✔ fails the deployment gate when a SQL contract exits non-zero (0.114833ms)
+✔ fails the deployment gate when pgTAP reports a failed assertion with exit zero (0.082667ms)
+✔ Data API exposes only security-invoker read models (0.581584ms)
+✔ authenticated command bridges bind actor to auth.uid (0.093958ms)
+✔ anonymous clients have no schema, view, or command privileges (0.103208ms)
+✔ composes schema files in the explicit order with stable boundaries (7.154167ms)
+✔ writes exactly the composed migration and refuses an existing output (5.183416ms)
+✔ committed opportunity migration is an exact ordered schema composition (4.499291ms)
+✔ committed ingestion migration is an exact ordered schema composition (1.860875ms)
+✔ committed review scoring migration is an exact ordered schema composition (2.503459ms)
+✔ committed Data API migration is an exact ordered schema composition (0.947542ms)
+✔ terminal operation guard migration is an exact schema composition (1.05175ms)
+✔ live opportunity pipeline migration is an exact schema composition (1.293666ms)
+✔ source sync state migration is an exact schema composition (1.734583ms)
+✔ score policy security migration is an exact schema composition (1.249708ms)
+✔ opportunity workspace API migration is an exact ordered schema composition (1.684ms)
+✔ opportunity workspace pagination migration is an exact ordered schema composition (2.920834ms)
+✔ source sync failure migration is an exact ordered schema composition (0.864417ms)
+✔ real Survey and Mockup migration is an exact schema composition (1.794ms)
+✔ Mockup command migration is an exact schema composition (1.006958ms)
+✔ Mockup workspace projection fix is an exact forward migration (0.780417ms)
+✔ Mockup cleanup finalizer is an exact forward migration (0.609375ms)
+✖ Mockup cleanup projection is an exact forward migration (1.999167ms)
+✔ ingestion schema defines private idempotency, cursor, quarantine, and outbox (5.449709ms)
+✔ ingestion mutation is one private invoker-rights transaction with bounded payload (1.326625ms)
+✔ queue payload is constrained to organization, signal, and trace identifiers (0.971875ms)
+✔ cloud ingestion contract proves replay and immutable evidence behavior (1.003792ms)
+✔ replacement is guarded by explicit expected render and active assignment scope (5.360583ms)
+✔ an invisible stale Cleanup pointer does not block a fresh upload (0.9915ms)
+✔ queued and running jobs block replacement before creating the new artwork (0.618208ms)
+✔ only selected photo current pointer and selected assignment are invalidated, histories stay immutable (0.944208ms)
+✔ completion serializes on the same photo before row locking and guards active artwork (0.969625ms)
+✔ forward migration is an exact mechanical copy of schema source and retains restricted API grants (3.178708ms)
+✔ card generation has a dedicated service-role start gate with the existing parameter list (4.577792ms)
+✔ start and claim bind only a visible same-source parent, with explicit null and mode parity (1.544291ms)
+✔ worker completion and review both recheck the frozen parent before promotion (0.627709ms)
+✔ cumulative paired restore validates both saved mode sets before changing the same photo (0.944ms)
+✔ card migration is a mechanical forward copy (2.037833ms)
+✔ readback exposes authorized frozen text snapshots without exposing layer records (1.612792ms)
+✔ Mockup command permission repair migration matches its reviewed schema source (4.277625ms)
+✔ Mockup command derives actor and organization instead of trusting payload fields (4.022584ms)
+✔ Mockup command supports the real artifact lifecycle (0.987ms)
+✔ Mockup API exposes only authenticated wrappers and an active-member projection (2.489333ms)
+✔ Mockup workspace projection uses the persisted concept decision timestamp (0.801917ms)
+✔ cleanup completion is server-only and enforces output state consistency (1.336875ms)
+✔ Mockup workspace preserves the cleanup version selected by each concept (0.703583ms)
+✔ mockup domain persists every real artifact as a tenant-scoped version (3.460834ms)
+✔ photo and artwork storage is private, content-addressed and tenant scoped (0.904958ms)
+✔ immutable source artifacts and accepted concepts cannot be overwritten (1.105916ms)
+✔ accuracy, render states and deterministic sign type are database constrained (1.782042ms)
+✔ image providers are versioned in the private model registry and default to pending evaluation (0.619292ms)
+✔ start refuses superseded photo artwork before creating a paid job (4.18225ms)
+✔ claim locks photo before job and refuses superseded artwork before RUNNING (0.791709ms)
+✔ guard migration is an exact generated, append-only forward migration (1.18ms)
+✔ saved generation readback returns only the frozen photo composition inputs (2.589208ms)
+✔ forward migration exactly matches the declarative schema source (0.882125ms)
+✔ Task 44 postcheck verifies the API wrapper and role grants (8.041458ms)
+✔ postcheck rejects the known pre-schema92 read function (1.286583ms)
+✔ mockup generation lifecycle migration is composed from schema source (3.79825ms)
+✔ archive is a persistent reversible pointer change, not content deletion (1.355459ms)
+✔ restore requires the original authorized current source and an empty current slot (0.772875ms)
+✔ only authenticated callers can invoke the guarded lifecycle API (1.743209ms)
+✔ server routes execute lifecycle commands with the signed-in Supabase client (1.037542ms)
+✔ matched restore reactivates the exact artwork before restoring the photo pointer without deleting immutable history (1.377167ms)
+✔ placement readback stays tenant scoped and returns saved job geometry (3.850083ms)
+✔ the placement readback migration matches its schema source exactly (1.624375ms)
+✔ a no-Cleanup generation uses only its selected current photo as source (4.279125ms)
+✔ saved raw-photo jobs can complete and be read back only while their source remains current (1.234459ms)
+✔ project read projection includes direct generations with no Cleanup session (1.013584ms)
+✔ Upload Artwork replaces or appends only within the selected photo and replays safely (1.994875ms)
+✔ forward migration exactly matches the declarative source (1.540333ms)
+✔ image fallbacks are distinct registry candidates without invented approval or cost (4.079541ms)
+✔ only evaluated task-compatible budgeted models enter the ordered flat snapshot (0.428084ms)
+✔ claim retains every prior lease, tenant, source and card guard (0.53575ms)
+✔ fallback migration is mechanically composed from its schema source (1.549292ms)
+✔ keep-current upload appends an assignment and skips the current-pointer archive and audit together (4.310792ms)
+✔ keep-current upload rejects assigning a deduplicated legacy Artwork for the first time (0.999458ms)
+✔ existing authorization, photo lock, replay and concurrency guards apply before recording a keep-current upload (1.169625ms)
+✔ forward migration reproduces the schema source and retains authenticated-only RPC execution (1.695792ms)
+✔ photo artwork assignment is immutable, tenant scoped, and not directly writable (4.578542ms)
+✔ artwork upload atomically binds the immutable artwork to the selected photo (1.310625ms)
+✔ workspace returns photo ownership and generation rejects cross-photo artwork reuse (1.97875ms)
+✔ the forward migration is a byte-for-byte composition of schema sources (2.404542ms)
+✔ photo-scoped workspace repair layers on the canonical Survey and mockup projections (4.556125ms)
+✔ the forward migration exactly matches the repaired schema source (0.775333ms)
+✔ prompt storage removes only the maximum while retaining non-empty prompts (5.632792ms)
+✔ forward migration exactly matches the declarative schema source (1.574375ms)
+✔ source registry and evidence preserve tenant-scoped provenance (5.394333ms)
+✔ signal provenance is constrained to the exact immutable raw snapshot (1.314ms)
+✔ raw snapshots are append-only and private payload is not granted to clients (1.012583ms)
+✔ opportunity and review schemas enforce deterministic human-only lifecycle (1.07425ms)
+✔ cross-table opportunity links require the same organization (2.047917ms)
+✔ every opportunity actor and assignee must be an active member of the same organization (0.884541ms)
+✔ review mutation is implemented as a private atomic CAS function (1.05325ms)
+✔ cloud contract exercises immutable, tenant, RLS, grant, lifecycle, and idempotency behavior (0.936917ms)
+✔ every exposed opportunity table forces tenant RLS and uses explicit grants (3.235083ms)
+✔ workspace RPC is one bounded tenant-scoped set-based projection (0.612625ms)
+✔ workspace page RPC uses a stable tenant-scoped keyset cursor (0.169ms)
+✔ workspace page RPC is executable only by authenticated users (0.205125ms)
+✔ workspace RPC is executable only by authenticated users (0.138083ms)
+✔ organization Surveyors are tenant-owned, audited, idempotent, and admin-managed (4.999791ms)
+✔ Surveyor roster projection is actor-bound and tenant-scoped (0.524959ms)
+✔ Surveyor roster mutations carry organization, actor, idempotency, hash, and trace (0.501959ms)
+✔ Project Details update is atomic, versioned, and roster-compatible (0.730667ms)
+✔ Project Workspace distinguishes roster and legacy member Surveyors (0.53675ms)
+✔ Project Details Data API access is explicit (1.229833ms)
+✔ manual Project creation persists selected roster Surveyors after the forward upgrade (0.731125ms)
+✔ Project Details migration is the exact generated forward composition (3.728083ms)
+✔ Project Workspace legacy helper is private but executable by the authenticated wrapper (1.646375ms)
+✔ Project Workspace permission fix is an exact standalone forward migration (1.299916ms)
+✔ Project map asset migration is the exact reviewed forward composition (3.986125ms)
+✔ PROJECT_MAP_ASSET_HASH requires lowercase SHA-256 for imported maps (3.480125ms)
+✔ PROJECT_MAP_ASSET_STORAGE keeps the bucket private and paths tenant scoped (0.785125ms)
+✔ PROJECT_MAP_ASSET_EXISTS rejects an imported map without its stored object (0.837333ms)
+✔ Project schema fact sources compose in the reviewed dependency order (5.597083ms)
+✖ committed Project dual-entry migration is the exact reviewed composition (3.76425ms)
+✔ upstream mockup migration is composed from the declarative source (4.058791ms)
+✔ Projects list derives recency through the authorized batched mockup helper (1.923458ms)
+✔ the Phase 2 remote verifier remains read-only and handles missing migration history (4.705584ms)
+✔ PROJECT schema fact-source files are all present (5.045375ms)
+✔ PROJECT_ORGANIZATION_REQUIRED: every Project aggregate table is tenant-owned (4.098667ms)
+✔ PROJECT tenant relationships use organization-scoped foreign keys (2.99975ms)
+✔ PROJECT_ORIGIN_LINK_UNIQUE and PROJECT_PRIMARY_CONTACT_UNIQUE are active-row invariants (1.444625ms)
+✔ PROJECT_SIGN_MAP_PIN_UNIQUE constrains one normalized placement per Sign and Map (2.25575ms)
+✔ PROJECT_STAGE_EVENT_APPEND_ONLY rejects update and delete (3.418458ms)
+✔ accepted New Project optional notes and Surveyor assignments survive creation (2.204834ms)
+✔ PROJECT_COMMAND_IDEMPOTENCY_REQUIRED and actor membership guard every Project command (6.723292ms)
+✔ Opportunity conversion is idempotent across different request keys (1.695875ms)
+✔ Project Opportunity link replay returns its original audit envelope (4.456166ms)
+✔ PROJECT_RLS_REQUIRED and PROJECT_ACTIVE_MEMBERSHIP_REQUIRED cover every exposed table (4.395708ms)
+✔ Project list and workspace projections remain tenant-scoped and keyset-paginated (0.523041ms)
+✔ PROJECT_DATA_API_GRANTS_EXPLICIT denies anon writes and exposes only approved RPCs (1.66575ms)
+✔ business deletion retains immutable evidence and removes the active Sign and its pins (3.198708ms)
+✔ business deletion migration exactly composes its reviewed schema source (1.109709ms)
+✔ Project Sign command migration is the exact reviewed forward composition (5.917708ms)
+✔ ADD_PROJECT_SIGN derives tenant and actor from the authenticated session (5.266125ms)
+✔ ADD_PROJECT_SIGN is versioned, idempotent and audited (3.22575ms)
+✔ ADD_PROJECT_SIGN exposes only the authenticated API wrapper (5.723209ms)
+✔ Sign management adds the observed fourth shape (6.779208ms)
+✔ Sign update and delete commands are tenant scoped, versioned, idempotent and audited (2.625375ms)
+✔ Sign management migration is the exact reviewed schema composition (3.138333ms)
+✔ Project Sign placement migration is the exact reviewed forward composition (10.942625ms)
+✔ Project Sign placement runtime fix is the exact reviewed forward composition (1.505834ms)
+✔ Project Sign placement runtime reapply keeps the reviewed schema 50 definition (1.380333ms)
+✔ adding a map Sign persists the Sign and placement atomically (5.401084ms)
+✔ moving a Sign upserts one tenant-scoped placement without deleting other Signs (1.359333ms)
+✔ only authenticated callers can execute placement commands (1.213375ms)
+✔ Project workflow migration is the exact reviewed forward composition (3.642ms)
+✔ Projects page Survey status migration is generated from the new schema source (5.877334ms)
+✔ Projects page keeps its existing contract and derives Survey status from live projections (2.542083ms)
+✔ shared Survey projections exclude removed, stale, reassigned and superseded evidence (1.141125ms)
+✔ manual entity candidates and score versions are tenant scoped and immutable (1.539583ms)
+✔ assignment, next action, and suppression use atomic audited commands (0.155667ms)
+✔ assignment and next action reject every terminal opportunity stage (0.188791ms)
+✔ review and score tables are read only to authenticated clients (0.1505ms)
+✔ private scoring policy table enables and forces row level security (0.164375ms)
+✔ defines ordinary identity tables without environment-specific fields (3.731209ms)
+✔ forces RLS on every exposed identity table (0.827291ms)
+✔ authorizes through active membership and separate CRUD policies (1.358916ms)
+✔ source failure recording is authenticated, tenant-scoped and cursor-safe (2.47125ms)
+✔ source failure RPC is unavailable to public and anon (1.912542ms)
+✔ tenant checklist schema, immutable versions and exact RPC grants (8.4585ms)
+✔ generated migration equals schema composition byte for byte (1.922583ms)
+✔ read and save select the registered template identity without replacing its bound version (0.859958ms)
+✔ enhancement Restore forward migration exactly composes schema 59 (6.114958ms)
+✔ restore uses an audited versioned command and exposes the immediate enhancement source (0.774625ms)
+✔ new forward migration is the exact schema 58 composition (5.83725ms)
+✔ Mockup measurement projection retains only current legacy calibration and current Survey events (1.466834ms)
+✔ pgTAP contract covers legacy, merged, reassigned and processed states (1.351167ms)
+✔ Survey current photo is a real Mockup version with one active root (3.24375ms)
+✔ forward migration is the exact schema composition (1.111ms)
+✔ local SQL contract covers reassignment, processing, counts and history (0.94025ms)
+✔ Square Up Restore forward migration exactly composes schema 60 (5.563208ms)
+✔ Square Up Restore is a tenant-scoped, audited, one-step lineage command (0.853833ms)
+✔ rejects every destructive SQL class in the cloud-only baseline (2.053625ms)
+✔ accepts additive schema changes with bounded data updates (0.814042ms)
+✔ root exposes short manual G1 cloud gate commands (0.512375ms)
+✔ manual G1 commands are explicitly gated and cannot run sync or admin paths (0.121834ms)
+✔ 500-record performance measurement reports p95 at the limit as NO_GO (1.010417ms)
+✔ performance timing includes response body parsing (0.169083ms)
+✔ a sub-500 first-sync cohort reports measured performance and a quantitative NO_GO (1.216791ms)
+✔ performance measurement rejects preview-shaped or cross-organization cohorts (1.010667ms)
+✔ performance measurement uses authenticated real data and never a fixture selector (0.309083ms)
+✔ cloud gate fails closed on missing or bad tenant evidence (0.276375ms)
+✔ UI gate requires every E2E, viewport capture, a11y, and reviewed baseline (0.189917ms)
+✔ manual cloud receipt gate requires real reads and no-write cross-tenant isolation (0.409292ms)
+✔ merges cross-page sites without losing source evidence (11.490667ms)
+✔ selects a deterministic round-robin sample across bucket and signal strata (0.17625ms)
+✔ never requests more review records than the population (0.046458ms)
+✔ selects an independent evidence audit cohort per source (0.190125ms)
+✔ selects only multi-source sites for merge precision review (0.10675ms)
+✔ treats repeated display labels as collisions, not exact entity duplicates (0.95675ms)
+✔ reports the same source evidence assigned to two opportunity identities as an exact duplicate (0.158708ms)
+✔ reports terminal population, merge, multi-source, and CO-only metrics (0.356833ms)
+✔ exports RFC4180-safe qualification and merge worksheets (0.843875ms)
+✔ imports completed worksheets without changing source evidence (0.943584ms)
+✔ fails closed on missing rows, unknown verdicts, and missing negative reasons (0.898417ms)
+✔ rejects edits to the immutable opportunity and evidence columns (0.155042ms)
+✔ fails closed when review decisions are missing (0.69575ms)
+✔ fails when qualified precision is below 70 percent (0.072917ms)
+✔ passes exactly at the 70/30 acceptance boundary (0.525666ms)
+✔ requires a reason for every false positive (0.049ms)
+✔ fails closed when merge review is incomplete or below 98 percent (0.130167ms)
+✔ accepts merge precision exactly at 98 percent (0.086542ms)
+✔ accepts four sources with 20 distinct readable record links each (8.547791ms)
+✔ uses the dedicated evidence audit cohort when the quality sample is sparse (0.690333ms)
+✔ fails closed when a source has fewer than 20 links (0.149791ms)
+✔ rejects machine JSON URLs and links that do not carry the record id (1.0015ms)
+✔ reports an unreachable human-readable page as broken (0.577958ms)
+✔ accepts a workspace with the seven cloud-safe root commands (7.15325ms)
+✔ rejects reset commands even when all required commands exist (1.883291ms)
+✔ rejects a root test gate that omits workspace package tests (1.959208ms)
+✔ rejects unquoted wildcard filters that zsh expands before Turbo (1.337042ms)
+✔ rejects private or Supabase-managed schemas exposed through the Data API (1.572709ms)
+ℹ tests 283
+ℹ suites 0
+ℹ pass 281
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 790.877083
+
+✖ failing tests:
+
+test at scripts/db/generate-schema-migration.test.mjs:311:1
+✖ Mockup cleanup projection is an exact forward migration (1.999167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+
+    '-- source: supabase/schemas/41_mockup_workspace_cleanup_projection.sql\n' +
+      'create or replace function api.project_mockup_workspace(\n' +
+      '  p_actor_user_id uuid,\n' +
+      '  p_project_id bigint\n' +
+      ')\n' +
+  ...
+      "          'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,\n" +
+  +   "          'height_pixels', artwork.height_pixels, 'created_at', artwork.created_at\n" +
+  -   "          'height_pixels', artwork.height_pixels,\n" +
+  -   "          'photo_version_id', assignment.photo_version_id::text,\n" +
+  -   "          'created_at', artwork.created_at\n" +
+      '        ) order by artwork.created_at desc)\n' +
+  +   '          from signage.artwork_versions as artwork where artwork.organization_id = v_organization_id\n' +
+  -   '          from signage.artwork_versions as artwork\n' +
+  -   '          left join signage.photo_artwork_assignments as assignment\n' +
+  -   '            on assignment.organization_id = artwork.organization_id\n' +
+  -   '            and assignment.project_id = artwork.project_id\n' +
+  -   '            and assignment.sign_id = artwork.sign_id\n' +
+  -   '            and assignment.artwork_version_id = artwork.id\n' +
+  -   '          where artwork.organization_id = v_organization_id\n' +
+      "            and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),\n" +
+      "        'cleanups', coalesce((select jsonb_agg(jsonb_build_object(\n" +
+      "          'id', cleanup.id::text, 'status', cleanup.status,\n" +
+      "          'clean_plate_hash', cleanup.clean_plate_hash, 'created_at', cleanup.created_at\n" +
+      '        ) order by cleanup.created_at desc)\n' +
+
+      at TestContext.<anonymous> (file:///private/tmp/signflow-mockup-generation-baseline/scripts/db/generate-schema-migration.test.mjs:324:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "-- source: supabase/schemas/41_mockup_workspace_cleanup_projection.sql\ncreate or replace function api.project_mockup_workspace(\n  p_actor_user_id uuid,\n  p_project_id bigint\n)\nreturns jsonb\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  v_organization_id bigint;\n  v_result jsonb;\nbegin\n  if auth.uid() is distinct from p_actor_user_id then\n    raise exception using errcode = '42501', message = 'ACTOR_MISMATCH';\n  end if;\n  select project.organization_id into v_organization_id\n  from app.projects as project\n  where project.id = p_project_id\n    and private.has_active_membership(project.organization_id);\n  if v_organization_id is null then\n    raise exception using errcode = '42501', message = 'PROJECT_ACCESS_DENIED';\n  end if;\n\n  select jsonb_build_object(\n    'projectId', p_project_id::text,\n    'organizationId', v_organization_id::text,\n    'signs', coalesce((\n      select jsonb_agg(jsonb_build_object(\n        'id', sign.id::text,\n        'name', sign.name,\n        'photos', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', photo.id::text, 'content_hash', photo.content_hash,\n          'mime_type', photo.mime_type, 'width_pixels', photo.width_pixels,\n          'height_pixels', photo.height_pixels, 'captured_at', photo.captured_at,\n          'created_at', photo.created_at\n        ) order by photo.created_at desc)\n          from signage.photo_versions as photo where photo.organization_id = v_organization_id\n            and photo.project_id = p_project_id and photo.sign_id = sign.id), '[]'::jsonb),\n        'measurements', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', measurement.id::text, 'photo_version_id', measurement.photo_version_id::text,\n          'accuracy', measurement.accuracy, 'pixels_per_inch', measurement.pixels_per_inch,\n          'real_length_inches', measurement.real_length_inches,\n          'verification_error_percent', measurement.verification_error_percent,\n          'created_at', measurement.created_at\n        ) order by measurement.created_at desc)\n          from signage.measurement_versions as measurement where measurement.organization_id = v_organization_id\n            and measurement.project_id = p_project_id and measurement.sign_id = sign.id), '[]'::jsonb),\n        'artworks', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', artwork.id::text, 'content_hash', artwork.content_hash,\n          'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,\n          'height_pixels', artwork.height_pixels, 'created_at', artwork.created_at\n        ) order by artwork.created_at desc)\n          from signage.artwork_versions as artwork where artwork.organization_id = v_organization_id\n            and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),\n        'cleanups', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', cleanup.id::text, 'status', cleanup.status,\n          'clean_plate_hash', cleanup.clean_plate_hash, 'created_at', cleanup.created_at\n        ) order by cleanup.created_at desc)\n          from signage.cleanup_versions as cleanup where cleanup.organization_id = v_organization_id\n            and cleanup.project_id = p_project_id and cleanup.sign_id = sign.id), '[]'::jsonb),\n        'concepts', coalesce((select jsonb_agg(\n          jsonb_build_object(\n            'id', concept.id::text, 'photo_version_id', concept.photo_version_id::text,\n            'artwork_version_id', concept.artwork_version_id::text,\n            'measurement_version_id', concept.measurement_version_id::text,\n            'cleanup_version_id', concept.cleanup_version_id::text,\n            'artwork_hash', concept.artwork_hash, 'accuracy', concept.accuracy,\n            'visual_adjustments', concept.visual_adjustments, 'created_at', concept.created_at,\n            'signSpec', jsonb_build_object(\n              'sign_type', spec.sign_type, 'raceway', spec.raceway, 'face_color', spec.face_color\n            ),\n            'placement', jsonb_build_object(\n              'anchor_x', placement.anchor_x, 'anchor_y', placement.anchor_y,\n              'width_ratio', placement.width_ratio, 'width_inches', placement.width_inches,\n              'rotation_degrees', placement.rotation_degrees\n            ),\n            'renderJobs', coalesce((select jsonb_agg(\n              jsonb_build_object(\n                'id', render.id::text, 'status', render.status,\n                'assets', coalesce((select jsonb_agg(jsonb_build_object(\n                  'id', asset.id::text, 'asset_kind', asset.asset_kind,\n                  'content_hash', asset.content_hash, 'mime_type', asset.mime_type,\n                  'width_pixels', null, 'height_pixels', null, 'created_at', asset.created_at\n                ) order by asset.id)\n                  from signage.render_assets as asset\n                  where asset.organization_id = v_organization_id and asset.render_job_id = render.id), '[]'::jsonb)\n              ) order by render.created_at desc)\n              from signage.render_jobs as render\n              where render.organization_id = v_organization_id and render.concept_version_id = concept.id), '[]'::jsonb),\n            'decision', (select jsonb_build_object(\n              'decision', decision.decision,\n              'note', decision.note,\n              'created_at', decision.decided_at\n            )\n              from signage.concept_decisions as decision\n              where decision.organization_id = v_organization_id and decision.concept_version_id = concept.id)\n          ) order by concept.created_at desc)\n          from signage.sign_concept_versions as concept\n          join signage.sign_spec_versions as spec on spec.organization_id = concept.organization_id and spec.id = concept.sign_spec_version_id\n          join signage.placement_versions as placement on placement.organization_id = concept.organization_id and placement.id = concept.placement_version_id\n          where concept.organization_id = v_organization_id and concept.project_id = p_project_id\n            and concept.sign_id = sign.id), '[]'::jsonb)\n      ) order by sign.id)\n      from signage.signs as sign\n      where sign.organization_id = v_organization_id and sign.project_id = p_project_id\n    ), '[]'::jsonb)\n  ) into v_result;\n  return v_result;\nend;\n$$;\n\nrevoke all on function api.project_mockup_workspace(uuid, bigint)\nfrom public, anon, service_role;\ngrant execute on function api.project_mockup_workspace(uuid, bigint)\nto authenticated;\n",
+    expected: "-- source: supabase/schemas/41_mockup_workspace_cleanup_projection.sql\ncreate or replace function api.project_mockup_workspace(\n  p_actor_user_id uuid,\n  p_project_id bigint\n)\nreturns jsonb\nlanguage plpgsql\nstable\nsecurity definer\nset search_path = ''\nas $$\ndeclare\n  v_organization_id bigint;\n  v_result jsonb;\nbegin\n  if auth.uid() is distinct from p_actor_user_id then\n    raise exception using errcode = '42501', message = 'ACTOR_MISMATCH';\n  end if;\n  select project.organization_id into v_organization_id\n  from app.projects as project\n  where project.id = p_project_id\n    and private.has_active_membership(project.organization_id);\n  if v_organization_id is null then\n    raise exception using errcode = '42501', message = 'PROJECT_ACCESS_DENIED';\n  end if;\n\n  select jsonb_build_object(\n    'projectId', p_project_id::text,\n    'organizationId', v_organization_id::text,\n    'signs', coalesce((\n      select jsonb_agg(jsonb_build_object(\n        'id', sign.id::text,\n        'name', sign.name,\n        'photos', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', photo.id::text, 'content_hash', photo.content_hash,\n          'mime_type', photo.mime_type, 'width_pixels', photo.width_pixels,\n          'height_pixels', photo.height_pixels, 'captured_at', photo.captured_at,\n          'created_at', photo.created_at\n        ) order by photo.created_at desc)\n          from signage.photo_versions as photo where photo.organization_id = v_organization_id\n            and photo.project_id = p_project_id and photo.sign_id = sign.id), '[]'::jsonb),\n        'measurements', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', measurement.id::text, 'photo_version_id', measurement.photo_version_id::text,\n          'accuracy', measurement.accuracy, 'pixels_per_inch', measurement.pixels_per_inch,\n          'real_length_inches', measurement.real_length_inches,\n          'verification_error_percent', measurement.verification_error_percent,\n          'created_at', measurement.created_at\n        ) order by measurement.created_at desc)\n          from signage.measurement_versions as measurement where measurement.organization_id = v_organization_id\n            and measurement.project_id = p_project_id and measurement.sign_id = sign.id), '[]'::jsonb),\n        'artworks', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', artwork.id::text, 'content_hash', artwork.content_hash,\n          'mime_type', artwork.mime_type, 'width_pixels', artwork.width_pixels,\n          'height_pixels', artwork.height_pixels,\n          'photo_version_id', assignment.photo_version_id::text,\n          'created_at', artwork.created_at\n        ) order by artwork.created_at desc)\n          from signage.artwork_versions as artwork\n          left join signage.photo_artwork_assignments as assignment\n            on assignment.organization_id = artwork.organization_id\n            and assignment.project_id = artwork.project_id\n            and assignment.sign_id = artwork.sign_id\n            and assignment.artwork_version_id = artwork.id\n          where artwork.organization_id = v_organization_id\n            and artwork.project_id = p_project_id and artwork.sign_id = sign.id), '[]'::jsonb),\n        'cleanups', coalesce((select jsonb_agg(jsonb_build_object(\n          'id', cleanup.id::text, 'status', cleanup.status,\n          'clean_plate_hash', cleanup.clean_plate_hash, 'created_at', cleanup.created_at\n        ) order by cleanup.created_at desc)\n          from signage.cleanup_versions as cleanup where cleanup.organization_id = v_organization_id\n            and cleanup.project_id = p_project_id and cleanup.sign_id = sign.id), '[]'::jsonb),\n        'concepts', coalesce((select jsonb_agg(\n          jsonb_build_object(\n            'id', concept.id::text, 'photo_version_id', concept.photo_version_id::text,\n            'artwork_version_id', concept.artwork_version_id::text,\n            'measurement_version_id', concept.measurement_version_id::text,\n            'cleanup_version_id', concept.cleanup_version_id::text,\n            'artwork_hash', concept.artwork_hash, 'accuracy', concept.accuracy,\n            'visual_adjustments', concept.visual_adjustments, 'created_at', concept.created_at,\n            'signSpec', jsonb_build_object(\n              'sign_type', spec.sign_type, 'raceway', spec.raceway, 'face_color', spec.face_color\n            ),\n            'placement', jsonb_build_object(\n              'anchor_x', placement.anchor_x, 'anchor_y', placement.anchor_y,\n              'width_ratio', placement.width_ratio, 'width_inches', placement.width_inches,\n              'rotation_degrees', placement.rotation_degrees\n            ),\n            'renderJobs', coalesce((select jsonb_agg(\n              jsonb_build_object(\n                'id', render.id::text, 'status', render.status,\n                'assets', coalesce((select jsonb_agg(jsonb_build_object(\n                  'id', asset.id::text, 'asset_kind', asset.asset_kind,\n                  'content_hash', asset.content_hash, 'mime_type', asset.mime_type,\n                  'width_pixels', null, 'height_pixels', null, 'created_at', asset.created_at\n                ) order by asset.id)\n                  from signage.render_assets as asset\n                  where asset.organization_id = v_organization_id and asset.render_job_id = render.id), '[]'::jsonb)\n              ) order by render.created_at desc)\n              from signage.render_jobs as render\n              where render.organization_id = v_organization_id and render.concept_version_id = concept.id), '[]'::jsonb),\n            'decision', (select jsonb_build_object(\n              'decision', decision.decision,\n              'note', decision.note,\n              'created_at', decision.decided_at\n            )\n              from signage.concept_decisions as decision\n              where decision.organization_id = v_organization_id and decision.concept_version_id = concept.id)\n          ) order by concept.created_at desc)\n          from signage.sign_concept_versions as concept\n          join signage.sign_spec_versions as spec on spec.organization_id = concept.organization_id and spec.id = concept.sign_spec_version_id\n          join signage.placement_versions as placement on placement.organization_id = concept.organization_id and placement.id = concept.placement_version_id\n          where concept.organization_id = v_organization_id and concept.project_id = p_project_id\n            and concept.sign_id = sign.id), '[]'::jsonb)\n      ) order by sign.id)\n      from signage.signs as sign\n      where sign.organization_id = v_organization_id and sign.project_id = p_project_id\n    ), '[]'::jsonb)\n  ) into v_result;\n  return v_result;\nend;\n$$;\n\nrevoke all on function api.project_mockup_workspace(uuid, bigint)\nfrom public, anon, service_role;\ngrant execute on function api.project_mockup_workspace(uuid, bigint)\nto authenticated;\n",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/db/project-migration-composition.test.mjs:31:1
+✖ committed Project dual-entry migration is the exact reviewed composition (3.76425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  ... Skipped lines
+
+    '-- source: supabase/schemas/31_project_domain.sql\n' +
+      'create schema if not exists signage;\n' +
+      '\n' +
+      'revoke all on schema signage from public, anon, authenticated;\n' +
+      'grant usage on schema signage to authenticated, service_role;\n' +
+  ...
+      "  constraint project_stage_events_metadata_object check (jsonb_typeof(metadata) = 'object'),\n" +
+  +   '  constraint project_stage_events_org_id_unique unique (organization_id, id'... 54150 more characters
+  -   '  constraint project_stage_events_org_id_unique unique (organization_id, id'... 55107 more characters
+
+      at TestContext.<anonymous> (file:///private/tmp/signflow-mockup-generation-baseline/scripts/db/project-migration-composition.test.mjs:43:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "-- source: supabase/schemas/31_project_domain.sql\ncreate schema if not exists signage;\n\nrevoke all on schema signage from public, anon, authenticated;\ngrant usage on schema signage to authenticated, service_role;\n\ncreate table app.clients (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  name text not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint clients_name_not_blank check (btrim(name) <> ''),\n  constraint clients_version_positive check (version > 0),\n  constraint clients_org_id_unique unique (organization_id, id)\n);\n\ncreate table app.contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  email text,\n  phone text,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint contacts_name_not_blank check (btrim(name) <> ''),\n  constraint contacts_email_not_blank check (email is null or btrim(email) <> ''),\n  constraint contacts_phone_not_blank check (phone is null or btrim(phone) <> ''),\n  constraint contacts_version_positive check (version > 0),\n  constraint contacts_org_id_unique unique (organization_id, id),\n  constraint contacts_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.client_locations (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  address_line_1 text not null,\n  city text not null,\n  region text not null,\n  postal_code text not null,\n  country_code text not null default 'US',\n  latitude numeric(9, 6),\n  longitude numeric(9, 6),\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint client_locations_address_not_blank check (btrim(address_line_1) <> ''),\n  constraint client_locations_city_not_blank check (btrim(city) <> ''),\n  constraint client_locations_region_not_blank check (btrim(region) <> ''),\n  constraint client_locations_postal_not_blank check (btrim(postal_code) <> ''),\n  constraint client_locations_country_check check (country_code = 'US'),\n  constraint client_locations_latitude_check check (\n    latitude is null or latitude between -90 and 90\n  ),\n  constraint client_locations_longitude_check check (\n    longitude is null or longitude between -180 and 180\n  ),\n  constraint client_locations_coordinates_together check (\n    (latitude is null) = (longitude is null)\n  ),\n  constraint client_locations_version_positive check (version > 0),\n  constraint client_locations_org_id_unique unique (organization_id, id),\n  constraint client_locations_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.projects (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  notes text not null default '',\n  origin text not null,\n  external_import_ref text,\n  current_milestone text not null default 'details_complete',\n  created_by_user_id uuid not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint projects_name_not_blank check (btrim(name) <> ''),\n  constraint projects_origin_check check (\n    origin in ('MANUAL', 'OPPORTUNITY_CONVERSION', 'CRM_IMPORT')\n  ),\n  constraint projects_external_import_check check (\n    (origin = 'CRM_IMPORT' and btrim(coalesce(external_import_ref, '')) <> '')\n    or (origin <> 'CRM_IMPORT' and external_import_ref is null)\n  ),\n  constraint projects_milestone_check check (\n    current_milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint projects_version_positive check (version > 0),\n  constraint projects_org_id_unique unique (organization_id, id),\n  constraint projects_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict,\n  constraint projects_creator_membership_fk foreign key (\n    organization_id,\n    created_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate table app.project_sites (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  client_location_id bigint not null,\n  label text not null default 'Project location',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  constraint project_sites_label_not_blank check (btrim(label) <> ''),\n  constraint project_sites_org_id_unique unique (organization_id, id),\n  constraint project_sites_project_unique unique (organization_id, project_id),\n  constraint project_sites_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_sites_location_fk foreign key (organization_id, client_location_id)\n    references app.client_locations (organization_id, id) on delete restrict\n);\n\ncreate table app.project_contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  contact_id bigint not null,\n  role text not null,\n  added_at timestamptz not null default now(),\n  removed_at timestamptz,\n  constraint project_contacts_role_check check (role in ('PRIMARY', 'ADDITIONAL')),\n  constraint project_contacts_removed_check check (\n    removed_at is null or removed_at >= added_at\n  ),\n  constraint project_contacts_org_id_unique unique (organization_id, id),\n  constraint project_contacts_project_contact_unique unique (\n    organization_id,\n    project_id,\n    contact_id\n  ),\n  constraint project_contacts_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_contacts_contact_fk foreign key (organization_id, contact_id)\n    references app.contacts (organization_id, id) on delete restrict\n);\n\ncreate unique index project_primary_contact_active_unique\non app.project_contacts (organization_id, project_id)\nwhere role = 'PRIMARY' and removed_at is null;\n\ncreate table app.project_opportunity_links (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  opportunity_id bigint not null,\n  link_role text not null,\n  linked_by_user_id uuid not null,\n  linked_at timestamptz not null default now(),\n  unlinked_by_user_id uuid,\n  unlinked_at timestamptz,\n  constraint project_opportunity_links_role_check check (\n    link_role in ('ORIGIN', 'RELATED')\n  ),\n  constraint project_opportunity_links_unlink_check check (\n    (unlinked_at is null and unlinked_by_user_id is null)\n    or (unlinked_at is not null and unlinked_by_user_id is not null and unlinked_at >= linked_at)\n  ),\n  constraint project_opportunity_links_org_id_unique unique (organization_id, id),\n  constraint project_opportunity_links_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_opportunity_fk foreign key (\n    organization_id,\n    opportunity_id\n  ) references app.opportunities (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_linker_fk foreign key (\n    organization_id,\n    linked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict,\n  constraint project_opportunity_links_unlinker_fk foreign key (\n    organization_id,\n    unlinked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate unique index project_origin_opportunity_active_unique\non app.project_opportunity_links (organization_id, opportunity_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_origin_project_active_unique\non app.project_opportunity_links (organization_id, project_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_related_opportunity_active_unique\non app.project_opportunity_links (organization_id, project_id, opportunity_id)\nwhere link_role = 'RELATED' and unlinked_at is null;\n\ncreate table app.project_stage_events (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  milestone text not null,\n  actor_user_id uuid not null,\n  trace_id text not null,\n  metadata jsonb not null default '{}'::jsonb,\n  occurred_at timestamptz not null default now(),\n  constraint project_stage_events_milestone_check check (\n    milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint project_stage_events_trace_not_blank check (btrim(trace_id) <> ''),\n  constraint project_stage_events_metadata_object check (jsonb_typeof(metadata) = 'object'),\n  constraint project_stage_events_org_id_unique unique (organization_id, id"... 54150 more characters,
+    expected: "-- source: supabase/schemas/31_project_domain.sql\ncreate schema if not exists signage;\n\nrevoke all on schema signage from public, anon, authenticated;\ngrant usage on schema signage to authenticated, service_role;\n\ncreate table app.clients (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  name text not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint clients_name_not_blank check (btrim(name) <> ''),\n  constraint clients_version_positive check (version > 0),\n  constraint clients_org_id_unique unique (organization_id, id)\n);\n\ncreate table app.contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  email text,\n  phone text,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint contacts_name_not_blank check (btrim(name) <> ''),\n  constraint contacts_email_not_blank check (email is null or btrim(email) <> ''),\n  constraint contacts_phone_not_blank check (phone is null or btrim(phone) <> ''),\n  constraint contacts_version_positive check (version > 0),\n  constraint contacts_org_id_unique unique (organization_id, id),\n  constraint contacts_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.client_locations (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  address_line_1 text not null,\n  city text not null,\n  region text not null,\n  postal_code text not null,\n  country_code text not null default 'US',\n  latitude numeric(9, 6),\n  longitude numeric(9, 6),\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint client_locations_address_not_blank check (btrim(address_line_1) <> ''),\n  constraint client_locations_city_not_blank check (btrim(city) <> ''),\n  constraint client_locations_region_not_blank check (btrim(region) <> ''),\n  constraint client_locations_postal_not_blank check (btrim(postal_code) <> ''),\n  constraint client_locations_country_check check (country_code = 'US'),\n  constraint client_locations_latitude_check check (\n    latitude is null or latitude between -90 and 90\n  ),\n  constraint client_locations_longitude_check check (\n    longitude is null or longitude between -180 and 180\n  ),\n  constraint client_locations_coordinates_together check (\n    (latitude is null) = (longitude is null)\n  ),\n  constraint client_locations_version_positive check (version > 0),\n  constraint client_locations_org_id_unique unique (organization_id, id),\n  constraint client_locations_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict\n);\n\ncreate table app.projects (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  client_id bigint not null,\n  name text not null,\n  notes text not null default '',\n  origin text not null,\n  external_import_ref text,\n  current_milestone text not null default 'details_complete',\n  created_by_user_id uuid not null,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  version bigint not null default 1,\n  constraint projects_name_not_blank check (btrim(name) <> ''),\n  constraint projects_origin_check check (\n    origin in ('MANUAL', 'OPPORTUNITY_CONVERSION', 'CRM_IMPORT')\n  ),\n  constraint projects_external_import_check check (\n    (origin = 'CRM_IMPORT' and btrim(coalesce(external_import_ref, '')) <> '')\n    or (origin <> 'CRM_IMPORT' and external_import_ref is null)\n  ),\n  constraint projects_milestone_check check (\n    current_milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint projects_version_positive check (version > 0),\n  constraint projects_org_id_unique unique (organization_id, id),\n  constraint projects_client_fk foreign key (organization_id, client_id)\n    references app.clients (organization_id, id) on delete restrict,\n  constraint projects_creator_membership_fk foreign key (\n    organization_id,\n    created_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate table app.project_sites (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  client_location_id bigint not null,\n  label text not null default 'Project location',\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  constraint project_sites_label_not_blank check (btrim(label) <> ''),\n  constraint project_sites_org_id_unique unique (organization_id, id),\n  constraint project_sites_project_unique unique (organization_id, project_id),\n  constraint project_sites_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_sites_location_fk foreign key (organization_id, client_location_id)\n    references app.client_locations (organization_id, id) on delete restrict\n);\n\ncreate table app.project_contacts (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  contact_id bigint not null,\n  role text not null,\n  added_at timestamptz not null default now(),\n  removed_at timestamptz,\n  constraint project_contacts_role_check check (role in ('PRIMARY', 'ADDITIONAL')),\n  constraint project_contacts_removed_check check (\n    removed_at is null or removed_at >= added_at\n  ),\n  constraint project_contacts_org_id_unique unique (organization_id, id),\n  constraint project_contacts_project_contact_unique unique (\n    organization_id,\n    project_id,\n    contact_id\n  ),\n  constraint project_contacts_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_contacts_contact_fk foreign key (organization_id, contact_id)\n    references app.contacts (organization_id, id) on delete restrict\n);\n\ncreate unique index project_primary_contact_active_unique\non app.project_contacts (organization_id, project_id)\nwhere role = 'PRIMARY' and removed_at is null;\n\ncreate table app.project_opportunity_links (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  opportunity_id bigint not null,\n  link_role text not null,\n  linked_by_user_id uuid not null,\n  linked_at timestamptz not null default now(),\n  unlinked_by_user_id uuid,\n  unlinked_at timestamptz,\n  constraint project_opportunity_links_role_check check (\n    link_role in ('ORIGIN', 'RELATED')\n  ),\n  constraint project_opportunity_links_unlink_check check (\n    (unlinked_at is null and unlinked_by_user_id is null)\n    or (unlinked_at is not null and unlinked_by_user_id is not null and unlinked_at >= linked_at)\n  ),\n  constraint project_opportunity_links_org_id_unique unique (organization_id, id),\n  constraint project_opportunity_links_project_fk foreign key (organization_id, project_id)\n    references app.projects (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_opportunity_fk foreign key (\n    organization_id,\n    opportunity_id\n  ) references app.opportunities (organization_id, id) on delete restrict,\n  constraint project_opportunity_links_linker_fk foreign key (\n    organization_id,\n    linked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict,\n  constraint project_opportunity_links_unlinker_fk foreign key (\n    organization_id,\n    unlinked_by_user_id\n  ) references app.organization_members (organization_id, user_id) on delete restrict\n);\n\ncreate unique index project_origin_opportunity_active_unique\non app.project_opportunity_links (organization_id, opportunity_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_origin_project_active_unique\non app.project_opportunity_links (organization_id, project_id)\nwhere link_role = 'ORIGIN' and unlinked_at is null;\n\ncreate unique index project_related_opportunity_active_unique\non app.project_opportunity_links (organization_id, project_id, opportunity_id)\nwhere link_role = 'RELATED' and unlinked_at is null;\n\ncreate table app.project_stage_events (\n  id bigint generated always as identity primary key,\n  organization_id bigint not null references app.organizations (id) on delete restrict,\n  project_id bigint not null,\n  milestone text not null,\n  actor_user_id uuid not null,\n  trace_id text not null,\n  metadata jsonb not null default '{}'::jsonb,\n  occurred_at timestamptz not null default now(),\n  constraint project_stage_events_milestone_check check (\n    milestone in (\n      'details_complete',\n      'codes_ready',\n      'survey_complete',\n      'concept_selected',\n      'pricing_frozen',\n      'proposal_published',\n      'agreement_executed',\n      'handoff_released'\n    )\n  ),\n  constraint project_stage_events_trace_not_blank check (btrim(trace_id) <> ''),\n  constraint project_stage_events_metadata_object check (jsonb_typeof(metadata) = 'object'),\n  constraint project_stage_events_org_id_unique unique (organization_id, id"... 55107 more characters,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+[ELIFECYCLE] Test failed. See above for more details.

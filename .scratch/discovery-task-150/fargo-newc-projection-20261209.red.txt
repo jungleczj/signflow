@@ -1,0 +1,311 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts (113 tests | 4 failed) 30ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts 9ms
+     → expected undefined to match object { signal: 'New building', …(7) }
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too 3ms
+     → expected 'Tenant improvement' to be 'New building' // Object.is equality
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New residential building with a fitness room. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Repair-only work for the fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: Commercial shell only; no fitness tenant established. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New office building with fitness equipment. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New warehouse building for fitness equipment storage. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building, not a fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > rejects an incompatible or negated scope: New building with no gym or fitness venue. 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitType":"Remodel / Repair"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"permitNumber":"2612-9998-NEWC"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"workClass":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires compatible source-backed building facts: {"description":null} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"qualificationVersion":"fargo-open-commercial-storefront-v1"} 0ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"} 2ms
+     → expected [ { id: 'discovery:11', …(22) } ] to deeply equal []
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-10-01"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-12-10"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"appliedOn":"2026-02-30"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"sourceKey":"unreviewed-government-source"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"recordId":"2612-9999-REN"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"rawHash":"sha256:invalid"} 0ms
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > requires exact permitted primary provenance: {"url":"https://unrelated.example.com/application"} 0ms
+   × projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building 0ms
+     → expected undefined to be defined
+   ✓ projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps actual Fargo renovation scoring and labels unchanged 0ms
+   ✓ projectDiscoveryArchive > retains a reviewed Overture Places source with its actual S3 record URL and official license attribution 2ms
+   ✓ projectDiscoveryArchive > keeps the exact parent renovation STORE_MATCH as opportunity evidence without treating it as personal identity 1ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_RECORD 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_HASH 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: WRONG_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PERSONAL_IDENTITY 0ms
+   ✓ projectDiscoveryArchive > withholds a government match that cannot be separated from the parent evidence: PRIMARY_CONTACT 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_S3_HOST 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: NON_PLACES_PATH 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: FOREIGN_ATTRIBUTION 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: WRONG_SOURCE_KEY 0ms
+   ✓ projectDiscoveryArchive > withholds an invalid cross-origin directory permission: UNRELEASED_PATH 0ms
+   ✓ projectDiscoveryArchive > carries a newly registered, DB-qualified business phone through Contacts without a per-website code change 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MIRROR 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: ONE_CONTACT_GROUP 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NO_PRIMARY 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: MISSING_CLAIM 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: UNAPPROVED_PERMISSION 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: FOREIGN_PERMISSION_ORIGIN 0ms
+   ✓ projectDiscoveryArchive > withholds a new catalog channel when its complete evidence chain fails: NOT_V2 0ms
+   ✓ projectDiscoveryArchive > retains a same-store sign-application match and lowers its priority instead of excluding it 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: null 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "   " 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Business not identified" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown" 0ms
+   ✓ projectDiscoveryArchive > uses source-backed planned use for an unidentified display title: "Unknown business" 0ms
+   ✓ projectDiscoveryArchive > keeps an actual brand as the display title ahead of its planned use 0ms
+   ✓ projectDiscoveryArchive > does not label an independently verified contact's merchant as a planned use 0ms
+   ✓ projectDiscoveryArchive > keeps actual PostgreSQL offset/microsecond provenance visible through the Contacts reader 0ms
+   ✓ projectDiscoveryArchive > accepts corroborated official tenant contacts with an independent directory without inventing a merchant-published phone 0ms
+   ✓ projectDiscoveryArchive > projects sourced storefront fields, complete address, coordinates and the existing deterministic priority policy 0ms
+   ✓ projectDiscoveryArchive > withholds unsafe enrichment links, incomplete coordinate pairs and unsupported opening claims 0ms
+   ✓ projectDiscoveryArchive > preserves application evidence and uncertainty without manufacturing a tenant aggregate or score 0ms
+   ✓ projectDiscoveryArchive > retains a verified tenant contact's exact original provenance and independent unknowns 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"organizationId":"8"} 1ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {} 0ms
+   ✓ projectDiscoveryArchive > rejects a batch with an out-of-scope row: {"regionKey":"US-TX-DALLAS"} 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-04 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-12-06 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-31 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date 2026-11-20T08:00:00Z 0ms
+   ✓ projectDiscoveryArchive > does not substitute observation time for rejected application date not-a-date 0ms
+   ✓ projectDiscoveryArchive > includes both nominal calendar-date bounds without inventing a timezone 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"rawHash":"sha256:short"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-12-06T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"observedAt":"2026-11-31T00:00:00.000Z"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"javascript:alert(1)"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://user:secret@permits.example.com/application/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"url":"https://127.0.0.1/one"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"permissionUrl":null} 0ms
+   ✓ projectDiscoveryArchive > rejects a lead with incomplete or unsafe primary provenance: {"recordId":""} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Residential interior repair"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Office-only suite"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"plannedUse":"Commercial shell; tenant not established"} 0ms
+   ✓ projectDiscoveryArchive > does not promote an unqualified archive record: {"qualificationVersion":""} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CANDIDATE"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"UNKNOWN"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"identityStatus":"CONFLICT"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"REVIEW_REQUIRED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"permissionStatus":"NOT_ALLOWED"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"evidenceProvenance":[{"sourceKey":"contact:tdlr-tenant","recordId":"TABS2027009999","url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999","observedAt":"2026-12-04T08:00:00.000Z","rawHash":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","permissionStatus":"PUBLIC_READ","permissionUrl":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027009999"}]} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"CANDIDATE","independentIdentityChannels":2,"independentContactChannels":1,"score":70,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"verification":{"state":"VERIFIED_MULTI_SOURCE","independentIdentityChannels":2,"independentContactChannels":1,"score":90,"ruleVersion":"fixture-v1"}} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"contactValue":"https://example.com/phone"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"EMAIL","contactValue":"guessed-at-example.com"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"FACEBOOK","contactValue":"https://facebook.com/share/not-profile"} 0ms
+   ✓ projectDiscoveryArchive > rejects unverified, unlicensed or malformed contacts while retaining their lead: {"channel":"INSTAGRAM","contactValue":"https://example.com/fictionalcafe"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"url":"https://www.tdlr.texas.gov/TABS/Projects/TABS2027008888"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"sourceKey":"unreviewed.source"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"recordId":"another-record"} 0ms
+   ✓ projectDiscoveryArchive > rejects unlinked and unapproved contact provenance: {"rawHash":"bad-hash"} 0ms
+   ✓ projectDiscoveryArchive > keeps a known suppression decision on the evidenced contact 0ms
+   ✓ projectDiscoveryArchive > does not count mirrored bytes as two independent contact sources 0ms
+   ✓ projectDiscoveryArchive > accepts database UTC offsets with microseconds while keeping original provenance 0ms
+   ✓ projectDiscoveryArchive > permits an explicitly unregistered empty region without pretending it was checked 0ms
+   ✓ projectDiscoveryArchive > returns frozen detached evidence without mutating the source archive 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-03T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from 2026-12-06T08:00:00.000Z and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > rechecks sign observations from null and keeps supplier selection unknown 0ms
+   ✓ projectDiscoveryArchive > does not treat an unscoped no-match claim as an up-to-date sign search 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+   ✓ projectDiscoveryArchive > fails closed for a malformed or mismatched envelope 0ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 109 passed (113)
+   Start at  15:27:40
+   Duration  555ms (transform 104ms, setup 0ms, collect 110ms, tests 30ms, environment 0ms, prepare 62ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > preserves a sourced fitness NEWC without inventing renovation intent or contacts
+AssertionError: expected undefined to match object { signal: 'New building', …(7) }
+
+- Expected: 
+{
+  "bucket": "UNSCORED",
+  "contacts": [],
+  "discovery": {
+    "facts": {
+      "permitNumber": "2612-9999-NEWC",
+      "permitType": "New Building",
+      "workClass": "New Building",
+    },
+    "identityStatus": "UNKNOWN",
+    "plannedUse": "New fitness venue building",
+    "qualificationVersion": "fargo-open-commercial-storefront-v2",
+    "signCheck": {
+      "status": "NOT_CHECKED",
+    },
+    "supplierSelection": "UNKNOWN",
+  },
+  "score": null,
+  "scoreBreakdown": null,
+  "scorePolicyVersion": null,
+  "signal": "New building",
+  "signalDate": "2026-12-07",
+}
+
++ Received: 
+undefined
+
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts:204:22
+    202|     it("preserves a sourced fitness NEWC without inventing renovation …
+    203|       const [record] = project();
+    204|       expect(record).toMatchObject({
+       |                      ^
+    205|         signal: "New building",
+    206|         signalDate: "2026-12-07",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > uses actual building class for an already qualified retail NEWC too
+AssertionError: expected 'Tenant improvement' to be 'New building' // Object.is equality
+
+Expected: "New building"
+Received: "Tenant improvement"
+
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts:241:30
+    239|         },
+    240|       });
+    241|       expect(record?.signal).toBe("New building");
+       |                              ^
+    242|       expect(record?.score).toBeNull();
+    243|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > does not bypass qualification, use or date gates: {"plannedUse":"New fitness venue building storefront"}
+AssertionError: expected [ { id: 'discovery:11', …(22) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "address": "100 Fictional Fitness Ave, Fargo, ND",
++     "assigneeUserId": null,
++     "bucket": "REVIEW",
++     "businessName": "New fitness venue building storefront",
++     "contactEvidence": [],
++     "contacts": [],
++     "discovery": {
++       "facts": {
++         "city": "Fargo",
++         "description": "New building for a customer-facing fitness venue; signage scope requires verification.",
++         "expectedOpeningSourceUrl": null,
++         "expectedOpeningText": null,
++         "industryLabel": "Fitness venue",
++         "latitude": null,
++         "longitude": null,
++         "permitNumber": "2612-9999-NEWC",
++         "permitType": "New Building",
++         "postalCode": null,
++         "postalNotes": null,
++         "postalStatus": "UNKNOWN",
++         "sourceAgency": "City of Fargo",
++         "stateCode": "ND",
++         "subType": null,
++         "websiteUrl": null,
++         "workClass": "New Building",
++       },
++       "identityStatus": "UNKNOWN",
++       "leadKey": "fixture-early-restaurant",
++       "plannedUse": "New fitness venue building storefront",
++       "qualificationVersion": "fargo-open-commercial-storefront-v2",
++       "readOnly": true,
++       "regionKey": "US:ND:CITY:FARGO",
++       "renovationEvidence": {
++         "observedAt": "2026-12-04T08:00:00.000Z",
++         "permissionStatus": "PUBLIC_READ",
++         "permissionUrl": "https://permits.fargond.gov/",
++         "rawHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++         "recordId": "2612-9999-NEWC",
++         "sourceKey": "us-nd-fargo-commercial-plan-reviews",
++         "url": "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
++       },
++       "signCheck": {
++         "checkedAt": null,
++         "evidence": {},
++         "reportedStatus": "NOT_CHECKED",
++         "status": "NOT_CHECKED",
++       },
++       "supplierSelection": "UNKNOWN",
++       "unit": null,
++     },
++     "distance": null,
++     "evidence": [
++       {
++         "applicationDecision": "Application recorded; decision unconfirmed",
++         "license": "APPROVED",
++         "licenseUrl": "https://permits.fargond.gov/",
++         "observedAt": "2026-12-04T08:00:00.000Z",
++         "permitNumber": "2612-9999-NEWC",
++         "publishedAt": "2026-12-07",
++         "rawHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++         "recordId": "2612-9999-NEWC",
++         "recordStatus": "Pending",
++         "signalId": "discovery:11:renovation",
++         "source": "City of Fargo",
++         "sourceKey": "us-nd-fargo-commercial-plan-reviews",
++         "sourcePermissionStatus": "PUBLIC_READ",
++         "url": "https://permits.fargond.gov/Dashboard.aspx?report=permitReviewsPrmtTableDiv",
++       },
++     ],
++     "id": "discovery:11",
++     "latitude": null,
++     "longitude": null,
++     "nextAction": "Verify storefront, sign applications and supplier selection",
++     "nextActionDueAt": null,
++     "organizationId": "7",
++     "score": 55,
++     "scoreBreakdown": {
++       "corroboration": 2,
++       "fit": 10,
++       "intent": 40,
++       "penalty": 25,
++       "reachability": 0,
++       "timing": 28,
++     },
++     "scorePolicyVersion": "phase1-v3",
++     "signal": "Tenant improvement",
++     "signalDate": "2026-12-07",
++     "sourceCount": 1,
++     "stage": "REVIEW",
++     "version": 1,
++   },
++ ]
+
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts:278:30
+    276|       { appliedOn: "2026-02-30" },
+    277|     ])("does not bypass qualification, use or date gates: %j", (patch)…
+    278|       expect(project(patch)).toEqual([]);
+       |                              ^
+    279|     });
+    280| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/lib/opportunities/discovery-archive-model.test.ts > projectDiscoveryArchive > reviewed Fargo new customer-facing buildings > keeps the contact publication gate for a qualified new building
+AssertionError: expected undefined to be defined
+ ❯ src/lib/opportunities/discovery-archive-model.test.ts:302:22
+    300|         contacts: [contact({ identityStatus: "CANDIDATE" })],
+    301|       });
+    302|       expect(record).toBeDefined();
+       |                      ^
+    303|       expect(record?.contacts).toEqual([]);
+    304|       expect(readOpportunityContacts(record ? [record] : [])).toEqual(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

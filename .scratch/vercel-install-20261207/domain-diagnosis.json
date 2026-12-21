@@ -1,0 +1,37 @@
+{
+  "label": "OBSERVED",
+  "at": "2026-12-07T06:35:00.322903+00:00",
+  "domain": "signflow.cn",
+  "project": "signflow2/signflow",
+  "bound_correct_project": true,
+  "authoritative_nameservers": [
+    "ns7.alidns.com",
+    "ns8.alidns.com"
+  ],
+  "authoritative_A": [],
+  "www_CNAME": null,
+  "vercel_misconfigured": true,
+  "recommended_records": [
+    {
+      "name": "@",
+      "type": "A",
+      "value": "216.198.79.1"
+    },
+    {
+      "name": "@",
+      "type": "A",
+      "value": "64.29.17.1"
+    },
+    {
+      "name": "www",
+      "type": "CNAME",
+      "value": "c162e849f79f36d1.vercel-dns-017.com"
+    }
+  ],
+  "source": "vercel api GET /v6/domains/{name}/config; dig @ns7.alidns.com",
+  "authoritative_dns_write_access": "UNAVAILABLE_NO_ALIYUN_CLI_OR_CONNECTOR",
+  "user_action_requested": true,
+  "nameserver_or_DNS_mutations": 0,
+  "production_cron": "unchanged; owner choice pending",
+  "preview": "READY; c4cb469"
+}

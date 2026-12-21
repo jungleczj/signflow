@@ -1,0 +1,26 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sourceId": 335,
+  "sourceVersion": 1,
+  "regionId": 37,
+  "mode": "BASELINE",
+  "scopeKey": "1572639a4afcb493f87fcbd55e1514a3279adb3bc45e2137cceaefc89cd5f30a",
+  "actorKey": "system:task150-checkpoint",
+  "idempotencyKey": "task150:nola-application-baseline:20261211:v1",
+  "dataPageInsertLimit": 1,
+  "candidateLeadIds": [
+    34,
+    33,
+    35
+  ],
+  "newLeadContactTenantWrites": 0,
+  "checkpointRowWriteLimit": 1,
+  "immutableReceiptInsertLimit": 1,
+  "completedThrough": "2026-12-10T07:52:37.739157+00:00",
+  "nominalWindowThrough": "2026-12-11",
+  "sqlHash": "sha256:668c58259877afbc42be73530cf997e9d042f91c60ba15e0ce1f9595f8dc7d2d",
+  "sqlBytes": 74310,
+  "realExecutionRole": "service_role",
+  "schemaReadbackPassed": true,
+  "notYetExecuted": true
+}

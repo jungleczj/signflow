@@ -1,0 +1,128 @@
+{
+  "evidenceLabel": "OBSERVED / offline exact-version LA capture replay, PRIVATE pending candidates",
+  "verifiedAt": "2026-12-11T02:04:02.161631+00:00",
+  "sourceId": 332,
+  "sourceKey": "us-ca-los-angeles-submitted-building",
+  "sourceVersion": 2,
+  "status": "VERIFIED",
+  "permission": "PUBLIC_READ",
+  "permissionUrl": "https://data.lacity.org/terms-of-use",
+  "regionId": 11,
+  "regionKey": "US:CA:CITY:LOS_ANGELES",
+  "sourceSnapshot": ".scratch/discovery-task-150/source-config-final-20261210.json",
+  "sourceSnapshotHash": "sha256:2321b3068f3f4b9c798872241f58ced9ac8076d45829030d066a09c089019681",
+  "capture": "private/discovery-contact-review-20261205/task150-unified-runtime-repeat-20261207/0e5fb132484580754014be99",
+  "manifestHash": "sha256:4246905f6fd27a1841a8245579fd06a7ceae89509940aba91ca15638722a5a0f",
+  "window": {
+    "since": "2026-11-08",
+    "throughExclusive": "2026-12-08"
+  },
+  "observedAtFirst": "2026-12-07T10:05:20.283795+00:00",
+  "observedAtLast": "2026-12-07T10:05:33.813275+00:00",
+  "sourceDateSemantics": "SOURCE_SUBMITTED_APPLICATION_DAY",
+  "dateField": "submitted_date",
+  "qualifier": "la-submitted-new-storefront-v1",
+  "sourceDelayed": true,
+  "sourceUpdatedThrough": "2026-11-28",
+  "recordCount": 260,
+  "candidateCount": 17,
+  "currentWindowEligible": 14,
+  "oldOutsideWindow": 3,
+  "currentWindow": {
+    "since": "2026-11-12",
+    "throughExclusive": "2026-12-12"
+  },
+  "unscannedTail": {
+    "since": "2026-12-08",
+    "throughExclusive": "2026-12-12"
+  },
+  "privateSelection": "private/discovery-contact-review-20261205/task150-common-archive-la-20261211/selection.private.json",
+  "selectionHash": "sha256:9e4e675f24c4a38bd58793ac75693592c81b451a76e6a7db13b670f96a30ee0e",
+  "capturedPages": 3,
+  "allPagesComplete": true,
+  "terminalPageRows": 60,
+  "candidateFactsOrigin": "SAVED_CAPTURE_FACTS",
+  "candidateFactsHash": "sha256:7b87b91deab1ee3fc3bc104316a5a0f44f13ccf527216e291f6da947618d884e",
+  "candidateApplicationDayRange": {
+    "first": "2026-11-10",
+    "last": "2026-11-25"
+  },
+  "privatePacket": "private/discovery-contact-review-20261205/task150-common-archive-la-20261211/packet.private.json",
+  "packetHash": "sha256:f5129239b44627f0c23ca151d78fecacff725d5f9fe125f9e2e16329b71f4e21",
+  "packetBytes": 863351,
+  "fieldCoverage": {
+    "applicationDay": 17,
+    "sourceRecordId": 17,
+    "verbatimSite": 17,
+    "permitNumber": 17,
+    "safeScope": 17,
+    "plannedUse": 17,
+    "industryLabel": 17,
+    "mappedCoordinatePair": 0,
+    "projectedPostalCode": 0
+  },
+  "fixedIndustryCounts": {
+    "Retail shop": 3,
+    "Restaurant": 9,
+    "Coffee shop": 3,
+    "Barber shop": 1,
+    "Bakery": 1
+  },
+  "checks": [
+    {
+      "check": "packet-tests",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_discovery_archive_packet.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/la-common-archive-20261211.packet-tests.txt"
+    },
+    {
+      "check": "renderer-tests",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_discovery_archive_sql.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/la-common-archive-20261211.renderer-tests.txt"
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/contacts/discovery_archive_packet.py",
+      "hash": "sha256:99876dcca75f77cdbf21896bb657fb59da65190b21b5aaaef7712015b2cddd1b"
+    },
+    {
+      "path": "scripts/contacts/discovery_archive_sql.py",
+      "hash": "sha256:aa88db8bb43c1774ba03080771e7a6aa88e036c5d0fab88702d3a71cd1cbe398"
+    }
+  ],
+  "preflightSql": ".scratch/discovery-task-150/la-common-archive-20261211.preflight.sql",
+  "limitations": [
+    "Historical capture window only, not a current-window scan.",
+    "Source configuration says delayed and updated through 2026-11-28; observation/issue/refresh does not refresh application age.",
+    "Source primary detail/Contacts/attachments remain NOT_RUN; no contact absence assertion.",
+    "Raw lat/lon/zip are not in current canonical mappings; renderer projects no coordinates/postal rather than guessing.",
+    "Existing leads await root current DB preflight; no SQL archive rendered or executed by this proof.",
+    "Sign matching and exact tenant/vendor selection remain unperformed/UNKNOWN."
+  ],
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "contactsWritten": 0,
+  "checkpointsAdvanced": 0,
+  "privateRecordOrContactValuesInPublicOutput": false
+}

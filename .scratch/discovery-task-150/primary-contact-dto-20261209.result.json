@@ -1,0 +1,71 @@
+{
+  "status": "IN_REVIEW",
+  "completedAt": "2026-12-09T11:03:55.762116+00:00",
+  "sourceOwnershipReturned": true,
+  "sourceFiles": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "sha256": "6561c854735c10adacd23676feeda08d66504a954583ef169bc3d5cc63236055"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "sha256": "f8c6b24eac0266cffad380fde9e859711090f8477dbc7389ba78b8077f2d5444"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.ts",
+      "sha256": "0d84a8fb65ed6a6f2f4d71df3b86e28af2d868a8927405bcf86ba27ceb98b120"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+      "sha256": "821b1e88dc1ce220de061ec8c58a4727b2bc89fed939c13efe13a120eec0fb17"
+    }
+  ],
+  "red": {
+    "command": "pnpm --dir apps/web exec vitest run src/lib/opportunities/discovery-archive-model.test.ts src/lib/opportunities/contact-read-model.test.ts",
+    "exitCode": 1,
+    "tests": 234,
+    "failures": 4
+  },
+  "green": {
+    "command": "pnpm --dir apps/web exec vitest run src/lib/opportunities/discovery-archive-model.test.ts src/lib/opportunities/contact-read-model.test.ts",
+    "exitCode": 0,
+    "passed": 242
+  },
+  "webRegression": {
+    "command": "pnpm --dir apps/web test",
+    "exitCode": 0,
+    "passed": 2718,
+    "skipped": 4,
+    "passedFiles": 282,
+    "skippedFiles": 4
+  },
+  "typecheck": {
+    "command": "pnpm --dir apps/web typecheck",
+    "exitCode": 0
+  },
+  "eslint": {
+    "command": "pnpm --dir apps/web exec eslint src/lib/opportunities/discovery-archive-model.ts src/lib/opportunities/discovery-archive-model.test.ts src/lib/opportunities/contact-read-model.ts src/lib/opportunities/contact-read-model.test.ts --max-warnings=0",
+    "exitCode": 0
+  },
+  "prettier": {
+    "command": "pnpm exec prettier --check apps/web/src/lib/opportunities/discovery-archive-model.ts apps/web/src/lib/opportunities/discovery-archive-model.test.ts apps/web/src/lib/opportunities/contact-read-model.ts apps/web/src/lib/opportunities/contact-read-model.test.ts",
+    "exitCode": 0
+  },
+  "diffCheck": {
+    "command": "git diff --check -- apps/web/src/lib/opportunities/discovery-archive-model.ts apps/web/src/lib/opportunities/discovery-archive-model.test.ts apps/web/src/lib/opportunities/contact-read-model.ts apps/web/src/lib/opportunities/contact-read-model.test.ts",
+    "exitCode": 0
+  },
+  "sourceReview": ".scratch/discovery-task-150/primary-contact-dto-20261209.source-review.json",
+  "diff": ".scratch/discovery-task-150/primary-contact-dto-20261209.diff.patch",
+  "remaining": [
+    "Root SQL helper must prove raw byte/field value/exact lead and application relation before emitting this DTO",
+    "No current authenticated browser/API/DB readback was run by this package",
+    "Unknown Seattle web8 detail paths intentionally not allowed; only audited public API path is accepted",
+    "Four existing cloud-gated Web tests remain skipped; no gates changed"
+  ],
+  "httpRequests": 0,
+  "cloudWrites": 0,
+  "schemaChanges": 0,
+  "stagingChanges": 0,
+  "commits": 0
+}

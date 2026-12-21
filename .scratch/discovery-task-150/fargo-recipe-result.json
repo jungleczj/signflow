@@ -1,0 +1,12 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "sqlSha256": "f79483c1baceab3e49240268716a95103dce1358ddb8efe75a1d48983c8df142",
+  "exit": 0,
+  "readback": "VERIFIED",
+  "sourceActivations": 0,
+  "sourceVersion": 2,
+  "sourceId": 333,
+  "routes": 1,
+  "mappings": 10,
+  "sourceVersions": 192
+}

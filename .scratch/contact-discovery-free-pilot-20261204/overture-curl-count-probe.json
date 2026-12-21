@@ -1,0 +1,7 @@
+{
+  "state": "COUNT_QUERY_FAILED",
+  "exit_code": 1,
+  "stderr_present": true,
+  "client": "curl",
+  "elapsed_seconds": 11.97
+}

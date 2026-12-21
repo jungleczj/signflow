@@ -1,0 +1,17 @@
+{
+  "observed_at": "2026-12-07T03:24:11.896032+00:00",
+  "repository": "https://github.com/jungleczj/signflow.git",
+  "branch": "codex/discovery-reviewed-20261207",
+  "local_commit": "a84316118bd6ca14f02fefde911e37a0ca5850aa",
+  "remote_commit": "a84316118bd6ca14f02fefde911e37a0ca5850aa",
+  "verification": {
+    "command": "GIT_TERMINAL_PROMPT=0 git ls-remote --heads origin refs/heads/codex/discovery-reviewed-20261207",
+    "exit_code": 0,
+    "matches_local": true
+  },
+  "application_deployment": false,
+  "database_migration": false,
+  "task150_status": "IN_PROGRESS",
+  "phase_status": "IN_REVIEW",
+  "scope": "Reviewed runnable Discovery read snapshot; unrelated workspace changes excluded."
+}

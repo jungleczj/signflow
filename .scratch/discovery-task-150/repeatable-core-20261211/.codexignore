@@ -1,0 +1,10 @@
+node_modules/
+.pnpm-store/
+.next/
+.next-dev/
+.next-*/
+packages/*/dist/
+.turbo/
+*.tsbuildinfo
+.env*.local
+

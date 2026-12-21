@@ -1,0 +1,23 @@
+{
+  "evidenceLabel": "OBSERVED",
+  "sourceId": 9,
+  "sourceVersion": 1,
+  "requests": [
+    {
+      "kind": "ROBOTS",
+      "url": "https://maps.littlerock.gov/robots.txt",
+      "method": "GET",
+      "observedAt": "2026-12-11T11:37:35.511661+00:00",
+      "curlExitCode": 28,
+      "httpStatus": null,
+      "bytes": 0,
+      "rawHash": null,
+      "rawFile": "robots.response"
+    }
+  ],
+  "dataRowsRead": 0,
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "outcome": "STOPPED",
+  "reason": "NO_ALLOWED_COMPLETE_RESPONSE"
+}

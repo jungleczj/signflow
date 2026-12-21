@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-03T01:41:19.945Z",
+  "base": "http://127.0.0.1:3107/",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Envelope contract: reply-all excludes own address and Bcc; sent addresses are snapshots",
+      "status": "PASS"
+    },
+    {
+      "name": "Company settings are global, keep provider choice, and restore keyboard focus",
+      "status": "PASS"
+    },
+    {
+      "name": "Conversation email headers expose sender, To, Cc, subject and time without mailbox setup",
+      "status": "PASS"
+    },
+    {
+      "name": "Reply-all, editable To/Cc/Bcc, validation and address retention work",
+      "status": "PASS"
+    },
+    {
+      "name": "Human takeover opens a real editable envelope; explicit demo reply records exact recipients",
+      "status": "PASS"
+    },
+    {
+      "name": "An existing suggested email can be explicitly sent by a person while automation is paused",
+      "status": "PASS"
+    },
+    {
+      "name": "Five viewports support email details, compose controls, focus and company settings",
+      "status": "PASS"
+    },
+    {
+      "name": "Uncovered markets retain company settings; no OAuth/mail/write requests or errors",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "consoleErrors": [],
+  "unexpected": []
+}

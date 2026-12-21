@@ -1,0 +1,22 @@
+............................................................................................................................................................................................................................................................E.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+======================================================================
+ERROR: test_exact_official_terms_cross_subdomain_is_accepted_without_general_permission_bypass (test_fargo_worker_binding.FargoWorkerBindingTest.test_exact_official_terms_cross_subdomain_is_accepted_without_general_permission_bypass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_fargo_worker_binding.py", line 72, in test_exact_official_terms_cross_subdomain_is_accepted_without_general_permission_bypass
+    r=run_manifest(manifest,Path(tmp)/'capture')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/run_primary_contacts.py", line 172, in run_manifest
+    verify_original_site(manifest['registry'],binding)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 32, in verify_original_site
+    check('address' in parent and 'unit' in parent,'PARENT_SITE_FIELDS_REQUIRED')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_batch_plan.py", line 48, in check
+    if not ok:raise ValueError('PRIMARY_BATCH_'+reason)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: PRIMARY_BATCH_PARENT_SITE_FIELDS_REQUIRED
+
+----------------------------------------------------------------------
+Ran 746 tests in 6.671s
+
+FAILED (errors=1)

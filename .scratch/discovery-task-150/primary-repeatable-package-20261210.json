@@ -1,0 +1,201 @@
+{
+  "baseCommit": "95cc5fcc8c199d2e6d38566386a17cfed56432ad",
+  "modules": [
+    "primary_application_fields",
+    "primary_backfill",
+    "primary_source_rows",
+    "primary_document_runner",
+    "primary_row_dispatch",
+    "primary_archive_sql",
+    "run_primary_contacts",
+    "austin_primary_fields",
+    "city_readiness",
+    "fixed_source_scan",
+    "html_report_scan",
+    "source_dispatch",
+    "run_discovery",
+    "austin_storefront",
+    "los_angeles_storefront",
+    "raleigh_storefront",
+    "fargo_storefront",
+    "new_orleans_storefront",
+    "accela_public_fields",
+    "accela_public_search"
+  ],
+  "overlays": [
+    {
+      "path": "scripts/contacts/primary_application_fields.py",
+      "sha256": "f3ab0f140a7169cc4f648e72bd240b21a966fce2f4d029f8fbaf9527d1acb092"
+    },
+    {
+      "path": "scripts/contacts/test_primary_application_fields.py",
+      "sha256": "da44977bd06eb5de8a1cc3afce57627746c05af9b2d83b7492ebf973887bb497"
+    },
+    {
+      "path": "scripts/contacts/primary_backfill.py",
+      "sha256": "23c36cb0a5a8c51404b62fe7a121cf96dbea0cdc967e08c4bc480b10a53facda"
+    },
+    {
+      "path": "scripts/contacts/test_primary_backfill.py",
+      "sha256": "b0dfcd228c66fd3767c3faa8f09c689180d0c9078a13d820d635f8ac82054305"
+    },
+    {
+      "path": "scripts/contacts/primary_source_rows.py",
+      "sha256": "03c3cfdff67d501b35fb12eb4ab6673abf2a9ef233f62a22d639b4821e09c903"
+    },
+    {
+      "path": "scripts/contacts/test_primary_source_rows.py",
+      "sha256": "bdd0812c3f5f0376f9ec94f846c4489a2db690c9d82bc2a8c7f614f41544a2a4"
+    },
+    {
+      "path": "scripts/contacts/primary_document_runner.py",
+      "sha256": "ceaed04433fe922ed1cb2d6fab360ca072d9e7032c7231e2a9a02afc54b54c08"
+    },
+    {
+      "path": "scripts/contacts/test_primary_document_runner.py",
+      "sha256": "ed11f3ac9e6bc1d9fd45f754b1b0c981d869da1567db1ae129254f9a63dce1db"
+    },
+    {
+      "path": "scripts/contacts/primary_row_dispatch.py",
+      "sha256": "a04cc35f91733a8b540b2c0c5e3fcffdf37a8acb234810054a975ef691a78f47"
+    },
+    {
+      "path": "scripts/contacts/test_primary_row_dispatch.py",
+      "sha256": "2fbeba63e46cac202acf9b34fe99133775f8727ed0745fbe149a24dadf108711"
+    },
+    {
+      "path": "scripts/contacts/primary_archive_sql.py",
+      "sha256": "17a1239d3a3d0074446f7bcb9062a338dca596ec690cbe416eaf858d1dc5bcde"
+    },
+    {
+      "path": "scripts/contacts/test_primary_archive_sql.py",
+      "sha256": "682884a281ae618f4e379da03a6350c01dad56392bb3594739047fad46df7e60"
+    },
+    {
+      "path": "scripts/contacts/run_primary_contacts.py",
+      "sha256": "245f8f9c9bfc329166f8699071f795536df5072a72163f9fa471b58f9c37e1ab"
+    },
+    {
+      "path": "scripts/contacts/test_run_primary_contacts.py",
+      "sha256": "8b5d9e736fe99414d375a24e4a130aad8eb746eadfdd492f4e3dd3cb3b3eaa2a"
+    },
+    {
+      "path": "scripts/contacts/austin_primary_fields.py",
+      "sha256": "17f311e7b4b7f5c3c305e7dc58e6eed56e148b926eeeb89ba33c94f8a5c39e89"
+    },
+    {
+      "path": "scripts/contacts/test_austin_primary_fields.py",
+      "sha256": "bec2502a4316c20745622a8ce5e1c59c16e9e5de1ea3f937fbb286e6e62dcd23"
+    },
+    {
+      "path": "scripts/contacts/city_readiness.py",
+      "sha256": "4f49a381fbf21a1b885ae6b82c85cc55bee9db7f4925050b260591e76396d013"
+    },
+    {
+      "path": "scripts/contacts/test_city_readiness.py",
+      "sha256": "5ad9b1ae94e36f8cf2fae9d2f6bbed9a293a9825c4f1cdb6fb1adb10d83c7814"
+    },
+    {
+      "path": "scripts/contacts/fixed_source_scan.py",
+      "sha256": "bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb"
+    },
+    {
+      "path": "scripts/contacts/test_fixed_source_scan.py",
+      "sha256": "f06728f79ee83ddf0296db1c2e299480c46ca5e2ee31620129f172f9bc43d069"
+    },
+    {
+      "path": "scripts/contacts/html_report_scan.py",
+      "sha256": "a8bc648be7710bd560756fb362a335a2eb2f4df0723f0e8326003b924d350d57"
+    },
+    {
+      "path": "scripts/contacts/test_html_report_scan.py",
+      "sha256": "2766a5d745f9c9cefa0e836f69e3099d23644d38f44c69c836dae86b48efa646"
+    },
+    {
+      "path": "scripts/contacts/source_dispatch.py",
+      "sha256": "54e5ebfc9985551960b66af7c216368e32d2b78c04e7703aa8535784e5c4bd4b"
+    },
+    {
+      "path": "scripts/contacts/test_source_dispatch.py",
+      "sha256": "c0b4f3d4e3cf9839628c6be2628ca706a21f6e58a4838fc1fcec62897174c4de"
+    },
+    {
+      "path": "scripts/contacts/run_discovery.py",
+      "sha256": "fe57015d77260b387cc76393f457f286f5db9614c351e5718870eb37adfb76e0"
+    },
+    {
+      "path": "scripts/contacts/test_run_discovery.py",
+      "sha256": "3bacc639b2d8121b2188348ba7d16e8b3cfafbd9f2a441befdaa89835c8fe004"
+    },
+    {
+      "path": "scripts/contacts/austin_storefront.py",
+      "sha256": "8c27ce116a481c53ebefa6554ed130c181dec97e4b991fe5641e9c3493cacd5d"
+    },
+    {
+      "path": "scripts/contacts/test_austin_storefront.py",
+      "sha256": "e0e47d21336e983c6a1122f12a2c344f3b6954ebe5c3061c0db51b74a92e1878"
+    },
+    {
+      "path": "scripts/contacts/los_angeles_storefront.py",
+      "sha256": "cf7b869810b0f741abc1acba3b0462cb2e034cdba20db331c299648d30568411"
+    },
+    {
+      "path": "scripts/contacts/test_los_angeles_storefront.py",
+      "sha256": "25a7cbde5e9e4f2b81150e151113a11b271d9fa14d8241201726e82ff7001db5"
+    },
+    {
+      "path": "scripts/contacts/raleigh_storefront.py",
+      "sha256": "cb766c66b0fb04ffbcd315e02d3ba58ee62c21b44c04d13aca3499052de73f50"
+    },
+    {
+      "path": "scripts/contacts/test_raleigh_storefront.py",
+      "sha256": "857ec18d609697aaa9d46df3df620f8e1182894ccafed8f4ee41d051b5a3a33c"
+    },
+    {
+      "path": "scripts/contacts/fargo_storefront.py",
+      "sha256": "760e2c811d086a266af5616fc11db27cfe373b4e5f033b9756ad15ade40868d0"
+    },
+    {
+      "path": "scripts/contacts/test_fargo_storefront.py",
+      "sha256": "7011b11393f29139db75d7b1c06ddb065ec340c93cb45737f2df03f8998bf3c3"
+    },
+    {
+      "path": "scripts/contacts/new_orleans_storefront.py",
+      "sha256": "0b8ebfc0fd1b89ec87e215391a963fa693a2fce92147873404900351e02641a0"
+    },
+    {
+      "path": "scripts/contacts/test_new_orleans_storefront.py",
+      "sha256": "f6db48408a052dbb85df222f7fabba0cdb16b2ce8e1f2db00347a3343a22d200"
+    },
+    {
+      "path": "scripts/contacts/accela_public_fields.py",
+      "sha256": "df93291d8e4fa5cf97cb83aede09b0c93e659eb870e056916ac3e74cfa767dc2"
+    },
+    {
+      "path": "scripts/contacts/test_accela_public_fields.py",
+      "sha256": "724e0c296a2d247af71103a4e3e7c0d15b1ba2dd6250d584a10693b5a3a910eb"
+    },
+    {
+      "path": "scripts/contacts/accela_public_search.py",
+      "sha256": "2246e08cc45b78dbd5fb96b5e712458641cecd4a8f8504f5e61b423ee8e52afe"
+    },
+    {
+      "path": "scripts/contacts/test_accela_public_search.py",
+      "sha256": "4fdc6b30967b3f7ab5f5db7e66bde8315eed0defce4efb00d447451040449043"
+    },
+    {
+      "path": "scripts/contacts/dynamic_source_registry.py",
+      "sha256": "486baa167ef3eff3b0e662d4a812797b0743cb40275c7b8de864b5cb19993803"
+    },
+    {
+      "path": "scripts/contacts/test_dynamic_source_registry.py",
+      "sha256": "cbf08b559c78f7eb02e941c262de58dea107305354fdca0cc2832e739bcb4827"
+    }
+  ],
+  "excludedDirtyFiles": [
+    "directory_worker.py",
+    "test_directory_regions.py",
+    "unrelated UI/settings/Artwork/billing"
+  ],
+  "network": "None; independent test execution only"
+}

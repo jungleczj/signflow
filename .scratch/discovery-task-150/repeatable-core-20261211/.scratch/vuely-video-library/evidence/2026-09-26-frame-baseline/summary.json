@@ -1,0 +1,152 @@
+{
+  "generatedAt": "2026-09-26T03:58:50.985Z",
+  "command": "node .scratch/vuely-video-library/analyze-videos.mjs",
+  "videoCoverage": "19/19",
+  "totalDecodedFrames": 81810,
+  "totalExpectedFrameEstimate": 81862,
+  "aggregateCoverageRatio": 0.9993647846375607,
+  "totalClusters": 1085,
+  "productUiExclusions": [
+    "presenter-webcam",
+    "recorder-controls",
+    "cursor-emphasis",
+    "loom-player",
+    "browser-chrome",
+    "os-chrome"
+  ],
+  "reports": [
+    {
+      "videoId": "01",
+      "filename": "01_Quick_Guide_to_Navigating_Vuely_[11be260be8354368aef2fbb4588b73f9].mp4",
+      "frames": 4461,
+      "coverageRatio": 0.9991041433370661,
+      "clusters": 91
+    },
+    {
+      "videoId": "02",
+      "filename": "02_How_to_install_Vuely_s_Mobile_App_[f3c630bf13224448825c1e7c817e8a7e].mp4",
+      "frames": 3559,
+      "coverageRatio": 1,
+      "clusters": 74
+    },
+    {
+      "videoId": "03",
+      "filename": "03_How_to_Navigate_and_Edit_Projects_[954dd62d4d0641e4abdd2acdf0e04d99].mp4",
+      "frames": 4847,
+      "coverageRatio": 0.9991754277468563,
+      "clusters": 47
+    },
+    {
+      "videoId": "04",
+      "filename": "04_Setting_Up_Your_First_Project_in_Vuely_[76adf575f9b14d29a5892f119688b5ff].mp4",
+      "frames": 7737,
+      "coverageRatio": 0.9996124031007751,
+      "clusters": 25
+    },
+    {
+      "videoId": "05",
+      "filename": "05_Managing_vector_files_in_the_artwork_library_[c4f1702a798f449d929b4594966a5fa3].mp4",
+      "frames": 3114,
+      "coverageRatio": 0.9993581514762516,
+      "clusters": 10
+    },
+    {
+      "videoId": "06",
+      "filename": "06_How_to_Complete_Site_Surveys_in_Vuely_[426e3032df24436da3b0200175651c36].mp4",
+      "frames": 5692,
+      "coverageRatio": 0.9994732221246707,
+      "clusters": 50
+    },
+    {
+      "videoId": "07",
+      "filename": "07_Using_the_cleanup_tool_for_existing_signage_[56e7f08a2e5a41888b63f99d19442e41].mp4",
+      "frames": 2658,
+      "coverageRatio": 0.9992481203007518,
+      "clusters": 19
+    },
+    {
+      "videoId": "08",
+      "filename": "08_Vuely_Demo_[c50f5d6c768c424c9208a361ba043ccf].mp4",
+      "frames": 6017,
+      "coverageRatio": 0.9995016611295681,
+      "clusters": 135
+    },
+    {
+      "videoId": "09",
+      "filename": "09_How_to_adjust_measurements_of_the_mockup_[44aaab2eb5da43c1bf8a1c15e3f8bc17].mp4",
+      "frames": 1631,
+      "coverageRatio": 0.9981640146878825,
+      "clusters": 30
+    },
+    {
+      "videoId": "10",
+      "filename": "10_Creating_a_Channel_Letter_Sign_[aa3482bbab6e42ff8ab37c37177c1e8f].mp4",
+      "frames": 5526,
+      "coverageRatio": 0.9994574064026045,
+      "clusters": 61
+    },
+    {
+      "videoId": "11",
+      "filename": "11_Creating_a_sign_using_text_+_adding_a_raceway_[80b33604d31d4c8db73af9fa889708f0].mp4",
+      "frames": 6625,
+      "coverageRatio": 0.9996982043156782,
+      "clusters": 75
+    },
+    {
+      "videoId": "12",
+      "filename": "12_How_to_create_a_cabinet_sign_[2fe41fb853784fd7935604f79ca1f434].mp4",
+      "frames": 7037,
+      "coverageRatio": 0.9995738636363637,
+      "clusters": 68
+    },
+    {
+      "videoId": "13",
+      "filename": "13_How_to_create_a_dimensional_letter_sign_[aceffb3823024ba3af9f9623ae8b887f].mp4",
+      "frames": 2587,
+      "coverageRatio": 0.9988416988416988,
+      "clusters": 75
+    },
+    {
+      "videoId": "14",
+      "filename": "14_Creating_vinyl_signage_[6b99b87d202c453a91143eb54e9f4923].mp4",
+      "frames": 2344,
+      "coverageRatio": 0.9987217724755006,
+      "clusters": 48
+    },
+    {
+      "videoId": "15",
+      "filename": "15_How_to_create_a_channel_shape_sign_[339314edc5c9485ba44fe4c1c990040b].mp4",
+      "frames": 1183,
+      "coverageRatio": 0.9974704890387859,
+      "clusters": 27
+    },
+    {
+      "videoId": "16",
+      "filename": "16_How_to_edit_your_mock-up_[91a1f07713814bfcb42b203d7b6cd1eb].mp4",
+      "frames": 6205,
+      "coverageRatio": 0.9996777831480587,
+      "clusters": 81
+    },
+    {
+      "videoId": "17",
+      "filename": "17_How_to_use_the_pricing_estimation_tool_[8c4aa4ef6c574863a3a50267fb0a6e22].mp4",
+      "frames": 3195,
+      "coverageRatio": 0.99906191369606,
+      "clusters": 109
+    },
+    {
+      "videoId": "18",
+      "filename": "18_Vuely_s_quick_proposal_builder_[de77eb256dd145ef9f69cfc1c437d714].mp4",
+      "frames": 5045,
+      "coverageRatio": 0.999405705229794,
+      "clusters": 52
+    },
+    {
+      "videoId": "19",
+      "filename": "19_How_to_submit_feedback_tickets_[4326f909b1104ee9885a0ceddd47b25f].mp4",
+      "frames": 2347,
+      "coverageRatio": 0.9987234042553191,
+      "clusters": 8
+    }
+  ]
+}

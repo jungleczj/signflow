@@ -1,0 +1,70 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/opportunity-export.test.ts (2 tests | 1 failed) 7ms
+   ✓ Opportunity CSV export > exports the current result with escaped text and provenance URLs 1ms
+   × neutralizes formulas from real public fields and preserves missing values 5ms
+     → expected 'Business,Address,Signal,Signal date,S…' to contain '\' =HYPERLINK'
+ ❯ app/opportunities/url-state.test.ts (3 tests | 1 failed) 10ms
+   ✓ Opportunity URL state > keeps the current result page shareable 2ms
+   ✓ Opportunity URL state > normalizes invalid pages to the first page 0ms
+   × restores the Contacts tab and only requests the selected actual market 7ms
+     → expected { view: 'map', query: '', …(4) } to match object { tab: 'contacts', market: 'seattle' }
+(6 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/opportunity-export.test.ts > neutralizes formulas from real public fields and preserves missing values
+AssertionError: expected 'Business,Address,Signal,Signal date,S…' to contain '\' =HYPERLINK'
+
+- Expected
++ Received
+
+- ' =HYPERLINK
++ Business,Address,Signal,Signal date,Score,Bucket,Sources,Evidence URLs
++ " =HYPERLINK(""https://example.com"")",@SUM(1),Sign permit,2026-09-01T00:00:00.000Z,,REVIEW,1,https://data.austintexas.gov/example?id=1
+
+ ❯ app/opportunities/opportunity-export.test.ts:52:15
+     50| it("neutralizes formulas from real public fields and preserves missing…
+     51|   const csv=opportunitiesToCsv([{...record,businessName:' =HYPERLINK("…
+     52|   expect(csv).toContain("' =HYPERLINK");
+       |               ^
+     53|   expect(csv).toContain("'@SUM(1)");
+     54|   expect(csv).toContain(",,REVIEW,");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  app/opportunities/url-state.test.ts > restores the Contacts tab and only requests the selected actual market
+AssertionError: expected { view: 'map', query: '', …(4) } to match object { tab: 'contacts', market: 'seattle' }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "market": "seattle",
+-   "tab": "contacts",
++   "bucket": "ALL",
++   "page": 1,
++   "query": "",
++   "selected": undefined,
++   "sort": "score-desc",
++   "view": "map",
+  }
+
+ ❯ app/opportunities/url-state.test.ts:22:17
+     20| it("restores the Contacts tab and only requests the selected actual ma…
+     21|   const state = readOpportunityUrlState(new URLSearchParams("tab=conta…
+     22|   expect(state).toMatchObject({ tab: "contacts", market: "seattle" });
+       |                 ^
+     23|   expect(opportunityUrl(state)).toContain("tab=contacts");
+     24|   expect(opportunityUrl(state)).toContain("market=seattle");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 3 passed (5)
+   Start at  15:13:07
+   Duration  691ms (transform 158ms, setup 0ms, collect 162ms, tests 17ms, environment 0ms, prepare 170ms)
+

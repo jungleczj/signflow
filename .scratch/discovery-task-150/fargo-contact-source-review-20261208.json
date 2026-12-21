@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "task150-readonly-contact-source-review-v1",
+  "taskNumber": 150,
+  "scope": "Fargo PickUp USA Fitness contact/identity sources only; not national completion",
+  "label": "OBSERVED except explicitly marked review recommendation",
+  "reviewStatus": "IN_REVIEW",
+  "owner": "Codex subagent fargo_contact_sources_v3; root owns ledger/cloud/integration",
+  "observedCompletedAt": "2026-12-08T12:53:43.826435+00:00",
+  "preflight": {
+    "allowedWrites": [
+      "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-fargo-contact-source-review-20261208",
+      ".scratch/discovery-task-150/fargo-contact-source-review-20261208.*"
+    ],
+    "cloudWrites": false,
+    "tenantAccess": false,
+    "outreach": false,
+    "paidCalls": false,
+    "brandNetworkRequestsAdded": 0,
+    "firstStopNetworkRequests": 1,
+    "chamberNetworkRequests": 2,
+    "initialSandboxTransportFailures": 2,
+    "queryBudgetStoppedOnAccessControl": true
+  },
+  "sourceCandidates": [
+    {
+      "sourceKeyCandidate": "contact:nd-firststop-business-search",
+      "channelKey": "state-business-registry",
+      "name": "North Dakota FirstStop public business search",
+      "sourceUrl": "https://firststop.sos.nd.gov/search/business",
+      "applicableRegionKeys": ["US-ND", "US-ND-FARGO"],
+      "discoveryMethod": "PARENT_DIRECTED_REGIONAL_FIXED_CHANNEL_RESOLUTION",
+      "originalPublisherIndependenceKey": "nd-secretary-of-state",
+      "accessMethod": "BOUNDED_ANONYMOUS_HTTP_GET_ROBOTS_FIRST_NO_AUTH_NO_BYPASS",
+      "lifecycle": "DISCOVERED",
+      "recommendedCatalogStatus": "PAUSED",
+      "recommendedPermission": "REVIEW_REQUIRED",
+      "sampleReadable": false,
+      "merchantQueryExecuted": false,
+      "merchantQueryOutcome": "NOT_RUN",
+      "accessAttemptOutcome": "UNAVAILABLE",
+      "resultCount": null,
+      "contactCandidateCount": 0,
+      "evidence": [
+        {
+          "source": "nd-firststop",
+          "kind": "robots",
+          "url": "https://firststop.sos.nd.gov/robots.txt",
+          "finalUrl": "https://firststop.sos.nd.gov/robots.txt",
+          "observedAt": "2026-12-08T12:50:36.539743+00:00",
+          "status": 403,
+          "rawHash": "a124eaa2dae63bd641b10d0791660f76000603b364edbb1587bf0f27ddf539e6",
+          "bytes": 272753,
+          "rawFile": "nd-firststop-robots-a124eaa2dae63bd641b10d0791660f76000603b364edbb1587bf0f27ddf539e6.response",
+          "contentType": "text/html; charset=UTF-8",
+          "outcome": "UNAVAILABLE",
+          "stopReason": "ACCESS_CONTROL_OR_TRANSPORT"
+        }
+      ],
+      "registrationState": "NOT_WRITTEN_BY_THIS_READ_ONLY_PACKAGE",
+      "activationGate": "Requires permitted original-source readability and exact business/contact cross-verification; access denial cannot be worked around through search/mirrors."
+    },
+    {
+      "sourceKeyCandidate": "contact:fmwf-chamber-public-directory",
+      "channelKey": "chamber-directory",
+      "name": "FMWF Chamber public business directory",
+      "sourceUrl": "https://business.fmwfchamber.com/list",
+      "applicableRegionKeys": ["US-ND", "US-ND-FARGO"],
+      "discoveryMethod": "PARENT_DIRECTED_REGIONAL_FIXED_CHANNEL_RESOLUTION",
+      "originalPublisherIndependenceKey": "fmwf-chamber",
+      "accessMethod": "BOUNDED_ANONYMOUS_HTTP_GET_ROBOTS_FIRST_NO_AUTH_NO_BYPASS",
+      "lifecycle": "DISCOVERED",
+      "recommendedCatalogStatus": "PAUSED",
+      "recommendedPermission": "REVIEW_REQUIRED",
+      "sampleReadable": false,
+      "merchantQueryExecuted": false,
+      "merchantQueryOutcome": "NOT_RUN",
+      "accessAttemptOutcome": "UNAVAILABLE",
+      "resultCount": null,
+      "contactCandidateCount": 0,
+      "evidence": [
+        {
+          "source": "fmwf-chamber",
+          "kind": "robots",
+          "url": "https://business.fmwfchamber.com/robots.txt",
+          "finalUrl": "https://business.fmwfchamber.com/robots.txt",
+          "observedAt": "2026-12-08T12:50:36.540241+00:00",
+          "status": 200,
+          "rawHash": "a03de5335e1d92a508fde2a114f4e26f84c65482e3bc9ca2d82d39c7b1fb3bad",
+          "bytes": 51,
+          "rawFile": "fmwf-chamber-robots-a03de5335e1d92a508fde2a114f4e26f84c65482e3bc9ca2d82d39c7b1fb3bad.response",
+          "contentType": "text/plain; charset=utf-8",
+          "outcome": "FOUND",
+          "targetAllowed": true,
+          "userAgent": "SignFlow-PublicSourceReview/1.0"
+        },
+        {
+          "source": "fmwf-chamber",
+          "kind": "entry",
+          "url": "https://business.fmwfchamber.com/list",
+          "finalUrl": "https://business.fmwfchamber.com/list",
+          "observedAt": "2026-12-08T12:50:37.471059+00:00",
+          "status": 403,
+          "rawHash": "ede9389138981f6f0dd79900645900208e1210de74c72dcc696017021726d2d3",
+          "bytes": 5187,
+          "rawFile": "fmwf-chamber-entry-ede9389138981f6f0dd79900645900208e1210de74c72dcc696017021726d2d3.response",
+          "contentType": "text/html; charset=UTF-8",
+          "outcome": "UNAVAILABLE"
+        }
+      ],
+      "registrationState": "NOT_WRITTEN_BY_THIS_READ_ONLY_PACKAGE",
+      "activationGate": "Requires permitted original-source readability and exact business/contact cross-verification; access denial cannot be worked around through search/mirrors."
+    }
+  ],
+  "existingBrandEvidence": [
+    {
+      "url": "https://www.pickupusafitness.com/locations/fargo-nd",
+      "observedAt": "2026-12-08T12:44:38.666583+00:00",
+      "rawHash": "sha256:f40a7f3906164545e7d4c25cbb70b7b753dd3d868f4d498690d705f183349f8e",
+      "hashVerified": true,
+      "hasFargo": true,
+      "hasComingSoon": true,
+      "independenceKey": "pickupusafitness-first-party",
+      "telephoneLinkCount": 0,
+      "emailLinkCount": 0,
+      "socialLinkCount": 2
+    },
+    {
+      "url": "https://www.pickupusafitness.com/locations",
+      "observedAt": "2026-12-08T12:44:39.988088+00:00",
+      "rawHash": "sha256:e3ce816df7cd3bda337f2a7cf2f341f2a4d48a907725198ce177ddc55e752580",
+      "hashVerified": true,
+      "hasFargo": true,
+      "hasComingSoon": false,
+      "independenceKey": "pickupusafitness-first-party",
+      "telephoneLinkCount": 0,
+      "emailLinkCount": 0,
+      "socialLinkCount": 2
+    }
+  ],
+  "brandReview": {
+    "businessBrand": "PickUp USA Fitness",
+    "locationIdentity": "BRAND_FARGO_PLANNED_LOCATION_SUPPORTED_BY_SAVED_FIRST_PARTY_LOCATOR",
+    "fargoPageComingSoon": true,
+    "firstPartyIndependenceGroupCount": 1,
+    "jsonLdTelephoneNonempty": false,
+    "publishedStorePhoneFromReviewedLinksOrSchema": false,
+    "publishedStoreEmailFromReviewedLinksOrSchema": false,
+    "facebookLinkedProfileScope": "OTHER_CITY_REJECTED",
+    "instagramLinkedProfileScope": "BRAND_NOT_LOCAL_BUYER",
+    "whatsappPublishedLinkInReviewedPages": "NOT_FOUND_IN_REVIEWED_PAGES",
+    "linkedinPublishedLinkInReviewedPages": "NOT_FOUND_IN_REVIEWED_PAGES",
+    "socialProfilesRead": "NOT_RUN",
+    "socialAccountExistence": "UNKNOWN",
+    "legalOperatingEntity": "UNKNOWN",
+    "namedLocalOperator": "UNKNOWN",
+    "buyerAuthority": "UNKNOWN",
+    "reachability": "UNKNOWN",
+    "supplierSelection": "UNKNOWN",
+    "organizationSuppression": "RECHECK_REQUIRED_AT_TENANT_ADOPTION"
+  },
+  "publicationGate": {
+    "newContactCandidates": 0,
+    "independentContactGroups": 0,
+    "eligiblePublishedContacts": 0,
+    "passed": false,
+    "reason": "No business-specific public contact value and no independent local legal operator evidence; two regional paths blocked, not negative matches."
+  },
+  "verification": {
+    "initialRun": "manifest.json",
+    "networkRun": "manifest-02.json",
+    "privateBrandInventory": "brand-saved-private-inventory.json",
+    "rawBytesRetained": true,
+    "dbRegistrationNotClaimed": true,
+    "sha256RecheckExecuted": true,
+    "rawHttpAndExistingBrandHashesVerified": 5
+  },
+  "remaining": {
+    "owner": "Root task150 integration",
+    "impact": "Local operating entity and free public contact remain unverified; no valid buyer publication",
+    "releaseCondition": "Permitted original regional registry/directory access or independent currently-operating local business evidence plus contact cross-verification",
+    "nextAction": "Archive source attempts and paused regional source URLs through existing dynamic registry only after root review; do not treat NOT_RUN as searched or blocked access as zero. Continue independent allowed franchise/local-opening channels only with recorded budget and source permission."
+  }
+}

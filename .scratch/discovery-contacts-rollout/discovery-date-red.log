@@ -1,0 +1,51 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/read-model.test.ts (7 tests | 1 failed) 23ms
+   × assembleOpportunityWorkspace > keeps each opportunity's own score breakdown and immutable evidence 20ms
+     → expected { Object (id, organizationId, ...) } to match object { id: '41', …(7) }
+(12 matching properties omitted from actual)
+   ✓ assembleOpportunityWorkspace > opens austin.sign_banner_permits in a human-readable Data tab scoped to record 13710051 1ms
+   ✓ assembleOpportunityWorkspace > opens austin.construction_permits.commercial in a human-readable Data tab scoped to record 13730818 0ms
+   ✓ assembleOpportunityWorkspace > opens austin.certificates_of_occupancy in a human-readable Data tab scoped to record 2026-001234 0ms
+   ✓ assembleOpportunityWorkspace > opens texas.sales_tax_locations.austin in a human-readable Data tab scoped to record 32001234567:00001 0ms
+   ✓ assembleOpportunityWorkspace > does not invent a score, distance, or evidence when rows are absent 0ms
+   ✓ assembleOpportunityWorkspace > keeps verified evidence usable when an older projection omits optional raw facts 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/read-model.test.ts > assembleOpportunityWorkspace > keeps each opportunity's own score breakdown and immutable evidence
+AssertionError: expected { Object (id, organizationId, ...) } to match object { id: '41', …(7) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -9,9 +9,9 @@
+      "penalty": 0,
+      "reachability": 6,
+      "timing": 20,
+    },
+    "scorePolicyVersion": "phase1-v1",
+-   "signalDate": "2026-08-28T00:00:00.000Z",
++   "signalDate": "2026-09-04T08:00:00Z",
+    "sourceCount": 1,
+    "version": 3,
+  }
+
+ ❯ src/lib/opportunities/read-model.test.ts:89:37
+     87|     });
+     88| 
+     89|     expect(result.opportunities[0]).toMatchObject({
+       |                                     ^
+     90|       id: "41",
+     91|       signalDate: "2026-08-28T00:00:00.000Z",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  16:58:43
+   Duration  1.03s (transform 86ms, setup 0ms, collect 89ms, tests 23ms, environment 0ms, prepare 129ms)
+

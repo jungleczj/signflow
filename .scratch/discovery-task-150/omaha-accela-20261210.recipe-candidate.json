@@ -1,0 +1,33 @@
+{
+  "evidenceLabel": "OUR DESIGN / candidate only, not DB configuration or permission upgrade",
+  "sourceId": 62,
+  "sourceKey": "us-ne-omaha-accela",
+  "sourceVersion": 1,
+  "configurationPatchCandidate": {
+    "accelaPublicSearchRecipe": {
+      "version": 1,
+      "searchUrl": "https://aca-prod.accela.com/OMAHA/Cap/CapHome.aspx?module=Permits&TabName=Permits",
+      "typeLabel": "Remodel of Existing Spaces",
+      "requestLimit": 8
+    }
+  },
+  "lifecycle": "REVIEW_CANDIDATE",
+  "activationRecommended": false,
+  "permissionUnchanged": "REVIEW_REQUIRED",
+  "requiresSourceVersionReviewBeforePersist": true,
+  "applicationDateField": "NOT_OBSERVED_GENERIC_DATE_ONLY",
+  "originalContactRoleFields": "NOT_OBSERVED_DETAIL_HTTP_403",
+  "priorOriginStop": {
+    "origin": "https://aca-prod.accela.com",
+    "status": 403,
+    "observedAt": "2026-12-10T08:15:13.038176+00:00",
+    "exactUrl": "https://aca-prod.accela.com/OMAHA/Cap/CapDetail.aspx?Module=Permits&TabName=Permits&capID1=26BLD&capID2=00000&capID3=13459&agencyCode=OMAHA&IsToShowInspection="
+  },
+  "constraints": [
+    "Only URLs actually present in current Welcome navigation",
+    "One normal authorized read-only search POST",
+    "Anonymous cookies and opaque state memory only",
+    "No pagination POST authorized this run",
+    "No original-byte proof from redacted captures"
+  ]
+}

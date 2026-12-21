@@ -1,0 +1,10 @@
+{
+  "entries": 36,
+  "errors": 0,
+  "names": [
+    "anon_security_definer_function_executable",
+    "auth_leaked_password_protection",
+    "authenticated_security_definer_function_executable"
+  ],
+  "discoveryNamedFindings": 4
+}

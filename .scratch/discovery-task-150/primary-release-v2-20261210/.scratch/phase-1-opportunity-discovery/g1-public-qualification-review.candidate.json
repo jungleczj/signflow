@@ -1,0 +1,4044 @@
+{
+  "status": "AWAITING_HUMAN_REVIEW",
+  "verificationMode": "REAL_PUBLIC_READ_ONLY",
+  "ruleVersion": "phase1-signage-qualification-v1",
+  "capturedAt": "2026-09-17T01:20:01.290Z",
+  "population": {
+    "pages": 16,
+    "rawRecords": 13304,
+    "qualifiedRecords": 4560,
+    "filteredRecords": 8744,
+    "quarantinedRecords": 0,
+    "pageOpportunityRows": 4401,
+    "uniqueOpportunities": 4380,
+    "crossPageSiteMerges": 21,
+    "multiSourceOpportunities": 38,
+    "coOnlyOpportunities": 0,
+    "displayCollisionOpportunities": 183,
+    "exactDuplicateOpportunities": 0,
+    "exactDuplicateRate": 0,
+    "sourceKeys": [
+      "austin.certificates_of_occupancy",
+      "austin.construction_permits.commercial",
+      "austin.sign_banner_permits",
+      "texas.sales_tax_locations.austin"
+    ]
+  },
+  "acceptance": {
+    "requiredSampleSize": 100,
+    "requiredQualifiedPrecision": 0.7,
+    "maximumFalsePositiveRate": 0.3,
+    "requiredMergeSampleSize": 38,
+    "requiredHighConfidenceMergePrecision": 0.98
+  },
+  "evidenceAuditSample": [
+    {
+      "opportunityId": "public-site:22470fedbfd05710bc225fa",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13673760",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13673760",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13673760"
+    },
+    {
+      "opportunityId": "public-site:3d977c7a5b98696d545d6cd",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674791",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674791",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13674791"
+    },
+    {
+      "opportunityId": "public-site:c2f76faf28fc4b6334aa460",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674855",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674855",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13674855"
+    },
+    {
+      "opportunityId": "public-site:e7f2c5f8e1590eb41d7cc0d",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674858",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674858",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13674858"
+    },
+    {
+      "opportunityId": "public-site:3593dce7ede9d4b2492138a",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13674870",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674870",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13674870"
+    },
+    {
+      "opportunityId": "public-site:fe783374225a74f5e5b9575",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675092",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675092",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675092"
+    },
+    {
+      "opportunityId": "public-site:de50d4fa0644adf95a444f2",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675121",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675121",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675121"
+    },
+    {
+      "opportunityId": "public-site:1b9524ac4fa3322c2554557",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675354",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675354",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675354"
+    },
+    {
+      "opportunityId": "public-site:f36b7e7fe49c6289170c117",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675454",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675454",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675454"
+    },
+    {
+      "opportunityId": "public-site:514e7d59e85f052be365df3",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675621",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675621",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675621"
+    },
+    {
+      "opportunityId": "public-site:90985469dfc6218f3df94b5",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675635",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675635",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675635"
+    },
+    {
+      "opportunityId": "public-site:969918e0197bda3770db9d5",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675678",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675678",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675678"
+    },
+    {
+      "opportunityId": "public-site:b656d3ebfd0570fe9680882",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675782",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675782",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675782"
+    },
+    {
+      "opportunityId": "public-site:a7aae4dcb0328395f12e5b0",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675805",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675805",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675805"
+    },
+    {
+      "opportunityId": "public-site:876993eb5ceeab7e04eaf45",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13675813",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675813",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675813"
+    },
+    {
+      "opportunityId": "public-site:b4b795e6c24b2961d43cdc3",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676129",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676129",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676129"
+    },
+    {
+      "opportunityId": "public-site:cc9355e106d688ed9751d79",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676478",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676478",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676478"
+    },
+    {
+      "opportunityId": "public-site:27a64764324a735ecc16c53",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676550",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676550",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676550"
+    },
+    {
+      "opportunityId": "public-site:73d33e79e3cd4257cef77a9",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676561",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676561",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676561"
+    },
+    {
+      "opportunityId": "public-site:16642db8761f951020b464f",
+      "sourceKey": "austin.sign_banner_permits",
+      "recordId": "13676565",
+      "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676565",
+      "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676565"
+    },
+    {
+      "opportunityId": "public-site:7dbc24fa517c91b73db9797",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "11332750",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=11332750",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=11332750"
+    },
+    {
+      "opportunityId": "public-site:a428d64c1391e1c1969898c",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12144296",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12144296",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12144296"
+    },
+    {
+      "opportunityId": "public-site:67f414c6ee63cd9ffcfd9a6",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12394486",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12394486",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12394486"
+    },
+    {
+      "opportunityId": "public-site:906b2c37f95102239e6ffed",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12416559",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12416559",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12416559"
+    },
+    {
+      "opportunityId": "public-site:47cc735838c8b3da5649c51",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534985",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534985",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12534985"
+    },
+    {
+      "opportunityId": "public-site:d1a082d10866b9c8c49e90f",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534986",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534986",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12534986"
+    },
+    {
+      "opportunityId": "public-site:4dce1a5a9051cba557635c1",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534988",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534988",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12534988"
+    },
+    {
+      "opportunityId": "public-site:f92028b4abcedf9a35fcbd7",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12534991",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12534991",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12534991"
+    },
+    {
+      "opportunityId": "public-site:c24cb7499ba1f3efacb3410",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771978",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771978",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12771978"
+    },
+    {
+      "opportunityId": "public-site:a54870647e487ef9d19a6b6",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771983",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771983",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12771983"
+    },
+    {
+      "opportunityId": "public-site:eb498ca978d5e196077c5c1",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771987",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771987",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12771987"
+    },
+    {
+      "opportunityId": "public-site:99aba8fd4191bdb43d4175c",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12771990",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12771990",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12771990"
+    },
+    {
+      "opportunityId": "public-site:d973dd7d34e3d0865c47ee3",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12772078",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12772078",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12772078"
+    },
+    {
+      "opportunityId": "public-site:eb383d3fcf0903ef64b715e",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12940844",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12940844",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12940844"
+    },
+    {
+      "opportunityId": "public-site:c50a9a311ddd0e0d863690a",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995000",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995000",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995000"
+    },
+    {
+      "opportunityId": "public-site:c99d9b724b4b89fe524a46b",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995064",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995064",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995064"
+    },
+    {
+      "opportunityId": "public-site:2e72684d5d5c27f914a6cce",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995065",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995065",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995065"
+    },
+    {
+      "opportunityId": "public-site:3cea5ccac4ab360ae1f8cd8",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995066",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995066",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995066"
+    },
+    {
+      "opportunityId": "public-site:a28f745ca4f3ad60c4d797e",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995067",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995067",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995067"
+    },
+    {
+      "opportunityId": "public-site:d5beb5a9823f210c57b02eb",
+      "sourceKey": "austin.construction_permits.commercial",
+      "recordId": "12995068",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995068",
+      "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995068"
+    },
+    {
+      "opportunityId": "public-site:a93870caf237df18a122db6",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13272720",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13272720",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13272720"
+    },
+    {
+      "opportunityId": "public-site:2eb9977f870c8ec85855f9c",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13656116",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13656116",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13656116"
+    },
+    {
+      "opportunityId": "public-site:b57525a01103970c43b7665",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13657659",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13657659",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13657659"
+    },
+    {
+      "opportunityId": "public-site:191bf94f69339d04435daac",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13663405",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13663405",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13663405"
+    },
+    {
+      "opportunityId": "public-site:ad3360b854f37a8814f48fc",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13669679",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13669679",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13669679"
+    },
+    {
+      "opportunityId": "public-site:73e4d1b7e12d8e99b19c6c8",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671155",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671155",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671155"
+    },
+    {
+      "opportunityId": "public-site:29ba8e89d7cd13359b18cef",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671710",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671710",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671710"
+    },
+    {
+      "opportunityId": "public-site:d5c46b12367c5cda49fe100",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671886",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671886",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671886"
+    },
+    {
+      "opportunityId": "public-site:4b997bc73e2444793318206",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671887",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671887",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671887"
+    },
+    {
+      "opportunityId": "public-site:a48582cfc5333cef4b2cd4f",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671888",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671888",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671888"
+    },
+    {
+      "opportunityId": "public-site:75102a13fd56c8361f94cbc",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671889",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671889",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671889"
+    },
+    {
+      "opportunityId": "public-site:ae6eec4e08a1ce3e384e637",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671890",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671890",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671890"
+    },
+    {
+      "opportunityId": "public-site:54482612a474ea657f7e914",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671891",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671891",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671891"
+    },
+    {
+      "opportunityId": "public-site:966c8270f858de94ec85d91",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671892",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671892",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671892"
+    },
+    {
+      "opportunityId": "public-site:98a3ebc9a84c254ccfb85cf",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671893",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671893",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671893"
+    },
+    {
+      "opportunityId": "public-site:3ba2745cb72be354fe74f68",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671894",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671894",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671894"
+    },
+    {
+      "opportunityId": "public-site:ef752ed72673b80f40eb018",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671895",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671895",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671895"
+    },
+    {
+      "opportunityId": "public-site:d828ee0f7772840d6c0ba93",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671896",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671896",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671896"
+    },
+    {
+      "opportunityId": "public-site:b236cf5fff3b1f03fd7b90c",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671897",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671897",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671897"
+    },
+    {
+      "opportunityId": "public-site:8ed2f644d311de4a5b12fa4",
+      "sourceKey": "austin.certificates_of_occupancy",
+      "recordId": "13671898",
+      "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671898",
+      "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671898"
+    },
+    {
+      "opportunityId": "public-site:84d58f434c6d5e6952a06ca",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "11328529109:29",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11328529109%3A29",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=11328529109&loc_number=29"
+    },
+    {
+      "opportunityId": "public-site:4fbe51717e446a46272ef93",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "11418792005:4",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11418792005%3A4",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=11418792005&loc_number=4"
+    },
+    {
+      "opportunityId": "public-site:8dbc0f8285d7644b91bed71",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "11418859135:2",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=11418859135%3A2",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=11418859135&loc_number=2"
+    },
+    {
+      "opportunityId": "public-site:a0d9f2ba789aa3125ed6076",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12005943332:360",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12005943332%3A360",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12005943332&loc_number=360"
+    },
+    {
+      "opportunityId": "public-site:9ed68145f74b7a907fe836e",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12008489523:13",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12008489523%3A13",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12008489523&loc_number=13"
+    },
+    {
+      "opportunityId": "public-site:b265dc55e6483ebcc0bfdc1",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12015577567:2",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12015577567%3A2",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12015577567&loc_number=2"
+    },
+    {
+      "opportunityId": "public-site:27c6845f030202626c3ff51",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12030354034:58",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12030354034%3A58",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12030354034&loc_number=58"
+    },
+    {
+      "opportunityId": "public-site:94aa7ac9438a15637a38e4c",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12036718745:1",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12036718745%3A1",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12036718745&loc_number=1"
+    },
+    {
+      "opportunityId": "public-site:630ab17f9cb2922558bda5f",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12042180526:137",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12042180526%3A137",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12042180526&loc_number=137"
+    },
+    {
+      "opportunityId": "public-site:6fad5c3f062e3b6dc22b223",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12042180526:139",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12042180526%3A139",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12042180526&loc_number=139"
+    },
+    {
+      "opportunityId": "public-site:fcf335ebce4e7953e2ab9c0",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12046337825:193",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12046337825%3A193",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12046337825&loc_number=193"
+    },
+    {
+      "opportunityId": "public-site:ba472937f87ee2458e3260c",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12046337825:195",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12046337825%3A195",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12046337825&loc_number=195"
+    },
+    {
+      "opportunityId": "public-site:5d6432235da945a617875fd",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12047667790:11",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12047667790%3A11",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12047667790&loc_number=11"
+    },
+    {
+      "opportunityId": "public-site:4f8f3cbd8ba0df73f1c4c11",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12083213087:20",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12083213087%3A20",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12083213087&loc_number=20"
+    },
+    {
+      "opportunityId": "public-site:4283e4c77788f65dbdfaa37",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12238078740:91",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12238078740%3A91",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12238078740&loc_number=91"
+    },
+    {
+      "opportunityId": "public-site:56615f20aadd88b5070bd7a",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12330055752:13",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330055752%3A13",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12330055752&loc_number=13"
+    },
+    {
+      "opportunityId": "public-site:4f8f3cbd8ba0df73f1c4c11",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12330354171:10",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330354171%3A10",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12330354171&loc_number=10"
+    },
+    {
+      "opportunityId": "public-site:953910068411108c845051e",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12330354171:9",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12330354171%3A9",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12330354171&loc_number=9"
+    },
+    {
+      "opportunityId": "public-site:3817b2b7174f69619e89001",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12370923778:2",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12370923778%3A2",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12370923778&loc_number=2"
+    },
+    {
+      "opportunityId": "public-site:e27bce00e5fc4fa772e5350",
+      "sourceKey": "texas.sales_tax_locations.austin",
+      "recordId": "12601609659:3",
+      "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=12601609659%3A3",
+      "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=12601609659&loc_number=3"
+    }
+  ],
+  "mergeAuditSample": [
+    {
+      "sampleNumber": 1,
+      "opportunityId": "public-site:11d916aa4246fa897389986",
+      "businessName": "Commercial project at 1610 W NORTH LOOP BLVD",
+      "address": "1610 W NORTH LOOP BLVD, AUSTIN, TX 78756",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13677320",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13677320",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13677320"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13677320",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13677320",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13677320"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 2,
+      "opportunityId": "public-site:1704338e04885f4b1f17070",
+      "businessName": "Finish out for spec suite",
+      "address": "2021 E 5TH ST UNIT 210, AUSTIN, TX 78702",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675510",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675510",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675510"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675510",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675510",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675510"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 3,
+      "opportunityId": "public-site:191bf94f69339d04435daac",
+      "businessName": "Interior expansion of a second generation office space two suites becoming one",
+      "address": "7700 CHEVY CHASE DR BLDG 1 UNIT 210, AUSTIN, TX 78752",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13663405",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13663405",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13663405"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13663405",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13663405",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13663405"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 4,
+      "opportunityId": "public-site:29ba8e89d7cd13359b18cef",
+      "businessName": "Commercial project at 4512 S PLEASANT VALLEY RD",
+      "address": "4512 S PLEASANT VALLEY RD, AUSTIN, TX 78744",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671710",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671710",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671710"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671710",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671710",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671710"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 5,
+      "opportunityId": "public-site:2eb9977f870c8ec85855f9c",
+      "businessName": "Commercial project at 3500 E PARMER LN UNIT 12140",
+      "address": "3500 E PARMER LN UNIT 12140, AUSTIN, TX 78754",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13656116",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13656116",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13656116"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13656116",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13656116",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13656116"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 6,
+      "opportunityId": "public-site:2efa6610df99079ba12e386",
+      "businessName": "Interior Alteration of approx. (5580 sq ft) of Existing Interior Space - Floor 2",
+      "address": "2901 VIA FORTUNA, AUSTIN, TX 78746",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13673516",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13673516",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13673516"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13673516",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13673516",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13673516"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 7,
+      "opportunityId": "public-site:3ba2745cb72be354fe74f68",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT FLR1",
+      "address": "1706 PAYTON GIN RD UNIT FLR1, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671894",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671894",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671894"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671894",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671894",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671894"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 8,
+      "opportunityId": "public-site:41f95e06c91838a0cc2bb29",
+      "businessName": "Change of Use - Nail Spa space remodeling.",
+      "address": "4301 W WILLIAM CANNON DR BLDG E UNIT 150, AUSTIN, TX 78749",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13676064",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13676064",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13676064"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13676064",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13676064",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13676064"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 9,
+      "opportunityId": "public-site:4b997bc73e2444793318206",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 103",
+      "address": "1706 PAYTON GIN RD UNIT 103, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671887",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671887",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671887"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671887",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671887",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671887"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 10,
+      "opportunityId": "public-site:54482612a474ea657f7e914",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 112",
+      "address": "1706 PAYTON GIN RD UNIT 112, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671891",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671891",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671891"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671891",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671891",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671891"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 11,
+      "opportunityId": "public-site:5b8c3b82db8a077bf691227",
+      "businessName": "Commercial project at 14016 N US 183 HWY SVRD SB",
+      "address": "14016 N US 183 HWY SVRD SB, AUSTIN, TX 78613",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675428",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675428",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675428"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675428",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675428",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675428"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 12,
+      "opportunityId": "public-site:613463dee1b0400f09ab6ac",
+      "businessName": "Replacing 8 windows and 1 door like for like",
+      "address": "4711 SPICEWOOD SPRINGS RD UNIT 276, AUSTIN, TX 78759",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675630",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675630",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675630"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675630",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675630",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675630"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 13,
+      "opportunityId": "public-site:693a4045469d9bb62f376b4",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT FLR6",
+      "address": "1706 PAYTON GIN RD UNIT FLR6, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671899",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671899",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671899"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671899",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671899",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671899"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 14,
+      "opportunityId": "public-site:73e4d1b7e12d8e99b19c6c8",
+      "businessName": "Installing 34.65 kW Solar System with 63 ALEX-550-W panels 1 SCA50KTL-DO and 4 G",
+      "address": "8227 N LAMAR BLVD BLDG C, AUSTIN, TX 78753",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671155",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671155",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671155"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671155",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671155",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671155"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 15,
+      "opportunityId": "public-site:75102a13fd56c8361f94cbc",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 111",
+      "address": "1706 PAYTON GIN RD UNIT 111, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671889",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671889",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671889"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671889",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671889",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671889"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 16,
+      "opportunityId": "public-site:76ba658eac261849288cec7",
+      "businessName": "Finish out for spec suite",
+      "address": "2021 E 5TH ST UNIT 200, AUSTIN, TX 78702",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675508",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675508",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675508"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675508",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675508",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675508"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 17,
+      "opportunityId": "public-site:7b10c287fc70f10f7bbf85e",
+      "businessName": "Interior renovation for Bus/Admin/Prof office",
+      "address": "11515 BURNET RD, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675411",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675411",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675411"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675411",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675411",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675411"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675412",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675412",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675412"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 18,
+      "opportunityId": "public-site:8ed2f644d311de4a5b12fa4",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT FLR5",
+      "address": "1706 PAYTON GIN RD UNIT FLR5, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671898",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671898",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671898"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671898",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671898",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671898"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 19,
+      "opportunityId": "public-site:966c8270f858de94ec85d91",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 125",
+      "address": "1706 PAYTON GIN RD UNIT 125, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671892",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671892",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671892"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671892",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671892",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671892"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 20,
+      "opportunityId": "public-site:9838a32c041dc2081e4554b",
+      "businessName": "Expansion of #407 to #408 medical office for sleep apnea",
+      "address": "1600 W 38TH ST UNIT 407, AUSTIN, TX 78731",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13674587",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13674587",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13674587"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13674587",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13674587",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13674587"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 21,
+      "opportunityId": "public-site:98a3ebc9a84c254ccfb85cf",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 128",
+      "address": "1706 PAYTON GIN RD UNIT 128, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671893",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671893",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671893"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671893",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671893",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671893"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 22,
+      "opportunityId": "public-site:a48582cfc5333cef4b2cd4f",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 101",
+      "address": "1706 PAYTON GIN RD UNIT 101, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671888",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671888",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671888"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671888",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671888",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671888"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 23,
+      "opportunityId": "public-site:a93870caf237df18a122db6",
+      "businessName": "Commercial project at 11501 CENTURY OAKS TER BLDG K UNIT 141",
+      "address": "11501 CENTURY OAKS TER BLDG K UNIT 141, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13272720",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13272720",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13272720"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13272720",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13272720",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13272720"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 24,
+      "opportunityId": "public-site:aaf96dc503821cd85c102d3",
+      "businessName": "CHANGE OF USE FROM OFFICE TO GYM",
+      "address": "2110 WHITE HORSE TRL BLDG G, AUSTIN, TX 78757",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13677220",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13677220",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13677220"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13677220",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13677220",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13677220"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 25,
+      "opportunityId": "public-site:ad3360b854f37a8814f48fc",
+      "businessName": "Commercial project at 801 BARTON SPRINGS RD UNIT 675",
+      "address": "801 BARTON SPRINGS RD UNIT 675, AUSTIN, TX 78704",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13669679",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13669679",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13669679"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13669679",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13669679",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13669679"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 26,
+      "opportunityId": "public-site:ae6eec4e08a1ce3e384e637",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 110",
+      "address": "1706 PAYTON GIN RD UNIT 110, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671890",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671890",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671890"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671890",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671890",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671890"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 27,
+      "opportunityId": "public-site:b236cf5fff3b1f03fd7b90c",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT FLR4",
+      "address": "1706 PAYTON GIN RD UNIT FLR4, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671897",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671897",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671897"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671897",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671897",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671897"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 28,
+      "opportunityId": "public-site:b57525a01103970c43b7665",
+      "businessName": "Commercial project at 2901 S CAPITAL OF TEXAS HWY NB UNIT E1",
+      "address": "2901 S CAPITAL OF TEXAS HWY NB UNIT E1, AUSTIN, TX 78746",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13657659",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13657659",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13657659"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13657659",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13657659",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13657659"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 29,
+      "opportunityId": "public-site:badc81a3369f9180b8eb7b6",
+      "businessName": "Nail salon build out",
+      "address": "5467 N IH 35 SVRD NB, AUSTIN, TX 78723",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13677124",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13677124",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13677124"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13677124",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13677124",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13677124"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 30,
+      "opportunityId": "public-site:bf937690cff093f09441518",
+      "businessName": "Commercial project at 202 NUECES ST UNIT 1506",
+      "address": "202 NUECES ST UNIT 1506, AUSTIN, TX 78701",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13676047",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13676047",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13676047"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13676047",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13676047",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13676047"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 31,
+      "opportunityId": "public-site:c1e5aacb83385d2e7e96e5f",
+      "businessName": "Installing 61.60 kW Solar System with 112 ALEX-550-W panels 9 GOODWE GW9600A",
+      "address": "8227 N LAMAR BLVD BLDG B, AUSTIN, TX 78753",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675719",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675719",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675719"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675719",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675719",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675719"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 32,
+      "opportunityId": "public-site:ca6c76e9a0094ffc2316b56",
+      "businessName": "Finish out of 6th floor areas for medical office.",
+      "address": "12221 N MOPAC EXPY SVRD NB, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675345",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675345",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675345"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675345",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675345",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675345"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 33,
+      "opportunityId": "public-site:cbafd97fdef07c1c7807df0",
+      "businessName": "Commercial project at 111 CONGRESS AVE UNIT 1600",
+      "address": "111 CONGRESS AVE UNIT 1600, AUSTIN, TX 78701",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675231",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675231",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675231"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675231",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675231",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675231"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 34,
+      "opportunityId": "public-site:d5c46b12367c5cda49fe100",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT 156",
+      "address": "1706 PAYTON GIN RD UNIT 156, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671886",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671886",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671886"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671886",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671886",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671886"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 35,
+      "opportunityId": "public-site:d828ee0f7772840d6c0ba93",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT FLR3",
+      "address": "1706 PAYTON GIN RD UNIT FLR3, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671896",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671896",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671896"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671896",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671896",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671896"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 36,
+      "opportunityId": "public-site:ef752ed72673b80f40eb018",
+      "businessName": "Commercial project at 1706 PAYTON GIN RD UNIT FLR2",
+      "address": "1706 PAYTON GIN RD UNIT FLR2, AUSTIN, TX 78758",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13671895",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13671895",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13671895"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13671895",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13671895",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13671895"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 37,
+      "opportunityId": "public-site:f1a50f9657a766c4f4c2e52",
+      "businessName": "Commercial project at 850 E ANDERSON LN SVRD WB",
+      "address": "850 E ANDERSON LN SVRD WB, AUSTIN, TX 78753",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13675398",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13675398",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13675398"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13675398",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13675398",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13675398"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    },
+    {
+      "sampleNumber": 38,
+      "opportunityId": "public-site:fdbc1274838de8cff3bb647",
+      "businessName": "Commercial project at 10095 E US 290 HWY SVRD EB",
+      "address": "10095 E US 290 HWY SVRD EB, AUSTIN, TX 78724",
+      "signal": "Tenant improvement",
+      "evidence": [
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13674847",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13674847",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13674847"
+        },
+        {
+          "sourceKey": "austin.certificates_of_occupancy",
+          "recordId": "13674848",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Certificates-Of-Occupancy/f9mz-m6dy/data_preview?q=13674848",
+          "apiUrl": "https://data.austintexas.gov/resource/f9mz-m6dy.json?project_id=13674848"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13674847",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13674847",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13674847"
+        },
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13674848",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13674848",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13674848"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "incorrectMergeReason": null
+      }
+    }
+  ],
+  "sample": [
+    {
+      "sampleNumber": 1,
+      "opportunityId": "public-site:000239b6c9b59fad3a1c8a7",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-07-16T16:00:00.000Z",
+      "businessName": "JAMES H. GRUBBS, M.D.",
+      "address": "12308 CARDINAL FLOWER DR, AUSTIN, TX 78739",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107089859:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107089859%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107089859&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 2,
+      "opportunityId": "public-site:04fe0c4f3cd9bbafce53508",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-26T07:39:17.000Z",
+      "businessName": "Sign H",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13676592",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676592",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676592"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 3,
+      "opportunityId": "public-site:0085677a57aba3e18c843cb",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-26T16:00:00.000Z",
+      "businessName": "Commercial project at 5001 PLAZA ON THE LAKE",
+      "address": "5001 PLAZA ON THE LAKE, AUSTIN, TX 78746",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13762954",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13762954",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13762954"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 4,
+      "opportunityId": "public-site:0008ff8ae56a876277f41dc",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-03-22T16:00:00.000Z",
+      "businessName": "VALIENTE GOODS CO",
+      "address": "611 W ANNIE ST, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32105010519:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32105010519%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32105010519&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 5,
+      "opportunityId": "public-site:01dbcfeda57ec70c57c1ace",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-23T08:01:45.000Z",
+      "businessName": "Sign opportunity at 400 LAVACA STREET",
+      "address": "400 LAVACA STREET, AUSTIN, TX 78701",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13692398",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13692398",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13692398"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 6,
+      "opportunityId": "public-site:004b9cd1589d1379d25e90b",
+      "bucket": "NURTURE",
+      "score": 48,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-05-18T16:00:00.000Z",
+      "businessName": "Commercial project at 1106 CLAYTON LN BLDG W UNIT 100",
+      "address": "1106 CLAYTON LN BLDG W UNIT 100, AUSTIN, TX 78723",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13706401",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13706401",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13706401"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 7,
+      "opportunityId": "public-site:002473a5f1f4210459fd29c",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-07-31T16:00:00.000Z",
+      "businessName": "WILDFLOWER LANE DESIGN",
+      "address": "9302 SPRING HOLLOW DR, AUSTIN, TX 78750",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107017991:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107017991%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107017991&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 8,
+      "opportunityId": "public-site:051ad32bf690d0ef56c6a41",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-08T02:21:42.000Z",
+      "businessName": "The Park at Wells Branch Monument",
+      "address": "1915 W WELLS BRANCH PARKWAY, AUSTIN, TX 78728",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13700621",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13700621",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13700621"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 9,
+      "opportunityId": "public-site:00edce85bc78d5de8e6804a",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-03T16:00:00.000Z",
+      "businessName": "New blade sign for St. Elmo Apartments",
+      "address": "4700 WEIDEMAR LN, AUSTIN, TX 78745",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13666799",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13666799",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13666799"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 10,
+      "opportunityId": "public-site:005255b08a4d970e4fa636b",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-04-04T16:00:00.000Z",
+      "businessName": "COLLYN CODY LAND",
+      "address": "6162 JUMANO LN, AUSTIN, TX 78749",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32105202371:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32105202371%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32105202371&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 11,
+      "opportunityId": "public-site:0353aa24087a0c49e9e48ec",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-28T02:27:18.000Z",
+      "businessName": "First Texas Honda - N01 Logo Honda S elevation",
+      "address": "3400 STECK AVENUE, AUSTIN, TX 78757",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13694397",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13694397",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13694397"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 12,
+      "opportunityId": "public-site:00be898258b21be1078ca0a",
+      "bucket": "NURTURE",
+      "score": 36,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-07T16:00:00.000Z",
+      "businessName": "Sign B North elevation face-lit channel letters",
+      "address": "9989 E US 290 HWY SVRD EB, AUSTIN, TX 78724",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13717216",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13717216",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13717216"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 13,
+      "opportunityId": "public-site:0039c47f7e39b38aa09da37",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-30T16:00:00.000Z",
+      "businessName": "DISSENTING HARMONY",
+      "address": "7605 HELECHO CT, AUSTIN, TX 78745",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32105766417:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32105766417%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32105766417&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 14,
+      "opportunityId": "public-site:05ce5627887193816b7d67f",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-26T07:42:51.000Z",
+      "businessName": "Sign I",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13676597",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676597",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676597"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 15,
+      "opportunityId": "public-site:015b28ec65fa0987b15054e",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-23T16:00:00.000Z",
+      "businessName": "Salon Centric",
+      "address": "8868 RESEARCH BLVD SVRD SB, AUSTIN, TX 78758",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13726521",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13726521",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13726521"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 16,
+      "opportunityId": "public-site:005a776e341fcfb8bd8fb04",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-05-01T16:00:00.000Z",
+      "businessName": "PINK MOSAIC",
+      "address": "4800 MONDONEDO CV, AUSTIN, TX 78738",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32105208402:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32105208402%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32105208402&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 17,
+      "opportunityId": "public-site:06946609e7a5f7e1c37f304",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-07T01:19:02.000Z",
+      "businessName": "Sign opportunity at 1300 LOST CREEK BOULEVARD",
+      "address": "1300 LOST CREEK BOULEVARD, AUSTIN, TX 78746",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13699781",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13699781",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13699781"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 18,
+      "opportunityId": "public-site:00ca0e83237fe90c6b984b9",
+      "bucket": "NURTURE",
+      "score": 36,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-03-30T16:00:00.000Z",
+      "businessName": "Illuminated Back-Lit Channel LettersOn West Facder Reading Ugly Dumpling",
+      "address": "10000 RESEARCH BLVD SVRD SB, AUSTIN, TX 78759",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13583885",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13583885",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13583885"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 19,
+      "opportunityId": "public-site:005b0e992d91e4d76692db3",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-30T16:00:00.000Z",
+      "businessName": "TSV5 LLC",
+      "address": "1414 HOWARD LN, AUSTIN, TX 78728",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32100213068:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32100213068%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32100213068&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 20,
+      "opportunityId": "public-site:0fa14df2dbb4d5c22c7cb02",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-07T06:19:00.000Z",
+      "businessName": ".080 Aluminum Panel w/ vinyl graphics \"AVID STORAGE\", North Elevation",
+      "address": "5280 E SH 71, AUSTIN, TX 78617",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13682419",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13682419",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13682419"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 21,
+      "opportunityId": "public-site:0509f9b32c81e25fb31bdcd",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-18T16:00:00.000Z",
+      "businessName": "SIGN 2 - Face Lit Logo on Raceway; MEASURING 49.6 SF",
+      "address": "5908 BURLESON RD, AUSTIN, TX 78744",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13731425",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13731425",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13731425"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 22,
+      "opportunityId": "public-site:00d5263b2f96c22da6d8a0d",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-05-31T16:00:00.000Z",
+      "businessName": "5IFTY MINT, LLC",
+      "address": "10713 FOUNTAINBLEU CIR, AUSTIN, TX 78750",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32106215596:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32106215596%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32106215596&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 23,
+      "opportunityId": "public-site:0984a033a48a6bce9fcbacd",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-19T01:40:03.000Z",
+      "businessName": "FACE LIT SINGLE TENANT PYLON SIGN",
+      "address": "4416 BURNET ROAD, AUSTIN, TX 78756",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13706370",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13706370",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13706370"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 24,
+      "opportunityId": "public-site:00dd1f369c8869ba7c22344",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-23T16:00:00.000Z",
+      "businessName": "Commercial project at 8325 TUSCANY WAY UNIT 100",
+      "address": "8325 TUSCANY WAY UNIT 100, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13704926",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13704926",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13704926"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 25,
+      "opportunityId": "public-site:005b630c3a6e0207230890e",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-07-19T16:00:00.000Z",
+      "businessName": "BEN BARNES",
+      "address": "11704 HILLTOP ST UNIT A, AUSTIN, TX 78753",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32005096097:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32005096097%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32005096097&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 26,
+      "opportunityId": "public-site:0fbcf09313bcbc59829515c",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-01T05:33:21.000Z",
+      "businessName": "#3 Home & Fashion",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13679436",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13679436",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13679436"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 27,
+      "opportunityId": "public-site:0864ac18aff359800d51871",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-24T16:00:00.000Z",
+      "businessName": "Residence Inn",
+      "address": "1209 E 51ST ST, AUSTIN, TX 78723",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13726049",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13726049",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13726049"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 28,
+      "opportunityId": "public-site:0117cc2372f16cdb1137c33",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-03-31T16:00:00.000Z",
+      "businessName": "MADHURI MATHUR",
+      "address": "3121 PALM WAY, AUSTIN, TX 78758",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32105627387:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32105627387%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32105627387&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 29,
+      "opportunityId": "public-site:0eeb7178f1c921e695b0f36",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-18T07:34:12.000Z",
+      "businessName": "MAVIS  - SIGN A",
+      "address": "13248 N US 183 HWY SERVICE ROAD, AUSTIN, TX 78750",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13705990",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13705990",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13705990"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 30,
+      "opportunityId": "public-site:00e86bbe52664ba25bdb9f7",
+      "bucket": "NURTURE",
+      "score": 36,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-04T16:00:00.000Z",
+      "businessName": "CareNow Parmer Sign A1",
+      "address": "12319 N MOPAC EXPY SVRD NB, AUSTIN, TX 78758",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13716463",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13716463",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13716463"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 31,
+      "opportunityId": "public-site:0195f15066f7bd4c61d06c7",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-30T16:00:00.000Z",
+      "businessName": "NEGOLEYVA LLC",
+      "address": "11513 WALNUT RIDGE DR UNIT A, AUSTIN, TX 78753",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32106490074:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32106490074%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32106490074&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 32,
+      "opportunityId": "public-site:16642db8761f951020b464f",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-26T07:27:41.000Z",
+      "businessName": "Sign C",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13676565",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676565",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676565"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 33,
+      "opportunityId": "public-site:0911e44642ed57aa33e9d28",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-09-08T16:00:00.000Z",
+      "businessName": "WWCW Cameron Rd Monument",
+      "address": "9313 CAMERON RD, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13769750",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13769750",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13769750"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 34,
+      "opportunityId": "public-site:01b787bd764e9777b4810eb",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-04-30T16:00:00.000Z",
+      "businessName": "AGNES'S ATTIC",
+      "address": "8717 CHISHOLM LN, AUSTIN, TX 78748",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32104549756:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32104549756%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32104549756&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 35,
+      "opportunityId": "public-site:0ef6039ef80cc77e8d09b6d",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-22T04:13:09.000Z",
+      "businessName": "ASC Women's Ambulance",
+      "address": "1201 W 38TH STREET, AUSTIN, TX 78705",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13691257",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13691257",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13691257"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 36,
+      "opportunityId": "public-site:00ef6a87f5c5c1c8a62bf59",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-24T16:00:00.000Z",
+      "businessName": "ePlan: Expedited Review - Finish-Out For Multi-Family Units (18306 SF)",
+      "address": "98 RED RIVER ST BLDG 1FL UNIT 54, AUSTIN, TX 78701",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "12995074",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=12995074",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12995074"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 37,
+      "opportunityId": "public-site:019b00138b8c7a7047f6e92",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-30T16:00:00.000Z",
+      "businessName": "PIEL MORENA IMPORTS",
+      "address": "11352 RIM ROCK TRL, AUSTIN, TX 78737",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32093613068:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32093613068%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32093613068&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 38,
+      "opportunityId": "public-site:17ef8648322175aa4615e1b",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-01T05:41:08.000Z",
+      "businessName": "#12 Auto Care >",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13679450",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13679450",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13679450"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 39,
+      "opportunityId": "public-site:0a2cdfd19ac79bd5cde7120",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-09T16:00:00.000Z",
+      "businessName": "Commercial project at 2315 E ANDERSON LN SVRD EB",
+      "address": "2315 E ANDERSON LN SVRD EB, AUSTIN, TX 78752",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13734999",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13734999",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13734999"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 40,
+      "opportunityId": "public-site:01e80eeb7203d68299d3599",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-04-30T16:00:00.000Z",
+      "businessName": "AUTO CRAFT LLC",
+      "address": "111 E OLTORF ST STE B, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32094955666:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32094955666%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32094955666&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 41,
+      "opportunityId": "public-site:0ff1f7a7762200c61a8612c",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-15T02:38:14.000Z",
+      "businessName": "Shake Shack Sign A West Elevation",
+      "address": "3500 E PARMER LANE, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13687082",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13687082",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13687082"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 42,
+      "opportunityId": "public-site:00f3f50359f7f5371f02eb7",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-20T16:00:00.000Z",
+      "businessName": "Stair treads replacement on 1 staircase for Multi-Family Building 10",
+      "address": "4505 DUVAL ST BLDG 12, AUSTIN, TX 78751",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13739854",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13739854",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13739854"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 43,
+      "opportunityId": "public-site:019be0944420a44ceae725c",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-08-26T16:00:00.000Z",
+      "businessName": "6IX E-COMMERCE LLC",
+      "address": "5900 BALCONES DR # 20036, AUSTIN, TX 78731",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32106884698:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32106884698%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32106884698&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 44,
+      "opportunityId": "public-site:18338a441a68aca84764908",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-26T07:31:31.000Z",
+      "businessName": "Sign E",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13676575",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676575",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676575"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 45,
+      "opportunityId": "public-site:0a800327fb835b7ee1014a7",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-01T16:00:00.000Z",
+      "businessName": "HEB Austin 20 - Sign E",
+      "address": "6001 W PARMER LN, AUSTIN, TX 78727",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13730454",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13730454",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13730454"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 46,
+      "opportunityId": "public-site:021127715a2a68bae0b2c39",
+      "bucket": "NURTURE",
+      "score": 45,
+      "signal": "New business registration",
+      "signalDate": "2026-11-17T16:00:00.000Z",
+      "businessName": "MANCHACA SPORTS BAR",
+      "address": "10402 MENCHACA RD BLDG 1, AUSTIN, TX 78748",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107669809:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107669809%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107669809&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 47,
+      "opportunityId": "public-site:100aa822ef295619502fc1c",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-01T00:33:20.000Z",
+      "businessName": "2754 StudioDZO TruDentistry Wall Sign North",
+      "address": "3100 S CONGRESS AVENUE, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13696556",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13696556",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13696556"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 48,
+      "opportunityId": "public-site:010edab73e8d14f1409f6c2",
+      "bucket": "NURTURE",
+      "score": 48,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-05-18T16:00:00.000Z",
+      "businessName": "Commercial project at 1106 CLAYTON LN UNIT 124W",
+      "address": "1106 CLAYTON LN UNIT 124W, AUSTIN, TX 78723",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13706403",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13706403",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13706403"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 49,
+      "opportunityId": "public-site:019f9f7bed81301a14615d0",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-07-16T16:00:00.000Z",
+      "businessName": "DIAMOND CUSTOMS",
+      "address": "3802 3802 HOUSTON ST, AUSTIN, TX 78734",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107044151:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107044151%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107044151&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 50,
+      "opportunityId": "public-site:1a830d27a50a115d8df9d30",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-26T07:45:15.000Z",
+      "businessName": "Sign J",
+      "address": "13201 N FM 620 ROAD, AUSTIN, TX 78729",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13676602",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13676602",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13676602"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 51,
+      "opportunityId": "public-site:0b19fa266360a092746cd1c",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-16T16:00:00.000Z",
+      "businessName": "Kanda Sushi East",
+      "address": "300 S LAMAR BLVD SB UNIT A, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13756776",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13756776",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13756776"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 52,
+      "opportunityId": "public-site:021206171e6fcde0ca0e184",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-05-31T16:00:00.000Z",
+      "businessName": "MOXIES",
+      "address": "600 CONGRESS AVE STE G260, AUSTIN, TX 78701",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32096793362:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32096793362%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32096793362&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 53,
+      "opportunityId": "public-site:10e2aa6f5fe90132c56734d",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-15T01:07:41.000Z",
+      "businessName": "Sign 002 - New illuminated channel letters - South elevation",
+      "address": "8611 N MOPAC EXPY SERVICE ROAD Bldg GAR, AUSTIN, TX 78759",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13704753",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13704753",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13704753"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 54,
+      "opportunityId": "public-site:016dc8001b3a59318d4fae8",
+      "bucket": "NURTURE",
+      "score": 36,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-04-27T16:00:00.000Z",
+      "businessName": "Evelyn - Wall Sign",
+      "address": "5120 1/2 BLUE GOOSE RD, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13694781",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13694781",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13694781"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 55,
+      "opportunityId": "public-site:01e8254f422221c704f7dce",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-08-31T16:00:00.000Z",
+      "businessName": "RESILIENTRX BLDG A",
+      "address": "2499 S CAPITAL OF TEXAS HWY STE 101, AUSTIN, TX 78746",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32065144217:2",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32065144217%3A2",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32065144217&loc_number=2"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 56,
+      "opportunityId": "public-site:1dde24d6c5e2946e2865022",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-30T08:21:05.000Z",
+      "businessName": "Sign opportunity at 9828 GREAT HILLS TRAIL",
+      "address": "9828 GREAT HILLS TRAIL, AUSTIN, TX 78759",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13696404",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13696404",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13696404"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 57,
+      "opportunityId": "public-site:0f676395eb3fb6de24ab3af",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-01T16:00:00.000Z",
+      "businessName": "Commercial project at 14950 AVERY RANCH BLVD",
+      "address": "14950 AVERY RANCH BLVD, AUSTIN, TX 78717",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13731327",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13731327",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13731327"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 58,
+      "opportunityId": "public-site:0258a4e86ed567f807d74a7",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-04-30T16:00:00.000Z",
+      "businessName": "WAYFARER BRIDE",
+      "address": "1509 BRUSHY VIEW CV, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32104617702:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32104617702%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32104617702&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 59,
+      "opportunityId": "public-site:127c9583e68f47bf829c872",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-21T04:19:29.000Z",
+      "businessName": "Sign opportunity at 3800 N LAMAR BOULEVARD",
+      "address": "3800 N LAMAR BOULEVARD, AUSTIN, TX 78756",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13708343",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13708343",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13708343"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 60,
+      "opportunityId": "public-site:01df11647101aed24fbf11e",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-24T16:00:00.000Z",
+      "businessName": "Commercial project at 844 AIRPORT BLVD",
+      "address": "844 AIRPORT BLVD, AUSTIN, TX 78702",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13714776",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13714776",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13714776"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 61,
+      "opportunityId": "public-site:020f191049b2df4ae8b6ccc",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-07-31T16:00:00.000Z",
+      "businessName": "CHERYL GUTIERREZ",
+      "address": "12000 DESSAU RD APT 915, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32070844066:2",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32070844066%3A2",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32070844066&loc_number=2"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 62,
+      "opportunityId": "public-site:22470fedbfd05710bc225fa",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-21T09:55:41.000Z",
+      "businessName": "Sign opportunity at 2620 PERSEVERANCE DRIVE",
+      "address": "2620 PERSEVERANCE DRIVE, AUSTIN, TX 78731",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13673760",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13673760",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13673760"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 63,
+      "opportunityId": "public-site:118048a3a6a1cdbe6d0e734",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-20T16:00:00.000Z",
+      "businessName": "Commercial project at 525 W HOWARD LN UNIT 100",
+      "address": "525 W HOWARD LN UNIT 100, AUSTIN, TX 78753",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13677004",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13677004",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13677004"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 64,
+      "opportunityId": "public-site:0279b4f33fc5e68e2c4038b",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-03-31T16:00:00.000Z",
+      "businessName": "PEPPERMINT GROVE LLC",
+      "address": "17405 ANGELIQUE DR, AUSTIN, TX 78738",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32081035357:2",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32081035357%3A2",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32081035357&loc_number=2"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 65,
+      "opportunityId": "public-site:12e8fd1cda4d33fe604158e",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-09T08:06:16.000Z",
+      "businessName": "Sign opportunity at 10011 STONELAKE BOULEVARD",
+      "address": "10011 STONELAKE BOULEVARD, AUSTIN, TX 78759",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13684198",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13684198",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13684198"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 66,
+      "opportunityId": "public-site:0204c0639c5495e09367897",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-30T16:00:00.000Z",
+      "businessName": "Commercial project at 1900 E HOWARD LN BLDG D UNIT 2",
+      "address": "1900 E HOWARD LN BLDG D UNIT 2, AUSTIN, TX 78660",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13739574",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13739574",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13739574"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 67,
+      "opportunityId": "public-site:02268059a5e87cd017521f0",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-30T16:00:00.000Z",
+      "businessName": "CONNECS",
+      "address": "4301 W WILLIAM CANNON DR STE B150 PMB 207, AUSTIN, TX 78749",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32083630015:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32083630015%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32083630015&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 68,
+      "opportunityId": "public-site:2c4585fd65724c9cf084972",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-10T13:02:48.000Z",
+      "businessName": "OUTDOOR CENTER",
+      "address": "500 W BEN WHITE BLVD SERVICE ROAD, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13684918",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13684918",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13684918"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 69,
+      "opportunityId": "public-site:143f31fcfb4211764879fa9",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-08T16:00:00.000Z",
+      "businessName": "Enamel - West Elevation",
+      "address": "2717 S LAMAR BLVD, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13734880",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13734880",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13734880"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 70,
+      "opportunityId": "public-site:027daa40fd44cd3e96184fa",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-04-30T16:00:00.000Z",
+      "businessName": "NEW LIFE DIRECTION LLC",
+      "address": "2515 ELMONT DR APT 558, AUSTIN, TX 78741",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32104625440:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32104625440%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32104625440&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 71,
+      "opportunityId": "public-site:13321753082f3c679c698c1",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-17T13:34:11.000Z",
+      "businessName": "Sign opportunity at 9515 N LAMAR BOULEVARD Unit 124",
+      "address": "9515 N LAMAR BOULEVARD Unit 124, AUSTIN, TX 78753",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13689135",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13689135",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13689135"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 72,
+      "opportunityId": "public-site:029d3751f151af86725ca0a",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-06-28T16:00:00.000Z",
+      "businessName": "Commercial project at 4001 W PARMER LN",
+      "address": "4001 W PARMER LN, AUSTIN, TX 78727",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13684635",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13684635",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13684635"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 73,
+      "opportunityId": "public-site:028c23b5bb2d980c6e4a7f1",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-23T16:00:00.000Z",
+      "businessName": "JOEANGEL RODRIGUEZ",
+      "address": "9401 US HIGHWAY 183 S, AUSTIN, TX 78747",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32098008314:2",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32098008314%3A2",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32098008314&loc_number=2"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 74,
+      "opportunityId": "public-site:34d7e4b430f3fe92cf6513f",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-28T06:22:48.000Z",
+      "businessName": "Daikin Non-Illuminated Fabricated Letters Wall Mount",
+      "address": "4509 FREIDRICH LANE Bldg 4, AUSTIN, TX 78744",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13694717",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13694717",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13694717"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 75,
+      "opportunityId": "public-site:14c8b98db645f467f7ceea2",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-09-08T16:00:00.000Z",
+      "businessName": "3057.Stratus.CashAmerica569: E.03 (East)",
+      "address": "805 E RUNDBERG LN, AUSTIN, TX 78753",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13769773",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13769773",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13769773"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 76,
+      "opportunityId": "public-site:0290fc2436b092a99deb892",
+      "bucket": "NURTURE",
+      "score": 45,
+      "signal": "New business registration",
+      "signalDate": "2026-11-10T16:00:00.000Z",
+      "businessName": "SMT WORLDWIDE LLC",
+      "address": "4601 BORAGE DR, AUSTIN, TX 78744",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32106951745:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32106951745%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32106951745&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 77,
+      "opportunityId": "public-site:1357a9f065201859155324b",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-21T21:54:11.000Z",
+      "businessName": "Sign opportunity at 8204 BRODIE LANE Unit 103",
+      "address": "8204 BRODIE LANE Unit 103, AUSTIN, TX 78749",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13690829",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13690829",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13690829"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 78,
+      "opportunityId": "public-site:02bee52edb3df86ac782d2f",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-05T16:00:00.000Z",
+      "businessName": "Commercial project at 210 W 6TH ST",
+      "address": "210 W 6TH ST, AUSTIN, TX 78701",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13732051",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13732051",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13732051"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 79,
+      "opportunityId": "public-site:02a7295a19cf281a5c56e57",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-08-31T16:00:00.000Z",
+      "businessName": "STA2 & CO LLC",
+      "address": "13425 RANCH ROAD 620 N APT 835, AUSTIN, TX 78717",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107212725:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107212725%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107212725&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 80,
+      "opportunityId": "public-site:3d977c7a5b98696d545d6cd",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-24T04:18:51.000Z",
+      "businessName": "Cabinet sign with lit channel letters reading \"F45\" logo and \"fitness.\"",
+      "address": "2153 S Lamar blvd suite 200, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13674791",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13674791",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13674791"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 81,
+      "opportunityId": "public-site:153d7562d940d5afe78b67f",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-26T16:00:00.000Z",
+      "businessName": "Commercial project at 6601 RIALTO BLVD",
+      "address": "6601 RIALTO BLVD, AUSTIN, TX 78735",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13744710",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13744710",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13744710"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 82,
+      "opportunityId": "public-site:029defd86c7178cd411c88f",
+      "bucket": "NURTURE",
+      "score": 53,
+      "signal": "New business registration",
+      "signalDate": "2026-09-30T16:00:00.000Z",
+      "businessName": "CAPROCK CABLE COMPANY LLC",
+      "address": "12328 ALDERBROOK DR UNIT A, AUSTIN, TX 78758",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107942420:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107942420%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107942420&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 83,
+      "opportunityId": "public-site:1440a6db5703177a8d39259",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-19T07:45:02.000Z",
+      "businessName": "28729 HACA - E.7 Post & Panel Sign",
+      "address": "1124 S IH 35 SERVICE ROAD, AUSTIN, TX 78704",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13706909",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13706909",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13706909"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 84,
+      "opportunityId": "public-site:02d0299372029ce2f6fb2ae",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-03T16:00:00.000Z",
+      "businessName": "Interior renovation for Bus Admin Prof office Ste 1000",
+      "address": "11515 BURNET RD UNIT 1000, AUSTIN, TX 78758",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13747901",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13747901",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13747901"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 85,
+      "opportunityId": "public-site:02d7a9825640a5b10a64cf7",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-06-23T16:00:00.000Z",
+      "businessName": "LESLIE LEMUS",
+      "address": "13422 DESSAU RD, AUSTIN, TX 78754",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32106182481:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32106182481%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32106182481&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 86,
+      "opportunityId": "public-site:415fd725d3d096c2424b526",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-22T00:10:41.000Z",
+      "businessName": "Sign opportunity at 16300 CENTRAL COMMERCE DRIVE Bldg 5",
+      "address": "16300 CENTRAL COMMERCE DRIVE Bldg 5, AUSTIN, TX 78660",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13690909",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13690909",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13690909"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 87,
+      "opportunityId": "public-site:16c7106f402d82bb5c179ec",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-08-02T16:00:00.000Z",
+      "businessName": "Commercial project at 2201 AIRPORT BLVD UNIT 140",
+      "address": "2201 AIRPORT BLVD UNIT 140, AUSTIN, TX 78723",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13747867",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13747867",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13747867"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 88,
+      "opportunityId": "public-site:02aeacc00d32c80bfe3ca89",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-06-14T16:00:00.000Z",
+      "businessName": "BPV ENTERPRISE LLC",
+      "address": "1106 CLAYTON LN STE 500W, AUSTIN, TX 78723",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32105804465:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32105804465%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32105804465&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 89,
+      "opportunityId": "public-site:17d0879397224dd74be3142",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-05-08T07:46:10.000Z",
+      "businessName": "Sign opportunity at 5403 CAMERON ROAD",
+      "address": "5403 CAMERON ROAD, AUSTIN, TX 78723",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13701028",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13701028",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13701028"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 90,
+      "opportunityId": "public-site:02dc655d93d87d0e4d08589",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-28T16:00:00.000Z",
+      "businessName": "Interior finish out",
+      "address": "8001 CIRCUIT OF THE AMERICAS BLVD UNIT 509, AUSTIN, TX 78617",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13702689",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13702689",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13702689"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 91,
+      "opportunityId": "public-site:031c5ec5ce63f13c0ffb1d7",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-07-23T16:00:00.000Z",
+      "businessName": "STRICT MOTIVE LLC",
+      "address": "1401 E RUNDBERG LN TRLR 331, AUSTIN, TX 78753",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107162185:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107162185%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107162185&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 92,
+      "opportunityId": "public-site:416c62f0972320631148f39",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-08T04:02:17.000Z",
+      "businessName": "Prologis",
+      "address": "6406 OLD BURLESON ROAD, AUSTIN, TX 78744",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13683119",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13683119",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13683119"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 93,
+      "opportunityId": "public-site:178afb7d65e905a5969690f",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-06T16:00:00.000Z",
+      "businessName": "Commercial project at 3800 N LAMAR BLVD",
+      "address": "3800 N LAMAR BLVD, AUSTIN, TX 78756",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13733032",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13733032",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13733032"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 94,
+      "opportunityId": "public-site:02b224af3e33b122886b440",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-03-31T16:00:00.000Z",
+      "businessName": "GOLDEN CHICK #1056",
+      "address": "7101 W HIGHWAY 71, AUSTIN, TX 78735",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32098411880:3",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32098411880%3A3",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32098411880&loc_number=3"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 95,
+      "opportunityId": "public-site:1b9524ac4fa3322c2554557",
+      "bucket": "NURTURE",
+      "score": 51,
+      "signal": "Sign permit",
+      "signalDate": "2026-03-25T01:33:12.000Z",
+      "businessName": "Raceway mounted channel letters",
+      "address": "10721 RESEARCH BLVD SERVICE ROAD 140, AUSTIN, TX 78759",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13675354",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13675354",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13675354"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 96,
+      "opportunityId": "public-site:02f327faae9a3c2cfc01b80",
+      "bucket": "NURTURE",
+      "score": 46,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-21T16:00:00.000Z",
+      "businessName": "Commercial project at 919 CONGRESS AVE UNIT 1500",
+      "address": "919 CONGRESS AVE UNIT 1500, AUSTIN, TX 78701",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13740097",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13740097",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13740097"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 97,
+      "opportunityId": "public-site:034b3fd0d8bf9f494dc227f",
+      "bucket": "ARCHIVE",
+      "score": 33,
+      "signal": "New business registration",
+      "signalDate": "2026-09-23T16:00:00.000Z",
+      "businessName": "JANS POSHAK LLC",
+      "address": "5900 BALCONES DR # 32491, AUSTIN, TX 78731",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32107839790:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32107839790%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32107839790&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 98,
+      "opportunityId": "public-site:433f6b960e830f33691d69b",
+      "bucket": "ARCHIVE",
+      "score": 31,
+      "signal": "Sign permit",
+      "signalDate": "2026-04-03T08:28:10.000Z",
+      "businessName": "28631 Tricentis - Exterior Illuminated Sign",
+      "address": "5301 SOUTHWEST PARKWAY, AUSTIN, TX 78735",
+      "evidence": [
+        {
+          "sourceKey": "austin.sign_banner_permits",
+          "recordId": "13680993",
+          "dataPageUrl": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=13680993",
+          "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=13680993"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 99,
+      "opportunityId": "public-site:18d58f139b9486dd523f765",
+      "bucket": "ARCHIVE",
+      "score": 34,
+      "signal": "Tenant improvement",
+      "signalDate": "2026-07-27T16:00:00.000Z",
+      "businessName": "SalonCentric",
+      "address": "4477 S LAMAR BLVD NB UNIT 530, AUSTIN, TX 78745",
+      "evidence": [
+        {
+          "sourceKey": "austin.construction_permits.commercial",
+          "recordId": "13745761",
+          "dataPageUrl": "https://data.austintexas.gov/Building-and-Development/Issued-Construction-Permits/3syk-w9eu/data_preview?q=13745761",
+          "apiUrl": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13745761"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    },
+    {
+      "sampleNumber": 100,
+      "opportunityId": "public-site:02faaffceb41a71acb80259",
+      "bucket": "NURTURE",
+      "score": 35,
+      "signal": "New business registration",
+      "signalDate": "2026-05-31T16:00:00.000Z",
+      "businessName": "INSPIRED BY VIE",
+      "address": "7900 MCKINNEY FALLS PKWY, AUSTIN, TX 78744",
+      "evidence": [
+        {
+          "sourceKey": "texas.sales_tax_locations.austin",
+          "recordId": "32097015518:1",
+          "dataPageUrl": "https://data.texas.gov/dataset/All-Permitted-Sales-Tax-Locations-and-Local-Sales-/3kx8-uryv/data_preview?q=32097015518%3A1",
+          "apiUrl": "https://data.texas.gov/resource/3kx8-uryv.json?tp_number=32097015518&loc_number=1"
+        }
+      ],
+      "review": {
+        "verdict": null,
+        "reviewer": null,
+        "reviewedAt": null,
+        "falsePositiveReason": null
+      }
+    }
+  ]
+}

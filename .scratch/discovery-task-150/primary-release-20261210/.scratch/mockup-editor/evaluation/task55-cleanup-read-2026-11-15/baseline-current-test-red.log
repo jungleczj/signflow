@@ -1,0 +1,29 @@
+Running 1 test using 1 worker
+
+(node:37719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/mockup-photo-loading-task55.spec.ts:618:5 › a local rerender keeps the current Cleanup read and its unchanged saved version does not reload the workspace (1.0s)
+
+
+  1) tests/e2e/mockup-photo-loading-task55.spec.ts:618:5 › a local rerender keeps the current Cleanup read and its unchanged saved version does not reload the workspace
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    7
+
+      645 |     const readsBeforeUnitChange = fixture.cleanupReads();
+      646 |     // Next development Strict Mode can mount, cancel and remount once.
+    > 647 |     expect(readsBeforeUnitChange).toBeLessThanOrEqual(2);
+          |                                   ^
+      648 |     const feet = page.getByRole("button", { name: "FT", exact: true });
+      649 |     await feet.click();
+      650 |     await expect(feet).toHaveAttribute("aria-pressed", "true");
+        at /private/tmp/signflow-mockup-generation-baseline/tests/e2e/mockup-photo-loading-task55.spec.ts:647:35
+
+    Error Context: test-results/mockup-photo-loading-task5-18a86-es-not-reload-the-workspace/error-context.md
+
+  1 failed
+    tests/e2e/mockup-photo-loading-task55.spec.ts:618:5 › a local rerender keeps the current Cleanup read and its unchanged saved version does not reload the workspace

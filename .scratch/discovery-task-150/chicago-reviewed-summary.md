@@ -1,0 +1,28 @@
+# Task150 Chicago source and storefront evidence
+
+OBSERVED · 2026-12-07 · Task150 IN_PROGRESS, phase IN_REVIEW. This is progress, not national completion or a verified buyer claim.
+
+The current real database and anonymous UI show8 leads: Austin2, Nashville3, NewYork2, Chicago1. This turn added one current first-floor new-restaurant tenant renovation, permit101089416, initial application2026-11-12, construction issuance2026-11-16, source statusACTIVE. Issuance does not establish completion, opening, sign installation, or supplier selection. The unchanged source-backed Chicago point is41.88033409920658,-87.63658023772034. No store brand is confirmed; its title/client fallback is the sourced planned use.
+
+## Primary trace
+
+- Renovation: [official permit dataset](https://data.cityofchicago.org/d/ydr8-5enu). Successful saved11-row bounded query selects this permit explicitly by original JSON array index; the later exact per-record request503 is retained and never represented as a successful capture.
+- Sign matching: same official published permit dataset, all-date exact two-address scope,3 historic sign rows total;2 at111South from2017/2019. Those are not matched to this new tenant. Pending application coverage is unproven, soAMBIGUOUS is retained and lowers priority. No same-store sign is excluded.
+- Tenant matching: [official BACP licenses](https://data.cityofchicago.org/d/r5kz-chrr),26 captured two-address rows; older restaurants and office-floor tenants are not substituted. [BACP pending notices](https://webapps1.chicago.gov/bacplicenseapplications/liquor),34 notices/30 unique addresses, no target building match; listed date is payment, not original application.
+- New merchant hypothesis: employer recruiting search previews point toSouth Wacker and early2027. Preview is not a saved full employer response or independent duplicate proof. [Kindling first-party upcoming-project/team page](https://www.kindlingchicago.com/about/about-kindling-management/) instead statesWest Wacker; it has no target-project map or coordinates. A management role does not establish signage purchase authority at this permit.
+- Coordinate comparison: [Census South address](https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=111%20S%20Wacker%20Dr%2C%20Chicago%2C%20IL&benchmark=Public_AR_Current&format=json), [Census West address](https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=111%20W%20Wacker%20Dr%2C%20Chicago%2C%20IL&benchmark=Public_AR_Current&format=json). Both literal addresses resolve. South is14m from the permit point; the two address results are839m apart. These are street-range interpolations, not measured rooftop/suite locations. [Official API semantics](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html).
+- Channel trace: [first-party group contact page](https://www.thefifty50group.com/contact/) publishes corporate contact and official LinkedIn/Facebook/Instagram links. The company and related restaurant website count as one independent merchant group. Three social profiles remainNOT_RUN with NULL execution fields. No explicit WhatsApp link on captured pages is a scopedNOT_FOUND, not proof of account absence. No account probing or outreach. The placeholder email href is not accepted as a real mailbox.
+
+## Storage and verification
+
+6 source versions/7 routes/20 mappings/11 immutable original responses added to theexisting private discovery tables, bringing source versions176 and raw records57; all raw hashes verified. New contact/identity sourcesDISCOVERED, autoACTIVE0. One CONFLICT corporate-channel candidate/3 evidence links/8 search outcomes are retained; no new qualified contact, no personal buyer, no supplier or reachability claim.
+
+User explicitly approved only the city-required source notice in Evidence and per-row opportunity CSV. The exact [City Data Terms](https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html) and disclaimer were read200 and archived. Existing shell/layout/components remain. Real API→browser checks default8/Illinois1/Chicago1, unchanged other regions, source statement and actual CSV, five viewports, keyboard/focus, fixed navigation, Reduced Motion, zero overflow/console/write. Two screenshots visually inspected; all five saved. Web2634passed,4 existing explicit cloud/temp gates skipped; Python70passed; typecheck/scoped ESLint/Prettier/diff checks exit0. Seechicago-reviewed-verification.json andchicago-entry-ui-result.json for exact artifacts/log paths.
+
+Original publication transaction failed the NOT_RUN time/count constraint and was completely rolled back; readback proves0 new lead/candidate/evidence before repair. New v2 DML preserved original failure and succeeded with actual NULL unexecuted fields. No deployed migration or constraint was rewritten. No Auth/tenant/Project/outreach writes.
+
+Automatic approval rejected arbitrary-member/JWT simulation because organization was not explicitly designated and cross-tenant access risk existed. That script was not run. The replacement checked only shared public-research counts/hashes and anonymous RPCs, with no member, tenant, JWT or organization access. Member authorization isUNVERIFIED this turn; do not cite the public checks as a member journey.
+
+## Remaining
+
+OwnerCodex: Cannon’s current tenant/person; original two-lead buyer verification; record-level traversal of all101 registered target jurisdictions; Chicago exact current merchant/contact independent proof and pending signs. None is erased by this city addition. Task151 deferred; migration160 unapplied; no task completion commit or push.

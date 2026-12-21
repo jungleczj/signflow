@@ -1,0 +1,135 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts (40 tests | 2 failed) 14ms
+   × readOpportunityContacts > accepts linked municipal applicant and contractor contact evidence without inventing a buyer 8ms
+     → expected [] to deeply equal [ { id: 'source-contact-1', …(10) } ]
+   × readOpportunityContacts > requires exact official municipal record URLs and keeps applicant organization association uncertain 1ms
+     → expected [] to deeply equal [ { id: 'source-contact-1', …(10) } ]
+   ✓ readOpportunityContacts > returns only explicitly supplied contacts with matching source evidence 0ms
+   ✓ readOpportunityContacts > does not invent a person, owner, or email when contacts are absent 0ms
+   ✓ readOpportunityContacts > preserves unknown role, explicit contractor role, and suppression without verification claims 0ms
+   ✓ readOpportunityContacts > accepts an exact http evidence API URL 1ms
+   ✓ readOpportunityContacts > accepts an exact https evidence API URL 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"sourceKey":"another.source"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"recordId":"another-record"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"rawHash":"sha256:another"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"url":"https://example.test/another-record"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"observedAt":"2026-09-02T01:00:00.000Z"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"observedAt":"not-an-instant"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"license":"PUBLIC_DOMAIN"} 0ms
+   ✓ readOpportunityContacts > does not borrow evidence from another opportunity 0ms
+   ✓ readOpportunityContacts > rejects cross-organization inputs and explicit mismatched ownership 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: null 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"VERIFIED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"OUTREACH_CONSENT","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"not-an-email","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":5125550101,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":null} 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > returns immutable copies and does not mutate source-provided contact data 0ms
+   ✓ accepts independent government organization-phone evidence without changing purchase evidence 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"name":"Synthetic Person"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"name":""} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"email":"fixture@example.com"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"email":""} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"role":"Decision maker"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"status":"SOURCE_PROVIDED"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"permission":"ORG_PROVIDED"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"phone":null} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"phone":"   "} 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/contact-read-model.test.ts > readOpportunityContacts > accepts linked municipal applicant and contractor contact evidence without inventing a buyer
+AssertionError: expected [] to deeply equal [ { id: 'source-contact-1', …(10) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "address": "100 Test St, Austin, TX 78701",
+-     "businessName": "Test business opportunity-1",
+-     "email": null,
+-     "id": "source-contact-1",
+-     "name": "Taylor Example",
+-     "opportunityId": "opportunity-1",
+-     "permission": "PUBLIC_SOURCE",
+-     "phone": "+1 512-555-0100",
+-     "provenance": {
+-       "license": "PUBLIC_DOMAIN",
+-       "observedAt": "2026-12-03T10:00:00.000Z",
+-       "rawHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+-       "recordId": "12345678",
+-       "sourceKey": "austin.construction_permits.commercial",
+-       "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=12345678",
+-     },
+-     "role": "Permit applicant · Example Builders LLC",
+-     "status": "UNVERIFIED",
+-   },
+- ]
++ []
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts:57:46
+     55|     });
+     56|     const value = { ...record([contact]), contactEvidence: [source] };
+     57|     expect(readOpportunityContacts([value])).toEqual([contact]);
+       |                                              ^
+     58|     expect(readOpportunityContacts([{ ...value, contacts: [{ ...contac…
+     59|     expect(readOpportunityContacts([{ ...value, contacts: [{ ...contac…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/opportunities/contact-read-model.test.ts > readOpportunityContacts > requires exact official municipal record URLs and keeps applicant organization association uncertain
+AssertionError: expected [] to deeply equal [ { id: 'source-contact-1', …(10) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "address": "100 Test St, Austin, TX 78701",
+-     "businessName": "Test business opportunity-1",
+-     "email": null,
+-     "id": "source-contact-1",
+-     "name": "Example Sign Company",
+-     "opportunityId": "opportunity-1",
+-     "permission": "PUBLIC_SOURCE",
+-     "phone": null,
+-     "provenance": {
+-       "license": "PUBLIC_DOMAIN",
+-       "observedAt": "2026-12-03T10:00:00.000Z",
+-       "rawHash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+-       "recordId": "12345678",
+-       "sourceKey": "austin.sign_banner_permits",
+-       "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?permit_id=12345678",
+-     },
+-     "role": "Associated organization (relationship unverified)",
+-     "status": "UNVERIFIED",
+-   },
+- ]
++ []
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts:79:92
+     77|       provenance: source,
+     78|     });
+     79|     expect(readOpportunityContacts([{ ...record([contact]), contactEvi…
+       |                                                                                            ^
+     80|     for (const url of [source.url.replace("12345678", "999"), source.u…
+     81|       const bad = { ...source, url };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 38 passed (40)
+   Start at  18:56:50
+   Duration  725ms (transform 90ms, setup 0ms, collect 87ms, tests 14ms, environment 0ms, prepare 86ms)
+

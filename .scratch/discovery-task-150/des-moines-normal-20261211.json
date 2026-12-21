@@ -1,0 +1,24 @@
+{
+  "evidenceLabel": "OBSERVED / ordinary registered-origin read",
+  "sourceId": 36,
+  "sourceVersion": 1,
+  "requests": 2,
+  "bytes": 28837,
+  "outcome": "REPORT_MENU_READ",
+  "httpStatus": 200,
+  "cloudWrites": 0,
+  "sourceActivated": false,
+  "contactValuesPublished": false,
+  "links": [
+    {
+      "href": "{{vm.linkToMyCart}}",
+      "label": ""
+    },
+    {
+      "href": "{{vm.linkToMyCart}}",
+      "label": ""
+    }
+  ],
+  "scripts": [],
+  "forms": []
+}

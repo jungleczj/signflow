@@ -1,0 +1,27 @@
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 1d ago)
+../..                                    | Progress: resolved 1, reused 0, downloaded 0, added 0
+../..                                    |   +5 +
+../..                                    | Progress: resolved 5, reused 5, downloaded 0, added 5, done
+
+dependencies:
++ html2canvas 1.4.1
++ pdf-lib 1.17.1
++ playwright 1.55.0
+
+[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: core-js@3.51.0
+
+Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+[ERROR] Command failed with exit code 1: '/Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/pnpm' install
+
+pnpm: Command failed with exit code 1: '/Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/pnpm' install
+    at getFinalError (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:88973:14)
+    at makeError (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:91280:21)
+    at getSyncResult (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:93124:10)
+    at spawnSubprocessSync (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:93084:14)
+    at execaCoreSync (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:93014:23)
+    at callBoundExeca (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:95542:23)
+    at boundExeca (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:95519:49)
+    at sync2 (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:95678:10)
+    at runPnpmCli (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:252205:5)
+    at runDepsStatusCheck (file:///Users/chenzhijiang/Library/pnpm/package-manager-store/v11/links/@pnpm/exe/11.19.0/078587d2416829e29f5631df79a6ceadcd4ad0acf52176caf8de077ebfbb2b0a/node_modules/@pnpm/exe/dist/pnpm.mjs:253973:7)

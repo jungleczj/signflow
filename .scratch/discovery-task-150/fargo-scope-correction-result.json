@@ -1,0 +1,11 @@
+{
+  "exit": 0,
+  "sqlSha256": "9da7d2bb201ff15b70ad53cabb4e8278f1b78862aca4fda41246b6c4a3f0ae14",
+  "readback": "VERIFIED",
+  "cloudWriteScope": "12_SHARED_REFERENCE_ROWS_ONLY",
+  "sourceId": 334,
+  "version": 3,
+  "routes": 1,
+  "mappings": 10,
+  "sourceVersions": 193
+}

@@ -1,0 +1,50 @@
+..EFE..........
+======================================================================
+ERROR: test_name_only_original_subjects_are_archived_without_inventing_channel_candidates (test_primary_archive_sql.PrimaryArchiveSQLTest.test_name_only_original_subjects_are_archived_without_inventing_channel_candidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 71, in test_name_only_original_subjects_are_archived_without_inventing_channel_candidates
+    sql=render_primary_archive_sql(data)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 159, in render_primary_archive_sql
+    _validate(manifest)
+    ~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 83, in _validate
+    _check(isinstance(records, list) and 1 <= len(records) <= 3
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and isinstance(tuples, list) and 1 <= len(tuples) <= 4, 'LIMIT')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 33, in _check
+    raise ValueError('PRIMARY_ARCHIVE_' + rule)
+ValueError: PRIMARY_ARCHIVE_LIMIT
+
+======================================================================
+ERROR: test_real_missing_robots_file_is_preserved_as_404_and_does_not_become_a_fake_200 (test_primary_archive_sql.PrimaryArchiveSQLTest.test_real_missing_robots_file_is_preserved_as_404_and_does_not_become_a_fake_200)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 85, in test_real_missing_robots_file_is_preserved_as_404_and_does_not_become_a_fake_200
+    sql=render_primary_archive_sql(data)
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 159, in render_primary_archive_sql
+    _validate(manifest)
+    ~~~~~~~~~^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 89, in _validate
+    _check(_text(record.get('recordId')) and _url(record.get('url'), host)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           and type(record.get('httpStatus')) is int and record['httpStatus'] == 200, 'HTTP_RECORD')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/primary_archive_sql.py", line 33, in _check
+    raise ValueError('PRIMARY_ARCHIVE_' + rule)
+ValueError: PRIMARY_ARCHIVE_HTTP_RECORD
+
+======================================================================
+FAIL: test_original_contact_fields_cannot_be_silently_dropped_from_archive_commands (test_primary_archive_sql.PrimaryArchiveSQLTest.test_original_contact_fields_cannot_be_silently_dropped_from_archive_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_primary_archive_sql.py", line 79, in test_original_contact_fields_cannot_be_silently_dropped_from_archive_commands
+    with self.assertRaisesRegex(ValueError,'CONTACT_TUPLES_MISSING'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.008s
+
+FAILED (failures=1, errors=2)

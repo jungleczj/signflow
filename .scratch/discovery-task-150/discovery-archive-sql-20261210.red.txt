@@ -1,0 +1,95 @@
+FFFFFFFFFF
+======================================================================
+FAIL: test_coordinates_are_only_finite_mapped_actual_pairs_and_postal_stays_unknown (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_coordinates_are_only_finite_mapped_actual_pairs_and_postal_stays_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_existing_source_record_is_deferred_without_overwriting_or_new_raw (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_existing_source_record_is_deferred_without_overwriting_or_new_raw)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_limits_reject_oversize_packet_too_many_candidates_and_pages (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_limits_reject_oversize_packet_too_many_candidates_and_pages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_manipulated_row_projection_and_reviewed_facts_are_rejected_even_with_new_packet_hash (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_manipulated_row_projection_and_reviewed_facts_are_rejected_even_with_new_packet_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_packet_hash_scope_source_permission_latest_and_actor_are_required (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_packet_hash_scope_source_permission_latest_and_actor_are_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_partial_public_or_side_effect_packet_cannot_render (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_partial_public_or_side_effect_packet_cannot_render)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_safe_plan_contains_only_selected_raw_record_and_minimal_pending_candidate (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_safe_plan_contains_only_selected_raw_record_and_minimal_pending_candidate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_safe_template_never_projects_business_label_or_private_description_as_public_scope (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_safe_template_never_projects_business_label_or_private_description_as_public_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_selected_ids_bound_output_and_duplicate_or_unknown_selection_is_rejected (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_selected_ids_bound_output_and_duplicate_or_unknown_selection_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+======================================================================
+FAIL: test_transaction_is_insert_only_and_rechecks_source_route_configuration_and_existing_rows (test_discovery_archive_sql.DiscoveryArchiveSqlTest.test_transaction_is_insert_only_and_rechecks_source_route_configuration_and_existing_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_discovery_archive_sql.py", line 27, in setUp
+    self.assertTrue(callable(render_discovery_archive_sql), 'archive renderer must exist')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : archive renderer must exist
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+FAILED (failures=10)

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "vercel",
+    "inspect",
+    "signflow-gilt.vercel.app",
+    "--scope",
+    "signflow2",
+    "--json",
+    "--non-interactive"
+  ],
+  "exitCode": 0,
+  "deployment": {
+    "id": "dpl_GxYsdeTdnftc9axCtdmYetVJpCci",
+    "url": "signflow-4z3u20flp-signflow2.vercel.app",
+    "readyState": "READY",
+    "target": "production",
+    "projectId": null
+  },
+  "source": {}
+}

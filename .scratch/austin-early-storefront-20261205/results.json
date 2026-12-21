@@ -1,0 +1,311 @@
+{
+  "started_at": "2026-12-05T07:07:53.736294+00:00",
+  "finished_at": "2026-12-05T07:08:20.216040+00:00",
+  "window": {
+    "since": "2026-11-05T00:00:00",
+    "until": "2026-12-05T23:59:59",
+    "source_timezone": "not declared in floating timestamp"
+  },
+  "metadata": {
+    "3syk-w9eu": {
+      "name": "Issued Construction Permits",
+      "metadata_url": "https://data.austintexas.gov/api/views/3syk-w9eu.json",
+      "rows_updated_at": "2026-12-04T15:17:20+00:00",
+      "license": "USGOV_WORKS",
+      "description_hash": "sha256:ee029206f932e73a1f1dcf56a8caf83488b87b69f45ad5302d80af8fedec2ce9"
+    },
+    "8wgz-z8nv": {
+      "name": "Issued Sign/Banner Permits",
+      "metadata_url": "https://data.austintexas.gov/api/views/8wgz-z8nv.json",
+      "rows_updated_at": "2026-12-04T11:43:03+00:00",
+      "license": "USGOV_WORKS",
+      "description_hash": "sha256:ca511910ba9d4ec6c27b6b4db43c7d4a966c4baa13d70d12ba8079abf643966c"
+    }
+  },
+  "application_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class_mapped%3D%27Commercial%27+AND+permittype%3D%27BP%27+AND+original_city%3D%27AUSTIN%27+AND+applieddate+%3E%3D+%272026-11-05T00%3A00%3A00%27+AND+applieddate+%3C%3D+%272026-12-05T23%3A59%3A59%27&%24order=applieddate+DESC%2Cproject_id+DESC&%24limit=500",
+  "issued_dataset_rows_with_recent_application": 64,
+  "excluded_reasons": {
+    "TEMPORARY_DEMOLITION_OR_SHELL": 5,
+    "REPAIR_WITHOUT_NEW_STOREFRONT": 39,
+    "TERMINAL_OR_COMPLETED": 3,
+    "STOREFRONT_USE_UNPROVEN": 11,
+    "NON_SHOP_OR_NON_STOREFRONT": 6
+  },
+  "storefront_candidates": [],
+  "sign_checks": [],
+  "qualified_public_data_candidates": [],
+  "older_application_comparison_only": [
+    {
+      "project_id": "13797706",
+      "masterpermitnum": "13783001",
+      "permit_number": "2026-142980 BP",
+      "permittype": "BP",
+      "permit_class": "C-1001 Commercial Finish Out",
+      "work_class": "Remodel",
+      "description": "4325 SF Commercial Lease Space Build-Out for Nail Salon.",
+      "applieddate": "2026-10-02T00:00:00.000",
+      "issue_date": "2026-11-12T00:00:00.000",
+      "status_current": "Active",
+      "original_address1": "3500 E PARMER LN UNIT 1190",
+      "original_city": "AUSTIN",
+      "original_zip": "78754",
+      "source_hash": "sha256:46b693d242593a8593849a8dbba49db73bdda6c374b8a7bdddcc267a31a5581a",
+      "source_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13797706&%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip"
+    },
+    {
+      "project_id": "13804800",
+      "masterpermitnum": "13759654",
+      "permit_number": "2026-149352 BP",
+      "permittype": "BP",
+      "permit_class": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "description": "CHANGE OF USE FINANCE TO RETAIL Total Wireless retail store",
+      "applieddate": "2026-08-21T00:00:00.000",
+      "issue_date": "2026-11-23T00:00:00.000",
+      "status_current": "Active",
+      "original_address1": "825 E RUNDBERG LN UNIT K-2",
+      "original_city": "AUSTIN",
+      "original_zip": "78753",
+      "source_hash": "sha256:8d2a9798e5da748e3e7e8f67c8dfa5e3bab7d7579ef9002e84c48d0ab0e05ca1",
+      "source_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13804800&%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip"
+    },
+    {
+      "project_id": "13806635",
+      "masterpermitnum": "13762121",
+      "permit_number": "2026-150960 BP",
+      "permittype": "BP",
+      "permit_class": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "description": "Interior remodel of an existing space for a new retail tenant.",
+      "applieddate": "2026-08-26T00:00:00.000",
+      "issue_date": "2026-11-23T00:00:00.000",
+      "status_current": "Active",
+      "original_address1": "2901 S CAPITAL OF TEXAS HWY NB UNIT N10",
+      "original_city": "AUSTIN",
+      "original_zip": "78746",
+      "source_hash": "sha256:e265018e75c82905b5b6f293788837ebe7fc6eb1257f90b82d52c21a2d1b477a",
+      "source_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13806635&%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip"
+    },
+    {
+      "project_id": "13811115",
+      "masterpermitnum": "13797989",
+      "permit_number": "2026-154833 BP",
+      "permittype": "BP",
+      "permit_class": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "description": "Change of use to personal service (salon). Interior finish work only: new flooring new tile installed over existing bathroom walls and floor replace ceiling tiles replace interior doors new paint and replace light fixtures in existing locations. No structural plumbing or mechanical scopes. 2026-120936 DA.",
+      "applieddate": "2026-10-29T00:00:00.000",
+      "issue_date": "2026-12-02T00:00:00.000",
+      "status_current": "Active",
+      "original_address1": "8127 MESA DR BLDG B UNIT 203",
+      "original_city": "AUSTIN",
+      "original_zip": "78759",
+      "source_hash": "sha256:c14b37e3f43fe3ebf44997a98fcf075b56e310c3aeeaa700a49e8325b0f60b74",
+      "source_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13811115&%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip"
+    },
+    {
+      "project_id": "13811335",
+      "masterpermitnum": "13796532",
+      "permit_number": "2026-155040 BP",
+      "permittype": "BP",
+      "permit_class": "C-1000 Commercial Remodel",
+      "work_class": "Remodel",
+      "description": "Change of Use from shell to restaurant - 1st generation ice cream shop buildout.",
+      "applieddate": "2026-10-27T00:00:00.000",
+      "issue_date": "2026-12-01T00:00:00.000",
+      "status_current": "Active",
+      "original_address1": "3900 BERKMAN DR UNIT 103",
+      "original_city": "AUSTIN",
+      "original_zip": "78723",
+      "source_hash": "sha256:0d16dfa9cddf2fde29778b43da3adda1ebf71193ea1e6f356d67ed71cb50e7d1",
+      "source_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?project_id=13811335&%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip"
+    }
+  ],
+  "older_application_sign_checks": [
+    {
+      "project_id": "13797706",
+      "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+      "sb_rows": 0,
+      "sign_construction_rows": 27,
+      "prior_records": 27,
+      "same_unit_records": [],
+      "uncertain_unit_records": [],
+      "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%253500%25E%25PARMER%25LN%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%253500%25E%25PARMER%25LN%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+    },
+    {
+      "project_id": "13804800",
+      "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+      "sb_rows": 0,
+      "sign_construction_rows": 26,
+      "prior_records": 26,
+      "same_unit_records": [],
+      "uncertain_unit_records": [],
+      "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%25825%25E%25RUNDBERG%25LN%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%25825%25E%25RUNDBERG%25LN%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+    },
+    {
+      "project_id": "13806635",
+      "status": "ADDRESS_UNIT_UNCERTAIN",
+      "sb_rows": 0,
+      "sign_construction_rows": 50,
+      "prior_records": 49,
+      "same_unit_records": [],
+      "uncertain_unit_records": [
+        {
+          "permit_number": "2026-144656 EP",
+          "date": "2026-11-04T00:00:00.000",
+          "address": "2901 S CAPITAL OF TEXAS HWY NB BLDG 7",
+          "status": "Final"
+        }
+      ],
+      "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%252901%25S%25CAPITAL%25OF%25TEXAS%25HWY%25NB%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%252901%25S%25CAPITAL%25OF%25TEXAS%25HWY%25NB%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+    },
+    {
+      "project_id": "13811115",
+      "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+      "sb_rows": 8,
+      "sign_construction_rows": 42,
+      "prior_records": 50,
+      "same_unit_records": [],
+      "uncertain_unit_records": [],
+      "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%258127%25MESA%25DR%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%258127%25MESA%25DR%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+    },
+    {
+      "project_id": "13811335",
+      "status": "NO_MATCH_IN_QUERIED_PUBLIC_DATA",
+      "sb_rows": 1,
+      "sign_construction_rows": 0,
+      "prior_records": 1,
+      "same_unit_records": [],
+      "uncertain_unit_records": [],
+      "sb_query_url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%253900%25BERKMAN%25DR%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "sign_construction_query_url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%253900%25BERKMAN%25DR%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC"
+    }
+  ],
+  "events": [
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/api/views/3syk-w9eu.json",
+      "checked_at": "2026-12-05T07:07:53.736571+00:00",
+      "status": 200,
+      "response_hash": "sha256:ccad4319fd11d702e0a2e256cf1c2118edb292df5f6a17ff02b2fbd6473c346d",
+      "rows": null
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/api/views/8wgz-z8nv.json",
+      "checked_at": "2026-12-05T07:07:56.638415+00:00",
+      "status": 200,
+      "response_hash": "sha256:8136d9841c3a0d2a91384bbb523c5527c34f8380ebd2696b4a6e2eec8c110a10",
+      "rows": null
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class_mapped%3D%27Commercial%27+AND+permittype%3D%27BP%27+AND+original_city%3D%27AUSTIN%27+AND+applieddate+%3E%3D+%272026-11-05T00%3A00%3A00%27+AND+applieddate+%3C%3D+%272026-12-05T23%3A59%3A59%27&%24order=applieddate+DESC%2Cproject_id+DESC&%24limit=500",
+      "checked_at": "2026-12-05T07:07:58.302632+00:00",
+      "status": 200,
+      "response_hash": "sha256:e2c7b9fa47e9f797c4f7af1026126c6141eb18bb3e3079e7142ca923b40d3338",
+      "rows": 64
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=project_id+in+%28%2713811115%27%2C%2713811335%27%2C%2713806635%27%2C%2713804800%27%2C%2713797706%27%29&%24limit=10",
+      "checked_at": "2026-12-05T07:07:59.633169+00:00",
+      "status": 200,
+      "response_hash": "sha256:4eb2684b4f6a50811f57483d389ac3bb1ff93c1dcc966eaded34f401d506c6cc",
+      "rows": 5
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%253500%25E%25PARMER%25LN%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-05T07:08:05.049650+00:00",
+      "status": 200,
+      "response_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "rows": 0
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%252901%25S%25CAPITAL%25OF%25TEXAS%25HWY%25NB%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-05T07:08:05.050084+00:00",
+      "status": 200,
+      "response_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "rows": 0
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%25825%25E%25RUNDBERG%25LN%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-05T07:08:05.049898+00:00",
+      "status": 200,
+      "response_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "rows": 0
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%253500%25E%25PARMER%25LN%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-05T07:08:06.124639+00:00",
+      "status": 200,
+      "response_hash": "sha256:cdaf9ee8cc9df369051d4219c55f660d880a4393250ed758d72eeacee2b081bf",
+      "rows": 27
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%252901%25S%25CAPITAL%25OF%25TEXAS%25HWY%25NB%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-05T07:08:06.143016+00:00",
+      "status": 200,
+      "response_hash": "sha256:c0d7997a7fb596c8ad724744d057a30c9e66213e45fb26237adc620fb3fe8af2",
+      "rows": 50
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%258127%25MESA%25DR%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-05T07:08:11.965688+00:00",
+      "status": 200,
+      "response_hash": "sha256:d349739292bd10aaa94137820ea2bb37f2c1bcc164feef42b5d8858c6a4699b6",
+      "rows": 8
+    },
+    {
+      "dataset": "8wgz-z8nv",
+      "url": "https://data.austintexas.gov/resource/8wgz-z8nv.json?%24select=permit_id%2Cpermit_parent_id%2Cpermit_number%2Cpermit_location_name%2Cpermit_description%2Cpermit_in_date%2Cpermit_status%2Ccity%2Czip_code&%24where=upper%28permit_location_name%29+like+%27%253900%25BERKMAN%25DR%25%27&%24limit=500&%24order=permit_in_date+DESC%2Cpermit_id+DESC",
+      "checked_at": "2026-12-05T07:08:12.171440+00:00",
+      "status": 200,
+      "response_hash": "sha256:563a64076ced21682e39c2cb3ef8663a96421a52568a5af4364e2eab8d9aa942",
+      "rows": 1
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%25825%25E%25RUNDBERG%25LN%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-05T07:08:06.222092+00:00",
+      "status": 200,
+      "response_hash": "sha256:62c51b49b561c6df3d11bf9b85071dd041d41e38a7b22b15930fe1055d9330a7",
+      "rows": 26
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%253900%25BERKMAN%25DR%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-05T07:08:13.233824+00:00",
+      "status": 200,
+      "response_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "rows": 0
+    },
+    {
+      "dataset": "3syk-w9eu",
+      "url": "https://data.austintexas.gov/resource/3syk-w9eu.json?%24select=project_id%2Cmasterpermitnum%2Cpermit_number%2Cpermittype%2Cpermit_class%2Cwork_class%2Cdescription%2Capplieddate%2Cissue_date%2Cstatus_current%2Ccompleted_date%2Coriginal_address1%2Coriginal_city%2Coriginal_zip&%24where=permit_class%3D%27Sign+Permit%27+AND+upper%28original_address1%29+like+%27%258127%25MESA%25DR%25%27&%24limit=500&%24order=applieddate+DESC%2Cproject_id+DESC",
+      "checked_at": "2026-12-05T07:08:13.081623+00:00",
+      "status": 200,
+      "response_hash": "sha256:f82927e616af81f594b83e332c0b8b145265bbdeccca2e0d7299322a5606725b",
+      "rows": 42
+    }
+  ],
+  "coverage": "Issued BP dataset only; full pending PR applications not yet available",
+  "limitations": [
+    "No match does not establish absolute absence of submitted signs or supplier selection.",
+    "Sign source updates weekly; not a real-time complete register.",
+    "Unissued plan-review applications are not represented in the issued construction source."
+  ],
+  "cloud_writes": 0,
+  "outreach": 0,
+  "paid_requests": 0
+}

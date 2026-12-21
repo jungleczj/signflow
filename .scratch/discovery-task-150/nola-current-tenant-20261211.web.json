@@ -1,0 +1,25 @@
+{
+  "observedAt": "2026-12-11T03:16:34.323955+00:00",
+  "operationCount": 8,
+  "queries": [
+    "\"7605 Maple\" \"ice cream\"",
+    "\"7605 Maple\" New Orleans business",
+    "\"7605 Maple\" ice cream shop opening",
+    "\"7605 Maple\" \"ice cream\" New Orleans -chiropractic -npi",
+    "\"Crowell Properties\" \"ice cream\" New Orleans",
+    "\"Maple Street\" \"ice cream\" \"New Orleans\" opening",
+    "\"7605 Maple\" (site:instagram.com OR site:facebook.com OR site:linkedin.com)",
+    "\"7605 Maple Street\" \"cream\" \"New Orleans\""
+  ],
+  "newMerchantFound": false,
+  "facebook": "NOT_ALLOWED_ROBOTS_REPORTED_BY_WEB_TOOL_NO_RETRY",
+  "currentIceCreamBrandAtExactSite": "NOT_FOUND_IN_LIMITED_INDEX_SEARCH",
+  "businessAnnouncements": "NOT_FOUND_IN_LIMITED_INDEX_SEARCH",
+  "instagram": "NO_EXACT_CURRENT_MERCHANT_FOUND_IN_BUDGET",
+  "linkedin": "NO_EXACT_CURRENT_MERCHANT_FOUND_IN_BUDGET",
+  "propertyPublisherUrls": [
+    "https://townofcarrolltonwatch.org/wordpress/property-transfers/",
+    "https://elifinrealty.com/properties/orleans/streets/maple-st/"
+  ],
+  "independence": "Property publications may derive from the same land records; no independent current-tenancy evidence counted."
+}

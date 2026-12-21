@@ -1,0 +1,120 @@
+{
+  "checkedAt": "2026-12-06T03:15:57.781459+00:00",
+  "mode": "PUBLIC_READ_ONLY_NO_DATABASE_OR_OUTREACH_WRITES",
+  "metadataAndQueries": [
+    {
+      "part": "metadata",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/geocortex/essentials/external/rest/sites/AmandaROW/searchtables/AmandaFolder?f=json",
+      "observedAt": "2026-12-06T02:55:48.654558+00:00",
+      "rawHash": "sha256:ff531dfc3d5451efeca89c72e969b21ab9b6c5e725f9c4d9f382dd53a4871a6f"
+    },
+    {
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/geocortex/essentials/external/rest/sites/AmandaROW?f=json",
+      "observedAt": "2026-12-06T02:57:46.664617+00:00",
+      "rawHash": "sha256:1eae525eee4bb0bab2f3055c7697a3c595416a8a8f2d0ea25e61a429367e8070"
+    },
+    {
+      "part": "searchtables",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/geocortex/essentials/external/rest/sites/AmandaROW/searchtables?f=json",
+      "rawHash": "sha256:b46be85b0b1f7bb866d9a7a498462f205a07e5cf727e5a527b98b72387e8658f",
+      "observedAt": "2026-12-06T02:58:15.360450+00:00"
+    },
+    {
+      "part": "map",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/geocortex/essentials/external/rest/sites/AmandaROW/map?f=json",
+      "rawHash": "sha256:ebf8dc4e0e9ab7231ad6e8a1e70d19192e2839bd3d37b6ca03af1bbf58549e72",
+      "observedAt": "2026-12-06T02:58:16.464377+00:00"
+    },
+    {
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/ReviewCases/MapServer/15?f=json",
+      "rawHash": "sha256:d32509e05025349733886772281a23f07d92fa38a19134e5eb39abd6ca489571",
+      "observedAt": "2026-12-06T03:01:21.090783+00:00"
+    },
+    {
+      "label": "two-exact-prs",
+      "state": "READ",
+      "count": 0,
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/ReviewCases/MapServer/15/query?where=FOLDERRSN+IN+%2813812621%2C13803182%29&outFields=FOLDERRSN%2CREFERENCEFILE%2CFOLDERTYPE%2CCASE_TYPE%2CCASE_SUBTYPE%2CWORK_TYPE%2CFOLDERNAME%2CFOLDER_STATUS%2CINDATE%2CPROPERTYRSN%2CPROPERTYLOCATION%2CPROPERTYNAME%2CFOLDERDESCRIPTION%2CFOLDERCONDITION%2CPARENTRSN%2CFOLDER_URL&returnGeometry=false&resultRecordCount=5&orderByFields=INDATE+DESC&f=json",
+      "rawHash": "sha256:21b2dedb8a25de86e41c81e7ebe5987e0b889623cce8ea6a44079bb45509bcfc",
+      "observedAt": "2026-12-06T03:08:52.354909+00:00"
+    },
+    {
+      "label": "cannon-property",
+      "state": "READ",
+      "count": 0,
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/ReviewCases/MapServer/15/query?where=PROPERTYRSN%3D218847&outFields=FOLDERRSN%2CREFERENCEFILE%2CFOLDERTYPE%2CCASE_TYPE%2CCASE_SUBTYPE%2CWORK_TYPE%2CFOLDERNAME%2CFOLDER_STATUS%2CINDATE%2CPROPERTYRSN%2CPROPERTYLOCATION%2CPROPERTYNAME%2CFOLDERDESCRIPTION%2CFOLDERCONDITION%2CPARENTRSN%2CFOLDER_URL&returnGeometry=false&resultRecordCount=101&orderByFields=INDATE+DESC&f=json",
+      "rawHash": "sha256:21b2dedb8a25de86e41c81e7ebe5987e0b889623cce8ea6a44079bb45509bcfc",
+      "observedAt": "2026-12-06T03:09:01.337397+00:00"
+    },
+    {
+      "label": "cannon-address",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/ReviewCases/MapServer/15/query?where=UPPER%28PROPERTYLOCATION%29+LIKE+%274410%25WILLIAM%25CANNON%25%27+OR+UPPER%28FOLDERNAME%29+LIKE+%274410%25WILLIAM%25CANNON%25%27&outFields=FOLDERRSN%2CFOLDERTYPE%2CFOLDERNAME%2CFOLDER_STATUS%2CINDATE%2CPROPERTYRSN%2CPROPERTYLOCATION%2CFOLDERDESCRIPTION%2CFOLDERCONDITION&returnGeometry=false&resultRecordCount=101&orderByFields=INDATE+DESC&f=json",
+      "observedAt": "2026-12-06T03:11:00.204014+00:00",
+      "rawHash": "sha256:fbbe69f30e128645d21d63d3a8837f25b52796cfe2598be0762834fd8eb163f6",
+      "count": 0,
+      "truncated": false
+    },
+    {
+      "label": "shared-search-tables-metadata",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/SearchTables/MapServer?f=json",
+      "observedAt": "2026-12-06T03:11:00.135543+00:00",
+      "rawHash": "sha256:321eeef7b91d80d89b44dde70892017b104ee0e2fafc58d8f4c7998078977e27"
+    },
+    {
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/SearchTables/MapServer/1?f=json",
+      "rawHash": "sha256:17696d031952e78f61cec6854802cfefabcade719d4e51847c56d881cfe7945f",
+      "observedAt": "2026-12-06T03:12:55.151596+00:00"
+    },
+    {
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/SearchTables/MapServer/2?f=json",
+      "rawHash": "sha256:6a2b00e3bb88cbf219e5c5e5c44ae59a5083ca4091266ef3872f0060f05def58",
+      "observedAt": "2026-12-06T03:12:55.098241+00:00"
+    },
+    {
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/SearchTables/MapServer/3?f=json",
+      "rawHash": "sha256:cfed1c9fc1e27640f5c6b3cafdfe70d9be0fa0be70ab0d02800bb2aee92dc341",
+      "observedAt": "2026-12-06T03:12:55.461890+00:00"
+    },
+    {
+      "label": "review-id-control",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/arcgis/rest/services/Shared/SearchTables/MapServer/2/query?where=FOLDERRSN+IN+%2813812621%2C13803182%29&outFields=FOLDERRSN&returnGeometry=false&resultRecordCount=5&f=json",
+      "observedAt": "2026-12-06T03:14:07.408447+00:00",
+      "rawHash": "sha256:6c2d46e8a2d85a3e19c5313b6c50379bf5083eb92bef4cfd589e814e219aa9ce",
+      "caseIds": []
+    },
+    {
+      "label": "folder-datalinks-metadata",
+      "state": "READ",
+      "url": "https://maps.austintexas.gov/geocortex/essentials/external/rest/sites/AmandaROW/map/mapservices/19/layers/15/datalinks?f=json",
+      "observedAt": "2026-12-06T03:14:07.430257+00:00",
+      "rawHash": "sha256:519dfb349e213806561b4bb78312a124b1bbcfcd5388eaaaa767cb9f21d6efd3"
+    }
+  ],
+  "findings": {
+    "amandaSearchTableHasDeclaredFilters": false,
+    "unboundedSearchExecuted": false,
+    "gisTwoKnownPRMatches": 0,
+    "gisCannonPropertyMatches": 0,
+    "gisCannonAddressMatches": 0,
+    "knownPRKeyTableMatches": 0,
+    "folderDataLinksCount": 0,
+    "mailingTableQueried": false,
+    "mailingTableHasBusinessPhoneOrTenantField": false,
+    "newCurrentRestaurantIdentity": false,
+    "newContactCandidates": 0,
+    "enrollAsWorkingContactSource": false
+  },
+  "result": "NO_USABLE_CURRENT_TENANT_EVIDENCE",
+  "limitations": "Public GIS controls did not cover known current PRs; empty matches cannot establish no permit, no restaurant or vendor-open procurement. Property-owner mail data is not the intended new-restaurant buyer."
+}

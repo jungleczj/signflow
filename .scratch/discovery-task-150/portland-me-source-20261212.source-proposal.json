@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "label": "OUR DESIGN / no executable source or primary-contact recipe produced",
+  "existingSourceId": 45,
+  "sourceKey": "us-me-portland-css",
+  "existingVersion": 1,
+  "proposedVersion": null,
+  "sourceChanged": false,
+  "statusPreserved": "VERIFIED",
+  "permissionPreserved": "REVIEW_REQUIRED",
+  "scanRecipe": null,
+  "primaryContactRecipe": null,
+  "fieldMappings": [],
+  "liveQueryReady": false,
+  "readyForCatalogArchive": false,
+  "activationAllowed": false,
+  "reason": "Both registered CSS robots and officially indexed self-service homepage robots stopped on URLError/SSLEOFError; no policy/UI/application fields/records available. No version should claim completed access or zero records.",
+  "evidence": ".scratch/discovery-task-150/portland-me-source-20261212.json",
+  "rootReviewOnly": true
+}

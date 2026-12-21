@@ -1,0 +1,273 @@
+{
+  "label": "OBSERVED; web-index facts marked separately; source recipe remains unproven",
+  "scope": "#150 Boise canonical public navigation and access boundary; no account or application/record search",
+  "generatedAt": "2026-12-12T01:02:03.360154+00:00",
+  "registryPath": ".scratch/discovery-task-150/source-config-after-nyc-v4-20261211.json",
+  "registryHash": "sha256:07db0299edecb74fe45e63e3ede7d6316e24c83a76c60e60c338c34ffe96d286",
+  "source": {
+    "id": 29,
+    "key": "us-id-boise-building-search",
+    "version": 1,
+    "kind": "APPLICATION",
+    "status": "VERIFIED",
+    "permission": "REVIEW_REQUIRED",
+    "url": "https://permits.cityofboise.org/CitizenAccess/Cap/CapHome.aspx?TabName=Home&module=Building",
+    "endpoint": null
+  },
+  "region": {
+    "checkedAt": null,
+    "coverageStatus": "PARTIAL",
+    "id": 25,
+    "key": "US:ID:CITY:BOISE",
+    "name": "Boise",
+    "parentId": 24,
+    "stateCode": "ID",
+    "type": "CITY"
+  },
+  "route": {
+    "coverageScope": "Boise; no extrapolation beyond verified jurisdiction",
+    "priority": 20,
+    "purpose": "DISCOVER",
+    "regionId": 25,
+    "sourceId": 29
+  },
+  "priorEvidence": {
+    "entryMatrixPath": ".scratch/discovery-task-150/source-matrix.json",
+    "oldEntryStatus": 200,
+    "oldEntryBytes": 239124,
+    "oldEntryHash": "sha256:844a0454716b891b42a560ec497775da604fe8f6beb94b532607183ff5cd6fa7",
+    "oldEntryBodyFoundForIndependentInspection": false,
+    "oldTechnicalControlLabel": "NOT_REAFFIRMED_WITHOUT_EXACT_BODY; generic error-image alt alone is insufficient",
+    "oldRobotsCapture": "private/discovery-contact-review-20261205/task150-source-probe/robots-permits.cityofboise.org.response",
+    "oldRobotsBytes": 79718,
+    "oldRobotsHash": "sha256:3851d18f7e11c85e526dedeb56ac551b7c02065dde94f3c2171946d3b5f3e427",
+    "oldRobotsActuallyHtml": true,
+    "oldRobotsVisibleAnonymousStatement": true,
+    "oldRobotsVisibleAccessDenied": false,
+    "oldRobotsCaptchaClassIdCount": 0,
+    "oldRobotsNotAReadableRobotsPolicy": true,
+    "prior403429Found": false
+  },
+  "officialWebNavigation": {
+    "method": "OFFICIAL_SEARCH_INDEX_NOT_CURRENT_RAW_BUILDING_RECORDS",
+    "urls": [
+      "https://permits.cityofboise.org/CitizenAccess/Welcome.aspx?culture=en-US",
+      "https://permits.cityofboise.org/CitizenAccess/Cap/CapHome.aspx?TabName=Home&module=Building",
+      "https://www.cityofboise.org/media/12591/eplanreview-v-permitting-01222026.pdf"
+    ],
+    "publicBuildingSearchDescriptionObserved": true,
+    "statusLabels": [
+      "Received",
+      "Issued",
+      "In Review",
+      "Fee Review",
+      "Issued Revision Pending",
+      "Final"
+    ],
+    "dateControlLabels": ["Start Date", "End Date"],
+    "dateControlSemantics": "UNCONFIRMED_NOT_ASSUMED_APPLICATION_DATE",
+    "originalContactSearchFieldLabels": [
+      "First",
+      "Last",
+      "Business Name",
+      "Organization"
+    ],
+    "searchFieldsAreNotActualContactValues": true,
+    "publicReportNameCandidates": [
+      "BLD Building Permits Received",
+      "Commercial Permits Under Review"
+    ],
+    "reportParametersAndCurrentRows": "NOT_RUN_NO_OBSERVED_READ_RECIPE"
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "url": "https://permits.cityofboise.org/robots.txt",
+      "method": "GET",
+      "kind": "ROBOTS",
+      "observedAt": "2026-12-12T00:56:03.406454+00:00",
+      "terminal": true,
+      "status": 302,
+      "contentType": "text/html; charset=UTF-8",
+      "outcome": "UNAVAILABLE",
+      "bytes": 168,
+      "httpResponseReceived": true,
+      "rawHash": "sha256:10bff2aba2bfd1d269ec80006b310dc6de96b45f598811abe1fa03b57a8d139b",
+      "storedHash": "sha256:10bff2aba2bfd1d269ec80006b310dc6de96b45f598811abe1fa03b57a8d139b",
+      "storedBytes": 168,
+      "redactedHiddenState": false,
+      "storedFile": "boise-robots.response",
+      "rawProofReady": true
+    },
+    {
+      "sequence": 2,
+      "url": "https://permits.cityofboise.org/CitizenAccess",
+      "method": "GET",
+      "kind": "ROOT_PUBLIC_POLICY_NAVIGATION",
+      "observedAt": "2026-12-12T00:59:00.335175+00:00",
+      "terminal": true,
+      "rootAuthorizedPublicPolicyNavigation": true,
+      "robotsPolicyUnresolved": true,
+      "recordReadAuthorized": false,
+      "status": 301,
+      "contentType": "text/html; charset=UTF-8",
+      "publishedLocation": "https://permits.cityofboise.org/citizenaccess/Default.aspx",
+      "outcome": "UNAVAILABLE",
+      "bytes": 181,
+      "httpResponseReceived": true,
+      "rawHash": "sha256:8484724eabbf892f33e8e8ca08f4af51b1f496be1d4da057759d2d8bca1a3f0b",
+      "storedHash": "sha256:8484724eabbf892f33e8e8ca08f4af51b1f496be1d4da057759d2d8bca1a3f0b",
+      "storedBytes": 181,
+      "redactedHiddenState": false,
+      "storedFile": "boise-canonical.response",
+      "rawProofReady": true
+    },
+    {
+      "sequence": 3,
+      "url": "https://permits.cityofboise.org/citizenaccess/Default.aspx",
+      "method": "GET",
+      "kind": "ROOT_PUBLIC_POLICY_NAVIGATION",
+      "observedAt": "2026-12-12T00:59:33.890344+00:00",
+      "terminal": false,
+      "rootAuthorizedPublicPolicyNavigation": true,
+      "robotsPolicyUnresolved": true,
+      "recordReadAuthorized": false,
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "outcome": "READ",
+      "genericErrorImageCount": 0,
+      "bytes": 81011,
+      "httpResponseReceived": true,
+      "rawHash": "sha256:d61706636cee70d5b405bde002a0346e85363eeb724444da46c827e1dc8111bd",
+      "storedHash": "sha256:c43af7dc67ff351168f95eb239fbeea675e603ce2a9c2128cd2ff3b218335e71",
+      "storedBytes": 77412,
+      "redactedHiddenState": true,
+      "storedFile": "boise-current-entry.response",
+      "rawProofReady": false
+    }
+  ],
+  "rootLimitedNavigationAuthorization": {
+    "maximumAdditionalPublicNavigationGets": 2,
+    "actualAdditionalPublicNavigationGets": 2,
+    "purpose": "Only actual published same-origin canonical/public terms/anonymous-access descriptions; no records or POST, no robots assumption or shared-gate change.",
+    "canonicalHrefFrom302Body": "https://permits.cityofboise.org/CitizenAccess",
+    "canonicalLocationFrom301Header": "https://permits.cityofboise.org/citizenaccess/Default.aspx",
+    "navigationDoesNotAuthorizeCollection": true
+  },
+  "localRejectedAttempt": {
+    "url": "https://permits.cityofboise.org/CitizenAccess/",
+    "reason": "OBSERVED_CANONICAL_LOCATION_REQUIRED",
+    "httpRequestEmitted": false,
+    "commandExitCode": 1,
+    "correction": "Used recorded301Location exactly for remaining authorized navigation GET; no guard weakened."
+  },
+  "currentAccessObservation": {
+    "canonicalEntryStatus": 200,
+    "canonicalEntryUrl": "https://permits.cityofboise.org/citizenaccess/Default.aspx",
+    "visibleLimitedInformationWithoutAccount": true,
+    "mandatoryLoginForAllReadObserved": false,
+    "captchaChallengeObserved": false,
+    "genericErrorImageCount": 0,
+    "publishedOptionalLoginIframe": "https://permits.cityofboise.org/CitizenAccess/AngularUI/CommunityView/login-panel",
+    "loginIframeRead": false,
+    "optionalLoginIsNotMandatoryGate": true,
+    "anonymousBasicSummary": "NOT_VERIFIED",
+    "anonymousContacts": "NOT_VERIFIED",
+    "anonymousAttachments": "NOT_VERIFIED",
+    "termsContent": "NOT_RUN_LIMITED_NAVIGATION_BUDGET_EXHAUSTED",
+    "robotsPolicy": "UNAVAILABLE_302_TO_APP_NOT_PARSED_AS_DISALLOW_OR_ALLOW",
+    "sourceReadPermissionUnchanged": "REVIEW_REQUIRED"
+  },
+  "rawBoundary": {
+    "redirectBodiesComplete": true,
+    "entryOriginalBytesRetained": false,
+    "entryRedactedHiddenState": true,
+    "entryOriginalResponseHash": "sha256:d61706636cee70d5b405bde002a0346e85363eeb724444da46c827e1dc8111bd",
+    "entryStoredRedactedHash": "sha256:c43af7dc67ff351168f95eb239fbeea675e603ce2a9c2128cd2ff3b218335e71",
+    "entryRawProofReady": false,
+    "applicationProofReady": false,
+    "noCookiesHeadersOrOpaqueFormValuesPersisted": true,
+    "roleContactValuesInReports": 0
+  },
+  "sourceSurfaces": {
+    "buildingFormCurrentRaw": "NOT_RUN",
+    "terms": "NOT_RUN",
+    "readOnlySearch": "NOT_RUN",
+    "actualRows": "NOT_RUN",
+    "originalRoleFields": "NOT_RUN",
+    "originalPhoneEmail": "NOT_RUN",
+    "recordDetails": "NOT_RUN",
+    "contactTab": "NOT_RUN",
+    "publicAttachments": "NOT_RUN"
+  },
+  "counts": {
+    "recentApplicationRows": null,
+    "storefrontRows": null,
+    "originalSubjects": null,
+    "phoneEmailChannels": null,
+    "attachments": null
+  },
+  "dateContract": {
+    "actualReceivedAppliedField": null,
+    "semantics": "NOT_VERIFIED",
+    "issueDateFreshnessSubstitution": false
+  },
+  "qualification": {
+    "pendingCoverage": "NOT_VERIFIED",
+    "pagination": "NOT_VERIFIED",
+    "storefrontUse": "NOT_VERIFIED",
+    "sameStoreSignScope": "NOT_CHECKED",
+    "signageNeed": "UNKNOWN",
+    "buyerAuthority": "UNKNOWN",
+    "reachability": "UNKNOWN",
+    "supplierSelection": "UNKNOWN"
+  },
+  "budget": {
+    "normalRequestLimit": 8,
+    "actualNormalGets": 3,
+    "sourceHttpStatuses": [302, 301, 200],
+    "automaticRedirects": 0,
+    "readOnlySearchPosts": 0,
+    "recordRequests": 0,
+    "webSearchCalls": 1,
+    "webSearchQueries": 2,
+    "additionalRequestsAfterFinalEntry": 0
+  },
+  "minimalRecipe": null,
+  "sourceVersionChanged": false,
+  "sourceActivated": false,
+  "usableCurrentApplicationPathEstablished": false,
+  "effects": {
+    "dbCalls": 0,
+    "cloudWrites": 0,
+    "gitWrites": 0,
+    "sharedCodeEdits": 0,
+    "ledgerEdits": 0,
+    "authOperations": 0,
+    "paidCalls": 0,
+    "outreach": 0,
+    "contactPublication": 0
+  },
+  "nextGate": {
+    "owner": "root / source access and Discovery data owner",
+    "impact": "Public canonical entry and limited anonymous scope are observed; current record/date/storefront/contact/attachment path remains unproven.",
+    "releaseCondition": "Root review of actual public Terms and unresolved robots redirect; then source-specific current Building form/readonly action, precise date and unissued/pagination contract, original exact record/site/unit/contact surfaces.",
+    "noBypass": "Do not turn HTML/redirect into a robots allow rule, change shared source permission, guess an API, use other ACA tenants or manufacture rows."
+  },
+  "verification": {
+    "outcome": "PASS",
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 .scratch/discovery-task-150/boise-fixed-source-20261212.verify.py",
+    "exitCode": 0,
+    "checks": [
+      "Exactsource29/v1 andregion25 route",
+      "Actual302/301/200 canonicalchain and2rootauthorizednavigationGETs",
+      "Three persisted body hashes; hidden-state-redaction distinction",
+      "Private0700/0600;0persistedhiddenvalues",
+      "Limited-anonymous visible statement, no mandatory-read-login claim",
+      "Nullrecord/contactcounts; norecipe/activation or permissionchange",
+      "JSON/AST/whitespace/public-email checks"
+    ],
+    "formatCheckExitCode": 0,
+    "scopedDiffCheckExitCode": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "outcome": "PASS",
+  "files": [
+    {
+      "path": "scripts/contacts/fixed_source_scan.py",
+      "sha256": "bbf906bfa5ff3ce5ae593a12aa5a500ed7df473108227f23acff3f64bfb933cb",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    },
+    {
+      "path": "scripts/contacts/test_fixed_source_scan.py",
+      "sha256": "f06728f79ee83ddf0296db1c2e299480c46ca5e2ee31620129f172f9bc43d069",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    },
+    {
+      "path": "scripts/contacts/run_discovery.py",
+      "sha256": "fc1dbb90c25e4ae7378dbc0346a070afdc0b9ed348764d6d70c0f0984fe2a619",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    },
+    {
+      "path": "scripts/contacts/test_run_discovery.py",
+      "sha256": "b0c04330643e7ae3d962d894992d28ebe6fc028048810d0fe0651d95fba85f6b",
+      "syntax": "PASS",
+      "whitespace": "PASS"
+    }
+  ],
+  "httpRequests": 0,
+  "cloudWrites": 0
+}

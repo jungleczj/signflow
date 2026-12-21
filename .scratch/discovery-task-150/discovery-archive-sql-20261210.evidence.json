@@ -1,0 +1,90 @@
+{
+  "evidenceLabel": "OBSERVED / local-only packet validation and deterministic SQL rendering",
+  "verifiedAt": "2026-12-11T01:48:31.248939+00:00",
+  "signature": "(packet_bytes, *, expected_packet_hash, preflight, actor_key, idempotency_key, selected_record_ids=None)",
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/discovery_archive_sql.py",
+      "sha256": "sha256:ca111b483f89cbf25da92715168c48d7b28c6de7ade40aec1ad10ad6f5281175"
+    },
+    {
+      "path": "scripts/contacts/test_discovery_archive_sql.py",
+      "sha256": "sha256:cdcad02bee040b17e57950fe732994be12306f1d1e620bb3752ee372e117bb00"
+    }
+  ],
+  "checks": [
+    {
+      "check": "targeted",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_discovery_archive_sql.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/discovery-archive-sql-20261210.targeted.txt"
+    },
+    {
+      "check": "contacts",
+      "command": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/contacts",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "log": ".scratch/discovery-task-150/discovery-archive-sql-20261210.contacts.txt"
+    }
+  ],
+  "syntaxAndWhitespaceExitCode": 0,
+  "privatePacket": "private/discovery-contact-review-20261205/task150-common-archive-nola-20261210/packet.private.json",
+  "packetHash": "sha256:3b2f543b459cc782318d22b18fd6c4d7cb0b41c7402341eb05223a64e7366d81",
+  "preflight": ".scratch/discovery-task-150/nola-common-archive-scope-20261210.json",
+  "preflightHash": "sha256:62e272c8d2f73cbb0b0db0cf0b06ca5871c9cea807e495df65d05e668ea3201a",
+  "preflightCheckedAt": "2026-12-10T09:24:38.97982+00:00",
+  "preflightCounts": {
+    "contacts": 12,
+    "leads": 29,
+    "records": 115
+  },
+  "privateSql": "private/discovery-contact-review-20261205/task150-common-archive-nola-20261210/archive-review-20261211.private.sql",
+  "privateSqlMode": "0600",
+  "sqlHash": "sha256:fee60fa092939b534b6fe65eb664d71b18949b268055a86bb8531d63d17e830a",
+  "sqlBytes": 187814,
+  "sourceId": 335,
+  "sourceVersion": 1,
+  "regionId": 37,
+  "selectedCandidates": 3,
+  "deferred": 0,
+  "mappedCoordinatePairs": 3,
+  "canonicalRawBodyKey": true,
+  "stableLogicalLeadKey": "sha256([source.key,region.key,recordId])",
+  "cas": [
+    "project ref preflight",
+    "source id/key/version/status/current permission/url/latest",
+    "PostgreSQL configuration::text hash and JSONB equality",
+    "region id/key/name/state",
+    "DISCOVER route",
+    "full source field mappings",
+    "immutable existing raw and lead equality"
+  ],
+  "limitations": [
+    "SQL not executed or parsed by a PostgreSQL runtime in this subtask; cloud apply/readback belongs to root.",
+    "Repeat SQL is deterministic and guarded for zero insert delta, but zero-delta runtime proof is pending actual execution.",
+    "New observations of an existing source record are explicitly deferred; incremental refresh/reparenting is not implemented.",
+    "Only selected candidate records are archived; the whole response body is retained privately per selected row.",
+    "No source activation, contact/tenant/Auth write, persistent receipt/checkpoint or public publication command."
+  ],
+  "cloudWrites": 0,
+  "networkRequests": 0,
+  "gitWrites": 0,
+  "contactOrRecordValuesInPublicOutput": false
+}

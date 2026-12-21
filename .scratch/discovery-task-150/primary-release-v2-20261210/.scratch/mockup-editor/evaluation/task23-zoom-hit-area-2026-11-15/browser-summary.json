@@ -1,0 +1,22 @@
+{
+  "stats": {
+    "startTime": "2026-11-15T11:33:19.034Z",
+    "duration": 10571.187,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "Task 27 enlarges the selected photo accessibly without submitting writes",
+      "status": "passed",
+      "durationMs": 7920
+    },
+    {
+      "title": "Task 23 keeps the portrait photo square inside a full-width black card and reaches both comparison edges",
+      "status": "passed",
+      "durationMs": 2146
+    }
+  ]
+}

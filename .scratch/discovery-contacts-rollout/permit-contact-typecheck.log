@@ -1,0 +1,4 @@
+apps/web/app/opportunities/permit-contact-request.test.ts(8,12): error TS2540: Cannot assign to 'evidence' because it is a read-only property.
+apps/web/app/opportunities/permit-contact-request.test.ts(34,12): error TS2540: Cannot assign to 'evidence' because it is a read-only property.
+apps/web/app/opportunities/permit-contact-request.test.ts(41,12): error TS2540: Cannot assign to 'contactEvidence' because it is a read-only property.
+apps/web/app/opportunities/permit-contacts-lookup.tsx(99,47): error TS7006: Parameter 'item' implicitly has an 'any' type.

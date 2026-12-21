@@ -1,0 +1,12 @@
+{
+  "label": "OBSERVED",
+  "command": [
+    "node",
+    "/Users/chenzhijiang/Documents/ChatGPT/totti/node_modules/typescript/bin/tsc",
+    "--noEmit"
+  ],
+  "cwd": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-20261210/apps/web",
+  "startedAt": "2026-12-10T00:49:41.014398+00:00",
+  "exitCode": 0,
+  "log": "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/primary-release-package-20261210.typecheck.log"
+}

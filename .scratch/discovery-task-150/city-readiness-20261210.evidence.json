@@ -1,0 +1,98 @@
+{
+  "evidenceLabel": "OBSERVED / code + one real queue execution, nationwide still incomplete",
+  "verifiedAt": "2026-12-10T07:54:30.702368+00:00",
+  "sourceSnapshot": ".scratch/discovery-task-150/source-config-current-20261210.json",
+  "snapshotSha256": "89f53399660951afa04f6665c9082de0e4cec6296a97973bec2dcd06f1dadf2c",
+  "registryCapturedAt": "2026-12-10T07:49:33.32858+00:00",
+  "registryHash": "sha256:08af2abbda878d8af1997e9ecd81e627ac60e169fa6ad89ec150ac9b5443f4d1",
+  "regionTypeCounts": {
+    "STATE": 51,
+    "CITY": 49,
+    "COUNTY": 1
+  },
+  "queueJobs": 169,
+  "queueActionCounts": {
+    "SCAN_APPLICATIONS": 5,
+    "FIND_APPLICATION_SOURCE": 98,
+    "REVIEW_NEW_SOURCE_VERSION": 9,
+    "VERIFY_PARENT_COVERAGE": 52,
+    "WAIT_ACCESS_CLEARANCE": 4,
+    "WAIT_SOURCE_RECOVERY": 1
+  },
+  "executableJobs": 5,
+  "allRegionsRunnable": false,
+  "liveRead": {
+    "jobKey": "sha256:9ff4943e48115787740eb7dd6a6c25937c69d80418415a713c8902e006215129",
+    "regionKey": "US:LA:CITY:NEW_ORLEANS",
+    "sourceId": 335,
+    "sourceKey": "us-la-new-orleans-submitted-building",
+    "sourceVersion": 1,
+    "outcome": "COMPLETE",
+    "allPagesComplete": true,
+    "requests": 2,
+    "recordCount": 56,
+    "candidateCount": 3
+  },
+  "requests": 2,
+  "rawReadback": [
+    {
+      "kind": "ROBOTS",
+      "status": 200,
+      "rawHash": "sha256:068c7e8be20b86ec47b432cc8ed37f94c32254f66e4f527aa5140190fb1b08c2",
+      "bytes": 1744,
+      "observedAt": "2026-12-10T07:52:33.946019+00:00"
+    },
+    {
+      "kind": "RECORD_PAGE",
+      "status": 200,
+      "rawHash": "sha256:83be1f2f32d7a6948cca1723e4f7aed350526a68fe237596feae219cd43b4b26",
+      "bytes": 39385,
+      "observedAt": "2026-12-10T07:52:37.739157+00:00"
+    }
+  ],
+  "accessEvidenceIsSeparateFromDatabaseSnapshot": true,
+  "targetedTests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/contacts -p test_city_readiness.py",
+    "passed": 11,
+    "exitCode": 0,
+    "log": ".scratch/discovery-task-150/city-readiness-20261210.green.txt"
+  },
+  "contactsSuite": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/contacts -p 'test_*.py'",
+    "passed": 276,
+    "exitCode": 0,
+    "log": ".scratch/discovery-task-150/city-readiness-20261210.full-tests-after.txt",
+    "priorConcurrentFailureLog": ".scratch/discovery-task-150/city-readiness-20261210.full-tests.txt"
+  },
+  "syntaxCompileExitCode": 0,
+  "newFileWhitespaceChecks": [
+    {
+      "path": "scripts/contacts/city_readiness.py",
+      "whitespaceAssertionExitCode": 0,
+      "gitNoIndexCheckExitCode": 1,
+      "gitNoIndexExitOneMeansNewFileDiff": true,
+      "output": ""
+    },
+    {
+      "path": "scripts/contacts/test_city_readiness.py",
+      "whitespaceAssertionExitCode": 0,
+      "gitNoIndexCheckExitCode": 1,
+      "gitNoIndexExitOneMeansNewFileDiff": true,
+      "output": ""
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "scripts/contacts/city_readiness.py",
+      "sha256": "4f49a381fbf21a1b885ae6b82c85cc55bee9db7f4925050b260591e76396d013"
+    },
+    {
+      "path": "scripts/contacts/test_city_readiness.py",
+      "sha256": "5ad9b1ae94e36f8cf2fae9d2f6bbed9a293a9825c4f1cdb6fb1adb10d83c7814"
+    }
+  ],
+  "cloudWrites": 0,
+  "gitWrites": 0,
+  "sourcesActivated": 0,
+  "leadContactValuesInPublicOutput": false
+}

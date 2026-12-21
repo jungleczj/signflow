@@ -1,0 +1,30 @@
+{
+  "note": "Only screenshot removal delta on existing dirty integration. Apply to matching before hashes only, already applied in workspace.",
+  "files": [
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+      "beforeSha256": "21b70cc2acdb8f8d0a8c7d5af56aecc5144511577ac837c8e18f099bd2366834",
+      "afterSha256": "4e5f7f6ce639bd46a3f99ebe1819716c58e556d1d606bc1d1f18883a11e21987"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-review-actions.test.tsx",
+      "beforeSha256": "32d4a3948d413bf2388a946c85d6fc3f4a04c8c7b9409fbc43f1f5d6549750db",
+      "afterSha256": "c285c2ea00d5017ae97cb6d79d4b2eb9b1a0581c913412b1960bb2cc979327be"
+    },
+    {
+      "path": "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.test.tsx",
+      "beforeSha256": "d787e2abda851c7b3d9f29c7c741c2626ddccc7ddd22215604b437899f74d3b9",
+      "afterSha256": "df5a3de7f8eca07885062b5dcaa57e38acbc1e05a0bfd069e00538cb6ab17306"
+    },
+    {
+      "path": "tests/e2e/mockup-text-generation.spec.ts",
+      "beforeSha256": "7984c5865353edf247a75d4a17219f5469dabfd96e8a51975a2a02c6d802732e",
+      "afterSha256": "36b330253cddbb55bc109b75b6f511403f6679164a952157f9fade8c25c90836"
+    },
+    {
+      "path": ".scratch/mockup-editor/current-task-status-2026-11-01.md",
+      "beforeSha256": "833ae2ac64b8c0623be240ca91c4aca77273a454c374ae6708a077d7ba640a10",
+      "afterSha256": "de581fe85e0535cc54b9cf3502abd77b2ae3420dd0e7a9aec118ede6243b2f96"
+    }
+  ]
+}

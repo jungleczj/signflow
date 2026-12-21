@@ -1,0 +1,14 @@
+test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands (test_primary_backfill.PrimaryBackfillTest.test_committed_original_does_not_hide_missing_channel_or_repeat_archive_commands) ... ok
+test_external_lookup_targets_only_the_channel_missing_from_complete_primary (test_primary_backfill.PrimaryBackfillTest.test_external_lookup_targets_only_the_channel_missing_from_complete_primary) ... ok
+test_linked_unread_attachment_prevents_claiming_complete (test_primary_backfill.PrimaryBackfillTest.test_linked_unread_attachment_prevents_claiming_complete) ... ok
+test_missing_original_value_enables_fallback_only_after_all_surfaces_checked (test_primary_backfill.PrimaryBackfillTest.test_missing_original_value_enables_fallback_only_after_all_surfaces_checked) ... ok
+test_original_phone_is_direct_while_only_missing_email_requires_external_lookup (test_primary_backfill.PrimaryBackfillTest.test_original_phone_is_direct_while_only_missing_email_requires_external_lookup) ... ok
+test_raw_hash_record_address_and_unread_surface_stop_false_absence (test_primary_backfill.PrimaryBackfillTest.test_raw_hash_record_address_and_unread_surface_stop_false_absence) ... ok
+test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule (test_primary_backfill.PrimaryBackfillTest.test_repeat_skips_only_committed_exact_same_source_version_bytes_and_rule) ... ok
+test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields (test_primary_backfill.PrimaryBackfillTest.test_unchecked_or_restricted_surfaces_do_not_claim_missing_fields) ... ok
+test_unsafe_job_and_non_utc_observation_refused (test_primary_backfill.PrimaryBackfillTest.test_unsafe_job_and_non_utc_observation_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+OK

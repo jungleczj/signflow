@@ -1,0 +1,14 @@
+{
+  "label": "OBSERVED request outcomes; scope limitations retained",
+  "sourceKey": "us-ky-louisville-active-construction",
+  "publicationStage": "ISSUED_PERMIT per registered contract; field ISSUE_DATE only",
+  "actualRequestAttempts": 2,
+  "successfulRecordResponses": 0,
+  "failedResponses": 2,
+  "error": "No HTTP status and empty response bytes; not a verified empty source",
+  "earlyCandidateCount": null,
+  "contactsQueried": false,
+  "sourceAutoactivated": false,
+  "leadImported": 0,
+  "nextAction": "Investigate ordinary network transport or a documented public pending-application export; do not bypass the previously unavailable Accela portal or substitute issuance date for application date."
+}

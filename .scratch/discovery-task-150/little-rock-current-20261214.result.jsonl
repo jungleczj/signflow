@@ -1,0 +1,2 @@
+{"source": "little-rock-current-portal", "status": "STOPPED", "reason": "KeyError", "requests": 2, "http": [{"status": 404, "bytes": 1245}, {"status": 200, "bytes": 20598}], "cityOpportunityCount": null, "cloudWrites": 0}
+{"source": "little-rock-current-layer", "status": "STOPPED", "reason": "KeyError", "requests": 2, "http": [{"status": 404, "bytes": 1245}, {"status": 200, "bytes": 14179}], "cityOpportunityCount": null, "cloudWrites": 0}

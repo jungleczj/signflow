@@ -230,6 +230,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
     "The proposal is too large to upload. Reduce the image sizes and try again.",
   PROPOSAL_PDF_INPUT_INVALID:
     "We couldn't read the proposal for PDF generation. Reload the proposal and try again.",
+  PROPOSAL_SAVE_REQUIRED:
+    "Save the proposal before signing. Click Save proposal and try again.",
   SIGNATURE_UNAUTHORIZED: "Sign in again to submit your signature.",
   SIGNATURE_CEREMONY_INPUT_INVALID:
     "We couldn't verify the proposal details. Reload the proposal and try again.",

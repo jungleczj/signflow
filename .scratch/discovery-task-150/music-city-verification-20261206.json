@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-06T14:19:00.525107+00:00",
+  "evidenceLabel": "OBSERVED",
+  "scope": "Task150 continuation, dynamic qualified contact read path and one reviewed business channel",
+  "webUnitSuite": {
+    "exitCode": 0,
+    "passed": 2630,
+    "preexistingExplicitCloudGateSkipped": 4,
+    "log": "/private/tmp/task150-dynamic-contact-final-web-suite.log"
+  },
+  "webTypecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/web/tsconfig.json",
+    "exitCode": 0
+  },
+  "scopedEslint": {
+    "exitCode": 0,
+    "files": 5
+  },
+  "sourceImport": {
+    "exitCode": 0,
+    "plan": "music-city-contact-plan.json",
+    "preflight": "music-city-contact-preflight.json",
+    "result": "music-city-contact-import-result.json",
+    "readback": "music-city-contact-readback.json",
+    "newRecords": 4,
+    "newBusinessChannels": 1,
+    "newPeople": 0,
+    "newEvidence": 6,
+    "newSearches": 2,
+    "schemaChanges": 0,
+    "autoActiveSources": 0
+  },
+  "actualMemberProjection": {
+    "state": "PASS",
+    "checkedAt": "2026-12-06T14:15:43.962Z",
+    "actualDatabaseEnvelopes": 2,
+    "actualProductionProjection": true,
+    "opportunities": 5,
+    "contacts": 2,
+    "personContacts": 1,
+    "businessChannels": 1,
+    "dynamicSourceMetadataRetained": true,
+    "csvRows": 2,
+    "contactTableTextPresent": true,
+    "projectPrefillAndCommandContactsPreserved": true,
+    "buyerAuthorityUnconfirmed": true,
+    "retainedHtmlOrCsvFiles": 0,
+    "browserOAuthJourney": false,
+    "actualProjectWrites": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "checkedAt": "2026-12-06T14:15:49.045Z",
+    "viewports": 5,
+    "consoleAndPageErrors": 0,
+    "overflowViewports": 0,
+    "writes": 0,
+    "authenticatedSubmission": "UNVERIFIED",
+    "evidence": "entry-ui-result.json",
+    "log": "/private/tmp/task150-contact-entry-ui-approved.log",
+    "initialSandboxLaunchBlockedLog": "/private/tmp/task150-contact-entry-ui.log"
+  },
+  "allLeads": 5,
+  "allContactCandidates": 3,
+  "multiSourcePublishedContactRecords": 2,
+  "buyerAuthorityAndReachability": "UNKNOWN",
+  "task150": "IN_PROGRESS",
+  "task151": "DEFERRED",
+  "cloud160": "UNAPPLIED_PENDING_HISTORY_EXCEPTION"
+}

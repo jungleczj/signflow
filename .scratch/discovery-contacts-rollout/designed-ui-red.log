@@ -1,0 +1,14 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-contacts-rollout/check-ui.mjs:18:10
+    at async check (file:///Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-contacts-rollout/check-ui.mjs:14:31)
+    at async file:///Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-contacts-rollout/check-ui.mjs:17:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

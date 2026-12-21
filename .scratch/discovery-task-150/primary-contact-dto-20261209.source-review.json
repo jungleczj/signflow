@@ -1,0 +1,45 @@
+{
+  "status": "REVIEWED",
+  "reviewedAt": "2026-12-09T11:03:55.762116+00:00",
+  "sourceFiles": [
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.ts",
+      "sha256": "6561c854735c10adacd23676feeda08d66504a954583ef169bc3d5cc63236055"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/discovery-archive-model.test.ts",
+      "sha256": "f8c6b24eac0266cffad380fde9e859711090f8477dbc7389ba78b8077f2d5444"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.ts",
+      "sha256": "0d84a8fb65ed6a6f2f4d71df3b86e28af2d868a8927405bcf86ba27ceb98b120"
+    },
+    {
+      "path": "apps/web/src/lib/opportunities/contact-read-model.test.ts",
+      "sha256": "821b1e88dc1ce220de061ec8c58a4727b2bc89fed939c13efe13a120eec0fb17"
+    }
+  ],
+  "scope": "EXPLICIT_PRIMARY_APPLICATION_RECORD_CONTACT_READ_BRANCH",
+  "findings": [],
+  "contracts": [
+    "Exact official source key/origin/path and approved raw hash/UTC/permission",
+    "Verification score is null and independent family fields absent",
+    "Source role equals displayed original role; buying authority remains unconfirmed",
+    "One exact primaryRecord supporting evidence required including real permission; optional evidence fieldSelector must match",
+    "Only PHONE/EMAIL with real valid values; no name-only contactValue invented",
+    "Public-scope primary contacts rejected; mixed workspace/evidence association and suppression preserved",
+    "External VERIFIED_MULTI_SOURCE branch unchanged; no new confidence or winner operation"
+  ],
+  "dependencies": [
+    "read-model.ts imports contact candidate type; no edit needed",
+    "Project conversion separate old eligibility gate unchanged",
+    "No SQL/schema/DB/Auth/source read/ledger/staging/commit/UI layout changes"
+  ],
+  "preexistingDiff": "The archive model/test already contained the reviewed Fargo NEWC correction at task start; the scoped diff artifact includes it and preserves it.",
+  "remaining": [
+    "Root SQL helper must prove raw byte/field value/exact lead and application relation before emitting this DTO",
+    "No current authenticated browser/API/DB readback was run by this package",
+    "Unknown Seattle web8 detail paths intentionally not allowed; only audited public API path is accepted",
+    "Four existing cloud-gated Web tests remain skipped; no gates changed"
+  ]
+}

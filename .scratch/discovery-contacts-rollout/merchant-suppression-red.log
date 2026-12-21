@@ -1,0 +1,132 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts (101 tests | 1 failed) 16ms
+   × readOpportunityContacts > preserves suppression when the same destination reappears under another source and ID 7ms
+     → expected 'SOURCE_PROVIDED' to be 'SUPPRESSED' // Object.is equality
+   ✓ readOpportunityContacts > preserves a known do-not-contact decision when the same public source is refreshed 0ms
+   ✓ readOpportunityContacts > accepts linked municipal applicant and contractor contact evidence without inventing a buyer 1ms
+   ✓ readOpportunityContacts > requires exact official municipal record URLs and keeps applicant organization association uncertain 0ms
+   ✓ readOpportunityContacts > returns only explicitly supplied contacts with matching source evidence 0ms
+   ✓ readOpportunityContacts > does not invent a person, owner, or email when contacts are absent 0ms
+   ✓ readOpportunityContacts > preserves unknown role, explicit contractor role, and suppression without verification claims 0ms
+   ✓ readOpportunityContacts > accepts an exact http evidence API URL 0ms
+   ✓ readOpportunityContacts > accepts an exact https evidence API URL 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"sourceKey":"another.source"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"recordId":"another-record"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"rawHash":"sha256:another"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"url":"https://example.test/another-record"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"observedAt":"2026-09-02T01:00:00.000Z"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"observedAt":"not-an-instant"} 0ms
+   ✓ readOpportunityContacts > drops a contact when provenance does not match its own evidence: {"license":"PUBLIC_DOMAIN"} 0ms
+   ✓ readOpportunityContacts > does not borrow evidence from another opportunity 0ms
+   ✓ readOpportunityContacts > rejects cross-organization inputs and explicit mismatched ownership 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: null 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"VERIFIED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"OUTREACH_CONSENT","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"not-an-email","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":5125550101,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":{"sourceKey":"test.source","recordId":"opportunity-1-record","url":"https://example.test/source","observedAt":"2026-09-01T01:00:00.000Z","rawHash":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"APPROVED"}} 0ms
+   ✓ readOpportunityContacts > fails closed for malformed contact input: {"id":"source-contact-1","opportunityId":"opportunity-1","businessName":"Test business opportunity-1","address":"100 Test St, Austin, TX 78701","name":"Taylor Example","role":null,"email":"taylor@example.com","phone":null,"status":"SOURCE_PROVIDED","permission":"PUBLIC_SOURCE","provenance":null} 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > rejects unsafe source URLs even when copied into evidence 0ms
+   ✓ readOpportunityContacts > returns immutable copies and does not mutate source-provided contact data 0ms
+   ✓ accepts independent government organization-phone evidence without changing purchase evidence 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"name":"Synthetic Person"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"name":""} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"email":"fixture@example.com"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"email":""} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"role":"Decision maker"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"status":"SOURCE_PROVIDED"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"permission":"ORG_PROVIDED"} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"phone":null} 0ms
+   ✓ rejects CMS candidates outside the public office-phone contract: {"phone":"   "} 0ms
+   ✓ merchant contact evidence > preserves an independently evidenced OSM node business channel and its license 1ms
+   ✓ merchant contact evidence > preserves an independently evidenced OSM way business channel and its license 0ms
+   ✓ merchant contact evidence > preserves an independently evidenced OSM relation business channel and its license 0ms
+   ✓ merchant contact evidence > keeps a matched OSM business channel when no website was published 0ms
+   ✓ merchant contact evidence > accepts a first-party relevant person as a candidate with unconfirmed purchasing authority 0ms
+   ✓ merchant contact evidence > accepts an independently evidenced first-party contact page on the merchant origin 0ms
+   ✓ merchant contact evidence > rejects a first-party candidate outside its factual role/website contract: {"name":null,"contactKind":"PERSON","role":"Owner"} 0ms
+   ✓ merchant contact evidence > rejects a first-party candidate outside its factual role/website contract: {"name":"Casey Example","contactKind":"PERSON","role":null} 0ms
+   ✓ merchant contact evidence > rejects a first-party candidate outside its factual role/website contract: {"name":"Casey Example","contactKind":"BUSINESS_CHANNEL"} 0ms
+   ✓ merchant contact evidence > rejects a first-party candidate outside its factual role/website contract: {} 0ms
+   ✓ merchant contact evidence > rejects a first-party candidate outside its factual role/website contract: {"purchasingAuthority":"VERIFIED"} 0ms
+   ✓ merchant contact evidence > rejects a first-party candidate outside its factual role/website contract: {"status":"SOURCE_PROVIDED"} 0ms
+   ✓ merchant contact evidence > rejects a copied unsafe first-party proof URL: http://merchant.example.com/ 0ms
+   ✓ merchant contact evidence > rejects a copied unsafe first-party proof URL: https://127.0.0.1/ 0ms
+   ✓ merchant contact evidence > rejects a copied unsafe first-party proof URL: https://[::ffff:127.0.0.1]/ 0ms
+   ✓ merchant contact evidence > rejects a copied unsafe first-party proof URL: https://metadata.internal/ 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"status":"SOURCE_PROVIDED"} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"permission":"ORG_PROVIDED"} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"purchasingAuthority":"VERIFIED"} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"contactKind":"DECISION_MAKER"} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"merchantName":" "} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"merchantName":123} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"role":"Verified buyer"} 0ms
+   ✓ merchant contact evidence > rejects OSM claims outside its candidate business-channel contract: {"name":"Casey Example","contactKind":"PERSON","role":"Owner"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"recordId":"node:00123"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"recordId":"node:-123"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"recordId":"area:123"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"url":"https://www.openstreetmap.org/node/124"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"url":"https://www.openstreetmap.org/node/123?extra=1"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"url":"https://www.openstreetmap.org.evil.example/node/123"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"rawHash":"sha256:unverified"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"license":"PUBLIC_DOMAIN"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"licenseUrl":"https://example.com/license"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {"attribution":""} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid OSM proof metadata: {} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid first-party proof metadata: {"recordId":"https://merchant.example.com/"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid first-party proof metadata: {"rawHash":"sha256:invalid"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid first-party proof metadata: {"license":"PUBLIC_DOMAIN"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid first-party proof metadata: {"licenseUrl":null} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid first-party proof metadata: {"licenseUrl":"https://other.example.com/"} 0ms
+   ✓ merchant contact evidence > rejects copied but invalid first-party proof metadata: {} 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: http://merchant.example.com/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://user:password@merchant.example.com/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://127.0.0.1/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://10.0.0.1/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://[::1]/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://localhost/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://shop.local/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://merchant.example.com:8443/ 0ms
+   ✓ merchant contact evidence > rejects an unsafe merchant website even with otherwise valid source proof: https://merchant.example.com/
+contact 0ms
+   ✓ merchant contact evidence > rejects a first-party source URL on another origin even if its evidence was copied 0ms
+   ✓ merchant contact evidence > does not promote merchant evidence from the purchase-evidence list 0ms
+   ✓ merchant contact evidence > rejects an invented merchant source even if copied into parent evidence 0ms
+   ✓ merchant contact evidence > requires exact independent evidence time, content hash and record URL 0ms
+   ✓ merchant contact evidence > preserves suppression and parent ownership on merchant contacts 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/contact-read-model.test.ts > readOpportunityContacts > preserves suppression when the same destination reappears under another source and ID
+AssertionError: expected 'SOURCE_PROVIDED' to be 'SUPPRESSED' // Object.is equality
+
+Expected: "SUPPRESSED"
+Received: "SOURCE_PROVIDED"
+
+ ❯ src/lib/opportunities/contact-read-model.test.ts:48:59
+     46|     const sameEmail={...fresh,id:'refreshed-email',phone:null,email:'o…
+     47|     const merged=mergeContactCandidates([old,emailOnly],[fresh,sameEma…
+     48|     expect(merged.find(item=>item.id===fresh.id)?.status).toBe('SUPPRE…
+       |                                                           ^
+     49|     expect(merged.find(item=>item.id===sameEmail.id)?.status).toBe('SU…
+     50|     expect(merged.find(item=>item.id===differentOpportunity.id)?.statu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 100 passed (101)
+   Start at  20:52:00
+   Duration  639ms (transform 101ms, setup 0ms, collect 98ms, tests 16ms, environment 0ms, prepare 86ms)
+

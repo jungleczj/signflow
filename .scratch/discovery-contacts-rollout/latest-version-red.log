@@ -1,0 +1,82 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/discovery-service.test.ts (7 tests | 1 failed) 33ms
+   × current member discovery > does not resurrect an older pending version when a later record version is final 15ms
+     → expected [ { id: '41', …(19) } ] to deeply equal []
+   ✓ current member discovery > excludes an old event even if the opportunity and fetch timestamps are recent 0ms
+   ✓ current member discovery > requalifies and recalculates while retaining the real tenant id, review state and source ids 2ms
+   ✓ current member discovery > rejects completed sign work and maintenance noise 1ms
+   ✓ current member discovery > never treats a recent CO as a fresh primary demand or restores rejected opportunities 0ms
+   ✓ current member discovery > fails closed for missing evidence, foreign evidence and unverified membership 2ms
+   ✓ current member discovery > does not collapse independent tenants sharing an address or overwrite durable facts 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/opportunities/discovery-service.test.ts > current member discovery > does not resurrect an older pending version when a later record version is final
+AssertionError: expected [ { id: '41', …(19) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "address": "100 Example St, Austin, TX 78701",
++     "assigneeUserId": null,
++     "bucket": "REVIEW",
++     "businessName": "Example Store",
++     "distance": null,
++     "evidence": [
++       {
++         "apiUrl": "https://data.austintexas.gov/resource/8wgz-z8nv.json",
++         "applicationDecision": "Pending review",
++         "license": "PUBLIC_DOMAIN",
++         "licenseUrl": "https://data.austintexas.gov/d/8wgz-z8nv",
++         "observedAt": "2026-12-03T00:00:00Z",
++         "permitNumber": null,
++         "publishedAt": "2026-12-02T00:00:00.000Z",
++         "rawHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++         "recordId": "41",
++         "recordStatus": "Pending",
++         "signalId": "141",
++         "source": "City of Austin",
++         "sourceKey": "austin.sign_banner_permits",
++         "url": "https://data.austintexas.gov/City-Infrastructure/Issued-Sign-Banner-Permits/8wgz-z8nv/data_preview?q=41",
++       },
++     ],
++     "id": "41",
++     "latitude": 30.27,
++     "longitude": -97.74,
++     "nextAction": null,
++     "nextActionDueAt": null,
++     "organizationId": "7",
++     "score": 64,
++     "scoreBreakdown": {
++       "corroboration": 4,
++       "fit": 0,
++       "intent": 40,
++       "penalty": 0,
++       "reachability": 0,
++       "timing": 20,
++     },
++     "scorePolicyVersion": "phase1-v2",
++     "signal": "Sign permit",
++     "signalDate": "2026-12-02T00:00:00.000Z",
++     "sourceCount": 1,
++     "stage": "NEW",
++     "version": 1,
++   },
++ ]
+
+ ❯ src/lib/opportunities/discovery-service.test.ts:107:117
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  17:10:44
+   Duration  2.62s (transform 259ms, setup 0ms, collect 296ms, tests 33ms, environment 0ms, prepare 132ms)
+

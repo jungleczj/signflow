@@ -1,0 +1,42 @@
+{
+  "date_asia_shanghai": "2026-12-07",
+  "provider": "CapCut desktop",
+  "selected_ui_label": "Homme En Rogne",
+  "rendered_timeline_label": "Town Crier",
+  "catalog_observed": [
+    "中文",
+    "男声音色"
+  ],
+  "source_export": "auditions/1207.MP3",
+  "sample": "auditions/capcut-male-opening.mp3",
+  "script": "capcut-input/sample.txt",
+  "trim_seconds": {
+    "start": 3.2,
+    "duration": 14.65
+  },
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "mp3",
+        "sample_rate": "44100",
+        "channels": 2
+      }
+    ],
+    "format": {
+      "duration": "14.650000",
+      "size": "353009"
+    }
+  },
+  "sha256": "3b3e316e07952a3be6d89a000c1d206c8529a8673ae9253fa539f765c588de21",
+  "verification": {
+    "ui_audio_export_completed": true,
+    "mp3_full_decode_exit_code": 0,
+    "paid_prompt_or_purchase_encountered": false,
+    "listened_by_agent": false,
+    "audition_approved_by_user": false
+  },
+  "next_action": "Do not reuse; see capcut-audition-02-verification.json.",
+  "user_feedback": "Rejected on 2026-12-07: 这个声音还是不行"
+}

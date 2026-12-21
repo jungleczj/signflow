@@ -1,0 +1,59 @@
+{
+  "origin": "http://localhost:3000",
+  "purpose": "actual anonymous archive→API→page",
+  "businessDataMocked": false,
+  "memberContactView": "NOT_VERIFIED",
+  "outcome": "PASS",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cards": 1,
+      "horizontalOverflow": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "cards": 1,
+      "horizontalOverflow": false
+    }
+  ],
+  "aggregates": [
+    {
+      "region": "US",
+      "status": 200,
+      "total": 24,
+      "hasNewRecord": true,
+      "contactValues": 0
+    },
+    {
+      "region": "US:ND:CITY:FARGO",
+      "status": 200,
+      "total": 1,
+      "hasNewRecord": true,
+      "contactValues": 0
+    }
+  ],
+  "keyboardFocus": true,
+  "reducedMotion": true,
+  "errors": [],
+  "writes": []
+}

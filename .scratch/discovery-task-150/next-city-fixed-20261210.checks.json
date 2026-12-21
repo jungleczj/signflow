@@ -1,0 +1,47 @@
+{
+  "label": "OBSERVED",
+  "verifiedAt": "2026-12-10T01:27:40.717973+00:00",
+  "testCommand": [
+    "python3",
+    "/Users/chenzhijiang/Documents/ChatGPT/totti/.scratch/discovery-task-150/next-city-fixed-20261210.test.py"
+  ],
+  "testExitCode": 0,
+  "testResult": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n",
+  "syntaxCompileExitCode": 0,
+  "sourceBudgetAssertionsExitCode": 0,
+  "windowAndCountsExitCode": 0,
+  "artifactHashes": [
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.green.txt",
+      "sha256": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.json",
+      "sha256": "e433f426ecb19b3230ea1fe06043938fb3436bc9b91981439f27183d1e5e15a1"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.md",
+      "sha256": "8cd4850b633c57edb94e1b1b5c878aab4bd7262f2b832a847db76540ef5a67b9"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.parser.py",
+      "sha256": "ed653e49e482238ab42da97b893e1ab9f0f271f65a941cfe0fdaa11ff641542a"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.py",
+      "sha256": "bf6155bdf0c4a3c1777962bc85ba43f1c1c942f7020a02ee2893d594471d243c"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.red.txt",
+      "sha256": "1b181d1cb492d7f57f1e19cfcced322a1f3a68f79841d37c62b87f810c9f1496"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.source-proposal.json",
+      "sha256": "59f6d77064b532b40711583af5d3cf032d7047cb19991d1ced351695f631e4b8"
+    },
+    {
+      "path": ".scratch/discovery-task-150/next-city-fixed-20261210.test.py",
+      "sha256": "e6ebb873e226965d11edee1c932ca49fbe0f86e80a9c0de3c1b165f8a0da6acb"
+    }
+  ]
+}

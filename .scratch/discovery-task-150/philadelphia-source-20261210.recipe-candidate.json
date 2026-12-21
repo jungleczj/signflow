@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "evidenceLabel": "OUR DESIGN; unpublished source candidate only",
+  "key": "us-pa-philadelphia-issued-permits-carto",
+  "versionProposal": 1,
+  "statusProposal": "DISCOVERED",
+  "permissionProposal": "REVIEW_REQUIRED",
+  "regionKey": "US:PA:CITY:PHILADELPHIA",
+  "publisher": "City of Philadelphia, Department of Licenses and Inspections",
+  "catalogUrl": "https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/",
+  "endpoint": "https://phl.carto.com/api/v2/sql",
+  "publishedExportUrl": "https://phl.carto.com/api/v2/sql?&filename=permits&format=csv&skipfields=cartodb_id&q=SELECT+*,+ST_Y(the_geom)+AS+lat,+ST_X(the_geom)+AS+lng+FROM+permits+WHERE+permitissuedate >= '2025-01-01' AND permitissuedate < '2028-01-01'",
+  "platform": "CARTO_SQL_API",
+  "scope": "Permit record role supplement; not an early application source",
+  "earlyLeadReady": false,
+  "autoRefresh": false,
+  "activationAllowed": false,
+  "normalGetRecipe": {
+    "version": 1,
+    "table": "permits",
+    "method": "GET",
+    "schemaQuery": "SELECT * FROM permits LIMIT 0",
+    "boundedSampleQuery": "SELECT cartodb_id,permitnumber,permittype,permitdescription,commercialorresidential,typeofwork,approvedscopeofwork,permitissuedate,status,applicanttype,contractorname,opa_owner,address,unit_type,unit_num,posse_jobid,parentjobid,zoningpermitjobid,systemofrecord FROM permits WHERE commercialorresidential='Commercial' AND permitissuedate>='2026-11-11' AND permitissuedate<'2026-12-11' ORDER BY permitissuedate DESC,cartodb_id DESC LIMIT 3",
+    "aggregateQuery": "SELECT count(*) AS records,min(permitissuedate) AS first_issue_date,max(permitissuedate) AS latest_issue_date,sum(CASE WHEN contractorname IS NOT NULL AND trim(contractorname)<>'' THEN 1 ELSE 0 END) AS contractor_rows,sum(CASE WHEN opa_owner IS NOT NULL AND trim(opa_owner)<>'' THEN 1 ELSE 0 END) AS property_owner_rows FROM permits WHERE commercialorresidential='Commercial' AND permitissuedate>='2026-11-11' AND permitissuedate<'2026-12-11'",
+    "publicationDateField": "permitissuedate",
+    "applicationDateField": null,
+    "idField": "cartodb_id",
+    "recordIdField": "permitnumber",
+    "siteFields": [
+      "addressobjectid",
+      "parcel_id_num",
+      "opa_account_num",
+      "address",
+      "unit_type",
+      "unit_num"
+    ],
+    "roleFields": {
+      "contractorname": "CONTRACTOR",
+      "opa_owner": "OPA_PROPERTY_OWNER"
+    },
+    "applicantTypeField": "applicanttype",
+    "applicantNameField": null,
+    "phoneFields": [],
+    "emailFields": [],
+    "fullOriginalSurfaces": "NOT_RUN",
+    "maxSampleRows": 3,
+    "sourceRoleValuesPrivateOnly": true,
+    "noConfidenceCalculation": true,
+    "notApplicationScanRecipe": true
+  },
+  "connectorGap": "Existing fixed_source_scan supports SOCRATA/ARCGIS/HTML_TABLE, not CARTO_SQL_API. This isolated normal-GET evidence proves no installed shared connector or worker. Do not add an application scanRecipe without an application date source.",
+  "dedup": {
+    "sourceIdentity": "phl.carto.com + permits",
+    "originalPublisher": "City of Philadelphia L&I",
+    "catalogOrArcgisMirrorIsIndependentEvidence": false
+  },
+  "rolesAndLimits": {
+    "fieldCount": 48,
+    "fields": {
+      "cartodb_id": {
+        "type": "number",
+        "pgtype": "int8"
+      },
+      "the_geom": {
+        "type": "geometry",
+        "wkbtype": "Unknown",
+        "dims": 2,
+        "srid": 4326
+      },
+      "the_geom_webmercator": {
+        "type": "geometry",
+        "wkbtype": "Unknown",
+        "dims": 2,
+        "srid": 3857
+      },
+      "permitnumber": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "addressobjectid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "parcel_id_num": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permittype": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permitdescription": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "commercialorresidential": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "typeofwork": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "approvedscopeofwork": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permitissuedate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "status": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "applicanttype": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorname": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractoraddress1": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractoraddress2": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorcity": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorstate": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "contractorzip": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "mostrecentinsp": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "opa_account_num": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "address": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "unit_type": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "unit_num": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "zip": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "censustract": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "council_district": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "opa_owner": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "systemofrecord": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "geocode_x": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "geocode_y": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "posse_jobid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "gdb_geomattr_data": {
+        "type": "bytea",
+        "pgtype": "bytea"
+      },
+      "objectid": {
+        "type": "number",
+        "pgtype": "int4"
+      },
+      "usecategories": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "occupancytype": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "permitcompleteddate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "numberofunits": {
+        "type": "number",
+        "pgtype": "int4"
+      },
+      "certificateofoccupancydate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      },
+      "certificateofoccupancyrequired": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "parentjobid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "certificateofoccupancylink": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "zoningpermitjobid": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "numberofstories": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "denialdocumentlink": {
+        "type": "string",
+        "pgtype": "varchar"
+      },
+      "areaofdisturbance": {
+        "type": "number",
+        "pgtype": "numeric"
+      },
+      "denialdate": {
+        "type": "date",
+        "pgtype": "timestamptz"
+      }
+    },
+    "applicationDateFields": [],
+    "dateFields": [
+      "permitissuedate",
+      "mostrecentinsp",
+      "permitcompleteddate",
+      "certificateofoccupancydate",
+      "denialdate"
+    ],
+    "applicant": {
+      "typeField": "applicanttype",
+      "nameField": null,
+      "phoneField": null,
+      "emailField": null
+    },
+    "contractor": {
+      "nameField": "contractorname",
+      "addressFields": [
+        "contractoraddress1",
+        "contractoraddress2",
+        "contractorcity",
+        "contractorstate",
+        "contractorzip"
+      ],
+      "phoneField": null,
+      "emailField": null
+    },
+    "owner": {
+      "nameField": "opa_owner",
+      "role": "OPA_PROPERTY_OWNER",
+      "phoneField": null,
+      "emailField": null,
+      "limit": "OPA-labelled property-owner context; not automatically the original applicant/current tenant."
+    }
+  },
+  "permissionReview": {
+    "robots": "Observed current policies allow the declared SignFlow UA for catalog/Carto API. Carto API disallows listed crawler UAs; no UA rotation occurred.",
+    "catalogTermsObservedInRaw": true,
+    "declaredLicenseLabel": "City of Philadelphia License",
+    "basis": "Official catalog explicitly publishes SQL API and download links, states retained City rights, as-is/no-warranty terms and user responsibility. No CC0/public-domain or outreach-consent claim.",
+    "fullDynamicLicenseArticle": "NOT_READ_DYNAMIC_CATALOG_SHELL_ONLY",
+    "productionPermissionReviewRequired": true
+  },
+  "rawEvidence": ".scratch/discovery-task-150/philadelphia-source-20261210.json",
+  "originalAuthorityReachabilitySupplier": "UNKNOWN",
+  "outreachAllowed": false
+}

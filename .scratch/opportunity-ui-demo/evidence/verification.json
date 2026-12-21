@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-03T01:44:19.161Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "Initial priority list and real basemap",
+      "status": "PASS"
+    },
+    {
+      "name": "Filtering, empty matches and clearing",
+      "status": "PASS"
+    },
+    {
+      "name": "Memory-only saved opportunity",
+      "status": "PASS"
+    },
+    {
+      "name": "Quality-sized dots, cluster expansion and selection",
+      "status": "PASS"
+    },
+    {
+      "name": "Apollo contact view, editing, versions and evidence update",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing email is disclosed",
+      "status": "PASS"
+    },
+    {
+      "name": "Distinct covered, partial, delayed and unsupported states",
+      "status": "PASS"
+    },
+    {
+      "name": "Keyboard focus stays in detail; Escape closes",
+      "status": "PASS"
+    },
+    {
+      "name": "Five responsive viewports, contacts and mobile map",
+      "status": "PASS"
+    },
+    {
+      "name": "Reduced motion, reload reset and no business endpoints",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": [],
+  "consoleErrors": [],
+  "disallowedRequests": []
+}

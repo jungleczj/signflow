@@ -1,0 +1,74 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/load-member-discovery.test.ts (10 tests | 2 failed) 18ms
+   ✓ member Discover loading > refreshes an empty authorized window once and displays only the persisted readback 4ms
+   ✓ member Discover loading > does not start a source write for an existing list or disabled sources 1ms
+   ✓ member Discover loading > does not refresh or return public data after a denied or failed member read 1ms
+   ✓ member Discover loading > does not loop when a successful source check still finds no qualified opportunities 0ms
+   ✓ member Discover loading > keeps partial and failed refreshes honest without clearing persisted evidence 1ms
+   ✓ member Discover loading > does not consume the one-time refresh allowance for an aborted initial read 1ms
+   ✓ member Discover loading > respects the page's one-time allowance and never enables disabled source definitions 0ms
+   ✓ member Discover loading > returns source-write authorization loss without a public fallback or readback 0ms
+   × member Discover loading > propagates failed readback after a successful source sync instead of returning an empty success 8ms
+     → promise resolved "{ …(3) }" instead of rejecting
+   × member Discover loading > does not clear a manual partial-refresh notice when the helper did not refresh 1ms
+     → expected null to be undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/load-member-discovery.test.ts > member Discover loading > propagates failed readback after a successful source sync instead of returning an empty success
+AssertionError: promise resolved "{ …(3) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "body": {
++     "items": [],
++     "scope": "discovery",
++     "snapshotAt": "2026-12-03T12:00:00.000Z",
++     "sourceHealth": [],
++     "state": "SOURCE_DEGRADED",
++   },
++   "refreshNotice": "Recent opportunities could not be refreshed. Retry with Refresh opportunities; previously collected evidence has been kept.",
++   "response": Response {},
+  }
+
+ ❯ app/opportunities/load-member-discovery.test.ts:132:56
+    130|       .mockResolvedValueOnce(response({ hasMoreSources: 0 }))
+    131|       .mockRejectedValueOnce(new Error("READBACK_NETWORK_FAILED"));
+    132|     await expect(loadMemberDiscovery(request, signal())).rejects.toThr…
+       |                                                        ^
+    133|       "READBACK_NETWORK_FAILED",
+    134|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  app/opportunities/load-member-discovery.test.ts > member Discover loading > does not clear a manual partial-refresh notice when the helper did not refresh
+AssertionError: expected null to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+null
+
+ ❯ app/opportunities/load-member-discovery.test.ts:143:34
+    141|       allowRefresh: () => false,
+    142|     });
+    143|     expect(result.refreshNotice).toBeUndefined();
+       |                                  ^
+    144|     expect(request).toHaveBeenCalledTimes(1);
+    145|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  17:52:53
+   Duration  691ms (transform 89ms, setup 0ms, collect 86ms, tests 18ms, environment 0ms, prepare 67ms)
+

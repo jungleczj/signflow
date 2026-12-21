@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-08",
+  "label": "OBSERVED",
+  "originalReport": {
+    "allOpenRows": 414,
+    "recent30DayRows": 12,
+    "olderRows": 402
+  },
+  "correction": {
+    "oldRule": "fargo-open-commercial-storefront-v1",
+    "newRule": "fargo-open-commercial-storefront-v2",
+    "sourceVersion": 3,
+    "falseNegativesFixed": [
+      "Explicit customer-facing new buildings",
+      "Department review denied is not project withdrawal"
+    ],
+    "newCandidateRecord": "2612-0165-NEWC",
+    "oldCandidates": 0,
+    "newCandidates": 1
+  },
+  "runs": [
+    {
+      "run": "first",
+      "recordCount": 12,
+      "candidates": 1,
+      "complete": true,
+      "candidateFactsHash": "cecd31a98430d9b97c0b01c4109aa4b07522cffbff224938f353083eb398bedb"
+    },
+    {
+      "run": "repeat",
+      "recordCount": 12,
+      "candidates": 1,
+      "complete": true,
+      "candidateFactsHash": "cecd31a98430d9b97c0b01c4109aa4b07522cffbff224938f353083eb398bedb"
+    }
+  ],
+  "repeatCandidateFactsIdentical": true,
+  "firstParty": {
+    "cloudWrites": 0,
+    "contactCertified": false,
+    "FARGO_PAGE": {
+      "status": 200,
+      "bytes": 34154,
+      "hasFargo": true,
+      "comingSoon": true,
+      "hasPermitAddress": false
+    },
+    "LOCATION_INDEX": {
+      "status": 200,
+      "bytes": 34733,
+      "hasFargo": true,
+      "comingSoon": false,
+      "hasPermitAddress": true
+    },
+    "outcome": "OFFICIAL_BRAND_READ",
+    "requests": 3
+  },
+  "testing": {
+    "red": "/private/tmp/task150-fargo-v2-red.log",
+    "redFailures": 3,
+    "negationRed": "/private/tmp/task150-fargo-v2-negation-red.log",
+    "negationRedFailures": 1,
+    "green": "/private/tmp/task150-fargo-v2-green-20261208.log",
+    "passed": 161,
+    "exit": 0
+  },
+  "db": {
+    "exit": 0,
+    "sqlSha256": "9da7d2bb201ff15b70ad53cabb4e8278f1b78862aca4fda41246b6c4a3f0ae14",
+    "readback": "VERIFIED",
+    "cloudWriteScope": "12_SHARED_REFERENCE_ROWS_ONLY",
+    "sourceId": 334,
+    "version": 3,
+    "routes": 1,
+    "mappings": 10,
+    "sourceVersions": 193
+  },
+  "limits": {
+    "publishedLeadOrContact": false,
+    "signScope": "NOT_YET_CHECKED",
+    "supplierSelection": "UNKNOWN",
+    "buyerAuthority": "UNKNOWN",
+    "allRegisteredCitiesComplete": false,
+    "registeredApplicationRecipes": 5,
+    "configuredJurisdictions": 101
+  },
+  "commands": [
+    "python3 -m unittest discover -s scripts/contacts -p test_fargo_storefront.py",
+    "python3 -m unittest discover -s scripts/contacts -p test_*.py",
+    "run_discovery.py --registry task150-runtime-registry-193-20261208.json --region US:ND:CITY:FARGO --review --since 2026-11-09 --through 2026-12-09 (first and repeat)"
+  ]
+}

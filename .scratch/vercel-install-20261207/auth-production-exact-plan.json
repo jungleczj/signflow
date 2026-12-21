@@ -1,0 +1,17 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:production-auth-origin:20261207",
+  "idempotencyKey": "production-auth:534e5aeb445da7f8a45e6b4a4cd291212963ac90401e1cb0e3468e4bdb0d5aaa",
+  "expectedBeforeHash": "3d99294d1bd425a3b23eaeb5e6c8dc8d4fb1b8a7983d2435683e4505a2e1776c",
+  "patch": {
+    "site_url": "https://signflow.cn",
+    "uri_allow_list": "https://signflow.cn/**,https://www.signflow.cn/**,http://localhost:3000/**"
+  },
+  "hostnameWildcards": false,
+  "onlyFields": [
+    "site_url",
+    "uri_allow_list"
+  ],
+  "approval": "EXPLICIT_USER_ALLOWED_THESE_THREE_ADDRESSES",
+  "executed": true
+}

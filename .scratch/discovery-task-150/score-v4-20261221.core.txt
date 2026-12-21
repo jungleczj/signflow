@@ -1,0 +1,18 @@
+$ vitest run
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/packages/opportunity-core
+
+ ✓ src/state-machine.test.ts (12 tests) 3ms
+ ✓ src/signal.test.ts (8 tests) 4ms
+ ✓ src/normalization-time.test.ts (2 tests) 5ms
+ ✓ src/review-command.test.ts (8 tests) 6ms
+ ✓ src/entity-candidate.test.ts (3 tests) 23ms
+ ✓ src/compliance-commands.test.ts (7 tests) 6ms
+ ✓ src/score-breakdown.test.ts (19 tests) 19ms
+ ✓ src/public-api.test.ts (1 test) 2ms
+
+ Test Files  8 passed (8)
+      Tests  60 passed (60)
+   Start at  15:43:57
+   Duration  497ms (transform 576ms, setup 0ms, collect 778ms, tests 68ms, environment 1ms, prepare 662ms)
+

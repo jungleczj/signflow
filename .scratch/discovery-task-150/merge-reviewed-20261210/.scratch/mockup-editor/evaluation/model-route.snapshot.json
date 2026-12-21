@@ -1,0 +1,10 @@
+{
+  "routeKey": "image.mockup.generate",
+  "provider": "GOOGLE",
+  "purpose": "SIGN_MOCKUP",
+  "status": "PENDING_EVALUATION",
+  "evaluated": false,
+  "modelId": "gemini-nano-banana-2.1",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-2.1:generateContent",
+  "source": "Product Owner read-only Model Registry query, 2026-10-30"
+}

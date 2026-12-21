@@ -1,0 +1,28 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:la-submitted-reviewed:20261207",
+  "idempotencyKey": "task150:la-submitted-reviewed-v1:20261207",
+  "organization": "NOT_APPLICABLE_SHARED_PUBLIC_RESEARCH",
+  "insertCounts": {
+    "source_catalog": 4,
+    "region_source_routes": 4,
+    "field_mappings": 14,
+    "records": 18,
+    "leads": 17
+  },
+  "regionUpdates": 1,
+  "newLeads": 17,
+  "newContactCandidates": 0,
+  "newQualifiedContacts": 0,
+  "newActiveSources": 0,
+  "actualCompanyNamesPublished": 0,
+  "allIdentityBuyerSupplierUnknown": true,
+  "sameStoreSignNeverExcludes": true,
+  "sourceDelayedThrough": "2026-11-28",
+  "rawPagesValidated": 3,
+  "cohortRows": 260,
+  "originalSelectedPersonalColumns": 0,
+  "authTenantProjectSchemaOrOutreachWrites": false,
+  "sqlSha256": "9f469bcdae944dbf1aa39c7e79df278b933aff54e540e426e3c7e265c917433d",
+  "sqlBytes": 1203337
+}

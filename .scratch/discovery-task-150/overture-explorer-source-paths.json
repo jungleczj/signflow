@@ -1,0 +1,15 @@
+{
+  "truncated": false,
+  "paths": [
+    "app/page.jsx",
+    "components/MapView.jsx",
+    "components/map/index.js",
+    "components/map/resolver.js",
+    "components/nav/DownloadButton.jsx",
+    "components/nav/DownloadDialog.jsx",
+    "lib/DownloadCatalog.js",
+    "lib/MapContext.js",
+    "lib/downloadMetadata.js",
+    "lib/zipDownload.js"
+  ]
+}

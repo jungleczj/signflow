@@ -1,0 +1,16 @@
+[
+  {
+    "url": "https://signflow-gilt.vercel.app/",
+    "status": 200,
+    "finalUrl": "https://signflow-gilt.vercel.app/"
+  },
+  {
+    "url": "http://signflow.cn/",
+    "status": 502,
+    "finalUrl": "http://signflow.cn/"
+  },
+  {
+    "url": "https://signflow.cn/",
+    "error": "net::ERR_CONNECTION_CLOSED"
+  }
+]

@@ -1,0 +1,5198 @@
+{
+  "version": 1,
+  "mode": "REVIEW",
+  "registryHash": "sha256:ce4429cce63eae30f1119de0856c20c3a8e9aeaa70fee8776419dad210174afa",
+  "observationsHash": "sha256:9f21baf6271ffbc8d7b18b1bd177bfdfbda3602439b04b7103ea214e45f61436",
+  "registryCapturedAt": "2026-12-10T08:29:03.647858+00:00",
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "window": {
+    "since": "2026-11-11",
+    "throughExclusive": "2026-12-11"
+  },
+  "regions": [
+    {
+      "regionKey": "US:AK",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:653684ac36a0bab560185a9bc4ef2ba92f13fd7965c87a7b573860ed84bdbc4a"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AK:CITY:MUNICIPALITY_OF_ANCHORAGE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:d7e14ddba0e889cdd15c29db7861be4de976a80e661e19ed1db92ee189eb01ef",
+        "sha256:64719700781cd2c4ab63555665c09359bfaf3233250ad5aa9587487e0a72f09b"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AL",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:b5db28be4bfae9c12343a56cb177d426b164168275d09ac0bb3d014b1fc3cf7d"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AL:CITY:BIRMINGHAM",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:484dcc83c31f016e8cc0db8284932598ebb66cbd5e6222ceaad26e5129a2fad3",
+        "sha256:d749e192fd5a08a18747698da740c1431c9fa23a696b0b6f3f780d170a980d50"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AR",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:2c2aecc80f2d2bdbdf8f3643c8e8a9677e706b5f8aadf3fc332aaccaad92f8a3"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AR:CITY:LITTLE_ROCK",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:d34ef48ab08ee9a249b9aaf3bcdb0b6e88cac50a2f343d388db15b484b991a67",
+        "sha256:165100b37f255f680539333daeef76e0727f262236e8af145bbda4a8a14b8706"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AZ",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:25d043d39def7b45f0f50235d390b5f0a6919acd691b17289d1fba2df6164c65"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:AZ:CITY:PHOENIX",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:9a1d10d247a114404e24ff9c57ce817f9410de7f6a0db36072ad8ffc841c1b27",
+        "sha256:f77900c404640911351bdd88035a9629736f774da88abb0a007a75efbb26b9fc",
+        "sha256:5e1df2c12319b4cfd82af002f4b03d1837bb07d10e9ed01f040ecfff5a41ad44"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:CA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:c5322200019cd7216ed4707c0441c774717510f6add42e3b215b8de3caf07ff9"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:dfe50ac7e216376e727bd9ce59aff69b57d7f41d331b3e5be2be58d48c8d6079",
+        "sha256:97a825f383cff91e4a96f07e806d5ef06633240c19e72518aaf9a9deaa4b7e86",
+        "sha256:0d05745820c6d159261b3e0149e01b70aa31ad1fc72088964ebb1ba13fd5f156"
+      ],
+      "scanReady": true
+    },
+    {
+      "regionKey": "US:CO",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:71e78e90b64d73136c9231a7b3fdd6a927d92ba5be5bbfa283f39498815fdb80"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:CO:CITY:DENVER",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:cdbd3e23cea8fd31f70190374eac248fb4b2d9532a7e7d0d57e21113b397ab50",
+        "sha256:ff2a78fd68f2a50d7afb67d6633cf28ea3f2306421ac50aba4eadb32033cd241",
+        "sha256:793635347708a1aeb5bc031d1b4ee18bb4d29bc929418b7ba8da50e8db9dc59e"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:CT",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:a82d19401dd4c161ccda61e56944f1cab20e0889287522a741b2c18c9e36f2c6"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:CT:CITY:BRIDGEPORT",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:d81b215728b3e5c64709c3c1bf9a406a7fa0c9bf8810ddee749b1dbdd16641c7",
+        "sha256:9393a23b9b85ccb0f633d2b9ea0bace8f2b11d47185effb4202efc127f7d7119"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:DC",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:9bd94f71e3f520235e7e53f5f01ef38831368a8b877420cba198e9a7ea4d7705",
+        "sha256:68cd357eb0aaeb1b1716967c3b859b99f5f2bb2b73996915a909cfe7b0b8eb68"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:DE",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:ee8dbdd8d90ba901a6a3dd80acad7ce1604d2945f1512aeec052d31b4266ffa0",
+        "sha256:bdfb0ccd6d999706948bd20dca845ef769c3eb58e230143c9512bba516a46236"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:DE:CITY:WILMINGTON",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:794ff14f6a60de8b7cbf984efc6db23945a573e09d4888949fb129e632c3d6b7",
+        "sha256:ff3680dd09642f3e53d9862a72404b85c77aab9e144760600fc44d74b39080cc",
+        "sha256:3e61e1ff85728db4c7e63d2890ce756a1516ce0c85fa4bb45786ac0bdeca119c"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:FL",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:c524a58c5fb25336ecc8e0aeb3f96b870bb5a3aa913cfbdb6c5345d68bfb1f0a"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:FL:CITY:JACKSONVILLE_DUVAL_COUNTY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:fef3fed012ca8558b526b0cfb852af11488a06db06976a58b56d634f1e2402aa",
+        "sha256:61b749e8e4a0808f9c5c52ec8fe65c8282a63317ceaef3f806f0650f0120b7bd"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:GA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:b8401e2eef1118e24bdc230e3e6f761015b7bc390146f960243d87cd3f0318e2"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:GA:CITY:ATLANTA",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:fbe3ed745c32510a7aab3d7016c2fd1b02836119bff53ba60db46c37dd938dba",
+        "sha256:ef8818acb276f92289fd49d9809fc49179d66d0744697e87a81244eff3cfe612",
+        "sha256:b4e90dd525ed68c8d9648af5e2e80b809ebb112eb9ad60b207ce545308dbe262"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:HI",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:bed53a605d702afc905d4aa166025f579fbf36fa6eb689440e4105f032ac7452"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:86b1a4ec0165edc5ca1d46f786b4d65386013b47e1450e6bf14cbe2ddd251201",
+        "sha256:e1e2698dcbb79b2ad9cd7dfc394fd571ee83b3dcb38e31c6c63e6666f2d69d10",
+        "sha256:abdc65b82b4750911d14d7a200136edd92c4a39fc81802cc6bf86e5017d4ac10"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:IA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:6f0b881cd787db4d75f73b706ca4e16f0ec117bdd84a3ddbe38b0ded9bb4abbf"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:IA:CITY:DES_MOINES",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:1d278b85f26b25f87efd044874c29060886bed055c6f5b8499ebbd0593ccf29e",
+        "sha256:bace643ff1604b43db703877c2f11096e7afb14f4fe54fef074ef93b15cf4dc6"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:ID",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:5d7c6852bf635f47cc38c5207f7061157e17299186872e41731b0186fe8b8db7"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:ID:CITY:BOISE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:a01f70441603a452d7330b6ee68c8a7e81a6740a4e874b3a6325860d8f87d5df",
+        "sha256:3eb45f6b2c7d0e607e3a80cc4d1147ed334a0979ca84f9e7949fc957e1d423fe"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:IL",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:126251444deec204a620e565b889412f63987cd5bb3fe21f36fd1e52741ad33b"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:IL:CITY:CHICAGO",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:d995b152a081ee01dc203cc088ee5fb73409367132561a594015fa733a7f75dc",
+        "sha256:f78d0eb605408e573c50751761c9d2659292455fc6d66eef8de0ffb8d8244dae",
+        "sha256:7635a905ebc9d42d9be8675159502695d85990d2749fafe65d3c0b7d9e54de30"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:IN",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:ab17f30ef811f05f959a132b1dedc62ae941f73915f317e027cef7c4a78c327f"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:IN:CITY:INDIANAPOLIS_MARION_COUNTY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:24d08b3f54ac7162cfc0d972c3e57ac256b7f80997b4af3a104a53ddf47ed3c9",
+        "sha256:62c7ead39004ab7481b06bda751a1638f9065cd78c7cb02045a234216cd540d4"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:KS",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:02b5a826e996a2af115216ef44a3c92fae9c1b96509ba6ab4c997316609dec7d"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:KS:COUNTY:WICHITA_SEDGWICK_COUNTY_MABCD",
+      "regionType": "COUNTY",
+      "jobKeys": [
+        "sha256:73ead678bc3542c544faab43c8021839aa4e5bddbeb24caf9d6b6c5849e662ef",
+        "sha256:8562abc928e549ef47f01ff7264894ed432f379f0c9d3d24c2e2bf9118116665"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:KY",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:f282e56f28a4fc3b6c594fcda38c4201bf24450704879e0fb0756292cba53c96"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:8d1c17fb69fe79a6cc5c001c966e71b796aa83912f42581b85ef0a9fbc7411f7",
+        "sha256:3e2ca2a5b539291b749a2744894c49b91dadaafc48aa1fddd358c28f86cff9bc",
+        "sha256:25bb3c0cc5f24af0133d801112d786dc3e8ba8069d5ff4e97b3b296efd9ea16e"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:LA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:d7b95ebd05d2a40dcaf94f40d37a366117c926b6af45c38afdc75f3c4a50a8f1"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:d5e38a6ac589af23e3e18b44fd89892247d53f926559e8b1c8f82424810093b9",
+        "sha256:d6ba7bdaddf1d85763d192b16423ce10e2775cbd4b99ea730655be43e3b96282",
+        "sha256:9ff4943e48115787740eb7dd6a6c25937c69d80418415a713c8902e006215129"
+      ],
+      "scanReady": true
+    },
+    {
+      "regionKey": "US:MA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:cbb131adafb8363e5a7866be37ddd091abe38cd9e5a6ee0c2ad69ac0fbadbb7d"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MA:CITY:BOSTON",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:4a17559274b2eb3881da8f61e650c92f72e847d8aef3d09ce2b3e8bdb744a714",
+        "sha256:8a5efd881f856a1d70e1aeb4dfe6b91b1bc8f65c235daf682fd6a59cce5fbf02"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MD",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:0ee1d5c1d50be23dc8b3e31921a01f38f71534a445038582364916a7fff7a237"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MD:CITY:BALTIMORE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:7141b26870fee7db5e486712732a7fe5a12a177b4843a3b9b4581b80c449cb9b",
+        "sha256:bc0e0d8a77ba592adecd25041bcbfd6e1f33beea6294772c47ddc475c626bdbd",
+        "sha256:2322f50414133358a2a2f1e609519fa0be8d9d157e8da0a90d33ee5cc5d48b62"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:ME",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:9ab3baa32843ce1a5d73b728d0adb356199436baf8f0701b0504e21f333ed5bb"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:ME:CITY:PORTLAND",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:96d60c689f2f1087d43de826480224fb56c302e8f94f28297722c48ca2007fba",
+        "sha256:256fdc8532c6749a1af791c69397375ade5b93026b04fa23b75cbb0dc2ebac56"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MI",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:966683d07769c0d075ef0933ec19b13d24d2a709121107c733d59ebe103b63cf"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MI:CITY:DETROIT",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:91da6e4c8c02360a32902b15117e65549d3a602b855b888a6785f01cb19963fd",
+        "sha256:599af7adadd636de034c65cc5f92310e4276870855082871688bf09021c7233a"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MN",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:77d20138851f5a78650d1b1c85ad34b6f94e12fb103414a69730ee9efcdce95e"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MN:CITY:MINNEAPOLIS",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:1c2aeb34f60e19a4b712e0c1c380c5c2be52df584566714ba254f14b8751b738",
+        "sha256:24b3444684868d6fa8df8c4cffe3021d1481ef7727a1ac5d371cbd7fd21ea3a6"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MO",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:5a39c41e6752b77f54bdc71f019cb2df5ea1b766c90e26566e7c2590d1f174f7"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MO:CITY:KANSAS_CITY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:770d123ab696eeb786fe55350e2f66379a0c3ee8d9a7d45cce10e5bcc023ce52",
+        "sha256:ca3e992ab034b36167e32c23fb0f0ab716067ab516856b8a44a8286f5fc458eb",
+        "sha256:7c2fcddc6f344dc347b7e9f7a9c136875e1ec1583c7a52a8e37e1f9002aecd1b"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MS",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:cba534d0ae2e8f569773e4ea4c46bdbadaa5edb459b73af1eb88807aa2d2556b"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MS:CITY:JACKSON",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:40b3687d4b4ade4384fc86e83fad2026f52a92724ac3da7ea8f8688f021c3fc7",
+        "sha256:713a999dedac2be6183b3f3252f2122836ea8e208ccc5b8f7d515d571e717f48"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MT",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:ae5c7856388ed47e7d9295db292b5dbdcdedecc97a5a7f461dc180f3601350b3"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:MT:CITY:MISSOULA",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:57c3ac2c0906580c122b527c213b742a9d2049f62e88d757f9fb85513e8b2e8f",
+        "sha256:a2e7659c389c376ef4e37c41defb8dfa31a3dbbcbdb0ae736289fe179688b22f"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NC",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:5f0243242ce32a1a8231a28d0fde35757e6216efecda22d9624aa84fed70b020"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NC:CITY:RALEIGH",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:d9a5e27ca83143db56260b63f62a99ad62a09dfe9ee9df57e40560d9c6dfa013",
+        "sha256:fd189cbfe885993f7cc859b1c62abf8f41fb5b9efcc81f006cf3110e589ebea0"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:ND",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:38f6249e61e4e46087de8f2c5a26503c6a4438001d7f3534732af82d694b58bd"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:ND:CITY:FARGO",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:b840baf9be32ffc753a50975eb24b54fb70041aad04c1e457831c3d6654d7267",
+        "sha256:f916384f1a3b3c124791665fa96339bd0c48e09c6e43d635b4e9abb0685866c5",
+        "sha256:b1aba971be0cddb0fb183b80024c0f1968be19c363be79a3d33437e00f8bc0f8"
+      ],
+      "scanReady": true
+    },
+    {
+      "regionKey": "US:NE",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:31b6235d8ac3cddee10f46439771cdd792df4f22b7afbfc47126e9ca0f0f1504"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NE:CITY:OMAHA",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:f32be0095438aff9ef17e23eaf8e102877d63c78914621e763d10777b20cdd07",
+        "sha256:e18bcddbbb423d39cb3d44c4bf752a25a0c552eab3a4c07ab55192381e7f0ed5"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NH",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:d818efebbbdc9f67dc6c8c4668dae87e1c78aeac6899d54fd08ae3638c10ca01"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NH:CITY:CONCORD",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:92ffe5dee4f320e10e0bff53a8a05ea16d1e5f9ab87868018928fc1d018da8f5",
+        "sha256:ed3c52ec84c7d71efa17fef278d032460a8b80d456a01f72362a2cd26329f527"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NJ",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:7c88355637ed964a79f1f78b9e2d043f3936101f056dd0b7af1d6123e8793e9a"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NJ:CITY:JERSEY_CITY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:81376216c227964ce797c97d3cb94f820bd83c19e57f9ed14afddd7d8c908ac6",
+        "sha256:3bff1756df2dca872d141e339534b125ee00bae010a5b60f90d281afb8a8e320"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NM",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:9ee94e6fb2044ca288d6cf90de2b0a67bb08ecdabfa09afc97c0f8b872dd39ae"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NM:CITY:ALBUQUERQUE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:b1ce1507700f6cd5d1283d8b31d65258b1dffe91154d13b50355cae123091658",
+        "sha256:5706f7ce45da206618ec80058874c05070492337a42e133c165e150d9a50f022"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NV",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:54976c73cf2e027c3b5ea42d7cafaced64bd177b47c22c927d5aa8d9a6d73e21"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NV:CITY:LAS_VEGAS",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:dc20f2a7320f80c99f111cbd65778fa6c21c55c4f79e82139554eb9326c82cd4",
+        "sha256:d29d37f520aec6963b2d8b2df3db7025587e8dac990d4f214c8c12ba8b48bbf7"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NY",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:b136b8d3f0f9c37902fb84e11fa6659d092e3790fcad9cb1d23879aa6bedae1a"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:369170b69687bb0585f852a6583a33fb86d8b7a889542746cc883981bc73ccf3",
+        "sha256:f1070c9e752bfcfbaab9560cdad389f4b6b53d317a2f59eabc9cd45d7c41903d"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:OH",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:80439a4866ab8127f80a5feb92bad402a063e83adc3caeb1ee359373244695c4"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:OH:CITY:COLUMBUS",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:a349b2ac40c621f92d5528288234593bd898cef2b1e20604cbfcf23d1ae5ae4a",
+        "sha256:385573fc625424e05de66bb6aaf9474b455d5c04509507ad348000a4cca8cace",
+        "sha256:206d43b948164b8459ac695cddf8be1a5511d595a2ce5b7b038f861cde65bbe2"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:OK",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:d32c388b09cf5fac7ac780e2a36db383dbfb97b9277a8403f5754d800d069fe2"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:OK:CITY:OKLAHOMA_CITY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:378b4ecb6336b028eec64c29e50a69d74062381d78c554f8c6556da04c008b48",
+        "sha256:fe68f87de3b10f124c1b7aaef9ac8e3b650b0e6606874e4d484df539b370ce70"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:OR",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:da86d96302aa1a79923a5d120948400b22d98a23a8566657bedc8ce501842654",
+        "sha256:c6f8260c88cdaf60aba4bd24bdaa9eb17c06832eb9d668756833ab47cab149a7"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:OR:CITY:PORTLAND",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:175bfe86595c1f51b94be8782fe174231c891f5b4681ffe7cd3ca48c05b152f8",
+        "sha256:26b119cee6affad0de56d109853aeb105c3bb07ada947ea7b1e7e0dc1d428a2a",
+        "sha256:a8deb45391cd700fc88d0cca1bd1e1a71414d0ae46b561346331a278f0e5070e"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:PA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:ed8310f604f9d8be1c4ff5e17b041cb2d7ad850b4f6206292aa438e3ca6702dc"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:PA:CITY:PHILADELPHIA",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:39b63e106c26f97cfd2fb20a089d258b0dd61072644f44ee839e5bb074a059cc",
+        "sha256:ed6d9e8a0c79eb6177be30bf926f286a656644e97918105b0a33f7c5c7d13551"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:RI",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:6649bbb56af6d9fac918f11cfc5f20cca2648524897e308ec4c0da4e84694ee5"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:RI:CITY:PROVIDENCE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:51bb3cea23f9b6e86105a65d3494bfa66c01069629f08e49e38a1fda4278dede",
+        "sha256:f8ed73902e95d2a97ec5cf9cef6cf3315b7d5d7e8abf7bb97617b05ed653be94"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:SC",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:19e1d782a8a6be523b581466153bb3a3d4a73277b78071e91c65898c77cb5b92"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:SC:CITY:CHARLESTON",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:5593d2ade2bf438fb0bf2ff4dbf4f35b80a05ff406e92d932d777a01cfa79bb4",
+        "sha256:3d5e6db7a18954e7ae1cf3bbed8f753dd50cb8d9d2078fe44f8a7c9e0539d611"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:SD",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:34a6ad8e449cc2f46e4b36a055e40215987050ace556e775df9d4f05ac36f205"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:SD:CITY:SIOUX_FALLS",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:6222e5d62f3e99fb1d6c3f53f3b56d988b22c92093c42155f5a87cacf1b6ebed",
+        "sha256:1f1c3af7542ef2311226422c17c0ec19f7939d7755545c2932ae7c248cecd7d9"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:TN",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:ec32a12d7adcad5658ba7f9f70d3941bf22a0983016951b82119d1512f336221"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:5b3a95f29b9c430350b4a0f0053899e6e6ea5c1d0ddaed115f6b26254094c545",
+        "sha256:0ab9ca7bdb0a7a96b1de02185784cdbf2e6d44038dcbd93cc3c4268e6a7c903c"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:TX",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:a455262514c7c5f11fadff3f5578161648ada37083aa16b239b923a54ee6b422"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:140cd3ee2580917f888b7e1156052e31a3ee95206dd38ae760d16facc2d1917b",
+        "sha256:28fd7ed8f981d8d6e4fafb45d79e3b7aa31ab537fe99c3d47a026a337d5222ab",
+        "sha256:1e1a53c865fea34ca54eec9c89561aa4e7387a65b6736ccb7730ab6ce3197bd3"
+      ],
+      "scanReady": true
+    },
+    {
+      "regionKey": "US:UT",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:e76925b6a8b4346c665cd5c6f1842550454f073fc2746f9f858cd50d47c1cc8e"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:fd4ec1d7ea0f27fcfc66344330a6c7790e26fdd1f3b50ebace2a24adf20c20ab",
+        "sha256:502e3d00d39f6efb5463e32568f5587d242cc27fc64c4d19749d813005f132f6",
+        "sha256:7de5a26fa33d9c75c4fb3db0d5270afa2f8240d724f684ac33a0e6dccfaa164f"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:VA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:a1a8dcdc376df9438357c7bbfe7fff83bbf3a3a374e87ceea1d178104ae4932f"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:VA:CITY:RICHMOND",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:759d5e17b93e67874feb2ed93ead96401b10beda8519dbad8fcd9b9914ec91e7",
+        "sha256:ede3e356cde5a54c3e088a6ae6cc2436b384d6ff67335de8515f7b511bcc5447"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:VT",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:9a86a474e804a7e2f2d52a5056648fa304f44a54ec101a565c98b68b342dfb54"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:VT:CITY:BURLINGTON",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:11971b234959b925826ebdd6db7232715ee7138d0ecb2a530caa24e96a89b1a1",
+        "sha256:2df15308f87a2fc6d664e1d54d19b79678232efdddaa2c6816b59f95dcf95e5b"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WA",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:797b0e83755a6243e785dccbd6306389ea6a4e59f30209ce4750386e8454b54a"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:2e33cfeda84139ef6dd648e8d95d771d48d7ae2b0da8afb1136ea4642caf0233",
+        "sha256:74bbffa4795288abaf5dddf7de5f09939dc004db5a826302723f91d9caddc630"
+      ],
+      "scanReady": true
+    },
+    {
+      "regionKey": "US:WI",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:2791394fbafbb27b8a9896dabd6b99cd17e003f958904672b7dd5298afb9ef2c"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WI:CITY:MILWAUKEE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:f2043bc88f254506108e06c47ccb21719544c7375066814cd40f4eb4979c42ea",
+        "sha256:9f6743b942395b2b85e9555315a3169ae6d6e5f53b7a9973620c41afc5c613d3"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WV",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:9b876e35d59b5a51ed2c0447f6fc93b0bafeb102c31bc02235b53737060e60c1"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WV:CITY:HUNTINGTON",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:2a486d0a2cafa3b97a46233c75cf60ef721153302ef38e26a9173a651fec4e8a",
+        "sha256:df33a6653f51992a8b202558c334b846f6d243644d99c20e8a8f4e41970e8dc7"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WY",
+      "regionType": "STATE",
+      "jobKeys": [
+        "sha256:39c3f352086fbf791530250b1f6c87526a0c026e967f1081b98e0709fb2f09c0"
+      ],
+      "scanReady": false
+    },
+    {
+      "regionKey": "US:WY:CITY:CHEYENNE",
+      "regionType": "CITY",
+      "jobKeys": [
+        "sha256:4f2c5ff43c99ae13ae5160ed514d085c066ed566c04f3c67172bafb7d55460bf",
+        "sha256:232d84e00dbbc2c8074b3533aa5014f4cc73585cea1f33172ac9774f1f33ff90"
+      ],
+      "scanReady": false
+    }
+  ],
+  "jobs": [
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "regionType": "CITY",
+      "sourceId": 332,
+      "sourceKey": "us-ca-los-angeles-submitted-building",
+      "sourceVersion": 2,
+      "routedSourceId": 332,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:CA:CITY:LOS_ANGELES",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.lacity.org",
+      "kind": "APPLICATION",
+      "publicationStage": "SUBMITTED_APPLICATIONS_MIXED_LIFECYCLE",
+      "platform": "SOCRATA",
+      "reasons": [],
+      "action": "SCAN_APPLICATIONS",
+      "executable": true,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:97a825f383cff91e4a96f07e806d5ef06633240c19e72518aaf9a9deaa4b7e86"
+    },
+    {
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "regionType": "CITY",
+      "sourceId": 335,
+      "sourceKey": "us-la-new-orleans-submitted-building",
+      "sourceVersion": 1,
+      "routedSourceId": 335,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:LA:CITY:NEW_ORLEANS",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.nola.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "APPLICATION_SUBMITTED_WITH_MIXED_LIFECYCLE",
+      "platform": "SOCRATA",
+      "reasons": [],
+      "action": "SCAN_APPLICATIONS",
+      "executable": true,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9ff4943e48115787740eb7dd6a6c25937c69d80418415a713c8902e006215129"
+    },
+    {
+      "regionKey": "US:ND:CITY:FARGO",
+      "regionType": "CITY",
+      "sourceId": 338,
+      "sourceKey": "us-nd-fargo-commercial-plan-reviews",
+      "sourceVersion": 4,
+      "routedSourceId": 338,
+      "routedSourceVersion": 4,
+      "routeRegionKey": "US:ND:CITY:FARGO",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://permits.fargond.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "CURRENT_OPEN_COMMERCIAL_PLAN_REVIEWS",
+      "platform": "HTML_TABLE",
+      "reasons": [],
+      "action": "SCAN_APPLICATIONS",
+      "executable": true,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b840baf9be32ffc753a50975eb24b54fb70041aad04c1e457831c3d6654d7267"
+    },
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "regionType": "CITY",
+      "sourceId": 330,
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "sourceVersion": 2,
+      "routedSourceId": 330,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:TX:CITY:AUSTIN",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.austintexas.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "PLAN_REVIEW_APPLICATIONS_INCLUDING_IN_REVIEW",
+      "platform": "SOCRATA",
+      "reasons": [],
+      "action": "SCAN_APPLICATIONS",
+      "executable": true,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:28fd7ed8f981d8d6e4fafb45d79e3b7aa31ab537fe99c3d47a026a337d5222ab"
+    },
+    {
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "regionType": "CITY",
+      "sourceId": 325,
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "sourceVersion": 3,
+      "routedSourceId": 325,
+      "routedSourceVersion": 3,
+      "routeRegionKey": "US:WA:CITY:SEATTLE",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.seattle.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "ACCEPTED_COMPLETE_APPLICATIONS_MIXED_LIFECYCLE",
+      "platform": "SOCRATA",
+      "reasons": [],
+      "action": "SCAN_APPLICATIONS",
+      "executable": true,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:2e33cfeda84139ef6dd648e8d95d771d48d7ae2b0da8afb1136ea4642caf0233"
+    },
+    {
+      "regionKey": "US:AK",
+      "regionType": "STATE",
+      "sourceId": 3,
+      "sourceKey": "us-ak-state-geoportal",
+      "sourceVersion": 1,
+      "routedSourceId": 3,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AK",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:653684ac36a0bab560185a9bc4ef2ba92f13fd7965c87a7b573860ed84bdbc4a"
+    },
+    {
+      "regionKey": "US:AK:CITY:MUNICIPALITY_OF_ANCHORAGE",
+      "regionType": "CITY",
+      "sourceId": 4,
+      "sourceKey": "us-ak-anchorage-permit-lookup",
+      "sourceVersion": 1,
+      "routedSourceId": 4,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AK:CITY:MUNICIPALITY_OF_ANCHORAGE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_PERMIT_LOOKUP_UNCONFIRMED_RESULTS",
+      "platform": "DynamicPortal",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d7e14ddba0e889cdd15c29db7861be4de976a80e661e19ed1db92ee189eb01ef"
+    },
+    {
+      "regionKey": "US:AL",
+      "regionType": "STATE",
+      "sourceId": 1,
+      "sourceKey": "us-al-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 1,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AL",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b5db28be4bfae9c12343a56cb177d426b164168275d09ac0bb3d014b1fc3cf7d"
+    },
+    {
+      "regionKey": "US:AL:CITY:BIRMINGHAM",
+      "regionType": "CITY",
+      "sourceId": 2,
+      "sourceKey": "us-al-birmingham-building-search",
+      "sourceVersion": 1,
+      "routedSourceId": 2,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AL:CITY:BIRMINGHAM",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "UNKNOWN_APPLICATION_VS_ISSUED",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:484dcc83c31f016e8cc0db8284932598ebb66cbd5e6222ceaad26e5129a2fad3"
+    },
+    {
+      "regionKey": "US:AR",
+      "regionType": "STATE",
+      "sourceId": 8,
+      "sourceKey": "us-ar-state-gis-hub",
+      "sourceVersion": 1,
+      "routedSourceId": 8,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AR",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:2c2aecc80f2d2bdbdf8f3643c8e8a9677e706b5f8aadf3fc332aaccaad92f8a3"
+    },
+    {
+      "regionKey": "US:AR:CITY:LITTLE_ROCK",
+      "regionType": "CITY",
+      "sourceId": 9,
+      "sourceKey": "us-ar-little-rock-open-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 9,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AR:CITY:LITTLE_ROCK",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://maps.littlerock.gov",
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "OPEN_PERMITS_APPLICATION_STAGE_UNCONFIRMED",
+      "platform": "ArcGIS MapServer",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d34ef48ab08ee9a249b9aaf3bcdb0b6e88cac50a2f343d388db15b484b991a67"
+    },
+    {
+      "regionKey": "US:AZ",
+      "regionType": "STATE",
+      "sourceId": 5,
+      "sourceKey": "us-az-agic-data-resources",
+      "sourceVersion": 1,
+      "routedSourceId": 5,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AZ",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "AGIC/AZGeo",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:25d043d39def7b45f0f50235d390b5f0a6919acd691b17289d1fba2df6164c65"
+    },
+    {
+      "regionKey": "US:AZ:CITY:PHOENIX",
+      "regionType": "CITY",
+      "sourceId": 7,
+      "sourceKey": "us-az-phoenix-issued-permit-export",
+      "sourceVersion": 1,
+      "routedSourceId": 7,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AZ:CITY:PHOENIX",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMIT",
+      "platform": "PDD Online / SHAPE PHX",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f77900c404640911351bdd88035a9629736f774da88abb0a007a75efbb26b9fc"
+    },
+    {
+      "regionKey": "US:CA",
+      "regionType": "STATE",
+      "sourceId": 10,
+      "sourceKey": "us-ca-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 10,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "State open-data catalog",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:c5322200019cd7216ed4707c0441c774717510f6add42e3b215b8de3caf07ff9"
+    },
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "regionType": "CITY",
+      "sourceId": 11,
+      "sourceKey": "us-ca-los-angeles-issued-building",
+      "sourceVersion": 1,
+      "routedSourceId": 11,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CA:CITY:LOS_ANGELES",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://data.lacity.org",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMIT",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:dfe50ac7e216376e727bd9ce59aff69b57d7f41d331b3e5be2be58d48c8d6079"
+    },
+    {
+      "regionKey": "US:CO",
+      "regionType": "STATE",
+      "sourceId": 12,
+      "sourceKey": "us-co-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 12,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CO",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:71e78e90b64d73136c9231a7b3fdd6a927d92ba5be5bbfa283f39498815fdb80"
+    },
+    {
+      "regionKey": "US:CT",
+      "regionType": "STATE",
+      "sourceId": 15,
+      "sourceKey": "us-ct-state-housing-construction-report",
+      "sourceVersion": 1,
+      "routedSourceId": 15,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ANNUAL_RESIDENTIAL_AGGREGATE",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a82d19401dd4c161ccda61e56944f1cab20e0889287522a741b2c18c9e36f2c6"
+    },
+    {
+      "regionKey": "US:CT:CITY:BRIDGEPORT",
+      "regionType": "CITY",
+      "sourceId": 285,
+      "sourceKey": "us-ct-bridgeport-park-city-search",
+      "sourceVersion": 2,
+      "routedSourceId": 16,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CT:CITY:BRIDGEPORT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMITS_PLANS_LICENSES_2021_PLUS",
+      "platform": "Tyler EnerGov CSS",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d81b215728b3e5c64709c3c1bf9a406a7fa0c9bf8810ddee749b1dbdd16641c7"
+    },
+    {
+      "regionKey": "US:DC",
+      "regionType": "STATE",
+      "sourceId": 115,
+      "sourceKey": "DC-DOB-APPLICATION-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 115,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DC",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "PERMIT_OPERATIONS_AND_ISSUED_PERMIT_EXPORT_DIRECTORY",
+      "platform": "Official DOB application directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9bd94f71e3f520235e7e53f5f01ef38831368a8b877420cba198e9a7ea4d7705"
+    },
+    {
+      "regionKey": "US:DC",
+      "regionType": "STATE",
+      "sourceId": 114,
+      "sourceKey": "DC-DOB-SCOUT",
+      "sourceVersion": 1,
+      "routedSourceId": 114,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DC",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_PLAN_REVIEW_STATUS_LOOKUP",
+      "platform": "DOB Scout",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:68cd357eb0aaeb1b1716967c3b859b99f5f2bb2b73996915a909cfe7b0b8eb68"
+    },
+    {
+      "regionKey": "US:DE",
+      "regionType": "STATE",
+      "sourceId": 17,
+      "sourceKey": "us-de-state-building-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 17,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://enterprise.firstmap.delaware.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_NEW_STRUCTURES_ONLY",
+      "platform": "Delaware FirstMap ArcGIS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:bdfb0ccd6d999706948bd20dca845ef769c3eb58e230143c9512bba516a46236"
+    },
+    {
+      "regionKey": "US:DE:CITY:WILMINGTON",
+      "regionType": "CITY",
+      "sourceId": 19,
+      "sourceKey": "us-de-wilmington-permit-search",
+      "sourceVersion": 1,
+      "routedSourceId": 19,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DE:CITY:WILMINGTON",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_ISSUED_PERMIT_ENTRY_UNCONFIRMED_RESULTS",
+      "platform": "Tyler Munis Citizen Self Service",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:3e61e1ff85728db4c7e63d2890ce756a1516ce0c85fa4bb45786ac0bdeca119c"
+    },
+    {
+      "regionKey": "US:FL",
+      "regionType": "STATE",
+      "sourceId": 20,
+      "sourceKey": "us-fl-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 20,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:FL",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:c524a58c5fb25336ecc8e0aeb3f96b870bb5a3aa913cfbdb6c5345d68bfb1f0a"
+    },
+    {
+      "regionKey": "US:FL:CITY:JACKSONVILLE_DUVAL_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 21,
+      "sourceKey": "us-fl-jacksonville-epics-search",
+      "sourceVersion": 1,
+      "routedSourceId": 21,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:FL:CITY:JACKSONVILLE_DUVAL_COUNTY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_PERMIT_STATUS_SEARCH_UNCONFIRMED_RESULTS",
+      "platform": "Jax EPICS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:fef3fed012ca8558b526b0cfb852af11488a06db06976a58b56d634f1e2402aa"
+    },
+    {
+      "regionKey": "US:GA",
+      "regionType": "STATE",
+      "sourceId": 22,
+      "sourceKey": "us-ga-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 22,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:GA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b8401e2eef1118e24bdc230e3e6f761015b7bc390146f960243d87cd3f0318e2"
+    },
+    {
+      "regionKey": "US:GA:CITY:ATLANTA",
+      "regionType": "CITY",
+      "sourceId": 24,
+      "sourceKey": "us-ga-atlanta-building-search",
+      "sourceVersion": 1,
+      "routedSourceId": 24,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:GA:CITY:ATLANTA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "BUILDING_APPLICATION_AND_PERMIT_SEARCH",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:fbe3ed745c32510a7aab3d7016c2fd1b02836119bff53ba60db46c37dd938dba"
+    },
+    {
+      "regionKey": "US:GA:CITY:ATLANTA",
+      "regionType": "CITY",
+      "sourceId": 23,
+      "sourceKey": "us-ga-atlanta-permit-tracker",
+      "sourceVersion": 1,
+      "routedSourceId": 23,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:GA:CITY:ATLANTA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMIT_APPLICATION_STATUS_TRACKER_UNCONFIRMED_RECORDS",
+      "platform": "City Planning GIS / ArcGIS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ef8818acb276f92289fd49d9809fc49179d66d0744697e87a81244eff3cfe612"
+    },
+    {
+      "regionKey": "US:HI",
+      "regionType": "STATE",
+      "sourceId": 25,
+      "sourceKey": "us-hi-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 25,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:HI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "State open-data portal",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:bed53a605d702afc905d4aa166025f579fbf36fa6eb689440e4105f032ac7452"
+    },
+    {
+      "regionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+      "regionType": "CITY",
+      "sourceId": 27,
+      "sourceKey": "us-hi-honolulu-hnl-build",
+      "sourceVersion": 1,
+      "routedSourceId": 27,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "CURRENT_APPLICATION_AND_PERMIT_STATUS_SEARCH_UNCONFIRMED_RESULTS",
+      "platform": "Salesforce Experience Cloud HNL Build",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:86b1a4ec0165edc5ca1d46f786b4d65386013b47e1450e6bf14cbe2ddd251201"
+    },
+    {
+      "regionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+      "regionType": "CITY",
+      "sourceId": 26,
+      "sourceKey": "us-hi-honolulu-static-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 26,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://data.honolulu.gov",
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "HISTORICAL_STATIC_PERMIT_SNAPSHOT",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:e1e2698dcbb79b2ad9cd7dfc394fd571ee83b3dcb38e31c6c63e6666f2d69d10"
+    },
+    {
+      "regionKey": "US:IA",
+      "regionType": "STATE",
+      "sourceId": 35,
+      "sourceKey": "us-ia-state-data-hub",
+      "sourceVersion": 1,
+      "routedSourceId": 35,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "Iowa Data Hub / Google platform",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:6f0b881cd787db4d75f73b706ca4e16f0ec117bdd84a3ddbe38b0ded9bb4abbf"
+    },
+    {
+      "regionKey": "US:IA:CITY:DES_MOINES",
+      "regionType": "CITY",
+      "sourceId": 36,
+      "sourceKey": "us-ia-des-moines-css",
+      "sourceVersion": 1,
+      "routedSourceId": 36,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IA:CITY:DES_MOINES",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMITS_PLANS_AND_APPLICATION_STATUS_SEARCH",
+      "platform": "Tyler EnerGov CSS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:1d278b85f26b25f87efd044874c29060886bed055c6f5b8499ebbd0593ccf29e"
+    },
+    {
+      "regionKey": "US:ID",
+      "regionType": "STATE",
+      "sourceId": 28,
+      "sourceKey": "us-id-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 28,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ID",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5d7c6852bf635f47cc38c5207f7061157e17299186872e41731b0186fe8b8db7"
+    },
+    {
+      "regionKey": "US:IL",
+      "regionType": "STATE",
+      "sourceId": 30,
+      "sourceKey": "us-il-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 30,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IL",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "State open-data portal",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:126251444deec204a620e565b889412f63987cd5bb3fe21f36fd1e52741ad33b"
+    },
+    {
+      "regionKey": "US:IL:CITY:CHICAGO",
+      "regionType": "CITY",
+      "sourceId": 312,
+      "sourceKey": "us-il-chicago-issued-permits",
+      "sourceVersion": 2,
+      "routedSourceId": 312,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:IL:CITY:CHICAGO",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.cityofchicago.org",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "MIXED_ISSUED_CONSTRUCTION_PERMITS",
+      "platform": "SOCRATA",
+      "reasons": [
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f78d0eb605408e573c50751761c9d2659292455fc6d66eef8de0ffb8d8244dae"
+    },
+    {
+      "regionKey": "US:IN",
+      "regionType": "STATE",
+      "sourceId": 33,
+      "sourceKey": "us-in-state-data-hub",
+      "sourceVersion": 1,
+      "routedSourceId": 33,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "Indiana MPH Data Hub",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ab17f30ef811f05f959a132b1dedc62ae941f73915f317e027cef7c4a78c327f"
+    },
+    {
+      "regionKey": "US:IN:CITY:INDIANAPOLIS_MARION_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 34,
+      "sourceKey": "us-in-indianapolis-permit-cases",
+      "sourceVersion": 1,
+      "routedSourceId": 34,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IN:CITY:INDIANAPOLIS_MARION_COUNTY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMIT_APPLICATION_CASE_SEARCH_UNCONFIRMED_RESULTS",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:24d08b3f54ac7162cfc0d972c3e57ac256b7f80997b4af3a104a53ddf47ed3c9"
+    },
+    {
+      "regionKey": "US:KS",
+      "regionType": "STATE",
+      "sourceId": 37,
+      "sourceKey": "us-ks-state-geoportal",
+      "sourceVersion": 1,
+      "routedSourceId": 37,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub / Kansas DASC",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:02b5a826e996a2af115216ef44a3c92fae9c1b96509ba6ab4c997316609dec7d"
+    },
+    {
+      "regionKey": "US:KS:COUNTY:WICHITA_SEDGWICK_COUNTY_MABCD",
+      "regionType": "COUNTY",
+      "sourceId": 38,
+      "sourceKey": "us-ks-wichita-mabcd-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 38,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KS:COUNTY:WICHITA_SEDGWICK_COUNTY_MABCD",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMIT_LOOKUP_WITH_RECEIVED_AND_ISSUED_FIELDS",
+      "platform": "MABCD Reporting",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:8562abc928e549ef47f01ff7264894ed432f379f0c9d3d24c2e2bf9118116665"
+    },
+    {
+      "regionKey": "US:KY",
+      "regionType": "STATE",
+      "sourceId": 39,
+      "sourceKey": "us-ky-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 39,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub KyGovMaps",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f282e56f28a4fc3b6c594fcda38c4201bf24450704879e0fb0756292cba53c96"
+    },
+    {
+      "regionKey": "US:LA",
+      "regionType": "STATE",
+      "sourceId": 42,
+      "sourceKey": "us-la-dotd-permit-directory",
+      "sourceVersion": 1,
+      "routedSourceId": 42,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:LA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d7b95ebd05d2a40dcaf94f40d37a366117c926b6af45c38afdc75f3c4a50a8f1"
+    },
+    {
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "regionType": "CITY",
+      "sourceId": 305,
+      "sourceKey": "us-la-new-orleans-permits",
+      "sourceVersion": 2,
+      "routedSourceId": 305,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:LA:CITY:NEW_ORLEANS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://data.nola.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMITS_NO_UNISSUED_ROWS_OBSERVED",
+      "platform": "SOCRATA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d6ba7bdaddf1d85763d192b16423ce10e2775cbd4b99ea730655be43e3b96282"
+    },
+    {
+      "regionKey": "US:MA",
+      "regionType": "STATE",
+      "sourceId": 49,
+      "sourceKey": "us-ma-hlc-building-permit-statistics",
+      "sourceVersion": 1,
+      "routedSourceId": 49,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:cbb131adafb8363e5a7866be37ddd091abe38cd9e5a6ee0c2ad69ac0fbadbb7d"
+    },
+    {
+      "regionKey": "US:MD",
+      "regionType": "STATE",
+      "sourceId": 46,
+      "sourceKey": "us-md-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 46,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MD",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "SOCRATA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:0ee1d5c1d50be23dc8b3e31921a01f38f71534a445038582364916a7fff7a237"
+    },
+    {
+      "regionKey": "US:MD:CITY:BALTIMORE",
+      "regionType": "CITY",
+      "sourceId": 47,
+      "sourceKey": "us-md-baltimore-application-search",
+      "sourceVersion": 1,
+      "routedSourceId": 47,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MD:CITY:BALTIMORE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_ISSUED_SEARCH_NOT_SAMPLED",
+      "platform": "ACCELA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:7141b26870fee7db5e486712732a7fe5a12a177b4843a3b9b4581b80c449cb9b"
+    },
+    {
+      "regionKey": "US:MD:CITY:BALTIMORE",
+      "regionType": "CITY",
+      "sourceId": 48,
+      "sourceKey": "us-md-baltimore-issued-building-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 48,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MD:CITY:BALTIMORE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://baltegis.baltimorecity.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMIT",
+      "platform": "ARCGIS_FEATURE_SERVICE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:bc0e0d8a77ba592adecd25041bcbfd6e1f33beea6294772c47ddc475c626bdbd"
+    },
+    {
+      "regionKey": "US:ME",
+      "regionType": "STATE",
+      "sourceId": 44,
+      "sourceKey": "us-me-geolibrary-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 44,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ME",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "ARCGIS_HUB",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9ab3baa32843ce1a5d73b728d0adb356199436baf8f0701b0504e21f333ed5bb"
+    },
+    {
+      "regionKey": "US:ME:CITY:PORTLAND",
+      "regionType": "CITY",
+      "sourceId": 45,
+      "sourceKey": "us-me-portland-css",
+      "sourceVersion": 1,
+      "routedSourceId": 45,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ME:CITY:PORTLAND",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_PERMIT_SEARCH_SCOPE_NOT_SAMPLED",
+      "platform": "TYLER_CSS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:256fdc8532c6749a1af791c69397375ade5b93026b04fa23b75cbb0dc2ebac56"
+    },
+    {
+      "regionKey": "US:MI",
+      "regionType": "STATE",
+      "sourceId": 51,
+      "sourceKey": "us-mi-lara-jurisdiction-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 51,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "PDF_DIRECTORY",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:966683d07769c0d075ef0933ec19b13d24d2a709121107c733d59ebe103b63cf"
+    },
+    {
+      "regionKey": "US:MI:CITY:DETROIT",
+      "regionType": "CITY",
+      "sourceId": 52,
+      "sourceKey": "us-mi-detroit-elaps",
+      "sourceVersion": 1,
+      "routedSourceId": 52,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MI:CITY:DETROIT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_PERMIT_SYSTEM_SCOPE_NOT_SAMPLED",
+      "platform": "ACCELA_ELAPS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:91da6e4c8c02360a32902b15117e65549d3a602b855b888a6785f01cb19963fd"
+    },
+    {
+      "regionKey": "US:MN",
+      "regionType": "STATE",
+      "sourceId": 53,
+      "sourceKey": "us-mn-geospatial-commons",
+      "sourceVersion": 1,
+      "routedSourceId": 53,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "CKAN",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:77d20138851f5a78650d1b1c85ad34b6f94e12fb103414a69730ee9efcdce95e"
+    },
+    {
+      "regionKey": "US:MN:CITY:MINNEAPOLIS",
+      "regionType": "CITY",
+      "sourceId": 54,
+      "sourceKey": "us-mn-minneapolis-permit-property-research",
+      "sourceVersion": 1,
+      "routedSourceId": 54,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MN:CITY:MINNEAPOLIS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "HISTORIC_PERMITS_AND_PROPERTY_SEARCH_PENDING_SCOPE_UNCONFIRMED",
+      "platform": "CITY_PROPERTY_SEARCH_AND_DASHBOARD",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:24b3444684868d6fa8df8c4cffe3021d1481ef7727a1ac5d371cbd7fd21ea3a6"
+    },
+    {
+      "regionKey": "US:MO",
+      "regionType": "STATE",
+      "sourceId": 57,
+      "sourceKey": "us-mo-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 57,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MO",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "SOCRATA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5a39c41e6752b77f54bdc71f019cb2df5ea1b766c90e26566e7c2590d1f174f7"
+    },
+    {
+      "regionKey": "US:MS",
+      "regionType": "STATE",
+      "sourceId": 55,
+      "sourceKey": "us-ms-abc-permit-directory",
+      "sourceVersion": 1,
+      "routedSourceId": 55,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:cba534d0ae2e8f569773e4ea4c46bdbadaa5edb459b73af1eb88807aa2d2556b"
+    },
+    {
+      "regionKey": "US:MS:CITY:JACKSON",
+      "regionType": "CITY",
+      "sourceId": 56,
+      "sourceKey": "us-ms-jackson-building-sign-portal",
+      "sourceVersion": 1,
+      "routedSourceId": 56,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MS:CITY:JACKSON",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_PORTAL_PUBLIC_RECORD_PUBLICATION_NOT_CONFIRMED",
+      "platform": "OPENGOV_VIEWPOINT",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:713a999dedac2be6183b3f3252f2122836ea8e208ccc5b8f7d515d571e717f48"
+    },
+    {
+      "regionKey": "US:MT",
+      "regionType": "STATE",
+      "sourceId": 59,
+      "sourceKey": "us-mt-state-building-codes-public-search",
+      "sourceVersion": 1,
+      "routedSourceId": 59,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "STATE_JURISDICTION_APPLICATIONS_AND_PERMITS_SEARCH_NOT_SAMPLED",
+      "platform": "ACCELA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ae5c7856388ed47e7d9295db292b5dbdcdedecc97a5a7f461dc180f3601350b3"
+    },
+    {
+      "regionKey": "US:MT:CITY:MISSOULA",
+      "regionType": "CITY",
+      "sourceId": 60,
+      "sourceKey": "us-mt-missoula-citizen-portal",
+      "sourceVersion": 1,
+      "routedSourceId": 60,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MT:CITY:MISSOULA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_REVIEW_AND_PERMIT_SEARCH_NOT_SAMPLED",
+      "platform": "ACCELA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:57c3ac2c0906580c122b527c213b742a9d2049f62e88d757f9fb85513e8b2e8f"
+    },
+    {
+      "regionKey": "US:NC",
+      "regionType": "STATE",
+      "sourceId": 73,
+      "sourceKey": "us-nc-onemap-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 73,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NC",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "ARCGIS_HUB",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5f0243242ce32a1a8231a28d0fde35757e6216efecda22d9624aa84fed70b020"
+    },
+    {
+      "regionKey": "US:NC:CITY:RALEIGH",
+      "regionType": "CITY",
+      "sourceId": 74,
+      "sourceKey": "us-nc-raleigh-permit-development-public-search",
+      "sourceVersion": 1,
+      "routedSourceId": 74,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NC:CITY:RALEIGH",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "DEVELOPMENT_APPLICATION_AND_PERMIT_PUBLIC_SEARCH_NOT_SAMPLED",
+      "platform": "TYLER_CSS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:fd189cbfe885993f7cc859b1c62abf8f41fb5b9efcc81f006cf3110e589ebea0"
+    },
+    {
+      "regionKey": "US:ND",
+      "regionType": "STATE",
+      "sourceId": 75,
+      "sourceKey": "us-nd-gis-hub-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 75,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ND",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "ARCGIS_HUB",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:38f6249e61e4e46087de8f2c5a26503c6a4438001d7f3534732af82d694b58bd"
+    },
+    {
+      "regionKey": "US:ND:CITY:FARGO",
+      "regionType": "CITY",
+      "sourceId": 77,
+      "sourceKey": "us-nd-fargo-issued-building-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 77,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ND:CITY:FARGO",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PREVIOUS_90_DAYS",
+      "platform": "CITY_CUSTOM_PORTAL",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f916384f1a3b3c124791665fa96339bd0c48e09c6e43d635b4e9abb0685866c5"
+    },
+    {
+      "regionKey": "US:NE",
+      "regionType": "STATE",
+      "sourceId": 61,
+      "sourceKey": "us-ne-one-stop-license-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 61,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:31b6235d8ac3cddee10f46439771cdd792df4f22b7afbfc47126e9ca0f0f1504"
+    },
+    {
+      "regionKey": "US:NE:CITY:OMAHA",
+      "regionType": "CITY",
+      "sourceId": 62,
+      "sourceKey": "us-ne-omaha-accela",
+      "sourceVersion": 1,
+      "routedSourceId": 62,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NE:CITY:OMAHA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMIT_APPLICATION_SEARCH_SCOPE_NOT_SAMPLED",
+      "platform": "ACCELA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f32be0095438aff9ef17e23eaf8e102877d63c78914621e763d10777b20cdd07"
+    },
+    {
+      "regionKey": "US:NH",
+      "regionType": "STATE",
+      "sourceId": 65,
+      "sourceKey": "us-nh-dot-permit-directory",
+      "sourceVersion": 1,
+      "routedSourceId": 65,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NH",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d818efebbbdc9f67dc6c8c4668dae87e1c78aeac6899d54fd08ae3638c10ca01"
+    },
+    {
+      "regionKey": "US:NH:CITY:CONCORD",
+      "regionType": "CITY",
+      "sourceId": 66,
+      "sourceKey": "us-nh-concord-css-public-search",
+      "sourceVersion": 1,
+      "routedSourceId": 66,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NH:CITY:CONCORD",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "BUILDING_ZONING_PLANNING_APPLICATIONS_AND_PERMITS_NOT_SAMPLED",
+      "platform": "TYLER_CSS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:92ffe5dee4f320e10e0bff53a8a05ea16d1e5f9ab87868018928fc1d018da8f5"
+    },
+    {
+      "regionKey": "US:NJ",
+      "regionType": "STATE",
+      "sourceId": 319,
+      "sourceKey": "us-nj-state-construction-permits-issued",
+      "sourceVersion": 2,
+      "routedSourceId": 319,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:NJ",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.nj.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMIT_MONTHLY_REPORT_NO_ADDRESS_OR_INITIAL_FILING",
+      "platform": "SOCRATA",
+      "reasons": [
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:7c88355637ed964a79f1f78b9e2d043f3936101f056dd0b7af1d6123e8793e9a"
+    },
+    {
+      "regionKey": "US:NJ:CITY:JERSEY_CITY",
+      "regionType": "CITY",
+      "sourceId": 68,
+      "sourceKey": "us-nj-jersey-city-css",
+      "sourceVersion": 1,
+      "routedSourceId": 68,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NJ:CITY:JERSEY_CITY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "HISTORICAL_AND_ACTIVE_PERMITS_APPLICATION_SEARCH_NOT_SAMPLED",
+      "platform": "TYLER_CSS_ENERGOV",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:81376216c227964ce797c97d3cb94f820bd83c19e57f9ed14afddd7d8c908ac6"
+    },
+    {
+      "regionKey": "US:NM",
+      "regionType": "STATE",
+      "sourceId": 69,
+      "sourceKey": "us-nm-nmed-data-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 69,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NM",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9ee94e6fb2044ca288d6cf90de2b0a67bb08ecdabfa09afc97c0f8b872dd39ae"
+    },
+    {
+      "regionKey": "US:NM:CITY:ALBUQUERQUE",
+      "regionType": "CITY",
+      "sourceId": 70,
+      "sourceKey": "us-nm-albuquerque-permit-application-search",
+      "sourceVersion": 1,
+      "routedSourceId": 70,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NM:CITY:ALBUQUERQUE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_AND_PERMIT_PUBLIC_SEARCH_NOT_SAMPLED",
+      "platform": "TYLER_CSS_ENERGOV",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b1ce1507700f6cd5d1283d8b31d65258b1dffe91154d13b50355cae123091658"
+    },
+    {
+      "regionKey": "US:NV",
+      "regionType": "STATE",
+      "sourceId": 63,
+      "sourceKey": "us-nv-ndep-gis-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 63,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NV",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:54976c73cf2e027c3b5ea42d7cafaced64bd177b47c22c927d5aa8d9a6d73e21"
+    },
+    {
+      "regionKey": "US:NV:CITY:LAS_VEGAS",
+      "regionType": "CITY",
+      "sourceId": 64,
+      "sourceKey": "us-nv-las-vegas-permit-check-status",
+      "sourceVersion": 1,
+      "routedSourceId": 64,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NV:CITY:LAS_VEGAS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PROJECT_REVIEW_AND_ISSUED_PERMIT_STATUS_SEARCH_NOT_SAMPLED",
+      "platform": "CITY_CUSTOM_PORTAL",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:dc20f2a7320f80c99f111cbd65778fa6c21c55c4f79e82139554eb9326c82cd4"
+    },
+    {
+      "regionKey": "US:NY",
+      "regionType": "STATE",
+      "sourceId": 71,
+      "sourceKey": "us-ny-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 71,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "SOCRATA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b136b8d3f0f9c37902fb84e11fa6659d092e3790fcad9cb1d23879aa6bedae1a"
+    },
+    {
+      "regionKey": "US:OH",
+      "regionType": "STATE",
+      "sourceId": 78,
+      "sourceKey": "us-oh-dataohio-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 78,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OH",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_DATA_CATALOG",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:80439a4866ab8127f80a5feb92bad402a063e83adc3caeb1ee359373244695c4"
+    },
+    {
+      "regionKey": "US:OH:CITY:COLUMBUS",
+      "regionType": "CITY",
+      "sourceId": 329,
+      "sourceKey": "OH-COLUMBUS-GIS-PERMIT-CATALOG",
+      "sourceVersion": 1,
+      "routedSourceId": 329,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OH:CITY:COLUMBUS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "UNCONFIRMED_UNAVAILABLE_BEFORE_RECORD_READ",
+      "platform": "ARCGIS_MAPSERVER",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a349b2ac40c621f92d5528288234593bd898cef2b1e20604cbfcf23d1ae5ae4a"
+    },
+    {
+      "regionKey": "US:OH:CITY:COLUMBUS",
+      "regionType": "CITY",
+      "sourceId": 79,
+      "sourceKey": "us-oh-columbus-citizen-access",
+      "sourceVersion": 1,
+      "routedSourceId": 79,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OH:CITY:COLUMBUS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATION_TRACKING_AND_PERMIT_RECORD_SEARCH_NOT_SAMPLED",
+      "platform": "ACCELA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:385573fc625424e05de66bb6aaf9474b455d5c04509507ad348000a4cca8cace"
+    },
+    {
+      "regionKey": "US:OK",
+      "regionType": "STATE",
+      "sourceId": 80,
+      "sourceKey": "OK-STATE-FIRE-ACCELA",
+      "sourceVersion": 1,
+      "routedSourceId": 80,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OK",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "STATE_FIRE_PLAN_REVIEW",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d32c388b09cf5fac7ac780e2a36db383dbfb97b9277a8403f5754d800d069fe2"
+    },
+    {
+      "regionKey": "US:OK:CITY:OKLAHOMA_CITY",
+      "regionType": "CITY",
+      "sourceId": 81,
+      "sourceKey": "OK-OKC-PERMITS",
+      "sourceVersion": 1,
+      "routedSourceId": 81,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OK:CITY:OKLAHOMA_CITY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "SUBMITTED_APPLICATIONS_AND_PERMITS",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:378b4ecb6336b028eec64c29e50a69d74062381d78c554f8c6556da04c008b48"
+    },
+    {
+      "regionKey": "US:OR",
+      "regionType": "STATE",
+      "sourceId": 82,
+      "sourceKey": "OR-STATE-EPERMITTING-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 82,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OR",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "PARTICIPATING_JURISDICTIONS_AND_MODULES",
+      "platform": "Official jurisdiction directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:da86d96302aa1a79923a5d120948400b22d98a23a8566657bedc8ce501842654"
+    },
+    {
+      "regionKey": "US:OR",
+      "regionType": "STATE",
+      "sourceId": 83,
+      "sourceKey": "OR-STATE-EPERMITTING-SEARCH",
+      "sourceVersion": 1,
+      "routedSourceId": 83,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OR",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATIONS_AND_PERMITS",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:c6f8260c88cdaf60aba4bd24bdaa9eb17c06832eb9d668756833ab47cab149a7"
+    },
+    {
+      "regionKey": "US:PA",
+      "regionType": "STATE",
+      "sourceId": 85,
+      "sourceKey": "PA-STATE-OPEN-DATA",
+      "sourceVersion": 1,
+      "routedSourceId": 85,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:PA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DATASET_CATALOG",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ed8310f604f9d8be1c4ff5e17b041cb2d7ad850b4f6206292aa438e3ca6702dc"
+    },
+    {
+      "regionKey": "US:PA:CITY:PHILADELPHIA",
+      "regionType": "CITY",
+      "sourceId": 286,
+      "sourceKey": "PA-PHILADELPHIA-ECLIPSE",
+      "sourceVersion": 2,
+      "routedSourceId": 86,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:PA:CITY:PHILADELPHIA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "UNKNOWN",
+      "platform": "POSSE eCLIPSE",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:39b63e106c26f97cfd2fb20a089d258b0dd61072644f44ee839e5bb074a059cc"
+    },
+    {
+      "regionKey": "US:RI",
+      "regionType": "STATE",
+      "sourceId": 87,
+      "sourceKey": "RI-STATE-EPERMITTING-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 87,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:RI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "AGENCY_AND_MUNICIPAL_PORTAL_DIRECTORY",
+      "platform": "OpenGov jurisdiction directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:6649bbb56af6d9fac918f11cfc5f20cca2648524897e308ec4c0da4e84694ee5"
+    },
+    {
+      "regionKey": "US:RI:CITY:PROVIDENCE",
+      "regionType": "CITY",
+      "sourceId": 287,
+      "sourceKey": "RI-PROVIDENCE-OPENGOV",
+      "sourceVersion": 2,
+      "routedSourceId": 88,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:RI:CITY:PROVIDENCE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "UNKNOWN",
+      "platform": "OpenGov / ViewPoint Cloud",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:51bb3cea23f9b6e86105a65d3494bfa66c01069629f08e49e38a1fda4278dede"
+    },
+    {
+      "regionKey": "US:SC",
+      "regionType": "STATE",
+      "sourceId": 89,
+      "sourceKey": "SC-STATE-GIS-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 89,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:SC",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "GEOSPATIAL_CATALOG",
+      "platform": "Official GIS directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:19e1d782a8a6be523b581466153bb3a3d4a73277b78071e91c65898c77cb5b92"
+    },
+    {
+      "regionKey": "US:SC:CITY:CHARLESTON",
+      "regionType": "CITY",
+      "sourceId": 288,
+      "sourceKey": "SC-CHARLESTON-CSS",
+      "sourceVersion": 2,
+      "routedSourceId": 90,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:SC:CITY:CHARLESTON",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMITS_2016_PRESENT_STATUS_SEARCH",
+      "platform": "Tyler EnerGov CSS",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5593d2ade2bf438fb0bf2ff4dbf4f35b80a05ff406e92d932d777a01cfa79bb4"
+    },
+    {
+      "regionKey": "US:SD",
+      "regionType": "STATE",
+      "sourceId": 91,
+      "sourceKey": "SD-STATE-OPEN-SD",
+      "sourceVersion": 1,
+      "routedSourceId": 91,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:SD",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "FINANCIAL_TRANSPARENCY_CATALOG",
+      "platform": "Open SD",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:34a6ad8e449cc2f46e4b36a055e40215987050ace556e775df9d4f05ac36f205"
+    },
+    {
+      "regionKey": "US:SD:CITY:SIOUX_FALLS",
+      "regionType": "CITY",
+      "sourceId": 289,
+      "sourceKey": "SD-SIOUXFALLS-CSS",
+      "sourceVersion": 2,
+      "routedSourceId": 92,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:SD:CITY:SIOUX_FALLS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMITS_AND_PLAN_SEARCH",
+      "platform": "Tyler EnerGov CSS",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:6222e5d62f3e99fb1d6c3f53f3b56d988b22c92093c42155f5a87cacf1b6ebed"
+    },
+    {
+      "regionKey": "US:TN",
+      "regionType": "STATE",
+      "sourceId": 93,
+      "sourceKey": "TN-STATE-CORE",
+      "sourceVersion": 1,
+      "routedSourceId": 93,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:TN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_REGULATORY_PORTAL",
+      "platform": "CORE / Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ec32a12d7adcad5658ba7f9f70d3941bf22a0983016951b82119d1512f336221"
+    },
+    {
+      "regionKey": "US:TX",
+      "regionType": "STATE",
+      "sourceId": 95,
+      "sourceKey": "TX-STATE-TABS",
+      "sourceVersion": 1,
+      "routedSourceId": 95,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:TX",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ARCHITECTURAL_BARRIERS_PROJECT_REGISTRATION",
+      "platform": "Texas Architectural Barriers online System",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a455262514c7c5f11fadff3f5578161648ada37083aa16b239b923a54ee6b422"
+    },
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "regionType": "CITY",
+      "sourceId": 98,
+      "sourceKey": "TX-AUSTIN-ISSUED-CONSTRUCTION",
+      "sourceVersion": 1,
+      "routedSourceId": 98,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:TX:CITY:AUSTIN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://data.austintexas.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMITS_WITH_HISTORICAL_APPLIED_DATE",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:140cd3ee2580917f888b7e1156052e31a3ee95206dd38ae760d16facc2d1917b"
+    },
+    {
+      "regionKey": "US:UT",
+      "regionType": "STATE",
+      "sourceId": 99,
+      "sourceKey": "UT-STATE-ISSUED-PERMIT-CATALOG",
+      "sourceVersion": 1,
+      "routedSourceId": 99,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:UT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ISSUED_PERMITS_REPORTED_BY_CITIES_AND_COUNTIES",
+      "platform": "Utah Data Request",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:e76925b6a8b4346c665cd5c6f1842550454f073fc2746f9f858cd50d47c1cc8e"
+    },
+    {
+      "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "regionType": "CITY",
+      "sourceId": 100,
+      "sourceKey": "UT-SLC-ACCELA",
+      "sourceVersion": 1,
+      "routedSourceId": 100,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "BUILDING_APPLICATIONS_AND_HISTORICAL_PERMITS",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:fd4ec1d7ea0f27fcfc66344330a6c7790e26fdd1f3b50ebace2a24adf20c20ab"
+    },
+    {
+      "regionKey": "US:VA",
+      "regionType": "STATE",
+      "sourceId": 104,
+      "sourceKey": "VA-STATE-OPEN-DATA",
+      "sourceVersion": 1,
+      "routedSourceId": 104,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:VA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_AND_LOCAL_DATASET_CATALOG",
+      "platform": "Virginia Open Data Portal",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a1a8dcdc376df9438357c7bbfe7fff83bbf3a3a374e87ceea1d178104ae4932f"
+    },
+    {
+      "regionKey": "US:VA:CITY:RICHMOND",
+      "regionType": "CITY",
+      "sourceId": 291,
+      "sourceKey": "VA-RICHMOND-CSS",
+      "sourceVersion": 2,
+      "routedSourceId": 105,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:VA:CITY:RICHMOND",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMIT_AND_PLAN_STATUS_SEARCH",
+      "platform": "Tyler EnerGov CSS",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:759d5e17b93e67874feb2ed93ead96401b10beda8519dbad8fcd9b9914ec91e7"
+    },
+    {
+      "regionKey": "US:VT",
+      "regionType": "STATE",
+      "sourceId": 102,
+      "sourceKey": "VT-STATE-FIRE-SAFETY-PORTAL",
+      "sourceVersion": 1,
+      "routedSourceId": 102,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:VT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_FIRE_SAFETY_APPLICATION_PORTAL",
+      "platform": "Official state permit portal directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9a86a474e804a7e2f2d52a5056648fa304f44a54ec101a565c98b68b342dfb54"
+    },
+    {
+      "regionKey": "US:VT:CITY:BURLINGTON",
+      "regionType": "CITY",
+      "sourceId": 290,
+      "sourceKey": "VT-BURLINGTON-OPENGOV",
+      "sourceVersion": 2,
+      "routedSourceId": 103,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:VT:CITY:BURLINGTON",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMITTING_AND_INSPECTION_RECORDS",
+      "platform": "OpenGov",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:11971b234959b925826ebdd6db7232715ee7138d0ecb2a530caa24e96a89b1a1"
+    },
+    {
+      "regionKey": "US:WA",
+      "regionType": "STATE",
+      "sourceId": 106,
+      "sourceKey": "WA-STATE-OPEN-DATA",
+      "sourceVersion": 1,
+      "routedSourceId": 106,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_DATASET_CATALOG",
+      "platform": "Socrata",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:797b0e83755a6243e785dccbd6306389ea6a4e59f30209ce4750386e8454b54a"
+    },
+    {
+      "regionKey": "US:WI",
+      "regionType": "STATE",
+      "sourceId": 110,
+      "sourceKey": "WI-STATE-UDC-ESLA",
+      "sourceVersion": 1,
+      "routedSourceId": 110,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ONE_TWO_FAMILY_DWELLING_APPLICATION_WORKFLOW",
+      "platform": "eSLA",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:2791394fbafbb27b8a9896dabd6b99cd17e003f958904672b7dd5298afb9ef2c"
+    },
+    {
+      "regionKey": "US:WI:CITY:MILWAUKEE",
+      "regionType": "CITY",
+      "sourceId": 111,
+      "sourceKey": "WI-MILWAUKEE-LMS",
+      "sourceVersion": 1,
+      "routedSourceId": 111,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WI:CITY:MILWAUKEE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMITS_2016_PRESENT_AND_APPLICATION_SEARCH",
+      "platform": "Accela Citizen Access LMS",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f2043bc88f254506108e06c47ccb21719544c7375066814cd40f4eb4979c42ea"
+    },
+    {
+      "regionKey": "US:WV",
+      "regionType": "STATE",
+      "sourceId": 108,
+      "sourceKey": "WV-STATE-FIRE-PLAN-REVIEW",
+      "sourceVersion": 1,
+      "routedSourceId": 108,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WV",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_FIRE_PLAN_REVIEW_SUBMISSIONS",
+      "platform": "Official plan review portal directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9b876e35d59b5a51ed2c0447f6fc93b0bafeb102c31bc02235b53737060e60c1"
+    },
+    {
+      "regionKey": "US:WV:CITY:HUNTINGTON",
+      "regionType": "CITY",
+      "sourceId": 109,
+      "sourceKey": "WV-HUNTINGTON-ESUITE",
+      "sourceVersion": 1,
+      "routedSourceId": 109,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WV:CITY:HUNTINGTON",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PERMIT_PUBLIC_INFORMATION_SEARCH",
+      "platform": "Tyler eSuite",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:2a486d0a2cafa3b97a46233c75cf60ef721153302ef38e26a9173a651fec4e8a"
+    },
+    {
+      "regionKey": "US:WY",
+      "regionType": "STATE",
+      "sourceId": 112,
+      "sourceKey": "WY-STATE-FIRE-PLAN-REVIEW",
+      "sourceVersion": 1,
+      "routedSourceId": 112,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_PLAN_REVIEW_AND_PUBLIC_LOOKUP_DIRECTORY",
+      "platform": "State Fire Marshal portal directory",
+      "reasons": [
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:39c3f352086fbf791530250b1f6c87526a0c026e967f1081b98e0709fb2f09c0"
+    },
+    {
+      "regionKey": "US:WY:CITY:CHEYENNE",
+      "regionType": "CITY",
+      "sourceId": 292,
+      "sourceKey": "WY-CHEYENNE-OPENGOV",
+      "sourceVersion": 2,
+      "routedSourceId": 113,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WY:CITY:CHEYENNE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PUBLIC_PERMIT_RECORD_SEARCH",
+      "platform": "OpenGov",
+      "reasons": [
+        "SOURCE_REGISTRY_LATEST_ROUTE_REQUIRED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "FIND_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:4f2c5ff43c99ae13ae5160ed514d085c066ed566c04f3c67172bafb7d55460bf"
+    },
+    {
+      "regionKey": "US:MO:CITY:KANSAS_CITY",
+      "regionType": "CITY",
+      "sourceId": 340,
+      "sourceKey": "us-mo-kansas-city-open-data-cpd",
+      "sourceVersion": 1,
+      "routedSourceId": 340,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MO:CITY:KANSAS_CITY",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.kcmo.org",
+      "kind": "APPLICATION",
+      "publicationStage": "APPLICATION_DATE_WITH_MIXED_LIFECYCLE_STALE_SNAPSHOT",
+      "platform": "SOCRATA",
+      "reasons": [
+        "STALE_APPLICATION_SOURCE",
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "FIND_CURRENT_APPLICATION_SOURCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ca3e992ab034b36167e32c23fb0f0ab716067ab516856b8a44a8286f5fc458eb"
+    },
+    {
+      "regionKey": "US:AZ:CITY:PHOENIX",
+      "regionType": "CITY",
+      "sourceId": 6,
+      "sourceKey": "us-az-phoenix-plan-review-search",
+      "sourceVersion": 1,
+      "routedSourceId": 6,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AZ:CITY:PHOENIX",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "APPLICATION",
+      "publicationStage": "PLAN_REVIEW_APPLICATION",
+      "platform": "PDD Online / SHAPE PHX",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5e1df2c12319b4cfd82af002f4b03d1837bb07d10e9ed01f040ecfff5a41ad44"
+    },
+    {
+      "regionKey": "US:CO:CITY:DENVER",
+      "regionType": "CITY",
+      "sourceId": 14,
+      "sourceKey": "us-co-denver-application-search",
+      "sourceVersion": 1,
+      "routedSourceId": 14,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CO:CITY:DENVER",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "APPLICATION",
+      "publicationStage": "LOG_PLAN_REVIEW_AND_ISSUED_PERMIT_SEARCH",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:cdbd3e23cea8fd31f70190374eac248fb4b2d9532a7e7d0d57e21113b397ab50"
+    },
+    {
+      "regionKey": "US:DE",
+      "regionType": "STATE",
+      "sourceId": 18,
+      "sourceKey": "us-de-state-approved-development",
+      "sourceVersion": 1,
+      "routedSourceId": 18,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DE",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://enterprise.firstmap.delaware.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "APPROVED_DEVELOPMENT_APPLICATION_ONLY",
+      "platform": "Delaware FirstMap ArcGIS",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ee8dbdd8d90ba901a6a3dd80acad7ce1604d2945f1512aeec052d31b4266ffa0"
+    },
+    {
+      "regionKey": "US:ID:CITY:BOISE",
+      "regionType": "CITY",
+      "sourceId": 29,
+      "sourceKey": "us-id-boise-building-search",
+      "sourceVersion": 1,
+      "routedSourceId": 29,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ID:CITY:BOISE",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "APPLICATION",
+      "publicationStage": "RECEIVED_IN_REVIEW_ISSUED_AND_FINAL_SEARCH",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a01f70441603a452d7330b6ee68c8a7e81a6740a4e874b3a6325860d8f87d5df"
+    },
+    {
+      "regionKey": "US:IL:CITY:CHICAGO",
+      "regionType": "CITY",
+      "sourceId": 32,
+      "sourceKey": "us-il-chicago-application-status",
+      "sourceVersion": 1,
+      "routedSourceId": 32,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IL:CITY:CHICAGO",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "APPLICATION",
+      "publicationStage": "PENDING_AND_RECENTLY_ISSUED_LAST_36_MONTHS",
+      "platform": "City Building Permit Application Status / ProjectDox",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d995b152a081ee01dc203cc088ee5fb73409367132561a594015fa733a7f75dc"
+    },
+    {
+      "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 41,
+      "sourceKey": "us-ky-louisville-application-search",
+      "sourceVersion": 1,
+      "routedSourceId": 41,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "APPLICATION",
+      "publicationStage": "PENDING_APPLICATION_AND_ISSUED_PERMIT_LOOKUP",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:3e2ca2a5b539291b749a2744894c49b91dadaafc48aa1fddd358c28f86cff9bc"
+    },
+    {
+      "regionKey": "US:OR:CITY:PORTLAND",
+      "regionType": "CITY",
+      "sourceId": 84,
+      "sourceKey": "OR-PORTLAND-PERMIT-REPORTS",
+      "sourceVersion": 1,
+      "routedSourceId": 84,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OR:CITY:PORTLAND",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "APPLICATION",
+      "publicationStage": "APPLICATIONS_RECEIVED_AND_ISSUED_SEPARATE_REPORTS",
+      "platform": "PortlandMaps Reports",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:175bfe86595c1f51b94be8782fe174231c891f5b4681ffe7cd3ca48c05b152f8"
+    },
+    {
+      "regionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 299,
+      "sourceKey": "TN-NASHVILLE-APPLICATIONS",
+      "sourceVersion": 2,
+      "routedSourceId": 299,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://services2.arcgis.com",
+      "kind": "APPLICATION",
+      "publicationStage": "ACTIVE_APPLICATIONS_NOT_YET_ISSUED",
+      "platform": "ArcGIS FeatureServer",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5b3a95f29b9c430350b4a0f0053899e6e6ea5c1d0ddaed115f6b26254094c545"
+    },
+    {
+      "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "regionType": "CITY",
+      "sourceId": 321,
+      "sourceKey": "UT-SLC-ACTIVE-BUILDING-LAYER",
+      "sourceVersion": 2,
+      "routedSourceId": 321,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://maps.slc.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "ACTIVE_BUILDING_PERMITS_APPLICATION_STATUS",
+      "platform": "ArcGIS MapServer",
+      "reasons": [
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "REVIEW_NEW_SOURCE_VERSION",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:502e3d00d39f6efb5463e32568f5587d242cc27fc64c4d19749d813005f132f6"
+    },
+    {
+      "regionKey": "US:AK:CITY:MUNICIPALITY_OF_ANCHORAGE",
+      "regionType": "CITY",
+      "sourceId": 3,
+      "sourceKey": "us-ak-state-geoportal",
+      "sourceVersion": 1,
+      "routedSourceId": 3,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AK",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:64719700781cd2c4ab63555665c09359bfaf3233250ad5aa9587487e0a72f09b"
+    },
+    {
+      "regionKey": "US:AL:CITY:BIRMINGHAM",
+      "regionType": "CITY",
+      "sourceId": 1,
+      "sourceKey": "us-al-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 1,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AL",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d749e192fd5a08a18747698da740c1431c9fa23a696b0b6f3f780d170a980d50"
+    },
+    {
+      "regionKey": "US:AR:CITY:LITTLE_ROCK",
+      "regionType": "CITY",
+      "sourceId": 8,
+      "sourceKey": "us-ar-state-gis-hub",
+      "sourceVersion": 1,
+      "routedSourceId": 8,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AR",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:165100b37f255f680539333daeef76e0727f262236e8af145bbda4a8a14b8706"
+    },
+    {
+      "regionKey": "US:AZ:CITY:PHOENIX",
+      "regionType": "CITY",
+      "sourceId": 5,
+      "sourceKey": "us-az-agic-data-resources",
+      "sourceVersion": 1,
+      "routedSourceId": 5,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:AZ",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "AGIC/AZGeo",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9a1d10d247a114404e24ff9c57ce817f9410de7f6a0db36072ad8ffc841c1b27"
+    },
+    {
+      "regionKey": "US:CA:CITY:LOS_ANGELES",
+      "regionType": "CITY",
+      "sourceId": 10,
+      "sourceKey": "us-ca-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 10,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "State open-data catalog",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:0d05745820c6d159261b3e0149e01b70aa31ad1fc72088964ebb1ba13fd5f156"
+    },
+    {
+      "regionKey": "US:CO:CITY:DENVER",
+      "regionType": "CITY",
+      "sourceId": 12,
+      "sourceKey": "us-co-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 12,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CO",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "Socrata",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:793635347708a1aeb5bc031d1b4ee18bb4d29bc929418b7ba8da50e8db9dc59e"
+    },
+    {
+      "regionKey": "US:CT:CITY:BRIDGEPORT",
+      "regionType": "CITY",
+      "sourceId": 15,
+      "sourceKey": "us-ct-state-housing-construction-report",
+      "sourceVersion": 1,
+      "routedSourceId": 15,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ANNUAL_RESIDENTIAL_AGGREGATE",
+      "platform": "Socrata",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9393a23b9b85ccb0f633d2b9ea0bace8f2b11d47185effb4202efc127f7d7119"
+    },
+    {
+      "regionKey": "US:DE:CITY:WILMINGTON",
+      "regionType": "CITY",
+      "sourceId": 18,
+      "sourceKey": "us-de-state-approved-development",
+      "sourceVersion": 1,
+      "routedSourceId": 18,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DE",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": true,
+      "origin": "https://enterprise.firstmap.delaware.gov",
+      "kind": "APPLICATION",
+      "publicationStage": "APPROVED_DEVELOPMENT_APPLICATION_ONLY",
+      "platform": "Delaware FirstMap ArcGIS",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "SCAN_RECIPE_REQUIRED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:794ff14f6a60de8b7cbf984efc6db23945a573e09d4888949fb129e632c3d6b7"
+    },
+    {
+      "regionKey": "US:DE:CITY:WILMINGTON",
+      "regionType": "CITY",
+      "sourceId": 17,
+      "sourceKey": "us-de-state-building-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 17,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:DE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": "https://enterprise.firstmap.delaware.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_NEW_STRUCTURES_ONLY",
+      "platform": "Delaware FirstMap ArcGIS",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ff3680dd09642f3e53d9862a72404b85c77aab9e144760600fc44d74b39080cc"
+    },
+    {
+      "regionKey": "US:FL:CITY:JACKSONVILLE_DUVAL_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 20,
+      "sourceKey": "us-fl-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 20,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:FL",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:61b749e8e4a0808f9c5c52ec8fe65c8282a63317ceaef3f806f0650f0120b7bd"
+    },
+    {
+      "regionKey": "US:GA:CITY:ATLANTA",
+      "regionType": "CITY",
+      "sourceId": 22,
+      "sourceKey": "us-ga-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 22,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:GA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b4e90dd525ed68c8d9648af5e2e80b809ebb112eb9ad60b207ce545308dbe262"
+    },
+    {
+      "regionKey": "US:HI:CITY:CITY_AND_COUNTY_OF_HONOLULU",
+      "regionType": "CITY",
+      "sourceId": 25,
+      "sourceKey": "us-hi-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 25,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:HI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "State open-data portal",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:abdc65b82b4750911d14d7a200136edd92c4a39fc81802cc6bf86e5017d4ac10"
+    },
+    {
+      "regionKey": "US:IA:CITY:DES_MOINES",
+      "regionType": "CITY",
+      "sourceId": 35,
+      "sourceKey": "us-ia-state-data-hub",
+      "sourceVersion": 1,
+      "routedSourceId": 35,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "Iowa Data Hub / Google platform",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:bace643ff1604b43db703877c2f11096e7afb14f4fe54fef074ef93b15cf4dc6"
+    },
+    {
+      "regionKey": "US:ID:CITY:BOISE",
+      "regionType": "CITY",
+      "sourceId": 28,
+      "sourceKey": "us-id-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 28,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ID",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:3eb45f6b2c7d0e607e3a80cc4d1147ed334a0979ca84f9e7949fc957e1d423fe"
+    },
+    {
+      "regionKey": "US:IL:CITY:CHICAGO",
+      "regionType": "CITY",
+      "sourceId": 30,
+      "sourceKey": "us-il-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 30,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IL",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "State open-data portal",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:7635a905ebc9d42d9be8675159502695d85990d2749fafe65d3c0b7d9e54de30"
+    },
+    {
+      "regionKey": "US:IN:CITY:INDIANAPOLIS_MARION_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 33,
+      "sourceKey": "us-in-state-data-hub",
+      "sourceVersion": 1,
+      "routedSourceId": 33,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:IN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "Indiana MPH Data Hub",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:62c7ead39004ab7481b06bda751a1638f9065cd78c7cb02045a234216cd540d4"
+    },
+    {
+      "regionKey": "US:KS:COUNTY:WICHITA_SEDGWICK_COUNTY_MABCD",
+      "regionType": "COUNTY",
+      "sourceId": 37,
+      "sourceKey": "us-ks-state-geoportal",
+      "sourceVersion": 1,
+      "routedSourceId": 37,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub / Kansas DASC",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:73ead678bc3542c544faab43c8021839aa4e5bddbeb24caf9d6b6c5849e662ef"
+    },
+    {
+      "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 39,
+      "sourceKey": "us-ky-state-geodata",
+      "sourceVersion": 1,
+      "routedSourceId": 39,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "CATALOG_ONLY",
+      "platform": "ArcGIS Hub KyGovMaps",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:25bb3c0cc5f24af0133d801112d786dc3e8ba8069d5ff4e97b3b296efd9ea16e"
+    },
+    {
+      "regionKey": "US:LA:CITY:NEW_ORLEANS",
+      "regionType": "CITY",
+      "sourceId": 42,
+      "sourceKey": "us-la-dotd-permit-directory",
+      "sourceVersion": 1,
+      "routedSourceId": 42,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:LA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d5e38a6ac589af23e3e18b44fd89892247d53f926559e8b1c8f82424810093b9"
+    },
+    {
+      "regionKey": "US:MA:CITY:BOSTON",
+      "regionType": "CITY",
+      "sourceId": 49,
+      "sourceKey": "us-ma-hlc-building-permit-statistics",
+      "sourceVersion": 1,
+      "routedSourceId": 49,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:8a5efd881f856a1d70e1aeb4dfe6b91b1bc8f65c235daf682fd6a59cce5fbf02"
+    },
+    {
+      "regionKey": "US:MD:CITY:BALTIMORE",
+      "regionType": "CITY",
+      "sourceId": 46,
+      "sourceKey": "us-md-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 46,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MD",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "SOCRATA",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:2322f50414133358a2a2f1e609519fa0be8d9d157e8da0a90d33ee5cc5d48b62"
+    },
+    {
+      "regionKey": "US:ME:CITY:PORTLAND",
+      "regionType": "CITY",
+      "sourceId": 44,
+      "sourceKey": "us-me-geolibrary-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 44,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ME",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "ARCGIS_HUB",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:96d60c689f2f1087d43de826480224fb56c302e8f94f28297722c48ca2007fba"
+    },
+    {
+      "regionKey": "US:MI:CITY:DETROIT",
+      "regionType": "CITY",
+      "sourceId": 51,
+      "sourceKey": "us-mi-lara-jurisdiction-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 51,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "PDF_DIRECTORY",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:599af7adadd636de034c65cc5f92310e4276870855082871688bf09021c7233a"
+    },
+    {
+      "regionKey": "US:MN:CITY:MINNEAPOLIS",
+      "regionType": "CITY",
+      "sourceId": 53,
+      "sourceKey": "us-mn-geospatial-commons",
+      "sourceVersion": 1,
+      "routedSourceId": 53,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "CKAN",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:1c2aeb34f60e19a4b712e0c1c380c5c2be52df584566714ba254f14b8751b738"
+    },
+    {
+      "regionKey": "US:MO:CITY:KANSAS_CITY",
+      "regionType": "CITY",
+      "sourceId": 57,
+      "sourceKey": "us-mo-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 57,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MO",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "SOCRATA",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:7c2fcddc6f344dc347b7e9f7a9c136875e1ec1583c7a52a8e37e1f9002aecd1b"
+    },
+    {
+      "regionKey": "US:MS:CITY:JACKSON",
+      "regionType": "CITY",
+      "sourceId": 55,
+      "sourceKey": "us-ms-abc-permit-directory",
+      "sourceVersion": 1,
+      "routedSourceId": 55,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MS",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:40b3687d4b4ade4384fc86e83fad2026f52a92724ac3da7ea8f8688f021c3fc7"
+    },
+    {
+      "regionKey": "US:MT:CITY:MISSOULA",
+      "regionType": "CITY",
+      "sourceId": 59,
+      "sourceKey": "us-mt-state-building-codes-public-search",
+      "sourceVersion": 1,
+      "routedSourceId": 59,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "STATE_JURISDICTION_APPLICATIONS_AND_PERMITS_SEARCH_NOT_SAMPLED",
+      "platform": "ACCELA",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a2e7659c389c376ef4e37c41defb8dfa31a3dbbcbdb0ae736289fe179688b22f"
+    },
+    {
+      "regionKey": "US:NC:CITY:RALEIGH",
+      "regionType": "CITY",
+      "sourceId": 73,
+      "sourceKey": "us-nc-onemap-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 73,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NC",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "ARCGIS_HUB",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d9a5e27ca83143db56260b63f62a99ad62a09dfe9ee9df57e40560d9c6dfa013"
+    },
+    {
+      "regionKey": "US:ND:CITY:FARGO",
+      "regionType": "CITY",
+      "sourceId": 75,
+      "sourceKey": "us-nd-gis-hub-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 75,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:ND",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "ARCGIS_HUB",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:b1aba971be0cddb0fb183b80024c0f1968be19c363be79a3d33437e00f8bc0f8"
+    },
+    {
+      "regionKey": "US:NE:CITY:OMAHA",
+      "regionType": "CITY",
+      "sourceId": 61,
+      "sourceKey": "us-ne-one-stop-license-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 61,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NE",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:e18bcddbbb423d39cb3d44c4bf752a25a0c552eab3a4c07ab55192381e7f0ed5"
+    },
+    {
+      "regionKey": "US:NH:CITY:CONCORD",
+      "regionType": "CITY",
+      "sourceId": 65,
+      "sourceKey": "us-nh-dot-permit-directory",
+      "sourceVersion": 1,
+      "routedSourceId": 65,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NH",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ed3c52ec84c7d71efa17fef278d032460a8b80d456a01f72362a2cd26329f527"
+    },
+    {
+      "regionKey": "US:NJ:CITY:JERSEY_CITY",
+      "regionType": "CITY",
+      "sourceId": 319,
+      "sourceKey": "us-nj-state-construction-permits-issued",
+      "sourceVersion": 2,
+      "routedSourceId": 319,
+      "routedSourceVersion": 2,
+      "routeRegionKey": "US:NJ",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": true,
+      "origin": "https://data.nj.gov",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PERMIT_MONTHLY_REPORT_NO_ADDRESS_OR_INITIAL_FILING",
+      "platform": "SOCRATA",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:3bff1756df2dca872d141e339534b125ee00bae010a5b60f90d281afb8a8e320"
+    },
+    {
+      "regionKey": "US:NM:CITY:ALBUQUERQUE",
+      "regionType": "CITY",
+      "sourceId": 69,
+      "sourceKey": "us-nm-nmed-data-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 69,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NM",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:5706f7ce45da206618ec80058874c05070492337a42e133c165e150d9a50f022"
+    },
+    {
+      "regionKey": "US:NV:CITY:LAS_VEGAS",
+      "regionType": "CITY",
+      "sourceId": 63,
+      "sourceKey": "us-nv-ndep-gis-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 63,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NV",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_WEBSITE",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:d29d37f520aec6963b2d8b2df3db7025587e8dac990d4f214c8c12ba8b48bbf7"
+    },
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "regionType": "CITY",
+      "sourceId": 71,
+      "sourceKey": "us-ny-state-open-data",
+      "sourceVersion": 1,
+      "routedSourceId": 71,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:NY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "SOCRATA",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f1070c9e752bfcfbaab9560cdad389f4b6b53d317a2f59eabc9cd45d7c41903d"
+    },
+    {
+      "regionKey": "US:OH:CITY:COLUMBUS",
+      "regionType": "CITY",
+      "sourceId": 78,
+      "sourceKey": "us-oh-dataohio-catalog",
+      "sourceVersion": 1,
+      "routedSourceId": 78,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OH",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DIRECTORY_ONLY",
+      "platform": "STATE_DATA_CATALOG",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:206d43b948164b8459ac695cddf8be1a5511d595a2ce5b7b038f861cde65bbe2"
+    },
+    {
+      "regionKey": "US:OK:CITY:OKLAHOMA_CITY",
+      "regionType": "CITY",
+      "sourceId": 80,
+      "sourceKey": "OK-STATE-FIRE-ACCELA",
+      "sourceVersion": 1,
+      "routedSourceId": 80,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OK",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "STATE_FIRE_PLAN_REVIEW",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:fe68f87de3b10f124c1b7aaef9ac8e3b650b0e6606874e4d484df539b370ce70"
+    },
+    {
+      "regionKey": "US:OR:CITY:PORTLAND",
+      "regionType": "CITY",
+      "sourceId": 82,
+      "sourceKey": "OR-STATE-EPERMITTING-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 82,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OR",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "PARTICIPATING_JURISDICTIONS_AND_MODULES",
+      "platform": "Official jurisdiction directory",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:26b119cee6affad0de56d109853aeb105c3bb07ada947ea7b1e7e0dc1d428a2a"
+    },
+    {
+      "regionKey": "US:OR:CITY:PORTLAND",
+      "regionType": "CITY",
+      "sourceId": 83,
+      "sourceKey": "OR-STATE-EPERMITTING-SEARCH",
+      "sourceVersion": 1,
+      "routedSourceId": 83,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:OR",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "APPLICATIONS_AND_PERMITS",
+      "platform": "Accela Citizen Access",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:a8deb45391cd700fc88d0cca1bd1e1a71414d0ae46b561346331a278f0e5070e"
+    },
+    {
+      "regionKey": "US:PA:CITY:PHILADELPHIA",
+      "regionType": "CITY",
+      "sourceId": 85,
+      "sourceKey": "PA-STATE-OPEN-DATA",
+      "sourceVersion": 1,
+      "routedSourceId": 85,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:PA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "DATASET_CATALOG",
+      "platform": "Socrata",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ed6d9e8a0c79eb6177be30bf926f286a656644e97918105b0a33f7c5c7d13551"
+    },
+    {
+      "regionKey": "US:RI:CITY:PROVIDENCE",
+      "regionType": "CITY",
+      "sourceId": 87,
+      "sourceKey": "RI-STATE-EPERMITTING-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 87,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:RI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "AGENCY_AND_MUNICIPAL_PORTAL_DIRECTORY",
+      "platform": "OpenGov jurisdiction directory",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:f8ed73902e95d2a97ec5cf9cef6cf3315b7d5d7e8abf7bb97617b05ed653be94"
+    },
+    {
+      "regionKey": "US:SC:CITY:CHARLESTON",
+      "regionType": "CITY",
+      "sourceId": 89,
+      "sourceKey": "SC-STATE-GIS-DIRECTORY",
+      "sourceVersion": 1,
+      "routedSourceId": 89,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:SC",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "GEOSPATIAL_CATALOG",
+      "platform": "Official GIS directory",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:3d5e6db7a18954e7ae1cf3bbed8f753dd50cb8d9d2078fe44f8a7c9e0539d611"
+    },
+    {
+      "regionKey": "US:SD:CITY:SIOUX_FALLS",
+      "regionType": "CITY",
+      "sourceId": 91,
+      "sourceKey": "SD-STATE-OPEN-SD",
+      "sourceVersion": 1,
+      "routedSourceId": 91,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:SD",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "FINANCIAL_TRANSPARENCY_CATALOG",
+      "platform": "Open SD",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:1f1c3af7542ef2311226422c17c0ec19f7939d7755545c2932ae7c248cecd7d9"
+    },
+    {
+      "regionKey": "US:TN:CITY:NASHVILLE_AND_DAVIDSON_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 93,
+      "sourceKey": "TN-STATE-CORE",
+      "sourceVersion": 1,
+      "routedSourceId": 93,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:TN",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_REGULATORY_PORTAL",
+      "platform": "CORE / Access",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:0ab9ca7bdb0a7a96b1de02185784cdbf2e6d44038dcbd93cc3c4268e6a7c903c"
+    },
+    {
+      "regionKey": "US:TX:CITY:AUSTIN",
+      "regionType": "CITY",
+      "sourceId": 95,
+      "sourceKey": "TX-STATE-TABS",
+      "sourceVersion": 1,
+      "routedSourceId": 95,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:TX",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ARCHITECTURAL_BARRIERS_PROJECT_REGISTRATION",
+      "platform": "Texas Architectural Barriers online System",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:1e1a53c865fea34ca54eec9c89561aa4e7387a65b6736ccb7730ab6ce3197bd3"
+    },
+    {
+      "regionKey": "US:UT:CITY:SALT_LAKE_CITY",
+      "regionType": "CITY",
+      "sourceId": 99,
+      "sourceKey": "UT-STATE-ISSUED-PERMIT-CATALOG",
+      "sourceVersion": 1,
+      "routedSourceId": 99,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:UT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ISSUED_PERMITS_REPORTED_BY_CITIES_AND_COUNTIES",
+      "platform": "Utah Data Request",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:7de5a26fa33d9c75c4fb3db0d5270afa2f8240d724f684ac33a0e6dccfaa164f"
+    },
+    {
+      "regionKey": "US:VA:CITY:RICHMOND",
+      "regionType": "CITY",
+      "sourceId": 104,
+      "sourceKey": "VA-STATE-OPEN-DATA",
+      "sourceVersion": 1,
+      "routedSourceId": 104,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:VA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_AND_LOCAL_DATASET_CATALOG",
+      "platform": "Virginia Open Data Portal",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ede3e356cde5a54c3e088a6ae6cc2436b384d6ff67335de8515f7b511bcc5447"
+    },
+    {
+      "regionKey": "US:VT:CITY:BURLINGTON",
+      "regionType": "CITY",
+      "sourceId": 102,
+      "sourceKey": "VT-STATE-FIRE-SAFETY-PORTAL",
+      "sourceVersion": 1,
+      "routedSourceId": 102,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:VT",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_FIRE_SAFETY_APPLICATION_PORTAL",
+      "platform": "Official state permit portal directory",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:2df15308f87a2fc6d664e1d54d19b79678232efdddaa2c6816b59f95dcf95e5b"
+    },
+    {
+      "regionKey": "US:WA:CITY:SEATTLE",
+      "regionType": "CITY",
+      "sourceId": 106,
+      "sourceKey": "WA-STATE-OPEN-DATA",
+      "sourceVersion": 1,
+      "routedSourceId": 106,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WA",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_DATASET_CATALOG",
+      "platform": "Socrata",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:74bbffa4795288abaf5dddf7de5f09939dc004db5a826302723f91d9caddc630"
+    },
+    {
+      "regionKey": "US:WI:CITY:MILWAUKEE",
+      "regionType": "CITY",
+      "sourceId": 110,
+      "sourceKey": "WI-STATE-UDC-ESLA",
+      "sourceVersion": 1,
+      "routedSourceId": 110,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WI",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "ONE_TWO_FAMILY_DWELLING_APPLICATION_WORKFLOW",
+      "platform": "eSLA",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:9f6743b942395b2b85e9555315a3169ae6d6e5f53b7a9973620c41afc5c613d3"
+    },
+    {
+      "regionKey": "US:WV:CITY:HUNTINGTON",
+      "regionType": "CITY",
+      "sourceId": 108,
+      "sourceKey": "WV-STATE-FIRE-PLAN-REVIEW",
+      "sourceVersion": 1,
+      "routedSourceId": 108,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WV",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_FIRE_PLAN_REVIEW_SUBMISSIONS",
+      "platform": "Official plan review portal directory",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:df33a6653f51992a8b202558c334b846f6d243644d99c20e8a8f4e41970e8dc7"
+    },
+    {
+      "regionKey": "US:WY:CITY:CHEYENNE",
+      "regionType": "CITY",
+      "sourceId": 112,
+      "sourceKey": "WY-STATE-FIRE-PLAN-REVIEW",
+      "sourceVersion": 1,
+      "routedSourceId": 112,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:WY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": true,
+      "origin": null,
+      "kind": "CATALOG",
+      "publicationStage": "STATE_PLAN_REVIEW_AND_PUBLIC_LOOKUP_DIRECTORY",
+      "platform": "State Fire Marshal portal directory",
+      "reasons": [
+        "PARENT_COVERAGE_UNVERIFIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "VERIFY_PARENT_COVERAGE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:232d84e00dbbc2c8074b3533aa5014f4cc73585cea1f33172ac9774f1f33ff90"
+    },
+    {
+      "regionKey": "US:CO:CITY:DENVER",
+      "regionType": "CITY",
+      "sourceId": 13,
+      "sourceKey": "us-co-denver-commercial-issued",
+      "sourceVersion": 1,
+      "routedSourceId": 13,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:CO:CITY:DENVER",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://services1.arcgis.com",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ISSUED_PAID_COMMERCIAL_PERMIT",
+      "platform": "ArcGIS FeatureServer",
+      "reasons": [
+        "ORIGIN_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:ff2a78fd68f2a50d7afb67d6633cf28ea3f2306421ac50aba4eadb32033cd241"
+    },
+    {
+      "regionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "regionType": "CITY",
+      "sourceId": 40,
+      "sourceKey": "us-ky-louisville-active-construction",
+      "sourceVersion": 1,
+      "routedSourceId": 40,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:KY:CITY:LOUISVILLE_METRO_JEFFERSON_COUNTY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": "https://services1.arcgis.com",
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "ACTIVE_CONSTRUCTION_PERMIT_WITH_ISSUE_DATE",
+      "platform": "ArcGIS FeatureServer LOJIC",
+      "reasons": [
+        "ORIGIN_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:8d1c17fb69fe79a6cc5c001c966e71b796aa83912f42581b85ef0a9fbc7411f7"
+    },
+    {
+      "regionKey": "US:MA:CITY:BOSTON",
+      "regionType": "CITY",
+      "sourceId": 50,
+      "sourceKey": "us-ma-boston-approved-building-permits",
+      "sourceVersion": 1,
+      "routedSourceId": 50,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MA:CITY:BOSTON",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "ISSUED_PERMIT",
+      "publicationStage": "APPROVED_OR_ISSUED_PERMIT",
+      "platform": "CKAN",
+      "reasons": [
+        "SOURCE_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "ISSUED_ONLY_SOURCE"
+      ],
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:4a17559274b2eb3881da8f61e650c92f72e847d8aef3d09ce2b3e8bdb744a714"
+    },
+    {
+      "regionKey": "US:MO:CITY:KANSAS_CITY",
+      "regionType": "CITY",
+      "sourceId": 58,
+      "sourceKey": "us-mo-kansas-city-compasskc",
+      "sourceVersion": 1,
+      "routedSourceId": 58,
+      "routedSourceVersion": 1,
+      "routeRegionKey": "US:MO:CITY:KANSAS_CITY",
+      "routePurpose": "DIRECTORY",
+      "inheritedFromParent": false,
+      "origin": null,
+      "kind": "PUBLIC_SEARCH",
+      "publicationStage": "PLANS_APPLICATIONS_AND_ISSUED_RECORD_SEARCH_NOT_SAMPLED",
+      "platform": "TYLER_CSS_COMPASSKC",
+      "reasons": [
+        "SOURCE_ACCESS_DENIED",
+        "DISCOVERY_ROUTE_REQUIRED",
+        "APPLICATION_RECORD_SOURCE_NOT_CONFIGURED"
+      ],
+      "action": "WAIT_ACCESS_CLEARANCE",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:770d123ab696eeb786fe55350e2f66379a0c3ee8d9a7d45cce10e5bcc023ce52"
+    },
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "regionType": "CITY",
+      "sourceId": 331,
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "sourceVersion": 3,
+      "routedSourceId": 331,
+      "routedSourceVersion": 3,
+      "routeRegionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "routePurpose": "DISCOVER",
+      "inheritedFromParent": false,
+      "origin": "https://data.cityofnewyork.us",
+      "kind": "APPLICATION",
+      "publicationStage": "MIXED_DOB_NOW_INITIAL_APPLICATIONS",
+      "platform": "SOCRATA",
+      "reasons": [
+        "SOURCE_READ_UNAVAILABLE"
+      ],
+      "action": "WAIT_SOURCE_RECOVERY",
+      "executable": false,
+      "contactsAndDetails": "SEPARATE_PRIMARY_DOCUMENT_QUEUE_REQUIRED",
+      "signMatch": "SEPARATE_SAME_SITE_UNIT_SCOPE_REQUIRED",
+      "jobKey": "sha256:369170b69687bb0585f852a6583a33fb86d8b7a889542746cc883981bc73ccf3"
+    }
+  ],
+  "actionCounts": {
+    "SCAN_APPLICATIONS": 5,
+    "FIND_APPLICATION_SOURCE": 98,
+    "FIND_CURRENT_APPLICATION_SOURCE": 1,
+    "REVIEW_NEW_SOURCE_VERSION": 9,
+    "VERIFY_PARENT_COVERAGE": 52,
+    "WAIT_ACCESS_CLEARANCE": 4,
+    "WAIT_SOURCE_RECOVERY": 1
+  },
+  "regionTypeCounts": {
+    "STATE": 51,
+    "CITY": 49,
+    "COUNTY": 1
+  },
+  "executableJobs": 5,
+  "allRegionsRunnable": false,
+  "dispatchReadyTargets": 6,
+  "cloudWrites": 0,
+  "contactsPublished": 0,
+  "checkpointsAdvanced": 0
+}

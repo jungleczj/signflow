@@ -1,0 +1,10 @@
+Using workdir .scratch/discovery-task-150/cli-checkpoint-reviewed-20261211
+Initialising login role...
+Connecting to remote database...
+Do you want to push these migrations to the remote database?
+ • 20261211032459_discovery_scan_checkpoints.sql
+
+ [Y/n] y
+Applying migration 20261211032459_discovery_scan_checkpoints.sql...
+A new version of Supabase CLI is available: v3.6.0 (currently installed v2.98.2)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

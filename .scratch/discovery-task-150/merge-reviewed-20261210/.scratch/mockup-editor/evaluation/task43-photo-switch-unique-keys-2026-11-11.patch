@@ -1,0 +1,42 @@
+--- a/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
++++ b/apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx
+@@ -4225,7 +4225,7 @@
+         {status === "READY" && selectedSign && selectedPhoto ? (
+           <div className={styles.appendedComposition}>
+             <MockupCompositionPanel
+-              key={`${selectedSign.id}:${selectedPhoto.id}`}
++              key={`composition:${selectedSign.id}:${selectedPhoto.id}`}
+               projectId={projectId}
+               signId={selectedSign.id}
+               photoVersionId={selectedPhoto.id}
+@@ -4273,7 +4273,7 @@
+               }}
+             />
+             <MockupNightViewCard
+-              key={`${selectedSign.id}:${selectedPhoto.id}`}
++              key={`night-view:${selectedSign.id}:${selectedPhoto.id}`}
+               projectId={projectId}
+               compositionScope={{
+                 signId: selectedSign.id,
+--- a/tests/e2e/task42-artwork-restore-reference.spec.ts
++++ b/tests/e2e/task42-artwork-restore-reference.spec.ts
+@@ -294,6 +294,9 @@
+     await page
+       .getByRole("button", { name: "View Main storefront, photo 2" })
+       .click();
++    await expect(
++      page.getByRole("region", { name: "Composition", exact: true }),
++    ).toHaveCount(1);
+     await expect(page.locator('[data-artwork-id="14"]')).toBeVisible();
+     await expect(
+       page.getByRole("button", { name: "Restore removed mockup" }),
+@@ -301,6 +304,9 @@
+     await page
+       .getByRole("button", { name: "View Main storefront, photo 1" })
+       .click();
++    await expect(
++      page.getByRole("region", { name: "Composition", exact: true }),
++    ).toHaveCount(1);
+     await page.reload();
+     const restore = page.getByRole("button", {
+       name: "Restore removed mockup",

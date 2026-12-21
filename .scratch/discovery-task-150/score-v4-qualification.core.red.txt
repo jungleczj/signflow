@@ -1,0 +1,84 @@
+$ vitest run src/score-breakdown.test.ts
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/packages/opportunity-core
+
+ ❯ src/score-breakdown.test.ts (19 tests | 2 failed) 41ms
+   ✓ calculateOpportunityScore > ranks recent renovation above an equally recent sign filing and keeps the latter scored 1ms
+   × calculateOpportunityScore > gives a recent, checked storefront 80 points while keeping the unknown need visible in the score 8ms
+     → expected { policyVersion: 'phase1-v4', …(9) } to match object { penalties: 6, total: 80, …(1) }
+(7 matching properties omitted from actual)
+   ✓ calculateOpportunityScore > reduces a renovation score when its same-store sign application is found without discarding it 1ms
+   ✓ calculateOpportunityScore > gives every more recent application a higher time score across the whole 30-day window 1ms
+   ✓ calculateOpportunityScore > does not refresh old renovation age using a newer sign application 23ms
+   ✓ calculateOpportunityScore > does not reward NOT_CHECKED as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward AMBIGUOUS as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward SOURCE_UNAVAILABLE as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward STALE as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not reward NEEDS_REVIEW as a checked no-match 0ms
+   ✓ calculateOpportunityScore > does not score a confirmed no-signage job as an actionable signage opportunity 0ms
+   × calculateOpportunityScore > keeps unproven future signage need separate from a verified permit requirement 1ms
+     → expected 15 to be 6 // Object.is equality
+   ✓ calculateOpportunityScore > returns a bounded integer breakdown and policy version 0ms
+   ✓ calculateOpportunityScore > allows a fully supported opportunity to reach 100 points 0ms
+   ✓ calculateOpportunityScore > is invariant to signal ordering across 100 deterministic replays 3ms
+   ✓ calculateOpportunityScore > caps every component and clamps duplicate penalties to zero 0ms
+   ✓ calculateOpportunityScore > rejects invalid instants instead of allowing nondeterministic time 1ms
+   ✓ calculateOpportunityScore > awards no fit or reachability points when those facts are absent 0ms
+   ✓ calculateOpportunityScore > separates recent evidence by age instead of collapsing it into one score 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/score-breakdown.test.ts > calculateOpportunityScore > gives a recent, checked storefront 80 points while keeping the unknown need visible in the score
+AssertionError: expected { policyVersion: 'phase1-v4', …(9) } to match object { penalties: 6, total: 80, …(1) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "bucket": "HOT",
+-   "penalties": 6,
+-   "total": 80,
++   "bucket": "REVIEW",
++   "penalties": 15,
++   "total": 71,
+  }
+
+ ❯ src/score-breakdown.test.ts:97:21
+     95|       bucket: "HOT",
+     96|     });
+     97|     expect(checked).toMatchObject({ penalties: 6, total: 80, bucket: "…
+       |                     ^
+     98|     expect(unchecked).toMatchObject({
+     99|       penalties: 16,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/score-breakdown.test.ts > calculateOpportunityScore > keeps unproven future signage need separate from a verified permit requirement
+AssertionError: expected 15 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 15
+
+ ❯ src/score-breakdown.test.ts:246:44
+    244|       phase1ScorePolicy,
+    245|     );
+    246|     expect(verified.total - unknown.total).toBe(6);
+       |                                            ^
+    247|   });
+    248|   it("returns a bounded integer breakdown and policy version", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+   Start at  16:31:12
+   Duration  1.31s (transform 148ms, setup 0ms, collect 137ms, tests 41ms, environment 0ms, prepare 141ms)
+
+/Users/chenzhijiang/Documents/ChatGPT/totti/packages/opportunity-core:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @signflow/opportunity-core@0.0.0 test: `vitest run src/score-breakdown.test.ts`
+Exit status 1

@@ -1,0 +1,553 @@
+import sharp from "sharp";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+import {
+  generateMockupImage,
+  generateSceneRelightImage,
+  mockupProviderTransportDiagnostics,
+  mockupProviderHttpStatus,
+  type MockupModelProfile,
+  type MockupProviderImage,
+} from "./mockup-generation-provider";
+
+const profile: MockupModelProfile = {
+  routeKey: "image.mockup.generate",
+  provider: "GOOGLE",
+  modelId: "gemini-3.1-flash-image",
+  status: "APPROVED",
+  evaluatedAt: "2026-10-30T00:00:00Z",
+  endpoint:
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent",
+  timeoutMs: 1_000,
+  maxInputBytes: 1_000_000,
+  maxOutputBytes: 1_000_000,
+  unitCostMicros: 500_000,
+};
+
+async function image(): Promise<MockupProviderImage> {
+  return {
+    bytes: new Uint8Array(
+      await sharp({
+        create: { width: 32, height: 24, channels: 3, background: "#ffffff" },
+      })
+        .png()
+        .toBuffer(),
+    ),
+    mimeType: "image/png",
+  };
+}
+
+async function input(fetcher: typeof fetch) {
+  const source = await image();
+  return {
+    profile,
+    apiKey: "test-key",
+    prompt: "Create the selected sign",
+    cleanPlate: source,
+    artwork: source,
+    placementReference: source,
+    fetcher,
+  } as const;
+}
+
+describe("Gemini mockup image provider", () => {
+  it("sends only the source photograph for scene relighting", async () => {
+    const source = await image();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+          usageMetadata: { promptTokenCount: 8, totalTokenCount: 10 },
+        }),
+    );
+    const result = await generateSceneRelightImage({
+      ...(await input(fetcher as typeof fetch)),
+      prompt: "Convert the night scene to daylight",
+    });
+
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.usage).toEqual({ promptTokenCount: 8, totalTokenCount: 10 });
+    const [url, request] = fetcher.mock.calls[0];
+    expect(String(url)).toBe(profile.endpoint);
+    const payload = JSON.parse(String(request?.body));
+    expect(payload.contents[0].parts).toEqual([
+      { text: "Convert the night scene to daylight" },
+      { text: "CLEAN_PLATE image:" },
+      { inlineData: { mimeType: "image/png", data: expect.any(String) } },
+    ]);
+    expect(payload.generationConfig).toEqual({
+      responseModalities: ["IMAGE"],
+      imageConfig: { aspectRatio: "4:3" },
+    });
+  });
+
+  it("validates scene relighting before and after its provider request", async () => {
+    const fetcher = vi.fn(async () => Response.json({ candidates: [] }));
+    const base = await input(fetcher as typeof fetch);
+
+    await expect(
+      generateSceneRelightImage({
+        ...base,
+        profile: { ...profile, endpoint: "https://example.test/steal" },
+      }),
+    ).rejects.toThrow("MOCKUP_MODEL_ENDPOINT_INVALID");
+    expect(fetcher).not.toHaveBeenCalled();
+    await expect(generateSceneRelightImage(base)).rejects.toThrow(
+      "MOCKUP_PROVIDER_OUTPUT_INVALID",
+    );
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("accounts for a complete paid image response rejected for its aspect ratio", async () => {
+    const cleanPlate: MockupProviderImage = {
+      bytes: new Uint8Array(await sharp({
+        create: { width: 500, height: 397, channels: 3, background: "#ffffff" },
+      }).png().toBuffer()),
+      mimeType: "image/png",
+    };
+    const wrongAspect = await sharp({
+      create: { width: 1000, height: 806, channels: 3, background: "#ffffff" },
+    }).png().toBuffer();
+    const fetcher = vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [{ inlineData: {
+        mimeType: "image/png", data: wrongAspect.toString("base64"),
+      } }] } }],
+    })) as typeof fetch;
+    const costState = { estimatedCostMicros: 0, hasUnknownCost: false };
+    const onAttempt = vi.fn();
+
+    await expect(generateSceneRelightImage({
+      profile,
+      apiKey: "test-key",
+      prompt: "Convert the scene to daylight",
+      cleanPlate,
+      fetcher,
+      costState,
+      onAttempt,
+    })).rejects.toThrow("MOCKUP_OUTPUT_ASPECT_INVALID");
+    expect(costState.estimatedCostMicros).toBe(profile.unitCostMicros);
+    expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({
+      status: "FAILED",
+      httpStatus: 200,
+      estimatedCostMicros: profile.unitCostMicros,
+    }));
+  });
+
+  it("submits the frozen prompt and three images to the approved route", async () => {
+    const source = await image();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+          usageMetadata: { promptTokenCount: 10, totalTokenCount: 12 },
+        }),
+    );
+    const result = await generateMockupImage(
+      await input(fetcher as typeof fetch),
+    );
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.usage).toEqual({ promptTokenCount: 10, totalTokenCount: 12 });
+    const [url, request] = fetcher.mock.calls[0];
+    expect(String(url)).toBe(profile.endpoint);
+    expect(request?.headers).toEqual(
+      expect.objectContaining({ "x-goog-api-key": "test-key" }),
+    );
+    const payload = JSON.parse(String(request?.body));
+    expect(payload.contents[0].parts).toEqual([
+      { text: "Create the selected sign" },
+      { text: "CLEAN_PLATE image:" },
+      { inlineData: { mimeType: "image/png", data: expect.any(String) } },
+      { text: "ARTWORK image:" },
+      { inlineData: { mimeType: "image/png", data: expect.any(String) } },
+      { text: "PLACEMENT_REFERENCE image:" },
+      { inlineData: { mimeType: "image/png", data: expect.any(String) } },
+    ]);
+    expect(payload.generationConfig.responseModalities).toEqual(["TEXT", "IMAGE"]);
+  });
+
+  it("parses the image model's advisory six-check score without changing the image", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [
+        { inlineData: {
+          mimeType: "image/png",
+          data: Buffer.from(source.bytes).toString("base64"),
+        } },
+        { text: JSON.stringify({ confidence: 0.96, checks: {
+          artworkIdentity: "PASS", oldSignRemoved: "PASS",
+          dayLightsOff: "PASS", nightSignPresent: "PASS",
+          sceneConsistency: "PASS", returnAppearance: "PASS",
+        } }) },
+      ] } }],
+    })) as typeof fetch;
+
+    const result = await generateMockupImage(await input(fetcher));
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.selfAssessment).toEqual({ confidence: 0.96, checks: {
+      artworkIdentity: "PASS", oldSignRemoved: "PASS",
+      dayLightsOff: "PASS", nightSignPresent: "PASS",
+      sceneConsistency: "PASS", returnAppearance: "PASS",
+    } });
+  });
+
+  it("keeps a generated image when its optional self-score is malformed", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () => Response.json({
+      candidates: [{ content: { parts: [
+        { text: '{"confidence": 1, "checks": {"artworkIdentity": "PASS"}}' },
+        { inlineData: {
+          mimeType: "image/png",
+          data: Buffer.from(source.bytes).toString("base64"),
+        } },
+      ] } }],
+    })) as typeof fetch;
+
+    const result = await generateMockupImage(await input(fetcher));
+    expect(result.bytes).toEqual(source.bytes);
+    expect(result.selfAssessment).toBeNull();
+  });
+
+  it("keeps each model input in its supplied PNG, JPEG or WebP format", async () => {
+    const source = await image();
+    const cleanPlate: MockupProviderImage = {
+      bytes: new Uint8Array(await sharp(source.bytes).jpeg().toBuffer()),
+      mimeType: "image/jpeg",
+    };
+    const artwork: MockupProviderImage = {
+      bytes: new Uint8Array(
+        await sharp(source.bytes).ensureAlpha().webp().toBuffer(),
+      ),
+      mimeType: "image/webp",
+    };
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+    );
+    await generateMockupImage({
+      ...(await input(fetcher as typeof fetch)),
+      cleanPlate,
+      artwork,
+    });
+    const payload = JSON.parse(String(fetcher.mock.calls[0]![1]?.body));
+    expect(payload.contents[0].parts[2].inlineData.mimeType).toBe("image/jpeg");
+    expect(payload.contents[0].parts[4].inlineData.mimeType).toBe("image/webp");
+    expect(payload.contents[0].parts[6].inlineData.mimeType).toBe("image/png");
+  });
+
+  it("submits prompts longer than 12,000 characters without modifying them", async () => {
+    const source = await image();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+    );
+    const prompt = "x".repeat(12_001);
+
+    await generateMockupImage({
+      ...(await input(fetcher as typeof fetch)),
+      prompt,
+    });
+
+    const payload = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(payload.contents[0].parts[0]).toEqual({ text: prompt });
+  });
+
+  it("labels the optional latest render after the frozen reference images", async () => {
+    const source = await image();
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: "image/png",
+                      data: Buffer.from(source.bytes).toString("base64"),
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+    );
+    await generateMockupImage({
+      ...(await input(fetcher as typeof fetch)),
+      currentRender: source,
+    });
+    const payload = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(payload.contents[0].parts.slice(-2)).toEqual([
+      { text: "CURRENT_RENDER image:" },
+      { inlineData: { mimeType: "image/png", data: expect.any(String) } },
+    ]);
+  });
+
+  it("rejects unapproved or wrong-endpoint profiles before a paid request", async () => {
+    const fetcher = vi.fn(async () => Response.json({}));
+    const base = await input(fetcher as typeof fetch);
+    await expect(
+      generateMockupImage({
+        ...base,
+        profile: {
+          ...profile,
+          status: "DISABLED",
+        } as unknown as MockupModelProfile,
+      }),
+    ).rejects.toThrow("MOCKUP_MODEL_NOT_APPROVED");
+    await expect(
+      generateMockupImage({
+        ...base,
+        profile: { ...profile, endpoint: "https://example.test/steal" },
+      }),
+    ).rejects.toThrow("MOCKUP_MODEL_ENDPOINT_INVALID");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("allows the pending candidate route for result QA after generation", async () => {
+    const source = await image();
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: "image/png",
+                    data: Buffer.from(source.bytes).toString("base64"),
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    await expect(
+      generateMockupImage({
+        ...(await input(fetcher as typeof fetch)),
+        profile: {
+          ...profile,
+          modelId: "gemini-nano-banana-2.1",
+          status: "PENDING_EVALUATION",
+          evaluatedAt: null,
+          endpoint:
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-2.1:generateContent",
+        },
+      }),
+    ).resolves.toMatchObject({ bytes: source.bytes });
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
+  it("does not use a different pending model as a candidate", async () => {
+    const fetcher = vi.fn(async () => Response.json({}));
+    await expect(
+      generateMockupImage({
+        ...(await input(fetcher as typeof fetch)),
+        profile: {
+          ...profile,
+          status: "PENDING_EVALUATION",
+          evaluatedAt: null,
+        },
+      }),
+    ).rejects.toThrow("MOCKUP_MODEL_NOT_APPROVED");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("classifies provider rate limiting and malformed output without exposing body", async () => {
+    const rateLimited = vi.fn(
+      async () => new Response("sensitive provider body", { status: 429 }),
+    );
+    await expect(
+      generateMockupImage(await input(rateLimited as typeof fetch)),
+    ).rejects.toThrow("MOCKUP_PROVIDER_RATE_LIMITED");
+    const malformed = vi.fn(async () => Response.json({ candidates: [] }));
+    await expect(
+      generateMockupImage(await input(malformed as typeof fetch)),
+    ).rejects.toThrow("MOCKUP_PROVIDER_OUTPUT_INVALID");
+  });
+
+  it.each([400, 402, 403, 429, 500, 503])(
+    "retains only the safe HTTP %s diagnostic without reading a failed body",
+    async (status) => {
+      const response = new Response("sensitive provider body with token", {
+        status,
+      });
+      const text = vi.spyOn(response, "text");
+      let caught: unknown;
+      try {
+        await generateMockupImage(
+          await input(vi.fn(async () => response) as typeof fetch),
+        );
+      } catch (error) {
+        caught = error;
+      }
+      expect(mockupProviderHttpStatus(caught)).toBe(status);
+      expect(caught).toMatchObject({
+        message:
+          status === 402
+            ? "MOCKUP_PROVIDER_PAYMENT_REQUIRED"
+            : status === 429
+              ? "MOCKUP_PROVIDER_RATE_LIMITED"
+              : "MOCKUP_PROVIDER_FAILED",
+      });
+      expect(text).not.toHaveBeenCalled();
+      expect(JSON.stringify(caught)).not.toContain("sensitive");
+      expect(mockupProviderHttpStatus(new Error("secret"))).toBeNull();
+    },
+  );
+
+  it("keeps only a safe transport category and failure point from fetch errors", async () => {
+    const fetchFailure = new TypeError("request failed with secret details", {
+      cause: {
+        code: "ECONNRESET",
+        message: "x-goog-api-key=test-key and user data",
+      },
+    });
+    let caught: unknown;
+    try {
+      await generateMockupImage(
+        await input(
+          vi.fn(async () => Promise.reject(fetchFailure)) as typeof fetch,
+        ),
+      );
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toMatchObject({ message: "MOCKUP_PROVIDER_REQUEST_FAILED" });
+    expect(mockupProviderTransportDiagnostics(caught)).toEqual({
+      failurePoint: "FETCH",
+      failureCategory: "SOCKET",
+    });
+    expect(
+      JSON.stringify(mockupProviderTransportDiagnostics(caught)),
+    ).not.toContain("test-key");
+  });
+
+  it("classifies response body stream errors separately from fetch errors", async () => {
+    const bodyFailure = new TypeError("sensitive stream details", {
+      cause: { code: "ENOTFOUND", message: "private hostname" },
+    });
+    const fetcher = vi.fn(async () => {
+      const response = new Response();
+      vi.spyOn(response, "text").mockRejectedValue(bodyFailure);
+      return response;
+    });
+    let caught: unknown;
+    try {
+      await generateMockupImage(await input(fetcher as typeof fetch));
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toMatchObject({ message: "MOCKUP_PROVIDER_REQUEST_FAILED" });
+    expect(mockupProviderTransportDiagnostics(caught)).toEqual({
+      failurePoint: "RESPONSE_BODY",
+      failureCategory: "DNS",
+    });
+    expect(
+      JSON.stringify(mockupProviderTransportDiagnostics(caught)),
+    ).not.toContain("private hostname");
+  });
+
+  it("aborts a slow provider request after the configured timeout", async () => {
+    const waiting = vi.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("aborted", "AbortError"));
+          });
+        }),
+    );
+    const base = await input(waiting as typeof fetch);
+    await expect(
+      generateMockupImage({
+        ...base,
+        profile: { ...profile, timeoutMs: 5 },
+      }),
+    ).rejects.toThrow("MOCKUP_PROVIDER_TIMEOUT");
+    expect(waiting).toHaveBeenCalledOnce();
+  });
+
+  it("aborts a response that stalls while streaming its image body", async () => {
+    const streaming = vi.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit) => {
+        const body = new ReadableStream({
+          start(controller) {
+            init?.signal?.addEventListener("abort", () => {
+              controller.error(new DOMException("aborted", "AbortError"));
+            });
+          },
+        });
+        return new Response(body, { status: 200 });
+      },
+    );
+    const base = await input(streaming as typeof fetch);
+    await expect(
+      generateMockupImage({
+        ...base,
+        profile: { ...profile, timeoutMs: 5 },
+      }),
+    ).rejects.toThrow("MOCKUP_PROVIDER_TIMEOUT");
+  });
+});

@@ -1,0 +1,4 @@
+failed to parse config: decoding failed due to the following error(s):
+                                                                      
+'config.config' has invalid keys: local_smtp                          
+Try rerunning the command with --debug to troubleshoot the error.

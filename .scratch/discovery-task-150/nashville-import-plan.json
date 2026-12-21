@@ -1,0 +1,27 @@
+{
+  "label": "OUR DESIGN, prepared from OBSERVED source bytes",
+  "leadKeys": [
+    "US:TN:NASHVILLE:APPLICATION:T2026100432",
+    "US:TN:NASHVILLE:APPLICATION:T2026098509",
+    "US:TN:NASHVILLE:APPLICATION:T2026097164"
+  ],
+  "brandNames": [
+    "Visionworks",
+    "Music City Thrift",
+    "Daddy's Hot Chicken"
+  ],
+  "newLeadLimit": 3,
+  "sourceVersions": {
+    "TN-NASHVILLE-APPLICATIONS": 2,
+    "TN-NASHVILLE-SIGNS-ISSUED": 1
+  },
+  "rawRecordLimit": 5,
+  "newContactCandidates": 0,
+  "sourceAutoactivation": false,
+  "currentTechnicalAccess": "PAUSED_AFTER_ROBOTS_403",
+  "publication": "EARLY_CANDIDATE_NOT_CONFIRMED_BUYER",
+  "sqlBytes": 111056,
+  "sqlSha256": "9e54af6496feb676deb5d07086a664cd80226d2f3f0228400d2cf076bde796de",
+  "sqlPath": "/Users/chenzhijiang/Documents/ChatGPT/totti/private/discovery-contact-review-20261205/task150-nashville-archive/reviewed-three-lead-import.local.sql",
+  "databaseWritesByPrepare": 0
+}

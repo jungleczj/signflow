@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ✓ src/lib/opportunities/discovery-archive-model.test.ts (113 tests) 21ms
+
+ Test Files  1 passed (1)
+      Tests  113 passed (113)
+   Start at  15:33:38
+   Duration  680ms (transform 79ms, setup 0ms, collect 85ms, tests 21ms, environment 0ms, prepare 65ms)
+

@@ -1,0 +1,42 @@
+{
+  "plan": {
+    "regionCount": 1,
+    "readyTargets": 1,
+    "allRegionsRunnable": true,
+    "mode": "REVIEW",
+    "regions": [
+      {
+        "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+        "regionType": "CITY",
+        "targets": [
+          {
+            "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+            "sourceVersion": 3,
+            "outcome": "READY_TO_READ"
+          }
+        ],
+        "outcome": "READY_TO_READ"
+      }
+    ]
+  },
+  "reads": [
+    {
+      "regionKey": "US:NY:CITY:NEW_YORK_CITY",
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "sourceVersion": 3,
+      "archiveCommitted": false,
+      "outcome": "COMPLETE",
+      "recordCount": 95,
+      "candidateCount": 3,
+      "allPagesComplete": true,
+      "requests": 2
+    }
+  ],
+  "since": "2026-11-12",
+  "throughExclusive": "2026-12-12",
+  "cloudWrites": 0,
+  "sourcesActivated": 0,
+  "checkpointsAdvanced": 0,
+  "allRegionsRunnable": true,
+  "allReadyReadsComplete": true
+}

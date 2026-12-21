@@ -1,0 +1,45 @@
+{
+  "status": "IN_REVIEW",
+  "checkedAt": "2026-12-06T02:52:38.276024+00:00",
+  "schemaMigrationByteMatch": true,
+  "ownedWhitespaceChecks": 14,
+  "webTests": {
+    "command": "../../node_modules/.bin/vitest run",
+    "exitCode": 0,
+    "files": 274,
+    "passed": 2583,
+    "skippedExplicitGates": 4,
+    "log": "/private/tmp/signflow-discovery-contacts-live-vitest.log"
+  },
+  "typecheck": {
+    "command": "../../node_modules/.bin/tsc --noEmit",
+    "exitCode": 0
+  },
+  "eslint": {
+    "command": "targeted eslint on archive/contact/details files",
+    "exitCode": 0
+  },
+  "cloudContracts": [
+    "storefront-fields-cloud-contract.json",
+    "contact-authority-cloud-contract.json",
+    "member-v2-cloud-contract.json"
+  ],
+  "ui": "storefront-fields-ui.json",
+  "sourceHashReadback": "contact-final-readback.json",
+  "securityAdvisors": "security-advisors-summary.json",
+  "outreachOrTenantWrites": 0,
+  "commit": "No numbered task; no task commit created",
+  "remaining": [
+    "4410 current operator and contact",
+    "purchase authority and reachability unconfirmed",
+    "Product Owner UI acceptance",
+    "actual browser member OAuth journey not performed"
+  ],
+  "actualMemberProjection": "member-projection-live.json",
+  "officialLookups": "official-identity-readback.json",
+  "observedRootCause": "Postgres microsecond offset timestamps rejected by downstream Contacts; canonicalized contact boundary only",
+  "goalPreviousTurnClassification": "PROGRESS",
+  "goalCurrentTurnClassification": "PROGRESS",
+  "pendingClarification": "Current tenant/business name if accessible on official protected permit details; no answer yet",
+  "rawRecords": 23
+}

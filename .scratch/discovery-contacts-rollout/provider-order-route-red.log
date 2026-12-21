@@ -1,0 +1,107 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ src/lib/opportunities/nppes-contact-service.test.ts (29 tests | 1 failed) 114ms
+   ✓ lookupNppesOrganizationContacts > queries only the fixed organization API and returns unverified public office provenance 12ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"enumeration_type":"NPI-1"} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"basic":{"organization_name":"Other Clinic","status":"A"}} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"basic":{"organization_name":"Example Clinic","status":"D"}} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"MAILING","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":""}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 3","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"200 Example ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"Dallas","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"CA","postal_code":"787010000","telephone_number":"512-555-0100"}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"US","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"78702","telephone_number":"512-555-0100"}]} 1ms
+   ✓ lookupNppesOrganizationContacts > returns NO_MATCH for a nonmatching public organization subset: {"addresses":[{"address_purpose":"LOCATION","country_code":"CA","address_1":"100 EXAMPLE ST","address_2":"STE 2","city":"AUSTIN","state":"TX","postal_code":"787010000","telephone_number":"512-555-0100"}]} 0ms
+   ✓ lookupNppesOrganizationContacts > accepts an exact alternate organization name and never fills a missing unit 1ms
+   ✓ lookupNppesOrganizationContacts > hashes only the selected public organization subset 1ms
+   ✓ lookupNppesOrganizationContacts > normalizes address casing without weakening exact unit matching 1ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 2ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > rejects ineligible or malformed input without a request 0ms
+   ✓ lookupNppesOrganizationContacts > reports upstream errors rather than pretending NO_MATCH 2ms
+   ✓ lookupNppesOrganizationContacts > accepts an explicit zero count when the upstream omits results 0ms
+   ✓ lookupNppesOrganizationContacts > aborts a slow upstream after eight seconds without retrying 4ms
+   ✓ public-business-contacts POST > allows only same-origin bounded JSON and does not fetch for rejected requests 64ms
+   × public-business-contacts POST > returns public contacts with a trace and hides failed upstream details 7ms
+     → expected undefined to deeply equal { provider: 'APOLLO', …(1) }
+   ✓ public-business-contacts POST > caps each request source at twenty lookups per minute 9ms
+   ✓ keeps the same public office separate when linked to different opportunities 1ms
+ ❯ app/opportunities/public-contact-lookup.test.ts (2 tests | 2 failed) 33ms
+   × free public office contact lookup > allows named businesses with complete source addresses for the public-then-Apollo path 15ms
+     → expected [ 'clinic' ] to deeply equal [ 'clinic', 'bakery' ]
+   × free public office contact lookup > shows a deliberate lookup and its limited scope instead of auto-enriching or sending 17ms
+     → expected '<section class="_publicLookup_8d8568"…' to contain 'Find contacts'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/public-contact-lookup.test.ts > free public office contact lookup > allows named businesses with complete source addresses for the public-then-Apollo path
+AssertionError: expected [ 'clinic' ] to deeply equal [ 'clinic', 'bakery' ]
+
+- Expected
++ Received
+
+  [
+    "clinic",
+-   "bakery",
+  ]
+
+ ❯ app/opportunities/public-contact-lookup.test.ts:26:7
+     24|         },
+     25|       ]).map((r) => r.id),
+     26|     ).toEqual(["clinic", "bakery"]);
+       |       ^
+     27|   });
+     28|   it("shows a deliberate lookup and its limited scope instead of auto-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  app/opportunities/public-contact-lookup.test.ts > free public office contact lookup > shows a deliberate lookup and its limited scope instead of auto-enriching or sending
+AssertionError: expected '<section class="_publicLookup_8d8568"…' to contain 'Find contacts'
+
+Expected: "Find contacts"
+Received: "<section class="_publicLookup_8d8568" aria-label="Free public business contacts"><h3>Free public contact lookup</h3><p>CMS NPPES covers healthcare organizations only. It may provide a public office phone, not an email. An office contact is not verified as a decision-maker.</p><ul><li><div><strong>Example Dental Clinic</strong><small role="status">Exact business name and address required</small></div><button type="button" class="button secondary">Look up public office phone</button></li></ul></section>"
+
+ ❯ app/opportunities/public-contact-lookup.test.ts:35:18
+     33|       }),
+     34|     );
+     35|     expect(html).toContain("Find contacts");
+       |                  ^
+     36|     expect(html).toContain("Apollo Free");
+     37|     expect(html).toContain("healthcare organizations");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/opportunities/nppes-contact-service.test.ts > public-business-contacts POST > returns public contacts with a trace and hides failed upstream details
+AssertionError: expected undefined to deeply equal { provider: 'APOLLO', …(1) }
+
+- Expected: 
+{
+  "provider": "APOLLO",
+  "state": "NOT_CONNECTED",
+}
+
++ Received: 
+undefined
+
+ ❯ src/lib/opportunities/nppes-contact-service.test.ts:323:29
+    321|     const result = await response.json();
+    322|     expect(result.state).toBe("NO_MATCH");
+    323|     expect(result.fallback).toEqual({ provider: "APOLLO", state: "NOT_…
+       |                             ^
+    324|     vi.stubGlobal(
+    325|       "fetch",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 28 passed (31)
+   Start at  16:12:25
+   Duration  1.73s (transform 406ms, setup 0ms, collect 443ms, tests 147ms, environment 1ms, prepare 445ms)
+

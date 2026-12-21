@@ -1,0 +1,49 @@
+{
+  "projectRef": "cqgahycxekkmjgowwldo",
+  "actor": "system:task150:fixed-runtime-recipes:20261207",
+  "idempotencyKey": "task150:fixed-runtime-recipes-v1:20261207",
+  "sqlSha256": "e6d9735189ed1b980a8ee800aaf19e6ffdaaac54a9440f8b9bf96bf9fb16a2e6",
+  "exitCode": 0,
+  "execution": "APPLIED_READBACK_AND_LIVE_REPLAY_VERIFIED",
+  "readbackBoundary": "CAPTURED_LIVE_DB_EXPORT_191_SOURCE_VERSIONS",
+  "sourceVersionCount": 191,
+  "recipes": [
+    {
+      "sourceKey": "TX-AUSTIN-PLAN-REVIEW",
+      "version": 2,
+      "status": "VERIFIED",
+      "permission": "PUBLIC_READ",
+      "routeCount": 1,
+      "mappingCount": 11,
+      "candidateRule": "austin-pr-new-storefront-v1"
+    },
+    {
+      "sourceKey": "us-ny-nyc-dob-now-job-application-filings",
+      "version": 3,
+      "status": "VERIFIED",
+      "permission": "PUBLIC_READ",
+      "routeCount": 1,
+      "mappingCount": 6,
+      "candidateRule": "nyc-initial-storefront-v2"
+    },
+    {
+      "sourceKey": "us-ca-los-angeles-submitted-building",
+      "version": 2,
+      "status": "VERIFIED",
+      "permission": "PUBLIC_READ",
+      "routeCount": 1,
+      "mappingCount": 6,
+      "candidateRule": "la-submitted-new-storefront-v1"
+    },
+    {
+      "sourceKey": "WA-SEATTLE-BUILDING-PERMITS",
+      "version": 3,
+      "status": "VERIFIED",
+      "permission": "PUBLIC_READ",
+      "routeCount": 1,
+      "mappingCount": 6,
+      "candidateRule": "seattle-complete-submittal-storefront-v1"
+    }
+  ],
+  "allCitiesRunnable": false
+}

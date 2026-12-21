@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "publicArtifactCountChecked": 4,
+  "originalPersonalNamePhoneEmailLeaks": 0,
+  "privateDirectoryMode": "0700",
+  "privatePlanMode": "0600",
+  "inventedDatabaseIds": 0,
+  "inventedHttpStatus": false,
+  "originalRawHashUnchanged": true,
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0,
+  "schema162Hash": "sha256:8b351745a5d872edb26ea24e8bca91bb7e3fda8800d623e2516a4b4684e876e0",
+  "sourceHashes": {
+    "primary_application_fields.py": "sha256:f3ab0f140a7169cc4f648e72bd240b21a966fce2f4d029f8fbaf9527d1acb092",
+    "primary_backfill.py": "sha256:23c36cb0a5a8c51404b62fe7a121cf96dbea0cdc967e08c4bc480b10a53facda"
+  }
+}

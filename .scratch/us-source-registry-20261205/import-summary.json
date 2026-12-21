@@ -1,0 +1,13 @@
+{
+  "state_jurisdictions": 51,
+  "permit_sources": 115,
+  "contact_paths": 26,
+  "leads": 2,
+  "person_phone_candidates": 1,
+  "buyer_authority": "UNKNOWN",
+  "reachability": "UNKNOWN",
+  "outreach": false,
+  "early_lead_sources_auto_activated": 0,
+  "sql_sha256": "49989279dab56aa5115f4f145e234248b573e150f011ec7f3ed3f5d23e2138e9",
+  "observed_at": "2026-12-05T08:26:06.006315+00:00"
+}

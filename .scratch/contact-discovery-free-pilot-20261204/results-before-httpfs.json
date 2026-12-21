@@ -1,0 +1,2191 @@
+{
+  "started_at": "2026-12-04T07:15:32.306718+00:00",
+  "finished_at": "2026-12-04T07:16:40.413372+00:00",
+  "catalog_count": 188,
+  "catalog_completed_sources": 3,
+  "catalog_degraded_sources": [
+    "texas.sales_tax_locations.austin"
+  ],
+  "catalog_snapshot_at": "2026-12-04T07:15:32.455Z",
+  "sample_policy": "restore_prior_sample_by_hash_when_present_otherwise_latest_event_then_id_desc_first_100",
+  "window_start": "2026-11-04T00:00:00",
+  "window_end": "2026-12-04T23:59:59",
+  "baseline": {
+    "sample_size": 20,
+    "states": {
+      "SOURCE_UNAVAILABLE": 10,
+      "NO_PUBLIC_MATCH": 7,
+      "IDENTITY_UNKNOWN": 3
+    },
+    "contacts": {},
+    "requests": [
+      {
+        "state": "RETURNED",
+        "records": 10
+      },
+      {
+        "state": "RETURNED",
+        "records": 10
+      }
+    ]
+  },
+  "source_summary": [
+    {
+      "source": "AllThePlaces",
+      "license": "CC0-1.0",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license_url": "https://www.alltheplaces.xyz/",
+      "requests": [
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/latest.json",
+          "http_status": 200,
+          "bytes": 665,
+          "sha256": "747bc0249bbcf177488ee08cd3c438689d1b8ae7eeca71319a6942140d279e3a"
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/tacodeli_us.geojson",
+          "http_status": 200,
+          "bytes": 13370,
+          "sha256": "72ea7bd6db0db304cf666ab4ce8100540b391bf637515e0013b977c7f446db76",
+          "spider": "tacodeli_us",
+          "downloaded_records": 17,
+          "bounds_summary": {
+            "records": 10,
+            "field_present_counts": {
+              "name_or_brand": 10,
+              "website": 10,
+              "phone": 9,
+              "email": 0,
+              "social": 0,
+              "address": 10,
+              "source_uri": 10
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/torchys_tacos_us.geojson",
+          "http_status": 200,
+          "bytes": 91549,
+          "sha256": "57d18ffde030391cd02cbad5463973dd0504d25ea0a6742bbcea0f0b901c5bed",
+          "spider": "torchys_tacos_us",
+          "downloaded_records": 120,
+          "bounds_summary": {
+            "records": 10,
+            "field_present_counts": {
+              "name_or_brand": 10,
+              "website": 10,
+              "phone": 10,
+              "email": 0,
+              "social": 0,
+              "address": 10,
+              "source_uri": 10
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        }
+      ],
+      "source_role": "first_party_store_locator_aggregate_not_person_database",
+      "release": "2026-11-28-13-32-35",
+      "summary": {
+        "records": 20,
+        "field_present_counts": {
+          "name_or_brand": 20,
+          "website": 20,
+          "phone": 19,
+          "email": 0,
+          "social": 0,
+          "address": 20,
+          "source_uri": 20
+        },
+        "person_or_purchasing_authority_verified": 0
+      },
+      "availability": "records_read",
+      "usable_for_sample_matching": true,
+      "limitations": [
+        "selected_brand_only_not_citywide_coverage",
+        "phone_can_be_store_routing_not_named_decision_maker",
+        "no_opportunity_match_or_current_tenant_verified_here"
+      ]
+    },
+    {
+      "source": "Overture",
+      "metadata_url": "https://stac.overturemaps.org/catalog.json",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license": "source_specific_CDLA-Permissive-2.0_Apache-2.0_CC0",
+      "license_url": "https://docs.overturemaps.org/attribution/",
+      "request": {
+        "url": "https://stac.overturemaps.org/catalog.json",
+        "http_status": 200,
+        "bytes": 10979,
+        "sha256": "6ffc4a25985e49db010e6dd64c1d6c2017ba77968f4b9d18b3a9cd4baf26679a"
+      },
+      "release": "2026-11-18.0",
+      "error_type": "IOException",
+      "http_status": null,
+      "availability": "bounded_read_failed",
+      "usable_for_sample_matching": false
+    },
+    {
+      "source": "AllThePlaces",
+      "license": "CC0-1.0",
+      "bounds": [
+        -97.95,
+        30.1,
+        -97.6,
+        30.5
+      ],
+      "license_url": "https://www.alltheplaces.xyz/",
+      "requests": [
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/latest.json",
+          "http_status": 200,
+          "bytes": 665,
+          "sha256": "747bc0249bbcf177488ee08cd3c438689d1b8ae7eeca71319a6942140d279e3a"
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/office.geojson",
+          "http_status": 200,
+          "bytes": 83955,
+          "sha256": "c31e9a3a6eb02ed034876e86d1f8bf976f7998d532ff1184f26f98306d7ba8c1",
+          "spider": "office",
+          "downloaded_records": 104,
+          "bounds_summary": {
+            "records": 0,
+            "field_present_counts": {
+              "name_or_brand": 0,
+              "website": 0,
+              "phone": 0,
+              "email": 0,
+              "social": 0,
+              "address": 0,
+              "source_uri": 0
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        },
+        {
+          "url": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/firehouse_subs.geojson",
+          "http_status": 200,
+          "bytes": 1443504,
+          "sha256": "76c88f3fc78341e58a2eaa438990a7f8369e94b4e402fd11e691927549428286",
+          "spider": "firehouse_subs",
+          "downloaded_records": 1512,
+          "bounds_summary": {
+            "records": 6,
+            "field_present_counts": {
+              "name_or_brand": 6,
+              "website": 6,
+              "phone": 6,
+              "email": 6,
+              "social": 0,
+              "address": 6,
+              "source_uri": 6
+            },
+            "person_or_purchasing_authority_verified": 0
+          }
+        }
+      ],
+      "source_role": "first_party_store_locator_aggregate_not_person_database",
+      "release": "2026-11-28-13-32-35",
+      "summary": {
+        "records": 6,
+        "field_present_counts": {
+          "name_or_brand": 6,
+          "website": 6,
+          "phone": 6,
+          "email": 6,
+          "social": 0,
+          "address": 6,
+          "source_uri": 6
+        },
+        "person_or_purchasing_authority_verified": 0
+      },
+      "availability": "records_read",
+      "usable_for_sample_matching": true,
+      "limitations": [
+        "selected_brand_only_not_citywide_coverage",
+        "phone_can_be_store_routing_not_named_decision_maker",
+        "no_opportunity_match_or_current_tenant_verified_here"
+      ],
+      "selection_policy": "spider_name_in_frozen_sample_business_narrative_cap_two_small_files",
+      "candidate_spiders": 9
+    }
+  ],
+  "summary": {
+    "sample_size": 97,
+    "matched_candidates": 0,
+    "directory_phone_records": 0,
+    "directory_email_records": 0,
+    "website_jobs_including_controls": 6,
+    "websites_read_including_controls": 6,
+    "website_states": {
+      "NOT_DISCOVERED": 97
+    },
+    "named_related_people": 0,
+    "person_direct_channels": 0,
+    "social_merchant_records": 0,
+    "franchise_ownership_not_verified": 97
+  },
+  "source_controls": {
+    "records": 6,
+    "website_states": {
+      "READY": 3,
+      "UNAVAILABLE": 3
+    },
+    "website_with_social": 3,
+    "social_candidates": 24,
+    "unique_social_link_hashes": 8,
+    "platform_counts": {
+      "facebook": 6,
+      "x": 6,
+      "instagram": 6,
+      "linkedin": 3,
+      "tiktok": 3
+    },
+    "named_related_people": 0,
+    "person_direct_channels": 0
+  },
+  "control_rows": [
+    {
+      "sample_key": "84a307e4d8fdd5851da4dd1ddda1048665b8c0d293d28b95242d1955d045f3ce",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "READY",
+      "social": {
+        "sample_hash": "fd7db422c467c739472c0c69f3f4091c0d02705193f992a9c7c73d5d3e430eb2",
+        "candidate_count": 8,
+        "platform_counts": {
+          "facebook": 2,
+          "x": 2,
+          "instagram": 2,
+          "linkedin": 1,
+          "tiktok": 1
+        },
+        "contact_state_counts": {
+          "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED": 8
+        },
+        "link_hashes": [
+          "19cdaa980088a4eac7a9497c999a13734da272518f311e7b48b82b196283be1c",
+          "39d7b5a30bc8e09e624150fe4919659dbab1c2e492bd6b2317a3036120b6e988",
+          "3bbc519dcb4c747119ad3bc91a74269118f8da22a21bec1f42d26b16ce714005",
+          "7a10a75e2499d718dcf65f91a19ad3c9772176d50b425c7e121a8f782b5839bf",
+          "7e040445ce9c26f47629cd5947b7ab35db9923639f0ea2331f22fed3ae78ddad",
+          "c3ba09826034f5e9be2e070938a69c8175fd85988a06d8409a8a1d672354345e",
+          "d4861282ed1cba0e9fd7502a395fe363d2d486adf823677c9a258dabe9d99404",
+          "fe162f22b5ad33ce6a47078cc8041b0391d484ca2a1f08c5990e26aaacafe48a"
+        ],
+        "named_people_obtained": 0,
+        "purchase_authority_confirmed": 0,
+        "platform_profile_requests": 0
+      },
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "website_identity_matches": true,
+      "first_party_phone": true,
+      "first_party_email": false
+    },
+    {
+      "sample_key": "67008354006e37ca400d750fb7ee67c04df72f5818866c91cd80d0f5a6129853",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "READY",
+      "social": {
+        "sample_hash": "6518540116bfec7149a6d0a8f3bef3cea73357e796590118c796120488e530fc",
+        "candidate_count": 8,
+        "platform_counts": {
+          "facebook": 2,
+          "x": 2,
+          "instagram": 2,
+          "linkedin": 1,
+          "tiktok": 1
+        },
+        "contact_state_counts": {
+          "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED": 8
+        },
+        "link_hashes": [
+          "19cdaa980088a4eac7a9497c999a13734da272518f311e7b48b82b196283be1c",
+          "39d7b5a30bc8e09e624150fe4919659dbab1c2e492bd6b2317a3036120b6e988",
+          "3bbc519dcb4c747119ad3bc91a74269118f8da22a21bec1f42d26b16ce714005",
+          "7a10a75e2499d718dcf65f91a19ad3c9772176d50b425c7e121a8f782b5839bf",
+          "7e040445ce9c26f47629cd5947b7ab35db9923639f0ea2331f22fed3ae78ddad",
+          "c3ba09826034f5e9be2e070938a69c8175fd85988a06d8409a8a1d672354345e",
+          "d4861282ed1cba0e9fd7502a395fe363d2d486adf823677c9a258dabe9d99404",
+          "fe162f22b5ad33ce6a47078cc8041b0391d484ca2a1f08c5990e26aaacafe48a"
+        ],
+        "named_people_obtained": 0,
+        "purchase_authority_confirmed": 0,
+        "platform_profile_requests": 0
+      },
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "website_identity_matches": true,
+      "first_party_phone": true,
+      "first_party_email": false
+    },
+    {
+      "sample_key": "9a73e2b67587da17541cdfa0ff7477b8417bf67efb1c17ee624509a62beabd2e",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "READY",
+      "social": {
+        "sample_hash": "14529d2acb32ddf42ce7189a1c30f60974f4df68abd5474a45be904ff29d4298",
+        "candidate_count": 8,
+        "platform_counts": {
+          "facebook": 2,
+          "x": 2,
+          "instagram": 2,
+          "linkedin": 1,
+          "tiktok": 1
+        },
+        "contact_state_counts": {
+          "ACCOUNT_LINK_ONLY_NO_CONTACT_OBTAINED": 8
+        },
+        "link_hashes": [
+          "19cdaa980088a4eac7a9497c999a13734da272518f311e7b48b82b196283be1c",
+          "39d7b5a30bc8e09e624150fe4919659dbab1c2e492bd6b2317a3036120b6e988",
+          "3bbc519dcb4c747119ad3bc91a74269118f8da22a21bec1f42d26b16ce714005",
+          "7a10a75e2499d718dcf65f91a19ad3c9772176d50b425c7e121a8f782b5839bf",
+          "7e040445ce9c26f47629cd5947b7ab35db9923639f0ea2331f22fed3ae78ddad",
+          "c3ba09826034f5e9be2e070938a69c8175fd85988a06d8409a8a1d672354345e",
+          "d4861282ed1cba0e9fd7502a395fe363d2d486adf823677c9a258dabe9d99404",
+          "fe162f22b5ad33ce6a47078cc8041b0391d484ca2a1f08c5990e26aaacafe48a"
+        ],
+        "named_people_obtained": 0,
+        "purchase_authority_confirmed": 0,
+        "platform_profile_requests": 0
+      },
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "website_identity_matches": true,
+      "first_party_phone": true,
+      "first_party_email": false
+    },
+    {
+      "sample_key": "30574830f75021f517da7af709a4199015f1447954d06dcd674a0de2f1d15a03",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "UNAVAILABLE",
+      "social": {},
+      "named_related_person": false,
+      "person_direct_channel": false
+    },
+    {
+      "sample_key": "4d6d3500d155be3d40607aae032aab42325db4851b0f5ad3ab425fdbf16c0458",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "UNAVAILABLE",
+      "social": {},
+      "named_related_person": false,
+      "person_direct_channel": false
+    },
+    {
+      "sample_key": "1262af11c88aece3365f0e29f9a38d8f3ee93fda0305149d57a04fe6019a816a",
+      "scope": "SOURCE_CONTROL_EXISTING_STORE_NOT_RECENT_OPPORTUNITY",
+      "website_state": "UNAVAILABLE",
+      "social": {},
+      "named_related_person": false,
+      "person_direct_channel": false
+    }
+  ],
+  "rows": [
+    {
+      "sample_key": "94ae3815d2aba7a700d3693ba9321c2822ef3b2df4097e49eeb8f3f6ec1e9e05",
+      "signal_date": "2026-12-02T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:a2648a477fa412d508ab62b3e2ec2ed838fb6792909859c80fc35abe39a2936c"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "85ca51e1c117156b92d7e54686734834c6a7afe78356d2f45fb7b4992454294e",
+      "signal_date": "2026-12-02T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:50adebf5cd29ff22eec751fef992f71f223a11c0469aded6aed3f278ca774866"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "b604462399ac5b7d7be75d36a0e2197107b1bf7dc295fd9cba12caecc4ba8083",
+      "signal_date": "2026-12-02T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d445d715fd5aef408e5a9f1f7915bef04e3027b5cdce342342a15ee506e6381c"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "fd0c9ed8b8c74a2e9968bcad5f275d265f48e54c4cb8a835b7c20ee1d8a9fe5b",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:ef57cf6ca97f39fd9091ae2f103eefd9cace5d985d3dd6774bb920b8509e1953"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "11e64ad987827e1dbf1cbc62e2903399faecd796cebe3c2429e32415a67d838b",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:31eec27561d08bab22df8016c1e860731288a715932181151bcb1b2c63297295"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "ad4a1446d230ac222a0f85f4e59799400ce87e06d13ebcdca04e7b5571185abd",
+      "signal_date": "2026-11-30T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:2094c669b0bfa7cf2b4caf2d0474728ca2c5ea82e28ba3cc73346861c572d7b9"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "84c564d76e6819fd3b0096e6c3cbcbd277fd4cfd8a20c601461772b89b7dedc7",
+      "signal_date": "2026-11-30T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:fccf6509750346108437aa947b10dc3dc182dfb7bee0aef50a62a5cdbd3d2e3a"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "1fd01227821926814d65dfffaadfdf53200adbcc0e602d5cf65b035a0fba3f60",
+      "signal_date": "2026-11-30T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:df2e8961c734c7e397e2598fd408ec85d09cd75aacaa334e9ebe4f3a93a0f43e"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "39fda84bf2b9168eee6f3709b811aace9f3ec25b69576cc3ebe0b73183348df9",
+      "signal_date": "2026-11-30T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:0d6d72392a1c066c230ab6a7d4539a829d3867378453811d40b0395682f4f325",
+        "sha256:7923e33cd5f68e3a34774389870ff70716068613bfa7c2047dd1cdb0ee8556a8"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "9ff7f2eb6d1f8ba4ff51aedaa4c84d08c79dc255808c74101a081ac61af5f971",
+      "signal_date": "2026-11-29T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:7aeed7c79b9e6203d23964d146a1651d4547fb16cbb24353f298f03b3de18878"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "6e0ce70d388b65d78ae408743939f08254295158e587c354ff970b602af60f44",
+      "signal_date": "2026-11-25T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:7f6329e058bab1d4cd51298f1cdabd7865f8f2f7534e47235a0bfccaa4f7a36a"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "fba095c6e148c3d691279ea29dd1d1189f0f6166caf3e7013a7c90dd26d93519",
+      "signal_date": "2026-11-24T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:6aa05dd877bffb817d22b68e598d6993631cc8de5ad790e9c2ea9ee1cbc0e8f2"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "7a0fb2788ba752c3791d0b5ef8186ac7dbdbf2d0bf5c8de1e48ca0e2b6172b77",
+      "signal_date": "2026-11-23T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d5280bb88706c2879f32c335e5eac61d48fe386a17a3b542cf90773606fb0e79"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "6314eeeee6b10fd17182d0b6093ed38440b79f0d4badd0de8e62ad394b1a11af",
+      "signal_date": "2026-11-23T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:5c85b3cb2801ac35f76e475665e1e6f180ad8612107b81116939080200f2f0c4"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "a829594b09a0135225544a298d452c606180c954d12dccde0517cf46e968670e",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:8c6b7f7616a1253eca404fc008f19a59f144831b08a850827586a58bb29c8bff"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "39d11f4b9d10b0e3e9906008d58bb2a405212c0a217787623b76c1d5281b53aa",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:80b18ee7437fec62e1e483718677133605982baf9193f67f4bf30014e947773d"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "ee16bf91bef84e4f94c073b9d8fe31e249e3cfac1f04fbc238c18a5348c9037a",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:4ecd89f374a8ef46760fa3b9cce415ed8d333c1b2058791aa3ef6ec40dde4392"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "9ef04aab8dba72bd9120d7b0c195ca0e640f9acf9ccd5a5c2dcf1d062fa7fe03",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d61f6bbca3ba19c1fa101416538c160794c0c8097761336f29e0b79bda099837"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "9c3ae60620c9f826a3ae9faed1bdad155a69ec8416903500fa7c5b09dc0647d2",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:1534cd3df4cfe55cd5003654f704dd8447582eea6a2caefa6a547067a76931be"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "df04076a666f78627fb32edd38594613647b1ec3ea92d3e36329d205508ac95d",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:9d46f83012807d0f47dd5041f131711570f58c4a52dd2dde55d2a867a31fac6c"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "7a49a00131ecee3017ff1de417e08025bc2d24a2bd77a9a5dfad0a4e5574a4bc",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:228460beb17156f9c6051ad946058946e692073780258f6b0d1706d8704961c0"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "f11ec1f4df2cef0e0119a9383c089645a365ed709fe611699a2cf4df279cbb8a",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:eaa6d5fd7e09e7f389f3c4b8a47e39fbaa225d524bf058ab6d2d2eeb5f861fad"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "af51e6b5a638665fe5f793237651493b5f1578490e1d3a5ace65ce568a26dfb4",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:54a8cc1664c86682f95d63f36cddc3dc7ee44ea2ff3db7fb6d8ec2ff1fa6b4b6"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "1386079c918a3b1e1bddcbb5e4dcf3651adb9314a120f4aff416f18414302c46",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:5810ca7c4650c8f23b2ffd59ea71c4b59316f179da3aa867467fdc4c20ea77c2"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "83532a5a997f04cb362dee7a9e58d9a2dd1ce6ef7c610cbb5718f3b4cd3fb139",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d990fe4792c09426b1f7f07a45f5ef5bd3f5f239eeaba1b5ff5c5c4e43688425"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "2809994b5d240e4a227a5622eb4699fce06eb61ce6562111ce6a0f167b1b5514",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:cacb0ec93565adcad1707bd715f32f7a0b326d3118b3925260883a0c5f05eb7d"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "bc3d6075a90fc90421bcc14754970e69992fd250bbefefd701b845b4a533c8f6",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:87eb73e4295093357e9fc94f8d9333281ef6dc44b6dc4c2190f9ecb5cdc0febe"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "c1fb0117e3ba588a0b40430697250955da6a412053462f07eb8ed102d52a5eaa",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:f261584a752e5581de3f25b729c08e45990cf77a7bb50f14c8dcf0fd03152356"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "224bb4d0698ac2d45bb2eba5f1baeac8046806425067db4e0283a24bd1cd9e2a",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:e1f3618aa4c2194e8001e75cde97d6277c503e26c473383a03eecebd47f8b6f2"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "706559e60c1f487f903ba3a73f616ca6d27c3238180ad0644db4d3795c83d269",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:ef69108495e3563e7492ec454fef1694ef46e8683074569807009f551b2e2652"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "01879cf94aa171e0484a3bb7c3f9f5b74e059432c551f2cef008293568f399d0",
+      "signal_date": "2026-11-13T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:350c5157040a585c4c4f587d3ddd6f09a1532379d3b4cc2616abb15f9e0205db"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "02f88375d66c113d1ddc081622d1becf5a43cdd5d764f5fd107d43bd6371c30f",
+      "signal_date": "2026-11-12T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:c8eef56d19e2c2cea14f6137a5a3fbbb8cc16feb9199a86689ea6c2cd7b479bf"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "482a3f2ad69fc57b3da4cd02a1f30f7ddf44f97a5f4e493e0eddc39de3b9a6a5",
+      "signal_date": "2026-11-11T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:7261041d3a983351c874624264e8b924ed5d8ec43c1cfb7eee796e8f04dae920"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "838dfb8a37600dd23a08e64a687e57dfa80d1f7469c1b08f387b67a82f5accf3",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:4dcd8a7e6c4965461e3a8ebd5779cb92f4b072d4ceecd5f7e697ed3a77cf486f"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "21ad1a9ce104d31ecfb35899cdbf87d9d146a816c44a37e83fde75aebe9d4dc0",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:03da3b5033edf8ff23a5ca4851f35853587489f25f9577129c0002d971a4467d"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "f93af2ab8f2987aa7c8c30600e888f8720ad9f1f1039dd6d5988b30b52674b0d",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:bd34ef78eff70eed0c2069667e1c07a21823c360459421077c98955c2a7d7a03"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "c697a17bcb3ef7efe445bbb6ddd1c9ea29bb12dca133e1afdd1a71480ecea413",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:97369328b91f80d033b1dbc470dc96bc1f81d8a90c3ec52b7a7e7ba8a19a9654"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "251f52e8a39c263a3cbe093ec7c869885f079d35d5d2c1a9302aa4c20d2e8a1c",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:22d5647171c58eedac6c9f0fe884c5039e0db7eea7626dc8563872baf4a12877",
+        "sha256:2a4edb7966f3e87f1a535a936d21df0fec334f9bb5cebfe601968c5512b8c8d1"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "b2743a5a69abd7784ff0e1f5b281f3176fa74fd640a211f02abbcdbd6ec684ab",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:e2c132a9ee77c74e5ae95a1fd242408f9a81d181ce4533d440b13282a1d0091e",
+        "sha256:e8d844206ecbfd388b19f7a3902a2668ec491b85791f2685496b76d49046734c"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "0ea9eed28c7fbfc98d588fa20d74d9efd07fd5080cd00fab18722b0dd977e6a0",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:f693602f84442ec5e634e4e035e2015155f24ba3c890374e08da986a27648182"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "bb1ca9f555e2e84e2685a6818de63436f067903a5778e9d843c4d3a08e772b1e",
+      "signal_date": "2026-11-06T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:91284f709388f7fefbb48c82a421410bc4761ca1c40a7b4654fa0163a3f2b56b"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "0cf3001cd3bb63282171c1732d1c0a6cdec004eaaf4547e82ef9e72dfd13eeb8",
+      "signal_date": "2026-11-06T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:b5ae2c350310112c05d09e782c6eb87bd3fb1baddc20a045594d5099b2671f45"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "cca0cb98777395b27c45225c2085a84a750de7f74c64007ee240056795412d00",
+      "signal_date": "2026-11-05T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d9d850b3ecdb9b9e3e9aae4ea3cd8638b8e6cf2a4481f43813e9cb6beec80063"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "f0f5c24ce2ed6067581b7ac309d7ea3873d7d79bf37e7bcc532962374dbc2053",
+      "signal_date": "2026-12-02T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:c9faa5ddc986faad71bb40631d8400f819cf5d3cb21d783e547ad18b3f9617d4"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "99b333b50e764f377b055d71819bcfb45f77f215c387fc3d2591dca21ce1b807",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:636ee21346a1cb6df5578e7efd949e6669196855a6dd612b760e52e7745f6032"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "810e5df4462b6351195e5e1566cb3f5cdd1ee8c8348270636a13802e4e9c8bcd",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:a86ebb22e62cf60ab6f69f0d7e3fd1fea0818604156a677570808f9586e1d691"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "07a6301c7aec3c4b9a2a5fbdb229fa4324a1722d37685651ad74fec1aedca68a",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:b8a7716e543cc429f13b3eeae4ab1958fd9263bff0ec97959fbac65a891c40a5"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "fe2c909c3124418fec233d2b573889dbba9bdbc7d0fa13add8f0e615852faa9e",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:3767d74c8c55e54ef93936227f566d308bf45264bfbe92b16a8bf8a070d409fe"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "6cc2f0edb133024608bcdcf93fd4af6c41ddb8b3333c213969a810b3a94dd019",
+      "signal_date": "2026-12-01T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:594c6416c895ed204029570233b7356d319273951e3697b585146b6ab6d48a4e"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "98463a023098ea72be1fe76679f5f90171c88e1f83704a241047fb7d2e1c212d",
+      "signal_date": "2026-11-30T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:ca7881ad2c789c04f63240bd4eaf4de61a3e9d6c2ce7a17ba112e1cf9b6ea9a6"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "3ddab0957050a224eb73607d8c6b683c0b449ffdfa9a8948999b6b01a6f1568c",
+      "signal_date": "2026-11-27T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:abe04ea82d45f81890ab4f94fa449edf9ac09358a2820e78025b4d965726ea01"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "cccb71c9521b8fcb75b4c32d421ff2648604f32f07aa3b6559f7811cf8f2bd5b",
+      "signal_date": "2026-11-25T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:54a0d73c868255461abb0fcf45347d07378b2e6311b0188f16ff3a24a93b3218"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "a5c1d4dc8774c8c063640d75aad9d9457ec912c022b02a8cf3bb2377a75266ea",
+      "signal_date": "2026-11-24T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:f2c60ccc6212192cefef4892d1e7d9be3347af4aed8210b19d0d6095791e24c6"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "99853f99fd7a3ea0a96d7ad5c3f298b7615b7004b96066614fbabf7267c7b599",
+      "signal_date": "2026-11-24T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:f015dec22bcc54a2b9f074f9903775a90052a6fcf82e8dca2e9577a1dc5a5c2b"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "d1b9e40dd795d1c9d925cfde9e781ad070827b215241ec62fca452fbe0dc3677",
+      "signal_date": "2026-11-24T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:8a7111d958e642bbffc8dacd6bc513382990fbf7b44c7af562a80ff8e96a55e3"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "0cf6e8ebff81411aaa2c164022e0670aa115a0b777c54f2be4f6fb28b8f8b94a",
+      "signal_date": "2026-11-23T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d9cf2905e567d7a41367660ee12705837676ae5cbb1dbd77c518580cf20597bf"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "8994b4f8f6fafe503b0c0259a2c2a3f294becc421c2846d06716a81d982add10",
+      "signal_date": "2026-11-23T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:9da4f627ef9607dc382bc29c8173cdc818446e2795f0da75ceb06803178e1062"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "60412b2395d3b113d0f101a1735f00fcfab87ea84491df626dfb957b0c08b079",
+      "signal_date": "2026-11-23T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:2353c4024c79e4488f1bedbcde1eaf245beeb5e7ba8144fc61e18b6cf16f9f94"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "b927e74085e90a349f1c85d7aad3a21c340e710b9597a3efd384b8488210f676",
+      "signal_date": "2026-11-23T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:3be35fa3ea5842123a5190dec5287febd79cf436ba42672f46e3dfa8574d5c7e"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "dbb626d8a4590c62fe93fa1f6629108aba4e02889b84cc86e87540d95e4bc86b",
+      "signal_date": "2026-11-20T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:c0ee58db5e6772ee66d3daeac558c8f87e6de3acac9326950dc4889f37c29a5e"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "6c2f0ab29bc24f7e7dea0f1329829c6a37d08db2e072027f0fd6a3cd6873e12a",
+      "signal_date": "2026-11-20T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:c5f97ecf13fc523f04dea2aec8295cd2f3f03db2df31e2f61f4422d20cc7c48c"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "824cf72f82c96227f97dcb4d33d0d910535591cb40174bd606afcc5164718faf",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:ba687f41edb2e88adf3a1d7878f4500e55a6b369a25198c8206731d30b40e515"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "cee9e8c48eca44a7e071bd223f61058a397b3b32e42a82bc92112c3ae5084237",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:80b97b878ee0431401498650628beb48c5cb56a2be898b4c655989211edb0385"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "a81be22eac54f271e51358b0967ca2cbd3cee60f98453e028c1b486537cd7886",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:962041d3bed4246793426176c361ff6b9c439e191e1bfe5324943eefbb409146"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "b4cf104821c6269f7f532548757ee2f2e17e45f95c87582dd5a601d521e03a51",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:4e56dc0554e9a2f3a9246843e8c900e1ec37ae525a5f60d07526e8e57625607f"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "5b826850e0ce570cc3f78756ffa08bae348768092324c79d4180ec4a544358d1",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:fcc19d6bdaa4fbbb2866e229a2eed952979485fdd4e4be428a64face1ea07303"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "a50c04f362588b530c453c629a70d39ad9c3b3aca8635fc4c98b49692c84cd1d",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:16094cee562b8810ea5464c70300dce62999a9300d9d50acd31171d2ca91e842"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "cc4d89785bfcbcd71b0bcc4de04a7323dcfb063e8b8f310e7a2f54fad4ecd031",
+      "signal_date": "2026-11-19T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:48271375868ff0b969a5620ef67cb0e427eedeb08bfa4fe3d5b01c3a934b9b9d"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "a2b9da7705b0653c29b62a319aea6e78c6bd7fd2a76339099a8b93e96ac75c84",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:57874e13822933c84d722d65796b510aa302e9c5460d0df99a74d1856316f5e0"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "691d4dbe3e4ae0a6e92c05595715006f8980e9b1624f4dd0044c85bb179172dc",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:69e3f3d9d03077642022e94692f41f06b5f8e9a9dbde6ede3bd7ec40661fc50d"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "59492c5b05f222a82146c564cc6b1e6a6ff1e35361ebb9aa7326611bcc11f024",
+      "signal_date": "2026-11-18T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:bbb2a72632de9e4ec2779d1f397e8cfe2afd316675d567e781e57d55f46ea230"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "c14ceef2a43b583a53c20f955a1e364537b117ee85a489f74389b6c05addbb4f",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:635f887bc2bae2a84e55010faeb5249c790c712be0d100d446c91e7b883f8751"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "9d4f9fb936fbe4453a2865dd066ced6a7470d16f5e1a5ab7bf01800ac7952c73",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:764b194c029b58d6bfec3a11a7dbb199dae9026858f0955dd15ad921e22dac46"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "97845e77f9186f874f24e416b4c4110e888d9f7dd5912c4aac34a3ecf72b93ec",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:1cf882c11e349cc2365dd8f94711500d7fc0ba1b8080bea89143c910dc669fc6"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "7f37cbcf3aa135280618ee254ba8c59eb1e2594ce7dfdb0258fc5f4d03666a38",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:725acb7ef9eb3571a25fed6d5d7c8361095c0939287e1c0a4c3945d9d2427846"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "b599bedb11278573e1238529233412402f36ee9b3c80beaac86a7313d7cc889e",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d28eb83bd80dcf11c2b45fcc1ccc306d1d43f84e77d76da0a295914970703b0a"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "d6555c4f3485f04ca26371f50b817195cbf228395c129ebdf717d2489cff96b6",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:f886dc1ddaa132b3e01e9549ae731cc08a35471386c0a5116b8984823521e024"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "97eb1cb3ce3ae401f52706e7a25e43cec2ca653e2803450932e835856b53955a",
+      "signal_date": "2026-11-17T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:0d7ed2aa9b0576f6f3ba685b446a44f41b3de7690c902ee4755e8aa66ea10504"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "85291de0cda48cbce1b442e24efc17aeba9792e009fb08e95dd353a3698b2a10",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:a2dad79ede6a6670d9b8943fbbb3eb8cef636734fcb4221031d2e5e328598330"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "873b486a7f6b71b9d109f20f2afa0706388f187df67bb24b8e50eba0ec3587b4",
+      "signal_date": "2026-11-16T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:85bb0e0d47c74eeac707e0d0cb5dd2445174e4c2e7e245318f17d25bb79457b9"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "b431eed77ddc02a88a4807c02cab7e2a09e385fb367af3a15a0567a8d33beab9",
+      "signal_date": "2026-11-13T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:f236596b7dc03290559a1d080876699e9defeb7d0299a5cf071f0bf10345baf9"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "e079b393ff87eca39f1d8d150c90c87681c87027462bdf4521eba04c8df97ef3",
+      "signal_date": "2026-11-12T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:7615b40377c7c85f37299b32d53a2e06d73f63132648928ff62b1b5210c89e1a"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "abc815dbcdf84c3baff16b0df49e6dcdae1b5e099660c9a0e1a84c5aff852669",
+      "signal_date": "2026-11-12T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:8571142394957a5586a2c0fb616de524d743684b4c8d2e3bdad6c0ed0635afd3"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "970fff37d56b88353405696be161df4bd509545565d0300d750b440bcffe28ee",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:4b00958cbad6e2956b944a8c40e3ce3824dfd2b3eb8fd88fd931a699f5a44942"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "24a1f49866a132d6eb642a112a0450c1b8934ffbe06c44453b0b420b40c5fafd",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:6b17b454a6136f376ac492b8cb29327fecdfb22ab94a0d8b82398a62978676db"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "867d40da5a16b01fe446fd64290851b9d10492abd614c898cfcf1b2e4b7c1b2c",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:7f579bf3e4f26a3f495cdd7c381ff41626e32d18b00f0cad65bc28d0b8e38f9e"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "e08545d8646ca32ead893374b52228edbca9f67eb3d6d6dc34e3e3d18f9f612b",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:d64fe5e7ef34f9df7f50a49eebf8c5288acadc7560d682a5fa555889dd1ec252"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "688d1b9b40f059485ca5d438aa51e71e1cd7e016064edfd5b724cff027d684b0",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:5e1448fdf4655dcd568281ba2e4dce002c6df4b364441286f436e825d68b6087"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "277cd6f6e4f5f2ead9c6a0ce149b5598153883987defb2ea1b80a003ab050758",
+      "signal_date": "2026-11-10T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:18117c87de0c79e4d4dbb0bb438ee21ce8116d48da6929820214b34033a1552c"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "32cf4b9d49104921f07d5c90bb5ca768d990b423461af1201beaec61e27e0f52",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:eebfa719802971e703df3c0d4b79afd0a2ff39a2ec845ba3738c552c2ed29417"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "4f0ee8746969e042ae316623d4818ceb9ec8fc2936b4a51917da9809b1001d4d",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:078e59bb635ec9490313b048419d92887508aa208be4f6024e413cb28b637fdd"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "025dac1410d131722902835e5b683d5efad2f3b45d5ee808176f96a5eda4088b",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:6b5e9b6a494be336ea8cc33269f724d66aacaae9e49bb8d288a71de5dd3aa777"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "97e128f11b2f72c1022855f508e7613757201dbaaa3b266019a231069c1a521a",
+      "signal_date": "2026-11-09T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:942704028ed690e7b66a4ec01c48ee8388f3121c1e9382fb5c6416a1a3959902"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "bf6eb40921aa096c30b17b799bc60b1171cbce0c13a3520be28383675cf6a06d",
+      "signal_date": "2026-11-06T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:bf110f9c9bd7be6242d37a04fb11c41f8a58c119b65360caaeeb7cfda89a5eed"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "7be7dcdf578bd1d835d0207ebe8c02198c526d2737dbbdfbccb4f410b4a9a32f",
+      "signal_date": "2026-11-05T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:e0f239143a1244006260c6d643b066a6c42c8de254abd4f5069e4d362f67960b"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "f13142154f7fbe2d7c672869ab50df0c865ebe77d82a3bbe80c4302841a0ecbf",
+      "signal_date": "2026-11-05T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:11dff1bd93b79ea07de0a4e590bc57d2f7ab5b5d4d7f4578d0be0b2f0c5185e6"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    },
+    {
+      "sample_key": "ff23fd8619f01e92aa7a1dfac0d3ecee8eb65911633516804e60f089f0c86ff7",
+      "signal_date": "2026-11-05T00:00:00.000Z",
+      "raw_source_hashes": [
+        "sha256:dc4d48a827a0c2d3497dc531de78a64f8f3cbcf3dce0686a12cc08a8d861a4cb"
+      ],
+      "rehydrated": true,
+      "matches": 0,
+      "identity_state": "NO_MATCH",
+      "directory_phone": false,
+      "directory_email": false,
+      "social": {},
+      "website_state": "NOT_DISCOVERED",
+      "named_related_person": false,
+      "person_direct_channel": false,
+      "purchasing_authority": "UNCONFIRMED",
+      "franchise_ownership": "UNKNOWN"
+    }
+  ],
+  "http_events": [
+    {
+      "host": "127.0.0.1",
+      "status": 200,
+      "bytes": 247028
+    },
+    {
+      "host": "data.austintexas.gov",
+      "status": 200,
+      "bytes": 33993
+    },
+    {
+      "host": "localhost",
+      "status": 200,
+      "bytes": 2362
+    },
+    {
+      "host": "localhost",
+      "status": 200,
+      "bytes": 2335
+    },
+    {
+      "host": "alltheplaces-data.openaddresses.io",
+      "status": 200,
+      "bytes": 665
+    },
+    {
+      "host": "alltheplaces-data.openaddresses.io",
+      "status": 200,
+      "bytes": 812012
+    }
+  ],
+  "raw_records_saved": false,
+  "personal_fields_printed": false,
+  "cloud_writes": 0,
+  "outreach": 0,
+  "api_cost_usd": 0,
+  "limitations": [
+    "Match candidates require human evidence review; no purchasing authority confirmation.",
+    "Existing structured website parser was exercised; ordinary body-text role extraction was not implemented. Phone reachability was not tested.",
+    "Social candidates published by a website do not prove platform ownership or a named buyer.",
+    "No authenticated social API or personal inbox accessed.",
+    "Only baseline first20 shares its denominator; full-sample new-source results are not an apples-to-apples improvement claim."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "total": {
+    "info": 0,
+    "low": 0,
+    "moderate": 2,
+    "high": 11,
+    "critical": 1
+  },
+  "advisories": [
+    {
+      "package": "playwright",
+      "version": "1.55.0",
+      "severity": "high",
+      "fixed": ">=1.55.1",
+      "url": "https://github.com/advisories/GHSA-7mvr-c777-76hp"
+    },
+    {
+      "package": "jspdf",
+      "version": "4.1.0",
+      "severity": "high",
+      "fixed": ">=4.2.0",
+      "url": "https://github.com/advisories/GHSA-9vjf-qc39-jprp"
+    },
+    {
+      "package": "jspdf",
+      "version": "4.1.0",
+      "severity": "high",
+      "fixed": ">=4.2.0",
+      "url": "https://github.com/advisories/GHSA-67pg-wm7f-q7fj"
+    },
+    {
+      "package": "jspdf",
+      "version": "4.1.0",
+      "severity": "high",
+      "fixed": ">=4.2.0",
+      "url": "https://github.com/advisories/GHSA-p5xg-68wr-hm3m"
+    },
+    {
+      "package": "jspdf",
+      "version": "4.1.0",
+      "severity": "high",
+      "fixed": ">=4.2.1",
+      "url": "https://github.com/advisories/GHSA-7x6v-j9x4-qf24"
+    },
+    {
+      "package": "jspdf",
+      "version": "4.1.0",
+      "severity": "critical",
+      "fixed": ">=4.2.1",
+      "url": "https://github.com/advisories/GHSA-wfv2-pwc8-crg5"
+    },
+    {
+      "package": "postcss",
+      "version": "8.4.31",
+      "severity": "moderate",
+      "fixed": ">=8.5.10",
+      "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93"
+    },
+    {
+      "package": "sharp",
+      "version": "0.34.5",
+      "severity": "high",
+      "fixed": ">=0.35.0",
+      "url": "https://github.com/advisories/GHSA-f88m-g3jw-g9cj"
+    },
+    {
+      "package": "postcss",
+      "version": "8.4.31",
+      "severity": "high",
+      "fixed": ">=8.5.12",
+      "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q"
+    },
+    {
+      "package": "postcss",
+      "version": "8.4.31",
+      "severity": "moderate",
+      "fixed": ">=8.5.23",
+      "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp"
+    },
+    {
+      "package": "postcss",
+      "version": "8.4.31",
+      "severity": "high",
+      "fixed": ">=8.5.18",
+      "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849"
+    },
+    {
+      "package": "sharp",
+      "version": "0.34.5",
+      "severity": "high",
+      "fixed": ">=0.35.4",
+      "url": "https://github.com/advisories/GHSA-rgj7-g3m4-5g8c"
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.2.1",
+      "severity": "high",
+      "fixed": ">=1.2.2",
+      "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q"
+    },
+    {
+      "package": "sharp",
+      "version": "0.34.5",
+      "severity": "high",
+      "fixed": ">=0.35.5",
+      "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w"
+    }
+  ]
+}

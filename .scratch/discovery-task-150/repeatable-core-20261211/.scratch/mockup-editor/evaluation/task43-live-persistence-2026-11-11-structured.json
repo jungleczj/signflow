@@ -1,0 +1,122 @@
+{
+  "task": 43,
+  "observedAt": "2026-11-11T09:17:22.775Z",
+  "projectId": "11",
+  "signId": "31",
+  "photoVersionId": "17",
+  "steps": [
+    {
+      "phase": "preflight",
+      "httpStatus": 200
+    },
+    {
+      "phase": "upload_original_structured",
+      "httpStatus": 200,
+      "code": null,
+      "traceId": "ee0c13bd-b969-41eb-868d-e087fc7417c2"
+    }
+  ],
+  "uploads": [
+    {
+      "action": "upload_original_structured",
+      "photoVersionId": "17",
+      "mode": "replace",
+      "hasIdempotencyKey": true
+    }
+  ],
+  "blockedWrites": 0,
+  "pageErrors": 0,
+  "cleanup": {
+    "deleted": true
+  },
+  "before": [
+    {
+      "signId": "24",
+      "photoVersionId": "10",
+      "photoHash": "fcff1fe4de180b6aefce9f1bc68b50776b47f4cedd3a225c095d016272bf62da",
+      "artworks": [
+        {
+          "id": "8",
+          "hash": "bab28c858172b103ec6c7f5aa766689a0c32cdf54d63b8db9496858564c37be3",
+          "type": "image/svg+xml",
+          "width": 392,
+          "height": 61
+        }
+      ],
+      "generation": [
+        {
+          "currentJobId": "22",
+          "latestJobId": "42",
+          "latestStatus": "MANUAL_REVIEW",
+          "dayHash": "0865be5bf5af46517e91f69c1cef34791be58457e70b458775be849491933bbd",
+          "nightHash": "c38ae26cd586cb4d298906323e0c59aef6f7bc32b8cc6cf234fed8e9fe5745eb"
+        }
+      ]
+    },
+    {
+      "signId": "31",
+      "photoVersionId": "17",
+      "photoHash": "d3909d7d94b3c230c29cba9ae6b524afc644c2e162b7832dad4bbc81fb94d542",
+      "artworks": [],
+      "generation": []
+    },
+    {
+      "signId": "38",
+      "photoVersionId": "19",
+      "photoHash": "7f835f50b4747538bd82409ef57a6f1fea91d79de7db3d100118fb9ee0f46b6d",
+      "artworks": [],
+      "generation": [
+        {
+          "currentJobId": "12",
+          "latestJobId": "12",
+          "latestStatus": "SUCCEEDED",
+          "dayHash": "9dd2216c22af1689d032e73ef4853c500eaa75e4384ced2ed5b4b07fa1e2a62e",
+          "nightHash": "63f1b100ec269af7a7b501caf8f1627be648d484b44793df21a1ecef4666d739"
+        }
+      ]
+    },
+    {
+      "signId": "39",
+      "photoVersionId": "20",
+      "photoHash": "02f2c19aeeea92af0da634b0a13df0fa3d68b26b67b59a715197f998ac964243",
+      "artworks": [
+        {
+          "id": "6",
+          "hash": "ac21c3d04aca5a677e06e2487bb9c6d2fd14f438b8946dc39a5cd83ed33f5562",
+          "type": "image/jpeg",
+          "width": 736,
+          "height": 736
+        }
+      ],
+      "generation": [
+        {
+          "currentJobId": "14",
+          "latestJobId": "14",
+          "latestStatus": "SUCCEEDED",
+          "dayHash": "10b321712829b7474efd88b4819c4ce4a5cd528f247ccbdeb457908c44952016",
+          "nightHash": "1fbe1feb31d5a02534ebdb881c47f5fc272542e0351c6d9a497c4ad357c12937"
+        }
+      ]
+    },
+    {
+      "signId": "40",
+      "photoVersionId": "21",
+      "photoHash": "5a52ade95005e3b3316e368da726773054c5c5bdd9c6d317089628875d852603",
+      "artworks": [],
+      "generation": [
+        {
+          "currentJobId": "5",
+          "latestJobId": "11",
+          "latestStatus": "FAILED",
+          "dayHash": "6d8c43ecd9cdc1aef6198fe9b5d60da740d9c31503616d93c5a57ecfe59fa1d4",
+          "nightHash": "92aa5fd1af1c8f9349da6892790ea0903e5f4363628be05c243264a5db469f32"
+        }
+      ]
+    }
+  ],
+  "sourceHash": "005a19bd55c146310fee25c76730798df0e6062ea75330af60f1e6bc92f95980",
+  "failurePhase": "upload_original_structured",
+  "errorType": "Error",
+  "allPassed": false,
+  "completedAt": "2026-11-11T09:18:10.969Z"
+}

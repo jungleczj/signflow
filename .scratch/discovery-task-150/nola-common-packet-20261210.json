@@ -1,0 +1,21 @@
+{
+  "packetHash": "sha256:3b2f543b459cc782318d22b18fd6c4d7cb0b41c7402341eb05223a64e7366d81",
+  "visibility": "PRIVATE",
+  "status": "PENDING_ARCHIVE_REVIEW",
+  "recordCount": 56,
+  "candidateCount": 3,
+  "allPagesComplete": true,
+  "cloudWrites": 0,
+  "archiveCommitted": false,
+  "publishable": false,
+  "checkpointsAdvanced": 0,
+  "sourceId": 335,
+  "sourceVersion": 1,
+  "candidateFactsOrigin": "RECOMPUTED_FROM_CAPTURE",
+  "recordIds": [
+    "1125714",
+    "1125686",
+    "1127554"
+  ],
+  "captureManifestHash": "sha256:1520aad935f83f0ca5558d5dc2de7ddb4366973dddab508a343a3706a6b78433"
+}

@@ -6,6 +6,8 @@ import {
   CJK_FONT_PATH,
   cjkFontFaceRules,
   imageFetchCredentials,
+  imageInlineTargetSize,
+  INLINE_IMAGE_MAX_EDGE_PX,
 } from "./print-payload";
 
 const site = "https://signflow.example";
@@ -49,6 +51,32 @@ it("omits credentials for a relative URL on another origin", () => {
 
 it("omits credentials for a malformed source instead of throwing", () => {
   expect(imageFetchCredentials("http://[", page, site)).toBe("omit");
+});
+
+it("leaves images that already fit the print edge byte-for-byte unchanged", () => {
+  expect(imageInlineTargetSize(800, 600)).toBeNull();
+  expect(imageInlineTargetSize(1024, 1024)).toBeNull();
+  expect(imageInlineTargetSize(3000, 200, 3000)).toBeNull();
+});
+
+it("bounds the longest edge while preserving the aspect ratio", () => {
+  expect(imageInlineTargetSize(4032, 3024)).toEqual({
+    width: INLINE_IMAGE_MAX_EDGE_PX,
+    height: 768,
+  });
+  expect(imageInlineTargetSize(1500, 3000)).toEqual({ width: 512, height: 1024 });
+  expect(imageInlineTargetSize(2000, 1000, 500)).toEqual({
+    width: 500,
+    height: 250,
+  });
+});
+
+it("never enlarges and rejects malformed image dimensions", () => {
+  expect(imageInlineTargetSize(0, 100)).toBeNull();
+  expect(imageInlineTargetSize(100, -5)).toBeNull();
+  expect(imageInlineTargetSize(Number.NaN, 100)).toBeNull();
+  expect(imageInlineTargetSize(100, 100, 0)).toBeNull();
+  expect(imageInlineTargetSize(100, 100, Number.POSITIVE_INFINITY)).toBeNull();
 });
 
 it("ships a self-hosted CJK font so printed Chinese is not tofu", () => {

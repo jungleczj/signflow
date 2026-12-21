@@ -1,0 +1,10 @@
+✔ public intelligence archive is private, explicitly denied to API roles and RLS protected (4.272125ms)
+✔ evidence is immutable and buyer authority cannot be inferred from a score (0.758042ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 120.909458

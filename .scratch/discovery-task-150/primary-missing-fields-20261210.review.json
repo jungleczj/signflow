@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "checkedAt": "2026-12-10T00:54:50.845147+00:00",
+  "fixtureCount": 4,
+  "originalSubjectsContactsFingerprintUnchanged": true,
+  "sourceHashes": {
+    "primary_backfill.py": "sha256:23c36cb0a5a8c51404b62fe7a121cf96dbea0cdc967e08c4bc480b10a53facda",
+    "test_primary_backfill.py": "sha256:b0dfcd228c66fd3767c3faa8f09c689180d0c9078a13d820d635f8ac82054305"
+  },
+  "networkRequests": 0,
+  "cloudWrites": 0,
+  "gitOperations": 0
+}

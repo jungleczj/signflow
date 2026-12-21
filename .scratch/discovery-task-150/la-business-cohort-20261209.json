@@ -1,0 +1,9 @@
+{
+  "priorRequests": 2,
+  "totalRequestCap": 8,
+  "metadataControlCorrected": "actual field is naics, not primary_naics; no metadata retry",
+  "cloudWrites": 0,
+  "outcome": "STOPPED",
+  "reason": "AssertionError",
+  "requests": 4
+}

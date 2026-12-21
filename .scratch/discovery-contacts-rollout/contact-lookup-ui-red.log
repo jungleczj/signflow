@@ -1,0 +1,76 @@
+
+ RUN  v3.2.4 /Users/chenzhijiang/Documents/ChatGPT/totti/apps/web
+
+ ❯ app/opportunities/public-contact-lookup.test.ts (2 tests | 2 failed) 10ms
+   × free public office contact lookup > limits lookups to named healthcare businesses with complete source addresses 6ms
+     → expected [] to deeply equal [ 'clinic' ]
+   × free public office contact lookup > shows a deliberate lookup and its limited scope instead of auto-enriching or sending 3ms
+     → expected '' to contain 'Look up public office phone'
+ ❯ app/opportunities/contacts-panel.test.ts (7 tests | 1 failed) 44ms
+   ✓ real-source Contacts panel > shows the discovery gap and existing business count without inventing people 6ms
+   ✓ real-source Contacts panel > renders only source fields and keeps missing names and unverified details explicit 19ms
+   ✓ real-source Contacts panel > prevents selecting suppressed contacts even when stale selection contains them 3ms
+   ✓ real-source Contacts panel > selects the visible permitted scope including missing emails and never includes suppression 5ms
+   ✓ real-source Contacts panel > exposes source, time and record details with a separate associated-opportunity action 3ms
+   ✓ real-source Contacts panel > does not expose unsafe source URLs or allow selection during loading 2ms
+   × distinguishes missing sourced contacts from an unavailable lookup feature 6ms
+     → expected '<section class="_panel_6fb0cd" aria-l…' to contain 'No sourced contacts yet'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  app/opportunities/contacts-panel.test.ts > distinguishes missing sourced contacts from an unavailable lookup feature
+AssertionError: expected '<section class="_panel_6fb0cd" aria-l…' to contain 'No sourced contacts yet'
+
+Expected: "No sourced contacts yet"
+Received: "<section class="_panel_6fb0cd" aria-label="Contacts" aria-busy="false"><header class="_header_6fb0cd"><div><h2>Contacts</h2><p>0 contacts · 2 business opportunities</p></div><span class="_selectionCount_6fb0cd" role="status">0 selected</span></header><div class="_empty_6fb0cd" role="status"><h3>Contact discovery is not connected</h3><p>2 business opportunities are available.</p><p>Contact names, roles, email addresses and phone numbers appear only when provided by an authorized source.</p></div></section>"
+
+ ❯ app/opportunities/contacts-panel.test.ts:202:16
+    200| it("distinguishes missing sourced contacts from an unavailable lookup …
+    201|   const {html}=await renderPanel({contacts:[],publicLookupAvailable:tr…
+    202|   expect(html).toContain("No sourced contacts yet");
+       |                ^
+    203|   expect(html).not.toContain("Contact discovery is not connected");
+    204| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  app/opportunities/public-contact-lookup.test.ts > free public office contact lookup > limits lookups to named healthcare businesses with complete source addresses
+AssertionError: expected [] to deeply equal [ 'clinic' ]
+
+- Expected
++ Received
+
+- [
+-   "clinic",
+- ]
++ []
+
+ ❯ app/opportunities/public-contact-lookup.test.ts:9:240
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  app/opportunities/public-contact-lookup.test.ts > free public office contact lookup > shows a deliberate lookup and its limited scope instead of auto-enriching or sending
+AssertionError: expected '' to contain 'Look up public office phone'
+
+- Expected
++ Received
+
+- Look up public office phone
+
+ ❯ app/opportunities/public-contact-lookup.test.ts:13:16
+     11|  it("shows a deliberate lookup and its limited scope instead of auto-e…
+     12|   const html=renderToStaticMarkup(createElement(PublicContactLookup,{r…
+     13|   expect(html).toContain("Look up public office phone");expect(html).t…
+       |                ^
+     14|   expect(html).not.toContain("Start outreach");
+     15|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 6 passed (9)
+   Start at  15:43:12
+   Duration  786ms (transform 228ms, setup 0ms, collect 279ms, tests 54ms, environment 0ms, prepare 157ms)
+

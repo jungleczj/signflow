@@ -1,0 +1,6 @@
+[
+  "apps/web/app/projects/[projectId]/mockups/new/mockup-editor.tsx",
+  "apps/web/app/projects/[projectId]/project-mockup-composition.module.css",
+  "tests/e2e/mockup-text-generation.spec.ts",
+  ".scratch/mockup-editor/current-task-status-2026-11-01.md"
+]

@@ -1,0 +1,50 @@
+test_business_application_and_safe_cursor_required (test_new_orleans_storefront.NewOrleansStorefrontTest.test_business_application_and_safe_cursor_required) ... ok
+test_closed_deleted_and_withdrawn_not_qualified (test_new_orleans_storefront.NewOrleansStorefrontTest.test_closed_deleted_and_withdrawn_not_qualified) ... ok
+test_existing_shop_maintenance_and_unidentified_shell_not_new_shop (test_new_orleans_storefront.NewOrleansStorefrontTest.test_existing_shop_maintenance_and_unidentified_shell_not_new_shop) ... ok
+test_explicit_new_use_and_source_application_day (test_new_orleans_storefront.NewOrleansStorefrontTest.test_explicit_new_use_and_source_application_day) ... FAIL
+test_issue_and_refresh_cannot_refresh_old_or_missing_application (test_new_orleans_storefront.NewOrleansStorefrontTest.test_issue_and_refresh_cannot_refresh_old_or_missing_application) ... ok
+test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) ... 
+  test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) (scope='Change of use from existing office use to retail use. Interior fit-out of the new shop.') ... FAIL
+  test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) (scope='Interior renovation and conversion of an existing commercial building into an artisan kitchen and retail gift shop.') ... FAIL
+  test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) (scope='Renovation of existing building to accommodate a new restaurant.') ... FAIL
+
+======================================================================
+FAIL: test_explicit_new_use_and_source_application_day (test_new_orleans_storefront.NewOrleansStorefrontTest.test_explicit_new_use_and_source_application_day)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_new_orleans_storefront.py", line 25, in test_explicit_new_use_and_source_application_day
+    self.assertIsNotNone(result)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) (scope='Change of use from existing office use to retail use. Interior fit-out of the new shop.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_new_orleans_storefront.py", line 38, in test_office_to_retail_and_kitchen_with_customer_retail
+    self.assertIsNotNone(review(row(descr=scope), SINCE, THROUGH))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) (scope='Interior renovation and conversion of an existing commercial building into an artisan kitchen and retail gift shop.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_new_orleans_storefront.py", line 38, in test_office_to_retail_and_kitchen_with_customer_retail
+    self.assertIsNotNone(review(row(descr=scope), SINCE, THROUGH))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_office_to_retail_and_kitchen_with_customer_retail (test_new_orleans_storefront.NewOrleansStorefrontTest.test_office_to_retail_and_kitchen_with_customer_retail) (scope='Renovation of existing building to accommodate a new restaurant.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_new_orleans_storefront.py", line 38, in test_office_to_retail_and_kitchen_with_customer_retail
+    self.assertIsNotNone(review(row(descr=scope), SINCE, THROUGH))
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=4)

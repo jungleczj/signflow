@@ -1,0 +1,277 @@
+{
+  "evidenceLabel": "OBSERVED / anonymous public reads; private role candidates only",
+  "readAt": "2026-12-11T01:58:36.859509+00:00",
+  "outcome": "DETAIL_BATCH_READ_DOCUMENT_BUDGET_EXHAUSTED",
+  "reason": null,
+  "requestsUsed": 24,
+  "requestLimit": 24,
+  "priorPackageRequests": 19,
+  "remainingBudget": 0,
+  "targets": [
+    {
+      "recordId": "1125714",
+      "outcome": "DETAIL_READ",
+      "detailsStatus": "READ",
+      "contactsStatus": "READ",
+      "attachmentsStatus": "NO_VISIBLE_LINKS",
+      "binding": {
+        "publishedItemIdExact": true,
+        "resultSiteExact": true,
+        "detailPublishedRefExact": true,
+        "detailSiteExact": true,
+        "searchResultStoredHash": "sha256:7dc76181e8a64b2e9ad496ab8013c339e61a24015503474d517d15139ae79c24"
+      },
+      "subjectCount": 1,
+      "phoneFields": 0,
+      "emailFields": 0,
+      "roles": [
+        "CONTRACTOR"
+      ],
+      "rawProofReady": false,
+      "surfaceLinks": 0,
+      "externalSources": "NOT_RUN"
+    },
+    {
+      "recordId": "1125686",
+      "outcome": "DETAIL_READ",
+      "detailsStatus": "READ",
+      "contactsStatus": "NO_VISIBLE_LINKS",
+      "attachmentsStatus": "NOT_RUN_INCOMPLETE_DOCUMENT",
+      "binding": {
+        "publishedItemIdExact": true,
+        "resultSiteExact": true,
+        "detailPublishedRefExact": true,
+        "detailSiteExact": true,
+        "searchResultStoredHash": "sha256:0a773b6229abc76217ed1e6883c7798786a15ede8ad542717fa985e9c34eef71"
+      },
+      "subjectCount": 0,
+      "phoneFields": 0,
+      "emailFields": 0,
+      "roles": [],
+      "rawProofReady": false,
+      "surfaceLinks": 0,
+      "externalSources": "NOT_RUN"
+    },
+    {
+      "recordId": "1127554",
+      "outcome": "DETAIL_READ",
+      "detailsStatus": "READ",
+      "contactsStatus": "READ",
+      "attachmentsStatus": "NO_VISIBLE_LINKS",
+      "binding": {
+        "searchInputPermitExact": true,
+        "publishedItemIdExact": true,
+        "resultSiteExact": true,
+        "detailPublishedRefExact": true,
+        "detailSiteExact": true,
+        "searchResultStoredHash": "sha256:3ca359a907e40c74e3ac537afa4ba818623747322790030033fa87fc7063383d"
+      },
+      "subjectCount": 1,
+      "phoneFields": 0,
+      "emailFields": 0,
+      "roles": [
+        "CONTRACTOR"
+      ],
+      "rawProofReady": false,
+      "surfaceLinks": 0,
+      "externalSources": "NOT_RUN"
+    }
+  ],
+  "http": [
+    {
+      "sequence": 1,
+      "method": "GET",
+      "path": "/robots.txt",
+      "state": "RESPONSE",
+      "status": 404
+    },
+    {
+      "sequence": 2,
+      "method": "GET",
+      "path": "/",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 3,
+      "method": "POST",
+      "path": "/",
+      "state": "RESPONSE",
+      "status": 302
+    },
+    {
+      "sequence": 4,
+      "method": "GET",
+      "path": "/Search.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 5,
+      "method": "GET",
+      "path": "/",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 6,
+      "method": "POST",
+      "path": "/",
+      "state": "RESPONSE",
+      "status": 302
+    },
+    {
+      "sequence": 7,
+      "method": "GET",
+      "path": "/Search.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 8,
+      "method": "GET",
+      "path": "/",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 9,
+      "method": "POST",
+      "path": "/",
+      "state": "RESPONSE",
+      "status": 302
+    },
+    {
+      "sequence": 10,
+      "method": "GET",
+      "path": "/Search.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 11,
+      "method": "GET",
+      "path": "/robots.txt",
+      "state": "RESPONSE",
+      "status": 404
+    },
+    {
+      "sequence": 12,
+      "method": "GET",
+      "path": "/Redirect.aspx",
+      "state": "RESPONSE",
+      "status": 302
+    },
+    {
+      "sequence": 13,
+      "method": "GET",
+      "path": "/PrmtView.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 14,
+      "method": "GET",
+      "path": "/Redirect.aspx",
+      "state": "RESPONSE",
+      "status": 302
+    },
+    {
+      "sequence": 15,
+      "method": "GET",
+      "path": "/PrmtView.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 16,
+      "method": "GET",
+      "path": "/Redirect.aspx",
+      "state": "FAILED",
+      "status": null
+    },
+    {
+      "sequence": 17,
+      "method": "GET",
+      "path": "/robots.txt",
+      "state": "RESPONSE",
+      "status": 404
+    },
+    {
+      "sequence": 18,
+      "method": "GET",
+      "path": "/Redirect.aspx",
+      "state": "RESPONSE",
+      "status": 302
+    },
+    {
+      "sequence": 19,
+      "method": "GET",
+      "path": "/PrmtView.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 20,
+      "method": "GET",
+      "path": "/robots.txt",
+      "state": "RESPONSE",
+      "status": 404
+    },
+    {
+      "sequence": 21,
+      "method": "GET",
+      "path": "/PrmtView.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 22,
+      "method": "GET",
+      "path": "/bundles/onestop",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 23,
+      "method": "GET",
+      "path": "/GetDocument.aspx",
+      "state": "RESPONSE",
+      "status": 200
+    },
+    {
+      "sequence": 24,
+      "method": "GET",
+      "state": "FAILED",
+      "status": null
+    }
+  ],
+  "opaqueStatePersisted": false,
+  "allCaptureFiles0600": true,
+  "privateDirectory0700": true,
+  "exactOriginalCaptured": 5,
+  "redactedCaptured": 16,
+  "databaseCalls": 0,
+  "gitCalls": 0,
+  "paidCalls": 0,
+  "outreach": 0,
+  "sourceActivation": 0,
+  "archiveCommitted": false,
+  "publishable": false,
+  "limits": [
+    "Redacted detail bytes are not PRIMARY_ARCHIVE original proof.",
+    "No external contact search, procurement authority, reachability or supplier confirmation."
+  ],
+  "capturedPrefixCorrection": {
+    "sequence": 23,
+    "bodyComplete": false,
+    "rawProofReady": false
+  },
+  "attachmentLastRequest": {
+    "sequence": 24,
+    "status": null,
+    "state": "FAILED",
+    "bodyComplete": null,
+    "bytes": null
+  }
+}

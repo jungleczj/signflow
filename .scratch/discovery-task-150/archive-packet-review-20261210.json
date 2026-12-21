@@ -1,0 +1,65 @@
+{
+  "evidenceLabel": "OBSERVED / read-only current-file review",
+  "reviewedAt": "2026-12-10T09:26:58.619845+00:00",
+  "sourceHashes": {
+    "discovery_archive_packet.py": "sha256:99876dcca75f77cdbf21896bb657fb59da65190b21b5aaaef7712015b2cddd1b",
+    "test_discovery_archive_packet.py": "sha256:c1d52ba6fb8a0cd96949de8f9a3429442e8b6b973bf8e46a1a885a957c226a52",
+    "new_orleans_storefront.py": "sha256:0b8ebfc0fd1b89ec87e215391a963fa693a2fce92147873404900351e02641a0"
+  },
+  "sourceSnapshotStableDuringReview": true,
+  "targetedTests": {
+    "command": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "scripts/contacts",
+      "-p",
+      "test_discovery_archive_packet.py"
+    ],
+    "exitCode": 0,
+    "log": ".scratch/discovery-task-150/archive-packet-review-20261210.tests.txt"
+  },
+  "syntheticPiiProjectionCheck": {
+    "rawRowPreserved": true,
+    "mappedScopePrivateOnly": true,
+    "candidateProjectionContainsSyntheticPrivateMarker": false,
+    "businessNameNotInvented": true
+  },
+  "otherRuleSourceLabelBoundary": {
+    "syntheticOnly": true,
+    "seattleSourceLabelCanContainContactLikeText": true,
+    "raleighSourceLabelCanContainContactLikeText": true,
+    "privatePacketDoesNotAuthorizePublicBusinessNameProjection": true
+  },
+  "newNolaCapture": {
+    "manifestHash": "sha256:1520aad935f83f0ca5558d5dc2de7ddb4366973dddab508a343a3706a6b78433",
+    "sourceId": 335,
+    "sourceVersion": 1,
+    "since": "2026-11-11",
+    "throughExclusive": "2026-12-11",
+    "rows": 56,
+    "recomputedCandidates": 3,
+    "derivedFactsCanonicalHash": "sha256:2496426497d4b3054776e4d98dda1bf909c6c2bba1d37e07a7e84f282e1a935c",
+    "originalCandidateFactsPresent": false,
+    "defaultMissingFactsRejected": true,
+    "originalCaptureUnchanged": true,
+    "explicitRecompute": {
+      "available": true,
+      "validated": true,
+      "origin": "RECOMPUTED_FROM_CAPTURE",
+      "records": 56,
+      "candidates": 3,
+      "allPagesComplete": true
+    }
+  },
+  "scope": {
+    "networkRequests": 0,
+    "databaseCalls": 0,
+    "gitCalls": 0,
+    "realPacketFilesWritten": 0,
+    "sourcesActivated": 0,
+    "checkpointsAdvanced": 0
+  }
+}

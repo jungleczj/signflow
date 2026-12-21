@@ -1,0 +1,28 @@
+{
+  errors: [
+    'Error: Minified React error #185; visit https://react.dev/errors/185 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\n' +
+      '    at t7 (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:30821)\n' +
+      '    at t6 (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:30345)\n' +
+      '    at a5 (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:62238)\n' +
+      '    at a6 (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:61841)\n' +
+      '    at ref (http://127.0.0.1:3024/_next/static/chunks/app/projects/%5BprojectId%5D/mockups/new/page-620523c9181a8651.js:1:206888)\n' +
+      '    at o6 (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:89912)\n' +
+      '    at uv (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:100649)\n' +
+      '    at ug (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:98317)\n' +
+      '    at uv (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:100613)\n' +
+      '    at ug (http://127.0.0.1:3024/_next/static/chunks/4b341aaf-298c5bf2da89382f.js:1:98317)'
+  ],
+  workspaceGets: [],
+  main: 'Projects could not be openedThe page failed before project data could be shown.Retry'
+}
+locator.click: Timeout 3000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Open enlarged photo' })
+    - locator resolved to <button type="button" title="Click to zoom" aria-label="Open enlarged photo" class="mockup-editor_photoZoomTrigger__RNiXU">Click to zoom</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+
+    at /private/tmp/signflow-task55-ssr-browser/browser-check.cjs:77:71 {
+  name: 'TimeoutError'
+}
