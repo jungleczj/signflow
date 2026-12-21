@@ -2266,6 +2266,21 @@ export async function executeMockupGenerationJob(
         },
       };
     };
+    // Read back the actual stored bytes during the dependent NIGHT call.
+    // The review still verifies both hashes. Do not start a review or a paid
+    // request here, and handle a rejected read even if NIGHT aborts first.
+    let dayRead: Promise<Uint8Array> | undefined;
+    const readDayDuringNight = () => {
+      if (
+        day && (requiresVisualReview || activeAttemptNo !== null) &&
+        d.loadReviewProfile && (d.completeReviewedJob || d.completeAttempt) &&
+        deadlineAt - Date.now() - PROVIDER_HEADROOM_MS >= 1_000
+      ) {
+        const path = day.path;
+        dayRead = Promise.resolve().then(() => d.loadBlob(path));
+        void dayRead.catch(() => {});
+      }
+    };
     if (claim.refinement) {
       const refinement = claim.refinement;
       const readFrame = async (
@@ -2344,6 +2359,8 @@ export async function executeMockupGenerationJob(
       if (!candidateFailures.has("DAY"))
         refinementDayReference = dayResult.image;
       if (claim.nightPrompt) {
+        if (refinement.required.day && refinement.required.night)
+          readDayDuringNight();
         night = refinement.required.night
           ? (
               await generate(
@@ -2533,6 +2550,7 @@ export async function executeMockupGenerationJob(
         return mergedDay.day;
       });
       if (claim.nightPrompt && !night) {
+        readDayDuringNight();
         const nightStartedAt = Date.now();
         // The exact accepted DAY frame supplies sign geometry, while the
         // original full-frame photo supplies the NIGHT environment.
@@ -2649,6 +2667,7 @@ export async function executeMockupGenerationJob(
       if (!candidateFailures.has("DAY")) await recordDayPreview(day.hash);
       if (nightSettled && "error" in nightSettled) throw nightSettled.error;
       if (claim.nightPrompt && !parallelNight) {
+        readDayDuringNight();
         nightInputHash = candidateFailures.has("DAY") ? undefined : inputHash;
         // Use the accepted DAY render as a geometry reference so NIGHT retains
         // the same sign, placement and building while relighting the scene.
@@ -2693,7 +2712,7 @@ export async function executeMockupGenerationJob(
           ),
           runStage("review_load", () =>
             Promise.all([
-              reusedDay ?? d.loadBlob(day!.path),
+              reusedDay ?? dayRead ?? d.loadBlob(day!.path),
               night ? (reusedNight ?? d.loadBlob(night.path)) : null,
             ]),
           ),

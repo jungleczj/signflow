@@ -2686,3 +2686,7 @@
 - 2026-12-21 #305 本地提交 6cf9552。#310 需求补充（Proposal / Codex，IN_PROGRESS），按原编号继续，已估价重进直接回显匹配金额与明细，加载或读取失败时不误导用户重新估价。先以经保存版本的慢读、瞬态失败、切换版本和重新进入作反例，保持组织、项目、照片、图稿版本、价格簿与计价输入校验。目标 3 同步在独立构建验证，仅主线修改共享文件。
 
 - 2026-12-21 目标 3（Projects / Codex，IN_REVIEW）OBSERVED Dashboard 七种状态、列表过滤链接、项目详情、Survey、Mockup、Proposal 统一以有效照片测量、已保存勾选、当前图与发布/签约结果判断。新图通知替换旧图和估价，撤权清空，临时读取失败保留已授权图。初次 44 项跨页浏览器组 25 失败保留 flow-chrome.log，旧菜单、流程断言与缺失模拟响应仍需逐项复核。定向先红 cross3-red、sync-flow 缺照片真值，补齐同协议 Survey fixture 后 Google Chrome 16/16 + 2/2（含五视口、勾选、撤销、终态、只读）；单独旧链接映射两项先红，pnpm exec vitest run --maxWorkers=2 同步 15 文件 211/211。证据 /private/tmp/sf-1220-check/{sync-flow-green,sync-tabs-green,sync-links-red2,sync-links-green,sync-lint,price-buildsync2}.log。隔离生产构建、lint（CSS 无对应规则）、diff --check 退出 0。链接别名最后的白名单修改由单测覆盖，继续合并重构建。保留生产跨设备及负责人书面验收门，未发布。#310 首次 503 只读一次在 sync-new.log 复现。目标 1 依赖夜景期间日景存储回读未启动，read-day-red.log 已复现，下一步保留审核前 hash 检验并重叠等待。
+
+- 2026-12-21 目标 3 本地提交 7a7dcb6。#305 当前依赖日景的夜景请求期间提前回读日景存档，等待夜景完成后再按原哈希核对。#310 复现已存预算刷新仅发一次请求，遇 503 出现重复估价提示。读与写分离处理，下一步验证慢读、切图和同项目事件后自动恢复，保留原报价限制。
+
+- 2026-12-21 目标 1 / #305（Mockup / Codex，IN_REVIEW）[关键耗时、原稿复测与限制](generation-fidelity-2026-12-21.md)。OBSERVED 夜景请求未返回时读取已存日景一次，夜景完整才开始审核。先红后绿 228/228，eslint、git diff --check、隔离 Next 构建及同坐标内部点重放退出 0。历史 5 张不同结果每张 3394 个不透明内部采样点，严格同色 0，四夜结构全部失败。历史模型及评审关键路径约 159 秒，不能以首图时间宣称全过程通过。现版未新增付费调用、不改审核结论。负责人需确认渲染规则与实际生成权限，研发复测真实日夜图和全链计时。证据 /private/tmp/sf-1220-check/{read-day-red,read-day-green,read-day-lint,price-buildreturn,replay-latest}.log。

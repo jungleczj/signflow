@@ -354,6 +354,50 @@ it.each([true, false])(
   },
 );
 
+it("reads the saved DAY once while the dependent NIGHT provider is running", async () => {
+  const { d, claim, clean, artwork, rendered, fetcher } = await fixture();
+  const night = await sharp(clean)
+    .modulate({ brightness: 0.25 })
+    .composite([{ input: Buffer.from(artwork), left: 35, top: 25 }])
+    .png().toBuffer();
+  d.claimJob = async () => ({ ...claim, nightPrompt: "Render at night" });
+  d.prepareAttempt = async () => ({
+    state: "READY",
+    attemptNo: 1,
+    phase: "PRIMARY",
+    profile: { ...claim.profile, unitCostMicros: 10000 },
+    remainingBudgetMicros: 7900000,
+    reservedCostMicros: 50000,
+  });
+  d.completeAttempt = vi.fn(async () => "SUCCEEDED" as const);
+  d.loadReviewProfile = vi.fn(async () => {
+    throw new Error("MOCKUP_REVIEW_PROFILE_INVALID");
+  });
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => { release = resolve; });
+  fetcher.mockImplementationOnce(async () => imageResponse(rendered))
+    .mockImplementationOnce(async () => {
+      await waiting;
+      return imageResponse(night);
+    });
+  const job = executeMockupGenerationJob("9", "overlap-day-read", d);
+  const dayReads = () => vi.mocked(d.loadBlob).mock.calls.filter(
+    ([path]) => path === vi.mocked(d.storeBlob).mock.calls[0]?.[0],
+  ).length;
+  try {
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(dayReads()).toBe(1);
+    expect(d.loadReviewProfile).not.toHaveBeenCalled();
+  } finally {
+    release();
+    await job;
+  }
+  expect(dayReads()).toBe(1);
+  expect(d.loadReviewProfile).toHaveBeenCalledOnce();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(d.completeAttempt).not.toHaveBeenCalled();
+});
+
 it("reads the new render alongside review configuration, with no review call if the profile fails", async () => {
   const { d, claim, fetcher, completeJob } = await fixture();
   d.prepareAttempt = async () => ({
