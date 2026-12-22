@@ -2763,3 +2763,7 @@
 - 2026-12-21 #150 New Orleans 公开原件与纽约招牌核查预检（Discovery / Codex，IN_PROGRESS）。上一轮真实3份Little Rock原件、重放和提交8a3790a，属于 progress。核心包复核已经云端归档的New Orleans 36页公开原附件，识别未处理字段与原件角色，按原页/原号/地址去重。独立来源包核纽约官方招牌申请是否含在审、实际提交日与原申请号，用于新商机后续同店核查。Root独占台账、Git和精确云写；三位子代理现仍报告19:55额度恢复，Root并发处理独立来源读取和离线解析。验收须区分申请/签发、原件与派生、个人与商务、日程与状态；只读不足不得证明无联系人。101地区全量目标不变。
 
 - 2026-12-21 #302 既有规格卡问题复核（Mockup / Codex，IN_PROGRESS）。OBSERVED 负责人截图 Front view 2 ft 9.73 in × 6.09 in 和校准提示、虚线均在，图案不可见。对照既有正面图与透明合同，验收要求同一元素图稿实际可见，不能以图像节点存在代替可见像素，保留宽高、原色、不透明区域、裁切与校准提示。并行预检为主线持有图稿读取和显示、浏览器像素回归及台账，独立只读检查素材映射。限定本地，不变更 530fdce 旧生成方案，不发起付费生成或云写入。
+
+- 2026-12-22 #150 暂停后恢复核验预检（Discovery / Codex，IN_PROGRESS）。上一轮纽约3来源实读、两条2017旧记录详情及NOLA原件识别为 progress，暂停前云写handle已stale，未据无回执假定执行。当前Root独占精确生产读回、NOLA两条原字段补档、共享台账/Git；city_source_1222独立Wichita等官方来源实际申请/联系人路径，primary_archive_review_1222只读复审原件SQL/重放与NYC同址日期规则，文件各自前缀互不覆盖。先按现库判断首次或幂等执行，原件不覆盖、不评分、角色不提升采购权；全101地区目标不变。当前分支codex/discovery-reviewed-20261207，上轮草稿已被其它同步commit纳入，逐文件核归属再提交。
+
+- 2026-12-22 #150 NOLA 原图纸标题栏入库与纽约同BIN核查（Discovery / Codex，IN_PROGRESS）。暂停后当前生产只读证明待追加未执行；限定lead34/source384-v1/original329/parent127，真实追加(T)/(C)原电话2、evidence4、receipt1，PRIMARY_APPLICATION_RECORD不评分，原件/父许可不变。独立审查指出新字段云回读不足和nullable幂等比较，当前已以原值hash/精确candidateKey/页位置逐项回读、NULL安全守卫修复；同SQL重复0增量，前后读回一致。仍REVIEW_REQUIRED、UNKNOWN采购/可达，联系人对外可用性待核。纽约5候选三官方源4GET和两命中详情3GET，均2017年/不同门牌，未判同店已申或未选商。独立重放、754联系人测试、workspace及格式退出0。证据 .scratch/discovery-task-150/nola-primary-follow-20261222.md，完整101地区目标继续；两城市/州级来源代理并行查证中。

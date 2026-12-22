@@ -19,11 +19,12 @@ ACTOR = 'system:task150:nola-pdf-follow-v1'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--private', type=Path, required=True)
+    parser.add_argument('--run-date', choices=('1221','1222'), default='1222')
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
 
     def read(name,key):
-        return json.loads(_private_file(args.private, f'nola-pdf-follow-1221-{name}.private.json').read_bytes())['rows'][0][key]
+        return json.loads(_private_file(args.private, f'nola-pdf-follow-{args.run_date}-{name}.private.json').read_bytes())['rows'][0][key]
 
     prior = read('before','result')
     attachment, = prior['originals']
@@ -55,7 +56,7 @@ def main():
     payload.update(items=[34],fields=fields,organization=SCOPE,actor=ACTOR,intent=intent)
     sql = _render_plan(payload,(HERE/'nola-attachment-20261221.follow.sql').read_text()).replace(
         'set local lock_timeout=', 'set local role service_role;\nset local lock_timeout=',1).encode()
-    sql_path = args.private/'nola-pdf-follow-1221.reviewed.sql'
+    sql_path = args.private/f'nola-pdf-follow-{args.run_date}.reviewed.sql'
     report = dict(originalId=329,sourceId=384,leadId=34,projectRef=PROJECT_REF,organization=SCOPE,actor=ACTOR,
                   idempotencyKey=intent,sqlHash=_hash(sql),rawHash=payload['rawHash'],fieldCount=2,confidenceCalculated=False)
     if args.verify:
@@ -72,6 +73,11 @@ def main():
         assert sorted(row['role'] for row in ours)==['AIA TITLE BLOCK (C)','AIA TITLE BLOCK (T)']
         assert all(row['method']=='PRIMARY_APPLICATION_RECORD' and row['permission']=='REVIEW_REQUIRED'
                    and row['buyerAuthority']==row['reachability']=='UNKNOWN' for row in ours)
+        assert len(ours)==len(fields)==2
+        for field in fields:
+            row, = [row for row in ours if row['candidateKey']==field['candidateKey']]
+            assert row['valueHash']==_hash(field['contactValue'].encode())
+            assert row['evidenceRationale']==['Literal AIA title block '+field['sourcePhoneLabel']+' at '+field['selector']]*2
         report.update(cloudWrites=True,originalUnchanged=True,contactDelta=2,evidenceDelta=4,searchDelta=1,repeatDelta=0)
     else:
         os.umask(0o077)

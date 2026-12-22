@@ -1,0 +1,1 @@
+{"additionalClaimCount": 2, "cloudWrites": 0, "literalValuesAndSelectorsReplayed": true, "networkRequests": 0, "originalClaimCount": 2, "rawHash": "sha256:5021d83f8df0d85b23bb484bdcf8626fb59cc46e80e13f2df51469feb8d5bef4", "rawPdfVerified": true, "roleUpgradedToBuyer": false, "sourceLabels": ["C", "T"]}

@@ -11,7 +11,7 @@
   receipt text := j->>'intent';
 begin
   perform pg_advisory_xact_lock(hashtextextended('contact:nola-onestop-original-attachments',0));
-  if j->>'organization' <> 'NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE' or j->>'actor'<>actor
+  if j->>'organization' is distinct from 'NOT_APPLICABLE_SHARED_PUBLIC_REFERENCE' or j->>'actor' is distinct from actor
       or receipt !~ '^nola-pdf-title-block-v1:[a-f0-9]{64}$' or observed>statement_timestamp()
       or jsonb_array_length(j->'fields')<>2
       or (select count(distinct f->>'sourcePhoneLabel') from jsonb_array_elements(j->'fields') f)<>2
@@ -36,8 +36,9 @@ begin
       where b.id='discovery-originals' and b.public=false and o.name=r.raw_payload#>>'{storage,path}'
         and o.metadata->>'size'=r.raw_payload#>>'{storage,bytes}');
   for field in select value from jsonb_array_elements(j->'fields') loop
-    if field->>'roleLabel'<>'AIA TITLE BLOCK' or field->>'sourcePhoneLabel' not in ('(T)','(C)')
-      or field->>'method'<>'PRIMARY_APPLICATION_RECORD'
+    if not (field ?& array['roleLabel','sourcePhoneLabel','method','selector','candidateKey','contactValue'])
+      or field->>'roleLabel' is distinct from 'AIA TITLE BLOCK' or field->>'sourcePhoneLabel' not in ('(T)','(C)')
+      or field->>'method' is distinct from 'PRIMARY_APPLICATION_RECORD'
       or field->>'selector' !~ '^pdf:page=1#line=[1-9][0-9]*:col=[1-9][0-9]*$'
       or field->>'candidateKey' !~ '^nola-pdf-appearance:[a-f0-9]{64}$'
       or regexp_replace(field->>'contactValue','[^0-9]','','g') !~ '^1?[2-9][0-9]{9}$'
@@ -53,11 +54,12 @@ begin
     get diagnostics affected=row_count;
     contacts_added:=contacts_added+affected;
     select * into strict candidate from private.discovery_contact_candidates where candidate_key=field->>'candidateKey';
-    if candidate.actor_key<>actor or candidate.lead_id<>34 or candidate.identity_record_id<>attachment.id
-      or candidate.channel<>'PHONE' or candidate.contact_value<>field->>'contactValue'
-      or candidate.role_label<>'AIA TITLE BLOCK '||(field->>'sourcePhoneLabel')
-      or candidate.verification_method<>'PRIMARY_APPLICATION_RECORD' or candidate.buyer_authority<>'UNKNOWN'
-      or candidate.reachability<>'UNKNOWN'
+    if candidate.actor_key is distinct from actor or candidate.lead_id is distinct from 34
+      or candidate.identity_record_id is distinct from attachment.id
+      or candidate.channel is distinct from 'PHONE' or candidate.contact_value is distinct from field->>'contactValue'
+      or candidate.role_label is distinct from 'AIA TITLE BLOCK '||(field->>'sourcePhoneLabel')
+      or candidate.verification_method is distinct from 'PRIMARY_APPLICATION_RECORD'
+      or candidate.buyer_authority is distinct from 'UNKNOWN' or candidate.reachability is distinct from 'UNKNOWN'
     then raise exception 'NOLA_PDF_FOLLOW_DRIFT'; end if;
     foreach claim in array array['ROLE','CONTACT_VALUE'] loop
       insert into private.discovery_contact_evidence(candidate_id,record_id,claim_type,first_party,independence_key,rationale,actor_key)
