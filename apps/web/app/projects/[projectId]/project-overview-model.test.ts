@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { MockupSign } from "../../../src/lib/projects/mockup-read-model";
 
 import {
   activeSurveyPhotos,
@@ -1059,7 +1060,7 @@ describe("projectSurveyCardState", () => {
       hash: "a".repeat(64), assetUrl: "/photo/" + projectedId, contentType: "image/png",
       widthPixels: 1200, heightPixels: 800, createdAt: "2026-10-06T00:00:00Z",
     };
-    const sign = {
+    const sign: MockupSign = {
       id: "7", name: "Storefront", photos: [photo],
       artworks: [], cleanups: [], concepts: [],
       measurements: projectedId === "10" ? [] : [{
@@ -1067,7 +1068,7 @@ describe("projectSurveyCardState", () => {
         accuracy: "CALIBRATION_REVIEW_REQUIRED", pixelsPerInch: 10,
         realLengthInches: 120, verificationErrorPercent: null, createdAt: photo.createdAt,
       }],
-    } as const;
+    };
     const result = currentSurveyOverviewEvidence([sign], [sign], {
       "10": {
         stateVersion: detailVersion,
