@@ -1,0 +1,22 @@
+.........E
+======================================================================
+ERROR: test_wichita_uses_published_form_for_one_exact_building_number (test_dynamicportal_lookup.DynamicPortalLookup.test_wichita_uses_published_form_for_one_exact_building_number)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/test_dynamicportal_lookup.py", line 7, in test_wichita_uses_published_form_for_one_exact_building_number
+    result=application_search(body,url,'BLD2026-99999',profile='WICHITA')
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/dynamicportal_lookup.py", line 38, in application_search
+    origin,path,number_pattern=_profile(profile)
+                               ~~~~~~~~^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/dynamicportal_lookup.py", line 24, in _profile
+    check(isinstance(profile,str) and profile in PROFILES,'PROFILE')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/chenzhijiang/Documents/ChatGPT/totti/scripts/contacts/dynamicportal_lookup.py", line 21, in check
+    if not ok:raise ValueError('DYNAMICPORTAL_'+code)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: DYNAMICPORTAL_PROFILE
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+FAILED (errors=1)

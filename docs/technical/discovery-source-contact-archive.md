@@ -232,3 +232,7 @@ OBSERVED。New Orleans 线索 34 的公开申请附件原件 329 共 36 页、25
 ## 2026-12-22 原图纸字段追加
 
 OBSERVED。New Orleans 已归档完整原附件329在第一页标题栏另有(T)/(C)两个原文电话字段。本轮当前生产预检确认暂停前写入未执行后，独立复审并精确追加2候选、4证据、1回执，直接按PRIMARY_APPLICATION_RECORD归档，原件与父许可不变。值hash、候选键和页位置由独立回读逐字段核对，重复增量全0。仍保留专业标题栏原角色、UNKNOWN采购/可达与REVIEW_REQUIRED，未扩大成员或公开投影。纽约5候选的三源同BIN查询有2条历史命中，实际详情均为2017年且门牌不同，没有改为同店已申请。原始日期不随源刷新改变。固定脚本、真实云回读和剩余门见[本轮核验](../../.scratch/discovery-task-150/nola-primary-follow-20261222.md)。
+
+## 2026-12-22 Wichita 固定原件查询入口
+
+OBSERVED。来源38/v1报告恢复读取，但日期筛选是Issued between，首屏10条Received为空。新发现的MABCD官方公开查询路径复用DynamicPortal控件，历史BLD样本完成原号详情读取，实际申请日、完整地址、联系人栏与附件仍待核。用既有catalog端口将其登记为386/v1、CONTACT路由1和实际原字段映射4，DISCOVERED/REVIEW_REQUIRED、自动执行关闭；重复SQL零追加，候选55不变。固定原件路径、局限及可重复字节验证见[Wichita证据](../../.scratch/discovery-task-150/wichita-20261222.md)。同轮州级数据复核没有新增早期申请覆盖，见[州级边界](../../.scratch/discovery-task-150/state-source-20261222.md)。

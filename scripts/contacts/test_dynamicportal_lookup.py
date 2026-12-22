@@ -2,6 +2,14 @@ from unittest import TestCase
 from dynamicportal_lookup import application_search,application_detail,parse_application_detail,PATH,CONTROL,EVENT
 
 class DynamicPortalLookup(TestCase):
+ def test_wichita_uses_published_form_for_one_exact_building_number(self):
+  body,_=self.fixture();url='https://mabcdportal.sedgwickcounty.org/Views/CDR/GeneralLookUp.aspx?PID=PUBLIC_ROUTE'
+  result=application_search(body,url,'BLD2026-99999',profile='WICHITA')
+  self.assertEqual(result['url'],'https://mabcdportal.sedgwickcounty.org/Views/CDR/GeneralLookUp.aspx?tab=0&apID=0')
+  self.assertEqual(result['form']['ctl00$'+CONTROL],'BLD2026-99999')
+  for wrong in ('BLD2026-*','999999999','PLR2026-99999','PLM2026-99999','BLD2026-99999 OR 1=1'):
+   with self.assertRaises(ValueError):application_search(body,url,wrong,profile='WICHITA')
+  with self.assertRaises(ValueError):application_search(body,url.replace('mabcdportal.sedgwickcounty.org','other.example'),'BLD2026-99999',profile='WICHITA')
  def test_registered_little_rock_profile_uses_same_observed_readonly_controls(self):
   body,_=self.fixture();url='https://permitpayment.littlerock.gov/ips_PD/Views/CDR/GeneralLookUp.aspx?PID=PUBLIC_ROUTE'
   r=application_search(body,url,'999999999',profile='LITTLE_ROCK')

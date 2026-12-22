@@ -14,6 +14,7 @@ PATH='/PermitCenter/Views/CDR/GeneralLookUp.aspx'
 PROFILES={
  'ANCHORAGE':(ORIGIN,PATH,r'[A-Z]\d{2}-\d{3,6}'),
  'LITTLE_ROCK':('https://permitpayment.littlerock.gov','/ips_PD/Views/CDR/GeneralLookUp.aspx',r'\d{9}'),
+ 'WICHITA':('https://mabcdportal.sedgwickcounty.org','/Views/CDR/GeneralLookUp.aspx',r'BLD\d{4}-\d{5}'),
 }
 CONTROL='ApplicationNumberTab$ApplicationNumberSearchControl1$TextBoxApplicationNumber'
 EVENT='ApplicationNumberTab$ApplicationNumberSearchControl1$ApplicationNumberSearchButton'
