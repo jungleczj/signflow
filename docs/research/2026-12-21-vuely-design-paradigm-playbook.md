@@ -326,3 +326,27 @@ Vuely 的签名是"慢速摄影漂移 + 克制入场"。你可以选另一种节
 - CloudFront 脚本用途未验证，标记为 `INFERRED`，不作为技术结论依据。
 - 截图接口在本环境不可用，视觉判断主要依赖计算样式、DOM 结构与媒体资源清单，未做逐像素视觉核对。
 - 跑马灯的 `--n` 与副本 `display` 的启用条件由页面 JS 控制，本报告记录的是运行时最终状态与关键 CSS，JS 内部逻辑为 `INFERRED`。
+
+---
+
+## 10. 概念落地页（独立风格示范）
+
+按 §7 方法论做了一版**独立风格**概念页，与当前已验收的生产落地页完全分离：
+
+- 文件：`prototypes/signflow-landing-blueprint/index.html`（独立目录，未改动 `prototypes/signflow-landing-page/`）
+- 风格主张：**招牌工坊施工图（Sign Shop Blueprint）**——刻意避开 Vuely 的暗色衬线路线，改用施工图纸白 + 墨黑 + 工业安全橙 + 蓝图蓝，展示字体 Archivo Black、标签 IBM Plex Mono，方角硬边框 + 制图网格 + 十字准星 + 工序 01→04 编号
+- 复用技术：证言跑马灯用 §8 的 `translateX(-50%)` + 内容翻倍 + hover 暂停机制（JS 克隆副本、`aria-hidden`）
+- 设计决策：reveal 用渐进增强（`.js` class 才启用隐藏），JS 禁用时内容仍可见
+- 验收：Playwright 五视口（1440/1180/820/390/320）零横向溢出、零 console error、字体加载成功、跑马灯 10 子元素（5+5）；JS 开/关两态均验证通过
+- 定位：设计概念稿，非生产落地页（页脚已标注）
+
+### 10.1 Editorial 版（重做，采纳的正确方向）
+上一版 blueprint 是错误方向（刻意反向规避 Vuely），作废。用户澄清真实意图：**借鉴同一套专业设计语言、但属于 SignFlow 自己**（不完全抄袭，也要有 Vuely 那种专业感）。重做版：
+
+- 文件：`prototypes/signflow-landing-editorial/index.html`
+- 图片：`prototypes/signflow-landing-editorial/assets/` 下 3 张 AI 原创生成图（sign-day / sign-night / sign-craft，虚构品牌 NORTHLINE 场景），未使用 Vuely 任何素材
+- 严格复用 Vuely 范式：`#090C0F` 暗底 + `#F3EEE6` 暖米白 + `#E3A274` 冷橙 + Instrument Serif 衬线大标题 + DM Sans 正文 + 胶囊按钮 + 玻璃导航 + 32px 大圆角 + 真实摄影 + 大留白 + 编辑排版 + 证言跑马灯（`translateX(-50%)`、hover 暂停、reduced-motion 降级）
+- 差异化（非抄袭）：SignFlow 品牌/文案、原创图、双列 tour 卡片、四档定价、月/年切换、FAQ 手风琴
+- 用户决策：主视觉选择 AI 原创生成（已告知积分消耗并获同意）
+- 验收：Playwright 五视口零横向溢出、零 console error、两种字体加载、图片无损坏、跑马灯 12 子元素、reveal 15/15；JS 关闭内容仍可见（渐进增强）
+- 教训：用户说"独立风格"是问方法论，不等于落地页要反向规避；落地页诉求是"同款专业感 + 自己的品牌"，需区分"方法论探讨"与"交付方向"

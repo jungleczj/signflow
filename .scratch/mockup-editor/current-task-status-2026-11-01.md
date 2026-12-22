@@ -2764,18 +2764,22 @@
 
 - 2026-12-21 #302 既有规格卡问题复核（Mockup / Codex，IN_PROGRESS）。OBSERVED 负责人截图 Front view 2 ft 9.73 in × 6.09 in 和校准提示、虚线均在，图案不可见。对照既有正面图与透明合同，验收要求同一元素图稿实际可见，不能以图像节点存在代替可见像素，保留宽高、原色、不透明区域、裁切与校准提示。并行预检为主线持有图稿读取和显示、浏览器像素回归及台账，独立只读检查素材映射。限定本地，不变更 530fdce 旧生成方案，不发起付费生成或云写入。
 
-- 2026-12-22 #150 暂停后恢复核验预检（Discovery / Codex，IN_PROGRESS）。上一轮纽约3来源实读、两条2017旧记录详情及NOLA原件识别为 progress，暂停前云写handle已stale，未据无回执假定执行。当前Root独占精确生产读回、NOLA两条原字段补档、共享台账/Git；city_source_1222独立Wichita等官方来源实际申请/联系人路径，primary_archive_review_1222只读复审原件SQL/重放与NYC同址日期规则，文件各自前缀互不覆盖。先按现库判断首次或幂等执行，原件不覆盖、不评分、角色不提升采购权；全101地区目标不变。当前分支codex/discovery-reviewed-20261207，上轮草稿已被其它同步commit纳入，逐文件核归属再提交。
-
-- 2026-12-22 #150 NOLA 原图纸标题栏入库与纽约同BIN核查（Discovery / Codex，IN_PROGRESS）。暂停后当前生产只读证明待追加未执行；限定lead34/source384-v1/original329/parent127，真实追加(T)/(C)原电话2、evidence4、receipt1，PRIMARY_APPLICATION_RECORD不评分，原件/父许可不变。独立审查指出新字段云回读不足和nullable幂等比较，当前已以原值hash/精确candidateKey/页位置逐项回读、NULL安全守卫修复；同SQL重复0增量，前后读回一致。仍REVIEW_REQUIRED、UNKNOWN采购/可达，联系人对外可用性待核。纽约5候选三官方源4GET和两命中详情3GET，均2017年/不同门牌，未判同店已申或未选商。独立重放、754联系人测试、workspace及格式退出0。证据 .scratch/discovery-task-150/nola-primary-follow-20261222.md，完整101地区目标继续；两城市/州级来源代理并行查证中。
-
-- 2026-12-22 目标 3 跨页验收回归（Projects / Codex，IN_PROGRESS）。OBSERVED 复核旧方案时 apps/web pnpm run typecheck 退出 2，前次 7a7dcb6 新增的恢复原图测试在三元数组中把 accuracy 推宽为 string。仅修正测试输入类型，继续验证两个 stateVersion 方向及整应用类型。证据 /private/tmp/sf-1222-front/face-type.log。
-
-- 2026-12-22 目标 3 恢复原图测试类型（Projects / Codex，IN_REVIEW）。前次回归样例以应用契约 MockupSign 标注，保留全部版本与校准断言。apps/web 下 pnpm exec vitest run project-overview-model.test.ts 退出 0，63/63，pnpm run typecheck 退出 0，git diff --check 定向 0。证据 /private/tmp/sf-1222-front/overview-{unit,type}.log。仅改测试，不更改任何运行时项目状态。
-
 - 2026-12-22 #302 用户补充定位项目 20 / Sign 51 / photo 27。OBSERVED 新截图中 Composition 的 324 × 80 px 黑色 SignFlow 在缩略图正常。OUR DESIGN 复现同尺寸图稿的正视图，再按要求只把 Composition 卡片移到工作区标题下第一位，保留 Night View、生成操作与其他内容相对位置。Root 独占本轮编辑器、浏览器联测、台账，独立核查数据读取。验收核对原始像素、图层切换和响应式顺序。未编号补充不另立任务。
+
+- 2026-12-22 #150 暂停后恢复核验预检（Discovery / Codex，IN_PROGRESS）。上一轮纽约3来源实读、两条2017旧记录详情及NOLA原件识别为 progress，暂停前云写handle已stale，未据无回执假定执行。当前Root独占精确生产读回、NOLA两条原字段补档、共享台账/Git；city_source_1222独立Wichita等官方来源实际申请/联系人路径，primary_archive_review_1222只读复审原件SQL/重放与NYC同址日期规则，文件各自前缀互不覆盖。先按现库判断首次或幂等执行，原件不覆盖、不评分、角色不提升采购权；全101地区目标不变。当前分支codex/discovery-reviewed-20261207，上轮草稿已被其它同步commit纳入，逐文件核归属再提交。
 
 - 2026-12-22 #302 用户箭头明确位置，取代此前关于“上面”的暂定解释。保持画布、缩略图、操作栏不变，依次排 Composition、Night View、Sign Specifications，底部 Generate 仍留原处。回看 Vuely 10 批次 02 及负责人两张定位图。测试确认两张卡均位于操作栏后、规格前，且首次显示不自动跳过它们。
 
+- 2026-12-22 #150 NOLA 原图纸标题栏入库与纽约同BIN核查（Discovery / Codex，IN_PROGRESS）。暂停后当前生产只读证明待追加未执行；限定lead34/source384-v1/original329/parent127，真实追加(T)/(C)原电话2、evidence4、receipt1，PRIMARY_APPLICATION_RECORD不评分，原件/父许可不变。独立审查指出新字段云回读不足和nullable幂等比较，当前已以原值hash/精确candidateKey/页位置逐项回读、NULL安全守卫修复；同SQL重复0增量，前后读回一致。仍REVIEW_REQUIRED、UNKNOWN采购/可达，联系人对外可用性待核。纽约5候选三官方源4GET和两命中详情3GET，均2017年/不同门牌，未判同店已申或未选商。独立重放、754联系人测试、workspace及格式退出0。证据 .scratch/discovery-task-150/nola-primary-follow-20261222.md，完整101地区目标继续；两城市/州级来源代理并行查证中。
+
+- 2026-12-22 #150 原图纸字段本地提交48be68a。15路径为本轮SQL/逐字段验证、独立审查、脱敏云回执、技术文档及两条台账追加。真实首次2/4/1及重复0、原件/父记录不变和754测试已验证，保持当前分支，未推送。
+
+- 2026-12-22 #305 既有 Refine 提示修订（Mockup / Codex，IN_PROGRESS）。截图定位当前按钮旁常驻的 The best available images are kept 提醒。改为本次优化结束且仍需检查时出现，3 秒自动消失，历史回读、取消和已过审不弹，保留真实错误及手动 Refine。与 #302 在同一 MockupEditor 中串行集成，浏览器验证相互独立，不改计费、模型与原稿内容。
+
+- 2026-12-22 目标 3 跨页验收回归（Projects / Codex，IN_PROGRESS）。OBSERVED 复核旧方案时 apps/web pnpm run typecheck 退出 2，前次 7a7dcb6 新增的恢复原图测试在三元数组中把 accuracy 推宽为 string。仅修正测试输入类型，继续验证两个 stateVersion 方向及整应用类型。证据 /private/tmp/sf-1222-front/face-type.log。
+
 - 2026-12-22 #302 负责人明确更新总 Generate Mockup 位置。按箭头顺序为操作栏 → Composition → Night View → 总生成或更新按钮 → Sign Specifications，单卡操作不动。保留草稿、隐藏与展开状态。复验多规格刷新，处理同一异步加载阶段的 React 连续更新异常。
+
+- 2026-12-22 目标 3 恢复原图测试类型（Projects / Codex，IN_REVIEW）。前次回归样例以应用契约 MockupSign 标注，保留全部版本与校准断言。apps/web 下 pnpm exec vitest run project-overview-model.test.ts 退出 0，63/63，pnpm run typecheck 退出 0，git diff --check 定向 0。证据 /private/tmp/sf-1222-front/overview-{unit,type}.log。仅改测试，不更改任何运行时项目状态。
 
 - 2026-12-22 #302 规格正视图与生成入口复验（Mockup / Codex，IN_REVIEW）。目标 3 测试修正本地版本 074462e。OBSERVED Vuely 10 批次 02、负责人截图与本机 Chrome 复现，旧 1×1 SVG 绘图区内零黑色像素，按钮在规格卡后，多图稿刷新时重复写入相同的摆放与空测量。OUR DESIGN 按原图解码坐标绘制正视图并保留透明度、比例和校准等级，跳过重复摆放更新。操作栏后依次 Composition、Night View、总 Generate/Update、规格，保留单图入口。/private/tmp/sf-1222-front/ 下 baseline.log、btnred.log、tracegreen.log 记录修改前失败。Playwright stable.log 5/5 退出 0，五视口 360–1440px、无横向溢出、键盘、减少动态效果、控制台错误检查、多卡刷新、CAD 及上传尺寸。local3000.log 1/1 退出 0，在负责人指定路由使用隔离数据及同款 SVG，local3000-out 下 position.png、front-view.png 显示 2 ft 9.73 in × 6.09 in 和校准提示。apps/web 定向 vitest 152/152、pnpm run typecheck、eslint、git diff --check 均退出 0，stable-{unit,type,lint}.log。仅本机，无生产写、付费调用或真实租户数据验证。待负责人用原项目确认视觉。

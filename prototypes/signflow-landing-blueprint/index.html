@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignFlow — From site survey to signed proposal</title>
+<meta name="description" content="The field-to-finish workspace for sign shops. Survey, mock up, quote and close — on site or from the shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SignFlow — Blueprint edition
+   Design主张: 招牌工坊施工图 / Sign Shop Blueprint
+   Token 与实现见 docs/research/2026-12-21-vuely-design-paradigm-playbook.md §7
+   ============================================================ */
+:root{
+  --paper:#F2F1EA;        /* 施工图纸白(暖灰) */
+  --paper-2:#E9E7DC;
+  --ink:#14161A;          /* 墨黑 */
+  --signal:#FF5722;       /* 工业安全橙 */
+  --blueprint:#1E3A5F;    /* 蓝图蓝 */
+  --line:#C9C7BC;         /* 制图细线 */
+  --line-strong:#14161A;
+  --muted:#5C5E63;
+  --white:#FFFFFF;
+  --grid:rgba(30,58,95,.07);
+  --font-display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-sans:"Inter",system-ui,-apple-system,sans-serif;
+  --edge:0px;             /* 方角，区别于 Vuely 的胶囊 */
+  --shadow:6px 6px 0 var(--ink);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-sans);
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+.tag::before{content:"";width:8px;height:8px;background:var(--signal);display:inline-block}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--white);padding:12px 18px;z-index:100;font-family:var(--font-mono)}
+.skip:focus{left:8px;top:8px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+
+/* ---------- Header ---------- */
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-weight:600;font-size:15px;letter-spacing:-.02em}
+.brand .mark{width:22px;height:22px;border:2px solid var(--ink);position:relative;display:grid;place-items:center}
+.brand .mark::before,.brand .mark::after{content:"";position:absolute;background:var(--ink)}
+.brand .mark::before{width:14px;height:2px}
+.brand .mark::after{width:2px;height:14px}
+.brand .mark span{width:6px;height:6px;background:var(--signal);z-index:1}
+.main-nav{display:flex;gap:30px;align-items:center}
+.main-nav a{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);transition:color .15s}
+.main-nav a:hover{color:var(--ink)}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;
+  padding:14px 20px;border:1.5px solid var(--ink);background:var(--ink);color:var(--white);
+  cursor:pointer;transition:transform .12s,box-shadow .12s;
+}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--signal)}
+.btn:active{transform:translate(0,0);box-shadow:none}
+.btn--signal{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn .arrow{font-size:16px;line-height:0}
+
+/* ---------- Hero ---------- */
+.hero{border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:40px;width:9px;height:9px;background:var(--signal)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:80px 0 72px}
+.eyebrow{color:var(--blueprint);margin-bottom:22px}
+h1{font-family:var(--font-display);font-size:clamp(46px,6.6vw,88px);line-height:.98;letter-spacing:-.035em;font-weight:400}
+h1 .hl{position:relative;color:var(--signal);white-space:nowrap}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;background:var(--ink)}
+.hero-sub{margin:26px 0 30px;font-size:18px;max-width:520px;color:#2A2C31}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:26px;margin-top:38px;padding-top:20px;border-top:1px solid var(--line)}
+.hero-meta div{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.hero-meta b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.02em;margin-bottom:2px}
+
+/* ---------- Blueprint showcase (SVG mockup) ---------- */
+.showcase{border:1.5px solid var(--ink);background:var(--blueprint);position:relative;aspect-ratio:4/3;box-shadow:var(--shadow)}
+.showcase-topbar{position:absolute;top:0;left:0;right:0;height:30px;border-bottom:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#A9BFD8;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;z-index:2}
+.showcase-topbar .dots{display:flex;gap:5px}
+.showcase-topbar .dots i{width:6px;height:6px;border:1px solid #A9BFD8;display:block}
+.showcase svg{width:100%;height:100%;display:block}
+.showcase-corner{position:absolute;bottom:10px;right:12px;color:#8FA9C6;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em}
+.measure{font-family:var(--font-mono);font-size:9px;fill:#8FA9C6;letter-spacing:.06em}
+
+/* ---------- Trust bar ---------- */
+.trust{border-bottom:1px solid var(--line);padding:26px 0}
+.trust-inner{display:flex;align-items:center;gap:38px;flex-wrap:wrap}
+.trust .label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.trust .logos{display:flex;gap:38px;flex-wrap:wrap;align-items:center;filter:grayscale(1);opacity:.72}
+.trust .logos span{font-family:var(--font-display);font-size:17px;color:var(--ink);letter-spacing:-.02em}
+
+/* ---------- Section scaffolding ---------- */
+section{padding:96px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:52px;border-bottom:1px solid var(--line);padding-bottom:22px}
+.sec-head h2{font-family:var(--font-display);font-size:clamp(32px,4.4vw,58px);line-height:1.02;letter-spacing:-.03em;font-weight:400;max-width:720px}
+.sec-head .num{font-family:var(--font-mono);font-size:12px;color:var(--blueprint);letter-spacing:.1em;white-space:nowrap}
+.lead{font-size:18px;color:#2A2C31;max-width:620px}
+
+/* ---------- Process (numbered, real sequence) ---------- */
+.process{background:var(--ink);color:var(--paper);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.process .sec-head{border-color:#3A3D42}
+.process h2{color:var(--paper)}
+.process .num{color:#7FA0C4}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #3A3D42}
+.step{padding:32px 26px;border-right:1px solid #3A3D42;position:relative;min-height:260px}
+.step:last-child{border-right:0}
+.step .idx{font-family:var(--font-mono);font-size:44px;color:var(--signal);line-height:1;letter-spacing:-.04em}
+.step h3{font-family:var(--font-display);font-size:22px;font-weight:400;margin:22px 0 12px;letter-spacing:-.01em}
+.step p{font-size:14px;color:#B9BCC2;line-height:1.6}
+.step .connector{position:absolute;top:38px;right:-8px;width:16px;height:16px;background:var(--signal);border:2px solid var(--ink);z-index:2}
+.step:last-child .connector{display:none}
+
+/* ---------- Features ---------- */
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.feature{background:var(--paper);padding:40px 34px;position:relative}
+.feature .cross{position:absolute;top:18px;right:18px;width:14px;height:14px}
+.feature .cross::before,.feature .cross::after{content:"";position:absolute;background:var(--line-strong)}
+.feature .cross::before{left:6px;top:0;width:2px;height:14px}
+.feature .cross::after{top:6px;left:0;height:2px;width:14px}
+.feature .f-num{font-family:var(--font-mono);font-size:11px;color:var(--blueprint);letter-spacing:.1em}
+.feature h3{font-family:var(--font-display);font-size:26px;font-weight:400;margin:16px 0 12px;letter-spacing:-.02em}
+.feature p{color:var(--muted);font-size:15px;max-width:420px}
+
+/* ---------- Marquee (blueprint version of the extracted technique) ---------- */
+.proof{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.proof .sec-head{margin-bottom:40px}
+.reel{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--signal) transparent;cursor:grab}
+.reel-track{display:flex;gap:16px;width:max-content;padding:4px 0 20px;animation:drift 60s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+.reel:is(:hover,:active,:focus-within) .reel-track{animation-play-state:paused}
+.quote{width:340px;flex:0 0 340px;border:1.5px solid var(--ink);background:var(--paper);padding:26px 24px;position:relative}
+.quote::before{content:"";position:absolute;top:0;left:0;width:10px;height:10px;background:var(--signal)}
+.quote blockquote{font-family:var(--font-display);font-size:21px;font-weight:400;line-height:1.3;margin-bottom:18px;letter-spacing:-.01em}
+.quote .who{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.quote .who b{color:var(--ink);display:block;margin-bottom:2px;font-size:12px}
+
+/* ---------- Pricing ---------- */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.plan{border:1.5px solid var(--ink);padding:32px 28px;position:relative;background:var(--paper)}
+.plan--featured{background:var(--blueprint);color:var(--paper);box-shadow:var(--shadow)}
+.plan--featured .plan-price,.plan--featured .plan-name{color:var(--paper)}
+.plan--featured ul li{border-color:#3A5578;color:#D9E3EE}
+.plan--featured .plan-cta{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.plan .stamp{position:absolute;top:-1px;right:-1px;background:var(--signal);color:var(--ink);font-family:var(--font-mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;padding:6px 10px}
+.plan-name{font-family:var(--font-display);font-size:24px;font-weight:400}
+.plan-price{font-family:var(--font-display);font-size:42px;letter-spacing:-.03em;margin:18px 0 4px}
+.plan-price small{font-family:var(--font-mono);font-size:12px;letter-spacing:0;color:var(--muted)}
+.plan--featured .plan-price small{color:#A9BFD8}
+.plan ul{list-style:none;margin:24px 0;border-top:1px solid var(--line)}
+.plan li{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line);color:#2A2C31;display:flex;gap:10px}
+.plan li::before{content:"×";font-family:var(--font-mono);color:var(--signal);font-weight:600}
+.plan--featured li{border-color:#3A5578;color:#D9E3EE}
+.plan .plan-cta{width:100%;justify-content:center;margin-top:6px}
+
+/* ---------- Final CTA ---------- */
+.cta{background:var(--signal);color:var(--ink);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.cta-inner{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;padding:80px 0}
+.cta h2{font-family:var(--font-display);font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.03em;font-weight:400;max-width:640px}
+.cta .btn{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cta .btn:hover{box-shadow:4px 4px 0 var(--white)}
+
+/* ---------- Footer ---------- */
+footer{padding:50px 0 30px}
+.footer-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.footer-cols{display:flex;gap:60px;flex-wrap:wrap}
+.footer-cols div{display:flex;flex-direction:column;gap:10px}
+.footer-cols a,.footer-cols span{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.footer-cols a:hover{color:var(--signal)}
+.footer-bottom{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-bottom span{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* ---------- Reveal (one-shot, reduced-motion safe, progressive-enhancement) ---------- */
+/* Default: content visible. Only hide when JS marks the page ready. */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  .main-nav{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:44px;padding:56px 0}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .step:nth-child(2){border-right:0}
+  .step:nth-child(-n+2){border-bottom:1px solid #3A3D42}
+  .feature-grid{grid-template-columns:1fr}
+  .pricing-grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}
+  .cta-inner{grid-template-columns:1fr}
+  .sec-head{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:560px){
+  .wrap{padding:0 20px}
+  section{padding:66px 0}
+  .hero-meta{gap:16px;flex-wrap:wrap}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid #3A3D42;min-height:auto}
+  .step:last-child{border-bottom:0}
+  .step .connector{display:none}
+  .quote{flex-basis:280px;width:280px}
+  .trust .logos{gap:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reel-track{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .btn:hover{transform:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top"><span class="mark"><span></span></span>SIGNFLOW</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#process">Workflow</a>
+      <a href="#features">Features</a>
+      <a href="#proof">Proof</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="btn btn--ghost" href="#pricing" style="border-color:transparent">Sign in</a>
+      <a class="btn btn--signal" href="#cta">Get a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top" style="padding:0">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="tag eyebrow">Field-to-finish workspace for sign shops</span>
+        <h1>Survey it.<br>Mock it.<br><span class="hl">Sign it.</span></h1>
+        <p class="hero-sub">One job from the parking lot to the purchase order. Capture the site, scale the building, show the client the real thing — and close it before you leave.</p>
+        <div class="hero-actions">
+          <a class="btn btn--signal" href="#cta">See it in action <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="#process">How it works</a>
+        </div>
+        <div class="hero-meta">
+          <div><b>15 sec</b>site to first mockup</div>
+          <div><b>1 doc</b>proof + quote + code</div>
+          <div><b>0</b>measurements re-typed</div>
+        </div>
+      </div>
+      <!-- Blueprint SVG showcase: a channel-letter mockup on a storefront, with measurement annotations -->
+      <div class="showcase" role="img" aria-label="Blueprint-style mockup of channel letters mounted on a storefront, with dimension annotations">
+        <div class="showcase-topbar"><span>Job #1048 · Survey 03</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" fill="none" stroke="#3A5578" stroke-width="0.5" opacity="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="480" height="360" fill="url(#grid)"/>
+          <!-- building facade -->
+          <rect x="70" y="70" width="340" height="250" fill="#152C47" stroke="#7FA0C4" stroke-width="1"/>
+          <!-- windows -->
+          <g fill="#1E3A5F" stroke="#46627F" stroke-width="0.8">
+            <rect x="96" y="200" width="120" height="96"/>
+            <rect x="264" y="200" width="120" height="96"/>
+          </g>
+          <g stroke="#2E4A68" stroke-width="0.8">
+            <line x1="156" y1="200" x2="156" y2="296"/>
+            <line x1="324" y1="200" x2="324" y2="296"/>
+          </g>
+          <!-- roof line -->
+          <line x1="60" y1="70" x2="420" y2="70" stroke="#FF5722" stroke-width="2"/>
+          <!-- channel letters -->
+          <text x="240" y="140" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="58" fill="#FF5722" letter-spacing="4">SIGN</text>
+          <!-- dimension line -->
+          <g stroke="#8FA9C6" stroke-width="1">
+            <line x1="150" y1="160" x2="330" y2="160"/>
+            <line x1="150" y1="155" x2="150" y2="165"/>
+            <line x1="330" y1="155" x2="330" y2="165"/>
+          </g>
+          <text class="measure" x="240" y="153" text-anchor="middle">12' 6"</text>
+          <!-- crosshair -->
+          <g stroke="#FF5722" stroke-width="1.2">
+            <line x1="410" y1="300" x2="426" y2="300"/>
+            <line x1="418" y1="292" x2="418" y2="308"/>
+          </g>
+        </svg>
+        <span class="showcase-corner">SCALE 1:1 · VERIFIED</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <div class="trust">
+    <div class="wrap trust-inner">
+      <span class="label">Trusted on the toolshed floor</span>
+      <div class="logos">
+        <span>FASTSIGNS</span><span>SPEEDY CPS</span><span>INDIGO SIGNS</span><span>YUMA SIGN MASTERS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCESS -->
+  <section class="process" id="process">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>Four steps. One job.</h2>
+        <span class="num">FIG. 01 — WORKFLOW</span>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><span class="connector"></span><div class="idx">01</div><h3>Capture</h3><p>Walk the site, snap the facade, drop a scale reference. No tape measure, no notebook.</p></div>
+        <div class="step reveal"><span class="connector"></span><div class="idx">02</div><h3>Scale</h3><p>Trace the building, set the real dimensions, and place the sign where it actually lives.</p></div>
+        <div class="step reveal"><span class="connector"></span><div class="idx">03</div><h3>Prove</h3><p>Day render, night render, permit rules and the quote — assembled into one signed proof.</p></div>
+        <div class="step reveal"><span class="connector"></span><div class="idx">04</div><h3>Close</h3><p>Client signs on the spot. Your shop gets production-ready files, not a napkin sketch.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>Built for the way sign shops actually work.</h2>
+        <span class="num">FIG. 02 — CAPABILITIES</span>
+      </div>
+      <div class="feature-grid">
+        <article class="feature reveal"><span class="cross"></span><span class="f-num">A / 01</span><h3>Measure once</h3><p>Set the scale from a known reference and every later view stays true to size. What you quote is what you install.</p></article>
+        <article class="feature reveal"><span class="cross"></span><span class="f-num">A / 02</span><h3>See it after dark</h3><p>Halo-lit channel letters, push-through, cabinets — rendered on the real building, day and night.</p></article>
+        <article class="feature reveal"><span class="cross"></span><span class="f-num">A / 03</span><h3>Code, checked</h3><p>Permit research and local sign rules researched for the site and attached to the proof. No more guessing.</p></article>
+        <article class="feature reveal"><span class="cross"></span><span class="f-num">A / 04</span><h3>Quote that closes</h3><p>Materials, labor, installation and add-ons in one clean sheet, with your logo and your prices.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF / MARQUEE -->
+  <section class="proof" id="proof">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>What sign shops are saying.</h2>
+        <span class="num">FIG. 03 — FIELD REPORTS</span>
+      </div>
+    </div>
+    <div class="reel" tabindex="0" role="region" aria-label="Customer quotes">
+      <div class="reel-track" id="reelTrack">
+        <div class="quote"><blockquote>"That would have taken us hours. Now it's about 15 seconds."</blockquote><div class="who"><b>Rich Wayas</b>Yuma Sign Masters</div></div>
+        <div class="quote"><blockquote>"This is the best sales tool in signage."</blockquote><div class="who"><b>California Signs</b>Owner</div></div>
+        <div class="quote"><blockquote>"It doesn't look like an AI mockup at all."</blockquote><div class="who"><b>Mel Allen</b>Humble Sign Co.</div></div>
+        <div class="quote"><blockquote>"Everyone who makes signs needs this."</blockquote><div class="who"><b>Amber Hamilton</b>Gator Sign Company</div></div>
+        <div class="quote"><blockquote>"Game changing — I close it before I leave the parking lot."</blockquote><div class="who"><b>Corbin</b>Visibility Signs</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>Pay for the jobs you quote.</h2>
+        <span class="num">FIG. 04 — PRICING</span>
+      </div>
+      <p class="lead reveal" style="margin-top:-28px;margin-bottom:40px">A job counts once, at its first mockup or proposal. Surveys, measurements and code checks never count.</p>
+      <div class="pricing-grid">
+        <article class="plan reveal"><div class="plan-name">Survey</div><div class="plan-price">$41<small> /mo</small></div><p class="mono" style="color:var(--muted)">Job-by-job shops</p><ul><li>On-site surveys</li><li>True-scale mockups</li><li>Ready-to-sign proofs</li></ul><a class="btn" href="#cta">Start Survey</a></article>
+        <article class="plan plan--featured reveal"><span class="stamp">Most shops</span><div class="plan-name">Studio</div><div class="plan-price">$208<small> /mo</small></div><p class="mono" style="color:#A9BFD8">A few jobs a week</p><ul><li>Everything in Survey</li><li>Permit + code research</li><li>Day & night renders</li><li>Your branding on proofs</li></ul><a class="btn" href="#cta">Start Studio</a></article>
+        <article class="plan reveal"><div class="plan-name">Pro</div><div class="plan-price">$499<small> /mo</small></div><p class="mono" style="color:var(--muted)">Quoting every day</p><ul><li>Everything in Studio</li><li>Multi-user shop</li><li>Production files</li><li>Priority support</li></ul><a class="btn" href="#cta">Start Pro</a></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head reveal"><h2>Before you start.</h2><span class="num">FIG. 05 — FAQ</span></div>
+      <div style="max-width:720px">
+        <details style="border-bottom:1px solid var(--line);padding:20px 0"><summary style="cursor:pointer;font-family:var(--font-display);font-size:18px">Do I need a measurement first?</summary><p style="margin-top:12px;color:var(--muted)">No. Drop a scale reference in the photo and SignFlow sets the dimensions from it.</p></details>
+        <details style="border-bottom:1px solid var(--line);padding:20px 0"><summary style="cursor:pointer;font-family:var(--font-display);font-size:18px">Does it work from the field?</summary><p style="margin-top:12px;color:var(--muted)">Yes — survey, mock up and send the proof from your phone, or finish it back at the shop.</p></details>
+        <details style="border-bottom:1px solid var(--line);padding:20px 0"><summary style="cursor:pointer;font-family:var(--font-display);font-size:18px">Can I use my own logo and prices?</summary><p style="margin-top:12px;color:var(--muted)">Every proof carries your branding and your numbers. Your client never sees ours.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="cta" style="padding:0">
+    <div class="wrap cta-inner">
+      <h2>Bring your next job.<br>Leave with it signed.</h2>
+      <a class="btn" href="#top">Book a walkthrough <span class="arrow">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <a class="brand" href="#top"><span class="mark"><span></span></span>SIGNFLOW</a>
+      <div class="footer-cols">
+        <div><a href="#process">Workflow</a><a href="#features">Features</a><a href="#pricing">Pricing</a></div>
+        <div><a href="#faq">FAQ</a><a href="#proof">Field reports</a><a href="#cta">Book a demo</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> SignFlow · Blueprint edition</span>
+      <span>Design concept · not the production landing page</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Progressive enhancement: opt into hidden-until-revealed only once JS is confirmed running.
+document.documentElement.classList.add('js');
+// year
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Duplicate marquee items for a seamless -50% loop, hide copies from assistive tech (matches the extracted Vuely technique)
+(function(){
+  var track = document.getElementById('reelTrack');
+  if(!track) return;
+  var items = Array.from(track.children);
+  items.forEach(function(item){
+    var copy = item.cloneNode(true);
+    copy.setAttribute('aria-hidden','true');
+    track.appendChild(copy);
+  });
+})();
+
+// One-shot reveal via IntersectionObserver, guarded for reduced motion
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)){
+    els.forEach(function(e){ e.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  },{threshold:.12});
+  els.forEach(function(e){ io.observe(e); });
+})();
+</script>
+</body>
+</html>

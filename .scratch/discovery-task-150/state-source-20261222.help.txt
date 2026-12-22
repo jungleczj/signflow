@@ -1,0 +1,15 @@
+usage: state-source-20261222.read.py [-h] --registry REGISTRY --output OUTPUT
+                                     --target {DE,MD,OR} [--live]
+                                     [--replay-hash REPLAY_HASH]
+
+Recheck registered state-level source boundaries with metadata and aggregates
+only. No permit records, contacts, database writes, source activation or
+outreach.
+
+options:
+  -h, --help            show this help message and exit
+  --registry REGISTRY
+  --output OUTPUT
+  --target {DE,MD,OR}
+  --live
+  --replay-hash REPLAY_HASH

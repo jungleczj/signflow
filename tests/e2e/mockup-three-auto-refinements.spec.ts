@@ -65,6 +65,7 @@ for (const refinementsBeforePass of [0, 1]) {
     await expect.poll(() => requests.length).toBe(refinementsBeforePass);
     await expect(refine).toBeEnabled();
     await expect(page.getByTestId("mockup-generation-overlay")).toHaveCount(0);
+    await expect(page.getByText(/The best available images are kept/)).toHaveCount(0);
     await refine.click();
     await expect(
       page.getByText("Images are already perfect. No refinement needed."),
@@ -87,6 +88,9 @@ test("keeps review progress through three automatic refinements of unchanged loa
   );
   let current = 83;
   let finishChild = false;
+  const start = new Date("2026-12-01T10:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 10_000));
   await page.addInitScript(() => {
     if (sessionStorage.getItem("three-auto-fixture-started")) return;
     sessionStorage.setItem("three-auto-fixture-started", "1");
@@ -146,9 +150,11 @@ test("keeps review progress through three automatic refinements of unchanged loa
     false,
   );
   const overlay = page.getByTestId("mockup-generation-overlay");
+  const reminder = page.getByText(/The best available images are kept/);
   for (let attempt = 1; attempt <= 3; attempt++) {
     await expect.poll(() => requests.length).toBe(attempt);
     await expect(overlay).toBeVisible();
+    await expect(reminder).toHaveCount(0);
     finishChild = true;
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
   }
@@ -162,13 +168,17 @@ test("keeps review progress through three automatic refinements of unchanged loa
     page.getByRole("button", { name: "Refine", exact: true }),
   ).toBeEnabled();
   expect(requests).toEqual(["83", "84", "85"]);
+  await expect(reminder).toBeInViewport();
+  await page.clock.fastForward(2999);
+  await expect(reminder).toBeVisible();
+  await page.clock.fastForward(1);
+  await expect(reminder).toHaveCount(0);
+  await page.clock.resume();
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Refine", exact: true }),
   ).toBeEnabled();
-  await expect(
-    page.getByText(/The best available images are kept/),
-  ).toBeVisible();
+  await expect(reminder).toHaveCount(0);
   expect(requests).toHaveLength(3);
   expect(errors).toEqual([]);
 });
@@ -252,6 +262,7 @@ test("cancels a running automatic refinement while retaining the loaded parent p
   await expect(
     page.getByRole("button", { name: "Refine", exact: true }),
   ).toBeEnabled();
+  await expect(page.getByText(/The best available images are kept/)).toHaveCount(0);
   expect(automatic).toBe(1);
   expect(errors).toEqual([]);
 });
