@@ -1675,8 +1675,20 @@ export function CleanupComparison({
         placements[artwork.id] = { x, y: 0.35, width };
       });
     }
-    artworkPlacementsRef.current = placements;
-    setArtworkPlacements(placements);
+    // Restoring text and artwork can deliver the same placements in several
+    // passes. Replacing them on every pass also republishes all dimensions.
+    const previous = artworkPlacementsRef.current;
+    const entries = Object.entries(placements);
+    if (
+      entries.length !== Object.keys(previous).length ||
+      entries.some(([id, { x, y, width }]) => {
+        const prior = previous[id];
+        return !prior || prior.x !== x || prior.y !== y || prior.width !== width;
+      })
+    ) {
+      artworkPlacementsRef.current = placements;
+      setArtworkPlacements(placements);
+    }
     setLoadedPlacementKey(artworkPlacementKey ?? null);
   }, [
     artworkPlacementKey,
@@ -1850,10 +1862,15 @@ export function CleanupComparison({
     photoWidthPixels,
     generatedSignPlacement,
   ]);
+  // A saved photo can have no editable layers while its drafts hydrate.
+  // Avoid publishing a fresh empty map on each of those layout passes.
+  const visibleEstimates = estimates.size ? estimates : null;
   useLayoutEffect(() => {
-    onArtworkEstimates?.(estimates);
+    onArtworkEstimates?.(visibleEstimates);
+  }, [visibleEstimates, onArtworkEstimates]);
+  useLayoutEffect(() => {
     return () => onArtworkEstimates?.(null);
-  }, [estimates, onArtworkEstimates]);
+  }, [onArtworkEstimates]);
   const dimensionOverrideForPhoto =
     dimensionsStorageKey &&
     dimensionOverride?.storageKey === dimensionsStorageKey

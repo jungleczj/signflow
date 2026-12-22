@@ -2771,3 +2771,11 @@
 - 2026-12-22 目标 3 跨页验收回归（Projects / Codex，IN_PROGRESS）。OBSERVED 复核旧方案时 apps/web pnpm run typecheck 退出 2，前次 7a7dcb6 新增的恢复原图测试在三元数组中把 accuracy 推宽为 string。仅修正测试输入类型，继续验证两个 stateVersion 方向及整应用类型。证据 /private/tmp/sf-1222-front/face-type.log。
 
 - 2026-12-22 目标 3 恢复原图测试类型（Projects / Codex，IN_REVIEW）。前次回归样例以应用契约 MockupSign 标注，保留全部版本与校准断言。apps/web 下 pnpm exec vitest run project-overview-model.test.ts 退出 0，63/63，pnpm run typecheck 退出 0，git diff --check 定向 0。证据 /private/tmp/sf-1222-front/overview-{unit,type}.log。仅改测试，不更改任何运行时项目状态。
+
+- 2026-12-22 #302 用户补充定位项目 20 / Sign 51 / photo 27。OBSERVED 新截图中 Composition 的 324 × 80 px 黑色 SignFlow 在缩略图正常。OUR DESIGN 复现同尺寸图稿的正视图，再按要求只把 Composition 卡片移到工作区标题下第一位，保留 Night View、生成操作与其他内容相对位置。Root 独占本轮编辑器、浏览器联测、台账，独立核查数据读取。验收核对原始像素、图层切换和响应式顺序。未编号补充不另立任务。
+
+- 2026-12-22 #302 用户箭头明确位置，取代此前关于“上面”的暂定解释。保持画布、缩略图、操作栏不变，依次排 Composition、Night View、Sign Specifications，底部 Generate 仍留原处。回看 Vuely 10 批次 02 及负责人两张定位图。测试确认两张卡均位于操作栏后、规格前，且首次显示不自动跳过它们。
+
+- 2026-12-22 #302 负责人明确更新总 Generate Mockup 位置。按箭头顺序为操作栏 → Composition → Night View → 总生成或更新按钮 → Sign Specifications，单卡操作不动。保留草稿、隐藏与展开状态。复验多规格刷新，处理同一异步加载阶段的 React 连续更新异常。
+
+- 2026-12-22 #302 规格正视图与生成入口复验（Mockup / Codex，IN_REVIEW）。目标 3 测试修正本地版本 074462e。OBSERVED Vuely 10 批次 02、负责人截图与本机 Chrome 复现，旧 1×1 SVG 绘图区内零黑色像素，按钮在规格卡后，多图稿刷新时重复写入相同的摆放与空测量。OUR DESIGN 按原图解码坐标绘制正视图并保留透明度、比例和校准等级，跳过重复摆放更新。操作栏后依次 Composition、Night View、总 Generate/Update、规格，保留单图入口。/private/tmp/sf-1222-front/ 下 baseline.log、btnred.log、tracegreen.log 记录修改前失败。Playwright stable.log 5/5 退出 0，五视口 360–1440px、无横向溢出、键盘、减少动态效果、控制台错误检查、多卡刷新、CAD 及上传尺寸。local3000.log 1/1 退出 0，在负责人指定路由使用隔离数据及同款 SVG，local3000-out 下 position.png、front-view.png 显示 2 ft 9.73 in × 6.09 in 和校准提示。apps/web 定向 vitest 152/152、pnpm run typecheck、eslint、git diff --check 均退出 0，stable-{unit,type,lint}.log。仅本机，无生产写、付费调用或真实租户数据验证。待负责人用原项目确认视觉。

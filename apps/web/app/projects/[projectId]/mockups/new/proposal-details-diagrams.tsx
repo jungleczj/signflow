@@ -15,6 +15,8 @@ type ArtworkBounds = Readonly<{
   cropKey: string;
   url: string;
   ratio: number;
+  pixelWidth: number;
+  pixelHeight: number;
   ink: NormalizedArtworkAlphaBounds;
   whiteOnTransparent: boolean;
 }>;
@@ -142,6 +144,8 @@ export async function readProposalArtwork(
       return {
         url: readableUrl,
         ratio: image.naturalWidth / image.naturalHeight,
+        pixelWidth: image.naturalWidth,
+        pixelHeight: image.naturalHeight,
         whiteOnTransparent: isWhiteArtworkOnTransparent(
           pixels,
           canvas.width,
@@ -223,6 +227,8 @@ export function ProposalFrontView(
           cropKey,
           url: result.url,
           ratio: result.ratio,
+          pixelWidth: result.pixelWidth,
+          pixelHeight: result.pixelHeight,
           ink: result.ink,
           whiteOnTransparent: result.whiteOnTransparent,
         });
@@ -323,23 +329,26 @@ export function ProposalFrontView(
                   />
                 </>
               ) : null}
+              {/* Chrome can paint an empty viewBox-only SVG in a 1×1 image.
+                  Map the normalized crop back to the decoded image's pixels. */}
               <svg
                 x={x}
                 y={y}
                 width={width}
                 height={height}
-                viewBox={
-                  current
-                    ? `${current.ink.left} ${current.ink.top} ${current.ink.width} ${current.ink.height}`
-                    : "0 0 1 1"
-                }
+                viewBox={[
+                  current.ink.left * current.pixelWidth,
+                  current.ink.top * current.pixelHeight,
+                  current.ink.width * current.pixelWidth,
+                  current.ink.height * current.pixelHeight,
+                ].join(" ")}
                 preserveAspectRatio="none"
               >
                 <image
                   href={current.url}
                   data-artwork-source={current.source}
-                  width="1"
-                  height="1"
+                  width={current.pixelWidth}
+                  height={current.pixelHeight}
                   preserveAspectRatio="none"
                 />
               </svg>

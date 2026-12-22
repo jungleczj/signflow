@@ -107,6 +107,8 @@ async function installTask35Fixture(
     jobIdOnlyReadback?: boolean;
   }> = {},
 ) {
+  // The fixture serves a local workspace and has no remote Realtime session.
+  await page.routeWebSocket(/supabase\.co/, (socket) => socket.close());
   await addCookieHeader(
     page.context(),
     "sb-cqgahycxekkmjgowwldo-auth-token.0=task35-artwork-fixture",
@@ -1376,6 +1378,96 @@ test("Task 35 edits and removes 2D artwork only on the current photo", async ({
   expect(pageErrors).toEqual([]);
 });
 
+test("Front view paints a viewBox-only SVG inside the measured outline", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1470, height: 900 });
+  const { writes } = await installTask35Fixture(page, {
+    sourceAspectArtwork: true,
+    sourceAspectArtworkSvg: await readFile(
+      "signflow-logo-lockup-titlecase.svg",
+      "utf8",
+    ),
+  });
+  await page.goto(
+    `${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}&photoId=${photoAId}`,
+  );
+  const diagram = page.getByRole("img", { name: /^Front view of / });
+  const outline = diagram.locator("[data-sign-outline]");
+  await expect(outline).toBeVisible();
+  await diagram.screenshot({ path: testInfo.outputPath("front-view.png") });
+  // A loaded SVG image and its dimension lines can both be visible in the
+  // DOM while Chrome paints zero artwork pixels in the outlined rectangle.
+  const { data, info } = await sharp(await outline.screenshot())
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  expect(info.width / info.height).toBeCloseTo(5.54, 0);
+  const ink = [0, 0, 0, 0];
+  for (let i = 0; i < data.length; i += 3) {
+    if (data[i] < 80 && data[i + 1] < 80 && data[i + 2] < 80) {
+      const column = Math.floor((((i / 3) % info.width) * 4) / info.width);
+      ink[column] += 1;
+    }
+  }
+  for (const count of ink)
+    expect(count).toBeGreaterThan(info.width * info.height * 0.02);
+  expect(writes).toEqual([]);
+});
+
+test("Composition and Night View sit between the photo actions and sign specifications", async ({
+  page,
+}, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { writes } = await installTask35Fixture(page);
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`);
+  const actions = page.getByRole("group", { name: "Mockup actions" });
+  const composition = page.getByRole("region", { name: "Composition" });
+  const night = page.getByRole("region", { name: "Night View" });
+  const generate = page.getByRole("button", { name: "Generate Mockup", exact: true });
+  const specs = page.getByRole("region", { name: "Sign Specifications", exact: true });
+  const heading = composition.getByRole("heading", { name: "Composition" });
+  await expect(specs).toBeVisible();
+  await expect(heading).toBeInViewport();
+  await expect(generate).toBeVisible();
+  for (const [width, height] of [
+    [1440, 900], [1280, 720], [768, 1024], [390, 844], [360, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const boxes = await Promise.all(
+      [actions, composition, night, generate, specs].map((section) => section.boundingBox()),
+    );
+    for (let i = 1; i < boxes.length; i++) {
+      const previous = boxes[i - 1]!;
+      expect(previous.y + previous.height).toBeLessThanOrEqual(boxes[i]!.y + 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: testInfo.outputPath(`cards-${width}.png`), fullPage: true });
+  }
+  const toggle = night.getByRole("switch", { name: "Generate night view" });
+  const selected = await toggle.getAttribute("aria-checked");
+  const collapse = composition.getByRole("button", { name: "Collapse", exact: true });
+  await collapse.focus();
+  await page.keyboard.press("Enter");
+  await expect(composition).toHaveAttribute("data-expanded", "false");
+  await actions.getByRole("button", { name: "Hide Editor" }).click();
+  await expect(specs).toHaveCount(0);
+  await expect(composition).toBeVisible();
+  await expect(toggle).toBeVisible();
+  await expect(generate).toBeVisible();
+  await actions.getByRole("button", { name: "Show Editor" }).click();
+  await expect(specs).toBeInViewport();
+  await expect(composition).toHaveAttribute("data-expanded", "false");
+  await expect(toggle).toHaveAttribute("aria-checked", selected!);
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("2D logo updates specifications on upload and resize without generating a mockup", async ({
   page,
 }) => {
@@ -1457,6 +1549,11 @@ test("saved mockup keeps its size and adds a card and row per extra 2D logo", as
     await details.getByRole("button", { name: "Export CAD" }).click();
     return readFile(await (await download).path(), "utf8");
   };
+  const update = page.getByRole("button", { name: "Update Mockup", exact: true });
+  await expect(update).toBeVisible();
+  const night = page.getByRole("region", { name: "Night View" });
+  expect((await night.boundingBox())!.y).toBeLessThan((await update.boundingBox())!.y);
+  expect((await update.boundingBox())!.y).toBeLessThan((await cards.first().boundingBox())!.y);
   const originalCad = await downloadCad();
   expect(originalCad).toContain("FRONT");
   const append = async (file: Buffer) => {

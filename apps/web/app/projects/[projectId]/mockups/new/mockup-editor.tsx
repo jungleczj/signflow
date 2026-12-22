@@ -2516,6 +2516,7 @@ export function MockupEditor({
   const [proposalContext, setProposalContext] =
     useState<ProposalProjectContext | null>(null);
   const [proposalOpen, setProposalOpen] = useState(false);
+  const editorScrollTarget = useRef("mockup-composition");
   const [metadataRefresh, setMetadataRefresh] = useState(0);
   const [closeDealError, setCloseDealError] = useState<string | null>(null);
   const [newMockupBusy, setNewMockupBusy] = useState(false);
@@ -2555,7 +2556,10 @@ export function MockupEditor({
   }, [newMockupBusy, proposalContext?.version, projectId]);
 
   useEffect(() => {
-    if (canRead && signId) setProposalOpen(true);
+    if (canRead && signId) {
+      editorScrollTarget.current = "mockup-composition";
+      setProposalOpen(true);
+    }
   }, [canRead, signId]);
 
   const [signAppearances, setSignAppearances] = useState<
@@ -2567,14 +2571,15 @@ export function MockupEditor({
 
   useEffect(() => {
     if (!proposalOpen || status !== "READY") return;
-    requestAnimationFrame(() => {
-      document.getElementById("mockup-proposal-details")?.scrollIntoView({
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(editorScrollTarget.current)?.scrollIntoView({
         block: "start",
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "instant"
           : "smooth",
       });
     });
+    return () => cancelAnimationFrame(frame);
   }, [proposalOpen, status]);
   const [error, setError] = useState<string | null>(null);
   const [artworkUploadBusy, setArtworkUploadBusy] = useState(false);
@@ -6483,7 +6488,10 @@ export function MockupEditor({
                 }),
               );
             }}
-            onToggleProposal={() => setProposalOpen((open) => !open)}
+            onToggleProposal={() => {
+              editorScrollTarget.current = "mockup-proposal-details";
+              setProposalOpen((open) => !open);
+            }}
           />
         ) : null}
         {closeDealError ? (
@@ -6491,84 +6499,8 @@ export function MockupEditor({
             {closeDealError}
           </p>
         ) : null}
-        {proposalOpen &&
-        status === "READY" &&
-        selectedSign &&
-        selectedPhoto &&
-        proposalDetails ? (
-          <div id="mockup-proposal-details">
-            <ProposalDetails
-              key={`${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "pending"}`}
-              fabricationDraftKey={
-                workspace?.organizationId
-                  ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "uncreated"}`
-                  : undefined
-              }
-              {...withArtworkPreviews(
-                displayProposalDetails ?? proposalDetails,
-                draftArtworks,
-                artworkEstimates,
-                Boolean(visibleGenerationInputs),
-                projectId,
-              )}
-              onCalculate={
-                !persistedBudgetDetails
-                  ? undefined
-                  : async () => {
-                      const result = await calculateSavedProposalBudget(
-                        persistedBudgetDetails,
-                      );
-                      await savePersistedBudget(
-                        persistedBudgetDetails,
-                        result,
-                        fetch,
-                      );
-                      publishProjectArtifactChange(projectId);
-                      return result;
-                    }
-              }
-              budgetRevision={metadataRefresh}
-              onLoadBudget={
-                persistedBudgetDetails
-                  ? (signal) =>
-                      loadPersistedBudget(
-                        persistedBudgetDetails,
-                        async (url, init) => {
-                          const response = await readPreview(url, { ...init, signal });
-                          if (!response.ok) throw new Error("BUDGET_READ_FAILED");
-                          return response;
-                        },
-                        "PREVIEW",
-                      )
-                  : undefined
-              }
-              localCodes={
-                <LocalSignCodesCard
-                  projectId={projectId}
-                  signId={selectedSign.id}
-                  signType={localSignCodeTypeForMockup(
-                    savedComposition,
-                    proposalDetails,
-                    localCodeTypeByPhoto[
-                      mockupPhotoKey(
-                        projectId,
-                        selectedSign.id,
-                        selectedPhoto.id,
-                      )
-                    ],
-                  )}
-                  refreshToken={metadataRefresh}
-                  onRefresh={() => {
-                    setProposalContext(null);
-                    setMetadataRefresh((value) => value + 1);
-                  }}
-                />
-              }
-            />
-          </div>
-        ) : null}
         {status === "READY" && selectedSign && selectedPhoto ? (
-          <div className={styles.appendedComposition}>
+          <div id="mockup-composition" className={styles.compositionCards}>
             {textPreview?.key === currentTextKey && textPreview.error ? (
               <p role="alert">{textPreview.error}</p>
             ) : null}
@@ -6710,6 +6642,82 @@ export function MockupEditor({
               )}
               restoreBusy={lifecycleBusy}
               onRestore={() => void restoreArchivedMockup()}
+            />
+          </div>
+        ) : null}
+        {proposalOpen &&
+        status === "READY" &&
+        selectedSign &&
+        selectedPhoto &&
+        proposalDetails ? (
+          <div id="mockup-proposal-details">
+            <ProposalDetails
+              key={`${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "pending"}`}
+              fabricationDraftKey={
+                workspace?.organizationId
+                  ? `signflow:proposal-fabrication:${workspace.organizationId}:${projectId}:${selectedSign.id}:${selectedPhoto.id}:${displayArtwork?.generation?.id ?? "uncreated"}`
+                  : undefined
+              }
+              {...withArtworkPreviews(
+                displayProposalDetails ?? proposalDetails,
+                draftArtworks,
+                artworkEstimates,
+                Boolean(visibleGenerationInputs),
+                projectId,
+              )}
+              onCalculate={
+                !persistedBudgetDetails
+                  ? undefined
+                  : async () => {
+                      const result = await calculateSavedProposalBudget(
+                        persistedBudgetDetails,
+                      );
+                      await savePersistedBudget(
+                        persistedBudgetDetails,
+                        result,
+                        fetch,
+                      );
+                      publishProjectArtifactChange(projectId);
+                      return result;
+                    }
+              }
+              budgetRevision={metadataRefresh}
+              onLoadBudget={
+                persistedBudgetDetails
+                  ? (signal) =>
+                      loadPersistedBudget(
+                        persistedBudgetDetails,
+                        async (url, init) => {
+                          const response = await readPreview(url, { ...init, signal });
+                          if (!response.ok) throw new Error("BUDGET_READ_FAILED");
+                          return response;
+                        },
+                        "PREVIEW",
+                      )
+                  : undefined
+              }
+              localCodes={
+                <LocalSignCodesCard
+                  projectId={projectId}
+                  signId={selectedSign.id}
+                  signType={localSignCodeTypeForMockup(
+                    savedComposition,
+                    proposalDetails,
+                    localCodeTypeByPhoto[
+                      mockupPhotoKey(
+                        projectId,
+                        selectedSign.id,
+                        selectedPhoto.id,
+                      )
+                    ],
+                  )}
+                  refreshToken={metadataRefresh}
+                  onRefresh={() => {
+                    setProposalContext(null);
+                    setMetadataRefresh((value) => value + 1);
+                  }}
+                />
+              }
             />
           </div>
         ) : null}

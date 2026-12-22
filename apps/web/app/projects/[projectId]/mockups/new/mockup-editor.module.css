@@ -202,14 +202,14 @@
   background: #080808;
 }
 
-.appendedComposition {
+.compositionCards {
   display: grid;
   width: 100%;
   max-width: none;
   margin-inline: 0;
   min-width: 0;
   gap: 16px;
-  padding-bottom: 24px;
+  scroll-margin-top: 140px;
 }
 
 .photoFrame {
