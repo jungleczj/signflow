@@ -802,7 +802,9 @@ function PriceEstimate({
     const { signal } = controller;
     setLoadingSaved(true);
     setLoadFailed(false);
-    load(signal)
+    // Let a discarded mount cancel before starting a duplicate budget GET.
+    Promise.resolve()
+      .then(() => (signal.aborted ? null : load(signal)))
       .then((loaded) => {
         if (signal.aborted) return;
         const result = loaded && validEstimate(loaded.result.estimate)

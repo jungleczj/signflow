@@ -98,15 +98,19 @@ def run_primary_documents(source,binding,*,transport,capture,receipt=None):
             if fargo_report is not None:
                 from fargo_primary_binding import verify_fargo_primary_binding
                 verify_fargo_primary_binding(source,binding,fargo_report,body,url,digest)
-            needles=(binding['addressNeedle'],binding.get('unitNeedle')) if fargo_report is not None else (
-                binding['recordNeedle'],binding['addressNeedle'],binding.get('unitNeedle'))
+            address=binding['addressNeedle']
+            if source['key']=='contact:tdlr-tenant' and 'publishedDocument' in binding and url==start:
+                from primary_batch_plan import tdlr_location
+                address=tdlr_location(body,binding,binding['recordNeedle'])
+            needles=(address,binding.get('unitNeedle')) if fargo_report is not None else (
+                binding['recordNeedle'],address,binding.get('unitNeedle'))
             for needle in needles:
                 if needle and not re.search(r'(?<!\w)'+re.escape(primary_backfill.normalize(needle))+r'(?!\w)',visible):
                     raise ValueError('PRIMARY_RECORD_ADDRESS_UNIT_BINDING_MISMATCH')
             job={'leadId':binding['leadId'],'regionKey':binding['regionKey'],'sourceKey':source['key'],
                 'sourceVersion':source['version'],'applicationRecordId':parent['recordId'],
                 'url':url,'kind':recipe['kind'],'observedAt':observed,'rawHash':digest,
-                'recordNeedle':binding['recordNeedle'],'addressNeedle':binding['addressNeedle'],
+                'recordNeedle':binding['recordNeedle'],'addressNeedle':address,
                 'surfaces':{'DETAIL':'READ','CONTACTS':'READ','ATTACHMENTS':'NO_VISIBLE_LINKS'}}
             if fargo_report is not None:
                 job['fargoBindingContext']={'source':source,'binding':{k:v for k,v in binding.items() if k!='fargoReport'},

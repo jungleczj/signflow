@@ -15,6 +15,7 @@ import {
   clusterDiscoveryPoints,
   fitDiscoveryMap,
   panDiscoveryMap,
+  projectDiscoveryPoint,
   visibleDiscoveryTiles,
   type DiscoveryViewport,
 } from "./discovery-map-model";
@@ -24,10 +25,12 @@ export function OpportunityDiscoveryMap({
   records,
   selectedId,
   onSelect,
+  illustrateAustin = false,
 }: Readonly<{
   records: readonly OpportunityRecord[];
   selectedId?: string;
   onSelect: (id: string) => void;
+  illustrateAustin?: boolean;
 }>) {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -68,6 +71,8 @@ export function OpportunityDiscoveryMap({
   const groups = viewport
     ? clusterDiscoveryPoints(model.points, viewport, size, selectedId)
     : [];
+  const illustration =
+    illustrateAustin && viewport ? austinArtwork(viewport, size) : null;
   const basemapError = tiles.some((tile) => tileStatus[tile.key] === "error");
   const loading = !viewport || tiles.some((tile) => !tileStatus[tile.key]);
 
@@ -218,7 +223,11 @@ export function OpportunityDiscoveryMap({
         reset. Select a point to open its opportunity in the list.
       </p>
       <div ref={stage} className={styles.stage}>
-        <div className={styles.tiles} aria-hidden="true">
+        <div
+          className={styles.tiles}
+          data-atlas={illustration ? "" : undefined}
+          aria-hidden="true"
+        >
           {tiles.map((tile) => (
             // eslint-disable-next-line @next/next/no-img-element -- Native OSM tiles retain standard browser HTTP caching.
             <img
@@ -240,6 +249,14 @@ export function OpportunityDiscoveryMap({
             />
           ))}
         </div>
+        {illustration && (
+          <div
+            className={styles.illustration}
+            aria-hidden="true"
+            data-austin-artwork=""
+            style={illustration}
+          />
+        )}
         {groups.map((group) => {
           const first = group.points[0]!;
           const cluster = group.points.length > 1;
@@ -288,7 +305,7 @@ export function OpportunityDiscoveryMap({
                     <small>places</small>
                   </>
                 ) : (
-                  first.score
+                  (first.score ?? "—")
                 )}
               </span>
             </button>
@@ -327,7 +344,18 @@ export function OpportunityDiscoveryMap({
           aria-label="Selected opportunity summary"
           data-map-summary={selected.id}
         >
-          <span className={styles.summarySignal}>{selected.signal}</span>
+          <span className={styles.summarySignal}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              aria-hidden="true"
+            >
+              <path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h5" />
+            </svg>
+            {selected.signal}
+          </span>
           <h3 title={selected.businessName}>{selected.businessName}</h3>
           <p className={styles.summaryAddress} title={selected.address}>
             {selected.address || "Source address not provided"}
@@ -372,6 +400,18 @@ export function OpportunityDiscoveryMap({
           : ""}
       </div>
       <div className={styles.attribution}>
+        {illustration && (
+          <>
+            <a
+              href="https://data.austintexas.gov/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              City of Austin
+            </a>
+            {" · "}
+          </>
+        )}
         ©{" "}
         <a
           href="https://www.openstreetmap.org/copyright"
@@ -384,4 +424,30 @@ export function OpportunityDiscoveryMap({
       </div>
     </section>
   );
+}
+
+// The local overview is drawn on a 4096px Mercator square at zoom 13.
+// Keep its anchor on the same grid as the markers, including on resize.
+function austinArtwork(
+  view: DiscoveryViewport,
+  size: { width: number; height: number },
+) {
+  if (view.zoom < 9 || view.zoom > 13) return null;
+  const center = projectDiscoveryPoint(
+    view.latitude,
+    view.longitude,
+    view.zoom,
+  );
+  const anchor = projectDiscoveryPoint(30.27, -97.74, view.zoom);
+  const width = 4096 * 2 ** (view.zoom - 13);
+  const left = (size.width - width) / 2 + anchor.x - center.x;
+  const top = (size.height - width) / 2 + anchor.y - center.y;
+  if (
+    left > size.width ||
+    top > size.height ||
+    left + width < 0 ||
+    top + width < 0
+  )
+    return null;
+  return { left, top, width, height: width };
 }

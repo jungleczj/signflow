@@ -332,6 +332,16 @@ class DynamicRegistryContract(unittest.TestCase):
         self.assertEqual(sql, render_sql(copy.deepcopy(plan)))
         self.assertIn('\nend;\n$registry_', sql)
 
+    def test_external_registry_guard_never_scores_originals_or_promotes_runner_up(self):
+        sql = render_sql(self.plan(self.qualified(), [self.discovery(sampleRecordId=31)]))
+        scoped = sql.split('with scoped as (', 1)[1].split('), evidence as (', 1)[0]
+        self.assertIn("c.verification_method = 'EXTERNAL_MULTISOURCE'", scoped)
+        # A suppressed winner must block the channel, not remove a tied
+        # candidate or make the next lower external score eligible.
+        before, after = sql.split('from winners w', 1)
+        self.assertNotIn('suppression_status', before)
+        self.assertIn("w.suppression_status = 'CLEAR'", after)
+
     def test_new_version_preserves_prior_discovery_provenance_and_replay_is_stable(self):
         db = self.snapshot()
         first = self.plan(db)

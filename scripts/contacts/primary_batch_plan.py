@@ -82,6 +82,25 @@ def document_identity(body):
    if len(cells)==2:put(cells[0].text(),cells[1].text())
  return result
 
+def tdlr_location(body,binding,record):
+ """Compare only the labeled site, never a role's mailing address or footer."""
+ values=document_identity(body)
+ address=values.get('location address')
+ check(values.get('project number')==record and text(address),'DOCUMENT_SITE')
+ unit=binding.get('unitNeedle')
+ if unit is None:
+  check(normalize(address)==normalize(binding['addressNeedle']),'DOCUMENT_SITE')
+ else:
+  # Require the complete unit as a distinct suffix on both sides. Keep
+  # fractional street numbers, hyphens, building and direction verbatim.
+  def site(value):
+   match=re.fullmatch(r'(.+?)\s+(?:unit|suite|ste)\s+([a-z0-9-]+)',value.strip(),re.I)
+   check(match and match[2].casefold()==unit.casefold(),'DOCUMENT_SITE')
+   street=' '.join(match[1].casefold().split())
+   return re.sub(r'\bstreet$','st',street)
+  check(site(address)==site(binding['addressNeedle']),'DOCUMENT_SITE')
+ return address
+
 def document_url(source,binding,doc,by_id):
  """Validate a real DB-captured TDLR record instead of inventing its URL."""
  check(isinstance(doc,dict) and source['key']=='contact:tdlr-tenant'
@@ -99,10 +118,7 @@ def document_url(source,binding,doc,by_id):
  try:body=base64.b64decode(doc['bodyBase64'],validate=True)
  except (ValueError,binascii.Error):raise ValueError('PRIMARY_BATCH_DOCUMENT_BODY') from None
  check(0<len(body)<=4000000 and digest(body)==doc['rawHash'],'DOCUMENT_HASH')
- values=document_identity(body)
- check(values.get('project number')==record and isinstance(values.get('location address'),str)
-  and normalize(values['location address'])==normalize(binding['addressNeedle'])
-  and (binding.get('unitNeedle') is None or word(values['location address'],binding['unitNeedle'])),'DOCUMENT_SITE')
+ tdlr_location(body,binding,record)
  return url,record
 
 def plan_primary_batch(registry,targets,*,project_ref,organization,actor):

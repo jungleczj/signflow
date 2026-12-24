@@ -51,7 +51,28 @@ export function OpportunityCards({
               data-opportunity-card={record.id}
             >
               <div className={styles.cardTop}>
-                <span className={styles.signal}>{record.signal}</span>
+                <span className={styles.signal}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.65"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 3h16v18l-4-2-4 2-4-2-4 2zM8 8h8M8 12h5" />
+                  </svg>
+                  {record.signal}
+                </span>
+                <span
+                  className={styles.score}
+                  aria-label={`Signal score ${record.score ?? "unavailable"}`}
+                >
+                  {record.score ?? "—"}
+                </span>
                 <button
                   type="button"
                   className={styles.save}
@@ -77,122 +98,98 @@ export function OpportunityCards({
                 aria-pressed={record.id === selectedId}
                 onClick={() => onSelect(record.id)}
               >
-                {showContactDetails ? (
-                  <span className={styles.cardHeading}>
-                    <span className={styles.cardIdentity}>
-                      <strong>{record.businessName}</strong>
-                      <span className={styles.cardAddress}>
-                        ⌖ {record.address}
+                <span className={styles.cardHeading}>
+                  <span className={styles.cardIdentity}>
+                    <strong>{record.businessName}</strong>
+                    <span className={styles.cardAddress}>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                        <circle cx="12" cy="10" r="2.75" />
+                      </svg>
+                      {record.address}
+                    </span>
+                    <span className={styles.reason}>
+                      {archive
+                        ? `${archive.plannedUse}. ${archiveIdentityLabel(archive.identityStatus)}; ${archiveSupplierLabel(archive.supplierSelection)}.`
+                        : `A public ${record.signal.toLowerCase()} record indicates potential signage work. Supplier selection is unconfirmed.`}
+                    </span>
+                    <span className={styles.cardTiming}>
+                      <span>
+                        {Number.isFinite(date.getTime())
+                          ? `Signal ${date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`
+                          : "Signal date unavailable"}
+                      </span>
+                      <span>
+                        {record.sourceCount}{" "}
+                        {record.sourceCount === 1 ? "source" : "sources"}
                       </span>
                     </span>
+                  </span>
+                  {showContactDetails && contacts.length > 0 ? (
                     <span
                       className={styles.cardContacts}
                       role="group"
                       aria-label="Contact details"
                     >
-                      {contactAccess === "RESTRICTED" ? (
-                        <span className={styles.contactMeta}>
-                          Contact details require workspace access
-                        </span>
-                      ) : contacts.length ? (
-                        <>
-                          {contacts.slice(0, 2).map((contact) => (
-                            <span
-                              className={styles.cardContact}
-                              key={contact.id}
-                            >
-                              <span className={styles.contactName}>
-                                {contact.referenceOnly
-                                  ? phoneLabel(contact)
-                                  : (contact.name ??
-                                    contact.merchantName ??
-                                    "Business contact")}
-                              </span>
-                              {contact.phone ? (
-                                <span>
-                                  Phone:{" "}
-                                  <ContactPhone
-                                    contact={contact}
-                                    contacts={contactsForMatch}
-                                  />
-                                  {!contact.referenceOnly &&
-                                    ` · ${phoneLabel(contact)}`}
-                                </span>
-                              ) : null}
-                              {contact.email ? (
-                                <span>Email: {contact.email}</span>
-                              ) : null}
-                              {contact.socialLinks?.map((link) => (
-                                <span key={link.url}>
-                                  {link.platform === "WHATSAPP"
-                                    ? "WhatsApp"
-                                    : link.platform === "LINKEDIN"
-                                      ? "LinkedIn"
-                                      : link.platform}
-                                  : {link.url}
-                                </span>
-                              ))}
-                              <span className={styles.contactMeta}>
-                                {contact.role ? `${contact.role} · ` : ""}
-                                {contact.referenceOnly
-                                  ? "Reference only · Buyer unconfirmed"
-                                  : contact.verification?.state ===
-                                      "VERIFIED_MULTI_SOURCE"
-                                    ? "Multi-source matched"
-                                    : contact.status === "UNVERIFIED"
-                                      ? "Unverified"
-                                      : "Source provided"}
-                              </span>
-                            </span>
-                          ))}
-                          {contacts.length > 2 ? (
-                            <span className={styles.contactMeta}>
-                              +{contacts.length - 2} more in details
+                      {contacts.slice(0, 2).map((contact) => (
+                        <span className={styles.cardContact} key={contact.id}>
+                          <span className={styles.contactName}>
+                            {contact.referenceOnly
+                              ? phoneLabel(contact)
+                              : (contact.name ??
+                                contact.merchantName ??
+                                "Business contact")}
+                          </span>
+                          {contact.phone ? (
+                            <span>
+                              Phone:{" "}
+                              <ContactPhone
+                                contact={contact}
+                                contacts={contactsForMatch}
+                              />
+                              {!contact.referenceOnly &&
+                                ` · ${phoneLabel(contact)}`}
                             </span>
                           ) : null}
-                        </>
-                      ) : (
-                        <span className={styles.contactMeta}>
-                          Contact not yet found
+                          {contact.email ? (
+                            <span>Email: {contact.email}</span>
+                          ) : null}
+                          {contact.socialLinks?.map((link) => (
+                            <span key={link.url}>
+                              {link.platform === "WHATSAPP"
+                                ? "WhatsApp"
+                                : link.platform === "LINKEDIN"
+                                  ? "LinkedIn"
+                                  : link.platform}
+                              : {link.url}
+                            </span>
+                          ))}
+                          <span className={styles.contactMeta}>
+                            {contact.role ? `${contact.role} · ` : ""}
+                            {contact.referenceOnly
+                              ? "Reference only · Buyer unconfirmed"
+                              : contact.verification?.state ===
+                                  "VERIFIED_MULTI_SOURCE"
+                                ? "Multi-source matched"
+                                : contact.status === "UNVERIFIED"
+                                  ? "Unverified"
+                                  : "Source provided"}
+                          </span>
                         </span>
-                      )}
+                      ))}
+                      {contacts.length > 2 ? (
+                        <span className={styles.contactMeta}>
+                          +{contacts.length - 2} more in details
+                        </span>
+                      ) : null}
                     </span>
-                    <span
-                      className={styles.score}
-                      aria-label={`Signal score ${record.score ?? "unavailable"}`}
-                    >
-                      {record.score ?? "—"}
-                    </span>
-                  </span>
-                ) : (
-                  <span className={styles.cardTitle}>
-                    <strong>{record.businessName}</strong>
-                    <span
-                      className={styles.score}
-                      aria-label={`Signal score ${record.score ?? "unavailable"}`}
-                    >
-                      {record.score ?? "—"}
-                    </span>
-                  </span>
-                )}
-                {!showContactDetails ? (
-                  <span className={styles.cardAddress}>⌖ {record.address}</span>
-                ) : null}
-                <span className={styles.reason}>
-                  {archive
-                    ? `${archive.plannedUse}. ${archiveIdentityLabel(archive.identityStatus)}; ${archiveSupplierLabel(archive.supplierSelection)}.`
-                    : `A public ${record.signal.toLowerCase()} record indicates potential signage work. Supplier selection is unconfirmed.`}
-                </span>
-                <span className={styles.cardTiming}>
-                  <span>
-                    {Number.isFinite(date.getTime())
-                      ? `Signal ${date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`
-                      : "Signal date unavailable"}
-                  </span>
-                  <span>
-                    {record.sourceCount}{" "}
-                    {record.sourceCount === 1 ? "source" : "sources"}
-                  </span>
+                  ) : null}
                 </span>
                 <span className={styles.cardBottom}>
                   <span>
@@ -202,7 +199,9 @@ export function OpportunityCards({
                         ? `${contacts.length} sourced ${contacts.length === 1 ? "contact" : "contacts"}`
                         : "Contact not yet found"}
                   </span>
-                  <span className={styles.detailsLink}>View details →</span>
+                  <span className={styles.detailsLink}>
+                    View details <span aria-hidden="true">→</span>
+                  </span>
                 </span>
               </button>
             </article>

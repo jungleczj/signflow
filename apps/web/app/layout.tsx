@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import "./globals.css";
+import "./visual-system.css";
+import "./projects/project-surfaces.css";
 
 export const metadata: Metadata = {
   // The public marketing page is served as a standalone document by app/route.ts

@@ -323,7 +323,7 @@ def _literal(value):
 
 
 def _winner_guard(candidate_ids, sample_ids, lead_ids):
-    """Recompute ADR0015 gates at apply time, across ALL candidates on the lead.
+    """Recompute ADR0015 gates across all external candidates on the lead.
 
     No model's receipt/score can satisfy this check. The member RPC additionally
     enforces tenant suppression when the caller creates the private receipt.
@@ -333,7 +333,8 @@ def _winner_guard(candidate_ids, sample_ids, lead_ids):
     leads = ','.join(str(_positive_id(value)) for value in sorted(set(lead_ids)))
     return f"""with scoped as (
   select c.* from private.discovery_contact_candidates c
-  where c.lead_id in (select lead_id from private.discovery_contact_candidates
+  where c.verification_method = 'EXTERNAL_MULTISOURCE'
+    and c.lead_id in (select lead_id from private.discovery_contact_candidates
     where id in ({candidates}) and lead_id in ({leads}))
 ), evidence as (
   select e.*, lower(btrim(s.provider_platform)) || '|' || lower(btrim(coalesce(s.channel_key,s.source_kind))) as family
@@ -344,7 +345,7 @@ def _winner_guard(candidate_ids, sample_ids, lead_ids):
     and btrim(e.independence_key)<>''
     and not exists (select 1 from private.discovery_source_catalog newer
       where newer.source_key=s.source_key and newer.source_version>s.source_version
-        and (newer.permission_status='NOT_ALLOWED' or newer.status in ('PAUSED','REJECTED')))
+        and (newer.permission_status='NOT_ALLOWED' or newer.status='REJECTED'))
 ), independent as (
   select candidate_id,claim_type,independence_key,min(family) as family from evidence
   where claim_type in ('IDENTITY','CONTACT_VALUE','ROLE') group by candidate_id,claim_type,independence_key
@@ -363,7 +364,6 @@ def _winner_guard(candidate_ids, sample_ids, lead_ids):
   from scoped c left join independent e on e.candidate_id=c.id
   where c.permission_status='PUBLIC_BUSINESS' and c.identity_status='VERIFIED'
     and c.identity_record_id is not null and c.confidence_level<>'REJECTED'
-    and c.suppression_status<>'SUPPRESSED'
     and not exists(select 1 from private.discovery_contact_evidence f where f.candidate_id=c.id and f.claim_type='CONFLICT')
     and exists(select 1 from evidence f where f.candidate_id=c.id and f.claim_type='IDENTITY' and f.record_id=c.identity_record_id)
   group by c.id,c.lead_id,c.identity_record_id,c.candidate_kind,c.channel,c.role_label
@@ -373,11 +373,20 @@ def _winner_guard(candidate_ids, sample_ids, lead_ids):
 ), highest as (
   select *,max(score) over(partition by lead_id) as highest_score from eligible
 ), top as (select * from highest where score=highest_score), winners as (
-  select * from top where lead_id in(select lead_id from top group by lead_id having count(*) = 1)
+  select c.* from top t join scoped c on c.id=t.id
+  where t.lead_id in(select lead_id from top group by lead_id having count(*) = 1)
 )
 select count(distinct e.record_id)={len(set(sample_ids))} from winners w
 join evidence e on e.candidate_id=w.id and e.claim_type='CONTACT_VALUE'
-where w.id in ({candidates}) and e.record_id in ({samples})"""
+where w.id in ({candidates}) and e.record_id in ({samples})
+  and w.suppression_status = 'CLEAR'
+  and not exists (
+    select 1 from evidence f
+    join private.discovery_records r on r.id=f.record_id
+    join private.discovery_source_catalog s on s.id=r.source_id
+    join private.discovery_source_catalog blocked on blocked.source_key=s.source_key
+    where f.candidate_id=w.id and blocked.source_version>=s.source_version
+      and blocked.status='PAUSED')"""
 
 
 def render_sql(plan):

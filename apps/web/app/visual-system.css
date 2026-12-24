@@ -1,0 +1,261 @@
+/* Product surfaces use the sky, stone and warm backlight of the public facade.
+   Keep photo editors and signed documents on their own color-managed canvas. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/instrument-serif/InstrumentSerif-Regular.ttf")
+    format("truetype");
+}
+:root:where(:not(:has([data-auth-surface]))) {
+  --display-font: "Instrument Serif", Georgia, serif;
+  --canvas: #f5f4f0;
+  --sidebar: #f5f6f5;
+  --surface: #fffefa;
+  --surface-subtle: #f2f3f2;
+  --surface-selected: #f3e5d8;
+  --surface-hover: #ebece9;
+  --border: #d7dce0;
+  --border-subtle: #dfe2e4;
+  --border-strong: #b2bcc4;
+  --action-primary: #142238;
+  --action-primary-hover: #263b56;
+  --on-primary: #fffaf2;
+  --focus: #955127;
+  --signal: #914821;
+  --signal-tint: #faeadc;
+  --opportunity-pin: #1b4051;
+  --opportunity-score: var(--opportunity-pin);
+  --opportunity-score-fill: #e4eef3;
+  --opportunity-score-border: #c1d4de;
+  --glass: rgb(255 254 250 / 78%);
+  --glass-nav: rgb(248 250 252 / 76%);
+  --mist: blur(22px) saturate(118%);
+  --atmosphere:
+    radial-gradient(ellipse 77% 65% at 90% 0%, #d1deee, transparent 96%),
+    radial-gradient(ellipse 67% 60% at 95% 100%, #f1d8c1, transparent),
+    linear-gradient(158deg, #e8eef5, #f6f5f1 50%, #f6ebe1);
+}
+:root[data-theme="dark"]:where(:not(:has([data-auth-surface]))) {
+  --canvas: #202939;
+  --sidebar: #1b2a3f;
+  --surface: #202d3e;
+  --surface-subtle: #263649;
+  --surface-selected: #3c4654;
+  --surface-hover: #314156;
+  --text-primary: #f7f3eb;
+  --text-secondary: #c6cfdb;
+  --text-tertiary: #b5c1ce;
+  --text-strong-secondary: #e0e5eb;
+  --text-dark-alt: #f5f2ed;
+  --text-muted: #becbd9;
+  --border: #ffffff30;
+  --border-subtle: #ffffff20;
+  --border-strong: #ffffff56;
+  --action-primary: #f7f3eb;
+  --action-primary-hover: #fff;
+  --on-primary: #142036;
+  --focus: #f6c192;
+  --signal: #ffc18f;
+  --signal-tint: #563a2c;
+  --opportunity-pin: #c4e0ef;
+  --opportunity-score-fill: #284156;
+  --opportunity-score-border: #455e75;
+  --success: #85e2c2;
+  --warning: #fac786;
+  --danger: #ffa49d;
+  --glass: rgb(23 34 51 / 69%);
+  --glass-nav: rgb(18 30 48 / 68%);
+  --atmosphere:
+    radial-gradient(
+      ellipse 76% 78% at 87% -6%,
+      #355888,
+      #2b4264a8 45%,
+      transparent 88%
+    ),
+    radial-gradient(
+      ellipse 56% 69% at 27% 105%,
+      #ad744cc2,
+      #ac6b3854 48%,
+      transparent 90%
+    ),
+    radial-gradient(
+      ellipse 61% 62% at 99% 97%,
+      #aa704ade,
+      #935c3a96 44%,
+      transparent 96%
+    ),
+    linear-gradient(150deg, #172740, #26374d 40%, #2d2f3b 67%, #483836);
+  --shadow-xs: 0 1px 3px #08132412;
+  --shadow-sm: 0 8px 24px #08132419;
+}
+.app-shell {
+  background: var(--atmosphere) var(--canvas);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+.app-shell .sidebar,
+.app-shell .topbar,
+.app-shell .mobile-nav {
+  background: var(--glass-nav);
+  border-color: var(--border-subtle);
+  -webkit-backdrop-filter: var(--mist);
+  backdrop-filter: var(--mist);
+}
+.app-shell
+  .app-column
+  .project-workspace-page:not([data-survey-drilldown="true"]) {
+  background: transparent;
+}
+.app-shell .sidebar .org-switcher {
+  border-color: var(--border);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 10px;
+}
+.app-shell .sidebar .brand {
+  color: var(--text-primary);
+  gap: 8px;
+  text-decoration: none;
+}
+.app-shell .sidebar .brand span {
+  font:
+    700 25px/1 Inter,
+    sans-serif;
+  letter-spacing: -0.059em;
+}
+.app-shell .sidebar .brand-mark {
+  width: 27px;
+  height: 27px;
+}
+.app-shell .sidebar a:not(.brand) {
+  letter-spacing: -0.014em;
+}
+.app-shell .sidebar a.active,
+.app-shell .mobile-nav a.active {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+}
+.app-shell :is(.sidebar, .mobile-nav) a.active svg,
+.app-shell .sidebar :is(.nav-count, .avatar:not(.dark)),
+.app-shell .eyebrow-row,
+.app-shell .product-kicker {
+  color: var(--signal);
+}
+.app-shell .avatar.dark {
+  color: var(--on-primary);
+}
+.app-shell .sidebar .nav-count {
+  background: var(--signal-tint);
+}
+.app-shell .product-heading h1,
+.app-shell .project-page .project-list-header h1 {
+  margin: 0 0 8px;
+  font: 400 clamp(44px, 4.25vw, 66px) / 1.04 var(--display-font);
+  letter-spacing: -0.031em;
+  color: var(--text-primary);
+}
+.app-shell
+  :is(
+    .product-panel,
+    .metric-card,
+    .reference-card,
+    .project-card,
+    .stage-result-panel,
+    .template-card,
+    .replicated-project-row
+  ) {
+  background: var(--glass);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+  border-radius: 12px;
+}
+.app-shell :is(.product-heading, .page-header) p {
+  font-size: 14px;
+  letter-spacing: -0.014em;
+}
+.app-shell .button,
+.app-shell .button.primary,
+.app-shell .button.secondary {
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+.app-shell .button.primary {
+  background: var(--action-primary);
+  color: var(--on-primary);
+  border-color: transparent;
+}
+.app-shell .button.primary:enabled:hover,
+.app-shell a.button.primary:hover {
+  background: var(--action-primary-hover);
+}
+.app-shell .button.secondary {
+  background: var(--glass);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.app-shell .button.secondary:hover {
+  background: var(--surface-hover);
+}
+.app-shell .button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.app-shell .operational-state.preview,
+.app-shell .review-banner {
+  background: var(--glass);
+  border-color: var(--border);
+  color: var(--text-strong-secondary);
+}
+.app-shell .operational-state.preview a {
+  color: var(--signal);
+}
+.app-shell .empty-state,
+.app-shell .inline-empty {
+  color: var(--text-secondary);
+}
+.app-shell .product-page,
+.app-shell .project-page {
+  animation-duration: 180ms;
+}
+@media (max-width: 767px) {
+  .app-shell {
+    background-size: 100% 100svh;
+  }
+  .app-shell :is(.product-heading, .page-header) p {
+    font-size: 13px;
+  }
+  .app-shell .mobile-nav {
+    background-color: color-mix(in srgb, var(--surface) 90%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .button,
+  .app-shell .product-page,
+  .app-shell .project-page,
+  .app-shell .sidebar a {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-theme="dark"] {
+    --glass: var(--surface);
+    --glass-nav: var(--sidebar);
+    --mist: none;
+  }
+}
+@supports not (
+  (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
+) {
+  :root,
+  :root[data-theme="dark"] {
+    --glass-nav: var(--sidebar);
+  }
+}

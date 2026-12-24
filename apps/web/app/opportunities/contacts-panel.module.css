@@ -2,9 +2,11 @@
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  background: var(--surface);
+  background: var(--glass);
+  color: var(--text-primary);
   border: 1px solid var(--border);
   border-radius: 8px;
+  box-shadow: var(--shadow-xs);
 }
 
 .research {
@@ -93,6 +95,8 @@
 
 .selectionCount {
   margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong-secondary);
 }
 
 .tableScroll {
@@ -100,6 +104,7 @@
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 .table {
@@ -109,6 +114,8 @@
   table-layout: fixed;
   text-align: left;
   font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 .table th,
@@ -121,16 +128,17 @@
 
 .table th {
   background: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: 11px;
+  color: var(--text-strong-secondary);
+  font-size: 12px;
   font-weight: 600;
 }
 
 .table tbody tr:hover {
-  background: var(--surface-hover, #f7f8f5);
+  background: var(--surface-hover);
 }
 .table tbody tr[data-selected="true"] {
-  background: var(--accent-soft, #edf5ef);
+  background: var(--surface-selected);
+  box-shadow: inset 3px 0 var(--signal);
 }
 
 .table th:nth-child(2) {
@@ -165,7 +173,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--action-primary);
+  accent-color: var(--signal);
   cursor: pointer;
 }
 
@@ -202,9 +210,15 @@
 
 .table a,
 .openOpportunity {
-  color: var(--text-primary);
+  color: var(--text-strong-secondary);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.table a:hover,
+.openOpportunity:hover,
+.details summary:hover .detailsHint,
+.details[open] .detailsHint {
+  color: var(--signal);
 }
 
 .details summary {
@@ -229,12 +243,12 @@
   flex: 0 0 30px;
   width: 30px;
   height: 30px;
-  border: 1px solid #dce3d3;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: #eff3e9;
-  color: #59674f;
-  font-size: 10px;
-  font-weight: 500;
+  background: var(--signal-tint);
+  color: var(--signal);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .nameBlock {
@@ -242,7 +256,7 @@
 }
 .nameBlock strong {
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .nameBlock small {
@@ -257,7 +271,7 @@
   display: block;
   margin: 6px 0 0 39px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
 }
 .detailsHint::after {
   content: " +";
@@ -268,7 +282,7 @@
 
 .detailBody {
   margin-top: 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .detailBody dl {
@@ -304,8 +318,9 @@
 }
 
 .suppressed {
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  color: color-mix(in srgb, var(--danger) 55%, var(--text-primary));
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   font-weight: 600;
 }
 
@@ -351,6 +366,10 @@
 }
 
 @media (max-width: 767px) {
+  .selectCell input {
+    width: 20px;
+    height: 20px;
+  }
   .header {
     padding: 12px;
   }

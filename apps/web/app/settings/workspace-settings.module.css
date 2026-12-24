@@ -7,8 +7,8 @@
 
 .card {
   padding: 24px 26px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--glass);
+  border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
 }
@@ -20,41 +20,41 @@
 .cardHeader {
   margin-bottom: 22px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .cardHeader h2 {
   margin: 0;
   font-size: 17px;
   font-weight: 650;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .cardHeader p {
   margin: 5px 0 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .sectionTitle {
   margin: 0 0 6px;
   font-size: 14px;
   font-weight: 650;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .sectionHint {
   margin: 0 0 16px;
   font-size: 12px;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .sectionDivider {
   height: 1px;
   margin: 24px 0;
-  background: #eef0f3;
+  background: var(--border-subtle);
 }
 
 .emptyNote {
@@ -62,9 +62,9 @@
   text-align: center;
   font-size: 12px;
   line-height: 1.6;
-  color: #6b7280;
-  background: #fafafa;
-  border: 1px dashed #d9dde3;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px dashed var(--border-strong);
   border-radius: 10px;
 }
 
@@ -88,12 +88,12 @@
 .fieldLabel {
   font-size: 11px;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
 .required .fieldLabel::after {
   content: " *";
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .input,
@@ -103,9 +103,9 @@
   min-height: 40px;
   padding: 9px 12px;
   font-size: 13px;
-  color: #111827;
-  background: #fff;
-  border: 1px solid #d9dde3;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -113,21 +113,21 @@
 
 .input::placeholder,
 .textarea::placeholder {
-  color: #9ca3af;
+  color: var(--text-tertiary);
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus {
-  border-color: #6366f1;
+  border-color: var(--focus);
   box-shadow: 0 0 0 3px rgb(99 102 241 / 12%);
 }
 
 .input:disabled,
 .select:disabled,
 .textarea:disabled {
-  color: #9ca3af;
-  background: #f9fafb;
+  color: var(--text-tertiary);
+  background: var(--surface-hover);
   cursor: not-allowed;
 }
 
@@ -205,23 +205,23 @@
 }
 
 .smallButton {
-  color: #374151;
-  background: #fff;
-  border: 1px solid #d9dde3;
+  color: var(--text-strong-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
 }
 
 .smallButton:hover {
-  background: #f9fafb;
+  background: var(--surface-hover);
 }
 
 .smallButtonDanger {
-  color: #dc2626;
-  background: #fff;
+  color: var(--danger);
+  background: var(--surface);
   border: 1px solid #fecaca;
 }
 
 .smallButtonDanger:hover {
-  background: #fef2f2;
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 .smallButton:disabled,
@@ -238,7 +238,7 @@
   gap: 12px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .saveStatus {
@@ -246,17 +246,17 @@
 }
 
 .saveOk {
-  color: #16845b;
+  color: var(--success);
 }
 
 .saveNote {
   margin-bottom: 14px;
   font-size: 12px;
-  color: #16845b;
+  color: var(--success);
 }
 
 .saveErr {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .primaryButton {
@@ -264,15 +264,15 @@
   padding: 9px 18px;
   font-size: 12px;
   font-weight: 650;
-  color: #fff;
-  background: #171717;
-  border: 1px solid #171717;
+  color: var(--on-primary);
+  background: var(--action-primary);
+  border: 1px solid var(--action-primary);
   border-radius: 8px;
   cursor: pointer;
 }
 
 .primaryButton:hover {
-  background: #292524;
+  background: var(--action-primary-hover);
 }
 
 .primaryButton:disabled {
@@ -299,21 +299,21 @@
   gap: 10px;
   padding: 22px 16px;
   text-align: center;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
 
 .choiceCard:hover {
-  border-color: #c7cad0;
+  border-color: var(--border-strong);
 }
 
 .choiceCard.selected {
-  background: #f9fafb;
-  border-color: #111827;
-  box-shadow: 0 0 0 1px #111827;
+  background: var(--surface-hover);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--text-primary);
 }
 
 .choiceIcon {
@@ -322,13 +322,13 @@
   width: 42px;
   height: 42px;
   font-size: 18px;
-  color: #4b5563;
-  background: #f3f4f6;
+  color: var(--text-muted);
+  background: var(--surface-subtle);
   border-radius: 50%;
 }
 
 .choiceCard.selected .choiceIcon {
-  background: #e5e7eb;
+  background: var(--border);
 }
 
 .choiceCheck {
@@ -336,19 +336,19 @@
   top: 12px;
   right: 12px;
   font-size: 14px;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .choiceTitle {
   font-size: 13px;
   font-weight: 650;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .choiceSubtitle {
   font-size: 11px;
   line-height: 1.45;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .choiceLeft {
@@ -363,22 +363,22 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 16px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
 .toggleTitle {
   font-size: 13px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .toggleHint {
   margin-top: 3px;
   font-size: 11px;
   line-height: 1.45;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .switch {
@@ -428,7 +428,7 @@
 
 .checklistItem {
   padding: 16px;
-  background: #fafafa;
+  background: var(--surface-subtle);
   border: 1px solid #e9ebef;
   border-radius: 10px;
   transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -439,7 +439,7 @@
 }
 
 .checklistItem.dropTarget {
-  border-color: #6366f1;
+  border-color: var(--focus);
   box-shadow: 0 0 0 2px rgb(99 102 241 / 14%);
 }
 
@@ -453,7 +453,7 @@
 .dragHandle {
   flex: none;
   font-size: 14px;
-  color: #9ca3af;
+  color: var(--text-tertiary);
   cursor: grab;
 }
 
@@ -462,15 +462,15 @@
   min-height: 38px;
   padding: 8px 11px;
   font-size: 13px;
-  color: #111827;
-  background: #fff;
-  border: 1px solid #d9dde3;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   outline: none;
 }
 
 .checklistLabelInput:focus {
-  border-color: #6366f1;
+  border-color: var(--focus);
 }
 
 .checklistFields {
@@ -485,7 +485,7 @@
   margin-bottom: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .requiredNote {
@@ -494,7 +494,7 @@
   gap: 6px;
   margin: 10px 0 0 24px;
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--text-tertiary);
 }
 
 .addItemButton {
@@ -503,15 +503,15 @@
   padding: 7px 14px;
   font-size: 12px;
   font-weight: 600;
-  color: #374151;
-  background: #fff;
-  border: 1px solid #d9dde3;
+  color: var(--text-strong-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   cursor: pointer;
 }
 
 .addItemButton:hover {
-  background: #f9fafb;
+  background: var(--surface-hover);
 }
 
 .iconButton {
@@ -521,7 +521,7 @@
   display: grid;
   place-items: center;
   font-size: 14px;
-  color: #dc2626;
+  color: var(--danger);
   background: transparent;
   border: 0;
   border-radius: 6px;
@@ -529,7 +529,7 @@
 }
 
 .iconButton:hover {
-  background: #fef2f2;
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 /* ---- diagrams ---- */
@@ -541,8 +541,8 @@
 
 .diagramItem {
   padding: 18px 20px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -557,7 +557,7 @@
 .diagramName {
   font-size: 13px;
   font-weight: 650;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .diagramDropzone {
@@ -569,17 +569,17 @@
   min-height: 96px;
   padding: 18px;
   text-align: center;
-  color: #9ca3af;
-  background: #fafafa;
-  border: 1px dashed #d9dde3;
+  color: var(--text-tertiary);
+  background: var(--surface-subtle);
+  border: 1px dashed var(--border-strong);
   border-radius: 8px;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
 
 .diagramDropzone:hover {
-  border-color: #6366f1;
-  background: #f9fafb;
+  border-color: var(--focus);
+  background: var(--surface-hover);
 }
 
 .diagramDropzoneIcon {
@@ -609,7 +609,7 @@
 
 .diagramFileName {
   font-size: 12px;
-  color: #4b5563;
+  color: var(--text-muted);
 }
 
 /* ---- team / account ---- */
@@ -623,7 +623,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .memberRow:last-child {
@@ -638,7 +638,7 @@
   flex: none;
   font-size: 13px;
   font-weight: 650;
-  color: #fff;
+  color: var(--on-primary);
   background: #7c3aed;
   border-radius: 50%;
 }
@@ -651,21 +651,21 @@
 .memberName {
   font-size: 13px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .memberMeta {
   margin-top: 2px;
   font-size: 11px;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .roleBadge {
   padding: 3px 8px;
   font-size: 10px;
   font-weight: 600;
-  color: #6b7280;
-  background: #f3f4f6;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
   border-radius: 999px;
 }
 
@@ -673,9 +673,9 @@
   min-height: 34px;
   padding: 6px 10px;
   font-size: 12px;
-  color: #374151;
-  background: #fff;
-  border: 1px solid #d9dde3;
+  color: var(--text-strong-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
 }
 
@@ -686,7 +686,7 @@
   gap: 12px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .inviteForm {
@@ -695,8 +695,8 @@
   align-items: center;
   margin-top: 14px;
   padding: 14px;
-  background: #fafafa;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
@@ -709,8 +709,8 @@
   margin-bottom: 14px;
   padding: 10px 13px;
   font-size: 12px;
-  color: #dc2626;
-  background: #fef2f2;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
   border: 1px solid #fecaca;
   border-radius: 8px;
 }
@@ -718,13 +718,13 @@
 .discoveryQuotas {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .discoveryTitle {
   font-size: 12px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-strong-secondary);
   margin-bottom: 8px;
 }
 
@@ -733,12 +733,12 @@
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--text-secondary);
   padding: 3px 0;
 }
 
 .discoveryRow span:last-child {
-  color: #374151;
+  color: var(--text-strong-secondary);
   font-weight: 500;
 }
 
@@ -780,7 +780,7 @@
   align-items: center;
   gap: 14px;
   padding: 16px 0;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .profileLabel {
@@ -788,7 +788,7 @@
   flex: none;
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .profileValue {
@@ -797,22 +797,22 @@
   align-items: center;
   gap: 10px;
   font-size: 13px;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .badgePrimary {
   padding: 2px 8px;
   font-size: 10px;
   font-weight: 600;
-  color: #374151;
-  background: #f3f4f6;
+  color: var(--text-strong-secondary);
+  background: var(--surface-subtle);
   border-radius: 999px;
 }
 
 .linkButton {
   font-size: 12px;
   font-weight: 600;
-  color: #4f46e5;
+  color: var(--signal);
   background: none;
   border: 0;
   cursor: pointer;
@@ -822,14 +822,14 @@
   padding: 40px;
   text-align: center;
   font-size: 12px;
-  color: #9ca3af;
+  color: var(--text-tertiary);
 }
 
 .planBadge {
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #4f46e5;
+  color: var(--signal);
   background: #eef2ff;
   border: 1px solid #e0e7ff;
   border-radius: 999px;
@@ -841,19 +841,19 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .planTopTitle {
   font-size: 14px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .planTopHint {
   margin-top: 2px;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .usageList {
@@ -878,31 +878,31 @@
 
 .usageLabel {
   font-size: 13px;
-  color: #374151;
+  color: var(--text-strong-secondary);
 }
 
 .usageLabelNote {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--text-tertiary);
 }
 
 .usageValue {
   font-size: 12px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
 .usageTrack {
   height: 6px;
-  background: #eef0f3;
+  background: var(--border-subtle);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .usageFill {
   height: 100%;
-  background: #4f46e5;
+  background: var(--signal);
   border-radius: 999px;
 }
 
@@ -917,7 +917,7 @@
   margin-top: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #4f46e5;
+  color: var(--signal);
   text-decoration: none;
 }
 
@@ -931,14 +931,14 @@
   gap: 8px;
   padding-top: 16px;
   margin-top: 4px;
-  border-top: 1px solid #eef0f3;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .featureChip {
   padding: 4px 10px;
   font-size: 11px;
-  color: #374151;
-  background: #f3f4f6;
+  color: var(--text-strong-secondary);
+  background: var(--surface-subtle);
   border-radius: 999px;
 }
 
@@ -948,8 +948,8 @@
 }
 
 .featureChipOff {
-  color: #9ca3af;
-  background: #f9fafb;
+  color: var(--text-tertiary);
+  background: var(--surface-hover);
   text-decoration: line-through;
 }
 

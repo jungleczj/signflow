@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-labelledby="sf-section-title sf-section-desc">
+  <title id="sf-section-title">Forma gallery · reverse channel letter</title>
+  <desc id="sf-section-desc">Section through the bronze face and folded metal return. LED modules shine through a translucent acrylic back toward a pale stone wall. Two metal standoffs preserve the gap behind the letter.</desc>
+  <defs>
+    <pattern id="sf-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#adc7db" stroke-width=".85" opacity=".13"/>
+    </pattern>
+    <pattern id="sf-cut" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 6L6 0M5 7L7 5" fill="none" stroke="#efc696" stroke-width="1" opacity=".58"/>
+    </pattern>
+    <pattern id="sf-grain" width="13" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 0v9M5 0v9M8 0v9M12 0v9" stroke="#f4bd86" opacity=".12" stroke-width=".55"/>
+    </pattern>
+    <pattern id="sf-stone" width="67" height="91" patternUnits="userSpaceOnUse">
+      <g fill="#70522f" opacity=".36">
+        <circle cx="12" cy="18" r="1.1"/><circle cx="9" cy="15" r=".45"/><circle cx="27" cy="75" r=".7"/><circle cx="11" cy="54" r=".6"/><circle cx="38" cy="47" r=".85"/><circle cx="40" cy="51" r=".45"/><circle cx="58" cy="78" r=".8"/><circle cx="29" cy="24" r=".55"/><circle cx="55" cy="11" r=".85"/><circle cx="3" cy="87" r=".65"/><circle cx="58" cy="36" r=".65"/>
+      </g>
+      <path d="M1 38l12 2 8-1m-7 24 9 1 7-2m12-36 11 2 6-1M25 8l5-1 4 2M45 82l9 2m-5-21 3-1" stroke="#fff8e9" opacity=".7" fill="none" stroke-width="1.2"/>
+      <path d="M4 8l6 2m11 73 11-2 9 3M16 40l10-1 6 2m2-25 7 1m1 50 11 1 6-2" stroke="#946e41" opacity=".35" fill="none" stroke-width=".7"/>
+    </pattern>
+    <linearGradient id="sf-rock" x2=".13" y2="1">
+      <stop stop-color="#c3b49e"/><stop offset=".27" stop-color="#e3d7c4"/><stop offset=".52" stop-color="#cdbfa9"/><stop offset=".77" stop-color="#e1d7c6"/><stop offset="1" stop-color="#bcb2a1"/>
+    </linearGradient>
+    <linearGradient id="sf-lit" x2="0" y2="1">
+      <stop stop-color="#7e786c"/><stop offset=".16" stop-color="#e5b16e"/><stop offset=".24" stop-color="#ffe2a9"/><stop offset=".48" stop-color="#fff0c3"/><stop offset=".76" stop-color="#ffdea2"/><stop offset=".84" stop-color="#e5b16e"/><stop offset="1" stop-color="#837569"/>
+    </linearGradient>
+    <linearGradient id="sf-bronze" x1=".2" x2=".88" y2="1">
+      <stop stop-color="#37251c"/><stop offset=".22" stop-color="#644633"/><stop offset=".45" stop-color="#997255"/><stop offset=".62" stop-color="#644632"/><stop offset=".9" stop-color="#3d2d24"/><stop offset="1" stop-color="#513623"/>
+    </linearGradient>
+    <linearGradient id="sf-cap" x1="0" y1="1" x2=".9" y2="0">
+      <stop stop-color="#72503e"/><stop offset=".56" stop-color="#a5805f"/><stop offset=".87" stop-color="#cdab83"/><stop offset="1" stop-color="#73503a"/>
+    </linearGradient>
+    <linearGradient id="sf-inset" x2="0" y2="1">
+      <stop stop-color="#251d19"/><stop offset=".16" stop-color="#47332a"/><stop offset=".48" stop-color="#32241e"/><stop offset=".83" stop-color="#483427"/><stop offset="1" stop-color="#211a17"/>
+    </linearGradient>
+    <linearGradient id="sf-metal" x2="0" y2="1">
+      <stop stop-color="#746e6a"/><stop offset=".18" stop-color="#e8dfd1"/><stop offset=".28" stop-color="#fff9e9"/><stop offset=".42" stop-color="#b1a797"/><stop offset=".71" stop-color="#665c51"/><stop offset=".95" stop-color="#393937"/><stop offset="1" stop-color="#aea496"/>
+    </linearGradient>
+    <linearGradient id="sf-acrylic">
+      <stop stop-color="#ffe1ad"/><stop offset=".16" stop-color="#fffadf"/><stop offset=".35" stop-color="#ebbe85"/><stop offset=".75" stop-color="#ffe3ae"/><stop offset="1" stop-color="#fffcdb"/>
+    </linearGradient>
+    <linearGradient id="sf-beam">
+      <stop stop-color="#fff8d1" stop-opacity=".94"/><stop offset=".3" stop-color="#ffc566" stop-opacity=".48"/><stop offset="1" stop-color="#ffa040" stop-opacity=".08"/>
+    </linearGradient>
+    <radialGradient id="sf-halo">
+      <stop stop-color="#ffa037" stop-opacity=".6"/><stop offset=".6" stop-color="#fc922e" stop-opacity=".28"/><stop offset="1" stop-color="#e47b1b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sf-hot">
+      <stop stop-color="#fff2be" stop-opacity=".95"/><stop offset=".48" stop-color="#ffae44" stop-opacity=".52"/><stop offset="1" stop-color="#ff971d" stop-opacity="0"/>
+    </radialGradient>
+    <g id="sf-led">
+      <ellipse cx="333" cy="0" rx="56" ry="42" fill="url(#sf-hot)"/>
+      <path d="M331-5L443-47V47L331 5Z" fill="url(#sf-beam)"/>
+      <path d="M300-21h8v42h-8z" fill="#b2a17b" stroke="#e4c696"/>
+      <rect x="307" y="-19" width="11" height="38" rx="3" fill="#d6c19f" stroke="#f4d79c"/>
+      <path d="M318-12l6 2v20l-6 2Z" fill="#956d42" stroke="#f6d49b"/>
+      <path d="M324-10q16 10 0 20Z" fill="#fff9d0" stroke="#fff3b3" stroke-width="2"/>
+      <path d="M311-14h4m-4 28h4M311-9v18" stroke="#796853" stroke-width="1.4"/>
+      <path d="M341 0h90m-88-4 90-26m-90 34 90 26" fill="none" stroke="#fff7c1" stroke-width="1" opacity=".36"/>
+    </g>
+    <g id="sf-anchor">
+      <rect x="501" y="-7" width="54" height="14" rx="2" fill="#806d57" stroke="#6b5845"/>
+      <path d="M510-7l4-4h39l-1 4m-42 14 4 4h39l-1-4" fill="#a59785" stroke="#77685b" stroke-width=".8"/>
+      <rect x="457" y="-11" width="44" height="22" fill="url(#sf-metal)" stroke="#514838"/>
+      <path d="M457-15h5v30h-5zM495-15h6v30h-6z" fill="url(#sf-metal)" stroke="#514838"/>
+      <path d="M434-4h121l6 4-6 4H434z" fill="url(#sf-metal)" stroke="#3f372f" stroke-width="1"/>
+      <path d="M507 4l3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8m1 8 3-8" stroke="#514838" stroke-width=".9"/>
+      <path d="M433-14h7v28h-7zM433-10h-8l-3 3V7l3 3h8Z" fill="url(#sf-metal)" stroke="#40372f" stroke-width="1"/>
+      <path d="M422-2h5v4h-5" stroke="#3b312b" stroke-width="1"/>
+    </g>
+    <g id="sf-dot"><circle r="5" fill="#121a21" stroke="#fbefdc" stroke-width="1.65"/><circle r="2" fill="#f4ac73"/></g>
+    <path id="sf-shell" d="M298 96H451V119H442V106H300V386H442V373H451V396H298Q289 396 289 387V105Q289 96 298 96Z"/>
+  </defs>
+  <rect width="800" height="480" fill="#121a21"/>
+  <rect width="800" height="480" fill="url(#sf-grid)"/>
+  <g stroke="#a5b6c0" stroke-width="1" opacity=".52">
+    <path d="M25 32h14m-7-7v14m729-7h14m-7-7v14M25 448h14m-7-7v14m729-7h14m-7-7v14"/>
+    <path opacity=".43" stroke-dasharray="4 6" d="M224 96h271M224 396h271M289 50v381m162-381v381"/>
+  </g>
+  <ellipse cx="494" cy="241" rx="107" ry="228" fill="url(#sf-halo)"/>
+  <path d="M501 30h67l17 11h-68z" fill="#e7dcc9" stroke="#eee1cc"/>
+  <path d="M501 30l16 11v409l-16-11z" fill="url(#sf-lit)" stroke="#ead6b3"/>
+  <path d="M501 30l16 11v409l-16-11z" fill="url(#sf-stone)" opacity=".5"/>
+  <rect x="517" y="41" width="68" height="409" fill="url(#sf-rock)" stroke="#efdfca"/>
+  <rect x="517" y="41" width="68" height="409" fill="url(#sf-stone)"/>
+  <path d="M518 42v407M584 42v407" stroke="#fff6e8" opacity=".6"/>
+  <path d="M501 84v312" stroke="#ffda8f" stroke-width="2"/>
+  <ellipse cx="493" cy="241" rx="45" ry="211" fill="url(#sf-halo)"/>
+  <path d="M238 75Q238 66 247 66H402L451 96H299Q289 96 289 105Z" fill="url(#sf-cap)" stroke="#d2b08b" stroke-width="1.2"/>
+  <path d="M238 75L289 105V387Q289 391 294 395L243 365Q238 361 238 355Z" fill="url(#sf-bronze)" stroke="#ba9676" stroke-width="1.2"/>
+  <path d="M238 75L289 105V387Q289 391 294 395L243 365Q238 361 238 355Z" fill="url(#sf-grain)"/>
+  <path d="M241 74L288 102M242 79v273q0 8 4 10l40 24" fill="none" stroke="#fbd5a7" opacity=".41"/>
+  <rect x="299" y="104" width="146" height="286" fill="url(#sf-inset)"/>
+  <path d="M300 106L337 124H443V106ZM300 386L337 365H443V386Z" fill="#866146" opacity=".6"/>
+  <path d="M300 106L337 124H443M300 386L337 365H443M337 124V365" fill="none" stroke="#d9aa7a" opacity=".3"/>
+  <ellipse cx="440" cy="246" rx="84" ry="171" fill="url(#sf-halo)"/>
+  <use href="#sf-led" y="150"/><use href="#sf-led" y="246"/><use href="#sf-led" y="342"/>
+  <rect x="441" y="101" width="16" height="290" rx="2" fill="url(#sf-acrylic)" stroke="#fff1db"/>
+  <path d="M454 103v286" stroke="#fffbed" stroke-width="2"/>
+  <use href="#sf-shell" fill="#855f43" stroke="#edc198" stroke-width="1.35"/>
+  <use href="#sf-shell" fill="url(#sf-cut)"/>
+  <use href="#sf-anchor" y="198"/><use href="#sf-anchor" y="294"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55">
+    <path stroke="#121a21" opacity=".65" stroke-width="4.5" d="M189 138h31l22 19h19M188 246h126M194 361h17l51 48h89v-18M450 141h26l25-26h110M479 300v14l23 23h109"/>
+    <path stroke="#f7ead7" d="M189 138h31l22 19h19M188 246h126M194 361h17l51 48h89v-18M450 141h26l25-26h110M479 300v14l23 23h109"/>
+  </g>
+  <use href="#sf-dot" x="261" y="157"/><use href="#sf-dot" x="314" y="246"/><use href="#sf-dot" x="351" y="391"/>
+  <use href="#sf-dot" x="450" y="141"/><use href="#sf-dot" x="479" y="300"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="500" fill="#f7efdf" letter-spacing="-.5">
+    <text x="38" y="146">Bronze face</text>
+    <text x="38" y="254">LED module</text>
+    <text x="38" y="369">Metal return</text>
+    <text x="624" y="123">Acrylic back</text>
+    <text x="624" y="345">Standoff</text>
+  </g>
+</svg>

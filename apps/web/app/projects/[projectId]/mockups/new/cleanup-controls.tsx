@@ -1689,7 +1689,6 @@ export function CleanupComparison({
       artworkPlacementsRef.current = placements;
       setArtworkPlacements(placements);
     }
-    setLoadedPlacementKey(artworkPlacementKey ?? null);
   }, [
     artworkPlacementKey,
     afterArtworks,
@@ -1698,6 +1697,10 @@ export function CleanupComparison({
     visibleArtworkIds,
     onArtworkEstimates,
   ]);
+  // A layer change on the same photo must not restart storage hydration.
+  useLayoutEffect(() => {
+    setLoadedPlacementKey(artworkPlacementKey ?? null);
+  }, [artworkPlacementKey]);
   useEffect(() => {
     if (!artworkPlacementKey || loadedPlacementKey !== artworkPlacementKey)
       return;

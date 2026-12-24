@@ -61,8 +61,13 @@ describe("designed opportunity cards", () => {
     const html = cards([opportunityTestRecord("guest")], {
       contactAccess: "RESTRICTED",
     });
-    expect(html).toContain("Contact details require workspace access");
+    expect(
+      html.match(/Contact details require workspace access/g),
+    ).toHaveLength(1);
     expect(html).not.toContain("Contact not yet found");
+    expect(
+      cards([opportunityTestRecord("empty")]).match(/Contact not yet found/g),
+    ).toHaveLength(1);
   });
   it("shows sourced signal and uncertain procurement/contact facts without fictional opening dates", () => {
     const html = renderToStaticMarkup(

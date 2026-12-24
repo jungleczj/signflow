@@ -2083,6 +2083,7 @@ type GenerationViewState = Readonly<{
   saved: MockupGenerationJob | null;
   displayCandidate?: MockupDisplayCandidate | null;
   refining?: boolean;
+  refinementNoticeId?: string | null;
   cancellation?: "REQUESTING" | "REVIEWING" | null;
   nightRequired?: boolean;
   temporaryPreview?: NonNullable<MockupGenerationJob["preview"]> | null;
@@ -2600,13 +2601,15 @@ export function MockupEditor({
   ] = useState<string | null>(null);
   useEffect(() => {
     const saved = storedJson(`signflow:mockup-text-artifacts:${projectId}`);
-    if (Array.isArray(saved)) {
-      const ids = saved.filter(
-        (id): id is string =>
-          typeof id === "string" && /^[1-9]\d{0,18}$/.test(id),
-      );
-      setDerivedTextArtworkIds((current) => [...new Set([...current, ...ids])]);
-    }
+    // Restore a stable snapshot for this project. A replayed state updater
+    // must not create new artwork lists and restart the selection effects.
+    const ids = Array.isArray(saved)
+      ? saved.filter(
+          (id): id is string =>
+            typeof id === "string" && /^[1-9]\d{0,18}$/.test(id),
+        )
+      : [];
+    setDerivedTextArtworkIds([...new Set(ids)]);
     setLoadedDerivedTextArtworkProjectId(projectId);
   }, [projectId]);
   useEffect(() => {
@@ -3348,6 +3351,19 @@ export function MockupEditor({
     temporaryPreview && currentGeneration?.temporaryPreviewVisible,
   );
   const displayCandidate = currentGeneration?.displayCandidate ?? null;
+  const refinementNoticeId = currentGeneration?.refinementNoticeId;
+  useEffect(() => {
+    if (!refinementNoticeId) return;
+    const timer = window.setTimeout(() => {
+      setGeneration((current) =>
+        current?.photoKey === generationPhotoKey &&
+        current.refinementNoticeId === refinementNoticeId
+          ? { ...current, refinementNoticeId: null }
+          : current,
+      );
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [generationPhotoKey, refinementNoticeId]);
   const [loadedPreview, setLoadedPreview] = useState<Readonly<{
     candidateId: string;
     day: boolean;
@@ -4536,6 +4552,15 @@ export function MockupEditor({
                           ? (current.displayCandidate ?? current.saved)
                           : null,
                       ),
+                // A historical candidate alone must never replay this notice.
+                refinementNoticeId:
+                  (current.refining || current.temporaryPreviewVisible) &&
+                  !current.cancellation &&
+                  job.status === "MANUAL_REVIEW" &&
+                  job.autoRefine === false &&
+                  (job.refinementRequired?.day || job.refinementRequired?.night)
+                    ? job.id
+                    : null,
                 refining: false,
                 cancellation: null,
                 review: isReviewableMockupCandidate(
@@ -5037,6 +5062,7 @@ export function MockupEditor({
             ...current,
             starting: true,
             refining,
+            refinementNoticeId: null,
             temporaryPreview: null,
             temporaryPreviewVisible: false,
             error: null,
@@ -6622,15 +6648,7 @@ export function MockupEditor({
                   currentGeneration?.pendingJobId ||
                   lifecycleBusy,
               )}
-              error={
-                currentGeneration?.error ??
-                (canRefine &&
-                displayCandidate?.autoRefine === false &&
-                (displayCandidate.refinementRequired?.day ||
-                  displayCandidate.refinementRequired?.night)
-                  ? "The best available images are kept. Some checks still need attention; you can continue with Refine."
-                  : null)
-              }
+              error={currentGeneration?.error ?? null}
               acceptBusy={lifecycleBusy}
               onAcceptReview={() => void acceptReviewedMockup()}
               canRestoreArchived={Boolean(
@@ -6719,6 +6737,15 @@ export function MockupEditor({
                 />
               }
             />
+          </div>
+        ) : null}
+        {refinementNoticeId &&
+        displayCandidate?.id === refinementNoticeId &&
+        canRefine &&
+        !currentGeneration?.error ? (
+          <div className={styles.refinementNotice} role="status">
+            The best available images are kept. Some checks still need attention;
+            you can continue with Refine.
           </div>
         ) : null}
         {selectedPhoto && photoZoomOpen ? (

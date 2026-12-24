@@ -90,7 +90,6 @@ test("keeps review progress through three automatic refinements of unchanged loa
   let finishChild = false;
   const start = new Date("2026-12-01T10:00:00Z");
   await page.clock.install({ time: start });
-  await page.clock.pauseAt(new Date(start.getTime() + 10_000));
   await page.addInitScript(() => {
     if (sessionStorage.getItem("three-auto-fixture-started")) return;
     sessionStorage.setItem("three-auto-fixture-started", "1");
@@ -155,6 +154,11 @@ test("keeps review progress through three automatic refinements of unchanged loa
     await expect.poll(() => requests.length).toBe(attempt);
     await expect(overlay).toBeVisible();
     await expect(reminder).toHaveCount(0);
+    // Pause only for the last response, after workspace hydration and image load.
+    if (attempt === 3) {
+      const now = await page.evaluate(() => Date.now());
+      await page.clock.pauseAt(new Date(now + 1_000));
+    }
     finishChild = true;
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
   }

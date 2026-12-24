@@ -9,6 +9,8 @@ import { ApplicationShell } from "../application-shell";
 import type { WorkspaceAccess } from "../../src/lib/auth/workspace-access";
 import type { AccountIdentity } from "../../src/lib/auth/account-presentation";
 import { projectDisplayName } from "./project-ui-model";
+import { ProjectFieldIcon } from "./project-field-icon";
+import { projectAssetVariantUrl } from "../../src/lib/projects/project-asset-url";
 import { subscribeProjectArtifactChanges } from "../../src/lib/projects/project-artifacts-events";
 import {
   filterAndSortProjects,
@@ -141,6 +143,7 @@ export function ProjectList({
             <p>Manage your sign projects and mockups.</p>
           </div>
           <Link className="button primary" href="/projects/new">
+            <ProjectFieldIcon name="plus" />
             New Project
           </Link>
         </header>
@@ -176,6 +179,10 @@ export function ProjectList({
           <div className="toolbar project-toolbar">
             <label className="search-control">
               <span className="sr-only">Search projects</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="7.5" />
+                <path d="m16 16 5 5" />
+              </svg>
               <input
                 type="search"
                 value={controls.query}
@@ -225,6 +232,7 @@ export function ProjectList({
               <button
                 type="button"
                 aria-label="Grid view"
+                title="Grid view"
                 aria-pressed={controls.view === "grid"}
                 onClick={() => {
                   setOpenMenuId(null);
@@ -232,11 +240,14 @@ export function ProjectList({
                   updateControls("view", "grid");
                 }}
               >
-                Grid
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+                </svg>
               </button>
               <button
                 type="button"
                 aria-label="List view"
+                title="List view"
                 aria-pressed={controls.view === "list"}
                 onClick={() => {
                   setOpenMenuId(null);
@@ -244,14 +255,19 @@ export function ProjectList({
                   updateControls("view", "list");
                 }}
               >
-                List
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13" />
+                </svg>
               </button>
             </div>
           </div>
           {state === "READY" && controls.view === "grid" ? (
             <div className="survey-quick-actions">
               <div>
-                <span className="survey-quick-dot" aria-hidden="true" />
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h4l2-3h6l2 3h4v14H3z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
                 <strong>Survey Workflow Quick Actions:</strong>
                 <span>Open survey tools for the current active project</span>
               </div>
@@ -394,43 +410,26 @@ function ProjectCard({
   const createdAt = formatProjectCreatedAt(project.createdAt);
   return (
     <article className="replicated-project-card" role="listitem">
-      <div className="project-card-topline">
-        <h2>{project.name}</h2>
-        <div className="project-card-controls">
-          <button
-            className={`project-status-badge is-${status.tone}`}
-            type="button"
-            title={`Filter by ${status.label}`}
-            onClick={onStatusFilter}
-          >
-            {status.label} <span aria-hidden="true">⌄</span>
-          </button>
-          <ProjectActionMenu
-            project={project}
-            open={menuOpen}
-            onToggle={onMenuToggle}
-          />
-        </div>
-      </div>
-      <div className="project-card-location">
-        <span>Location</span>
-        <p>{project.address || "Location not added"}</p>
-      </div>
       {project.recentMockups?.length ? (
         <div className="project-card-mockups">
-          <span>Recent Mockups</span>
+          <span className="sr-only">Recent Mockups</span>
           <div className="project-card-mockup-row">
-            {project.recentMockups.slice(0, 3).map((thumbnail) => (
+            {project.recentMockups.slice(0, 3).map((thumbnail, index) => (
               <Link
                 key={thumbnail.hash}
                 href={`/projects/${project.id}?stage=mockups`}
+                aria-label={`Open recent mockup ${index + 1} for ${project.name}`}
                 title="Open recent mockup"
               >
                 <Image
-                  src={thumbnail.url}
+                  src={
+                    index === 0
+                      ? projectAssetVariantUrl(thumbnail.url, "display")
+                      : thumbnail.url
+                  }
                   alt=""
-                  width={54}
-                  height={54}
+                  width={index === 0 ? 640 : 128}
+                  height={index === 0 ? 360 : 96}
                   unoptimized
                 />
               </Link>
@@ -446,13 +445,34 @@ function ProjectCard({
           </div>
         </div>
       ) : null}
+      <div className="project-card-topline">
+        <h2>{project.name}</h2>
+        <ProjectActionMenu
+          project={project}
+          open={menuOpen}
+          onToggle={onMenuToggle}
+        />
+      </div>
+      <div className="project-card-location">
+        <span className="sr-only">Location</span>
+        <ProjectFieldIcon name="pin" />
+        <p>{project.address || "Location not added"}</p>
+      </div>
+      <div className="project-card-controls">
+        <button
+          className={`project-status-badge is-${status.tone}`}
+          type="button"
+          title={`Filter by ${status.label}`}
+          onClick={onStatusFilter}
+        >
+          {status.label} <span aria-hidden="true">⌄</span>
+        </button>
+        <span className={`project-recency is-${recency.tone}`}>
+          <span aria-hidden="true">◷</span> Updated {recency.label}
+        </span>
+      </div>
       <div className="project-card-footer">
-        <div className="project-card-times">
-          <span className="project-created-at">{createdAt}</span>
-          <span className={`project-recency is-${recency.tone}`}>
-            <span aria-hidden="true">◷</span> Updated {recency.label}
-          </span>
-        </div>
+        <span className="project-created-at">{createdAt}</span>
         <Link className="project-open-button" href={`/projects/${project.id}`}>
           View Project <span aria-hidden="true">→</span>
         </Link>
@@ -482,6 +502,16 @@ function ProjectListRow({
   const createdAt = formatProjectCreatedAt(project.createdAt);
   return (
     <article className="replicated-project-row" role="listitem">
+      {project.recentMockups?.[0] ? (
+        <Image
+          className="project-row-thumbnail"
+          src={project.recentMockups[0].url}
+          alt=""
+          width={88}
+          height={66}
+          unoptimized
+        />
+      ) : null}
       <div className="project-row-content">
         <div className="project-row-titleline">
           <h2>

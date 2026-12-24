@@ -1,0 +1,611 @@
+/* Natural horizontal scrolling keeps the individual controls usable in place. */
+#sign-study {
+  --paper: #fff9f2;
+  --quiet: #c6cfdd;
+  --accent: #ffc18b;
+  --ink: #152539;
+  --curve: var(--ease-ui);
+  color: var(--paper);
+  background: linear-gradient(#141d2a, #111923 80%, #162230);
+  padding: clamp(72px, 8vw, 128px) 0 clamp(78px, 9vw, 155px);
+}
+#sign-study h2 {
+  font: 400 clamp(50px, 5.35vw, 88px) / 1.06 var(--display-font);
+  letter-spacing: -0.03em;
+  text-align: center;
+  margin: 0 0 clamp(40px, 4.3vw, 70px);
+}
+#sign-study button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+#sign-study button:focus-visible,
+#sign-study summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#sign-study .switch {
+  display: none;
+}
+#tour {
+  display: grid;
+  grid-auto-flow: column;
+  --gap: clamp(16px, 1.39vw, 26px);
+  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
+  align-items: start;
+  gap: var(--gap);
+  padding: 4px max(24px, 4.17vw) 8px;
+  position: relative;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(24px, 4.17vw);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+#tour:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+#tour::-webkit-scrollbar {
+  display: none;
+}
+.study-item {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.study-item > h3 {
+  font: 500 clamp(16px, 1.38vw, 22px) / 1.35 var(--body);
+  letter-spacing: -0.015em;
+  margin: 0 4px 15px;
+}
+.study-media {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 17px;
+  width: 100%;
+  aspect-ratio: 1.146;
+  background: #192436;
+}
+.study-media:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#sign-study .tour-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+#sign-study .tour-nav button {
+  height: 48px;
+  width: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff10;
+  border: 1px solid #ffffff25;
+  transition: background 0.18s;
+}
+#sign-study .tour-nav button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+#sign-study .tour-nav button:hover:enabled {
+  background: #ffffff25;
+}
+@media (max-width: 1040px) {
+  #tour {
+    grid-auto-columns: calc((100% - var(--gap)) / 2);
+  }
+}
+@media (max-width: 760px) {
+  #sign-study {
+    padding: 66px 0 92px;
+  }
+  #sign-study h2 {
+    font-size: clamp(42px, 11vw, 62px);
+    margin: 0 0 28px;
+  }
+  #sign-study .switch {
+    display: flex;
+    margin: 0 3vw 11px;
+    border-radius: 48px;
+    background: #ffffff0e;
+    border: 1px solid #fff2;
+    padding: 4px;
+  }
+  #sign-study .switch button {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 32px;
+    font-size: 12px;
+    color: var(--quiet);
+    font-variant-numeric: tabular-nums;
+  }
+  #sign-study .switch button[aria-pressed="true"] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  #tour {
+    grid-auto-columns: 84vw;
+    gap: 12px;
+    padding-inline: 6vw;
+    scroll-padding-inline: 6vw;
+  }
+  #sign-study .tour-nav {
+    display: none;
+  }
+  .study-item > h3 {
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+}
+#sign-study .stage,
+.viewer,
+.demo-slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* Use the full photo coordinate system for both the picture and SVG.
+   Center the sign band so the handles stay inside at maximum scale. */
+.stage > img,
+.stage.facade > svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-42.6%);
+  width: auto;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: 1672 / 941;
+}
+.stage > img:nth-child(2) {
+  clip-path: inset(0 calc(57.4% + (50% - var(--pos)) * 0.645) 0 0);
+}
+.stage > div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  background: #fff;
+}
+.stage > div b {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.stage input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.stage span,
+.film-info span {
+  position: absolute;
+  pointer-events: none;
+  top: 12px;
+  left: 12px;
+  background: #0a111999;
+  color: #fff;
+  font-size: 11px;
+  border-radius: 32px;
+  padding: 5px 11px;
+}
+.stage span + span,
+.film-info span + span {
+  left: auto;
+  right: 12px;
+}
+.stage:has(+ .params) span {
+  display: none;
+}
+#placement *,
+#placement,
+#survey-frame * {
+  transition: none !important;
+}
+.section-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #10171d;
+}
+
+#sign-study .viewer {
+  position: absolute;
+  isolation: isolate;
+  container-type: inline-size;
+  /* Keep the oversized wall fixed when the slider is scrolled into view. */
+  overflow: clip;
+  inset: 0;
+  background: #181b20;
+  color: #fff;
+  --yaw: -21deg;
+  --slope: -3deg;
+}
+#sign-study .set {
+  position: absolute;
+  inset: 0;
+  perspective: 280cqw;
+  perspective-origin: 48% 47%;
+}
+#sign-study .wall,
+#sign-study .word {
+  transform-style: preserve-3d;
+  position: absolute;
+  inset: 0;
+}
+#sign-study .wall {
+  transform: rotateX(-7deg) rotateY(var(--yaw)) rotateZ(var(--slope));
+}
+#sign-study .tiles {
+  position: absolute;
+  inset: -160% -230%;
+  background: #a79683;
+  overflow: hidden;
+}
+#sign-study .surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.52) brightness(1.29);
+  transition: filter 0.45s;
+}
+#sign-study .illumination {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    #372f2822 44%,
+    #fff9ee50 53%,
+    #ffffff70 57%,
+    #1c2d4345 57.2%
+  );
+  opacity: 0.72;
+  transition: opacity 0.4s;
+}
+#sign-study .word {
+  inset: 45% auto auto 50%;
+  width: 73%;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 608/108;
+}
+#sign-study .word svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#sign-study .word .cut {
+  transform: translateZ(var(--depth));
+  fill: #392314;
+  stroke: #52371f;
+  stroke-width: 0.32;
+}
+#sign-study .film-info,
+#sign-study .angle-ui,
+#sign-study .sun-switch {
+  position: absolute;
+  z-index: 2;
+}
+#sign-study .viewer:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    #050c1e66,
+    transparent 26%,
+    transparent 56%,
+    #0b10199c 88%,
+    #0b1019bb
+  );
+}
+#sign-study .angle-ui,
+#sign-study .sun-switch {
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  background: #0b121c8c;
+  backdrop-filter: blur(22px);
+  border-radius: 50px;
+  border: 1px solid #fff2;
+  box-shadow: 0 2px 20px #0001;
+}
+#sign-study .angle-ui .parameter input,
+#sign-study .params .parameter input {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  flex: 1;
+  width: auto;
+  margin: 0;
+  height: 40px;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  border-radius: 20px;
+  outline: 0;
+}
+#sign-study .angle-ui .parameter input {
+  background:
+    linear-gradient(
+        90deg,
+        transparent 49.8%,
+        #f0c69b 49.8% 50.2%,
+        transparent 50.2%
+      )
+      center/100% 20px no-repeat,
+    repeating-linear-gradient(90deg, #fffc 0 1px, transparent 1px 10%)
+      center/100% 14px no-repeat,
+    repeating-linear-gradient(90deg, #fffa 0 1px, transparent 1px 2%)
+      center/100% 6px no-repeat;
+}
+#sign-study .angle-ui .parameter input::-webkit-slider-thumb,
+#sign-study .params .parameter input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f8f3e9;
+  border: 1px solid #fff;
+  box-shadow:
+    0 1px 5px #0005,
+    0 0 0 4px #ffffff20;
+  transition: transform 125ms var(--curve);
+}
+#sign-study .angle-ui .parameter input::-webkit-slider-thumb {
+  width: 4px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: #ffc492;
+  box-shadow:
+    0 0 0 3px #24170f66,
+    0 0 9px #ffa55066;
+}
+#sign-study .parameter input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid white;
+}
+#sign-study .parameter input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+#sign-study .sun-switch button {
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 82px;
+  height: 35px;
+  border-radius: 24px;
+}
+#sign-study .sun-switch {
+  top: 6%;
+  bottom: auto;
+}
+#sign-study .sun-switch button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+#sign-study .viewer .wall .tiles .surface {
+  filter: saturate(0.9) brightness(0.86);
+}
+#sign-study .viewer .wall .tiles .illumination {
+  background:
+    radial-gradient(
+      ellipse 93cqw 40cqw at 50% 42%,
+      #31160109 25%,
+      #19192858 66%,
+      #1b2029b3 98%
+    ),
+    linear-gradient(120deg, #171d2b7a, #56190414);
+}
+#sign-study .viewer .word .shadow {
+  fill: #1a0c05;
+  opacity: 0.68;
+  transform: translate(0.37cqw, 1cqw);
+  filter: blur(0.66cqw);
+}
+#sign-study .viewer .word .lightfall {
+  filter: blur(1.25cqw);
+  fill: #ff943b;
+  stroke: #ff9e39;
+  stroke-width: 8;
+  opacity: 0.71;
+}
+#sign-study .viewer .word .lightcore {
+  filter: blur(0.43cqw);
+  fill: #ffdd9e;
+  stroke: #ffdc94;
+  stroke-width: 2.3;
+  opacity: 0.94;
+}
+:root[data-theme="light"] #placement .backlight,
+#sign-study
+  .viewer:not(.night-view)
+  :is(.lightfall, .lightcore, .illumination) {
+  display: none;
+}
+#sign-study .viewer:not(.night-view) .wall .tiles .surface {
+  filter: none;
+}
+#sign-study .viewer:not(.night-view) .word .shadow {
+  transform: translate(1.1cqw, 1.6cqw);
+  filter: blur(0.32cqw);
+  opacity: 0.45;
+}
+#sign-study .viewer:not(.night-view) .word .front {
+  fill: url(#brass);
+  filter: brightness(1.65);
+  stroke: #be8652;
+}
+:root[data-theme="light"] :is(#placement, #survey-frame) polygon {
+  stroke: #152c48;
+}
+:root[data-theme="light"] .measured-photo .survey-rule {
+  stroke: #214d85;
+}
+#sign-study .viewer .word .blocked {
+  filter: blur(0.12cqw);
+  fill: #512800;
+  opacity: 0.74;
+  transform: translateZ(0.01cqw);
+}
+#sign-study .viewer.night-view .word .cut {
+  fill: url(#return);
+  stroke: none;
+}
+#sign-study .viewer.night-view .word .front {
+  fill: url(#brass);
+  stroke: #cc8f52;
+  stroke-width: 0.4;
+}
+#sign-study .viewer .word .occlusion {
+  fill: #3f1f08;
+  filter: blur(0.33cqw);
+  opacity: 0.44;
+  transform: translate(0.17cqw, 0.58cqw);
+}
+#sign-study .viewer .set .word {
+  isolation: auto;
+  transform-style: preserve-3d;
+}
+@media (max-width: 760px) {
+  #sign-study .viewer .set {
+    perspective: 300cqw;
+  }
+}
+@media (max-width: 760px) {
+  #sign-study .viewer .wall .word {
+    width: 81%;
+    top: 45%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sign-study .daylight-test .daylight {
+    transition: none;
+  }
+}
+
+#sign-study .defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+#sign-study .viewer.daylight-test > img {
+  position: absolute;
+  height: 135%;
+  width: auto;
+  max-width: none;
+  left: 50%;
+  transform: translateX(-42.6%);
+  bottom: 0;
+  object-fit: cover;
+}
+.daylight-test .daylight {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .daylight-test .daylight {
+    transition: opacity 0.4s;
+  }
+}
+.daylight-test.night-view .daylight {
+  opacity: 0;
+}
+#sign-study .film-info {
+  inset: 0;
+  pointer-events: none;
+}
+#sign-study .params {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 5%;
+  display: grid;
+  width: min(86%, 320px);
+  padding: 4px 6px;
+  backdrop-filter: blur(18px);
+  background: #12213ad4;
+  border: 1px solid #fff4;
+  border-radius: 18px;
+}
+#sign-study .parameter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 20px;
+}
+#sign-study .parameter output {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5em;
+  text-align: right;
+}
+#sign-study .params .parameter input {
+  height: 26px;
+  background: linear-gradient(#fff9, #fff9) center/100% 1px no-repeat;
+}
+#sign-study .viewer .angle-ui {
+  width: 90%;
+  height: 44px;
+  padding: 4px;
+  overflow: hidden;
+}
+#sign-study .parameter:has(:focus-visible) {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px #fffd;
+}
+#sign-study .stage:not(.facade):focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 17px;
+}
+#sign-study .stage:has(+ .params) ~ .params {
+  color: white;
+}
+#sign-study .study-media:has(.parameter):focus-within {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sign-study * {
+    transition: none !important;
+  }
+}
