@@ -4,7 +4,19 @@ import { type NextRequest, NextResponse } from "next/server";
 import { guardSessionBoundary } from "./src/lib/auth/session-boundary";
 import { readSupabasePublicConfig } from "./src/lib/supabase/config";
 
+// Public page reads need no session lookup for crawlers and signed-out visitors.
+// Keep refresh propagation for existing sessions and every application/API route.
+const publicPage =
+  /^\/(?:robots\.txt|sitemap\.xml|guides\/feed\.xml|privacy|terms|refund|(?:guides|solutions|tools)(?:\/[a-z0-9-]+)?|seo\/(?:consent\.css|analytics\.js)|fonts\/[\w-]+\/[\w.-]+\.(?:ttf|woff2?))?$/;
+
 export async function middleware(request: NextRequest): Promise<NextResponse> {
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    publicPage.test(request.nextUrl.pathname) &&
+    !request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))
+  ) {
+    return NextResponse.next();
+  }
   let response = NextResponse.next({ request });
   const { url, publishableKey } = readSupabasePublicConfig();
   const supabase = createServerClient(url, publishableKey, {

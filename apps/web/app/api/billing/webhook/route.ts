@@ -14,6 +14,7 @@ import {
   verifyPaddleWebhookSignature,
   WebhookSignatureError,
 } from "../../../../src/lib/billing/paddle-signature";
+import { recordVerifiedReceipt } from "../../../../src/lib/attribution/server";
 import { createAppAdminSupabaseClient } from "../../../../src/lib/supabase/app-admin";
 
 export const dynamic = "force-dynamic";
@@ -185,8 +186,11 @@ async function handlePaddleWebhook(
       },
     });
 
-    if (action.kind === "IGNORE")
+    if (action.kind === "IGNORE") {
+      // A first paid renewal after a trial can reuse a completed intent.
+      await recordVerifiedReceipt("paddle", environment, parsed, admin);
       return Response.json({ status: "ignored", reason: action.reason });
+    }
 
     if (action.kind === "COMPLETE_TRANSACTION") {
       // Action writes are individually idempotent (conditional update + unique
@@ -281,30 +285,28 @@ async function handlePaddleWebhook(
         .maybeSingle();
       if (subLookupError) throw new Error("PADDLE_SUBSCRIPTION_LOOKUP_FAILED");
 
-      const { error: subError } = await admin
-        .from("bill_subscriptions")
-        .upsert(
-          {
-            organization_id: Number(action.organizationId),
-            environment: environment,
-            provider_subscription_id: action.providerSubscriptionId,
-            provider_customer_id: action.providerCustomerId,
-            price_id: action.priceId,
-            plan_key: action.planKey,
-            status: action.status,
-            current_period_end: mergeCurrentPeriodEnd(
-              action.currentPeriodEnd,
-              existingSub?.current_period_end
-                ? String(existingSub.current_period_end)
-                : null,
-            ),
-            provider_event_id: action.providerEventId,
-            // Some events omit management_urls; never clear a stored link.
-            management_urls:
-              action.managementUrls ?? existingSub?.management_urls ?? null,
-          },
-          { onConflict: "environment,provider_subscription_id" },
-        );
+      const { error: subError } = await admin.from("bill_subscriptions").upsert(
+        {
+          organization_id: Number(action.organizationId),
+          environment: environment,
+          provider_subscription_id: action.providerSubscriptionId,
+          provider_customer_id: action.providerCustomerId,
+          price_id: action.priceId,
+          plan_key: action.planKey,
+          status: action.status,
+          current_period_end: mergeCurrentPeriodEnd(
+            action.currentPeriodEnd,
+            existingSub?.current_period_end
+              ? String(existingSub.current_period_end)
+              : null,
+          ),
+          provider_event_id: action.providerEventId,
+          // Some events omit management_urls; never clear a stored link.
+          management_urls:
+            action.managementUrls ?? existingSub?.management_urls ?? null,
+        },
+        { onConflict: "environment,provider_subscription_id" },
+      );
       if (subError) throw new Error("PADDLE_SUBSCRIPTION_WRITE_FAILED");
     }
 
@@ -321,6 +323,7 @@ async function handlePaddleWebhook(
         { onConflict: "environment,provider_event_id", ignoreDuplicates: true },
       );
     if (eventError) throw new Error("PADDLE_EVENT_COMMIT_FAILED");
+    await recordVerifiedReceipt("paddle", environment, parsed, admin);
 
     return Response.json({ status: "processed", action: action.kind });
   } catch (error) {

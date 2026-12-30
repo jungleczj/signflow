@@ -41,8 +41,54 @@ vi.mock("./src/lib/supabase/config", () => ({
 }));
 
 import { middleware } from "./middleware";
+import { createServerClient } from "@supabase/ssr";
 
 describe("authentication middleware refresh propagation", () => {
+  it.each([
+    "/",
+    "/solutions",
+    "/guides/storefront-survey",
+    "/tools/sign-area-calculator",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/guides/feed.xml",
+    "/privacy",
+    "/terms",
+    "/refund",
+    "/seo/analytics.js",
+    "/seo/consent.css",
+    "/fonts/inter/regular.ttf",
+  ])(
+    "serves anonymous public GET and HEAD %s without initializing auth",
+    async (path) => {
+      vi.mocked(createServerClient).mockClear();
+      for (const method of ["GET", "HEAD"]) {
+        const result = await middleware(
+          new NextRequest("http://localhost" + path, { method }),
+        );
+        expect(result.headers.get("x-middleware-next")).toBe("1");
+      }
+      expect(createServerClient).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["/projects", "GET", ""],
+    ["/api/seo/withdraw", "POST", ""],
+    ["/guides", "POST", ""],
+    ["/guides/protected/other", "GET", ""],
+    ["/guides", "GET", "sb-project-auth-token=stale-session-token"],
+  ])("preserves session checks for %s %s", async (path, method, cookie) => {
+    vi.mocked(createServerClient).mockClear();
+    await middleware(
+      new NextRequest("http://localhost" + path, {
+        method,
+        headers: { cookie },
+      }),
+    );
+    expect(createServerClient).toHaveBeenCalledTimes(1);
+  });
+
   it("forwards a refreshed auth cookie to the same request's route handler", async () => {
     const request = new NextRequest(
       "http://localhost/api/projects/41/survey-photos/301",

@@ -7,9 +7,12 @@ import sitemap from "./sitemap";
 
 describe("app layout metadata", () => {
   it("sets a canonical metadataBase, title template and noindex for product screens", async () => {
-    const source = await readFile(new URL("./layout.tsx", import.meta.url), "utf8");
+    const source = await readFile(
+      new URL("./layout.tsx", import.meta.url),
+      "utf8",
+    );
     expect(source).toContain('new URL("https://signflow.cn")');
-    expect(source).toContain("template: \"%s | SignFlow\"");
+    expect(source).toContain('template: "%s | SignFlow"');
     expect(source).toContain("index: false");
     expect(source).toContain("follow: false");
   });
@@ -32,14 +35,18 @@ describe("robots.txt", () => {
   });
 
   it("keeps brand assets crawlable so the logo is not blocked by /landing", () => {
-    const allow = Array.isArray(rules.allow) ? rules.allow : [rules.allow ?? ""];
+    const allow = Array.isArray(rules.allow)
+      ? rules.allow
+      : [rules.allow ?? ""];
     const disallow = Array.isArray(rules.disallow)
       ? rules.disallow
       : [rules.disallow ?? ""];
     expect(allow).toContain("/landing/assets/");
     // "/landing" as a broad Disallow would prefix-match the logo path.
     expect(disallow).not.toContain("/landing");
-    expect(disallow.some((path: string) => path === "/landing/assets/")).toBe(false);
+    expect(disallow.some((path: string) => path === "/landing/assets/")).toBe(
+      false,
+    );
   });
 
   it("blocks authenticated product screens and the API", () => {
@@ -63,7 +70,13 @@ describe("sitemap.xml", () => {
   it("includes only public, indexable surfaces", () => {
     const urls = entries.map((entry) => entry.url);
     expect(urls).toContain("https://signflow.cn");
-    expect(urls).toContain("https://signflow.cn/opportunities");
+    // The workspace inherits noindex. Its public editorial counterpart is indexable.
+    expect(urls).not.toContain("https://signflow.cn/opportunities");
+    expect(urls).toContain("https://signflow.cn/solutions/sign-business-leads");
+    expect(new Set(urls).size).toBe(urls.length);
+    expect(urls.filter((url) => url.includes("/guides/"))).toHaveLength(30);
+    expect(urls.filter((url) => url.includes("/solutions/"))).toHaveLength(6);
+    expect(urls.filter((url) => url.includes("/tools/"))).toHaveLength(2);
     expect(urls).toContain("https://signflow.cn/privacy");
     expect(urls).toContain("https://signflow.cn/terms");
     expect(urls).toContain("https://signflow.cn/refund");

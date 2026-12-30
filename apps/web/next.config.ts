@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   async redirects() {
     return [
+      { source: "/blog", destination: "/guides", permanent: true },
       {
         source: "/landing",
         destination: "/",

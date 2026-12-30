@@ -1,11 +1,9 @@
 import type { MetadataRoute } from "next";
 
 /**
- * SignFlow is a SaaS application: only the marketing landing page and the
- * public opportunity entry point are meant for search engines. Everything
- * behind authentication and the whole API surface must stay out of the crawl
- * budget so Google indexes the public, stable surfaces instead of private,
- * per-tenant state.
+ * Allow crawlers to see the public opportunity workspace's noindex rule.
+ * Only stable editorial URLs belong in the sitemap. Authorization remains
+ * the responsibility of the underlying product endpoints.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -14,6 +12,9 @@ export default function robots(): MetadataRoute.Robots {
       allow: [
         "/",
         "/opportunities",
+        "/solutions",
+        "/guides",
+        "/tools",
         // Public legal documents are linked from the landing footer and must be
         // indexable, like the other public surfaces.
         "/privacy",
@@ -33,7 +34,7 @@ export default function robots(): MetadataRoute.Robots {
         "/settings",
         "/billing",
         "/onboarding",
-        "/sign",
+        "/sign/",
         "/proposal-templates",
         "/feedback",
         "/free-trial",

@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   description: "The terms that govern your use of the SignFlow platform.",
   alternates: { canonical: "https://signflow.cn/terms" },
   robots: { index: true, follow: true },
+  openGraph: {
+    siteName: "SignFlow",
+    type: "website",
+    url: "https://signflow.cn/terms",
+    title: "Terms of Use",
+    description: "The terms that govern your use of the SignFlow platform.",
+  },
 };
 
 const UPDATED = "December 16, 2026";
@@ -62,9 +69,9 @@ export default function TermsPage() {
           Parts of SignFlow use AI to assist with tasks such as mockups and
           drafts. Outputs are aids for human review, not guarantees. Visual
           mockups that lack reference dimensions or reference lines are marked
-          as visual-only and must not be presented as exact measurements or
-          firm quotes. You remain responsible for checking any output before
-          using it with a customer.
+          as visual-only and must not be presented as exact measurements or firm
+          quotes. You remain responsible for checking any output before using it
+          with a customer.
         </p>
       </LegalSection>
 
@@ -72,10 +79,9 @@ export default function TermsPage() {
         <p>
           Paid plans are billed through our merchant of record (currently Paddle
           or CREEM), which acts as seller of record. Prices, plan features, and
-          billing intervals are shown at
-          sign-up. A free trial may be offered; the applicable terms are shown
-          when you start it. Cancellations and refunds are described in our{" "}
-          <a href="/refund">Refund Policy</a>.
+          billing intervals are shown at sign-up. A free trial may be offered;
+          the applicable terms are shown when you start it. Cancellations and
+          refunds are described in our <a href="/refund">Refund Policy</a>.
         </p>
       </LegalSection>
 

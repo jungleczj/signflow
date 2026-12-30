@@ -8,9 +8,13 @@
 
 import { createHash } from "node:crypto";
 
+import { recordVerifiedReceipt } from "../attribution/server";
 import { createAppAdminSupabaseClient } from "../supabase/app-admin";
 import { readCreemRuntimeConfig } from "./creem-runtime";
-import { verifyCreemWebhookSignature, CreemWebhookSignatureError } from "./creem-signature";
+import {
+  verifyCreemWebhookSignature,
+  CreemWebhookSignatureError,
+} from "./creem-signature";
 import { normalizeCreemEvent, CREEM_HANDLED_EVENTS } from "./creem-webhook";
 import {
   decideProjection,
@@ -36,7 +40,10 @@ function toIntent(row: Record<string, unknown> | null): PurchaseIntent | null {
 
 async function resolveIntent(
   admin: Admin,
-  column: "checkout_ref" | "provider_transaction_id" | "provider_subscription_id",
+  column:
+    | "checkout_ref"
+    | "provider_transaction_id"
+    | "provider_subscription_id",
   value: string,
   environment: string,
 ): Promise<PurchaseIntent | null> {
@@ -123,8 +130,11 @@ export async function handleCreemWebhook(
         ),
     });
 
-    if (action.kind === "IGNORE")
+    if (action.kind === "IGNORE") {
+      // A first paid renewal after a trial can reuse a completed intent.
+      await recordVerifiedReceipt("creem", environment, parsed, admin);
       return Response.json({ status: "ignored", reason: action.reason });
+    }
 
     if (action.kind === "COMPLETE_TRANSACTION") {
       const { error: intentError } = await admin
@@ -171,27 +181,30 @@ export async function handleCreemWebhook(
           .maybeSingle();
         if (subLookupError) throw new Error("CREEM_SUBSCRIPTION_LOOKUP_FAILED");
 
-        const { error: subError } = await admin.from("bill_subscriptions").upsert(
-          {
-            organization_id: Number(action.organizationId),
-            environment,
-            provider: "creem",
-            provider_subscription_id: action.subscription.providerSubscriptionId,
-            provider_customer_id: action.subscription.providerCustomerId,
-            price_id: action.priceId,
-            plan_key: action.planKey,
-            status: action.subscription.status,
-            current_period_end: mergeCurrentPeriodEnd(
-              action.subscription.currentPeriodEnd,
-              existingSub?.current_period_end
-                ? String(existingSub.current_period_end)
-                : null,
-            ),
-            provider_event_id: action.providerEventId,
-            management_urls: action.subscription.managementUrls ?? null,
-          },
-          { onConflict: "environment,provider_subscription_id" },
-        );
+        const { error: subError } = await admin
+          .from("bill_subscriptions")
+          .upsert(
+            {
+              organization_id: Number(action.organizationId),
+              environment,
+              provider: "creem",
+              provider_subscription_id:
+                action.subscription.providerSubscriptionId,
+              provider_customer_id: action.subscription.providerCustomerId,
+              price_id: action.priceId,
+              plan_key: action.planKey,
+              status: action.subscription.status,
+              current_period_end: mergeCurrentPeriodEnd(
+                action.subscription.currentPeriodEnd,
+                existingSub?.current_period_end
+                  ? String(existingSub.current_period_end)
+                  : null,
+              ),
+              provider_event_id: action.providerEventId,
+              management_urls: action.subscription.managementUrls ?? null,
+            },
+            { onConflict: "environment,provider_subscription_id" },
+          );
         if (subError) throw new Error("CREEM_SUBSCRIPTION_WRITE_FAILED");
       }
     }
@@ -244,6 +257,7 @@ export async function handleCreemWebhook(
         { onConflict: "environment,provider_event_id", ignoreDuplicates: true },
       );
     if (eventError) throw new Error("CREEM_EVENT_COMMIT_FAILED");
+    await recordVerifiedReceipt("creem", environment, parsed, admin);
 
     return Response.json({
       status: "processed",

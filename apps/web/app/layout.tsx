@@ -7,8 +7,8 @@ import "./projects/project-surfaces.css";
 
 export const metadata: Metadata = {
   // The public marketing page is served as a standalone document by app/route.ts
-  // and injects its own SEO head. Everything rendered through this root layout
-  // is an authenticated product screen, which must not be indexed.
+  // and injects its own SEO head. Only the public collections and legal pages
+  // explicitly opt into indexing. Keep the product screens private by default.
   metadataBase: new URL("https://signflow.cn"),
   title: {
     default: "SignFlow — Lead-to-install workflow for sign companies",

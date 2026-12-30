@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { attachSignup } from "../../../src/lib/attribution/server";
 import { resolvePostAuthDestination } from "../../../src/lib/auth/post-auth-destination";
 import { createServerSupabaseClient } from "../../../src/lib/supabase/server";
 import { authRequestOrigin } from "../../../src/lib/auth/request-origin";
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return authError(request, "google-exchange");
   }
 
-  return NextResponse.redirect(
+  const response = NextResponse.redirect(
     new URL(
       resolvePostAuthDestination({
         requestedPath: request.nextUrl.searchParams.get("next"),
@@ -25,6 +26,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       authRequestOrigin(request),
     ),
   );
+  await attachSignup(request, response, exchange.data?.user);
+  return response;
 }
 
 function authError(request: NextRequest, reason: string): NextResponse {

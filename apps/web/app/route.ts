@@ -9,6 +9,7 @@ import {
 
 import { injectLegalLinks } from "./landing-legal-links";
 import { injectSeoHead } from "./landing-seo";
+import { injectConsent } from "./marketing-consent";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export async function GET() {
   // server-side, and checkout never trusts a client-supplied price.
   const planPrices = await loadPlanPrices();
   const environment = await getPaddleEnvironment();
-  const serverIntegratedLanding = injectLegalLinks(
+  const landingWithLinks = injectLegalLinks(
     injectSeoHead(
       integratePricingCheckout(
         environment,
@@ -42,6 +43,7 @@ export async function GET() {
       ),
     ),
   );
+  const serverIntegratedLanding = injectConsent(landingWithLinks);
 
   return new Response(serverIntegratedLanding, {
     headers: {
@@ -79,14 +81,7 @@ function injectCatalogPrices(
     );
     result = result.replace(
       planPricePattern,
-      (
-        _match,
-        p1: string,
-        p2: string,
-        gap: string,
-        p4: string,
-        p5: string,
-      ) =>
+      (_match, p1: string, p2: string, gap: string, p4: string, p5: string) =>
         `${p1}${monthly}${p2}${gap}data-annual="${annual}"${p4}${monthly}${p5}`,
     );
   }
@@ -119,7 +114,7 @@ function integratePricingCheckout(
         prefix + checkoutButton("scale", "button dark small"),
     )
     .replace(
-      "</div>\n        </div>\n      </section>\n\n      <section class=\"roi\">",
+      '</div>\n        </div>\n      </section>\n\n      <section class="roi">',
       `</div>
           <p class="checkout-status" data-checkout-status role="status" aria-live="polite"></p>
         </div>

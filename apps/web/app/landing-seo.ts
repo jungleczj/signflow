@@ -8,8 +8,9 @@ export const SEO_HEAD_TOKEN = "data-signflow-seo";
 const SITE_ORIGIN = "https://signflow.cn";
 const SEO_DESCRIPTION =
   "SignFlow finds local signage opportunities and turns site surveys into mockups, pricing, and signed proposals.";
-const SEO_TITLE = "SignFlow — Find and win more signage deals.";
-const SOCIAL_IMAGE = `${SITE_ORIGIN}/landing/assets/storefront-after.png`;
+const SEO_TITLE =
+  "SignFlow | Sign Shop Software for Leads, Surveys & Proposals";
+const SOCIAL_IMAGE = `${SITE_ORIGIN}/landing/assets/signflow-day.webp`;
 // The frozen artifact references this as a relative `assets/` URL; route.ts
 // rewrites it to `/landing/assets/` at serve time. Use the same absolute URL
 // here so Google fetches exactly the resource the page actually loads.
@@ -18,6 +19,13 @@ export const LOGO_URL = `${SITE_ORIGIN}/landing/assets/signflow-mark.svg?v=20260
 const JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_ORIGIN}/#website`,
+      name: "SignFlow",
+      url: `${SITE_ORIGIN}/`,
+      publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+    },
     {
       "@type": "Organization",
       "@id": `${SITE_ORIGIN}/#organization`,
@@ -42,21 +50,54 @@ const JSON_LD = JSON.stringify({
       url: SITE_ORIGIN,
       publisher: { "@id": `${SITE_ORIGIN}/#organization` },
       image: { "@id": `${SITE_ORIGIN}/#logo` },
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-        description: "Free trial available",
-      },
     },
   ],
 });
 
-export function injectSeoHead(html: string): string {
-  if (html.includes(SEO_HEAD_TOKEN)) return html;
+// Keep the card's original demo link. Its heading is an independent article
+// link, so opening a guide never changes what the demo action does.
+function addResourceLinks(html: string) {
+  const guides: Record<string, string> = {
+    discover: "permit-signals",
+    survey: "storefront-survey",
+    proposals: "present-sign-mockups",
+  };
+  return html
+    .replace(
+      /<a class="resource-card" href="#(discover|survey|proposals)"\s*>([\s\S]*?)<b>([^<]+)<\/b><\/a\s*>/g,
+      (_, demo: string, body: string, action: string) =>
+        `<article class="resource-card">${body.replace("<h3>", `<h3><a href="/guides/${guides[demo]}">`).replace("</h3>", "</a></h3>")}<b><a href="#${demo}">${action}</a></b></article>`,
+    )
+    .replace(
+      "<strong>Solutions</strong>",
+      '<strong><a href="/solutions">Solutions</a></strong>',
+    )
+    .replace(
+      "<strong>Product</strong>",
+      '<strong>Product</strong><a href="/guides">All guides</a><a href="/tools">Free tools</a>',
+    )
+    .replace(
+      "<strong>Company</strong>",
+      '<strong>Company</strong><a href="/privacy#cookie-settings">Cookie settings</a>',
+    );
+}
+
+export function injectSeoHead(
+  html: string,
+  verification = process.env.GOOGLE_SITE_VERIFICATION,
+): string {
+  if (html.includes(SEO_HEAD_TOKEN) || !html.includes("  </head>")) return html;
 
   const seoHead = [
     `    <!-- ${SEO_HEAD_TOKEN} -->`,
+    ...(verification && /^[a-zA-Z0-9_-]{1,256}$/.test(verification)
+      ? [
+          `    <meta name="google-site-verification" content="${verification}" />`,
+        ]
+      : []),
+    '    <link rel="alternate" type="application/rss+xml" title="SignFlow field guides" href="https://signflow.cn/guides/feed.xml" />',
+    '    <link rel="preload" href="/fonts/instrument-serif/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin />',
+    '    <style>.resource-card h3 a:after{position:absolute;content:"";inset:0}.resource-card h3 a:hover{text-decoration:underline;text-underline-offset:.12em}.resource-card h3 a:focus-visible{outline:2px solid currentColor;outline-offset:-1px}.resource-card b a{position:relative;display:block}.footer-col strong a{color:inherit;padding:0}</style>',
     `    <link rel="canonical" href="${SITE_ORIGIN}/" />`,
     `    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />`,
     `    <meta name="theme-color" content="#c9ddf2" />`,
@@ -66,7 +107,7 @@ export function injectSeoHead(html: string): string {
     `    <meta property="og:description" content="${SEO_DESCRIPTION}" />`,
     `    <meta property="og:url" content="${SITE_ORIGIN}/" />`,
     `    <meta property="og:image" content="${SOCIAL_IMAGE}" />`,
-    `    <meta property="og:image:alt" content="SignFlow storefront signage before and after" />`,
+    `    <meta property="og:image:alt" content="SignFlow lettering on a sunlit stone storefront" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${SEO_TITLE}" />`,
     `    <meta name="twitter:description" content="${SEO_DESCRIPTION}" />`,
@@ -78,5 +119,14 @@ export function injectSeoHead(html: string): string {
     `    <script type="application/ld+json">${JSON_LD}</script>`,
   ].join("\n");
 
-  return html.replace("  </head>", `${seoHead}\n  </head>`);
+  return addResourceLinks(html)
+    .replace(
+      "<title>SignFlow — Find and win more signage deals.</title>",
+      `<title>${SEO_TITLE}</title>`,
+    )
+    .replace(
+      '<img src="/landing/assets/bronze-sample.webp"',
+      '<img loading="lazy" decoding="async" src="/landing/assets/bronze-sample.webp"',
+    )
+    .replace("  </head>", `${seoHead}\n  </head>`);
 }
