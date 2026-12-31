@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { MarketingConsent } from "../marketing-consent";
 import { collections, groups } from "./catalog";
@@ -11,7 +12,12 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className={s.top}>
-        <a href="/" className={s.brand} aria-label="SignFlow home">
+        <Link
+          href="/"
+          prefetch={false}
+          className={s.brand}
+          aria-label="SignFlow home"
+        >
           <Image
             src="/brand/signflow-mark.svg"
             width={28}
@@ -20,14 +26,16 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             priority
           />
           signflow
-        </a>
+        </Link>
         <nav aria-label="Resources">
           {groups.map((group) => (
             <a href={"/" + group} key={group}>
               {collections[group].label}
             </a>
           ))}
-          <a href="/#pricing">Pricing</a>
+          <Link href="/#pricing" prefetch={false}>
+            Pricing
+          </Link>
         </nav>
         <a className={s.button} href="/free-trial">
           Free trial <span aria-hidden>↗</span>
@@ -35,7 +43,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       </header>
       <main id="content">{children}</main>
       <footer className={s.foot}>
-        <a href="/">© SignFlow</a>
+        <Link href="/" prefetch={false}>
+          © SignFlow
+        </Link>
         <a href="/privacy">Privacy Policy</a>
         <a href="/privacy#cookie-settings">Cookie settings</a>
         <a href="/terms">Terms of Use</a>

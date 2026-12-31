@@ -65,6 +65,21 @@ node --test scripts/db/validate-migrations.test.mjs scripts/db/data-api-schema-c
 
 另跑 `node --test prototypes/signflow-landing-page/landing-app-integration.test.mjs`，退出 1，6/8。applied-landing.log 仍为原件 hash 与图标两项基线差异。旧测试、原件、图标保持原样。下方风险门仍有效。
 
+### 2026-12-31 Vercel 构建修复
+
+**OBSERVED**　[部署记录](https://vercel.com/signflow2/signflow/CJ3MhYDtZvedL18gZCXTNvDHLELr)对应 `c5dd969`。Vercel 报告 `@next/next/no-html-link-for-pages` 共 5 处。先前隔离副本遗漏根目录 `eslint.config.mjs`，在仓库根运行的定向 ESLint 也没找到 Web 路由。上次本地构建结果不能证明远程检查通过。本次对照使用同一提交、同一锁文件，在保留根配置并从 Web 包运行时重现全部 5 处错误。
+
+**OUR DESIGN**　原有品牌、导航、页脚、面包屑和专题定价入口使用 Next Link。首页由 HTML 路由处理，关闭这五处的预取，保留原地址、可见内容和样式。未调整 ESLint 规则。复验使用包含根配置的 Git 导出，明确包含工作区包及测试读取的迁移文件。测试不访问生产数据。
+
+本轮本机日志位于 `/private/tmp/signflow-remote-build.GRQ08j/`。
+
+| 命令或检查 | OBSERVED |
+| --- | --- |
+| `pnpm install --offline --frozen-lockfile`，`pnpm --filter @signflow/web build` | 安装退出 0。原提交构建退出 1，修复后退出 0，生成 66 个静态页面。见 install.log、remote-red.log、remote-green.log |
+| `pnpm --filter @signflow/web lint`，`node scripts/verify-search-build.mjs` | 均退出 0，45 个可索引地址均从首页可达，30 项 RSS。见 web-lint.log、remote-green.log |
+| 在 apps/web 运行 Vitest，覆盖营销、元数据、首页、法律页、授权、中间件和试用路由 | 隔离副本首次缺两个计费迁移文件，补齐同提交的 supabase/migrations 后 119/119 通过，退出 0。见 seo-vitest-complete.log |
+| Playwright 的 search-acquisition 与 marketing-consent，另运行本机 next start 下的链接与 HTTP 检查 | 离线 17/17，HTTP 2/2，均退出 0。新增测试逐一点击五个链接，并检查两个定价入口的目标区出现在视口内。见 browser.log 和 http.log |
+
 ### 仍待验收
 
 - Product Owner 需验收新增页面、原首页链接和提示条。当前为 IN_REVIEW，未开启真实用户采集或进行发布。

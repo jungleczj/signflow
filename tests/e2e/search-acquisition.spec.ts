@@ -109,6 +109,31 @@ async function preparePublicPages(page: Page) {
   return errors;
 }
 
+test("marketing links reach the HTML landing page and its pricing section", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  const errors = await preparePublicPages(page);
+  for (const [name, target] of [
+    ["SignFlow home", "/"],
+    ["Pricing", "/#pricing"],
+    ["© SignFlow", "/"],
+    ["Home", "/"],
+    ["See pricing", "/#pricing"],
+  ]) {
+    await page.goto(origin + "/solutions/sign-shop-software");
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", target);
+    await link.click();
+    await expect(page).toHaveURL(origin + target);
+    await expect(page.locator("footer [data-access-open]")).toHaveCount(1);
+    if (target.endsWith("#pricing")) {
+      await expect(page.locator("section#pricing")).toBeInViewport();
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 if (local) {
   test("directory referral survives blog redirect and is removable on the real privacy page", async ({
     page,

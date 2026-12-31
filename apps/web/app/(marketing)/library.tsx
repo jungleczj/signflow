@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   guideTopics,
@@ -186,7 +187,10 @@ export function Trail({ group, entry }: { group: Collection; entry?: Entry }) {
         }}
       />
       <nav aria-label="Breadcrumb" className={s.trail}>
-        <a href="/">Home</a> <span aria-hidden> / </span>
+        <Link href="/" prefetch={false}>
+          Home
+        </Link>{" "}
+        <span aria-hidden> / </span>
         {entry ? <a href={path}>{section.label}</a> : section.label}
       </nav>
     </>
@@ -308,9 +312,9 @@ export function Story({
                   : "Free trial"}{" "}
                 <span aria-hidden>↗</span>
               </a>
-              <a href="/#pricing" className={s.textLink}>
+              <Link href="/#pricing" prefetch={false} className={s.textLink}>
                 See pricing
-              </a>
+              </Link>
             </div>
           ) : (
             <div className={s.byline}>
