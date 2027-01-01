@@ -352,6 +352,9 @@ async function installSavedCleanupFixture(
 
 async function expectAfterPixel(page: Page, xRatio: number) {
   const after = page.locator('img[alt="After cleanup"]');
+  // The editor opens at Composition. Pixel samples and absolute mouse
+  // positions must be measured after bringing the canvas into the viewport.
+  await after.scrollIntoViewIfNeeded();
   const box = await after.boundingBox();
   expect(box).not.toBeNull();
   const buffer = await page.screenshot({
@@ -1125,6 +1128,7 @@ test("selects an artwork when dragging it so resize handles become available", a
 
   const artwork = page.getByRole("group", { name: /Move artwork 1/ });
   await expect(artwork).toBeVisible();
+  await artwork.scrollIntoViewIfNeeded();
   const box = await artwork.boundingBox();
   expect(box).not.toBeNull();
   await page.mouse.move(
@@ -1177,6 +1181,7 @@ test("keeps the active composition state while switching photo thumbnails", asyn
   await expect(artworkPreview).toBeVisible();
   const comparisonPhoto = page.getByRole("img", { name: "After cleanup" });
   await expect(comparisonPhoto).toHaveJSProperty("complete", true);
+  await comparisonPhoto.scrollIntoViewIfNeeded();
   const comparisonBox = await comparisonPhoto.boundingBox();
   expect(comparisonBox).not.toBeNull();
   const previewPixel = async () => {
@@ -1286,6 +1291,12 @@ test("keeps the active composition state while switching photo thumbnails", asyn
     exact: true,
   });
   await expect(selectedSignType).toBeVisible();
+  // A cabinet keeps the edited placement but uses the 72 × 24 face,
+  // not the uploaded SVG's 400 × 300 intrinsic ratio.
+  const cabinetPlacement = editedPlacement!.replace(
+    "aspect-ratio: 400 / 300;", "aspect-ratio: 72 / 24; border-width: 0px;",
+  );
+  await expect(editableArtwork).toHaveAttribute("style", cabinetPlacement);
   const nightView = page.getByRole("switch", { name: "Generate night view" });
   await expect(nightView).toHaveAttribute("aria-checked", "true");
   await nightView.click();
@@ -1327,11 +1338,11 @@ test("keeps the active composition state while switching photo thumbnails", asyn
     .click();
   await expect(selectedSignType).toBeVisible();
   await expect(nightView).toHaveAttribute("aria-checked", "false");
-  await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
+  await expect(editableArtwork).toHaveAttribute("style", cabinetPlacement);
   await page.reload();
   await expect(selectedSignType).toBeVisible();
   await expect(nightView).toHaveAttribute("aria-checked", "false");
-  await expect(editableArtwork).toHaveAttribute("style", editedPlacement ?? "");
+  await expect(editableArtwork).toHaveAttribute("style", cabinetPlacement);
   expect(
     unconfiguredRequests.filter((request) => !request.startsWith("GET ")),
   ).toEqual([]);
@@ -2495,6 +2506,7 @@ test("keeps the photo inside a full-width dark card and drags comparison to both
   const composition = page.getByRole("region", { name: "Composition" });
   const photo = page.getByRole("img", { name: "After cleanup" });
   await expect(photo).toBeVisible();
+  await card.scrollIntoViewIfNeeded();
   const cardBox = await card.boundingBox();
   const compositionBox = await composition.boundingBox();
   const photoBox = await photo.boundingBox();
@@ -2774,4 +2786,102 @@ test("keeps the best rejected pair through a single paid Refine and skips an alr
   await refine.click();
   await expect(page.getByText("Images are already perfect. No refinement needed.", { exact: false })).toBeVisible();
   expect(posts).toBe(1); expect(errors).toEqual([]); expect(unexpected).toEqual([]);
+});
+
+test("Original menu keeps the active cleaned photo reusable without a second cleanup", async ({ page }) => {
+  const writes: string[] = [];
+  const errors: string[] = [];
+  const submissions: Record<string, unknown>[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", entry => { if (entry.type() === "error") errors.push(entry.text()); });
+  page.on("request", request => {
+    if (request.method() !== "GET" && request.url().includes("/api/"))
+      writes.push(request.method() + " " + new URL(request.url()).pathname);
+  });
+  await page.routeWebSocket(/^wss:\/\/example\.supabase\.co\/realtime\//, socket => socket.close());
+  await installSavedCleanupFixture(page, route => route.fulfill({
+    contentType: "image/svg+xml", body: svg("#dc2626"),
+  }), undefined, true, true);
+  await page.route("**/api/billing/entitlements", route => route.fulfill({json:{}}));
+  await page.route(`**/api/projects/${projectId}/local-sign-codes*`, route => route.fulfill({json:{codes:[]}}));
+  await page.route(`**/api/projects/${projectId}/assets/*?variant=*`, route => route.fulfill({
+    contentType:"image/svg+xml", body:svg(route.request().url().includes(cleanedHash) ? "#16a34a" : "#dc2626"),
+  }));
+  const day = "8".repeat(64);
+  const night = "6".repeat(64);
+  for (const hash of [day, night]) {
+    await page.route(`**/api/projects/${projectId}/assets/${hash}*`, route => route.fulfill({
+      contentType: "image/svg+xml", body: svg(hash === day ? "#204a76" : "#101828"),
+    }));
+  }
+  await page.route(`**/api/projects/${projectId}/mockup/generation*`, route => {
+    const request = route.request();
+    const query = new URL(request.url()).searchParams;
+    if (request.method() === "POST") {
+      submissions.push(request.postDataJSON());
+      return route.fulfill({status: 202, json: { jobId: "89", status: "QUEUED", traceId: "clean" }});
+    }
+    return route.fulfill({json: {
+      job: query.get("photoVersionId") === secondPhotoVersionId ? null : {
+        id: submissions.length ? "89" : "88", status: "SUCCEEDED", cleanupVersionId,
+        dayUrl: `/api/projects/${projectId}/assets/${day}`,
+        nightUrl: `/api/projects/${projectId}/assets/${night}`,
+        artworkVersionId: "13", renderedArtworkVersionIds: ["13"], renderedTextLineIds: [],
+        errorCode: null,
+      }, traceId: "photo",
+    }});
+  });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`);
+  const after = page.getByAltText("After cleanup", { exact:true });
+  const trigger = page.getByRole("button", {name:"Original", exact:true});
+  const cleaned = page.getByRole("menuitem", {name:"Cleaned photo"});
+  await expect(after).toHaveAttribute("src", new RegExp(day));
+  await page.getByRole("button", {name:"Night", exact:true}).click();
+  await expect(after).toHaveAttribute("src", new RegExp(night));
+  await trigger.click();
+  await expect(cleaned).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(after).toHaveAttribute("src", new RegExp(night));
+  for (const [width,height] of [[1440,900],[1280,720],[768,1024],[390,844],[360,800]] as const) {
+    await page.setViewportSize({width,height});
+    await trigger.click();
+    await expect(cleaned).toBeVisible();
+    await expect(cleaned).toBeInViewport({ratio: 1});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.screenshot({path:`.scratch/mockup-editor/evaluation/original-menu/${width}.png`});
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+  await page.setViewportSize({width:1280,height:720});
+  await trigger.press("Enter");
+  await expect(cleaned).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(after).toHaveAttribute("src", new RegExp(cleanedHash));
+  await expect(page.getByAltText("2D artwork preview")).toHaveCount(0);
+  await expectAfterPixel(page,0.7);
+  await page.getByRole("button",{name:"View Illuminated storefront, photo 2"}).click();
+  await expect(after).toHaveAttribute("src", new RegExp(secondCleanedHash));
+  await trigger.click();
+  await expect(cleaned).toBeVisible();
+  await expect(page.getByRole("menuitem",{name:"Current mockup"})).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"View Illuminated storefront, photo 1"}).click();
+  await expect(after).toHaveAttribute("src", new RegExp(cleanedHash));
+  await page.reload();
+  await expect(after).toHaveAttribute("src",new RegExp(cleanedHash));
+  await trigger.click();
+  await page.getByRole("menuitem", {name:"Current mockup"}).click();
+  await expect(after).toHaveAttribute("src",new RegExp(day));
+  await trigger.click();
+  await cleaned.click();
+  expect(writes).toEqual([]);
+  await page.getByRole("button", {name:"Generate Mockup", exact:true}).click();
+  await expect.poll(()=>submissions.length).toBe(1);
+  expect(submissions[0]).toMatchObject({photoVersionId,cleanupVersionId});
+  expect(submissions[0]).not.toHaveProperty("cardUpdate");
+  await expect(after).toHaveAttribute("src",new RegExp(day));
+  expect(writes).toEqual([`POST /api/projects/${projectId}/mockup/generation`]);
+  expect(errors).toEqual([]);
 });

@@ -4,11 +4,94 @@ import type {
   MockupPromptSpec,
   MockupSignType,
 } from "./mockup-prompt";
+import { cabinetSpec, validCabinet, type CabinetDraft } from "./mockup-cabinet";
+
+// Film is a flat layer centered behind the original artwork, in percent of
+// the artwork bounds. Its dimensions must never distort the foreground.
+export type MockupFilm = Readonly<{
+  material: "opaque" | "perforated" | "frosted";
+  color: string;
+  width: number;
+  height: number;
+}>;
+
+export function supportsFilm(type: unknown) {
+  return type === "Window Graphics (Beta)" || type === "Vinyl (Beta)";
+}
+
+export function validFilm(value: unknown, type: unknown): value is MockupFilm {
+  if (
+    !supportsFilm(type) ||
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value)
+  )
+    return false;
+  const f = value as Record<string, unknown>;
+  return (
+    Object.keys(f).length === 4 &&
+    (f.material === "opaque" ||
+      f.material === "perforated" ||
+      f.material === "frosted") &&
+    typeof f.color === "string" &&
+    /^#[0-9a-f]{6}$/i.test(f.color) &&
+    [f.width, f.height].every(
+      (n) =>
+        typeof n === "number" && Number.isInteger(n) && n >= 10 && n <= 400,
+    )
+  );
+}
+
+export type MockupSupport = Readonly<{
+  mount: "Raceway Mount" | "Backer Mount";
+  color: string;
+  width: number;
+  height: number;
+}>;
+
+export function channelSupport(
+  type: unknown,
+  mount: unknown,
+): MockupSupport | undefined {
+  if (type !== "Channel Letters" && type !== "Channel Shape (Beta)") return;
+  if (mount === "Raceway Mount")
+    return { mount, color: "#475569", width: 100, height: 25 };
+  if (mount === "Backer Mount")
+    return { mount, color: "#FFFFFF", width: 110, height: 125 };
+}
+
+export function validSupport(
+  value: unknown,
+  type: unknown,
+  mount: unknown,
+): value is MockupSupport {
+  if (
+    !channelSupport(type, mount) ||
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value)
+  )
+    return false;
+  const panel = value as Record<string, unknown>;
+  return (
+    Object.keys(panel).length === 4 &&
+    panel.mount === mount &&
+    typeof panel.color === "string" &&
+    /^#[0-9a-f]{6}$/i.test(panel.color) &&
+    [panel.width, panel.height].every(
+      (n) =>
+        typeof n === "number" && Number.isInteger(n) && n >= 10 && n <= 400,
+    )
+  );
+}
 
 export type MockupTextLineInput = Readonly<{
   id: string;
   text: string;
   signType: MockupSignType;
+  cabinet?: CabinetDraft;
+  film?: MockupFilm;
+  support?: MockupSupport;
   fontFamily:
     | "Inter"
     | "Arial"
@@ -21,6 +104,8 @@ export type MockupTextLineInput = Readonly<{
   fontWeight: 300 | 400 | 500 | 600 | 700 | 800 | 900;
   outline: number;
   spacing: number;
+  /** Vertical baseline step in em. Omitted for horizontal text. */
+  stackSpacing?: number;
   lighting: MockupPromptSpec["lighting"];
   mount: MockupPromptSpec["mounting"];
   material: MockupPromptSpec["material"];
@@ -82,6 +167,9 @@ const FLAT_TYPES = new Set<string>([
   "Wall Mural (Beta)",
   "Banner (Beta)",
 ]);
+export function isFlatSign(type: string | null | undefined): boolean {
+  return !!type && FLAT_TYPES.has(type);
+}
 const FAMILIES = new Set([
   "Inter",
   "Arial",
@@ -105,10 +193,14 @@ const INPUT_KEYS = [
   "id",
   "text",
   "signType",
+  "cabinet",
+  "film",
+  "support",
   "fontFamily",
   "fontWeight",
   "outline",
   "spacing",
+  "stackSpacing",
   "lighting",
   "mount",
   "material",
@@ -213,12 +305,37 @@ function validateLine(value: unknown, frozen: boolean): void {
     invalid();
   number(line.outline, 0, 10);
   number(line.spacing, -0.05, 0.15);
+  if (line.stackSpacing !== undefined) number(line.stackSpacing, 0.8, 2.5);
   member(line.lighting, LIGHTING);
   member(line.mount, MOUNTS);
   member(line.material, MATERIALS);
   hexColor(line.faceColor);
   hexColor(line.returnColor);
   hexColor(line.ledColor);
+  if (
+    line.support !== undefined &&
+    !validSupport(line.support, line.signType, line.mount)
+  )
+    invalid();
+  if (
+    line.film !== undefined &&
+    (!validFilm(line.film, line.signType) || line.mount !== "Flush Mount")
+  )
+    invalid();
+  if (line.cabinet !== undefined) {
+    if (!validCabinet(line.cabinet)) invalid();
+    const expected = cabinetSpec(line.cabinet);
+    if (frozen) validateFrozenReplacement(line.cabinet, expected.cabinet);
+    if (
+      line.signType !== expected.signType ||
+      line.lighting !== expected.lighting ||
+      line.mount !== expected.mounting ||
+      line.material !== expected.material ||
+      line.returnColor !== line.cabinet.bodyColor ||
+      line.ledColor !== "#FFFFFF"
+    )
+      invalid();
+  }
   validatePlacement(line.placement);
   const placement = line.placement as MockupPromptPlacement;
   number(placement.widthRatio, 0.01, 0.9);
@@ -258,10 +375,58 @@ function validatePart(value: unknown): Record<string, unknown> {
   return part;
 }
 
-function validateArtworkSpec(value: unknown): void {
+function sameColor(a: MockupColor, b: MockupColor): boolean {
+  return a.source === "ARTWORK"
+    ? b.source === "ARTWORK"
+    : b.source === "CUSTOM" && a.srgb === b.srgb;
+}
+
+function validateFrozenReplacement(
+  draft: CabinetDraft,
+  expected: CabinetDraft | undefined,
+): void {
+  if (draft.mode !== "face-replacement") return;
+  for (const key of Object.keys(draft) as (keyof CabinetDraft)[]) {
+    if (draft[key] !== expected?.[key]) invalid();
+  }
+}
+
+/** A saved JSON object may have reordered keys. Compare the actual selections. */
+function validateCabinetParts(spec: MockupPromptSpec): void {
+  if (!validCabinet(spec.cabinet)) invalid();
+  const expected = cabinetSpec(spec.cabinet);
+  validateFrozenReplacement(spec.cabinet, expected.cabinet);
+  if (
+    spec.signType !== expected.signType ||
+    spec.fabrication !== expected.fabrication ||
+    spec.material !== expected.material ||
+    spec.mounting !== expected.mounting ||
+    spec.lighting !== expected.lighting ||
+    spec.backer.enabled !== expected.backer.enabled ||
+    (spec.backer.enabled &&
+      expected.backer.enabled &&
+      (spec.backer.material !== expected.backer.material ||
+        !sameColor(spec.backer.color, expected.backer.color)))
+  )
+    invalid();
+  for (const key of ["face", "return", "led", "trim"] as const) {
+    const supplied = spec[key],
+      canonical = expected[key];
+    if (
+      supplied?.enabled !== canonical?.enabled ||
+      (supplied && canonical && !sameColor(supplied.color, canonical.color))
+    )
+      invalid();
+  }
+}
+
+export function validateArtworkSpec(value: unknown): void {
   const spec = record(value);
   keys(spec, [
     "signType",
+    "cabinet",
+    "film",
+    "support",
     "fabrication",
     "material",
     "mounting",
@@ -290,6 +455,25 @@ function validateArtworkSpec(value: unknown): void {
     validateColor(backer.color);
   } else invalid();
   if (spec.mounting === "Backer Mount" && !backer.enabled) invalid();
+  if (spec.support !== undefined) {
+    if (!validSupport(spec.support, spec.signType, spec.mounting)) invalid();
+    if (spec.mounting === "Raceway Mount" && backer.enabled) invalid();
+    if (spec.mounting === "Backer Mount") {
+      const color = record(backer.color);
+      if (color.source !== "CUSTOM" || color.srgb !== spec.support.color)
+        invalid();
+    }
+  }
+  if (
+    spec.film !== undefined &&
+    (!validFilm(spec.film, spec.signType) ||
+      spec.mounting !== "Flush Mount" ||
+      spec.lighting !== "Non-illuminated" ||
+      backer.enabled)
+  )
+    invalid();
+  if (spec.cabinet !== undefined)
+    validateCabinetParts(spec as unknown as MockupPromptSpec);
   if (
     FLAT_TYPES.has(spec.signType as string) &&
     (side.enabled || trim?.enabled || led.enabled)
@@ -371,10 +555,15 @@ export function mockupTextLineSpec(
   line: MockupTextLineInput,
 ): Omit<MockupPromptSpec, "composition"> {
   validateLine(line, false);
+  // Ink is already part of the frozen face. A text color must never recolor
+  // the entire diffuser, retainer or mounting panel.
+  if (line.cabinet) return cabinetSpec(line.cabinet);
   const color = (srgb: string): MockupColor => ({ source: "CUSTOM", srgb });
-  const flat = FLAT_TYPES.has(line.signType);
+  const flat = isFlatSign(line.signType);
   return {
     signType: line.signType,
+    ...(line.support ? { support: line.support } : {}),
+    ...(line.film ? { film: line.film } : {}),
     fabrication: "individual text line construction",
     material: line.material,
     mounting: line.mount,
@@ -390,7 +579,7 @@ export function mockupTextLineSpec(
         ? {
             enabled: true,
             material: line.material,
-            color: color(line.faceColor),
+            color: color(line.support?.color ?? line.faceColor),
           }
         : { enabled: false },
   };

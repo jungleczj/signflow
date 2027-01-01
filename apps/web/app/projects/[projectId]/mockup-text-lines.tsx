@@ -17,6 +17,14 @@ import {
   type TextLine,
 } from "./mockup-text-lines-model";
 import styles from "./mockup-text-lines.module.css";
+import {
+  supportsFilm,
+  channelSupport,
+  validSupport,
+} from "@signflow/vertical-signage/mockup-text-composition";
+import { SignToolbar, isFlatSign } from "./mockups/new/sign-toolbar";
+import { CabinetPreview, CABINET_TYPE } from "./mockups/new/cabinet-preview";
+import { textLinePreviewArtwork } from "./mockup-text-preview";
 
 export type TextLinesEditorHandle = {
   addLine: () => void;
@@ -24,6 +32,7 @@ export type TextLinesEditorHandle = {
 };
 
 type LineCardProps = Readonly<{
+  storageKey?: string;
   line: TextLine;
   index: number;
   count: number;
@@ -38,7 +47,39 @@ type LineCardProps = Readonly<{
   onDropLine: (index: number) => void;
 }>;
 
+function TextCabinet({
+  line,
+  storageKey,
+  disabled,
+}: Pick<LineCardProps, "line" | "storageKey" | "disabled">) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    void textLinePreviewArtwork(line).then(
+      (asset) => {
+        if (active) setUrl(asset?.assetUrl ?? null);
+      },
+      () => {
+        if (active) setUrl(null);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [line]);
+  return (
+    <CabinetPreview
+      storageKey={`${storageKey}:${line.id}`}
+      artworkId={`text-line:${line.id}`}
+      artworkUrl={url}
+      artworkText={line.text}
+      disabled={disabled}
+    />
+  );
+}
+
 export function MockupTextLineCard({
+  storageKey,
   line,
   index,
   count,
@@ -53,6 +94,7 @@ export function MockupTextLineCard({
   onDropLine,
 }: LineCardProps) {
   const name = `Line ${index + 1}`;
+  const isCabinet = line.signType === CABINET_TYPE;
   return (
     <article
       className={styles.card}
@@ -66,6 +108,14 @@ export function MockupTextLineCard({
         if (!disabled) onDropLine(index);
       }}
     >
+      <SignToolbar
+        id={`text-line:${line.id}`}
+        values={line}
+        options={signTypes}
+        update={onChange}
+        text={onChange}
+        disabled={disabled}
+      />
       <div className={styles.topRow}>
         <button
           type="button"
@@ -96,9 +146,17 @@ export function MockupTextLineCard({
           aria-label={`${name} sign type`}
           value={line.signType ?? ""}
           disabled={disabled}
-          onChange={(event) =>
-            onChange({ signType: event.target.value || null })
-          }
+          onChange={(event) => {
+            const signType = event.target.value || null;
+            // A new line needs contrasting ink on the white diffuser.
+            onChange(
+              signType === CABINET_TYPE &&
+                !line.signType &&
+                line.faceColor === "#F4F0E6"
+                ? { signType, faceColor: "#18232B" }
+                : { signType },
+            );
+          }}
         >
           <option value="">Select a sign type…</option>
           {signTypes.map((type) => (
@@ -237,71 +295,93 @@ export function MockupTextLineCard({
             <output>{line.spacing.toFixed(2)}</output>
           </label>
         </div>
-        <div className={styles.fabrication}>
-          <div className={styles.label}>Fabrication</div>
-          <>
-            <div className={styles.fabricationOptions}>
-              {(
-                [
+        {isCabinet || isFlatSign(line.signType) ? (
+          <label className={styles.label}>
+            Artwork color
+            <input
+              type="color"
+              aria-label={`${name} Face color`}
+              disabled={disabled}
+              value={line.faceColor}
+              onChange={(event) =>
+                onChange({ faceColor: event.target.value.toUpperCase() })
+              }
+            />
+          </label>
+        ) : (
+          <div className={styles.fabrication}>
+            <div className={styles.label}>Fabrication</div>
+            <>
+              <div className={styles.fabricationOptions}>
+                {(
                   [
-                    "lighting",
-                    "Lighting",
-                    ["Front-lit", "Halo", "Combination", "Non-illuminated"],
-                  ],
+                    [
+                      "lighting",
+                      "Lighting",
+                      ["Front-lit", "Halo", "Combination", "Non-illuminated"],
+                    ],
+                    [
+                      "mount",
+                      "Mount",
+                      ["Flush Mount", "Raceway Mount", "Backer Mount"],
+                    ],
+                    [
+                      "material",
+                      "Material",
+                      ["Acrylic", "Polycarbonate", "Aluminum"],
+                    ],
+                  ] as const
+                ).map(([key, label, options]) => (
+                  <label key={key}>
+                    <span className={styles.srOnly}>{label}</span>
+                    <select
+                      aria-label={`${name} ${label.toLowerCase()}`}
+                      value={line[key]}
+                      disabled={disabled}
+                      onChange={(event) =>
+                        onChange({ [key]: event.target.value })
+                      }
+                    >
+                      {options.map((option) => (
+                        <option key={option}>{option}</option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <div className={styles.colors}>
+                {(
                   [
-                    "mount",
-                    "Mount",
-                    ["Flush Mount", "Raceway Mount", "Backer Mount"],
-                  ],
-                  [
-                    "material",
-                    "Material",
-                    ["Acrylic", "Polycarbonate", "Aluminum"],
-                  ],
-                ] as const
-              ).map(([key, label, options]) => (
-                <label key={key}>
-                  <span className={styles.srOnly}>{label}</span>
-                  <select
-                    aria-label={`${name} ${label.toLowerCase()}`}
-                    value={line[key]}
-                    disabled={disabled}
-                    onChange={(event) =>
-                      onChange({ [key]: event.target.value })
-                    }
-                  >
-                    {options.map((option) => (
-                      <option key={option}>{option}</option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <div className={styles.colors}>
-              {(
-                [
-                  ["faceColor", "Face"],
-                  ["returnColor", "Return"],
-                  ["ledColor", "LED"],
-                ] as const
-              ).map(([key, label]) => (
-                <label key={key}>
-                  <span>{label}</span>
-                  <input
-                    type="color"
-                    aria-label={`${name} ${label} color`}
-                    value={line[key]}
-                    disabled={disabled}
-                    onChange={(event) =>
-                      onChange({ [key]: event.target.value.toUpperCase() })
-                    }
-                  />
-                  <span>{line[key]}</span>
-                </label>
-              ))}
-            </div>
-          </>
-        </div>
+                    ["faceColor", "Face"],
+                    ["returnColor", "Return"],
+                    ["ledColor", "LED"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <label key={key}>
+                    <span>{label}</span>
+                    <input
+                      type="color"
+                      aria-label={`${name} ${label} color`}
+                      value={line[key]}
+                      disabled={disabled}
+                      onChange={(event) =>
+                        onChange({ [key]: event.target.value.toUpperCase() })
+                      }
+                    />
+                    <span>{line[key]}</span>
+                  </label>
+                ))}
+              </div>
+            </>
+          </div>
+        )}
+        {isCabinet && (
+          <TextCabinet
+            storageKey={storageKey}
+            line={line}
+            disabled={disabled}
+          />
+        )}
       </div>
     </article>
   );
@@ -428,6 +508,7 @@ export function MockupTextLinesEditor({
         ? lines.map((line, index) => (
             <MockupTextLineCard
               key={line.id}
+              storageKey={storageKey}
               line={line}
               index={index}
               count={lines.length}
@@ -438,9 +519,27 @@ export function MockupTextLinesEditor({
               onChange={(patch) => {
                 edited.current = true;
                 setLines((current) =>
-                  current.map((item) =>
-                    item.id === line.id ? { ...item, ...patch } : item,
-                  ),
+                  current.map((item) => {
+                    if (item.id !== line.id) return item;
+                    const next = { ...item, ...patch };
+                    if (next.stackSpacing === undefined)
+                      delete next.stackSpacing;
+                    if (!supportsFilm(next.signType)) delete next.film;
+                    if (
+                      patch.signType !== undefined ||
+                      patch.mount !== undefined
+                    ) {
+                      if (
+                        !validSupport(next.support, next.signType, next.mount)
+                      )
+                        next.support = channelSupport(
+                          next.signType,
+                          next.mount,
+                        );
+                      if (!next.support) delete next.support;
+                    }
+                    return next;
+                  }),
                 );
               }}
               onDelete={() => removeLine(line.id)}

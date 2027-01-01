@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { isFlatSign } from "@signflow/vertical-signage/mockup-text-composition";
+import { artworkFace, cabinetFace } from "./mockup-cabinet-reference";
 import {
   buildMockupPrompt,
   mockupTextLineSpec,
@@ -51,19 +53,21 @@ function rectangle(
   ratio: number,
   photoWidth: number,
   photoHeight: number,
+  flat: boolean,
 ) {
   if (placement.rotationDegrees !== 0)
     throw new Error("MOCKUP_TEXT_COMPOSITION_ROTATION_UNSUPPORTED");
   const width = placement.widthRatio * photoWidth;
-  const height = width * ratio;
+  const stretch = flat && placement.heightRatio !== undefined;
+  const height = stretch ? placement.heightRatio * photoHeight : width * ratio;
   const left = placement.centerX * photoWidth - width / 2,
     top = placement.centerY * photoHeight - height / 2;
   if (
     ![width, height, left, top].every(Number.isFinite) ||
     width <= 0 ||
     height <= 0 ||
-    left < 0 ||
-    top < 0 ||
+    left < -1e-6 ||
+    top < -1e-6 ||
     left + width > photoWidth + 1e-6 ||
     top + height > photoHeight + 1e-6
   )
@@ -73,7 +77,7 @@ function rectangle(
     Math.abs(placement.heightRatio - height / photoHeight) > 0.002
   )
     throw new Error("MOCKUP_TEXT_PLACEMENT_ASPECT_MISMATCH");
-  return { left, top, width, height };
+  return { left, top, width, height, stretch };
 }
 function safeSourceSvg(bytes: Uint8Array) {
   const svg = new TextDecoder()
@@ -117,9 +121,12 @@ export async function prepareMockupTextComposition(
     const rendered = await renderMockupTextPath(line);
     const rect = rectangle(
       line.placement,
-      rendered.heightPixels / rendered.widthPixels,
+      line.cabinet
+        ? line.cabinet.height / line.cabinet.width
+        : rendered.heightPixels / rendered.widthPixels,
       input.photoWidth,
       input.photoHeight,
+      isFlatSign(line.signType),
     );
     texts.push({ line, rendered, rect });
     linePreviews.push({ id: line.id, ...rendered });
@@ -137,9 +144,12 @@ export async function prepareMockupTextComposition(
       .toBuffer({ resolveWithObject: true });
     const rect = rectangle(
       element.placement,
-      image.info.height / image.info.width,
+      element.spec.cabinet
+        ? element.spec.cabinet.height / element.spec.cabinet.width
+        : image.info.height / image.info.width,
       input.photoWidth,
       input.photoHeight,
+      isFlatSign(element.spec.signType),
     );
     artworks.push({ element, png: image.data, rect });
   }
@@ -164,8 +174,23 @@ export async function prepareMockupTextComposition(
     ),
   });
   const shape = (rect: (typeof rects)[number]) =>
-    `x="${(rect.left - left) * scale}" y="${(rect.top - top) * scale}" width="${rect.width * scale}" height="${rect.height * scale}"`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthPixels}" height="${heightPixels}" viewBox="0 0 ${widthPixels} ${heightPixels}">${artworks.map(({ png, rect }) => `<image ${shape(rect)} href="data:image/png;base64,${png.toString("base64")}"/>`).join("")}${texts.map(({ rendered, rect }) => rendered.svg.replace(/^<svg\b[^>]*>/, `<svg ${shape(rect)} viewBox="0 0 ${rendered.widthPixels} ${rendered.heightPixels}">`)).join("")}</svg>`;
+    `x="${(rect.left - left) * scale}" y="${(rect.top - top) * scale}" width="${rect.width * scale}" height="${rect.height * scale}"${rect.stretch ? ' preserveAspectRatio="none"' : ""}`;
+  const artworkFaces = artworks
+    .map(({ element, png, rect }) =>
+      artworkFace(element.spec.cabinet, shape(rect), png),
+    )
+    .join("");
+  const textFaces = texts
+    .map(({ line, rendered, rect }) =>
+      cabinetFace(line.cabinet, shape(rect), (viewport) =>
+        rendered.svg.replace(
+          /^<svg\b[^>]*>/,
+          `<svg ${viewport} viewBox="0 0 ${rendered.widthPixels} ${rendered.heightPixels}">`,
+        ),
+      ),
+    )
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthPixels}" height="${heightPixels}" viewBox="0 0 ${widthPixels} ${heightPixels}">${artworkFaces}${textFaces}</svg>`;
   if (Buffer.byteLength(svg) > PROJECT_ASSET_MAX_BYTES)
     throw new Error("MOCKUP_TEXT_COMPOSITION_TOO_LARGE");
   const composition = validateMockupTextComposition({

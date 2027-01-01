@@ -1,4 +1,7 @@
+import { validCabinet } from "@signflow/vertical-signage/mockup-cabinet";
 import {
+  validSupport,
+  validFilm,
   validateMockupTextComposition,
   type MockupTextLineInput,
 } from "@signflow/vertical-signage/mockup-text-composition";
@@ -124,6 +127,11 @@ export function readMockupCardElements(
               return: spec.return,
               led: spec.led,
               backer: spec.backer,
+              ...(spec.support ? { support: spec.support } : {}),
+              ...(spec.film ? { film: spec.film } : {}),
+              ...(spec.cabinet
+                ? { cabinet: spec.cabinet, trim: spec.trim }
+                : {}),
             },
           }
         : {}),
@@ -545,8 +553,13 @@ function parseJob(
       ? { canResume: true }
       : {}),
     ...(rawJob.canRefine === true ? { canRefine: true } : {}),
-    ...(typeof rawJob.autoRefine === "boolean" ? { autoRefine: rawJob.autoRefine } : {}),
-    ...(typeof rawJob.cancelCandidateId === "string" && /^[a-f0-9]{32}$/.test(rawJob.cancelCandidateId) ? { cancelCandidateId: rawJob.cancelCandidateId } : {}),
+    ...(typeof rawJob.autoRefine === "boolean"
+      ? { autoRefine: rawJob.autoRefine }
+      : {}),
+    ...(typeof rawJob.cancelCandidateId === "string" &&
+    /^[a-f0-9]{32}$/.test(rawJob.cancelCandidateId)
+      ? { cancelCandidateId: rawJob.cancelCandidateId }
+      : {}),
     ...(readMockupCardElements(rawJob.cardElements)
       ? { cardElements: readMockupCardElements(rawJob.cardElements) }
       : {}),
@@ -638,6 +651,17 @@ function mockupPromptSpec(value: unknown): MockupPromptSpec | undefined {
   if (
     typeof candidate.signType !== "string" ||
     !signTypes.has(candidate.signType) ||
+    (candidate.support !== undefined &&
+      !validSupport(
+        candidate.support,
+        candidate.signType,
+        candidate.mounting,
+      )) ||
+    (candidate.film !== undefined &&
+      !validFilm(candidate.film, candidate.signType)) ||
+    (candidate.cabinet !== undefined &&
+      (candidate.signType !== "Cabinet/Lightbox Sign" ||
+        !validCabinet(candidate.cabinet))) ||
     typeof candidate.fabrication !== "string" ||
     !candidate.fabrication.trim() ||
     typeof candidate.material !== "string" ||

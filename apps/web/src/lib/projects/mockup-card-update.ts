@@ -51,10 +51,16 @@ export function readMockupCardTextLines(
         id: line.id,
         text: line.text,
         signType: line.signType,
+        ...(line.support !== undefined ? { support: line.support } : {}),
+        ...(line.film !== undefined ? { film: line.film } : {}),
+        ...(line.cabinet !== undefined ? { cabinet: line.cabinet } : {}),
         fontFamily: line.fontFamily,
         fontWeight: line.fontWeight,
         outline: line.outline,
         spacing: line.spacing,
+        ...(line.stackSpacing === undefined
+          ? {}
+          : { stackSpacing: line.stackSpacing }),
         lighting: line.lighting,
         mount: line.mount,
         material: line.material,

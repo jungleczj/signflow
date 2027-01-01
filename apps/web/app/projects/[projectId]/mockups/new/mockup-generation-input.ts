@@ -1,4 +1,8 @@
 import {
+  validFilm,
+  validSupport,
+} from "@signflow/vertical-signage/mockup-text-composition";
+import {
   buildMockupPrompt,
   type MockupPromptPlacement,
   type MockupPromptSpec,
@@ -70,6 +74,9 @@ export function generationSpecFromPreferences(
     ...record(value),
   } as MockupCompositionPreferences;
   const mounting = option(candidate.mount, MOUNT_OPTIONS);
+  const support = validSupport(candidate.support, candidate.signType, mounting)
+    ? candidate.support
+    : undefined;
   const selectedMaterial = option(candidate.material, MATERIAL_OPTIONS);
   const supplied = record(value);
   const selectedLighting = option(candidate.lighting, LIGHTING_OPTIONS);
@@ -77,6 +84,10 @@ export function generationSpecFromPreferences(
     candidate.ledEnabled && selectedLighting !== "Non-illuminated";
   return {
     signType: option(candidate.signType, SIGN_TYPE_OPTIONS),
+    ...(support ? { support } : {}),
+    ...(validFilm(candidate.film, candidate.signType)
+      ? { film: candidate.film }
+      : {}),
     fabrication: "Fabricate only the selected sign construction",
     material: selectedMaterial,
     mounting,
@@ -98,10 +109,12 @@ export function generationSpecFromPreferences(
         ? {
             enabled: true,
             material: selectedMaterial,
-            color: partColor(
-              supplied.backerSource ?? "ARTWORK",
-              supplied.backerColor ?? "#FFFFFF",
-            ),
+            color: support
+              ? partColor("CUSTOM", support.color)
+              : partColor(
+                  supplied.backerSource ?? "ARTWORK",
+                  supplied.backerColor ?? "#FFFFFF",
+                ),
           }
         : { enabled: false },
   };
@@ -122,6 +135,8 @@ export function compositionPreferencesFromSavedGeneration(
   return {
     ...DEFAULT_MOCKUP_COMPOSITION_PREFERENCES,
     signType: spec.signType,
+    ...(spec.support ? { support: spec.support } : {}),
+    ...(spec.film ? { film: spec.film } : {}),
     lighting: spec.lighting,
     mount: spec.mounting,
     material: spec.material,
@@ -220,12 +235,13 @@ export function generationPlacementForArtwork(
 
 export function artworkPlacementFromSavedGeneration(
   placement: MockupPromptPlacement | null | undefined,
-): Readonly<{ x: number; y: number; width: number }> | null {
+): Readonly<{ x: number; y: number; width: number; heightRatio?: number }> | null {
   return placement
     ? {
         x: placement.centerX,
         y: placement.centerY,
         width: placement.widthRatio,
+        ...(placement.heightRatio === undefined ? {} : {heightRatio: placement.heightRatio}),
       }
     : null;
 }

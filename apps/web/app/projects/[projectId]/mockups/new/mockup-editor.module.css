@@ -207,6 +207,12 @@
   pointer-events: auto;
 }
 
+.cardHeader:has(.cleanupControlsSlot [aria-haspopup="menu"][aria-expanded="true"]) {
+  z-index: 14;
+}
+.cardHeader:has(.cleanupControlsSlot [aria-haspopup="menu"]) .topControls {
+  flex-shrink: 0;
+}
 .cleanupControlsSlot {
   min-width: 0;
 }
@@ -982,6 +988,11 @@
 /* Keep the active comparison slider clear for consecutive pointer drags. */
 .photoFrame:has(input[aria-label="Before and after comparison"]:focus)
   .photoZoomTrigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photoFrame:has([data-artwork-id][data-selected="true"]) .photoZoomTrigger:not(:focus-visible) {
   opacity: 0;
   pointer-events: none;
 }

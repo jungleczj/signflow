@@ -4,6 +4,12 @@
   padding-top: 16px;
   border-top: 1px solid var(--border-subtle);
 }
+.editor:first-child,
+h2 + .editor {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .header,
 .topRow {
   display: flex;

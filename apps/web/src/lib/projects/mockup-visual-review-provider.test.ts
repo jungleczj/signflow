@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import {
+  cabinetSpec,
+  DEFAULT_CABINET,
+} from "@signflow/vertical-signage/mockup-cabinet";
 import { describe, expect, it, vi } from "vitest";
 import { shouldReplaceRefinement } from "./mockup-refinement-selection";
 
@@ -170,6 +174,144 @@ function response(
     },
   });
 }
+
+it.each(["new", "replacement"])(
+  "checks the original hash and reviews a fitted cabinet face with internal light (%s)",
+  async (mode) => {
+    const input = await fixture();
+    const replacing = mode === "replacement";
+    const spec = cabinetSpec(
+      replacing
+        ? { ...DEFAULT_CABINET, mode: "face-replacement", faceColor: "#7ABBC0" }
+        : { ...DEFAULT_CABINET, mount: "raceway" },
+    );
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+    );
+    const request = { ...input, spec, fetcher: fetcher as typeof fetch };
+    await expect(
+      reviewMockupCandidate({
+        ...request,
+        artwork: input.cleanPlate,
+      }),
+    ).rejects.toThrow("MOCKUP_REVIEW_INPUT_INVALID");
+    expect(fetcher).not.toHaveBeenCalled();
+    await reviewMockupCandidate(request);
+    const parts = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+      .contents[0].parts;
+    expect(parts[0].text).toContain(
+      replacing ? '"mode":"face-replacement"' : '"mount":"raceway"',
+    );
+    if (replacing)
+      expect(parts[0].text).toContain("preserve the existing housing");
+    expect(parts[0].text).toContain("internal illumination");
+    expect(parts[0].text).toContain("isolated bright lettering");
+    expect(parts[0].text).toContain("detached shadow");
+    expect(parts[0].text).toContain("changed width, height or center");
+    expect(parts[0].text).toContain("weakly lit");
+    expect(parts[0].text).toContain(
+      "Compare DAY_CANDIDATE and NIGHT_CANDIDATE at full photograph scale",
+    );
+    expect(parts[0].text).toContain("entire clear opening");
+    expect(parts[0].text).toContain("clearly brighter than the nearby unlit wall");
+    expect(parts[0].text).toContain("DAY face copied onto a darker scene");
+    expect(parts[0].text).toContain("bright perimeter ring");
+    expect(parts[0].text).toContain("Exclude opaque ink and trim");
+    expect(parts[0].text).toContain("A wall halo is never required");
+    expect(parts[0].text).toContain("nightSignPresent UNCERTAIN");
+    if (replacing)
+      expect(parts[0].text).toContain(
+        "only the visible opening for replacements",
+      );
+    const i = parts.findIndex(
+      (part: { text?: string }) => part.text === "ARTWORK:",
+    );
+    const { data, info } = await sharp(
+      Buffer.from(parts[i + 1].inlineData.data, "base64"),
+    )
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(info.width / info.height).toBeCloseTo(3, 1);
+    expect(data.subarray(0, 3).toString("hex")).toBe(
+      replacing ? "7abbc0" : "202a35",
+    );
+  },
+);
+
+it.each(["day only", "off", "replacement off"])(
+  "does not demand internal emission for a cabinet with no night lighting (%s)",
+  async (mode) => {
+    const input = await fixture();
+    const dayOnly = mode === "day only";
+    const spec = cabinetSpec({
+      ...DEFAULT_CABINET,
+      light: dayOnly ? "internal" : "off",
+      ...(mode === "replacement off" ? { mode: "face-replacement" } : {}),
+    });
+    const fetcher = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+    );
+    await reviewMockupCandidate({
+      ...input,
+      spec,
+      ...(dayOnly
+        ? { night: null, hashes: { ...input.hashes, night: null } }
+        : {}),
+      fetcher: fetcher as typeof fetch,
+    });
+    const prompt = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+      .contents[0].parts[0].text;
+    expect(prompt).toContain("All cabinet LEDs stay off in DAY");
+    expect(prompt).not.toContain("For internal illumination");
+    expect(prompt).not.toContain("DAY face copied onto a darker scene");
+    if (!dayOnly)
+      expect(prompt).toContain("Cabinets with light off remain unlit");
+  },
+);
+
+it("checks each light switch when only the second cabinet is internally lit", async () => {
+  const input = await fixture();
+  const off = cabinetSpec({ ...DEFAULT_CABINET, light: "off" });
+  const lit = cabinetSpec({ ...DEFAULT_CABINET, faceColor: "#5A3742" });
+  const composition = {
+    version: 1 as const,
+    artworkHash: hash(input.artwork),
+    widthPixels: 16,
+    heightPixels: 8,
+    textLines: [],
+    artworkElements: [off, lit].map((spec, i) => ({
+      artworkVersionId: String(i + 1),
+      sourceHash: "a".repeat(64),
+      placement: { ...input.placement, centerX: 0.25 + i * 0.5 },
+      bounds: { x: i * 0.5, y: 0, width: 0.5, height: 1 },
+      spec,
+    })),
+  };
+  const fetcher = vi.fn(
+    async (_url: RequestInfo | URL, _init?: RequestInit) => response(),
+  );
+  await reviewMockupCandidate({
+    ...input,
+    spec: { ...off, composition },
+    expectedElements: composition.artworkElements.map((item, i) => ({
+      kind: "artwork" as const,
+      id: item.artworkVersionId,
+      role: "NEW" as const,
+      region: { left: 8 + i * 32, top: 10, width: 16, height: 8 },
+    })),
+    fetcher: fetcher as typeof fetch,
+  });
+  const prompt = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+    .contents[0].parts[0].text;
+  expect(prompt).toContain("each element's own cabinet.light");
+  expect(prompt).toContain("Cabinets with light off remain unlit");
+  expect(prompt).toContain("For internal illumination");
+  expect(prompt).toContain("Only for cabinets with internal light enabled");
+  expect(prompt).toContain("A wall halo is never required");
+  expect(prompt).toContain('"light":"off"');
+  expect(prompt).toContain('"light":"internal"');
+});
 
 async function refinementFixture() {
   const input = await fixture();

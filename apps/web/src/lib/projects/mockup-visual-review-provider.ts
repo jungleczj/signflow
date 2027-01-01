@@ -7,6 +7,7 @@ import {
 import { createHash } from "node:crypto";
 import { normalizeMockupAcceptancePrompt, normalizeMockupArtworkPrompt } from "@signflow/vertical-signage/mockup-prompt";
 import sharp from "sharp";
+import { standaloneCabinetReference } from "./mockup-cabinet-reference";
 import { svgReferenceDensity } from "./mockup-svg-reference";
 import type {
   MockupPromptPlacement,
@@ -288,6 +289,7 @@ function assertLocalReviewSvg(bytes: Uint8Array): void {
 async function modelImage(
   bytes: Uint8Array,
   standaloneArtwork = false,
+  cabinet?: MockupPromptSpec["cabinet"],
 ): Promise<
   Readonly<{
     bytes: Buffer;
@@ -319,6 +321,10 @@ async function modelImage(
             density: svgReferenceDensity(metadata.width!, metadata.height!, 72),
           })
         : image;
+    if (cabinet) {
+      const raster = await source.rotate().png().toBuffer();
+      return modelImage(await standaloneCabinetReference(cabinet, raster));
+    }
     const resized = source.rotate().resize({
       width: 1024,
       height: 1024,
@@ -763,9 +769,40 @@ export async function reviewMockupCandidate(
     "Compare only the labeled frozen CLEAN_PLATE, ARTWORK, DAY_CANDIDATE and optional NIGHT_CANDIDATE.",
     "Compare the labeled evidence listed in ATTACHED IMAGES IN ORDER.",
   );
+  const cabinets = [
+    input.spec.cabinet,
+    ...(composition?.textLines.map((line) => line.cabinet) ?? []),
+    ...(composition?.artworkElements.map(({ spec }) => spec.cabinet) ?? []),
+  ];
+  const hasCabinet = cabinets.some(Boolean);
+  const hasReplacement = cabinets.some((c) => c?.mode === "face-replacement");
+  const checkEmission =
+    input.night !== null && cabinets.some((c) => c?.light === "internal");
+  const reviewTemplate = hasCabinet
+    ? [
+        template,
+        "CABINET REVIEW: ARTWORK includes the rectangular diffuser with its selected substrate color (default white), fitted print and any new trim. Compare all four face limits to PLACEMENT_REFERENCE in the full image, excluding returns, supports and shadows. Include the retainer for new builds and only the visible opening for replacements. A changed width, height or center in either view fails frontFaceShape even if both views agree with each other.",
+        hasReplacement &&
+          "For each face-replacement, preserve the existing housing, depth, returns, trim and support unchanged. Only the graphic and diffuser inside the opening may change. Reject an absent original cabinet or any added trim, depth or hardware. oldSignRemoved applies only to old graphics and returnAppearance requires the original housing.",
+        "Use each element's own cabinet.light for its diffuser, including a replacement. All cabinet LEDs stay off in DAY. Cabinets with light off remain unlit in NIGHT as well. Ordinary reflected light is valid on an unlit panel. Printed ink may stay dark. Never require separate light from printed glyphs.",
+        checkEmission &&
+          "For internal illumination at NIGHT only, check transmission across the entire clear opening. Compare DAY_CANDIDATE and NIGHT_CANDIDATE at full photograph scale before zooming in. The NIGHT panel must read immediately as a broad self-luminous surface. Exposed diffuser areas at left, center and right must be clearly brighter than the nearby unlit wall. Exclude opaque ink and trim from this light check. Preserve tinted substrates and evaluate transmitted brightness in their own hue. Do not require a higher raw brightness than sunlit DAY. A wall halo is never required for a cabinet, including a flush mount. Nearby reflections can support the evidence but cannot replace face emission.",
+        checkEmission &&
+          "Only for cabinets with internal light enabled, mark nightSignPresent FAIL for a DAY face copied onto a darker scene, a weakly lit gray or tinted face that looks passive, a dark center with a bright perimeter ring, wall glow alone or isolated bright lettering. A detail crop cannot rescue weak lighting at full scene scale. If occlusion or resolution prevents judging the exposed diffuser, mark nightSignPresent UNCERTAIN.",
+        "In each supplied view compare the outer edges against nearby facade seams and opening headers. A frontal graphic on an oblique wall, a disconnected sidewall, a strip of air behind the mounting surface, or a detached shadow fails sceneConsistency. For new cabinets check direct box contact for flush mounts and continuous cabinet-to-support-to-wall contact for raceways and backers. Allow the specified projection in front of a support. Confirm the identical wall-relative footprint and attachment across views. If masked or too small to establish contact, mark UNCERTAIN.",
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : template;
   const promptTemplate = input.placementReference
-    ? template
-    : template.replaceAll("PLACEMENT_REFERENCE", "TARGET.placement");
+    ? reviewTemplate
+    : reviewTemplate.replaceAll("PLACEMENT_REFERENCE", "TARGET.placement");
+  // Authenticate the original above. Only standalone originals still need
+  // fitting. A prepared composition already contains each complete box.
+  const fitted =
+    !composition && input.spec.cabinet
+      ? await modelImage(input.artwork, true, input.spec.cabinet)
+      : undefined;
   const inputHash = createHash("sha256")
     .update(
       JSON.stringify({
@@ -774,6 +811,8 @@ export async function reviewMockupCandidate(
         promptTemplate,
         outputSchema: prompt.outputSchema,
         hashes: input.hashes,
+        fittedArtwork:
+          fitted && createHash("sha256").update(fitted.bytes).digest("hex"),
         spec: input.spec,
         placement: input.placement,
         expectedElements: elements,
@@ -790,7 +829,7 @@ export async function reviewMockupCandidate(
     .digest("hex");
   const frames: [string, Uint8Array][] = [
     ["CLEAN_PLATE", input.cleanPlate],
-    ["ARTWORK", input.artwork],
+    ["ARTWORK", fitted?.bytes ?? input.artwork],
   ];
   if (input.placementReference)
     frames.push(["PLACEMENT_REFERENCE", input.placementReference]);
@@ -803,7 +842,9 @@ export async function reviewMockupCandidate(
   if (input.night) frames.push(["NIGHT_CANDIDATE", input.night]);
   const images = await Promise.all(
     frames.map(([label, bytes]) =>
-      modelImage(bytes, label === "ARTWORK" && !composition),
+      label === "ARTWORK" && fitted
+        ? fitted
+        : modelImage(bytes, label === "ARTWORK" && !composition),
     ),
   );
   const elementDetails = elements
@@ -841,7 +882,11 @@ export async function reviewMockupCandidate(
         [input.day, input.night]
           .filter((bytes): bytes is Uint8Array => bytes !== null)
           .map((bytes) =>
-            modelSignDetailImage(bytes, input.artwork, input.placement),
+            modelSignDetailImage(
+              bytes,
+              fitted?.bytes ?? input.artwork,
+              input.placement,
+            ),
           ),
       );
   const priorImages = input.prior
@@ -871,6 +916,7 @@ export async function reviewMockupCandidate(
     throw new Error("MOCKUP_REVIEW_INPUT_INVALID");
   const colors = {
     signType: input.spec.signType,
+    cabinet: input.spec.cabinet,
     lighting: input.spec.lighting,
     mounting: input.spec.mounting,
     face: input.spec.face,
@@ -891,6 +937,7 @@ export async function reviewMockupCandidate(
     const selected = line
       ? {
           signType: line.signType,
+          cabinet: line.cabinet,
           lighting: line.lighting,
           mounting: line.mount,
           material: line.material,
@@ -916,7 +963,7 @@ export async function reviewMockupCandidate(
     {
       text: `${promptTemplate}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}\nREVIEW ENFORCEMENT: Any altered front graphic or invented cutout fails artworkIdentity and frontFaceShape; when DAY and NIGHT differ it also fails nightSignPresent.\nTARGET: ${JSON.stringify(colors)}${
         elements
-          ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against its source image listed in ELEMENTS: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. An illuminated element's small lower text must emit its own selected light. Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
+          ? `\nELEMENT REVIEW: Inspect every listed element independently at its own wall region. The output checks are aggregate checks: a check is PASS only if every applicable element passes; one FAIL makes the aggregate FAIL, and any uncertainty makes it UNCERTAIN. For frontFaceShape, compare each installed element's front-face outline, corner radii, proportions, aspect ratio and confirmed size against its source image listed in ELEMENTS: a rounded rectangle must stay rounded with the same radius, no edge may be squared off or redrawn, no generic rectangle/cabinet/panel/backer may replace the confirmed face, and the sign must not be scaled up or down. Keep all prior installed elements and assess the new element; do not treat a prior sign as an old sign to remove. ${hasCabinet ? "Only independently mounted illuminated letters must emit their own selected light." : "An illuminated element's small lower text must emit its own selected light."} Never approve missing, moved, merged, recolored, reshaped, resized or extra elements. Element IDs are ordinal review labels only. ELEMENTS: ${JSON.stringify(elementTargets)}`
           : ""
       }`,
     },
@@ -931,7 +978,7 @@ export async function reviewMockupCandidate(
     });
   });
   parts.push({
-    text: "DETAIL REVIEW: Use full frames for scene preservation and individual detail crops for every small glyph, material, wall contact and selected light. A bright main word with a dark lower line fails nightSignPresent. Detail crops are evidence only, never extra signs.",
+    text: `DETAIL REVIEW: Use full frames for scene preservation and individual detail crops for every small glyph, material, wall contact and selected light. ${hasCabinet ? "For independently lit letters, a dark lower line fails nightSignPresent." : "A bright main word with a dark lower line fails nightSignPresent."} Detail crops are evidence only, never extra signs.`,
   });
   if (elements) {
     priorImages.forEach((image, index) => {

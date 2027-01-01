@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import {
+  cabinetSpec,
+  DEFAULT_CABINET,
+} from "@signflow/vertical-signage/mockup-cabinet";
 import { describe, expect, it, vi } from "vitest";
 import { buildMockupPrompt } from "@signflow/vertical-signage";
 vi.mock("server-only", () => ({}));
@@ -44,6 +48,24 @@ const imageResponse = (bytes: Uint8Array) =>
     ],
     usageMetadata: { promptTokenCount: 120, totalTokenCount: 140 },
   });
+
+// The supplied magenta artwork must survive even when the provider
+// sends an entirely white diffuser on a low-resolution photograph.
+async function expectSmallCabinetPrint(
+  d: MockupGenerationWorkerDependencies,
+  path: string,
+) {
+  const rgb = await sharp(await d.loadBlob(path))
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  for (const x of [39, 50, 60]) {
+    const offset = (30 * 100 + x) * 3;
+    expect(rgb[offset]).toBeGreaterThan(215);
+    expect(rgb[offset + 1]).toBeLessThan(30);
+    expect(rgb[offset + 2]).toBeGreaterThan(215);
+  }
+}
 
 async function fixture() {
   const clean = new Uint8Array(
@@ -169,6 +191,126 @@ it("overlaps input downloads with scene classification and gates rendering on bo
     expect(fetcher).not.toHaveBeenCalled();
   }
 });
+
+it.each(["standalone", "compound", "replacement"] as const)(
+  "submits a single cabinet face at the box aspect and measures the box (%s)",
+  async (mode) => {
+    const compound = mode === "compound";
+    const replacing = mode === "replacement";
+    const { d, claim, fetcher } = await fixture();
+    const source = await sharp({
+      create: { width: 30, height: 30, channels: 4, background: "#cc00cc" },
+    })
+      .png()
+      .toBuffer();
+    const spec = cabinetSpec({
+      ...DEFAULT_CABINET,
+      trim: 3,
+      light: "off",
+      ...(replacing && { mode: "face-replacement", faceColor: "#7ABBC0" }),
+    });
+    const placement = { ...claim.placement, heightRatio: 0.125 };
+    const prepared = compound
+      ? await prepareMockupTextComposition({
+          photoWidth: 100,
+          photoHeight: 80,
+          textLines: [],
+          artworkElements: [
+            {
+              artworkVersionId: "43",
+              sourceHash: hash(source),
+              placement,
+              spec,
+              bytes: source,
+              mimeType: "image/png",
+            },
+          ],
+        })
+      : null;
+    const bytes = prepared ? Buffer.from(prepared.svg) : source;
+    const path = `7/project-assets/${hash(bytes)}`;
+    const load = d.loadBlob;
+    d.loadBlob = async (key) => (key === path ? bytes : load(key));
+    d.claimJob = async () => ({
+      ...claim,
+      artwork: {
+        hash: hash(bytes),
+        path,
+        mimeType: prepared ? "image/svg+xml" : "image/png",
+      },
+      spec: prepared?.spec ?? spec,
+      placement: prepared?.placement ?? placement,
+      confirmedScale: {
+        widthPpi: 5,
+        heightPpi: 5,
+        accuracy: "FIELD_CALIBRATED",
+      },
+    });
+    await executeMockupGenerationJob("9", "cabinet-artwork", d);
+    const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+    expect(
+      result?.day?.cardLayers?.[0]?.confirmedDimensions,
+      result?.errorCode ?? "",
+    ).toMatchObject({
+      widthInches: 6,
+      heightInches: 2,
+      visiblePlacement: placement,
+    });
+    const parts = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+      .contents[0].parts;
+    const i = parts.findIndex(
+      (part: { text?: string }) => part.text === "ARTWORK image:",
+    );
+    const { data, info } = await sharp(
+      Buffer.from(parts[i + 1].inlineData.data, "base64"),
+    )
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(info.width).toBe(info.height * 3);
+    if (compound) expect(info.width).toBe(30);
+    const pixel = (x: number) => {
+      const offset = (Math.floor(info.height / 2) * info.width + x) * 3;
+      return data.subarray(offset, offset + 3).toString("hex");
+    };
+    expect(pixel(0)).toBe(replacing ? "7abbc0" : "202a35");
+    expect(pixel(Math.floor(info.width / 4))).toBe(
+      replacing ? "7abbc0" : "ffffff",
+    );
+    if (replacing) {
+      expect(parts[0].text).toContain("Keep the existing housing");
+      expect(result?.status).toBe("MANUAL_REVIEW");
+      expect(result?.errorCode).toBe("MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED");
+    }
+    expect(pixel(Math.floor(info.width / 2))).toBe("cc00cc");
+    const guide = parts.findIndex(
+      (part: { text?: string }) => part.text === "PLACEMENT_REFERENCE image:",
+    );
+    const placementPixels = await sharp(
+      Buffer.from(parts[guide + 1].inlineData.data, "base64"),
+    )
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+    const at = (x: number) =>
+      placementPixels
+        .subarray((30 * 100 + x) * 3, (30 * 100 + x + 1) * 3)
+        .toString("hex");
+    expect(at(50)).toBe("cc00cc");
+    const fitted = await sharp(
+      Buffer.from(parts[i + 1].inlineData.data, "base64"),
+    )
+      .resize({ width: 30, height: 10, fit: "inside" })
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+    const midRow = (30 * 100 + 35) * 3;
+    expect(placementPixels.subarray(midRow, midRow + 30 * 3)).toEqual(
+      fitted.subarray(5 * 30 * 3, 6 * 30 * 3),
+    );
+    expect(at(65)).toBe("ffffff");
+  },
+);
 
 it.each(["single", "batch", "unmeasured"] as const)(
   "archives the visible artwork without its transparent margins (%s)",
@@ -359,7 +501,8 @@ it("reads the saved DAY once while the dependent NIGHT provider is running", asy
   const night = await sharp(clean)
     .modulate({ brightness: 0.25 })
     .composite([{ input: Buffer.from(artwork), left: 35, top: 25 }])
-    .png().toBuffer();
+    .png()
+    .toBuffer();
   d.claimJob = async () => ({ ...claim, nightPrompt: "Render at night" });
   d.prepareAttempt = async () => ({
     state: "READY",
@@ -374,16 +517,22 @@ it("reads the saved DAY once while the dependent NIGHT provider is running", asy
     throw new Error("MOCKUP_REVIEW_PROFILE_INVALID");
   });
   let release!: () => void;
-  const waiting = new Promise<void>((resolve) => { release = resolve; });
-  fetcher.mockImplementationOnce(async () => imageResponse(rendered))
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  fetcher
+    .mockImplementationOnce(async () => imageResponse(rendered))
     .mockImplementationOnce(async () => {
       await waiting;
       return imageResponse(night);
     });
   const job = executeMockupGenerationJob("9", "overlap-day-read", d);
-  const dayReads = () => vi.mocked(d.loadBlob).mock.calls.filter(
-    ([path]) => path === vi.mocked(d.storeBlob).mock.calls[0]?.[0],
-  ).length;
+  const dayReads = () =>
+    vi
+      .mocked(d.loadBlob)
+      .mock.calls.filter(
+        ([path]) => path === vi.mocked(d.storeBlob).mock.calls[0]?.[0],
+      ).length;
   try {
     await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
     expect(dayReads()).toBe(1);
@@ -4188,8 +4337,12 @@ describe("mockup generation worker", () => {
     );
     expect(imagePrompts[0]).not.toContain("Keep bare wall between letters");
     expect(imagePrompts[0]).not.toContain("wall between all glyphs");
-    expect(imagePrompts[0]).toContain("Only for separately mounted glyphs with Halo selected");
-    expect(imagePrompts[0]).toContain("Keep printed details on the same solid face");
+    expect(imagePrompts[0]).toContain(
+      "Only for separately mounted glyphs with Halo selected",
+    );
+    expect(imagePrompts[0]).toContain(
+      "Keep printed details on the same solid face",
+    );
     expect(imagePrompts[0]).not.toContain("dayLightsOff:");
 
     d.prepareAttempt = vi.fn(async () => ({
@@ -4969,6 +5122,672 @@ describe("mockup generation worker", () => {
     );
     expect(night[0].text).toContain("No CURRENT_RENDER image is supplied");
   });
+
+  it.each([
+    "bright ink",
+    "diffuser on",
+    "weak diffuser",
+    "dim compound",
+    "dim compound ink",
+  ] as const)(
+    "distinguishes illuminated cabinet substrate from %s",
+    async (kind) => {
+      const { d, claim, clean, fetcher, rendered } = await fixture();
+      const spec = cabinetSpec({ ...DEFAULT_CABINET, faceColor: "#6e4e4f" });
+      const compound = kind.startsWith("dim compound");
+      const prepared = compound
+        ? await prepareMockupTextComposition({
+            photoWidth: 100,
+            photoHeight: 80,
+            artworkElements: [],
+            textLines: [
+              {
+                id: "muse",
+                text: "Muse Coffee",
+                fontFamily: "Inter",
+                fontWeight: 700,
+                outline: 0,
+                spacing: 0,
+                lighting: "Front-lit",
+                material: "Acrylic",
+                mount: "Flush Mount",
+                faceColor: "#599aca",
+                returnColor: DEFAULT_CABINET.bodyColor,
+                ledColor: "#FFFFFF",
+                cabinet: spec.cabinet,
+                signType: "Cabinet/Lightbox Sign",
+                placement: claim.placement,
+              },
+            ],
+          })
+        : null;
+      const bytes = Buffer.from(prepared?.svg ?? "");
+      const path = "7/project-assets/" + hash(bytes);
+      const load = d.loadBlob;
+      d.loadBlob = async (key) => (key === path ? bytes : load(key));
+      const chosen = prepared?.spec ?? spec;
+      const placement = prepared?.placement ?? claim.placement;
+      d.claimJob = async () => ({
+        ...claim,
+        spec: chosen,
+        placement,
+        artwork: prepared
+          ? { hash: hash(bytes), path, mimeType: "image/svg+xml" }
+          : claim.artwork,
+        dayPrompt: buildMockupPrompt(chosen, placement, "DAY").text,
+        nightPrompt: buildMockupPrompt(chosen, placement, "NIGHT").text,
+      });
+      const face = Buffer.from(
+        `<svg width="30" height="10"><rect width="30" height="10" fill="${kind === "diffuser on" ? "#e5a4a6" : kind === "weak diffuser" ? "#a5797a" : "#6e4e4f"}"/>${kind === "dim compound" ? "" : '<path fill="#599aca" d="M8 2h4v6H8z M18 2h4v6h-4z"/>'}</svg>`,
+      );
+      const night = await sharp(clean)
+        .modulate({ brightness: 0.23 })
+        .composite([{ input: face, left: 35, top: 25 }])
+        .png()
+        .toBuffer();
+      fetcher.mockImplementationOnce(async () => imageResponse(rendered));
+      fetcher.mockImplementation(async () => imageResponse(night));
+      await executeMockupGenerationJob("9", "cabinet-tinted", d);
+      const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+      if (kind === "diffuser on") {
+        expect(result?.night, result?.errorCode ?? "").toBeTruthy();
+        await expectSmallCabinetPrint(d, result!.night!.path);
+      } else expect(result?.errorCode).toEqual("MOCKUP_NIGHT_SIGN_NOT_LIT");
+    },
+  );
+
+  it.each([
+    ["DAY", 38, 25, 24, 10],
+    ["DAY", 35, 27, 30, 6],
+    ["DAY", 31, 25, 38, 10],
+    ["NIGHT", 39, 25, 30, 10],
+    ["NIGHT", 35, 23, 30, 14],
+  ] as const)(
+    "rejects %s cabinet drift at (%i,%i) with size %ix%i",
+    async (view, left, top, width, height) => {
+      const { d, claim, rendered, clean, fetcher } = await fixture();
+      const spec = cabinetSpec(DEFAULT_CABINET);
+      d.resolvePhotoScene = async () => "DAY";
+      const night = view === "NIGHT";
+      d.claimJob = async () => ({
+        ...claim,
+        spec,
+        dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+        nightPrompt: night
+          ? buildMockupPrompt(spec, claim.placement, "NIGHT").text
+          : null,
+      });
+      const input = await sharp({
+        create: {
+          width,
+          height,
+          channels: 3,
+          background: night ? "#fcfcfc" : "#446688",
+        },
+      })
+        .png()
+        .toBuffer();
+      const drift = await sharp(clean)
+        .modulate({ brightness: night ? 0.22 : 1 })
+        .composite([{ input, left, top }])
+        .png()
+        .toBuffer();
+      if (night)
+        fetcher.mockImplementationOnce(async () => imageResponse(rendered));
+      fetcher.mockImplementation(async () => imageResponse(drift));
+      await executeMockupGenerationJob("9", "cabinet-drift", d);
+      expect(vi.mocked(d.completeJob).mock.lastCall?.[0].errorCode).toBe(
+        "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+      );
+    },
+  );
+
+  it.each([
+    "aligned",
+    "inset DAY",
+    "inset NIGHT",
+    "flush fascia",
+    "flush fascia bad night",
+    "flush fascia lights off",
+    "flush fascia moved window",
+    "oversized shell",
+  ] as const)(
+    "locks a text cabinet to all four facade edges, including a near-photo-edge placement (%s)",
+    async (variant) => {
+      const { d, claim, fetcher } = await fixture();
+      const placement = {
+        centerX: 178 / 780,
+        centerY: 112.5 / 585,
+        widthRatio: 347.92 / 780,
+        rotationDegrees: 0,
+      };
+      const prepared = await prepareMockupTextComposition({
+        photoWidth: 780,
+        photoHeight: 585,
+        artworkElements: [],
+        textLines: [
+          {
+            id: "panel",
+            text: "WEST",
+            fontFamily: "Inter",
+            fontWeight: 700,
+            outline: 0,
+            spacing: 0,
+            lighting:
+              variant === "flush fascia lights off"
+                ? "Non-illuminated"
+                : "Front-lit",
+            material: "Acrylic",
+            mount: "Flush Mount",
+            faceColor: "#333333",
+            returnColor: DEFAULT_CABINET.bodyColor,
+            ledColor: "#FFFFFF",
+            cabinet: {
+              ...DEFAULT_CABINET,
+              width: 51.8,
+              height: 14.5,
+              light: variant === "flush fascia lights off" ? "off" : "internal",
+            },
+            signType: "Cabinet/Lightbox Sign",
+            placement,
+          },
+        ],
+      });
+      const scene = (night: boolean, inset: boolean) =>
+        sharp(
+          Buffer.from(
+            `<svg width="780" height="585">
+              <rect width="780" height="585" fill="${night ? "#424242" : "#cccccc"}"/>
+              <path stroke="#111" stroke-width="5" d="M0 210h780M0 465h780M${night && variant === "flush fascia moved window" ? 540 : 500} 0v585"/>
+              <rect x="4" y="64" width="${variant === "oversized shell" ? 390 : 348}" height="97" fill="#15181c"/>
+              <rect x="${inset ? 24 : 11}" y="${inset ? 76 : 71}"
+                width="${inset ? 300 : 334}" height="${inset ? 75 : 83}"
+                fill="${night ? "#fcfcfc" : "#e8e8e8"}"/>
+            </svg>`,
+          ),
+        )
+          .png()
+          .toBuffer();
+      const fascia = variant.startsWith("flush fascia");
+      const plate = await sharp(await scene(false, false))
+        .composite([
+          {
+            input: Buffer.from(
+              `<svg width="348" height="97"><rect width="348" height="97" fill="${fascia ? "#747474" : "#cccccc"}"/></svg>`,
+            ),
+            left: 4,
+            top: 64,
+          },
+        ])
+        .png()
+        .toBuffer();
+      const svg = Buffer.from(prepared.svg);
+      const file = (bytes: Buffer) => ({
+        hash: hash(bytes),
+        path: "7/project-assets/" + hash(bytes),
+      });
+      const load = d.loadBlob;
+      d.loadBlob = async (path) =>
+        path === file(plate).path
+          ? plate
+          : path === file(svg).path
+            ? svg
+            : load(path);
+      d.resolvePhotoScene = async () => "DAY";
+      const { spec } = prepared;
+      d.claimJob = async () => ({
+        ...claim,
+        cleanPlate: { ...file(plate), mimeType: "image/png" },
+        artwork: { ...file(svg), mimeType: "image/svg+xml" },
+        placement: prepared.placement,
+        spec,
+        dayPrompt: buildMockupPrompt(spec, prepared.placement, "DAY").text,
+        nightPrompt: buildMockupPrompt(spec, prepared.placement, "NIGHT").text,
+      });
+      const day = await scene(false, variant === "inset DAY");
+      const night = await scene(
+        true,
+        variant === "inset NIGHT" || variant === "flush fascia bad night",
+      );
+      if (!fascia)
+        fetcher.mockImplementationOnce(async () => imageResponse(day));
+      fetcher.mockImplementation(async () => imageResponse(night));
+      await executeMockupGenerationJob("9", "cabinet-alignment", d);
+      const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+      expect(fetcher.mock.calls.length, result?.errorCode ?? "").toBe(
+        variant === "oversized shell" || fascia ? 1 : 2,
+      );
+      if (fascia) {
+        const { parts } = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+          .contents[0];
+        expect(parts[0].text).toContain("UNIFIED NIGHT RENDER");
+        const current = parts.findIndex(
+          (p: { text?: string }) => p.text === "CURRENT_RENDER image:",
+        );
+        const mounted = Buffer.from(
+          parts[current + 1].inlineData.data,
+          "base64",
+        );
+        expect(hash(mounted)).toBe(result?.day?.hash);
+        expect(result?.day?.providerAttempts).toEqual([]);
+        expect(result?.day?.usage).toEqual({});
+        const samples = await sharp(mounted).greyscale().raw().toBuffer();
+        for (const [x, y] of [
+          [4, 83],
+          [351, 83],
+          [80, 64],
+          [80, 160],
+        ] as const)
+          expect(samples[y * 780 + x]).toBeLessThan(95);
+        expect(samples[85 * 780 + 16]).toBeGreaterThan(195);
+        expect(samples[162 * 780 + 140]).toBeLessThan(150); // return behind front
+        expect(samples[185 * 780 + 140]).toBe(204); // untouched wall
+      }
+      for (const [, init] of fetcher.mock.calls) {
+        const parts = JSON.parse(String(init?.body)).contents[0].parts;
+        expect(parts[0].text).toContain(
+          "x=4..352, y=64..161, width=348, height=97",
+        );
+        const idx = parts.findIndex(
+          (p: { text?: string }) => p.text === "PLACEMENT_REFERENCE image:",
+        );
+        const guide = await sharp(
+          Buffer.from(parts[idx + 1].inlineData.data, "base64"),
+        )
+          .greyscale()
+          .raw()
+          .toBuffer();
+        for (const [x, y] of [
+          [4, 86],
+          [351, 86],
+          [80, 64],
+          [80, 160],
+        ] as const)
+          expect(guide[y * 780 + x]).toBeLessThan(70);
+        expect(guide[85 * 780 + 16]).toBeGreaterThan(240);
+      }
+      if (variant === "oversized shell") {
+        expect(result?.errorCode).toBe("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
+        expect(result?.night).toBeNull();
+        return;
+      }
+      const off = variant === "flush fascia lights off";
+      for (const mode of ["day", "night"] as const) {
+        const stored = result?.[mode];
+        expect(stored, result?.errorCode ?? mode).toBeTruthy();
+        const pixels = await sharp(await d.loadBlob(stored!.path))
+          .greyscale()
+          .raw()
+          .toBuffer();
+        const at = (x: number, y: number) => pixels[y * 780 + x]!;
+        const lit = mode === "night" && !off;
+        // Use the upper quartile of the row so text strokes do not
+        // contribute to the substrate measurement.
+        const substrate = (y: number) =>
+          [...pixels.subarray(y * 780 + 30, y * 780 + 325)].sort(
+            (a, b) => a - b,
+          )[221]!;
+        // Verify both lips, the entire width of the opening AND ink. The
+        // provider only returned a blank panel, sometimes far too small.
+        for (const [x, y] of [
+          [4, 90],
+          [351, 90],
+          [90, 64],
+          [90, 160],
+          [10, 90],
+          [345, 90],
+          [90, 70],
+          [90, 154],
+        ] as const)
+          expect(at(x, y), mode + " trim " + x + "," + y).toBeLessThan(140);
+        for (const [x, y] of [
+          [11, 90],
+          [344, 90],
+          [46, 71],
+          [46, 153],
+        ] as const)
+          expect(at(x, y), mode + " opening " + x + "," + y).toBeGreaterThan(
+            lit ? 215 : mode === "day" ? 185 : 88,
+          );
+        expect(
+          [...pixels.subarray(112 * 780 + 60, 112 * 780 + 300)].filter(
+            (value) => value < 90,
+          ).length,
+        ).toBeGreaterThan(24);
+        if (mode === "day") {
+          expect(substrate(79) - substrate(71)).toBeGreaterThan(8);
+          // The folded metal retainer catches light on its upper bevel.
+          expect(at(130, 64) - at(130, 69)).toBeGreaterThan(14);
+          expect(at(130, 65) - at(130, 159)).toBeGreaterThan(5);
+        }
+        if (mode === "night") {
+          if (off) expect(at(33, 112)).toBe(122);
+          else {
+            expect(at(33, 112)).toBeGreaterThan(220);
+            // Broad, luminous interior and darker edges, not a clipped
+            // empty white slab.
+            expect(substrate(79) - substrate(71)).toBeGreaterThan(12);
+            const white = [...pixels.subarray(79 * 780 + 30, 79 * 780 + 325)];
+            expect(white.filter((value) => value >= 254).length).toBeLessThan(
+              25,
+            );
+          }
+          // The unlit return stays at or below ambient. Internal LEDs
+          // reflect light on the underside without lighting the retainer.
+          const ambient = at(130, 200);
+          if (off) expect(at(130, 170)).toBeLessThanOrEqual(ambient);
+          else expect(at(130, 170) - ambient).toBeGreaterThan(9);
+          // The full-frame illumination grid averages neighboring returns
+          // and wall. The undisturbed wall stays at the model exposure.
+          expect(at(630, 330)).toBe(67);
+          if (variant === "flush fascia moved window") {
+            expect(at(500, 330)).toBeLessThan(18);
+            expect(at(540, 330)).toBeGreaterThan(50);
+          }
+        }
+      }
+    },
+  );
+
+  it.each(["DAY", "NIGHT", "dim NIGHT"] as const)(
+    "keeps invalid %s cabinet geometry or lighting out of retained previews",
+    async (mode) => {
+      const { d, claim, rendered, clean, fetcher } = await fixture();
+      const spec = cabinetSpec(DEFAULT_CABINET);
+      d.resolvePhotoScene = async () => "DAY";
+      d.claimJob = async () => ({
+        ...claim,
+        spec,
+        dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+        nightPrompt: buildMockupPrompt(spec, claim.placement, "NIGHT").text,
+      });
+      d.prepareAttempt = async () => ({
+        state: "READY",
+        attemptNo: 1,
+        phase: "PRIMARY",
+        profile: { ...claim.profile, unitCostMicros: 10000 },
+        remainingBudgetMicros: 7900000,
+        reservedCostMicros: 50000,
+        retainCandidates: true,
+      });
+      d.loadReviewProfile = vi.fn(async () => {
+        throw new Error("unexpected review");
+      });
+      d.completeAttempt = vi.fn(async () => "MANUAL_REVIEW" as const);
+      d.recordCandidate = vi.fn(async () => {});
+      d.failAttempt = vi.fn(async () => "MANUAL_REVIEW" as const);
+      const dim = mode === "dim NIGHT";
+      const input = await sharp({
+        create: {
+          width: dim ? 30 : 22,
+          height: 10,
+          channels: 3,
+          background: dim ? "#bdbdbd" : "#778899",
+        },
+      })
+        .png()
+        .toBuffer();
+      const bad = await sharp(clean)
+        .modulate({ brightness: mode === "DAY" ? 1 : 0.22 })
+        .composite([{ input, left: dim ? 35 : 39, top: 25 }])
+        .png()
+        .toBuffer();
+      if (mode !== "DAY")
+        fetcher.mockImplementationOnce(async () => imageResponse(rendered));
+      fetcher.mockImplementation(async () => imageResponse(bad));
+      await executeMockupGenerationJob("9", "cabinet-preview", d);
+      expect(
+        vi.mocked(d.recordCandidate).mock.calls.map(([record]) => record.mode),
+      ).toEqual(mode === "DAY" ? [] : ["DAY", "DAY"]);
+      expect(d.failAttempt).toHaveBeenCalledWith(
+        expect.objectContaining({
+          errorCode: dim
+            ? "MOCKUP_NIGHT_SIGN_NOT_LIT"
+            : "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+        }),
+      );
+      expect(fetcher).toHaveBeenCalledTimes(mode === "DAY" ? 1 : 2);
+    },
+  );
+
+  it("does not feed shrunken cabinet candidates back into Refine", async () => {
+    const { d, claim, rendered, clean, fetcher } = await fixture();
+    const spec = cabinetSpec(DEFAULT_CABINET);
+    const old = await sharp(clean)
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg width="22" height="8"><rect width="22" height="8" fill="#555"/></svg>',
+          ),
+          left: 39,
+          top: 26,
+        },
+      ])
+      .png()
+      .toBuffer();
+    const frame = {
+      hash: hash(old),
+      path: "7/project-assets/" + hash(old),
+      mimeType: "image/png" as const,
+      widthPixels: 100,
+      heightPixels: 80,
+      usage: {},
+      elapsedMs: 1,
+    };
+    await d.storeBlob(frame.path, old);
+    d.resolvePhotoScene = async () => "DAY";
+    d.claimJob = async () => ({
+      ...claim,
+      spec,
+      dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+      nightPrompt: buildMockupPrompt(spec, claim.placement, "NIGHT").text,
+      refinement: {
+        parentJobId: "8",
+        currentDay: frame,
+        currentNight: frame,
+        required: { day: true, night: true },
+        previousQaFailure: "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT",
+        currentReview: null,
+        previousReview: null,
+      },
+    });
+    fetcher.mockImplementationOnce(async () => imageResponse(rendered));
+    fetcher.mockImplementation(async () => imageResponse(old));
+    await executeMockupGenerationJob("9", "cabinet-refine", d);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    for (const [, init] of fetcher.mock.calls)
+      expect(String(init?.body)).not.toContain(old.toString("base64"));
+    expect(String(fetcher.mock.calls[1]![1]!.body)).toContain(
+      "PAIRED_DAY_REFERENCE image:",
+    );
+    expect(vi.mocked(d.completeJob).mock.lastCall?.[0]).toMatchObject({
+      status: "MANUAL_REVIEW",
+      errorCode: "MOCKUP_REFINEMENT_UNCHANGED",
+      day: frame,
+      night: frame,
+    });
+  });
+
+  it("keeps the cabinet filled beside outline-only dimensional letters", async () => {
+    const { d, claim, artwork, fetcher } = await fixture();
+    const prepared = await prepareMockupTextComposition({
+      photoWidth: 100,
+      photoHeight: 80,
+      textLines: [],
+      artworkElements: [cabinetSpec(DEFAULT_CABINET), claim.spec].map(
+        (spec, i) => ({
+          artworkVersionId: i ? "44" : "43",
+          sourceHash: hash(artwork),
+          bytes: artwork,
+          mimeType: "image/png" as const,
+          placement: { ...claim.placement, centerX: i ? 0.75 : 0.25 },
+          spec,
+        }),
+      ),
+    });
+    const svg = Buffer.from(prepared.svg);
+    const path = "7/project-assets/" + hash(svg);
+    await d.storeBlob(path, svg);
+    d.claimJob = async () => ({
+      ...claim,
+      spec: prepared.spec,
+      placement: prepared.placement,
+      artwork: { path, hash: hash(svg), mimeType: "image/svg+xml" },
+      dayPrompt: buildMockupPrompt(prepared.spec, prepared.placement, "DAY")
+        .text,
+    });
+    await executeMockupGenerationJob("9", "mixed-cabinet", d);
+    const parts = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))
+      .contents[0].parts;
+    const idx = parts.findIndex(
+      (p: { text?: string }) => p.text === "PLACEMENT_REFERENCE image:",
+    );
+    const guide = await sharp(
+      Buffer.from(parts[idx + 1].inlineData.data, "base64"),
+    )
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+    const center = (x: number) =>
+      guide
+        .subarray((30 * 100 + x) * 3, (30 * 100 + x + 1) * 3)
+        .toString("hex");
+    expect(center(25)).toBe("cc00cc");
+    expect(center(75)).toBe("ffffff");
+  });
+
+  it("retains facade context and uses the mounted DAY for a new cabinet card", async () => {
+    const { d, claim, rendered, clean, fetcher } = await fixture();
+    const spec = cabinetSpec(DEFAULT_CABINET);
+    d.resolvePhotoScene = async () => "DAY";
+    d.claimJob = async () => ({
+      ...claim,
+      spec,
+      parallelViews: true,
+      cardUpdate: {
+        kind: "artwork",
+        id: claim.artworkVersionId,
+        expectedCurrentJobId: null,
+      },
+      cardBase: null,
+      dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+      nightPrompt: buildMockupPrompt(spec, claim.placement, "NIGHT").text,
+    });
+    const day = await sharp(rendered)
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg width="100" height="80"><rect x="37" y="35" width="24" height="1" opacity=".35"/><rect x="5" y="70" width="4" height="4"/></svg>',
+          ),
+        },
+      ])
+      .png()
+      .toBuffer();
+    const night = await sharp(clean)
+      .modulate({ brightness: 0.25 })
+      .composite([
+        {
+          input: Buffer.from(
+            '<svg width="30" height="10"><rect width="30" height="10" fill="#fdfdfd"/></svg>',
+          ),
+          left: 35,
+          top: 25,
+        },
+      ])
+      .png()
+      .toBuffer();
+    fetcher.mockImplementationOnce(async () => imageResponse(day));
+    fetcher.mockImplementation(async () => imageResponse(night));
+    await executeMockupGenerationJob("9", "cabinet-wall", d);
+    const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+    expect(fetcher.mock.calls.length, result?.errorCode ?? "").toBe(2);
+    const requests = fetcher.mock.calls.map(
+      ([, init]) => JSON.parse(String(init?.body)).contents[0].parts,
+    );
+    const frame = Buffer.from(requests[0][2].inlineData.data, "base64");
+    const { width, height } = await sharp(frame).metadata();
+    expect([width, height]).toEqual([100, 80]);
+    expect(await sharp(frame).raw().toBuffer()).toEqual(
+      await sharp(clean).raw().toBuffer(),
+    );
+    expect(result?.night, result?.errorCode ?? "").toBeTruthy();
+    await expectSmallCabinetPrint(d, result!.night!.path);
+    const saved = await d.loadBlob(result!.day!.path);
+    const pixels = await sharp(saved).removeAlpha().raw().toBuffer();
+    expect(pixels[(35 * 100 + 45) * 3]).toBeLessThan(240);
+    expect(pixels[(70 * 100 + 5) * 3]).toBe(255);
+    expect(requests[1][0].text).toContain("DAY sign's exact geometry");
+    expect(requests[1][0].text).toContain("diffuser");
+    expect(requests[1][0].text).toContain("LIGHT ON");
+    expect(requests[0][0].text).not.toContain("LIGHT ON");
+    const [dayPalette, nightPalette] = await Promise.all(
+      requests.map((parts) => {
+        const slot = parts.findIndex((p: { text?: string }) => p.text === "COMPONENT_COLOR_REFERENCE image:");
+        return sharp(Buffer.from(parts[slot + 1].inlineData.data, "base64")).metadata();
+      }),
+    );
+    expect(nightPalette!.height!).toBeGreaterThan(dayPalette!.height!);
+    for (const parts of requests) {
+      expect(parts[0].text).toContain(
+        "x=35..65, y=25..35, width=30, height=10",
+      );
+    }
+    const index = requests[1].findIndex(
+      (p: { text?: string }) => p.text === "CURRENT_RENDER image:",
+    );
+    expect(index).toBeGreaterThan(0);
+    expect(
+      hash(Buffer.from(requests[1][index + 1].inlineData.data, "base64")),
+    ).toBe(hash(saved));
+  });
+
+  it.each([
+    "diffuser",
+    "rim",
+    "weak white",
+    "bright stripe",
+    "red replacement",
+  ])(
+    "checks cabinet illumination inside the opening without requiring wall glow (%s)",
+    async (light) => {
+      const { d, claim, rendered, clean, fetcher } = await fixture();
+      const spec = cabinetSpec(
+        light === "red replacement"
+          ? {
+              ...DEFAULT_CABINET,
+              mode: "face-replacement",
+              faceColor: "#FF0000",
+            }
+          : DEFAULT_CABINET,
+      );
+      d.claimJob = async () => ({
+        ...claim,
+        spec,
+        dayPrompt: buildMockupPrompt(spec, claim.placement, "DAY").text,
+        nightPrompt: buildMockupPrompt(spec, claim.placement, "NIGHT").text,
+      });
+      const face = Buffer.from(
+        `<svg width="30" height="10"><rect width="30" height="10" fill="#fff"/><rect x="1" y="1" width="28" height="8" fill="${light === "diffuser" ? "#fdfdfd" : light === "red replacement" ? "#ff0000" : light === "weak white" ? "#bdbdbd" : "#222"}"/>${light === "bright stripe" ? '<rect x="1" y="3" width="28" height="4" fill="#fff"/>' : ""}</svg>`,
+      );
+      const night = await sharp(clean)
+        .modulate({ brightness: 0.25 })
+        .composite([{ input: face, left: 35, top: 25 }])
+        .png()
+        .toBuffer();
+      fetcher.mockImplementationOnce(async () => imageResponse(rendered));
+      fetcher.mockImplementation(async () => imageResponse(night));
+      await executeMockupGenerationJob("9", "cabinet-night", d);
+      const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+      if (light === "red replacement") {
+        expect(result?.night?.hash, result?.errorCode ?? "").toBe(hash(night));
+      } else if (light === "diffuser") {
+        expect(result?.night, result?.errorCode ?? "").toBeTruthy();
+        await expectSmallCabinetPrint(d, result!.night!.path);
+      } else {
+        expect(result?.errorCode).toBe("MOCKUP_NIGHT_SIGN_NOT_LIT");
+      }
+    },
+  );
 
   it("uses the finished DAY result as the NIGHT geometry reference", async () => {
     const { d, claim, rendered, clean, artwork, completeJob } = await fixture();
@@ -7573,3 +8392,42 @@ it.each([true, false])(
     expect(saved?.visiblePlacement?.widthRatio).toBeCloseTo(0.304, 8);
   },
 );
+
+it.each([false, true])("uses both flat dimensions for the actual model artwork and measured face (compound %s)", async compound => {
+  const { d, claim, artwork, fetcher } = await fixture();
+  const placement = { ...claim.placement, heightRatio: 0.25 };
+  const spec = {
+    ...claim.spec, signType: "Banner (Beta)" as const,
+    return: { ...claim.spec.return, enabled: false },
+  };
+  const prepared = compound ? await prepareMockupTextComposition({
+    photoWidth: 100, photoHeight: 80, textLines: [],
+    artworkElements: [{
+      artworkVersionId: "43", sourceHash: hash(artwork), bytes: artwork,
+      mimeType: "image/png", spec, placement,
+    }],
+  }) : null;
+  const source = prepared ? Buffer.from(prepared.svg) : artwork;
+  const path = `7/project-assets/${hash(source)}`;
+  const read = d.loadBlob;
+  d.loadBlob = async key => key === path ? source : read(key);
+  d.claimJob = async () => ({
+    ...claim,
+    artwork: { path, hash: hash(source), mimeType: prepared ? "image/svg+xml" : "image/png" },
+    placement, spec: prepared?.spec ?? spec,
+    confirmedScale: { widthPpi: 5, heightPpi: 2, accuracy: "FIELD_CALIBRATED" },
+  });
+  await executeMockupGenerationJob("9", "flat-sizing", d);
+  const result = vi.mocked(d.completeJob).mock.lastCall?.[0];
+  expect(result?.day?.cardLayers?.[0]?.confirmedDimensions, result?.errorCode ?? "").toMatchObject({
+    widthInches: 6, heightInches: 10, visiblePlacement: placement,
+  });
+  const parts = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).contents[0].parts;
+  const index = parts.findIndex((part: {text?: string}) => part.text === "ARTWORK image:");
+  const { data, info } = await sharp(Buffer.from(parts[index+1].inlineData.data, "base64"))
+    .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  expect(info).toMatchObject({ width: 30, height: 20 });
+  // The original 30×10 image must reach both edges without letterboxing.
+  expect(data[3]).toBe(255);
+  expect(data[data.length-1]).toBe(255);
+});

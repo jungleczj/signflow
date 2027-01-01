@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { DEFAULT_CABINET } from "@signflow/vertical-signage/mockup-cabinet";
 import {
   prepareMockupTextComposition,
   type MockupTextPreparationDependencies,
@@ -27,11 +28,11 @@ const line: MockupTextLineInput = {
     rotationDegrees: 0,
   },
 };
-async function fixture() {
+async function fixture(textLine: MockupTextLineInput = line) {
   const prepared = await prepareMockupTextComposition({
     photoWidth: 1000,
     photoHeight: 600,
-    textLines: [line],
+    textLines: [textLine],
     artworkElements: [],
   });
   const workspace = {
@@ -90,6 +91,25 @@ async function fixture() {
   };
   return { prepared, workspace, d, input };
 }
+it("rebuilds a cabinet text face and rejects a mismatched primary cabinet before queueing", async () => {
+  const { d, input } = await fixture({
+    ...line,
+    cabinet: DEFAULT_CABINET,
+    signType: "Cabinet/Lightbox Sign",
+    lighting: "Front-lit",
+    returnColor: DEFAULT_CABINET.bodyColor,
+  });
+  await expect(verifyMockupTextGeneration(input, d)).resolves.toBeUndefined();
+  await expect(
+    verifyMockupTextGeneration(
+      {
+        ...input,
+        spec: { ...input.spec, cabinet: { ...DEFAULT_CABINET, artX: 20 } },
+      },
+      d,
+    ),
+  ).rejects.toThrow("MOCKUP_TEXT_COMPOSITION_ARTWORK_MISMATCH");
+});
 it("rebuilds the real font/path geometry and verifies the active frozen composite", async () => {
   const { d, input } = await fixture();
   await expect(verifyMockupTextGeneration(input, d)).resolves.toBeUndefined();

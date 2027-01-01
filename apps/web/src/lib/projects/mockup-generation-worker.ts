@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { isFlatSign } from "@signflow/vertical-signage/mockup-text-composition";
+import { standaloneCabinetReference } from "./mockup-cabinet-reference";
+import { renderFlushCabinetDay } from "./mockup-cabinet-day";
+import { cabinetLightSample, relightMountedScene, renderMountedCabinet } from "./mockup-cabinet-light";
 import { svgReferenceDensity } from "./mockup-svg-reference";
 import {
   FULL_ARTWORK_ALPHA_BOUNDS,
@@ -477,7 +481,7 @@ const QA_RETRY_FIXES: Readonly<Record<string, string>> = {
   MOCKUP_OUTPUT_INVALID:
     "Return a complete, decodable photographic image without overlays.",
   MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT:
-    "Keep every original wall seam, door, window and building edge fixed in position. Align the facade with CLEAN_PLATE using its door corners and roof line. Restore displaced edges, missing texture and opening dimensions from that source. Remove only added fixtures, seams, reflections or panels absent from CLEAN_PLATE. Keep the requested exposure. Put cast light on the receiving wall, without redrawing architecture.",
+    "Keep every original wall seam, door, window and building edge fixed in position. Align the facade with CLEAN_PLATE using its door corners and roof line. Restore displaced edges, missing texture and opening dimensions from that source. Restore every installed face to its exact confirmed image-space bounds and center in PLACEMENT_REFERENCE. Remove only added fixtures, seams, reflections or panels absent from CLEAN_PLATE. Keep the requested exposure. Put cast light on the receiving wall, without redrawing architecture.",
   MOCKUP_DAY_SCENE_NOT_TRANSFORMED:
     "In DAY, render the whole scene in coherent daylight, with all sign lights off.",
   MOCKUP_NIGHT_SCENE_UNCHANGED:
@@ -730,6 +734,9 @@ export async function executeMockupGenerationJob(
           })
       : undefined;
   let retainCandidates = false;
+  let hasFaceReplacement = false;
+  let hasCabinet = false;
+  let cabinetRegistration = "";
   const candidateFailures = new Map<"DAY" | "NIGHT", Error>();
   let previousReview: PreviousMockupReview | null = null;
   let previousQaFailure: string | null = null;
@@ -761,6 +768,12 @@ export async function executeMockupGenerationJob(
           : `${input.prompt}\n${MOCKUP_ARTWORK_IDENTITY_LOCK}`) +
         (mode === "NIGHT" && refinementDayReference
           ? "\nPAIRED DAY GEOMETRY LOCK: PAIRED_DAY_REFERENCE is the actual paired DAY image. Preserve the same installed sign's front-face silhouette, full graphic, confirmed width/height, position, opaque panels, original transparent cutouts, edge radii and 3D construction in this NIGHT repair. Change only the requested NIGHT lighting and explicitly failed details in CURRENT_RENDER. Do not turn opaque face regions into holes. Borrow only sign geometry from DAY, never its daylight exposure. Frozen ARTWORK and confirmed PLACEMENT_REFERENCE remain the final authority if any candidate disagrees."
+          : "") +
+        (hasCabinet
+          ? cabinetRegistration + "\nCABINET INSTALLATION CHECK: Project each cabinet parallel to its local facade, matching wall seams, foreshortening, light direction and grain. The rear of a flush box or its specified support must touch the wall. A floating gap, detached shadow or pasted flat face fails sceneConsistency. Retain the existing enclosure for face replacements."
+          : "") +
+        (hasFaceReplacement
+          ? "\nFACE REPLACEMENT OVERRIDE: For each replacement face edit only the print and diffuser within the existing opening. Keep the existing housing, sidewalls, retainer, depth, support and all hardware unchanged. Never fabricate new returns or trim. For these faces only, oldSignRemoved refers to the old graphic and returnAppearance means preserving existing returns."
           : ""),
     });
     const feedback = result.selfAssessment;
@@ -945,6 +958,15 @@ export async function executeMockupGenerationJob(
       parentJobId: claim.cardBase?.jobId ?? null,
     });
     const elementSpecifications = renderPlan.elements;
+    hasFaceReplacement = elementSpecifications.some(
+      ({ spec }) => spec.cabinet?.mode === "face-replacement",
+    );
+    if (hasFaceReplacement) {
+      // Changed pixels cannot establish that the original housing and
+      // supports were retained, even when no new custom return was requested.
+      requiresVisualReview = true;
+      reviewErrorCode = "MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED";
+    }
     if (
       elementSpecifications.some(
         ({ spec }) =>
@@ -997,9 +1019,31 @@ export async function executeMockupGenerationJob(
           ? colorizeCompositionArtworkFaces(artworkBytes, artwork, composition)
           : artwork;
       }
-      return claim.spec.face.enabled
-        ? colorizeCustomFaceArtwork(artwork, claim.spec.face.color)
+      if (claim.spec.cabinet)
+        return {
+          bytes: await standaloneCabinetReference(
+            claim.spec.cabinet,
+            artwork.bytes,
+          ),
+          mimeType: "image/png" as const,
+        };
+      const face = claim.spec.face.enabled
+        ? await colorizeCustomFaceArtwork(artwork, claim.spec.face.color)
         : artwork;
+      const { widthRatio, heightRatio } = claim.placement;
+      if (!isFlatSign(claim.spec.signType) || heightRatio === undefined)
+        return face;
+      // Freeze the approved shape once for both model input and placement.
+      // All subsequent inside fits therefore see the same aspect ratio.
+      const photo = await imageSize(cleanPlate.bytes);
+      return {
+        bytes: await sharp(face.bytes).resize({
+          width: Math.max(1, Math.round(photo.width * widthRatio)),
+          height: Math.max(1, Math.round(photo.height * heightRatio)),
+          fit: "fill",
+        }).png().toBuffer(),
+        mimeType: "image/png" as const,
+      };
     });
     const dimensionalType = (type: string) =>
       [
@@ -1008,21 +1052,27 @@ export async function executeMockupGenerationJob(
         "Cabinet/Lightbox Sign",
         "Dimensional Letters",
       ].includes(type);
-    const layoutOnly = elementSpecifications.some(({ spec }) =>
-      dimensionalType(spec.signType),
+    // A cabinet is a complete rectangular face, never the bounding box
+    // of the printed letters. Keep its pixels even in a mixed composition.
+    const cabinetBounds = elementSpecifications
+      .filter(({ spec }) => spec.cabinet)
+      .map(({ bounds }) => bounds);
+    const layoutOnly = elementSpecifications.some(
+      ({ spec }) => !spec.cabinet && dimensionalType(spec.signType),
     );
+    const placeOn = (base: MockupProviderImage) =>
+      buildPlacementReference(
+        base,
+        composition && layoutOnly ? artwork : modelArtwork,
+        claim.placement,
+        layoutOnly,
+        cabinetBounds,
+      );
     const {
       image: placementReference,
       bounds: placementBounds,
       placedArtwork,
-    } = await runStage("placement_reference", () =>
-      buildPlacementReference(
-        cleanPlate,
-        composition && layoutOnly ? artwork : modelArtwork,
-        claim.placement,
-        layoutOnly,
-      ),
-    );
+    } = await runStage("placement_reference", () => placeOn(cleanPlate));
     const compositionElements = composition
       ? await placedCompositionElements(elementSpecifications, placedArtwork)
       : null;
@@ -1288,8 +1338,8 @@ export async function executeMockupGenerationJob(
         )
       )
         throw new Error("MOCKUP_CARD_REGION_OVERLAP");
-      // NIGHT is always the model's complete frame. Metadata carries independent
-      // card footprints, never a locally restored or pasted NIGHT rectangle.
+      // NIGHT is already the complete scene, including any frozen cabinet
+      // print. Do not restore a card from a previous NIGHT photograph.
       if (mode === "NIGHT")
         return { image: rendered, cardLayers: [...layers, ...nextLayers] };
       let bytes = background.bytes;
@@ -1351,6 +1401,138 @@ export async function executeMockupGenerationJob(
         cardLayers: savedLayers,
       };
     };
+    const cabinets = lightingElements.filter(({ spec }) => spec.cabinet);
+    hasCabinet = cabinets.length > 0;
+    if (hasCabinet) {
+      const sizes = cabinets.map(
+        ({ placedArtwork: box }, i) =>
+          `Panel ${i + 1}: x=${box.left}..${box.left + box.width}, y=${box.top}..${box.top + box.height}, width=${box.width}, height=${box.height}`,
+      );
+      cabinetRegistration = `\nCABINET IMAGE COORDINATES: Final projected front bounds in the ${cardDimensions.width} x ${cardDimensions.height} source photograph, measured from top left with exclusive right and bottom limits. ${sizes.join(". ")}. Keep each panel's center and all four limits identical to PLACEMENT_REFERENCE, including trim inside the outline. Edit the cabinet already placed in the full photograph in PLACEMENT_REFERENCE in situ. Hold the four outside edges against the same surrounding wall features, even when the frame nearly touches a photo edge. Preserve the complete footprint edge to edge with zero added margin. Do not put another smaller cabinet inside this face. These sizes already include perspective. Match the wall directions within those bounds. Do not refit, resize, offset or zoom the face to make room for depth, supports, glow or shadows. Preserve these coordinates in DAY, NIGHT and every repair.`;
+    }
+    // Resolve the frozen front just once, independently of the returned
+    // image. A face replacement must retain the original enclosure.
+    const fixedPanels = cabinets.filter(
+      ({ spec }) =>
+        claim.placement.rotationDegrees === 0 &&
+        spec.cabinet &&
+        !spec.cabinet.mode,
+    );
+    if (fixedPanels.length) {
+      const ids = fixedPanels.map((item) => cabinets.indexOf(item) + 1);
+      cabinetRegistration +=
+        "\nFIXED FRONT: For panel numbers " +
+        ids.join(", ") +
+        " use the installed front as an immutable lighting reference. Only supply the full scene, material lighting, contact shadows and reflected light on the wall and supports. Keep the reference print in place. Never generate a replacement graphic, extra frame or inset panel. Original face pixels will be rendered at the exact reference coordinates.";
+    }
+    // Only use a full DAY for illumination transfer if the selected panel
+    // is the sole installation. Other signs may have independent night states.
+    const singlePanel =
+      lightingElements.length === 1 && !parent && !refinesAppendedCards
+        ? fixedPanels[0]
+        : undefined;
+    let mountedDay: Uint8Array | undefined;
+    const mountFrozenFaces = async (
+      environment: MockupProviderImage,
+      mode: "DAY" | "NIGHT",
+    ): Promise<MockupProviderImage> => {
+      let image = environment;
+      for (const panel of fixedPanels) {
+        const { spec, placedArtwork } = panel;
+        const cabinet = spec.cabinet!;
+        // A smaller placeholder is covered completely. A projecting second
+        // frame would remain visible, so reject it before placing the print.
+        if (Math.min(placedArtwork.width, placedArtwork.height) < 24) {
+          // Too few pixels for an independent outer-edge scan. Keep the
+          // original preflight as well as checking the final pixels.
+          await checkCabinetFrame(environment, mode, [panel], true);
+        } else if (
+          (await checkCabinetRegistration(
+            environment.bytes,
+            placedArtwork,
+            cardDimensions,
+            cabinet,
+            true,
+          )) === "DRIFT"
+        )
+          throw new Error("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
+        const scene =
+          mode === "NIGHT" && mountedDay && panel === singlePanel
+            ? await relightMountedScene(mountedDay, image.bytes, placedArtwork)
+            : image.bytes;
+        image = {
+          bytes: await renderMountedCabinet(
+            scene,
+            cardDimensions,
+            placedArtwork,
+            cabinet,
+            mode,
+          ),
+          mimeType: "image/png",
+        };
+      }
+      return image;
+    };
+    const bindDayGeometry = (image: MockupProviderImage) => {
+      if (
+        singlePanel &&
+        !candidateFailures.has("DAY") &&
+        Math.min(
+          singlePanel.placedArtwork.width,
+          singlePanel.placedArtwork.height,
+        ) >= 24
+      )
+        mountedDay = image.bytes;
+    };
+    const cabinetRegistrationFor = (
+      image: MockupProviderImage,
+      element: CompositionElement,
+    ) =>
+      claim.placement.rotationDegrees === 0 && element.spec.cabinet
+        ? checkCabinetRegistration(
+            image.bytes,
+            element.placedArtwork,
+            cardDimensions,
+            element.spec.cabinet,
+          )
+        : "UNCERTAIN";
+    // recordCandidate makes even an unreviewed frame visible. An off-size
+    // panel or an unlit opening must never become that provisional frame.
+    const checkCabinetFrame = async (
+      image: MockupProviderImage,
+      mode: "DAY" | "NIGHT",
+      panels: readonly CompositionElement[] = cabinets,
+      preflight = false,
+    ) => {
+      for (const element of panels) {
+        const { placedArtwork: box, spec } = element;
+        const registration = await cabinetRegistrationFor(image, element);
+        if (registration === "DRIFT")
+          throw new Error("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT");
+        if (registration === "UNCERTAIN") {
+          requiresVisualReview = true;
+          reviewErrorCode ??= "MOCKUP_SIGN_PRESENCE_REVIEW_REQUIRED";
+        }
+        if (
+          mode === "NIGHT" &&
+          spec.cabinet?.light === "internal" &&
+          !(await hasLitCabinetOpening(
+            image.bytes,
+            box,
+            spec.cabinet,
+            cardDimensions,
+            !preflight && fixedPanels.includes(element),
+          ))
+        )
+          throw new Error("MOCKUP_NIGHT_SIGN_NOT_LIT");
+      }
+    };
+    // Cabinet face references are already fitted. Keep the facade in view so
+    // the model can infer wall perspective, contact, texture and illumination.
+    // DAY still uses the same bounded merge and protected architecture checks.
+    const fullFrame = { left: 0, top: 0, ...cardDimensions };
+    const cabinetDayPrompt = (prompt: string, fromNight = false) =>
+      `${prompt}\nDAY INSTALLATION: CLEAN_PLATE is the complete daylight facade. Keep its camera, exposure and architecture. Use the full wall and nearby openings to infer the receiving plane. PLACEMENT_REFERENCE fixes the final projected outer edges including the retainer. Return the complete photograph. Keep all LEDs off.${fromNight ? " CURRENT_RENDER is the matched NIGHT view. Use only its mounted geometry and attachment, never its night exposure." : ""}`;
     const hasHalo = lightingElements.some(
       ({ spec }) => spec.led.enabled && spec.lighting === "Halo",
     );
@@ -1364,6 +1546,7 @@ export async function executeMockupGenerationJob(
     ) => {
       for (const { spec, placedArtwork: elementArtwork } of lightingElements) {
         if (
+          spec.cabinet ||
           !spec.led.enabled ||
           spec.lighting === "Non-illuminated" ||
           spec.lighting === "Halo"
@@ -1444,6 +1627,11 @@ export async function executeMockupGenerationJob(
         compositionElements ?? undefined,
       ),
     );
+    const nightColorReference =
+      claim.nightPrompt &&
+      cabinets.some(({ spec }) => spec.cabinet?.light === "internal")
+        ? await nightCabinetPalette(componentColorReference, cabinets)
+        : componentColorReference;
     let approvedDayBase: MockupProviderImage | undefined;
     if (claim.approvedDayScene) {
       const approved = claim.approvedDayScene;
@@ -1580,6 +1768,7 @@ export async function executeMockupGenerationJob(
       startedAt: number;
     }): Promise<StoredMockupResult> => {
       const { original, nightImage, startedAt } = input;
+      await checkCabinetFrame(nightImage, "NIGHT");
       const candidateDisplay = retainCandidates
         ? await finishCard("NIGHT", nightImage, cleanPlate)
         : null;
@@ -1769,11 +1958,12 @@ export async function executeMockupGenerationJob(
                 prompt: unifiedNightPrompt(
                   withRetryFeedback(claim.nightPrompt!, "NIGHT"),
                   "NONE",
+                  hasCabinet,
                 ),
                 cleanPlate,
                 artwork: modelArtwork,
                 placementReference,
-                componentColorReference,
+                componentColorReference: nightColorReference,
                 fetcher: d.fetcher,
               },
               "NIGHT",
@@ -1782,7 +1972,7 @@ export async function executeMockupGenerationJob(
         );
         const fullNightImage = await runStage(
           "qa_normalize",
-          () => normalizeProviderImage(fullNightResult.bytes, cleanPlate),
+          async () => mountFrozenFaces(await normalizeProviderImage(fullNightResult.bytes, cleanPlate), "NIGHT"),
           "NIGHT",
         );
         night = await finalizeNightCandidate({
@@ -1793,15 +1983,17 @@ export async function executeMockupGenerationJob(
         });
         nightGeometryReference = candidateFailures.has("NIGHT")
           ? undefined
-          : {
-              bytes: new Uint8Array(
-                await sharp(fullNightImage.bytes)
-                  .extract(frameBound(placementBounds, original))
-                  .png()
-                  .toBuffer(),
-              ),
-              mimeType: "image/png",
-            };
+          : hasCabinet
+            ? fullNightImage
+            : {
+                bytes: new Uint8Array(
+                  await sharp(fullNightImage.bytes)
+                    .extract(frameBound(placementBounds, original))
+                    .png()
+                    .toBuffer(),
+                ),
+                mimeType: "image/png",
+              };
       });
     }
     const assessGeneratedDayColors = async (
@@ -1959,25 +2151,13 @@ export async function executeMockupGenerationJob(
       );
       dayPlacementReference = (
         await runStage("placement_reference", () =>
-          buildPlacementReference(
-            dayBase,
-            modelArtwork,
-            claim.placement,
-            layoutOnly,
-          ),
+          placeOn(dayBase),
         )
       ).image;
       sceneElapsedMs = Date.now() - sceneStartedAt;
     }
     if (claim.approvedDayScene) {
-      dayPlacementReference = (
-        await buildPlacementReference(
-          dayBase,
-          modelArtwork,
-          claim.placement,
-          layoutOnly,
-        )
-      ).image;
+      dayPlacementReference = (await placeOn(dayBase)).image;
     }
     const generateOnce = async (
       mode: "DAY" | "NIGHT",
@@ -1990,9 +2170,8 @@ export async function executeMockupGenerationJob(
       const startedAt = Date.now();
       const remainingMs = deadlineAt - startedAt - PROVIDER_HEADROOM_MS;
       if (remainingMs < 1_000) throw new Error("MOCKUP_WORKER_DEADLINE");
-      // NIGHT scene exposure, installed sign and its wall illumination must
-      // come from one full-frame model output. Never pre-darken or merge a
-      // bounded NIGHT patch into a separately prepared background.
+      // NIGHT always uses full-scene illumination. Standard cabinet fronts
+      // come from the same frozen pixels as DAY, never a crop of a model result.
       const unifiedNight = mode === "NIGHT";
       const priorFrame = cardFrames.get(mode);
       const generationBase =
@@ -2000,21 +2179,16 @@ export async function executeMockupGenerationJob(
       const generationPlacementReference = priorFrame
         ? mode === "NIGHT"
           ? placementReference
-          : (
-              await buildPlacementReference(
-                generationBase,
-                modelArtwork,
-                claim.placement,
-                layoutOnly,
-              )
-            ).image
+          : (await placeOn(generationBase)).image
         : mode === "DAY"
           ? dayPlacementReference
           : placementReference;
       const originalDimensions = await imageSize(cleanPlate.bytes);
-      const localInput =
+      const boundedDay =
         mode === "DAY" &&
-        (effectiveSourceScene === "DAY" || uncertainDaylike || card)
+        (effectiveSourceScene === "DAY" || uncertainDaylike || Boolean(card));
+      const localInput =
+        boundedDay && !hasCabinet
           ? await runStage(
               "sign_region",
               () =>
@@ -2035,10 +2209,26 @@ export async function executeMockupGenerationJob(
       const retryPrompt =
         prompt +
         generatorReviewFeedbackPrompt(generatorFeedback[mode]) +
-        (refinesAppendedCards
+        (refinesAppendedCards && currentRender
           ? "\nRetain every other installed sign in CURRENT_RENDER. Only repair the selected artwork at PLACEMENT_REFERENCE. Keep all previously installed signs in place with their exact artwork, scale and lighting."
           : "");
-      const result = await runStage(
+      // For a new DAY/NIGHT pair on a straight fascia, construct DAY
+      // directly from the measured plate. Only NIGHT needs image synthesis.
+      // No model cost, self-assessment or token usage is invented for DAY.
+      const fixedDay =
+        mode === "DAY" &&
+        effectiveSourceScene === "DAY" &&
+        claim.nightPrompt &&
+        !claim.refinement &&
+        singlePanel?.spec.cabinet
+          ? await renderFlushCabinetDay(
+              generationBase.bytes,
+              originalDimensions,
+              singlePanel.placedArtwork,
+              singlePanel.spec.cabinet,
+            )
+          : null;
+      const requestImage = () => runStage(
         "provider",
         () =>
           generateMockupImageWithFeedback(
@@ -2068,37 +2258,54 @@ export async function executeMockupGenerationJob(
                       claim.refinement.currentNight
                       ? "REFINE_NIGHT"
                       : card && parent?.night
-                        ? "NIGHT"
+                        ? hasCabinet &&
+                          currentRender &&
+                          !candidateFailures.has("DAY") &&
+                          !claim.refinement
+                          ? "CARD_PAIR"
+                          : "NIGHT"
                         : currentRender
                           ? "DAY"
                           : "NONE",
+                    hasCabinet,
                   )
-                : localInput
-                  ? composition
-                    ? promptForLocalComposition(
-                        retryPrompt,
-                        composition,
-                        originalDimensions.width,
-                        originalDimensions.height,
-                        localInput.region,
-                        "DAY",
-                      )
-                    : `${promptForLocalSignRegion(retryPrompt, claim.placement, originalDimensions.width, originalDimensions.height, localInput.region, "DAY")}\n${uncertainDaylike ? "SOURCE_SCENE_LABEL: UNCERTAIN. This close-up has no reliable day/night evidence; preserve its ambient exposure and replace only the selected sign." : "SOURCE_SCENE_LABEL: DAY. This is the original daytime crop; preserve its daylight and replace only the selected sign."}`
-                  : sourceWasNight && mode === "DAY"
-                    ? claim.refinement
-                      ? `${retryPrompt}\nSOURCE_SCENE_LABEL: NIGHT. CLEAN_PLATE is the original NIGHT photograph, not a converted DAY base. Return the complete scene as natural DAY, switch off night lights and their glow, and repair the selected sign using ARTWORK and PLACEMENT_REFERENCE. ${currentRender ? "CURRENT_RENDER is the previously displayed DAY candidate to improve; use its correct sign geometry as a reference, while correcting its failed review checks. It may itself still contain rejected night lighting." : "No previous DAY candidate is available; infer the complete daytime scene from the original NIGHT photograph."} Preserve building structure and all unrelated objects.`
-                      : `${retryPrompt}\nSTAGE_INPUT: CLEAN_PLATE has already been converted from the original NIGHT photograph into an accepted DAY base. Keep its daylight exposure and unlit practical lights; this stage replaces only the target sign at PLACEMENT_REFERENCE. Do not relight the whole scene again.`
-                    : effectiveSourceScene
-                      ? `${retryPrompt}\nSOURCE_SCENE_LABEL: ${effectiveSourceScene}. Apply the requested output mode using the ${effectiveSourceScene} source branch; do not reclassify CLEAN_PLATE.`
-                      : sourceSceneHint === "NIGHT"
-                        ? `${retryPrompt}\nSOURCE_SCENE_VISUAL_HINT: NIGHT. The original photo has dark ambient exposure and illuminated practical lights. For DAY, make the whole scene naturally sunlit and switch off every existing night light and its glow. For NIGHT, preserve those surrounding lights while replacing or adding only the selected 3D sign.`
-                        : retryPrompt,
+                : boundedDay && hasCabinet
+                  ? cabinetDayPrompt(retryPrompt)
+                  : localInput
+                    ? composition
+                      ? promptForLocalComposition(
+                          retryPrompt,
+                          composition,
+                          originalDimensions.width,
+                          originalDimensions.height,
+                          localInput.region,
+                          "DAY",
+                        )
+                      : `${promptForLocalSignRegion(retryPrompt, claim.placement, originalDimensions.width, originalDimensions.height, localInput.region, "DAY")}\n${uncertainDaylike ? "SOURCE_SCENE_LABEL: UNCERTAIN. This close-up has no reliable day/night evidence; preserve its ambient exposure and replace only the selected sign." : "SOURCE_SCENE_LABEL: DAY. This is the original daytime crop; preserve its daylight and replace only the selected sign."}`
+                    : sourceWasNight && mode === "DAY"
+                      ? claim.refinement
+                        ? `${retryPrompt}\nSOURCE_SCENE_LABEL: NIGHT. CLEAN_PLATE is the original NIGHT photograph, not a converted DAY base. Return the complete scene as natural DAY, switch off night lights and their glow, and repair the selected sign using ARTWORK and PLACEMENT_REFERENCE. ${currentRender ? "CURRENT_RENDER is the previously displayed DAY candidate to improve; use its correct sign geometry as a reference, while correcting its failed review checks. It may itself still contain rejected night lighting." : "No previous DAY candidate is available; infer the complete daytime scene from the original NIGHT photograph."} Preserve building structure and all unrelated objects.`
+                        : `${retryPrompt}\nSTAGE_INPUT: CLEAN_PLATE has already been converted from the original NIGHT photograph into an accepted DAY base. Keep its daylight exposure and unlit practical lights; this stage replaces only the target sign at PLACEMENT_REFERENCE. Do not relight the whole scene again.`
+                      : effectiveSourceScene
+                        ? `${retryPrompt}\nSOURCE_SCENE_LABEL: ${effectiveSourceScene}. Apply the requested output mode using the ${effectiveSourceScene} source branch; do not reclassify CLEAN_PLATE.`
+                        : sourceSceneHint === "NIGHT"
+                          ? `${retryPrompt}\nSOURCE_SCENE_VISUAL_HINT: NIGHT. The original photo has dark ambient exposure and illuminated practical lights. For DAY, make the whole scene naturally sunlit and switch off every existing night light and its glow. For NIGHT, preserve those surrounding lights while replacing or adding only the selected 3D sign.`
+                          : retryPrompt,
               cleanPlate: localInput?.nightBase ?? generationBase,
               artwork: modelArtwork,
               placementReference:
                 localInput?.nightPlacementReference ??
                 generationPlacementReference,
-              componentColorReference,
+              componentColorReference: unifiedNight ? nightColorReference : componentColorReference,
+              ...(mode === "NIGHT" &&
+              hasCabinet &&
+              card &&
+              parent?.night &&
+              currentRender &&
+              !candidateFailures.has("DAY") &&
+              !claim.refinement
+                ? { pairedDayReference: currentRender }
+                : {}),
               currentRender:
                 mode === "NIGHT" && card && parent?.night
                   ? cardFrames.get("NIGHT")?.base
@@ -2111,27 +2318,33 @@ export async function executeMockupGenerationJob(
           ),
         mode,
       );
+      const frame = fixedDay ?? (await requestImage()).bytes;
       const { output, dimensions, retainedPath, candidateDisplay } =
         await runStage(
           "qa",
           async () => {
             const original = await imageSize(cleanPlate.bytes);
-            const providerOutput = await normalizeProviderImage(
-              result.bytes,
-              localInput?.nightBase ?? cleanPlate,
-            );
-            const normalizedOutput = localInput
+            const fullImage = fixedDay
+              ? { bytes: frame, mimeType: "image/png" as const }
+              : await mountFrozenFaces(
+                  await normalizeProviderImage(frame, localInput?.nightBase ?? cleanPlate),
+                  mode,
+                );
+            // Check the full frame before bounded merging or candidate storage:
+            // clipping could otherwise make an oversized box appear aligned.
+            await checkCabinetFrame(fullImage, mode);
+            const normalizedOutput = boundedDay
               ? (
                   await mergeGeneratedDaySignRegion({
                     sourceWidth: original.width,
                     sourceHeight: original.height,
-                    region: localInput.region,
+                    region: localInput?.region ?? fullFrame,
                     dayScene: generationBase.bytes,
-                    localDayPatch: providerOutput.bytes,
+                    localDayPatch: fullImage.bytes,
                     editBounds: sceneBounds,
                   })
                 ).day
-              : providerOutput;
+              : fullImage;
             const output = normalizedOutput;
             const dimensions = original;
             const candidateDisplay = retainCandidates
@@ -2272,8 +2485,10 @@ export async function executeMockupGenerationJob(
     let dayRead: Promise<Uint8Array> | undefined;
     const readDayDuringNight = () => {
       if (
-        day && (requiresVisualReview || activeAttemptNo !== null) &&
-        d.loadReviewProfile && (d.completeReviewedJob || d.completeAttempt) &&
+        day &&
+        (requiresVisualReview || activeAttemptNo !== null) &&
+        d.loadReviewProfile &&
+        (d.completeReviewedJob || d.completeAttempt) &&
         deadlineAt - Date.now() - PROVIDER_HEADROOM_MS >= 1_000
       ) {
         const path = day.path;
@@ -2326,6 +2541,36 @@ export async function executeMockupGenerationJob(
         readFrame(refinement.currentDay, "DAY"),
         readFrame(refinement.currentNight, "NIGHT"),
       ]);
+      // Old previews can predate the placement gate. Keep their original
+      // bytes for review, but never teach the next render a smaller frame.
+      const referenceForRepair = async (
+        mode: "DAY" | "NIGHT",
+        frame: typeof currentDay,
+        repair: boolean,
+      ) => {
+        if (!frame || !hasCabinet) return frame?.image;
+        if (!repair) {
+          await checkCabinetFrame(frame.image, mode);
+          return frame.image;
+        }
+        for (const element of cabinets) {
+          if ((await cabinetRegistrationFor(frame.image, element)) === "DRIFT")
+            return undefined;
+        }
+        return frame.image;
+      };
+      const dayReference = await referenceForRepair(
+        "DAY",
+        currentDay,
+        refinement.required.day,
+      );
+      const nightReference = claim.nightPrompt
+        ? await referenceForRepair(
+            "NIGHT",
+            currentNight,
+            refinement.required.night,
+          )
+        : undefined;
       // A reused frame bypasses generate(), including its QA recording.
       // Count the frozen, hash-verified frame in the same pair as the edit.
       if (retainCandidates) {
@@ -2351,11 +2596,12 @@ export async function executeMockupGenerationJob(
         ? await generate(
             "DAY",
             withRetryFeedback(claim.dayPrompt, "DAY"),
-            currentDay?.image,
+            dayReference,
           )
         : currentDay;
       if (!dayResult) throw new Error("MOCKUP_REFINEMENT_INVALID");
       day = dayResult.stored;
+      bindDayGeometry(dayResult.image);
       if (!candidateFailures.has("DAY"))
         refinementDayReference = dayResult.image;
       if (claim.nightPrompt) {
@@ -2366,7 +2612,11 @@ export async function executeMockupGenerationJob(
               await generate(
                 "NIGHT",
                 withRetryFeedback(claim.nightPrompt, "NIGHT"),
-                currentNight?.image ?? dayResult.image,
+                currentNight
+                  ? nightReference
+                  : hasCabinet
+                    ? refinementDayReference
+                    : dayResult.image,
               )
             ).stored
           : (currentNight?.stored ?? null);
@@ -2379,17 +2629,19 @@ export async function executeMockupGenerationJob(
       requiresVisualReview = true;
       reviewErrorCode = "MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED";
       const original = await imageSize(cleanPlate.bytes);
-      const prepared = await runStage("sign_region", () =>
-        prepareNightSourceSignRegion({
-          sourceWidth: original.width,
-          sourceHeight: original.height,
-          bounds: placementBounds,
-          nightBase: cleanPlate.bytes,
-          dayScene: dayBase.bytes,
-          nightPlacementReference: placementReference.bytes,
-          dayPlacementReference: dayPlacementReference.bytes,
-        }),
-      );
+      const prepared = hasCabinet
+        ? { region: fullFrame, dayScene: dayBase, dayPlacementReference }
+        : await runStage("sign_region", () =>
+            prepareNightSourceSignRegion({
+              sourceWidth: original.width,
+              sourceHeight: original.height,
+              bounds: placementBounds,
+              nightBase: cleanPlate.bytes,
+              dayScene: dayBase.bytes,
+              nightPlacementReference: placementReference.bytes,
+              dayPlacementReference: dayPlacementReference.bytes,
+            }),
+          );
       const requestLocal = (
         mode: "DAY" | "NIGHT",
         prompt: string,
@@ -2416,39 +2668,41 @@ export async function executeMockupGenerationJob(
                 apiKey: d.apiKey,
                 prompt:
                   mode === "NIGHT"
-                    ? unifiedNightPrompt(retryPrompt)
-                    : composition
-                      ? promptForLocalComposition(
-                          retryPrompt,
-                          composition,
-                          original.width,
-                          original.height,
-                          prepared.region,
-                          nightGeometryReference ? "DAY_FROM_NIGHT" : "DAY",
-                        )
-                      : mode === "DAY" && nightGeometryReference
-                        ? promptForDayFromNightSignRegion(
+                    ? unifiedNightPrompt(retryPrompt, currentRender ? "DAY" : "NONE", hasCabinet)
+                    : hasCabinet
+                      ? cabinetDayPrompt(retryPrompt, !!nightGeometryReference)
+                      : composition
+                        ? promptForLocalComposition(
                             retryPrompt,
-                            claim.placement,
+                            composition,
                             original.width,
                             original.height,
                             prepared.region,
+                            nightGeometryReference ? "DAY_FROM_NIGHT" : "DAY",
                           )
-                        : promptForLocalSignRegion(
-                            retryPrompt,
-                            claim.placement,
-                            original.width,
-                            original.height,
-                            prepared.region,
-                            mode,
-                          ),
+                        : mode === "DAY" && nightGeometryReference
+                          ? promptForDayFromNightSignRegion(
+                              retryPrompt,
+                              claim.placement,
+                              original.width,
+                              original.height,
+                              prepared.region,
+                            )
+                          : promptForLocalSignRegion(
+                              retryPrompt,
+                              claim.placement,
+                              original.width,
+                              original.height,
+                              prepared.region,
+                              mode,
+                            ),
                 cleanPlate: mode === "DAY" ? prepared.dayScene : cleanPlate,
                 artwork: modelArtwork,
                 placementReference:
                   mode === "DAY"
                     ? prepared.dayPlacementReference
                     : placementReference,
-                componentColorReference,
+                componentColorReference: mode === "NIGHT" ? nightColorReference : componentColorReference,
                 currentRender,
                 fetcher: d.fetcher,
               },
@@ -2466,9 +2720,10 @@ export async function executeMockupGenerationJob(
         );
         const localDayImage = await runStage(
           "sign_region_qa",
-          () => normalizeProviderImage(localDayResult.bytes, prepared.dayScene),
+          async () => mountFrozenFaces(await normalizeProviderImage(localDayResult.bytes, prepared.dayScene), "DAY"),
           "DAY",
         );
+        await checkCabinetFrame(localDayImage, "DAY");
         const mergedDay = await runStage(
           "sign_region_merge",
           () =>
@@ -2558,11 +2813,11 @@ export async function executeMockupGenerationJob(
           const fullNightResult = await requestLocal(
             "NIGHT",
             withRetryFeedback(claim.nightPrompt!, "NIGHT"),
-            savedDayImage,
+            hasCabinet && candidateFailures.has("DAY") ? undefined : savedDayImage,
           );
           const fullNightImage = await runStage(
             "qa_normalize",
-            () => normalizeProviderImage(fullNightResult.bytes, cleanPlate),
+            async () => mountFrozenFaces(await normalizeProviderImage(fullNightResult.bytes, cleanPlate), "NIGHT"),
             "NIGHT",
           );
           night = await finalizeNightCandidate({
@@ -2602,16 +2857,17 @@ export async function executeMockupGenerationJob(
             previousReview.inputHash === priorDay.failure.inputHash &&
             previousReview.outputHash === priorDay.failure.outputHash &&
             previousReview.modelId === priorDay.failure.modelId);
-      // An illuminated dimensional sign needs the actual installed DAY
-      // geometry. Appended cards keep their own prior night scene instead.
+      // Cabinets always need the installed DAY geometry. Appended cabinets
+      // also retain the previous NIGHT scene as a distinct reference.
       const needsDayGeometry =
-        !card &&
-        elementSpecifications.some(
-          ({ spec }) =>
-            dimensionalType(spec.signType) &&
-            spec.led.enabled &&
-            spec.lighting !== "Non-illuminated",
-        );
+        hasCabinet ||
+        (!card &&
+          elementSpecifications.some(
+            ({ spec }) =>
+              dimensionalType(spec.signType) &&
+              spec.led.enabled &&
+              spec.lighting !== "Non-illuminated",
+          ));
       const parallelNight =
         claim.parallelViews === true &&
         !needsDayGeometry &&
@@ -2668,13 +2924,14 @@ export async function executeMockupGenerationJob(
       if (nightSettled && "error" in nightSettled) throw nightSettled.error;
       if (claim.nightPrompt && !parallelNight) {
         readDayDuringNight();
+        bindDayGeometry(dayResult.image);
         nightInputHash = candidateFailures.has("DAY") ? undefined : inputHash;
         // Use the accepted DAY render as a geometry reference so NIGHT retains
         // the same sign, placement and building while relighting the scene.
         const nightResult = await generate(
           "NIGHT",
           withRetryFeedback(claim.nightPrompt, "NIGHT"),
-          dayResult.image,
+          hasCabinet && candidateFailures.has("DAY") ? undefined : dayResult.image,
         );
         night = nightResult.stored;
       }
@@ -3004,6 +3261,36 @@ export async function executeMockupGenerationJob(
   }
 }
 
+// Fractional padding from ceil() on the SVG union belongs to the canvas,
+// not the cabinet. Round each panel edge to the nearest photo pixel.
+function cabinetPixelRect(
+  bounds: MockupRenderElement["bounds"],
+  union: { width: number; height: number },
+) {
+  const left = Math.min(
+    union.width - 1,
+    Math.max(0, Math.round(bounds.x * union.width)),
+  );
+  const top = Math.min(
+    union.height - 1,
+    Math.max(0, Math.round(bounds.y * union.height)),
+  );
+  const right = Math.min(
+    union.width,
+    Math.round((bounds.x + bounds.width) * union.width),
+  );
+  const bottom = Math.min(
+    union.height,
+    Math.round((bounds.y + bounds.height) * union.height),
+  );
+  return {
+    left,
+    top,
+    width: Math.max(1, right - left),
+    height: Math.max(1, bottom - top),
+  };
+}
+
 async function placedCompositionElements(
   elements: readonly MockupRenderElement[],
   union: PlacedArtwork,
@@ -3013,8 +3300,9 @@ async function placedCompositionElements(
       // Bounds are normalized within the frozen composite, not physical sizes.
       // Crop the exact resized union so every QA mask follows the same rounding
       // and aspect fit as the image sent to the provider.
-      const left = Math.max(0, Math.floor(bounds.x * union.width));
-      const top = Math.max(0, Math.floor(bounds.y * union.height));
+      const panel = spec.cabinet ? cabinetPixelRect(bounds, union) : null;
+      const left = panel?.left ?? Math.max(0, Math.floor(bounds.x * union.width));
+      const top = panel?.top ?? Math.max(0, Math.floor(bounds.y * union.height));
       const right = Math.min(
         union.width,
         Math.ceil((bounds.x + bounds.width) * union.width),
@@ -3023,8 +3311,8 @@ async function placedCompositionElements(
         union.height,
         Math.ceil((bounds.y + bounds.height) * union.height),
       );
-      const width = right - left;
-      const height = bottom - top;
+      const width = panel?.width ?? right - left;
+      const height = panel?.height ?? bottom - top;
       if (width < 1 || height < 1)
         throw new Error("MOCKUP_TEXT_COMPOSITION_BOUNDS_INVALID");
       const bytes = new Uint8Array(
@@ -3058,7 +3346,25 @@ async function archiveLayerDimensions(
 ): Promise<CardLayer> {
   const placement = layer.placement;
   let face = layer.region;
-  if (
+  const cabinet = layer.spec?.cabinet;
+  if (scale !== undefined && cabinet && placement?.rotationDegrees === 0) {
+    // A cabinet includes the entire diffuser and trim. Transparent margins
+    // belong to the printed graphic, never to the outer measurement.
+    const width = Math.min(
+      photo.width * placement.widthRatio,
+      placement.heightRatio === undefined
+        ? Infinity
+        : (photo.height * placement.heightRatio * cabinet.width) /
+            cabinet.height,
+    );
+    const height = (width * cabinet.height) / cabinet.width;
+    face = {
+      left: photo.width * placement.centerX - width / 2,
+      top: photo.height * placement.centerY - height / 2,
+      width,
+      height,
+    };
+  } else if (
     scale !== undefined &&
     layer.kind === "artwork" &&
     source &&
@@ -3101,14 +3407,15 @@ async function archiveLayerDimensions(
         ink = bounds;
       }
       // Keep physical measurements in placement coordinates. Rounding pixels
-      // belongs to rendering only. Mirror the reference image's "inside" fit.
-      const w = Math.min(
+      // belongs to rendering only. Flat signs may have independent axes.
+      const flatHeight = isFlatSign(layer.spec?.signType) ? placement.heightRatio : undefined;
+      const w = flatHeight !== undefined ? photo.width * placement.widthRatio : Math.min(
         photo.width * placement.widthRatio,
         placement.heightRatio === undefined
           ? Infinity
           : (photo.height * placement.heightRatio * width) / height,
       );
-      const h = (w * height) / width;
+      const h = flatHeight !== undefined ? photo.height * flatHeight : (w * height) / width;
       face = {
         left: photo.width * placement.centerX + (ink.left - 0.5) * w,
         top: photo.height * placement.centerY + (ink.top - 0.5) * h,
@@ -3684,6 +3991,7 @@ async function buildPlacementReference(
   artwork: MockupProviderImage,
   placement: MockupPromptPlacement,
   layoutOnly = false,
+  cabinetBounds: readonly MockupRenderElement["bounds"][] = [],
 ): Promise<
   Readonly<{
     image: MockupProviderImage;
@@ -3737,9 +4045,8 @@ async function buildPlacementReference(
   ) {
     throw new Error("MOCKUP_PLACEMENT_OUTSIDE_PHOTO");
   }
-  // Model-only location guide: a prepainted, fully saturated face can be
-  // copied as a flat sticker. Keep interior wall pixels visible; ARTWORK and
-  // the labeled color reference supply shape and material separately.
+  // Separate dimensional letters need visible wall between their strokes.
+  // A cabinet must instead occupy the entire approved area, trim included.
   let referenceArtwork = resized;
   if (layoutOnly) {
     const { data, info } = await sharp(resized)
@@ -3767,6 +4074,15 @@ async function buildPlacementReference(
         const neutral = (x + y) % 6 < 3 ? 224 : 64;
         outline.set([neutral, neutral, neutral, 220], offset);
       }
+    // Use the same pixel bounds as QA. Copy the frozen face verbatim, so
+    // transparent margins and other signs never rescale a cabinet.
+    for (const bounds of cabinetBounds) {
+      const rect = cabinetPixelRect(bounds, info);
+      for (let y = rect.top; y < rect.top + rect.height; y++) {
+        const offset = (y * info.width + rect.left) * 4;
+        data.copy(outline, offset, offset, offset + rect.width * 4);
+      }
+    }
     referenceArtwork = await sharp(outline, {
       raw: { width: info.width, height: info.height, channels: 4 },
     })
@@ -3798,16 +4114,26 @@ async function buildPlacementReference(
 
 function unifiedNightPrompt(
   prompt: string,
-  renderReference: "NONE" | "DAY" | "NIGHT" | "REFINE_NIGHT" = "DAY",
+  renderReference:
+    | "NONE"
+    | "DAY"
+    | "NIGHT"
+    | "REFINE_NIGHT"
+    | "CARD_PAIR" = "DAY",
+  hasCabinet = false,
 ): string {
   const referenceRule =
     renderReference === "REFINE_NIGHT"
       ? "CURRENT_RENDER is the previously displayed complete NIGHT photograph being refined. Correct its failed review checks for this sign, lighting and material while preserving already correct elements and building structure. Keep its NIGHT ambience; it is not a DAY exposure reference."
-      : renderReference === "NIGHT"
-        ? "CURRENT_RENDER is the previously saved complete NIGHT photograph. Preserve every existing sign, its letters, lighting, position and the surrounding scene; replace only the selected card using ARTWORK and PLACEMENT_REFERENCE."
-        : renderReference === "DAY"
-          ? "Use CURRENT_RENDER only for the DAY sign's exact geometry and placement, never for its daylight exposure."
-          : "No CURRENT_RENDER image is supplied; derive the installed sign geometry from ARTWORK, PLACEMENT_REFERENCE and the original wall.";
+      : renderReference === "CARD_PAIR"
+        ? "CURRENT_RENDER supplies the existing NIGHT surroundings and unchanged signs only. PAIRED_DAY_REFERENCE supplies the newly installed cabinet geometry, perspective and physical wall contact. Match its attachment and depth, replacing only the edited card and relighting its face."
+        : renderReference === "NIGHT"
+          ? "CURRENT_RENDER is the previously saved complete NIGHT photograph. Preserve every existing sign, its letters, lighting, position and the surrounding scene; replace only the selected card using ARTWORK and PLACEMENT_REFERENCE."
+          : renderReference === "DAY"
+            ? "Use CURRENT_RENDER only for the DAY sign's exact geometry and placement, never for its daylight exposure."
+            : hasCabinet
+              ? "No CURRENT_RENDER image is supplied. Follow PAIRED_DAY_REFERENCE if present. Otherwise derive the installed sign geometry from ARTWORK, PLACEMENT_REFERENCE and the original wall."
+              : "No CURRENT_RENDER image is supplied; derive the installed sign geometry from ARTWORK, PLACEMENT_REFERENCE and the original wall.";
   // Frozen prompts may predate concurrent views and paired-day Refine.
   // CURRENT_RENDER can be the editable night view, or absent altogether.
   const alignedPrompt = prompt
@@ -3816,7 +4142,10 @@ function unifiedNightPrompt(
       (line) => !line.startsWith("NIGHT PAIRED INPUT — HARD REQUIREMENT:"),
     )
     .join("\n");
-  return `${alignedPrompt}\nUNIFIED NIGHT RENDER: CLEAN_PLATE is the original full-frame scene. In one full-frame image-model step, transform its complete ambient exposure into a coherent NIGHT photograph and install the specified 3D sign with its selected lighting. The scene exposure, physical sign, emitted light, wall reflections and contact shadows must be integrated together without a separate exposure pass or a bounded patch. Keep the same camera, wall texture, seams, building geometry and other objects. If CLEAN_PLATE is already NIGHT, preserve its existing night ambience while integrating the sign. For an oblique wall, align the sign plane, depth and contact shadows with the wall's perspective and vanishing lines, not with the camera plane. ${referenceRule} Every illuminated large and small glyph must receive its specified light; each separately mounted tagline character must have its own rear halo when Halo is selected. A printed detail on solid material shares its physical face and halo. Where no backer is selected, show the wall only through transparent gaps between mounted pieces. Retain solid original artwork of any color. Add no extra panel or uniform shadow. Return the whole photograph.`;
+  const lightingRule = hasCabinet
+    ? "For internally lit cabinets only, use the LIGHT ON material swatch in COMPONENT_COLOR_REFERENCE for emitted brightness and falloff only. Never copy its scale, background or label. Hold the full opening and frame to the paired photograph. At storefront viewing distance, transmit light through the entire diffuser, visibly brighter than adjacent unlit wall from left to center to right. Light the diffuser like a high-output luminous display with a bright core and soft falloff inside the rim. Keep the original ink legible. Printed color is a hue reference, not an exposure lock. Expose for the darker surroundings so the entire aperture reads as the brightest extended light source. Preserve dark printed detail and opaque trim. Show soft reflected light on nearby receiving surfaces, decaying with distance and respecting the housing and occlusion. Bright lettering alone is insufficient. Never substitute wall or rim glow. Keep unlit cabinets passive. Only separately mounted glyphs with Halo selected get individual rear halos."
+    : "Every illuminated large and small glyph must receive its specified light; each separately mounted tagline character must have its own rear halo when Halo is selected. A printed detail on solid material shares its physical face and halo.";
+  return `${alignedPrompt}\nUNIFIED NIGHT RENDER: CLEAN_PLATE is the original full-frame scene. In one full-frame image-model step, transform its complete ambient exposure into a coherent NIGHT photograph and ${hasCabinet ? "render only the specified signs with the selected lighting" : "install the specified 3D sign with its selected lighting"}. The scene exposure, physical sign, emitted light, wall reflections and contact shadows must be integrated together without a separate exposure pass or a bounded patch. Keep the same camera, wall texture, seams, building geometry and other objects. If CLEAN_PLATE is already NIGHT, preserve its existing night ambience while integrating the sign. For an oblique wall, align the sign plane, depth and contact shadows with the wall's perspective and vanishing lines, not with the camera plane. ${referenceRule} ${lightingRule} Where no backer is selected, show the wall only through transparent gaps between mounted pieces. Retain solid original artwork of any color. Add no extra panel or uniform shadow. Return the whole photograph.`;
 }
 
 type PlacementDistanceField = Readonly<{
@@ -3898,7 +4227,7 @@ export async function placementDistanceField(
 }
 
 const INLINE_ARTWORK_PNG =
-  /(<image x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+" href="data:image\/png;base64,)([A-Za-z0-9+/]+={0,2})("\/>)/g;
+  /(<image x="[^"]+" y="[^"]+" width="[^"]+" height="[^"]+"(?: preserveAspectRatio="none")? href="data:image\/png;base64,)([A-Za-z0-9+/]+={0,2})("\/>)/g;
 
 /** Derive a model reference from the validated, content-addressed composition.
  * Its inline PNGs use the same order as the frozen Artwork specifications.
@@ -3979,6 +4308,35 @@ async function colorizeCustomFaceArtwork(
   return { bytes: new Uint8Array(bytes), mimeType: "image/png" };
 }
 
+async function nightCabinetPalette(
+  palette: MockupProviderImage | null,
+  cabinets: readonly CompositionElement[],
+): Promise<MockupProviderImage | null> {
+  if (!palette) return null;
+  const original = await imageSize(palette.bytes);
+  const layers: sharp.OverlayOptions[] = [
+    { input: Buffer.from(palette.bytes), left: 0, top: 0 },
+  ];
+  let height = original.height;
+  for (const { spec, placedArtwork, label } of cabinets) {
+    if (spec.cabinet?.light !== "internal") continue;
+    const sample = await cabinetLightSample(placedArtwork.bytes, spec.cabinet);
+    const strip = await sharp(sample)
+      .resize({ width: original.width, height: 170, fit: "contain", background: "#0d1420" })
+      .png().toBuffer();
+    const title = Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="26"><text x="16" y="20" font-size="12" font-family="sans-serif" fill="white">${label} LIGHT ON · MATERIAL ONLY</text></svg>`,
+    );
+    layers.push({ input: title, left: 0, top: height });
+    layers.push({ input: strip, left: 0, top: height + 26 });
+    height += 196;
+  }
+  const bytes = await sharp({
+    create: { width: original.width, height, channels: 3, background: "#0d1420" },
+  }).composite(layers).png().toBuffer();
+  return { bytes, mimeType: "image/png" };
+}
+
 async function buildComponentColorReference(
   spec: MockupPromptSpec,
   elements?: readonly CompositionElement[],
@@ -4000,6 +4358,11 @@ async function buildComponentColorReference(
   for (const element of elements ?? [{ label: "", spec }]) {
     const prefix = element.label ? `${element.label} ` : "";
     const selected = element.spec;
+    if (selected.cabinet?.faceColor)
+      add(`${prefix}DIFFUSER`, true, {
+        source: "CUSTOM",
+        srgb: selected.cabinet.faceColor,
+      });
     add(`${prefix}FACE`, selected.face.enabled, selected.face.color);
     add(`${prefix}RETURN`, selected.return.enabled, selected.return.color);
     if (selected.trim)
@@ -4656,6 +5019,225 @@ async function hasGeneratedSignAtPlacement(
   );
 }
 
+// A straight rectangular edge produces a consistent step across many scan
+// lines. Ignore isolated text, shadows and low-contrast/oblique edges. Such
+// ambiguous views require independent review, never a synthetic replacement.
+async function checkCabinetRegistration(
+  bytes: Uint8Array,
+  box: PlacedArtwork,
+  scene: { width: number; height: number },
+  cabinet: NonNullable<MockupPromptSpec["cabinet"]>,
+  exteriorOnly = false,
+): Promise<"MATCH" | "DRIFT" | "UNCERTAIN"> {
+  const dx = Math.ceil(box.width * 0.35);
+  const dy = Math.ceil(box.height * 0.35);
+  const left = Math.max(0, box.left - dx);
+  const top = Math.max(0, box.top - dy);
+  const crop = {
+    left,
+    top,
+    width: Math.min(scene.width, box.left + box.width + dx) - left,
+    height: Math.min(scene.height, box.top + box.height + dy) - top,
+  };
+  const { data, info } = await sharp(bytes)
+    .extract(crop)
+    .resize({
+      width: 768,
+      height: 768,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .toColourspace("srgb")
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const x = ((box.left - left) * info.width) / crop.width;
+  const y = ((box.top - top) * info.height) / crop.height;
+  const w = (box.width * info.width) / crop.width;
+  const h = (box.height * info.height) / crop.height;
+  if (Math.min(w, h) < 8) return "UNCERTAIN";
+  let matched = 0;
+  for (const vertical of [true, false]) {
+    const start = vertical ? x : y;
+    const span = vertical ? w : h;
+    const limit = vertical ? info.width : info.height;
+    const tolerance = Math.max(1, Math.min(2, span * 0.01));
+    const stride = vertical ? 3 : info.width * 3;
+    const trim =
+      cabinet.mode === "face-replacement"
+        ? 0
+        : (cabinet.trim * span) / (vertical ? cabinet.width : cabinet.height);
+    let insetSides = 0;
+    for (const expected of [start, start + span]) {
+      let aligned = false,
+        displaced = false;
+      let openingAligned = false,
+        insetOpening = false,
+        exteriorEdge = false;
+      const from = Math.max(1, Math.ceil(expected - span * 0.32));
+      const to = Math.min(limit - 1, Math.floor(expected + span * 0.32));
+      for (let p = from; p <= to; p++) {
+        let steps = 0;
+        for (let i = 0; i < 21; i++) {
+          const t = 0.18 + (i / 20) * 0.64;
+          const row = vertical ? Math.floor(y + h * t) : p;
+          const col = vertical ? p : Math.floor(x + w * t);
+          const k = (row * info.width + col) * 3;
+          const change = Math.max(
+            Math.abs(data[k]! - data[k - stride]!),
+            Math.abs(data[k + 1]! - data[k + 1 - stride]!),
+            Math.abs(data[k + 2]! - data[k + 2 - stride]!),
+          );
+          if (change >= 28) steps++;
+        }
+        if (Math.abs(p - expected) <= tolerance) aligned ||= steps >= 10;
+        else displaced ||= steps >= 17;
+        // A seam on the wall may happen to coincide exactly with the target.
+        // Also check the opening where a separately visible trim is expected.
+        const inward = (p - expected) * (expected === start ? 1 : -1);
+        if (inward < -Math.max(tolerance + 1, Math.min(w,h) * 0.12) && steps >= 17)
+          exteriorEdge = true;
+        if (Math.abs(inward - trim) <= tolerance + 1)
+          openingAligned ||= steps >= 10;
+        if (inward > trim + tolerance + 1 && steps >= 17) insetOpening = true;
+      }
+      if (exteriorOnly) {
+        if (cabinet.mount === "flush" && exteriorEdge && !aligned) return "DRIFT";
+        continue;
+      }
+      // Trim and return can be the same material. The inner lip then
+      // supplies the only high-contrast step. A matching opening alone
+      // cannot prove the outside edge, so leave it for independent review.
+      if (aligned) matched++;
+      else if (displaced && !(trim >= 3 && openingAligned)) return "DRIFT";
+      if (trim >= 3 && !openingAligned && insetOpening) insetSides++;
+    }
+    // Require opposing continuous edges. A single line can be a graphic,
+    // cast shadow or obstruction, not evidence of a smaller sign.
+    if (insetSides === 2) return "DRIFT";
+  }
+  return matched === 4 ? "MATCH" : "UNCERTAIN";
+}
+
+// Assess actual NIGHT exposure inside the opening, not light spilling onto
+// the wall. Sample a bounded detail at the native sign position so that small
+// lettering or a bright retainer cannot dominate a downscaled frame.
+async function hasLitCabinetOpening(
+  generated: Uint8Array,
+  placed: PlacedArtwork,
+  cabinet: NonNullable<MockupPromptSpec["cabinet"]>,
+  scene: { width: number; height: number },
+  originalPrint: boolean,
+): Promise<boolean> {
+  const { left, top, width, height } = placed;
+  const padding = Math.max(3, Math.ceil(Math.min(width, height) * 0.3));
+  const x0 = Math.max(0, left - padding);
+  const y0 = Math.max(0, top - padding);
+  const crop = {
+    left: x0,
+    top: y0,
+    width: Math.min(scene.width, left + width + padding) - x0,
+    height: Math.min(scene.height, top + height + padding) - y0,
+  };
+  const [output, source] = await Promise.all([
+    sharp(generated)
+      .extract(crop)
+      .resize({
+        width: 384,
+        height: 384,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .toColourspace("srgb")
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true }),
+    sharp(placed.bytes)
+      .resize({
+        width: 384,
+        height: 384,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .toColourspace("srgb")
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true }),
+  ]);
+  const trim = cabinet.mode === "face-replacement" ? 0 : cabinet.trim;
+  const apertureX = 1 - (2 * trim) / cabinet.width;
+  const apertureY = 1 - (2 * trim) / cabinet.height;
+  const pigment = hexRgb(cabinet.faceColor ?? "#FFFFFF");
+  const exposed: number[][] = [[], [], []];
+  const interior: number[][] = [[], [], []];
+  const printedChroma: number[][] = [[], [], []];
+  const wall: number[] = [];
+  const { data, info } = output;
+  for (let y = 0; y < info.height; y++) {
+    const v = (y0 + ((y + 0.5) * crop.height) / info.height - top) / height;
+    for (let x = 0; x < info.width; x++) {
+      const u = (x0 + ((x + 0.5) * crop.width) / info.width - left) / width;
+      const offset = (y * info.width + x) * 3;
+      const r = data[offset]!,
+        g = data[offset + 1]!,
+        b = data[offset + 2]!;
+      // Keep saturated diffusers measurable without counting a lone vivid
+      // channel as white. Use the same metric for the surrounding material.
+      const intensity = ((r + g + b) / 3 + Math.max(r, g, b)) / 2;
+      if (u < 0 || v < 0 || u >= 1 || v >= 1) {
+        wall.push(intensity);
+        continue;
+      }
+      const ax = (u - 0.5) / apertureX;
+      const ay = (v - 0.5) / apertureY;
+      if (Math.abs(ax) > 0.42 || Math.abs(ay) > 0.42) continue;
+      const region = ax < -0.125 ? 0 : ax > 0.125 ? 2 : 1;
+      interior[region]!.push(intensity);
+      const ref =
+        (Math.floor(v * source.info.height) * source.info.width +
+          Math.floor(u * source.info.width)) *
+        3;
+      // Only use exposed substrate where the frozen 2D face identifies it.
+      // Opaque full-bleed art has no separable background, so evaluate the
+      // distributed light across its printed surface instead.
+      const ink = [
+        source.data[ref]!,
+        source.data[ref + 1]!,
+        source.data[ref + 2]!,
+      ];
+      printedChroma[region]!.push(Math.max(...ink) - Math.min(...ink));
+      if (pigment.every((c, k) => Math.abs(c - ink[k]!) <= 28))
+        exposed[region]!.push(intensity);
+    }
+  }
+  if (wall.length < 10 || interior.reduce((n, zone) => n + zone.length, 0) < 10)
+    return false;
+  // A saturated red emitter peaks at 170 on this mixed intensity scale.
+  // Neutral diffusers must look distinctly luminous, even against dark walls.
+  const saturation = (Math.max(...pigment) - Math.min(...pigment)) / 255;
+  const ambient = median(wall) + 60;
+  const samples = interior.map((zone, i) =>
+    exposed[i]!.length >= Math.max(3, zone.length * 0.15) ? exposed[i]! : zone,
+  );
+  // A hot stripe across the middle can pass all three medians. Allow
+  // falloff, but require light to reach most of each sampled panel area.
+  return samples.every((zone, i) => {
+    if (!zone.length) return false;
+    // Saturated full-bleed print can cover a white diffuser completely.
+    // The white-only floor would be unattainable even at full transmission.
+    const solidInk =
+      originalPrint && zone === interior[i] && median(printedChroma[i]!) > 64;
+    const threshold = Math.max(
+      184 - saturation * 30,
+      ambient,
+      !solidInk && Math.min(...pigment) >= 220 ? 218 : 0,
+    );
+    return (
+      median(zone) >= threshold && percentile(zone, 0.25) >= threshold * 0.75
+    );
+  });
+}
+
 async function hasVisibleSignEmitter(
   beforeGlow: Uint8Array,
   generated: Uint8Array,
@@ -4685,18 +5267,17 @@ async function hasVisibleSignEmitter(
   const nearbyLuminances: number[] = [];
   let visiblyLit = 0;
   let alreadyBright = 0;
+  const brightness = (offset: number) =>
+    (after[offset]! + after[offset + 1]! + after[offset + 2]!) / 3;
   for (let index = 0; index < placement.mask.length; index += 1) {
     const offset = index * 3;
     if (!placement.mask[index]) {
       if (placement.distance[index]! <= 4) {
-        nearbyLuminances.push(
-          (after[offset]! + after[offset + 1]! + after[offset + 2]!) / 3,
-        );
+        nearbyLuminances.push(brightness(offset));
       }
       continue;
     }
-    const luminance =
-      (after[offset]! + after[offset + 1]! + after[offset + 2]!) / 3;
+    const luminance = brightness(offset);
     signLuminances.push(luminance);
     if (luminance >= 190) alreadyBright += 1;
     const increase =

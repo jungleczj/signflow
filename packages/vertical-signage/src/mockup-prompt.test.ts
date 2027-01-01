@@ -1,4 +1,5 @@
 import { normalizeMockupAcceptancePrompt } from "./mockup-prompt";
+import { cabinetSpec, DEFAULT_CABINET } from "./mockup-cabinet";
 import { describe, expect, it } from "vitest";
 import {
   buildMockupPrompt,
@@ -884,6 +885,276 @@ const textComposition: MockupTextComposition = {
   ],
 };
 
+describe("rectangular cabinet generation", () => {
+  const cabinet = {
+    ...DEFAULT_CABINET,
+    mount: "raceway" as const,
+    railWidth: 60,
+    railDepth: 3,
+    mountX: 1.25,
+    mountY: -2,
+    artScale: 72,
+    artX: 10,
+  };
+  const spec = cabinetSpec(cabinet);
+
+  it("preserves the existing cabinet and replaces only its printed face in both views", () => {
+    const face = cabinetSpec({
+      ...cabinet,
+      mode: "face-replacement",
+      faceColor: "#12AD75",
+    });
+    const day = buildMockupPrompt(face, placement, "DAY").text;
+    const night = buildMockupPrompt(face, placement, "NIGHT").text;
+    for (const prompt of [day, night]) {
+      expect(prompt).toContain("FACE REPLACEMENT artwork-1");
+      expect(prompt).toContain("Keep the existing cabinet");
+      expect(prompt).toContain("72 x 24 in");
+      expect(prompt).toContain("#12AD75");
+      expect(prompt).not.toContain("Mounting Flush Mount");
+      expect(prompt).not.toContain("Wall to face projection");
+      expect(prompt).not.toContain(
+        "remove only the replaced target sign and old hardware",
+      );
+      expect(prompt).not.toContain("replace the existing target sign");
+      expect(prompt).not.toContain(DEFAULT_CABINET.trimColor);
+    }
+    expect(day).toContain("internal LEDs OFF");
+    expect(night).toContain("internal LEDs ON");
+    expect(night).toContain(
+      "light reaches the inside lip of the existing retainer",
+    );
+    expect(night).toContain("keep the selected tint");
+    expect(night).toContain("FAIL nightSignPresent");
+    expect(day).not.toContain("FAIL nightSignPresent");
+    expect(() =>
+      buildMockupPrompt({ ...face, return: spec.return }, placement, "DAY"),
+    ).toThrow();
+    expect(() =>
+      buildMockupPrompt(
+        { ...face, cabinet: { ...face.cabinet!, trim: 2 } },
+        placement,
+        "DAY",
+      ),
+    ).toThrow();
+  });
+
+  it("keeps a replacement separate from a new sign and honors colored diffusers", () => {
+    const face = cabinetSpec({
+      ...cabinet,
+      mode: "face-replacement",
+      light: "off",
+    });
+    const composition = {
+      ...textComposition,
+      artworkElements: [{ ...textComposition.artworkElements[0]!, spec: face }],
+    };
+    const prompt = buildMockupPrompt(
+      { ...baseSpec, composition },
+      { ...placement, heightRatio: 0.5 },
+      "NIGHT",
+    ).text;
+    expect(prompt).toContain("FACE REPLACEMENT artwork-1");
+    expect(prompt).toContain("internal LEDs OFF");
+    expect(prompt).not.toContain("FAIL nightSignPresent");
+    expect(prompt).not.toContain("broad luminous surface");
+    expect(prompt).toContain("Dimensional Letters");
+    expect(prompt).not.toContain("mounting=Flush Mount");
+    expect(
+      buildMockupPrompt(
+        cabinetSpec({ ...cabinet, faceColor: "#AB1201" }),
+        placement,
+        "DAY",
+      ).text,
+    ).toContain("#AB1201");
+  });
+
+  it("uses the already fitted face and lights only the opening at night", () => {
+    const day = buildMockupPrompt(spec, placement, "DAY").text;
+    const night = buildMockupPrompt(spec, placement, "NIGHT").text;
+    for (const prompt of [day, night]) {
+      expect(prompt).toContain("72 x 24 x 6 in");
+      expect(prompt).toContain("final projected bounds");
+      expect(prompt).toContain(
+        "PLACEMENT_REFERENCE shows the full-color cabinet face",
+      );
+      expect(prompt).toContain("Never shrink the panel or move its four edges");
+      expect(prompt).toContain("Do not stretch, crop, refit or reproject");
+      expect(prompt).not.toContain("neutral contour");
+      expect(prompt).not.toContain("outer face before perspective");
+      expect(prompt).toContain("70 x 22 in");
+      expect(prompt).toContain("60 x 6 x 3 in");
+      expect(prompt).toContain("offset (1.25, -2) in");
+      expect(prompt).toContain("72%");
+      expect(prompt).toContain("already fitted");
+      expect(prompt).toContain("no rear halo");
+      expect(prompt).not.toContain("including inner counters");
+      expect(prompt).not.toContain("NIGHT SMALL-TEXT RELEASE GATE");
+      expect(prompt).not.toContain("derive height from ARTWORK");
+    }
+    expect(day).toContain("internal LEDs OFF");
+    expect(night).toContain("internal LEDs ON");
+    expect(night).toContain("center to edges");
+    expect(night).toContain("brighter than the adjacent unlit wall");
+    expect(night).toContain("raceway-to-wall");
+    expect(day).toContain("rear perimeter");
+    expect(night).not.toContain("each detached glyph");
+    expect(night).toContain("MANDATORY VISUAL REVIEW GATE");
+  });
+
+  it("judges internal emission across a tinted panel at scene scale without resizing it", () => {
+    const tinted = cabinetSpec({ ...cabinet, faceColor: "#693737" });
+    const night = buildMockupPrompt(tinted, placement, "NIGHT").text;
+    expect(night).toContain("#693737 sRGB");
+    expect(night).toContain("broad luminous surface");
+    expect(night).toContain("keep the selected tint");
+    expect(night).toContain("inside lip of the opaque retainer");
+    expect(night).toContain("nearby surfaces facing the panel");
+    expect(night).toContain("fading with distance");
+    expect(night).toContain("no neon outline");
+    expect(night).toContain("FAIL nightSignPresent");
+    expect(night).toContain("only the letters or edges glow");
+    const day = buildMockupPrompt(tinted, placement, "DAY").text;
+    expect(day).not.toContain("broad luminous surface");
+    expect(day).not.toContain("FAIL nightSignPresent");
+  });
+
+  it("keeps the panel unlit on a colored rectangular backer or a flush wall", () => {
+    const unlit = { ...DEFAULT_CABINET, light: "off" as const };
+    const backer = buildMockupPrompt(
+      cabinetSpec({ ...unlit, mount: "backer", boardDepth: 0.75 }),
+      placement,
+      "NIGHT",
+    ).text;
+    expect(backer).toContain("internal LEDs OFF");
+    expect(backer).toContain("84 x 36 x 0.75 in");
+    expect(backer).toContain(unlit.mountColor);
+    expect(backer).not.toContain("internal LEDs ON");
+    expect(backer).not.toContain("broad luminous surface");
+    expect(backer).not.toContain("FAIL nightSignPresent");
+    const flush = buildMockupPrompt(
+      cabinetSpec(unlit),
+      placement,
+      "NIGHT",
+    ).text;
+    expect(flush).not.toContain(unlit.mountColor);
+    expect(flush).not.toContain("short halo standoffs");
+  });
+
+  it("uses the entire opening for a trimless, artwork-only composition", () => {
+    const trimless = cabinetSpec({
+      ...DEFAULT_CABINET,
+      trim: 0,
+      material: "Polycarbonate",
+    });
+    const composition = {
+      ...textComposition,
+      textLines: [],
+      artworkElements: [
+        { ...textComposition.artworkElements[0]!, spec: trimless },
+      ],
+    };
+    const prompt = buildMockupPrompt(
+      { ...trimless, composition },
+      { ...placement, heightRatio: 0.5 },
+      "NIGHT",
+    ).text;
+    expect(prompt).toContain("CABINET artwork-1");
+    expect(prompt).toContain(
+      "Polycarbonate diffuser has a clear opening of 72 x 24 in",
+    );
+    expect(prompt).toContain("free of trim");
+    expect(prompt).toContain("broad luminous surface");
+    expect(prompt).not.toContain("inside lip");
+    expect(prompt).not.toContain(DEFAULT_CABINET.trimColor);
+    expect(prompt).not.toContain("including inner counters");
+    expect(prompt).not.toContain("halo standoffs");
+    expect(prompt).not.toContain("A Halo face is opaque");
+    expect(prompt).not.toContain("derive-from-frozen-contours");
+    expect(prompt).not.toContain("each detached glyph");
+    expect(() =>
+      buildMockupPrompt(
+        { ...baseSpec, composition },
+        { ...placement, heightRatio: 0.5 },
+        "NIGHT",
+      ),
+    ).toThrow("MOCKUP_TEXT_COMPOSITION_INVALID");
+  });
+
+  it("isolates a cabinet and a back-lit letter in a mixed composition", () => {
+    const composition = {
+      ...textComposition,
+      textLines: [
+        {
+          ...textComposition.textLines[0]!,
+          signType: spec.signType,
+          material: spec.material,
+          lighting: spec.lighting,
+          mount: spec.mounting,
+          returnColor: cabinet.bodyColor,
+          ledColor: "#FFFFFF",
+          cabinet,
+        },
+      ],
+    };
+    const prompt = buildMockupPrompt(
+      { ...spec, composition },
+      { ...placement, heightRatio: 0.5 },
+      "NIGHT",
+    ).text;
+    expect(prompt).toContain("CABINET text-1");
+    expect(prompt).toContain("internal LEDs ON");
+    expect(prompt).toContain(
+      "PLACEMENT_REFERENCE shows the full-color cabinet face",
+    );
+    expect(prompt).toContain("Remove only guide contours on other signs");
+    expect(prompt).toContain("FAIL nightSignPresent for text-1");
+    expect(prompt).not.toContain("FAIL nightSignPresent for artwork-1");
+    expect(prompt).not.toContain("lighting=Front-lit per cabinet specification");
+    expect(prompt).toContain("lighting=internal LED transmission");
+    expect(prompt).toContain("LIGHTING CONSTRUCTION Halo");
+    expect(prompt).toContain("For illuminated elements artwork-1,");
+    expect(prompt).not.toContain(composition.textLines[0]!.text);
+    expect(() =>
+      buildMockupPrompt(
+        { ...cabinetSpec({ ...cabinet, width: 80 }), composition },
+        { ...placement, heightRatio: 0.5 },
+        "DAY",
+      ),
+    ).toThrow();
+  });
+
+  it.each([
+    { signType: "Channel Letters" as const },
+    { lighting: "Halo" as const },
+    { cabinet: { ...cabinet, trim: 12 } },
+    { trim: spec.return },
+    { led: { ...spec.led, enabled: false } },
+    { mounting: "Flush Mount" as const },
+    {
+      backer: {
+        enabled: true as const,
+        material: "Aluminum",
+        color: spec.face.color,
+      },
+    },
+  ])("rejects conflicting top-level and frozen specifications %o", (change) => {
+    const bad = { ...spec, ...change };
+    expect(() => buildMockupPrompt(bad, placement, "DAY")).toThrow();
+    const composition = {
+      ...textComposition,
+      artworkElements: [{ ...textComposition.artworkElements[0]!, spec: bad }],
+    };
+    expect(() =>
+      buildMockupPrompt(
+        { ...baseSpec, composition },
+        { ...placement, heightRatio: 0.5 },
+        "NIGHT",
+      ),
+    ).toThrow();
+  });
+});
+
 describe("buildMockupPrompt with frozen text composition", () => {
   it("allows an unrotated union above the legacy .9 width while keeping all four edges inside the photo", () => {
     expect(
@@ -1148,20 +1419,83 @@ it("judges printed details on the same face for single, combined and inherited a
     "NIGHT SMALL-TEXT RELEASE GATE: Inspect the sign at its size in the complete CLEAN_PLATE frame. If the large name glows but any small line remains dark print, the image is unfinished: render that line as individual dimensional glyphs, each casting visible same-hue light onto the existing wall. Keep the wall visible between glyphs; never add a panel, glowing bar or dark patch. Preserve the small line's exact size, spelling, spacing and placement.",
   );
   expect(oldGate).not.toContain("Keep the wall visible between glyphs");
-  expect(oldGate).toContain("Only for separately mounted letters with Halo selected");
+  expect(oldGate).toContain(
+    "Only for separately mounted letters with Halo selected",
+  );
   expect(oldGate).toContain("original alpha is zero");
   expect(normalizeMockupAcceptancePrompt(oldGate)).toBe(oldGate);
   for (const text of [
     buildMockupPrompt(baseSpec, placement, "NIGHT").text,
-    buildMockupPrompt({ ...baseSpec, composition: textComposition },
-      { ...placement, heightRatio: 0.3 }, "NIGHT").text,
+    buildMockupPrompt(
+      { ...baseSpec, composition: textComposition },
+      { ...placement, heightRatio: 0.3 },
+      "NIGHT",
+    ).text,
     inherited,
   ]) {
     expect(text).not.toContain("an unlit tagline fails");
     expect(text).not.toContain("Keep the wall visible between glyphs");
-    expect(text).not.toContain("render that line as individual dimensional glyphs");
+    expect(text).not.toContain(
+      "render that line as individual dimensional glyphs",
+    );
     expect(text).toContain("Printed details share the solid face");
     expect(text).toContain("separately mounted");
     expect(normalizeMockupAcceptancePrompt(text)).toBe(text);
   }
+});
+
+it("keeps the glass film independent from the foreground and rejects invalid or stray film", () => {
+  const film = {
+    material: "frosted",
+    color: "#AABBCC",
+    width: 160,
+    height: 120,
+  } as const;
+  const spec: MockupPromptSpec = {
+    ...baseSpec,
+    signType: "Window Graphics (Beta)",
+    film,
+    lighting: "Non-illuminated",
+    led: { ...baseSpec.led, enabled: false },
+    return: { ...baseSpec.return, enabled: false },
+  };
+  for (const mode of ["DAY", "NIGHT"] as const) {
+    expect(buildMockupPrompt(spec, placement, mode).text).toContain(
+      "frosted film #AABBCC",
+    );
+    expect(buildMockupPrompt(spec, placement, mode).text).toContain(
+      "160% × 120%",
+    );
+  }
+  for (const change of [
+    { signType: "Channel Letters" as const },
+    { film: { ...film, width: Infinity } },
+    { film: { ...film, height: 0 } },
+    { film: { ...film, color: "bad" } },
+  ]) {
+    expect(() =>
+      buildMockupPrompt({ ...spec, ...change }, placement, "DAY"),
+    ).toThrow("MOCKUP_TEXT_COMPOSITION_INVALID");
+  }
+});
+
+it("keeps channel-letter support dimensions and color specific to the chosen mount", () => {
+  const support = {
+    mount: "Raceway Mount",
+    color: "#405060",
+    width: 125,
+    height: 28,
+  } as const;
+  const spec: MockupPromptSpec = {
+    ...baseSpec,
+    mounting: support.mount,
+    support,
+  };
+  expect(buildMockupPrompt(spec, placement, "DAY").text).toContain(
+    "125% × 28%",
+  );
+  expect(buildMockupPrompt(spec, placement, "NIGHT").text).toContain("#405060");
+  expect(() =>
+    buildMockupPrompt({ ...spec, mounting: "Flush Mount" }, placement, "DAY"),
+  ).toThrow("MOCKUP_TEXT_COMPOSITION_INVALID");
 });

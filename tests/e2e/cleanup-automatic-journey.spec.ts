@@ -531,7 +531,10 @@ test("Cleanup directly edits, saves per photo, and refines the latest result", a
   await expect(
     page.getByRole("img", { name: "After cleanup" }),
   ).toHaveAttribute("src", new RegExp(refinedA));
-  await page.getByRole("button", { name: "Original" }).click();
+  await page.getByRole("button", { name: "Original", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Cleaned photo" })).toBeVisible();
+  expect(commands.at(-1)?.operation).toBe("REFINE");
+  await page.getByRole("menuitem", { name: "Original photo" }).click();
   await expect(
     page.getByRole("img", { name: "Site photo for Main storefront" }),
   ).toHaveAttribute("src", new RegExp(originalA), { timeout: 300 });

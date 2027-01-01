@@ -23,6 +23,7 @@ async function generationFixture(
   page: Page,
   saved = false,
   withArtwork = true,
+  withNightResult = false,
 ) {
   // The in-memory queue has no Realtime backend, including after a reload.
   await page.routeWebSocket(/^wss:\/\/example\.supabase\.co\/realtime\//, (socket) =>
@@ -124,7 +125,11 @@ async function generationFixture(
                       createdAt: "2026-11-13T00:00:00Z",
                     }
                   : null,
-                nightAsset: null,
+                nightAsset: current?.nightUrl ? {
+                  contentHash: current.nightUrl.split("/").at(-1)!,
+                  mimeType:"image/png",widthPixels:400,heightPixels:300,
+                  createdAt:"2026-11-13T00:00:00Z",
+                } : null,
               },
             ]
           : [],
@@ -318,7 +323,8 @@ async function generationFixture(
                   completionStatus === "FAILED"
                     ? null
                     : `/api/projects/42/assets/${dayHash}`,
-                nightUrl: null,
+                nightUrl: withNightResult && input.command.nightView && completionStatus === "SUCCEEDED"
+                  ? "/api/projects/42/assets/" + "e".repeat(64) : null,
                 placement: input.command.placement,
                 spec: input.command.spec,
                 artworkVersionId: input.command.artworkVersionId,
@@ -399,6 +405,299 @@ async function addLine(page: Page, text: string, line = 1) {
 }
 const generate = (page: Page) =>
   page.getByRole("button", { name: /^(Generate Mockup|Update Mockup)$/ });
+
+const cabinetType = "Cabinet/Lightbox Sign";
+const cabinetEvidence = ".scratch/mockup-editor/evaluation/cabinet-local";
+const cabinets = (page: Page) =>
+  page.getByRole("region", { name: "Cabinet preview" });
+
+async function captureSavedComposition(page: Page, name: string) {
+  await page
+    .getByRole("region", { name: "Composition", exact: true })
+    .screenshot({
+      path: `${cabinetEvidence}/saved-${name}.png`,
+    });
+}
+
+async function chooseCabinetArtwork(page: Page) {
+  await page
+    .getByRole("button", { name: "Channel Letters", exact: true })
+    .click();
+  await page.getByRole("option", { name: cabinetType, exact: true }).click();
+  await expect(
+    cabinets(page).first().getByTestId("cabinet-opening"),
+  ).toHaveText("70 × 22 in");
+}
+
+async function reloadSavedCabinets(page: Page, hash: string) {
+  const after = page.getByAltText("After cleanup", { exact: true });
+  await expect(after).toHaveAttribute("src", new RegExp(hash));
+  await expect(page.getByTestId("mockup-generation-overlay")).toHaveCount(0);
+  // The saved generation must carry the fabrication details independently of
+  // the previous browser's cabinet, placement and text draft keys.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(after).toHaveAttribute("src", new RegExp(hash));
+}
+
+test("cabinet generation: bottom Generate rejects an invalid opening and submits the corrected artwork", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await chooseCabinetArtwork(page);
+  const panel = cabinets(page);
+  const retainer = panel.getByLabel("Retainer", { exact: true });
+  await retainer.fill("12");
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await generate(page).click();
+  await expect(
+    page.getByText(
+      "Check the cabinet dimensions, retainer and mount before generating.",
+    ),
+  ).toBeVisible();
+  expect(fixture.writes).toEqual([]);
+  await retainer.fill("2");
+  await expect(panel.getByTestId("cabinet-opening")).toHaveText("68 × 20 in");
+  // Hold the first job read so the in-memory queue cannot skip the pending UI.
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    /\/mockup\/generation\?jobId=20$/,
+    async (route) => {
+      await pending;
+      await route.fallback();
+    },
+    { times: 1 },
+  );
+  try {
+    await generate(page).click();
+    await expect.poll(() => fixture.commands.length).toBe(1);
+    const progress = page.getByTestId("mockup-generation-overlay");
+    await expect(progress).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Generating mockup…", exact: true }),
+    ).toBeDisabled();
+    await progress.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: `${cabinetEvidence}/generation-in-progress.png`,
+    });
+  } finally {
+    release();
+  }
+  expect(fixture.commands[0]).toMatchObject({
+    artworkVersionId: "13",
+    spec: {
+      signType: cabinetType,
+      lighting: "Front-lit",
+      mounting: "Flush Mount",
+      cabinet: { width: 72, height: 24, trim: 2, light: "internal" },
+    },
+  });
+  await reloadSavedCabinets(page, "d".repeat(64));
+  await expect(retainer).toHaveValue("2");
+  await captureSavedComposition(page, "artwork");
+  await page.getByRole("button", { name: "Adjust 3D sign position and size" }).click();
+  const handle = page.locator('[data-placement-kind="generated-sign"]');
+  await expect(handle).toBeVisible();
+  const frame = (await handle.boundingBox())!;
+  const photo = (await page.getByRole("group", { name: "Generated 3D sign placement" }).boundingBox())!;
+  expect(frame.width / frame.height).toBeCloseTo(72 / 24, 2);
+  expect(frame.width / photo.width).toBeCloseTo(fixture.commands[0]!.placement.widthRatio, 3);
+  await page.getByRole("button", { name: "Finish adjusting 3D sign" }).click();
+  expect(fixture.writes).toEqual(["generate"]);
+  expect(fixture.blocked).toEqual([]);
+  expect(fixture.errors).toEqual([]);
+});
+
+test("cabinet generation: artwork card submits the box dimensions, internal LED, raceway and face transform", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await chooseCabinetArtwork(page);
+  const panel = cabinets(page);
+  const field = (name: string) => panel.getByLabel(name, { exact: true });
+  await field("Cabinet width").fill("96");
+  await field("Cabinet height").fill("32");
+  await field("Retainer").fill("2");
+  await field("Depth").fill("9");
+  await field("Material").selectOption("Polycarbonate");
+  await field("Artwork scale").fill("78");
+  await field("Artwork X").fill("-5");
+  await field("Mount").selectOption("raceway");
+  await field("Rail length").fill("102");
+  await field("Rail depth").fill("3");
+  const card = page.getByRole("button", {
+    name: "Generate mockup for artwork 1",
+    exact: true,
+  });
+  await card.click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  const first = fixture.commands[0]!;
+  expect(first).toMatchObject({
+    artworkVersionId: "13",
+    cardUpdate: { kind: "artwork", id: "13", expectedCurrentJobId: null },
+    spec: {
+      signType: cabinetType,
+      material: "Polycarbonate",
+      lighting: "Front-lit",
+      mounting: "Raceway Mount",
+      led: { enabled: true },
+      cabinet: {
+        width: 96,
+        height: 32,
+        trim: 2,
+        depth: 9,
+        artScale: 78,
+        artX: -5,
+        light: "internal",
+        mount: "raceway",
+        railWidth: 102,
+        railDepth: 3,
+      },
+    },
+  });
+  expect(first.spec.composition).toBeUndefined();
+  expect(fixture.writes).toEqual(["generate"]);
+  await reloadSavedCabinets(page, fixture.cardResultHash("20"));
+  await expect(panel.getByTestId("cabinet-opening")).toHaveText("92 × 28 in");
+  await expect(field("Rail length")).toHaveValue("102");
+  await expect(field("Artwork scale")).toHaveValue("78");
+  await captureSavedComposition(page, "artwork-card");
+  await field("Lighting").selectOption("off");
+  await card.click();
+  await expect.poll(() => fixture.commands.length).toBe(2);
+  await expect(
+    page.getByAltText("After cleanup", { exact: true }),
+  ).toHaveAttribute("src", new RegExp(fixture.cardResultHash("21")));
+  expect(fixture.commands[1]).toMatchObject({
+    cardUpdate: { kind: "artwork", id: "13", expectedCurrentJobId: "20" },
+    spec: {
+      lighting: "Non-illuminated",
+      led: { enabled: false },
+      cabinet: { ...first.spec.cabinet, light: "off" },
+    },
+  });
+  expect(fixture.writes).toEqual(["generate", "generate"]);
+  expect(fixture.blocked).toEqual([]);
+  expect(fixture.errors).toEqual([]);
+});
+
+test("cabinet generation: a text card is frozen, verified and editable on a clean reload", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page, false, false);
+  await page.getByRole("button", { name: "+ Add Text", exact: true }).click();
+  await textInput(page).fill("OAK");
+  await page.getByLabel("Line 1 sign type").selectOption(cabinetType);
+  const panel = cabinets(page);
+  await panel.getByLabel("Cabinet width").fill("60");
+  await panel.getByLabel("Cabinet height").fill("20");
+  await panel.getByLabel("Retainer", { exact: true }).fill("1.5");
+  await panel.getByLabel("Artwork Y").fill("7");
+  await panel.getByLabel("Mount", { exact: true }).selectOption("backer");
+  await panel.getByLabel("Backer width").fill("68");
+  await panel.getByLabel("Backer thickness").fill("2");
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  const command = fixture.commands[0]!;
+  const composition = command.spec.composition!;
+  expect(command.cardUpdate?.kind).toBe("text");
+  expect(composition.artworkElements).toEqual([]);
+  expect(composition.textLines).toMatchObject([
+    {
+      id: command.cardUpdate?.id,
+      text: "OAK",
+      signType: cabinetType,
+      lighting: "Front-lit",
+      mount: "Backer Mount",
+      cabinet: {
+        width: 60,
+        height: 20,
+        trim: 1.5,
+        artY: 7,
+        mount: "backer",
+        boardWidth: 68,
+        boardDepth: 2,
+      },
+    },
+  ]);
+  expect(composition.heightPixels).toBe(Math.ceil(composition.widthPixels / 3));
+  expect(fixture.assets.has(composition.artworkHash)).toBe(true);
+  expect(fixture.writes).toEqual(["upload", "generate"]);
+  await reloadSavedCabinets(page, fixture.cardResultHash("20"));
+  await expect(textInput(page)).toHaveValue("OAK");
+  await expect(panel.getByTestId("cabinet-opening")).toHaveText("57 × 17 in");
+  await expect(panel.getByLabel("Artwork Y")).toHaveValue("7");
+  await expect(panel.getByLabel("Backer width")).toHaveValue("68");
+  await captureSavedComposition(page, "text-card");
+  await panel.getByLabel("Backer thickness").fill("3");
+  await expect(panel.getByText("9 in", { exact: true })).toBeVisible();
+  expect(fixture.writes).toEqual(["upload", "generate"]);
+  expect(fixture.blocked).toEqual([]);
+  expect(fixture.errors).toEqual([]);
+});
+
+test("cabinet generation: bottom Generate submits both cabinets with independent lights and restores both", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page);
+  await chooseCabinetArtwork(page);
+  const artwork = cabinets(page).first();
+  await artwork.getByLabel("Cabinet width").fill("90");
+  await artwork.getByLabel("Artwork scale").fill("80");
+  await artwork.getByLabel("Lighting", { exact: true }).selectOption("off");
+  await page.getByRole("button", { name: "+ Add Line", exact: true }).click();
+  await textInput(page).fill("COFFEE");
+  await page.getByLabel("Line 1 sign type").selectOption(cabinetType);
+  await expect(cabinets(page)).toHaveCount(2);
+  const text = cabinets(page).last();
+  await text.getByLabel("Cabinet width").fill("54");
+  await text.getByLabel("Cabinet height").fill("18");
+  await text.getByLabel("Mount", { exact: true }).selectOption("raceway");
+  await text.getByLabel("Rail length").fill("62");
+  await generate(page).click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  const composition = fixture.commands[0]!.spec.composition!;
+  expect(composition.artworkElements).toMatchObject([
+    {
+      artworkVersionId: "13",
+      spec: {
+        signType: cabinetType,
+        lighting: "Non-illuminated",
+        mounting: "Flush Mount",
+        cabinet: { width: 90, height: 24, artScale: 80, light: "off" },
+      },
+    },
+  ]);
+  expect(composition.textLines).toMatchObject([
+    {
+      text: "COFFEE",
+      signType: cabinetType,
+      lighting: "Front-lit",
+      mount: "Raceway Mount",
+      cabinet: { width: 54, height: 18, railWidth: 62, light: "internal" },
+    },
+  ]);
+  expect(fixture.preparationBodies).toHaveLength(1);
+  expect(fixture.writes).toEqual(["upload", "generate"]);
+  await reloadSavedCabinets(page, "d".repeat(64));
+  await expect(cabinets(page)).toHaveCount(2);
+  await expect(artwork.getByLabel("Lighting", { exact: true })).toHaveValue(
+    "off",
+  );
+  await expect(artwork.getByLabel("Artwork scale")).toHaveValue("80");
+  await expect(artwork.getByTestId("cabinet-opening")).toHaveText("88 × 22 in");
+  await expect(text.getByLabel("Rail length")).toHaveValue("62");
+  await expect(text.getByTestId("cabinet-opening")).toHaveText("52 × 16 in");
+  await captureSavedComposition(page, "mixed");
+  expect(fixture.writes).toEqual(["upload", "generate"]);
+  expect(fixture.blocked).toEqual([]);
+  expect(fixture.errors).toEqual([]);
+});
 
 test("text generation: two independent rows and Logo pass real preparation/upload/start verification and saved reload", async ({
   page,
@@ -675,6 +974,10 @@ for (const viewport of [
     fixture.reviewNext("MOCKUP_NIGHT_SIGN_REVIEW_REQUIRED");
     await addLine(page, "OAK");
     await generate(page).click();
+    // The initial image is already visible while the generation button is disabled.
+    // Wait for the actual quality gate before checking keyboard focus.
+    await expect(page.getByRole("alert").filter({hasText:"stopped for a quality check"})).toBeVisible();
+    await expect(generate(page)).toBeEnabled();
     const after = page.getByAltText("After cleanup", { exact: true });
     await expect(
       page.getByRole("status").filter({ hasText: "Mockup needs review" }),
@@ -835,6 +1138,8 @@ test("card generation: Artwork, text and Artwork update keep the saved parent ac
   await expect(textInput(page)).toHaveValue("OAK");
 
   await logo.click();
+  await expect.poll(() => fixture.commands.length).toBe(3);
+  await expect(page.getByTestId("mockup-generation-overlay")).toHaveCount(0);
   await expect(after).toHaveAttribute(
     "src",
     new RegExp(fixture.cardResultHash("22")),
@@ -1175,4 +1480,280 @@ test("bottom Generate converts every pending 2D card together and a later card G
  expect(fixture.commands[1]!.spec.composition?.textLines.map(line=>line.text)).toEqual(["OPEN"]);
  expect(fixture.commands[1]!.cardUpdate?.expectedCurrentJobId).not.toBe("44");
  expect(fixture.errors).toEqual([]);
+});
+
+for (const mode of ["Window Graphics (Beta)", "Face replacement"] as const) {
+  test(`sign toolbar submission: ${mode} persists its own construction`, async ({page}) => {
+    const fixture = await generationFixture(page);
+    await page.locator('[data-artwork-id="13"] [data-visible-artwork-bounds]').click();
+    const toolbar = page.getByRole("toolbar", {name:"Sign editing"});
+    await toolbar.getByLabel("Sign type",{exact:true}).selectOption(mode);
+    if (mode === "Window Graphics (Beta)") {
+      await toolbar.getByRole("button",{name:"Film",exact:true}).click();
+      await toolbar.getByLabel("Film material").selectOption("perforated");
+      await toolbar.getByLabel("Film width").fill("184");
+      await toolbar.getByLabel("Film height").fill("130");
+    } else {
+      await expect(toolbar.getByLabel("Mount", {exact:true})).toHaveCount(0);
+      await toolbar.getByLabel("Face color", {exact:true}).fill("#d0d0ff");
+    }
+    await page.getByRole("button", {name:"Generate mockup for artwork 1",exact:true}).click();
+    await expect.poll(()=>fixture.commands.length).toBe(1);
+    const spec = fixture.commands[0]!.spec;
+    if(mode==="Face replacement") {
+      expect(spec.cabinet).toMatchObject({mode:"face-replacement",light:"internal",trim:0,faceColor:"#D0D0FF"});
+      expect(spec.film).toBeUndefined();
+    } else {
+      expect(spec.film).toEqual({material:"perforated",color:"#FFFFFF",width:184,height:130});
+      expect(spec.lighting).toBe("Non-illuminated");
+      expect(spec.cabinet).toBeUndefined();
+    }
+    await reloadSavedCabinets(page,fixture.cardResultHash("20"));
+    if(mode==="Face replacement") {
+      await expect(cabinets(page).getByLabel("Cabinet scope")).toHaveValue("face");
+      await expect(cabinets(page).getByLabel("Mount",{exact:true})).toHaveCount(0);
+    }
+    expect(fixture.writes).toEqual(["generate"]);
+    expect(fixture.errors).toEqual([]);
+    expect(fixture.blocked).toEqual([]);
+  });
+}
+
+test("sign toolbar submission: a text backer retains independent support geometry and color",async({page})=>{
+  const fixture=await generationFixture(page,false,false);
+  await page.getByRole("button",{name:"+ Add Text",exact:true}).click();
+  await textInput(page).fill("CAFE");
+  await page.getByLabel("Line 1 sign type").selectOption("Channel Letters");
+  await page.locator('[data-artwork-id^="text-line:"] [data-visible-artwork-bounds]').click();
+  const toolbar=page.getByRole("toolbar",{name:"Sign editing"});
+  await toolbar.getByLabel("Mount",{exact:true}).selectOption("Backer Mount");
+  await toolbar.getByRole("button",{name:"Backer dimensions"}).click();
+  await toolbar.getByLabel("Backer color").fill("#345678");
+  await toolbar.getByLabel("Backer height").fill("169");
+  await page.getByRole("button",{name:"Generate mockup for line 1",exact:true}).click();
+  await expect.poll(()=>fixture.commands.length).toBe(1);
+  const spec=fixture.commands[0]!.spec;
+  expect(spec.support).toEqual({mount:"Backer Mount",color:"#345678",width:110,height:169});
+  expect(spec.backer).toMatchObject({enabled:true,color:{source:"CUSTOM",srgb:"#345678"}});
+  expect(spec.composition?.textLines[0]?.support).toEqual(spec.support);
+  expect(fixture.errors).toEqual([]);
+  expect(fixture.blocked).toEqual([]);
+});
+
+test("sign toolbar stacks letters, adjusts line spacing and submits the vertical paths",async({page})=>{
+  const fixture=await generationFixture(page,false,false);
+  await page.getByRole("button",{name:"+ Add Text",exact:true}).click();
+  await textInput(page).fill("MUSE");
+  await page.getByLabel("Line 1 sign type").selectOption("Channel Letters");
+  const layer=page.locator('[data-artwork-id^="text-line:"]');
+  const bounds=layer.locator("[data-visible-artwork-bounds]");
+  await bounds.click();
+  const toolbar=page.getByRole("toolbar",{name:"Sign editing"});
+  const action=(name:string)=>toolbar.getByRole("button",{name,exact:true});
+  await toolbar.getByLabel("Text color",{exact:true}).fill("#1d3d4f");
+  const ratio=async()=>{
+    const rect=await bounds.boundingBox();
+    return rect? rect.height/rect.width : 0;
+  };
+  await action("Configure").click();
+  await action("Styling").click();
+  await action("Stack letters").click();
+  await expect.poll(ratio).toBeGreaterThan(2);
+  await action("Unstack letters").click();
+  await expect.poll(ratio).toBeLessThan(0.65);
+  await action("Stack letters").click();
+  const spacing=toolbar.getByLabel("Line spacing",{exact:true});
+  await spacing.fill("1.35");
+  await expect.poll(ratio).toBeGreaterThan(3);
+  await expect(textInput(page)).toHaveValue("MUSE");
+  const ink=await bounds.boundingBox();
+  const remove=await layer.locator("[data-artwork-remove]").boundingBox();
+  expect(remove!.x >= ink!.x+ink!.width || remove!.x+remove!.width <= ink!.x).toBe(true);
+  expect((await spacing.boundingBox())!.y).toBeGreaterThan(ink!.y+ink!.height);
+  await page.locator("[data-resize-scene]").first().screenshot({path:".scratch/mockup-editor/evaluation/cabinet-local/toolbar-stacked.png"});
+  await page.getByRole("button",{name:"Generate mockup for line 1",exact:true}).click();
+  await expect.poll(()=>fixture.commands.length).toBe(1);
+  const composition=fixture.commands[0]!.spec.composition!;
+  expect(composition.textLines[0]).toMatchObject({text:"MUSE",stackSpacing:1.35});
+  expect(composition.heightPixels).toBeGreaterThan(composition.widthPixels*3);
+  await reloadSavedCabinets(page,fixture.cardResultHash("20"));
+  await expect(textInput(page)).toHaveValue("MUSE");
+  await expect(layer).toHaveCount(0);
+  expect(fixture.writes).toEqual(["upload","generate"]);
+  expect(fixture.errors).toEqual([]);
+  expect(fixture.blocked).toEqual([]);
+});
+
+test("cabinet generation: the saved night and day never have a stale 2D panel over the wall", async ({
+  page,
+}) => {
+  const fixture = await generationFixture(page, false, false, true);
+  await page.getByRole("button", { name: "+ Add Text", exact: true }).click();
+  await textInput(page).fill("Muse Coffee");
+  await page.getByLabel("Line 1 sign type").selectOption(cabinetType);
+  const panel = cabinets(page);
+  await panel.getByLabel("Face color", { exact: true }).fill("#6e4e4f");
+  await panel.getByLabel("Trim color", { exact: true }).fill("#226ec2");
+  await panel.getByLabel("Body color", { exact: true }).fill("#599aca");
+  const front = page.locator(
+    '[data-artwork-id^="text-line:"] [data-cabinet-view="front"]',
+  );
+  await expect(front).toBeVisible();
+  await expect(front.locator('[data-part="body"]')).toHaveCount(0);
+  await panel.getByLabel("Cabinet height").fill("19");
+  await panel.getByLabel("Cabinet width").fill("75");
+  const photo = page.getByRole("group", {
+    name: "2D artwork on cleaned photo",
+  });
+  const original = (await front.boundingBox())!;
+  const bounds = (await photo.boundingBox())!;
+  const requestNight = page.getByRole("switch", {
+    name: "Generate night view",
+  });
+  if ((await requestNight.getAttribute("aria-checked")) !== "true")
+    await requestNight.click();
+  await page
+    .getByRole("button", { name: "Generate mockup for line 1", exact: true })
+    .click();
+  await expect.poll(() => fixture.commands.length).toBe(1);
+  expect(fixture.commands[0]!.nightView).toBe(true);
+  // The prepared 400 x 300 raster may round outwards by less than a pixel.
+  const placement = fixture.commands[0]!.placement;
+  const compareEdge = (actual: number, expected: number) =>
+    expect(Math.abs(actual - expected)).toBeLessThan(1.1);
+  for (const side of [-0.5, 0.5]) {
+    compareEdge(
+      (placement.centerX + side * placement.widthRatio) * 400,
+      ((original.x - bounds.x + (0.5 + side) * original.width) / bounds.width) *
+        400,
+    );
+    compareEdge(
+      (placement.centerY + side * placement.heightRatio!) * 300,
+      ((original.y - bounds.y + (0.5 + side) * original.height) /
+        bounds.height) *
+        300,
+    );
+  }
+  const mode = page.getByRole("group", { name: "Mockup preview mode" });
+  const after = page.getByAltText("After cleanup", { exact: true });
+  for (const view of ["Night", "Day", "Night"]) {
+    await mode.getByRole("button", { name: view, exact: true }).click();
+    await expect(after).toHaveAttribute(
+      "src",
+      new RegExp(
+        view === "Night" ? "e".repeat(64) : fixture.cardResultHash("20"),
+      ),
+    );
+    await expect(front).toHaveCount(0);
+  }
+  await page.reload();
+  await expect(textInput(page)).toHaveValue("Muse Coffee");
+  await mode.getByRole("button", { name: "Night", exact: true }).click();
+  await expect(after).toHaveAttribute("src", new RegExp("e".repeat(64)));
+  await expect(front).toHaveCount(0);
+  const width = panel.getByLabel("Cabinet width");
+  const originalWidth = await width.inputValue();
+  await width.fill("80");
+  await expect(front).toBeVisible();
+  await width.fill(originalWidth);
+  await expect(front).toHaveCount(0);
+  await textInput(page).fill("Muse Cafe");
+  await expect(front).toBeVisible();
+  expect(fixture.errors).toEqual([]);
+  expect(fixture.blocked).toEqual([]);
+});
+
+for (const type of ["Vinyl (Beta)", "Vehicle Wrap (Beta)", "Window Graphics (Beta)", "Wall Mural (Beta)", "Banner (Beta)"]) {
+  for (const text of [false, true]) {
+    test(`flat sizing ${type} ${text ? "text" : "artwork"} keeps independent axes through generation`, async ({page}) => {
+      const fixture = await generationFixture(page, false, !text);
+      if (text) {
+        await page.getByRole("button", {name:"+ Add Text",exact:true}).click();
+        await textInput(page).fill("MUSE COFFEE");
+        await page.getByLabel("Line 1 sign type").selectOption(type);
+      } else {
+        await page.locator('[data-artwork-id="13"] [data-visible-artwork-bounds]').click();
+        await page.getByRole("toolbar",{name:"Sign editing"}).getByLabel("Sign type",{exact:true}).selectOption(type);
+      }
+      const layer = page.locator(text ? '[data-artwork-id^="text-line:"]' : '[data-artwork-id="13"]');
+      const bounds = layer.locator("[data-visible-artwork-bounds]");
+      await bounds.click();
+      async function drag(handle: string, dx: number, dy: number) {
+        const grip = layer.locator(`[data-resize-handle="${handle}"]`);
+        await grip.scrollIntoViewIfNeeded();
+        const box = (await grip.boundingBox())!;
+        const x = box.x + box.width/2, y = box.y + box.height/2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x+dx, y+dy, {steps:4});
+        await page.mouse.up();
+      }
+      const original = (await bounds.boundingBox())!;
+      await drag("right", -33, 7);
+      const narrow = (await bounds.boundingBox())!;
+      expect(narrow.width).toBeLessThan(original.width - 26);
+      expect(Math.abs(narrow.height-original.height)).toBeLessThan(1);
+      expect(Math.abs(narrow.x-original.x)).toBeLessThan(1);
+      await drag("bottom", 5, 25);
+      const tall = (await bounds.boundingBox())!;
+      expect(tall.height).toBeGreaterThan(narrow.height + 19);
+      expect(Math.abs(tall.width-narrow.width)).toBeLessThan(1);
+      expect(Math.abs(tall.y-narrow.y)).toBeLessThan(1);
+      await drag("bottom-right", -20, 12);
+      const final = (await bounds.boundingBox())!;
+      expect(final.height).toBeGreaterThan(tall.height + 8);
+      expect(final.width).toBeLessThan(tall.width - 16);
+      const size = await layer.evaluate(node => ({
+        widthRatio: parseFloat(node.style.width)/100,
+        heightRatio: parseFloat(node.style.height)/100,
+      }));
+      expect(size.heightRatio).toBeGreaterThan(0);
+      await page.reload();
+      await expect(bounds).toBeVisible();
+      await expect.poll(async()=>Math.abs((await bounds.boundingBox())!.height-final.height)).toBeLessThan(1);
+      await page.getByRole("button",{name:text ? "Generate mockup for line 1" : "Generate mockup for artwork 1",exact:true}).click();
+      await expect.poll(()=>fixture.commands.length).toBe(1);
+      const command=fixture.commands[0]!;
+      const placement=text ? command.spec.composition!.textLines[0]!.placement : command.placement;
+      expect(placement.widthRatio).toBeCloseTo(size.widthRatio, 5);
+      expect(placement.heightRatio).toBeCloseTo(size.heightRatio, 5);
+      expect(command.spec.signType).toBe(type);
+      expect(fixture.errors).toEqual([]);
+      expect(fixture.blocked).toEqual([]);
+    });
+  }
+}
+
+test("flat sizing adjusts only the height of a generated banner after reload", async ({ page }) => {
+  const fixture = await generationFixture(page);
+  const layer = page.locator('[data-artwork-id="13"]');
+  await layer.locator("[data-visible-artwork-bounds]").click();
+  await page.getByRole("toolbar", {name:"Sign editing"}).getByLabel("Sign type",{exact:true}).selectOption("Banner (Beta)");
+  async function resizeHeight() {
+    const handle = layer.locator('[data-resize-handle="bottom"]');
+    await handle.scrollIntoViewIfNeeded();
+    const rect = (await handle.boundingBox())!;
+    const x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x,y + 23,{steps:4});
+    await page.mouse.up();
+  }
+  await resizeHeight();
+  await generate(page).click();
+  await expect.poll(()=>fixture.commands.length).toBe(1);
+  const initial = fixture.commands[0]!.placement;
+  await reloadSavedCabinets(page,"d".repeat(64));
+  await page.getByRole("button", {name:"Adjust 3D sign position and size"}).click();
+  await expect(layer).toHaveAttribute("data-placement-kind", "generated-sign");
+  await expect(layer.locator("[data-resize-handle]")).toHaveCount(8);
+  expect(await layer.evaluate(node=>parseFloat(node.style.height)/100)).toBeCloseTo(initial.heightRatio!,5);
+  await resizeHeight();
+  await page.getByRole("button", {name:"Finish adjusting 3D sign"}).click();
+  await expect.poll(()=>fixture.commands.length).toBe(2);
+  const adjusted = fixture.commands[1]!.placement;
+  expect(adjusted.widthRatio).toBeCloseTo(initial.widthRatio, 5);
+  expect(adjusted.heightRatio).toBeGreaterThan(initial.heightRatio!);
+  expect(fixture.errors).toEqual([]);
+  expect(fixture.blocked).toEqual([]);
 });

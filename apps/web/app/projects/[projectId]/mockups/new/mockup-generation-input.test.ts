@@ -386,3 +386,51 @@ it("creates a new idempotency key when a selected sign attribute changes", async
 
   expect(changedColorKey).not.toBe(firstKey);
 });
+
+it("restores only the active film or channel support from the frozen input", () => {
+  const film = {
+    material: "frosted",
+    color: "#C5D2DF",
+    width: 170,
+    height: 140,
+  };
+  const support = {
+    mount: "Backer Mount",
+    color: "#345678",
+    width: 126,
+    height: 121,
+  };
+  const windowSpec = generationSpecFromPreferences({
+    signType: "Window Graphics (Beta)",
+    lighting: "Non-illuminated",
+    film,
+    support,
+  });
+  expect(windowSpec.support).toBeUndefined();
+  const savedFilm = compositionPreferencesFromSavedGeneration(
+    windowSpec,
+    false,
+  );
+  expect(savedFilm.film).toEqual(film);
+  expect(generationSpecFromPreferences(savedFilm)).toEqual(windowSpec);
+  const letters = generationSpecFromPreferences({
+    ...savedFilm,
+    signType: "Channel Letters",
+    mount: "Backer Mount",
+    support,
+  });
+  expect(letters.film).toBeUndefined();
+  expect(letters.backer).toMatchObject({
+    enabled: true,
+    color: { source: "CUSTOM", srgb: support.color },
+  });
+  const savedBacker = compositionPreferencesFromSavedGeneration(letters, true);
+  expect(savedBacker.support).toEqual(support);
+  expect(generationSpecFromPreferences(savedBacker)).toEqual(letters);
+  const flush = generationSpecFromPreferences({
+    ...savedBacker,
+    mount: "Flush Mount",
+  });
+  expect(flush.support).toBeUndefined();
+  expect(flush.backer.enabled).toBe(false);
+});

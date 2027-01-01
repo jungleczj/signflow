@@ -2,6 +2,10 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { expect, it, vi } from "vitest";
 import {
+  cabinetSpec,
+  DEFAULT_CABINET,
+} from "@signflow/vertical-signage/mockup-cabinet";
+import {
   mockupTextLineSpec,
   type MockupTextLineInput,
 } from "@signflow/vertical-signage";
@@ -117,6 +121,63 @@ it("freezes exact text paths, geometry and independent row styles without writes
   expect(result.placement.heightRatio).toBeGreaterThan(0);
   const metadata = await sharp(Buffer.from(result.svg)).metadata();
   expect(metadata.width).toBe(result.composition.widthPixels);
+});
+it("freezes independent, clipped cabinet faces around text and artwork at cabinet aspect", async () => {
+  const bytes = await sharp({
+    create: { width: 80, height: 80, channels: 4, background: "#123456" },
+  })
+    .png()
+    .toBuffer();
+  const cabinet = { ...DEFAULT_CABINET, trim: 2, artX: 25, artScale: 200 };
+  const placement = { ...line.placement, widthRatio: 0.36, heightRatio: 0.2 };
+  const input = {
+    photoWidth: 1000,
+    photoHeight: 600,
+    textLines: [
+      {
+        ...line,
+        signType: "Cabinet/Lightbox Sign" as const,
+        lighting: "Front-lit" as const,
+        cabinet: { ...cabinet, artX: 0, artScale: 100 },
+        returnColor: cabinet.bodyColor,
+        placement,
+      },
+    ],
+    artworkElements: [
+      {
+        artworkVersionId: "12",
+        bytes,
+        mimeType: "image/png",
+        sourceHash: createHash("sha256").update(bytes).digest("hex"),
+        spec: cabinetSpec(cabinet),
+        placement: { ...placement, centerY: 0.75 },
+      },
+    ],
+  };
+  const result = await prepareMockupTextComposition(input);
+  expect(result.composition).toMatchObject({
+    widthPixels: 360,
+    heightPixels: 420,
+  });
+  expect(result.composition.textLines[0]?.cabinet).toEqual(
+    input.textLines[0]?.cabinet,
+  );
+  expect(result.composition.artworkElements[0]?.spec.cabinet?.artX).toBe(25);
+  expect(result.svg).toContain("<path");
+  expect((await prepareMockupTextComposition(input)).svg).toBe(result.svg);
+  const rgb = await sharp(Buffer.from(result.svg))
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const pixel = (x: number, y: number) =>
+    rgb.subarray((y * 360 + x) * 3, (y * 360 + x) * 3 + 3).toString("hex");
+  expect(pixel(2, 60)).toBe("202a35");
+  expect(pixel(30, 360)).toBe("ffffff");
+  expect(pixel(150, 360)).toBe("ffffff");
+  expect(pixel(170, 360)).toBe("123456");
+  expect(pixel(260, 315)).toBe("123456");
+  expect(pixel(260, 305)).toBe("202a35");
+  expect(pixel(355, 360)).toBe("202a35");
 });
 it("embeds normalized artwork bytes with text, never an external asset URL", async () => {
   const bytes = await sharp({
@@ -299,4 +360,29 @@ it("returns a real prepared asset on the authorized, read-only route", async () 
     /^[a-f0-9]{64}$/,
   );
   expect(body.prepared.svg).not.toContain("<text");
+});
+
+it("renders the selected replacement diffuser color without drawing a retainer over the graphic", async () => {
+  const input = {...line,signType:"Cabinet/Lightbox Sign" as const,lighting:"Front-lit" as const,
+    cabinet:cabinetSpec({...DEFAULT_CABINET,mode:"face-replacement",faceColor:"#173B58"}).cabinet!,
+    returnColor: DEFAULT_CABINET.bodyColor};
+  const {svg} = await prepareMockupTextComposition({photoWidth:1000,photoHeight:600,textLines:[input],artworkElements:[]});
+  const {data,info}=await sharp(Buffer.from(svg)).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  expect(data.subarray((info.width+1)*3,(info.width+2)*3).toString("hex")).toBe("173b58");
+});
+
+it("freezes the user-stretched flat face while dimensional lettering retains its proportions", async () => {
+  const placement = { ...line.placement, heightRatio: 0.3 };
+  const base = { photoWidth: 1000, photoHeight: 600, artworkElements: [] };
+  const result = await prepareMockupTextComposition({
+    ...base,
+    textLines: [{ ...line, signType: "Vinyl (Beta)", lighting: "Non-illuminated", placement }],
+  });
+  expect(result.composition).toMatchObject({widthPixels: 500, heightPixels: 180});
+  expect(result.svg).toContain('preserveAspectRatio="none"');
+  expect(result.placement).toMatchObject(placement);
+  await expect(prepareMockupTextComposition({
+    ...base,
+    textLines: [{ ...line, placement }],
+  })).rejects.toThrow("MOCKUP_TEXT_PLACEMENT_ASPECT_MISMATCH");
 });

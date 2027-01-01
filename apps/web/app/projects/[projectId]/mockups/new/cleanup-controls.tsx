@@ -1,6 +1,11 @@
 "use client";
 import Image from "next/image";
 import { createPortal } from "react-dom";
+import { CabinetDrawing, type CabinetLayer } from "./cabinet-drawing";
+import { cabinetError } from "./cabinet-draft";
+import type { MockupFilm, MockupSupport } from "@signflow/vertical-signage/mockup-text-composition";
+import { SignToolbarAnchor } from "./sign-toolbar";
+import { ResizeLoupe } from "./resize-loupe";
 import {
   useCallback,
   useEffect,
@@ -423,6 +428,11 @@ export function CleanupSelection({
 }
 
 export type CleanupAfterArtwork = Readonly<{
+  flat?: boolean;
+  cabinet?: CabinetLayer;
+  film?: MockupFilm;
+  stacked?: boolean;
+  support?: MockupSupport;
   id: string;
   assetUrl: string;
   widthPixels: number | null;
@@ -430,6 +440,8 @@ export type CleanupAfterArtwork = Readonly<{
 }>;
 
 export type CleanupArtworkPlacement = Readonly<{
+  /** Fraction of photo height. Absent until an independent size is chosen. */
+  heightRatio?: number;
   x: number;
   y: number;
   width: number;
@@ -510,6 +522,8 @@ export async function readArtworkAlphaBounds(
 }
 
 export type ArtworkRemoveCorner =
+  | "outside-right"
+  | "outside-left"
   | "top-right"
   | "bottom-right"
   | "top-left"
@@ -525,10 +539,11 @@ type ArtworkRemoveRect = Readonly<{
 export function chooseArtworkRemoveCorner(
   rect: ArtworkRemoveRect,
   isPointAvailable: (x: number, y: number) => boolean,
+  stacked = false,
 ): ArtworkRemoveCorner {
   const size = 28;
   const inset = 4;
-  const candidates: readonly Readonly<{
+  const candidates: Readonly<{
     corner: ArtworkRemoveCorner;
     left: number;
     top: number;
@@ -554,6 +569,12 @@ export function chooseArtworkRemoveCorner(
       top: rect.top + rect.height - size - inset,
     },
   ];
+  if (stacked && rect.width < 3 * size) {
+    candidates.unshift(
+      { corner: "outside-right", left: rect.left + rect.width + 10, top: rect.top + inset },
+      { corner: "outside-left", left: rect.left - size - 10, top: rect.top + inset },
+    );
+  }
   const sampleOffsets = [
     [3, 3],
     [size - 3, 3],
@@ -606,6 +627,8 @@ function readDimensionOverride(
 }
 
 function EditableDimensionMarker({
+  freeAspect,
+  locked,
   dimensions,
   unit,
   pixelsPerInch,
@@ -623,11 +646,13 @@ function EditableDimensionMarker({
   unit: MockupDisplayUnit;
   pixelsPerInch: number;
   heightPixelsPerInch?: number;
+  freeAspect?: boolean;
   artworkAspectRatio: number;
   placement: "above" | "below";
   horizontalOffsetX: number;
   maxWidth: number;
   onOverallCollision: (overallPosition: "top" | "bottom") => void;
+  locked?:boolean;
   onSave: (dimensions: PhysicalArtworkDimensions) => boolean;
   editOnMount?: boolean;
   onAutoEditConsumed?: () => void;
@@ -688,7 +713,7 @@ function EditableDimensionMarker({
       setError("Enter positive width and height values.");
       return;
     }
-    const dimensionsToSave = editBaseline
+    const dimensionsToSave = freeAspect ? parsed : editBaseline
       ? keepArtworkAspectRatio(
           parsed,
           editBaseline.dimensions,
@@ -748,7 +773,7 @@ function EditableDimensionMarker({
       data-position={placement}
       data-artwork-dimension-marker
       onPointerDown={(event) => event.stopPropagation()}
-      title="Estimated from this photo's Survey Core measurement. Double-click to edit."
+      title={locked ? "Size locked" : "Estimated from this photo's Survey Core measurement. Double-click to edit."}
     >
       {editing ? (
         <form
@@ -829,7 +854,8 @@ function EditableDimensionMarker({
         <button
           type="button"
           className={styles.dimensionBadge}
-          aria-label="Estimated sign dimensions. Double-click to edit inline."
+          disabled={locked}
+          aria-label={locked ? "Estimated sign dimensions. Size locked." : "Estimated sign dimensions. Double-click to edit inline."}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
@@ -879,7 +905,10 @@ function savedArtworkPlacements(
               placement.y >= 0 &&
               placement.y <= 1 &&
               placement.width >= 0.01 &&
-              placement.width <= 0.9,
+              placement.width <= 0.9 &&
+              (placement.heightRatio === undefined ||
+                (Number.isFinite(placement.heightRatio) &&
+                  placement.heightRatio >= 0.01 && placement.heightRatio <= 0.9)),
           );
         },
       ),
@@ -889,7 +918,24 @@ function savedArtworkPlacements(
   }
 }
 
+// Anchor the opposite visible edge, accounting for transparent file margins.
+function resizeFlatAxis(
+  center: number, size: number, delta: number, direction: number,
+  offset: number, ink: number, maximum: number,
+) {
+  if (!direction || ink <= 0) return { center, size };
+  const anchor = direction > 0 ? offset : offset + ink;
+  const fixed = center + (anchor - 0.5) * size;
+  const next = Math.max(0.01, Math.min(
+    maximum, size + direction * delta / ink,
+    anchor > 0 ? fixed / anchor : Infinity,
+    anchor < 1 ? (1 - fixed) / (1 - anchor) : Infinity,
+  ));
+  return { center: fixed + (0.5 - anchor) * next, size: next };
+}
+
 function EditableAfterArtwork({
+  photoRatio,
   artwork,
   index,
   placement,
@@ -905,6 +951,7 @@ function EditableAfterArtwork({
   onAlphaBoundsChange,
   onImageSizeChange,
 }: Readonly<{
+  photoRatio: number;
   artwork: CleanupAfterArtwork;
   index: number;
   placement: CleanupArtworkPlacement;
@@ -964,6 +1011,7 @@ function EditableAfterArtwork({
     pointerId: number;
     mode: "move" | "resize";
     resizeHandle?: ArtworkResizeHandle;
+    box?: CabinetLayer;
     x: number;
     y: number;
     placement: CleanupArtworkPlacement;
@@ -976,9 +1024,22 @@ function EditableAfterArtwork({
     1,
     artworkImageSize?.height ?? artwork.heightPixels ?? 400,
   );
-  const ratio = artworkHeightPixels / artworkWidthPixels;
+  const [sizeLocked, setSizeLocked] = useState(false);
+  const film = generatedSignPlacement ? undefined : artwork.film;
+  const [loupe, setLoupe] = useState<Element | null>(null);
+  const cabinet = generatedSignPlacement ? undefined : artwork.cabinet;
+  // A saved 3D cabinet's position handle follows the complete front, even
+  // when its underlying logo is a different aspect ratio.
+  const cabinetFrame = artwork.cabinet?.value;
+  const flat = !!artwork.flat && !cabinetFrame;
+  const flatHeight = flat ? placement.heightRatio : undefined;
+  const ratio = cabinetFrame
+    ? cabinetFrame.height / cabinetFrame.width
+    : artwork.stacked && artwork.widthPixels && artwork.heightPixels
+      ? artwork.heightPixels/artwork.widthPixels
+      : artworkHeightPixels / artworkWidthPixels;
   const canRemoveArtwork = Boolean(onRemove);
-  const selectionBounds = generatedSignPlacement
+  const selectionBounds = generatedSignPlacement || cabinet
     ? FULL_ARTWORK_ALPHA_BOUNDS
     : visibleAlphaBounds;
 
@@ -1052,9 +1113,9 @@ function EditableAfterArtwork({
           interactive === removeButton.current ||
           removeButton.current?.contains(interactive) === true
         );
-      }),
+      }, artwork.stacked),
     );
-  }, [canRemoveArtwork, generatedSignPlacement, selectionBounds]);
+  }, [artwork.stacked, canRemoveArtwork, generatedSignPlacement, selectionBounds]);
 
   useLayoutEffect(() => {
     updateRemoveCorner();
@@ -1230,6 +1291,15 @@ function EditableAfterArtwork({
     next: CleanupArtworkPlacement,
     frame: DOMRect,
   ): CleanupArtworkPlacement {
+    if (flat && next.heightRatio !== undefined) {
+      const width = Math.max(0.01, Math.min(0.9, next.width));
+      const heightRatio = Math.max(0.01, Math.min(0.8, next.heightRatio));
+      return {
+        width, heightRatio,
+        x: Math.max(width / 2, Math.min(1 - width / 2, next.x)),
+        y: Math.max(heightRatio / 2, Math.min(1 - heightRatio / 2, next.y)),
+      };
+    }
     const maxWidth = Math.min(
       0.9,
       (0.8 * frame.height) / (frame.width * ratio),
@@ -1246,6 +1316,38 @@ function EditableAfterArtwork({
     };
   }
 
+  // Only the foreground changes inside a cabinet. A standalone vertical
+  // wordmark must fit on the photo before the first pointer movement.
+  const beforeStacking = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if(cabinet || generatedSignPlacement || flatHeight !== undefined) {
+      beforeStacking.current=null;
+      return;
+    }
+    const frame=root.current?.parentElement?.getBoundingClientRect();
+    if(!frame?.width || !frame.height || drag.current) return;
+    if(artwork.stacked) {
+      beforeStacking.current ??= placement.width;
+      const maxHeight = Math.min(0.8,placement.y*1.85,(1-placement.y)*1.85);
+      const width = Math.max(0.01,Math.min(placement.width, maxHeight*frame.height / (frame.width*ratio)));
+      if(width<placement.width-0.00001) onChange({...placement,width});
+    } else if(beforeStacking.current!==null && artwork.widthPixels && artwork.heightPixels) {
+      const width=beforeStacking.current;
+      beforeStacking.current=null;
+      onChange({...placement,width:Math.min(width,placement.x*2,2-2*placement.x)});
+    }
+  });
+
+  // Numeric changes and the front drawing use the same scale as the photo.
+  const previousBox = useRef<{ inches: number; fraction: number } | null>(null);
+  useLayoutEffect(() => {
+    const prev = previousBox.current;
+    previousBox.current = cabinet ? {inches:cabinet.value.width, fraction:placement.width} : null;
+    const frame = root.current?.parentElement?.getBoundingClientRect();
+    if (!prev || !cabinet || drag.current || !frame?.width || !frame.height ||
+        prev.fraction !== placement.width || prev.inches === cabinet.value.width) return;
+    onChange(limit({...placement,width:placement.width * cabinet.value.width/prev.inches},frame));
+  });
   function startDrag(
     event: PointerEvent<HTMLElement>,
     mode: "move" | "resize",
@@ -1257,10 +1359,12 @@ function EditableAfterArtwork({
     root.current?.setPointerCapture(event.pointerId);
     root.current?.focus({ preventScroll: true });
     if (mode === "move") onSelect(artwork.id);
+    else setLoupe(event.currentTarget);
     drag.current = {
       pointerId: event.pointerId,
       mode,
       resizeHandle,
+      box: cabinet,
       x: event.clientX,
       y: event.clientY,
       placement,
@@ -1281,6 +1385,63 @@ function EditableAfterArtwork({
     if (current.mode === "resize" && !selectionBounds) return;
     const dx = (event.clientX - current.x) / frame.width;
     const dy = (event.clientY - current.y) / frame.height;
+    if (current.box) {
+      const {value, target, artworkAspect, edit} = current.box;
+      if (!edit) return;
+      const origin = current.placement;
+      const scale = origin.width * frame.width / value.width;
+      const w = value.width - 2*value.trim;
+      const h = value.height - 2*value.trim;
+      const clamp = (v:number, min:number, max:number)=>Math.min(max,Math.max(min,v));
+      const round = (n:number)=>Math.round(n*1000)/1000;
+      const hx = current.resizeHandle?.includes("left") ? -1 : current.resizeHandle?.includes("right") ? 1 : 0;
+      const hy = current.resizeHandle?.includes("top") ? -1 : current.resizeHandle?.includes("bottom") ? 1 : 0;
+      const mx = dx*frame.width/scale;
+      const my = dy*frame.height/scale;
+      if (target === "face") {
+        if (current.mode === "move") {
+          edit({artX:round(clamp(value.artX+100*mx/w,-50,50)),artY:round(clamp(value.artY+100*my/h,-50,50))});
+        } else {
+          const change = Math.abs(mx*hx/w)>Math.abs(my*hy/h) ? mx*hx/w : my*hy/h;
+          edit({artScale:round(clamp(value.artScale+200*change,10,200))});
+        }
+        return;
+      }
+      if (current.mode === "move") {
+        const next=limit({...origin,x:origin.x+dx,y:origin.y+dy},frame);
+        if (target === "box") {
+          const artX = value.artX - 100*(next.x-origin.x)*frame.width/(scale*w);
+          const artY = value.artY - 100*(next.y-origin.y)*frame.height/(scale*h);
+          if(Math.abs(artX)>50 || Math.abs(artY)>50) return;
+          edit({artX:round(artX),artY:round(artY)});
+        }
+        onChange(next);
+        return;
+      }
+      const oldH = value.height * scale / frame.height;
+      const maxW = Math.min(0.9, (hx>0?1-origin.x:origin.x)+origin.width/2)*frame.width/scale;
+      const maxH = Math.min(0.8, (hy>0?1-origin.y:origin.y)+oldH/2)*frame.height/scale;
+      const min = (Math.floor(value.trim*20)+1)/10;
+      const width = hx?clamp(Math.round((value.width+mx*hx)*10)/10, Math.max(min,0.01*frame.width/scale),Math.floor(maxW*10)/10):value.width;
+      const height = hy?clamp(Math.round((value.height+my*hy)*10)/10,min,Math.floor(maxH*10)/10):value.height;
+      const shiftX=hx*(width-value.width)/2;
+      const shiftY=hy*(height-value.height)/2;
+      const newW=width-2*value.trim, newH=height-2*value.trim;
+      const change = target === "box" ? {
+        width,height,
+        artX:round((value.artX*w-100*shiftX)/newW),
+        artY:round((value.artY*h-100*shiftY)/newH),
+        artScale:round(value.artScale*Math.min(w, h*artworkAspect)/Math.min(newW,newH*artworkAspect)),
+      } : {width,height};
+      if (cabinetError({...value,...change})) return;
+      edit(change);
+      onChange({
+        x:origin.x+shiftX*scale/frame.width,
+        y:origin.y+shiftY*scale/frame.height,
+        width:width*scale/frame.width,
+      });
+      return;
+    }
     if (current.mode === "move") {
       onChange(
         limit(
@@ -1309,6 +1470,18 @@ function EditableAfterArtwork({
         ? 1
         : 0;
     const fullHeightPerWidth = (frame.width * ratio) / frame.height;
+    if (flat) {
+      const start = current.placement;
+      const horizontal = resizeFlatAxis(start.x, start.width, dx, horizontalDirection,
+        bounds.left, bounds.width, 0.9);
+      const vertical = resizeFlatAxis(start.y, start.heightRatio ?? start.width * fullHeightPerWidth,
+        dy, verticalDirection, bounds.top, bounds.height, 0.8);
+      onChange(limit({
+        x: horizontal.center, width: horizontal.size,
+        y: vertical.center, heightRatio: vertical.size,
+      }, frame));
+      return;
+    }
     const visibleHeightPerWidth =
       fullHeightPerWidth * (bounds.height / bounds.width);
     const visibleWidthDeltaFromX = dx * 2 * horizontalDirection;
@@ -1343,7 +1516,10 @@ function EditableAfterArtwork({
   }
 
   function stopDrag(event: PointerEvent<HTMLElement>) {
-    if (drag.current?.pointerId === event.pointerId) drag.current = null;
+    if (drag.current?.pointerId === event.pointerId) {
+      drag.current = null;
+      setLoupe(null);
+    }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -1358,7 +1534,7 @@ function EditableAfterArtwork({
       aria-label={
         generatedSignPlacement
           ? "Move generated 3D sign; drag to reposition, use arrow keys to move, plus and minus resize"
-          : selectionBounds
+          : selectionBounds && !sizeLocked
             ? `Move artwork ${index + 1}; arrow keys move, plus and minus resize`
             : `Move artwork ${index + 1}; arrow keys move`
       }
@@ -1371,16 +1547,22 @@ function EditableAfterArtwork({
         left: `${placement.x * 100}%`,
         top: `${placement.y * 100}%`,
         width: `${placement.width * 100}%`,
-        aspectRatio: `${artworkWidthPixels} / ${artworkHeightPixels}`,
+        // The separate selection outline must not inset the confirmed panel.
+        borderWidth: cabinetFrame || flat ? 0 : undefined,
+        height: flatHeight === undefined ? undefined : `${flatHeight * 100}%`,
+        aspectRatio: flatHeight !== undefined ? "auto" : cabinetFrame
+          ? `${cabinetFrame.width} / ${cabinetFrame.height}`
+          : `${artworkWidthPixels} / ${artworkHeightPixels}`,
         pointerEvents: selectionBounds ? undefined : "auto",
       }}
       onPointerDown={(event) => startDrag(event, "move")}
       onPointerMove={updateDrag}
       onPointerUp={stopDrag}
       onPointerCancel={stopDrag}
+      onLostPointerCapture={stopDrag}
       onDoubleClick={(event) => {
         event.stopPropagation();
-        setEditDimensionsOnSelection(true);
+        if(!sizeLocked) setEditDimensionsOnSelection(true);
         onSelect(artwork.id);
       }}
       onBlurCapture={(event) => {
@@ -1409,7 +1591,17 @@ function EditableAfterArtwork({
           "-": { x: 0, y: 0, width: -step },
         }[event.key];
         if (!delta) return;
-        if (!selectionBounds && delta.width !== 0) return;
+        if ((!selectionBounds || sizeLocked) && delta.width !== 0) return;
+        if(cabinet?.target==="face") {
+          event.preventDefault();
+          const {artX,artY,artScale}=cabinet.value;
+          cabinet.edit?.({
+            artX:Math.min(50,Math.max(-50,artX+delta.x*100)),
+            artY:Math.min(50,Math.max(-50,artY+delta.y*100)),
+            artScale:Math.min(200,Math.max(10,artScale+delta.width*100)),
+          });
+          return;
+        }
         event.preventDefault();
         const alphaCenterX = selectionBounds
           ? selectionBounds.left + selectionBounds.width / 2 - 0.5
@@ -1425,15 +1617,62 @@ function EditableAfterArtwork({
               x: placement.x + delta.x - alphaCenterX * resizeDelta,
               y: placement.y + delta.y - alphaCenterY * resizeDelta,
               width: resizedWidth,
+              ...(flatHeight !== undefined
+                ? { heightRatio: flatHeight * resizedWidth / placement.width }
+                : {}),
             },
             frame,
           ),
         );
       }}
     >
-      {showArtwork ? (
+      {selected && !generatedSignPlacement && (
+        <SignToolbarAnchor
+          id={artwork.id}
+          index={index}
+          thumbnail={projectAssetVariantUrl(artwork.assetUrl, "thumbnail")}
+          visible={!loupe}
+          select={onSelect}
+          locked={sizeLocked}
+          lock={setSizeLocked}
+        />
+      )}
+      {loupe && <ResizeLoupe handle={loupe}/>}
+      {showArtwork && !generatedSignPlacement && selectionBounds && (artwork.support || film) && (
+        <div aria-hidden="true" className={styles.coverageBounds} style={{
+          left: selectionBounds.left * 100 + "%",
+          top: selectionBounds.top * 100 + "%",
+          width: selectionBounds.width * 100 + "%",
+          height: selectionBounds.height * 100 + "%",
+        }}>
+          {artwork.support && (
+            <div data-channel-support={artwork.support.mount} style={{
+              width: artwork.support.width + "%",
+              height: artwork.support.height + "%",
+              background: artwork.support.color,
+              boxShadow: "0 2px 4px #0003, inset 0 -2px 0 #0002",
+            }} />
+          )}
+          {film && (
+            <div data-film={film.material} style={{
+              width: film.width + "%",
+              height: film.height + "%",
+              backgroundColor: film.color,
+            }} />
+          )}
+        </div>
+      )}
+      {showArtwork && cabinet ? (
+        <CabinetDrawing {...cabinet} artworkUrl={artwork.assetUrl} onPhoto />
+      ) : showArtwork ? (
         <Image
           ref={artworkImageRef}
+          style={flatHeight !== undefined ? {
+            // Scale the rendered source so SVGs with a baked-in aspect
+            // ratio fill the same footprint as bitmaps and text.
+            transformOrigin: "top",
+            transform: `scaleY(${flatHeight * photoRatio / (placement.width * ratio)})`,
+          } : undefined}
           src={projectAssetVariantUrl(artwork.assetUrl, "display")}
           alt={
             index === 0
@@ -1462,6 +1701,7 @@ function EditableAfterArtwork({
         >
           {selected && dimension && !generatedSignPlacement ? (
             <EditableDimensionMarker
+              freeAspect={flat}
               dimensions={dimension.dimensions}
               unit={dimension.unit}
               pixelsPerInch={dimension.pixelsPerInch}
@@ -1476,6 +1716,7 @@ function EditableAfterArtwork({
               horizontalOffsetX={dimensionMarkerOffsetX}
               maxWidth={dimensionMarkerMaxWidth}
               onOverallCollision={dimension.onOverallCollision}
+              locked={sizeLocked}
               onSave={dimension.onSave}
               editOnMount={editDimensionsOnSelection}
               onAutoEditConsumed={consumeDimensionAutoEdit}
@@ -1507,7 +1748,7 @@ function EditableAfterArtwork({
               ×
             </button>
           ) : null}
-          {generatedSignPlacement ? (
+          {generatedSignPlacement && !flat ? (
             <button
               type="button"
               className={styles.artworkResizeHandle}
@@ -1517,7 +1758,7 @@ function EditableAfterArtwork({
                 startDrag(event, "resize", "bottom-right")
               }
             />
-          ) : selected ? (
+          ) : (selected || generatedSignPlacement) && !sizeLocked ? (
             artworkResizeHandles.map((handle) => (
               <button
                 key={handle}
@@ -1681,9 +1922,9 @@ export function CleanupComparison({
     const entries = Object.entries(placements);
     if (
       entries.length !== Object.keys(previous).length ||
-      entries.some(([id, { x, y, width }]) => {
+      entries.some(([id, { x, y, width, heightRatio }]) => {
         const prior = previous[id];
-        return !prior || prior.x !== x || prior.y !== y || prior.width !== width;
+        return !prior || prior.x !== x || prior.y !== y || prior.width !== width || prior.heightRatio !== heightRatio;
       })
     ) {
       artworkPlacementsRef.current = placements;
@@ -1702,7 +1943,10 @@ export function CleanupComparison({
     setLoadedPlacementKey(artworkPlacementKey ?? null);
   }, [artworkPlacementKey]);
   useEffect(() => {
-    if (!artworkPlacementKey || loadedPlacementKey !== artworkPlacementKey)
+    // A saved layer may hydrate during layout before this passive write runs.
+    // Never replace that newer snapshot with the previous render's placements.
+    if (!artworkPlacementKey || loadedPlacementKey !== artworkPlacementKey ||
+        artworkPlacementsRef.current !== artworkPlacements)
       return;
     try {
       window.localStorage.setItem(
@@ -1832,6 +2076,7 @@ export function CleanupComparison({
     if (!photoWidthPixels || !corePixelsPerInch || generatedSignPlacement)
       return result;
     for (const artwork of afterArtworks) {
+      if (artwork.cabinet) continue;
       if (visibleArtworkIds && !visibleArtworkIds.includes(artwork.id))
         continue;
       const ink = artworkAlphaBounds[artwork.id];
@@ -1839,8 +2084,12 @@ export function CleanupComparison({
       if (!ink || !size) continue;
       const width =
         artworkPlacements[artwork.id]?.width ?? 0.62 / afterArtworks.length;
+      const height = artwork.flat && artworkPlacements[artwork.id]?.heightRatio;
       const dimensions = estimatePhysicalArtworkDimensions(
-        estimateArtworkBounds({
+        height && photoHeightPixels ? {
+          widthPixels: photoWidthPixels * width * ink.width,
+          heightPixels: photoHeightPixels * height * ink.height,
+        } : estimateArtworkBounds({
           photoWidthPixels,
           placementWidthRatio: width * ink.width,
           artworkWidthPixels: size.width * ink.width,
@@ -1863,6 +2112,7 @@ export function CleanupComparison({
     corePixelsPerInch,
     coreHeightPixelsPerInch,
     photoWidthPixels,
+    photoHeightPixels,
     generatedSignPlacement,
   ]);
   // A saved photo can have no editable layers while its drafts hydrate.
@@ -1909,11 +2159,14 @@ export function CleanupComparison({
     const visibleWidth =
       (dimensions.widthInches * corePixelsPerInch) / photoWidthPixels;
     const width = visibleWidth / measuredAlphaBounds.width;
-    const height =
-      width *
+    const heightPerWidth =
       (photoWidthPixels / photoHeightPixels) *
       ((measuredImageSize?.height ?? measuredArtwork.heightPixels ?? 400) /
         (measuredImageSize?.width ?? measuredArtwork.widthPixels ?? 1000));
+    const height = measuredArtwork.flat
+      ? dimensions.heightInches * (coreHeightPixelsPerInch ?? corePixelsPerInch) / photoHeightPixels / measuredAlphaBounds.height
+      : width * heightPerWidth;
+    const oldHeight = measuredPlacement.heightRatio ?? measuredPlacement.width * heightPerWidth;
     const alphaCenterX =
       measuredAlphaBounds.left + measuredAlphaBounds.width / 2 - 0.5;
     const alphaCenterY =
@@ -1921,7 +2174,9 @@ export function CleanupComparison({
     const resizedPlacement = {
       ...measuredPlacement,
       x: measuredPlacement.x - alphaCenterX * (width - measuredPlacement.width),
-      y: measuredPlacement.y - alphaCenterY * (width - measuredPlacement.width),
+      y: measuredPlacement.y - alphaCenterY * (measuredArtwork.flat
+        ? height - oldHeight : width - measuredPlacement.width),
+      ...(measuredArtwork.flat ? { heightRatio: height } : {}),
       width,
     };
     if (
@@ -1929,6 +2184,7 @@ export function CleanupComparison({
       !Number.isFinite(height) ||
       width < 0.01 ||
       width > 0.9 ||
+      (measuredArtwork.flat && height < 0.01) ||
       height > 0.8 ||
       resizedPlacement.x < width / 2 ||
       resizedPlacement.x > 1 - width / 2 ||
@@ -1970,6 +2226,7 @@ export function CleanupComparison({
   return (
     <div
       className={styles.comparison}
+      data-resize-scene=""
       onPointerDownCapture={(event) => {
         const target = event.target as HTMLElement;
         if (
@@ -1981,6 +2238,7 @@ export function CleanupComparison({
     >
       <Image
         ref={afterImageRef}
+        data-loupe-photo=""
         className={styles.comparisonPhoto}
         src={renderedAfterUrl}
         alt="After cleanup"
@@ -2025,6 +2283,7 @@ export function CleanupComparison({
           {visibleArtworks.map(({ artwork, index }) => (
             <EditableAfterArtwork
               key={artwork.id}
+              photoRatio={photoWidthPixels && photoHeightPixels ? photoHeightPixels / photoWidthPixels : 1}
               artwork={artwork}
               index={index}
               placement={
@@ -2103,7 +2362,7 @@ export function CleanupComparison({
                 setArtworkPlacements(placements);
                 if (
                   artwork.id === measuredArtwork?.id &&
-                  previous?.width !== next.width &&
+                  (previous?.width !== next.width || previous?.heightRatio !== next.heightRatio) &&
                   dimensionsStorageKey
                 ) {
                   setDimensionOverride({
@@ -2245,6 +2504,10 @@ export function CleanupToolbar({
   menuOpen,
   onDetect,
   onRestore,
+  onSelectCleaned,
+  showingCleaned,
+  hasMockup,
+  switchDisabled,
   onMenuChange,
 }: Readonly<{
   available: boolean;
@@ -2254,8 +2517,36 @@ export function CleanupToolbar({
   menuOpen: boolean;
   onDetect: () => void;
   onRestore: () => void;
+  onSelectCleaned?: (show: boolean) => void;
+  showingCleaned?: boolean;
+  hasMockup?: boolean;
+  switchDisabled?: boolean;
   onMenuChange: (open: boolean) => void;
 }>) {
+  const [photosOpen, setPhotosOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const open = photosOpen && !menuOpen && !busy && !switchDisabled && canRestore && !!onSelectCleaned;
+  useEffect(() => {
+    if (!open) {
+      setPhotosOpen(false);
+      return;
+    }
+    const dismiss = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setPhotosOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    root.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
+  function closePhotos() {
+    setPhotosOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
   return (
     <div className={styles.toolbar}>
       <div className={styles.splitButton}>
@@ -2283,15 +2574,58 @@ export function CleanupToolbar({
         </button>
       </div>
       {canRestore ? (
-        <button
-          className={styles.original}
-          type="button"
-          disabled={!writesApproved || busy}
-          title="Restore the photo before the first Cleanup"
-          onClick={onRestore}
-        >
-          Original
-        </button>
+        <div ref={root} className={styles.photoPicker}>
+          <button
+            ref={trigger}
+            className={styles.original}
+            type="button"
+            disabled={busy || switchDisabled || (!onSelectCleaned && !writesApproved)}
+            aria-haspopup={onSelectCleaned ? "menu" : undefined}
+            aria-expanded={onSelectCleaned ? open : undefined}
+            title={onSelectCleaned ? "Choose photo" : "Restore the photo before the first Cleanup"}
+            onClick={() => {
+              if (!onSelectCleaned) return onRestore();
+              onMenuChange(false);
+              setPhotosOpen(!open);
+            }}
+          >
+            Original{onSelectCleaned && <span aria-hidden="true"> ⌄</span>}
+          </button>
+          {open && (
+            <div
+              role="menu"
+              aria-label="Choose photo"
+              className={styles.photoChoices}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  closePhotos();
+                }
+                if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                event.preventDefault();
+                const items = Array.from(event.currentTarget.querySelectorAll("button:enabled")) as HTMLButtonElement[];
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                items[(items.indexOf(document.activeElement as HTMLButtonElement) + step + items.length) % items.length]?.focus();
+              }}
+            >
+              <button type="button" role="menuitem" aria-current={showingCleaned || !hasMockup}
+                onClick={() => { closePhotos(); onSelectCleaned(true); }}>
+                Cleaned photo
+              </button>
+              {hasMockup && (
+                <button type="button" role="menuitem" aria-current={!showingCleaned}
+                  onClick={() => { closePhotos(); onSelectCleaned(false); }}>
+                  Current mockup
+                </button>
+              )}
+              <button type="button" role="menuitem" disabled={!writesApproved}
+                onClick={() => { closePhotos(); onRestore(); }}>
+                Original photo
+                <small>Resets active cleanup</small>
+              </button>
+            </div>
+          )}
+        </div>
       ) : null}
     </div>
   );

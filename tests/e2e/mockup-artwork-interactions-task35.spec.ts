@@ -3002,3 +3002,48 @@ test("Task 35 frames the visible logo and opens its inline dimensions on double-
   ).toBeVisible();
   expect(writes).toEqual([]);
 });
+
+test("flat sizing accepts independent calibrated dimensions and preserves unedited axes", async ({page}) => {
+  const {writes} = await installTask35Fixture(page);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(`${baseUrl}/projects/${projectId}/mockups/new?signId=${signId}`);
+  const layer = page.locator('[data-artwork-id="13"]');
+  const frame = layer.locator("[data-visible-artwork-bounds]");
+  const toolbar = page.getByRole("toolbar", {name:"Sign editing"});
+  const signType = toolbar.getByLabel("Sign type", {exact:true});
+  await frame.click();
+  await signType.selectOption("Banner (Beta)");
+  const marker = page.getByRole("button", {name:"Estimated sign dimensions. Double-click to edit inline."});
+  const width = page.getByLabel("Sign width (IN)");
+  const height = page.getByLabel("Sign height (IN)");
+  await marker.dblclick();
+  await width.fill("20");
+  await height.fill("12");
+  await height.press("Enter");
+  await expect(layer).toHaveCSS("height", /.+px/);
+  const check = async (w:number, h:number) => {
+    await expect.poll(async () => layer.evaluate(node => [
+      Number.parseFloat(node.style.width),
+      Number.parseFloat(node.style.height),
+    ])).toEqual([w, h]);
+    const box = (await frame.boundingBox())!;
+    const image = (await layer.getByAltText("2D artwork preview", {exact:true}).boundingBox())!;
+    expect(Math.abs(image.width-box.width)).toBeLessThan(1);
+    expect(Math.abs(image.height-box.height)).toBeLessThan(1);
+  };
+  await check(50,40);
+  await marker.dblclick();
+  await height.fill("6");
+  await height.press("Enter");
+  await check(50,20);
+  await marker.dblclick();
+  await width.fill("16");
+  await width.press("Enter");
+  await check(40,20);
+  await page.reload();
+  await check(40,20);
+  await frame.click();
+  await signType.selectOption("Channel Letters");
+  await expect.poll(async () => layer.evaluate(node=>node.style.height)).toBe("");
+  expect(writes).toEqual([]);
+});

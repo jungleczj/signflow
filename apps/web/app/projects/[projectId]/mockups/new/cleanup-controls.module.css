@@ -207,6 +207,43 @@
   background: rgb(15 23 42 / 88%);
   color: #fff;
 }
+.photoPicker {
+  position: relative;
+}
+.photoChoices {
+  position: absolute;
+  z-index: 8;
+  inset: calc(100% + 6px) auto auto 0;
+  width: 184px;
+  padding: 4px;
+  background: #fffefa;
+  border: 1px solid #dce2e8;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 16%);
+  color: #172033;
+}
+.photoChoices button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.photoChoices button:hover,
+.photoChoices button[aria-current="true"] {
+  background: #edf4fa;
+}
+.photoChoices button[aria-current="true"]::before {
+  content: "✓";
+  float: right;
+  color: #0369a1;
+}
+.photoChoices small {
+  display: block;
+  margin-top: 2px;
+  color: #64748b;
+  font-weight: 400;
+}
 .toolbar button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
@@ -376,6 +413,26 @@
   touch-action: none;
   pointer-events: none;
 }
+.coverageBounds {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.coverageBounds > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.coverageBounds [data-film="perforated"] {
+  opacity: 0.8;
+  mask-image: radial-gradient(circle, transparent 1px, black 1.2px);
+  mask-size: 4px 4px;
+}
+.coverageBounds [data-film="frosted"] {
+  opacity: 0.58;
+  backdrop-filter: blur(3px);
+}
 .editableAfterArtwork[data-selected="true"] {
   outline: none;
 }
@@ -437,6 +494,13 @@
   .artworkRemoveButton {
     transition-duration: 0.01ms;
   }
+}
+.artworkRemoveButton[data-remove-corner="outside-right"] {
+  left: calc(100% + 10px);
+  right: auto;
+}
+.artworkRemoveButton[data-remove-corner="outside-left"] {
+  right: calc(100% + 10px);
 }
 .artworkRemoveButton[data-remove-corner="bottom-right"] {
   top: auto;
@@ -527,7 +591,7 @@
   transform: translateY(-50%);
   cursor: ew-resize;
 }
-.generatedSignPlacement .artworkResizeHandle {
+.generatedSignPlacement .artworkResizeHandle:not([data-resize-handle]) {
   right: -9px;
   bottom: -9px;
   width: 18px;

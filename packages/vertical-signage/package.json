@@ -12,6 +12,10 @@
       "types": "./src/mockup-text-composition.ts",
       "default": "./src/mockup-text-composition.ts"
     },
+    "./mockup-cabinet": {
+      "types": "./src/mockup-cabinet.ts",
+      "default": "./src/mockup-cabinet.ts"
+    },
     "./mockup-prompt": {
       "types": "./src/mockup-prompt.ts",
       "default": "./src/mockup-prompt.ts"

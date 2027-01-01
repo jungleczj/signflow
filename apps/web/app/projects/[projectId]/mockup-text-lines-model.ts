@@ -1,11 +1,20 @@
+import {
+  validFilm,
+  validSupport,
+  type MockupSupport,
+  type MockupFilm,
+} from "@signflow/vertical-signage/mockup-text-composition";
 export type TextLine = {
   id: string;
   text: string;
   signType: string | null;
+  film?: MockupFilm;
+  support?: MockupSupport;
   fontFamily: string;
   fontWeight: number;
   outline: number;
   spacing: number;
+  stackSpacing?: number;
   lighting: string;
   mount: string;
   material: string;
@@ -122,12 +131,17 @@ export function parseTextLine(value: unknown): TextLine | null {
       line.signType === null ||
       (typeof line.signType === "string" && SIGN_TYPES.has(line.signType))
     ) ||
+    (line.support !== undefined &&
+      !validSupport(line.support, line.signType, line.mount)) ||
+    (line.film !== undefined && !validFilm(line.film, line.signType)) ||
     typeof line.fontFamily !== "string" ||
     !FONT_FAMILIES.has(line.fontFamily) ||
     typeof line.fontWeight !== "number" ||
     !FONT_WEIGHTS.has(line.fontWeight) ||
     !isNumberInRange(line.outline, 0, 10) ||
     !isNumberInRange(line.spacing, -0.05, 0.15) ||
+    (line.stackSpacing !== undefined &&
+      !isNumberInRange(line.stackSpacing, 0.8, 2.5)) ||
     typeof line.lighting !== "string" ||
     !LIGHTING_OPTIONS.has(line.lighting) ||
     typeof line.mount !== "string" ||
@@ -145,10 +159,15 @@ export function parseTextLine(value: unknown): TextLine | null {
     id: line.id,
     text: line.text,
     signType: line.signType,
+    ...(line.support ? { support: line.support } : {}),
+    ...(line.film ? { film: line.film } : {}),
     fontFamily: line.fontFamily,
     fontWeight: line.fontWeight,
     outline: line.outline,
     spacing: line.spacing,
+    ...(line.stackSpacing === undefined
+      ? {}
+      : { stackSpacing: line.stackSpacing }),
     lighting: line.lighting,
     mount: line.mount,
     material: line.material,

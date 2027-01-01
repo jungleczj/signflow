@@ -1,0 +1,156 @@
+.anchor {
+  position: absolute;
+  z-index: 11;
+  width: max-content;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: default;
+  touch-action: auto;
+}
+.toolbar {
+  position: relative;
+  font: 500 12px/1.2 var(--font-sans, system-ui, sans-serif);
+  letter-spacing: -0.01em;
+  color: #22272d;
+  max-width: 100%;
+  text-align: left;
+}
+.row,
+.popover {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid rgb(255 255 255 / 85%);
+  background: rgb(255 253 249 / 94%);
+  box-shadow:
+    0 2px 10px #17223225,
+    0 0 0 1px #0f172a12;
+  backdrop-filter: blur(14px);
+  padding: 3px 6px;
+}
+.row {
+  border-radius: 24px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.row button,
+.pill,
+.popover button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0 8px;
+  border-radius: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.row button:first-child {
+  border-right: 1px solid #64748b30;
+  border-radius: 14px 0 0 14px;
+}
+.row button:hover,
+.pill:hover,
+.popover button:hover,
+.toolbar button[aria-pressed="true"],
+.toolbar button[aria-expanded="true"] {
+  background: #0f172a0e;
+}
+.pill:focus-within,
+.toolbar button:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: -2px;
+}
+.pill select,
+.pill input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  margin: 0;
+}
+.pill i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid #0f172a1f;
+}
+.row .layerIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  background: #a4afb9;
+  background-image: conic-gradient(
+    #c6cdd4 25%,
+    transparent 0 50%,
+    #c6cdd4 0 75%,
+    transparent 0
+  );
+  background-size: 8px 8px;
+  border-radius: 5px;
+}
+.popover {
+  position: absolute;
+  border-radius: 12px;
+  top: calc(100% + 6px);
+  right: 0;
+  padding: 6px 8px;
+  flex-wrap: wrap;
+  max-height: var(--popup-height, 170px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.anchor[data-menu-above="true"] .popover {
+  bottom: calc(100% + 6px);
+  top: auto;
+}
+.popover select {
+  height: 28px;
+  border-radius: 6px;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cbd5df;
+  background: white;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+}
+.number input[type="number"] {
+  width: 54px;
+  height: 26px;
+  background: white;
+  color: inherit;
+  border: 1px solid #cbd5df;
+  border-radius: 6px;
+  font: inherit;
+}
+.number input[type="range"] {
+  width: 88px;
+}
+@media (max-width: 540px) {
+  .row {
+    padding: 2px 4px;
+  }
+  .row button,
+  .pill {
+    padding: 0 6px;
+  }
+}

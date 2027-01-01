@@ -57,6 +57,9 @@ export async function verifyMockupTextGeneration(
   const body = await response.json();
   if (
     !isDeepStrictEqual(body.prepared.composition, composition) ||
+    !isDeepStrictEqual(body.prepared.spec.cabinet, input.spec.cabinet) ||
+    !isDeepStrictEqual(body.prepared.spec.film, input.spec.film) ||
+    !isDeepStrictEqual(body.prepared.spec.support, input.spec.support) ||
     !isDeepStrictEqual(body.prepared.placement, input.placement)
   )
     throw new Error("MOCKUP_TEXT_COMPOSITION_ARTWORK_MISMATCH");

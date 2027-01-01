@@ -17,6 +17,7 @@ import {
   removePhotoArtworkAssignment,
 } from "./photo-artwork-selection";
 import { ArtworkLibraryPickerDialog } from "./mockups/new/artwork-library-picker-dialog";
+import { CabinetPreview, CABINET_TYPE } from "./mockups/new/cabinet-preview";
 
 export function MockupOptionPicker({
   label,
@@ -405,9 +406,9 @@ export function ProjectMockupComposition({
     <div className={styles.belowCanvas}>
       <section className={styles.composition} aria-label="Composition">
         <h2>Composition</h2>
-        <div className={styles.sectionLabel}>Artwork</div>
         {hasArtwork ? (
           <div>
+            <div className={styles.sectionLabel}>Artwork</div>
             {activeArtworks.map((artwork) => (
               <div className={styles.artworkCard} key={artwork.id}>
                 <div className={styles.artworkTopRow}>
@@ -452,7 +453,13 @@ export function ProjectMockupComposition({
                     ? `${artwork.widthPixels} × ${artwork.heightPixels} px`
                     : `Artwork for ${signName}`}
                 </p>
-                <div className={styles.fabrication}>
+                {preferences.signType === CABINET_TYPE ? (
+                  <CabinetPreview
+                    storageKey={`${projectId}:${signId}:${photoVersionId}:artwork:${artwork.id}`}
+                    artworkUrl={artwork.assetUrl}
+                    disabled={busy}
+                  />
+                ) : <div className={styles.fabrication}>
                   <div className={styles.sectionLabel}>Fabrication</div>
                   <div className={styles.selectors}>
                     <MockupOptionPicker
@@ -549,81 +556,11 @@ export function ProjectMockupComposition({
                       />
                     </div>
                   </div>
-                </div>
+                </div>}
               </div>
             ))}
-            <div className={styles.secondaryActions}>
-              <label className={styles.uploadButton}>
-                {busy ? "Uploading…" : "Upload Artwork"}
-                <input
-                  className={styles.srOnly}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml"
-                  disabled={busy}
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    if (file) void uploadArtwork(file, "replace");
-                    event.currentTarget.value = "";
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => appendInput.current?.click()}
-              >
-                + Add another artwork
-              </button>
-              <input
-                ref={appendInput}
-                className={styles.srOnly}
-                type="file"
-                accept="image/png,image/jpeg,image/svg+xml"
-                disabled={busy}
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) void uploadArtwork(file, "append");
-                  event.currentTarget.value = "";
-                }}
-              />
-            </div>
           </div>
-        ) : (
-          <div className={styles.emptyArtwork}>
-            <p>Add artwork or text to start building this sign</p>
-            <div className={styles.emptyActions}>
-              <label className={styles.uploadButton}>
-                Upload Artwork
-                <input
-                  className={styles.srOnly}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml"
-                  disabled={busy}
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    if (file) void uploadArtwork(file, "replace");
-                    event.currentTarget.value = "";
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setLibraryPickerOpen(true)}
-              >
-                From Library
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => textEditor.current?.addLine()}
-              >
-                + Add Text
-              </button>
-            </div>
-          </div>
-        )}
-        {!hasArtwork ? null : null}
+        ) : null}
         <MockupTextLinesEditor
           key={textLinesStorageKey(projectId, signId, photoVersionId)}
           storageKey={textLinesStorageKey(projectId, signId, photoVersionId)}
@@ -631,6 +568,80 @@ export function ProjectMockupComposition({
           disabled={busy}
           editorRef={textEditor}
         />
+        {hasArtwork ? (
+          <div className={styles.secondaryActions}>
+            <label className={styles.uploadButton}>
+              {busy ? "Uploading…" : "Upload Artwork"}
+              <input
+                className={styles.srOnly}
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml"
+                disabled={busy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) void uploadArtwork(file, "replace");
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => appendInput.current?.click()}
+            >
+              + Add another artwork
+            </button>
+            <input
+              ref={appendInput}
+              className={styles.srOnly}
+              type="file"
+              accept="image/png,image/jpeg,image/svg+xml"
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void uploadArtwork(file, "append");
+                event.currentTarget.value = "";
+              }}
+            />
+          </div>
+        ) : (
+          <div className={styles.addArtwork}>
+            <div className={styles.sectionLabel}>Artwork</div>
+            <div className={styles.emptyArtwork}>
+              <p>Add artwork or text to start building this sign</p>
+              <div className={styles.emptyActions}>
+                <label className={styles.uploadButton}>
+                  Upload Artwork
+                  <input
+                    className={styles.srOnly}
+                    type="file"
+                    accept="image/png,image/jpeg,image/svg+xml"
+                    disabled={busy}
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      if (file) void uploadArtwork(file, "replace");
+                      event.currentTarget.value = "";
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setLibraryPickerOpen(true)}
+                >
+                  From Library
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => textEditor.current?.addLine()}
+                >
+                  + Add Text
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className={styles.nightView} aria-label="Night View">

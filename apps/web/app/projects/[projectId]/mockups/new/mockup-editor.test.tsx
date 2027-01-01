@@ -99,6 +99,7 @@ it("renders the Stitch composition structure without inventing artwork", () => {
   expect(html).toContain('aria-expanded="true"');
   expect(html).toContain("Artwork");
   expect(html).toContain("Add artwork or text to start building your sign");
+  expect(html.indexOf("Text Lines")).toBeLessThan(html.indexOf("Upload Artwork"));
   expect(html).toContain("Upload Artwork");
   expect(html).toContain('type="file"');
   expect(html).toContain('accept="image/png,image/jpeg,image/svg+xml"');
@@ -1201,4 +1202,16 @@ describe("keep first pair and cancel further attempts", () => {
       imageUrl: "/first/night",
     });
   });
+});
+
+it("explains cabinet size drift and low panel light without suggesting a wall halo", () => {
+  const reason = (code: string) =>
+    mockupGenerationFailureMessage(code, null, "FAILED", true);
+  expect(reason("MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT")).toContain(
+    "cabinet size or position",
+  );
+  expect(reason("MOCKUP_NIGHT_SIGN_NOT_LIT")).toContain("internal lighting");
+  expect(reason("MOCKUP_NIGHT_SIGN_NOT_LIT")).toContain(
+    "saved image is unchanged",
+  );
 });

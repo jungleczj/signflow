@@ -271,6 +271,9 @@ describe("deterministic Mockup text paths", () => {
     { spacing: Number.POSITIVE_INFINITY },
     { spacing: -0.051 },
     { spacing: 0.151 },
+    { stackSpacing: Number.NaN },
+    { stackSpacing: 0.799 },
+    { stackSpacing: 2.501 },
     { faceColor: '#000000"><script>' },
   ])("rejects malformed path parameters %j", async (patch) => {
     await expect(renderMockupTextPath(line(patch))).rejects.toThrow(
@@ -285,6 +288,68 @@ describe("deterministic Mockup text paths", () => {
       renderMockupTextPath(line({ text: "V" })),
     ]);
     expect(av.widthPixels).toBeLessThan(a.widthPixels + v.widthPixels - 10);
+  });
+
+  it("centers upright letters on one axis with the selected baseline spacing", async () => {
+    const input = line({ text: "WI", stackSpacing: 1.2 });
+    const stack = await renderMockupTextPath(input);
+    const wide = await renderMockupTextPath(line({ text: "W" }));
+    expect(stack.widthPixels).toBe(wide.widthPixels);
+    expect(stack.heightPixels).toBe(wide.heightPixels + 120);
+    expect(stack.fontHash).toBe(wide.fontHash);
+    expect(await renderMockupTextPath({ ...input, spacing: 0.1 })).toEqual(
+      stack,
+    );
+    const { data, info } = await raster(stack.svg);
+    const rowCenter = (top: number) => {
+      const columns = [];
+      for (let y = top; y < top + wide.heightPixels; y++) {
+        for (let x = 0; x < info.width; x++) {
+          if (data[(y * info.width + x) * 4 + 3]) columns.push(x);
+        }
+      }
+      return (Math.min(...columns) + Math.max(...columns)) / 2;
+    };
+    expect(Math.abs(rowCenter(0) - rowCenter(120))).toBeLessThanOrEqual(1);
+  });
+
+  it("keeps combining marks attached and gives a space its own blank row", async () => {
+    const first = await renderMockupTextPath(line({ text: "x\u0301" }));
+    const compact = await renderMockupTextPath(
+      line({ text: "x\u0301x", stackSpacing: 0.8 }),
+    );
+    const blank = await renderMockupTextPath(
+      line({ text: "x\u0301 x", stackSpacing: 2.5 }),
+    );
+    expect(compact.heightPixels).toBe(first.heightPixels + 80);
+    expect(blank.heightPixels).toBe(first.heightPixels + 500);
+    expect(blank.widthPixels).toBe(first.widthPixels);
+    expect(blank.pathHash).not.toBe(compact.pathHash);
+    const padded = await renderMockupTextPath(
+      line({ text: " x\u0301 ", stackSpacing: 1.2 }),
+    );
+    expect(padded.heightPixels).toBe(first.heightPixels + 240);
+  });
+
+  it("keeps the last letter when a tall stack is scaled and embedded", async () => {
+    const input = line({
+      text: "W".repeat(200),
+      stackSpacing: 2.5,
+      placement: { ...line().placement, widthRatio: 0.01, centerY: 0.5 },
+    });
+    const prepared = await prepareMockupTextComposition({
+      photoWidth: 1000,
+      photoHeight: 6000,
+      textLines: [input],
+      artworkElements: [],
+    });
+    const stack = prepared.linePreviews[0];
+    expect(stack.heightPixels).toBe(4096);
+    expect(stack.widthPixels).toBeGreaterThan(0);
+    expect(prepared.composition.textLines[0].stackSpacing).toBe(2.5);
+    const { data, info } = await raster(prepared.svg);
+    const lastRows = data.subarray(-info.width * 4 * 8);
+    expect(lastRows.some((v, i) => i % 4 === 3 && v > 0)).toBe(true);
   });
 
   it("adds tracking once between grapheme clusters and keeps a combining mark attached", async () => {

@@ -1,6 +1,11 @@
+import { cabinetQuantities, type CabinetDraft } from "./mockup-cabinet";
 import {
+  isFlatSign,
   mockupTextLineSpec,
+  validateArtworkSpec,
   validateMockupTextComposition,
+  type MockupFilm,
+  type MockupSupport,
   type MockupTextComposition,
 } from "./mockup-text-composition";
 
@@ -26,6 +31,9 @@ type FabricationPart = Readonly<{ enabled: boolean; color: MockupColor }>;
 
 export type MockupPromptSpec = Readonly<{
   composition?: MockupTextComposition;
+  cabinet?: CabinetDraft;
+  film?: MockupFilm;
+  support?: MockupSupport;
   signType: MockupSignType;
   fabrication: string;
   material: "Acrylic" | "Polycarbonate" | "Aluminum";
@@ -82,13 +90,8 @@ const SIGN_TYPE_RULES: Readonly<Record<MockupSignType, string>> = {
     "Build a projecting blade sign only where the placement reference requests it; keep the selected mounting and do not add another sign.",
 };
 
-const FLAT_TYPES = new Set<MockupSignType>([
-  "Vinyl (Beta)",
-  "Vehicle Wrap (Beta)",
-  "Window Graphics (Beta)",
-  "Wall Mural (Beta)",
-  "Banner (Beta)",
-]);
+const FLAT_SIZE_RULE =
+  "The flat artwork is already sized to the user's independently confirmed width and height. Keep both dimensions exactly as shown in PLACEMENT_REFERENCE. Do not restore the original file proportions or add padding.";
 const WALL_MOUNTED_DIMENSIONAL_TYPES = new Set<MockupSignType>([
   "Channel Letters",
   "Channel Shape (Beta)",
@@ -232,7 +235,15 @@ export function normalizeMockupAcceptancePrompt(prompt: string): string {
   );
 }
 
-const VISUAL_REVIEW_SELF_CHECK = `MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign's front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: remove only the replaced target sign and old hardware. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: ${NIGHT_FACE_CHECK} sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: selected face and narrow physical Return have distinct colors and depth along the wall normal. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. ${ALL_CHECKS_PASS_RULE} Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.`;
+function visualReviewSelfCheck(hasReplacement: boolean): string {
+  const removalCheck = hasReplacement
+    ? "for each replacement preserve the existing box, retainer and hardware and change only the face, removing old hardware only on a separately requested new build"
+    : "remove only the replaced target sign and old hardware";
+  const sideCheck = hasReplacement
+    ? "replacement faces retain the existing sides and depth unchanged. For a new build check the specified return color, depth and separation from the face"
+    : "selected face and narrow physical Return have distinct colors and depth along the wall normal";
+  return `MANDATORY VISUAL REVIEW GATE, inspect each selected element independently: artworkIdentity: preserve all main/small glyphs, icons, spelling, spacing and shape after wall-plane projection. frontFaceShape: the installed sign's front-face outline, corner radii, aspect ratio and confirmed size exactly match the frozen ARTWORK and locked PLACEMENT_REFERENCE; a rounded rectangle keeps its rounded corners, no edge is squared off or redrawn, no generic rectangle/cabinet/panel/backer replaces the confirmed face, and the sign is not scaled up or down — FAIL if the confirmed 2D shape or size changed. oldSignRemoved: ${removalCheck}. dayLightsOff: DAY has no new sign LED/glow. nightSignPresent: ${NIGHT_FACE_CHECK} sceneConsistency: preserve facade and wall texture; no dark rectangle or invented backer; align to an oblique wall's vanishing directions, foreshortening and contacts. returnAppearance: ${sideCheck}. Always return one full-frame edited image at CLEAN_PLATE aspect ratio, even when review finds failures or the 90-second target is missed; the image must never be withheld. Try to correct visible failures before emitting the image. In a separate text part return compact JSON {"verdict":"PASS"|"REJECT"|"UNCERTAIN","confidence":0..1,"checks":{artworkIdentity,frontFaceShape,oldSignRemoved,dayLightsOff,nightSignPresent,sceneConsistency,returnAppearance},"failedChecks":[...],"failures":[{"check":"...","reason":"...","fix":"..."}],"optimizationNotes":"..."}; each check must be PASS, FAIL or UNCERTAIN, failedChecks must list every non-PASS check, and failures must contain exactly one entry for every non-PASS check. Each failure.reason must name the observed violation of that acceptance rule, and each failure.fix must be a concrete image-editing instruction that corrects it while preserving every already-passing rule. optimizationNotes must summarize the same fixes. ${ALL_CHECKS_PASS_RULE} Aim to finish within 90 seconds. If any check is FAIL or UNCERTAIN, still return the best full-frame image you can produce together with that JSON using verdict REJECT or UNCERTAIN, every failedChecks entry and usable optimizationNotes. Never omit the image because review failed. This mandatory self-review does not waive deterministic QA or independent visual review. On verdict PASS, failedChecks, failures and optimizationNotes must all be empty; no refinement notes are carried forward. The JSON must never appear inside the image.`;
+}
 
 function oneLine(value: string, field: string, maxLength = 240): string {
   const normalized = value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
@@ -275,17 +286,95 @@ function validatePlacement(placement: MockupPromptPlacement): void {
   }
 }
 
+/** ARTWORK already includes the printed design, diffuser and front retainer.
+ * Extrusion and the selected support are the only geometry to add. */
+function supportConstruction(support: MockupSupport) {
+  const name =
+    support.mount === "Raceway Mount"
+      ? "horizontal wiring raceway"
+      : "rectangular backer";
+  return `Place one ${name} in ${support.color} sRGB directly behind the artwork, centered, ${support.width}% × ${support.height}% of the artwork width and height respectively. Preserve artwork size. The support is separate, opaque, unlit and attached to the wall.`;
+}
+
+function filmConstruction(film: MockupFilm) {
+  return `Apply ${film.material === "opaque" ? "opaque vinyl" : film.material} film ${film.color} behind this graphic, centered at ${film.width}% × ${film.height}% of its width and height. Keep the foreground unchanged. Clip film to the glass, preserve mullions, handles and reflections. No rigid substrate, cabinet, extrusion or illumination. The film is independent of the artwork alpha.`;
+}
+
+function cabinetLighting(
+  cabinet: CabinetDraft,
+  renderMode: MockupRenderMode,
+  id: string,
+): string {
+  if (renderMode === "DAY" || cabinet.light === "off")
+    return "White internal LEDs OFF. Show only reflected scene light on the face. No emission, glow or spill.";
+  const edge =
+    cabinet.mode === "face-replacement"
+      ? "Transmitted light reaches the inside lip of the existing retainer. Keep the original metal opaque."
+      : cabinet.trim > 0
+        ? "Transmitted light reaches the inside lip of the opaque retainer. Preserve its exact width and finish."
+        : "Carry the diffuse light all the way to the open edges without adding a rim.";
+  return [
+    "White internal LEDs ON. Make the entire diffuser read as one broad luminous surface at full scene scale. Light travels from inside the box through the panel from center to edges. Keep the exposed substrate much brighter than the adjacent unlit wall across the left, center and right, with a bright even core and soft falloff just inside the opening.",
+    "Expose white material near luminous white with visible surface detail. For colored material keep the selected tint and raise transmitted brightness well above ambient. Preserve dark opaque ink, print contrast and sharp glyphs.",
+    edge,
+    "Add subtle diffuse reflections only on nearby surfaces facing the panel. Follow their texture, color and occlusion, fading with distance. Keep the brightest light inside the diffuser, with no neon outline, rear halo or glowing metal.",
+    `FAIL nightSignPresent for ${id} if the center looks passive, the panel is dim at scene scale or only the letters or edges glow. Correct the internal emission without enlarging the face or darkening the scene to fake contrast.`,
+  ].join(" ");
+}
+
+function cabinetConstruction(
+  cabinet: CabinetDraft,
+  renderMode: MockupRenderMode,
+  id: string,
+): string {
+  const { openingWidth, openingHeight, projection } =
+    cabinetQuantities(cabinet);
+  const graphic = `The ${cabinet.faceColor ? `${cabinet.faceColor} sRGB` : "white"} ${cabinet.material} diffuser has a clear opening of ${openingWidth} x ${openingHeight} in. The graphic is already fitted at ${cabinet.artScale}% with center offsets (${cabinet.artX}%, ${cabinet.artY}%) of the opening in ARTWORK. Preserve that exact fit and clipping. Never apply these transforms twice. Every glyph and logo is flat print on the same continuous face. Never extrude ink contours, cut holes through the diffuser or expose the wall inside the cabinet.`;
+  const lighting = cabinetLighting(cabinet, renderMode, id);
+  if (cabinet.mode === "face-replacement") {
+    return [
+      `FACE REPLACEMENT ${id}. Replace only the printed front panel in the existing visible opening. Keep the existing cabinet, original retainer, body, depth, finish, supports and mounting hardware exactly as photographed. Never construct a new box, add a frame, cover the retainer or add hardware. Match the opening's perspective in CLEAN_PLATE. The placement identifies the final projected bounds of this opening. Match the exact width, height and center in both views. If the cabinet is absent, leave the site unchanged and report the missing cabinet during review.`,
+      graphic,
+      lighting,
+      "Only the diffuser can transmit light. Keep the trim, sides and support passive with no rear halo or edge glow.",
+    ].join(" ");
+  }
+  const support =
+    cabinet.mount === "raceway"
+      ? `one raceway ${cabinet.railWidth} x ${cabinet.railHeight} x ${cabinet.railDepth} in`
+      : cabinet.mount === "backer"
+        ? `one rectangular aluminum backer ${cabinet.boardWidth} x ${cabinet.boardHeight} x ${cabinet.boardDepth} in`
+        : null;
+  return [
+    `CABINET ${id} is a single rectangular Cabinet/Lightbox Sign, ${cabinet.width} x ${cabinet.height} x ${cabinet.depth} in (width x height x depth). Use these design dimensions for proportions only. PLACEMENT_REFERENCE fixes the front face's final projected bounds on the photograph. Keep the same width, height, center and four edge limits including the retainer. Trace the local wall seams, door headers and roofline in CLEAN_PLATE. Align the rear perimeter with the wall vanishing directions, then align the intact face to that wall within its locked image bounds and build opaque ${cabinet.bodyColor} sRGB returns behind its outer perimeter only.`,
+    graphic,
+    cabinet.trim > 0
+      ? `Keep the existing ${cabinet.trim} in opaque ${cabinet.trimColor} sRGB retainer inside the four outer edges. Never add a second border.`
+      : "The face is edge to edge. Keep it free of trim.",
+    support
+      ? `Attach the body to ${support} in ${cabinet.mountColor} sRGB seated on the wall, center offset (${cabinet.mountX}, ${cabinet.mountY}) in from the body center (+X right, +Y down). Show connected box-to-support and ${cabinet.mount === "raceway" ? "raceway-to-wall" : "backer-to-wall"} contact where visible. Preserve occlusion behind the box.`
+      : "Flush Mount seats the box directly against the wall without standoffs, raceway or backer. No visible strip of wall or air between the rear edge and the wall.",
+    `Wall to face projection is ${projection} in. The narrow contact shadow starts exactly at the wall attachment and softens away along the photographed light direction. Match local exposure, grain and sharpness. No detached shadow, screen-parallel bevel, uniform outline or generic drop shadow. Body, retainer and support remain non-emissive with no rear halo or luminous outline.`,
+    lighting,
+  ].join(" ");
+}
+
 function buildCompositionPrompt(
   composition: MockupTextComposition,
   renderMode: MockupRenderMode,
   refinement?: string,
 ): BuiltMockupPrompt {
+  const hasCabinet =
+    composition.textLines.some((line) => line.cabinet) ||
+    composition.artworkElements.some((element) => element.spec.cabinet);
   const lines = [
     "TASK: Create one photorealistic full-frame installed-sign composition from the supplied immutable images.",
     "INPUTS: CLEAN_PLATE is the sole environment base (saved Cleanup result or original selected photo). ARTWORK is the frozen compound image containing exact glyph paths and uploaded artwork. PLACEMENT_REFERENCE fixes the compound footprint and each element's position. CURRENT_RENDER, when supplied, is only the paired DAY geometry reference or refinement candidate. SOURCE_SCENE_LABEL, when supplied, is the saved classification of the original photo; otherwise classify CLEAN_PLATE visually.",
     `FROZEN COMPOSITION: version=1; artworkHash=${composition.artworkHash}; compoundPixels=${composition.widthPixels}x${composition.heightPixels}. Bounds below are normalized (x,y,width,height) within ARTWORK, not a new photo placement. Each photo placement is normalized to CLEAN_PLATE.`,
     "ELEMENT AUTHORITY: Each element's own specification takes priority over the top-level summary. Never apply the Primary element's construction, colors or lighting to other elements. Safe IDs below are generated array indexes, never printed labels. Separate each element by its compound bounds and preserve its exact frozen glyph contours, spelling, proportions, kerning, spacing, baseline, negative spaces and icon contours from ARTWORK. Do not regenerate typography from a font name, infer missing text, merge elements, add labels or substitute glyphs.",
-    "SURFACE COLOR AUTHORITY: Each CUSTOM sRGB value overrides the corresponding ARTWORK color on that named surface, in both DAY and NIGHT. Only ARTWORK-source components inherit their corresponding source color. The face color belongs only to the face; return color only to the narrow extruded sidewall, including inner counters; trim and backer colors only to those selected surfaces. Never transfer, mix, blend or interpolate colors across these component boundaries, even on oblique views. Material colors describe reflectance and hue, not fixed pixel brightness: preserve hue while matching local exposure, texture, reflections, white balance and shading. COMPONENT_COLOR_REFERENCE chips, when supplied, confirm named CUSTOM colors; never reproduce chips or labels in the result.",
+    hasCabinet
+      ? "Match each named sRGB material to its specified surface under local lighting. Return color follows physical sidewalls only. Preserve the printed colors on each cabinet and use trim color only on the front retainer. Never display COMPONENT_COLOR_REFERENCE chips or labels."
+      : "SURFACE COLOR AUTHORITY: Each CUSTOM sRGB value overrides the corresponding ARTWORK color on that named surface, in both DAY and NIGHT. Only ARTWORK-source components inherit their corresponding source color. The face color belongs only to the face; return color only to the narrow extruded sidewall, including inner counters; trim and backer colors only to those selected surfaces. Never transfer, mix, blend or interpolate colors across these component boundaries, even on oblique views. Material colors describe reflectance and hue, not fixed pixel brightness: preserve hue while matching local exposure, texture, reflections, white balance and shading. COMPONENT_COLOR_REFERENCE chips, when supplied, confirm named CUSTOM colors; never reproduce chips or labels in the result.",
   ];
   const elements = [
     ...composition.textLines.map((line, index) => ({
@@ -312,12 +401,16 @@ function buildCompositionPrompt(
     const { spec, bounds, placement } = element;
     const enabledLight =
       spec.led.enabled && spec.lighting !== "Non-illuminated";
-    const illumination = !enabledLight
-      ? "Non-illuminated; no LED glow, halo or spill"
-      : renderMode === "DAY"
-        ? `${spec.lighting}; LED OFF in DAY; no emission, halo or spill; NIGHT LED=${colorDescription(spec.led.color)}`
-        : `${spec.lighting}; LED=${colorDescription(spec.led.color)}; local emission strongest at source, fading continuously through near/middle/far wall zones`;
-    if (renderMode === "NIGHT") {
+    const illumination = spec.cabinet
+      ? renderMode === "NIGHT" && spec.cabinet.light === "internal"
+        ? "internal LED transmission through the full diffuser"
+        : "internal LEDs OFF"
+      : !enabledLight
+        ? "Non-illuminated; no LED glow, halo or spill"
+        : renderMode === "DAY"
+          ? `${spec.lighting}; LED OFF in DAY; no emission, halo or spill; NIGHT LED=${colorDescription(spec.led.color)}`
+          : `${spec.lighting}; LED=${colorDescription(spec.led.color)}; local emission strongest at source, fading continuously through near/middle/far wall zones`;
+    if (renderMode === "NIGHT" && !spec.cabinet) {
       if (enabledLight) {
         nightModes.add(spec.lighting);
         illuminatedElementIds.push(element.id);
@@ -325,6 +418,7 @@ function buildCompositionPrompt(
     }
     if (
       !spec.backer.enabled &&
+      !spec.support &&
       [
         "Channel Letters",
         "Channel Shape (Beta)",
@@ -333,9 +427,15 @@ function buildCompositionPrompt(
     )
       noBackerElementIds.push(element.id);
     lines.push(
-      `ELEMENT kind=${element.kind} id=${element.id} index=${element.index}; bounds=(${bounds.x},${bounds.y},${bounds.width},${bounds.height}); photoPlacement=(${placement.centerX},${placement.centerY},${placement.widthRatio},${placement.heightRatio ?? "derive-from-frozen-contours"},${placement.rotationDegrees}deg).`,
-      `SPEC ${element.id}: ${spec.signType}; material=${spec.material}; mounting=${spec.mounting}; face=${spec.face.enabled ? colorDescription(spec.face.color) : "disabled"}; return=${spec.return.enabled ? colorDescription(spec.return.color) : "disabled"}; trim=${spec.trim?.enabled ? colorDescription(spec.trim.color) : "disabled"}; backer=${spec.backer.enabled ? `enabled, color=${colorDescription(spec.backer.color)}` : "disabled"}; lighting=${illumination}.`,
-      `CONSTRUCTION ${element.id}: ${SIGN_TYPE_RULES[spec.signType]} ${MATERIAL_RULES[spec.material]} ${MOUNTING_RULES[spec.mounting]}`,
+      `ELEMENT kind=${element.kind} id=${element.id} index=${element.index}; bounds=(${bounds.x},${bounds.y},${bounds.width},${bounds.height}); photoPlacement=(${placement.centerX},${placement.centerY},${placement.widthRatio},${placement.heightRatio ?? (spec.cabinet ? "use-cabinet-aspect-ratio" : "derive-from-frozen-contours")},${placement.rotationDegrees}deg).`,
+      ...(isFlatSign(spec.signType) && placement.heightRatio !== undefined ? [FLAT_SIZE_RULE] : []),
+      `SPEC ${element.id}: ${spec.signType}; material=${spec.material}; mounting=${spec.cabinet?.mode === "face-replacement" ? "preserve existing hardware" : spec.mounting}; face=${spec.face.enabled ? colorDescription(spec.face.color) : "disabled"}; return=${spec.return.enabled ? colorDescription(spec.return.color) : "disabled"}; trim=${spec.trim?.enabled ? colorDescription(spec.trim.color) : "disabled"}; backer=${spec.backer.enabled ? `enabled, color=${colorDescription(spec.backer.color)}` : "disabled"}; lighting=${illumination}.`,
+      ...(spec.support ? [supportConstruction(spec.support)] : []),
+      spec.film
+        ? filmConstruction(spec.film)
+        : spec.cabinet
+          ? cabinetConstruction(spec.cabinet, renderMode, element.id)
+          : `CONSTRUCTION ${element.id}: ${SIGN_TYPE_RULES[spec.signType]} ${MATERIAL_RULES[spec.material]} ${MOUNTING_RULES[spec.mounting]}`,
     );
   }
   for (const mode of nightModes) {
@@ -356,12 +456,45 @@ function buildCompositionPrompt(
       `NO-BACKER WALL — DAY AND NIGHT: Elements ${noBackerElementIds.join(", ")} have no backer. Construct only their individual letters or logo shapes and selected mounting hardware directly on the existing wall. The transparent ARTWORK pixels are empty space, never black material; white ARTWORK pixels are opaque white sign shapes. Show the CLEAN_PLATE wall texture in the gaps only where ARTWORK is fully transparent at the requested scene exposure. Do not invent a rectangular dark patch, black box, backer panel, uniform shadow, hard-edged mask or vignette behind the sign in either view. Only the physical glyphs, narrow contact shadows and selected local NIGHT lighting may cover the wall.`,
     );
   }
+  return finishCompositionPrompt(
+    lines,
+    renderMode,
+    elements.map(({ spec }) => spec),
+    refinement,
+  );
+}
+
+function finishCompositionPrompt(
+  lines: string[],
+  renderMode: MockupRenderMode,
+  specs: readonly MockupPromptSpec[],
+  refinement?: string,
+): BuiltMockupPrompt {
+  const cabinetsOnly = specs.every(({ cabinet }) => cabinet !== undefined);
+  const hasReplacement = specs.some(
+    ({ cabinet }) => cabinet?.mode === "face-replacement",
+  );
+  const replacementsOnly = specs.every(
+    ({ cabinet }) => cabinet?.mode === "face-replacement",
+  );
+  if (hasReplacement)
+    lines.push(
+      "Apply all construction, removal and installation rules exclusively to elements that request new signs. Every FACE REPLACEMENT keeps its original enclosure intact. This protection takes priority over all generic sign rules and refinement requests.",
+    );
   lines.push(
-    "PERSPECTIVE AND INSTALLATION: Read CLEAN_PLATE facade lines, joints and opening edges for the local wall plane, outward normal, camera perspective and vanishing directions. Photo placement fixes position, scale and in-plane roll; do not treat 2D rotation as wall perspective or invent measured dimensions. Project each intact element onto its receiving surface with the correct foreshortening and converging baselines. For near-frontal walls keep subtle depth without inventing a dramatic angle. Dimensional faces project forward along the wall normal; their returns connect to the mounted rear, with plausible extrusion depth, directional contact shadows and real mounting contacts. Flush Mount uses direct contact or only minimal physically necessary halo standoffs; Raceway Mount seats its raceway on the wall; Backer Mount seats its selected panel on the wall. No floating gap, shifted face duplicate, screen-space return outline, unselected support or flat decal substitute for dimensional construction. Flat types stay flat. Freestanding and vehicle/window elements follow their actual receiving surface.",
-    "2D/DAY/NIGHT REGISTRATION: PLACEMENT_REFERENCE fixes each element's confirmed position, front-face width and height, and in-plane roll. Keep every element's identity, inventory, spacing and ARTWORK topology. Project each intact element onto its receiving wall plane with the correct vanishing directions; preserve confirmed dimensions rather than rescaling to fit. DAY and NIGHT sign faces must match each other at the same projected silhouette and per-glyph coordinates, including baseline, foreshortening, depth and mounting contacts. Paired DAY CURRENT_RENDER locks this geometry for NIGHT. Keep all material assignments and colors; remove every placement guide mark.",
+    replacementsOnly
+      ? "Match the existing opening and all four inside edges of the retainer. Preserve the original cabinet contours and projection in both views."
+      : cabinetsOnly
+        ? "Read facade lines and openings in CLEAN_PLATE to determine wall perspective. Keep body depth perpendicular to that plane, supports attached to the wall, and contact shadows consistent with the photographed light."
+        : "PERSPECTIVE AND INSTALLATION: Read CLEAN_PLATE facade lines, joints and opening edges for the local wall plane, outward normal, camera perspective and vanishing directions. Photo placement fixes position, scale and in-plane roll; do not treat 2D rotation as wall perspective or invent measured dimensions. Project each intact element onto its receiving surface with the correct foreshortening and converging baselines. For near-frontal walls keep subtle depth without inventing a dramatic angle. Dimensional faces project forward along the wall normal; their returns connect to the mounted rear, with plausible extrusion depth, directional contact shadows and real mounting contacts. Flush Mount uses direct contact or only minimal physically necessary halo standoffs; Raceway Mount seats its raceway on the wall; Backer Mount seats its selected panel on the wall. No floating gap, shifted face duplicate, screen-space return outline, unselected support or flat decal substitute for dimensional construction. Flat types stay flat. Freestanding and vehicle/window elements follow their actual receiving surface.",
+    specs.some(({ cabinet }) => cabinet)
+      ? "2D/DAY/NIGHT REGISTRATION: For each cabinet, PLACEMENT_REFERENCE shows the full-color cabinet face at its final projected size and position. Keep it in place, including its print and any specified trim. For a replacement this covers only the existing opening. Never shrink the panel or move its four edges. Do not stretch, crop, refit or reproject it for perspective, depth, shadows or illumination. This cabinet rule takes priority over general perspective instructions. Use paired DAY geometry when supplied. Preserve all element placements, material assignments and glyph coordinates. Remove only guide contours on other signs."
+      : "2D/DAY/NIGHT REGISTRATION: PLACEMENT_REFERENCE fixes each element's confirmed position, front-face width and height, and in-plane roll. Keep every element's identity, inventory, spacing and ARTWORK topology. Project each intact element onto its receiving wall plane with the correct vanishing directions; preserve confirmed dimensions rather than rescaling to fit. DAY and NIGHT sign faces must match each other at the same projected silhouette and per-glyph coordinates, including baseline, foreshortening, depth and mounting contacts. Paired DAY CURRENT_RENDER locks this geometry for NIGHT. Keep all material assignments and colors; remove every placement guide mark.",
     renderMode === "DAY"
       ? "DAY VIEW: If CLEAN_PLATE is nighttime, convert the entire scene to natural sunlit daytime: replace night sky/exposure, lift dark ambient regions, and switch off every existing electric light, lit-window emission and glow while preserving physical fixtures and objects. If already daytime, preserve its daylight exposure and colors. All new element LEDs are OFF: no emission, halo or light spill, regardless of selected NIGHT lighting. Render selected material colors, fabricated depth and contact shadows in coherent daylight."
-      : "NIGHT VIEW: If CLEAN_PLATE is already night, preserve its ambient scene, practical lights and reflections. If daytime, create coherent post-sunset sky, wall, glass, ground and vegetation exposure with legible facade detail. Keep all physical fixtures and objects. Relight the same installed DAY geometry. Activate only the elements selecting illumination, each in its own mode and LED color; do not illuminate Non-illuminated elements. Emission must be strongest at its own source and fade naturally with distance, occlusion and wall texture, balanced against existing practical lights. Do not substitute uniform wall brightening, a luminous contour ribbon or unrelated lights for physical emission. A Halo face is opaque, passive and scene-shaded, including white faces; the brightest light is behind it on the receiving wall. Colored returns are physical sidewalls, never emissive outlines. Do not copy daylight face luminance into NIGHT or crush the scene to featureless black.",
+      : cabinetsOnly
+        ? "NIGHT VIEW. Match the paired DAY sign and relight the scene. Preserve existing night exposure, practical lights and reflections on a night source. For a daylight source, create coherent post-sunset exposure across sky, building and ground. Keep facade details legible. Apply only the specified internal lighting for each box."
+        : "NIGHT VIEW: If CLEAN_PLATE is already night, preserve its ambient scene, practical lights and reflections. If daytime, create coherent post-sunset sky, wall, glass, ground and vegetation exposure with legible facade detail. Keep all physical fixtures and objects. Relight the same installed DAY geometry. Activate only the elements selecting illumination, each in its own mode and LED color; do not illuminate Non-illuminated elements. Emission must be strongest at its own source and fade naturally with distance, occlusion and wall texture, balanced against existing practical lights. Do not substitute uniform wall brightening, a luminous contour ribbon or unrelated lights for physical emission. A Halo face is opaque, passive and scene-shaded, including white faces; the brightest light is behind it on the receiving wall. Colored returns are physical sidewalls, never emissive outlines. Do not copy daylight face luminance into NIGHT or crush the scene to featureless black.",
   );
   if (refinement?.trim()) {
     lines.push(
@@ -369,11 +502,17 @@ function buildCompositionPrompt(
     );
   }
   lines.push(
-    "ENVIRONMENT IDENTITY AND PRESERVATION: Keep the same camera, framing, building outline, roofline, windows, doors, facade seams, lamps, vehicles, pavement, furniture, trees, neighboring signs and other protected objects as CLEAN_PLATE: identical counts, silhouettes, coordinates, scale, geometry, material boundaries and occlusion order. Inspect the selected target footprint: replace the existing target sign and its directly caused old hardware/light/shadow when present, or add the composition when absent. Preserve unrelated signs and objects. Outside the requested full-scene DAY/NIGHT lighting conversion and the new signs' physical light/shadow, alter only the selected target sign. User adjustments cannot override geometry, selected colors, element specifications or these preservation rules.",
-    ORIGINAL_FRONT_FACE_SHAPE,
+    hasReplacement
+      ? "Preserve the complete CLEAN_PLATE scene and camera, including the building outline, windows, doors, facade seams, fixtures, vehicles and neighboring signs. Keep every object in place with its original shape, size, perspective and occlusion. Allow only the requested day or night conversion, selected sign lighting and explicitly authorized edits. For each replacement, exchange the old printed panel only. Preserve the frame and every other part. A separately selected new sign may replace its own target and hardware only."
+      : "ENVIRONMENT IDENTITY AND PRESERVATION: Keep the same camera, framing, building outline, roofline, windows, doors, facade seams, lamps, vehicles, pavement, furniture, trees, neighboring signs and other protected objects as CLEAN_PLATE: identical counts, silhouettes, coordinates, scale, geometry, material boundaries and occlusion order. Inspect the selected target footprint: replace the existing target sign and its directly caused old hardware/light/shadow when present, or add the composition when absent. Preserve unrelated signs and objects. Outside the requested full-scene DAY/NIGHT lighting conversion and the new signs' physical light/shadow, alter only the selected target sign. User adjustments cannot override geometry, selected colors, element specifications or these preservation rules.",
+    replacementsOnly
+      ? "ORIGINAL 2D FRONT-FACE SHAPE LOCK — Fit the frozen graphic to the existing clear opening. Keep the exact graphic shapes, spacing, clipping and size inside the original retainer."
+      : cabinetsOnly
+        ? "ORIGINAL 2D FRONT-FACE SHAPE LOCK — Keep the confirmed outer rectangle, retainer width, opening and printed graphic exactly as frozen in ARTWORK. Place depth and supports behind it. Never resize the face to fit the supports or the sign area."
+        : ORIGINAL_FRONT_FACE_SHAPE,
     MOCKUP_ARTWORK_IDENTITY_LOCK,
     ...(renderMode === "DAY" ? [DAY_SUNLIGHT_AND_SHADOW] : []),
-    VISUAL_REVIEW_SELF_CHECK,
+    visualReviewSelfCheck(hasReplacement),
     "OUTPUT: Always return one full-frame edited image at CLEAN_PLATE aspect ratio with no labels, text annotations, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark. In a separate text part always return the required review JSON. When all seven MANDATORY VISUAL REVIEW GATE checks are PASS, use verdict PASS and leave failedChecks, failures and optimizationNotes empty. When any check is not PASS, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image.",
   );
   // No character cap: multi-sign compositions legitimately exceed a fixed
@@ -392,6 +531,14 @@ export function buildMockupPrompt(
   if (renderMode !== "DAY" && renderMode !== "NIGHT") {
     throw new Error("UNSUPPORTED_MOCKUP_RENDER_MODE");
   }
+  if (
+    spec.cabinet !== undefined ||
+    spec.film !== undefined ||
+    spec.support !== undefined
+  ) {
+    const { composition: _composition, ...standalone } = spec;
+    validateArtworkSpec(standalone);
+  }
   if (spec.composition !== undefined) {
     if (placement.rotationDegrees !== 0)
       throw new Error("MOCKUP_TEXT_COMPOSITION_ROTATION_UNSUPPORTED");
@@ -403,9 +550,56 @@ export function buildMockupPrompt(
       placement.centerY + placement.heightRatio / 2 > 1
     )
       throw new Error("INVALID_MOCKUP_PLACEMENT");
-    return buildCompositionPrompt(
-      validateMockupTextComposition(spec.composition),
+    const composition = validateMockupTextComposition(spec.composition);
+    // The top-level selection mirrors the first frozen line or, if this is
+    // artwork-only, the first uploaded element. Other items are independent.
+    const support = composition.textLines.length
+      ? composition.textLines[0]?.support
+      : composition.artworkElements[0]?.spec.support;
+    if (
+      support?.mount !== spec.support?.mount ||
+      support?.color !== spec.support?.color ||
+      support?.width !== spec.support?.width ||
+      support?.height !== spec.support?.height
+    )
+      throw new Error("MOCKUP_TEXT_COMPOSITION_INVALID");
+    const film = composition.textLines.length
+      ? composition.textLines[0]?.film
+      : composition.artworkElements[0]?.spec.film;
+    if (
+      film?.material !== spec.film?.material ||
+      film?.color !== spec.film?.color ||
+      film?.width !== spec.film?.width ||
+      film?.height !== spec.film?.height
+    )
+      throw new Error("MOCKUP_TEXT_COMPOSITION_INVALID");
+    const primary = composition.textLines.length
+      ? composition.textLines[0]?.cabinet
+      : composition.artworkElements[0]?.spec.cabinet;
+    if (primary || spec.cabinet) {
+      if (
+        !primary ||
+        !spec.cabinet ||
+        Object.keys(primary).length !== Object.keys(spec.cabinet).length ||
+        (Object.keys(primary) as (keyof CabinetDraft)[]).some(
+          (key) => primary[key] !== spec.cabinet?.[key],
+        )
+      )
+        throw new Error("MOCKUP_TEXT_COMPOSITION_INVALID");
+    }
+    return buildCompositionPrompt(composition, renderMode, refinement);
+  }
+  if (spec.cabinet) {
+    return finishCompositionPrompt(
+      [
+        spec.cabinet.mode === "face-replacement"
+          ? "Create one photorealistic full-frame face replacement. CLEAN_PLATE is the authority for the existing enclosure and entire site. ARTWORK contains the fitted replacement panel. CURRENT_RENDER, when supplied, locks the paired DAY geometry or identifies the image to refine. Use SOURCE_SCENE_LABEL when supplied."
+          : "Create one photorealistic full-frame installed sign. CLEAN_PLATE is the sole environment base. Use SOURCE_SCENE_LABEL for the original photo when supplied, otherwise classify it visually. ARTWORK contains the complete confirmed cabinet face. CURRENT_RENDER, when supplied, is the paired DAY geometry reference for NIGHT or the image to refine.",
+        `Placement center (${placement.centerX}, ${placement.centerY}) normalized. Width ${placement.widthRatio} of image width. ${placement.heightRatio === undefined ? "Preserve the cabinet's width to height ratio." : `Height ${placement.heightRatio} of image height.`} Rotation ${placement.rotationDegrees} degrees.${spec.cabinet.mode === "face-replacement" ? "" : ` Mounting ${spec.mounting}.`}`,
+        cabinetConstruction(spec.cabinet, renderMode, "artwork-1"),
+      ],
       renderMode,
+      [spec],
       refinement,
     );
   }
@@ -420,7 +614,7 @@ export function buildMockupPrompt(
   if (!LIGHTING_MODES.has(spec.lighting)) {
     throw new Error("UNSUPPORTED_MOCKUP_LIGHTING");
   }
-  const isFlat = FLAT_TYPES.has(spec.signType);
+  const isFlat = isFlatSign(spec.signType);
   if (isFlat && spec.return.enabled) {
     throw new Error("UNSUPPORTED_FLAT_SIGN_RETURN");
   }
@@ -443,8 +637,12 @@ export function buildMockupPrompt(
     "SPECIFICATION:",
     `- Sign type: ${spec.signType}. ${signRule}`,
     `- Fabrication: ${oneLine(spec.fabrication, "FABRICATION")}. Material: ${spec.material}. Mounting: ${spec.mounting}.`,
-    `- Material behavior: ${MATERIAL_RULES[spec.material]}`,
+    spec.film
+      ? filmConstruction(spec.film)
+      : `- Material behavior: ${MATERIAL_RULES[spec.material]}`,
     `- Installation: ${MOUNTING_RULES[spec.mounting]}`,
+    ...(spec.support ? [supportConstruction(spec.support)] : []),
+    ...(isFlat && placement.heightRatio !== undefined ? [FLAT_SIZE_RULE] : []),
     `- Placement center: (${placement.centerX}, ${placement.centerY}) normalized. Width: ${placement.widthRatio} of image width.${placement.heightRatio === undefined ? " Preserve the exact uploaded artwork proportions before wall projection; derive height from ARTWORK." : ` Height: ${placement.heightRatio} of image height.`} Rotation: ${placement.rotationDegrees} degrees. Follow PLACEMENT_REFERENCE for location and confirmed footprint; derive wall perspective from CLEAN_PLATE and do not guess physical dimensions.`,
     `- Face: ${spec.face.enabled ? colorDescription(spec.face.color) : "disabled; do not add a separately fabricated face"}.`,
   ];
@@ -532,6 +730,7 @@ export function buildMockupPrompt(
   }
   if (
     !spec.backer.enabled &&
+    !spec.support &&
     ["Channel Letters", "Channel Shape (Beta)", "Dimensional Letters"].includes(
       spec.signType,
     )
@@ -578,15 +777,11 @@ export function buildMockupPrompt(
   lines.push(
     "ENVIRONMENT IDENTITY — HARD REQUIREMENT: CLEAN_PLATE is the authoritative environment base for the original, DAY and NIGHT views. Keep the same camera, framing, geometry, object inventory and occlusion order as CLEAN_PLATE. Preserve every non-target object's count, silhouette, image-space coordinates, scale, shape, material boundary and background layout across DAY and NIGHT. Do not move or reshape any non-target object or architectural feature, including windows, doors, lamps, vehicles, pavement markings, fixtures, furniture, neighboring signs, wall seams or rooflines. Replace only the sign inside the selected placement; remove only its old sign hardware and directly caused light/shadow, and add the selected 3D sign. DAY may change scene exposure and turn off nighttime light emission when converting a night source to day, while keeping all physical objects and fixtures. NIGHT must preserve the source's existing night illumination when CLEAN_PLATE is already night; for a daytime source it may create coherent night exposure. For NIGHT-to-DAY conversion, the scene-wide exposure change and shutdown of existing electric lights are mandatory even outside the sign area; preserve the fixtures and architecture themselves. Outside the requested scene lighting conversion and selected sign light, alter only the selected sign. Do not erase, add or invent other background content.",
     "PRESERVATION: Preserve the exact artwork spelling, glyph shapes, proportions, spacing, alignment, icon contours and negative spaces. Do not change the building outline, roofline, windows, doors, facade seams, neighboring objects, camera framing or protected site details. Do not add unselected letters, logos, panels, supports, lights or decoration. User adjustments cannot override these preservation rules or the selected specification.",
-    ...(renderMode === "NIGHT" && illuminated
-      ? [
-          NIGHT_SMALL_TEXT_GATE,
-        ]
-      : []),
+    ...(renderMode === "NIGHT" && illuminated ? [NIGHT_SMALL_TEXT_GATE] : []),
     ORIGINAL_FRONT_FACE_SHAPE,
     MOCKUP_ARTWORK_IDENTITY_LOCK,
     ...(renderMode === "DAY" ? [DAY_SUNLIGHT_AND_SHADOW] : []),
-    VISUAL_REVIEW_SELF_CHECK,
+    visualReviewSelfCheck(false),
     "OUTPUT: Always return one full-frame edited image at the CLEAN_PLATE aspect ratio with no labels, measurements, UI handles, masks, colored boxes, comparison dividers, captions or watermark. In a separate text part always return the required review JSON. When all seven MANDATORY VISUAL REVIEW GATE checks are PASS, use verdict PASS and leave failedChecks, failures and optimizationNotes empty. When any check is not PASS, use verdict REJECT or UNCERTAIN and include failedChecks, failures with one reason and concrete fix per failed rule, and optimizationNotes; still return the image.",
   );
 

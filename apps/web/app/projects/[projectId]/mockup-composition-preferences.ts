@@ -1,7 +1,10 @@
+import type { MockupFilm,MockupSupport } from "@signflow/vertical-signage/mockup-text-composition";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type MockupCompositionPreferences = Readonly<{
   signType: string;
+  film?: MockupFilm;
+  support?: MockupSupport;
   lighting: string;
   mount: string;
   material: string;

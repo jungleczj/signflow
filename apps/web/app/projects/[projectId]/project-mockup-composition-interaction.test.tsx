@@ -16,6 +16,8 @@ vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
   return {
     ...actual,
+    // These isolated cards render outside the canvas NightRequest provider.
+    useContext: () => null,
     useMemo: <T,>(factory: () => T) => factory(),
     useState: (initial: unknown) => {
       const index = hooks.index++;

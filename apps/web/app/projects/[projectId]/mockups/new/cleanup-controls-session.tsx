@@ -116,6 +116,10 @@ export type CleanupPhotoCanvasProps = {
   dimensionsStorageKey?: string;
   onRemoveArtwork?: (artworkId: string) => void;
   generatedAfterUrl?: string | null;
+  onSelectCleaned?: (show: boolean) => void;
+  showingCleaned?: boolean;
+  hasMockup?: boolean;
+  switchDisabled?: boolean;
   editGeneratedPlacement?: boolean;
   initialGeneratedPlacement?: CleanupArtworkPlacement | null;
   onGeneratedImageError?: () => void;
@@ -178,6 +182,10 @@ export function CleanupPhotoCanvas({
   dimensionsStorageKey,
   onRemoveArtwork,
   generatedAfterUrl = null,
+  onSelectCleaned,
+  showingCleaned = false,
+  hasMockup = false,
+  switchDisabled = false,
   editGeneratedPlacement = false,
   initialGeneratedPlacement = null,
   onGeneratedImageError,
@@ -993,7 +1001,7 @@ export function CleanupPhotoCanvas({
               })}
               afterArtworks={afterArtworks}
               visibleArtworkIds={
-                generatedAfterUrl && !editGeneratedPlacement
+                (generatedAfterUrl || showingCleaned) && !editGeneratedPlacement
                   ? generatedOverlayArtworkIds
                   : undefined
               }
@@ -1099,6 +1107,20 @@ export function CleanupPhotoCanvas({
             writesApproved={approvedToWrite}
             busy={busy}
             canRestore={restoreControls.canRestore}
+            hasMockup={hasMockup}
+            showingCleaned={showingCleaned}
+            switchDisabled={switchDisabled}
+            onSelectCleaned={
+              initialCleanupAssetUrl && initialCleanupVersionId && onSelectCleaned &&
+              !candidateForComparison && !localPreviewMode &&
+              (!workspace || workspace.session?.activeCleanupVersionId === initialCleanupVersionId)
+                ? (show) => {
+                    setAnimateReveal(false);
+                    setPosition(0);
+                    onSelectCleaned(show);
+                  }
+                : undefined
+            }
             menuOpen={menuOpen}
             onDetect={() => {
               setMenuOpen(false);

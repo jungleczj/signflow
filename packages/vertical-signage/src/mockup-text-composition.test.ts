@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cabinetSpec, DEFAULT_CABINET } from "./mockup-cabinet";
 import {
   mockupTextLineSpec,
   validateMockupTextComposition,
@@ -237,6 +238,71 @@ describe("validateMockupTextComposition", () => {
 });
 
 describe("mockupTextLineSpec", () => {
+  it("round trips the ink and replacement panel colors independently without hardware", () => {
+    const spec = cabinetSpec({
+      ...DEFAULT_CABINET,
+      mode: "face-replacement",
+      faceColor: "#304173",
+      mount: "raceway",
+    });
+    const frozen = {
+      ...fixture().textLines[0]!,
+      signType: spec.signType,
+      lighting: spec.lighting,
+      mount: spec.mounting,
+      material: spec.material,
+      returnColor: spec.cabinet!.bodyColor,
+      ledColor: "#FFFFFF",
+      faceColor: "#F3C872",
+      cabinet: spec.cabinet!,
+    };
+    const saved = JSON.stringify({ ...fixture(), textLines: [frozen] });
+    const restored = validateMockupTextComposition(JSON.parse(saved))
+      .textLines[0]!;
+    expect(restored.faceColor).toBe("#F3C872");
+    expect(restored.cabinet?.faceColor).toBe("#304173");
+    expect(mockupTextLineSpec(restored)).toEqual(spec);
+    expect(() =>
+      validateMockupTextComposition({
+        ...fixture(),
+        textLines: [{ ...frozen, cabinet: { ...frozen.cabinet, depth: 150 } }],
+      }),
+    ).toThrow("MOCKUP_TEXT_COMPOSITION_INVALID");
+  });
+  it("keeps cabinet artwork ink separate from a backer's color when freezing text", () => {
+    const cabinet = { ...DEFAULT_CABINET, mount: "backer" as const };
+    const spec = cabinetSpec(cabinet);
+    const input = {
+      ...line,
+      cabinet,
+      signType: spec.signType,
+      lighting: spec.lighting,
+      mount: spec.mounting,
+      material: spec.material,
+      returnColor: cabinet.bodyColor,
+      ledColor: "#FFFFFF",
+    };
+    expect(validateMockupTextLineInput(input)).toEqual(input);
+    expect(mockupTextLineSpec(input)).toEqual(spec);
+    const frozen = { ...fixture().textLines[0]!, ...input };
+    expect(
+      validateMockupTextComposition({ ...fixture(), textLines: [frozen] })
+        .textLines[0],
+    ).toEqual(frozen);
+    for (const patch of [
+      { signType: "Channel Letters" },
+      { mount: "Flush Mount" },
+      { lighting: "Halo" },
+      { material: "Aluminum" },
+      { returnColor: line.faceColor },
+      { ledColor: "#990000" },
+      { cabinet: { ...cabinet, artScale: NaN } },
+    ]) {
+      expect(() => validateMockupTextLineInput({ ...input, ...patch })).toThrow(
+        "MOCKUP_TEXT_COMPOSITION_INVALID",
+      );
+    }
+  });
   it("requires the user to turn off lighting for flat media before publishing", () => {
     expect(() =>
       mockupTextLineSpec({ ...line, signType: "Vinyl (Beta)" }),
@@ -341,3 +407,12 @@ it.each(["Anton", "Bebas Neue", "Lobster", "Pacifico", "Alfa Slab One"])(
     ).toBe(fontFamily);
   },
 );
+
+it("accepts vertical lettering only with finite, bounded line spacing", () => {
+  const input = { ...line, text: "MUSE", stackSpacing: 1.2 };
+  expect(validateMockupTextLineInput(input)).toEqual(input);
+  for (const stackSpacing of [-1, 0.79, 2.51, Infinity, "1.2", null])
+    expect(() =>
+      validateMockupTextLineInput({ ...input, stackSpacing }),
+    ).toThrow("MOCKUP_TEXT_COMPOSITION_INVALID");
+});

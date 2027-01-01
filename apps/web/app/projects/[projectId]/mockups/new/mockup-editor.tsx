@@ -1,9 +1,11 @@
 "use client";
 
+import { supportsFilm, validFilm, validSupport, channelSupport } from "@signflow/vertical-signage/mockup-text-composition";
 import Image from "next/image";
 import Link from "next/link";
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useMemo,
@@ -139,6 +141,10 @@ import {
 } from "../../mockup-text-preview";
 import type { CleanupAfterArtwork } from "./cleanup-controls";
 import compositionStyles from "../../project-mockup-composition.module.css";
+import { SignEditing, SignToolbar, NightRequest, isFlatSign } from "./sign-toolbar";
+import { cabinetSpec, type CabinetDraft } from "./cabinet-draft";
+import { CabinetCanvas, CabinetSnapshots, CabinetPreview, CABINET_TYPE } from "./cabinet-preview";
+import { CabinetDrawing, type CabinetLayer } from "./cabinet-drawing";
 import styles from "./mockup-editor.module.css";
 import {
   CleanupPhotoCanvas,
@@ -190,7 +196,7 @@ import {
 
 type Unit = MockupDisplayUnit;
 type EditorStatus = "LOADING" | "READY" | "ERROR";
-type PhotoZoomPlacement = Readonly<{ x: number; y: number; width: number }>;
+type PhotoZoomPlacement = Readonly<{ x: number; y: number; width: number; heightRatio?: number }>;
 type PhotoZoomFallback = Readonly<{
   primaryUrl: string;
   fallbackUrl: string;
@@ -407,7 +413,9 @@ function savedPhotoZoomPlacement(
     ) {
       return null;
     }
-    return { x, y, width };
+    const { heightRatio } = placement;
+    return typeof heightRatio === "number" && heightRatio >= 0.01 && heightRatio <= 0.9
+      ? { x, y, width, heightRatio } : { x, y, width };
   } catch {
     return null;
   }
@@ -837,18 +845,35 @@ export function generationSpecForArtwork(
 function MockupFabricationControls({
   preferences,
   artworkId,
+  cabinetKey,
+  artworkUrl,
+  busy,
   update,
   updateColor,
 }: Readonly<{
   preferences: MockupCompositionValues;
   artworkId: string;
+  cabinetKey: string;
+  artworkUrl?: string;
+  busy: boolean;
   update: MockupPreferenceUpdater;
   updateColor: MockupColorUpdater;
 }>) {
+  if (preferences.signType === CABINET_TYPE) {
+    return (
+      <CabinetPreview
+        storageKey={`${cabinetKey}:artwork:${artworkId}`}
+        artworkId={artworkId}
+        artworkUrl={artworkUrl}
+        disabled={busy}
+      />
+    );
+  }
+  const flat = isFlatSign(preferences.signType);
   return (
     <div className={compositionStyles.fabrication}>
       <div className={compositionStyles.sectionLabel}>Fabrication</div>
-      <div className={compositionStyles.selectors}>
+      {!flat && <div className={compositionStyles.selectors}>
         <MockupOptionPicker
           label="Lighting"
           options={LIGHTING_OPTIONS}
@@ -867,7 +892,7 @@ function MockupFabricationControls({
           defaultValue={preferences.material}
           onChange={(value) => update("material", value)}
         />
-      </div>
+      </div>}
       <div className={compositionStyles.fabricationGrid}>
         {(
           [
@@ -893,7 +918,7 @@ function MockupFabricationControls({
               colorKey: "ledColor",
             },
           ] as const
-        ).map(({ label, color, enabledKey, sourceKey, colorKey }) => (
+        ).filter(({label})=>!flat || label==="Face").map(({ label, color, enabledKey, sourceKey, colorKey }) => (
           <div className={compositionStyles.fabricationCard} key={label}>
             <MockupSwitch
               label={`${label} fabrication`}
@@ -925,6 +950,10 @@ function savedArtworkSpec(
   spec: MockupPromptSpec,
 ): MockupPromptSpec | undefined {
   return spec.composition ? spec.composition.artworkElements[0]?.spec : spec;
+}
+
+function sameArtworkIds(previous: readonly string[], next: readonly string[]) {
+  return previous.length === next.length && previous.every((id, index) => id === next[index]);
 }
 
 export function MockupCompositionPanel({
@@ -1174,11 +1203,18 @@ export function MockupCompositionPanel({
     change: Partial<MockupCompositionValues>,
   ) {
     const current = artworkPreferencesRef.current;
+    const original = current[artworkId] ?? preferences;
+    const type = change.signType ?? original.signType;
+    const mount = change.mount ?? original.mount;
     const next = {
       ...current,
       [artworkId]: {
-        ...(current[artworkId] ?? preferences),
+        ...original,
         ...change,
+        ...(change.mount !== undefined || change.signType !== undefined
+          ? {support:validSupport(original.support,type,mount) ? original.support : channelSupport(type,mount)}
+          : {}),
+        ...(change.signType && !supportsFilm(change.signType) ? {film:undefined} : {}),
       },
     };
     artworkPreferencesRef.current = next;
@@ -1238,7 +1274,8 @@ export function MockupCompositionPanel({
       artworks.map((artwork) => artwork.id),
     );
     selectionWasPersisted.current = savedIds !== null;
-    setActiveArtworkIds(savedIds ?? artworks.map((artwork) => artwork.id));
+    const ids = savedIds ?? artworks.map((artwork) => artwork.id);
+    setActiveArtworkIds((prev) => sameArtworkIds(prev, ids) ? prev : ids);
     setSelectionLoaded(true);
   }, [artworks, selectionKey]);
 
@@ -1266,6 +1303,7 @@ export function MockupCompositionPanel({
               x: placement.centerX,
               y: placement.centerY,
               width: placement.widthRatio,
+              heightRatio: placement.heightRatio,
             };
         }
         window.localStorage.setItem(key, JSON.stringify(saved));
@@ -1290,7 +1328,7 @@ export function MockupCompositionPanel({
         []
       ).filter((id) => artworks.some((artwork) => artwork.id === id));
       selectionWasPersisted.current = true;
-      setActiveArtworkIds(ids);
+      setActiveArtworkIds((prev) => sameArtworkIds(prev, ids) ? prev : ids);
       persistPhotoArtworkSelection(
         browserPhotoArtworkSelectionStorage(),
         selectionKey,
@@ -1308,7 +1346,7 @@ export function MockupCompositionPanel({
     }
     if (forceArtworkSelection) artworkSelectionDirty.current = false;
     selectionWasPersisted.current = true;
-    setActiveArtworkIds([savedArtworkId]);
+    setActiveArtworkIds((prev) => sameArtworkIds(prev, [savedArtworkId]) ? prev : [savedArtworkId]);
     persistPhotoArtworkSelection(
       browserPhotoArtworkSelectionStorage(),
       selectionKey,
@@ -1342,7 +1380,8 @@ export function MockupCompositionPanel({
 
   useEffect(() => {
     const available = new Set(artworks.map((artwork) => artwork.id));
-    setActiveArtworkIds((current) => current.filter((id) => available.has(id)));
+    setActiveArtworkIds((current) => current.every((id) => available.has(id))
+      ? current : current.filter((id) => available.has(id)));
   }, [artworks]);
 
   async function uploadArtwork(file: File, mode: "replace" | "append") {
@@ -1487,14 +1526,26 @@ export function MockupCompositionPanel({
         </button>
       </div>
       <div id={contentId} hidden={!expanded}>
-        <div className={compositionStyles.sectionLabel}>Artwork</div>
         {hasArtwork ? (
           <div>
+            <div className={compositionStyles.sectionLabel}>Artwork</div>
             {activeArtworks.map((artwork, index) => (
               <article
                 className={compositionStyles.artworkCard}
                 key={artwork.id}
               >
+                <SignToolbar
+                  id={artwork.id}
+                  values={artworkPreferencesById[artwork.id] ?? preferences}
+                  options={SIGN_TYPE_OPTIONS}
+                  disabled={busy}
+                  update={patch=>editArtworkPreferences(artwork.id,{
+                    ...patch,
+                    ...(patch.faceColor ? {faceEnabled:true,faceSource:"CUSTOM" as const} : {}),
+                    ...(patch.returnColor ? {returnEnabled:true,returnSource:"CUSTOM" as const} : {}),
+                    ...(patch.lighting ? {ledEnabled:patch.lighting!=="Non-illuminated"} : {}),
+                  })}
+                />
                 <div className={compositionStyles.artworkTopRow}>
                   <div className={compositionStyles.identity}>
                     <span className={compositionStyles.thumbnail}>
@@ -1599,6 +1650,9 @@ export function MockupCompositionPanel({
                     artworkPreferencesById[artwork.id] ?? preferences
                   }
                   artworkId={artwork.id}
+                  cabinetKey={`${projectId}:${signId}:${photoVersionId}`}
+                  artworkUrl={artwork.assetUrl}
+                  busy={busy}
                   update={(key, value) =>
                     editArtworkPreferences(artwork.id, {
                       [key]: value,
@@ -1627,48 +1681,6 @@ export function MockupCompositionPanel({
                 />
               </article>
             ))}
-            <div className={compositionStyles.secondaryActions}>
-              <label className={compositionStyles.uploadButton}>
-                {uploading ? "Uploading…" : "Upload Artwork"}
-                <input
-                  className={compositionStyles.srOnly}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml"
-                  disabled={artworkUploadBusy}
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    if (file) void uploadArtwork(file, "replace");
-                    event.currentTarget.value = "";
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                disabled={artworkUploadBusy}
-                onClick={() => appendInput.current?.click()}
-              >
-                + Add another artwork
-              </button>
-              <input
-                ref={appendInput}
-                className={compositionStyles.srOnly}
-                type="file"
-                accept="image/png,image/jpeg,image/svg+xml"
-                disabled={artworkUploadBusy}
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) void uploadArtwork(file, "append");
-                  event.currentTarget.value = "";
-                }}
-              />
-              <button
-                type="button"
-                disabled={artworkUploadBusy}
-                onClick={() => setLibraryPickerMode("append")}
-              >
-                Import from Library
-              </button>
-            </div>
           </div>
         ) : (
           <>
@@ -1685,11 +1697,74 @@ export function MockupCompositionPanel({
                 <MockupFabricationControls
                   preferences={preferences}
                   artworkId={`saved-${savedComposition.generationId}`}
+                  cabinetKey={`${projectId}:${signId}:${photoVersionId}`}
+                  artworkUrl={artworks.find(
+                    (asset) => asset.id === savedComposition.artworkVersionId,
+                  )?.assetUrl}
+                  busy={busy}
                   update={update}
                   updateColor={updateColor}
                 />
               </article>
             ) : null}
+          </>
+        )}
+        <MockupTextLinesEditor
+          key={textLinesStorageKey(projectId, signId, photoVersionId)}
+          storageKey={textLinesStorageKey(projectId, signId, photoVersionId)}
+          signTypes={SIGN_TYPE_OPTIONS}
+          disabled={busy}
+          onGenerateLine={onGenerateLine}
+          editorRef={textEditor}
+          onChange={publishTextLines}
+          savedSnapshot={savedTextSnapshot}
+        />
+        {hasArtwork ? (
+          <div className={compositionStyles.secondaryActions}>
+            <label className={compositionStyles.uploadButton}>
+              {uploading ? "Uploading…" : "Upload Artwork"}
+              <input
+                className={compositionStyles.srOnly}
+                type="file"
+                accept="image/png,image/jpeg,image/svg+xml"
+                disabled={artworkUploadBusy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) void uploadArtwork(file, "replace");
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={artworkUploadBusy}
+              onClick={() => appendInput.current?.click()}
+            >
+              + Add another artwork
+            </button>
+            <input
+              ref={appendInput}
+              className={compositionStyles.srOnly}
+              type="file"
+              accept="image/png,image/jpeg,image/svg+xml"
+              disabled={artworkUploadBusy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void uploadArtwork(file, "append");
+                event.currentTarget.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={artworkUploadBusy}
+              onClick={() => setLibraryPickerMode("append")}
+            >
+              Import from Library
+            </button>
+          </div>
+        ) : (
+          <div className={compositionStyles.addArtwork}>
+            <div className={compositionStyles.sectionLabel}>Artwork</div>
             <div className={compositionStyles.emptyArtwork}>
               {savedComposition ? null : (
                 <p>Add artwork or text to start building your sign</p>
@@ -1730,7 +1805,7 @@ export function MockupCompositionPanel({
                 </span>
               )}
             </div>
-          </>
+          </div>
         )}
         {pendingArtworkReplacement ? (
           <ArtworkReplacementConfirmation
@@ -1771,16 +1846,6 @@ export function MockupCompositionPanel({
             </button>
           </div>
         ) : null}
-        <MockupTextLinesEditor
-          key={textLinesStorageKey(projectId, signId, photoVersionId)}
-          storageKey={textLinesStorageKey(projectId, signId, photoVersionId)}
-          signTypes={SIGN_TYPE_OPTIONS}
-          disabled={busy}
-          onGenerateLine={onGenerateLine}
-          editorRef={textEditor}
-          onChange={publishTextLines}
-          savedSnapshot={savedTextSnapshot}
-        />
       </div>
     </section>
   );
@@ -1844,6 +1909,12 @@ export function MockupNightViewCard({
     restore,
     savedComposition,
   ]);
+  const nightRequest=useContext(NightRequest);
+  useEffect(()=>{
+    if(!nightRequest) return;
+    nightRequest.current=()=>update("nightView",true);
+    return ()=>{nightRequest.current=null;};
+  },[nightRequest,update]);
   const enabled = nightView ?? preferences.nightView;
   return (
     <section className={compositionStyles.nightView} aria-label="Night View">
@@ -2240,10 +2311,19 @@ function withTraceReference(message: string, traceId: string | null): string {
   return traceId ? `${message} Reference ID: ${traceId}` : message;
 }
 
+function includesCabinet(spec: MockupGenerationJob["spec"]): boolean {
+  return Boolean(
+    spec?.cabinet ||
+    spec?.composition?.textLines.some((line) => line.cabinet) ||
+    spec?.composition?.artworkElements.some((element) => element.spec.cabinet),
+  );
+}
+
 export function mockupGenerationFailureMessage(
   errorCode: string | null,
   traceId: string | null,
   status: MockupGenerationJob["status"],
+  hasCabinet = false,
 ): string | null {
   if (errorCode === "MOCKUP_ALREADY_QUALIFIED")
     return "Images are already perfect. No refinement needed.";
@@ -2313,8 +2393,12 @@ export function mockupGenerationFailureMessage(
     errorCode === "MOCKUP_ENVIRONMENT_STRUCTURE_DRIFT" ||
     errorCode === "MOCKUP_SCENE_DRIFT"
   ) {
+    message = hasCabinet
+      ? "The generated image changed the cabinet size or position, or altered the storefront. Your saved image is unchanged."
+      : "The generated image changed the storefront outside the sign area, so it was rejected. Review the sign placement and try again. Your saved image is unchanged.";
+  } else if (hasCabinet && errorCode === "MOCKUP_NIGHT_SIGN_NOT_LIT") {
     message =
-      "The generated image changed the storefront outside the sign area, so it was rejected. Review the sign placement and try again. Your saved image is unchanged.";
+      "The NIGHT image did not show enough internal lighting across the cabinet face. Your saved image is unchanged.";
   } else if (errorCode === "MOCKUP_NIGHT_SCENE_UNCHANGED") {
     message =
       "The NIGHT image did not make the scene visibly darker, so it was rejected. Keep Night View enabled and try again. Your saved image is unchanged.";
@@ -2411,6 +2495,7 @@ function sameMockupPlacement(
     Math.abs(left.centerX - right.centerX) < 0.000001 &&
     Math.abs(left.centerY - right.centerY) < 0.000001 &&
     Math.abs(left.widthRatio - right.widthRatio) < 0.000001 &&
+    Math.abs((left.heightRatio ?? 0) - (right.heightRatio ?? 0)) < 0.000001 &&
     Math.abs(left.rotationDegrees - right.rotationDegrees) < 0.000001
   );
 }
@@ -2938,6 +3023,13 @@ export function MockupEditor({
   const artworkPreferencesByPhoto = useRef(
     new Map<string, Readonly<Record<string, MockupCompositionPreferences>>>(),
   );
+  const [photoPreferences, setPhotoPreferences] = useState<{
+    key:string; values:Readonly<Record<string,MockupCompositionPreferences>>;
+  } | null>(null);
+  const registerArtworkPreferences = useCallback((signId:string, photoVersionId:string, values:Readonly<Record<string,MockupCompositionPreferences>>) => {
+    artworkPreferencesByPhoto.current.set(mockupPhotoKey(projectId, signId, photoVersionId), values);
+    setPhotoPreferences({key:signId+":"+photoVersionId,values});
+  }, [projectId]);
   const [localCodeTypeByPhoto, setLocalCodeTypeByPhoto] = useState<
     Record<string, string>
   >({});
@@ -2994,10 +3086,12 @@ export function MockupEditor({
     readonly Readonly<{
       id: string;
       assetUrl: string;
+      cabinet?: CabinetLayer;
       x: number;
       y: number;
       width: number;
       heightRatio: number;
+      scaleY?: number;
     }>[]
   >([]);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
@@ -3199,12 +3293,35 @@ export function MockupEditor({
     selectedSign && selectedPhoto
       ? `${selectedSign.id}:${selectedPhoto.id}`
       : null;
-  const canvasPreviewArtworks = useMemo(
-    () =>
-      textPreview?.key === currentTextKey
+  const [cabinetLayers, setCabinetLayers] = useState(new Map<string, CabinetLayer>());
+  const registerCabinet = useCallback((id: string, layer: CabinetLayer | null) => {
+    setCabinetLayers((previous) => {
+      const next = new Map(previous);
+      if (layer) next.set(id, layer);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+  const canvasPreviewArtworks = useMemo<readonly CleanupAfterArtwork[]>(
+    () => {
+      const assets = textPreview?.key === currentTextKey
         ? [...currentPreviewArtworks, ...textPreview.artworks]
-        : currentPreviewArtworks,
-    [currentPreviewArtworks, textPreview, currentTextKey],
+        : currentPreviewArtworks;
+      return assets.map((asset) => {
+        const cabinet = cabinetLayers.get(asset.id);
+        if(cabinet) return { ...asset, cabinet };
+        const item = asset.id.startsWith("text-line:")
+          ? textDraft?.key === currentTextKey ? textDraft.lines.find(line => "text-line:"+line.id === asset.id) : undefined
+          : photoPreferences?.key === currentTextKey ? photoPreferences.values[asset.id] : undefined;
+        if(item && validSupport(item.support,item.signType,item.mount)) return {...asset, support:item.support};
+        if (item && isFlatSign(item.signType)) return {
+          ...asset, flat: true,
+          ...(validFilm(item.film, item.signType) ? {film: item.film} : {}),
+        };
+        return asset;
+      });
+    },
+    [currentPreviewArtworks, textPreview, textDraft, photoPreferences, currentTextKey, cabinetLayers],
   );
   const reviewArtworkId =
     (currentTextKey && textAnchors[currentTextKey]) ||
@@ -3492,7 +3609,34 @@ export function MockupEditor({
         currentGeneration?.pendingJobId &&
         chainCancellationCandidate,
     );
+  // Remember only the view for this photo, active cleanup and result. Never
+  // store signed URLs or change the active cleanup when switching views.
+  const resultId = displayCandidate?.id ?? previewGeneration?.id ?? visibleMockup?.jobId;
+  const cleanedViewKey = generationPhotoKey && cleanPlateId && resultId
+    ? `signflow:cleaned-view:${generationPhotoKey}:${resultId}`
+    : null;
+  const [cleanedView, setCleanedView] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setCleanedView(cleanedViewKey && sessionStorage.getItem(cleanedViewKey) ? cleanedViewKey : null);
+    } catch {
+      setCleanedView(null);
+    }
+  }, [cleanedViewKey]);
+  const showingCleaned = !!cleanedViewKey && cleanedViewKey === cleanedView && !temporaryPreview;
+  function selectCleaned(show: boolean) {
+    setEditingPlacementPhotoKey(null);
+    setCleanedView(show ? cleanedViewKey : null);
+    if (!cleanedViewKey) return;
+    try {
+      if (show) sessionStorage.setItem(cleanedViewKey, "1");
+      else sessionStorage.removeItem(cleanedViewKey);
+    } catch {
+      // In-memory selection still works if session storage is unavailable.
+    }
+  }
   const canRefine =
+    !showingCleaned &&
     canGenerateMockups &&
     refinementSource?.canRefine === true &&
     !currentGeneration?.starting &&
@@ -3548,10 +3692,12 @@ export function MockupEditor({
         textDraft?.key === currentTextKey ? textDraft.lines : [],
         visibleGenerationInputs?.cardTextLines ??
           visibleGenerationInputs?.spec?.composition?.textLines,
+        cabinetLayers,
       ),
     ],
     [
       draftArtworks,
+      cabinetLayers,
       visibleGenerationInputs,
       temporaryPreview,
       textDraft,
@@ -3612,7 +3758,32 @@ export function MockupEditor({
       }
     : (savedCompositionForPhoto(currentGeneration?.saved, cleanPlateId) ??
       undefined);
+  const cabinetSnapshots = new Map<string, CabinetDraft>();
+  const snapshot = savedComposition?.spec;
+  if (snapshot?.cabinet && !snapshot.composition && savedComposition) {
+    cabinetSnapshots.set(`saved-${savedComposition.generationId}`, snapshot.cabinet);
+    if (savedComposition.artworkVersionId)
+      cabinetSnapshots.set(savedComposition.artworkVersionId, snapshot.cabinet);
+  }
+  for (const element of snapshot?.composition?.artworkElements ?? []) {
+    if (element.spec.cabinet)
+      cabinetSnapshots.set(element.artworkVersionId, element.spec.cabinet);
+  }
+  for (const line of [
+    ...(snapshot?.composition?.textLines ?? []),
+    ...(previewGeneration?.cardTextLines ?? []),
+  ]) {
+    if (line.cabinet) cabinetSnapshots.set(`text-line:${line.id}`, line.cabinet);
+  }
+  for (const element of previewGeneration?.cardElements ?? []) {
+    if (element.spec?.cabinet)
+      cabinetSnapshots.set(
+        element.kind === "text" ? `text-line:${element.id}` : element.id,
+        element.spec.cabinet,
+      );
+  }
   const placementEditAvailable =
+    !showingCleaned &&
     !showingCandidate &&
     Boolean(previewGeneration && previewAfterImageUrl) &&
     !draftArtworks.length &&
@@ -3742,6 +3913,11 @@ export function MockupEditor({
     workspacePreviewAsset,
   ]);
 
+  // A card edit can switch between a generated text asset and the original
+  // logo while the photo summary still points at the previous job. Only a
+  // review needs to re-evaluate the artwork match when that anchor changes.
+  const restoreReviewArtworkId = availableReviewId || selectedMockupSummary?.latestStatus === "MANUAL_REVIEW"
+    ? reviewArtworkId : null;
   useEffect(() => {
     if (!generationPhotoKey || !currentSignId || !currentPhotoId) return;
     const key = generationPhotoKey;
@@ -3972,7 +4148,7 @@ export function MockupEditor({
                 asset.hash === composition.artworkHash,
             )
               ? job.artworkVersionId!
-              : reviewArtworkId;
+              : restoreReviewArtworkId;
           if (
             !isReviewableMockupCandidate(job, cleanPlateId, candidateArtworkId)
           )
@@ -4001,6 +4177,7 @@ export function MockupEditor({
                       job.errorCode,
                       null,
                       job.status,
+                      includesCabinet(job.spec ?? current.pendingInputs?.spec),
                     ),
                 }
               : current,
@@ -4044,7 +4221,7 @@ export function MockupEditor({
     currentPhotoId,
     selectedMockupSummary,
     availableReviewId,
-    reviewArtworkId,
+    restoreReviewArtworkId,
     prewarmSavedMockupPreview,
     readSavedMockupGeneration,
     photoArtworks,
@@ -4583,6 +4760,7 @@ export function MockupEditor({
                           job.errorCode,
                           current.traceId ?? null,
                           job.status,
+                          includesCabinet(job.spec ?? current.pendingInputs?.spec),
                         ),
                 traceId:
                   job.status === "SUCCEEDED" ? null : (current.traceId ?? null),
@@ -4668,7 +4846,7 @@ export function MockupEditor({
       textDraft?.key === currentTextKey
         ? textDraft.lines.filter((line) => line.text.trim())
         : [];
-    let generationTarget: MockupAdditiveTarget | undefined = target;
+    let generationTarget: MockupAdditiveTarget | undefined = showingCleaned ? undefined : target;
     let textLinesToGenerate =
       target?.kind === "artwork"
         ? []
@@ -4711,7 +4889,7 @@ export function MockupEditor({
       // The summary may be warm or stale. The server compares this exact
       // current job again under the photo lock before scheduling a card edit.
       const currentBase =
-        target || intent === "GENERATE"
+        !showingCleaned && (target || intent === "GENERATE")
           ? (
               await loadCurrentMockupGeneration(
                 projectId,
@@ -4813,8 +4991,20 @@ export function MockupEditor({
             ),
           ),
         );
-      const specForArtwork = (id: string) =>
-        generationSpecForArtwork(savedPreferences, artworkPreferences, id);
+      const cabinetFor = (id: string) => {
+        const value = cabinetLayers.get(id)?.value;
+        if (!value) throw new Error("MOCKUP_CABINET_INVALID");
+        return cabinetSpec(value);
+      };
+      const specForArtwork = (id: string) => {
+        const settings = generationSpecForArtwork(savedPreferences, artworkPreferences, id);
+        if(isFlatSign(settings.signType)) return {
+          ...settings,lighting:"Non-illuminated" as const,mounting:"Flush Mount" as const,
+          return:{...settings.return,enabled:false},led:{...settings.led,enabled:false},
+          backer:{enabled:false as const},
+        };
+        return settings.signType === CABINET_TYPE ? cabinetFor(id) : settings;
+      };
       const placements = storedJson(
         `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`,
       );
@@ -4825,7 +5015,7 @@ export function MockupEditor({
           placements && typeof placements === "object"
             ? (placements as Record<string, unknown>)[id]
             : null;
-        return generationPlacementForArtwork(
+        const position = generationPlacementForArtwork(
           stored
             ? placements
             : {
@@ -4843,6 +5033,15 @@ export function MockupEditor({
             ? rendered
             : null,
         );
+        // Explicit stretching belongs to the flat mode only. A saved logo
+        // height must never change a cabinet or dimensional letter's shape.
+        const flat = id.startsWith("text-line:")
+          ? isFlatSign(allTextLines.find(line => "text-line:" + line.id === id)?.signType)
+          : isFlatSign(specForArtwork(id).signType);
+        if (flat || position.heightRatio === undefined) return position;
+        const boxPosition = { ...position };
+        delete boxPosition.heightRatio;
+        return boxPosition;
       };
       let spec = artwork
         ? specForArtwork(artwork.id)
@@ -4854,8 +5053,20 @@ export function MockupEditor({
       if (needsComposition) {
         const textLines = textLinesToGenerate.map((line) => {
           if (!line.signType) throw new Error("MOCKUP_TEXT_SIGN_TYPE_REQUIRED");
+          const box = line.signType === CABINET_TYPE
+            ? cabinetFor(`text-line:${line.id}`)
+            : null;
           return validateMockupTextLineInput({
             ...line,
+            ...(isFlatSign(line.signType) ? {lighting:"Non-illuminated", mount:"Flush Mount"} : {}),
+            ...(box?.cabinet ? {
+              cabinet: box.cabinet,
+              mount: box.mounting,
+              material: box.material,
+              lighting: box.lighting,
+              returnColor: box.cabinet.bodyColor,
+              ledColor: "#FFFFFF",
+            } : {}),
             placement: placementFor(
               `text-line:${line.id}`,
               currentPreviewArtworks.length + allTextLines.indexOf(line),
@@ -4981,6 +5192,10 @@ export function MockupEditor({
       command = { ...draft, idempotencyKey };
     } catch (error) {
       generationStartRef.current = false;
+      if (error instanceof Error && error.message === "MOCKUP_CABINET_INVALID") {
+        fail("Check the cabinet dimensions, retainer and mount before generating.");
+        return;
+      }
       fail(
         error instanceof Error &&
           error.message === "MOCKUP_MULTIPLE_CARD_ADDITIONS_UNSUPPORTED"
@@ -4999,6 +5214,7 @@ export function MockupEditor({
     }
     return submitAndWatchMockup(key, async () => {
       const started = await submitMockupGeneration(command);
+      if (showingCleaned && activeGenerationPhoto.current === key) selectCleaned(false);
       if (!needsComposition && currentTextKey)
         setTextAnchors((current) => ({
           ...current,
@@ -5428,7 +5644,7 @@ export function MockupEditor({
       : undefined;
   // Keep the saved image beneath new text drafts; unchanged generated text is
   // already part of that bitmap and needs no duplicate 2D overlay.
-  const canvasGeneratedImageUrl = previewAfterImageUrl;
+  const canvasGeneratedImageUrl = showingCleaned ? null : previewAfterImageUrl;
   const zoomBeforeImageUrl = selectedPhoto
     ? originalProjectAssetUrl(selectedPhoto.assetUrl)
     : null;
@@ -5464,7 +5680,7 @@ export function MockupEditor({
     setZoomAfterFallback(null);
     const showEditableArtwork = Boolean(
       canvasPreviewArtworks.length > 0 &&
-        (!canvasGeneratedImageUrl || generatedOverlayArtworkIds.length > 0),
+        ((!canvasGeneratedImageUrl && !showingCleaned) || generatedOverlayArtworkIds.length > 0),
     );
     const artworkPlacementKey = `signflow:mockup-artwork-placement:${projectId}:${selectedPhoto.id}`;
     setPhotoZoomArtworks(
@@ -5495,24 +5711,26 @@ export function MockupEditor({
                       image.naturalHeight > 0,
                   )
                 : undefined;
+              const naturalRatio =
+                Math.max(1, loadedImage?.naturalHeight ?? artwork.heightPixels ?? 400) /
+                Math.max(1, loadedImage?.naturalWidth ?? artwork.widthPixels ?? 1000);
+              const stretchedRatio = artwork.flat && savedPlacement?.heightRatio && photoHeight && photoWidth
+                ? (savedPlacement.heightRatio * photoHeight) / (placement.width * photoWidth)
+                : null;
               return {
                 id: artwork.id,
                 assetUrl: originalProjectAssetUrl(artwork.assetUrl),
+                cabinet: artwork.cabinet,
                 ...placement,
-                heightRatio:
-                  Math.max(
-                    1,
-                    loadedImage?.naturalHeight ?? artwork.heightPixels ?? 400,
-                  ) /
-                  Math.max(
-                    1,
-                    loadedImage?.naturalWidth ?? artwork.widthPixels ?? 1000,
-                  ),
+                heightRatio: artwork.cabinet
+                  ? artwork.cabinet.value.height / artwork.cabinet.value.width
+                  : stretchedRatio ?? naturalRatio,
+                scaleY: stretchedRatio ? stretchedRatio / naturalRatio : undefined,
               };
             })
             .filter(
               (artwork) =>
-                !canvasGeneratedImageUrl ||
+                (!canvasGeneratedImageUrl && !showingCleaned) ||
                 generatedOverlayArtworkIds.includes(artwork.id),
             )
         : [],
@@ -6052,6 +6270,7 @@ export function MockupEditor({
           </div>
         </div>
       ) : null}
+      <SignEditing layers={cabinetLayers} expand={()=>setCompositionExpanded(true)}>
       <main className={styles.workspace}>
         <header className={styles.heading}>
           <Link className={styles.backLink} href={projectHref}>
@@ -6159,8 +6378,8 @@ export function MockupEditor({
               />
               <div className={styles.topControls} ref={menuRoot}>
                 <MockupDayNightToggle
-                  mode={previewMode}
-                  nightAvailable={nightImageAvailable}
+                  mode={showingCleaned ? "DAY" : previewMode}
+                  nightAvailable={!showingCleaned && nightImageAvailable}
                   onChange={changePreviewMode}
                 />
                 {placementEditAvailable ? (
@@ -6238,10 +6457,15 @@ export function MockupEditor({
                       role="status"
                     >
                       <strong>{selectedSign.name}</strong>
-                      <p>
-                        This photo belongs to this Sign. Group editing is not
-                        available in this editor.
-                      </p>
+                      {cabinetLayers.size ? Array.from(cabinetLayers, ([id, layer], index) => (
+                        <button key={id} type="button" disabled={changingWorkspace}
+                          onClick={() => {
+                            layer.select(layer.target === "group" ? "face" : "group");
+                            setOpenMenu(null);
+                          }}>
+                          {layer.target === "group" ? "Ungroup" : "Group"} {layer.value.mode === "face-replacement" ? "cabinet face" : "cabinet"} {index + 1}
+                        </button>
+                      )) : <p>This photo belongs to this Sign.</p>}
                     </div>
                   ) : null}
                 </div>
@@ -6294,6 +6518,10 @@ export function MockupEditor({
                     else removeCurrentPhotoArtwork?.(id);
                   }}
                   generatedAfterUrl={canvasGeneratedImageUrl}
+                  onSelectCleaned={selectCleaned}
+                  showingCleaned={showingCleaned}
+                  hasMockup={Boolean(previewAfterImageUrl)}
+                  switchDisabled={changingWorkspace}
                   editGeneratedPlacement={placementEditing}
                   initialGeneratedPlacement={initialGeneratedPlacement}
                   onGeneratedImageError={refreshFailedMockupPreview}
@@ -6530,6 +6758,8 @@ export function MockupEditor({
             {textPreview?.key === currentTextKey && textPreview.error ? (
               <p role="alert">{textPreview.error}</p>
             ) : null}
+            <CabinetCanvas.Provider value={registerCabinet}>
+            <CabinetSnapshots.Provider value={cabinetSnapshots}>
             <MockupCompositionPanel
               key={`composition:${selectedSign.id}:${selectedPhoto.id}`}
               projectId={projectId}
@@ -6556,16 +6786,7 @@ export function MockupEditor({
               }
               onActiveArtworksChange={registerActivePhotoArtworks}
               onTextLinesChange={registerTextLines}
-              onArtworkPreferencesChange={(
-                signId,
-                photoVersionId,
-                preferences,
-              ) =>
-                artworkPreferencesByPhoto.current.set(
-                  mockupPhotoKey(projectId, signId, photoVersionId),
-                  preferences,
-                )
-              }
+              onArtworkPreferencesChange={registerArtworkPreferences}
               onGenerateArtwork={canGenerateMockups
                 ? (id) => void generateMockup({ kind: "artwork", id })
                 : undefined}
@@ -6622,6 +6843,8 @@ export function MockupEditor({
                 );
               }}
             />
+            </CabinetSnapshots.Provider>
+            </CabinetCanvas.Provider>
             <MockupNightViewCard
               key={`night-view:${selectedSign.id}:${selectedPhoto.id}`}
               projectId={projectId}
@@ -6642,7 +6865,7 @@ export function MockupEditor({
             />
             <MockupGenerateActions
               onGenerate={canGenerateMockups ? () => void generateMockup() : undefined}
-              hasSavedMockup={Boolean(savedAfterImageUrl)}
+              hasSavedMockup={Boolean(savedAfterImageUrl) && !showingCleaned}
               busy={Boolean(
                 currentGeneration?.starting ||
                   currentGeneration?.pendingJobId ||
@@ -6844,13 +7067,20 @@ export function MockupEditor({
                       aspectRatio: `1 / ${artwork.heightRatio}`,
                     }}
                   >
-                    <Image
+                    {artwork.cabinet ? (
+                      <CabinetDrawing {...artwork.cabinet} artworkUrl={artwork.assetUrl} onPhoto />
+                    ) : <Image
                       src={artwork.assetUrl}
+                      style={artwork.scaleY ? {
+                        height: `${100 / artwork.scaleY}%`,
+                        transformOrigin: "top",
+                        transform: `scaleY(${artwork.scaleY})`,
+                      } : undefined}
                       alt=""
                       fill
                       unoptimized
                       sizes="70vw"
-                    />
+                    />}
                   </span>
                 ))}
                 {zoomCanCompare && zoomBeforeImageUrl ? (
@@ -6917,6 +7147,7 @@ export function MockupEditor({
           </dialog>
         ) : null}
       </main>
+      </SignEditing>
     </ApplicationShell>
   );
 }

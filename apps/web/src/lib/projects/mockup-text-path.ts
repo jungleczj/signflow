@@ -175,6 +175,10 @@ function validateInput(line: MockupTextLineInput): void {
     !Number.isFinite(line.spacing) ||
     line.spacing < -0.05 ||
     line.spacing > 0.15 ||
+    (line.stackSpacing !== undefined &&
+      (!Number.isFinite(line.stackSpacing) ||
+        line.stackSpacing < 0.8 ||
+        line.stackSpacing > 2.5)) ||
     typeof line.faceColor !== "string" ||
     !/^#[0-9a-f]{6}$/i.test(line.faceColor)
   ) {
@@ -216,80 +220,94 @@ export async function renderMockupTextPath(line: MockupTextLineInput): Promise<{
       return fail("MOCKUP_TEXT_GLYPH_UNAVAILABLE");
     }
   }
-  const run = font.layout(
-    line.text,
-    line.spacing === 0 ? {} : { liga: false, clig: false },
-  );
-  if (
-    run.direction !== "ltr" ||
-    run.glyphs.length !== run.positions.length ||
-    !Number.isFinite(font.unitsPerEm) ||
-    font.unitsPerEm <= 0
-  ) {
+  if (!Number.isFinite(font.unitsPerEm) || font.unitsPerEm <= 0) {
     return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
   }
   const clusters = Array.from(segmenter.segment(line.text));
-  const spacing = line.spacing * font.unitsPerEm;
+  const stacked = line.stackSpacing !== undefined;
+  const rows = stacked ? clusters.map(({ segment }) => segment) : [line.text];
+  const baselineStep = (line.stackSpacing ?? 0) * font.unitsPerEm;
+  const spacing = stacked ? 0 : line.spacing * font.unitsPerEm;
   const fontScale = FONT_SIZE / font.unitsPerEm;
-  let cursorX = 0;
-  let cursorY = 0;
-  let cluster = -1;
   let minimumX = 0;
   let maximumX = 0;
   let minimumY = 0;
   let maximumY = 0;
+  let leadingRows = 0;
+  let trailingRows = 0;
   const paths: string[] = [];
-  run.glyphs.forEach((glyph, index) => {
-    const position = run.positions[index];
-    if (
-      glyph.id === 0 ||
-      ![
-        position.xAdvance,
-        position.yAdvance,
-        position.xOffset,
-        position.yOffset,
-      ].every(Number.isFinite) ||
-      position.xAdvance < 0 ||
-      position.yAdvance !== 0
-    ) {
+  rows.forEach((text, row) => {
+    if (stacked && !text.trim()) return;
+    if (!paths.length) leadingRows = row;
+    trailingRows = rows.length - row - 1;
+    const run = font.layout(
+      text,
+      spacing === 0 ? {} : { liga: false, clig: false },
+    );
+    if (run.direction !== "ltr" || run.glyphs.length !== run.positions.length) {
       return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
     }
-    // In the supported LTR runs, an advancing base starts a grapheme;
-    // its zero-advance marks keep that base's exact shaped offsets. The count
-    // check below rejects any run that cannot prove this tracking contract.
-    if (position.xAdvance > 0) cluster += 1;
-    if (line.spacing !== 0 && cluster < 0) {
-      return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
-    }
-    const tracking = line.spacing === 0 ? 0 : cluster * spacing;
-    const x = cursorX + position.xOffset + tracking;
-    const y = cursorY + position.yOffset;
-    const path = glyph.path.toSVG();
-    if (path) {
-      const bounds = glyph.bbox;
-      if (!Object.values(bounds).every(Number.isFinite)) {
+    // Center each independently shaped grapheme by its advance. Font space
+    // points up, so successive baselines descend along the negative y axis.
+    let cursorX = stacked
+      ? -run.positions.reduce((sum, position) => sum + position.xAdvance, 0) / 2
+      : 0;
+    const cursorY = (leadingRows - row) * baselineStep;
+    minimumX = Math.min(minimumX, cursorX);
+    minimumY = Math.min(minimumY, cursorY);
+    let cluster = -1;
+    run.glyphs.forEach((glyph, index) => {
+      const position = run.positions[index];
+      if (
+        glyph.id === 0 ||
+        ![
+          position.xAdvance,
+          position.yAdvance,
+          position.xOffset,
+          position.yOffset,
+        ].every(Number.isFinite) ||
+        position.xAdvance < 0 ||
+        position.yAdvance !== 0
+      ) {
         return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
       }
-      minimumX = Math.min(minimumX, x + bounds.minX);
-      maximumX = Math.max(maximumX, x + bounds.maxX);
-      minimumY = Math.min(minimumY, y + bounds.minY);
-      maximumY = Math.max(maximumY, y + bounds.maxY);
-      paths.push(
-        `<path d="${path}" transform="translate(${number(x)} ${number(y)})"/>`,
-      );
+      // In the supported LTR runs, an advancing base starts a grapheme;
+      // its zero-advance marks keep that base's exact shaped offsets. The count
+      // check below rejects any run that cannot prove this tracking contract.
+      if (position.xAdvance > 0) cluster += 1;
+      if (spacing !== 0 && cluster < 0) {
+        return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+      }
+      const tracking = spacing === 0 ? 0 : cluster * spacing;
+      const x = cursorX + position.xOffset + tracking;
+      const y = cursorY + position.yOffset;
+      const path = glyph.path.toSVG();
+      if (path) {
+        const bounds = glyph.bbox;
+        if (!Object.values(bounds).every(Number.isFinite)) {
+          return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+        }
+        minimumX = Math.min(minimumX, x + bounds.minX);
+        maximumX = Math.max(maximumX, x + bounds.maxX);
+        minimumY = Math.min(minimumY, y + bounds.minY);
+        maximumY = Math.max(maximumY, y + bounds.maxY);
+        paths.push(
+          `<path d="${path}" transform="translate(${number(x)} ${number(y)})"/>`,
+        );
+      }
+      cursorX += position.xAdvance;
+    });
+    if (spacing !== 0 && cluster + 1 !== clusters.length) {
+      return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
     }
-    cursorX += position.xAdvance;
-    cursorY += position.yAdvance;
+    const advance = cursorX + spacing * (clusters.length - 1);
+    minimumX = Math.min(minimumX, advance);
+    maximumX = Math.max(maximumX, advance);
   });
-  if (
-    paths.length === 0 ||
-    (line.spacing !== 0 && cluster + 1 !== clusters.length)
-  ) {
-    return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
-  }
-  const advance = cursorX + spacing * (clusters.length - 1);
-  minimumX = Math.min(minimumX, advance);
-  maximumX = Math.max(maximumX, advance);
+  if (!paths.length) return fail("MOCKUP_TEXT_LAYOUT_UNSUPPORTED");
+  // Blank edge rows reserve a full baseline step outside the ink bounds.
+  maximumY += leadingRows * baselineStep;
+  minimumY -= trailingRows * baselineStep;
   const padding = 4 + line.outline / 2;
   const unscaledWidth = Math.max(
     1,
@@ -308,6 +326,13 @@ export async function renderMockupTextPath(line: MockupTextLineInput): Promise<{
   const heightPixels = Math.max(1, Math.ceil(unscaledHeight * scale));
   const fontHash = hash(bytes);
   const color = line.faceColor.toUpperCase();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthPixels}" height="${heightPixels}" viewBox="0 0 ${unscaledWidth} ${unscaledHeight}" data-font-hash="${fontHash}"><g fill="${color}" stroke="${line.outline > 0 ? color : "none"}" stroke-width="${number(line.outline / fontScale)}" stroke-linejoin="round" transform="matrix(${number(fontScale)} 0 0 ${number(-fontScale)} ${number(padding - minimumX * fontScale)} ${number(padding + maximumY * fontScale)})">${paths.join("")}</g></svg>`;
+  // Composition embeds SVGs using their pixel dimensions as the viewBox.
+  // For a tall stack, scale the paths too so its last row survives embedding.
+  const viewWidth = stacked ? widthPixels : unscaledWidth;
+  const viewHeight = stacked ? heightPixels : unscaledHeight;
+  const pathScale = stacked ? scale : 1;
+  const x = (padding - minimumX * fontScale) * pathScale;
+  const y = (padding + maximumY * fontScale) * pathScale;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${widthPixels}" height="${heightPixels}" viewBox="0 0 ${viewWidth} ${viewHeight}" data-font-hash="${fontHash}"><g fill="${color}" stroke="${line.outline > 0 ? color : "none"}" stroke-width="${number(line.outline / fontScale)}" stroke-linejoin="round" transform="matrix(${number(fontScale * pathScale)} 0 0 ${number(-fontScale * pathScale)} ${number(x)} ${number(y)})">${paths.join("")}</g></svg>`;
   return { svg, widthPixels, heightPixels, fontHash, pathHash: hash(svg) };
 }
