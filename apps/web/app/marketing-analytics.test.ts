@@ -98,6 +98,27 @@ function visit(
 }
 
 describe("analytics gates", () => {
+  it.each(["/solutions/compare", "/solutions/signflow-vs-vuely"])(
+    "attributes a comparison to its original path only after consent at %s",
+    (path) => {
+      const page = visit(path);
+      page.trial();
+      expect(page.touch()).toBeNull();
+      expect(page.calls()).toEqual([]);
+      page.select("granted");
+      page.trial();
+      expect(page.touch()).toMatchObject({ path, source: "google" });
+      expect(
+        page
+          .calls()
+          .filter(([type]) => type === "event")
+          .map(([, name]) => name),
+      ).toEqual(["page_view", "free_trial_click"]);
+      expect(
+        visit("/solutions/sign-shop-software", "", id, page.cookies).touch(),
+      ).toEqual(page.touch());
+    },
+  );
   it("starts only after opt-in, filters the referrer and never replays earlier actions", () => {
     const page = visit();
     page.complete();

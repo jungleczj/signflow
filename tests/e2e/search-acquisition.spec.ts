@@ -135,6 +135,30 @@ test("marketing links reach the HTML landing page and its pricing section", asyn
 });
 
 if (local) {
+  test("comparison navigation records the page where consent is granted", async ({
+    page,
+    context,
+  }) => {
+    const errors = await preparePublicPages(page);
+    const touch = async () =>
+      (await context.cookies()).find(
+        (cookie) => cookie.name === "sf_seo_first_touch",
+      )?.value;
+    await page.goto(origin + "/guides");
+    await page.locator('header a[href="/solutions/compare"]').click();
+    await expect(page).toHaveURL(origin + "/solutions/compare");
+    expect(await touch()).toBeUndefined();
+    await page.getByRole("button", { name: "Accept", exact: true }).click();
+    const first = await touch();
+    expect(JSON.parse(decodeURIComponent(first!)).path).toBe(
+      "/solutions/compare",
+    );
+    await page.locator('main a[href="/solutions/signflow-vs-vuely"]').click();
+    await expect(page).toHaveURL(origin + "/solutions/signflow-vs-vuely");
+    expect(await touch()).toBe(first);
+    expect(errors).toEqual([]);
+  });
+
   test("directory referral survives blog redirect and is removable on the real privacy page", async ({
     page,
     context,
@@ -186,7 +210,7 @@ if (local) {
     const locations = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(
       (m) => new URL(m[1]).href,
     );
-    expect(new Set(locations).size).toBe(45);
+    expect(new Set(locations).size).toBe(52);
     for (const location of locations) {
       const { pathname } = new URL(location);
       expect(location).toBe(site + pathname);
@@ -212,6 +236,7 @@ if (local) {
     for (const section of ["guides", "solutions", "tools"]) {
       await get("/" + section + "/missing-signflow-page", 404);
     }
+    await get("/solutions/signflow-vs-unknown", 404);
     const trial = await get("/free-trial", 307);
     const destination = new URL(trial.headers().location, origin);
     expect(destination.pathname).toBe("/login");
@@ -288,6 +313,69 @@ for (const [width, height] of [
   [390, 844],
   [360, 800],
 ]) {
+  test(
+    "comparison directory and product workflows at " + width,
+    async ({ page }, info) => {
+      test.setTimeout(65000);
+      const errors = await preparePublicPages(page);
+      await page.setViewportSize({ width, height });
+      const shot = async (name: string) => {
+        await page.evaluate(() => document.fonts.ready);
+        await page
+          .locator("main img")
+          .first()
+          .evaluate((img: HTMLImageElement) => img.decode());
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+        ).toBeLessThanOrEqual(0);
+        await page.screenshot({
+          path: info.outputPath(name + "-" + width + ".png"),
+          fullPage: true,
+          animations: "disabled",
+        });
+      };
+      await page.goto(origin + "/guides");
+      await page.getByRole("button", { name: "Reject", exact: true }).click();
+      const link = page
+        .getByRole("navigation", { name: "Resources" })
+        .getByRole("link", { name: "Compare", exact: true });
+      await page.keyboard.press("Tab");
+      await link.focus();
+      await expect(link).toBeFocused();
+      expect(
+        await link.evaluate((el) => getComputedStyle(el).outlineStyle),
+      ).not.toBe("none");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(origin + "/solutions/compare");
+      const choices = page.locator('main a[href^="/solutions/signflow-vs-"]');
+      await expect(choices).toHaveCount(6);
+      await shot("compare");
+      const slugs = await choices.evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href")!),
+      );
+      for (const slug of slugs) {
+        await page.locator('main a[href="' + slug + '"]').press("Enter");
+        await expect(page).toHaveURL(origin + slug);
+        const article = page.locator("article");
+        await expect(article.locator("h1")).toHaveText(/^SignFlow vs .+/);
+        await expect(article.locator("tbody tr")).toHaveCount(3);
+        await expect(article.locator('a[href^="https://"]')).toHaveCount(1);
+        await expect(article.locator('a[href="/free-trial"]')).toHaveCount(2);
+        for (const resource of await article.locator("aside a").all()) {
+          expect((await resource.innerText()).trim().length).toBeGreaterThan(3);
+        }
+        await shot(slug.split("/").pop()!);
+        await page.getByRole("link", { name: "Compare workflows" }).click();
+        await expect(article.locator("table")).toBeInViewport();
+        await page.getByRole("link", { name: "All comparisons" }).click();
+        await expect(page).toHaveURL(origin + "/solutions/compare");
+      }
+      expect(errors).toEqual([]);
+    },
+  );
+
   test("organic landing to tools at " + width, async ({ page }, info) => {
     test.setTimeout(65000);
     const errors = await preparePublicPages(page);

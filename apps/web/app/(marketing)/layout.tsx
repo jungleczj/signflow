@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { MarketingConsent } from "../marketing-consent";
 import { collections, groups } from "./catalog";
+import { comparisonHubPath } from "./comparisons";
 import s from "./editorial.module.css";
 
 export default function MarketingLayout({ children }: { children: ReactNode }) {
@@ -33,6 +34,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               {collections[group].label}
             </a>
           ))}
+          <a href={comparisonHubPath}>Compare</a>
           <Link href="/#pricing" prefetch={false}>
             Pricing
           </Link>

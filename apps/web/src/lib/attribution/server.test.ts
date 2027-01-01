@@ -41,11 +41,11 @@ const origin = "https://signflow.cn";
 const timestamp = (offset: number) =>
   new Date(Date.now() + offset).toISOString();
 const key = randomBytes(32);
-const granted = () =>
+const granted = (path = "/") =>
   "sf_analytics_consent=granted; sf_seo_first_touch=" +
   encodeURIComponent(
     JSON.stringify({
-      path: "/",
+      path,
       source: "linkedin",
       at: timestamp(-60000),
       privateValue: "ignored",
@@ -100,6 +100,22 @@ describe("sign-up and consent withdrawal", () => {
         },
       }),
     );
+
+  it.each(["/solutions/compare", "/solutions/signflow-vs-vuely"])(
+    "preserves the original comparison URL on confirmed sign-up from %s",
+    async (path) => {
+      await callback(login(granted(path)));
+      expect(rpc).toHaveBeenCalledWith(
+        "record_seo_signup",
+        expect.objectContaining({ p_path: path }),
+      );
+    },
+  );
+
+  it("ignores unlisted comparison URLs even under a public prefix", async () => {
+    await callback(login(granted("/solutions/signflow-vs-unknown")));
+    expect(rpc).not.toHaveBeenCalled();
+  });
 
   it.each([callback, confirm])(
     "binds only confirmed accounts, supports removal after logout",

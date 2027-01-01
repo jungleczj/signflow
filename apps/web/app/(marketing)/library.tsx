@@ -10,6 +10,7 @@ import {
   type Collection,
 } from "./catalog";
 import type { Article } from "./content";
+import { comparisonPages } from "./comparisons";
 import s from "./editorial.module.css";
 
 const covers = {
@@ -25,6 +26,13 @@ const covers = {
   elevation: ["letter-section.svg", "Section drawing of a channel letter"],
 };
 const illustrations: Record<string, keyof typeof covers> = {
+  compare: "shop",
+  "signflow-vs-vuely": "dusk",
+  "signflow-vs-shopvox": "daylight",
+  "signflow-vs-corebridge": "fascia",
+  "signflow-vs-signtracker": "survey",
+  "signflow-vs-signagent": "shop",
+  "signflow-vs-cyrious-control": "material",
   "sign-business-leads": "fascia",
   "sign-shop-software": "shop",
   "sign-site-survey": "survey",
@@ -68,23 +76,19 @@ function cover(slug: string) {
   const [file, alt] = covers[illustrations[slug] ?? "daylight"];
   return { src: "/landing/assets/" + file, alt };
 }
-function Picture({
+export function Picture({
   slug,
   priority = false,
+  sizes = "(max-width: 740px) 95vw, (max-width: 1180px) 45vw, 560px",
 }: {
   slug: string;
   priority?: boolean;
+  sizes?: string;
 }) {
   const { src, alt } = cover(slug);
   return (
     <div className={s.photo}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        priority={priority}
-        sizes="(max-width: 740px) 95vw, (max-width: 1180px) 45vw, 560px"
-      />
+      <Image src={src} alt={alt} fill priority={priority} sizes={sizes} />
     </div>
   );
 }
@@ -131,7 +135,17 @@ export function meta(group: Collection, entry?: Entry): Metadata {
     twitter: { card: "summary_large_image", title, description, images },
   };
 }
-export function Trail({ group, entry }: { group: Collection; entry?: Entry }) {
+export function Trail({
+  group,
+  entry,
+  parent,
+  list,
+}: {
+  group: Collection;
+  entry?: Entry;
+  parent?: Entry;
+  list?: Entry[];
+}) {
   const section = collections[group];
   const path = "/" + group;
   const items = [
@@ -139,6 +153,8 @@ export function Trail({ group, entry }: { group: Collection; entry?: Entry }) {
     { name: section.label, item: origin + path },
   ];
   const graph: object[] = [];
+  if (parent)
+    items.push({ name: parent.title, item: origin + path + "/" + parent.slug });
   if (entry) {
     const url = origin + path + "/" + entry.slug;
     items.push({ name: entry.title, item: url });
@@ -156,10 +172,11 @@ export function Trail({ group, entry }: { group: Collection; entry?: Entry }) {
           url: origin + "/",
         },
       });
-  } else {
+  }
+  if (list || !entry) {
     graph.push({
       "@type": "ItemList",
-      itemListElement: section.entries.map((row, i) => ({
+      itemListElement: (list ?? section.entries).map((row, i) => ({
         "@type": "ListItem",
         position: i + 1,
         name: row.title,
@@ -192,6 +209,12 @@ export function Trail({ group, entry }: { group: Collection; entry?: Entry }) {
         </Link>{" "}
         <span aria-hidden> / </span>
         {entry ? <a href={path}>{section.label}</a> : section.label}
+        {parent && (
+          <>
+            <span aria-hidden> / </span>
+            <a href={path + "/" + parent.slug}>Compare</a>
+          </>
+        )}
       </nav>
     </>
   );
@@ -268,6 +291,8 @@ const titles = new Map<string, string>(
     ),
   ),
 );
+for (const row of comparisonPages)
+  titles.set("/solutions/" + row.slug, row.title);
 export function Related({ paths }: { paths: string[] }) {
   return (
     <aside aria-label="Related resources" className={s.related}>

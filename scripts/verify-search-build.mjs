@@ -42,6 +42,14 @@ const titles = new Set(),
   descriptions = new Set(),
   links = new Map();
 const allowed = new Set(["/opportunities", "/free-trial", "/login"]);
+const comparisonHub = "/solutions/compare";
+const comparisons = paths.filter((path) =>
+  path.startsWith("/solutions/signflow-vs-"),
+);
+assert(
+  paths.includes(comparisonHub) && comparisons.length > 0,
+  "missing comparison pages in sitemap",
+);
 for (const path of paths) {
   assert(
     /^\/(?:privacy|terms|refund|(?:solutions|tools|guides)(?:\/[a-z0-9-]+)?)?$/.test(
@@ -105,6 +113,24 @@ for (const path of paths) {
       path + " navigation metadata",
     );
     if (path.startsWith("/guides/")) assert(types.includes("Article"), path);
+    if (path === comparisonHub) {
+      const list = data["@graph"].find((row) => row["@type"] === "ItemList");
+      assert.deepEqual(
+        list?.itemListElement.map((item) => item.url).sort(),
+        comparisons.map((p) => site + p).sort(),
+        path + " ItemList must match the comparison URLs in sitemap.xml",
+      );
+    }
+    if (comparisons.includes(path)) {
+      const trail = data["@graph"].find(
+        (row) => row["@type"] === "BreadcrumbList",
+      );
+      assert.deepEqual(
+        trail.itemListElement.slice(-2).map((item) => item.item),
+        [site + comparisonHub, canonical],
+        path + " breadcrumb must lead through the comparison directory",
+      );
+    }
     assert(html.includes("/seo/analytics.js"), path + " consent missing");
   }
   const outbound = new Set();
@@ -116,6 +142,11 @@ for (const path of paths) {
   }
   links.set(path, outbound);
 }
+for (const path of comparisons)
+  assert(
+    links.get(comparisonHub).has(path),
+    "missing comparison link to " + path,
+  );
 const reached = new Set(["/"]);
 for (const path of reached)
   for (const next of links.get(path)) reached.add(next);

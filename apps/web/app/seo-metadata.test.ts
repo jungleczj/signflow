@@ -75,7 +75,21 @@ describe("sitemap.xml", () => {
     expect(urls).toContain("https://signflow.cn/solutions/sign-business-leads");
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.filter((url) => url.includes("/guides/"))).toHaveLength(30);
-    expect(urls.filter((url) => url.includes("/solutions/"))).toHaveLength(6);
+    const solutions = urls.filter((url) => url.includes("/solutions/"));
+    expect(solutions).toContain("https://signflow.cn/solutions/compare");
+    expect(
+      solutions.filter((url) => url.includes("/signflow-vs-")).sort(),
+    ).toEqual(
+      [
+        "corebridge",
+        "cyrious-control",
+        "shopvox",
+        "signagent",
+        "signtracker",
+        "vuely",
+      ].map((vendor) => "https://signflow.cn/solutions/signflow-vs-" + vendor),
+    );
+    expect(solutions).toHaveLength(13);
     expect(urls.filter((url) => url.includes("/tools/"))).toHaveLength(2);
     expect(urls).toContain("https://signflow.cn/privacy");
     expect(urls).toContain("https://signflow.cn/terms");

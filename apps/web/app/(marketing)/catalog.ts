@@ -1,4 +1,5 @@
 import { guides, solutions } from "./content";
+import { comparisonPages } from "./comparisons";
 
 export const origin = "https://signflow.cn";
 export const tools = [
@@ -47,6 +48,7 @@ export const publicPaths: string[] = [
     `/${group}`,
     ...collections[group].entries.map(({ slug }) => `/${group}/${slug}`),
   ]),
+  ...comparisonPages.map(({ slug }) => "/solutions/" + slug),
 ];
 
 export const guideTopics = [

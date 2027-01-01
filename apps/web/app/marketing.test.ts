@@ -31,9 +31,9 @@ describe("search acquisition on the served home page", () => {
     }
     expect(injectSeoHead(result)).toBe(result);
   });
-  it("lists 41 new URLs and the original home and legal pages, with no implicit build dates", () => {
+  it("lists 52 public URLs including comparisons, with no implicit build dates", () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(45);
+    expect(entries).toHaveLength(52);
     expect(entries.some((x) => x.lastModified)).toBe(false);
   });
 });
